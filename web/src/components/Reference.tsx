@@ -1,0 +1,151 @@
+// Copyright © 2026 Mochisoft OÜ
+// SPDX-License-Identifier: AGPL-3.0-only
+// This file is part of Mochi, licensed under the GNU AGPL v3 with the
+// Mochi Application Interface Exception - see license.txt and license-exception.md.
+//
+// The speeds reference, opened from the pause menu: the flown aircraft's
+// speeds at its altitude and weight, each with the light and heavy jet's on
+// hover (game/speeds.ts).
+import { type ReactNode } from 'react'
+import { Trans } from '@lingui/react/macro'
+import { useFormat } from '@mochi/web'
+import {
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+} from '@mochi/web/components/ui/responsive-dialog'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@mochi/web/components/ui/tooltip'
+import { reading, SPEEDS } from '../game/speeds'
+
+// The jet the reference is read for, as the engine gives it (GameHandle.reference)
+export type Flown = { aircraft: string; mass: number; altitude: number }
+
+const TITLES: Record<string, ReactNode> = {
+  fa18c: <Trans>F/A-18C reference</Trans>,
+}
+
+const LABELS: Record<string, ReactNode> = {
+  'vx-mil': <Trans>Steepest climb (Vx, 100% thrust)</Trans>,
+  'vx-ab': <Trans>Steepest climb (Vx, afterburner)</Trans>,
+  'vy-mil': <Trans>Best climb (Vy, 100% thrust)</Trans>,
+  'vy-ab': <Trans>Best climb (Vy, afterburner)</Trans>,
+  vyse: <Trans>Single-engine best climb (Vyse, afterburner)</Trans>,
+  glide: <Trans>Best glide (engines out)</Trans>,
+  corner: <Trans>Corner speed (best instant turn)</Trans>,
+  sustained: <Trans>Best sustained turn speed</Trans>,
+  tightest: <Trans>Tightest sustained turn speed</Trans>,
+  vs1: <Trans>Stall, clean (Vs1)</Trans>,
+  vs0: <Trans>Stall, landing config (Vs0)</Trans>,
+  vapp: <Trans>Approach, on-speed (Vapp)</Trans>,
+  vne: <Trans>Never exceed (Vne)</Trans>,
+}
+
+// referable says whether there is a reference for the jet: an aircraft the
+// survey has flown, outside a replay (where the engine gives none)
+export function referable(flown: Flown | null | undefined): flown is Flown {
+  return !!flown && !!SPEEDS[flown.aircraft]
+}
+
+// ReferenceTable is the reference's table for the jet: its altitude and
+// weight, then each speed for them, the light and heavy jet's on hover where
+// they differ
+export function ReferenceTable({ flown }: { flown: Flown }) {
+  const { formatNumber } = useFormat()
+  const table = SPEEDS[flown.aircraft]
+  if (!table) return null
+  // the altitude as the HUD reads it, to the ten feet
+  const altitude = formatNumber(
+    Math.max(0, Math.round((flown.altitude * 3.28084) / 10) * 10)
+  )
+  // the gross weight as the loadout editor reads it, to the ten pounds
+  const weight = formatNumber(Math.round((flown.mass * 2.2046) / 10) * 10)
+  return (
+    <table className='w-full text-sm'>
+      <thead>
+        <tr className='text-muted-foreground border-border border-b text-left'>
+          <th className='py-1.5 pr-3 font-medium'></th>
+          <th className='px-3 py-1.5 text-right font-medium whitespace-nowrap'>
+            <Trans>{altitude} AMSL</Trans>
+            {' · '}
+            {/* jsx-text-ok: cockpit unit annunciation, as on the loadout editor's gross weight */}
+            {weight} lb
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map((row) => {
+          const read = reading(table, row.cells, flown.mass, flown.altitude)
+          return (
+            <tr
+              key={row.id}
+              className='border-border/40 border-b border-dashed last:border-0'
+            >
+              <td className='py-1.5 pr-3'>{LABELS[row.id]}</td>
+              <td className='px-3 py-1.5 text-right whitespace-nowrap tabular-nums'>
+                {read === 'vertical' ? (
+                  <Trans>Vertical</Trans>
+                ) : read === null ? (
+                  '—'
+                ) : read.light === read.heavy ? (
+                  formatNumber(read.figure)
+                ) : (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span>{formatNumber(read.figure)}</span>
+                    </TooltipTrigger>
+                    <TooltipContent className='tabular-nums'>
+                      {formatNumber(read.light)}-{formatNumber(read.heavy)}
+                    </TooltipContent>
+                  </Tooltip>
+                )}
+              </td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  )
+}
+
+export function ReferenceDialog({
+  flown,
+  onClose,
+}: {
+  flown: Flown
+  onClose: () => void
+}) {
+  return (
+    <ResponsiveDialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+    >
+      <ResponsiveDialogContent
+        className='sm:max-w-lg'
+        aria-describedby={undefined}
+      >
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>{TITLES[flown.aircraft]}</ResponsiveDialogTitle>
+        </ResponsiveDialogHeader>
+        <div className='overflow-x-auto'>
+          <ReferenceTable flown={flown} />
+        </div>
+        <div className='text-muted-foreground space-y-1 text-xs leading-relaxed'>
+          <p>
+            <Trans>
+              Speeds in KCAS. Data derived experimentally in-game. Any
+              differences from the real aircraft reflect simulator flight model
+              errors.
+            </Trans>
+          </p>
+        </div>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
+  )
+}

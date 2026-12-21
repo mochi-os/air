@@ -12,6 +12,7 @@ import * as countermeasures from './countermeasures'
 import { live } from './rwr'
 import { DEGREE } from './earth'
 import * as magnetic from './magnetic'
+import { cover, covered } from './model'
 import { warns } from './proximity'
 
 // The standby attitude reference indicator (NATOPS 2.12.2) carries pitch,
@@ -34,17 +35,18 @@ function faces(): { u: Record<string, Face & Record<string, unknown>>; root: THR
   expect(start, 'pit_faces in engine.ts').toBeGreaterThan(0)
   const rest = source.slice(start + 1), text = rest.slice(0, (/\n(?=\S)/.exec(rest)?.index ?? rest.length) + 1)
   const line = (name: string) => { const m = new RegExp(`\\nconst ${name}=[^\\n]*\\n`).exec(source); expect(m, name).not.toBeNull(); return m![0] }
-  const canvas = /\nfunction face_canvas\(width,height\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
-  expect(canvas, 'face_canvas in engine.ts').not.toBe('')
+  const canvas = ['face_canvas', 'face_texture'].map((name) => lift(name)).join('')
+  expect(canvas, 'face_canvas in engine.ts').toMatch(/function face_canvas\(width,height\)/)
   const drawn: Record<string, unknown[][]> = {}
-  return new Function('THREE', 'cockpit', 'points', 'drawn', `const document={ createElement:()=>({ width:0, height:0, getContext:()=>({}) }) };
-    const u={}, ownship={ group:{ userData:u } }, PIT_NEW_POINTS=points, root=new THREE.Group(), pit_new={ root, windows:[], faces:false };
+  return new Function('THREE', 'cockpit', 'points', 'drawn', 'model_cover', 'model_covered', `const document={ createElement:()=>({ width:0, height:0, getContext:()=>({}) }) }, renderer={ capabilities:{ getMaxAnisotropy:()=>16 } };
+    const u={}, ownship={ group:{ userData:u } }, PIT_NEW_POINTS=points, root=new THREE.Group(), pit_new={ root, windows:[], faces:false, cover:null }, mirror_env=null, mirror_mats=[];
     const part=new THREE.Mesh(new THREE.BoxGeometry()); part.layers.set(1); root.add(part);   // the cockpit's own meshes, on the ownship's layer
     const pit_glass=cockpit.glass, pit_pane=cockpit.pane, pit_disc=cockpit.disc, PIT_WINDOWS=cockpit.WINDOWS, screen_contrast=(m)=>m, ddi_blit=()=>{};
-    let ifei_dirty=false, ufc_dirty=false; const law_index=200, radalt_inhibited=()=>true, brake_accumulator=2900, LAYER_OWN=1;
+    let ifei_dirty=false, ufc_dirty=false; const law_index=200, radalt_inhibited=()=>true, brake_accumulator=2900, LAYER_OWN=1, LAYER_MIRROR=2;
+    ${lift('mirror_drawn')}
     const gauge_material=(tex)=>new THREE.MeshStandardMaterial({ map:tex, name:"gauge" }), record=(name)=>(...a)=>{ (drawn[name]??=[]).push(a); };
     const standby_draw=record("standby"), rwr_draw=record("rwr"), radalt_draw=record("radalt"), brake_draw=record("brake"), cabin_draw=record("cabin"), clock_draw=record("clock"), pit_mirrors=()=>{}, pit_hud=()=>{};
-    ${line('PIT_NEW_DISPLAYS')} ${line('PIT_NEW_WINDOW_SCALE')} ${canvas} ${strip(text)} pit_faces(); return { u, root, drawn };`)(THREE, cockpit, points, drawn)
+    ${line('PIT_NEW_DISPLAYS')} ${line('PIT_NEW_WINDOW_SCALE')} ${canvas} ${strip(text)} pit_faces(); return { u, root, drawn };`)(THREE, cockpit, points, drawn, cover, covered)
 }
 // The cockpit's controls tied to the game (#308): pit_wiring() gives each joint the game has a state or an action
 // for its wire, worked by a click (pit_new_click) or the wheel (pit_new_wheel). They are lifted together, from
@@ -89,7 +91,9 @@ function seated(face: Face, dial: string, root: THREE.Group): void {
   face.mesh.position.toArray().forEach((v, k) => expect(v, dial).toBeCloseTo(at.position.getComponent(k), 9))
   expect(face.mesh.quaternion.angleTo(at.quaternion), dial).toBeLessThan(1e-6)
   expect((face.mesh.geometry as THREE.CircleGeometry).parameters.radius, dial).toBe(points.cockpit.dials[dial].radius)
-  expect(face.mesh.layers.mask, dial).toBe(1 << 1)
+  expect(face.mesh.layers.mask, dial).toBe((1 << 1) | (1 << 2)) // the cockpit pass's, and the mirrors' (an opaque face)
+  const glass = face.mesh.children.filter((c) => c.name === `dial_${dial}_cover`) as THREE.Mesh[]
+  expect(glass.map((c) => [c.geometry === face.mesh.geometry, (c.material as THREE.Material).userData.glass, c.layers.mask]), dial).toEqual([[true, true, face.mesh.layers.mask]]) // under the cockpit's glass (model.ts cover)
 }
 
 describe('the standby attitude indicator', () => {

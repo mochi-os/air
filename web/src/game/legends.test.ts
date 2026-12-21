@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import type { Legend } from './cockpit'
-import { LIFT, STROKE, glyph, lay, legends, span, strokes } from './legends'
+import { LIFT, STROKE, glyph, lay, legends, segments, span, strokes } from './legends'
 
 describe('strokes', () => {
   it("lays a legend's characters side by side about its middle, capitals one high, the traced face's strokes", () => {
@@ -85,6 +85,31 @@ describe('lay', () => {
       const [a, b, c] = [p(laid.indices[t]), p(laid.indices[t + 1]), p(laid.indices[t + 2])]
       expect(new THREE.Vector3().crossVectors(b.clone().sub(a), c.clone().sub(a)).x).toBeLessThan(0)
     }
+  })
+
+  it("lays a mark's polylines in place of text: each segment a quad in its stroke about the legend's middle", () => {
+    // a ring of 48 sides, 2.5 heights of 4 mm about the legend's middle, and a line across it
+    const ring = Array.from({ length: 49 }, (_, k) => [2.5 * Math.cos((2 * Math.PI * k) / 48), 2.5 * Math.sin((2 * Math.PI * k) / 48)])
+    const mark = { ...legend(''), at: [0, 0.01, 0.02], strokes: [ring, [[-1, 0], [1, 0]]] }
+    expect(segments(mark.strokes)).toHaveLength(49)
+    const laid = lay([mark], () => new THREE.Vector3(), () => 0)
+    expect(laid.indices).toHaveLength(6 * 49)
+    // each of the ring's quads' middles on the circle, every way round it
+    const bearings: number[] = []
+    for (let q = 0; q < 48; q++) {
+      let y = 0, z = 0
+      for (let k = 0; k < 4; k++) { y += laid.positions[3 * (4 * q + k) + 1] / 4; z += laid.positions[3 * (4 * q + k) + 2] / 4 }
+      expect(Math.hypot(y - 0.01, z - 0.02)).toBeCloseTo(0.01 * Math.cos(Math.PI / 48), 5)
+      bearings.push(Math.atan2(y - 0.01, z - 0.02))
+    }
+    expect(Math.max(...bearings) - Math.min(...bearings)).toBeGreaterThan(2 * Math.PI * (1 - 2 / 48))
+    // a stroke wide: the band's reach in from the circle
+    const radii: number[] = []
+    for (let i = 0; i < 4 * 48 * 3; i += 3) radii.push(Math.hypot(laid.positions[i + 1] - 0.01, laid.positions[i + 2] - 0.02))
+    expect(Math.min(...radii)).toBeCloseTo(0.01 * Math.cos(Math.PI / 48) - (STROKE * 0.004) / 2, 4)
+    // the line across it: from 4 mm one side of the middle to 4 mm the other, along the legend's right (z)
+    const line = laid.positions.slice(4 * 48 * 3), zs = Array.from({ length: 4 }, (_, k) => line[3 * k + 2])
+    expect(Math.max(...zs) - Math.min(...zs)).toBeCloseTo(0.008 + STROKE * 0.004, 6)
   })
 
   it("rides its legend's joint: every vertex weighted wholly to its bone", () => {

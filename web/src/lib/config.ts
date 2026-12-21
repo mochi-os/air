@@ -13,6 +13,158 @@ export interface StickBindings {
   buttons: Record<string, string>
 }
 
+// A button binding names a button by its raw index, "15", or its HOLD, "15:hold"
+// (#322); a value may list several, comma-separated. A plain index is the
+// button's press while no hold is bound to it, and its click once one is: the
+// button then waits, working its click on a release inside HOLD and its hold
+// the moment HOLD passes (engine.ts pad_press). A level (LEVELS) reads its
+// button as it stands, so it takes no hold, and a button a hold is bound to
+// carries none.
+export const HOLD = 450 // ms
+// The VelocityOne's thumbwheel click chatters for 10 ms on the press and sends
+// a phantom press of 4-22 ms from 2 ms after the release (#318): a release
+// inside CHATTER of the press it ends, and a press inside PHANTOM of the
+// release before it, are its contacts bouncing (engine.ts pad_sample, and
+// detector below).
+export const CHATTER = 15 // ms
+export const PHANTOM = 30 // ms
+export const LEVELS = new Set([
+  'fire',
+  'release',
+  'brake.wheel',
+  'pitch.up',
+  'pitch.down',
+  'roll.left',
+  'roll.right',
+  'yaw.left',
+  'yaw.right',
+  'throttle.up',
+  'throttle.down',
+  'trim.up',
+  'trim.down',
+  'trim.left',
+  'trim.right',
+  'override',
+  'tdc.up',
+  'tdc.down',
+  'tdc.left',
+  'tdc.right',
+  'heading.left',
+  'heading.right',
+  'course.left',
+  'course.right',
+  'lights.test',
+  'jettison.emergency',
+  'look.up',
+  'look.down',
+  'look.left',
+  'look.right',
+  'zoom.in', // a notch on the press, scanned apart from the loop (engine.ts scan_zoom)
+  'zoom.out',
+])
+
+// slot reads one part of a button binding: its index, NaN for none, and
+// whether it names the hold.
+export function slot(part: string): { index: number; hold: boolean } {
+  const text = String(part ?? '').trim()
+  const hold = text.endsWith(':hold')
+  const index = hold ? text.slice(0, -5) : text
+  return { index: index === '' ? NaN : Number(index), hold }
+}
+
+// caught is the binding Detect gives an action for a press of a button held
+// for so many ms: its hold once held past HOLD, where the action can take
+// one, else its click.
+export function caught(action: string, index: number, held: number): string {
+  return held >= HOLD && !LEVELS.has(action) ? `${index}:hold` : String(index)
+}
+
+// detector reads a stick for Detect, fed its buttons as they stand every few
+// ms: the first button down that was up when Detect began, and how long it is
+// held, give the binding caught names, the click on a release inside HOLD and
+// the hold the moment HOLD passes; undefined until then. Both edges are timed
+// as read, so a coarse poll moves the click and hold boundary by its period. A
+// release read inside CHATTER of the press is the press chattering, so it is
+// judged again at the next read; a button down when Detect began counts once
+// it has read up for PHANTOM, past its release's bounce.
+export function detector(
+  action: string,
+  baseline: readonly boolean[]
+): (now: number, buttons: readonly boolean[]) => string | undefined {
+  const held = [...baseline]
+  const up: (number | undefined)[] = []
+  let index = -1
+  let at = 0
+  return (now, buttons) => {
+    if (index < 0) {
+      held.forEach((down, k) => {
+        if (!down) return
+        if (buttons[k]) up[k] = undefined
+        else if (now - (up[k] ??= now) >= PHANTOM) held[k] = false
+      })
+      const found = buttons.findIndex((down, k) => down && !held[k])
+      if (found < 0) return undefined
+      if (LEVELS.has(action)) return caught(action, found, 0) // a level takes no hold: bound on the press
+      index = found
+      at = now
+      return undefined
+    }
+    if (!buttons[index]) return now - at < CHATTER ? undefined : caught(action, index, now - at)
+    if (now - at >= HOLD) return caught(action, index, HOLD)
+    return undefined
+  }
+}
+
+// PARTNERS pairs the controls a default puts on one stick button on purpose:
+// the trigger brakes the wheels on the ground, and the thumbwheel works the
+// antenna under an air-to-air master and pitch trim otherwise (engine.ts
+// pad_press). A binding leaves its partner on the button they share.
+export const PARTNERS: readonly (readonly [string, string])[] = [
+  ['fire', 'brake.wheel'],
+  ['trim.up', 'antenna.up'],
+  ['trim.up', 'antenna.down'],
+  ['trim.down', 'antenna.up'],
+  ['trim.down', 'antenna.down'],
+]
+
+// assign binds a button to an action in a stick's button map, taking that
+// button from every other action holding it but the action's partner. A
+// button's click and its hold are two bindings. A hold takes its button from
+// the levels on it, and a level takes a button from the holds on it; a level
+// given a hold takes the button's press.
+export function assign(
+  buttons: Record<string, string>,
+  action: string,
+  value: string
+): Record<string, string> {
+  const level = LEVELS.has(action)
+  const parts = value
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part !== '')
+    .map((part) => (level ? String(slot(part).index) : part))
+  const next = { ...buttons, [action]: parts.join(',') }
+  const held = new Set(parts.filter((part) => slot(part).hold).map((part) => slot(part).index))
+  const read = new Set(level ? parts.map((part) => slot(part).index) : [])
+  for (const other of Object.keys(next)) {
+    if (other === action || !next[other]) continue
+    const partner = PARTNERS.some(
+      ([one, two]) =>
+        (one === action && two === other) || (two === action && one === other)
+    )
+    next[other] = next[other]
+      .split(',')
+      .filter((part) => {
+        const { index, hold } = slot(part)
+        if (!partner && parts.includes(part.trim())) return false
+        if (LEVELS.has(other) && held.has(index)) return false
+        return !(hold && read.has(index))
+      })
+      .join(',')
+  }
+  return next
+}
+
 // One station's loadout: the fixture choice and one store id per fixture
 // point. The full shape lives in game/stores.ts (normalize, presets, firing
 // order); the config only persists it.
@@ -48,11 +200,11 @@ export const PROFILES: StickProfile[] = [
     // Measured on the hardware. Buttons 8-11 are the END-OF-TRAVEL detents on
     // the throttle and speedbrake levers and carry nothing deliberately: they
     // duplicate what the axes already say, and an action bound to one fires on
-    // every pull to idle. Button 14 and everything past the base diamond are
-    // empty slots the device reports, not bindings waiting to be found. The
-    // thumbwheel reaches the Gamepad API only in its DIGITAL mode (12 forward,
-    // 13 back, set on the stick's OLED); in its default mouse mode it arrives
-    // as DOM wheel events and pitch trim is unavailable on the stick.
+    // every pull to idle. Everything past the base diamond is empty slots the
+    // device reports, not bindings waiting to be found. The thumbwheel reaches
+    // the Gamepad API only in its DIGITAL mode (12 forward, 13 back, 14 its
+    // click, set on the stick's OLED); in its default mouse mode it arrives as
+    // DOM wheel events and pitch trim is unavailable on the stick.
     name: 'Turtle Beach VelocityOne Flightstick',
     match: (id) => /velocityone|10f5/i.test(id),
     raw: true,
@@ -72,26 +224,38 @@ export const PROFILES: StickProfile[] = [
       tdc: '',
       antenna: '',
     }, // look = the smooth-hat ministick (axes 3/4, spring-centred); weapon = the castle POV pair (8/9). zoom: the thumbwheel is a SCROLL WHEEL on the stick's mouse interface — DOM wheel events, not a gamepad axis
-    // Buttons 2 and 3 as the user flies them (2026-09-10): 2 is the G-limit
-    // override and 3 looks at the target - the padlock is a reflex in a merge,
-    // the view cycle is not, so the cycle keeps no stick binding and stays on
-    // the keyboard.
+    // Named by the stick's labels, each the raw index + 1 (#328): 1 the
+    // G-limit override, 2 approach power, 3 chaff and 4 the countermeasures
+    // programme. 16 looks at the target on a click - the padlock is a reflex
+    // in a merge - and acquires on a hold; 17 steps RWS/TWS on a click and
+    // undesignates on a hold; the thumbwheel's click, 15, steps the bars
+    // (#318) and its hold opens the radio menu, where the wheel's roll moves
+    // the selection and a click sends (#323). The wheel's roll trims in NAV
+    // and steps the antenna under an air-to-air master, forward down for both
+    // (PARTNERS). The view cycle keeps no stick binding and stays on the
+    // keyboard.
     buttons: {
       fire: '17',
       'brake.wheel': '17',
-      acquire: '15',
-      'radar.undesignate': '16',
-      flares: '0',
+      override: '0',
+      atc: '1',
+      chaff: '2',
+      flares: '3',
+      'look.target': '15',
+      acquire: '15:hold',
+      'radar.mode': '16',
+      'radar.undesignate': '16:hold',
+      'radar.bars': '14',
+      radio: '14:hold',
       gear: '7',
       hook: '6',
-      atc: '1',
-      override: '2',
-      'look.target': '3',
       'flaps.extend': '4',
       'flaps.retract': '5',
       'view.reset': '18',
       'trim.down': '12',
       'trim.up': '13',
+      'antenna.down': '12',
+      'antenna.up': '13',
       // The base's front-centre diamond: displayed 20-23 in the Joystick tab,
       // stored 0-based as 19-22. Base buttons cannot be reached in a turn, so
       // they carry the deliberate actions.
@@ -137,14 +301,18 @@ export const PROFILES: StickProfile[] = [
       'flaps.extend': '15',
       'flaps.retract': '14',
       view: '10',
-      'look.target': '11',
+      'look.target': '11', // the right stick pressed; held, it acquires (#333)
+      acquire: '11:hold',
+      'radar.undesignate': '8', // back
       'view.reset': '9',
     },
   },
   {
     // Everything else: the HID convention every stick follows — X roll, Y pitch,
     // twist yaw, and the trigger on button 0. Enough to fly and shoot on an
-    // unknown stick; the rest is hand-bound in the Joystick tab.
+    // unknown stick, with the radar's acquire and undesignate on the next two
+    // buttons, the thumb's under the convention (#333); the rest is hand-bound
+    // in the Joystick tab.
     name: 'Generic joystick',
     match: () => true,
     axes: {
@@ -160,7 +328,7 @@ export const PROFILES: StickProfile[] = [
       tdc: '',
       antenna: '',
     },
-    buttons: { fire: '0' },
+    buttons: { fire: '0', acquire: '1', 'radar.undesignate': '2' },
   },
 ]
 
@@ -224,7 +392,7 @@ export function reaches(value: string, count: number, pair = false): boolean {
   const text = String(value ?? '').trim()
   if (text === '') return true
   return text.split(',').every((part) => {
-    const one = part.trim()
+    const one = part.trim().replace(/:hold$/, '') // a button's hold is on the button
     const wheel = one.endsWith('+')
     const index = Math.abs(wheel ? parseInt(one, 10) : Number(one))
     if (!Number.isFinite(index)) return true
@@ -245,16 +413,18 @@ export const record = (value: unknown): value is Record<string, unknown> =>
 
 // BINDING is the form the engine reads a stick binding in: comma-separated
 // indices, each with an optional "-" (the reversed axis sense) and an optional
-// trailing "+" (the half-axis pair wheel). '' is unbound.
+// trailing "+" (the half-axis pair wheel). '' is unbound. A button's binding
+// is BUTTON's: indices, each with an optional ":hold" (#322).
 const BINDING = /^-?\d+\+?(,-?\d+\+?)*$/
+const BUTTON = /^\d+(:hold)?(,\d+(:hold)?)*$/
 
 // bindings keeps the entries of a binding map the Joystick tab and the engine
 // can read, each as text: a whole number becomes its string, the way a
 // hand-written profile says "pitch": 1, and anything else is dropped. The tab
 // works on every value as a string, so one number or null among them threw on
 // every render of it - on any device signed in to the account, with the tab's
-// own Reset out of reach behind the throw.
-export function bindings(map: unknown): Record<string, string> {
+// own Reset out of reach behind the throw. A button map passes buttons.
+export function bindings(map: unknown, buttons = false): Record<string, string> {
   const kept: Record<string, string> = {}
   if (!record(map)) return kept
   for (const [action, value] of Object.entries(map)) {
@@ -264,7 +434,7 @@ export function bindings(map: unknown): Record<string, string> {
         : typeof value === 'string'
           ? value.replace(/\s+/g, '')
           : null
-    if (text !== null && (text === '' || BINDING.test(text)))
+    if (text !== null && (text === '' || (buttons ? BUTTON : BINDING).test(text)))
       kept[action] = text
   }
   return kept
@@ -283,7 +453,7 @@ export function profileBindings(
   if (!record(parsed) || parsed.air !== 'joystick') return null
   if (!record(parsed.axes) || !record(parsed.buttons)) return null
   const axes = bindings(parsed.axes)
-  const buttons = carried(bindings(parsed.buttons)) // a profile exported before a control retired
+  const buttons = carried(bindings(parsed.buttons, true)) // a profile exported before a control retired
   const declared =
     Object.keys(parsed.axes).length + Object.keys(parsed.buttons).length
   const kept = Object.keys(axes).length + Object.keys(buttons).length
@@ -306,13 +476,16 @@ export const SHARED: readonly (readonly [string, string])[] = [
 
 // rebind puts a chord on an action in the keyboard overrides, taking it from
 // every other control that holds it but the action's SHARED partner: two
-// controls on one chord is otherwise worse than one unbound. It answers the
-// new overrides and the controls the chord was taken from, every one of them,
-// so the Keys tab can say which are now unbound.
+// controls on one chord is otherwise worse than one unbound. typed is the
+// character the key typed, unmodified but by Shift: a control bound to that
+// character (the radio's backslash) is held by the same key. It answers the new
+// overrides and the controls the chord was taken from, every one of them, so
+// the Keys tab can say which are now unbound.
 export function rebind(
   keys: Record<string, string>,
   action: string,
-  chord: string
+  chord: string,
+  typed?: string
 ): { keys: Record<string, string>; taken: string[] } {
   const current = (id: string) => keys[id] ?? KEY_DEFAULTS[id]
   const partner = (id: string) =>
@@ -323,7 +496,11 @@ export function rebind(
   const next = { ...keys }
   const taken: string[] = []
   for (const other of Object.keys(KEY_DEFAULTS))
-    if (other !== action && !partner(other) && current(other) === chord) {
+    if (
+      other !== action &&
+      !partner(other) &&
+      (current(other) === chord || (current(other).length === 1 && current(other) === typed))
+    ) {
       next[other] = 'None'
       taken.push(other)
     }
@@ -340,22 +517,41 @@ const SUCCEEDED: Record<string, string> = {
   repeater: 'view.hud',
 }
 
+// WITHDRAWN names the controls retired with no successor: the weapon view's
+// camera place, the view having one camera (#315).
+const WITHDRAWN = ['option.weapon']
+
 // settle brings saved keyboard overrides up to the present controls: a retired
 // control's chord goes to its successor where the successor has none of its
-// own (the repeater's is dropped: the HUD view keeps its own key), and a
-// default a later release put on a chord the player already holds for another
-// control is left unbound, as rebind would have left it. Without it a layout
-// saved before the change fired two controls on one key.
+// own (the repeater's is dropped: the HUD view keeps its own key, and a
+// withdrawn control's goes with it), and a default a later release put on a
+// chord the player already holds for another control is left unbound, as
+// rebind would have left it. Without it a layout saved before the change fired
+// two controls on one key.
 export function settle(keys: Record<string, string>): Record<string, string> {
   const next = { ...keys }
   const padlock = next['view.padlock']
-  if (padlock !== undefined && next['view.weapon'] === undefined)
-    next['view.weapon'] = padlock
-  for (const retired of Object.keys(SUCCEEDED)) delete next[retired]
+  if (padlock !== undefined && padlock !== 'None' && next['view.weapon'] === undefined)
+    next['view.weapon'] = padlock // a padlock key the player cleared is not carried: the weapon view is a new control, and keeps its own default
+  const dropped = new Set<string>()
+  for (const retired of Object.keys(SUCCEEDED)) {
+    const chord = next[retired]
+    if (chord !== undefined && chord !== 'None' && next[SUCCEEDED[retired]] !== chord) dropped.add(chord)
+    delete next[retired]
+  }
+  for (const retired of WITHDRAWN) {
+    const chord = next[retired]
+    if (chord !== undefined && chord !== 'None') dropped.add(chord)
+    delete next[retired]
+  }
   const held = new Map<string, string[]>()
   for (const [id, chord] of Object.entries(next))
     if (chord !== 'None' && Object.prototype.hasOwnProperty.call(KEY_DEFAULTS, id))
       held.set(chord, [...(held.get(chord) ?? []), id])
+  // A control rebind left unbound when a retired one took its default key gets
+  // the key back, now that nothing holds it.
+  for (const id of Object.keys(KEY_DEFAULTS))
+    if (next[id] === 'None' && dropped.has(KEY_DEFAULTS[id]) && !held.has(KEY_DEFAULTS[id])) delete next[id]
   for (const id of Object.keys(KEY_DEFAULTS)) {
     if (next[id] !== undefined) continue
     const holders = held.get(KEY_DEFAULTS[id]) ?? []
@@ -374,7 +570,8 @@ export function settle(keys: Record<string, string>): Record<string, string> {
 }
 
 // carried moves a button bound to a retired control onto its successor, unless
-// the successor has buttons of its own.
+// the successor has buttons of its own, and drops one bound to a withdrawn
+// control.
 function carried(buttons: Record<string, string>): Record<string, string> {
   const next = { ...buttons }
   for (const [retired, successor] of Object.entries(SUCCEEDED)) {
@@ -382,6 +579,7 @@ function carried(buttons: Record<string, string>): Record<string, string> {
     if (next[successor] === undefined) next[successor] = next[retired]
     delete next[retired]
   }
+  for (const retired of WITHDRAWN) delete next[retired]
   return next
 }
 
@@ -404,14 +602,12 @@ export interface MissionConfig {
   chaff?: number | null // the dispenser's chaff bundles of its 60 cartridges, the rest flares (#233), as the pilot set them on the loadout's slider; null or none for the fight's own split, which a preset leaves it to (#221). A preset stores null, not undefined: a save sends JSON, which drops an undefined key, and config/save keeps the stored number it never hears replaced
   record: boolean // record flights for replay download
   sharing?: boolean // whether the developers may read this player's flight recordings: unset reads as allowed, and only false leaves the player out (claude/scripts/recordings.py reads it the same way)
-  hints: boolean // in-flight coaching (#70/#91). Consumers all test `!== false`, so the effective default has always been ON
   bandit: 'novice' | 'intermediate' | 'expert' | 'superhuman'
   aircraft: 'fa18c' // one shipping aircraft today; the field + catalogue stay so a second type re-adds cleanly (client AIRCRAFT_MODELS, world aircraft.Get, and the menu picker)
   joystick: string // menu-selected stick id ('' = first connected)
   sticks: Record<string, StickBindings> // per-device axis/button maps, keyed by pad id
   keys: Record<string, string> // keyboard remaps: action -> key code (defaults live in the engine's KEYS table)
   start: 'air' | 'runway' | 'apron' | 'final' | 'carrier' | 'deck' | 'groove' | 'case1' | 'case2' | 'case3' | 'landing' // landing = legacy saved value, read as case2 (#205); apron and deck the parked starts, final and groove the approaches (#133)
-  demonstration: boolean // a Case I start flown by the scripted pilot while the player watches (engine demonstration.ts); inert for every other start
   cold: boolean // a parked start cold and dark rather than ready (#133); inert for every other start
   end: '06' | '24' // the runway end a runway start or final uses (#133), 06 into the trades
   servers: string // recently joined world servers, newline-separated, most recent first (#77) — the config's index signature is scalar-or-record, and a bare array does not fit it
@@ -437,6 +633,8 @@ export interface MissionConfig {
   cheats: Record<string, boolean> // invulnerable (humans only), ammunition, fuel — mission cheats; a multiplayer match takes its own set from the creator
   rules: Record<string, unknown> // the creator's persisted match rules (#17/#32): the weapons class and spacing, with missiles derived for old servers
   duel: 'merge' | 'bvr' // the joust's start (#32): today's merge, or head-on across the derived BVR separation, weapons free
+  loadouts: Partial<Record<Start, Kept>> // the loadout each start was last armed with (#293); stores, fuel and chaff above are the one in hand
+  armed?: Start // the start stores, fuel and chaff belong to; unset on a save from before #293, whose loadout is its task's
   [key: string]:
     | string
     | number
@@ -451,12 +649,62 @@ export interface MissionConfig {
     | undefined // sharing, which is unset until the player changes it
 }
 
+// The starts a loadout is remembered for (#293): free flight, the dogfight joust
+// and the BVR joust, single player's and a match's alike, each keeping the
+// stores, fuel and dispenser split the pilot last armed it with.
+export type Start = 'free' | 'merge' | 'bvr'
+interface Kept {
+  stores: Record<string, StationSlot>
+  fuel: number
+  chaff: number | null
+}
+// FRESH is the preset a start takes before the pilot has armed it.
+export const FRESH: Record<Start, 'gun' | 'fox2' | 'fox3'> = { free: 'gun', merge: 'fox2', bvr: 'fox3' }
+
+// start_of is the start single player's setup is armed for.
+export function start_of(config: Pick<MissionConfig, 'task' | 'duel'>): Start {
+  return config.task !== 'joust' ? 'free' : config.duel === 'bvr' ? 'bvr' : 'merge'
+}
+
+// fight_of is a match's: a BVR joust's, else the dogfight's.
+export function fight_of(fight: { mode: string; parameters: Record<string, unknown> }): Start {
+  const { mode, parameters } = fight
+  return (mode === 'joust' && parameters.start === 'bvr') || (mode === 'teams' && parameters.spaced === true) ? 'bvr' : 'merge' // as the engine's joust_duel: anchored teams start beyond visual range
+}
+
+// arm puts the loadout remembered for start in hand - the config's own stores,
+// fuel and split, which the engine and a join read - keeping the one they held
+// for the start they were armed for. A start never armed takes its preset.
+export function arm(config: MissionConfig, start: Start): MissionConfig {
+  const from = config.armed ?? start_of(config)
+  if (from === start) return config.armed === start ? config : { ...config, armed: start }
+  const loadouts = { ...config.loadouts, [from]: { stores: config.stores, fuel: config.fuel, chaff: config.chaff ?? null } }
+  const kept = loadouts[start] ?? { stores: PRESETS[FRESH[start]], fuel: FUEL[FRESH[start]], chaff: null }
+  return { ...config, loadouts, armed: start, stores: structuredClone(kept.stores), fuel: kept.fuel, chaff: kept.chaff }
+}
+
+// rearm is the edit a loadout editor opened for start makes: that start's
+// loadout put in hand (arm), or null with nothing to write. It arms only once
+// config/load has answered (settled): before that config is the cache or the
+// defaults, and an arm is an edit, which the load lays over the saved config,
+// kept loadouts and all.
+export function rearm(config: MissionConfig, settled: boolean, start: Start): MissionConfig | null {
+  return settled && config.armed !== start ? arm(config, start) : null
+}
+
+// answered is the config once a flight starts with the recordings question
+// (sharing) shown: flying answers it as its switch showed it, allowed. An
+// answer the player has given stands, and the config comes back as it was.
+export function answered(config: MissionConfig): MissionConfig {
+  return config.sharing === undefined ? { ...config, sharing: true } : config
+}
+
 // seedStart applies a start choice with everything it defines: the recovery
 // cases seed their weather and every start seeds matching fuel (NATOPS 4.1.7:
 // full internal exceeds the 33,000 lb carrier landing limit). A launch start
-// seeds the fuel of the stores preset the jet is loaded with, as its button
-// does, and full internal for a fit of the player's own. Seeded values stay
-// overridable; re-picking re-seeds.
+// seeds the fuel of the preset the stores in hand match (FUEL, as arm gives a
+// start never armed), and full internal (10,800 lb) for any other fit. Seeded
+// values stay overridable; re-picking re-seeds.
 export function seedStart(
   config: MissionConfig,
   start: MissionConfig['start']
@@ -488,10 +736,10 @@ export function seedStart(
 // DEFAULT_CONFIG, not of the UI: a field listed here with no default has
 // nothing to reset TO, and assigning undefined is worse than doing nothing --
 // JSON.stringify drops the key, config/save upserts only what arrives, and the
-// stored row keeps its old value while the switch shows the opposite. `hints`
-// shipped that way (#116). config.test.ts pins the invariant.
+// stored row keeps its old value while the switch shows the opposite (#116).
+// config.test.ts pins the invariant.
 export const TAB_FIELDS: Record<string, string[]> = {
-  general: ['callsign', 'record', 'hints'],
+  general: ['callsign', 'record'],
   controls: ['joystick', 'sticks'],
   keys: ['keys'],
   sound: ['sound', 'volume'],
@@ -509,17 +757,15 @@ export const TAB_FIELDS: Record<string, string[]> = {
 }
 
 export const DEFAULT_CONFIG: MissionConfig = {
-  task: 'free', // a first-time player starts in free flight, in the air; a returning player's saved task and start stand
+  task: 'free', // a first-time player starts in free flight, on the carrier's catapult 2; a returning player's saved task and start stand
   bandit: 'expert',
-  fuel: FUEL.fox2, // the load of the Fox 2 preset the default stores carry
+  fuel: FUEL.gun, // the load of the gun-only preset free flight starts on (#293)
   record: true, // flight recorder (#212): always running, saved from the log
-  hints: true, // ON, matching the `!== false` idiom every consumer already used while this key was undeclared (#116)
   aircraft: 'fa18c',
   joystick: '',
   sticks: {},
   keys: {},
-  start: 'air',
-  demonstration: false,
+  start: 'carrier',
   cold: false,
   end: '06',
   servers: '',
@@ -538,7 +784,9 @@ export const DEFAULT_CONFIG: MissionConfig = {
   afterburner: true,
   tracers: true,
   effects_quality: 2,
-  stores: PRESETS.fox2, // new players fly the Fox 2 preset — six heaters, the armed bot standard's round count (#17, decided 2026-08-05)
+  stores: PRESETS.gun, // new players start in free flight, on its preset (#293): the dogfight's is Fox 2 and the BVR start's Fox 3 (FRESH)
+  loadouts: {},
+  armed: 'free',
   sound: true,
   volume: {
     master: 80,

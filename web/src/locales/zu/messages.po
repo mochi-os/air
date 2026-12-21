@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Sicela uhlole uxhumano lwakho lwe-inthanethi bese uzama futhi."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(kuhleliwe)"
@@ -134,6 +139,10 @@ msgstr "{0} bekuku-{1}, okumanje aziboshelwe."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} bekuku-{1}, okumanje akuboshelwe."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# i-axis} other {# ama-axis}}"
@@ -176,6 +185,14 @@ msgstr "{key} ukuvala"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} ubhubhise {victim}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "{victim} uwile"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> ukuhlehla"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> ukusondela"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> ukuthambekisa"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Hudula</0> noma <1>{orbit}</1> ukuzungeza"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} ubhujiswe yisikhali sakhe"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "UCINGO 1"
+msgid "1 wire"
+msgstr "ucingo 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% ephansi"
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: i-gear, ama-flaps agcwele, i-hook, on-speed 8.1° AOA ngaphambi kwe-6 NM, ukuqondisa kokugcina {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "Amahora angu-12"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 knots: phakamisa impumulo iye ku-8°"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "UCINGO 2"
+msgid "2 wire"
+msgstr "ucingo 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "Amahora angu-24"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "UCINGO 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "ucingo 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 amamayela: khuphuka ulandela inkambo"
+msgid "¾ mile, call the ball"
+msgstr "¾ yemayela, memezela ibhola"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Iyashesha kancane"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Phezulu kancane"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Phansi kancane"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Iyanensa kancane"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Ukuqopha sekuqhubeka kakade."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Ulingene nezinombolo, 600': thambeka 27-30°, qala ukwehla nge-200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "I-afterburner"
 msgid "AI"
 msgstr "I-AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Emoyeni kuya emhlabathini"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Imodeli yendiza <0>“F/A-18C Hornet”</0> eyenziwe ngu-<1>CreadorDeMu</1> (Sketchfab), inikezwe ilayisensi ngaphansi kwe-<2>CC BY 4.0</2>. Kushintshiwe: kwaqondiswa kabusha futhi kwashintshwa usayizi, kwasuswa idatha yethekhisha engasetshenzisiwe, imithwalo yangaphandle yahlukaniswa yafakwa efayeleni elihlukile, kanti imeshi eyodwa yesembozo yenziwa yaba umfanekiso wesibuko."
@@ -486,17 +496,17 @@ msgstr "Noma ubani ongenile"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Konke okubhalisele lo mfudlana kuzoyeka ukukuthola. Ungakopisha i-URL entsha ngemva kwalokho."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Inkinobho yokusondela {button}, isilinganiso sokuphakama {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Amandla okusondela (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Ukusondela, ngesivinini esifanele (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, i-throttle yangakwesokudla iye ku-IDLE ku-15% N2"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "ukungalingani"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Olwandle"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Ngemuva komkhumbi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Ekuqaleni"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "Buyela emuva imizuzwana engu-5"
 msgid "Back to home"
 msgstr "Buyela ekhaya"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Ukubiza i-ball: phendula, landela i-ball uze uthinte phansi"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Isitha"
@@ -619,38 +635,22 @@ msgstr "Ibhena ibuyekeziwe"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "NGASOHLANGOTHINI"
+msgid "beam"
+msgstr "ngasohlangothini"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "NGAPHANSI KWAMA-250 — IGIYA NAMAPHIKO"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "Ngaphansi kwe-250 knots: i-gear, ama-flaps agcwele, i-hook, yehla uye ku-600', nciphisa isivinini uze ufike ku-on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "Ngaphansi kwe-250 knots: i-gear, ama-flaps agcwele; yehla uye ku-600', nciphisa isivinini uze ufike ku-on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "Ngaphansi kwe-5000': gcina i-FPM ingaphansi kokuphakama"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Ukukhuphuka okungcono kakhulu (Vy, 100% umfutho)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Ukukhuphuka okungcono kakhulu (Vy, i-afterburner)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Ukuntweza okungcono kakhulu (izinjini zicimile)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Isivinini esingcono sokujika okuqhubekayo"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Luhlaza okwesibhakabhaka"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "OLUHLAZA {score}"
+msgid "Blue {score}"
+msgstr "Oluhlaza {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Izinga lokwehla emkhunjini"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Indawo yesitha"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "BOLTER"
+msgid "Bolter"
+msgstr "Bolter"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Bolter: amandla agcwele, amabhuleki omoya angene, i-hook yehle, khuphuka uye ku-1200', phendukela ku-downwind, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Bolter: amandla agcwele, amabhuleki omoya angene, i-hook yehle, khuphuka uye ku-600', phendukela ku-downwind, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Amabhomu"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Amabhothi"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "amabhuleki"
+msgid "Break left"
+msgstr "Jika kwesobunxele"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "JIKA KWESOBUNXELE"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "JIKA KWESOKUDLA"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "PHENDUKA UMA USULUNGILE"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Break: phenduka ungehli, i-throttle phansi, amabhuleki omoya aphume, donsa i-1 g kuwo wonke ama-100 knots"
+msgid "Break right"
+msgstr "Jika kwesokudla"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Izaziso zebhrawuza"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Inkinobho {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Inkinobho {i} ebanjiwe"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Khiya / khulula"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Iseva yekhalenda"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "MEMEZELA IBHOLA"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "ISEMBOZO"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "ISEMBOZO SIKHIYIWE"
+msgid "Canopy locked"
+msgstr "Isembozo sikhiyiwe"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Isimo I (imini)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: ndiza ulandela umzila womkhumbi, {heading}, 800', 350 knots"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Isimo I, BRC {brc}, isilinganiso sokuphakama {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Isimo II (isimo sezulu)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: ku-final, {heading}, 1200', i-gear, ama-flaps ehlile, on-speed 8.1° AOA, 140 knots"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Isimo II, BRC {brc}, isilinganiso sokuphakama {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Isimo III (ubusuku)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: marshal 6000', 250 knots, ukuqondisa kokugcina {heading}, qala kuziro"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Ukwehla kwesimo III, ukusondela kwe-CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Isenzeko esishintshiwe"
 msgid "Chase view"
 msgstr "Umbono wokujaha"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Umbono wokujaha:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "ingxoxo"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Ukukopela"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Ibhokisi lokumaka"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Ngiyazibika, amafutha {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Akunamafu"
 msgid "Clear search"
 msgstr "Sula usesho"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "Phenduka ukuvula indlela {side}, bese uhambisana ne-{heading} ku-500', 300 knots uze ufike kumamayela ayi-7"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Ukukhuphuka: inkambo ye-runway {heading}, 350 knots"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Izinketho zombono wekhokhophithi"
 msgid "Cold and dark"
 msgstr "Icishwe ngokuphelele"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Ukuqala kubanda: i-switch ye-BATT ku-ON, bese i-switch ye-APU ku-ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Goqa ibha eseceleni"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "UKUSHAYISANA"
+msgid "Collided"
+msgstr "Ukushayisana"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "UKUSHAYISANA NO-{callsign}"
+msgid "Collided with {callsign}"
+msgstr "Ukushayisana no-{callsign}"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "UKUSHAYISANA NENSALELA YENDIZA"
+msgid "Collided with a wreck"
+msgstr "Ukushayisana nensalela yendiza"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Ipaleti yemiyalo"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "NGIYAQALA"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Ukuqala: ungena nge-{heading}, 250 knots, 4000 FPM wehla uye ku-platform ye-5000'"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Ngiyaqala, {altimeter}, amafutha {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Iyaxhuma…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "UXHUMANO LUHLULEKILE"
+msgid "Connection failed"
+msgstr "Uxhumano luhlulekile"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Kukopishelwe ku-clipboard"
 msgid "Copy"
 msgstr "Kopisha"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Isivinini sekhona (ukujika okusheshayo okungcono)"
 
@@ -1273,6 +1242,14 @@ msgstr "Akukwazekanga ukulondoloza irekhodi"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Akukwazekanga ukuthumela umlayezo"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Akukwazekanga ukulanda indiza: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Akukwazekanga ukulanda umkhumbi othwala izindiza: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Setha indlela kwesokudla"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Iphahlazekile"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "IPHAHLAZEKILE"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Dala"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Dala bese undiza"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Dala ukundiza"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Okuzenzelwe"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "INGOZI"
+msgid "Cut"
+msgstr "Ingozi"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Ukufa"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "INDAWO YEDEKI ILONDOLOZIWE"
+msgid "Deck position saved"
+msgstr "Indawo yedeki ilondoloziwe"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Yenqaba"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Yehlisa ibanga lerada"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Isikhethi phezulu"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "KUBHUJISWE"
+msgid "Destroyed"
+msgstr "Kubhujiswe"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "KUBHUJISWE NGU-{callsign}"
+msgid "Destroyed by {callsign}"
+msgstr "Kubhujiswe ngu-{callsign}"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Ibhujiswe ngumlilo"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Ubhujiswe yisikhali sakho"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Umsingathi womdlalo ohlukile"
 msgid "Directory"
 msgstr "Uhlu"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "YEHLISA IGIYA"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Isikhiphi"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "ISIKHIPHI SICISHIWE"
+msgid "Dispenser off"
+msgstr "Isikhiphi sicishiwe"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Ukulanda kuhlulekile"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "NGOMOYA AMATHENGE ANGU-600"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Downwind: ulingene ku-600', umkhumbi ungu-1NM ukusuka ephikweni"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "LIYAHAMBA"
+msgid "drag"
+msgstr "liyahamba"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Sokulungele i-dyslexia"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "KUSENESIKHATHI"
+msgid "early"
+msgstr "kusenesikhathi"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Ukukhishwa"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Ukhishiwe"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "UKHISHIWE"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "I-imeyili"
 msgid "Email code"
 msgstr "Ikhodi ye-imeyili"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "UKULAHLA OKUPHUTHUMAYO"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Ukwehlisa amasondo okuhlala okuphuthumayo"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Ukulahla okuphuthumayo"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "ayinamuntu"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Iphayiloni elikabili elingenalutho"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Iphayiloni elingenalutho"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Iphela ingakaqali"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "NGIYAHLASELA"
+msgid "Engaged"
+msgstr "Ngiyahlasela"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Impi"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Injini"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Izinjini ziphansi: inkinobho ye-INS iye ku-{mode} ukuze kuqondaniswe"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Umzuzu ngamunye"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Bonke"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "BONKE"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Phuma emdlalweni"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Phuma emsebenzini"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Phuma ekudlaleni"
 
@@ -1859,6 +1822,14 @@ msgstr "Nweba konke"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Nweba ibha eseceleni"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Isikhathi sokusondela {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Lindela inkomba yokugcina {bearing}, isikhathi sokusondela {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "I-URL yangaphandle"
 msgid "Extra large"
 msgstr "Okukhulu kakhulu"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Inkomba ye-F/A-18C"
 
@@ -2014,8 +1985,13 @@ msgstr "Kuhlulekile ukulayisha okunanyathiselwe"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "MAPHAKATHI"
+msgid "Fair"
+msgstr "Maphakathi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Iyashesha"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Impendulo"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "IMPI ISIQALILE"
+msgid "Fight's on"
+msgstr "Impi isiqalile"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "IMPI ISIQALILE"
 msgid "Files"
 msgstr "Amafayela"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "inkomba yokugcina {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "I-final, indlela yokundiza {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Final: inkambo ye-runway {heading}, amandla afanele okubomvu okubili, okumhlophe okubili ku-PAPI"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Qeda ukudlulisa i-akhawunti yakho"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Kuqediwe"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "dubula"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "INJINI ICIMILE"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "LITSHEKILE"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "ama-flaps"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "amalangabi"
+msgid "flank"
+msgstr "litshekile"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Ukundiza"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "UMGOGODLA WOKUNDIZA WEHLULEKILE"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Amathiphu okundiza"
+msgid "Flight core failed"
+msgstr "Umgogodla wokundiza wehlulekile"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Kundiziwe"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Ndiza"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Ndiza futhi"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Landela izinaliti wehla: 1200' ku-3NM, 800' ku-2NM, 400' ku-1NM"
+msgid "Fly down"
+msgstr "Phansi"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "kwesokunxele"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "kwesokudla"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Phezulu"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "landela izinalithi zakho"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Isibali sezinga lamafulemu"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Ukundiza okukhululekile"
@@ -2209,9 +2185,9 @@ msgstr "Iprobhu kaphethiloli"
 msgid "Fuel tank"
 msgstr "Ithangi likaphethiloli"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "i-afterburner egcwele"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Amathangi kaphethiloli"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Umdlalo"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "Igiya"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "IGIYA"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Okujwayelekile"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "I-glideslope isivukile: qala ukwehla, 800' ku-2NM, 400' ku-1NM, 200' ku-½NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Zungeza uphinde: amandla agcwele, amabhuleki omoya angene, amaphiko alingane, khuphuka ngenkambo {heading} uye ku-600'"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Buyela"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Iya esigcawini"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Izibhamu ezinkulu kuphela"
 msgid "Guns only"
 msgstr "Izibhamu ezinkulu kuphela"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Susa isandla ku-stick; cindezela u-{key} ukuze usalute bese undululwa"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Ukusheshisa kwemidwebo kwehadiwe kuvaliwe — hlola izilungiselelo zebhrawuza noma abashayeli bemidwebo."
@@ -2323,6 +2288,18 @@ msgstr "Ikhanda"
 msgid "Head tracking"
 msgstr "Ukulandelela ikhanda"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "Ukulandelela ikhanda kukhanselwe"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Ukulandelela ikhanda kuhlulekile"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Ukulandelela ikhanda kuhlulekile: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Setha isiqondiso kwesokunxele"
@@ -2338,6 +2315,16 @@ msgstr "Ikhodi ye-hex"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Okuphezulu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Phezulu"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "ukumelana okuphezulu"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Ikhaya"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Ihuku"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "IHUKU"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Ukweqa ihhuku"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Ixhunyiwe ku-catapult: sebenzisa {power}, hambisa zonke izilawuli ngokugcwele"
+msgctxt "aspect"
+msgid "hot"
+msgstr "liyasondela"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Okushisayo"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "LIYASONDELA"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "Umthombo wokuphakama we-HUD"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "Yenza i-HUD ibe lula"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "Izinaliti ze-HUD: gcina i-glideslope nomugqa ophakathi"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Ngenisa"
 msgid "In air"
 msgstr "Emoyeni"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Eduze"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Ku-groove"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Phakathi nendawo"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Ezintanjeni"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Kufaka phakathi abasebenzisi abangaziwa"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Ukungena kokuqala: ngaphezu kwe-runway, {heading}, 800', 350 knots"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Khuphula ibanga lerada"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Lahla amathangi"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "UKULAHLA: AMASONDO"
+msgid "Jettison: gear"
+msgstr "Ukulahla: amasondo"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Joyina iseva"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "UJOYINILE"
+msgid "joined"
+msgstr "ujoyinile"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Umqhudelwano"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Umlo wababili — 1v1, obulala kuqala uyanqoba"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Umlo ngokumelene nebot"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Okhiye"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "UMBULELE"
+msgid "Kill"
+msgstr "Umbulele"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Okukhulu"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "SEKWEPHUZILE"
+msgid "late"
+msgstr "sekwephuzile"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Ndulula (ikhathaphali)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "suka / ithagethi"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Shiya iseva"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "kwesokunxele"
+msgstr "uphumile"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Uphumile"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "UPHUMILE"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Izinhlamvu, izinombolo, izihlukanisi namadashi angaphansi kuphela"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Izinhlamvu, izinombolo, izikhala, ohayifeni namaslashi kuphela"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "LINGANISA KU-1200, YEHLISA AMASONDO"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Okukhanyayo"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "izibani"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "IZIBANI"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Ukuhlolwa kwezibani"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Ichezukele kancane kwesobunxele"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Ichezukele kancane kwesokudla"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Ichezukele kwesobunxele"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Ichezukele kwesokudla"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Ichezukele kakhulu kwesobunxele"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Ichezukele kakhulu kwesokudla"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Layisha umehluko"
 msgid "Load more"
 msgstr "Layisha okuningi"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "KULAYISHWA"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Kulayishwa"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Kulayishwa {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Ilayisha indiza"
 msgid "Loading content…"
 msgstr "Ilayisha okuqukethwe…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "UKULAYISHWA KUHLULEKILE"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Kulayishwa into"
@@ -2719,6 +2724,10 @@ msgstr "Kulayishwa into"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Kulayishwa imininingwane yento"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Ilayisha i-akhawunti yakho…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Buka phezulu"
 msgid "Low"
 msgstr "Okuphansi"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Phansi"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Phatha izigaba"
 msgid "Manual"
 msgstr "Mathupha"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "imephu"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Imephu"
@@ -2825,13 +2835,21 @@ msgstr "Imephu"
 msgid "Mark all as read"
 msgstr "Maka konke njengokufundiwe"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "Linda kuradiyali {radial}, {range}, {angels} amawaka"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, kuradiyali {radial} ibanga {range}, {angels} amawaka, amafutha {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Iswishi enkulu yezikhali"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "IZIKHALI ZIVIKELEKILE"
+msgid "Master arm safe"
+msgstr "Izikhali zivikelekile"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Okuphakathi"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Amalungu"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "imenyu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Ibalazwe le-Midway Atoll — izithombe ziqukethe idatha ye-<0>Copernicus
 msgid "Midway Island"
 msgstr "Isiqhingi saseMidway"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "amandla empi"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Ubude obuncane"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "UMCIBISHOLO"
+msgid "Missile"
+msgstr "Umcibisholo"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Imodeli yomcibisholo <0>“AIM-120C AMRAAM”</0> ka-<1>Pippa</1> (Sketchfab), onelayisensi ngaphansi kwe-<2>CC BY 4.0</2>. Kulungisiwe: kulinganiswe kabusha, kuqondiswe kabusha futhi kwabekwa phakathi ukuze kufakwe."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Imicibisholo"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Izinyathelo ezengeziwe"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Eziningi izinketho"
 
@@ -3010,13 +3025,10 @@ msgstr "Kuhanjiswa ku-{0}"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Umdlalo wabadlali abaningi udinga i-WebTransport, kodwa lesi siphequluli asikayisekeli."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Ukubulalana"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "UKUBULALANA"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "ND"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Iphutha lenethiwekhi"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Ungalokothi weqe (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Akukho kundiza okwamanje"
 msgid "No games yet"
 msgstr "Ayikho imidlalo okwamanje"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Alikho ibanga"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Awekho amaqembu atholakalayo"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Ayikho imiphumela etholakele"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "AWEKHO AMATHANGI"
+msgid "No tanks"
+msgstr "Awekho amathangi"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "AYIKHO INHLOSO"
+msgid "No target"
+msgstr "Ayikho inhloso"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Akukho ukubukwa"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "AYIKHO ISIKHALI ESINDIZAYO"
+msgid "No weapon in flight"
+msgstr "Ayikho isikhali esindizayo"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Ayikho iseva yomhlaba."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "ALIKHO IBANGA"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Inombolo"
 msgid "Ocean detail"
 msgstr "Imininingwane yolwandle"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Usuka ku-catapult: susa isandla ku-stick, vumela indiza iphakamise impumulo nge-12°"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "ayixhunyiwe"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "Ku-catapult: yehlisa induku yokundulula ukuze uxhunywe"
+msgctxt "needle"
+msgid "on"
+msgstr "phakathi"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "Ku-runway: ama-flaps ayingxenye, khuphula uye kumandla empi, khulula amabhuleki"
+msgctxt "needle"
+msgid "On"
+msgstr "Phakathi"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Orenji"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Okunye"
 
@@ -3387,6 +3402,11 @@ msgstr "Okunye"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "Ukweqa umkhawulo we-G"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Ukwehla kuyekwe ngokuzithandela"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "umshayeli webhanoyi"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "UMSHAYELI UBULEWE"
+msgid "Pilot down"
+msgstr "Umshayeli ubulewe"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Umshayeli wendiza ubulewe"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Phinki"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "gobisa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "I-pitch phezulu"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "INKUNDLA"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Platform: 2000 FPM, ulingene ku-1200'"
+msgid "Platform"
+msgstr "Inkundla"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Indawo"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Uyakhuphuka: khuphula i-gear; ama-flaps ku-AUTO uma udlula i-250 knots"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Uyakhuphuka: bamba i-stick, khuphula i-gear, ama-flaps ku-AUTO"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Thumela impendulo"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Okuthunyelwe namazwana"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "CINDEZELA U-{key} UKUZE UNDIZE"
+msgid "Press {key} to launch"
+msgstr "Cindezela u-{key} ukuze undize"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Isaziso se-push"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ISIKHATHI SOKUSONDELA"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "INJINI SOKUDLA"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "IGIYA SOKUDLA"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Imigqa yerada"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Imodi yerada (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Ukuthula kwerada"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Iradiyo"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Ilungile"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "UHLONYISWE KABUSHA"
+msgid "Rearmed"
+msgstr "Uhlonyiswe kabusha"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Bomvu"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "OBOMVU {score}"
+msgid "Red {score}"
+msgstr "Obomvu {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Iqondisa kabusha ekungeneni."
 msgid "Reduce interest"
 msgstr "Yehlisa intshisekelo"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Inkomba"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Vuselela"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "NGIBUYELA EQENJINI"
+msgid "Rejoining"
+msgstr "Ngibuyela eqenjini"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Okuhlobene (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "Okuhlobene phakathi kwamahora angu-24, ngale kwalokho okuphelele"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Khulula isikhali"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "Yeka umdlalo?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Shintsha usayizi webha eseceleni"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Buyisela ukufinyelela"
 msgid "Revoke RSS access?"
 msgstr "Hoxisa ukufinyelela kwe-RSS?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "kwesokudla"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Injini yangakwesokudla iphansi: ENG CRANK L, i-throttle yangakwesobunxele iye ku-IDLE ku-15% N2"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Iphiko lesokudla"
 msgid "Right wingtip"
 msgstr "Isihloko sephiko lesokudla"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "gingqa"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "I-roll"
@@ -3962,14 +3967,6 @@ msgstr "I-roll"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "I-roll kwesokunxele"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Lungisa amaphiko ku-downwind: {heading}, 1NM ulingene nomkhumbi"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Lungisa amaphiko ku-downwind: {heading}, 800', 1 NM ulingene ne-runway"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "Ifidi ye-RSS"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "AMANDLA APHELELE"
+msgid "Run up engine"
+msgstr "Amandla aphelele"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "UMgqibelo"
 msgid "Save"
 msgstr "Londoloza"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Izinga lolwandle"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "bika izinalithi"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Kuyaseshwa..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "ISIHLALO SIVIKELEKILE"
+msgid "Seat safe"
+msgstr "Isihlalo sivikelekile"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Khetha umsebenzisi, iqembu, noma omunye umthetho ukuze unike ukufinyelel
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Khetha umthetho wokufinyelela"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Khetha isikhali somoya kuya emhlabathini"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Iseva ivaliwe"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "ISESHINI IPHELILE"
+msgid "Session ended"
+msgstr "Iseshini iphelile"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Misa indawo yokuqala neyokuya"
 msgid "Settings"
 msgstr "Izilungiselelo"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Itshonile"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Itshone kancane"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Itshone kakhulu"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Imithunzi"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Yabelana"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Umkhumbi ulingene: thambeka 27-30°, qala ukwehla nge-200-300 FPM"
+msgid "Shot down"
+msgstr "Udutshulwe wawa"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Thulisa umsindo we-landing gear"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "IQEMBU ELILODWA BRAA {bearing}/{range}, {altitude} AMAWAKA, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Iqembu elilodwa BRAA {bearing}/{range}, {altitude} amawaka, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Umugqa owodwa wombhalo kuphela"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Ukukhuphuka okungcono ngenjini eyodwa (Vyse, i-afterburner)"
 
@@ -4294,6 +4310,11 @@ msgstr "Ukukhuphuka okungcono ngenjini eyodwa (Vyse, i-afterburner)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Mpunga we-slate"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Iyanensa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "Kunciphile kwaya ku-{rate}"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Okuncane"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Ezinye izilawuli ezihlanganisiwe azikho kule nduku: bheka Izilungiselelo, Ijoystick"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Ukukhula"
 msgid "SPD BK"
 msgstr "IB.MO"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "ibhuleki yomoya"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Ibhuleki yomoya"
 msgid "Speed up time"
 msgstr "Sheshisa isikhathi"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Izivinini zise-KCAS, njengebanga elisuka kokulula (uphethiloli omncane, ayikho impahla yangaphandle) kuya kokusindayo (isisindo esiphelele esiphezulu). Idatha itholwe ngokuhlola kugeyimu. Noma yimuphi umehluko endizeni yangempela ubonisa amaphutha emodeli yokundiza yesimuletha."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Izivinini zise-KCAS. Idatha itholwe ngokuhlola kugeyimu. Noma yimuphi umehluko endizeni yangempela ubonisa amaphutha emodeli yokundiza yesimuletha."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Iphelile"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Hlukanisa"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "NWEBA AMAPHIKO"
+msgid "Spread wings"
+msgstr "Nweba amaphiko"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "I-stall, kuhlanzekile (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "I-stall, isimo sokwehla (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Uhlangothi lwesokudla: gcina 800'; yenza i-break uma usudlule phambili komkhumbi"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Qala"
 msgid "Start the discussion by adding the first comment."
 msgstr "Qala ingxoxo ngokwengeza amazwana okuqala."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Ukukhuphuka okumthambeke kakhulu (Vx, 100% umfutho)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Ukukhuphuka okumthambeke kakhulu (Vx, i-afterburner)"
 
@@ -4425,6 +4439,10 @@ msgstr "ISonto"
 msgid "Superhuman"
 msgstr "Ongaphezu komuntu"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "shintshela kokusondela, inkinobho {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "Shintshela kombono 1-9"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Amasistimu"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "IMEPHU YEQHINGA"
+msgid "Tactical map"
+msgstr "Imephu yeqhinga"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Ukusuka nokuhlala phansi"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "NGIBONA ISITHA"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Umsebenzi"
+msgid "Tally"
+msgstr "Ngibona isitha"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Iqembu"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "IQEMBU"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Akukwazanga ukuthunyelwa. Amafayela angase abe makhulu kakhulu, noma uxh
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Bekukukhulu kakhulu ukuthi kulayishwe. Susa noma unciphise amafayela bese uzama futhi."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45: 325-375', phendukela ku-groove, {heading}, landela i-ball ngamandla"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Ikhamera isivele isetshenziswa"
@@ -4536,6 +4539,14 @@ msgstr "Ikhamera isivele isetshenziswa"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Isicelo sekhamera asiphendulwanga"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Ukulanda kumile"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Imodeli yokundiza ayiqalanga: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Lo mshini ungahle uhambe kancane kakhulu ekundizeni okubushelelezi."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Lokhu kuzosusa umdlalo nengxoxo yawo unomphela. Lesi senzo asikwazi ukuhlehliswa."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "ijubane"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "I-throttle"
@@ -4622,13 +4629,9 @@ msgstr "Khuphula i-throttle"
 msgid "Thursday"
 msgstr "ULwesine"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Isivinini sokujika okuqhubekayo okuqinile kakhulu"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "isikhathi"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Izicelo eziningi kakhulu eziya eseveni yomhlaba"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Okuhamba phambili"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Izinga eliphezulu"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Ukuthinta phansi: i-throttle phansi; nciphisa ngomoya impumulo iphakeme nge-10°, yehlisa impumulo ku-100 knots, cindezela amabhuleki"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Kuyahanjwa"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "i-trim"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "Lungisa i-trim kuze kukhanye ilambu eli-amber eduze kwe-HUD (8.1° AOA), sebenzisa amandla ukugcina ukuphakama"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Layisha"
 msgid "Upload progress"
 msgstr "Inqubekela phambili yokulayisha"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "IMelika · IHawaii · Isiqhingi saseMidway · Henderson Field · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Sebenzisa ukhiye wakho wokungena"
@@ -4896,9 +4884,29 @@ msgstr "Qinisekisa"
 msgid "Verify email address"
 msgstr "Qinisekisa ikheli le-imeyili"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Okuqonde phezulu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Iyashesha kakhulu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Phezulu kakhulu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Phansi kakhulu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Iyanensa kakhulu"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Buka futhi uhlele imininingwane yento"
 msgid "View controls"
 msgstr "Buka izilawuli"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "imibono"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Amazinga omsindo"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "KULINDELWE IMBANGI"
+msgid "Waiting for opponent"
+msgstr "Kulindelwe imbangi"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Buka"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Buka ibot iyindiza"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Okubhekiwe kuphela"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "WAVE OFF"
+msgid "Wave off"
+msgstr "Yeka ukwehla"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Wave-off: amandla agcwele, amabhuleki omoya angene, amaphiko alingane, khuphuka uye ku-1200', {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Wave-off: amandla agcwele, amabhuleki omoya angene, amaphiko alingane, khuphuka, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Kuyalwe ukuthi kuyekwe ukwehla: idekhi ibingakhululekile"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Sithumele ikhodi yokuqinisekisa ku-<0>{0}</0>. Faka ikhodi ngezansi ukuze uqinisekise ikheli lakho le-imeyili."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "isikhali"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Isigqoko sokukhetha isikhali"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Umbono wesikhali"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Izinketho zombono wesikhali"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "AMAPHIKO"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "AMAPHIKO AKHIYIWE"
+msgid "Wings locked"
+msgstr "Amaphiko akhiyiwe"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "UYANQOBA"
+msgid "wins"
+msgstr "uyanqoba"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Iseva yomhlaba"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Iseva yomhlaba ayifinyeleleki"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "phendula"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Yebo"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "WENA"
+msgid "You"
+msgstr "Wena"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

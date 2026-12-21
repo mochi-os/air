@@ -593,8 +593,9 @@ function lit_frame(c: { warn?: number; knobs?: Record<string, number>; tod?: str
   if (!light || !colours || !knob || !state || !fn) throw new Error('pit_new_light, PIT_LAMPS or the interior lights not found in engine.ts')
   return new Function('THREE', 'c', 'shine', `const cfg={ tod:c.tod??"day" }, unpowered=!!c.unpowered, pit_values={}; ${knob} Object.assign(knobs,c.knobs||{}); ${state} ${fn} lighting_set(); if(c.warn!==undefined) lighting.warn=c.warn; ${colours}
     const glass=(k,indexer)=>{ const m=new THREE.MeshBasicMaterial(); m.userData.colour=k; m.userData.indexer=indexer; return m; };   // as pit_new_attach's glow makes them: one a colour, and the approach indexer's apart
-    const inks=new Map(["panel","console","caution"].map((g)=>[g,new THREE.MeshStandardMaterial()])), glows=new Map([...Object.keys(PIT_LAMPS).map((k)=>[k,glass(k,false)]),...Object.keys(PIT_LAMPS).map((k)=>["indexer:"+k,glass(k,true)])]);
+    const inks=new Map(["panel","console","caution","placard"].map((g)=>[g,new THREE.MeshStandardMaterial()])), glows=new Map([...Object.keys(PIT_LAMPS).map((k)=>[k,glass(k,false)]),...Object.keys(PIT_LAMPS).map((k)=>["indexer:"+k,glass(k,true)])]);
     const pit_new={ fitted:{ lamps:new Map(), lit:new Map(), points:{ cockpit:{ lamps:{} } } }, faces:true, inks, glows }, ownship={ group:{ userData:{ pitnew:[{}] } } }, buses={ essential:true }, pit_shine=shine, pit_lamps={}, lamps_testing=false;
+    const sun=new THREE.DirectionalLight(), pit_sun=new THREE.DirectionalLight(), sun_dir=new THREE.Vector3(0,1,0), cockpit_cam=new THREE.PerspectiveCamera(), renderer={ shadowMap:{ needsUpdate:false } }, pit_shade=()=>{};   // the cockpit's own sun, which shades it in every preset
     ${light} pit_new_light();
     const hex=(indexer)=>Object.fromEntries([...glows].filter(([k])=>k.startsWith("indexer:")===indexer).map(([k,m])=>[k.replace("indexer:",""),m.color.getHex()]));
     return { inks:Object.fromEntries([...inks].map(([g,m])=>[g,m.emissiveIntensity])), glows:hex(false), indexer:hex(true) };`)(THREE, c, cockpit.shine) as { inks: Record<string, number>; glows: Record<string, number>; indexer: Record<string, number> }
@@ -621,14 +622,16 @@ describe('the interior lights panel', () => {
     const dial = (instrument: number) => new Function('THREE', 'instrument', `let backlight_state=""; const instrument_mats=[], lighting={ instrument:0.22, warn:1 }, lighting_set=()=>{ lighting.instrument=instrument; };
       ${material} ${backlight} const m=gauge_material(null), made=m.emissiveIntensity; instrument_backlight(); return [made, m.emissiveIntensity, instrument_mats.includes(m)];`)(THREE, instrument) as [number, number, boolean]
     expect(dial(0.62)).toEqual([0.22, 0.62, true]) // made at the level, and turned with INST PNL
-    expect(lit_frame({ tod: 'night', knobs: { instrument: 0.5, consoles: 0.25, warn: 1 } }).inks).toEqual({ panel: 0.3, console: 0.15, caution: 0.6 })
-    expect(lit_frame({ tod: 'day' }).inks).toEqual({ panel: 0.6 * 0.22, console: 0, caution: 0.6 }) // the pre-flight's levels by day
+    expect(lit_frame({ tod: 'night', knobs: { instrument: 0.5, consoles: 0.25, warn: 1 } }).inks).toEqual({ panel: 0.3, console: 0.15, caution: 0.6, placard: 0 }) // a placard's lettering painted on, lit by no knob
+    expect(lit_frame({ tod: 'night', knobs: { instrument: 1, consoles: 1, warn: 1 } }).inks.placard).toBe(0)
+    expect(lit_frame({ tod: 'day' }).inks).toEqual({ panel: 0.6 * 0.22, console: 0, caution: 0.6, placard: 0 }) // the pre-flight's levels by day
   })
 
   // The panels' integral lighting goes with both generators (2.6.2.8): lighting_set takes INST PNL and CONSOLES to 0,
-  // and the legends are that lighting as the dials are. Every legend of the cockpit is in the panel group.
+  // and the legends are that lighting as the dials are. Every legend of the cockpit is in the panel group, but the
+  // placards' and stencils' lettering (details.py), which no lamp lights.
   it('takes the legends\' lighting down with the generators, as the dials\'', () => {
-    expect([...new Set(points.cockpit.legends.map((l) => l.group))]).toEqual(['panel'])
+    expect([...new Set(points.cockpit.legends.map((l) => l.group))].filter((g) => g !== 'placard')).toEqual(['panel'])
     const dark = lit_frame({ tod: 'night', unpowered: true }).inks
     expect([dark.panel, dark.console, dark.caution]).toEqual([0, 0, 0]) // the caution panel's legends too, whatever WARN/CAUT reads
   })
@@ -749,6 +752,7 @@ describe('the lights test', () => {
       const buses={ ac:!unpowered, essential:c.essential??true }, fed=()=>true, battery_switch=()=>!!c.batt, check_seat=()=>!!c.seat, fire_testing=()=>!!c.fire, cabin_feet=null, clock_elapsed=()=>0;
       const wheels_warning=()=>false, sim_time=0, glance=0, GEAR_COLLAPSE=0.7, flap_select=0, spin_switch=c.spin||"norm";
       const bar_switch="retract", ownship={ group:{ userData:{ pitnew:[{}] } }, gearTarget:1, barTarget:0, hook:0, hookTarget:0, grounded:false, gauges:undefined };
+      const sun={ color:{}, intensity:1, visible:true }, pit_sun={ color:{ copy:()=>{} }, intensity:0, visible:false }, pit_shade=()=>{}, cockpit_cam={ position:{} }, sun_dir={}, renderer={ shadowMap:{ needsUpdate:false } };   // the cockpit's own sun, which shades it in every preset
       ${update}${light}
       return { frame(down){ if(down) keys.add("Shift+KeyL"); else keys.clear(); ownship.gauges={ hyd1:2.83, hyd2:2.83 }; lamps_update(out); ownship.gauges=undefined; pit_new_light();
         const r={}; for(const [n,m] of [...f.lamps,...f.lit]) r[n]={ on:m.visible, writes:m.writes }; return r; } };`)(c, countermeasures, cockpit.shine, cockpit.wired, points, lamps, legends, rests) as Rig
@@ -846,7 +850,15 @@ describe('the hydraulic pressure indicator', () => {
     expect(d.text).toEqual(expect.arrayContaining(['HYD', 'PSI X 1000', '1', '2', '0', '5']))
     expect(d.updated).toBe(true)
     expect(source).toMatch(/\{ const f=dial\("hydraulic_pressure",256,gauge_material\); if\(f\) u\.hydraulic=\{ \.\.\.f, one:null, two:null \}; \}/)
-    expect(source).toMatch(/if\(h&&\(h\.one!==\(g\.hyd1\?\?0\)\|\|h\.two!==\(g\.hyd2\?\?0\)\)\)\{ h\.one=g\.hyd1\?\?0; h\.two=g\.hyd2\?\?0; hyd_face\(h,h\.one,h\.two\); \}/)
+    const block = /\n\t\{ const h=ownship\.group\.userData\.hydraulic,[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(block, "pit_new_light's hydraulic gauge").not.toBe('')
+    const drawn: number[][] = []
+    const frame = new Function('ownship', 'hyd_face', block) as (o: unknown, d: (f: unknown, one: number, two: number) => void) => void
+    const h = { one: null, two: null }
+    for (let i = 0; i < 100; i++) frame({ group: { userData: { hydraulic: h } }, gauges: { hyd1: 2.83 - i * 1e-5, hyd2: 2.83 } }, (_, one, two) => drawn.push([one, two]))
+    expect(drawn).toEqual([[2.83, 2.83]]) // drawn once: a needle's change under a pixel draws nothing
+    frame({ group: { userData: { hydraulic: h } }, gauges: { hyd1: 0, hyd2: 2.83 } }, (_, one, two) => drawn.push([one, two]))
+    expect(drawn).toEqual([[2.83, 2.83], [0, 2.83]])
   })
 })
 
@@ -867,7 +879,20 @@ describe('the E/U BATT voltmeter', () => {
     expect(d.updated).toBe(true)
     expect(face(24, 24).rotate.map(deg)).toEqual([-(35 + 3 / 9 * 110), 35 + 3 / 9 * 110].map((a) => +a.toFixed(6))) // mirror images at one voltage
     expect(source).toMatch(/\{ const f=dial\("battery",256,gauge_material\); if\(f\) u\.battery=\{ \.\.\.f, e:null, u:null \}; \}/)
-    expect(source).toMatch(/if\(b&&\(b\.e!==\(g\.voltsE\?\?16\)\|\|b\.u!==\(g\.voltsU\?\?16\)\)\)\{ b\.e=g\.voltsE\?\?16; b\.u=g\.voltsU\?\?16; volt_face\(b,b\.e,b\.u\); \}/)
     expect(points.cockpit.dials.battery, 'the voltmeter\'s dial in the points file').toBeDefined()
+  })
+
+  it('redraws as a needle moves something seen, not every frame a draining battery takes a hundred-thousandth of a volt off', () => {
+    const block = /\n\t\{ const b=ownship\.group\.userData\.battery,[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(block, "pit_new_light's voltmeter").not.toBe('')
+    const drawn: number[][] = []
+    const frame = new Function('ownship', 'volt_face', block) as (o: unknown, d: (f: unknown, e: number, u: number) => void) => void
+    const b = { e: null, u: null }
+    const at = (e: number, u?: number) => frame({ group: { userData: { battery: b } }, gauges: { voltsE: e, voltsU: u } }, (_, de, du) => drawn.push([de, du]))
+    for (let i = 0; i < 300; i++) at(24 - i * 1e-5, 28) // E carrying the bus, 1/600 of its 3.5 V a second at 60 frames a second
+    expect(drawn).toEqual([[24, 28]])
+    at(23.9, 28)
+    at(23.9)
+    expect(drawn).toEqual([[24, 28], [23.9, 28], [23.9, 16]]) // U off (no reading): its stop
   })
 })

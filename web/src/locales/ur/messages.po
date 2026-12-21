@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "براہ کرم اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}، {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(ترمیم شدہ)"
@@ -134,6 +139,10 @@ msgstr "{0} {1} پر تھا، جو اب منسلک نہیں ہیں۔"
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} {1} پر تھا، جو اب منسلک نہیں۔"
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# محور} other {# محور}}"
@@ -176,6 +185,14 @@ msgstr "بند کرنے کے لیے {key}"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} نے {victim} کو تباہ کیا"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> ← <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,49 +244,25 @@ msgid "{victim} crashed"
 msgstr "{victim} گر گیا"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> پیچھے ہٹنے کے لیے"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> قریب آنے کے لیے"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> جھکانے کے لیے"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>گھسیٹیں</0> یا <1>{orbit}</1> گردش کے لیے"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} اپنے ہی ہتھیار سے تباہ ہو گیا"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
+msgid "1 wire"
 msgstr "تار 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% کم"
 
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: گیئر، مکمل فلیپ، ہک، 6 NM تک on-speed 8.1° AOA، حتمی سمت {heading}"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 گھنٹے"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 ناٹ: ناک 8° اوپر اٹھائیں"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
+msgid "2 wire"
 msgstr "تار 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -278,24 +271,36 @@ msgstr "24 گھنٹے"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
+msgid "3 wire"
 msgstr "تار 3"
 
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
-
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 میل: کورس پر چڑھائی کریں"
+msgid "¾ mile, call the ball"
+msgstr "¾ میل، بال کا اعلان کرو"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "تھوڑا تیز"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "تھوڑا اونچا"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "تھوڑا نیچا"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "تھوڑا سست"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "ریکارڈنگ پہلے سے جاری ہے۔"
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "رن وے کے ہندسوں کے برابر، 600': جھکاؤ 27-30°، 200-300 FPM پر اترنا شروع کریں"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "آفٹر برنر"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "فضا سے زمین"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "طیارے کا ماڈل <0>“F/A-18C Hornet”</0> بذریعہ <1>CreadorDeMu</1> (Sketchfab)، <2>CC BY 4.0</2> کے تحت لائسنس یافتہ۔ ترمیم شدہ: رخ تبدیل کیا گیا اور دوبارہ پیمائش کی گئی، غیر استعمال شدہ ٹیکسچر ڈیٹا ہٹایا گیا، بیرونی نصب سامان الگ فائل میں منتقل کیا گیا، ایک شراؤڈ میش کو آئینے کے عکس سے بدل دیا گیا۔"
@@ -486,17 +496,17 @@ msgstr "کوئی بھی جو لاگ ان ہو"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "اس فیڈ کو سبسکرائب کرنے والی ہر چیز اسے وصول کرنا بند کر دے گی۔ بعد میں آپ نیا URL کاپی کر سکتے ہیں۔"
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "اپروچ بٹن {button}، آلٹی میٹر {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "اپروچ کی طاقت (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "قریب آمد، درست رفتار پر (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R، 15% N2 پر دایاں تھروٹل IDLE پر"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "عدم توازن"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "سمندر میں"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "جہاز کے پچھلے کنارے پر"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "شروع میں"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 سیکنڈ پیچھے"
 msgid "Back to home"
 msgstr "گھر واپس جائیں"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "بال کا اعلان: جواب دیں، پہیے لگنے تک بال پر اڑائیں"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "دشمن طیارہ"
@@ -619,38 +635,22 @@ msgstr "بینر اپڈیٹ ہوا"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
+msgid "beam"
 msgstr "پہلو سے"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250 سے نیچے — گیئر اور فلیپ"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "250 ناٹ سے کم: گیئر، مکمل فلیپ، ہک، 600' تک اتریں، on-speed تک رفتار کم کریں"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "250 ناٹ سے کم: گیئر، مکمل فلیپ; 600' تک اتریں، on-speed تک رفتار کم کریں"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "5000' سے نیچے: FPM کو بلندی سے کم رکھیں"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "بہترین چڑھائی (Vy، 100% دھکیل)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "بہترین چڑھائی (Vy، آفٹربرنر)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "بہترین گلائیڈ (انجن بند)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "بہترین مستقل موڑ کی رفتار"
 
@@ -705,7 +705,7 @@ msgid "Blue"
 msgstr "نیلا"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
+msgid "Blue {score}"
 msgstr "نیلا {score}"
 
 #: src/components/Multiplayer.tsx
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "جہاز پر اترنے کی شرح"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "دشمن کا مقام"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
+msgid "Bolter"
 msgstr "بولٹر"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "بولٹر: پورا زور، ایئر بریک اندر، ہک نیچے، 1200' تک چڑھیں، ڈاؤن ونڈ کی طرف مڑیں، {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "بولٹر: پورا زور، ایئر بریک اندر، ہک نیچے، 600' تک چڑھیں، ڈاؤن ونڈ کی طرف مڑیں، {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "بم"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "بوٹس"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "بریک"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
+msgid "Break left"
 msgstr "بائیں مڑو"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
+msgid "Break right"
 msgstr "دائیں مڑو"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "تیار ہوں تو موڑیں"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "تیز موڑ: ہموار موڑ، تھروٹل بند، ایئر بریک باہر، ہر 100 ناٹ پر 1 g کھینچیں"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "براؤزر نوٹیفکیشنز"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "بٹن {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "بٹن {i} دبائے رکھیں"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "لاک کریں / آزاد کریں"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "کیلنڈر سرور"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "بال کا اعلان کرو"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,7 +853,7 @@ msgid "CANOPY"
 msgstr "چھت"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
+msgid "Canopy locked"
 msgstr "چھت مقفل"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "کیس I (دن)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: جہاز کی لہر کے اوپر اڑیں، {heading}، 800'، 350 ناٹ"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "کیس I، BRC {brc}، آلٹی میٹر {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "کیس II (موسم)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: فائنل پر، {heading}، 1200'، گیئر، فلیپ نیچے، on-speed 8.1° AOA، 140 ناٹ"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "کیس II، BRC {brc}، آلٹی میٹر {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "کیس III (رات)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: انتظار کا مقام 6000'، 250 ناٹ، حتمی سمت {heading}، صفر پر شروع کریں"
+msgid "Case III recovery, CV-1 approach"
+msgstr "کیس III لینڈنگ، CV-1 اپروچ"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "تبدیل شدہ تکرار"
 msgid "Chase view"
 msgstr "تعاقب منظر"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "تعاقب منظر:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "چیٹ"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "چیٹس"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "چیک باکس"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "رابطے میں ہوں، ایندھن {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "صاف آسمان"
 msgid "Clear search"
 msgstr "تلاش صاف کریں"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "راستہ خالی کرنے کا موڑ {side} طرف، پھر 500' پر {heading} کے متوازی، 7 میل تک 300 ناٹ"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "چڑھائی: رن وے سمت {heading}، 350 ناٹ"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "کاک پٹ منظر کے اختیارات"
 msgid "Cold and dark"
 msgstr "مکمل بند"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "سرد آغاز: BATT سوئچ ON، پھر APU سوئچ ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,15 +1067,15 @@ msgid "Collapse sidebar"
 msgstr "سائڈ بار سکیڑیں"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
+msgid "Collided"
 msgstr "ٹکراؤ"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
+msgid "Collided with {callsign}"
 msgstr "{callsign} سے ٹکراؤ"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
+msgid "Collided with a wreck"
 msgstr "ملبے سے ٹکراؤ"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "کمانڈ پیلیٹ"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "شروع کر رہا ہوں"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "آغاز: اندر کی طرف {heading}، 250 ناٹ، 5000' پلیٹ فارم تک 4000 FPM نیچے"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "شروع کر رہا ہوں، {altimeter}، ایندھن {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,7 +1160,7 @@ msgid "Connecting…"
 msgstr "منسلک ہو رہا ہے…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
+msgid "Connection failed"
 msgstr "کنکشن ناکام"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
@@ -1240,7 +1209,7 @@ msgstr "کلپ بورڈ پر کاپی ہو گیا"
 msgid "Copy"
 msgstr "کاپی کریں"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "کونے کی رفتار (بہترین فوری موڑ)"
 
@@ -1273,6 +1242,14 @@ msgstr "ریکارڈنگ محفوظ نہیں کی جا سکی"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "پیغام نہیں بھیجا جا سکا"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "طیارہ ڈاؤن لوڈ نہیں ہو سکا: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "طیارہ بردار جہاز ڈاؤن لوڈ نہیں ہو سکا: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "راستہ دائیں مقرر کریں"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "گر کر تباہ ہوا"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "تباہ ہو گیا"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "بنائیں"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "بنائیں اور اڑان بھریں"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "پرواز بنائیں"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,7 +1341,7 @@ msgstr "اپنی مرضی کا"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
+msgid "Cut"
 msgstr "خطرناک"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "اموات"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
+msgid "Deck position saved"
 msgstr "ڈیک پوزیشن محفوظ"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "انکار کریں"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "ریڈار کی حد کم کریں"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "نامزد کنندہ اوپر"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
+msgid "Destroyed"
 msgstr "تباہ"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
+msgid "Destroyed by {callsign}"
 msgstr "{callsign} نے تباہ کیا"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "آگ سے تباہ ہوا"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "اپنے ہی ہتھیار سے تباہ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "مختلف گیم ہوسٹ"
 msgid "Directory"
 msgstr "ڈائریکٹری"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "گیئر نیچے"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,7 +1585,7 @@ msgid "Dispenser"
 msgstr "ڈسپنسر"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
+msgid "Dispenser off"
 msgstr "ڈسپنسر بند"
 
 #: src/components/SettingsDialog.tsx
@@ -1653,16 +1628,8 @@ msgid "Download failed"
 msgstr "ڈاؤن لوڈ ناکام"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ہوا کے ساتھ 600 فٹ"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "ڈاؤن ونڈ: 600' پر ہموار، جہاز بازو سے 1NM"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
+msgid "drag"
 msgstr "دور جا رہا"
 
 #: src/components/Multiplayer.tsx
@@ -1691,7 +1658,7 @@ msgid "Dyslexia-friendly"
 msgstr "ڈسلیکسیا کے لیے موزوں"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
+msgid "early"
 msgstr "جلدی"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,11 +1713,8 @@ msgid "Eject"
 msgstr "ایجیکٹ"
 
 #: src/components/GameCanvas.tsx
-msgid "Ejected"
-msgstr "ایجیکٹ کر گیا"
-
 #: src/components/GameCanvas.tsx
-msgid "EJECTED"
+msgid "Ejected"
 msgstr "ایجیکٹ کر گیا"
 
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -1761,13 +1725,13 @@ msgstr "ای میل"
 msgid "Email code"
 msgstr "ای میل کوڈ"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "ہنگامی گرانا"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "لینڈنگ گیئر کا ہنگامی اخراج"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "ہنگامی گرانا"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "خالی"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "خالی دوہرا پائلون"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "خالی پائلون"
@@ -1796,7 +1763,7 @@ msgid "Ends before it starts"
 msgstr "شروع ہونے سے پہلے ختم ہو جاتا ہے"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
+msgid "Engaged"
 msgstr "حملہ کر رہا ہوں"
 
 #: src/components/MissionSetup.tsx
@@ -1806,10 +1773,6 @@ msgstr "معرکہ"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "انجن"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "انجن کم ترین طاقت پر: سیدھ کے لیے INS نوب {mode} پر"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "ہر منٹ"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "سب"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "سب"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "میچ چھوڑیں"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "مشن سے نکلیں"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "چلانے سے نکلیں"
 
@@ -1859,6 +1822,14 @@ msgstr "سب پھیلائیں"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "سائڈبار پھیلائیں"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "متوقع اپروچ کا وقت {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "متوقع آخری سمت {bearing}، متوقع اپروچ کا وقت {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "بیرونی URL"
 msgid "Extra large"
 msgstr "بہت بڑا"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C حوالہ"
 
@@ -2014,8 +1985,13 @@ msgstr "اٹیچمنٹ اپ لوڈ کرنے میں ناکامی"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
+msgid "Fair"
 msgstr "مناسب"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "تیز"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,7 +2003,7 @@ msgid "Feedback"
 msgstr "رائے"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
+msgid "Fight's on"
 msgstr "لڑائی شروع"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -2036,13 +2012,13 @@ msgstr "لڑائی شروع"
 msgid "Files"
 msgstr "فائلیں"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "آخری سمت {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "فائنل، رن وے {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "فائنل: رن وے سمت {heading}، PAPI پر دو سرخ، دو سفید کے لیے زور"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "اپنا اکاؤنٹ منتقل کرنا مکمل کریں"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "مکمل ہوا"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "فائر"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "فلیم آؤٹ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
+msgid "flank"
 msgstr "ترچھا"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "فلیپس"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "فلیئرز"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "پرواز"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
+msgid "Flight core failed"
 msgstr "فلائٹ کور ناکام"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "پرواز کے اشارے"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "پرواز کی"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "پرواز"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "دوبارہ اڑان بھریں"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "سوئیوں کے مطابق نیچے اڑیں: 3NM پر 1200'، 2NM پر 800'، 1NM پر 400'"
+msgid "Fly down"
+msgstr "نیچے"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "بائیں"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "دائیں"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "اوپر"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "سوئیوں کے مطابق اڑو"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "فریم ریٹ کاؤنٹر"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "آزاد پرواز"
@@ -2209,9 +2185,9 @@ msgstr "ایندھن پروب"
 msgid "Fuel tank"
 msgstr "ایندھن کی ٹنکی"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "پورا آفٹر برنر"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "ایندھن کی ٹنکیاں"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "کھیل"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "گیئر"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "گیئر"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "عمومی"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "گلائیڈ سلوپ فعال: اترنا شروع کریں، 2NM پر 800'، 1NM پر 400'، ½NM پر 200'"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "گو اراؤنڈ: پورا زور، ایئر بریک اندر، بازو ہموار، سمت {heading} پر 600' تک چڑھیں"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "واپس جائیں"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "فورم پر جائیں"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "صرف توپیں"
 msgid "Guns only"
 msgstr "صرف توپیں"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "اسٹک سے ہاتھ ہٹائیں; سلامی دینے اور لانچ کے لیے {key} دبائیں"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "ہارڈویئر گرافکس سرعت بند ہے — براؤزر کی ترتیبات یا گرافکس ڈرائیور دیکھیں۔"
@@ -2323,6 +2288,18 @@ msgstr "سر"
 msgid "Head tracking"
 msgstr "سر کی ٹریکنگ"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "سر کی ٹریکنگ منسوخ"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "سر کی ٹریکنگ ناکام"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "سر کی ٹریکنگ ناکام: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "سمت بائیں مقرر کریں"
@@ -2338,6 +2315,16 @@ msgstr "ہیکس کوڈ"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "زیادہ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "اونچا"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "زیادہ مزاحمت"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "ہوم"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "ہُک"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "ہک"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "ہُک بائی پاس"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "کیٹاپلٹ سے جڑ گیا: {power} تک زور بڑھائیں، کنٹرول مکمل گھمائیں"
+msgctxt "aspect"
+msgid "hot"
+msgstr "سامنے سے"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "ہاٹ"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "سامنے سے"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "HUD بلندی کا ماخذ"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "HUD کو سادہ کریں"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "HUD سوئیاں: گلائیڈ سلوپ اور مرکزی لکیر برقرار رکھیں"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "درآمد"
 msgid "In air"
 msgstr "ہوا میں"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "جہاز کے قریب"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "آخری لینڈنگ راستے میں"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "درمیان میں"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "روکنے والی تاروں پر"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "گمنام صارفین سمیت"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "ابتدائی مرحلہ: رن وے کے اوپر، {heading}، 800'، 350 ناٹ"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "ریڈار کی حد بڑھائیں"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,7 +2498,7 @@ msgid "Jettison tanks"
 msgstr "ٹینک گرائیں"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
+msgid "Jettison: gear"
 msgstr "گرانا: لینڈنگ گیئر"
 
 #: src/components/Multiplayer.tsx
@@ -2522,7 +2512,7 @@ msgid "Join server"
 msgstr "سرور میں شامل ہوں"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
+msgid "joined"
 msgstr "شامل ہوئے"
 
 #: src/components/MatchLog.tsx
@@ -2534,6 +2524,7 @@ msgstr "جوسٹ"
 msgid "Joust — 1v1, first kill wins"
 msgstr "ڈوئل — 1v1، جو پہلے مار گرائے وہی جیتتا ہے"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "ڈوئل بوٹ کے خلاف"
@@ -2563,7 +2554,7 @@ msgid "Keys"
 msgstr "کلیدیں"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
+msgid "Kill"
 msgstr "مار گرایا"
 
 #: src/components/MatchLog.tsx
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "بڑا"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
+msgid "late"
 msgstr "دیر"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "لانچ (کیٹاپلٹ)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "لانچ / ہدف"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "سرور چھوڑیں"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "بائیں"
+msgstr "چلے گئے"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "چھوڑ دیا"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "چلے گئے"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "صرف حروف، اعداد، ہائفن اور انڈر اسکور"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "صرف حروف، اعداد، خالی جگہیں، ڈیش اور سلیش"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200 پر ہموار، پہیے نیچے"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "لائٹ"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "روشنیاں"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "لائٹس"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "روشنیوں کی جانچ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "مرکزی لکیر سے تھوڑا بائیں"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "مرکزی لکیر سے تھوڑا دائیں"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "مرکزی لکیر سے بائیں"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "مرکزی لکیر سے دائیں"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "مرکزی لکیر سے کافی بائیں"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "مرکزی لکیر سے کافی دائیں"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "فرق لوڈ کریں"
 msgid "Load more"
 msgstr "مزید لوڈ کریں"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
+#: src/components/Loading.tsx
+msgid "Loading"
 msgstr "لوڈ ہو رہا ہے"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "لوڈ ہو رہا ہے {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "طیارہ لوڈ ہو رہا ہے"
 msgid "Loading content…"
 msgstr "مواد لوڈ ہو رہا ہے…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "لوڈنگ ناکام"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "آئٹم لوڈ ہو رہا ہے"
@@ -2719,6 +2724,10 @@ msgstr "آئٹم لوڈ ہو رہا ہے"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "آئٹم کی تفصیلات لوڈ ہو رہی ہیں"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "آپ کا اکاؤنٹ لوڈ ہو رہا ہے…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "اوپر دیکھیں"
 msgid "Low"
 msgstr "کم"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "نیچا"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "زمروں کا نظم کریں"
 msgid "Manual"
 msgstr "دستی"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "نقشہ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "نقشہ"
@@ -2825,12 +2835,20 @@ msgstr "نقشہ"
 msgid "Mark all as read"
 msgstr "سب کو پڑھا ہوا نشان زد کریں"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "{radial} ریڈیل پر انتظار کرو، {range}، {angels} ہزار"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal، {radial} ریڈیل پر {range} میل کے فاصلے پر، {angels} ہزار، ایندھن {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "ماسٹر آرم"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
+msgid "Master arm safe"
 msgstr "ماسٹر آرم سیف"
 
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "درمیانہ"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "ممبران"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "مینو"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "مڈوے اٹول کا نقشہ — تصاویر میں ترمیم شد�
 msgid "Midway Island"
 msgstr "جزیرہ مڈوے"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "ملٹری پاور"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "کم از کم لمبائی"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
+msgid "Missile"
 msgstr "میزائل"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "میزائل ماڈل <0>“AIM-120C AMRAAM”</0>، <1>Pippa</1> کا بنایا ہوا (Sketchfab)، <2>CC BY 4.0</2> کے تحت لائسنس یافتہ۔ ترمیم شدہ: دوبارہ اسکیل، دوبارہ رخ درست اور تنصیب کے لیے مرکز میں۔"
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "میزائل"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "مزید اقدامات"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "مزید اختیارات"
 
@@ -3010,12 +3025,9 @@ msgstr "{0} پر منتقل کیا جا رہا ہے"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "ملٹی پلیئر کے لیے WebTransport درکار ہے، جسے یہ براؤزر ابھی سپورٹ نہیں کرتا۔"
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
-msgstr "باہمی مار گرانا"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
 msgstr "باہمی مار گرانا"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -3047,6 +3059,10 @@ msgstr "نیچے"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "نیٹ ورک کی خرابی"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "کبھی تجاوز نہ کریں (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "ابھی کوئی پرواز نہیں"
 msgid "No games yet"
 msgstr "ابھی تک کوئی گیمز نہیں"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "بغیر درجہ"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "کوئی گروپ دستیاب نہیں"
@@ -3157,11 +3178,11 @@ msgid "No results found"
 msgstr "کوئی نتیجہ نہیں ملا"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
+msgid "No tanks"
 msgstr "کوئی ٹینک نہیں"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
+msgid "No target"
 msgstr "کوئی ہدف نہیں"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "کوئی ویوز نہیں"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
+msgid "No weapon in flight"
 msgstr "پرواز میں کوئی ہتھیار نہیں"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "کوئی ورلڈ سرور نہیں۔"
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "بغیر درجہ"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "نمبر"
 msgid "Ocean detail"
 msgstr "سمندر کی تفصیل"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "کیٹاپلٹ سے نکلتے ہی: اسٹک سے ہاتھ ہٹائیں، جہاز کو ناک 12° اوپر اٹھانے دیں"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "آف لائن"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "کیٹاپلٹ پر: جڑنے کے لیے لانچ بار نیچے کریں"
+msgctxt "needle"
+msgid "on"
+msgstr "درمیان میں"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "رن وے پر: آدھے فلیپ، ملٹری پاور تک زور بڑھائیں، بریک کھولیں"
+msgctxt "needle"
+msgid "On"
+msgstr "درمیان میں"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "نارنجی"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "دیگر"
 
@@ -3387,6 +3402,11 @@ msgstr "دیگر"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "G حد سے تجاوز"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "اپنے فیصلے پر اترنا منسوخ"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,7 +3482,7 @@ msgid "pilot"
 msgstr "پائلٹ"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
+msgid "Pilot down"
 msgstr "پائلٹ ہلاک"
 
 #: src/components/GameCanvas.tsx
@@ -3473,10 +3493,6 @@ msgstr "پائلٹ ہلاک ہوا"
 msgctxt "colour"
 msgid "Pink"
 msgstr "گلابی"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "پچ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "پچ اوپر"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
+msgid "Platform"
 msgstr "پلیٹ فارم"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "پلیٹ فارم: 2000 FPM، 1200' پر ہموار"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "پوزیشن"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "چڑھائی مثبت: گیئر اوپر; 250 ناٹ گزرتے ہی فلیپ آٹو"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "چڑھائی مثبت: اسٹک سنبھالیں، گیئر اوپر، فلیپ آٹو"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "رائے پوسٹ کریں"
@@ -3558,7 +3562,7 @@ msgid "Posts and comments"
 msgstr "پوسٹس اور تبصرے"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
+msgid "Press {key} to launch"
 msgstr "اڑان کے لیے {key} دبائیں"
 
 #: src/components/SettingsDialog.tsx
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "پش اطلاع"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "اپروچ کا وقت"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "دایاں انجن"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "دایاں گیئر"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "ریڈار کی پٹیاں"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "ریڈار موڈ (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "ریڈار خاموش"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "ریڈیو"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,7 +3692,7 @@ msgid "Ready"
 msgstr "تیار"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
+msgid "Rearmed"
 msgstr "دوبارہ مسلح"
 
 #: src/components/MissionSetup.tsx
@@ -3720,7 +3733,7 @@ msgid "Red"
 msgstr "سرخ"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
+msgid "Red {score}"
 msgstr "سرخ {score}"
 
 #: src/components/Multiplayer.tsx
@@ -3736,7 +3749,7 @@ msgstr "لاگ ان پر redirect ہو رہا ہے۔"
 msgid "Reduce interest"
 msgstr "دلچسپی کم کریں"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "حوالہ"
 
@@ -3745,7 +3758,7 @@ msgid "Refresh"
 msgstr "ریفریش کریں"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
+msgid "Rejoining"
 msgstr "واپس شامل ہو رہا ہوں"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
@@ -3760,6 +3773,10 @@ msgstr "نسبتی (5m، 3h، 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "24 گھنٹوں کے اندر نسبتی، ورنہ مطلق"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "ہتھیار چھوڑیں"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "گیم میں ہار مانیں؟"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "سائڈبار کا سائز تبدیل کریں"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "رسائی واپس لیں"
 msgid "Revoke RSS access?"
 msgstr "RSS رسائی واپس لیں؟"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "دائیں"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "دایاں انجن کم ترین طاقت پر: ENG CRANK L، 15% N2 پر بایاں تھروٹل IDLE پر"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "دایاں پر"
 msgid "Right wingtip"
 msgstr "دائیں پر کا سرا"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "رول"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "رول"
@@ -3962,14 +3967,6 @@ msgstr "رول"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "رول بائیں"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "ڈاؤن ونڈ پر ہموار ہوں: {heading}، جہاز کے برابر 1NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "ڈاؤن ونڈ پر ہموار ہوں: {heading}، 800'، رن وے کے برابر 1 NM"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,7 +3991,7 @@ msgid "RSS feed"
 msgstr "RSS فیڈ"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
+msgid "Run up engine"
 msgstr "پوری طاقت"
 
 #: src/components/MissionSetup.tsx
@@ -4019,9 +4016,9 @@ msgstr "ہفتہ"
 msgid "Save"
 msgstr "محفوظ کریں"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "سطح سمندر"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "سوئیاں بتاؤ"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,7 +4070,7 @@ msgid "Searching..."
 msgstr "تلاش کیا جا رہا ہے..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
+msgid "Seat safe"
 msgstr "سیٹ محفوظ"
 
 #: src/components/SettingsDialog.tsx
@@ -4100,6 +4097,10 @@ msgstr "رسائی دینے کے لیے صارف، گروپ، یا کوئی او
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "رسائی کا قاعدہ منتخب کریں"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "فضا سے زمین ہتھیار منتخب کریں"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,7 +4202,7 @@ msgid "Server shut down"
 msgstr "سرور بند ہو گیا"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
+msgid "Session ended"
 msgstr "سیشن ختم ہو گیا"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
@@ -4226,6 +4227,21 @@ msgstr "ابتدائی مقام اور منزل مقرر کریں"
 msgid "Settings"
 msgstr "سیٹنگز"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "دھنس گیا"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "تھوڑا دھنس گیا"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "بہت دھنس گیا"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "سائے"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "شیئر کریں"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "جہاز برابر: جھکاؤ 27-30°، 200-300 FPM پر اترنا شروع کریں"
+msgid "Shot down"
+msgstr "مار گرایا گیا"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,7 +4294,7 @@ msgid "Silence gear tone"
 msgstr "لینڈنگ گیئر ٹون خاموش کریں"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
 msgstr "واحد گروپ BRAA {bearing}/{range}، {altitude} ہزار، {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -4286,7 +4302,7 @@ msgstr "واحد گروپ BRAA {bearing}/{range}، {altitude} ہزار، {aspect
 msgid "Single line of text only"
 msgstr "صرف ایک سطر پر مشتمل متن"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "یک انجن سے بہترین چڑھائی (Vyse، آفٹربرنر)"
 
@@ -4294,6 +4310,11 @@ msgstr "یک انجن سے بہترین چڑھائی (Vyse، آفٹربرنر)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "سلیٹی"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "سست"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "{rate} تک سست ہو گیا"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "چھوٹا"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "کچھ تفویض کردہ کنٹرول اس اسٹک پر نہیں ہیں: ترتیبات، جوائے اسٹک دیکھیں"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "کشادہ"
 msgid "SPD BK"
 msgstr "ہ.بر"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "ہوائی بریک"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "ہوائی بریک"
 msgid "Speed up time"
 msgstr "وقت تیز کریں"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "رفتاریں KCAS میں، ہلکے (کم سے کم ایندھن، کوئی بیرونی سامان نہیں) سے بھاری (زیادہ سے زیادہ مجموعی وزن) تک کے دائرے کے طور پر۔ ڈیٹا کھیل کے اندر تجرباتی طور پر اخذ کیا گیا۔ اصل طیارے سے کوئی بھی فرق سیمولیٹر کے پرواز ماڈل کی خامیوں کو ظاہر کرتا ہے۔"
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "رفتاریں KCAS میں۔ ڈیٹا کھیل کے اندر تجرباتی طور پر اخذ کیا گیا۔ اصل طیارے سے کوئی بھی فرق سیمولیٹر کے پرواز ماڈل کی خامیوں کو ظاہر کرتا ہے۔"
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "ختم شدہ"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "تقسیم کریں"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
+msgid "Spread wings"
 msgstr "پر کھولیں"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "اسٹال، صاف ترتیب (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "اسٹال، لینڈنگ ترتیب (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "اسٹاربورڈ طرف: 800' برقرار رکھیں; جہاز کے اگلے سرے سے آگے نکل کر مڑیں"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "شروع"
 msgid "Start the discussion by adding the first comment."
 msgstr "پہلا تبصرہ شامل کر کے بحث شروع کریں۔"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "سب سے کھڑی چڑھائی (Vx، 100% دھکیل)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "سب سے کھڑی چڑھائی (Vx، آفٹربرنر)"
 
@@ -4425,6 +4439,10 @@ msgstr "اتوار"
 msgid "Superhuman"
 msgstr "فوق البشر"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "اپروچ پر جاؤ، بٹن {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "ویو 1-9 پر سوئچ کریں"
@@ -4444,7 +4462,7 @@ msgid "Systems"
 msgstr "نظام"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
+msgid "Tactical map"
 msgstr "حکمت عملی نقشہ"
 
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "پرواز اور لینڈنگ"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
+msgid "Tally"
 msgstr "دشمن نظر میں"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "ٹاسک"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,11 +4492,8 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
-msgid "Team"
-msgstr "ٹیم"
-
 #: src/components/GameCanvas.tsx
-msgid "TEAM"
+msgid "Team"
 msgstr "ٹیم"
 
 #: src/components/MatchLog.tsx
@@ -4521,14 +4532,6 @@ msgstr "بھیجا نہیں جا سکا۔ ہو سکتا ہے فائلیں بہت
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "اپ لوڈ کے لیے بہت بڑا تھا۔ فائلیں ہٹائیں یا چھوٹی کریں اور دوبارہ کوشش کریں۔"
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45: 325-375'، آخری لینڈنگ راستے میں مڑیں، {heading}، زور سے بال پر اڑائیں"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450'، 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "کیمرہ پہلے سے استعمال میں ہے"
@@ -4536,6 +4539,14 @@ msgstr "کیمرہ پہلے سے استعمال میں ہے"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "کیمرے کی درخواست کا جواب نہیں دیا گیا"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "ڈاؤن لوڈ رک گیا"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "پرواز ماڈل شروع نہیں ہوا: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "ہموار پرواز کے لیے یہ مشین بہت سست ہو سک�
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "یہ گیم اور اس کی چیٹ کو مستقل طور پر حذف کر دے گا۔ اس عمل کو واپس نہیں لیا جا سکتا۔"
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "تھروٹل"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "تھروٹل"
@@ -4622,13 +4629,9 @@ msgstr "تھروٹل بڑھائیں"
 msgid "Thursday"
 msgstr "جمعرات"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "سب سے تنگ مستقل موڑ کی رفتار"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "وقت"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "ورلڈ سرور کو بہت زیادہ درخواستیں"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "بہترین"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "اوپر کی سطح"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "پہیے لگے: تھروٹل بند; ناک 10° اوپر رکھ کر ہوائی بریک لگائیں، 100 ناٹ پر ناک نیچے کریں، بریک لگائیں"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "سفر کر رہے ہیں"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "ٹرم"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "ٹرم {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "HUD کے ساتھ امبر روشنی کے لیے ٹرم کریں (8.1° AOA)، بلندی کے لیے زور"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "اپ لوڈ کریں"
 msgid "Upload progress"
 msgstr "اپ لوڈ کی پیش رفت"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "امریکا · ہوائی · جزیرہ مڈوے · ہینڈرسن فیلڈ · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "اپنی پاس کی استعمال کریں"
@@ -4896,9 +4884,29 @@ msgstr "تصدیق کریں"
 msgid "Verify email address"
 msgstr "ای میل ایڈریس کی تصدیق کریں"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "عمودی"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "بہت تیز"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "بہت اونچا"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "بہت نیچا"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "بہت سست"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "آئٹم کی تفصیلات دیکھیں اور ایڈٹ کریں"
 msgid "View controls"
 msgstr "کنٹرولز دیکھیں"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "مناظر"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "والیوم"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
+msgid "Waiting for opponent"
 msgstr "حریف کا انتظار ہے"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "دیکھیں"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "بوٹ کو اڑاتے دیکھیں"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "صرف دیکھا گیا"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
+msgid "Wave off"
 msgstr "لینڈنگ روکو"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "لینڈنگ روکیں: پورا زور، ایئر بریک اندر، بازو ہموار، 1200' تک چڑھیں، {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "لینڈنگ روکیں: پورا زور، ایئر بریک اندر، بازو ہموار، چڑھیں، {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "عرشہ صاف نہ ہونے پر اترنا منسوخ کرنے کا حکم"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "ہم نے <0>{0}</0> پر ایک تصدیقی کوڈ بھیجا ہے۔ اپنا ای میل پتہ تصدیق کرنے کے لیے نیچے کوڈ درج کریں۔"
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "ہتھیار"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "ہتھیار انتخاب ہیٹ"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "ہتھیار منظر"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "ہتھیار منظر کے اختیارات"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,11 +5031,11 @@ msgid "WINGS"
 msgstr "پر"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
+msgid "Wings locked"
 msgstr "پر مقفل"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
+msgid "wins"
 msgstr "فاتح"
 
 #: src/components/MatchLog.tsx
@@ -5062,10 +5051,6 @@ msgstr "ورلڈ سرور"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "ورلڈ سرور تک رسائی نہیں"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "یاؤ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,7 +5073,7 @@ msgid "Yes"
 msgstr "ہاں"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
+msgid "You"
 msgstr "آپ"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx

@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "זײַט אַזוי גוט קאָנטראָלירט אײַער אינטערנעץ פֿאַרבינדונג און פּרוּווט נאָך אַ מאָל."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(רעדאַגירט)"
@@ -134,6 +139,10 @@ msgstr "{0} איז געווען אויף {1}, וואָס זענען יצט ני�
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} איז געווען אויף {1}, וואָס איז יצט ניט געבונדן."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# אַקס} other {# אַקסן}}"
@@ -176,6 +185,14 @@ msgstr "{key} צו פֿאַרמאַכן"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} האט פֿארניכטעט {victim}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> ← <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,49 +244,25 @@ msgid "{victim} crashed"
 msgstr "{victim} האט זיך צעבראכן"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> צו ציִען צוריק"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> צו קומען נענטער"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> צו נייגן"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>שלעפּ</0> אָדער <1>{orbit}</1> צו קרייַזן"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} איז פֿארניכטעט געוואָרן פֿון זײַן אייגענעם געווער"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
+msgid "1 wire"
 msgstr "דראָט 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% נידעריק"
 
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: לאַנדגעשטעל, פֿולע פֿלאַפּן, האָק, on-speed 8.1° AOA ביז 6 NM, ענד-פּײַלונג {heading}"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 שעה"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 קנאָטן: הייב די נאָז אויף 8°"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
+msgid "2 wire"
 msgstr "דראָט 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -278,24 +271,36 @@ msgstr "24 שעה"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
+msgid "3 wire"
 msgstr "דראָט 3"
 
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
-
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 מײַלן: שטײַג אויפֿן קורס"
+msgid "¾ mile, call the ball"
+msgstr "¾ מייל, מעלד די באַלל"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "אַ ביסל גיך"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "אַ ביסל הויך"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "אַ ביסל נידעריק"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "אַ ביסל פּאַמעלעך"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "אַ רעקאָרדירונג גייט שוין אָן."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "אַקעגן די נומערן, 600': נייג 27-30°, הייב אָן נידערן מיט 200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "נאָכברענער"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "לופט-ערד"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "עראָפּלאַן מאָדעל <0>“F/A-18C Hornet”</0> פֿון <1>CreadorDeMu</1> (Sketchfab), ליצענצירט אונטער <2>CC BY 4.0</2>. געענדערט: איבערגעדרייט און איבערגעמאָסטן, ניט־גענוצטע טעקסטור־דאַטן אַרויסגענומען, דרויסנדיקע אָנהענג־לאַסטן אָפּגעטיילט אין אַ באַזונדער פֿײַל, איין היל־מעש געביטן מיט אַ שפּיגל־קאָפּיע."
@@ -486,17 +496,17 @@ msgstr "װער עס איז אײַנגעלאָגט"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "אַלץ וואָס איז אַבאָנירט אויף דעם פֿיד וועט אויפֿהערן עס צו באַקומען. איר קענט קאָפּירן אַ נייַעם URL דערנאָך."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "צוגאַנג קנעפּל {button}, הייכמעסער {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "דערנעענטערונג־כּוח (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "אָנפֿלי, ריכטיקע גיכקײט (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, רעכטער גאַז אויף IDLE בײַ 15% N2"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "אַסימעטריע"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "אויפֿן ים"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "בײַם הינטערטייל פֿון דער שיף"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "בײַם אָנהייב"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 סעקונדעס צוריק"
 msgid "Back to home"
 msgstr "צוריק צום הויז"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "באַלל-רוף: ענטפֿער, פֿלי דעם באַלל ביזן אָנריר"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "באַנדיט"
@@ -619,38 +635,22 @@ msgstr "באַנער באַנײַט"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
+msgid "beam"
 msgstr "פֿון דער זייט"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "אונטער 250 — געציַג און קלאַפּן"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "אונטער 250 קנאָטן: לאַנדגעשטעל, פֿולע פֿלאַפּן, האָק, נידער צו 600', פֿאַרלאַנגזאַם ביז on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "אונטער 250 קנאָטן: לאַנדגעשטעל, פֿולע פֿלאַפּן; נידער צו 600', פֿאַרלאַנגזאַם ביז on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "אונטער 5000': האַלט FPM ווייניקער ווי די הייך"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "בעסטע שטײַגונג (Vy, 100% שטופּקראַפֿט)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "בעסטע שטײַגונג (Vy, נאָכברענער)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "בעסטער גליטש (מאָטאָרן אויס)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "בעסטע אָנגעהאַלטענע דריי־גיכקײט"
 
@@ -705,7 +705,7 @@ msgid "Blue"
 msgstr "בלוי"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
+msgid "Blue {score}"
 msgstr "בלוי {score}"
 
 #: src/components/Multiplayer.tsx
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "פּראָצענט לאַנדונגען אויפֿן שיף"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "פּאָזיציע פֿונעם שונא"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
+msgid "Bolter"
 msgstr "באָלטער"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "באָלטער: פֿולע קראַפֿט, לופֿטברעמזן אַרײַן, האָק אַראָפּ, שטײַג צו 1200', דריי אויף מיטווינט, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "באָלטער: פֿולע קראַפֿט, לופֿטברעמזן אַרײַן, האָק אַראָפּ, שטײַג צו 600', דריי אויף מיטווינט, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "באָמבעס"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "באָטס"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "ברעמזן"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
+msgid "Break left"
 msgstr "שאַרף לינקס"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
+msgid "Break right"
 msgstr "שאַרף רעכטס"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "דרײ װען גרייט"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "שאַרפֿער דריי: גלײַכער דריי, גאַז אויף מינימום, לופֿטברעמזן אַרויס, צי 1 g פֿאַר יעדע 100 קנאָטן"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "בראָוזער נאָטיפֿיקאַציעס"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "קנאָפּ {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "קנאָפּ {i} האַלטן"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "פֿאַרשליסן / באַפֿרײַען"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "קאַלענדאַר־סערווער"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "מעלד די באַלל"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,7 +853,7 @@ msgid "CANOPY"
 msgstr "דאַך"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
+msgid "Canopy locked"
 msgstr "דאַך פֿאַרשלאָסן"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "פאַל I (טאָג)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: פֿלי לענג-אויס דעם שיפֿס שפּור, {heading}, 800', 350 קנאָטן"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "פאַל I, BRC {brc}, הייכמעסער {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "פאַל II (וועטער)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: אויפֿן ענדצוגאַנג, {heading}, 1200', לאַנדגעשטעל, פֿלאַפּן אַראָפּ, on-speed 8.1° AOA, 140 קנאָטן"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "פאַל II, BRC {brc}, הייכמעסער {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "פאַל III (נאַכט)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: וואַרט־פּונקט 6000', 250 קנאָטן, ענד-פּײַלונג {heading}, הייב אָן בײַ נול"
+msgid "Case III recovery, CV-1 approach"
+msgstr "פאַל III לאַנדונג, CV-1 צוגאַנג"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "געביטענע פֿאָרקומעניש"
 msgid "Chase view"
 msgstr "נאָכיאָג־בליק"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "נאָכיאָג־בליק:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "שמועס"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "טשיטס"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "טשעקבאָקס"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "מעלד זיך, ברענשטאָף {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "קלאָר"
 msgid "Clear search"
 msgstr "רייניקן זוכן"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "רייניקונג-דריי {side}, דערנאָך פּאַראַלעל {heading} אויף 500', 300 קנאָטן ביז 7 מײַלן"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "אַרויפֿשטײַג: לאַנדבאַן-קורס {heading}, 350 קנאָטן"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "אָפּציעס פֿון קאַבינע־בליק"
 msgid "Cold and dark"
 msgstr "אינגאַנצן אויסגעלאָשן"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "קאַלטער סטאַרט: שאַלטער BATT אויף ON, דערנאָך שאַלטער APU אויף ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,15 +1067,15 @@ msgid "Collapse sidebar"
 msgstr "צונויפֿקלאַפּן סײַדבאַר"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
+msgid "Collided"
 msgstr "צונויפֿשטויס"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
+msgid "Collided with {callsign}"
 msgstr "צונויפֿשטויס מיט {callsign}"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
+msgid "Collided with a wreck"
 msgstr "צונויפֿשטויס מיט בראָכשטיקער"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "באַפֿעל־פּאַליטרע"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "הייב אָן"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "אָנהייב: אַרײַן {heading}, 250 קנאָטן, 4000 FPM אַראָפּ ביזן 5000' פּלאַטפֿאָרמע"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "הייב אָן, {altimeter}, ברענשטאָף {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,7 +1160,7 @@ msgid "Connecting…"
 msgstr "פֿאַרבינדט זיך…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
+msgid "Connection failed"
 msgstr "פֿאַרבינדונג דורכגעפֿאַלן"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
@@ -1240,7 +1209,7 @@ msgstr "קאָפּירט צו קליפּברעט"
 msgid "Copy"
 msgstr "קאָפּירן"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "װינקל־גיכקײט (בעסטער מאָמענטאַנער דריי)"
 
@@ -1273,6 +1242,14 @@ msgstr "מע האָט נישט געקענט שפּייכערן די פֿאַרש
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "מע האָט נישט געקענט שיקן די מעלדונג"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "מען האָט נישט געקענט אַראָפּלאָדן דעם עראָפּלאַן: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "מען האָט נישט געקענט אַראָפּלאָדן דעם עראָפּלאַן־טרעגער: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "שטעלן קורס רעכטס"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "צעשמעטערט"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "אַראָפּגעפֿאַלן"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "באַשאַפֿן"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "שאַף און פֿלי"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "שאַפֿן אַ פֿלי"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,7 +1341,7 @@ msgstr "אָנגעפּאַסט"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
+msgid "Cut"
 msgstr "געפֿערלעך"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "טויטן"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
+msgid "Deck position saved"
 msgstr "דעק־פּאָזיציע געשפּייכערט"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "אָפּזאָגן"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "פֿאַרקלענערן די ראַדאַר־ווײַטקייט"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "באַצייכענער אַרויף"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
+msgid "Destroyed"
 msgstr "פֿארניכטעט"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
+msgid "Destroyed by {callsign}"
 msgstr "פֿארניכטעט פֿון {callsign}"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "צעשטערט דורך פֿײַער"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "פֿארניכטעט פֿון דײַן אייגענעם געווער"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "אַן אַנדער שפּיל־האָסט"
 msgid "Directory"
 msgstr "פֿאַרצײכעניש"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "לאָז אַראָפּ דאָס געציַג"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,7 +1585,7 @@ msgid "Dispenser"
 msgstr "אויסטיילער"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
+msgid "Dispenser off"
 msgstr "אויסטיילער אויסגעלאָשן"
 
 #: src/components/SettingsDialog.tsx
@@ -1653,16 +1628,8 @@ msgid "Download failed"
 msgstr "אַראָפּלאָדן דורכגעפֿאַלן"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "מיטן װינט 600 פֿוס"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "מיטווינט: גלײַך אויף 600', שיף 1NM פֿונעם פֿליגל"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
+msgid "drag"
 msgstr "פֿליט אַוועק"
 
 #: src/components/Multiplayer.tsx
@@ -1691,7 +1658,7 @@ msgid "Dyslexia-friendly"
 msgstr "דיסלעקסיע פֿרײַנדלעך"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
+msgid "early"
 msgstr "פֿרי"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,11 +1713,8 @@ msgid "Eject"
 msgstr "אַרויסשליידערן"
 
 #: src/components/GameCanvas.tsx
-msgid "Ejected"
-msgstr "אַרויסגעשליידערט"
-
 #: src/components/GameCanvas.tsx
-msgid "EJECTED"
+msgid "Ejected"
 msgstr "אַרויסגעשליידערט"
 
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -1761,13 +1725,13 @@ msgstr "בליצפּאָסט"
 msgid "Email code"
 msgstr "בליצפּאָסט־קאָד"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "נויטפֿאַל אַראָפּוואַרף"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "נויטפֿאַל־אַראָפּלאָזן פֿון לאַנדונג-געצייג"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "נויטפֿאַל אַראָפּוואַרף"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "ליידיק"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "ליידיקער טאָפּלטער פּילאָן"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "ליידיקער פּילאָן"
@@ -1796,7 +1763,7 @@ msgid "Ends before it starts"
 msgstr "ענדיקט זיך איידער עס הייבט זיך אָן"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
+msgid "Engaged"
 msgstr "איך אַטאַקיר"
 
 #: src/components/MissionSetup.tsx
@@ -1806,10 +1773,6 @@ msgstr "קאַמף"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "מאָטאָר"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "מאָטאָרן אויף מינימום: קנעפּל INS אויף {mode} צו אויסגלײַכן"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "יעדע מינוט"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "אַלע"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "אַלע"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "פֿאַרלאָז דעם מאַטש"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "אַרויסגיין פֿון מיסיע"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "אַרויסגיין פֿון שפּילן"
 
@@ -1859,6 +1822,14 @@ msgstr "אויסשפּרייטן אַלץ"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "פֿאַרברייטערן זײַטלאַסט"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "דערוואַרטע צוגאַנג צײַט {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "דערוואַרטער לעצטער קורס {bearing}, דערוואַרטע צוגאַנג צײַט {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "אינדרויסנדיקער URL"
 msgid "Extra large"
 msgstr "עקסטרא גרויס"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C רעפֿערענץ"
 
@@ -2014,8 +1985,13 @@ msgstr "ניט געלונגען אַרויפֿצולאָדן בײַלאַגע"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
+msgid "Fair"
 msgstr "מיטלמעסיק"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "גיך"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,7 +2003,7 @@ msgid "Feedback"
 msgstr "באַמערקונגען"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
+msgid "Fight's on"
 msgstr "דער קאַמף גייט אָן"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -2036,13 +2012,13 @@ msgstr "דער קאַמף גייט אָן"
 msgid "Files"
 msgstr "פֿײַלן"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "לעצטער קורס {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "ענדצוגאַנג, לאַנדבאַן {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "ענדצוגאַנג: לאַנדבאַן-קורס {heading}, קראַפֿט אויף צוויי רויטע, צוויי ווײַסע אויף PAPI"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "פארטיק מאכן דעם אריבערטראג פון דיין קאנ
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "געענדיקט"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "שיסן"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "אויסלעשונג"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
+msgid "flank"
 msgstr "שרעג"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "פֿלאַפּס"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "פֿאַקלען"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "פֿלי"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
+msgid "Flight core failed"
 msgstr "פלי־קערן דורכגעפאלן"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "פֿלי־עצות"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "געפֿלויגן"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "פֿליען"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "פֿלי ווידער"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "פֿלי אַראָפּ נאָך די נאָדלען: 1200' בײַ 3NM, 800' בײַ 2NM, 400' בײַ 1NM"
+msgid "Fly down"
+msgstr "אַראָפּ"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "לינקס"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "רעכטס"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "אַרויף"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "פֿלי לויט די נאָדלען"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "בילדער־ראַטע־ציילער"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "פֿרייער פֿלי"
@@ -2209,9 +2185,9 @@ msgstr "ברענשטאָף זאָנד"
 msgid "Fuel tank"
 msgstr "ברענשטאָף טאַנק"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "פֿולער נאָכברענער"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "ברענשטאָף טאַנקען"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "שפּיל"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "געצייג"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "שאַסי"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "אַלגעמיין"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "גליטשליניע לעבעדיק: הייב אָן נידערן, 800' בײַ 2NM, 400' בײַ 1NM, 200' בײַ ½NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "צווייטער קרײַז: פֿולע קראַפֿט, לופֿטברעמזן אַרײַן, פֿליגלען גלײַך, שטײַג אויפֿן קורס {heading} ביז 600'"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "צוריק"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "גיי צום פֿאָרום"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "בלויז האַרמאַטן"
 msgid "Guns only"
 msgstr "בלויז האַרמאַטן"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "נעם די האַנט אַראָפּ פֿון שטײַערשטעקן; דריק {key} צו סאַלוטירן און שטאַרטן"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "האַרדוואַרע גראַפֿיק פֿאַרגיכערונג איז אויסגעשאַלטן — קוקט די בלעטערער־שטעלונגען אָדער גראַפֿיק־דרײַווערס."
@@ -2323,6 +2288,18 @@ msgstr "קאָפּ"
 msgid "Head tracking"
 msgstr "קאָפּ־נאָכשפּירונג"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "קאָפּ־נאָכשפּירונג אָפּגעזאָגט"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "קאָפּ־נאָכשפּירונג דורכגעפֿאַלן"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "קאָפּ־נאָכשפּירונג דורכגעפֿאַלן: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "שטעלן ריכטונג לינקס"
@@ -2338,6 +2315,16 @@ msgstr "העקס־קאָד"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "הויך"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "הויך"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "הויכן ווידערשטאַנד"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "היים"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "האָק"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "האַק"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "האָק אַרומגיין"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "צוגעהאָקט: גיב גאַז ביז {power}, גיי דורך אַלע שטײַערונגען"
+msgctxt "aspect"
+msgid "hot"
+msgstr "קומט אַנטקעגן"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "הייס"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "קומט אַנטקעגן"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "HUD הייך־מקור"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "HUD פֿאַרפּשוטערן"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "HUD-נאָדלען: האַלט גליטשליניע און מיטלליניע"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "אימפּאָרט"
 msgid "In air"
 msgstr "אין דער לופֿט"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "נאָענט צו דער שיף"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "אין דער לאַנדונג־ליניע"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "אין מיטן"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "אין די אָפּשטעל־קאַבלען"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "אַרײַנגערעכנט אַנאָנימע באַניצער"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "אָנהייב-שטרעק: איבער דער לאַנדבאַן, {heading}, 800', 350 קנאָטן"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "פֿאַרגרעסערן די ראַדאַר־ווײַטקייט"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,7 +2498,7 @@ msgid "Jettison tanks"
 msgstr "וואַרף אַראָפּ די טאַנקען"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
+msgid "Jettison: gear"
 msgstr "אַראָפּוואַרף: לאַנדונג-רעדער"
 
 #: src/components/Multiplayer.tsx
@@ -2522,7 +2512,7 @@ msgid "Join server"
 msgstr "זיך צוטשעפּען צו סערווער"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
+msgid "joined"
 msgstr "האָט זיך אָנגעשלאָסן"
 
 #: src/components/MatchLog.tsx
@@ -2534,6 +2524,7 @@ msgstr "צווייקאַמף"
 msgid "Joust — 1v1, first kill wins"
 msgstr "דועל — 1v1, ווער עס שיסט אַראָפּ צוערשט געווינט"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "דועל קעגן באָט"
@@ -2563,7 +2554,7 @@ msgid "Keys"
 msgstr "קלאַווישן"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
+msgid "Kill"
 msgstr "אַראָפּגעשאָסן"
 
 #: src/components/MatchLog.tsx
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "גרויס"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
+msgid "late"
 msgstr "שפּעט"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "לאַנצירן (קאַטאַפּולט)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "שטאַרט / ציל"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "פֿאַרלאָזן סערווער"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "לינקס"
+msgstr "איז אַוועק"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "פֿאַרלאָזט"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "איז אַוועק"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "נאָר אותיות, נומערן, מקפֿן און אונטערשט�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "בלויז אותיות, ציפֿערן, ליידיקע ערטער, בינדשטריכן און שראָגשטריכן"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "גלײַך אויף 1200, רעדער אַראָפּ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ליכטיק"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "ליכטער"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "ליכטער"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "ליכטער־פּרובע"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "אַ ביסל לינקס פֿון דער מיטלליניע"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "אַ ביסל רעכטס פֿון דער מיטלליניע"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "לינקס פֿון דער מיטלליניע"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "רעכטס פֿון דער מיטלליניע"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "ווײַט לינקס פֿון דער מיטלליניע"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "ווײַט רעכטס פֿון דער מיטלליניע"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "לאָדן חילוקים"
 msgid "Load more"
 msgstr "לאָדן מער"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
+#: src/components/Loading.tsx
+msgid "Loading"
 msgstr "לאָדט"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "לאָדט {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "לאָדט די עראָפּלאַן"
 msgid "Loading content…"
 msgstr "לאָדט אינהאַלט…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "לאָדן דורכגעפֿאַלן"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "לאָדט פּונקט"
@@ -2719,6 +2724,10 @@ msgstr "לאָדט פּונקט"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "לאָדט פּונקט־דעטאַלן"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "לאָדט דײַן קאָנטע…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "קוק אַרויף"
 msgid "Low"
 msgstr "נידעריק"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "נידעריק"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "פֿאַרוואַלטן קאַטעגאָריעס"
 msgid "Manual"
 msgstr "מאַנואַל"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "מאַפּע"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "מאַפּע"
@@ -2825,12 +2835,20 @@ msgstr "מאַפּע"
 msgid "Mark all as read"
 msgstr "צייכענען אַלץ ווי געלייענט"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "וואַרט אויפֿן ראַדיאַל {radial}, {range}, {angels} טויזנט"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, ראַדיאַל {radial}, {range} מײַל אַוועק, {angels} טויזנט, ברענשטאָף {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "הויפּט־באַוואָפֿענונג"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
+msgid "Master arm safe"
 msgstr "הויפּט־באַוואָפֿענונג געזיכערט"
 
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "מיטלמעסיק"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "מיטגלידער"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "מעניו"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "מאַפּע פֿון מידוויי אַטאָל — די בילדער 
 msgid "Midway Island"
 msgstr "מידוויי־אינדזל"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "מיליטערישע קראַפֿט"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "מינימאַלע לענג"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
+msgid "Missile"
 msgstr "ראַקעטע"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "ראַקעטע־מאָדעל <0>“AIM-120C AMRAAM”</0> פֿון <1>Pippa</1> (Sketchfab), ליצענצירט אונטער <2>CC BY 4.0</2>. געענדערט: איבערגעמאָסטן, איבערגעדרייט און צענטרירט פֿאַרן אַרײַנשטעלן."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "ראַקעטן"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "מער האַנדלונגען"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "מער אָפּציעס"
 
@@ -3010,12 +3025,9 @@ msgstr "פֿאַררוקן צו {0}"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "מולטיפּלייער דאַרף WebTransport, וואָס דער בראַוזער שטיצט נאָך נישט."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
-msgstr "קעגנזײַטיקע אַראָפּשיסונג"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
 msgstr "קעגנזײַטיקע אַראָפּשיסונג"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -3047,6 +3059,10 @@ msgstr "אַראָפּ"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "נעץ פֿעלער"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "קיינמאָל ניט איבערשרייטן (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "נאָך קיין פֿליען נישט"
 msgid "No games yet"
 msgstr "נאָך קיין שפּילן"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "אָן צייכן"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "קיין גרופּעס פֿאַראַן"
@@ -3157,11 +3178,11 @@ msgid "No results found"
 msgstr "קײן רעזולטאַטן נישט געפֿונען"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
+msgid "No tanks"
 msgstr "קיין טאַנקען"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
+msgid "No target"
 msgstr "קיין ציל נישטא"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "קיין קוקן"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
+msgid "No weapon in flight"
 msgstr "קיין וואָפֿן אין פֿלי נישטא"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "נישטאָ קיין וועלט־סערווער."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "אָן צייכן"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "נומער"
 msgid "Ocean detail"
 msgstr "אָקעאַן-פּרט"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "פֿון קאַטאַפּולט: נעם די האַנט אַראָפּ פֿון שטײַערשטעקן, לאָז דעם פֿליגער הייבן די נאָז אויף 12°"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "ניט פֿאַרבונדן"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "אויף דער קאַטאַפּולט: לאָז אַראָפּ די לאַנציר־שטאַנג צו צוהאָקן"
+msgctxt "needle"
+msgid "on"
+msgstr "אין צענטער"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "אויף דער לאַנדבאַן: האַלבע פֿלאַפּן, גיב גאַז ביז מיליטערישע קראַפֿט, ברעמזן אָפּ"
+msgctxt "needle"
+msgid "On"
+msgstr "אין צענטער"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "מאַראַנץ"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "אַנדער"
 
@@ -3387,6 +3402,11 @@ msgstr "אַנדער"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "אַריבער דעם G-גרענעץ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "לאַנדונג אָפּגעשטעלט פֿון זיך אַליין"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,7 +3482,7 @@ msgid "pilot"
 msgstr "פּילאָט"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
+msgid "Pilot down"
 msgstr "פּילאָט געהרגעט"
 
 #: src/components/GameCanvas.tsx
@@ -3473,10 +3493,6 @@ msgstr "פּילאָט געהרגעט"
 msgctxt "colour"
 msgid "Pink"
 msgstr "ראָזע"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "נײַג"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "פּיטש אַרויף"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
+msgid "Platform"
 msgstr "פּלאַטפאָרמע"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "פּלאַטפֿאָרמע: 2000 FPM, גלײַך אויף 1200'"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "פּאָזיציע"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "פּאָזיטיווע שטײַגונג: געשטעל אַרויף; פֿלאַפּן אויטאָמאַטיש נאָך 250 קנאָטן"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "פּאָזיטיווע שטײַגונג: נעם דעם שטײַערשטעקן, געשטעל אַרויף, פֿלאַפּן אויטאָמאַטיש"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "פֿאַרעפֿנטלעך באַמערקונגען"
@@ -3558,7 +3562,7 @@ msgid "Posts and comments"
 msgstr "פּאָסטן און באַמערקונגען"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
+msgid "Press {key} to launch"
 msgstr "דריקט {key} צו פֿליִען"
 
 #: src/components/SettingsDialog.tsx
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "פּוש־מעלדונג"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "צוגאַנג צײַט"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "ר מאָטאָר"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "ר שאַסי"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "ראַדאַר־שורות"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "ראַדאַר־מאָדוס (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "ראַדאַר שטיל"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "ראַדיאָ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,7 +3692,7 @@ msgid "Ready"
 msgstr "גרייט"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
+msgid "Rearmed"
 msgstr "ווידער באַוואָפֿנט"
 
 #: src/components/MissionSetup.tsx
@@ -3720,7 +3733,7 @@ msgid "Red"
 msgstr "רויט"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
+msgid "Red {score}"
 msgstr "רויט {score}"
 
 #: src/components/Multiplayer.tsx
@@ -3736,7 +3749,7 @@ msgstr "רעדירעקטירן צו לאָגן."
 msgid "Reduce interest"
 msgstr "פֿאַרמינער אינטערעס"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "רעפֿערענץ"
 
@@ -3745,7 +3758,7 @@ msgid "Refresh"
 msgstr "דערפֿריש"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
+msgid "Rejoining"
 msgstr "צוריק אין פֿאָרמאַציע"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
@@ -3760,6 +3773,10 @@ msgstr "רעלאַטיוו (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "רעלאַטיוו אין 24 שעה, אַנדערש אַבסאָלוט"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "לאָז אַראָפּ וואָפֿן"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "רעזיגנירן שפּיל?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "ענדערן די גרייס פֿון זײַטנשטאַנג"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "צוריקנעמען צוטריט"
 msgid "Revoke RSS access?"
 msgstr "צוריקנעמען RSS צוטריט?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "רעכטס"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "רעכטער מאָטאָר אויף מינימום: ENG CRANK L, לינקער גאַז אויף IDLE בײַ 15% N2"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "רעכטער פליגל"
 msgid "Right wingtip"
 msgstr "שפּיץ פונעם רעכטן פליגל"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "ראָל"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "ראָל"
@@ -3962,14 +3967,6 @@ msgstr "ראָל"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "ראָל לינקס"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "גלײַך זיך אויס אויף מיטווינט: {heading}, 1NM אַקעגן דער שיף"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "גלײַך זיך אויס אויף מיטווינט: {heading}, 800', 1 NM אַקעגן דער לאַנדבאַן"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,7 +3991,7 @@ msgid "RSS feed"
 msgstr "RSS פֿיד"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
+msgid "Run up engine"
 msgstr "פֿולע קראַפֿט"
 
 #: src/components/MissionSetup.tsx
@@ -4019,9 +4016,9 @@ msgstr "שבת"
 msgid "Save"
 msgstr "היט אויף"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "ים־שפּיגל"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "מעלד די נאָדלען"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,7 +4070,7 @@ msgid "Searching..."
 msgstr "זוכן..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
+msgid "Seat safe"
 msgstr "זיץ פֿאַרזיכערט"
 
 #: src/components/SettingsDialog.tsx
@@ -4100,6 +4097,10 @@ msgstr "קלײַב אַ באַניצער, גרופּע, אָדער אַנדער 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "קלײַב צוטריט כּלל"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "קלײַב אויס לופט-ערד וואָפֿן"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,7 +4202,7 @@ msgid "Server shut down"
 msgstr "דער סערווער איז אָפּגעשטעלט געוואָרן"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
+msgid "Session ended"
 msgstr "סעסיע פֿאַרענדיקט"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
@@ -4226,6 +4227,21 @@ msgstr "שטעל אָנהייב און ציל"
 msgid "Settings"
 msgstr "אײַנשטעלונגען"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "אײַנגעזונקען"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "אַ ביסל אײַנגעזונקען"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "שטאַרק אײַנגעזונקען"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "שאָטנס"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "טיילן"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "שיף אַקעגן: נייג 27-30°, הייב אָן נידערן מיט 200-300 FPM"
+msgid "Shot down"
+msgstr "אַראָפּגעשאָסן"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,7 +4294,7 @@ msgid "Silence gear tone"
 msgstr "שטיל דעם לאַנדינג גיר טאָן"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
 msgstr "איין גרופּע BRAA {bearing}/{range}, {altitude} טויזנט, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -4286,7 +4302,7 @@ msgstr "איין גרופּע BRAA {bearing}/{range}, {altitude} טויזנט, {
 msgid "Single line of text only"
 msgstr "בלויז איין שורה טעקסט"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "בעסטע שטײַגונג מיט אײן מאָטאָר (Vyse, נאָכברענער)"
 
@@ -4294,6 +4310,11 @@ msgstr "בעסטע שטײַגונג מיט אײן מאָטאָר (Vyse, נאָכ
 msgctxt "colour"
 msgid "Slate"
 msgstr "שיפֿער־גרוי"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "פּאַמעלעך"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "פֿאַרפּאַמעלעכט צו {rate}"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "קליין"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "עטלעכע צוגעטיילטע קאָנטראָלן זענען נישט אויף דעם שטעקן: זע איינשטעלונגען, דזשויסטיק"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "ברייט"
 msgid "SPD BK"
 msgstr "לופֿ.בר"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "לופֿטברעמז"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "לופֿטברעמז"
 msgid "Speed up time"
 msgstr "פֿאַרגיכערן די צײַט"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "גיכקײטן אין KCAS, װי אַ באַרייך פֿון גרינג (מינימאַלער ברענשטאָף, אָן לאַסט) ביז שװער (מאַקסימאַלער ברוטאָ־װאָג). די דאַטן זײַנען עקספּערימענטעל אַרויסגעפֿונען געװאָרן אינעם שפּיל. אַלע אונטערשיידן פֿונעם עכטן עראָפּלאַן שפּיגלען אָפּ די טעותן אינעם סימולאַטאָרס פֿלי־מאָדעל."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "גיכקײטן אין KCAS. די דאַטן זײַנען עקספּערימענטעל אַרויסגעפֿונען געװאָרן אינעם שפּיל. אַלע אונטערשיידן פֿונעם עכטן עראָפּלאַן שפּיגלען אָפּ די טעותן אינעם סימולאַטאָרס פֿלי־מאָדעל."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "אויסגעשעפּט"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "טייל"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
+msgid "Spread wings"
 msgstr "שפּרייט די פֿליגלען"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "הייב־פֿאַרלוסט, ריין (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "הייב־פֿאַרלוסט, לאַנדונג־סטעלונג (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "רעכטער באָרט: האַלט 800'; מאַך אַ שאַרפֿן דריי נאָכן פֿאָדערשפּיץ"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "אָנהייבן"
 msgid "Start the discussion by adding the first comment."
 msgstr "הייב אָן די דיסקוסיע מיטן צולייגן דעם ערשטן קאָמענטאַר."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "שטײַלסטע שטײַגונג (Vx, 100% שטופּקראַפֿט)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "שטײַלסטע שטײַגונג (Vx, נאָכברענער)"
 
@@ -4425,6 +4439,10 @@ msgstr "זונטיק"
 msgid "Superhuman"
 msgstr "איבערמענטשלעך"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "גיי איבער צום צוגאַנג, קנעפּל {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "ביט איבער צו ראַם 1-9"
@@ -4444,7 +4462,7 @@ msgid "Systems"
 msgstr "סיסטעמען"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
+msgid "Tactical map"
 msgstr "טאַקטישע מאַפּע"
 
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "אויפֿפֿליִען און לאַנדן"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
+msgid "Tally"
 msgstr "איך זע דעם שׂונא"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "אויפֿגאַבע"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,11 +4492,8 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
-msgid "Team"
-msgstr "מאַנשאַפֿט"
-
 #: src/components/GameCanvas.tsx
-msgid "TEAM"
+msgid "Team"
 msgstr "מאַנשאַפֿט"
 
 #: src/components/MatchLog.tsx
@@ -4521,14 +4532,6 @@ msgstr "עס האָט נישט געקענט געשיקט ווערן. די טעק
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "עס איז געווען צו גרויס אַרויפֿצולאָדן. נעמט אַראָפּ אָדער פֿאַרקלענערט טעקעס און פּרוּווט נאָך אַ מאָל."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45: 325-375', דריי אַרײַן אין דער לאַנדונג־ליניע, {heading}, פֿלי דעם באַלל מיט גאַז"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "די קאַמערע ווערט שוין גענוצט"
@@ -4536,6 +4539,14 @@ msgstr "די קאַמערע ווערט שוין גענוצט"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "די קאַמערע־בקשה איז נישט געענטפֿערט געוואָרן"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "דאָס אַראָפּלאָדן האָט זיך אָפּגעשטעלט"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "דער פֿלי־מאָדעל האָט זיך נישט אָנגעהויבן: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "די מאַשין קען זײַן צו פּאַמעלעך פֿאַר א�
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "דאָס וועט אויף שטענדיק אויסמעקן דעם שפּיל און זײַן טשאַט. מע קען דעם ניט מבֿטל מאַכן."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "גאַז"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "גאַז"
@@ -4622,13 +4629,9 @@ msgstr "גאַז אַרויף"
 msgid "Thursday"
 msgstr "דאָנערשטיק"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "ענגסטע אָנגעהאַלטענע דריי־גיכקײט"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "צײַט"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "צו פֿיל בקשות צום וועלט־סערווער"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "בעסטע"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "אויבער־ניוואָ"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "אָנריר: גאַז אויף מינימום; ברעמז מיט דער לופֿט בײַ 10° נאָז אַרויף, לאָז אַראָפּ די נאָז בײַ 100 קנאָטן, ברעמז"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "רײַזנדיק"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "טרים"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "טרים {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "טרימיר ביזן בורשטינענעם ליכטל לעבן HUD (8.1° AOA), קראַפֿט פֿאַר דער הייך"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "אַרויפֿלאָדן"
 msgid "Upload progress"
 msgstr "אַרויפֿלאָד פּראָגרעס"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "פֿאַראייניקטע שטאַטן · האַוואַי · מידוויי־אינדזל · הענדערסאָן פֿילד · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "ניצט אײַער פּאַסקיי"
@@ -4896,9 +4884,29 @@ msgstr "פֿאַריפֿיצירן"
 msgid "Verify email address"
 msgstr "פֿאַריפֿיצירן אי־מייל אַדרעס"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "סענקרעכט"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "זייער גיך"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "זייער הויך"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "זייער נידעריק"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "זייער פּאַמעלעך"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "זע און רעדאַקטיר אַרטיקל־פּרטים"
 msgid "View controls"
 msgstr "בליק־קאָנטראָלן"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "בליקן"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "קלאַנג-שטאַרקייטן"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
+msgid "Waiting for opponent"
 msgstr "וואַרטן אויפֿן קעגנער"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "נאָכקוק"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "זען ווי אַ באָט פֿליט"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "נאָר נאָכגעקוקט"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
+msgid "Wave off"
 msgstr "ברעך אָפּ די לאַנדונג"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "ברעך אָפּ די לאַנדונג: פֿולע קראַפֿט, לופֿטברעמזן אַרײַן, פֿליגלען גלײַך, שטײַג צו 1200', {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "ברעך אָפּ די לאַנדונג: פֿולע קראַפֿט, לופֿטברעמזן אַרײַן, פֿליגלען גלײַך, שטײַג, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "אָפּגעשיקט צוליב אַ פֿאַרנומענעם דעק"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "מיר האָבן געשיקט אַ באַשטעטיקונג־קאָד צו <0>{0}</0>. גיט אײַן דעם קאָד אונטן צו באַשטעטיקן אײַער בליצפּאָסט־אַדרעס."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "וואָפֿן"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "וואָפֿן־אויסקלײַב הוט"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "וואָפֿן־בליק"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "אָפּציעס פֿון וואָפֿן־בליק"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,11 +5031,11 @@ msgid "WINGS"
 msgstr "פֿליגלען"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
+msgid "Wings locked"
 msgstr "פֿליגלען פֿאַרשלאָסן"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
+msgid "wins"
 msgstr "געווינט"
 
 #: src/components/MatchLog.tsx
@@ -5062,10 +5051,6 @@ msgstr "וועלט־סערווער"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "דער וועלט־סערווער איז נישט צו דערגרייכן"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "דריי"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,7 +5073,7 @@ msgid "Yes"
 msgstr "יאָ"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
+msgid "You"
 msgstr "דו"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx

@@ -51,7 +51,7 @@ export function roll(angle: number): number {
   return ((((angle + Math.PI) % turn) + turn) % turn) - Math.PI
 }
 
-export interface Morph {
+interface Morph {
   mesh: THREE.Mesh
   index: number
   drive: string

@@ -174,3 +174,29 @@ describe('a warhead beside the canopy is a crack, not a crash', () => {
     expect(sounded(0, true)).toEqual(['explosion'])
   })
 })
+
+// A bigger charge carries its overpressure further (#44): a burst `magnitude`
+// times a missile warhead's size is heard as the warhead's at its distance
+// over the magnitude.
+describe("a bomb's burst is heard as far as its charge carries it", () => {
+  const heard = (distance: number, magnitude: number) => {
+    const log: string[] = []
+    ;(globalThis as unknown as { dev_sounds: string[] }).dev_sounds = log
+    audio_explosion(distance, 0, 0, 0, false, magnitude)
+    return log
+  }
+  beforeEach(() => {
+    delete (globalThis as unknown as { dev_sounds?: string[] }).dev_sounds
+  })
+
+  it("is heard past a warhead's reach, out to its magnitude times it", () => {
+    expect(heard(BLAST_REACH * 1.5, 1)).toEqual([])
+    expect(heard(BLAST_REACH * 1.5, 2)).toEqual(['explosion'])
+    expect(heard(BLAST_REACH * 2 + 1, 2)).toEqual([])
+  })
+
+  it('is felt through the airframe further out', () => {
+    expect(heard(250, 1)).toEqual(['explosion'])
+    expect(heard(250, 2)).toEqual(['explosion', 'hit'])
+  })
+})

@@ -2,7 +2,7 @@
 # This file is part of Mochi, licensed under the GNU AGPL v3 with the
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 """The Ford's distant model: what the game draws in place of the full model once the ship is small on
-screen (engine.ts CARRIER_LIMIT). The build is posed as the game draws it (the deck-edge whips lowered,
+screen (below ford.json's stages.far). The build is posed as the game draws it (the deck-edge whips lowered,
 as the engine sets them on loading, every other part at rest) and drawn in one call: every part but the
 deck, its skirt and underside (which the full model keeps drawing at every range, CARRIER_KEEP) carried
 into the model frame, each corner coloured by its paint as an area of the paint's image round its UV
@@ -25,10 +25,12 @@ import model as verify  # noqa: E402
 import pack  # noqa: E402
 
 KEEP = re.compile(r"^deck(_baked|_underside|_skirt)?$")   # engine.ts CARRIER_KEEP
-# The nearest the game draws the far model: until the ship's length is back up to CARRIER_LIMIT times
-# STAGE_MARGIN reference pixels (engine.ts), each 1/1080 of the view's 45 degrees, so a pixel there spans
-# PIXEL metres; the far model's extent holds to within one
-LENGTH, LIMIT, MARGIN = 332.6, 150, 1.15
+# The nearest the game draws the far model: until the ship's length is back up to her far stage's size
+# (the shipped ford.json's stages.far, which claude/scripts/air/stagemeasure.py measures in the game) times
+# STAGE_MARGIN (engine.ts) reference pixels, each 1/1080 of the view's height, so a pixel there spans PIXEL
+# metres; the far model's extent holds to within one
+LENGTH, MARGIN = 332.6, 1.15
+LIMIT = json.loads((HERE.parent.parent / "web/src/assets/ford.json").read_text())["stages"]["far"]
 PIXEL = LENGTH / (LIMIT * MARGIN)
 RATIO = 0.25
 BOX = 512   # an image is averaged over a box 1/BOX of its width round each UV: its colour as a few pixels see it

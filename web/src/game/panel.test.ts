@@ -174,7 +174,7 @@ describe('the electrical power panel (#21, #116)', () => {
     let flight_active=true, prev_wire=0, test_active=false, sent=null, cold_start=${cold}; const b=new Float64Array(117); b.fill(${rundown},110,114);
     const ownship={ flown:true, grounded:true, speed:0, throttle:${throttle}, pos:{ x:0, y:10, z:0 }, vel_dir:{ x:1, y:0, z:0 }, q:{ w:1, x:0, y:0, z:0 }, gearTarget:0 };
     const mission_start=()=>"runway", flight_get=()=>b, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>0, stance_of=()=>2, FUEL=()=>4000, stores_book=null, flight_footing=()=>({ x:0, y:0, z:0 });
-    const flight_stores=()=>{}, own_mask=()=>0, rested=()=>false, seated=()=>{};   // the loadout and the stance (#188): no centre or rest in this stand-in core
+    const flight_stores=()=>{}, own_mask=()=>0, own_fitting=()=>undefined, rested=()=>false, seated=()=>{};   // the loadout and the stance (#188): no centre or rest in this stand-in core
     ${/\nconst IDLE=[^\n]*\n/.exec(source)?.[0] ?? ''} ${lift('handle_down')} ${lift('flight_push')}
 } flight_push(); return [...sent.slice(14,18),...sent.slice(110,114)];`)() as number[] // the lift stops at the function's own closing brace, which stands alone
   it('hands a ground start its engines turning: both generators on the line from the first frame', () => {
@@ -184,10 +184,10 @@ describe('the electrical power panel (#21, #116)', () => {
     expect(system().generators(words({ spoolL: idle[0], spoolR: idle[2] }))).toEqual([true, true])
   })
   it('trims an air start with its loadout on, as a Case II start (#138)', () => {
-    expect(source).toMatch(/if\(!test_active && ownship\.speed>50 && !ownship\.grounded\)\{\n\t\tflight_stores\(own_mask\(\)\);[^\n]*\n\t\tflight_level\(/)
+    expect(source).toMatch(/if\(!test_active && ownship\.speed>50 && !ownship\.grounded\)\{\n\t\tflight_stores\(own_mask\(\),own_fitting\(\)\);[^\n]*\n\t\tflight_level\(/)
   })
   it('trims a Case II start with its loadout on (#132)', () => {
-    expect(source).toMatch(/\(mission_start\(\)==="case2"\|\|mission_start\(\)==="groove"\|\|mission_start\(\)==="final"\)\)\{\n(?:\t\t\/\/[^\n]*\n)*\t\tflight_stores\(own_mask\(\)\); seated\(\);\n\t\tconst slope=\{ groove:GROOVE\.slope, final:FINAL\.slope \}\[mission_start\(\)\];[^\n]*\n\t\township\.throttle=slope===undefined\?flight_approach\(ownship\.pos\.x,ownship\.pos\.y,ownship\.pos\.z, ownship\.fwd\.x,ownship\.fwd\.z, 0, FUEL\(\)\):approach_over\(slope\);/) // Case II level; the groove and final on their paths over the surface, through the wind (#133)
+    expect(source).toMatch(/\(mission_start\(\)==="case2"\|\|mission_start\(\)==="groove"\|\|mission_start\(\)==="final"\)\)\{\n(?:\t\t\/\/[^\n]*\n)*\t\tflight_stores\(own_mask\(\),own_fitting\(\)\); seated\(\);\n\t\tconst slope=\{ groove:GROOVE\.slope, final:FINAL\.slope \}\[mission_start\(\)\];[^\n]*\n\t\township\.throttle=slope===undefined\?flight_approach\(ownship\.pos\.x,ownship\.pos\.y,ownship\.pos\.z, ownship\.fwd\.x,ownship\.fwd\.z, 0, FUEL\(\)\):approach_over\(slope\);/) // Case II level; the groove and final on their paths over the surface, through the wind (#133)
   })
   it('hands a cold and dark start both engines stopped (#133)', () => {
     expect(pushed(0.5, true)).toEqual([0, 0, 0, 0, 1, 1, 1, 1])
@@ -801,7 +801,7 @@ describe('the trim reset in a match', () => {
   })
   it('sends the latch, and pays it with the datagram that carries it', () => {
     expect(source).toMatch(/lean:input\.lean\|\|0, reset:reset_owed, onspeed:onspeed_owed,/)
-    expect(source).toMatch(/if\(sequence>0\)\{ [^}]*reset_owed=false; \}/)
+    expect(source).toMatch(/if\(sequence>0\)\{ [^}]*reset_owed=false; bomb_owed=null; \}/)
     expect(source).toMatch(/if\(flight_steps\.value>0\)\{ launch_flag=false; reset_flag=false;/) // the core's own edge, cleared once it has stepped
   })
 })
@@ -1035,17 +1035,20 @@ describe('the panel\'s switches in the cockpit', () => {
     expect([1, 1, -1, -1, -1, -1, -1, -1].map((d) => { knob.click('trim_rudder', d); return scope.rudder_trim })).toEqual([0.25, 0.5, 0.25, 0, -0.25, -0.5, -0.75, -1]) // a click a quarter of the way to a stop, as its key
   })
 
-  it('hold FIRE TEST out of NORM while the test runs', () => {
-    const fire_test = { at: -Infinity, loop: 0 }, scope: Record<string, unknown> = { glance: 10, fire_test, fire_switch: (d: number) => { fire_test.loop = d; fire_test.at = 10 } }
+  it('hold FIRE TEST out of NORM while the test runs, the bat thrown forward to TEST A and aft to TEST B', () => {
+    const fire_test = { at: -Infinity, loop: 0 }, scope: Record<string, unknown> = { glance: 10, fire_test }
+    scope.fire_switch = (d: number) => { fire_test.loop = d; fire_test.at = scope.glance as number }
     const pit = cockpit(scope)
-    pit.click('fire_test', 1); pit.click('fire_test', 1)
-    expect(fire_test).toEqual({ at: 10, loop: 1 }) // TEST B, sprung back to NORM as the click lets go
+    pit.click('fire_test', 1)
+    expect(fire_test).toEqual({ at: 10, loop: -1 }) // forward: TEST A, sprung back to NORM as the click lets go
     scope.glance = 12 // two seconds into its four
-    expect(drawn(pit.frame(), 'fire_test')).toBe(2)
-    fire_test.loop = -1
     expect(drawn(pit.frame(), 'fire_test')).toBe(0)
     scope.glance = 14.5
     expect(drawn(pit.frame(), 'fire_test')).toBe(1) // NORM once it has run
+    pit.click('fire_test', -1)
+    expect(fire_test).toEqual({ at: 14.5, loop: 1 }) // aft: TEST B
+    scope.glance = 16
+    expect(drawn(pit.frame(), 'fire_test')).toBe(2)
   })
 })
 
@@ -1091,10 +1094,11 @@ describe('the pilot and the stick in the cockpit view', () => {
     const object=new THREE.Group(), mesh=(name,parent,material)=>{ const m=new THREE.Mesh(new THREE.BufferGeometry(),material||new THREE.MeshBasicMaterial()); m.name=name; parent.add(m); return m; };
     for(const name of ["cockpit","cockpit_canopy","pilot","fuselage"]){ const part=new THREE.Group(); part.name=name; object.add(part); mesh(name+"_mesh",part); }
     mesh("windscreen",object,glass);
-    const x={ object, frame:new THREE.Vector3() }, root=new THREE.Group(), g={ userData:{ exterior:x, player:true, pitnew:[root] } };
+    const x={ object }, root=new THREE.Group(), g={ userData:{ exterior:x, player:true, pitnew:[root] } };
     ${/\n\tfor\(const n of \["cockpit","cockpit_canopy","pilot"\]\) x\.object\.getObjectByName\(n\)\?\.traverse\(c=>\{ c\.userData\.simple=true; \}\);/.exec(source)?.[0] ?? 'throw new Error("the simple parts\' marks not found in engine.ts");'}
     x.airframe=[]; object.traverse(o=>{ if(o.isMesh) x.airframe.push(o); });
     ${lift('airframe_show')}
+    ${lift('airframe_seen')}
     return (shown,force)=>{ cfg.view=shown; airframe_show(g,force); return [...x.airframe.map(o=>o.name+":"+o.visible),"detailed:"+root.visible]; };`)(THREE) as (view: string, force?: boolean) => string[]
   it('hides the figure, the simple cockpit and the panes in the cockpit view, and only those', () => {
     expect(view()('cockpit', true)).toEqual(['cockpit_mesh:false', 'cockpit_canopy_mesh:false', 'pilot_mesh:false', 'fuselage_mesh:true', 'windscreen:false', 'detailed:true'])
@@ -1111,10 +1115,15 @@ describe('the pilot and the stick in the cockpit view', () => {
     expect(source).toMatch(/else if\(cfg\.view==="cockpit"\)\{ const at=ownship\.group\.userData\.eye[^\n]*\n\t\tconst eye=[^\n]*camera\.position\.copy\(eye\);\n/)
   })
   it('throws the stick 3 inches at the grip in pitch and in roll, back and right for the hands\' back and right', () => {
-    // the crown: the trim switch's hinge on top of the grip, from the stick's pivot, as the cockpit's model lays it
+    // the crown: the grip's top as the cockpit's facts place it (tools/fa18c facts.json layout.panel.stick's top, which
+    // the jet's photos triangulate over the release button and the trim switch, the grip turned and leaned to put its
+    // own on them), from the stick's pivot, its depth below the floor fitting along the shaft's line; each a station,
+    // waterline and buttline, inches, taken into the model's frame (forward, up, starboard), metres
+    const stick = (JSON.parse(readFileSync(fileURLToPath(new URL('../../../tools/fa18c/facts.json', import.meta.url)), 'utf8')) as { layout: { panel: { stick: { base: number[]; neck: number[]; top: number[]; pivot: { depth: number } } } } }).layout.panel.stick
+    const [base, neck, top] = [stick.base, stick.neck, stick.top].map(([station, waterline, buttline]) => new THREE.Vector3(-station, waterline, buttline).multiplyScalar(0.0254))
+    const crown = top.clone().sub(base.clone().addScaledVector(base.clone().sub(neck).normalize(), stick.pivot.depth * 0.0254))
     const model = readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.glb', import.meta.url)))
     const nodes = (JSON.parse(model.subarray(20, 20 + model.readUInt32LE(12)).toString('utf8')) as { nodes: { name?: string; translation?: number[] }[] }).nodes
-    const crown = new THREE.Vector3().fromArray(nodes.find((n) => n.name === 'stick_trim_longitudinal')!.translation!)
     expect(nodes.find((n) => n.name === 'stick_roll')!.translation ?? [0, 0, 0]).toEqual([0, 0, 0]) // both joints turn about the one pivot
     for (const [hands, axis] of [[{ stickPitch: 1 }, 0], [{ stickRoll: 1 }, 2], [{ stickPitch: -1 }, 0], [{ stickRoll: -1 }, 2]] as [Record<string, number>, number][]) {
       const f = cockpit({ ownship: { gauges: { throttleL: 0, throttleR: 0, stickPitch: 0, stickRoll: 0, compass: null, ...hands } } }).frame()

@@ -105,6 +105,23 @@ def colour(layout, grey, occlusion, where, part, frames, size):
 	return np.clip(out, 0, 1)
 
 
+# Whole-atlas steps (bleed(), soften(), texel_size()) run a band of rows at a
+# time: a texel's result reads rows no further than the step's reach, so a
+# band read with that many rows more each side gives its own rows exactly as
+# the whole atlas would, and a 4096 atlas's step peaks at a band's memory
+BAND = 256
+
+
+def bands(height, reach, rows=None):
+	# Per band of `rows` rows (BAND) of an atlas `height` rows high: the rows
+	# it owns (start, stop) and the rows it reads (low, high), `reach` more
+	# each side within the atlas
+	rows = rows or BAND
+	for start in range(0, height, rows):
+		stop = min(start + rows, height)
+		yield start, stop, max(0, start - reach), min(height, stop + reach)
+
+
 def bleed(colour, covered, passes=8):
 	# Each island's paint carried out into the atlas's texels no part covers,
 	# a texel a pass, each taking the mean of its neighbours already painted.
@@ -112,7 +129,26 @@ def bleed(colour, covered, passes=8):
 	# the grey gutter, which the texture's filtering and its smaller mipmap
 	# levels blend into the edge: a dark wingtip rail, its faces a few
 	# texels wide, would take a light rim, lighter the further off it is
-	# seen. Returns the paint and which texels hold it
+	# seen. Returns the paint and which texels hold it. A band at a time
+	# (bands()): a pass carries the paint a texel
+	out, have = np.empty(np.shape(colour)), np.empty(np.shape(covered), bool)
+	for start, stop, low, high in bands(len(covered), passes):
+		part, held = bled(colour[low:high], covered[low:high], passes)
+		out[start:stop], have[start:stop] = part[start - low:stop - low], held[start - low:stop - low]
+	return out, have
+
+
+def encoded(pixels):
+	# An atlas's pixels (0 to 1, rows from its bottom, as Blender keeps them)
+	# as 8-bit rows from its top, for an image file; a band at a time
+	out, height = np.empty(np.shape(pixels), np.uint8), len(pixels)
+	for start, stop, low, high in bands(height, 0):
+		out[height - stop:height - start] = (pixels[start:stop][::-1] * 255 + 0.5).astype(np.uint8)
+	return out
+
+
+def bled(colour, covered, passes):
+	# bleed() over one band
 	out, have = np.array(colour, float), np.array(covered, bool)
 	h, w = have.shape
 	for _ in range(passes):
@@ -559,16 +595,28 @@ def settled(segments, grid=0.01):
 
 def oriented(segments):
 	# A joined line's segments (M, 2, 3) turned to run one way along it, the
-	# first as given and each one after it to follow on from its neighbour; a
+	# first by its ends from its lesser end and each one after it to follow
+	# on from its neighbour; a
 	# closed line (no free end) then runs so its area's largest component is
 	# positive, a rule its frame alone decides, so the build and check.py
 	# turn it alike however its edges came (by the skin's normals round it,
 	# the build counted a well's walls and the doors' insides and turned the
 	# right nose door the other way). A door's outline came as the mesh's
 	# edges, each its own way round, and its tone flipped from one edge to
-	# the next round the door
+	# the next round the door. The segments are first laid out alike however
+	# they came, each from its lesser end and in the order of their ends, so
+	# a line whose turn its first segment decides (one with a free end, or
+	# doors' outlines meeting three at a corner) turns alike in the build and
+	# check.py, which hand its edges over each in its own order
 	segments = np.array(segments, float)
 	ends = [tuple(np.round(e, 6)) for e in segments.reshape(-1, 3)]
+	for i in range(len(segments)):
+		if ends[2 * i] > ends[2 * i + 1]:
+			segments[i] = segments[i][::-1]
+			ends[2 * i], ends[2 * i + 1] = ends[2 * i + 1], ends[2 * i]
+	order = sorted(range(len(segments)), key=lambda i: (ends[2 * i], ends[2 * i + 1]))
+	segments = segments[order] if len(order) else segments
+	ends = [e for i in order for e in (ends[2 * i], ends[2 * i + 1])]
 	touching = {}
 	for i in range(len(segments)):
 		for j in (0, 1):
@@ -699,3 +747,104 @@ def weathering(inches, station, up, tone, wear, stained=1.0):
 	grime = g["amount"] * smoothstep(station, g["from"], g["full"]) * under * np.clip((streak - 0.35) / 0.4, 0, 1) * stained
 	exhaust = e["amount"] * smoothstep(station, e["from"], e["full"]) * (0.6 + 0.4 * streak) * stained
 	return tone * (1 + wear["mottle"] * mottle) * (1 - grime) * (1 - exhaust)
+
+
+def soften(shade, where, covered, size, sigma=1.0, reach=2, buried=0.02, lent=None):
+	# The occlusion bake's noise smoothed within each island: 48 samples a
+	# texel leave 0.4-0.5% of noise from texel to texel, blotches 0.47 in
+	# across up close. Each covered texel takes a Gaussian mean (`sigma`
+	# texels, out to `reach`) of the neighbours the bake reached that lie on
+	# the jet within half as far again as their step across the atlas (across
+	# an island's edge the next texel lies elsewhere on the jet) and are not
+	# buried: a texel whose sample lay inside another part saw nothing, and
+	# its black ran along the fin fairing's edges in a sawtooth. A buried
+	# texel takes its unburied neighbours' shade; one with none keeps its own.
+	# The texels lent a strip too narrow for the bake (`lent`, finish.lent())
+	# hold the shade cast there and are never buried, and they and the bake's
+	# own are each smoothed among their own kind only: a closed door's edge
+	# in its crack casts no light at all, and read as buried it took the
+	# light of the door's face, whose margin the packing had laid beside it,
+	# 0.5 where its cast was 0. A band at a time (bands()), in float64 however
+	# the arrays are given: a texel reads `reach` rows each side
+	out = np.empty(shade.shape)
+	for start, stop, low, high in bands(len(shade), reach):
+		part = softened(np.asarray(shade[low:high], float), np.asarray(where[low:high], float), covered[low:high], size[low:high] if np.ndim(size) else size, sigma, reach, buried, None if lent is None else lent[low:high])
+		out[start:stop] = part[start - low:stop - low]
+	return out
+
+
+def softened(shade, where, covered, size, sigma, reach, buried, lent):
+	# soften() over one band
+	h, w = shade.shape
+	lent = np.zeros((h, w), bool) if lent is None else lent
+	keep = covered & ((shade >= buried) | lent)
+	padded = lambda a, v: np.pad(a, [(reach, reach), (reach, reach)] + [(0, 0)] * (a.ndim - 2), constant_values=v)
+	shade_, where_, keep_, lent_ = padded(shade, 0.0), padded(where, 1e9), padded(keep, False), padded(lent, False)
+	total, weight = np.zeros((h, w)), np.zeros((h, w))
+	for dy in range(-reach, reach + 1):
+		for dx in range(-reach, reach + 1):
+			if dx * dx + dy * dy > reach * reach:
+				continue
+			k = math.exp(-(dx * dx + dy * dy) / (2 * sigma * sigma))
+			cut = (slice(reach + dy, reach + dy + h), slice(reach + dx, reach + dx + w))
+			near = np.linalg.norm(where_[cut] - where, axis=-1) <= 1.5 * math.hypot(dx, dy) * size
+			m = keep_[cut] & near & covered & (lent_[cut] == lent)
+			total += np.where(m, k * shade_[cut], 0.0)
+			weight += np.where(m, k, 0.0)
+	return np.where(covered & (weight > 0), total / np.maximum(weight, 1e-12), shade)
+
+
+def texel_size(where, covered):
+	# Each texel's size on the jet (metres): the largest step to a neighbour
+	# across the atlas on the same island (one no more than three times the
+	# atlas's usual step away), else the usual step. A texel the bake's margin
+	# filled repeats its neighbour's place across the island's edge, or all but
+	# repeats it, while along the edge it stands a texel's step from the next:
+	# the nearer neighbour, taken as the size, made the edge's texels and the
+	# margin's 0 to 0.001 in where the rest were 0.7, so a panel line beside
+	# them shaded none (a door's seam, which runs along an island's edge) or
+	# shaded them by 0/0 and they painted black. A band at a time (bands()),
+	# in float64 however `where` is given, after the usual step over the
+	# whole atlas: a texel reads a step and six carries, 7 rows each side
+	height, found = len(covered), []
+	for start, stop, low, high in bands(height, 0):
+		place = np.asarray(where[start:stop + 1], float)   # the band and the row after it
+		rows, last = stop - start, len(place) - 1
+		for a, b, ok in ((place[:rows, 1:], place[:rows, :-1], covered[start:stop, 1:] & covered[start:stop, :-1]),
+				(place[1:], place[:last], covered[start + 1:start + 1 + last] & covered[start:start + last])):
+			d = np.linalg.norm(a - b, axis=-1)
+			found.append(d[ok & (d > 0)])
+	usual = np.median(np.concatenate(found))
+	del found
+	out = np.empty(where.shape[:2])
+	for start, stop, low, high in bands(height, 8):
+		out[start:stop] = sized(np.asarray(where[low:high], float), covered[low:high], usual)[start - low:stop - low]
+	return out
+
+
+def sized(where, covered, usual):
+	# texel_size() over one band, the usual step given
+	steps = []
+	for a, b, ok in ((where[:, 1:], where[:, :-1], covered[:, 1:] & covered[:, :-1]), (where[1:], where[:-1], covered[1:] & covered[:-1])):
+		d = np.linalg.norm(a - b, axis=-1)
+		steps.append(np.where(ok & (d > 0), d, np.nan))
+	size = np.full(where.shape[:2], -np.inf)
+	for axis, d in enumerate(steps):
+		d = np.where(d < 3 * usual, d, -np.inf)
+		for pad in (((0, 0), (1, 0)), ((0, 0), (0, 1))) if axis == 0 else (((1, 0), (0, 0)), ((0, 1), (0, 0))):
+			size = np.maximum(size, np.pad(d, pad, constant_values=-np.inf))
+	size = np.where(size > 0, size, usual)
+	# and the margin's texels the size of the texel each repeats: their own
+	# steps run only along the edge, so on an island longer across its edge
+	# than along it (a forward nose door's, 1.07 in across and 0.70 along) a
+	# seam within the edge texel's reach lay beyond the margin's, which kept
+	# the door's grey a texel past the seam's, and the seam read no darker
+	# than the door. Carried across as many texels as the bake's margin
+	# reaches (6)
+	for _ in range(6):
+		for a, b in (((slice(None), slice(1, None)), (slice(None), slice(None, -1))), ((slice(1, None), slice(None)), (slice(None, -1), slice(None)))):
+			same = covered[a] & covered[b] & (np.linalg.norm(where[a] - where[b], axis=-1) < 0.01 * usual)
+			larger = np.where(same, np.maximum(size[a], size[b]), 0.0)
+			size[a] = np.maximum(size[a], larger)
+			size[b] = np.maximum(size[b], larger)
+	return size

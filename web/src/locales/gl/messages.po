@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Comproba a túa conexión a internet e téntao de novo."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(editado)"
@@ -134,6 +139,10 @@ msgstr "{0} estaba en {1}, que agora non teñen asignación."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} estaba en {1}, que agora non ten asignación."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# eixo} other {# eixos}}"
@@ -176,6 +185,14 @@ msgstr "{key} para pechar"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} destruíu a {victim}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "{victim} estrelouse"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> para afastarse"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> para achegarse"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> para inclinar"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Arrastra</0> ou <1>{orbit}</1> para orbitar"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} foi destruído pola súa propia arma"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "CABLE 1"
+msgid "1 wire"
+msgstr "cable 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1 % mín."
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: tren, flaps completos, gancho, on-speed 8.1° AOA a 6 NM, rumbo final {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 horas"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 nós: rotar a 8° morro arriba"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "CABLE 2"
+msgid "2 wire"
+msgstr "cable 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "24 horas"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "CABLE 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "cable 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 millas: ascender en rumbo"
+msgid "¾ mile, call the ball"
+msgstr "¾ de milla, canta a bóla"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Un pouco rápido"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Un pouco alto"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Un pouco baixo"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Un pouco lento"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Xa hai unha gravación en curso."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Ao través dos números, 600': inclinación 27-30°, iniciar descenso a 200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Postcombustión"
 msgid "AI"
 msgstr "IA"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Aire-terra"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Modelo de avión <0>“F/A-18C Hornet”</0> por <1>CreadorDeMu</1> (Sketchfab), con licenza <2>CC BY 4.0</2>. Modificado: reorientado e reescalado, datos de textura sen usar eliminados, cargas externas separadas nun ficheiro independente, e unha malla de carenado espellada."
@@ -486,17 +496,17 @@ msgstr "Calquera que iniciase sesión"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Todo o subscrito a este fío deixará de recibilo. Despois podes copiar un URL novo."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Aproximación canle {button}, altímetro {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Potencia de aproximación (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Aproximación, á velocidade (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, panca de gases dereita a IDLE ao 15 % de N2"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "asimetría"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "No mar"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Na rampla"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Ao comezo"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "Retroceder 5 segundos"
 msgid "Back to home"
 msgstr "Volver ao inicio"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Chamada de ball: responder, voar a ball ata a toma"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Bandido"
@@ -619,38 +635,22 @@ msgstr "Banner actualizado"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "DE TRAVÉS"
+msgid "beam"
+msgstr "de través"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "BAIXO 250 — TREN E FLAPS"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "Menos de 250 nós: tren, flaps completos, gancho, descender a 600', reducir a on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "Menos de 250 nós: tren, flaps completos; descender a 600', reducir a on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "Por debaixo de 5000': manter os FPM por debaixo da altitude"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Mellor ascenso (Vy, 100% empuxe)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Mellor ascenso (Vy, posqueimador)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Mellor planeo (motores apagados)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Mellor velocidade de xiro sostido"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Azul"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "AZUL {score}"
+msgid "Blue {score}"
+msgstr "Azul {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Taxa de apontaxe"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Posición do bandido"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "BOLTER"
+msgid "Bolter"
+msgstr "Bolter"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Bolter: potencia máxima, aerofreos dentro, gancho abaixo, ascender a 1200', virar a vento en cola, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Bolter: potencia máxima, aerofreos dentro, gancho abaixo, ascender a 600', virar a vento en cola, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Bombas"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Bots"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "freos"
+msgid "Break left"
+msgstr "Rompe á esquerda"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "ROMPE Á ESQUERDA"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "ROMPE Á DEREITA"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "VIRA CANDO ESTEAS LISTO"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Break: viraxe nivelada, gases ao ralentí, aerofreos fóra, tirar 1 g por cada 100 nós"
+msgid "Break right"
+msgstr "Rompe á dereita"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Notificacións do navegador"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Botón {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Botón {i} mantido"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Bloquear / liberar"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Servidor de calendario"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "CANTA A BÓLA"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "CÚPULA"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "CÚPULA BLOQUEADA"
+msgid "Canopy locked"
+msgstr "Cúpula bloqueada"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Caso I (día)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: voar sobre a estela, {heading}, 800', 350 nós"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Caso I, BRC {brc}, altímetro {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Caso II (tempo)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: en final, {heading}, 1200', tren, flaps abaixo, on-speed 8.1° AOA, 140 nós"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Caso II, BRC {brc}, altímetro {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Caso III (noite)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: marshal 6000', 250 nós, rumbo final {heading}, comezar en cero"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Caso III recuperación, aproximación CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Repetición modificada"
 msgid "Chase view"
 msgstr "Vista de persecución"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Vista de persecución:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "chat"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Trucos"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Caixa de verificación"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "En contacto, combustible {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Despexado"
 msgid "Clear search"
 msgstr "Borrar busca"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "Viraxe de despexe á {side}, logo paralelo {heading} a 500', 300 nós ata 7 millas"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Ascenso inicial: rumbo de pista {heading}, 350 nós"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Opcións da vista de cabina"
 msgid "Cold and dark"
 msgstr "Todo apagado"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Arranque en frío: interruptor BATT en ON, despois interruptor APU en ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Pregar barra lateral"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "COLISIÓN"
+msgid "Collided"
+msgstr "Colisión"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "COLISIÓN CON {callsign}"
+msgid "Collided with {callsign}"
+msgstr "Colisión con {callsign}"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "COLISIÓN CON RESTOS"
+msgid "Collided with a wreck"
+msgstr "Colisión con restos"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Paleta de comandos"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "INICIANDO"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Comezando: entrada {heading}, 250 nós, 4000 FPM de descenso ata a plataforma de 5000'"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Iniciando, {altimeter}, combustible {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Conectando…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "FALLOU A CONEXIÓN"
+msgid "Connection failed"
+msgstr "Fallou a conexión"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Copiado ao portapapeis"
 msgid "Copy"
 msgstr "Copiar"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Velocidade de esquina (mellor xiro instantáneo)"
 
@@ -1273,6 +1242,14 @@ msgstr "Non se puido gardar a gravación"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Non se puido enviar a mensaxe"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Non se puido descargar a aeronave: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Non se puido descargar o portaavións: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Axuste de curso á dereita"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Estrelouse"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "ESTRELADO"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Crear"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Crear e voar"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Crear voo"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Personalizado"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "PERIGOSO"
+msgid "Cut"
+msgstr "Perigoso"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Mortes"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "POSICIÓN NA CUBERTA GARDADA"
+msgid "Deck position saved"
+msgstr "Posición na cuberta gardada"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Rexeitar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Reducir alcance do radar"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Designador arriba"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "DESTRUÍDO"
+msgid "Destroyed"
+msgstr "Destruído"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "DESTRUÍDO POR {callsign}"
+msgid "Destroyed by {callsign}"
+msgstr "Destruído por {callsign}"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Destruído polo lume"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Destruído pola túa propia arma"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Anfitrión de xogo diferente"
 msgid "Directory"
 msgstr "Directorio"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "TREN ABAIXO"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Dispensador"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "DISPENSADOR APAGADO"
+msgid "Dispenser off"
+msgstr "Dispensador apagado"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Fallou a descarga"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "SOTAVENTO 600 PÉS"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Vento en cola: nivelado a 600', buque a 1NM da á"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "DE COLA"
+msgid "drag"
+msgstr "de cola"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Apto para dislexia"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "CEDO"
+msgid "early"
+msgstr "cedo"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Exectar"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Exectado"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "EXECTADO"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "Correo electrónico"
 msgid "Email code"
 msgstr "Código por correo"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "SOLTA DE EMERXENCIA"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Extensión de emerxencia do tren de aterraxe"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Solta de emerxencia"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "baleira"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Pilón dobre baleiro"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Pilón baleiro"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Remata antes de comezar"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "ATACANDO"
+msgid "Engaged"
+msgstr "Atacando"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Enfrontamento"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Motor"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Motores ao ralentí: selector INS en {mode} para aliñar"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Cada minuto"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Todos"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "TODOS"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Saír da partida"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Saír da misión"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Saír da reprodución"
 
@@ -1859,6 +1822,14 @@ msgstr "Expandir todo"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Expandir barra lateral"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Hora de aproximación prevista {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Rumbo final previsto {bearing}, hora de aproximación prevista {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "URL externo"
 msgid "Extra large"
 msgstr "Extra grande"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Referencia do F/A-18C"
 
@@ -2014,8 +1985,13 @@ msgstr "Non se puido subir o anexo"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "REGULAR"
+msgid "Fair"
+msgstr "Regular"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Rápido"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Comentarios"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "COMEZA O COMBATE"
+msgid "Fight's on"
+msgstr "Comeza o combate"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "COMEZA O COMBATE"
 msgid "Files"
 msgstr "Ficheiros"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "rumbo final {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, pista {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Final: rumbo de pista {heading}, potencia para dúas vermellas, dúas brancas no PAPI"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Remata de mover a túa conta"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Rematada"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "disparar"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "APAGADO"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "DE FLANCO"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flaps"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "bengalas"
+msgid "flank"
+msgstr "de flanco"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Voo"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "FALLOU O NÚCLEO DE VOO"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Consellos de voo"
+msgid "Flight core failed"
+msgstr "Fallou o núcleo de voo"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Voado"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Voar"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Voar de novo"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Seguir as agullas en descenso: 1200' a 3NM, 800' a 2NM, 400' a 1NM"
+msgid "Fly down"
+msgstr "Abaixo"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "á esquerda"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "á dereita"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Arriba"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "segue as agullas"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Contador de fotogramas por segundo"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Voo libre"
@@ -2209,9 +2185,9 @@ msgstr "Sonda de combustible"
 msgid "Fuel tank"
 msgstr "Depósito de combustible"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "posqueimador máximo"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Depósitos de combustible"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Xogo"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "tren"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "TREN"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Xeral"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Senda activa: iniciar descenso, 800' a 2NM, 400' a 1NM, 200' a ½NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Motor e ao aire: potencia máxima, aerofreos dentro, ás niveladas, ascender no rumbo {heading} ata 600'"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Volver"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Ir ao foro"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Só canóns"
 msgid "Guns only"
 msgstr "Só canóns"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Man fóra da panca; preme {key} para saudar e lanzar"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "A aceleración gráfica por hardware está desactivada — revisa a configuración do navegador ou os controladores gráficos."
@@ -2323,6 +2288,18 @@ msgstr "Cabeza"
 msgid "Head tracking"
 msgstr "Seguimento da cabeza"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "Seguimento da cabeza cancelado"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Fallou o seguimento da cabeza"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Fallou o seguimento da cabeza: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Axuste de rumbo á esquerda"
@@ -2338,6 +2315,16 @@ msgstr "Código hexadecimal"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Alto"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Alto"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "de alta resistencia"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Inicio"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "gancho"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "GANCHO"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Anulación do gancho"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Enganchado: subir a {power}, varrer os mandos"
+msgctxt "aspect"
+msgid "hot"
+msgstr "de fronte"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Popular"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "DE FRONTE"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "Fonte de altitude do HUD"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "Simplificación do HUD"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "Agullas do HUD: manter a senda e o eixe de pista"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Importar"
 msgid "In air"
 msgstr "No aire"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Preto do buque"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "No groove"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "No medio"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Nos cables"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Incluíndo usuarios anónimos"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Inicial: sobre a pista, {heading}, 800', 350 nós"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Aumentar alcance do radar"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Soltar os tanques"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "SOLTA: TREN"
+msgid "Jettison: gear"
+msgstr "Solta: tren"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Unirse a un servidor"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "UNIUSE"
+msgid "joined"
+msgstr "uniuse"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Xusta"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Duelo — 1v1, vence o primeiro derribo"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Duelo contra o bot"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Teclas"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "ABATIDO"
+msgid "Kill"
+msgstr "Abatido"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Grande"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "TARDE"
+msgid "late"
+msgstr "tarde"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Lanzamento (catapulta)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "lanzamento / obxectivo"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Saír do servidor"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "esquerda"
+msgstr "saíu"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Abandonou"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "SAÍU"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Só letras, números, guións e guións baixos"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Só letras, números, espazos, guións e barras"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "NIVELADO A 1200, TREN ABAIXO"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Claro"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "luces"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "LUCES"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Proba de luces"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Aliñado un pouco á esquerda"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Aliñado un pouco á dereita"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Aliñado á esquerda"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Aliñado á dereita"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Aliñado moi á esquerda"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Aliñado moi á dereita"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Cargar cambios"
 msgid "Load more"
 msgstr "Cargar máis"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "CARGANDO"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Cargando"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Cargando {percent} %"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Cargando a aeronave"
 msgid "Loading content…"
 msgstr "Cargando contido…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "FALLOU A CARGA"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Cargando elemento"
@@ -2719,6 +2724,10 @@ msgstr "Cargando elemento"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Cargando detalles do elemento"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Cargando a túa conta…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Mirar arriba"
 msgid "Low"
 msgstr "Baixo"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Baixo"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Xestionar categorías"
 msgid "Manual"
 msgstr "Manual"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "mapa"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Mapa"
@@ -2825,13 +2835,21 @@ msgstr "Mapa"
 msgid "Mark all as read"
 msgstr "Marcar todas como lidas"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "Espera no radial {radial}, {range} millas, {angels} mil"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, radial {radial} a {range} millas, {angels} mil, combustible {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Armado mestre"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "ARMADO MESTRE EN SEGURO"
+msgid "Master arm safe"
+msgstr "Armado mestre en seguro"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Medio"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Membros"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menú"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Mapa do atol de Midway — as imaxes conteñen datos <0>Copernicus Senti
 msgid "Midway Island"
 msgstr "Illa Midway"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "potencia militar"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Lonxitude mínima"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "MÍSIL"
+msgid "Missile"
+msgstr "Mísil"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Modelo de mísil <0>“AIM-120C AMRAAM”</0> de <1>Pippa</1> (Sketchfab), con licenza <2>CC BY 4.0</2>. Modificado: reescalado, reorientado e centrado para a colocación."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Mísiles"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Máis accións"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Máis opcións"
 
@@ -3010,13 +3025,10 @@ msgstr "Movendo a {0}"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "O multixogador precisa WebTransport, que este navegador aínda non admite."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Abatemento mutuo"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "ABATEMENTO MUTUO"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "ABX"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Erro de rede"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Non exceder nunca (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Aínda non hai voos"
 msgid "No games yet"
 msgstr "Aínda non hai xogos"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Sen nota"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Non hai grupos dispoñibles"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Non se atoparon resultados"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "SEN TANQUES"
+msgid "No tanks"
+msgstr "Sen tanques"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "SEN OBXECTIVO"
+msgid "No target"
+msgstr "Sen obxectivo"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Sen visualizacións"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "NINGUNHA ARMA EN VOO"
+msgid "No weapon in flight"
+msgstr "Ningunha arma en voo"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Non hai servidor do mundo."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "SEN NOTA"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Número"
 msgid "Ocean detail"
 msgstr "Detalle do océano"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Fóra da catapulta: man fóra da panca, deixar que o avión rote a 12° morro arriba"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "sen conexión"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "Na catapulta: baixar a barra de lanzamento para enganchar"
+msgctxt "needle"
+msgid "on"
+msgstr "centrado"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "En pista: flaps medios, subir a potencia militar, freos soltos"
+msgctxt "needle"
+msgid "On"
+msgstr "Centrado"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Laranxa"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Outro"
 
@@ -3387,6 +3402,11 @@ msgstr "Outro"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "Anular límite de G"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Aterraxe abortada por decisión propia"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "piloto"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "PILOTO ABATIDO"
+msgid "Pilot down"
+msgstr "Piloto abatido"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Piloto morto"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Rosa"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "cabeceo"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "Morro arriba"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "PLATAFORMA"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Plataforma: 2000 FPM, nivelar a 1200'"
+msgid "Platform"
+msgstr "Plataforma"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Posición"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Réxime positivo: tren arriba; flaps en auto ao pasar 250 nós"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Réxime positivo: tomar a panca, tren arriba, flaps en auto"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Publicar comentarios"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Publicacións e comentarios"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "PREME {key} PARA DESPEGAR"
+msgid "Press {key} to launch"
+msgstr "Preme {key} para despegar"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Notificación push"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "HORA DE APROXIMACIÓN"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "MOTOR DER"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "TREN DER"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Barras do radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Modo do radar (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Silencio de radar"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radio"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Listo"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "REARMADO"
+msgid "Rearmed"
+msgstr "Rearmado"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Vermello"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "VERMELLO {score}"
+msgid "Red {score}"
+msgstr "Vermello {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Redirixindo ao inicio de sesión."
 msgid "Reduce interest"
 msgstr "Reducir interese"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Referencia"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Actualizar"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "REAGRUPÁNDOME"
+msgid "Rejoining"
+msgstr "Reagrupándome"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Relativo (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "Relativo nas últimas 24 horas, se non absoluto"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Lanzar arma"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "Abandonar a partida?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Cambiar o tamaño da barra lateral"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Revogar o acceso"
 msgid "Revoke RSS access?"
 msgstr "Revogar o acceso RSS?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "dereita"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Motor dereito ao ralentí: ENG CRANK L, panca de gases esquerda a IDLE ao 15 % de N2"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Ala dereita"
 msgid "Right wingtip"
 msgstr "Punta da ala dereita"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "balanceo"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Balanceo"
@@ -3962,14 +3967,6 @@ msgstr "Balanceo"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Alabeo á esquerda"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Nivelar en vento en cola: {heading}, 1NM ao través do buque"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Nivelar en vento en cola: {heading}, 800', 1 NM ao través da pista"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "Feed RSS"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "POTENCIA MÁXIMA"
+msgid "Run up engine"
+msgstr "Potencia máxima"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "Sábado"
 msgid "Save"
 msgstr "Gardar"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Nivel do mar"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "informa das agullas"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Buscando..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "ASENTO ASEGURADO"
+msgid "Seat safe"
+msgstr "Asento asegurado"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Selecciona un usuario, grupo ou outra regra para conceder acceso."
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Seleccionar regra de acceso"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Seleccionar arma aire-terra"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Servidor apagado"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "SESIÓN REMATADA"
+msgid "Session ended"
+msgstr "Sesión rematada"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Establecer orixe e destino"
 msgid "Settings"
 msgstr "Configuración"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Afundiuse"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Afundiuse un pouco"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Afundiuse moito"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Sombras"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Compartir"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Buque ao través: inclinación 27-30°, iniciar descenso a 200-300 FPM"
+msgid "Shot down"
+msgstr "Derrubado"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Silenciar ton do tren de aterraxe"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "GRUPO ÚNICO BRAA {bearing}/{range}, {altitude} MIL, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Grupo único BRAA {bearing}/{range}, {altitude} mil, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Só unha liña de texto"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Mellor ascenso monomotor (Vyse, posqueimador)"
 
@@ -4294,6 +4310,11 @@ msgstr "Mellor ascenso monomotor (Vyse, posqueimador)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Lousa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Lento"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "Ralentizado a {rate}"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Pequeno"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Algúns controis asignados non están nesta panca: mira Axustes, Panca"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Espazoso"
 msgid "SPD BK"
 msgstr "AEROF"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "aerofreo"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Aerofreo"
 msgid "Speed up time"
 msgstr "Acelerar o tempo"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Velocidades en KCAS, como un intervalo desde lixeiro (combustible mínimo, sen cargas externas) ata pesado (peso bruto máximo). Datos obtidos experimentalmente no xogo. Calquera diferenza respecto ao avión real reflicte erros no modelo de voo do simulador."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Velocidades en KCAS. Datos obtidos experimentalmente no xogo. Calquera diferenza respecto ao avión real reflicte erros no modelo de voo do simulador."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Esgotado"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Dividir"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "DESPREGAR ASAS"
+msgid "Spread wings"
+msgstr "Despregar asas"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Perda, limpo (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Perda, configuración de aterraxe (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Costado de estribor: manter 800'; iniciar o break pasada a proa"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Comezar"
 msgid "Start the discussion by adding the first comment."
 msgstr "Inicia a discusión engadindo o primeiro comentario."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Ascenso máis pronunciado (Vx, 100% empuxe)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Ascenso máis pronunciado (Vx, posqueimador)"
 
@@ -4425,6 +4439,10 @@ msgstr "Domingo"
 msgid "Superhuman"
 msgstr "Sobrehumano"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "cambia a aproximación, canle {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "Cambiar á vista 1-9"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Sistemas"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "MAPA TÁCTICO"
+msgid "Tactical map"
+msgstr "Mapa táctico"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Despegue e aterraxe"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "INIMIGO Á VISTA"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Tarefa"
+msgid "Tally"
+msgstr "Inimigo á vista"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Equipo"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "EQUIPO"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Non se puido enviar. Pode que os ficheiros sexan demasiado grandes ou qu
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Era demasiado grande para subir. Elimina ou reduce ficheiros e téntao de novo."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "O 45: 325-375', entrar no groove, {heading}, voar a ball con potencia"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "O 90: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "A cámara xa está en uso"
@@ -4536,6 +4539,14 @@ msgstr "A cámara xa está en uso"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "A solicitude de cámara non recibiu resposta"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "A descarga detívose"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "O modelo de voo non se iniciou: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Esta máquina pode ser demasiado lenta para un voo fluído."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Isto eliminará permanentemente a partida e a súa conversa. Esta acción non se pode desfacer."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "acelerador"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Acelerador"
@@ -4622,13 +4629,9 @@ msgstr "Subir acelerador"
 msgid "Thursday"
 msgstr "Xoves"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Velocidade de xiro sostido máis pechado"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "tempo"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Demasiadas solicitudes ao servidor do mundo"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Mellores"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Nivel superior"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Toma: gases ao ralentí; aerofrear a 10° morro arriba, baixar o morro a 100 nós, frear"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Viaxando"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "compensador"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "COMP {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "Compensar para a luz ámbar xunto ao HUD (8.1° AOA), potencia para a altura"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Cargar"
 msgid "Upload progress"
 msgstr "Progreso da subida"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "EUA · Hawai · Illa Midway · Henderson Field · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Usa a túa chave de acceso"
@@ -4896,9 +4884,29 @@ msgstr "Verificar"
 msgid "Verify email address"
 msgstr "Verificar enderezo de correo electrónico"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Vertical"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Moi rápido"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Moi alto"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Moi baixo"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Moi lento"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Ver e editar detalles do elemento"
 msgid "View controls"
 msgstr "Controis de vista"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "vistas"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Volumes"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "AGARDANDO POLO RIVAL"
+msgid "Waiting for opponent"
+msgstr "Agardando polo rival"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Vixiar"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Ver como o pilota un bot"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Só vixiados"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "ABORTA A ATERRAXE"
+msgid "Wave off"
+msgstr "Aborta a aterraxe"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Wave-off: potencia máxima, aerofreos dentro, ás niveladas, ascender a 1200', {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Wave-off: potencia máxima, aerofreos dentro, ás niveladas, ascender, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Aterraxe abortada por orde: cuberta non despexada"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Enviamos un código de verificación a <0>{0}</0>. Introduce o código a continuación para verificar o teu enderezo de correo."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "arma"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Sombreiro de selección de arma"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Vista de arma"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Opcións da vista de arma"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "ASAS"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "ASAS BLOQUEADAS"
+msgid "Wings locked"
+msgstr "Asas bloqueadas"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "GAÑA"
+msgid "wins"
+msgstr "gaña"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Servidor do mundo"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Non se pode acceder ao servidor do mundo"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "guiñada"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Si"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "TI"
+msgid "You"
+msgstr "Ti"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

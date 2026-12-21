@@ -66,18 +66,25 @@ export function repack(json: any, bin: Uint8Array | null): ArrayBuffer {
   return out.buffer
 }
 
-// textures maps each material's baseColor/emissive image bytes by material
-// name, following KTX2 sources into the basisu extension.
-export function textures(
-  parts: Parts
-): Record<
-  string,
-  { base: Source | null; emissive: Source | null; hadEmissive: boolean }
-> {
-  const out: Record<
-    string,
-    { base: Source | null; emissive: Source | null; hadEmissive: boolean }
-  > = {}
+// Captured is one material's images: its base colour, emissive and normal
+// map, its surface map (glTF's metallicRoughness: roughness in green,
+// metalness in blue), whether the surface map's red is its occlusion (glTF's
+// occlusionTexture naming the same image), and whether it named an emissive
+// image at all.
+export type Captured = {
+  base: Source | null
+  emissive: Source | null
+  normal: Source | null
+  surface: Source | null
+  occluded: boolean
+  hadEmissive: boolean
+}
+
+// textures maps each material's baseColor/emissive/normal/metallicRoughness
+// image bytes by material name, following KTX2 sources into the basisu
+// extension.
+export function textures(parts: Parts): Record<string, Captured> {
+  const out: Record<string, Captured> = {}
   const images = parts.json.images || []
   const texturelist = parts.json.textures || []
   const views = parts.json.bufferViews || []
@@ -111,8 +118,19 @@ export function textures(
       m.pbrMetallicRoughness && m.pbrMetallicRoughness.baseColorTexture
     )
     const emissive = image(m.emissiveTexture)
-    if (base || emissive)
-      out[m.name] = { base, emissive, hadEmissive: !!m.emissiveTexture }
+    const normal = image(m.normalTexture)
+    const surface = image(
+      m.pbrMetallicRoughness && m.pbrMetallicRoughness.metallicRoughnessTexture
+    )
+    if (base || emissive || normal || surface)
+      out[m.name] = {
+        base,
+        emissive,
+        normal,
+        surface,
+        occluded: !!surface && image(m.occlusionTexture) === surface,
+        hadEmissive: !!m.emissiveTexture,
+      }
   }
   return out
 }
@@ -166,6 +184,27 @@ export function once<T>(
   }
 }
 
+// transcoder makes the KTX2 transcoder for a renderer, transcoding to BC7
+// wherever the GPU takes it. A GPU that offers BC7 decodes it itself, while
+// ETC2 (in every OpenGL ES 3 context) and ASTC are often decompressed on the
+// CPU as they upload, and held uncompressed: on an Intel Lunar Lake under Mesa
+// a 4096 texel square texture took 230-515 ms to upload in ASTC, 13-49 ms in
+// BC7. three ranks ASTC above BC7 for UASTC, and ETC2 above it for ETC1S.
+export function transcoder(renderer: THREE.WebGLRenderer): KTX2Loader {
+  const loader = new KTX2Loader()
+    .setTranscoderPath('basis/')
+    .detectSupport(renderer)
+  const config = (
+    loader as unknown as { workerConfig: Record<string, boolean> }
+  ).workerConfig
+  if (config.bptcSupported) {
+    config.astcSupported = false
+    config.etc2Supported = false
+    config.etc1Supported = false
+  }
+  return loader
+}
+
 async function decode(
   ktx2: KTX2Loader,
   src: Source,
@@ -213,8 +252,15 @@ async function decode(
 export const SHEEN = new Set(['metal', 'bare', 'bracket', 'wheel'])
 
 // finish lays a loaded material matte, as every model's paint is, unless it is
-// glass, a screen, an oleo, gear, or one of the SHEEN finishes.
+// glass, a screen, an oleo, gear, or one of the SHEEN finishes. A material
+// wearing a surface map (the detailed cockpit's panels) takes its roughness
+// and metalness from the map alone, texel by texel: each finish its own.
 export function finish(m: THREE.MeshStandardMaterial): void {
+  if (m.roughnessMap || m.metalnessMap) {
+    m.metalness = 1.0
+    m.roughness = 1.0
+    return
+  }
   if (
     m.metalness === undefined ||
     SHEEN.has(m.name) ||
@@ -225,9 +271,132 @@ export function finish(m: THREE.MeshStandardMaterial): void {
   m.roughness = 0.88
 }
 
+// sky lights a material by the sky itself, the environment map the engine
+// gives it (the sky dome baked, mirror_bake), in place of the scene's
+// hemisphere light, its rough stand-in: a white face open to the whole sky
+// then shows as bright as the sky does, as a white card does under it, where
+// the hemisphere light left it a third as bright. The diffuse light from the
+// sky and the ambient light are shadowed by the occlusion the surface map
+// carries (its red), as three does with any occlusion map, and the sun's is
+// left to its shadows; the paint carries no occlusion. The light it sends to
+// the screen takes the eye's adaptation to the cockpit, a gain for each channel
+// (ADAPTATION, which the engine sets: adaptation.ts). The cockpit's paints are
+// lusterless (MIL-C-8779E), and a texel as rough as the build makes them
+// (layout.panel paint surface: 0.88 and over) and not metal reflects nothing
+// specular, easing back to the full reflection by 0.6: the rubbed edges, the
+// knobs, the screws and the metal keep theirs. The photos read the black at a
+// twelfth to a twenty-third of the caps beside it, its sheen included, which
+// leaves it none, where three's split sum gives a dielectric at that roughness
+// 0.063 of the light round it, twice the black's own colour, and drew the
+// black faces lit grey-blue with the sky (2026-12-19). For the detailed
+// cockpit's panels and their legends, which the engine gives the map. It
+// throws if three's chunks no longer read as they did, so an upgrade cannot
+// quietly undo it.
+export const ADAPTATION = { value: new THREE.Vector3(1, 1, 1) }
+const HEMISPHERE = 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );'
+const ENVIRONMENT_DIFFUSE = 'iblIrradiance += getIBLIrradiance( geometryNormal );'
+const OCCLUDE_DIFFUSE = 'reflectedLight.indirectDiffuse *= ambientOcclusion;'
+const OCCLUSION = '#include <aomap_fragment>'
+const LUSTERLESS = '\n\tfloat lustre = 1.0 - smoothstep( 0.6, 0.85, roughnessFactor ) * ( 1.0 - metalnessFactor );\n\treflectedLight.directSpecular *= lustre;\n\treflectedLight.indirectSpecular *= lustre;'
+const OUTPUT = '#include <opaque_fragment>'
+export function sky(m: THREE.MeshStandardMaterial): void {
+  const lights = THREE.ShaderChunk.lights_fragment_begin
+  if (
+    !lights.includes(HEMISPHERE) ||
+    !THREE.ShaderChunk.lights_fragment_maps.includes(ENVIRONMENT_DIFFUSE) ||
+    !THREE.ShaderChunk.aomap_fragment.includes(OCCLUDE_DIFFUSE) ||
+    !THREE.ShaderLib.physical.fragmentShader.includes(OUTPUT) ||
+    !['#include <roughnessmap_fragment>', '#include <metalnessmap_fragment>'].every((read) => {
+      const at = THREE.ShaderLib.physical.fragmentShader.indexOf(read)
+      return at >= 0 && at < THREE.ShaderLib.physical.fragmentShader.indexOf(OCCLUSION)   // the texel's roughness and metalness read before the occlusion, where lustre takes them
+    })
+  )
+    throw new Error('three\'s lights_fragment_begin, lights_fragment_maps, aomap_fragment or physical shader no longer reads as sky expects')
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.adaptation = ADAPTATION
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 adaptation;')
+      .replace('#include <lights_fragment_begin>', lights.replace(HEMISPHERE, ''))
+      .replace(OCCLUSION, OCCLUSION + LUSTERLESS)
+      .replace(OUTPUT, 'outgoingLight *= adaptation;\n\t' + OUTPUT)
+  }
+  m.customProgramCacheKey = () => 'sky'
+}
+
+// lined draws a double-sided material's back faces in the colour its build
+// wrote into the material's extras as `lining` (linear RGB): the inside of a
+// skin, seen from the seat round the canopy's rim, its bow and the sills, is
+// the cockpit's black, not the outside's paint lit from behind. A back face
+// takes the plain normal, since the normal map is the outside's. Answers
+// whether the material is lined.
+export function lined(m: THREE.MeshStandardMaterial): boolean {
+  const lining = m.userData.lining
+  if (
+    m.side !== THREE.DoubleSide ||
+    !Array.isArray(lining) ||
+    lining.length !== 3 ||
+    !lining.every((c) => typeof c === 'number' && Number.isFinite(c))
+  )
+    return false
+  m.onBeforeCompile = function (this: THREE.Material, shader) {
+    shader.uniforms.lining = {
+      value: new THREE.Vector3().fromArray(this.userData.lining),
+    }
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 lining;')
+      .replace(
+        '#include <color_fragment>',
+        '#include <color_fragment>\n\tif ( ! gl_FrontFacing ) diffuseColor.rgb = lining;'
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        '#include <normal_fragment_maps>\n\tif ( ! gl_FrontFacing ) normal = nonPerturbedNormal;'
+      )
+  }
+  return true
+}
+
 // The glass finishes (claude/plans/air-fa18c.md, decision 8 Glass): the
 // canopy's clear acrylic (glass) and the windscreen's gold (windscreen).
 export const GLASS = new Set(['glass', 'windscreen'])
+
+// The glass over the cockpit's displays and instruments. The engine draws each
+// display's picture and each dial unlit on a face of its own; cover lays the
+// glass in front of it: black and added over the picture, so all it shows is
+// what the glass reflects of the sky (envMap), the more the more slantwise it
+// is seen, as three's lighting gives a smooth dielectric. COVER is its
+// roughness: the photos' display glass is glossy, coated, its reflections of
+// the canopy soft and dim (the right DDI's 4.6 times its dark glass, survey
+// 2026-12-17), so a little rough.
+export const COVER = 0.15
+export function cover(envMap: THREE.Texture | null): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({
+    color: 0x000000,
+    roughness: COVER,
+    metalness: 0,
+    envMap,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  })
+  m.userData.glass = true
+  return m
+}
+
+// covered lays `material`'s glass over a display or dial face: a mesh of the
+// face's own shape riding it, drawn on its layers, which no pick ray meets, so
+// a click lands on what is under the glass.
+export function covered(face: THREE.Mesh, material: THREE.Material): THREE.Mesh {
+  const glass = new THREE.Mesh(face.geometry, material)
+  glass.name = face.name + '_cover'
+  glass.layers.mask = face.layers.mask
+  glass.raycast = () => {}
+  face.add(glass)
+  return glass
+}
 
 // through is the share of light a clear pane lets through at the angle a line
 // of sight meets it (its cosine to the pane's normal), for the pane's
@@ -242,7 +411,7 @@ export function through(cosine: number, index: number): number {
   const rp = ((index * ci - ct) / (index * ci + ct)) ** 2
   return ((1 - rs) / (1 + rs) + (1 - rp) / (1 + rp)) / 2
 }
-const THROUGH = `float through( float ci, float index ) {
+export const THROUGH = `float through( float ci, float index ) {
   ci = min( 1.0, abs( ci ) );
   float st = sqrt( 1.0 - ci * ci ) / index;
   float ct = sqrt( max( 0.0, 1.0 - st * st ) );
@@ -465,18 +634,23 @@ export async function load(
   const captured = textures(parts)
   strip(parts.json)
   const gltf = await parse(repack(parts.json, parts.bin))
-  const ktx2 = new KTX2Loader()
-    .setTranscoderPath('basis/')
-    .detectSupport(renderer)
+  const ktx2 = transcoder(renderer)
   const anisotropy = renderer.capabilities.getMaxAnisotropy()
   const decoding = once((source: Source) =>
     decode(ktx2, source, true, anisotropy)
+  )
+  // a normal map and a surface map are data, not colour: decoded apart, linear
+  const data = once((source: Source) =>
+    decode(ktx2, source, false, anisotropy)
   )
   const decoded: Record<
     string,
     {
       base: THREE.Texture | null
       emissive: THREE.Texture | null
+      normal: THREE.Texture | null
+      surface: THREE.Texture | null
+      occluded: boolean
       hadEmissive: boolean
     }
   > = {}
@@ -490,12 +664,22 @@ export async function load(
           emissive: captured[name].emissive
             ? await decoding(captured[name].emissive!)
             : null,
+          normal: captured[name].normal
+            ? await data(captured[name].normal!)
+            : null,
+          surface: captured[name].surface
+            ? await data(captured[name].surface!)
+            : null,
+          occluded: captured[name].occluded,
           hadEmissive: captured[name].hadEmissive,
         }
       } catch (error) {
         decoded[name] = {
           base: null,
           emissive: null,
+          normal: null,
+          surface: null,
+          occluded: false,
           hadEmissive: captured[name].hadEmissive,
         }
         console.warn(
@@ -516,6 +700,24 @@ export async function load(
       const m = mm as THREE.MeshStandardMaterial
       const d = decoded[m.name]
       if (d && d.base) m.map = d.base
+      if (d && d.normal && mesh.geometry.attributes.uv) {
+        m.normalMap = d.normal
+        // without the file's tangents three takes them from the screen's
+        // derivatives, whose green runs the other way (GLTFLoader's own flip)
+        if (!mesh.geometry.attributes.tangent)
+          m.normalScale.y = -Math.abs(m.normalScale.y)
+      }
+      // one image, read by three as glTF packs it: roughness from its green,
+      // metalness from its blue, and its occlusion from its red where the
+      // file says so, shadowing the sky's light (sky)
+      if (d && d.surface && mesh.geometry.attributes.uv) {
+        m.roughnessMap = d.surface
+        m.metalnessMap = d.surface
+        if (d.occluded) {
+          m.aoMap = d.surface
+          sky(m)
+        }
+      }
       if (d && d.emissive) {
         m.emissiveMap = d.emissive
         m.emissiveIntensity = Math.min(m.emissiveIntensity || 1, 1.1) // cap: a hot emissive blows to white under tone mapping
@@ -523,6 +725,7 @@ export async function load(
         m.emissive.setRGB(0, 0, 0) // emissive texture stripped and unrestorable: black it out rather than glow flat white — the untextured-white-fuselage failure
       }
       finish(m)
+      lined(m)
       m.needsUpdate = true
     }
   })

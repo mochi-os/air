@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Da fatan a duba haɗin intanet ɗinka sannan a sake gwadawa."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(an gyara)"
@@ -134,6 +139,10 @@ msgstr "{0} yana kan {1}, waɗanda yanzu ba a ɗaure su ba."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} yana kan {1}, wanda yanzu ba a ɗaure ba."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# gatari} other {# gatura}}"
@@ -176,6 +185,14 @@ msgstr "{key} don rufewa"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} ya lalata {victim}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "{victim} ya fadi"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> don komawa baya"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> don matsowa kusa"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> don karkata"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Ja</0> ko <1>{orbit}</1> don kewayawa"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "Makamin {victim} ya lalata shi"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "WAYA 1"
+msgid "1 wire"
+msgstr "waya 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% ƙasa"
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: kaya, cikakken flaps, ƙugiya, on-speed 8.1° AOA kafin 6 NM, hanyar ƙarshe {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "Awa 12"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 knot: ɗaga hanci zuwa 8°"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "WAYA 2"
+msgid "2 wire"
+msgstr "waya 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "Awa 24"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "WAYA 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "waya 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 mil: hau kan hanya"
+msgid "¾ mile, call the ball"
+msgstr "¾ mil, sanar da ball"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Da sauri kaɗan"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Sama kaɗan"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Ƙasa kaɗan"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Da jinkiri kaɗan"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Ana ci gaba da yin rikodi tuni."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "A gefen lambobi, 600': karkata 27-30°, fara sauka a 200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Afterburner"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Sama zuwa ƙasa"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Samfurin jirgin sama <0>“F/A-18C Hornet”</0> na <1>CreadorDeMu</1> (Sketchfab), mai lasisin <2>CC BY 4.0</2>. An gyara: an sake fuskantarwa da sake awo, an cire bayanan texture da ba a amfani da su, an raba kayan ɗauka na waje zuwa wani fayil daban, kuma an mai da raga ɗaya ta murfi kamar ta madubi."
@@ -486,17 +496,17 @@ msgstr "Duk wanda ya shiga"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Duk abin da ya biyan kuɗin wannan ciyarwar zai daina karɓarta. Za ka iya kwafi sabon URL bayan haka."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Kusantowa a tasha {button}, ma'aunin tsayi {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Ƙarfin kusantowa (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Kusanci, daidai gudu (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, throttle na dama zuwa IDLE a 15% N2"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "rashin daidaito"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "A teku"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Saman bayan jirgin ruwa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "A farko"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "Koma baya daƙiƙa 5"
 msgid "Back to home"
 msgstr "Komawa gida"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Kiran ball: amsa, bi ball har zuwa sauka"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Abokin gaba"
@@ -619,38 +635,22 @@ msgstr "An sabunta banner"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "A GEFE"
+msgid "beam"
+msgstr "a gefe"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "KASA DA 250 — KAFA DA FIKAFIKAI"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "Ƙasa da 250 knot: kaya, cikakken flaps, ƙugiya, sauka zuwa 600', rage gudu zuwa on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "Ƙasa da 250 knot: kaya, cikakken flaps; sauka zuwa 600', rage gudu zuwa on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "Ƙasa da 5000': riƙe FPM ƙasa da tsayi"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Hawa mafi kyau (Vy, 100% turawa)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Hawa mafi kyau (Vy, afterburner)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Shawagi mafi kyau (injina sun gaza)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Gudun juyi mai dorewa mafi kyau"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Shudi"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "SHUƊI {score}"
+msgid "Blue {score}"
+msgstr "Shuɗi {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Adadin sauka a kan jirgin ruwa"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Wurin abokin gaba"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "BOLTER"
+msgid "Bolter"
+msgstr "Bolter"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Bolter: cikakken ƙarfi, birkin iska ciki, ƙugiya ƙasa, hau zuwa 1200', juya zuwa bin iska, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Bolter: cikakken ƙarfi, birkin iska ciki, ƙugiya ƙasa, hau zuwa 600', juya zuwa bin iska, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Bama-bamai"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Bots"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "birki"
+msgid "Break left"
+msgstr "Juya hagu"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "JUYA HAGU"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "JUYA DAMA"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "JUYA IDAN A SHIRYE"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Break: juyi a daidaita, rage throttle, birkin iska waje, ja 1 g ga kowane 100 knot"
+msgid "Break right"
+msgstr "Juya dama"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Sanarwar browser"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Maɓalli {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Maɓalli {i} a riƙe"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Kulle / saki"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Sabar kalanda"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "SANAR DA BALL"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "MURFI"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "MURFI A KULLE"
+msgid "Canopy locked"
+msgstr "Murfi a kulle"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Yanayi I (rana)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: bi hanyar ruwan jirgin ruwa, {heading}, 800', 350 knot"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Yanayi I, BRC {brc}, ma'aunin tsayi {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Yanayi II (yanayi)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: a ƙarshe, {heading}, 1200', kaya, flaps ƙasa, on-speed 8.1° AOA, 140 knot"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Yanayi II, BRC {brc}, ma'aunin tsayi {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Yanayi III (dare)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: marshal 6000', 250 knot, hanyar ƙarshe {heading}, fara a sifili"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Yanayi III sauka, kusantowa CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Maimaicin da aka canza"
 msgid "Chase view"
 msgstr "Kallon bi"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Kallon bi:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "hira"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Magudi"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Akwatin zaɓi"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Ina nan, mai {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Babu gajimare"
 msgid "Clear search"
 msgstr "Share bincike"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "Juyi na share fage zuwa {side}, sannan a layi ɗaya da {heading} a 500', 300 knot zuwa 7 mil"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Hawan tashi: hanyar titin jirgi {heading}, 350 knot"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Zaɓuɓɓukan kallon kokfit"
 msgid "Cold and dark"
 msgstr "A kashe gaba ɗaya"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Kunnawa daga sanyi: maɓallin BATT zuwa ON, sannan maɓallin APU zuwa ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Rufe sidebar"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "KARO"
+msgid "Collided"
+msgstr "Karo"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "KARO DA {callsign}"
+msgid "Collided with {callsign}"
+msgstr "Karo da {callsign}"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "KARO DA TARKACE"
+msgid "Collided with a wreck"
+msgstr "Karo da tarkace"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Faifan umarni"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "FARA SAUKA"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Fara: shigowa {heading}, 250 knot, 4000 FPM sauka zuwa dandalin 5000'"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Fara sauka, {altimeter}, mai {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Ana haɗawa…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "HAƊI YA GAZA"
+msgid "Connection failed"
+msgstr "Haɗi ya gaza"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "An kwafi zuwa clipboard"
 msgid "Copy"
 msgstr "Kwafi"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Gudun kusurwa (juyi mafi kyau nan take)"
 
@@ -1273,6 +1242,14 @@ msgstr "An kasa adana rikodin"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "An kasa aika saƙon"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "An kasa sauke jirgin sama: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "An kasa sauke jirgin ruwa mai ɗaukar jiragen sama: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Saita hanya dama"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Jirgin ya faɗi"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "YA FADI"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Ƙirƙira"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Ƙirƙira sannan ka tashi"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Ƙirƙiri tashin jirgi"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Na musamman"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "HAƊARI"
+msgid "Cut"
+msgstr "Haɗari"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Mutuwa"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "AN AJIYE MATSAYIN BENE"
+msgid "Deck position saved"
+msgstr "An ajiye matsayin bene"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Ƙi"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Rage zangon radar"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Mai ayyanawa sama"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "AN LALATA"
+msgid "Destroyed"
+msgstr "An lalata"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "{callsign} YA LALATA"
+msgid "Destroyed by {callsign}"
+msgstr "{callsign} ya lalata"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Wuta ta ƙona jirgin"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Makaminka ya lalata ka"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Mai masaukin wasa dabam"
 msgid "Directory"
 msgstr "Jerin suna"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "SAUKAR DA KAFA"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Mai zubarwa"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "MAI ZUBARWA A KASHE"
+msgid "Dispenser off"
+msgstr "Mai zubarwa a kashe"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Saukarwa ta gaza"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "GABAN ISKA 600 FIT"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Bin iska: daidaita a 600', jirgin ruwa 1NM daga fiffike"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "YANA TAFIYA"
+msgid "drag"
+msgstr "yana tafiya"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Mai dacewa da rashin karatu"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "DA WURI"
+msgid "early"
+msgstr "da wuri"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Fice"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Ya fice"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "YA FICE"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "Imel"
 msgid "Email code"
 msgstr "Lambar imel"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "ZUBARWA TA GAGGAWA"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Fitar da kayan saukar jirgi ta gaggawa"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Zubarwa ta gaggawa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "babu kowa"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Pylon biyu mara kaya"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Pylon mara kaya"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Yana ƙarewa kafin ya fara"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "INA KAI HARI"
+msgid "Engaged"
+msgstr "Ina kai hari"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Faɗa"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Injin"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Injina a ƙaramin ƙarfi: maɓallin INS zuwa {mode} don daidaitawa"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Kowane minti"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Kowa"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "KOWA"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Fita daga wasan"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Bar manufa"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Bar kunnawa"
 
@@ -1859,6 +1822,14 @@ msgstr "Faɗaɗa duka"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Faɗaɗa sidebar"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Lokacin sauka {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Tsammani: hanya ta ƙarshe {bearing}, lokacin sauka {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "URL na waje"
 msgid "Extra large"
 msgstr "Babba sosai"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Ma'aunin F/A-18C"
 
@@ -2014,8 +1985,13 @@ msgstr "An gaza upload attachment"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "MATSAKAICI"
+msgid "Fair"
+msgstr "Matsakaici"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Da sauri"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Ra'ayi"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "FADA YA FARA"
+msgid "Fight's on"
+msgstr "Faɗa ya fara"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "FADA YA FARA"
 msgid "Files"
 msgstr "Fayiloli"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "hanya ta ƙarshe {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Ƙarshe, titin jirgi {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Ƙarshe: hanyar titin jirgi {heading}, ƙarfi don ja biyu, fari biyu a PAPI"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Kammala ƙaurar asusunka"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "An gama"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "harba"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "INJIN YA MUTU"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "A KARKACE"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flaps"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "fitilu"
+msgid "flank"
+msgstr "a karkace"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Tashi"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "CIBIYAR JIRGIN TA GAZA"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Shawarwarin tashi"
+msgid "Flight core failed"
+msgstr "Cibiyar jirgin ta gaza"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "An tashi"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Tashi"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Sake tashi"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Bi allurai ƙasa: 1200' a 3NM, 800' a 2NM, 400' a 1NM"
+msgid "Fly down"
+msgstr "Yi ƙasa"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "juya hagu"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "juya dama"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Hau sama"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "bi alluranka"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Ƙidayar frame a sakan"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Tashi cikin 'yanci"
@@ -2209,9 +2185,9 @@ msgstr "Sandar mai"
 msgid "Fuel tank"
 msgstr "Tankin mai"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "cikakken afterburner"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Tankunan mai"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Wasa"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "ƙafafu"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "ƘAFAFU"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Gabaɗaya"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Glideslope yana aiki: fara sauka, 800' a 2NM, 400' a 1NM, 200' a ½NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Sake zagaya: cikakken ƙarfi, birkin iska ciki, fikafikai daidai, hau kan hanyar {heading} zuwa 600'"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Komawa baya"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Je zuwa dandalin tattaunawa"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Bindigogi kaɗai"
 msgid "Guns only"
 msgstr "Bindigogi kaɗai"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Cire hannu daga sanda; danna {key} don yin gaisuwa da harbawa"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "An kashe hanzarta zane-zane na na'ura — duba saitunan burauza ko direbobin zane-zane."
@@ -2323,6 +2288,18 @@ msgstr "Kai"
 msgid "Head tracking"
 msgstr "Bin diddigin kai"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "An soke bin diddigin kai"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Bin diddigin kai ya gaza"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Bin diddigin kai ya gaza: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Saita alkibla hagu"
@@ -2338,6 +2315,16 @@ msgstr "Lambar hex"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Babba"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Sama"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "jan iska mai ƙarfi"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Gida"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Ƙugiya"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "ƘUGIYA"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Ketare ƙugiya"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "An haɗa da katapult: ɗaga zuwa {power}, motsa dukkan sarrafawa"
+msgctxt "aspect"
+msgid "hot"
+msgstr "yana zuwa"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Mai zafi"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "YANA ZUWA"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "Tushen tsayin HUD"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "Sauƙaƙa HUD"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "Allurai na HUD: riƙe glideslope da tsakiyar layi"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Shigarwa"
 msgid "In air"
 msgstr "A sama"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Kusa da jirgin ruwa"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "A cikin groove"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "A tsakiya"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "A kan wayoyin tsayarwa"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Haɗe da masu amfani da ba a san su ba"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Farko: bisa titin jirgi, {heading}, 800', 350 knot"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Ƙara zangon radar"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Zubar da tankuna"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "ZUBARWA: ƘAFAFUN SAUKA"
+msgid "Jettison: gear"
+msgstr "Zubarwa: ƙafafun sauka"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Shiga sabar"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "YA SHIGA"
+msgid "joined"
+msgstr "ya shiga"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Karawa"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Karawa — 1v1, wanda ya fara kashewa ya ci nasara"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Karawa da bot"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Maɓallai"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "KASHE"
+msgid "Kill"
+msgstr "Kashe"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Babba"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "A MAKARE"
+msgid "late"
+msgstr "a makare"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Harba (majajjawa)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "harba / kama"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Bar sabar"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "hagu"
+msgstr "ya fita"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Ya bar"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "YA FITA"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Haruffa, lambobi, karan rubutu da karan ƙasa kawai"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Haruffa, lambobi, gurare, gajerun layuka da layukan karkata kawai"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "DAIDAITA A 1200, SAUKAR DA ƘAFAFU"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Haske"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "fitilu"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "FITILU"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Gwajin fitilu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Ya karkata hagu kaɗan"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Ya karkata dama kaɗan"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Ya karkata hagu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Ya karkata dama"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Ya karkata hagu sosai"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Ya karkata dama sosai"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Saukar da canje-canje"
 msgid "Load more"
 msgstr "Saukar da ƙari"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "ANA SAUKARWA"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Ana saukarwa"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Ana saukarwa {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Ana loda jirgin sama"
 msgid "Loading content…"
 msgstr "Ana loda abun ciki…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "SAUKARWA TA GAZA"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Ana saukar da abu"
@@ -2719,6 +2724,10 @@ msgstr "Ana saukar da abu"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Ana saukar da bayanan abu"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Ana loda asusunka…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Kalli sama"
 msgid "Low"
 msgstr "Ƙasa"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Ƙasa"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Sarrafa rukunoni"
 msgid "Manual"
 msgstr "Hannu"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "taswira"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Taswira"
@@ -2825,13 +2835,21 @@ msgstr "Taswira"
 msgid "Mark all as read"
 msgstr "Yi alama duka a matsayin karanta"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "Jira a layi {radial}, {range} mil, {angels} dubu"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, layi {radial} a nisan {range} mil, {angels} dubu, mai {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Babban makunnin makamai"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "MAKAMAI A KULLE"
+msgid "Master arm safe"
+msgstr "Makamai a kulle"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Matsakaici"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Membobi"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Taswirar Midway Atoll — hotunan sun ƙunshi bayanan <0>Copernicus Sent
 msgid "Midway Island"
 msgstr "Tsibirin Midway"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "ƙarfin soja"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Mafi ƙarancin tsawo"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "ROKA"
+msgid "Missile"
+msgstr "Roka"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Samfurin makami mai linzami <0>“AIM-120C AMRAAM”</0> na <1>Pippa</1> (Sketchfab), an ba da lasisi ƙarƙashin <2>CC BY 4.0</2>. An gyara: an sake girmansa, an sake fuskantar da shi, an kuma daidaita shi a tsakiya don sanyawa."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Makamai masu linzami"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Ƙarin ayyuka"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Ƙarin zaɓuɓɓuka"
 
@@ -3010,13 +3025,10 @@ msgstr "Ana matsawa zuwa {0}"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Multiplayer yana buƙatar WebTransport, wanda wannan burauzar ba ta tallafa masa ba tukuna."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Kashe juna"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "KASHE JUNA"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "ƘASA"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Kuskuren hanyar sadarwa"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Kada a taɓa wuce (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Babu tashi tukuna"
 msgid "No games yet"
 msgstr "Babu wasanni tukuna"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Babu maki"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Babu ƙungiyoyi"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Ba a sami sakamako ba"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "BABU TANKUNA"
+msgid "No tanks"
+msgstr "Babu tankuna"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "BABU MANUFA"
+msgid "No target"
+msgstr "Babu manufa"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Babu views"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "BABU MAKAMI A SAMA"
+msgid "No weapon in flight"
+msgstr "Babu makami a sama"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Babu sabar duniya."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "BABU MAKI"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Lamba"
 msgid "Ocean detail"
 msgstr "Bayanin teku"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Daga katapult: cire hannu daga sanda, bar jirgin ya ɗaga hanci 12°"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "ba a kan layi ba"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "A kan majajjawa: saukar da sandar harba don haɗawa"
+msgctxt "needle"
+msgid "on"
+msgstr "a tsakiya"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "A kan titin jirgi: rabin flaps, ɗaga zuwa ƙarfin soja, saki birki"
+msgctxt "needle"
+msgid "On"
+msgstr "A tsakiya"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Lemu"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Sauran"
 
@@ -3387,6 +3402,11 @@ msgstr "Wani"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "Ketare iyakar G"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Ya fasa sauka da kansa"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "matuƙi"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "MATUKI YA MUTU"
+msgid "Pilot down"
+msgstr "Matuki ya mutu"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "An kashe matuƙin jirgin"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Ruwan hoda"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "ɗagawa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "Hanci sama"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "DANDALI"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Dandali: 2000 FPM, daidaita a 1200'"
+msgid "Platform"
+msgstr "Dandali"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Wuri"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Hawan tabbatacce: kaya sama; flaps auto a 250 knot"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Hawan tabbatacce: riƙe sanda, kaya sama, flaps auto"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Buga ra'ayi"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Posts da sharhi"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "DANNA {key} DON TASHI"
+msgid "Press {key} to launch"
+msgstr "Danna {key} don tashi"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Sanarwar push"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "LOKACIN SAUKA"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "INJIN DAMA"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "ƘAFAR DAMA"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Layukan binciken radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Yanayin radar (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Shirun radar"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Rediyo"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "A shirye"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "AN SAKE MAKAMAI"
+msgid "Rearmed"
+msgstr "An sake makamai"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Ja"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "JA {score}"
+msgid "Red {score}"
+msgstr "Ja {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Ana redirecting zuwa shiga."
 msgid "Reduce interest"
 msgstr "Rage sha'awa"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Ma'auni"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Sabuntawa"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "INA KOMAWA LAYI"
+msgid "Rejoining"
+msgstr "Ina komawa layi"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Mai dangantaka (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "Relative cikin sa'o'i 24, in ba haka ba absolute"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Saki makami"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "A yi murabus daga wasa?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Canza girman sandar gefe"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Janye damar shiga"
 msgid "Revoke RSS access?"
 msgstr "A janye damar RSS?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "dama"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Injin dama a ƙaramin ƙarfi: ENG CRANK L, throttle na hagu zuwa IDLE a 15% N2"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Fikafikan dama"
 msgid "Right wingtip"
 msgstr "Ƙarshen fikafikan dama"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "birgima"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Birgima"
@@ -3962,14 +3967,6 @@ msgstr "Birgima"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Karkata hagu"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Daidaita a bin iska: {heading}, 1NM a gefen jirgin ruwa"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Daidaita a bin iska: {heading}, 800', 1 NM a gefen titin jirgi"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "Ciyarwar RSS"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "CIKAKKEN ƘARFI"
+msgid "Run up engine"
+msgstr "Cikakken ƙarfi"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "Asabar"
 msgid "Save"
 msgstr "Adana"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Matakin teku"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "sanar da allurai"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Ana bincike..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "KUJERA A KIYAYE"
+msgid "Seat safe"
+msgstr "Kujera a kiyaye"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Zaɓi mai amfani, ƙungiya, ko wani tsari don bayar da damar shiga."
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Zaɓi tsarin damar shiga"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Zaɓi makamin sama zuwa ƙasa"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "An kashe sabar"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "ZAMA YA ƘARE"
+msgid "Session ended"
+msgstr "Zama ya ƙare"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Saita tushe da makoma"
 msgid "Settings"
 msgstr "Saitunan"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Ya nutse"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Ya nutse kaɗan"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Ya nutse sosai"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Inuwa"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Raba"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Jirgin ruwa a gefe: karkata 27-30°, fara sauka a 200-300 FPM"
+msgid "Shot down"
+msgstr "An harbo shi ƙasa"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Kashe sautin ƙafafun sauka"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "RUKUNI ƊAYA BRAA {bearing}/{range}, {altitude} DUBU, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Rukuni ɗaya BRAA {bearing}/{range}, {altitude} dubu, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Layi ɗaya ne kawai na rubutu"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Hawa mafi kyau da inji ɗaya (Vyse, afterburner)"
 
@@ -4294,6 +4310,11 @@ msgstr "Hawa mafi kyau da inji ɗaya (Vyse, afterburner)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Toka-toka"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Da jinkiri"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "An rage zuwa {rate}"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Karami"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Wasu sarrafuka da aka ɗaura ba sa kan wannan sandar: duba Saituna, Sandar Sarrafawa"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Faffaka"
 msgid "SPD BK"
 msgstr "BRK IS"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "birki iska"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Birki iska"
 msgid "Speed up time"
 msgstr "Hanzarta lokaci"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Gudu cikin KCAS, a matsayin kewayo daga sauƙi (mafi ƙarancin mai, babu kaya) zuwa nauyi (mafi girman jimillar nauyi). An samo bayanai ta gwaji cikin wasa. Duk wani bambanci daga ainihin jirgin yana nuna kurakuran samfurin tashi na na'urar kwaikwayo."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Gudu cikin KCAS. An samo bayanai ta gwaji cikin wasa. Duk wani bambanci daga ainihin jirgin yana nuna kurakuran samfurin tashi na na'urar kwaikwayo."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Ya ƙare"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Raba"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "BUDE FIKAFIKAI"
+msgid "Spread wings"
+msgstr "Buɗe fikafikai"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Rasa ɗagawa, tsabtacce (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Rasa ɗagawa, shirin sauka (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Gefen dama na jirgin ruwa: riƙe 800'; yi break bayan gaban jirgin"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Fara"
 msgid "Start the discussion by adding the first comment."
 msgstr "Fara tattaunawa ta hanyar ƙara sharhi na farko."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Hawa mafi karkata (Vx, 100% turawa)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Hawa mafi karkata (Vx, afterburner)"
 
@@ -4425,6 +4439,10 @@ msgstr "Lahadi"
 msgid "Superhuman"
 msgstr "Fiye da mutum"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "koma kusantowa, tasha {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "Sauya zuwa ra'ayi 1-9"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Tsare-tsare"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "TASWIRAR DABARU"
+msgid "Tactical map"
+msgstr "Taswirar dabaru"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Tashi da sauka"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "NA HANGO MAƘIYI"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Aiki"
+msgid "Tally"
+msgstr "Na hango maƙiyi"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Tawaga"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "ƘUNGIYA"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Ba a iya aikawa ba. Wataƙila fayilolin sun yi girma, ko haɗinka ya gaz
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Ya yi girma da yawa don lodawa. Cire ko rage fayiloli ka sake gwadawa."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45: 325-375', shiga groove, {heading}, bi ball da ƙarfi"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Ana amfani da kyamara tuni"
@@ -4536,6 +4539,14 @@ msgstr "Ana amfani da kyamara tuni"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Ba a amsa buƙatar kyamara ba"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Saukarwa ta tsaya"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Samfurin tashi bai fara ba: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Wannan na'ura na iya zama a hankali sosai don tashi mai santsi."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Wannan zai goge wasan da hirarsa har abada. Ba za a iya sokewa ba."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "ƙarfi"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Ƙarfin inji"
@@ -4622,13 +4629,9 @@ msgstr "Ƙara throttle"
 msgid "Thursday"
 msgstr "Alhamis"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Gudun juyi mai dorewa mafi ƙunci"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "lokaci"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Buƙatu sun yi yawa zuwa sabar duniya"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Mafi kyau"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Matakin sama"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Sauka ƙasa: rage throttle; yi birkin iska a 10° hanci sama, sauke hanci a 100 knot, yi birki"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Tafiya"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "Trim don fitilar amber kusa da HUD (8.1° AOA), ƙarfi don tsayi"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Loda"
 msgid "Upload progress"
 msgstr "Ci gaban lodawa"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "Amurka · Hawai · Tsibirin Midway · Henderson Field · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Yi amfani da maɓallin shiga naka"
@@ -4896,9 +4884,29 @@ msgstr "Tabbatar"
 msgid "Verify email address"
 msgstr "Tabbatar da adireshin imel"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "A tsaye"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Da sauri sosai"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Sama sosai"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Ƙasa sosai"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Da jinkiri sosai"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Kalla kuma gyara cikakkun bayanan abu"
 msgid "View controls"
 msgstr "Sarrafa kallo"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "kallo"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Ƙarfin sauti"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "ANA JIRAN ABOKIN KARAWA"
+msgid "Waiting for opponent"
+msgstr "Ana jiran abokin karawa"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Kalle"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Kalli bot yana tuka shi"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Wadanda ake kallo kawai"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "DAKATAR DA SAUKA"
+msgid "Wave off"
+msgstr "Dakatar da sauka"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Wave-off: cikakken ƙarfi, birkin iska ciki, fikafikai daidai, hau zuwa 1200', {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Wave-off: cikakken ƙarfi, birkin iska ciki, fikafikai daidai, hau, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "An umarce shi ya fasa sauka: bene bai fanko ba"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Mun aika lambar tabbatarwa zuwa <0>{0}</0>. Shigar da lambar a ƙasa don tabbatar da adireshin imel ɗinka."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "makami"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Hular zaɓin makami"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Kallon makami"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Zaɓuɓɓukan kallon makami"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "FIKAFIKAI"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "FIKAFIKAI A KULLE"
+msgid "Wings locked"
+msgstr "Fikafikai a kulle"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "YA CI NASARA"
+msgid "wins"
+msgstr "ya ci nasara"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Sabar duniya"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Ba a iya kaiwa ga sabar duniya ba"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "karkata"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Ee"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "KAI"
+msgid "You"
+msgstr "Kai"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

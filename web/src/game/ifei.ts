@@ -21,7 +21,6 @@
 // offset and the date (2.12.8.1).
 
 export type Button = 'mode' | 'qty' | 'up' | 'down' | 'zone' | 'et'
-export const BUTTONS: readonly Button[] = ['mode', 'qty', 'up', 'down', 'zone', 'et']
 
 export const STEP = 100 // lb, one arrow press
 export const LIMIT = 20000 // lb, the top of the BINGO range
@@ -31,13 +30,13 @@ export const IDLE = 30 // s, the time set mode returns to the normal mode after 
 const HOUR = 3600000 // ms
 
 // The time set mode's fields, in the order QTY steps through them (2.12.8.1).
-export type Field = 'hours' | 'minutes' | 'delta' | 'year' | 'month' | 'day'
+type Field = 'hours' | 'minutes' | 'delta' | 'year' | 'month' | 'day'
 const FIELDS: readonly Field[] = ['hours', 'minutes', 'delta', 'year', 'month', 'day']
 
 // The signal data computer's clock, which the IFEI shows and the mission
 // computer's ZTOD reads: a local reading, the host's instant plus an offset,
 // frozen while the minutes are set, with zulu delta hours ahead of it.
-export interface Clock {
+interface Clock {
   offset: number // ms from the host's UTC instant to the local reading
   held: number | null // the frozen local reading, ms; null while the clock runs
   delta: number // hours zulu runs ahead of local

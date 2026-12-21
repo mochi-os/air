@@ -77,6 +77,17 @@ export class Pacing {
   }
 }
 
+// paid answers whether the governor's drop of the render scale bought frame
+// time: whether the frame, before ms and after ms long, shortened by at least a
+// third of what the pixels taken away would have saved were the frame all
+// pixels (ratio is the share of the pixels kept). A frame spent mostly on other
+// work, as the vertices of a carrier close aboard, shortens by a few per cent,
+// and each step of the scale shows the whole picture re-drawn: there the scale
+// is better left where the player set it.
+export function paid(before: number, after: number, ratio: number): boolean {
+  return before - after >= (before * (1 - ratio)) / 3
+}
+
 // Hysteresis holds a warning on once its condition has held for `on` readouts
 // in a row, and off once it has been clear for `off`, so one hitch does not
 // flash it and a recovering machine does not flicker it.

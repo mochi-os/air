@@ -9,6 +9,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { humidity, shows, vapour, type Flight } from './vapour'
 
 const cruise: Flight = { alpha: 3, g: 1, speed: 180, mach: 0.55 }
+// The vortices' points, the drawn model's (fa18c.json vapour): what engine.ts reads.
+const POINTS = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c.json', import.meta.url)), 'utf8')).points
+const VAPOUR = POINTS.vapour
+const EYE: number[] = POINTS.eye // the design eye, where the plume roots behind and the cockpit stays clear round
 
 describe('the sky', () => {
   it('is moist under its cloud, saturated in it and dry above it', () => {
@@ -108,8 +112,9 @@ describe('the vapour a jet shows', () => {
 
 // engine.ts cannot be imported (WebGL at module scope): what draws the vapour
 // is lifted out of its source and run against stand-ins.
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
 const source = readFileSync(
-  fileURLToPath(new URL('./engine.ts', import.meta.url)),
+  process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)),
   'utf8'
 )
 // lift cuts one top-level function out of the source: from its head to the
@@ -285,8 +290,8 @@ describe('the streamers', () => {
   }
   // The starboard LEX core: where it starts over the strake, where it leaves
   // the airframe, and how far outboard it runs per metre aft.
-  const APEX = { x: 5.0, y: 0.35, z: 0.85 }
-  const LEX = { x: -2.4, spread: 0.09, tail: 20, fade: 2.0 }
+  const APEX = { x: VAPOUR.lex[0], y: VAPOUR.lex[1], z: VAPOUR.lex[2] }
+  const LEX = { x: VAPOUR.root[0], spread: 0.09, tail: 20, fade: 2.0 }
   function streamers(pool: object, air = { x: 0, z: 0 }) {
     return new Function(
       'THREE',
@@ -362,10 +367,19 @@ describe('the streamers', () => {
         source.indexOf('\n', source.indexOf(name))
       )
     const [apex, lex] = new Function(
-      `${line('const VAPOUR_APEX=')}\n${line('const VAPOUR_LEX=')}\nreturn [VAPOUR_APEX, VAPOUR_LEX];`
-    )() as [typeof APEX, typeof LEX]
+      'fa18c_points',
+      `${line('const VAPOUR_AT=')}\n${line('const VAPOUR_APEX=')}\n${line('const VAPOUR_LEX=')}\nreturn [VAPOUR_APEX, VAPOUR_LEX];`
+    )({ points: { vapour: VAPOUR } }) as [typeof APEX, typeof LEX]
     expect(apex).toEqual(APEX)
     expect(lex).toEqual(LEX)
+    // In the true frame: the strake's front over the nose gear, a little outboard
+    // of the centreline and above the CG, the wing root's trailing edge behind it.
+    expect(apex.x).toBeGreaterThan(3)
+    expect(apex.x).toBeLessThan(6)
+    expect(apex.z).toBeGreaterThan(0.3)
+    expect(apex.z).toBeLessThan(1.5)
+    expect(apex.y).toBeGreaterThan(0)
+    expect(apex.x - lex.x).toBeGreaterThan(6)
     expect(lex.spread).toBeGreaterThan(0.02)
     expect(lex.spread).toBeLessThan(0.15)
     expect(lex.tail).toBeGreaterThan(5) // fading out behind the airframe over some metres
@@ -384,8 +398,8 @@ describe('the streamers', () => {
 })
 
 describe('the LEX ropes', () => {
-  const APEX = { x: 5.0, y: 0.35, z: 0.85 },
-    LEX = { x: -2.4, spread: 0.09, tail: 20, fade: 2.0 },
+  const APEX = { x: VAPOUR.lex[0], y: VAPOUR.lex[1], z: VAPOUR.lex[2] },
+    LEX = { x: VAPOUR.root[0], spread: 0.09, tail: 20, fade: 2.0 },
     LENGTH = APEX.x - LEX.x,
     FAR = -60 // a burst far behind the jet, past where the rope has faded
   const thin = (past: number) => Math.exp(-((past / LEX.fade) ** 2))
@@ -435,7 +449,7 @@ describe('the LEX ropes', () => {
       'VAPOUR_LEX',
       'ROPE_ROWS',
       'ROPE_SIDES',
-      `${['rope_fill', 'vapour_burst', 'vapour_thin', 'vapour_point', 'vapour_core', 'vapour_ropes'].map(lift).join('\n')}\nreturn { rope_fill, vapour_burst, vapour_point, vapour_core, vapour_ropes };`
+      `let frame_target=null;\n${['frame_height', 'rope_fill', 'vapour_burst', 'vapour_thin', 'vapour_point', 'vapour_core', 'vapour_ropes'].map(lift).join('\n')}\nreturn { rope_fill, vapour_burst, vapour_point, vapour_core, vapour_ropes };`
     )(
       THREE,
       D2R,
@@ -761,7 +775,8 @@ describe("each jet's cloud", () => {
       '_vapour_at',
       'vapour_light',
       'vapour_ropes',
-      `const jets_all=()=>[...new Set([ownship,bandit,...remotes.values()])];\n${lift('vapour_bounds')}\n${lift('vapour_burst')}\n${lift('vapour_effects')}\nreturn vapour_effects;`
+      'fa18c_points',
+      `const jets_all=()=>[...new Set([ownship,bandit,...remotes.values()])];\n${['const VAPOUR_AT=', 'const VAPOUR_CANOPY=', 'const VAPOUR_PLUME='].map((name) => source.slice(source.indexOf(name), source.indexOf('\n', source.indexOf(name)))).join('\n')}\n${lift('vapour_top')}\n${lift('vapour_bounds')}\n${lift('vapour_burst')}\n${lift('vapour_effects')}\nreturn vapour_effects;`
     )(
       {
         MathUtils: {
@@ -803,7 +818,8 @@ describe("each jet's cloud", () => {
         burst: number
       ) => {
         st.roped = { shown, alpha, burst }
-      }
+      },
+      { points: { vapour: VAPOUR, eye: EYE } }
     ) as (dt: number) => void
   }
 
@@ -897,8 +913,9 @@ describe("each jet's cloud", () => {
 describe("the cloud's points", () => {
   const geometry = new Function(
     'THREE',
-    `${['const VAPOUR_APEX=', 'const VAPOUR_LEX='].map((name) => source.slice(source.indexOf(name), source.indexOf('\n', source.indexOf(name)))).join('\n')}\n${lift('vapour_points')}\nreturn vapour_points();`
-  )(THREE) as THREE.BufferGeometry
+    'fa18c_points',
+    `${['const VAPOUR_AT=', 'const VAPOUR_APEX=', 'const VAPOUR_LEX='].map((name) => source.slice(source.indexOf(name), source.indexOf('\n', source.indexOf(name)))).join('\n')}\n${lift('vapour_points')}\nreturn vapour_points();`
+  )(THREE, { points: { vapour: VAPOUR } }) as THREE.BufferGeometry
   const position = geometry.getAttribute('position'),
     part = geometry.getAttribute('part')
   const of = (k: number) =>
@@ -911,25 +928,93 @@ describe("the cloud's points", () => {
       }))
 
   it('lie over both wings between their edges, and nowhere else', () => {
-    const wing = of(0)
+    const wing = of(0),
+      chord = geometry.getAttribute('chord')
+    expect(wing.length).toBeGreaterThan(0)
     expect(wing.filter((p) => p.z > 0).length).toBe(
       wing.filter((p) => p.z < 0).length
     )
+    const sections: number[][] = VAPOUR.wing // the wing's upper surface at spans: [z, leading x, trailing x, highest point]
+    const section = (z: number) => {
+      let k = 1
+      while (k < sections.length - 1 && z > sections[k][0]) k++
+      const a = sections[k - 1],
+        b = sections[k],
+        f = (z - a[0]) / (b[0] - a[0])
+      return a.map((v, i) => v + (b[i] - v) * f)
+    }
     for (const p of wing) {
       const span = Math.abs(p.z),
-        lead = 1.29 - 0.5 * (span - 2.0)
+        [, lead, trail, top] = section(span)
+      expect(span).toBeGreaterThan(sections[0][0] - 0.1) // from the leading-edge flap's root
+      expect(span).toBeLessThan(sections[sections.length - 1][0] + 0.1) // to the tip
       expect(p.x).toBeLessThan(lead + 0.1)
-      expect(p.x).toBeGreaterThan(-2.2 - 0.1)
-      expect(p.y).toBeGreaterThan(-0.22 - 0.06 * (span - 2.0)) // over the upper surface
+      expect(p.x).toBeGreaterThan(trail - 0.1)
+      expect(p.y).toBeGreaterThan(top) // over the upper surface
+    }
+    for (let i = 0; i < part.count; i++) {
+      if (part.getX(i) !== 0) continue
+      const [, lead, trail] = section(Math.abs(position.getZ(i)))
+      expect(Math.abs((lead - position.getX(i)) / (lead - trail) - chord.getX(i))).toBeLessThan(0.1) // the chord fraction the shader thins it by, the point's own
     }
     expect(of(1).length).toBe(0) // nothing else: the ropes are ribbons, the cloud and the canopy's plume the volume
   })
 })
 
 describe('the volume', () => {
+  const line = (name: string) =>
+    source.slice(source.indexOf(name), source.indexOf('\n', source.indexOf(name)))
+  const prelude = `${['const VAPOUR_AT=', 'const VAPOUR_CANOPY=', 'const VAPOUR_PLUME='].map(line).join('\n')}\n${lift('vapour_top')}\n`
+  const points = { points: { vapour: VAPOUR, eye: EYE } }
+  const top = new Function('fa18c_points', `${prelude}return vapour_top;`)(points) as (x: number) => number
+  const plume = new Function('fa18c_points', `${prelude}return VAPOUR_PLUME;`)(points) as number
+  const canopy: number[][] = VAPOUR.canopy // [x, the glass's top, its half width, its lowest edge], from its tail forward
+
+  it("reads the canopy's top between its stations and holds it past its ends", () => {
+    expect(canopy.length).toBeGreaterThanOrEqual(8)
+    for (let k = 1; k < canopy.length; k++) expect(canopy[k][0]).toBeGreaterThan(canopy[k - 1][0])
+    for (const [x, high] of canopy) expect(top(x)).toBeCloseTo(high, 6)
+    const [a, b] = [canopy[3], canopy[4]]
+    expect(top((a[0] + b[0]) / 2)).toBeCloseTo((a[1] + b[1]) / 2, 6)
+    expect(top(canopy[0][0] - 1)).toBeCloseTo(canopy[0][1], 6)
+    expect(top(canopy[canopy.length - 1][0] + 1)).toBeCloseTo(canopy[canopy.length - 1][1], 6)
+  })
+
+  it("keeps the pilot's head, through its whole travel, inside the clear air under the glass", () => {
+    // The volume's exclusion as its fragment writes it: none where, over the
+    // fuselage's axis and within the canopy's stations, a point lies inside the
+    // glass's arch (its top and half width a little out from the glass), or under it.
+    const fragment = source.slice(source.indexOf('const VAPOUR_VOLUME_FRAGMENT='), source.indexOf('`;', source.indexOf('const VAPOUR_VOLUME_FRAGMENT=')))
+    expect(fragment).toMatch(/above=max\(p\.y-sill,0\.0\)\/max\(top\+0\.06-sill,0\.05\), inside=above\*above\+pow\(p\.z\/\(wide\+0\.06\),2\.0\);/)
+    expect(fragment).not.toMatch(/0\.93|5\.2\b/) // no canopy of its own: the points file's
+    const at = (x: number) => {
+      let k = 1
+      while (k < canopy.length - 1 && x > canopy[k][0]) k++
+      const a = canopy[k - 1],
+        b = canopy[k],
+        f = Math.min(Math.max((x - a[0]) / (b[0] - a[0]), 0), 1)
+      return a.map((v, i) => v + (b[i] - v) * f)
+    }
+    const inside = (x: number, y: number, z: number) => {
+      const [, high, half, sill] = at(x),
+        above = Math.max(y - sill, 0) / Math.max(high + 0.06 - sill, 0.05)
+      return above * above + (z / (half + 0.06)) ** 2
+    }
+    for (const dx of [-0.15, 0, 0.15]) for (const dy of [-0.1, 0, 0.1]) for (const dz of [-0.15, 0, 0.15]) {
+      const x = EYE[0] + dx, y = EYE[1] + dy, z = EYE[2] + dz
+      expect(x).toBeGreaterThan(canopy[0][0])
+      expect(x).toBeLessThan(canopy[canopy.length - 1][0])
+      expect(y).toBeGreaterThan(VAPOUR.axis)
+      expect(inside(x, y, z)).toBeLessThan(1) // the vapour wholly gone there
+    }
+    expect(plume).toBeLessThan(EYE[0]) // the plume rises behind the head
+    expect(inside(plume, top(plume) + 0.2, 0)).toBeGreaterThan(1.15) // and over the glass it is whole
+  })
+
   const bounds = new Function(
-    `${lift('vapour_bounds')}\nreturn vapour_bounds;`
-  )() as (
+    'fa18c_points',
+    `${prelude}${lift('vapour_bounds')}\nreturn vapour_bounds;`
+  )(points) as (
     collar: number,
     cap: number,
     cone: { x: number; y: number; z: number }
@@ -946,17 +1031,19 @@ describe('the volume', () => {
         y: 2.0 + 10.0 * edge,
         z: 1.8 + 7.2 * edge,
       } // as the engine sets it: the shock on the axis, the length to the apex, the base's radius
-      const rim = cone.x + 0.15 * cone.z
+      const rim = cone.x + 0.15 * cone.z,
+        axis = VAPOUR.axis
       const lens = [
-        [cone.x - 0.25, 0.2, 0], // the shock on the axis, and its soft face
-        [cone.x + cone.y, 0.2, 0], // the apex
-        [rim, 0.2 + cone.z + 0.05, 0], // the base's rim, and its soft edge
-        [rim, 0.2 - cone.z - 0.05, 0],
-        [rim, 0.2, cone.z + 0.05],
-        [rim, 0.2, -cone.z - 0.05],
+        [cone.x - 0.25, axis, 0], // the shock on the axis, and its soft face
+        [cone.x + cone.y, axis, 0], // the apex
+        [rim, axis + cone.z + 0.05, 0], // the base's rim, and its soft edge
+        [rim, axis - cone.z - 0.05, 0],
+        [rim, axis, cone.z + 0.05],
+        [rim, axis, -cone.z - 0.05],
       ]
-      const at = 5.45 - 0.8 * edge // where the canopy's plume rises, as the engine stands it
-      const glass = at > 5.2 ? 0.93 - 0.3 * (at - 5.2) : 0.93 - 0.13 * (5.2 - at) // the canopy's top there
+      const at = EYE[0] - 0.2 - 0.8 * edge // where the canopy's plume rises, as the engine stands it: just behind the head, further aft as the Mach rises
+      const glass = top(at) // the canopy's top there
+      const sill = Math.min(...canopy.map((c) => c[3])) // and the glass's lowest edge, which the plume's sides reach down to
       const puff = [
         [at, glass + 1.95, 0], // out to where it has faded to a hundredth: its top
         [at, glass - 0.1, 0], // its root on the glass
@@ -964,6 +1051,8 @@ describe('the volume', () => {
         [at - 0.88, glass + 0.3, 0],
         [at, glass + 0.3, 1.21], // either side
         [at, glass + 0.3, -1.21],
+        [at, sill, 1.21], // and down them, beside the canopy's rim
+        [at, sill, -1.21],
         [at + 0.6, glass + 1.2, 0], // and round its shoulders
         [at - 0.64, glass + 1.2, 0],
       ]
@@ -1043,8 +1132,9 @@ describe("the puffs' shader", () => {
   const make_points = new Function(
     'THREE',
     'scene',
+    'attenuate',
     `${lift('make_points')}\nreturn make_points;`
-  )(THREE, { add: () => {} }) as (
+  )(THREE, { add: () => {} }, (material: THREE.PointsMaterial) => material) as (
     max: number,
     size: number,
     additive: boolean,

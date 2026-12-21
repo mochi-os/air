@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { CLICK, GLASS_LIFT, LAMP_LIFT, NOTCH, REACH, WINDOWS, disc, fit, fly, glass, pane, pick, press, release, rings, shade, shine, sight, step, turn, wheel, wired, type Control, type Lamp, type Points, type Ring } from './cockpit'
+import { CLICK, GLASS_LIFT, LAMP_LIFT, NOTCH, REACH, WINDOWS, disc, fit, fly, follow, glass, local, pane, pick, press, release, rings, shade, shine, sight, step, turn, wheel, wired, type Control, type Lamp, type Points, type Ring } from './cockpit'
 
 // A pilot's eye at the origin looking forward (+x), a 1000 x 500 screen.
 function camera(fov = 45): THREE.PerspectiveCamera {
@@ -112,6 +112,25 @@ describe('rings', () => {
   })
 })
 
+// follow: one grip's ring found again where its joint has carried it, as
+// rings finds it, with no sight line (#23)
+describe('follow', () => {
+  it("finds one grip's ring where its joint has carried it, and none for a grip unknown or behind the eye", () => {
+    const { nodes, points } = panel(), f = { nodes, points } as never, c = camera()
+    const knob = nodes.get('knob')!
+    knob.position.set(1, 0.05, -0.02)
+    knob.parent!.updateMatrixWorld(true)
+    const ring = follow(f, c, 1000, 500, 'knob')
+    expect(ring).toEqual(rings(nodes, points, c, 1000, 500).find((r) => r.name === 'knob'))
+    expect(ring!.y).toBeLessThan(250) // carried up with its joint
+    expect(follow(f, c, 1000, 500, 'toggle')!.name).toBe('toggle')
+    expect(follow(f, c, 1000, 500, 'nothing')).toBeNull()
+    knob.position.set(-1, 0, 0)
+    knob.parent!.updateMatrixWorld(true)
+    expect(follow(f, c, 1000, 500, 'knob')).toBeNull()
+  })
+})
+
 describe('pick', () => {
   const ring = (name: string, x: number, radius: number, depth = 1): Ring => ({ name, x, y: 100, radius, depth, world: new THREE.Vector3() })
 
@@ -154,6 +173,11 @@ describe('step and turn', () => {
 
   it('presses a momentary control', () => {
     expect(step(button, 0, -1)).toBe(1)
+  })
+
+  it("presses a hat's axis either way, as its keys run both sides of its rest", () => {
+    const hat: Control = { motion: 'rotate', keys: [[-1, 0.2], [0, 0], [1, -0.2]], momentary: true }
+    expect([step(hat, 0, 1), step(hat, 0, -1)]).toEqual([1, -1])
   })
 
   it('turns a knob with the wheel, a detent or a little a notch, and nothing else', () => {
@@ -281,6 +305,16 @@ describe('a fitted cockpit', () => {
     expect([...f.legends.keys()]).toEqual(['panel'])
   })
 
+  it('skins its panels and legends in their own frame (local)', () => {
+    const { root, points } = built()
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial(), () => new THREE.MeshBasicMaterial())
+    const skinned: THREE.SkinnedMesh[] = []
+    root.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) skinned.push(o as THREE.SkinnedMesh) })
+    expect(skinned.map((m) => m.name).sort()).toEqual(['legends_panel', 'panels'])
+    for (const m of skinned) expect(m.bindMode).toBe(THREE.DetachedBindMode)
+    expect(f.legends.get('panel')!.skeleton).toBe(skinned.find((m) => m.name === 'panels')!.skeleton)
+  })
+
   it('works a control a click asks for, and moves its bone', () => {
     const { root, points } = built()
     const f = fit(root, points, () => new THREE.MeshBasicMaterial())
@@ -382,6 +416,34 @@ describe('a fitted cockpit', () => {
     expect(release(f)).toBe(true)
     expect(button.position.x).toBeCloseTo(1.2, 6)
     expect(release(f)).toBe(false)
+  })
+
+  it('lets a held control go when another is pressed before its spring, so one release leaves both at rest', () => {
+    const { root, points } = built()
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+    press(f, ring('button'), 1)
+    press(f, ring('rocker'), 1) // into its sprung position 2
+    expect([f.values['cockpit.button'], f.values['cockpit.rocker']]).toEqual([0, 2])
+    expect(release(f)).toBe(true)
+    expect([f.values['cockpit.button'], f.values['cockpit.rocker']]).toEqual([0, 1])
+    expect(f.nodes.get('button')!.position.x).toBeCloseTo(1.2, 6)
+  })
+
+  it("springs back only the control its click pressed, never one pressed since (the engine's pit_new_spring)", () => {
+    const engine = readFileSync(new URL('./engine.ts', import.meta.url), 'utf8')
+    const start = engine.indexOf('function pit_new_spring(')
+    const text = engine.slice(start, engine.indexOf('\n', start))
+    const timers: (() => void)[] = []
+    const let_go: string[] = []
+    const spring = new Function('setTimeout', 'pit_let', `${text}\nreturn pit_new_spring`)((fn: () => void) => timers.push(fn), (f: { held: string | null }) => { let_go.push(f.held!); f.held = null }) as (f: { held: string | null }) => void
+    const f: { held: string | null } = { held: 'first' }
+    spring(f)
+    f.held = 'second' // pressed inside the first's spring
+    spring(f)
+    timers[0]()
+    expect(f.held).toBe('second') // the first timer leaves the second alone
+    timers[1]()
+    expect(let_go).toEqual(['second'])
   })
 
   it('turns a detented knob with the wheel, and leaves the wheel to the view elsewhere', () => {
@@ -511,3 +573,144 @@ describe('pane', () => {
   })
 })
 
+
+describe('local', () => {
+  const f = Math.fround
+  // a column-major matrix of single-precision numbers times a point, each
+  // product and sum rounded to single precision, as the graphics card does it
+  function times(e: ArrayLike<number>, v: number[]): number[] {
+    return [0, 1, 2, 3].map((r) => [0, 1, 2, 3].reduce((sum, c) => f(sum + f(f(e[c * 4 + r]) * v[c])), 0))
+  }
+  // a skinned vertex where three's skinning shader puts it in the eye's frame
+  function card(mesh: THREE.SkinnedMesh, eye: THREE.Camera, index: number): THREE.Vector3 {
+    mesh.skeleton.update()
+    const position = mesh.geometry.attributes.position, skins = mesh.geometry.attributes.skinIndex as THREE.BufferAttribute, weights = mesh.geometry.attributes.skinWeight as THREE.BufferAttribute
+    const bound = times(mesh.bindMatrix.elements, [f(position.getX(index)), f(position.getY(index)), f(position.getZ(index)), 1])
+    const sum = [0, 0, 0, 0]
+    for (let k = 0; k < 4; k++) {
+      const w = f(weights.getComponent(index, k))
+      if (!w) continue
+      const placed = times(mesh.skeleton.boneMatrices!.subarray(skins.getComponent(index, k) * 16), bound)
+      for (let i = 0; i < 4; i++) sum[i] = f(sum[i] + f(placed[i] * w))
+    }
+    const back = times(mesh.bindMatrixInverse.elements, sum)
+    const view = new THREE.Matrix4().multiplyMatrices(eye.matrixWorldInverse, mesh.matrixWorld) // three's model-view matrix, made in double precision
+    return new THREE.Vector3(...times(view.elements, back).slice(0, 3))
+  }
+  // where it truly is in the eye's frame: its bones' places blended by its
+  // weights, which single precision leaves summing to a hair over or under one
+  function exact(mesh: THREE.SkinnedMesh, eye: THREE.Camera, index: number): THREE.Vector3 {
+    const at = new THREE.Vector3().fromBufferAttribute(mesh.geometry.attributes.position as THREE.BufferAttribute, index).applyMatrix4(mesh.bindMatrix)
+    const out = new THREE.Vector3(), skins = mesh.geometry.attributes.skinIndex as THREE.BufferAttribute, weights = mesh.geometry.attributes.skinWeight as THREE.BufferAttribute, m = new THREE.Matrix4()
+    let total = 0
+    for (let k = 0; k < 4; k++) {
+      const w = weights.getComponent(index, k), i = skins.getComponent(index, k)
+      if (!w) continue
+      out.addScaledVector(at.clone().applyMatrix4(m.multiplyMatrices(mesh.skeleton.bones[i].matrixWorld, mesh.skeleton.boneInverses[i])).applyMatrix4(eye.matrixWorldInverse), w)
+      total += w
+    }
+    return out.multiplyScalar(1 / total)
+  }
+  // a cockpit 13 km up as the engine hangs it: a root under the jet, its
+  // panels and a legend sharing a skeleton, a switch's bone thrown, and the
+  // pilot's eye half a metre from the panel
+  function cockpit(height: number) {
+    const jet = new THREE.Group()
+    const root = new THREE.Group(), fixed = new THREE.Bone(), toggle = new THREE.Bone()
+    fixed.name = 'fixed'
+    toggle.name = 'toggle'
+    toggle.position.set(0.61, -0.12, 0.07)
+    fixed.add(toggle)
+    root.add(fixed)
+    jet.add(root)
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0.6, -0.1, 0.05, 0.63, -0.13, 0.09, 0.58, -0.08, -0.04, 0.62, -0.11, 0.08]), 3))
+    geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array([0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0]), 4))
+    geometry.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 0.4, 0.6, 0, 0, 1, 0, 0, 0]), 4))
+    geometry.setIndex([0, 1, 2, 0, 3, 1])
+    const panels = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
+    const legend = new THREE.SkinnedMesh(geometry.clone(), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
+    root.add(panels, legend)
+    jet.updateMatrixWorld(true)
+    const skeleton = new THREE.Skeleton([fixed, toggle]) // bound at the model's origin, as the file binds it
+    panels.bind(skeleton, new THREE.Matrix4())
+    jet.position.set(120.37, height + 0.413, -41.92) // then hung under the jet
+    jet.rotation.set(0.05, 1.2, -0.1)
+    jet.updateMatrixWorld(true)
+    legend.bind(skeleton, panels.bindMatrix) // the legends bound there, to the panels' skeleton (legends.ts)
+    toggle.rotation.set(0.3, 0, -0.25) // thrown
+    const eye = new THREE.PerspectiveCamera(70, 1.5, 0.05, 1000)
+    root.add(eye)
+    eye.position.set(0.1, 0.05, 0)
+    eye.lookAt(new THREE.Vector3(0.6, -0.1, 0.05).applyMatrix4(root.matrixWorld))
+    jet.updateMatrixWorld(true)
+    return { jet, root, panels, legend, toggle, eye }
+  }
+  const worst = (mesh: THREE.SkinnedMesh, eye: THREE.Camera) =>
+    Math.max(...[0, 1, 2, 3].map((i) => card(mesh, eye, i).distanceTo(exact(mesh, eye, i))))
+
+  it("skins the cockpit to well under a millimetre at 13 km, where world skinning rounds every vertex its own way by up to one", () => {
+    const world = cockpit(13000)
+    const before = worst(world.panels, world.eye)
+    expect(before).toBeGreaterThan(2e-4) // the shimmer: world skinning at this height
+    expect(local(world.root)).toBe(true)
+    expect(worst(world.panels, world.eye)).toBeLessThan(1e-5)
+    expect(worst(world.legend, world.eye)).toBeLessThan(1e-5) // and the legends bound to the panels' skeleton
+    // the jet moves on and the switch is thrown back: still exact, the bones' matrices made afresh each frame
+    world.jet.position.y += 0.3171
+    world.toggle.rotation.set(-0.3, 0, 0.25)
+    world.jet.updateMatrixWorld(true)
+    expect(worst(world.panels, world.eye)).toBeLessThan(1e-5)
+  })
+
+  it("keeps three's own reading of a skinned vertex in the mesh's frame, so picking and bounds stay where they were", () => {
+    const world = cockpit(13000), plain = cockpit(13000)
+    expect(local(world.root)).toBe(true)
+    for (const c of [world, plain]) {
+      c.toggle.rotation.set(-0.2, 0.1, 0.35)
+      c.jet.updateMatrixWorld(true)
+    }
+    for (let i = 0; i < 4; i++) expect(world.panels.getVertexPosition(i, new THREE.Vector3()).distanceTo(plain.panels.getVertexPosition(i, new THREE.Vector3()))).toBeLessThan(1e-9)
+    world.panels.computeBoundingSphere()
+    plain.panels.computeBoundingSphere()
+    expect(world.panels.boundingSphere!.center.distanceTo(plain.panels.boundingSphere!.center)).toBeLessThan(1e-9)
+    const at = new THREE.Vector3(), aim = new THREE.Vector3()
+    plain.panels.getVertexPosition(0, at).add(plain.panels.getVertexPosition(1, aim)).add(plain.panels.getVertexPosition(2, new THREE.Vector3())).multiplyScalar(1 / 3).applyMatrix4(plain.panels.matrixWorld)
+    const from = plain.eye.getWorldPosition(new THREE.Vector3())
+    const ray = new THREE.Raycaster(from, at.clone().sub(from).normalize())
+    const hit = ray.intersectObject(world.panels)[0], seen = ray.intersectObject(plain.panels)[0]
+    expect(seen).toBeDefined()
+    expect(hit?.point.distanceTo(seen.point)).toBeLessThan(1e-6)
+    expect(world.panels.bindMode).toBe(THREE.DetachedBindMode)
+  })
+
+  it('reads a cast and its bounds through one swap of the matrix it skins back by, not one a vertex', () => {
+    const world = cockpit(13000)
+    expect(local(world.root)).toBe(true)
+    const own = world.panels.bindMatrixInverse, equals = THREE.Matrix4.prototype.equals
+    let checks = 0
+    THREE.Matrix4.prototype.equals = function (this: THREE.Matrix4, m: THREE.Matrix4) { checks++; return equals.call(this, m) }
+    try {
+      const count = (read: () => void) => { checks = 0; read(); return checks }
+      const from = world.eye.getWorldPosition(new THREE.Vector3()), to = world.panels.getVertexPosition(0, new THREE.Vector3()).applyMatrix4(world.panels.matrixWorld)
+      const ray = new THREE.Raycaster(from, to.sub(from).normalize())
+      expect(count(() => ray.intersectObject(world.panels))).toBe(1) // its bounds found and its triangles cast, six vertices read
+      expect(count(() => ray.intersectObject(world.panels))).toBe(1)
+      expect(count(() => world.panels.computeBoundingBox())).toBe(1)
+      expect(count(() => world.panels.computeBoundingSphere())).toBe(1)
+      expect(count(() => world.panels.getVertexPosition(2, new THREE.Vector3()))).toBe(1) // a vertex read alone, as the legends' are
+    } finally {
+      THREE.Matrix4.prototype.equals = equals
+    }
+    expect(world.panels.bindMatrixInverse).toBe(own) // the mesh's own, put back
+  })
+
+  it('leaves a skeleton skinning in the world when its meshes hang apart, and says so', () => {
+    const c = cockpit(13000)
+    c.legend.position.x += 0.01
+    c.jet.updateMatrixWorld(true)
+    expect(local(c.root)).toBe(false)
+    expect(c.panels.bindMode).toBe(THREE.AttachedBindMode)
+    expect(c.legend.bindMode).toBe(THREE.AttachedBindMode)
+  })
+})

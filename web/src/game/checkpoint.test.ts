@@ -85,14 +85,16 @@ function engine(setup: string) {
     'tally',
     `let running=true, playback=false, MULTIPLAYER=false, DEV_MODE=false, sim_time=0, glance=0, mission_zero=0, checkpoint_at=-Infinity, onExit=null;
      const cfg={ task:'joust', cheats:{} }; let own_kills=0, own_deaths=0; const passes=[]; const mission_began=1700;
-     let net=null, match_started=0, session_over=false; const join={ server:'world', title:'Match', session:'world-session' }; const remotes=new Map();
+     let net=null, match_started=0, session_over=false, match_mode='furball', rendered=''; const join={ server:'world', title:'Match', session:'world-session' }; const remotes=new Map();
      const saves=[], rows=[];
      const checkpoint_save=(row,replay)=>{ saves.push([row,replay]); }, net_record=(row)=>rows.push(row);
-     const setTimeout=(f)=>f(), lounge_stop=()=>{}, wrecks_clear=()=>{};
+     const timers=[]; let deferred=false; const setTimeout=(f)=>deferred?timers.push(f):f(), lounge_stop=()=>{}, wrecks_clear=()=>{};
+     const notice=()=>{}, translate=(m)=>m, settle=()=>{ while(timers.length) timers.shift()(); };
      const CHECKPOINT_FLYING='flying', CHECKPOINT_SORTIE=5;
-     const recording_file=()=>({ session:MULTIPLAYER?'world-session':'local-1700', started:MULTIPLAYER?900:1700, text:'at '+Math.round(sim_time) });
+     const recording_file=()=>{ rendered=MULTIPLAYER?welcome_mode():cfg.task; // the mode the real one stamps its header with
+       return { session:MULTIPLAYER?'world-session':'local-1700', started:MULTIPLAYER?900:1700, text:'at '+Math.round(sim_time) }; };
      let traded=false;
-     ${['passes_row', 'sortie_row', 'sortie_reason', 'match_row', 'recording_checkpoint', 'exit_match', 'net_finish'].map(lift).join('\n')}
+     ${['passes_row', 'sortie_row', 'sortie_reason', 'welcome_mode', 'match_row', 'recording_checkpoint', 'exit_match', 'sortie_upload', 'net_finish', 'net_end'].map(lift).join('\n')}
      const fly=(seconds,rate=1)=>{ for(let k=0;k<seconds*10;k++){ sim_time=Math.round(sim_time*10+rate)/10; glance=Math.round(glance*10+1)/10; recording_checkpoint(); } };
      ${setup}`
   )(due, tally) as { saves: Saved[]; rows: Record<string, unknown>[] }
@@ -133,6 +135,47 @@ describe('the engine saves a flight as it flies', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ session: 'local-1700', reason: 'victory', kills: 1 })
     expect(saves[saves.length - 1]).toEqual([null, { session: 'local-1700', started: 1700, text: 'at 70' }])
+  })
+  // A match the server ends, or whose connection drops, ends through net_end,
+  // and only the pilot's exit uploaded the recording, which net_end's own exit
+  // passes by: the stored copy stopped at the last checkpoint, without the
+  // kill that ended the match.
+  const match = `MULTIPLAYER=true; net={ welcome:{ spawn:{ mode:'furball' } }, teams:new Map(), slot:0, leave:()=>{} }; match_started=900;
+    let exits=0; onExit=()=>{ exits++; };`
+  const finals = (saves: Saved[]) => saves.filter(([row]) => row === null)
+  it('uploads the recording when a match ends under the pilot, its ending included', () => {
+    for (const reason of ['finished', 'gone']) {
+      const { saves, rows, exits } = engine(`${match}
+        fly(70); deferred=true; net_end('${reason}', null); fly(1.8); settle();
+        exit_match(); settle(); return { saves, rows, exits };`) as ReturnType<typeof engine> & { exits: number }
+      expect(rows, reason).toHaveLength(1)
+      expect(rows[0], reason).toMatchObject({ session: 'world-session', reason })
+      expect(finals(saves), reason).toEqual([[null, { session: 'world-session', started: 900, text: 'at 72' }]])
+      expect(exits, reason).toBe(1)
+    }
+  })
+  it('uploads once when the pilot leaves before the ended match does', () => {
+    const { saves } = engine(`${match}
+      fly(70); deferred=true; net_end('finished', null); fly(1); exit_match(); settle(); return { saves };`)
+    expect(finals(saves)).toEqual([[null, { session: 'world-session', started: 900, text: 'at 71' }]])
+  })
+  // net_finish lets the session go before either ending renders the
+  // recording, so a header read from the welcome then named every match a
+  // furball.
+  it("stamps the last recording with the match's own mode, however the match ends", () => {
+    const joust = match.replace("mode:'furball'", "mode:'joust'")
+    for (const ending of ["deferred=true; net_end('finished', null); fly(1.8); settle();", 'exit_match();']) {
+      const { saves, rows, rendered } = engine(`${joust}
+        fly(70); ${ending} return { saves, rows, rendered };`) as ReturnType<typeof engine> & { rendered: string }
+      expect(finals(saves), ending).toHaveLength(1)
+      expect(rendered, ending).toBe('joust')
+      expect(rows[0], ending).toMatchObject({ mode: 'joust' })
+    }
+  })
+  it('uploads nothing when a match ends inside five seconds', () => {
+    const { saves } = engine(`${match}
+      fly(3); deferred=true; net_end('finished', null); fly(1.8); settle(); return { saves };`)
+    expect(finals(saves)).toEqual([])
   })
   it('leaves nothing for an aborted start', () => {
     const { saves, rows } = engine('fly(4); exit_match(); return { saves, rows };')

@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "გთხოვთ, შეამოწმოთ ინტერნეტთან კავშირი და სცადოთ ხელახლა."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(რედაქტირებულია)"
@@ -134,6 +139,10 @@ msgstr "{0} იყო {1}-ზე, რომლებიც ახლა მი�
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} იყო {1}-ზე, რომელიც ახლა მიუბმელია."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# ღერძი} other {# ღერძი}}"
@@ -176,6 +185,14 @@ msgstr "{key} დასახურად"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer}-მა გაანადგურა {victim}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,49 +244,25 @@ msgid "{victim} crashed"
 msgstr "{victim} ჩამოვარდა"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> დაშორებისთვის"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> მიახლოებისთვის"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> დახრისთვის"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>გადაათრიეთ</0> ან <1>{orbit}</1> შემოვლისთვის"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} საკუთარმა იარაღმა გაანადგურა"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
+msgid "1 wire"
 msgstr "ტროსი 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% მინ."
 
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: შასი, ფლაპები სრულად, კაუჭი, on-speed 8.1° AOA 6 NM-მდე, საბოლოო კურსი {heading}"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 საათი"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 კვანძი: ცხვირი ასწიე 8°-ით"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
+msgid "2 wire"
 msgstr "ტროსი 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -278,24 +271,36 @@ msgstr "24 საათი"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
+msgid "3 wire"
 msgstr "ტროსი 3"
 
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
-
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 მილი: აიწიე კურსზე"
+msgid "¾ mile, call the ball"
+msgstr "¾ მილი, გამოაცხადე ბურთი"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "ოდნავ სწრაფად"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "ოდნავ მაღლა"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "ოდნავ დაბლა"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "ოდნავ ნელა"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "ჩაწერა უკვე მიმდინარეობს."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "ზოლის ნომრების ტრავერსზე, 600': დახრა 27-30°, დაიწყე დაშვება 200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "ფორსაჟი"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "ჰაერი-მიწა"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "თვითმფრინავის მოდელი <0>“F/A-18C Hornet”</0>, ავტორი <1>CreadorDeMu</1> (Sketchfab), ლიცენზირებულია <2>CC BY 4.0</2>-ის ქვეშ. შეცვლილია: ორიენტაცია და მასშტაბი შეცვლილია, წაშლილია გამოუყენებელი ტექსტურის მონაცემები, გარე დაკიდებული აღჭურვილობა გამოტანილია ცალკე ფაილში, ერთი გარსაცმის ბადე სარკისებურად არეკლილია."
@@ -486,17 +496,17 @@ msgstr "ნებისმიერი, ვინც შესულია"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "ყველაფერი, რაც ამ არხზეა გამოწერილი, შეწყვეტს მის მიღებას. შემდეგ შეგიძლიათ დააკოპიროთ ახალი URL."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "მიახლოების არხი {button}, სიმაღლემზომი {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "მიახლოების სიმძლავრე (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "მიახლოება, სწორ სიჩქარეზე (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, მარჯვენა გაზის სახელური IDLE-ზე 15% N2-ზე"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "ასიმეტრია"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "ზღვაზე"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "კიჩოს თავზე"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "დასაწყისში"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 წამით უკან"
 msgid "Back to home"
 msgstr "მთავარზე დაბრუნება"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "ბურთის გამოცხადება: უპასუხე, ბურთით იფრინე შეხებამდე"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "მტერი"
@@ -619,38 +635,22 @@ msgstr "ბანერი განახლდა"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
+msgid "beam"
 msgstr "გვერდულად"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250-ზე ქვემოთ — შასი და ფრთები"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "250 კვანძზე ნაკლები: შასი, ფლაპები სრულად, კაუჭი, დაეშვი 600'-მდე, შეანელე on-speed-მდე"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "250 კვანძზე ნაკლები: შასი, ფლაპები სრულად; დაეშვი 600'-მდე, შეანელე on-speed-მდე"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "5000'-ზე დაბლა: FPM სიმაღლეზე ნაკლები შეინარჩუნე"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "საუკეთესო ასვლა (Vy, 100% წევა)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "საუკეთესო ასვლა (Vy, ფორსაჟი)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "საუკეთესო პლანირება (ძრავები გამორთული)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "საუკეთესო მდგრადი მოხვევის სიჩქარე"
 
@@ -705,7 +705,7 @@ msgid "Blue"
 msgstr "ლურჯი"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
+msgid "Blue {score}"
 msgstr "ლურჯი {score}"
 
 #: src/components/Multiplayer.tsx
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "გემზე დაშვების წილი"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "მტრის მდებარეობა"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
+msgid "Bolter"
 msgstr "ბოლტერი"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "ბოლტერი: სრული სიმძლავრე, მუხრუჭები შიგნით, კაუჭი ქვევით, აიწიე 1200'-მდე, შემობრუნდი საპირისპირო კურსზე, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "ბოლტერი: სრული სიმძლავრე, მუხრუჭები შიგნით, კაუჭი ქვევით, აიწიე 600'-მდე, შემობრუნდი საპირისპირო კურსზე, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "ბომბები"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "ბოტები"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "მუხრუჭები"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
+msgid "Break left"
 msgstr "მკვეთრად მარცხნივ"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
+msgid "Break right"
 msgstr "მკვეთრად მარჯვნივ"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "მოტრიალდი მზადყოფნისას"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "მკვეთრი მობრუნება: ჰორიზონტალური მობრუნება, ძრავა მინიმუმზე, მუხრუჭები გარეთ, 1 g ყოველ 100 კვანძზე"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "ბრაუზერის შეტყობინებები"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "ღილაკი {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "ღილაკი {i} (ხანგრძლივი დაჭერა)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "ჩაკეტვა / გათავისუფლება"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "კალენდრის სერვერი"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ᲒᲐᲛᲝᲐᲪᲮᲐᲓᲔ ᲑᲣᲠᲗᲘ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,7 +853,7 @@ msgid "CANOPY"
 msgstr "ფარი"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
+msgid "Canopy locked"
 msgstr "ფარი ჩაკეტილია"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "შემთხვევა I (დღე)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: იფრინე გემის კვალზე, {heading}, 800', 350 კვანძი"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "შემთხვევა I, BRC {brc}, სიმაღლემზომი {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "შემთხვევა II (ამინდი)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: საბოლოო სწორზე, {heading}, 1200', შასი, ფლაპები ქვევით, on-speed 8.1° AOA, 140 კვანძი"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "შემთხვევა II, BRC {brc}, სიმაღლემზომი {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "შემთხვევა III (ღამე)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: მოლოდინის წერტილი 6000', 250 კვანძი, საბოლოო კურსი {heading}, დაიწყე ნულზე"
+msgid "Case III recovery, CV-1 approach"
+msgstr "შემთხვევა III დაჯდომა, CV-1 მიახლოება"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "შეცვლილი გამეორება"
 msgid "Chase view"
 msgstr "დევნის ხედი"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "დევნის ხედი:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "ჩატი"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "ჩითები"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "ფლაგი"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "კავშირში ვარ, საწვავი {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "მოწმენდილი"
 msgid "Clear search"
 msgstr "ძიების გასუფთავება"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "გამწმენდი მობრუნება {side}, შემდეგ პარალელურად {heading} 500'-ზე, 300 კვანძი 7 მილამდე"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "აწევა: ზოლის კურსი {heading}, 350 კვანძი"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "კაბინის ხედის პარამეტრები"
 msgid "Cold and dark"
 msgstr "სრულად გამორთული"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "ცივი გაშვება: BATT გადამრთველი ON-ზე, შემდეგ APU გადამრთველი ON-ზე"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,15 +1067,15 @@ msgid "Collapse sidebar"
 msgstr "გვერდითა პანელის შეკვრა"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
+msgid "Collided"
 msgstr "შეჯახება"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
+msgid "Collided with {callsign}"
 msgstr "შეჯახება {callsign}-თან"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
+msgid "Collided with a wreck"
 msgstr "შეჯახება ნამსხვრევებთან"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "ბრძანებების პალიტრა"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ᲕᲘᲬᲧᲔᲑ"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "დაწყება: შემოსვლა {heading}, 250 კვანძი, 4000 FPM დაშვება 5000' პლატფორმამდე"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "ვიწყებ, {altimeter}, საწვავი {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,7 +1160,7 @@ msgid "Connecting…"
 msgstr "დაკავშირება…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
+msgid "Connection failed"
 msgstr "კავშირი ვერ შედგა"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
@@ -1240,7 +1209,7 @@ msgstr "ბუფერში დაკოპირდა"
 msgid "Copy"
 msgstr "კოპირება"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "კუთხის სიჩქარე (საუკეთესო მყისიერი მოხვევა)"
 
@@ -1273,6 +1242,14 @@ msgstr "ჩანაწერის შენახვა ვერ მოხე
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "შეტყობინების გაგზავნა ვერ მოხერხდა"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "თვითმფრინავის ჩამოტვირთვა ვერ მოხერხდა: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "ავიამზიდის ჩამოტვირთვა ვერ მოხერხდა: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,11 +1288,8 @@ msgid "Course set right"
 msgstr "გზის ხაზის დაყენება მარჯვნივ"
 
 #: src/components/GameCanvas.tsx
-msgid "Crashed"
-msgstr "ჩამოვარდა"
-
 #: src/components/GameCanvas.tsx
-msgid "CRASHED"
+msgid "Crashed"
 msgstr "ჩამოვარდა"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "შექმნა"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "შექმნა და აფრენა"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "ფრენის შექმნა"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,7 +1341,7 @@ msgstr "მორგებული"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
+msgid "Cut"
 msgstr "საშიში"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "სიკვდილები"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
+msgid "Deck position saved"
 msgstr "გემბანის პოზიცია შენახულია"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "უარის თქმა"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "რადარის დიაპაზონის შემცირება"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "მონიშვნა ზემოთ"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
+msgid "Destroyed"
 msgstr "განადგურდა"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
+msgid "Destroyed by {callsign}"
 msgstr "განადგურდა {callsign}-ის მიერ"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "ხანძარმა გაანადგურა"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "განადგურდი საკუთარი იარაღით"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "სხვა თამაშის სერვერი"
 msgid "Directory"
 msgstr "კატალოგი"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "შასი ჩამოუშვი"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,7 +1585,7 @@ msgid "Dispenser"
 msgstr "გამტყორცნი"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
+msgid "Dispenser off"
 msgstr "გამტყორცნი გამორთულია"
 
 #: src/components/SettingsDialog.tsx
@@ -1653,16 +1628,8 @@ msgid "Download failed"
 msgstr "ჩამოტვირთვა ვერ მოხერხდა"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ქარის მიმართულებით 600 ფუტი"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "საპირისპირო კურსი: ჰორიზონტალურად 600'-ზე, გემი 1NM ფრთიდან"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
+msgid "drag"
 msgstr "შორდება"
 
 #: src/components/Multiplayer.tsx
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "დისლექსიის თავსებადი"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "ᲐᲓᲠᲔ"
+msgid "early"
+msgstr "ადრე"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,11 +1713,8 @@ msgid "Eject"
 msgstr "კატაპულტირება"
 
 #: src/components/GameCanvas.tsx
-msgid "Ejected"
-msgstr "კატაპულტირდა"
-
 #: src/components/GameCanvas.tsx
-msgid "EJECTED"
+msgid "Ejected"
 msgstr "კატაპულტირდა"
 
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -1761,13 +1725,13 @@ msgstr "ელფოსტა"
 msgid "Email code"
 msgstr "ელფოსტის კოდი"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "ავარიული ჩამოგდება"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "სავალი ნაწილის ავარიული გამოშვება"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "ავარიული ჩამოგდება"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "ცარიელი"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "ცარიელი ორმაგი პილონი"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "ცარიელი პილონი"
@@ -1796,7 +1763,7 @@ msgid "Ends before it starts"
 msgstr "სრულდება დაწყებამდე"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
+msgid "Engaged"
 msgstr "ვუტევ"
 
 #: src/components/MissionSetup.tsx
@@ -1806,10 +1773,6 @@ msgstr "შეტაკება"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "ძრავი"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "ძრავები მინიმუმზე: INS სახელური {mode}-ზე გასწორებისთვის"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "ყოველი წუთი"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "ყველა"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "ᲧᲕᲔᲚᲐ"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "მატჩიდან გასვლა"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "მისიიდან გასვლა"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "დაკვრიდან გასვლა"
 
@@ -1859,6 +1822,14 @@ msgstr "ყველას გაშლა"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "გვერდითი პანელის გაშლა"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "მოსალოდნელი მიახლოების დრო {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "მოსალოდნელი საბოლოო კურსი {bearing}, მოსალოდნელი მიახლოების დრო {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "გარე URL"
 msgid "Extra large"
 msgstr "ძალიან დიდი"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C საცნობარო"
 
@@ -2014,8 +1985,13 @@ msgstr "დანართის ატვირთვა ვერ მოხე
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
+msgid "Fair"
 msgstr "საშუალო"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "სწრაფად"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,7 +2003,7 @@ msgid "Feedback"
 msgstr "უკუკავშირი"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
+msgid "Fight's on"
 msgstr "ბრძოლა დაიწყო"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -2036,13 +2012,13 @@ msgstr "ბრძოლა დაიწყო"
 msgid "Files"
 msgstr "ფაილები"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "საბოლოო კურსი {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "საბოლოო სწორი, ასაფრენი ბილიკი {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "საბოლოო სწორი: ზოლის კურსი {heading}, სიმძლავრე ორ წითელსა და ორ თეთრზე PAPI-ზე"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "დაასრულეთ ანგარიშის გადატ�
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "დასრულდა"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "სროლა"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "ალის ჩაქრობა"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
+msgid "flank"
 msgstr "ირიბად"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "ფლაპები"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "სატყუარები"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "ფრენა"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
+msgid "Flight core failed"
 msgstr "ფრენის ბირთვი ჩაიშალა"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "ფრენის მინიშნებები"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "იფრინა"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "ფრენა"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "ისევ ფრენა"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "იფრინე ისრებით ქვევით: 1200' 3NM-ზე, 800' 2NM-ზე, 400' 1NM-ზე"
+msgid "Fly down"
+msgstr "ქვემოთ"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "მარცხნივ"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "მარჯვნივ"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "ზემოთ"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "მიჰყევი ისრებს"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "კადრების სიხშირის მთვლელი"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "თავისუფალი ფრენა"
@@ -2209,9 +2185,9 @@ msgstr "საწვავის ზონდი"
 msgid "Fuel tank"
 msgstr "საწვავის ავზი"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "სრული ფორსაჟი"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "საწვავის ავზები"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "თამაში"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "შასი"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "შასი"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "ზოგადი"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "გლისადა გააქტიურდა: დაიწყე დაშვება, 800' 2NM-ზე, 400' 1NM-ზე, 200' ½NM-ზე"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "მეორე წრე: სრული სიმძლავრე, მუხრუჭები შიგნით, ფრთები ჰორიზონტალურად, აიწიე {heading} კურსით 600'-მდე"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "უკან"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "ფორუმზე გადასვლა"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "მხოლოდ ქვემეხები"
 msgid "Guns only"
 msgstr "მხოლოდ ქვემეხები"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "ხელი მოაშორე სახელურს; დააჭირე {key}-ს მისალმებისა და გაშვებისთვის"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "აპარატურული გრაფიკის აჩქარება გამორთულია — შეამოწმეთ ბრაუზერის პარამეტრები ან გრაფიკის დრაივერები."
@@ -2323,6 +2288,18 @@ msgstr "თავი"
 msgid "Head tracking"
 msgstr "თავის თვალთვალი"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "თავის თვალთვალი გაუქმდა"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "თავის თვალთვალი ვერ შედგა"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "თავის თვალთვალი ვერ შედგა: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "კურსის დაყენება მარცხნივ"
@@ -2338,6 +2315,16 @@ msgstr "თექვსმეტობითი კოდი"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "მაღალი"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "მაღლა"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "მაღალი წინაღობის"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "მთავარი"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "კაუჭი"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "კაუჭი"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "კაუჭის შემოვლა"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "მიმაგრებულია: სიმძლავრე {power}, საჭეები სრულად გაატარე"
+msgctxt "aspect"
+msgid "hot"
+msgstr "პირისპირ"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "ცხელი"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "პირისპირ"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "HUD-ის სიმაღლის წყარო"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "HUD-ის გამარტივება"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "HUD-ის ისრები: დაიჭირე გლისადა და ღერძული ხაზი"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "იმპორტი"
 msgid "In air"
 msgstr "ჰაერში"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "გემთან ახლოს"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "საბოლოო მიახლოების ხაზზე"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "შუაში"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "დამამუხრუჭებელ ტროსებზე"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "ანონიმური მომხმარებლების ჩათვლით"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "საწყისი წერტილი: ზოლის თავზე, {heading}, 800', 350 კვანძი"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "რადარის დიაპაზონის გაზრდა"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,7 +2498,7 @@ msgid "Jettison tanks"
 msgstr "ავზების ჩამოგდება"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
+msgid "Jettison: gear"
 msgstr "ჩამოგდება: შასი"
 
 #: src/components/Multiplayer.tsx
@@ -2522,7 +2512,7 @@ msgid "Join server"
 msgstr "სერვერზე შეერთება"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
+msgid "joined"
 msgstr "შემოუერთდა"
 
 #: src/components/MatchLog.tsx
@@ -2534,6 +2524,7 @@ msgstr "ორთაბრძოლა"
 msgid "Joust — 1v1, first kill wins"
 msgstr "დუელი — 1v1, პირველი ჩამოგდება იგებს"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "დუელი ბოტის წინააღმდეგ"
@@ -2563,7 +2554,7 @@ msgid "Keys"
 msgstr "ღილაკები"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
+msgid "Kill"
 msgstr "ჩამოგდება"
 
 #: src/components/MatchLog.tsx
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "დიდი"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "ᲒᲕᲘᲐᲜ"
+msgid "late"
+msgstr "გვიან"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "გაშვება (კატაპულტი)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "აფრენა / სამიზნე"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "სერვერიდან გასვლა"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "მარცხნივ"
+msgstr "გავიდა"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "დატოვა"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "გავიდა"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "მხოლოდ ასოები, ციფრები, დეფ�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "მხოლოდ ასოები, ციფრები, ჰარეები, დეფისები და დახრილი ხაზები"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "ᲡᲬᲝᲠᲐᲓ 1200-ᲖᲔ, ᲨᲐᲡᲘ ᲥᲕᲔᲕᲘᲗ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ღია"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "შუქები"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "შუქები"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "შუქების ტესტი"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "ღერძიდან ოდნავ მარცხნივ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "ღერძიდან ოდნავ მარჯვნივ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "ღერძიდან მარცხნივ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "ღერძიდან მარჯვნივ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "ღერძიდან ბევრად მარცხნივ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "ღერძიდან ბევრად მარჯვნივ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "განსხვავებების ჩატვირთვა"
 msgid "Load more"
 msgstr "მეტის ჩატვირთვა"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
+#: src/components/Loading.tsx
+msgid "Loading"
 msgstr "იტვირთება"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "იტვირთება {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "თვითმფრინავი იტვირთება"
 msgid "Loading content…"
 msgstr "შიგთავსის ჩატვირთვა…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "ჩატვირთვა ვერ შედგა"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "ელემენტის ჩატვირთვა"
@@ -2719,6 +2724,10 @@ msgstr "ელემენტის ჩატვირთვა"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "ელემენტის დეტალების ჩატვირთვა"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "თქვენი ანგარიშის ჩატვირთვა…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "ზემოთ ყურება"
 msgid "Low"
 msgstr "დაბალი"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "დაბლა"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "კატეგორიების მართვა"
 msgid "Manual"
 msgstr "ხელით"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "რუკა"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "რუკა"
@@ -2825,12 +2835,20 @@ msgstr "რუკა"
 msgid "Mark all as read"
 msgstr "ყველას წაკითხულად მონიშვნა"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "ელოდე {radial} რადიალზე, {range}, {angels} ათასი"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, {radial} რადიალზე, {range} მილის მანძილზე, {angels} ათასი, საწვავი {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "იარაღის მთავარი ჩამრთველი"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
+msgid "Master arm safe"
 msgstr "იარაღი დაცვაზეა"
 
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "საშუალო"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "წევრები"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "მენიუ"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "მიდუეის ატოლის რუკა — გამო�
 msgid "Midway Island"
 msgstr "მიდუეის კუნძული"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "სამხედრო რეჟიმი"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "მინიმალური სიგრძე"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
+msgid "Missile"
 msgstr "რაკეტა"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "რაკეტის მოდელი <0>“AIM-120C AMRAAM”</0>, ავტორი <1>Pippa</1> (Sketchfab), ლიცენზირებულია <2>CC BY 4.0</2>-ის მიხედვით. შეცვლილია: მასშტაბი შეიცვალა, გადამისამართდა და განთავსებისთვის ცენტრირდა."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "რაკეტები"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "მეტი მოქმედება"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "მეტი ვარიანტი"
 
@@ -3010,12 +3025,9 @@ msgstr "მიმდინარეობს გადატანა {0}-ზე
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "მულტიპლეიერს სჭირდება WebTransport, რომელსაც ეს ბრაუზერი ჯერ არ უჭერს მხარს."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
-msgstr "ურთიერთ ჩამოგდება"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
 msgstr "ურთიერთ ჩამოგდება"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -3047,6 +3059,10 @@ msgstr "ცქ"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "ქსელის შეცდომა"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "არასოდეს გადააჭარბოთ (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "ფრენები ჯერ არ არის"
 msgid "No games yet"
 msgstr "თამაშები ჯერ არ არის"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "შეფასების გარეშე"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "ხელმისაწვდომი ჯგუფები არ არის"
@@ -3157,11 +3178,11 @@ msgid "No results found"
 msgstr "შედეგები ვერ მოიძებნა"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
+msgid "No tanks"
 msgstr "ავზები არ არის"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
+msgid "No target"
 msgstr "სამიზნე არ არის"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "ნახვები არ არის"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
+msgid "No weapon in flight"
 msgstr "ფრენაში იარაღი არ არის"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "სამყაროს სერვერი არ არის."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "შეფასების გარეშე"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "ნომერი"
 msgid "Ocean detail"
 msgstr "ოკეანის დეტალიზაცია"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "კატაპულტიდან: ხელი მოაშორე სახელურს, მიეცი თვითმფრინავს საშუალება ცხვირი 12°-ით ასწიოს"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "ოფლაინ"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "კატაპულტაზე: მისამაგრებლად ჩამოუშვი გაშვების ღერო"
+msgctxt "needle"
+msgid "on"
+msgstr "ცენტრში"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "ზოლზე: ფლაპები ნახევრად, სიმძლავრე სამხედრო რეჟიმამდე, მუხრუჭები გაუშვი"
+msgctxt "needle"
+msgid "On"
+msgstr "ცენტრში"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "ნარინჯისფერი"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "სხვა"
 
@@ -3387,6 +3402,11 @@ msgstr "სხვა"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "G ლიმიტის გადალახვა"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "დაფრენის შეწყვეტა საკუთარი ინიციატივით"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,7 +3482,7 @@ msgid "pilot"
 msgstr "პილოტი"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
+msgid "Pilot down"
 msgstr "პილოტი დაიღუპა"
 
 #: src/components/GameCanvas.tsx
@@ -3473,10 +3493,6 @@ msgstr "პილოტი დაიღუპა"
 msgctxt "colour"
 msgid "Pink"
 msgstr "ვარდისფერი"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "ტანგაჟი"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "ცხვირი ზემოთ"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "ᲞᲚᲐᲢᲤᲝᲠᲛᲐ"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "პლატფორმა: 2000 FPM, ჰორიზონტალურად 1200'-ზე"
+msgid "Platform"
+msgstr "პლატფორმა"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "პოზიცია"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "დადებითი აწევა: შასი ზევით; ფლაპები ავტომატზე 250 კვანძის გავლისას"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "დადებითი აწევა: აიღე სახელური, შასი ზევით, ფლაპები ავტომატზე"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "უკუკავშირის გამოქვეყნება"
@@ -3558,7 +3562,7 @@ msgid "Posts and comments"
 msgstr "პოსტები და კომენტარები"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
+msgid "Press {key} to launch"
 msgstr "ასაფრენად დააჭირე {key}"
 
 #: src/components/SettingsDialog.tsx
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "პუშ-შეტყობინება"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ᲛᲘᲐᲮᲚᲝᲔᲑᲘᲡ ᲓᲠᲝ"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "მარჯვ ძრავა"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "მარჯვენა შასი"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "რადარის სკანირების ზოლები"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "რადარის რეჟიმი (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "რადარის სიჩუმე"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "რადიო"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,7 +3692,7 @@ msgid "Ready"
 msgstr "მზად"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
+msgid "Rearmed"
 msgstr "ხელახლა შეიარაღდა"
 
 #: src/components/MissionSetup.tsx
@@ -3720,7 +3733,7 @@ msgid "Red"
 msgstr "წითელი"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
+msgid "Red {score}"
 msgstr "წითელი {score}"
 
 #: src/components/Multiplayer.tsx
@@ -3736,7 +3749,7 @@ msgstr "შესვლის გვერდზე გადამისამ�
 msgid "Reduce interest"
 msgstr "ინტერესის შემცირება"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "საცნობარო"
 
@@ -3745,7 +3758,7 @@ msgid "Refresh"
 msgstr "განახლება"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
+msgid "Rejoining"
 msgstr "ვბრუნდები მწყობრში"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
@@ -3760,6 +3773,10 @@ msgstr "ფარდობითი (5წ, 3ს, 2დ)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "ფარდობითი 24 საათში, წინააღმდეგ შემთხვევაში აბსოლუტური"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "იარაღის ჩამოშვება"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "თამაშის ჩაბარება?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "გვერდითი პანელის ზომის შეცვლა"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "წვდომის გაწვევა"
 msgid "Revoke RSS access?"
 msgstr "RSS წვდომის გაწვევა?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "მარჯვნივ"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "მარჯვენა ძრავა მინიმუმზე: ENG CRANK L, მარცხენა გაზის სახელური IDLE-ზე 15% N2-ზე"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "მარჯვენა ფრთა"
 msgid "Right wingtip"
 msgstr "მარჯვენა ფრთის ბოლო"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "კრენი"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "კრენი"
@@ -3962,14 +3967,6 @@ msgstr "კრენი"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "კრენი მარცხნივ"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "გასწორდი საპირისპირო კურსზე: {heading}, გემი 1NM ტრავერსზე"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "გასწორდი საპირისპირო კურსზე: {heading}, 800', ზოლი 1 NM ტრავერსზე"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,7 +3991,7 @@ msgid "RSS feed"
 msgstr "RSS ფიდი"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
+msgid "Run up engine"
 msgstr "სრული სიმძლავრე"
 
 #: src/components/MissionSetup.tsx
@@ -4019,9 +4016,9 @@ msgstr "შაბათი"
 msgid "Save"
 msgstr "შენახვა"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "ზღვის დონე"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "გამოაცხადე ისრები"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,7 +4070,7 @@ msgid "Searching..."
 msgstr "ძიება..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
+msgid "Seat safe"
 msgstr "სავარძელი დაცულია"
 
 #: src/components/SettingsDialog.tsx
@@ -4100,6 +4097,10 @@ msgstr "აირჩიეთ მომხმარებელი, ჯგუფ
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "წვდომის წესის არჩევა"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "ჰაერი-მიწის იარაღის არჩევა"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,7 +4202,7 @@ msgid "Server shut down"
 msgstr "სერვერი გაითიშა"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
+msgid "Session ended"
 msgstr "სესია დასრულდა"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
@@ -4226,6 +4227,21 @@ msgstr "წყაროს და დანიშნულების დაყ
 msgid "Settings"
 msgstr "პარამეტრები"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "ჩავარდნა"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "მცირე ჩავარდნა"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "ძლიერი ჩავარდნა"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "ჩრდილები"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "გაზიარება"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "გემი ტრავერსზე: დახრა 27-30°, დაიწყე დაშვება 200-300 FPM"
+msgid "Shot down"
+msgstr "ჩამოგდებულია"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,7 +4294,7 @@ msgid "Silence gear tone"
 msgstr "შასის სიგნალის გაჩუმება"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
 msgstr "ერთი ჯგუფი BRAA {bearing}/{range}, {altitude} ათასი, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -4286,7 +4302,7 @@ msgstr "ერთი ჯგუფი BRAA {bearing}/{range}, {altitude} ათ�
 msgid "Single line of text only"
 msgstr "მხოლოდ ერთი სტრიქონი ტექსტი"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "ერთი ძრავით საუკეთესო ასვლა (Vyse, ფორსაჟი)"
 
@@ -4294,6 +4310,11 @@ msgstr "ერთი ძრავით საუკეთესო ასვლ
 msgctxt "colour"
 msgid "Slate"
 msgstr "ფიქლისფერი"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "ნელა"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "შენელდა {rate}-მდე"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "პატარა"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "ზოგიერთი მიბმული სამართავი ამ სახელურზე არ არის: იხილეთ პარამეტრები, ჯოისტიკი"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "ფართო"
 msgid "SPD BK"
 msgstr "სმ"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "სიჩქარის მუხრუჭი"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "სიჩქარის მუხრუჭი"
 msgid "Speed up time"
 msgstr "დროის აჩქარება"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "სიჩქარეები KCAS-ში, დიაპაზონად მსუბუქიდან (მინიმალური საწვავი, დამატებითი დატვირთვის გარეშე) მძიმემდე (მაქსიმალური საერთო წონა). მონაცემები მიღებულია ექსპერიმენტულად თამაშში. ნებისმიერი განსხვავება რეალური თვითმფრინავისგან ასახავს სიმულატორის ფრენის მოდელის შეცდომებს."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "სიჩქარეები KCAS-ში. მონაცემები მიღებულია ექსპერიმენტულად თამაშში. ნებისმიერი განსხვავება რეალური თვითმფრინავისგან ასახავს სიმულატორის ფრენის მოდელის შეცდომებს."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "ამოწურული"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "გაყოფა"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
+msgid "Spread wings"
 msgstr "ფრთების გაშლა"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "ჩავარდნა, სუფთა (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "ჩავარდნა, დაფრენის კონფიგურაცია (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "მარჯვენა ბორტი: შეინარჩუნე 800'; მკვეთრი მობრუნება გემის ცხვირის გავლის შემდეგ"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "დაწყება"
 msgid "Start the discussion by adding the first comment."
 msgstr "დაიწყეთ დისკუსია პირველი კომენტარის დამატებით."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "ყველაზე ციცაბო ასვლა (Vx, 100% წევა)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "ყველაზე ციცაბო ასვლა (Vx, ფორსაჟი)"
 
@@ -4425,6 +4439,10 @@ msgstr "კვირა"
 msgid "Superhuman"
 msgstr "ზეადამიანური"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "გადართე მიახლოებაზე, არხი {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "გადართვა 1-9 ხედზე"
@@ -4444,7 +4462,7 @@ msgid "Systems"
 msgstr "სისტემები"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
+msgid "Tactical map"
 msgstr "ტაქტიკური რუკა"
 
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "აფრენა და დაშვება"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
+msgid "Tally"
 msgstr "მტერს ვხედავ"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "დავალება"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,11 +4492,8 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
-msgid "Team"
-msgstr "გუნდი"
-
 #: src/components/GameCanvas.tsx
-msgid "TEAM"
+msgid "Team"
 msgstr "გუნდი"
 
 #: src/components/MatchLog.tsx
@@ -4521,14 +4532,6 @@ msgstr "გაგზავნა ვერ მოხერხდა. ფაი�
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "ატვირთვისთვის ზედმეტად დიდი იყო. წაშალეთ ან შეამცირეთ ფაილები და ხელახლა სცადეთ."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45-ე: 325-375', შედი საბოლოო მიახლოების ხაზზე, {heading}, ბურთით იფრინე სიმძლავრით"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90-ე: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "კამერა უკვე გამოიყენება"
@@ -4536,6 +4539,14 @@ msgstr "კამერა უკვე გამოიყენება"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "კამერის მოთხოვნას პასუხი არ მოჰყვა"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "ჩამოტვირთვა შეჩერდა"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "ფრენის მოდელი ვერ გაეშვა: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "ეს მანქანა შესაძლოა ძალიან
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "ეს სამუდამოდ წაშლის თამაშსა და მის ჩატს. ამ მოქმედების გაუქმება შეუძლებელია."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "გაზი"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "ღაზი"
@@ -4622,13 +4629,9 @@ msgstr "ღაზის მომატება"
 msgid "Thursday"
 msgstr "ხუთშაბათი"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "ყველაზე მჭიდრო მდგრადი მოხვევის სიჩქარე"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "დრო"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "ძალიან ბევრი მოთხოვნა სამყაროს სერვერზე"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "საუკეთესო"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "ზედა დონე"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "შეხება: ძრავა მინიმუმზე; აეროდინამიკური დამუხრუჭება 10° ცხვირით ზევით, ცხვირი დაუშვი 100 კვანძზე, დაამუხრუჭე"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "მოგზაურობა"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "ტრიმი"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "ტრიმი {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "დატრიმე HUD-ის გვერდით ყვითელ შუქზე (8.1° AOA), სიმაღლე სიმძლავრით"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "ატვირთვა"
 msgid "Upload progress"
 msgstr "ატვირთვის მიმდინარეობა"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "აშშ · ჰავაი · მიდუეის კუნძული · ჰენდერსონ-ფილდი · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "გამოიყენეთ თქვენი წვდომის გასაღები"
@@ -4896,9 +4884,29 @@ msgstr "შემოწმება"
 msgid "Verify email address"
 msgstr "ელფოსტის მისამართის დადასტურება"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "ვერტიკალური"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "ძალიან სწრაფად"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "ძალიან მაღლა"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "ძალიან დაბლა"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "ძალიან ნელა"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "ელემენტის დეტალების ნახვა 
 msgid "View controls"
 msgstr "ხედის მართვა"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "ხედები"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "ხმის დონეები"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
+msgid "Waiting for opponent"
 msgstr "ველოდებით მოწინააღმდეგეს"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "თვალყურის დევნება"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "უყურეთ, როგორ ფრენს ბოტი"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "მხოლოდ თვალყურის ქვეშ"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
+msgid "Wave off"
 msgstr "შეწყვიტე დაფრენა"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "დაფრენის შეწყვეტა: სრული სიმძლავრე, მუხრუჭები შიგნით, ფრთები ჰორიზონტალურად, აიწიე 1200'-მდე, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "დაფრენის შეწყვეტა: სრული სიმძლავრე, მუხრუჭები შიგნით, ფრთები ჰორიზონტალურად, აიწიე, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "დაფრენა შეწყდა ბრძანებით: გემბანი თავისუფალი არ არის"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "გავაგზავნეთ დამადასტურებელი კოდი მისამართზე <0>{0}</0>. შეიყვანეთ კოდი ქვემოთ თქვენი ელფოსტის დასადასტურებლად."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "იარაღი"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "იარაღის არჩევის ქუდი"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "იარაღის ხედი"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "იარაღის ხედის პარამეტრები"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,11 +5031,11 @@ msgid "WINGS"
 msgstr "ფრთები"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
+msgid "Wings locked"
 msgstr "ფრთები ჩაკეტილია"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
+msgid "wins"
 msgstr "იმარჯვებს"
 
 #: src/components/MatchLog.tsx
@@ -5062,10 +5051,6 @@ msgstr "სამყაროს სერვერი"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "სამყაროს სერვერი მიუწვდომელია"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "მობრუნება"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,7 +5073,7 @@ msgid "Yes"
 msgstr "დიახ"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
+msgid "You"
 msgstr "თქვენ"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx

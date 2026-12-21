@@ -8,8 +8,9 @@ import { describe, expect, it } from 'vitest'
 
 // engine.ts cannot be imported (WebGL at module scope): the rig's drivers are
 // read from its source, and burners is lifted out and run.
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
 const source = readFileSync(
-  fileURLToPath(new URL('./engine.ts', import.meta.url)),
+  process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)),
   'utf8'
 )
 function lift(name: string): string {
@@ -63,16 +64,15 @@ describe("every jet's moving parts", () => {
   })
 })
 
-// The cockpit's sightline casts (pit_hud, which finds where the HUD's housing cuts the view) carry no camera,
-// and a sprite cannot be ray-cast without one: they test only the cockpit's own solid meshes, never the jet's
-// group - the gun's bloom is a sprite on the group.
-describe("the cockpit's sightline casts", () => {
+// The HUD's window is the build's (cockpit.window): pit_hud casts no sight line at the cockpit, whose skinned meshes
+// cost the cockpit view's first frame seconds (#22), and none at the jet's group, whose gun bloom is a sprite three
+// cannot cast at without a camera.
+describe("the HUD's window", () => {
   const start = source.indexOf('\nfunction pit_hud(){')
   const hud = source.slice(start, source.indexOf('\n// ', start + 1))   // to the next top-level comment
-  it('cast against the cockpit\'s solid meshes alone, not the whole group', () => {
+  it('is read from the points file, never cast', () => {
     expect(start).toBeGreaterThan(0)
-    expect(hud).toMatch(/const solid=\[\]; root\.traverse\(o=>\{ if\(o\.isMesh&&/)
-    expect(hud).toMatch(/rc\.intersectObjects\(solid,false\)/)
-    expect(hud).not.toMatch(/intersectObject\(/)
+    expect(hud).toMatch(/rows=P\?\.window/)
+    expect(hud).not.toMatch(/Raycaster|intersectObject|raycast/)
   })
 })

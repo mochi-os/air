@@ -17,23 +17,27 @@ import aim120c_points from '../assets/aim120c.json'
 import aim120c_model_url from '../assets/aim120c.glb?url'
 import aim9m_points from '../assets/aim9m.json'
 import aim9m_model_url from '../assets/aim9m.glb?url'
-import { outfit, type Fittings, type Kind, type Seat } from '../game/hang'
+import { available } from '../game/ground'
+import { built, outfit, type Fittings, type Kind, type Seat } from '../game/hang'
 import { model } from '../game/library'
-import { normalize } from '../game/stores'
+import { normalize, ORDNANCE } from '../game/stores'
 import type { StationSlot } from '../lib/config'
 
-// Our own jet and missiles (claude/plans/air-fa18c.md #9), with their points
-// files: the store parts the jet carries and where each round hangs.
+// Our own jet, missiles and, where air-to-ground is open, the bombs built
+// (hang.ts built), with their points files: the store parts the jet carries
+// and where each round hangs.
 const JET = fa18c_points as unknown as { points: { stores: string[]; hardpoints: Record<string, { rounds: Record<string, Seat> }> } }
-const MOUNTS: Record<Kind, number[]> = {
+const MOUNTS: Fittings['mounts'] = {
   aim9m: (aim9m_points as unknown as { points: { mount: number[] } }).points.mount,
   aim120c: (aim120c_points as unknown as { points: { mount: number[] } }).points.mount,
+  ...Object.fromEntries(Object.entries(built).map(([kind, made]) => [kind, made.points.points.mount])),
 }
 const FITTINGS: Fittings = { ...JET.points, mounts: MOUNTS }
 
 let airframe: THREE.Group | null = null
-let missiles: Record<Kind, THREE.Group> | null = null
+let missiles: Partial<Record<Kind, THREE.Group>> | null = null
 let loading: Promise<void> | null = null
+const bombing: Partial<Record<Kind, Promise<void>>> = {}
 
 function fetch_models(renderer: THREE.WebGLRenderer): Promise<void> {
   loading ??= (async () => {
@@ -52,6 +56,26 @@ function fetch_models(renderer: THREE.WebGLRenderer): Promise<void> {
     throw error
   })
   return loading
+}
+
+// fetch_bombs fetches the built model of each bomb the loadout carries and
+// has none yet, where air-to-ground is open, as the flight fetches a store on
+// its first need: true when one was added. A failed one is asked again next
+// time.
+async function fetch_bombs(stores: Record<string, StationSlot>, renderer: THREE.WebGLRenderer): Promise<boolean> {
+  if (!available() || !missiles) return false
+  const carried = new Set(Object.values(normalize(stores)).flatMap((slot) => slot.stores))
+  const wanted = (Object.keys(built) as Kind[]).filter((kind) => carried.has(kind) && kind in ORDNANCE && !missiles![kind])
+  if (wanted.length === 0) return false
+  await Promise.all(
+    wanted.map((kind) =>
+      (bombing[kind] ??= model(built[kind]!.url, renderer).then(
+        (gltf) => void (missiles![kind] = gltf.scene.clone(true)),
+        () => void delete bombing[kind]
+      ))
+    )
+  )
+  return wanted.some((kind) => missiles![kind])
 }
 
 // extent projects the visible meshes' vertices through the camera and reports
@@ -224,8 +248,14 @@ export function LoadoutPreview({
         state.current = { renderer, scene, camera, jet, wrap }
         outfit(jet, FULLEST, missiles, FITTINGS)
         frame(camera, wrap, width / height)
-        outfit(jet, wanted.current, missiles, FITTINGS)
+        outfit(jet, wanted.current, missiles, FITTINGS, available())
         renderer.render(scene, camera)
+        const drawn = state.current
+        void fetch_bombs(wanted.current, renderer).then((added) => {
+          if (!added || gone || state.current !== drawn) return
+          outfit(jet, wanted.current, missiles, FITTINGS, available())
+          renderer.render(scene, camera)
+        })
       })
     return () => {
       gone = true
@@ -243,8 +273,14 @@ export function LoadoutPreview({
   useEffect(() => {
     const s = state.current
     if (!s) return
-    outfit(s.jet, wanted.current, missiles, FITTINGS)
+    outfit(s.jet, wanted.current, missiles, FITTINGS, available())
     s.renderer.render(s.scene, s.camera) // the camera stays where FULLEST framed it — the jet never moves
+    // a bomb newly carried hangs once its model lands, drawn then
+    void fetch_bombs(wanted.current, s.renderer).then((added) => {
+      if (!added || state.current !== s) return
+      outfit(s.jet, wanted.current, missiles, FITTINGS, available())
+      s.renderer.render(s.scene, s.camera)
+    })
   }, [shape])
 
   return (

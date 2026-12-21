@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Seiceáil do nasc idirlín agus bain triail eile as."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(curtha in eagar)"
@@ -134,6 +139,10 @@ msgstr "Bhí {0} ar {1}, atá gan cheangal anois."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "Bhí {0} ar {1}, atá gan cheangal anois."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# ais} two {# ais} few {# ais} many {# n-ais} other {# ais}}"
@@ -176,6 +185,14 @@ msgstr "{key} chun dúnadh"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "Scrios {killer} {victim}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "Thuairteáil {victim}"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> chun tarraingt siar"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> chun druidim níos gaire"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> chun claonadh"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Tarraing</0> nó <1>{orbit}</1> chun fithisiú"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "Scriosadh {victim} lena n-arm féin"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "CÁBLA 1"
+msgid "1 wire"
+msgstr "cábla 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% íseal"
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: fearas, flapaí iomlána, crúca, on-speed 8.1° AOA faoi 6 NM, treo deiridh {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 uair"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 cnota: rothlaigh go 8° srón suas"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "CÁBLA 2"
+msgid "2 wire"
+msgstr "cábla 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "24 uair"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "CÁBLA 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "cábla 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 míle: dreap ar an gcúrsa"
+msgid "¾ mile, call the ball"
+msgstr "¾ muirmhíle, fógair an liathróid"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Rud beag tapa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Rud beag ard"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Rud beag íseal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Rud beag mall"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Tá taifeadadh ar siúl cheana féin."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Ar aon líne leis na huimhreacha, 600': claonadh 27-30°, tosaigh síos ag 200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Iardhódóir"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Aer go talamh"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Múnla aerárthaigh <0>“F/A-18C Hornet”</0> le <1>CreadorDeMu</1> (Sketchfab), ceadúnaithe faoi <2>CC BY 4.0</2>. Athraithe: atreoraithe agus athscálaithe, sonraí uigeachta nár úsáideadh bainte amach, lastais sheachtracha scartha amach i gcomhad ar leith, agus mogalra cochaill amháin scáthánaithe."
@@ -486,17 +496,17 @@ msgstr "Aon duine atá logáilte isteach"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Stopfaidh aon rud atá liostáilte leis an bhfotha seo á fháil. Is féidir leat URL nua a chóipeáil ina dhiaidh sin."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Druidim ar chainéal {button}, airdemhéadar {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Cumhacht ascnaimh (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Teacht isteach, ar an luas ceart (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, scóig dheas go IDLE ag 15% N2"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "neamhshiméadracht"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Ar muir"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Ag deireadh na loinge"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Ag an tús"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 soicind siar"
 msgid "Back to home"
 msgstr "Ar ais go baile"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Glao ball: freagair, eitil an ball go dtí an teagmháil"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Namhaid"
@@ -619,38 +635,22 @@ msgstr "Meirge nuashonraithe"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "TRASNA"
+msgid "beam"
+msgstr "trasna"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "FAOI 250 — FEARAS AGUS CLIATHÁIN"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "Faoi bhun 250 cnota: fearas, flapaí iomlána, crúca, tuirling go 600', maolaigh go on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "Faoi bhun 250 cnota: fearas, flapaí iomlána; tuirling go 600', maolaigh go on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "Faoi bhun 5000': coinnigh FPM níos lú ná an airde"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "An dreapadh is fearr (Vy, 100% sá)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "An dreapadh is fearr (Vy, iardhódóir)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "An faoiluain is fearr (innill múchta)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Luas casta mharthanaigh is fearr"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Gorm"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "GORM {score}"
+msgid "Blue {score}"
+msgstr "Gorm {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Ráta tuirlingthe ar bord"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Suíomh an namhad"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "BOLTER"
+msgid "Bolter"
+msgstr "Bolter"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Bolter: lánchumhacht, coscáin aeir isteach, crúca síos, dreap go 1200', cas ar chos na gaoithe, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Bolter: lánchumhacht, coscáin aeir isteach, crúca síos, dreap go 600', cas ar chos na gaoithe, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Buamaí"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Botaí"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "coscáin"
+msgid "Break left"
+msgstr "Cas ar chlé"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "CAS AR CHLÉ"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "CAS AR DHEIS"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "CAS NUAIR ATÁ TÚ RÉIDH"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Break: cas cothrom, scóig ar marbhluas, coscáin aeir amach, tarraing 1 g in aghaidh gach 100 cnota"
+msgid "Break right"
+msgstr "Cas ar dheis"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Fógraí brabhsálaí"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Cnaipe {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Cnaipe {i} coinnithe"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Glasáil / scaoil"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Freastalaí féilire"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "FÓGAIR AN LIATHRÓID"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "CUARBHOTHÁN"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "CUARBHOTHÁN GLASÁILTE"
+msgid "Canopy locked"
+msgstr "Cuarbhothán glasáilte"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Cás I (lá)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: eitil suas marbhshruth na loinge, {heading}, 800', 350 cnota"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Cás I, BRC {brc}, airdemhéadar {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Cás II (aimsir)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: ar an gcuid deiridh, {heading}, 1200', fearas, flapaí síos, on-speed 8.1° AOA, 140 cnota"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Cás II, BRC {brc}, airdemhéadar {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Cás III (oíche)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: fanacht 6000', 250 cnota, treo deiridh {heading}, tosaigh ag nialas"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Cás III tuirlint, druidim CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Tarlú athraithe"
 msgid "Chase view"
 msgstr "Amharc tóraíochta"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Amharc tóraíochta:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "comhrá"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Séitéireacht"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Ticbhosca"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Ag clárú isteach, breosla {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Spéir ghlan"
 msgid "Clear search"
 msgstr "Glan cuardach"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "Cas glanta {side}, ansin comhthreomhar le {heading} ag 500', 300 cnota go 7 míle"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Dreapadh amach: treo an rúidbhealaigh {heading}, 350 cnota"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Roghanna amharc an chábáin"
 msgid "Cold and dark"
 msgstr "Múchta go hiomlán"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Tosú fuar: lasc BATT ar ON, ansin lasc APU ar ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Laghdaigh barra taoibh"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "IMBHUALADH"
+msgid "Collided"
+msgstr "Imbhualadh"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "IMBHUALADH LE {callsign}"
+msgid "Collided with {callsign}"
+msgstr "Imbhualadh le {callsign}"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "IMBHUALADH LE RAIC"
+msgid "Collided with a wreck"
+msgstr "Imbhualadh le raic"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Pailéad orduithe"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "AG TOSÚ"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Ag tosú: isteach {heading}, 250 cnota, 4000 FPM síos go dtí ardán 5000'"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Ag tosú, {altimeter}, breosla {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Ag ceangal…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "THEIP AR AN GCEANGAL"
+msgid "Connection failed"
+msgstr "Theip ar an gceangal"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Cóipeáilte chuig an ngearrthaisce"
 msgid "Copy"
 msgstr "Cóipeáil"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Luas coirnéil (an casadh meandarach is fearr)"
 
@@ -1273,6 +1242,14 @@ msgstr "Níorbh fhéidir an taifeadadh a shábháil"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Níorbh fhéidir an teachtaireacht a sheoladh"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Níorbh fhéidir an t-aerárthach a íoslódáil: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Níorbh fhéidir an t-iompróir aerárthaí a íoslódáil: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Socraigh cúrsa ar dheis"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Tuairteáilte"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "TUAIRTEÁLADH"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Cruthaigh"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Cruthaigh agus eitil"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Cruthaigh eitilt"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Saincheaptha"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "CONTÚIRTEACH"
+msgid "Cut"
+msgstr "Contúirteach"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Básanna"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "SUÍOMH DEICE SÁBHÁILTE"
+msgid "Deck position saved"
+msgstr "Suíomh deice sábháilte"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Diúltaigh"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Laghdaigh raon an radair"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Sonraitheoir suas"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "SCRIOSTA"
+msgid "Destroyed"
+msgstr "Scriosta"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "SCRIOSTA AG {callsign}"
+msgid "Destroyed by {callsign}"
+msgstr "Scriosta ag {callsign}"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Scriosta ag dóiteán"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Scriosta ag d'arm féin"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Óstach cluiche difriúil"
 msgid "Directory"
 msgstr "Eolaire"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "FEARAS SÍOS"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Dáileoir"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "DÁILEOIR AS"
+msgid "Dispenser off"
+msgstr "Dáileoir as"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Theip ar an íoslódáil"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "LE GAOTH 600 TROIGH"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Cos na gaoithe: cothrom ag 600', long 1NM ón sciathán"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "AG IMEACHT"
+msgid "drag"
+msgstr "ag imeacht"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Oiriúnach do disléicse"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "LUATH"
+msgid "early"
+msgstr "luath"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Teilg amach"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Teilgeadh amach"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "TEILGEADH AMACH"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "Ríomhphost"
 msgid "Email code"
 msgstr "Cód ríomhphoist"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "SCAOILEADH ÉIGEANDÁLA"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Síneadh éigeandála an fhearais tuirlingthe"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Scaoileadh éigeandála"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "folamh"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Piolón dúbailte folamh"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Piolón folamh"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Críochnaíonn sé sula dtosaíonn sé"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "TÁIM AG IONSAÍ"
+msgid "Engaged"
+msgstr "Táim ag ionsaí"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Comhrac"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Inneall"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Innill ar marbhluas: cnaipe INS go {mode} le hailíniú"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Gach nóiméad"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Gach duine"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "GACH DUINE"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Fág an cluiche"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Fág an misean"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Fág an seinm"
 
@@ -1859,6 +1822,14 @@ msgstr "Leathnaigh gach ceann"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Leathnaigh barra taoibh"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Am druidte ionchasach {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Treo deiridh ionchasach {bearing}, am druidte ionchasach {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "URL seachtrach"
 msgid "Extra large"
 msgstr "Breise mór"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Tagairt F/A-18C"
 
@@ -2014,8 +1985,13 @@ msgstr "Theip ar uaslódáil ceangaltáin"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "MEASARTHA"
+msgid "Fair"
+msgstr "Measartha"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Tapa"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Aiseolas"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "TÁ AN TROID AR SIÚL"
+msgid "Fight's on"
+msgstr "Tá an troid ar siúl"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "TÁ AN TROID AR SIÚL"
 msgid "Files"
 msgstr "Comhaid"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "treo deiridh {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Cuid deiridh, rúidbhealach {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Deiridh: treo an rúidbhealaigh {heading}, cumhacht do dhá dhearg, dhá bhán ar an PAPI"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Críochnaigh aistriú do chuntas"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Críochnaithe"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "scaoil"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "MÚCHADH"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "FIAR"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flapaí"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "bladhmanna"
+msgid "flank"
+msgstr "fiar"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Eitilt"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "THEIP AR AN gCROÍLÁR EITILTE"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Leideanna eitilte"
+msgid "Flight core failed"
+msgstr "Theip ar an gcroílár eitilte"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Eitilte"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Eitil"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Eitil arís"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Lean na snáthaidí síos: 1200' ag 3NM, 800' ag 2NM, 400' ag 1NM"
+msgid "Fly down"
+msgstr "Eitil síos"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "eitil ar chlé"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "eitil ar dheis"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Eitil suas"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "lean na snáthaidí"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Áiritheoir ráta frámaí"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Eitilt shaor"
@@ -2209,9 +2185,9 @@ msgstr "Tóireadóir breosla"
 msgid "Fuel tank"
 msgstr "Umar breosla"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "iardhóiteoir iomlán"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Umair bhreosla"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Cluiche"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "fearas"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "GIAR"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Ginearálta"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Fánán tuirlingthe beo: tosaigh síos, 800' ag 2NM, 400' ag 1NM, 200' ag ½NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Timpeall arís: lánchumhacht, coscáin aeir isteach, sciatháin cothrom, dreap ar threo {heading} go 600'"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Ar ais"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Téigh go dtí an fóram"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Gunnaí amháin"
 msgid "Guns only"
 msgstr "Gunnaí amháin"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Lámh den mhaide; brúigh {key} chun beannú agus seoladh"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Tá luasghéarú grafaicí crua-earraí múchta — seiceáil socruithe an bhrabhsálaí nó tiománaithe grafaicí."
@@ -2323,6 +2288,18 @@ msgstr "Ceann"
 msgid "Head tracking"
 msgstr "Rianú cinn"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "Rianú cinn cealaithe"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Theip ar rianú cinn"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Theip ar rianú cinn: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Socraigh treo ar chlé"
@@ -2338,6 +2315,16 @@ msgstr "Cód heics"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Ard"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Ard"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "ardtarraingt"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Baile"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "crúca"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "CRÚCA"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Seachbhóthar an chrúca"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Crochta: ardaigh go {power}, scuab na rialuithe"
+msgctxt "aspect"
+msgid "hot"
+msgstr "ag teacht chugainn"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Te"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "AG TEACHT CHUGAINN"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "Foinse airde HUD"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "Simpliú HUD"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "Snáthaidí an HUD: coinnigh an fánán agus an lárlíne"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Iompórtáil"
 msgid "In air"
 msgstr "San aer"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Gar don long"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Sa groove"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Sa lár"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Sna sreanga gabhála"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Úsáideoirí gan ainm san áireamh"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Tosach: os cionn an rúidbhealaigh, {heading}, 800', 350 cnota"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Méadaigh raon an radair"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Scaoil na humair"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "SCAOILEADH: FEARAS TUIRLINGTHE"
+msgid "Jettison: gear"
+msgstr "Scaoileadh: fearas tuirlingthe"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Bí ar fhreastalaí"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "TAGTHA ISTEACH"
+msgid "joined"
+msgstr "tagtha isteach"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Comhrac aonair"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Comhrac aonair — 1v1, buann an chéad mharú"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Comhrac aonair in aghaidh an bhota"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Eochracha"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "MARÚ"
+msgid "Kill"
+msgstr "Marú"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Mór"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "DÉANACH"
+msgid "late"
+msgstr "déanach"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Seoladh (catapult)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "lainseáil / aimsiú"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Fág an freastalaí"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "ar chlé"
+msgstr "imithe"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "D'fhág"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "IMITHE"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Litreacha, uimhreacha, fleiscíní agus fostríocanna amháin"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Litreacha, uimhreacha, spásanna, fleiscíní agus slaiseanna amháin"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "COTHROM AG 1200, FEARAS SÍOS"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Geal"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "soilse"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "SOILSE"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Tástáil soilse"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Rud beag ar chlé ón lárlíne"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Rud beag ar dheis ón lárlíne"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Ar chlé ón lárlíne"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Ar dheis ón lárlíne"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "I bhfad ar chlé ón lárlíne"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "I bhfad ar dheis ón lárlíne"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Luchtaigh na hathruithe"
 msgid "Load more"
 msgstr "Luchtaigh tuilleadh"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "Á LUCHTÚ"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Á luchtú"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Á luchtú {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Ag lódáil an aerárthaigh"
 msgid "Loading content…"
 msgstr "Ábhar á luchtú…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "THEIP AR AN LUCHTÚ"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Mír á luchtú"
@@ -2719,6 +2724,10 @@ msgstr "Mír á luchtú"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Sonraí na míre á luchtú"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Do chuntas á luchtú…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Amharc suas"
 msgid "Low"
 msgstr "Íseal"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Íseal"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Bainistigh catagóirí"
 msgid "Manual"
 msgstr "Láimhe"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "léarscáil"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Léarscáil"
@@ -2825,13 +2835,21 @@ msgstr "Léarscáil"
 msgid "Mark all as read"
 msgstr "Marcáil gach rud mar léite"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "Fan ar gha {radial}, {range} muirmhíle, {angels} míle"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, ar gha {radial}, {range} muirmhíle amach, {angels} míle, breosla {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Príomh-armáil"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "PRÍOMH-ARMÁIL SÁBHÁILTE"
+msgid "Master arm safe"
+msgstr "Príomh-armáil sábháilte"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Meánach"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Baill"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "roghchlár"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Léarscáil Atal Midway — tá sonraí <0>Copernicus Sentinel-2</0> mio
 msgid "Midway Island"
 msgstr "Oileán Midway"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "cumhacht mhíleata"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Fad íosta"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "DIÚRACÁN"
+msgid "Missile"
+msgstr "Diúracán"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Samhail diúracáin <0>“AIM-120C AMRAAM”</0> le <1>Pippa</1> (Sketchfab), ceadúnaithe faoi <2>CC BY 4.0</2>. Athraithe: athscálaithe, ath-treoshuite agus láraithe le haghaidh socrúcháin."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Diúracáin"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Tuilleadh gníomhartha"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Tuilleadh roghanna"
 
@@ -3010,13 +3025,10 @@ msgstr "Á bhogadh go {0}"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Tá WebTransport de dhíth ar an ilimreoir, ach ní thacaíonn an brabhsálaí seo leis go fóill."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Marú frithpháirteach"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "MARÚ FRITHPHÁIRTEACH"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "SÍOS"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Earráid líonra"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Ná sáraigh riamh (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Níl aon eitilt fós"
 msgid "No games yet"
 msgstr "Níl aon chluiche fós"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Gan ghrád"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Níl aon ghrúpa ar fáil"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Níor aimsíodh aon torthaí"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "GAN UMAIR"
+msgid "No tanks"
+msgstr "Gan umair"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "GAN SPRIOC"
+msgid "No target"
+msgstr "Gan sprioc"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Níl aon amharc"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "GAN ARM SAN AER"
+msgid "No weapon in flight"
+msgstr "Gan arm san aer"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Níl aon fhreastalaí domhain ann."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "GAN GHRÁD"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Uimhir"
 msgid "Ocean detail"
 msgstr "Mionsonra aigéin"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Ón gcatapalt: lámh den mhaide, lig don scairdeitleán rothlú 12° srón suas"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "as líne"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "Ar an gcatapult: leathnaigh an barra seolta le crochadh"
+msgctxt "needle"
+msgid "on"
+msgstr "sa lár"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "Ar an rúidbhealach: leathfhlapaí, ardaigh go cumhacht mhíleata, coscáin scaoilte"
+msgctxt "needle"
+msgid "On"
+msgstr "Sa lár"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Oráiste"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Eile"
 
@@ -3387,6 +3402,11 @@ msgstr "Eile"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "Teorainn G a shárú"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Tuirlingt tréigthe ag an bpíolóta"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "píolóta"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "PÍOLÓTA MARBH"
+msgid "Pilot down"
+msgstr "Píolóta marbh"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Maraíodh an píolóta"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Bándearg"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "claonadh"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "Srón suas"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "ARDÁN"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Ardán: 2000 FPM, cothrom ag 1200'"
+msgid "Platform"
+msgstr "Ardán"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Suíomh"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Ráta dearfach: fearas suas; flapaí auto ag 250 cnota"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Ráta dearfach: beir ar an maide, fearas suas, flapaí auto"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Postáil aiseolas"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Postálacha agus tráchtanna"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "BRÚIGH {key} CHUN SEOLADH"
+msgid "Press {key} to launch"
+msgstr "Brúigh {key} chun seoladh"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Fógra brú"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "AM DRUIDTE"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "INNEALL DEAS"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "ROTH DEAS"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Línte scanadh an radair"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Mód an radair (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar ciúin"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Raidió"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Réidh"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "ATHARMÁILTE"
+msgid "Rearmed"
+msgstr "Atharmáilte"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Dearg"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "DEARG {score}"
+msgid "Red {score}"
+msgstr "Dearg {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Á atreorú chuig logáil isteach."
 msgid "Reduce interest"
 msgstr "Laghdaigh spéis"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Tagairt"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Athnuaigh"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "AG ATHGHRÚPÁIL"
+msgid "Rejoining"
+msgstr "Ag athghrúpáil"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Coibhneasta (5n, 3u, 2l)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "Coibhneasta laistigh de 24 uair, eile dearbhach"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Lig arm anuas"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "Éirigh as an gcluiche?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Athraigh méid an bharra taoibh"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Cúlghair rochtain"
 msgid "Revoke RSS access?"
 msgstr "Cúlghair rochtain RSS?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "ar dheis"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Inneall deas ar marbhluas: ENG CRANK L, scóig chlé go IDLE ag 15% N2"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Sciathán deas"
 msgid "Right wingtip"
 msgstr "Barr an sciatháin dheis"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "rolladh"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Rolladh"
@@ -3962,14 +3967,6 @@ msgstr "Rolladh"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Rolladh ar chlé"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Cothromaigh ar chos na gaoithe: {heading}, 1NM ar aon líne leis an long"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Cothromaigh ar chos na gaoithe: {heading}, 800', 1 NM ar aon líne leis an rúidbhealach"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "Fotha RSS"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "CUMHACHT IOMLÁN"
+msgid "Run up engine"
+msgstr "Cumhacht iomlán"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "Dé Sathairn"
 msgid "Save"
 msgstr "Sábháil"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Leibhéal na farraige"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "fógair na snáthaidí"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Ag cuardach..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "SUÍOCHÁN SÁBHÁILTE"
+msgid "Seat safe"
+msgstr "Suíochán sábháilte"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Roghnaigh úsáideoir, grúpa, nó riail eile chun rochtain a dheonú."
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Roghnaigh riail rochtana"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Roghnaigh arm aer go talamh"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Múchadh an freastalaí"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "SEISIÚN THART"
+msgid "Session ended"
+msgstr "Seisiún thart"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Socraigh an bunús agus an ceann scríbe"
 msgid "Settings"
 msgstr "Socruithe"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Titim"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Titim bheag"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Titim mhór"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Scáthanna"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Comhroinn"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Long ar aon líne: claonadh 27-30°, tosaigh síos ag 200-300 FPM"
+msgid "Shot down"
+msgstr "Lámhachta anuas"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Ciúnaigh ton an trealaimh tuirlingthe"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "GRÚPA AONAIR BRAA {bearing}/{range}, {altitude} MÍLE, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Grúpa aonair BRAA {bearing}/{range}, {altitude} míle, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Líne amháin téacs amháin"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "An dreapadh is fearr ar inneall amháin (Vyse, iardhódóir)"
 
@@ -4294,6 +4310,11 @@ msgstr "An dreapadh is fearr ar inneall amháin (Vyse, iardhódóir)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Liath sclátach"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Mall"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "Moillithe go {rate}"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Beag"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Níl roinnt rialuithe ceangailte ar an maide seo: féach Socruithe, Luamhán"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Spáslach"
 msgid "SPD BK"
 msgstr "CSCAE"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "coscán aeir"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Coscán aeir"
 msgid "Speed up time"
 msgstr "Luathaigh an t-am"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Luasanna in KCAS, mar raon ó éadrom (íosbhreosla, gan lasta) go trom (uasmheáchan comhlán). Sonraí faighte go turgnamhach sa chluiche. Léiríonn difríochtaí ar bith ón bhfíor-aerárthach earráidí i samhail eitilte an ionsamhlóra."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Luasanna in KCAS. Sonraí faighte go turgnamhach sa chluiche. Léiríonn difríochtaí ar bith ón bhfíor-aerárthach earráidí i samhail eitilte an ionsamhlóra."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Ídithe"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Scoilt"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "LEATH NA SCIATHÁIN"
+msgid "Spread wings"
+msgstr "Leath na sciatháin"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stalla, glan (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Stalla, cumraíocht tuirlingthe (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Taobh an deasbhoird: coinnigh 800'; break tar éis thosach na loinge"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Tosaigh"
 msgid "Start the discussion by adding the first comment."
 msgstr "Tosaigh an plé tríd an gcéad nóta tráchta a chur leis."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "An dreapadh is géire (Vx, 100% sá)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "An dreapadh is géire (Vx, iardhódóir)"
 
@@ -4425,6 +4439,10 @@ msgstr "Domhnach"
 msgid "Superhuman"
 msgstr "Osdhaonna"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "athraigh chuig druidim, cainéal {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "Athraigh go radharc 1-9"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Córais"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "LÉARSCÁIL THACTÚIL"
+msgid "Tactical map"
+msgstr "Léarscáil thactúil"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Éirí de thalamh agus tuirlingt"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "FEICIM AN NAMHAID"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Tasc"
+msgid "Tally"
+msgstr "Feicim an namhaid"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Foireann"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "FOIREANN"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Níorbh fhéidir é a sheoladh. Seans go bhfuil na comhaid rómhór, nó
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Bhí sé rómhór le huaslódáil. Bain nó laghdaigh comhaid agus bain triail eile as."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "An 45: 325-375', cas isteach sa groove, {heading}, eitil an ball le cumhacht"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "An 90: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Tá an ceamara in úsáid cheana féin"
@@ -4536,6 +4539,14 @@ msgstr "Tá an ceamara in úsáid cheana féin"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Níor freagraíodh an t-iarratas ceamara"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Stop an íoslódáil"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Níor thosaigh an tsamhail eitilte: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Seans go bhfuil an meaisín seo rómhall d'eitilt réidh."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Scriosfaidh sé seo an cluiche agus a chomhrá go buan. Ní féidir é seo a chur ar ceal."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "scóig"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Scóig"
@@ -4622,13 +4629,9 @@ msgstr "Méadaigh an scóig"
 msgid "Thursday"
 msgstr "Déardaoin"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Luas casta mharthanaigh is dlúithe"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "am"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "An iomarca iarratas chuig an bhfreastalaí domhain"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Is fearr"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Barrleibhéal"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Teagmháil: scóig ar marbhluas; aerchoscánaigh ag 10° srón suas, ísligh an tsrón ag 100 cnota, coscánaigh"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Ag taisteal"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trimeáil"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "Trimeáil don solas ómra in aice leis an HUD (8.1° AOA), cumhacht don airde"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Uaslódáil"
 msgid "Upload progress"
 msgstr "Dul chun cinn an uaslódála"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "SAM · Haváí · Oileán Midway · Henderson Field · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Úsáid do phasluiche"
@@ -4896,9 +4884,29 @@ msgstr "Fíoraigh"
 msgid "Verify email address"
 msgstr "Fíoraigh seoladh ríomhphoist"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Ingearach"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "An-tapa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "An-ard"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "An-íseal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "An-mhall"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Féach ar shonraí na míre agus cuir in eagar iad"
 msgid "View controls"
 msgstr "Rialuithe radhairc"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "amhairc"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Airde fuaime"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "AG FANACHT LE CÉILE COMHRAIC"
+msgid "Waiting for opponent"
+msgstr "Ag fanacht le céile comhraic"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Faire"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Féach ar bhota á eitilt"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Faoi fhaire amháin"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "ÉIRIGH AS AN TUIRLINGT"
+msgid "Wave off"
+msgstr "Éirigh as an tuirlingt"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Wave-off: lánchumhacht, coscáin aeir isteach, sciatháin cothrom, dreap go 1200', {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Wave-off: lánchumhacht, coscáin aeir isteach, sciatháin cothrom, dreap, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Ar ceal mar nach raibh an deic glan"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Sheolamar cód fíoraithe chuig <0>{0}</0>. Cuir an cód isteach thíos chun do sheoladh ríomhphoist a fhíorú."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "arm"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Hata roghnaithe airm"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Amharc airm"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Roghanna amharc airm"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "SCIATHÁIN"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "SCIATHÁIN GLASÁILTE"
+msgid "Wings locked"
+msgstr "Sciatháin glasáilte"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "A BHUANN"
+msgid "wins"
+msgstr "a bhuann"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Freastalaí domhain"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Ní féidir teacht ar an bhfreastalaí domhain"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "fiaradh"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Tá"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "TÚ"
+msgid "You"
+msgstr "Tú"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Internet t'inkiyniykita qhaway hinaspa kutimanta ruway."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(hukchasqa)"
@@ -134,6 +139,10 @@ msgstr "{0} karqan {1} patapi, chaykunapas kunanqa mana watasqachu."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} karqan {1} patapi, chaypas kunanqa mana watasqachu."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# eje} other {# ejekuna}}"
@@ -176,6 +185,14 @@ msgstr "{key} wichq'anapaq"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} {victim} chinkachirqan"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "{victim} urmarqan"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> qhipaman kutinapaq"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> qayllaykunapaq"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> k'umuykunapaq"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Aysay</0> utaq <1>{orbit}</1> muyunapaq"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} kikin armanwan chinkachisqa"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "CABLE 1"
+msgid "1 wire"
+msgstr "cable 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% uray"
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: tren, llapan flaps, gancho, 6 NM-kama on-speed 8.1° AOA, qhipa rumbo {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 hora"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 nudos: sinqata 8° hanaqman wichachiy"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "CABLE 2"
+msgid "2 wire"
+msgstr "cable 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "24 hora"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "CABLE 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "cable 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 millas: rumbota qatispa wichay"
+msgid "¾ mile, call the ball"
+msgstr "¾ milla, pelota willay"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Aslla usqhay"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Aslla hanaqpi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Aslla uraypi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Aslla allillamanta"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Huk grabacionqa ñam ruwakuchkanña."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Pista númerokunaq chimpanpi, 600': 27-30° inclinay, 200-300 FPM uraykuyta qallariy"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Postquemador"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Wayramanta allpaman"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Wayra wamp'u modelo <0>“F/A-18C Hornet”</0> <1>CreadorDeMu</1> (Sketchfab) ruwasqan, <2>CC BY 4.0</2> licencianwan. Hukchasqa: muyuynin hukchasqa hinaspa musuqmanta tupuchasqa, mana llamk'achisqa textura willaykuna qichusqa, hawa cargakuna huk archivoman t'aqasqa, huk qatana mesh espejohina tikrasqa."
@@ -486,17 +496,17 @@ msgstr "Pipas yaykusqa"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Kay feed-ta suscribisqa tukuy imapas manaña chaskinqachu. Chaymanta musuq URL-ta copiayta atinki."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Asuykuy boton {button}, altimetro {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Asuykuy kallpa (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Asuykuy, allin velocidad (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, paña acelerador IDLE-man 15% N2-pi"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "mana kuskachasqa"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Mama quchapi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Wamp'up qhepanpi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Qallariypi"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 segundo qhipaman"
 msgid "Back to home"
 msgstr "Wasiman kutiy"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Pelota waqyay: kutichiy, ruedakuna chayanankama pelotata qatiy"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Awqa"
@@ -619,38 +635,22 @@ msgstr "Banner musuqchasqa"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "KINRAYMANTA"
+msgid "beam"
+msgstr "kinraymanta"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250 URAY — TREN CHAYMANTA FLAPS"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "250 nudos uraypi: tren, llapan flaps, gancho, 600'-kama uraykuy, on-speed-kama pisiyachiy"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "250 nudos uraypi: tren, llapan flaps; 600'-kama uraykuy, on-speed-kama pisiyachiy"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "5000' uraypi: FPM alturamanta pisilla kachun"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Allin wichay (Vy, 100% kallpa)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Allin wichay (Vy, afterburner)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Allin llusk'ay (motorkuna wañusqa)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Allin takyasqa muyuy velocidad"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Anqas"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "ANQAS {score}"
+msgid "Blue {score}"
+msgstr "Anqas {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Barcopi aterrizaje tupu"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Awqa maypi"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "BOLTER"
+msgid "Bolter"
+msgstr "Bolter"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Bolter: llapan kallpa, frenos yaykuchisqa, gancho uraypi, 1200'-kama wichay, wayra qhipaman muyuy, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Bolter: llapan kallpa, frenos yaykuchisqa, gancho uraypi, 600'-kama wichay, wayra qhipaman muyuy, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Bombakuna"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Botkuna"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "frenos"
+msgid "Break left"
+msgstr "Lluq'iman muyuy"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "LLUQ'IMAN MUYUY"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "PAÑAMAN MUYUY"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "MUYUY WAKICHISQA KASPA"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Break: pampa muyu, acelerador pisipi, frenos hurqusqa, sapa 100 nudospi 1 g aysay"
+msgid "Break right"
+msgstr "Pañaman muyuy"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Navegador willaykuna"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Botón {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Botón {i} hap'iy"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Wichqay / kachariy"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Calendario servidor"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "PELOTA WILLAY"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "QATA"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "QATA LLAWIYASQA"
+msgid "Canopy locked"
+msgstr "Qata llawiyasqa"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Case I (p'unchaw)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: barcoq estelanpa hawanta phaway, {heading}, 800', 350 nudos"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Case I, BRC {brc}, altimetro {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Case II (clima)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: finalpi, {heading}, 1200', tren, flaps uraypi, on-speed 8.1° AOA, 140 nudos"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Case II, BRC {brc}, altimetro {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Case III (tuta)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: 6000'-pi suyay, 250 nudos, qhipa rumbo {heading}, ceropi qallariy"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Case III kutimuy, CV-1 asuykuy"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Hukchasqa evento"
 msgid "Chase view"
 msgstr "Qatiy qhaway"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Qatiy qhaway:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "rimanakuy"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Trampakuna"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Casilla"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Chayamuni, combustible {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Mana phuyuyuq"
 msgid "Clear search"
 msgstr "Maskayta pichay"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "Ch'uya muyu {side}, chaymanta {heading} paralelo 500'-pi, 300 nudos 7 millas-kama"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Wichay: pista rumbo {heading}, 350 nudos"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Cabina qhaway akllanakuna"
 msgid "Cold and dark"
 msgstr "Llapan wañusqa"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Chiri qallariy: BATT interruptor ON-man, chaymanta APU interruptor ON-man"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Waqta barrata pisichay"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "TAKANAKUY"
+msgid "Collided"
+msgstr "Takanakuy"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "{callsign} WAN TAKANAKUY"
+msgid "Collided with {callsign}"
+msgstr "{callsign} wan takanakuy"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "P'AKISQA AVIONWAN TAKANAKUY"
+msgid "Collided with a wreck"
+msgstr "P'akisqa avionwan takanakuy"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Kamachiy paleta"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "QALLARICHKANI"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Qallarispa: chayamuspa {heading}, 250 nudos, 4000 FPM 5000' plataformakama uraykuy"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Qallarichkani, {altimeter}, combustible {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "T'inkichkan…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "T'INKIY MANA ATIKUNCHU"
+msgid "Connection failed"
+msgstr "T'inkiy mana atikunchu"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Clipboard-man copiasqa"
 msgid "Copy"
 msgstr "Copiay"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Esquina velocidad (allin kunallan muyuy)"
 
@@ -1273,6 +1242,14 @@ msgstr "Manam grabasqata waqaychayta atikurqachu"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Willakuyta mana apachiyta atikurqanchu"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Avionta mana uraykachiyta atikurqanchu: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Portaavionesta mana uraykachiyta atikurqanchu: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Ñan allichay pañaman"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Urmaykusqa"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "URMASQA"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Kamariy"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Kamariy hinaspa phaway"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Phaway kamariy"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Sapankuq"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "PELIGROSO"
+msgid "Cut"
+msgstr "Peligroso"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Wañuykuna"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "KUBIRTA KAYNIN WAQAYCHASQA"
+msgid "Deck position saved"
+msgstr "Kubirta kaynin waqaychasqa"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Mana chaskiy"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Radarpa chayayninta pisiyachiy"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Akllaq hanayman"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "CHINKACHISQA"
+msgid "Destroyed"
+msgstr "Chinkachisqa"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "{callsign} CHINKACHIRQAN"
+msgid "Destroyed by {callsign}"
+msgstr "{callsign} chinkachirqan"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Ninawan tukuchisqa"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Kikin armaykiwan chinkachisqa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Huk pukllay servidor"
 msgid "Directory"
 msgstr "Directorio"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "TREN URAYCHAY"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Wikch'uq"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "WIKCH'UQ WAÑUSQA"
+msgid "Dispenser off"
+msgstr "Wikch'uq wañusqa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Uraykachiy mana atikurqanchu"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "WAYRA QHIPAN 600 CHAKI"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Wayra qhipa: 600'-pi pampa, barco raphramanta 1NM"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "KARUNCHAKUSHAN"
+msgid "drag"
+msgstr "karunchakushan"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Dislexiapaq allin"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "ÑAWPAQ"
+msgid "early"
+msgstr "ñawpaq"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Eyectay"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Eyectasqa"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "EYECTASQA"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "Email"
 msgid "Email code"
 msgstr "Email código"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "USQHAY WIKCH'UY"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Usqhay tren uraykachiy"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Usqhay wikch'uy"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "ch'usaq"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Ch'usaq iskay pylon"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Ch'usaq pylon"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Manaraq qallarichkaptin tukun"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "ATAKACHKANI"
+msgid "Engaged"
+msgstr "Atakachkani"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Maqanakuy"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Motor"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Motorkuna pisipi: INS perilla {mode}-man, chiqanchanapaq"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Sapa minuto"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Llapan"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "LLAPAN"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Partidamanta lluqsiy"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Misiónmanta lluqsiy"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Pukllaymanta lluqsiy"
 
@@ -1859,6 +1822,14 @@ msgstr "Llapanta mast'ariy"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Waqta barrata mast'ariy"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Suyakusqa asuykuy pacha {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Suyakusqa puchukay ñan {bearing}, suyakusqa asuykuy pacha {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "Hawa URL"
 msgid "Extra large"
 msgstr "Sinchi hatun"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C referencia"
 
@@ -2014,8 +1985,13 @@ msgstr "Mana adjuntota wichachiyta atinchu"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "REGULAR"
+msgid "Fair"
+msgstr "Regular"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Usqhay"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Yuyaykuna"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "AWQANAKUY QALLARIN"
+msgid "Fight's on"
+msgstr "Awqanakuy qallarin"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "AWQANAKUY QALLARIN"
 msgid "Files"
 msgstr "Archivokuna"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "puchukay ñan {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, pista {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Final: pista rumbo {heading}, PAPI-pi iskay puka, iskay yuraq kananpaq kallpa"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Cuentaykita astayta tukuchiy"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Tukupun"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "t'uqyachiy"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "MOTOR WAÑUN"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "WICHQAYMANTA"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flaps"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "bengalakuna"
+msgid "flank"
+msgstr "wichqaymanta"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Phaway"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "PHAWAY SUNQU MANA ATIRQANCHU"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Phaway yuyaychaykuna"
+msgid "Flight core failed"
+msgstr "Phaway sunqu mana atirqanchu"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Phawasqa"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Phaway"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Kutimanta phaway"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Agujakunata qatispa uraykuy: 3NM-pi 1200', 2NM-pi 800', 1NM-pi 400'"
+msgid "Fly down"
+msgstr "Urayman"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "lloq'iman"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "pañaman"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Hanaqman"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "yawriykikunata qatiy"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Cuadrokuna yupaq"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Qispi phaway"
@@ -2209,9 +2185,9 @@ msgstr "Combustible probe"
 msgid "Fuel tank"
 msgstr "Combustible waqaychana"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "llapan postcombustión"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Combustible waqaychanakuna"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Pukllay"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "tren"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "TREN"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "General"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Planeo ñan rikhurin: uraykuyta qallariy, 2NM-pi 800', 1NM-pi 400', ½NM-pi 200'"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Yapamanta muyuy: llapan kallpa, frenos yaykuchisqa, raphrakuna pampa, rumbo {heading} 600'-kama wichay"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Kutiy"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Foroman riy"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Kañunkunalla"
 msgid "Guns only"
 msgstr "Kañunkunalla"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Makita palancamanta hurquy; saludanapaq hinaspa lanzanapaq {key} ñit'iy"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Hardware gráficos utqaykachiyqa desactivasqam — navegadorpa wakichiykunanta utaq gráficos controladorkunata qhaway."
@@ -2323,6 +2288,18 @@ msgstr "Uma"
 msgid "Head tracking"
 msgstr "Uma qatipay"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "Uma qatipay chinkachisqa"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Uma qatipay mana atikunchu"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Uma qatipay mana atikunchu: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Rumbo churay lluq'iman"
@@ -2338,6 +2315,16 @@ msgstr "Hex kodigo"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Hatun"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Hanaqpi"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "hatun harkay"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Wasi"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "gancho"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "GANCHO"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Ganchu muyuriy"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Hap'ichisqa: {power}-kama wichachiy, llapan controlkunata muyuchiy"
+msgctxt "aspect"
+msgid "hot"
+msgstr "hamushan"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Q'uñi"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "HAMUSHAN"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "HUD altitud pukyu"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "HUD ch'uyanchay"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "HUD agujakuna: planeo ñanta hinaspa chawpi líneata hap'iy"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Importay"
 msgid "In air"
 msgstr "Wayrapi"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Wamp'u qayllapi"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Groovepi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Chawpipi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Hark'aq waskhakunapi"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Mana sutiyuq apaykachaqkunapas"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Ñawpaq: pista hawanpi, {heading}, 800', 350 nudos"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Radarpa chayayninta yapay"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Tanquekunata wikch'uy"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "WIKCH'UY: TREN"
+msgid "Jettison: gear"
+msgstr "Wikch'uy: tren"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Servidorman yaykuy"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "YAYKUN"
+msgid "joined"
+msgstr "yaykun"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Tinkuy"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Maqanakuy — 1v1, ñawpaqta urmachiq llallin"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Maqanakuy botwan"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Teclakuna"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "URMACHISQA"
+msgid "Kill"
+msgstr "Urmachisqa"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Hatun"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "QHIPA"
+msgid "late"
+msgstr "qhipa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Wikch'uy (catapulta)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "phaway / blanco"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Servidormanta lluqsiy"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "lluq'i"
+msgstr "lluqsin"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Lluqsipun"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "LLUQSIN"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Qillqakuna, yupaykuna, guionkuna, subrayakuna sapalla"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Letrakuna, yupaykuna, ch'usaqkuna, guionkuna hinaspa barrakunalla"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200PI KUSKACHASQA, RUEDAKUNA URAY"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Sut'i"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "k'anchaykuna"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "K'ANCHAYKUNA"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "K'anchaykuna pruebay"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Aslla lloq'eman"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Aslla pañaman"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Lloq'eman"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Pañaman"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Ancha lloq'eman"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Ancha pañaman"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Hukchasqakunata cargay"
 msgid "Load more"
 msgstr "Aswan cargay"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "CARGACHKAN"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Cargachkan"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Cargachkan {percent} %"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Avionta cargachkan"
 msgid "Loading content…"
 msgstr "Contenidota cargachkan…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "CARGAY MANA ATIKURQANCHU"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Itemta cargachkan"
@@ -2719,6 +2724,10 @@ msgstr "Itemta cargachkan"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Item detallekunata cargachkan"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Cuentaykita cargachkan…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Hanaqman qhaway"
 msgid "Low"
 msgstr "Pisi"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Uraypi"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Categoríakunata kamachiy"
 msgid "Manual"
 msgstr "Makiwan"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "mapa"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Mapa"
@@ -2825,13 +2835,21 @@ msgstr "Mapa"
 msgid "Mark all as read"
 msgstr "Llapanta ñawinchasqa hina marcay"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "{radial} radialpi suyay, {range}, {angels} waranqa"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, {radial} radialpi {range} milla karupi, {angels} waranqa, combustible {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Hatun armana"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "HATUN ARMANA WAQAYCHASQA"
+msgid "Master arm safe"
+msgstr "Hatun armana waqaychasqa"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Chawpi"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Miembrokuna"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menú"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Midway Atoll mapa — rikchaykunaqa <0>Copernicus Sentinel-2</0> willayk
 msgid "Midway Island"
 msgstr "Midway wat'a"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "militar kallpa"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Mínimo suni"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "MISIL"
+msgid "Missile"
+msgstr "Misil"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Misil modelo <0>“AIM-120C AMRAAM”</0>, <1>Pippa</1> (Sketchfab) ruwasqan, <2>CC BY 4.0</2> licenciayuq. Hukchasqa: musuq tupu, musuq chiqanchay, churanapaq chawpichasqa."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Misilkuna"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Aswan ruwaykuna"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Aswan akllanakuna"
 
@@ -3010,13 +3025,10 @@ msgstr "{0}-man astachkan"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Achka pukllaqpaq WebTransport necesitakun; kay navegadorqa manaraq chayta atinchu."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Urmachinakuy"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "URMACHINAKUY"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "URA"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Redpi pantay"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Ama hayk'appas yallinachu (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Manaraq phawaykuna kanchu"
 msgid "No games yet"
 msgstr "Manaraq pukllaykuna kanchu"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Sin nota"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Mana huñukuna kanchu"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Manam ima tarikunchu"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "MANA TANQUE"
+msgid "No tanks"
+msgstr "Mana tanque"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "MANA BLANCO KANCHU"
+msgid "No target"
+msgstr "Mana blanco kanchu"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Mana vistakuna kanchu"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "MANA ARMA PAWAYPICHU"
+msgid "No weapon in flight"
+msgstr "Mana arma pawaypichu"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Mana mundo servidor kanchu."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "SIN NOTA"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Yupay"
 msgid "Ocean detail"
 msgstr "Mama qucha detalle"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Catapultamanta lloqsispa: makita palancamanta hurquy, avión 12° sinqanta hanaqman wichachichun"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "mana t'inkisqa"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "Catapulta patapi: hap'ichikunapaq wikch'uy k'aspita uraykachiy"
+msgctxt "needle"
+msgid "on"
+msgstr "chawpipi"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "Pistapi: chawpi flaps, militar kallpakama wichachiy, frenos kacharisqa"
+msgctxt "needle"
+msgid "On"
+msgstr "Chawpipi"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Naranja"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Huk"
 
@@ -3387,6 +3402,11 @@ msgstr "Huk"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "G saywata pasay"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Kikillanmanta uraykuyta saqesqa"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "piloto"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "PILOTO WAÑUSQA"
+msgid "Pilot down"
+msgstr "Piloto wañusqa"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Piloto wañuchisqa"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Rosa"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "k'umuy"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "K'umuy hanaqman"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "PLATAFURMA"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Plataforma: 2000 FPM, 1200'-pi pampa"
+msgid "Platform"
+msgstr "Platafurma"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Lugar"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Allin wichay: tren hanaqman; 250 nudosta pasaspa flaps auto"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Allin wichay: palancata hap'iy, tren hanaqman, flaps auto"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Yuyaykunata apachiy"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Qillqakuna comentariokunawan"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "PHAWANAPAQ {key} ÑIT'IY"
+msgid "Press {key} to launch"
+msgstr "Phawanapaq {key} ñit'iy"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Push willay"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "PUSH PACHA"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "PAÑA MOTOR"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "PAÑA TREN"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Radarpa siq'inkunan"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Radarpa modon (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar ch'in"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radyu"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Wakichisqa"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "MUSUQMANTA ARMASQA"
+msgid "Rearmed"
+msgstr "Musuqmanta armasqa"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Puka"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "PUKA {score}"
+msgid "Red {score}"
+msgstr "Puka {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Yaykunaman pusachkan."
 msgid "Reduce interest"
 msgstr "Munayta pisichiy"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Referencia"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Musuqchay"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "KUTIMANTA YAYKUCHKAN"
+msgid "Rejoining"
+msgstr "Kutimanta yaykuchkan"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Relativo (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "24 hora ukhupi relativo, mana chayqa absoluto"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Armata kachariy"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "¿Pukllayta saqirakapunkichu?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Waqta barrap sayayninta tikray"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Yaykuyta qichuy"
 msgid "Revoke RSS access?"
 msgstr "¿RSS yaykuyta qichunkichu?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "paña"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Paña motor pisipi: ENG CRANK L, lloq'e acelerador IDLE-man 15% N2-pi"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Paña rapra"
 msgid "Right wingtip"
 msgstr "Paña rapra puntan"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "tikray"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Tikray"
@@ -3962,14 +3967,6 @@ msgstr "Tikray"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Roll lluq'iman"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Wayra qhipapi pampachay: {heading}, barcoq chimpanpi 1NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Wayra qhipapi pampachay: {heading}, 800', pistaq chimpanpi 1 NM"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "RSS feed"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "MOTORTA KALLPACHAY"
+msgid "Run up engine"
+msgstr "Motorta kallpachay"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "K'uychichaw"
 msgid "Save"
 msgstr "Waqaychay"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Mama qucha patan"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "yawrikunata willay"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Maskachkan..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "TIYANA HARK'ASQA"
+msgid "Seat safe"
+msgstr "Tiyana hark'asqa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Yaykuyta qonaykipaq huk apaykachaqta, huñuta utaq huk kamachiyta akllay
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Yaykuy kamachiyta akllay"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Wayramanta allpaman armata akllay"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Servidor wichq'akurqan"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "SESIÓN TUKUSQA"
+msgid "Session ended"
+msgstr "Sesión tukusqa"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Origenta destinotawan churay"
 msgid "Settings"
 msgstr "Wakichiykuna"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Uraykusqa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Aslla uraykusqa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Ancha uraykusqa"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Llanthukuna"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Rakiy"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Barco chimpanpi: 27-30° inclinay, 200-300 FPM uraykuyta qallariy"
+msgid "Shot down"
+msgstr "Urmachisqa"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Tren tono ch'inyachiy"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "SAPALLAN HUÑU BRAA {bearing}/{range}, {altitude} WARANQA, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Sapallan huñu BRAA {bearing}/{range}, {altitude} waranqa, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Huk siqi qillqayllata"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Huk motorwan allin wichay (Vyse, afterburner)"
 
@@ -4294,6 +4310,11 @@ msgstr "Huk motorwan allin wichay (Vyse, afterburner)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Uqi rumi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Allillamanta"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "{rate} kama allillamanchasqa"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Huch'uy"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Wakin t'inkisqa controlkuna kay palancapi manam kanchu: Wakichiykuna, Joystick qhaway"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Mast'arisqa"
 msgid "SPD BK"
 msgstr "W.FR"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "wayra frena"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Wayra frena"
 msgid "Speed up time"
 msgstr "Pachata utqaychiy"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Velocidadkuna KCAS-pi, pisi llasaymanta (pisi combustible, mana q'ipiyuq) llasaq kama (aswan hatun llasay). Datokunaqa pukllay ukhupi yachaywan tarisqa. Chiqaq avionmanta ima huk niray kaqpas simulador phaway modelon pantasqankunata rikuchin."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Velocidadkuna KCAS-pi. Datokunaqa pukllay ukhupi yachaywan tarisqa. Chiqaq avionmanta ima huk niray kaqpas simulador phaway modelon pantasqankunata rikuchin."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Tukusqa"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "T'aqasqa"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "RAPRAKUNATA MAST'ARIY"
+msgid "Spread wings"
+msgstr "Raprakunata mast'ariy"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Pérdida, ch'uya (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Pérdida, aterrizaje wakichay (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Paña ladu: 800' hap'iy; proata pasaspa break ruway"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Qallariy"
 msgid "Start the discussion by adding the first comment."
 msgstr "Ñawpaq comentariota churaspa rimanakuyta qallariy."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Aswan sayaq wichay (Vx, 100% kallpa)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Aswan sayaq wichay (Vx, afterburner)"
 
@@ -4425,6 +4439,10 @@ msgstr "Intichaw"
 msgid "Superhuman"
 msgstr "Runamanta aswan"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "asuykuyman t'ikray, boton {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "1-9 vistaman tikray"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Sistemakuna"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "AWQA MAPA"
+msgid "Tactical map"
+msgstr "Awqa mapa"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Hatariy hinaspa uraykuy"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "AWQATA RIKUNI"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Ruwana"
+msgid "Tally"
+msgstr "Awqata rikuni"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Equipo"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "EQUIPO"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Manam apachiyta atikurqanchu. Archivokunaqa nishu hatunchá kanku, utaq 
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Wichachinapaq nishu hatun karqan. Archivokunata qichuy utaq huch'uyyachiy, hinaspa kutimanta ruway."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45: 325-375', grooveman muyuy, {heading}, kallpawan pelotata qatiy"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Cámaraqa ñam llamk'achisqaña"
@@ -4536,6 +4539,14 @@ msgstr "Cámaraqa ñam llamk'achisqaña"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Cámara mañakuyqa manam kutichisqachu karqan"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Uraykachiyqa sayarqurqa"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Phaway modeloqa mana qallarirqanchu: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Kay máquinaqa sumaq phawaypaq nishu pisi kallpayuq kanman."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Kayqa pukllayta rimanakuywantin wiñaypaq wischun. Kayqa mana kutichiy atikunchu."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "kallpa"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Acelerador"
@@ -4622,13 +4629,9 @@ msgstr "Acelerador yapay"
 msgid "Thursday"
 msgstr "Illapachaw"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Aswan k'iski takyasqa muyuy velocidad"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "pacha"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Ancha achka mañakuykuna mundo servidorman"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Aswan allin"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Hanaq nivel"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Ruedakuna chayasqa: acelerador pisipi; 10° sinqa hanaqwan wayrawan sayachiy, 100 nudospi sinqata uraykuchiy, frenay"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Puriykachachkan"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "HUD ladupi ámbar k'anchay rikhurinanpaq trim ruway (8.1° AOA), alturapaq kallpa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Wichachiy"
 msgid "Upload progress"
 msgstr "Wichachiy puriynin"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "EE. UU. · Hawai · Midway wat'a · Henderson Field · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Yaykuna llaveykita llamk'achiy"
@@ -4896,9 +4884,29 @@ msgstr "Takyachiy"
 msgid "Verify email address"
 msgstr "Email direccionta takyachiy"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Sayaq"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Ancha usqhay"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Ancha hanaqpi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Ancha uraypi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Ancha allillamanta"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Itempa detallenkunata qhaway hinaspa hukchay"
 msgid "View controls"
 msgstr "Vista controlkuna"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "qhawaykuna"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Volumenkuna"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "AWQATA SUYACHKAN"
+msgid "Waiting for opponent"
+msgstr "Awqata suyachkan"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Qatipay"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Bot phawachisqanta qhaway"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Qatipasqakunalla"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "WAVE OFF"
+msgid "Wave off"
+msgstr "Ama uraykuychu"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Wave-off: llapan kallpa, frenos yaykuchisqa, raphrakuna pampa, 1200'-kama wichay, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Wave-off: llapan kallpa, frenos yaykuchisqa, raphrakuna pampa, wichay, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Wamp'up patan mana ch'usaq kaptin kutichisqa"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "<0>{0}</0>-man huk takyachiy códigota apachirqayku. Email direccionniykita takyachinaykipaq códigota uraypi qillqay."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "arma"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Arma akllay chuku"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Arma qhaway"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Arma qhaway akllanakuna"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "RAPRAKUNA"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "RAPRAKUNA LLAWIYASQA"
+msgid "Wings locked"
+msgstr "Raprakuna llawiyasqa"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "LLALLIN"
+msgid "wins"
+msgstr "llallin"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Mundo servidor"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Mundo servidorman mana chayay atikunchu"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "kinray"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Arí"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "QAM"
+msgid "You"
+msgstr "Qam"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

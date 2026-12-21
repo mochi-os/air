@@ -9,7 +9,7 @@ import * as countermeasures from './countermeasures'
 import * as communication from './communication'
 import { KEY_DEFAULTS } from './keys'
 import { RWR_WARBLE, rwr_pitch } from './audio'
-import { Rwr } from './rwr'
+import { Rwr, threats } from './rwr'
 
 // The cockpit's side of the dispenser/EMC panel and the RWR control indicator
 // (G5: #10, #9): the DISPENSER switch, the ECM knob and the indicator's
@@ -110,6 +110,53 @@ describe('the RWR\'s tones', () => {
     expect(source).toMatch(/\nfunction rwr_level\(\)\{ return suite\.receiver\.power&&buses\.ac&&fed\(3,"a"\)&&fed\(4,"a"\)\?uhf\.panel\.volume\.receiver:0; \}/)
     expect(source).toMatch(/\n\tconst level=rwr_level\(\);\n\tif\(rwr_fresh>0\) audio_rwr_paint\(level\);[^\n]*\n\trwr_fresh=0;\n\taudio_rwr\(RWR\.alarm\(\),level\); \}/)
   })
+  // A destroyed jet's set hears nothing (#306): the world runs on through the
+  // fireball and the joust's wait on the pilot's own rounds, and a bandit
+  // locked on where the jet died, guiding a round at it, warned the dead pilot
+  // for as long as the round flew.
+  it('go silent once the jet is destroyed, with the bandit still locked on and guiding a round at where it died', () => {
+    // receiver runs rwr_step on the real set: the bandit's STT on us guiding a
+    // round it fired, and that round's seeker not yet awake.
+    const receiver = () => {
+      const heard = { tones: [] as number[][], paints: 0, steps: 0 }
+      const RWR = new Rwr()
+      const jet = new Function('RWR', 'threats', 'heard', `const MULTIPLAYER=false, running=true, has_enemy=true, net=null, remotes=new Map();
+        const bandit={ group:{ visible:true }, pos:{ x:20000, y:6000, z:0 }, fwd:{ x:-1, y:0, z:0 }, launched:1 }, missiles=[{ active:true, enemy:true, kind:'120c', phase:0, slot:0, px:15000, py:6000, pz:0, vx:-900, vy:0, vz:0 }];
+        const ownship={ pos:{ x:0, y:6000, z:0 }, velx:250, vely:0, velz:0 }, theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v;
+        const rwr_level=()=>0.7, audio_rwr=(alarm,level)=>heard.tones.push([alarm,level]), audio_rwr_paint=()=>heard.paints++;
+        let crash_t=0, mission_done=false, rwr_fresh=0, presenting=true, bandit_emitter=2;
+        const lost=()=>crash_t>0||mission_done, step=RWR.step.bind(RWR); RWR.step=(...a)=>{ heard.steps++; return step(...a); };
+        ${lift('bandit_guiding')}
+        ${lift('rwr_step')}
+        return { fly:(n,shown=true)=>{ presenting=shown; for(let k=0;k<n;k++) rwr_step(1/60); }, crash:()=>{ crash_t=3; }, respawn:()=>{ crash_t=0; bandit_emitter=0; missiles.length=0; },
+          clear:()=>{ heard.tones=[]; heard.paints=0; heard.steps=0; } };`)(RWR, threats, heard) as { fly: (n: number, shown?: boolean) => void; crash: () => void; respawn: () => void; clear: () => void }
+      return { jet, heard, RWR }
+    }
+    const { jet, heard, RWR } = receiver()
+    jet.fly(60)
+    expect(RWR.alarm()).toBe(2) // the bandit's STT guiding a round at us: the fast warble
+    expect(heard.tones[heard.tones.length - 1]).toEqual([2, 0.7])
+    expect(heard.paints).toBe(1) // the lock's arrival, once
+    jet.crash()
+    jet.clear()
+    jet.fly(60)
+    expect(heard.steps).toBe(0) // the set no longer listens
+    expect(RWR.contacts).toHaveLength(0) // no symbols on the scope, and no AI light
+    expect(RWR.alarm()).toBe(0)
+    expect(heard.paints).toBe(0)
+    expect(heard.tones.length).toBeGreaterThan(0)
+    expect(heard.tones.every(([alarm]) => alarm === 0)).toBe(true) // the warble already sounding is cut, not left at its last pitch
+    // A symbol heard in a compressed frame's early chunk, the jet lost in a later
+    // one: its tone goes with the jet, not into the next life's first frame.
+    const late = receiver()
+    late.jet.fly(1, false)
+    late.jet.crash()
+    late.jet.fly(1)
+    late.jet.respawn()
+    late.jet.clear()
+    late.jet.fly(1)
+    expect(late.heard.paints).toBe(0)
+  })
   // The set's own warnings replace the MISSILE banner (#241): no notice rises from the receiver.
   it('raise no banner: the warble, the flashing symbols and the AI light give the warning', () => {
     expect(lift('rwr_step')).not.toMatch(/notice\(/)
@@ -177,9 +224,9 @@ describe('the AI light', () => {
 // server applies the same truth itself.
 describe('the jammer in single player', () => {
   const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-  it('tells the bandit when it radiates, so its radar starves on it, and when our STT holds it (#246)', () => {
-    expect(source).toMatch(/bandit_mirror\(flight_get\(\), input\.guns, crash_t<=0, jammer_loud\(\), RADAR\.stt==="bandit"&&!RADAR\.silent\(\)\)/)
-    expect(flight).toMatch(/\(firing \? 1 : 0\) \| \(alive \? 2 : 0\) \| \(radiating \? 4 : 0\) \| \(locked \? 8 : 0\)/)
+  it('tells the bandit when it radiates, so its radar starves on it, when our STT holds it (#246), and when our radar searches (#338)', () => {
+    expect(source).toMatch(/bandit_mirror\(flight_get\(\), input\.guns, crash_t<=0, jammer_loud\(\), RADAR\.stt==="bandit"&&!RADAR\.silent\(\), RADAR\.emitter\(\)>=1\)/)
+    expect(flight).toMatch(/\(firing \? 1 : 0\) \|\s+\(alive \? 2 : 0\) \|\s+\(radiating \? 4 : 0\) \|\s+\(locked \? 8 : 0\) \|\s+\(searching \? 16 : 0\)/)
   })
   it('lets a round home on its target\'s jammer: the bandit\'s on ours, ours on the bandit\'s or a remote\'s (#246)', () => {
     expect(source).toMatch(/round_step\(m\.slot,dt,support,truth,!!truth&&\(m\.enemy\?jammer_loud\(\):!!t\?\.jamming\)\)/)

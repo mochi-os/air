@@ -9,7 +9,6 @@ import { DirectionalLight, BoxGeometry, Mesh, MeshStandardMaterial, PerspectiveC
 import { WebGLShadowMap } from 'three/src/renderers/webgl/WebGLShadowMap.js'
 import { describe, expect, it } from 'vitest'
 import {
-  MIRROR_GLASS,
   MIRROR_HEIGHT,
   MIRROR_MARGIN,
   MIRROR_PIECES,
@@ -17,13 +16,13 @@ import {
   MIRROR_WIDTH,
   MirrorClock,
   mirror_aim,
-  mirror_clear,
   mirror_carried,
   mirror_live,
   mirror_lookup,
   mirror_material,
   mirror_normal,
   mirror_pieces,
+  mirror_plane_from,
   mirror_setting,
   mirror_view,
   mirror_virtual,
@@ -100,28 +99,6 @@ describe('the mirrors are set as a pilot sets them', () => {
     const sent = sight.clone().addScaledVector(n, -2 * sight.dot(n))
     expect(sent.angleTo(toward)).toBeLessThan(1e-9)
     expect(n.dot(eye.clone().sub(centre))).toBeGreaterThan(0) // it faces the eye
-  })
-})
-
-describe("the mirrors' copy of the airframe leaves out the canopy glass", () => {
-  it('drops every triangle with a vertex painted the glass tint, and keeps the rest', () => {
-    const colours: Record<number, [number, number, number]> = {
-      0: [0.42, 0.45, 0.48],
-      1: [0.42, 0.45, 0.48],
-      2: [0.42, 0.45, 0.48],
-      3: [0.0196, 0.0275, 0.0353], // the tint as eight bits a channel carry it
-      4: [0.42, 0.45, 0.48],
-      5: [0.05, 0.026, 0.034], // dark, but not the glass
-    }
-    expect(mirror_clear([0, 1, 2, 2, 3, 4, 4, 5, 0], (v) => colours[v])).toEqual([0, 1, 2, 4, 5, 0])
-  })
-  it('knows the tint the distant stages are built with', () => {
-    for (const tool of ['stages.py']) {
-      const text = readFileSync(fileURLToPath(new URL(`../../../tools/fa18c/${tool}`, import.meta.url)), 'utf8')
-      const tint = /\nTINT = np\.array\(\[([^\]]+)\]\)/.exec(text)
-      expect(tint, tool).not.toBeNull()
-      expect(tint![1].split(',').map(Number)).toEqual(MIRROR_GLASS)
-    }
   })
 })
 
@@ -318,10 +295,75 @@ describe('the live face', () => {
   const material = mirror_material(THREE.FrontSide)
   it('reflects the sight line off the side toward the eye', () => {
     expect(material.fragmentShader).toContain('if(dot(n,v)>0.0) n=-n;')
-    expect(material.fragmentShader).toContain('vec3 r=reflect(v,n);')
+    expect(material.fragmentShader).toContain('vec3 r=world(reflect(v,n)), p=world(vView);')
+  })
+  it('works from the eye, never in the world co-ordinates kilometres up', () => {
+    // the face placed and its normal turned by the model-view matrix three makes in double precision
+    expect(material.vertexShader).toContain('vec4 at=modelViewMatrix*vec4(position,1.0); vView=at.xyz; vNormal=normalMatrix*normal; gl_Position=projectionMatrix*at;')
+    for (const text of [material.vertexShader, material.fragmentShader]) {
+      expect(text).not.toMatch(/\bmodelMatrix\b/)
+      expect(text).not.toMatch(/\bcameraPosition\b/)
+    }
+    expect(material.fragmentShader).toContain('vec3 world(vec3 d){ return (vec4(d,0.0)*viewMatrix).xyz; }')
+  })
+  it("turns a direction in the eye's frame to the world's axes by the view's rotation transposed, as the face does", () => {
+    const eye = new THREE.PerspectiveCamera()
+    eye.position.set(120, 13000, -40)
+    eye.rotation.set(0.3, -1.1, 0.2)
+    eye.updateMatrixWorld(true)
+    const e = eye.matrixWorldInverse.elements,
+      d = new THREE.Vector3(0.2, -0.5, -0.84).normalize()
+    // GLSL's vec4(d,0.0)*viewMatrix: the row vector times the column-major matrix, each result its dot with a column
+    const w = [0, 1, 2].map((c) => d.x * e[c * 4] + d.y * e[c * 4 + 1] + d.z * e[c * 4 + 2])
+    expect(new THREE.Vector3(...w).distanceTo(d.clone().applyQuaternion(eye.quaternion))).toBeLessThan(1e-12)
+  })
+  it('aims each reflected ray to a few microradians at 13 km, where working in the world turned it by milliradians from frame to frame', () => {
+    // the face's sight line as the graphics card makes it, each product and sum rounded to single precision
+    const f = Math.fround
+    const times = (e: ArrayLike<number>, v: number[]) => [0, 1, 2].map((r) => [0, 1, 2, 3].reduce((sum, c) => f(sum + f(f(e[c * 4 + r]) * v[c])), 0))
+    const angle = (a: number[], b: THREE.Vector3) => new THREE.Vector3(...a).normalize().angleTo(b.clone().normalize())
+    let world = 0,
+      eyed = 0
+    for (const climb of [0, 0.00031, 0.00057, 0.00083]) { // the jet climbing a fraction of a millimetre a frame
+      const jet = new THREE.Group()
+      jet.position.set(120.37, 13004.2 + climb, -40.9)
+      jet.rotation.set(0.04, 2.1, -0.07)
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.04))
+      face.position.set(0.53, 0.2, 0.01)
+      face.rotation.set(0.2, -1.4, 0)
+      const eye = new THREE.PerspectiveCamera()
+      eye.position.set(0, 0.05, 0)
+      jet.add(face, eye)
+      jet.updateMatrixWorld(true)
+      eye.lookAt(face.getWorldPosition(new THREE.Vector3()))
+      jet.updateMatrixWorld(true)
+      const camera = eye.getWorldPosition(new THREE.Vector3()).toArray().map(f)
+      for (const [x, y] of [[-0.08, 0.02], [0.08, -0.02], [0.01, 0.003]]) {
+        const p = [f(x), f(y), 0, 1], truly = new THREE.Vector3(x, y, 0).applyMatrix4(face.matrixWorld)
+        const placed = times(face.matrixWorld.elements, p) // the old face: the world position, kilometres up, less the camera's
+        world = Math.max(world, angle([0, 1, 2].map((i) => f(placed[i] - camera[i])), truly.clone().sub(eye.getWorldPosition(new THREE.Vector3()))))
+        const view = new THREE.Matrix4().multiplyMatrices(eye.matrixWorldInverse, face.matrixWorld) // the new: from the model-view matrix, made in double precision
+        eyed = Math.max(eyed, angle(times(view.elements, p), truly.clone().applyMatrix4(eye.matrixWorldInverse)))
+      }
+    }
+    expect(world).toBeGreaterThan(2e-4) // the flicker
+    expect(eyed).toBeLessThan(1e-5)
+  })
+  it('reads each plane from the eye, its numbers the cockpit size however high the jet flies', () => {
+    const eye = new THREE.Vector3(120.37, 13004.2, -40.9)
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0.1, -0.6, 0.79).normalize(), new THREE.Vector3(120.6, 13004.6, -41.3))
+    const from = mirror_plane_from(plane, eye, new THREE.Vector4())
+    for (const point of [new THREE.Vector3(120.55, 13004.5, -41.2), new THREE.Vector3(120.6, 13004.6, -41.3), eye]) {
+      const p = point.clone().sub(eye)
+      expect(from.x * p.x + from.y * p.y + from.z * p.z + from.w).toBeCloseTo(plane.distanceToPoint(point), 9)
+    }
+    expect(Math.abs(from.w)).toBeLessThan(1) // the eye's distance from the plane, where the world's offset is kilometres
+    expect(Math.abs(plane.constant)).toBeGreaterThan(1000)
+    expect(lift('mirror_frame')).toContain('mirror_plane_from(_mirror_plane,camera.position,u["uPlane"+k].value);')
   })
   it('takes the airframe drawn for the mirror whose plane the fragment lies on', () => {
-    expect(material.fragmentShader).toContain('float off(vec4 plane){ return abs(dot(plane.xyz,vWorld)+plane.w); }')
+    expect(material.fragmentShader).toContain('float off(vec4 plane, vec3 p){ return abs(dot(plane.xyz,p)+plane.w); }')
+    expect(material.fragmentShader).toContain('float d0=off(uPlane0,p), d1=off(uPlane1,p), d2=off(uPlane2,p);')
     expect(material.fragmentShader).toContain(
       'vec4 jet=d0<=d1&&d0<=d2?texture2D(tJet0,at(uJet0,r)):d1<=d2?texture2D(tJet1,at(uJet1,r)):texture2D(tJet2,at(uJet2,r));',
     )
@@ -335,78 +377,56 @@ describe('the live face', () => {
 })
 
 describe('the engine draws the mirrors', () => {
-  it('keeps the mirrors airframe copy off the cockpit layer', () => {
-    const layer_own_group = new Function('LAYER_OWN', `${lift('layer_own_group')} return layer_own_group;`)(1) as (g: THREE.Object3D) => void
-    const g = new THREE.Group(),
-      plain = new THREE.Object3D(),
-      copy = new THREE.Object3D()
-    copy.userData.mirror = true
-    copy.layers.set(2)
-    g.add(plain, copy)
-    layer_own_group(g)
-    expect(plain.layers.mask).toBe(1 << 1)
-    expect(copy.layers.mask).toBe(1 << 2)
+  it("lays each live glass on its glass's outline from the points file, a hair off it, or a rectangle of its size where none is given", () => {
+    const node = new THREE.Group(), root = new THREE.Group()
+    root.add(node)
+    const right = new THREE.Vector3(0, 0.6, 0.8), up = new THREE.Vector3(0, 0.8, -0.6), normal = new THREE.Vector3().crossVectors(right, up)
+    const r = 0.00635, outline = [...Array(12).keys()].map((k) => { const a = (k / 12) * 2 * Math.PI, y = Math.sin(a) >= 0 ? 0.08 : -0.08; return [r * Math.cos(a), y + r * Math.sin(a)] }) // a stadium, its ends half round
+    const at = [0.4, 0.3, -0.2]
+    const points = { cockpit: { mirrors: [
+      { at, normal: normal.toArray(), right: right.toArray(), up: up.toArray(), size: [2 * r, 0.16 + 2 * r], outline, joint: 'canopy_gone' },
+      { at, normal: normal.toArray(), right: right.toArray(), up: up.toArray(), size: [0.18, 0.03], joint: 'canopy_gone' },
+    ] } }
+    new Function('THREE', 'PIT_NEW_POINTS', 'pit_new', 'mirror_mats', 'LAYER_OWN', 'mirror_faces_find', 'mirror_set', 'ownship', `const mirror_env=null; ${lift('pit_mirrors').replace(/ as any/g, '')}\npit_mirrors();`)(
+      THREE, points, { fitted: { nodes: new Map([['canopy_gone', node]]), root } }, [], 1, () => {}, () => {}, { group: null })
+    const [glass, plain] = node.children as THREE.Mesh[]
+    root.updateMatrixWorld(true)
+    const placed = (mesh: THREE.Mesh) => Array.from({ length: mesh.geometry.attributes.position.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(mesh.geometry.attributes.position as THREE.BufferAttribute, i).applyMatrix4(mesh.matrixWorld))
+    const corner = (x: number, y: number) => new THREE.Vector3(...at).addScaledVector(right, x).addScaledVector(up, y).addScaledVector(normal, 0.0002)
+    const laid = placed(glass)
+    expect(laid.length).toBe(outline.length)
+    for (const [x, y] of outline) expect(Math.min(...laid.map((p) => p.distanceTo(corner(x, y))))).toBeLessThan(1e-6) // three may take them in either winding, in single precision
+    for (const [x, y] of [[0.09, 0.015], [-0.09, 0.015], [0.09, -0.015], [-0.09, -0.015]]) expect(Math.min(...placed(plain).map((p) => p.distanceTo(corner(x, y))))).toBeLessThan(1e-6)
   })
 
-  it('hangs a copy of the distant stage on the player jet alone, on the mirror layer, casting no shadow', () => {
-    const far = new THREE.Group()
-    for (const name of ['airframe', 'up', 'down', 'burner', 'far', 'pylon_2']) {
-      const part = new THREE.Group()
-      part.name = name
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial())
-      mesh.castShadow = true
-      part.add(mesh)
-      far.add(part)
+  it("draws the player's own opaque meshes in the mirrors as well as the cockpit pass, but nothing see-through, nor the mirrors' faces, nor another jet's", () => {
+    const layer_own_group = new Function('LAYER_OWN', 'LAYER_MIRROR', `${lift('layer_own_group')}\n${lift('mirror_drawn')}\nreturn layer_own_group;`)(1, 2) as (g: THREE.Object3D) => void
+    const opaque = new THREE.MeshStandardMaterial(),
+      glass = new THREE.MeshStandardMaterial({ transparent: true })
+    const jet = () => {
+      const g = new THREE.Group(),
+        holder = new THREE.Group()
+      const paint = new THREE.Mesh(new THREE.BoxGeometry(), opaque),
+        canopy = new THREE.Mesh(new THREE.BoxGeometry(), [opaque, glass]), // a frame and its panes in one mesh
+        vapour = new THREE.Mesh(new THREE.BoxGeometry(), glass),
+        face = new THREE.Mesh(new THREE.PlaneGeometry(), opaque),
+        lights = new THREE.Points()
+      face.name = 'mirror_0'
+      holder.add(paint, canopy, vapour, face, lights)
+      g.add(holder)
+      return { g, holder, paint, canopy, vapour, face, lights }
     }
-    const jet = (player: boolean) => {
-      const g = new THREE.Group()
-      g.userData.player = player
-      g.userData.exterior = { frame: new THREE.Vector3(1, 2, 3), points: { stores: ['pylon_2'] } }
-      return { g }
-    }
-    // the airframe carries a glass-tinted triangle beside a painted one
-    const airframe = far.getObjectByName('airframe')!.children[0] as THREE.Mesh
-    const painted = new THREE.BufferGeometry()
-    painted.setAttribute('position', new THREE.BufferAttribute(new Float32Array(18), 3))
-    painted.setAttribute('color', new THREE.BufferAttribute(new Float32Array([0.42, 0.45, 0.48, 0.42, 0.45, 0.48, 0.42, 0.45, 0.48, ...MIRROR_GLASS, ...MIRROR_GLASS, ...MIRROR_GLASS]), 3))
-    painted.setIndex([0, 1, 2, 3, 4, 5])
-    airframe.geometry = painted
-    const glassless = new WeakMap()
-    const attach = (fleet_far: Record<string, unknown>) =>
-      new Function('THREE', 'fleet_far', 'LAYER_MIRROR', 'mirror_glassless', 'mirror_clear',
-        `${lift('stages_stores')} ${lift('mirror_jet_attach')} return mirror_jet_attach;`)(
-        THREE,
-        fleet_far,
-        2,
-        glassless,
-        mirror_clear,
-      ) as (g: THREE.Object3D, kind: string) => void
-    const player = jet(true)
-    attach({ fa18c: far })(player.g, 'fa18c')
-    const holder = player.g.userData.mirror_jet.holder as THREE.Object3D, root = player.g.userData.mirror_jet.root as THREE.Object3D
-    expect(player.g.children).toEqual([holder])   // hung where our model hangs, as the stages are (stages_attach)
-    expect(holder.position.toArray()).toEqual([1, 2, 3]); expect(holder.quaternion.equals(new THREE.Quaternion())).toBe(true)
-    expect(root.parent).toBe(holder); expect(holder.scale.toArray()).toEqual([1, 1, 1])
-    expect(player.g.userData.mirror_jet.pieces.pylon_2.parent).toBe(player.g.userData.mirror_jet.loadout) // its loadout, as the stages carry it
-    holder.traverse((o) => {
-      expect(o.layers.mask).toBe(1 << 2)
-      expect(o.userData.mirror).toBe(true)
-      if ((o as THREE.Mesh).isMesh) expect(o.castShadow).toBe(false)
-    })
-    expect(root.getObjectByName('far')!.visible).toBe(false)
-    expect(player.g.userData.mirror_jet.up).toBe(root.getObjectByName('up'))
-    expect(far.children[0].children[0].castShadow).toBe(true) // the stage other jets draw is untouched
-    const copied = (root.getObjectByName('airframe')!.children[0] as THREE.Mesh).geometry
-    expect(Array.from(copied.index!.array)).toEqual([0, 1, 2]) // the glass left out of the mirrors' copy
-    expect(Array.from(painted.index!.array)).toEqual([0, 1, 2, 3, 4, 5]) // and kept on the stage
-    attach({ fa18c: far })(player.g, 'fa18c')
-    expect(player.g.children.length).toBe(1) // once
-    const other = jet(false)
-    attach({ fa18c: far })(other.g, 'fa18c')
-    expect(other.g.children.length).toBe(0)
-    const early = jet(true)
-    attach({ fa18c: 'loading' })(early.g, 'fa18c')
-    expect(early.g.children.length).toBe(0)
+    const own = jet()
+    own.g.userData.player = true
+    layer_own_group(own.g)
+    expect(own.paint.layers.mask).toBe((1 << 1) | (1 << 2))
+    for (const o of [own.g, own.holder, own.canopy, own.vapour, own.face, own.lights]) expect(o.layers.mask).toBe(1 << 1)
+    layer_own_group(own.g) // run again as children join: the same
+    expect(own.paint.layers.mask).toBe((1 << 1) | (1 << 2))
+    expect(own.face.layers.mask).toBe(1 << 1)
+    const other = jet()
+    layer_own_group(other.g)
+    expect(other.paint.layers.mask).toBe(1 << 1)
   })
 
   type Piece = { mesh: THREE.Mesh; points: THREE.Vector3[]; centre: THREE.Vector3; normal: THREE.Vector3 }
@@ -511,12 +531,13 @@ describe('the engine draws the mirrors', () => {
       mirror_virtual,
       ...temporaries,
     )
-    const set = new Function('THREE', 'mirror', 'mirror_plane', 'mirror_setting', 'mirror_normal', `${lift('mirror_set')} return mirror_set;`)(
+    const set = new Function('THREE', 'mirror', 'mirror_plane', 'mirror_setting', 'mirror_normal', 'D2R', `${lift('mirror_set')} return mirror_set;`)(
       THREE,
       mirror,
       plane_of,
       mirror_setting,
       mirror_normal,
+      Math.PI / 180,
     ) as (g: THREE.Object3D) => void
     set(g)
     expect(geometry.attributes.position.array).toBeInstanceOf(Float32Array) // out of the quantisation
@@ -579,6 +600,9 @@ describe('the engine draws the mirrors', () => {
     expect(scene).toContain('renderer.clippingPlanes=[planes[k]]; renderer.render(scene,piece_cam); renderer.clippingPlanes=[];')
     expect(scene).toContain('planes.push(plane.clone().translate(plane.normal.clone().multiplyScalar(MIRROR_CLEAR)));') // cut short of the glass, toward the eye
     expect(scene).toContain('mirror_aim(piece_cam,at,')
+    // the jet's own airframe and cockpit (layer_own_group puts them on LAYER_MIRROR), once the exterior is there
+    expect(scene).toContain('const jet=!!g.userData.exterior,')
+    expect(scene).toContain('piece_cam.layers.set(LAYER_MIRROR);')
     // without walking the scene to place its objects again, which the frame's world pass has done
     expect(scene).toMatch(/scene\.matrixWorldAutoUpdate=false;[\s\S]*renderer\.render\(scene,cam\);[\s\S]*renderer\.render\(scene,piece_cam\);[\s\S]*scene\.matrixWorldAutoUpdate=placed;/)
   })
@@ -601,7 +625,19 @@ describe("the sun's shadow map is drawn once a frame", () => {
     // and the detailed cockpit's own sun (#302) draws its map once more, in the cockpit's pass, nowhere else
     const cockpit = lift('pit_new_light')
     expect(cockpit).toMatch(/pit_sun\.visible=true; renderer\.shadowMap\.needsUpdate=true;/)
-    expect(source.replace(cockpit, '').match(/shadowMap\.needsUpdate=true/g)!.length).toBe(1)
+    // the carrier's own map (ship_shade, which ship_draw draws when its picture changes) is drawn through a camera on
+    // her layer alone, which gathers her own light and never the sun
+    const ship = lift('ship_draw')
+    expect(ship).toMatch(/renderer\.shadowMap\.needsUpdate=true; renderer\.setRenderTarget\(ship_scratch\); renderer\.render\(scene,ship_camera\);/)
+    expect(source).toMatch(/ship_camera\.layers\.set\(LAYER_SHIP\);/)
+    // the mirrors' world pass draws it first where the eye's view left her out: she casts into no other map
+    const mirrored = lift('mirror_scene')
+    const drawn = mirrored.indexOf('if(!ship_uniforms.ship_on.value) ship_shade(cam);')
+    expect(drawn).toBeGreaterThan(0)
+    expect(drawn).toBeLessThan(mirrored.indexOf('renderer.render(scene,cam);'))
+    // and the developer's stage measure redraws it for each picture it takes, from where it puts the eye
+    const measure = /\n\t*const draw=\(i,buffer\)=>\{ pair\.show\(i\); ship_shade\(camera\); renderer\.shadowMap\.needsUpdate=true;[^\n]*/.exec(source)![0]
+    expect(source.replace(cockpit, '').replace(ship, '').replace(measure, '').match(/shadowMap\.needsUpdate=true/g)!.length).toBe(1)
   })
 
   // three's own shadow map, driven as the renderer drives it: each render of

@@ -25,6 +25,36 @@ describe('the MASTER ARM switch', () => {
   })
 })
 
+// The stores page's SIM option (#22, the DCS F/A-18C guide's A/G stores page):
+// the page and the HUD as if armed, every release inhibited.
+describe('SIM', () => {
+  it('is offered only at SAFE, and boxed and unboxed by its pushbutton', () => {
+    const a = A.fresh(true)
+    expect(A.simulate(a)).toBe(false)
+    expect(a.sim).toBe(false)
+    A.master(a, false)
+    expect([A.simulate(a), a.sim, A.simulate(a), a.sim]).toEqual([true, true, true, false])
+  })
+  it('plays the release conditions off the wheels with the gear handle up, and never meets the ARM conditions', () => {
+    const a = A.fresh(false)
+    expect(A.simulated(a, flying)).toBe(false)
+    A.simulate(a)
+    expect(A.simulated(a, flying)).toBe(true)
+    expect(A.simulated(a, sense({ airborne: false }))).toBe(false)
+    expect(A.simulated(a, sense({ handle: false }))).toBe(false)
+    a.arm = true // were the switch ever at ARM with SIM boxed, SIM still inhibits
+    expect(A.armed(a, flying)).toBe(false)
+  })
+  it('is unboxed by MASTER ARM to ARM, and kept by it to SAFE', () => {
+    const a = A.fresh(false)
+    A.simulate(a)
+    A.master(a, false)
+    expect(a.sim).toBe(true)
+    A.master(a, true)
+    expect([a.arm, a.sim, A.armed(a, flying)]).toEqual([true, false, true])
+  })
+})
+
 describe('the SELECT JETT knob', () => {
   it('starts at SAFE and steps a position a click, stopping at its ends', () => {
     const a = A.fresh(true)

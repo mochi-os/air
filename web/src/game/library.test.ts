@@ -199,7 +199,7 @@ describe('the wiring', () => {
 
   it('is where the flight takes its jet, stores and missile from, cloning each', () => {
     expect(engine).toMatch(
-      /const stocked=await model_stock\(e\.url, renderer\), leg=points\.gear\.left;/
+      /const stocked=await model_stock\(e\.url, renderer\);/
     )
     expect(engine).toMatch(
       /proto\.add\(stocked\.scene\.clone\(true\)\);/

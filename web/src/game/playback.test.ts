@@ -197,7 +197,7 @@ describe('parse', () => {
     expect(at(0.55)).toBe(1) // carried forward from the sample that last wrote it
   })
 
-  it('raises a message on its own sample only, and carries the coaching and the loadout', () => {
+  it('raises a message on its own sample only, and carries the loadout', () => {
     const stores = JSON.stringify({ '1': { fixture: 'rail', stores: ['9m'] } })
     const p = parse(
       record([
@@ -208,7 +208,6 @@ describe('parse', () => {
               data: {
                 radio: ['#8fd0ff Tower, 701; ready \\ out'],
                 notice: ['BINGO FUEL', 'FUEL LO'],
-                coach: ['Gear down, hook down'],
                 stores,
               },
             }),
@@ -216,7 +215,7 @@ describe('parse', () => {
         },
         {
           time: 0.1,
-          objects: [jet({ data: { coach: ['Gear down, hook down'], stores } })],
+          objects: [jet({ data: { stores } })],
         },
       ])
     )
@@ -227,7 +226,6 @@ describe('parse', () => {
     expect(items(first.properties.Notice)).toEqual(['BINGO FUEL', 'FUEL LO'])
     expect(second.properties.Radio).toBeUndefined()
     expect(second.properties.Notice).toBeUndefined()
-    expect(items(second.properties.Coach)).toEqual(['Gear down, hook down'])
     expect(JSON.parse(second.properties.Stores)).toEqual(JSON.parse(stores))
     expect(items(undefined)).toEqual([])
     expect(items('')).toEqual([])
@@ -463,6 +461,14 @@ describe('scene', () => {
     expect(scene(p, 0.1).find((pose) => pose.id === 0x80)!.final).toBe(false)
     // Past the end the recording holds its last sample.
     expect(scene(p, 9).map((pose) => pose.id)).toEqual([1])
+  })
+
+  it("reads a bomb's end back with its fate, and whether it burst in the air on a jet it struck (#44)", () => {
+    const bomb = (id: number, aloft: boolean) => jet({ id, kind: 'Weapon+Bomb', name: 'BLU-111', label: '', round: { shooter: 1, fate: 'burst', ...(aloft ? { aloft } : {}) } })
+    const p = parse(record([{ time: 0, objects: [jet(), bomb(0x200001, true), bomb(0x200002, false)] }]))
+    const end = (id: number) => scene(p, 0).find((pose) => pose.id === id)!.properties
+    expect([end(0x200001).Fate, end(0x200001).Aloft]).toEqual(['burst', '1'])
+    expect([end(0x200002).Fate, end(0x200002).Aloft]).toEqual(['burst', undefined])
   })
 })
 

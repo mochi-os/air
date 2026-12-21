@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// Missile "dart" parser for the poses datagram. The 26-byte records arrive from
+// Missile "dart" parser for the poses datagram. The records arrive from
 // an UNTRUSTED server as an opaque byte string, so float fields are validated
 // here (the CBOR finite guard never sees floats packed inside a byte string)
 // and the record count is capped.
@@ -11,11 +11,27 @@
 export type Dart = {
   position: [number, number, number]
   velocity: [number, number, number]
-  shooter: number
+  shooter: number // the firing slot, or -1 for a stray: its pilot gone, the slot's present jet did not fire it
   radar: boolean // the round's kind (#27): an AIM-120 rather than a heater
   burning: boolean // the motor still burns: the flame drawn at its nozzle
   number: number // the round's own name (its launch count, low 16 bits): what keeps one RWR symbol per round as it closes (#253)
+  // What the weapon view shows of the recipient's own AIM-120 (#298), sent on
+  // no other round: the slot it goes for (-1 for none), its seeker's phase
+  // (0 midcourse, 1 active, 2 pitbull, 3 loose) and a chaff hold.
+  target: number
+  seeker: number
+  chaff: boolean
+  reason: string // why its seeker went loose (#345), one of REASONS, '' while it guides or on any other round
+  stale: boolean // its datalink lost two seconds and more (#346), the HUD's LOST: on his own AIM-120 with a target only
+  spent: boolean // its time has run out (#302), on every round: it falls with its seeker dead, and no warning receiver answers it
 }
+
+// REASONS are why a round's seeker goes loose (#345), as the round core's
+// Reasons name them and number them from 1: the wasm bridge's word 20 and a
+// dart's cause. It reached the chaff cloud it held, arrived active at an
+// estimate nothing occupies, lost its target from the truth in pitbull, was
+// beaten by the target past its look cone, or ran out of battery.
+export const REASONS = ['chaff', 'stale', 'lost', 'gimbal', 'battery']
 
 // DART_MOST caps the rendered darts: the server sends the nearest six, so a
 // hostile server that packs more must not grow the render/dead-reckoning work.
@@ -23,9 +39,14 @@ export const DART_MOST = 6
 
 // DART_STRIDE is the wire size of one dart: position f32x3, velocity f32x3,
 // shooter u8 (its high bit the round's kind), flags u8 (bit 0 the motor
-// burning), number u16 — all little-endian, matching the server's
+// burning, bit 1 a stray: a round the slot's present jet did not fire, its
+// pilot gone; bits 2-3 the seeker's phase and bit 4 a chaff hold, on his own
+// AIM-120s only; bit 5 its time run out; once its seeker is loose, bits 6-7 with
+// bit 4 as the third say why, its REASONS number, #345), number u16, target u8 (0xff for none, and on every round
+// not his own AIM-120; its high bit his round's datalink lost, #346, as the
+// server's slots stop at 127) — all little-endian, matching the server's
 // dart_record.
-export const DART_STRIDE = 28
+export const DART_STRIDE = 29
 
 // parseDarts decodes darts from the missile byte string. A length that is not a
 // whole number of records is a build/stride mismatch and yields no darts (show
@@ -59,13 +80,20 @@ export function parseDarts(missiles: Uint8Array): Dart[] {
     // The shooter byte carries the round's KIND in its high bit (#27): the
     // server's slots stop at 127 (slot_most), so the bit is free.
     const who = view.getUint8(base + 24)
+    const flags = view.getUint8(base + 25)
     list.push({
       position,
       velocity,
-      shooter: who & 0x7f,
+      shooter: flags & 2 ? -1 : who & 0x7f, // a stray is nobody's: the newcomer in its slot did not fire it
       radar: (who & 0x80) !== 0,
-      burning: (view.getUint8(base + 25) & 1) !== 0,
+      burning: (flags & 1) !== 0,
       number: view.getUint16(base + 26, true),
+      target: view.getUint8(base + 28) === 0xff ? -1 : view.getUint8(base + 28) & 0x7f,
+      seeker: (flags >> 2) & 3,
+      chaff: ((flags >> 2) & 3) !== 3 && (flags & 16) !== 0, // a loose seeker holds no cloud: there bit 4 is the reason's third bit
+      reason: ((flags >> 2) & 3) === 3 ? REASONS[(((flags >> 6) & 3) | (((flags >> 4) & 1) << 2)) - 1] ?? '' : '',
+      spent: (flags & 32) !== 0,
+      stale: view.getUint8(base + 28) !== 0xff && (view.getUint8(base + 28) & 0x80) !== 0,
     })
   }
   return list

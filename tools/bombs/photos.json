@@ -1,0 +1,201 @@
+{
+	"about": "Single photos of BLU-111 and BLU-110 rounds, read by measure.py: each entry one round, its outline traced column by column along the guides (outlines.json, from --trace), its axis fitted over `axis` where both edges show, its stations from the two `known` marks (the lugs, the cited spacing apart) counted from `nose`. With `focal` (pixels, from the EXIF's lens and the camera's sensor) and `principal` (the photo's centre), the perspective along the body comes from the round's turn, read off each ring mark's near half bulging toward the tail, and the scale across from the same lens, so the case's diameter is measured, not assumed; without it, from the cited diameter over the case's `parallel` stretch. A mark given as {\"ring\": guide} is a ring round the body (the nose face's rim, the fin's joint), followed along its guide and fitted as a half ellipse whose ends sit on the outline: its centre lies on the axis. An entry with `profile` false gives stations only. `skip` columns read no edge (lugs, the switch, hands); `skip_top` and `skip_bottom` one edge. `bands` reads the yellow bands' edges over its `span` of columns at each of its `insets`, pixels inside the top edge. `fins` reads the fin's planform from its edges (each followed and fitted as a line), with `opposite` the pair that lies either side of the axis. `traces` follows any other outline (the plug's head, the fin's aft end) for its stations and distances off the axis. A guide's `sense` (rise, fall) takes only steps brightening or darkening to its right, going along it. Pixels in the full-resolution photo, x right, y down. Files under references/ (fetch.py).",
+	"photos": {
+		"dvids2900903-hoisted": {
+			"file": "photos/dvids2900903_cart_mk122_bands_fin.jpg",
+			"view": "the upper round, hoisted on handling bars through its nose and tail (no plug), nose to the right, fins in an X, seen from its right (nose to the right, lugs up), ahead and a little above through a 50 mm lens on a Nikon D800 (EXIF): turned 15-16 deg at the photo's centre by its two rings",
+			"box": [1300, 2200, 4420, 2780],
+			"edges": {
+				"top": {
+					"guide": [[1820, 2390], [2210, 2347], [2250, 2340], [2350, 2332], [2900, 2315], [3450, 2328], [3850, 2355], [3980, 2378], [4345, 2452]],
+					"reach": 22
+				},
+				"bottom": {
+					"guide": [[1820, 2570], [2210, 2645], [2250, 2655], [2900, 2710], [3450, 2725], [3850, 2705], [3980, 2695], [4345, 2645]],
+					"reach": 22
+				}
+			},
+			"marks": {
+				"nose": {
+					"ring": {
+						"guide": [[4351, 2458], [4344, 2520], [4340, 2580], [4339, 2638]],
+						"reach": 6,
+						"sense": "rise"
+					}
+				},
+				"lug_forward": [3372, 2318],
+				"lug_aft": [2876, 2312],
+				"joint": {
+					"ring": {
+						"guide": [[2240, 2352], [2222, 2400], [2213, 2450], [2212, 2500], [2213, 2550], [2222, 2600], [2233, 2640]],
+						"reach": 6,
+						"sense": "fall"
+					}
+				}
+			},
+			"bands": {
+				"span": [3880, 4338],
+				"insets": [3, 5, 8, 12, 16, 20]
+			},
+			"known": [
+				"lug_forward",
+				"lug_aft"
+			],
+			"focal": 10242,
+			"principal": [3194.5, 2131.5],
+			"axis": [[2300, 3900]],
+			"parallel": [2880, 3160],
+			"fins": {
+				"fins": [
+					"far",
+					"near",
+					"lower"
+				],
+				"opposite": [
+					"far",
+					"lower"
+				],
+				"edges": {
+					"far_tip": {
+						"guide": [[1490, 2251], [1695, 2250]],
+						"reach": 5,
+						"sense": "rise"
+					},
+					"far_leading": {
+						"guide": [[1718, 2262], [1815, 2380]],
+						"reach": 6,
+						"sense": "rise"
+					},
+					"far_trailing": {
+						"guide": [[1477, 2262], [1466, 2325]],
+						"reach": 6,
+						"sense": "fall"
+					},
+					"near_tip": {
+						"guide": [[1340, 2334], [1570, 2349]],
+						"reach": 5,
+						"sense": "rise"
+					},
+					"near_leading": {
+						"guide": [[1595, 2357], [1760, 2437]],
+						"reach": 5
+					},
+					"near_trailing": {
+						"guide": [[1333, 2342], [1400, 2435]],
+						"reach": 6,
+						"sense": "fall"
+					},
+					"lower_tip": {
+						"guide": [[1370, 2706], [1595, 2706]],
+						"reach": 5
+					},
+					"lower_leading": {
+						"guide": [[1618, 2700], [1785, 2583]],
+						"reach": 6
+					},
+					"lower_trailing": {
+						"guide": [[1358, 2695], [1402, 2525]],
+						"reach": 6,
+						"sense": "rise"
+					},
+					"lower_root": {
+						"guide": [[1420, 2512], [1790, 2572]],
+						"reach": 4
+					}
+				}
+			},
+			"skip": [[2840, 2910], [3190, 3410]],
+			"skip_bottom": [[3840, 4100]],
+			"notes": "lug marks: each lug's base at the top of the outline, the middle of its foot fore and aft (aft lug 2853-2900, forward 3352-3395, each +-3 px); nose: the rim of the case's front face where the yellow band ends against the hoist's adapter; joint: the BSU-33's forward edge, the skirt over the case's aft end. focal: 204.84 px/mm on the D800's 35.9 mm sensor (EXIF) at its native 7360 px, the photo 6389 px wide being cropped from it (a resized photo would give 8891 px: the lugs and joint move under 0.3 in between the two). Fins: far (upper, beyond the body), near (upper, this side) and lower (this side): far and lower lie opposite. tail: the fin's cone's aft end, rounded, against the hoist's bar behind it. The bottom edge under the nose (stations 7-14) is lost against the jet's grey belly.",
+			"traces": {
+				"tail": {
+					"guide": [[1414, 2450], [1408, 2468], [1407, 2486], [1413, 2506]],
+					"reach": 5,
+					"sense": "fall"
+				}
+			}
+		},
+		"dvids2900903-cart": {
+			"file": "photos/dvids2900903_cart_mk122_bands_fin.jpg",
+			"view": "the lower round on its cart, MXU-735 in, nose to the right, seen from its right (nose to the right, lugs up), ahead and above through the same lens: turned 13-15 deg at the photo's centre by its two rings",
+			"box": [1800, 2950, 4400, 3520],
+			"edges": {
+				"top": {
+					"guide": [[1860, 3245], [2200, 3170], [2240, 3160], [2450, 3128], [2850, 3090], [3300, 3045], [3400, 3035], [3800, 3040], [4050, 3060], [4280, 3088]],
+					"reach": 24
+				},
+				"bottom": {
+					"guide": [[1860, 3442], [2200, 3458], [2460, 3476], [2461, 3476], [3680, 3385], [3800, 3367], [4050, 3312], [4285, 3255]],
+					"reach": 24
+				}
+			},
+			"marks": {
+				"nose": {
+					"ring": {
+						"guide": [[4286, 3082], [4280, 3110], [4278, 3150], [4281, 3200], [4290, 3240], [4302, 3268]],
+						"reach": 4
+					}
+				},
+				"lug_forward": [3346, 3040],
+				"lug_aft": [2873, 3080],
+				"joint": {
+					"ring": {
+						"guide": [[2258, 3160], [2250, 3205], [2247, 3260], [2249, 3300], [2255, 3340], [2265, 3380], [2280, 3430], [2290, 3458]],
+						"reach": 6,
+						"sense": "fall"
+					}
+				}
+			},
+			"bands": {
+				"span": [3860, 4278],
+				"insets": [3, 5, 8, 12, 16, 20]
+			},
+			"known": [
+				"lug_forward",
+				"lug_aft"
+			],
+			"axis": [[2260, 2460], [3700, 4260]],
+			"parallel": [3420, 3750],
+			"focal": 10242,
+			"principal": [3194.5, 2131.5],
+			"skip": [[2830, 2915], [3150, 3390]],
+			"skip_bottom": [[2462, 3690]],
+			"notes": "lug marks: each lug's base at the top of the outline, the middle of its foot (aft 2848-2898, forward 3322-3370, +-3 px); nose: the rim where the yellow band meets the plug's head; joint: the BSU-33's forward edge. The cart hides the bottom from 2470 to 3690, so the axis is fitted on the two stretches either side of it. Its radii are left out of the profile (profile false): with no bottom across the parallel stretch, they rest on an axis extrapolated over 1200 px. plug: the MXU-735's head, its silhouette against the tarmac above and the gravel below, from the band's rim over the dome to its tip on the axis and back; the guide lies on the silhouette, outside the handwriting on the head's face, which a guide inside it follows instead.",
+			"profile": false,
+			"traces": {
+				"plug": {
+					"guide": [[4295, 3083], [4317, 3097], [4335, 3115], [4345, 3133], [4349, 3153], [4347, 3180], [4338, 3207], [4323, 3230], [4300, 3247]],
+					"reach": 6,
+					"dome": true
+				}
+			}
+		},
+		"commons57819758": {
+			"bomb": "blu110",
+			"file": "photos/commons57819758_inert_mk83_stencil_left.jpg",
+			"view": "an inert Mk 83 Mod 4 case on a stand, no fin, nose to the left, seen from its left side (lugs up), level and square, close through a 24 mm lens on a Nikon D3S (EXIF), the photo cropped",
+			"box": [450, 950, 3350, 1650],
+			"edges": {
+				"top": {
+					"guide": [[565, 1236], [640, 1220], [720, 1195], [800, 1176], [880, 1159], [960, 1142], [1100, 1121], [1200, 1107], [1300, 1095], [1400, 1090], [1500, 1082], [1600, 1073], [1700, 1066], [1800, 1062], [1900, 1060], [2100, 1060], [2200, 1056], [2400, 1055], [2600, 1054], [2700, 1054], [2900, 1060], [3040, 1065]],
+					"reach": 26
+				},
+				"bottom": {
+					"guide": [[565, 1418], [620, 1425], [720, 1449], [820, 1463], [920, 1484], [1020, 1498], [1120, 1508], [1220, 1527], [1320, 1538], [1420, 1535], [1620, 1538], [1820, 1542], [2020, 1545], [2420, 1546], [2620, 1546], [2820, 1544], [3020, 1540], [3120, 1535], [3220, 1525], [3270, 1510]],
+					"reach": 30
+				}
+			},
+			"marks": {
+				"nose": [505, 1330],
+				"groove": [[3118, 1062], [3130, 1548]],
+				"aft": [3290, 1300]
+			},
+			"level": true,
+			"axis": [[600, 1280], [1520, 2580], [2900, 3040]],
+			"parallel": [2000, 2600],
+			"skip_top": [[3040, 3300]],
+			"skip_bottom": [[1280, 1520], [2580, 2900]],
+			"notes": "no lugs to pin it (the hoisting adapter covers them) and the nose face behind the loader's fingers: read square to the line of sight, its scale along taken from the cited diameter across, which the aft groove's slight bulge allows (its near half bulges about 50 px, mostly the 24 deg its sight line runs off the lens's axis at the photo's right). nose: the face's estimated middle between the fingers (x 505 +-10, so stations +-0.3 in); groove: the V-groove the fin's setscrews bear in, at the top and bottom of the outline; aft: the case's aft end."
+		}
+	}
+}

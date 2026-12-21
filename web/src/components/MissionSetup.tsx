@@ -17,6 +17,10 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
   cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   LazyBoundary,
   useFormat,
   useShellStorage,
@@ -40,7 +44,10 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@mochi/web/components/ui/select'
@@ -52,17 +59,16 @@ import {
   TooltipTrigger,
 } from '@mochi/web/components/ui/tooltip'
 import {
-  Check,
   ChevronRight,
   CircleDot,
   CloudRain,
-  Compass,
   Crosshair,
   History,
   Info,
   LogIn,
   MessageSquare,
   Moon,
+  MoreHorizontal,
   MapPin,
   Plane,
   PlaneLanding,
@@ -85,11 +91,13 @@ import {
 import { flight_catalog, flight_load } from '../game/flight'
 import {
   default_server,
-  lobby_enter,
+  lobby_hold,
+  lobby_say,
   lobby_watch,
   normalize_server,
+  pilot_known,
+  pilot_secret,
   pilot_token,
-  world_status,
   world_withdraw,
   world_say,
   type Join,
@@ -98,20 +106,23 @@ import {
 } from '../game/net'
 import * as countermeasures from '../game/countermeasures'
 import {
-  FUEL,
-  PRESETS,
   asymmetry,
-  chosen,
+  family,
+  FAMILIES,
+  FUEL,
   missiles_loaded,
   normalize,
+  ORDNANCE,
   outcome,
   outcomes,
+  PRESETS,
   weight,
   resolve,
   type Catalog,
 } from '../game/stores'
+import { available } from '../game/ground'
 import { useServers } from '../hooks/use-servers'
-import { type MissionConfig, type StationSlot, seedStart } from '../lib/config'
+import { type MissionConfig, type Start, type StationSlot, answered, fight_of, rearm, seedStart, start_of } from '../lib/config'
 import { useIdentityName } from '../lib/config-store'
 import { diagnose } from '../lib/graphics'
 import { LobbyFailure, Multiplayer } from './Multiplayer'
@@ -216,22 +227,14 @@ function Picker<T extends string>({
   value,
   onChange,
   options,
-  wrap,
 }: {
   value: T
   onChange: (value: T) => void
   options: Choice<T>[]
-  wrap?: boolean // a long choice runs onto a second line rather than being cut (#167: the airfield's full name)
 }) {
   return (
     <Select value={value} onValueChange={(v) => onChange(v as T)}>
-      <SelectTrigger
-        className={
-          wrap
-            ? 'min-h-[var(--control-height-md)] w-full text-start whitespace-normal data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-none *:data-[slot=select-value]:flex!'
-            : 'w-full'
-        }
-      >
+      <SelectTrigger className='w-full'>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -246,14 +249,12 @@ function Picker<T extends string>({
   )
 }
 
-// The free flight's Position (#167): the place it starts - in the air, at
-// Henderson Field on Midway, or aboard the carrier - then the starting point
-// there: a runway end, a catapult, parking, an approach, or anywhere on the
-// earth chosen on the map.
-type Place = 'air' | 'field' | 'ship'
+// The free flight's Position (#167): the place it starts - Midway Island or
+// aboard the carrier - then the starting point there: a runway end, a
+// catapult, parking, an approach, or in the air over Midway.
+type Place = 'field' | 'ship'
 const PLACE: Record<MissionConfig['start'], Place> = {
-  air: 'air',
-  runway: 'field', apron: 'field', final: 'field',
+  air: 'field', runway: 'field', apron: 'field', final: 'field',
   carrier: 'ship', deck: 'ship', groove: 'ship', case1: 'ship', case2: 'ship', case3: 'ship', landing: 'ship',
 }
 // point is the second select's value: the start, with the runway end or the
@@ -269,7 +270,7 @@ const Final = ({ end }: { end: string }) => <Trans>Final, runway {end}</Trans>
 const Catapult = ({ number }: { number: number }) => <Trans>Catapult {number}</Trans>
 
 function StartPosition({ config, onChange }: { config: MissionConfig; onChange: (config: MissionConfig) => void }) {
-  const place = PLACE[config.start] ?? 'air'
+  const place = PLACE[config.start] ?? 'field'
   const choose = (value: string) => {
     const [start, detail] = value.split(':') as [MissionConfig['start'], string | undefined]
     const seeded = seedStart(config, start)
@@ -277,15 +278,15 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
     if (start === 'carrier' && detail) seeded.cat = parseInt(detail, 10)
     onChange(seeded)
   }
-  const first: Record<Place, string> = { air: 'air', field: 'runway:06', ship: `carrier:${config.cat || 2}` } // where each place starts when it is picked
+  const first: Record<Place, string> = { field: 'runway:06', ship: `carrier:${config.cat || 2}` } // where each place starts when it is picked
   const points: Record<Place, Choice<string>[]> = {
-    air: [{ value: 'air', label: <Trans>Midway Island</Trans>, icon: Plane }],
     field: [
-      { value: 'runway:06', label: <Runway end='06' />, icon: PlaneTakeoff },
+      { value: 'runway:06', label: <Runway end='6' />, icon: PlaneTakeoff },
       { value: 'runway:24', label: <Runway end='24' />, icon: PlaneTakeoff },
       { value: 'apron', label: <Trans>Parking</Trans>, icon: SquareParking },
-      { value: 'final:06', label: <Final end='06' />, icon: PlaneLanding },
+      { value: 'final:06', label: <Final end='6' />, icon: PlaneLanding },
       { value: 'final:24', label: <Final end='24' />, icon: PlaneLanding },
+      { value: 'air', label: <Trans>In air</Trans>, icon: Plane },
     ],
     ship: [
       ...[1, 2, 3, 4].map((n) => ({ value: `carrier:${n}`, label: <Catapult number={n} />, icon: PlaneTakeoff })),
@@ -299,16 +300,14 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
   return (
     <div className='space-y-2 pt-1'>
       <div className='space-y-1'>
-        <Label className='text-muted-foreground text-xs font-medium uppercase'>
+        <Label className='text-muted-foreground text-xs font-medium'>
           <Trans context='flight start'>Position</Trans>
         </Label>
         <Picker
           value={place}
-          wrap
           onChange={(v) => choose(first[v])}
           options={[
-            { value: 'air', label: <Trans>In air</Trans>, icon: Plane },
-            { value: 'field', label: <Trans>USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY</Trans>, icon: MapPin },
+            { value: 'field', label: <Trans>Midway Island</Trans>, icon: MapPin },
             { value: 'ship', label: <Trans>USS Gerald R. Ford</Trans>, icon: Ship },
           ]}
         />
@@ -323,16 +322,6 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
             { value: 'ready', label: <Trans context='aircraft state'>Ready</Trans> },
             { value: 'cold', label: <Trans>Cold and dark</Trans> },
           ]}
-        />
-      )}
-
-      {config.start === 'case1' && (
-        <SwitchRow
-          id='demonstration'
-          tight
-          label={<Trans>Watch a bot fly it</Trans>}
-          checked={!!config.demonstration}
-          onChange={(v) => onChange({ ...config, demonstration: v })}
         />
       )}
     </div>
@@ -381,6 +370,14 @@ function rival(fight: {
   )
 }
 
+// The loadout presets the editor's ⋯ menu offers, in its order: each a fit
+// (PRESETS) and its fuel (FUEL), loaded with the fight's own dispenser split.
+const PRESET_MENU: { name: keyof typeof FUEL; title: ReactNode }[] = [
+  { name: 'gun', title: <Trans>Gun only</Trans> },
+  { name: 'fox2', title: 'Fox 2' },
+  { name: 'fox3', title: 'Fox 3' },
+]
+
 function Armament({
   stores,
   fuel,
@@ -400,8 +397,9 @@ function Armament({
   onChange: (stores: Record<string, StationSlot>) => void
   onFuel: (fuel: number) => void
   onChaff: (chaff: number) => void
-  onPreset: (stores: Record<string, StationSlot>, fuel: number, chaff: number | null) => void
+  onPreset: (stores: Record<string, StationSlot>, fuel: number, chaff: null) => void
 }) {
+  const { t } = useLingui()
   // Through the app's formatter, not the browser's: the flight log and the
   // server list already group their numbers on the account's locale, and this
   // was the last screen in air printing a raw one.
@@ -422,7 +420,6 @@ function Armament({
     }
   }, [book])
   const loadout = normalize(stores)
-  const preset = chosen(loadout, fuel, chaff)
   const positions: Record<number, ReactNode> = {
     1: <Trans>Left wingtip</Trans>,
     2: <Trans>Left wing</Trans>,
@@ -458,16 +455,32 @@ function Armament({
       case 'mixedb':
         return 'AIM-9M + AIM-120C'
       case 'twin0':
-        return <Trans>Empty pylon</Trans>
-      default:
+        return <Trans>Empty dual pylon</Trans>
+      default: {
+        const store = ORDNANCE[id]
+        if (store) {
+          const weight = `${formatNumber(store.pounds)} lb`
+          const guidance = store.guidance === 'gps' ? t({ message: 'GPS', context: 'bomb guidance' }) : ''
+          return (
+            <>
+              {store.name} {store.retard && <><Trans context='bomb tail'>high drag</Trans>{' '}</>}
+              <span className='text-muted-foreground text-[0.85em]'>
+                {guidance ? t({ message: `(${weight}, ${guidance})`, context: 'bomb label' }) : `(${weight})`}
+              </span>
+            </>
+          )
+        }
         return <Trans>None</Trans>
+      }
     }
   }
-  const presets: { name: 'gun' | 'fox2' | 'fox3'; title: ReactNode }[] = [
-    { name: 'gun', title: <Trans>Gun only</Trans> },
-    { name: 'fox2', title: 'Fox 2' },
-    { name: 'fox3', title: 'Fox 3' },
-  ]
+  // The heading of each kind of store a station offers, where it mixes kinds.
+  const headings: Record<string, ReactNode> = {
+    missiles: <Trans>Missiles</Trans>,
+    tanks: <Trans>Fuel tanks</Trans>,
+    bombs: <Trans>Bombs</Trans>,
+    other: <Trans>Other</Trans>,
+  }
   const w = book ? weight(loadout, book) : { hardware: 0, fuel: 0 }
   const gross = book
     ? Math.round(((book.empty + w.hardware + w.fuel) * 2.2046 + fuel) / 10) * 10
@@ -478,7 +491,29 @@ function Armament({
     : 0
   const CATAPULT = 6000
   return (
-    <div className='space-y-2.5'>
+    <div className='relative space-y-2.5'>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type='button'
+            variant='ghost'
+            size='sm'
+            className='absolute end-0 top-0 z-10'
+            icon={<MoreHorizontal className='size-4' />}
+            aria-label={t`More options`}
+          />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align='end'>
+          {PRESET_MENU.map((preset) => (
+            <DropdownMenuItem
+              key={preset.name}
+              onClick={() => onPreset(structuredClone(PRESETS[preset.name]), FUEL[preset.name], null)}
+            >
+              {preset.title}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
       <div className='mx-auto w-full max-w-[340px]'>
         {/* The preview is an enhancement, so a chunk that cannot be fetched
             leaves the dialog standing without it, exactly as a machine with no
@@ -492,43 +527,14 @@ function Armament({
       </div>
 
       {(() => {
-        // The presets stand in the station grid's middle column, each on a
-        // station row, where only the centreline's cell sat at the foot: a row
-        // of their own pushed the dialog past its height (#261).
-        const preset_cell = (entry: (typeof presets)[number]) => {
-          const active = preset === entry.name
-          return (
-            <div key={entry.name} className='space-y-1'>
-              {/* a station label's height, so the button sits level with that row's dropdown */}
-              <div className='h-4' aria-hidden />
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                aria-pressed={active}
-                className={cn(
-                  'h-7 w-full gap-1.5 text-xs font-semibold',
-                  active && 'bg-primary/10 text-primary'
-                )}
-                onClick={() =>
-                  onPreset(
-                    structuredClone(PRESETS[entry.name]),
-                    FUEL[entry.name],
-                    null // the fight's own split (#221)
-                  )
-                }
-              >
-                {active && <Check className='size-3.5' />}
-                {entry.title}
-              </Button>
-            </div>
-          )
-        }
         const cell = (station: number) => {
           const slot = loadout[String(station)]
-          const open = outcomes(station)
+          const open = outcomes(station, available())
           const current = outcome(station, slot)
           const usable = open.filter((o) => !o.hidden || o.id === current)
+          // the choices by kind, in FAMILIES' order, headed where the station mixes kinds
+          const kinds = FAMILIES.map((f) => ({ f, items: usable.filter((o) => family(o.id) === f) })).filter((k) => k.items.length > 0)
+          const headed = kinds.filter((k) => k.f !== '').length > 1
           const dead = usable.length <= 1
           // The dense pre-merge cell: a label line and the dropdown, no card
           // chrome — nine bordered cells pushed the dialog past its height and
@@ -553,19 +559,34 @@ function Armament({
                       })
                   }}
                 >
-                  <SelectTrigger size='sm' className='h-7 w-full px-2 text-xs'>
+                  <SelectTrigger size='sm' className='h-7 w-full gap-1 px-1.5 text-xs'>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {usable.map((o) => (
-                      <SelectItem
-                        key={o.id || 'none'}
-                        value={o.id || 'none'}
-                        className='text-xs'
-                      >
-                        {label(o.id)}
-                      </SelectItem>
-                    ))}
+                    {kinds.map((k, i) => {
+                      // a kind under its heading: set off by a rule, its
+                      // heading bold and its choices indented beneath it
+                      const under = headed && k.f !== ''
+                      return (
+                        <SelectGroup key={k.f || 'none'}>
+                          {under && i > 0 && <SelectSeparator />}
+                          {under && (
+                            <SelectLabel className='text-foreground text-xs font-semibold'>
+                              {headings[k.f]}
+                            </SelectLabel>
+                          )}
+                          {k.items.map((o) => (
+                            <SelectItem
+                              key={o.id || 'none'}
+                              value={o.id || 'none'}
+                              className={under ? 'ps-5 text-xs' : 'text-xs'}
+                            >
+                              {label(o.id)}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      )
+                    })}
                   </SelectContent>
                 </Select>
               )}
@@ -573,12 +594,11 @@ function Armament({
           )
         }
         return (
-          <div className='grid grid-cols-3 gap-2'>
+          // the wing columns wider than the centreline's: their choices' names are longer
+          <div className='grid grid-cols-[1fr_0.75fr_1fr] gap-2'>
             <div className='space-y-1.5'>{[9, 8, 7, 6].map(cell)}</div>
-            <div className='space-y-1.5'>
-              {presets.map(preset_cell)}
-              {[5].map(cell)}
-            </div>
+            {/* the centreline at the foot of the middle column, level with the fuselage stations */}
+            <div className='flex flex-col justify-end'>{[5].map(cell)}</div>
             <div className='space-y-1.5'>{[1, 2, 3, 4].map(cell)}</div>
           </div>
         )
@@ -666,144 +686,44 @@ function Armament({
   )
 }
 
-const REFERENCE_ROWS: {
-  id: string
-  label: ReactNode
-  cells: [string, string, string]
-}[] = [
-  {
-    id: 'vx-mil',
-    label: <Trans>Steepest climb (Vx, 100% thrust)</Trans>,
-    cells: ['186-318', '270-337', '284-343'],
-  },
-  {
-    id: 'vx-ab',
-    label: <Trans>Steepest climb (Vx, afterburner)</Trans>,
-    cells: ['Vertical', '229-219', '192-259'],
-  },
-  {
-    id: 'vy-mil',
-    label: <Trans>Best climb (Vy, 100% thrust)</Trans>,
-    cells: ['562-576', '445-387', '342-348'],
-  },
-  {
-    id: 'vy-ab',
-    label: <Trans>Best climb (Vy, afterburner)</Trans>,
-    cells: ['600-530', '463-475', '354-273'],
-  },
-  {
-    id: 'vyse',
-    label: <Trans>Single-engine best climb (Vyse, afterburner)</Trans>,
-    cells: ['359-433', '366-232', '178-199'],
-  },
-  {
-    id: 'glide',
-    label: <Trans>Best glide (engines out)</Trans>,
-    cells: ['223-263', '225-266', '229-274'],
-  },
-  {
-    id: 'corner',
-    label: <Trans>Corner speed (best instant turn)</Trans>,
-    cells: ['339-386', '337-392', '336-340'],
-  },
-  {
-    id: 'sustained',
-    label: <Trans>Best sustained turn speed</Trans>,
-    cells: ['373-470', '408-437', '326-328'],
-  },
-  {
-    id: 'tightest',
-    label: <Trans>Tightest sustained turn speed</Trans>,
-    cells: ['167-196', '173-197', '186-201'],
-  },
-  {
-    id: 'vs1',
-    label: <Trans>Stall, clean (Vs1)</Trans>,
-    cells: ['159-186', '159-187', '161-191'],
-  },
-  {
-    id: 'vs0',
-    label: <Trans>Stall, landing config (Vs0)</Trans>,
-    cells: ['110-126', '108-126', '—'],
-  },
-  {
-    id: 'vapp',
-    label: <Trans>Approach, on-speed (Vapp)</Trans>,
-    cells: ['126-148', '126-147', '—'],
-  },
-]
-
-function ReferenceDialog() {
+// Armed is the loadout editor for one start (#293): each start remembers the
+// loadout it was last armed with, so the editor first puts that start's in hand
+// (arm), keeping the one it held for the start it was armed for. The free
+// flight, dogfight and BVR starts each start on their preset. It arms only once
+// config/load has answered (settled): before that config is the cache or the
+// defaults, and an arm is an edit, which the load lays over the saved config,
+// kept loadouts and all.
+function Armed({
+  config,
+  settled,
+  onChange,
+  start,
+  fight,
+  catapult,
+}: {
+  config: MissionConfig
+  settled: boolean
+  onChange: (config: MissionConfig) => void
+  start: Start
+  fight: countermeasures.Programme
+  catapult: boolean
+}) {
+  useEffect(() => {
+    const next = rearm(config, settled, start)
+    if (next) onChange(next)
+  }, [config, settled, onChange, start])
   return (
-    <ResponsiveDialog>
-      <ResponsiveDialogTrigger asChild>
-        <Button
-          type='button'
-          variant='ghost'
-          size='sm'
-          className='text-muted-foreground hover:text-foreground h-7 gap-1.5 px-2 text-xs'
-        >
-          <Compass className='size-3.5' />
-          <Trans>Reference</Trans>
-        </Button>
-      </ResponsiveDialogTrigger>
-      <ResponsiveDialogContent
-        className='sm:max-w-2xl'
-        aria-describedby={undefined}
-      >
-        <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>
-            <Trans>F/A-18C reference</Trans>
-          </ResponsiveDialogTitle>
-        </ResponsiveDialogHeader>
-        <div className='overflow-x-auto'>
-          <table className='w-full text-sm'>
-            <thead>
-              <tr className='text-muted-foreground border-border border-b text-left'>
-                <th className='py-1.5 pr-3 font-medium'></th>
-                <th className='px-3 py-1.5 text-right font-medium'>
-                  <Trans>Sea level</Trans>
-                </th>
-                <th className='px-3 py-1.5 text-right font-medium'>
-                  <Trans>15,000 AMSL</Trans>
-                </th>
-                <th className='px-3 py-1.5 text-right font-medium'>
-                  <Trans>30,000 AMSL</Trans>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {REFERENCE_ROWS.map((row) => (
-                <tr
-                  key={row.id}
-                  className='border-border/40 border-b border-dashed last:border-0'
-                >
-                  <td className='py-1.5 pr-3 whitespace-nowrap'>{row.label}</td>
-                  {row.cells.map((cell, i) => (
-                    <td
-                      key={i}
-                      className='text-muted-foreground px-3 py-1.5 text-right whitespace-nowrap tabular-nums'
-                    >
-                      {cell === 'Vertical' ? <Trans>Vertical</Trans> : cell}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className='text-muted-foreground space-y-1 text-xs leading-relaxed'>
-          <p>
-            <Trans>
-              Speeds in KCAS, as a range from light (minimum fuel, no stores) to
-              heavy (maximum gross). Data derived experimentally in-game. Any
-              differences from the real aircraft reflect simulator flight model
-              errors.
-            </Trans>
-          </p>
-        </div>
-      </ResponsiveDialogContent>
-    </ResponsiveDialog>
+    <Armament
+      stores={config.stores}
+      fuel={Number(config.fuel) || FULL_FUEL}
+      chaff={config.chaff}
+      fight={fight}
+      catapult={catapult}
+      onChange={(stores) => onChange({ ...config, stores })}
+      onFuel={(fuel) => onChange({ ...config, fuel })}
+      onChaff={(chaff) => onChange({ ...config, chaff })}
+      onPreset={(stores, fuel, chaff) => onChange({ ...config, stores, fuel, chaff })}
+    />
   )
 }
 
@@ -1134,35 +1054,33 @@ function LobbyChat({ server, callsign }: { server: string; callsign: string }) {
     box?.scrollTo({ top: box.scrollHeight })
   }, [lounge])
 
-  const say = async () => {
-    const words = lineRef.current?.value.trim()
-    if (!words || flight.current) return
-    flight.current = true
-    setSending(true)
-    try {
-      await world_say(address, name, words)
-      // Cleared once the server has the line, so a send that failed leaves it
-      // to send again - unless the player has typed on meanwhile.
-      if (lineRef.current && lineRef.current.value.trim() === words)
-        lineRef.current.value = ''
+  // One line goes once, and the box is cleared only once the server has it,
+  // so a send that failed leaves it to send again (net.ts lobby_say).
+  const say = () =>
+    lobby_say(flight, {
+      read: () => lineRef.current?.value ?? '',
+      clear: () => {
+        if (lineRef.current) lineRef.current.value = ''
+      },
+      send: (words) => world_say(address, name, words),
+      sending: setSending,
       // Pinned once the line is actually in the room: saying something is
       // asking to be shown it, but a send that failed must not drag the reader
       // off what they had scrolled back to.
-      stuck.current = true
-      setFailure(null)
-      await watch.current?.refresh()
-    } catch (e) {
-      setUp(false)
-      setFailure(e)
-    } finally {
-      flight.current = false
-      setSending(false)
-    }
-  }
+      sent: async () => {
+        stuck.current = true
+        setFailure(null)
+        await watch.current?.refresh()
+      },
+      failed: (e) => {
+        setUp(false)
+        setFailure(e)
+      },
+    })
 
   return (
     <div className='flex h-full flex-col'>
-      <div className='text-muted-foreground mb-2 text-xs font-semibold tracking-wider uppercase'>
+      <div className='text-muted-foreground mb-2 text-xs font-semibold'>
         <Trans>Chat</Trans>
       </div>
       <div
@@ -1307,14 +1225,16 @@ function ServerFlow({
   const [private_, setPrivate] = useState(false)
   const [world, setWorld] = useState('')
   const lobby = normalize_server(here || default_server())
+  // The heading is the server's name from the page's one shared poll, as the
+  // match list and the chat read it: a failed poll keeps the name it had, and
+  // a later one fills it in.
   useEffect(() => {
     if (!entered) return
-    const abort = new AbortController()
     setWorld('')
-    world_status(lobby, abort.signal)
-      .then((s) => setWorld(s.name))
-      .catch(() => {})
-    return () => abort.abort()
+    const handle = lobby_watch(lobby, 'air', undefined, (view) => {
+      if (view.status) setWorld(view.status.name)
+    })
+    return () => handle.stop()
   }, [entered, lobby])
 
   // The token this server sees (#102): derived from the account's secret and
@@ -1322,7 +1242,7 @@ function ServerFlow({
   // out in an effect, not in render (SubtleCrypto answers asynchronously), and
   // only from the secret as loaded; until then no token rides the poll.
   const [token, setToken] = useState<{ key: string; value?: string } | null>(null)
-  const secret = settled ? String(config.pilot ?? '') : ''
+  const secret = pilot_secret(settled, config)
   const key = secret + '\n' + lobby
   useEffect(() => {
     if (!secret) return
@@ -1334,23 +1254,29 @@ function ServerFlow({
       live = false
     }
   }, [secret, lobby, key])
-  const pilot = secret && token?.key === key ? token.value : undefined
+  // A match is entered only once it is known (#568): undefined while the load,
+  // the secret entering mints or the digest is still out, null where none can
+  // be had (no SubtleCrypto, or no secret to work it from), else the token.
+  const pilot = pilot_known(settled, secret, held, token, key)
   const recents = String(config.servers ?? '')
     .split('\n')
     .filter(Boolean)
   const enter = (server: string) => {
     const chosen = server.trim() || default_server()
     // The secret is minted here, in the handler, never during render; and
-    // from the config as loaded, so an account's own secret and list stand.
-    if (settled) onChange(lobby_enter(config, chosen))
-    else setHeld(chosen)
+    // from the config as loaded, so an account's own secret and list stand:
+    // until it has, the entry is held (net.ts lobby_hold).
+    const entry = lobby_hold(settled, config, chosen)
+    if (entry.config) onChange(entry.config)
+    else setHeld(entry.held)
     setEntered(true)
     bar(chosen)
   }
   useEffect(() => {
-    if (!settled || !held) return
-    onChange(lobby_enter(config, held))
-    setHeld('')
+    const entry = lobby_hold(settled, config, held)
+    if (!entry.config) return
+    onChange(entry.config)
+    setHeld(entry.held)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once the load has answered, with the config it answered
   }, [settled, held])
   // A server joined once - a test instance, a friend's machine that has gone
@@ -1474,7 +1400,7 @@ function ServerFlow({
             <button
               type='button'
               onClick={() => setPrivate(!private_)}
-              className='text-muted-foreground hover:text-foreground mt-4 mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase transition-colors'
+              className='text-muted-foreground hover:text-foreground mt-4 mb-2 flex items-center gap-1.5 text-xs font-semibold transition-colors'
             >
               <ChevronRight
                 className={`size-4 transition-transform ${entry ? 'rotate-90' : ''}`}
@@ -1529,18 +1455,13 @@ function ServerFlow({
                no catapult in multiplayer (every spawn is airborne on the merge
                ring), so that warning is not passed. */
             loadout={(fight) => (
-              <Armament
-                stores={config.stores}
-                fuel={Number(config.fuel) || FULL_FUEL}
-                chaff={config.chaff}
+              <Armed
+                config={config}
+                settled={settled}
+                onChange={onChange}
+                start={fight_of(fight)}
                 fight={rival(fight)}
                 catapult={false}
-                onChange={(v) => set('stores', v)}
-                onFuel={(v) => set('fuel', v)}
-                onChaff={(v) => set('chaff', v)}
-                onPreset={(stores, fuel, chaff) =>
-                  onChange({ ...config, stores, fuel, chaff })
-                }
               />
             )}
             /* The recordings question rides the dialog every join and create
@@ -1553,7 +1474,8 @@ function ServerFlow({
               />
             }
             onFly={() => {
-              if (config.sharing === undefined) set('sharing', true)
+              const flown = answered(config)
+              if (flown !== config) onChange(flown)
             }}
             hideServer
             pilot={pilot}
@@ -1608,11 +1530,13 @@ function SharingSwitch({
 
 function MissionPanel({
   config,
+  settled,
   set,
   setCheat,
   onChange,
 }: {
   config: MissionConfig
+  settled: boolean // config/load has answered (Armed)
   set: <K extends keyof MissionConfig>(key: K, value: MissionConfig[K]) => void
   setCheat: (name: string, value: boolean) => void
   onChange: (config: MissionConfig) => void
@@ -1628,32 +1552,10 @@ function MissionPanel({
       <div className='space-y-4'>
         <section>
           <div className='space-y-3'>
-            <div className='space-y-1.5'>
-              <Label className='text-muted-foreground text-xs font-medium uppercase'>
-                <Trans>Task</Trans>
-              </Label>
-              <Segmented
-                value={config.task}
-                onChange={(v) => set('task', v)}
-                options={[
-                  {
-                    value: 'free',
-                    label: <Trans>Free flight</Trans>,
-                    icon: Plane,
-                  },
-                  {
-                    value: 'joust',
-                    label: <Trans>Joust against bot</Trans>,
-                    icon: Crosshair,
-                  },
-                ]}
-              />
-            </div>
-
             {config.task === 'joust' && (
-              <div className='space-y-2 pt-1'>
+              <div className='space-y-2'>
                 <div className='space-y-1'>
-                  <Label className='text-muted-foreground text-xs font-medium uppercase'>
+                  <Label className='text-muted-foreground text-xs font-medium'>
                     <Trans>Engagement</Trans>
                   </Label>
                   <Picker
@@ -1674,7 +1576,7 @@ function MissionPanel({
                   />
                 </div>
                 <div className='space-y-1'>
-                  <Label className='text-muted-foreground text-xs font-medium uppercase'>
+                  <Label className='text-muted-foreground text-xs font-medium'>
                     <Trans>Bandit</Trans>
                   </Label>
                   <Picker
@@ -1719,7 +1621,7 @@ function MissionPanel({
         <section>
           <div className='grid grid-cols-2 gap-2.5'>
             <div className='space-y-1'>
-              <Label className='text-muted-foreground text-xs font-medium uppercase'>
+              <Label className='text-muted-foreground text-xs font-medium'>
                 <Trans>Time of day</Trans>
               </Label>
               <Picker
@@ -1740,7 +1642,7 @@ function MissionPanel({
               />
             </div>
             <div className='space-y-1'>
-              <Label className='text-muted-foreground text-xs font-medium uppercase'>
+              <Label className='text-muted-foreground text-xs font-medium'>
                 <Trans>Clouds</Trans>
               </Label>
               <Picker
@@ -1779,7 +1681,7 @@ function MissionPanel({
         </section>
 
         <Collapsible open={cheatsOpen} onOpenChange={setCheatsOpen}>
-          <CollapsibleTrigger className='text-muted-foreground hover:text-foreground mt-4 mb-2 flex w-full items-center gap-1.5 text-xs font-medium tracking-wide uppercase'>
+          <CollapsibleTrigger className='text-muted-foreground hover:text-foreground mt-4 mb-2 flex w-full items-center gap-1.5 text-xs font-medium'>
             <ChevronRight
               className={`size-4 transition-transform ${cheatsOpen ? 'rotate-90' : ''}`}
             />
@@ -1830,18 +1732,13 @@ function MissionPanel({
       </div>
 
       <section>
-        <Armament
-          stores={config.stores}
-          fuel={Number(config.fuel) || FULL_FUEL}
-          chaff={config.chaff}
+        <Armed
+          config={config}
+          settled={settled}
+          onChange={onChange}
+          start={start_of(config)}
           fight={solo(config)}
           catapult={config.start === 'carrier'}
-          onChange={(v) => set('stores', v)}
-          onFuel={(v) => set('fuel', v)}
-          onChaff={(v) => set('chaff', v)}
-          onPreset={(stores, fuel, chaff) =>
-            onChange({ ...config, stores, fuel, chaff })
-          }
         />
       </section>
     </div>
@@ -1881,6 +1778,12 @@ export function MissionSetup({
   const [dialog, setDialog] = useState<string | null>(
     bookmarked(window.location.search) ? 'server' : null
   )
+  // A task's tile opens the create flight dialog on that task, saved as the
+  // player's task only when it changes.
+  const begin = (task: MissionConfig['task']) => {
+    if (config.task !== task) set('task', task)
+    setDialog('mission')
+  }
   const { t } = useLingui()
   const [verdict] = useState(() => diagnose())
   const [strained] = useShellStorage('air.performance', 0)
@@ -1941,14 +1844,18 @@ export function MissionSetup({
             </div>
           )}
 
-          {/* Every flight starts at Fly, through the create flight dialog: the
-              menu never launches one unseen. */}
+          {/* Every flight starts at its task's tile, through the create flight
+              dialog: the menu never launches one unseen. */}
           <div className='grid grid-cols-2 gap-3'>
             <Tile
               icon={Plane}
-              title={<Trans>Fly</Trans>}
-              onOpen={() => setDialog('mission')}
-              className='col-span-2'
+              title={<Trans>Free flight</Trans>}
+              onOpen={() => begin('free')}
+            />
+            <Tile
+              icon={Crosshair}
+              title={<Trans>Joust against bot</Trans>}
+              onOpen={() => begin('joust')}
             />
             <Tile
               icon={Users}
@@ -1971,8 +1878,6 @@ export function MissionSetup({
           </div>
 
           <div className='text-muted-foreground border-border flex items-center justify-center gap-2 border-t pt-4 text-xs'>
-            <ReferenceDialog />
-            <span>•</span>
             <CreditsDialog />
           </div>
         </div>
@@ -1981,7 +1886,13 @@ export function MissionSetup({
       <MenuDialog
         open={dialog === 'mission'}
         onClose={close}
-        title={<Trans>Create flight</Trans>}
+        title={
+          config.task === 'joust' ? (
+            <Trans>Joust against bot</Trans>
+          ) : (
+            <Trans>Free flight</Trans>
+          )
+        }
         wide
         steady
         footer={
@@ -1996,7 +1907,8 @@ export function MissionSetup({
                 // Flying with the switch shown answers it as shown: allowed
                 // unless turned off. Saved, so it shows on the first flight
                 // only.
-                if (config.sharing === undefined) set('sharing', true)
+                const flown = answered(config)
+                if (flown !== config) onChange(flown)
                 close()
                 onStart()
               }}
@@ -2009,6 +1921,7 @@ export function MissionSetup({
       >
         <MissionPanel
           config={config}
+          settled={settled}
           set={set}
           setCheat={setCheat}
           onChange={onChange}

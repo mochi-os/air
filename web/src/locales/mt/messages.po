@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Jekk jogħġbok iċċekkja l-konnessjoni tal-internet tiegħek u erġa' pprova."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(editjat)"
@@ -134,6 +139,10 @@ msgstr "{0} kien fuq {1}, li issa mhumiex marbuta."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} kien fuq {1}, li issa mhux marbut."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# assi} two {# assi} few {# assi} many {# assi} other {# assi}}"
@@ -176,6 +185,14 @@ msgstr "{key} biex tagħlaq"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} qered lil {victim}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "{victim} ġġarraf"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> biex tirtira"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> biex toqrob"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> biex tmejjel"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Kaxkar</0> jew <1>{orbit}</1> biex iddur"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} inqered mill-arma tiegħu stess"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "KEJBIL 1"
+msgid "1 wire"
+msgstr "kejbil 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% baxx"
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: gear, flaps sħaħ, ganċ, on-speed 8.1° AOA sa 6 NM, bearing finali {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12-il siegħa"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 nott: tella' l-imnieħer għal 8°"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "KEJBIL 2"
+msgid "2 wire"
+msgstr "kejbil 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "24 siegħa"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "KEJBIL 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "kejbil 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 mili: itla' fuq ir-rotta"
+msgid "¾ mile, call the ball"
+msgstr "¾ milja, ħabbar il-ballun"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Ftit mgħaġġel"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Ftit għoli"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Ftit baxx"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Ftit bil-mod"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Diġà għaddejja reġistrazzjoni."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Ħdejn in-numri, 600': mejjel 27-30°, ibda nieżel b'200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Postkombustjoni"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Arja-art"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Mudell tal-ajruplan <0>“F/A-18C Hornet”</0> minn <1>CreadorDeMu</1> (Sketchfab), liċenzjat taħt <2>CC BY 4.0</2>. Immodifikat: orjentat mill-ġdid u skalat mill-ġdid, tneħħiet id-data tat-tessituri mhux użata, it-tagħmir imdendel estern infired f'fajl separat, mesh waħda tal-għata ġiet riflessa bħal f'mera."
@@ -486,17 +496,17 @@ msgstr "Kull min hu llogjat"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Kull ma huwa abbonat għal din il-feed se jieqaf jirċeviha. Wara tista' tikkopja URL ġdid."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Avviċinament, kanal {button}, altimetru {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Qawwa tal-avviċinament (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Avviċinament, fil-veloċità t-tajba (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, it-throttle tal-lemin għal IDLE f'15% N2"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "asimmetrija"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Fuq il-baħar"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Fuq il-poppa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Fil-bidu"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 sekondi lura"
 msgid "Back to home"
 msgstr "Lura għall-paġna ewlenija"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Sejħa tal-ball: wieġeb, tir il-ball sal-inżul"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Għadu"
@@ -619,38 +635,22 @@ msgstr "Banner aġġornat"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "MILL-ĠENB"
+msgid "beam"
+msgstr "mill-ġenb"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "TAHT 250 — RKIEB U FLAPS"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "Taħt 250 nott: gear, flaps sħaħ, ganċ, inżel għal 600', naqqas sa on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "Taħt 250 nott: gear, flaps sħaħ; inżel għal 600', naqqas sa on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "Taħt 5000': żomm l-FPM inqas mill-altitudni"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "L-aħjar tlugħ (Vy, 100% spinta)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "L-aħjar tlugħ (Vy, postkombustjoni)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "L-aħjar żliq (bil-magni mitfija)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Veloċità tal-aħjar dawra sostnuta"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Blu"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "BLU {score}"
+msgid "Blue {score}"
+msgstr "Blu {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Rata tal-inżul abbord"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Pożizzjoni tal-għadu"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "BOLTER"
+msgid "Bolter"
+msgstr "Bolter"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Bolter: qawwa sħiħa, brejkijiet tal-arja ġewwa, ganċ 'l isfel, itla' għal 1200', dur downwind, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Bolter: qawwa sħiħa, brejkijiet tal-arja ġewwa, ganċ 'l isfel, itla' għal 600', dur downwind, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Bombi"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Bots"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "freni"
+msgid "Break left"
+msgstr "Dur xellug"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "DUR XELLUG"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "DUR LEMIN"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "DAWWAR META LEST"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Break: dawra livellata, throttle għall-minimu, brejkijiet tal-arja barra, iġbed 1 g kull 100 nott"
+msgid "Break right"
+msgstr "Dur lemin"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Notifiki tal-browser"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Buttuna {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Buttuna {i} (żomm)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Illokkja / illibera"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Server tal-kalendarju"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ĦABBAR IL-BALLUN"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "KOPERTURA"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "KOPERTURA MSAKKRA"
+msgid "Canopy locked"
+msgstr "Kopertura msakkra"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Każ I (jum)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: tir tul il-mogħdija tal-vapur, {heading}, 800', 350 nott"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Każ I, BRC {brc}, altimetru {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Każ II (temp)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: fuq il-final, {heading}, 1200', gear, flaps 'l isfel, on-speed 8.1° AOA, 140 nott"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Każ II, BRC {brc}, altimetru {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Każ III (lejl)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: stennija f'6000', 250 nott, bearing finali {heading}, ibda f'żero"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Inżul każ III, avviċinament CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Okkorrenza mibdula"
 msgid "Chase view"
 msgstr "Veduta tal-insegwiment"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Veduta tal-insegwiment:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "chat"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Imbrogli"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Kaxxa tal-għażla"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Qed nirrapporta, fjuwil {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Ċar"
 msgid "Clear search"
 msgstr "Naddaf it-tiftix"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "Dawra ta' tindif {side}, imbagħad parallel {heading} f'500', 300 nott sa 7 mili"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Tlugħ: heading tal-pista {heading}, 350 nott"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Għażliet tal-veduta tal-kabina"
 msgid "Cold and dark"
 msgstr "Mitfi għal kollox"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Tqabbid kiesaħ: swiċċ BATT fuq ON, imbagħad swiċċ APU fuq ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Iġbed il-barra tal-ġenb"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "ĦABTA"
+msgid "Collided"
+msgstr "Ħabta"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "ĦABTA MA' {callsign}"
+msgid "Collided with {callsign}"
+msgstr "Ħabta ma' {callsign}"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "ĦABTA MA' FDALIJIET"
+msgid "Collided with a wreck"
+msgstr "Ħabta ma' fdalijiet"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Palett tal-kmandi"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "QED NIBDA"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Nibdew: dieħel {heading}, 250 nott, 4000 FPM 'l isfel sal-pjattaforma ta' 5000'"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Qed nibda, {altimeter}, fjuwil {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Qed jikkonnettja…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "IL-KONNESSJONI FALLIET"
+msgid "Connection failed"
+msgstr "Il-konnessjoni falliet"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Ikkupjat fil-clipboard"
 msgid "Copy"
 msgstr "Ikkupja"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Veloċità tal-kantuniera (l-aħjar dawra istantanja)"
 
@@ -1273,6 +1242,14 @@ msgstr "Ir-reġistrazzjoni ma setgħetx tinħażen"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Il-messaġġ ma setax jintbagħat"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Ma setax jitniżżel l-ajruplan: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Ma setax jitniżżel it-trasportatur tal-ajruplani: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Issettja l-kors lejn il-lemin"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Iġġarraf"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "INQERED"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Oħloq"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Oħloq u tir"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Oħloq titjira"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Personalizzat"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "PERIKOLUŻ"
+msgid "Cut"
+msgstr "Perikoluż"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Mwiet"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "POŻIZZJONI TAL-GVERTA MAĦŻUNA"
+msgid "Deck position saved"
+msgstr "Pożizzjoni tal-gverta maħżuna"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Irrifjuta"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Naqqas il-firxa tar-radar"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Deżinjatur 'il fuq"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "MEQRUD"
+msgid "Destroyed"
+msgstr "Meqrud"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "MEQRUD MINN {callsign}"
+msgid "Destroyed by {callsign}"
+msgstr "Meqrud minn {callsign}"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Meqrud min-nar"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Meqrud mill-arma tiegħek stess"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Server tal-logħba differenti"
 msgid "Directory"
 msgstr "Direttorju"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "NIŻŻEL IR-RKIEB"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Dispenser"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "DISPENSER MITFI"
+msgid "Dispenser off"
+msgstr "Dispenser mitfi"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "It-tniżżil falla"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "MAR-RIĦ 600 PIED"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Downwind: livellat f'600', il-vapur 1NM mill-ġewnaħ"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "QED JITBIEGĦED"
+msgid "drag"
+msgstr "qed jitbiegħed"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Adattat għad-disleksja"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "KMIENI"
+msgid "early"
+msgstr "kmieni"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Eġezzjoni"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Qabeż 'il barra"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "QABEŻ 'IL BARRA"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "Email"
 msgid "Email code"
 msgstr "Kodiċi tal-email"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "TFIGĦ TA' EMERĠENZA"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Estensjoni ta' emerġenza tal-karrell tal-inżul"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Tfigħ ta' emerġenza"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "vojta"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Pilun doppju vojt"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Pilun vojt"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Jispiċċa qabel ma jibda"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "QED NATTAKKA"
+msgid "Engaged"
+msgstr "Qed nattakka"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Taqbida"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Mutur"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Magni fil-minimu: il-buttuna INS fuq {mode} għall-allinjament"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Kull minuta"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Kulħadd"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "KULĦADD"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Oħroġ mill-partita"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Oħroġ mill-missjoni"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Oħroġ mir-riproduzzjoni"
 
@@ -1859,6 +1822,14 @@ msgstr "Espandi kollox"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Espandi s-sidebar"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Ħin tal-avviċinament mistenni {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Rotta finali mistennija {bearing}, ħin tal-avviċinament mistenni {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "URL Estern"
 msgid "Extra large"
 msgstr "Kbir ħafna"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Referenza tal-F/A-18C"
 
@@ -2014,8 +1985,13 @@ msgstr "Ma rnexxiex jittella' l-attachment"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "SODISFAĊENTI"
+msgid "Fair"
+msgstr "Sodisfaċenti"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Mgħaġġel"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Rispons"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "IL-ĠLIEDA BDIET"
+msgid "Fight's on"
+msgstr "Il-ġlieda bdiet"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "IL-ĠLIEDA BDIET"
 msgid "Files"
 msgstr "Fajls"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "rotta finali {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, pista {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Final: heading tal-pista {heading}, qawwa għal żewġ ħomor, żewġ bojod fuq il-PAPI"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Lesti t-trasferiment tal-kont tiegħek"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Spiċċat"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "spara"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "MAGNA MITFIJA"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "OBLIKWU"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flaps"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "flares"
+msgid "flank"
+msgstr "oblikwu"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Titjira"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "IL-QALBA TAT-TITJIR FALLIET"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Suġġerimenti tat-titjir"
+msgid "Flight core failed"
+msgstr "Il-qalba tat-titjir falliet"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Ittajjar"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Ittajjar"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Erġa' tir"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Segwi l-labar 'l isfel: 1200' f'3NM, 800' f'2NM, 400' f'1NM"
+msgid "Fly down"
+msgstr "Inżel"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "lejn ix-xellug"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "lejn il-lemin"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Itla'"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "segwi l-labar"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Kontatur tal-framerate"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Titjira ħielsa"
@@ -2209,9 +2185,9 @@ msgstr "Sonda tal-fjuwil"
 msgid "Fuel tank"
 msgstr "Tank tal-fjuwil"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "afterburner sħiħ"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Tankijiet tal-fjuwil"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Logħba"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "Inżul"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "GEAR"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Ġenerali"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Glideslope attiv: ibda nieżel, 800' f'2NM, 400' f'1NM, 200' f'½NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Dur mill-ġdid: qawwa sħiħa, brejkijiet tal-arja ġewwa, ġwienaħ livellati, itla' fuq il-heading {heading} sa 600'"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Lura"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Mur fil-forum"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Kanuni biss"
 msgid "Guns only"
 msgstr "Kanuni biss"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Neħħi idek mill-istick; agħfas {key} biex issellem u titlaq"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "L-aċċelerazzjoni grafika tal-ħardwer hija mitfija — iċċekkja s-settings tal-brawżer jew id-drajvers grafiċi."
@@ -2323,6 +2288,18 @@ msgstr "Ras"
 msgid "Head tracking"
 msgstr "Traċċar tar-ras"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "It-traċċar tar-ras ġie kkanċellat"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "It-traċċar tar-ras falla"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "It-traċċar tar-ras falla: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Issettja r-rotta tal-pruwa lejn ix-xellug"
@@ -2338,6 +2315,16 @@ msgstr "Kodiċi hex"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Għoli"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Għoli"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "reżistenza għolja"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Paġna ewlenija"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "ganċ"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "GANĊ"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Bypass tal-ganċ"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Imqabbad mal-katapulta: tella' sa {power}, ċaqlaq il-kontrolli kollha"
+msgctxt "aspect"
+msgid "hot"
+msgstr "ġej lejna"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Sħun"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "ĠEJ LEJNA"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "Sors tal-altitudni tal-HUD"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "Simplifikazzjoni tal-HUD"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "Labar tal-HUD: żomm il-glideslope u l-linja ċentrali"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Importa"
 msgid "In air"
 msgstr "Fl-arja"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Qrib il-vapur"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Fil-groove"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Fin-nofs"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Fuq il-ħbula tal-waqfien"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Inklużi utenti anonimi"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Initial: fuq il-pista, {heading}, 800', 350 nott"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Żid il-firxa tar-radar"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Itfa' t-tankijiet"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "TFIGĦ: ROTI"
+msgid "Jettison: gear"
+msgstr "Tfigħ: roti"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Ingħaqad ma’ server"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "INGĦAQAD"
+msgid "joined"
+msgstr "ingħaqad"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Duell"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Duell — 1v1, min iwaqqa' l-ewwel jirbaħ"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Duell kontra l-bot"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Ċwievet"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "QTIL"
+msgid "Kill"
+msgstr "Qtil"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Kbir"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "TARD"
+msgid "late"
+msgstr "tard"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Tluq (katapulta)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "tlugħ / mira"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Ħalli s-server"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "xellug"
+msgstr "telaq"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Telaq"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "TELAQ"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Ittri, numri, lineetti u sottolinji biss"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Ittri, numri, spazji, sing u sing obliku biss"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "LIVELL F’1200, ROTI ’L ISFEL"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Ċar"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "dwal"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "DAWLIJIET"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Test tad-dwal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Allinjat ftit lejn ix-xellug"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Allinjat ftit lejn il-lemin"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Allinjat lejn ix-xellug"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Allinjat lejn il-lemin"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Allinjat ħafna lejn ix-xellug"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Allinjat ħafna lejn il-lemin"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Tella' d-differenzi"
 msgid "Load more"
 msgstr "Tella' aktar"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "QED JITGĦABBA"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Qed jitgħabba"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Qed jitgħabba {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Qed jitgħabba l-ajruplan"
 msgid "Loading content…"
 msgstr "Qed jitgħabba l-kontenut…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "IT-TAGĦBIJA FALLIET"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Qed jitgħabba l-oġġett"
@@ -2719,6 +2724,10 @@ msgstr "Qed jitgħabba l-oġġett"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Qed jitgħabbew id-dettalji tal-oġġett"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Qed jitgħabba l-kont tiegħek…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Ħares 'il fuq"
 msgid "Low"
 msgstr "Baxx"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Baxx"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Immaniġġja l-kategoriji"
 msgid "Manual"
 msgstr "Manwali"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "mappa"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Mappa"
@@ -2825,13 +2835,21 @@ msgstr "Mappa"
 msgid "Mark all as read"
 msgstr "Immarka kollox bħala maqru"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "Stenna fuq ir-radjali {radial}, {range}, {angels} elf"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, radjali {radial}, distanza {range}, {angels} elf, fjuwil {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Armar ewlieni"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "ARMAR EWLIENI SIGUR"
+msgid "Master arm safe"
+msgstr "Armar ewlieni sigur"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Medju"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Membri"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Mappa tal-Atoll ta' Midway — l-immaġni fiha data <0>Copernicus Sentin
 msgid "Midway Island"
 msgstr "Gżira ta' Midway"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "qawwa militari"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Tul minimu"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "MISSILA"
+msgid "Missile"
+msgstr "Missila"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Mudell ta' missila <0>“AIM-120C AMRAAM”</0> minn <1>Pippa</1> (Sketchfab), liċenzjat taħt <2>CC BY 4.0</2>. Modifikat: skalat mill-ġdid, orjentat mill-ġdid u ċċentrat għat-tqegħid."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Missili"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Aktar azzjonijiet"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Aktar għażliet"
 
@@ -3010,13 +3025,10 @@ msgstr "Qed jiġi mċaqlaq għal {0}"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Il-multiplayer jeħtieġ WebTransport, li dan il-browser għadu ma jappoġġjahx."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Qtil reċiproku"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "QTIL REĊIPROKU"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "ND"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Żball tan-network"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Qatt ma taqbeż (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Għad m'hemmx titjiriet"
 msgid "No games yet"
 msgstr "L-ebda logħob s'issa"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "L-ebda grad"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "L-ebda gruppi disponibbli"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Ma nstab l-ebda riżultat"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "L-EBDA TANK"
+msgid "No tanks"
+msgstr "L-ebda tank"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "L-EBDA MIRA"
+msgid "No target"
+msgstr "L-ebda mira"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "L-ebda views"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "L-EBDA ARMA FL-AJRU"
+msgid "No weapon in flight"
+msgstr "L-ebda arma fl-ajru"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "M'hemm l-ebda server tad-dinja."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "L-EBDA GRAD"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Numru"
 msgid "Ocean detail"
 msgstr "Dettall tal-oċean"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Barra mill-katapulta: neħħi idek mill-istick, ħalli l-jet jitla' 12° bl-imnieħer 'il fuq"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "offline"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "Fuq il-katapulta: niżżel il-virga tat-tluq biex tinqabad"
+msgctxt "needle"
+msgid "on"
+msgstr "fiċ-ċentru"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "Fuq il-pista: nofs flaps, tella' sa qawwa militari, brejkijiet maħlula"
+msgctxt "needle"
+msgid "On"
+msgstr "Fiċ-ċentru"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Oranġjo"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Oħra"
 
@@ -3387,6 +3402,11 @@ msgstr "Oħra"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "Aqbeż il-limitu G"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Inżul imwaqqaf fuq inizjattiva proprja"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "bdot"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "BDOT MEJJET"
+msgid "Pilot down"
+msgstr "Bdot mejjet"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Il-bdot inqatel"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Roża"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "inklinazzjoni"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "Pitch 'il fuq"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "PJATTAFORMA"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Pjattaforma: 2000 FPM, livellat f'1200'"
+msgid "Platform"
+msgstr "Pjattaforma"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Pożizzjoni"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Rata pożittiva: gear 'il fuq; flaps auto meta tgħaddi 250 nott"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Rata pożittiva: aqbad l-istick, gear 'il fuq, flaps auto"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Ippubblika r-rispons"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Posts u kummenti"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "AGĦFAS {key} BIEX TITLAQ"
+msgid "Press {key} to launch"
+msgstr "Agħfas {key} biex titlaq"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Notifika push"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ĦIN TAL-AVVIĊINAMENT"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "MAGNA LEMIN"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "ROTA LEMIN"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Linji tal-iskennjar tar-radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Modalità tar-radar (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar sieket"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radju"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Lest"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "ARMAT MILL-ĠDID"
+msgid "Rearmed"
+msgstr "Armat mill-ġdid"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Aħmar"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "AĦMAR {score}"
+msgid "Red {score}"
+msgstr "Aħmar {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Qed nirredirezzjona għal-login."
 msgid "Reduce interest"
 msgstr "Naqqas l-interess"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Referenza"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Aġġorna"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "LURA FIL-FORMAZZJONI"
+msgid "Rejoining"
+msgstr "Lura fil-formazzjoni"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Relattiv (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "Relattiv fi 24 siegħa, inkella assolut"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Itlaq l-arma"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "Tirriżenja l-logħba?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Ibdel id-daqs tal-barra tal-ġenb"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Irrevoka l-aċċess"
 msgid "Revoke RSS access?"
 msgstr "Tirrevoka l-aċċess RSS?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "lemin"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Magna tal-lemin fil-minimu: ENG CRANK L, it-throttle tax-xellug għal IDLE f'15% N2"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Ġewnaħ tal-lemin"
 msgid "Right wingtip"
 msgstr "Tarf tal-ġewnaħ tal-lemin"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "tmejjil"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Tmejjil"
@@ -3962,14 +3967,6 @@ msgstr "Tmejjil"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Roll lejn ix-xellug"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Illivella downwind: {heading}, 1NM ħdejn il-vapur"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Illivella downwind: {heading}, 800', 1 NM ħdejn il-pista"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "Feed RSS"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "QAWWA SĦIĦA"
+msgid "Run up engine"
+msgstr "Qawwa sħiħa"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "Is-Sibt"
 msgid "Save"
 msgstr "Issejvja"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Livell tal-baħar"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "irrapporta l-labar"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Qed ifittex..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "SIĠGU SIGUR"
+msgid "Seat safe"
+msgstr "Siġġu sigur"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Agħżel utent, grupp, jew regola oħra biex tagħti aċċess."
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Agħżel regola tal-aċċess"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Agħżel arma arja-art"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Is-server intefa"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "IS-SESSJONI NTEMMET"
+msgid "Session ended"
+msgstr "Is-sessjoni ntemmet"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Issettja oriġini u destinazzjoni"
 msgid "Settings"
 msgstr "Issettjar"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Niżel"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Niżel ftit"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Niżel ħafna"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Dellijiet"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Aqsam"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Vapur ħdejk: mejjel 27-30°, ibda nieżel b'200-300 FPM"
+msgid "Shot down"
+msgstr "Imwaqqa'"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Sikket it-ton tal-gear tal-inżul"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "GRUPP WIEĦED BRAA {bearing}/{range}, {altitude} ELF, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Grupp wieħed BRAA {bearing}/{range}, {altitude} elf, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Linja waħda biss ta' test"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "L-aħjar tlugħ b'magna waħda (Vyse, postkombustjoni)"
 
@@ -4294,6 +4310,11 @@ msgstr "L-aħjar tlugħ b'magna waħda (Vyse, postkombustjoni)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Griż tal-lavanja"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Bil-mod"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "Imnaqqas għal {rate}"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Żgħir"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Xi kontrolli marbuta mhumiex fuq din il-lieva: ara Settings, Joystick"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Wiesa'"
 msgid "SPD BK"
 msgstr "FRN.VL"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "fren tal-veloċità"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Fren tal-veloċità"
 msgid "Speed up time"
 msgstr "Għaġġel il-ħin"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Veloċitajiet f'KCAS, bħala firxa minn ħafif (minimu ta' fjuwil, mingħajr tagħbija esterna) sa tqil (piż gross massimu). Id-data nkisbet b'mod sperimentali fil-logħba. Kwalunkwe differenza mill-ajruplan reali tirrifletti żbalji fil-mudell tat-titjira tas-simulatur."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Veloċitajiet f'KCAS. Id-data nkisbet b'mod sperimentali fil-logħba. Kwalunkwe differenza mill-ajruplan reali tirrifletti żbalji fil-mudell tat-titjira tas-simulatur."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Mitmum"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Aqsam"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "IFTAĦ IL-ĠWIENAĦ"
+msgid "Spread wings"
+msgstr "Iftaħ il-ġwienaħ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stall, nadif (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Stall, konfigurazzjoni tal-inżul (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Naħa tal-lemin tal-vapur: żomm 800'; break wara l-pruwa"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Ibda"
 msgid "Start the discussion by adding the first comment."
 msgstr "Ibda d-diskussjoni billi żżid l-ewwel kumment."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "L-aktar tlugħ wieqaf (Vx, 100% spinta)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "L-aktar tlugħ wieqaf (Vx, postkombustjoni)"
 
@@ -4425,6 +4439,10 @@ msgstr "Il-Ħadd"
 msgid "Superhuman"
 msgstr "Sopruman"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "aqleb għal avviċinament, kanal {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "Aqleb għal vista 1-9"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Sistemi"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "MAPPA TATTIKA"
+msgid "Tactical map"
+msgstr "Mappa tattika"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Tlugħ u nżul"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "NARA L-GĦADU"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Kompitu"
+msgid "Tally"
+msgstr "Nara l-għadu"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Tim"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "TIM"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Ma setax jintbagħat. Il-fajls jistgħu jkunu kbar wisq, jew il-konnessj
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Kien kbir wisq biex jittella'. Neħħi jew ċekken fajls u erġa' pprova."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "Il-45: 325-375', dur fil-groove, {heading}, tir il-ball bil-qawwa"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "Id-90: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Il-kamera diġà qed tintuża"
@@ -4536,6 +4539,14 @@ msgstr "Il-kamera diġà qed tintuża"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "It-talba għall-kamera ma twiġbitx"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "It-tniżżil waqaf"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Il-mudell tat-titjira ma bediex: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Din il-magna tista' tkun bil-mod wisq għal titjira mingħajr skossi."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Dan għad iħassar il-logħba u ċ-chat tagħha b'mod permanenti. Din l-azzjoni ma tistax titħassar."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "aċċeleratur"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Aċċeleratur"
@@ -4622,13 +4629,9 @@ msgstr "Żid it-throttle"
 msgid "Thursday"
 msgstr "Il-Ħamis"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Veloċità tal-aktar dawra sostnuta stretta"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "ħin"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Wisq talbiet lis-server tad-dinja"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "L-aqwa"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Livell ta' fuq"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Inżul: throttle għall-minimu; ibbrejkja bl-arja b'10° imnieħer 'il fuq, niżżel l-imnieħer f'100 nott, ibbrejkja"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Qed jivvjaġġa"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "Ittrimja għad-dawl ambra ħdejn l-HUD (8.1° AOA), qawwa għall-għoli"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Tella'"
 msgid "Upload progress"
 msgstr "Il-progress tat-tlugħ"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "USA · Hawaii · Gżira ta' Midway · Henderson Field · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Uża ċ-ċavetta tal-aċċess tiegħek"
@@ -4896,9 +4884,29 @@ msgstr "Ivverifika"
 msgid "Verify email address"
 msgstr "Ivverifika l-indirizz tal-email"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Vertikali"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Mgħaġġel ħafna"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Għoli ħafna"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Baxx ħafna"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Bil-mod ħafna"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Ara u editja d-dettalji tal-oġġett"
 msgid "View controls"
 msgstr "Ara l-kontrolli"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "vedut"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Volumi"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "STENNIJA GĦALL-AVVERSARJU"
+msgid "Waiting for opponent"
+msgstr "Stennija għall-avversarju"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Segwi"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Ara bot itajjarha"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Segwit biss"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "WAQQAF L-INŻUL"
+msgid "Wave off"
+msgstr "Waqqaf l-inżul"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Wave-off: qawwa sħiħa, brejkijiet tal-arja ġewwa, ġwienaħ livellati, itla' għal 1200', {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Wave-off: qawwa sħiħa, brejkijiet tal-arja ġewwa, ġwienaħ livellati, itla', {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Inżul imwaqqaf b'ordni: il-gverta mhix ħielsa"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Bgħatna kodiċi ta' verifika lil <0>{0}</0>. Daħħal il-kodiċi hawn taħt biex tivverifika l-indirizz elettroniku tiegħek."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "arma"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Kappell tal-għażla tal-arma"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Veduta tal-arma"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Għażliet tal-veduta tal-arma"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "ĠWIENAĦ"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "ĠWIENAĦ IMSAKKRA"
+msgid "Wings locked"
+msgstr "Ġwienaħ imsakkra"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "JIRBAĦ"
+msgid "wins"
+msgstr "jirbaħ"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Server tad-dinja"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Is-server tad-dinja ma jistax jintlaħaq"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "dawran"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Iva"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "INT"
+msgid "You"
+msgstr "Int"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

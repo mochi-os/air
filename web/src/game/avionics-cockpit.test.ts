@@ -300,7 +300,7 @@ describe('what the mission computers take with them', () => {
     expect(s).toEqual([['fcs', 'cautions'], [], true])
   })
   it('tells the UFC which of its test\'s two periods it is in', () => {
-    const live = (since: number) => cockpit<number>(`const emcon=false, timer={ shown:"" }, ufc={ unit:"" }, hold={ modes:{} }, autopilot={ offered:()=>({}) }, autopilot_sense=()=>({}), couple_now=()=>null; ufc_test.at=sim_time-${since}; ${lift('ufc_live')} return ufc_live().test;`)
+    const live = (since: number) => cockpit<number>(`const emcon=false, timer={ shown:"" }, ufc={ unit:"" }, hold={ modes:{} }, autopilot={ offered:()=>({}) }, autopilot_sense=()=>({}), couple_now=()=>null, delivery={ current:()=>null, gunnery:()=>"" }, sms_delivery={}; ufc_test.at=sim_time-${since}; ${lift('ufc_live')} return ufc_live().test;`)
     expect([live(0), live(4.9), live(5), live(9.9), live(10), live(1e9)]).toEqual([1, 1, 2, 2, 0, 0])
   })
   it('takes the radar\'s silence in test into the radar itself', () => {

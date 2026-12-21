@@ -5703,6 +5703,16 @@ def ship_file(hulled):
 	return out
 
 
+def measured(name):
+	# The sizes each distant stage stands in below (stages), which claude/scripts/air/stagemeasure.py measures
+	# in the game into the shipped data file once the build is done: carried over, they are what the last
+	# model measured, so measure again after changing a model or a distant stage
+	path = HERE.parent.parent / "web/src/assets" / name
+	stages = json.loads(path.read_text()).get("stages") if path.exists() else None
+	if stages: print(f"{name}: the shipped stage sizes kept, {stages}; measure them again with claude/scripts/air/stagemeasure.py")
+	return {"stages": stages} if stages else {}
+
+
 def main():
 	global FACTS, LAYOUT
 	args = sys.argv[sys.argv.index("--") + 1 :]
@@ -5765,7 +5775,7 @@ def main():
 				raise RuntimeError(f"mesh {o.name} is not valid: the glTF exporter would change it")
 	bpy.ops.export_scene.gltf(filepath=out[0], export_format="GLB", export_yup=True, use_selection=False,
 		export_apply=False, export_animations=False, export_extras=False)
-	Path(out[1]).write_text(json.dumps(ship_file(hulled), indent="\t") + "\n")
+	Path(out[1]).write_text(json.dumps({**ship_file(hulled), **measured("ford.json")}, indent="\t") + "\n")
 	if len(out) > 2:
 		features = {"about": "The model's named points and curves, each on the node it rides on, at rest in the ship frame (build.py).",
 			"landmarks": {name: {"at": exported(p), "node": n} for name, (p, n) in sorted(MARKS.items())},

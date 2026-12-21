@@ -332,6 +332,33 @@ class BleedTest(unittest.TestCase):
 		np.testing.assert_allclose(out[:, 1:5, 0], 0.2)
 		np.testing.assert_allclose(out[:, 5:9, 0], 0.8)
 
+	def test_a_band_of_rows_at_a_time_gives_what_the_whole_atlas_at_once_does(self):
+		# finish.bands(): the bleed, the smoothing (lent texels among them, a
+		# size for the whole atlas and one per texel), the texel sizes and the
+		# 8-bit rows a few rows at a time, the same to the bit as in one band
+		# (each step between texels its own, so the atlas's usual step counts
+		# every pair of them)
+		rng = np.random.default_rng(3)
+		j = np.mgrid[0:37, 0:21][0].astype(float)
+		where = np.stack([np.cumsum(rng.uniform(0.008, 0.012, (37, 21)), 1), np.cumsum(rng.uniform(0.010, 0.014, (37, 21)), 0), 0.002 * np.cos(j / 4.0)], -1)
+		where[19:, :, 1] += 3.0
+		covered = rng.uniform(size=(37, 21)) > 0.15
+		covered[17:20] = False
+		lent = covered & (rng.uniform(size=(37, 21)) > 0.8)
+		shade, colour = rng.uniform(0.0, 1.0, (37, 21)), rng.uniform(0.0, 1.0, (37, 21, 3))
+		def every():
+			size = finish.texel_size(where, covered)
+			return (*finish.bleed(colour, covered, passes=6), size, finish.soften(shade, where, covered, size, sigma=1.5, reach=3),
+				finish.soften(shade, where, covered, 0.011, sigma=1.0, reach=2, lent=lent), finish.encoded(colour))
+		whole = every()
+		band = finish.BAND
+		try:
+			finish.BAND = 4
+			for a, b in zip(every(), whole):
+				np.testing.assert_array_equal(a, b)
+		finally:
+			finish.BAND = band
+
 
 class MarkingTest(unittest.TestCase):
 	# The markings drawn to MIL-STD-2161C's dimensions, at 10 pixels an inch
@@ -508,6 +535,25 @@ class WeatheringTest(unittest.TestCase):
 				self.assertTrue(np.allclose(t[inside], t[inside][0]))          # one tone inside
 				self.assertAlmostEqual(float(t[inside][0]), 1 + normal * step / 2)   # half the step
 				self.assertTrue(np.allclose(t[outside], 1 - normal * step / 2))     # the other half outside
+
+	def test_a_line_turns_alike_whatever_order_its_segments_come_in(self):
+		# a line whose turn its first segment decides: a door's outline with a
+		# seam running on from one corner (met three times, as where the nose
+		# doors' outlines meet) to a free end; the build and check.py hand its
+		# segments over in their own orders, each its own way round, and the
+		# tones must not hang on either
+		square = np.array([[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0]], float)
+		given = np.array([[square[i], square[(i + 1) % 4]] for i in range(4)] + [[[10, 10, 0], [16, 14, 0]], [[16, 14, 0], [18, 19, 0]]])
+		p = sheet(0.25, 20.0)
+		up = np.tile([0.0, 0.0, 1.0], (len(p), 1))
+		first = finish.tones(p, up, given, [5] * len(given), 0.012, 24.0)
+		self.assertGreater(float(np.ptp(first)), 1e-4)
+		rng = np.random.default_rng(3)
+		for _ in range(8):
+			segments = given[rng.permutation(len(given))]
+			flip = rng.random(len(segments)) < 0.5
+			segments[flip] = segments[flip][:, ::-1]
+			np.testing.assert_allclose(finish.tones(p, up, segments, [5] * len(given), 0.012, 24.0), first)
 
 	def test_a_line_and_its_mirror_image_draw_unrelated_steps(self):
 		# keys a fixed count apart (a line and its mirror image after every

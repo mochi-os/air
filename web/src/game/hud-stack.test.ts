@@ -110,7 +110,7 @@ describe('the score and trim rows', () => {
 describe('the per-frame draws', () => {
   const top = (name: string) => { const start = source.indexOf(`\nfunction ${name}(`); const end = source.slice(start + 1).search(/\n(?=\S)/); return start < 0 ? '' : source.slice(start, start + 1 + end) }
   it('make no vectors, copies, closures or serialised keys of their own', () => {
-    for (const name of ['update_papi', 'glass_rect', 'hud_field', 'hud_edge', 'hud_launch_zone', 'draw_hmd', 'known', 'pointer_draw', 'hints_watch', 'hints_runway']) {
+    for (const name of ['update_papi', 'glass_rect', 'screen_hull', 'glass_clip', 'hud_field', 'hud_edge', 'hud_launch_zone', 'draw_hmd', 'known', 'pointer_draw']) {
       const body = top(name)
       expect(body, name).not.toBe('')
       expect(body, name).not.toMatch(/new THREE\.|Object\.(entries|values)\(|JSON\.stringify\(|\.filter\(|\.map\(|=>|homeward\(/)
@@ -118,7 +118,7 @@ describe('the per-frame draws', () => {
     const hud = top('draw_hud')
     expect(hud.match(/new THREE\.Vector3\(/g)).toEqual(['new THREE.Vector3(']) // the developer's deck probe's alone
     expect(hud).not.toMatch(/const limit=|const heat_shown=\{|round_length\(ownship\.pos\.y\); const t=|muz\.clone\(\)|hud_field\(glass\)\)/)
-    expect(hud).toMatch(/const l=round_length\(ownship\.pos\.y\), muz=body_offset\(ownship,6\.0,0\.35,0\.0,_hud_muzzle\);/) // once, not on each of the funnel's eleven passes
+    expect(hud).toMatch(/const l=round_length\(ownship\.pos\.y\), muz=body_offset\(ownship,MUZZLE\.x,MUZZLE\.y,MUZZLE\.z,_hud_muzzle\);/) // the points file's muzzle, where the server's rounds leave; once, not on each of the funnel's eleven passes
   })
 
   // #201: the projections, the DDI's repeat of the HUD, the pitch ladder, the helmet's marks, the

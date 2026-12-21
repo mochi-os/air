@@ -8,7 +8,8 @@
 // KeyboardEvent.code identifiers nor the physical key display names are
 // translatable UI prose — so this lives under the game/ lint scope.
 
-// KEY_DEFAULTS maps each action to its default KeyboardEvent.code for display.
+// KEY_DEFAULTS maps each action to its default KeyboardEvent.code for display, or
+// to a single character: the key that types it, whichever that is on the layout.
 export const KEY_DEFAULTS: Record<string, string> = {
   'pitch.up': 'KeyS',
   'pitch.down': 'KeyW',
@@ -20,6 +21,8 @@ export const KEY_DEFAULTS: Record<string, string> = {
   'throttle.down': 'BracketLeft',
   fire: 'Space', // renamed from 'guns': the trigger serves the SELECTED weapon, not only the cannon.
   select: 'Tab', // the biggest left-edge key, and clear of X's Shift-chord neighbour (Shift+X secures an engine)
+  'select.ground': 'Shift+Tab', // the air-to-ground weapon, stepped as the stores page's weapon options select it (#22): a chord on weapon select
+  release: 'Shift+Space', // the stick's weapon release button (#22): a chord on the trigger, as the trigger never reads a held chord
   uncage: 'Delete', // one switch on the real jet: CIA <-> VISUAL for the AIM-120 (#27), the velocity vector cage in NAV, the 9M's seeker uncaged off the helmet's line of sight, and held or pressed in a helmet alignment (#103)
   acquire: 'Enter',
   launch: 'Enter',
@@ -52,6 +55,7 @@ export const KEY_DEFAULTS: Record<string, string> = {
   map: 'KeyM',
   chat: 'Backquote',
   shout: 'Shift+Backquote',
+  radio: '\\', // the radio menu's calls (#323): the key that types \ on the player's layout, wherever it is (engine.ts typed), never the # in a UK board's Backslash place
   menu: 'Escape',
   view: 'None',
   probe: 'KeyR',
@@ -74,15 +78,16 @@ export const KEY_DEFAULTS: Record<string, string> = {
   'option.cockpit': 'Shift+Digit1', // the HUD's reject switch
   'option.hud': 'Shift+Digit2', // the HUD's reject switch
   'option.displays': 'Shift+Digit3', // the display's next page
-  'option.weapon': 'Shift+Digit6', // the camera's place about the weapon
   'look.up': 'ArrowUp', // the head in the first-person views, the chase camera's orbit, and the map's pan
   'look.down': 'ArrowDown',
   'look.left': 'ArrowLeft',
   'look.right': 'ArrowRight',
   pause: 'Space', // a replay's pause: Space fires in flight, and a replay answers no key that works the jet
   'look.target': 'KeyY',
-  'zoom.in': 'Equal',
-  'zoom.out': 'Minus',
+  'zoom.in': 'Shift+Equal', // a chord on the range keys (#329): every view's zoom, as the mouse wheel
+  'zoom.out': 'Shift+Minus',
+  'range.up': 'Minus', // the radar's range scale, longer, in the cockpit and HUD views (#329); the focused page's in the display view, and the zoom elsewhere
+  'range.down': 'Equal',
   'time.faster': 'Home', // single player's time compression: Home doubles the rate, End halves it, and the view reset returns it to 1×
   'time.slower': 'End',
   'jettison.tanks': 'KeyJ',
@@ -97,13 +102,15 @@ export const KEY_DEFAULTS: Record<string, string> = {
   'sensor.aft': 'None',
   'sensor.left': 'None',
   'sensor.right': 'None',
-  'tdc.up': 'None', // the throttle designator controller (#32): for a stick or throttle with a hat to spare
-  'tdc.down': 'None',
-  'tdc.left': 'None',
-  'tdc.right': 'None',
-  'tdc.designate': 'None',
+  'tdc.up': 'Shift+ArrowUp', // the throttle designator controller (#32), on the look keys' chord (#324): the radar cursor in every view while an air-to-air master puts the attack format under the TDC
+  'tdc.down': 'Shift+ArrowDown',
+  'tdc.left': 'Shift+ArrowLeft',
+  'tdc.right': 'Shift+ArrowRight',
+  'tdc.designate': 'None', // Enter acquires
   'antenna.down': 'KeyT', // the throttle's antenna elevation wheel, a step each press
   'antenna.up': 'Shift+KeyT',
+  'radar.mode': 'Shift+KeyV', // the attack format's RWS/TWS, pushbutton 6, and out of ACM to search (#318, #330)
+  'radar.bars': 'KeyI', // the attack format's bars, pushbutton 13 (#318)
   jammer: 'KeyX', // XMIT on the key marked X (#31): arm the jammer; it radiates only while a threat paints us
   arm: 'KeyU', // the MASTER ARM switch, ARM <-> SAFE (NATOPS 2.17.1.2): for the views without the panel
   dispenser: 'Shift+KeyU', // the DISPENSER switch, ON <-> OFF
@@ -111,7 +118,8 @@ export const KEY_DEFAULTS: Record<string, string> = {
 }
 
 // pretty renders a KeyboardEvent.code as its physical key label (a glyph or the
-// key's own printed name); '—' for an unbound action.
+// key's own printed name), and a character binding as itself; '—' for an
+// unbound action.
 export function pretty(code: string): string {
   if (!code || code === 'None') return '—'
   // Chords are stored as "Shift+<code>" — prettify the code half and keep the

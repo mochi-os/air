@@ -42,7 +42,7 @@
 export const AGE = 1800 // s: how far back the wake is drawn: a real carrier's stays in sight for tens of kilometres
 export const STEP = 2 // s: how often where the ship has been is sampled
 export const POINTS = 73 // points of the path the stern swept that the shader reads
-export const CLOSE = 720 // s: as far back as its first 40 points close up toward the ship (see ago)
+const CLOSE = 720 // s: as far back as its first 40 points close up toward the ship (see ago)
 export const GROUP = 8 // stretches of the path to a group: the shader skips a group whose reach a point lies past
 export const GROUPS = (POINTS - 1) / GROUP
 export const HULL = 21 // the shader's waterline: up to 42 stations, two to a vec4
@@ -111,7 +111,7 @@ export interface Screws {
 // points close together near the ship, where the wake is busiest, apart as the
 // square of their number out to CLOSE, and the rest evenly apart, as far apart
 // as those, back to AGE.
-export function ago(i: number) {
+function ago(i: number) {
   const bend = 40
   return i <= bend
     ? CLOSE * (i / bend) ** 2
@@ -167,7 +167,7 @@ export const BOW = [0.2435, 10.53]
 // bow is the bow wave's height coefficient, 2.2 tan a / cos a for her
 // waterline's half entrance angle a (degrees), and the speed her draught
 // (metres) makes a Froude number of one, sqrt(g d), for the shader's u_bow
-export function bow(entrance: number, draught: number): number[] {
+function bow(entrance: number, draught: number): number[] {
   const a = (entrance * Math.PI) / 180
   return [(2.2 * Math.tan(a)) / Math.cos(a), Math.sqrt(9.81 * draught)]
 }

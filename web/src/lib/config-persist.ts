@@ -9,8 +9,8 @@
 // the seed on a fresh account, and persist it), a saved config -> APPLY,
 // nothing saved -> SEED the server from local. A load that failed is no
 // answer: it is asked again, and until one comes the account is unknown.
-import { migrate, normalize } from '../game/stores'
-import { DEFAULT_CONFIG, record, settle, succeed, type MissionConfig } from './config'
+import { FUEL, migrate, normalize } from '../game/stores'
+import { DEFAULT_CONFIG, FRESH, record, settle, succeed, type MissionConfig, type StationSlot } from './config'
 
 export type LoadOutcome = 'keep' | 'flush' | 'apply' | 'seed'
 
@@ -81,7 +81,7 @@ export function disclosed(pilot: unknown): boolean {
 // per-account config keeps every key ever written. Retiring a setting means
 // three things - delete the control, delete the reads, and add the key here so
 // the stored value stops travelling.
-export const RETIRED = ['missiles', 'sens', 'ddi'] as const // ddi: the 3 key's display, kept for the flight only since #236
+export const RETIRED = ['missiles', 'sens', 'ddi', 'vantage'] as const // ddi: the 3 key's display, kept for the flight only since #236; vantage: the weapon view's camera, one place since #315
 
 // stripRetired returns the saved config without any retired key. It copies
 // rather than mutating: the caller reads `missiles` to migrate the loadout, and
@@ -117,9 +117,21 @@ export function absorb(saved: Partial<MissionConfig>): MissionConfig {
   if (bandit) kept.bandit = bandit
   if (record(kept.keys)) kept.keys = settle(kept.keys)
   if (record(kept.sticks)) kept.sticks = succeed(kept.sticks)
-  const { chaff, ...rest } = kept
+  const { chaff, loadouts: saved_loadouts, armed: saved_armed, ...rest } = kept
   const own = typeof chaff === 'number' && Number.isFinite(chaff) ? { chaff } : {}
-  return { ...DEFAULT_CONFIG, ...rest, stores, ...own } as MissionConfig
+  // Each start's loadout (#293), normalized as the one in hand is; a start
+  // whose entry is not a loadout is left to its preset. A save from before
+  // #293 names no start: its loadout in hand is its task's (arm).
+  const loadouts: MissionConfig['loadouts'] = {}
+  for (const start of ['free', 'merge', 'bvr'] as const) {
+    const entry = record(saved_loadouts) ? (saved_loadouts as Record<string, unknown>)[start] : undefined
+    if (!record(entry) || !record(entry.stores)) continue
+    const fuel = typeof entry.fuel === 'number' && Number.isFinite(entry.fuel) && entry.fuel > 0 ? entry.fuel : FUEL[FRESH[start]]
+    const split = typeof entry.chaff === 'number' && Number.isFinite(entry.chaff) ? entry.chaff : null
+    loadouts[start] = { stores: normalize(entry.stores as Record<string, StationSlot>), fuel, chaff: split }
+  }
+  const armed = saved_armed === 'free' || saved_armed === 'merge' || saved_armed === 'bvr' ? saved_armed : undefined
+  return { ...DEFAULT_CONFIG, ...rest, stores, ...own, loadouts, armed } as MissionConfig
 }
 
 // The settings a new account takes from the browser it first signs in on: the
@@ -149,7 +161,7 @@ export const DEVICE: readonly (keyof MissionConfig)[] = [
 
 // The settings in the cache that are the account's own, named above: a visitor
 // no one signed in as is shown the cache without them.
-export const ACCOUNT: readonly (keyof MissionConfig)[] = [
+const ACCOUNT: readonly (keyof MissionConfig)[] = [
   'pilot',
   'callsign',
   'world',
@@ -159,7 +171,7 @@ export const ACCOUNT: readonly (keyof MissionConfig)[] = [
 
 // visitor is the config shown to a visitor no one signed in as: `config` with
 // every ACCOUNT setting at its default, and sharing unasked.
-export function visitor(config: MissionConfig): MissionConfig {
+function visitor(config: MissionConfig): MissionConfig {
   const out: Record<string, unknown> = { ...config }
   for (const key of ACCOUNT) {
     if (key in DEFAULT_CONFIG) out[key] = DEFAULT_CONFIG[key]
@@ -201,6 +213,9 @@ export function merged(
 // the saved config, since the in-memory config an early edit was made on may
 // be nothing but the defaults. The keys are also what every save sends: those
 // edited since the last save that succeeded.
+// HAND is the loadout in hand, the keys that belong to the start it is armed for.
+const HAND: readonly (keyof MissionConfig)[] = ['stores', 'fuel', 'chaff']
+
 export class PendingConfig {
   private value: MissionConfig
   private edits: Partial<MissionConfig> = {}
@@ -219,12 +234,25 @@ export class PendingConfig {
   // edit records a user change; current() reflects it immediately, before the
   // render that would otherwise sync it. The keys whose value changed are
   // kept as the partial a flush applies.
+  //
+  // The loadout in hand goes with the start it is armed for (#293): an edit of
+  // the stores, fuel or split sends the whole hand and `armed` beside it, so a
+  // save from a page armed for another start than the last one saved cannot
+  // leave its loadout filed, on the next load, under the other page's start -
+  // nor that page's stores under this start, beside a fuel edited alone.
   edit(next: MissionConfig): void {
+    let held = false
     for (const key of Object.keys(next) as (keyof MissionConfig)[]) {
       if (next[key] !== this.value[key]) {
         ;(this.edits as Record<string, unknown>)[key] = next[key]
         this.stamps[key] = ++this.clock
+        held ||= HAND.includes(key)
       }
+    }
+    if (held && next.armed !== undefined) {
+      const hand = { stores: next.stores, fuel: next.fuel, chaff: next.chaff ?? null, armed: next.armed } // a preset's split as null, which a save carries where it drops an undefined key
+      Object.assign(this.edits, hand)
+      for (const key of Object.keys(hand)) this.stamps[key] = ++this.clock
     }
     this.dirty = true
     this.value = next
@@ -342,7 +370,7 @@ export function answered(raw: unknown): Taken {
 }
 
 // page_session is a page's name for its saves: 96 random bits as hex.
-export function page_session(): string {
+function page_session(): string {
   const bytes = new Uint8Array(12)
   crypto.getRandomValues(bytes)
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')

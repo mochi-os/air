@@ -711,6 +711,16 @@ def bakes(parts, size):
 	return {"shade": shade, "normal": normal, "albedo": albedo, "where": where, "part": part}
 
 
+def measured(name):
+	# The sizes each distant stage stands in below (stages), which claude/scripts/air/stagemeasure.py measures
+	# in the game into the shipped data file once the build is done: carried over, they are what the last
+	# model measured, so measure again after changing a model or a distant stage
+	path = HERE.parent.parent / "web/src/assets" / name
+	stages = json.loads(path.read_text()).get("stages") if path.exists() else None
+	if stages: print(f"{name}: the shipped stage sizes kept, {stages}; measure them again with claude/scripts/air/stagemeasure.py")
+	return {"stages": stages} if stages else {}
+
+
 def main():
 	folder, keep = option("--cache"), option("--bakes")
 	out = [a for a in ARGS[1:] if not a.startswith("--")]
@@ -741,7 +751,7 @@ def main():
 		"lugs": [exported(point(s, RADIUS)) for s in sorted(LAYOUT["lugs"])],
 	}
 	document = {"frame": {"origin": {"station": CG, "about": "on the axis at the centre of gravity; stations are inches aft of the nose's tip"}},
-		"joints": dict(sorted(JOINTS.items())), "points": points}
+		"joints": dict(sorted(JOINTS.items())), "points": points, **measured(f"{MISSILE}.json")}
 	Path(out[1]).write_text(json.dumps(document, indent="\t") + "\n")
 
 

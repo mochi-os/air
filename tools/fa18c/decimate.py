@@ -17,7 +17,7 @@ from mathutils.bvhtree import BVHTree
 
 BUDGET = {'airframe': 4200, 'up': 300, 'down': 700, 'burner': 80, 'far': 400, 'pylon_5': 90, 'aim9m': 120, 'aim120c': 150}
 # a store part's budget by its kind, where BUDGET does not name it: a few dozen triangles keep a
-# launcher's or a pylon's outline at the 80 px the medium stage starts at
+# launcher's or a pylon's outline at 80 px, the largest size the medium stage was built to be drawn at
 KINDS = {'pylon_': 60, 'rack_': 50, 'launcher_': 40, 'rail_': 40, 'tank_': 100, 'ejector_': 24}
 
 
@@ -37,7 +37,7 @@ WELD = 0.0005    # model units (metres): soup corners closer than this are one v
 # into shards; remeshed as they are, the open skin (the ducts, the nozzles) thickens into two walls a grid apart,
 # which the collapse pushes through each other, holes from outside. The remeshed solid is snapped onto the faces
 # it stands for, so it is drawn where the skin is, not up to a voxel outside it. 8 cm is under half a pixel at the
-# 80 px the medium stage starts at; the far silhouette's 20 cm a fortieth of its 8.
+# 80 px the medium stage was built to be drawn at; the far silhouette's 20 cm a fortieth of its 8.
 SHELLS = {'airframe': ('hull', 0.08), 'far': ('outline', 0.2)}
 SNAP = 0.1       # metres: how far a remeshed solid's vertex moves to meet the faces, more than a grid's diagonal
 # Parts collapsed symmetrically about the centreline (Blender's y, the glTF's z): unforced, the collapse
@@ -46,7 +46,7 @@ SYMMETRIC = ('airframe', 'up', 'down', 'burner', 'far')
 PLANAR = 1.0     # degrees: faces this near coplanar are merged before the collapse
 SMOOTH = 40.0    # degrees: edges sharper than this stay hard
 SMALL = 0.01     # a loose piece whose extent is under this share of the whole file's largest extent is dropped: at
-                 # the largest size a stage is drawn (80 px for a 17 m jet, 0.21 m a pixel) it is under a pixel, and
+                 # the largest size a stage was built to be drawn at (80 px for a 17 m jet, 0.21 m a pixel) it is under a pixel, and
                  # every piece costs the collapse triangles it cannot merge away
 PASSES = 6       # collapses tried while a part is over its budget and each still takes off a hundredth
 

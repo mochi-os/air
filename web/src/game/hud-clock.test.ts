@@ -106,10 +106,10 @@ describe('the HUD timer', () => {
     expect(p.timer).toEqual({ shown: '', et: { seconds: 0, since: null }, cd: { seconds: 360, since: null } })
   })
 
-  it('puts the Case III push time on the CD timer, running, where the push clock was', () => {
-    expect(source).toMatch(/marshal=\{ push:sim_time\+MARSHAL_PUSH,[^\n]*\n\t\ttimer\.cd\.seconds=MARSHAL_PUSH; timer_run\("cd",true\); timer\.shown="cd";/)
+  it('puts the push time Marshal gives on the CD timer, running, where the push clock was', () => {
+    expect(source).toMatch(/\n\tmarshal\.push=sim_time\+lead;\n\ttimer\.cd\.seconds=Math\.round\(lead\); timer_run\("cd",true\); timer\.shown="cd";/)
     expect(source).toMatch(/\n\tufc\.func="";[^\n]*\n\ttimer_reset\(\);/)
-    expect(source).toMatch(/hints_watch\(\); picture_watch\(\); timer_update\(\);/)
+    expect(source).toMatch(/marshal_watch\(\); picture_watch\(\); timer_update\(\);/)
   })
 })
 
@@ -119,17 +119,27 @@ describe('the HUD timer', () => {
 describe('the lower-right data block', () => {
   const data = /\n\t\/\/ ---- data blocks: TCN slant range[\s\S]*?(?=\n\t\{ \/\/ The selected weapon and its count)/.exec(source)?.[0] ?? ''
   const block = (tacan = '{}', emcon = false, wheels: { steering: number; grounded: boolean; atc: boolean; time?: number; computer?: boolean } = { steering: -1, grounded: false, atc: false }) => new Function('navigate', `const fed=()=>true, hold={ engaged:false, modes:{ attitude:false, select:false, barometric:false, radar:false, coupled:false }, source:"track", caution:-Infinity, flash:-Infinity }, link={ selected:false, five:null, six:null }, autopilot={ cue:()=>false, cautions:()=>[], advisories:()=>[] }, hud_link=()=>"", hud_coupled=()=>""; let coupled=""; const text=[], nav={ steer:'tcn', designation:null, course:null }; const hctx={ font:'', fillStyle:'', textAlign:'', fillText(t){ text.push(t); } };
-      const atc_on=${wheels.atc}, atc_flash=-Infinity, sim_time=${wheels.time ?? 100}, glance=${wheels.time ?? 100}, mc=()=>({ one:${wheels.computer ?? true}, two:true }), lx=700, cy=400, ppdv=20, GR='g', AM='a', carrier_ols=true, master='nav', rej=0, limited=false, steering=${wheels.steering};
+      const hud_bombing=()=>null, surfaced=()=>false, atc_on=${wheels.atc}, atc_flash=-Infinity, lever_wait=false, sim_time=${wheels.time ?? 100}, glance=${wheels.time ?? 100}, mc=()=>({ one:${wheels.computer ?? true}, two:true }), lx=700, cy=400, ppdv=20, GR='g', AM='a', carrier_ols=true, master='nav', rej=0, limited=false, steering=${wheels.steering};
       const CARRIER={ x:0, z:-18520 }, ownship={ pos:{ x:0, y:0, z:0 }, grounded:${wheels.grounded} }, SHIP={ ident:'NIM', tacan:{ channel:74, band:'X' } }, wrap_axis=(v)=>v;
       const radios={ tacan:{ on:true, channel:74, band:'X', mode:'tr', air:false, ...${tacan} } }, emcon=${emcon};
       ${/\nfunction tacan\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''} ${/\nfunction hud_steer\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''}
-      const marshal={ push:400, commenced:false }, clock_text=(s)=>String(s);
+      const marshal={ push:400, commenced:false };
       ${data}
       return text;`)(navigate) as string[]
   it('reads the TACAN block as slant range and ident, and draws no push clock', () => {
     expect(data).not.toBe('')
     expect(block()).toEqual(['10.0 NIM'])
-    expect(data).toMatch(/const steer=hud_steer\(\);\n\t\tif\(steer&&steer\.range!=null\)/) // the steering the HSI has selected: here the TACAN's fix
+    expect(data).toMatch(/const steer=hud_steer\(\);[^\n]*\n\t\tif\(steer&&steer\.range!=null&&/) // the steering the HSI has selected: here the TACAN's fix
+  })
+
+  // At the altitude box's left edge the pitch ladder's figures ran into the
+  // range whenever the velocity vector drifted right: the range and the cues
+  // stacked over it stand a quarter of the box further right, still in line.
+  it('stands right of the altitude box, clear of the ladder, with the cues over it in line', () => {
+    expect(data).toMatch(/\n\tconst column=lx\+24;/)
+    expect(data).toMatch(/\(steer\.label\?" "\+steer\.label:""\),column,cy\+7\.2\*ppdv\)/)
+    expect(data.match(/,column,cy\+7\.2\*ppdv-(17|34|51)-raised\)/g)).toHaveLength(4) // ATC, NWS, the link's cue and the coupled cue
+    expect(data).not.toMatch(/[,(]lx[,+-]/)
   })
 
   // NWS and NWS HI share ATC's place above the distance display while nosewheel

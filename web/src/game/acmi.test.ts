@@ -21,6 +21,7 @@ import {
   type Heard,
 } from './acmi'
 import { EARTH, HOME, between, point } from './earth'
+import { glide, HOOK } from './ship'
 
 // engine.ts cannot be imported (WebGL at module scope): the recorder's engine
 // half is read from its source, and lift cuts one top-level function out of it.
@@ -1424,11 +1425,12 @@ describe('stamp', () => {
   })
 
   it("records a single-player BVR joust's drawn start, and no other fight's", () => {
-    expect(stamp({ ...fight, opening: '9000|5000|250|30|120000' }).match.opening).toBe('9000|5000|250|30|120000')
-    expect(stamp({ ...fight, multiplayer: true, mode: 'joust', opening: '9000|5000|250|30|120000' }).match.opening).toBe('')
-    expect(stamp({ ...fight, mode: 'free', opening: '9000|5000|250|30|120000' }).match.opening).toBe('')
+    const opening = '9000|5000|250|270|30|-12|120000|45'
+    expect(stamp({ ...fight, opening }).match.opening).toBe(opening)
+    expect(stamp({ ...fight, multiplayer: true, mode: 'joust', opening }).match.opening).toBe('')
+    expect(stamp({ ...fight, mode: 'free', opening }).match.opening).toBe('')
     expect(stamp(fight).match.opening).toBe('') // a merge, or a BVR joust flown before the draw: acmi() drops it
-    expect(source).toMatch(/opening:\(cfg\.duel==="bvr"&&joust_start\)\?\[joust_start\.altitude\[0\],joust_start\.altitude\[1\],joust_start\.speed,joust_start\.flank\/D2R,joust_start\.apart\]/)
+    expect(source).toMatch(/opening:\(cfg\.duel==="bvr"&&joust_start\)\?\[joust_start\.altitude\[0\],joust_start\.altitude\[1\],joust_start\.speed\[0\],joust_start\.speed\[1\],joust_start\.flank\[0\]\/D2R,joust_start\.flank\[1\]\/D2R,joust_start\.apart,\(joust_start\.bearing\|\|0\)\/D2R\]/) // each end's own speed and flank (#319), the line's bearing last (#295)
   })
 
   it('names a multiplayer match by the mode the SERVER says it is', () => {
@@ -1635,17 +1637,6 @@ describe('what a replay draws is recorded', () => {
     expect(text.map((line) => /,Eject=(\d)/.exec(line)?.[1] ?? null)).toEqual(
       ['1', null, '0', null, '1']
     )
-  })
-
-  it('writes the coaching as it changes, and its clearing', () => {
-    const text = lines([
-      { coach: ['Gear down', 'Hook down'] },
-      { coach: ['Gear down', 'Hook down'] },
-      { coach: [] },
-    ])
-    expect(text[0]).toContain(',Coach=Gear down;Hook down')
-    expect(text[1]).not.toContain('Coach=')
-    expect(text[2]).toMatch(/,Coach=(,|$)/)
   })
 })
 
@@ -2024,54 +2015,82 @@ describe('a store fire is recorded', () => {
 
   it('writes the burning rounds when they change, and clears them', () => {
     const text = acmi(
-      [at(0, ''), at(0.1, 'tip9'), at(0.2, 'tip9'), at(0.3, '')],
+      [at(0, ''), at(0.1, '9m9'), at(0.2, '9m9'), at(0.3, '')],
       new Date(0),
       't'
     )
     const lines = text.split('\n').filter((l) => l.includes('Cooking='))
     expect(lines).toHaveLength(3)
-    expect(lines[1]).toContain('Cooking=tip9')
+    expect(lines[1]).toContain('Cooking=9m9')
     expect(lines[2]).toMatch(/Cooking=(,|$)/)
   })
 
   it('carries a remote jet\'s burning rounds', () => {
-    expect(channels({ cooking: ['9m2', '120c4'] }).cooking).toBe('9m2+120c4')
+    expect(channels({ cooking: ['9m2a', '120c4'] }).cooking).toBe('9m2a+120c4')
     expect(channels({}).cooking).toBe('')
   })
 })
 
 // A match's own AIM-120s fly on the server, and the client knows them only by
 // their darts: the recording carries each under its launch number, so a
-// replay's weapon view can ride it, with no seeker state the client never had.
+// replay's weapon view can ride it, with the seeker state and the target the
+// server sends of his own rounds (#298).
 describe("a match's own AIM-120s", () => {
-  const recorded = (darts: Record<string, unknown>[], late = 0) =>
+  const recorded = (darts: Record<string, unknown>[], late = 0, slots: number[] = []) =>
     new Function(
       'darts',
       'late',
+      'slots',
       `const list=[], net={ slot:3, darts, dartsAt:performance.now()-late }, theatre={ inward:null };
-       const earth_point=(r,p)=>p, earth_vector=(r,v)=>v, degrees=(r)=>r*180/Math.PI, DART_OBJECT=1048576;
+       const earth_point=(r,p)=>p, earth_vector=(r,v)=>v, DART_OBJECT=1048576;   // no degrees: the engine has none at module scope (#283)
+       const remotes=new Map(slots.map((slot)=>[slot,{}]));
+       ${lift('DART_SEEKERS')}
        ${lift('darts_record')}
        darts_record(list,1); return list;`
-    )(darts, late) as Recorded[]
+    )(darts, late, slots) as Recorded[]
   const dart = (number: number, shooter: number, radar = true) => ({ position: [1000, 3000, 0], velocity: [300, 0, 0], shooter, radar, burning: true, number })
   it('are written from their darts, his alone and radar rounds alone, each under its number', () => {
     const list = recorded([dart(7, 3), dart(8, 5), dart(9, 3, false)])
     expect(list.map((o) => o.id)).toEqual([1048576 + 7])
     expect(list[0]).toMatchObject({ kind: 'Weapon+Missile', name: 'AIM-120C', yaw: 90, pitch: 0, round: { shooter: 1, motor: true } })
-    expect(list[0].round?.seeker).toBeUndefined()
+  })
+  it('carry the seeker state and the jet each goes for, under the id that jet is recorded by', () => {
+    const own = (extra: Record<string, unknown>) => ({ ...dart(7, 3), ...extra })
+    const rounds = (darts: Record<string, unknown>[], slots: number[]) => recorded(darts, 0, slots).map((o) => o.round)
+    expect(rounds([own({ seeker: 2, target: 5 })], [5])).toEqual([{ shooter: 1, motor: true, seeker: 'pitbull', target: 15 }])
+    expect(rounds([own({ seeker: 3, target: 5 })], [])).toEqual([{ shooter: 1, motor: true, seeker: 'loose' }]) // a jet the client has not drawn
+    expect(rounds([own({ seeker: 1, chaff: true, target: -1 })], [5])).toEqual([{ shooter: 1, motor: true, seeker: 'active' }]) // on chaff, active to the channel
+    expect(rounds([own({ seeker: 3, reason: 'gimbal', target: -1 })], [])).toEqual([{ shooter: 1, motor: true, seeker: 'loose', reason: 'gimbal' }]) // gone loose, and why (#345)
   })
   it('are left out once the dart set is a second old', () => {
     expect(recorded([dart(7, 3)], 1500)).toEqual([])
   })
-  it('are written with their parent and motor, and no seeker channel', () => {
+  it('are written with their parent, target, motor and seeker', () => {
     const line = acmi(
-      [{ time: 0, objects: [{ id: 1048583, x: 0, y: 3000, z: 0, roll: 0, pitch: 0, yaw: 90, name: 'AIM-120C', label: '120C', colour: 'Blue', kind: 'Weapon+Missile', round: { shooter: 1, motor: true } }] }],
+      [{ time: 0, objects: [{ id: 1048583, x: 0, y: 3000, z: 0, roll: 0, pitch: 0, yaw: 90, name: 'AIM-120C', label: '120C', colour: 'Blue', kind: 'Weapon+Missile', round: { shooter: 1, motor: true, seeker: 'pitbull', target: 15 } }] }],
       new Date(0),
       't'
     ).split('\n').find((l) => l.startsWith('100007,')) ?? ''
     expect(line).toContain('Parent=1')
+    expect(line).toContain('LockedTarget=f')
     expect(line).toContain('Motor=1')
-    expect(line).not.toContain('Seeker=')
+    expect(line).toContain('Seeker=pitbull')
+  })
+  // An AIM-120 gone loose is recorded as loose (#298): the channel read
+  // "pitbull" for it, the phase test taking 3 for past 2.
+  it("record a single player's AIM-120 gone loose as loose, and each seeker's state", () => {
+    const bandit = { group: { visible: true } }
+    const own = { group: { visible: true } }
+    const word = (m: Record<string, unknown>, drawn = bandit, crash = 0) => new Function('m', 'bandit', 'ownship', 'crash_t', `${lift('seeing')}\n${lift('seeker_word')}\nreturn seeker_word(m);`)(m, drawn, own, crash) as string
+    expect([0, 1, 2, 3, undefined].map((phase) => word({ kind: '120c', phase }))).toEqual(['midcourse', 'active', 'pitbull', 'loose', 'midcourse'])
+    const heater = (extra: Record<string, unknown>) => ({ kind: '9m', loose: false, blind: 0, ...extra })   // as launch_missile lays one
+    expect([word(heater({ target: bandit })), word(heater({ target: bandit, blind: 1 })), word(heater({ target: bandit, loose: true }))]).toEqual(['track', 'lure', 'loose'])
+    // A 9M with nothing to hold is lost, not tracking (#298): fired with no target, or the bandit no longer drawn
+    const gone = { group: { visible: false } }
+    expect([word(heater({ target: null })), word(heater({ target: gone }), gone)]).toEqual(['loose', 'loose'])
+    // the bandit's 9M on the pilot's jet holds him while he flies, and has nothing once he has crashed, though his jet is still drawn
+    expect([word(heater({ target: own })), word(heater({ target: own }), bandit, 1.5)]).toEqual(['track', 'loose'])
+    expect(lift('recording_sample')).toContain('\t\tconst seeker=seeker_word(m);')
   })
   it('are written on every sample of a match', () => {
     expect(lift('recording_sample')).toContain('\n\tif(MULTIPLAYER&&net) darts_record(list,recorded(ownship));')
@@ -2095,5 +2114,96 @@ describe('the recorded ids', () => {
     for (const value of [pool, missile, wreck, splash, dart]) expect(Number.isInteger(value)).toBe(true)
     const ranges = [[1, 3], [10, 10 + 127], [missile, missile + (pool - 1) * 64 + 63], [wreck, wreck + 4095], [splash, dart - 1], [dart, dart + 65535]] // a match's splashes stay far short of a million
     for (let k = 1; k < ranges.length; k++) expect(ranges[k][0], `range ${k}`).toBeGreaterThan(ranges[k - 1][1])
+  })
+})
+
+// The landing channels: the path flown against the ball or the PAPI, each
+// touchdown, and whether the ATC held the throttle.
+describe('landing', () => {
+  const jet = (data: Sample['objects'][number]['data']): Sample['objects'][number] => ({
+    id: 1,
+    x: 0,
+    y: 100,
+    z: 0,
+    roll: 0,
+    pitch: 0,
+    yaw: 0,
+    name: 'FA-18C',
+    label: 'P',
+    colour: 'Blue',
+    kind: 'Air+FixedWing',
+    data,
+  })
+
+  it('writes the approach every sample, clears it once on leaving, and writes a touchdown and the ATC on change', () => {
+    const on = { surface: 'carrier', along: 1398.4, deviation: 0.083, right: -0.44 }
+    const text = acmi(
+      [
+        { time: 0, objects: [jet({ approach: on, autothrottle: false })] },
+        { time: 0.1, objects: [jet({ approach: { ...on, along: 1350.6 }, autothrottle: true })] },
+        { time: 0.2, objects: [jet({ autothrottle: true, touchdown: '0.15|carrier|3.21|1.4|-11.8|0.6' })] },
+        { time: 0.3, objects: [jet({ autothrottle: false })] },
+      ],
+      new Date(0),
+      't'
+    )
+    const mine = text.split('\n').filter((l) => l.startsWith('1,T='))
+    expect(mine[0]).toContain('Approach=carrier|1398|0.08|-0.4') // every sample on the approach
+    expect(mine[1]).toContain('Approach=carrier|1351|0.08|-0.4')
+    expect(mine[2]).toMatch(/Approach=(,|$)/) // off it: cleared once with an empty field
+    expect(mine[3]).not.toContain('Approach=') // and not again
+    expect(mine[2]).toContain('Touchdown=0.15|carrier|3.21|1.4|-11.8|0.6')
+    expect(mine[3]).not.toContain('Touchdown=')
+    expect(mine[0]).toContain('Autothrottle=0')
+    expect(mine[1]).toContain('Autothrottle=1')
+    expect(mine[2]).not.toContain('Autothrottle=') // unchanged: suppressed
+    expect(mine[3]).toContain('Autothrottle=0')
+  })
+
+  // The two frames' signs, against a jet placed by hand: the debrief reads
+  // these numbers as truth, and a flipped sign reads as a coherent wrong pass.
+  const frames = (carrier: object | null, airport: object | null, p: { x: number; y: number; z: number }, shift = 0) =>
+    new Function(
+      'carrier_ols', 'airports', 'ship_glide', 'PAPI_AT', 'TAKEOFF_AT', 'PAPI_LIFT', 'FINAL', 'D2R', 'p', 'earth_point', 'earth_vector', 'theatre',
+      `${lift('ols_dev')}}\n${lift('runway_aim')}\n${lift('landing_frames')}\nreturn landing_frames(p);` // ols_dev closes on a line of its own, which lift leaves out
+    )(carrier, airport ? [airport] : [], glide, 320, 55, 0.75, { slope: 3 }, Math.PI / 180, p, (_: unknown, v: { x: number }) => ({ ...v, x: v.x + shift }), (_: unknown, v: object) => ({ ...v }), {}) as {
+      surface: string; along: number; deviation: number; right: number; dx: number; dz: number
+    }[]
+
+  it("reads the carrier's frame as the LSO does: along short of the lens's touchdown, deviation + high, right + right", () => {
+    // the ship heading north (-z): the approach axis points aft, +z; the jet a kilometre astern, 10 m east of the line
+    const o = { tdx: 0, tdz: 0, apx: 0, apz: 1, dy: 20 }
+    const [a] = frames(o, null, { x: 10, y: 20 + HOOK.below + Math.tan((3.5 * Math.PI) / 180) * (1000 + HOOK.aft), z: 1000 })
+    expect(a.surface).toBe('carrier')
+    expect(a.along).toBeCloseTo(1000, 6)
+    expect(a.deviation).toBeCloseTo(0, 6) // the hook on the lens's slope
+    expect(a.right).toBeCloseTo(10, 6) // flying north, east is right
+    expect(a.dx).toBeCloseTo(0, 6)
+    expect(a.dz).toBe(-1) // flown up the approach, against the axis
+    const [high] = frames(o, null, { x: 10, y: 120, z: 1000 }) // 100 m over the deck a kilometre out: 5.5 degrees
+    expect(high.deviation).toBeGreaterThan(0)
+  })
+
+  it("reads the runway's frame on the PAPI's 3 degrees from its lights at the touchdown", () => {
+    // landing north (-z) from a takeoff spot at the origin: the PAPI's touchdown 265 m up the runway; the jet 1 km short, 5 m west
+    const ap = { dir: { x: 0, z: -1 }, start: { x: 0, z: 0 }, sy: 2.2 }
+    const [a] = frames(null, ap, { x: -5, y: 0.75 + Math.tan((3 * Math.PI) / 180) * 1000, z: -265 + 1000 })
+    expect(a.surface).toBe('runway')
+    expect(a.along).toBeCloseTo(1000, 6)
+    expect(a.deviation).toBeCloseTo(0, 6)
+    expect(a.right).toBeCloseTo(-5, 6) // west of the line, landing north: left
+    const [low] = frames(null, ap, { x: 0, y: 20, z: 735 })
+    expect(low.deviation).toBeLessThan(0)
+    // the frame flown settled 500 m west of the chart the field is laid in: the field stands 500 m east in it
+    const [moved] = frames(null, ap, { x: 495, y: 0.75 + Math.tan((3 * Math.PI) / 180) * 1000, z: -265 + 1000 }, 500)
+    expect(moved.along).toBeCloseTo(1000, 6)
+    expect(moved.right).toBeCloseTo(-5, 6)
+  })
+
+  it('is fed by the engine, the touchdown recorded before the verdict can end the flight', () => {
+    expect(lift('recording_sample')).toContain('approach:approach_now(), autothrottle:atc_on, ...(due&&touch_events.length?{touchdown:touch_events.splice(0).join(";")}:{})')
+    const verdict = lift('verdict')
+    expect(verdict.indexOf('touch_record(')).toBeGreaterThan(0)
+    expect(verdict.indexOf('touch_record(')).toBeLessThan(verdict.indexOf('return die()'))
   })
 })

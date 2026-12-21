@@ -20,6 +20,8 @@ class StoresTest(unittest.TestCase):
 	def test_a_station_names_its_twin(self):
 		self.assertEqual(check.STATION.match("rail_2a").groups(), ("rail", "2", "a"))
 		self.assertEqual(check.STATION.match("tank_7").groups(), ("tank", "7", ""))
+		self.assertEqual(check.STATION.match("brace_8d").groups(), ("brace", "8", "d"))
+		self.assertEqual(check.STATION.match("ejector_3").groups(), ("ejector", "3", ""))
 		for name in ("flex_rail_left", "rail_tip", "wing_left", "gear_nose_door_left", "flex_pylon_2"):
 			self.assertIsNone(check.STATION.match(name), name)
 
@@ -191,6 +193,20 @@ class GeometryTest(unittest.TestCase):
 		(loop,) = check.loops(chain)
 		self.assertEqual([tuple(p) for p in loop], [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0)])
 
+	def test_outside_reads_past_the_outermost_skin_not_a_surface_inside_it(self):
+		# a canopy's arch over a skin inside it whose top rises just above a
+		# part's waterline near the centreline (the skin under the canopy's
+		# bow): the part, inside the arch, stands outside nothing; one past
+		# the arch reads its distance past it, and one over the top its height
+		# over the top
+		def arc(radius, wl, degrees):
+			points = [[236.0, wl + radius * math.cos(math.radians(a)), radius * math.sin(math.radians(a))] for a in range(-degrees, degrees + 1, 5)]
+			return [p for pair in zip(points, points[1:]) for p in pair]
+		hull = np.array(arc(10.0, 150.0, 90) + arc(9.5, 149.5, 40))
+		self.assertEqual(check.outside(hull, np.array([[236.0, 158.9, 2.8], [236.0, 158.9, -2.8]])), 0.0)
+		self.assertAlmostEqual(check.outside(hull, np.array([[236.0, 158.9, 5.5]])), 5.5 - math.sqrt(100 - 8.9 ** 2), delta=0.05)
+		self.assertAlmostEqual(check.outside(hull, np.array([[236.0, 160.5, 0.0]])), 0.5)
+
 	def test_inverted_finds_a_closed_island_turned_inward(self):
 		# a box turned out passes, the same box turned in is found with its
 		# volume, and beside an outward one only the inward island counts,
@@ -213,6 +229,16 @@ class GeometryTest(unittest.TestCase):
 		slab = np.asarray(v, float)[np.asarray(f)]
 		flaps = np.array([[[400, 100, 33], [400, 110, 33], [410, 110, 33]], [[400, 100, 30], [410, 110, 30], [400, 110, 30]]], float)
 		self.assertEqual(check.inverted(np.concatenate([slab, flaps])), [])
+
+	def test_inverted_leaves_an_island_pressed_flat_unjudged(self):
+		# the simple cockpit's trim lays a large piece's corner past the wall
+		# onto it: a box pressed to a millionth of an inch, turned in, has no
+		# inside to turn; one a hundredth of an inch thick, as thin as the
+		# cockpit's thinnest pieces, is still judged
+		for thick, found in ((1e-6, 0), (0.01, 1)):
+			v, f = box((400, 100, 30), (400.06, 100.025, 30 + thick))
+			inward = np.asarray(v, float)[np.asarray(f)][:, ::-1]
+			self.assertEqual(len(check.inverted(inward, thinnest=0.001)), found, thick)
 
 	def test_inverted_leaves_an_open_shell_unjudged(self):
 		# a box with one end left open turned in, as an inlet's skin and duct
@@ -680,6 +706,64 @@ class GlassTest(unittest.TestCase):
 		def broken(parts, colours, blend, frame, specular, index):
 			specular["glass"] = specular["windscreen"]
 		self.assertEqual(self.results(broken)[0], ["glass's reflection colour off its measured reflection, linear"])
+
+
+class LiningTest(unittest.TestCase):
+	# The skin's inside (check.lining()), on a model of boxes: the paint
+	# double-sided carrying the cockpit's black, linear, as its lining, a
+	# flexing wing carrying the exporter's names for its shape keys; then each
+	# broken in turn
+	def results(self, broken=None):
+		c = np.asarray(check.FACTS["layout"]["panel"]["finishes"]["colours"]["black"], float) / 255
+		black = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+		with tempfile.TemporaryDirectory() as d:
+			path = Path(d) / "m.glb"
+			glb(path, [{"name": "body", "mesh": box((0, 0, 0), (1, 1, 1))}, {"name": "wing", "mesh": box((0, 0, 1), (1, 0.1, 3))}])
+
+			def change(document):
+				paint = next(m for m in document["materials"] if m["name"] == "paint")
+				paint["doubleSided"] = True
+				paint["extras"] = {"lining": [float(v) for v in black]}
+				document["meshes"][document["nodes"][1]["mesh"]]["extras"] = {"targetNames": ["flex"]}
+				if broken:
+					broken(document, paint)
+			rewrite(path, change)
+			(Path(d) / "m.json").write_text(json.dumps({"joints": {}, "points": {}}))
+			rows = list(check.lining(check.Jet(path, Path(d) / "m.json")))
+		return [r["what"].split(":")[0] for r in rows if check.failed(r)], len(rows)
+
+	def test_a_lined_paint_passes(self):
+		self.assertEqual(self.results(), ([], 3))
+
+	def test_paint_without_its_lining_fails(self):
+		def broken(document, paint):
+			del paint["extras"]
+		self.assertEqual(self.results(broken)[0], ["paint's lining off the cockpit's black, linear"])
+
+	def test_a_lining_in_its_display_colour_fails(self):
+		def broken(document, paint):
+			paint["extras"]["lining"] = [v / 255 for v in check.FACTS["layout"]["panel"]["finishes"]["colours"]["black"]]
+		self.assertEqual(self.results(broken)[0], ["paint's lining off the cockpit's black, linear"])
+
+	def test_single_sided_paint_fails(self):
+		def broken(document, paint):
+			paint["doubleSided"] = False
+		self.assertEqual(self.results(broken)[0], ["paint double-sided, so its lining draws"])
+
+	def test_a_stray_custom_property_fails(self):
+		def broken(document, paint):
+			document["nodes"][0]["extras"] = {"part": "body"}
+		self.assertEqual(self.results(broken)[0], ["extras on anything but the paint's lining"])
+
+	def test_a_mesh_property_beside_its_shape_key_names_fails(self):
+		def broken(document, paint):
+			document["meshes"][document["nodes"][1]["mesh"]]["extras"]["part"] = "wing"
+		self.assertEqual(self.results(broken)[0], ["extras on anything but the paint's lining"])
+
+	def test_a_second_property_on_the_paint_fails(self):
+		def broken(document, paint):
+			paint["extras"]["part"] = "paint"
+		self.assertEqual(self.results(broken)[0], ["extras on anything but the paint's lining"])
 
 
 class LensesTest(unittest.TestCase):
@@ -1359,6 +1443,44 @@ class ShapeTest(unittest.TestCase):
 		self.assertTrue(any(j == 2 and abs(c) > 0.1 for j, _, _, c in found))
 		self.assertFalse(any(j == 1 and abs(stations[i] - 300) < 8 and abs(c) > 0.1 for j, i, _, c in check.bends(np.stack([kink[0]] * 3), 1.5, np.stack([free, edge, free]))))
 
+	def test_arch(self):
+		# a half circle cut in n edges turns 180/n deg at each corner: a
+		# polygon's corners show, in whatever order the cut gives its points,
+		# while a fine arc's own curve does not, however tight
+		def section(n, radius=9.0):
+			a = np.linspace(-math.pi / 2, math.pi / 2, n + 1)
+			return np.stack([np.full_like(a, 240.0), 150 + radius * np.cos(a), radius * np.sin(a)], axis=1)
+
+		order = np.random.default_rng(1).permutation(17)
+		self.assertGreater(check.arch(section(16)[order]), 8)
+		self.assertGreater(check.arch(section(32)), 4)
+		self.assertLess(check.arch(section(512)), 0.1)
+		self.assertLess(check.arch(section(512, 3.0)), 0.1)
+		# a point cut twice (a face's diagonal) counts once
+		twice = section(16)
+		self.assertAlmostEqual(check.arch(np.concatenate([twice, twice + [0, 0.001, 0]])), check.arch(twice), places=6)
+		# the cut through a strip of thin twisted faces: the column edges'
+		# crossings on the arc every 0.23 in, and between each pair the
+		# diagonal's, 0.006 in off it. It turns 7 deg from one edge to the
+		# next, but stands nowhere off the arc a seat could see
+		a = np.linspace(-math.pi / 2, math.pi / 2, 124)
+		along = np.ravel(np.stack([a[:-1], a[:-1] + np.diff(a) * 0.14 / 0.23], axis=1))
+		radius = np.ravel(np.stack([np.full(123, 9.0), np.full(123, 9.006)], axis=1))
+		strip = np.stack([np.full_like(along, 240.0), 150 + radius * np.cos(along), radius * np.sin(along)], axis=1)
+		runs = np.diff(strip[:, 1:], axis=0)
+		self.assertGreater(np.degrees(np.abs(np.diff(np.unwrap(np.arctan2(runs[:, 1], runs[:, 0]))))).max(), 5)
+		self.assertLess(check.arch(strip), 1)
+		# a point standing 0.2 in off a fine arch's top turns it sharply
+		bump = section(512)
+		bump[256, 1] += 0.2
+		self.assertGreater(check.arch(bump), 30)
+		# a sill turning out square at each foot lies beyond the spread
+		lipped = np.concatenate([section(512), [[240.0, 150.0, -10.5], [240.0, 150.0, 10.5]]])
+		self.assertAlmostEqual(check.arch(lipped), check.arch(section(512)), places=6)
+		# too few points, or too short a run, to turn
+		self.assertEqual(check.arch(section(16)[:2]), math.inf)
+		self.assertEqual(check.arch(section(16, 0.1)), math.inf)
+
 	def test_apart(self):
 		# boxes half an inch apart stand half an inch apart; touching or
 		# crossing, not at all; a corner off an edge by its diagonal
@@ -1488,6 +1610,10 @@ class ShapeTest(unittest.TestCase):
 		self.assertEqual(check.carrier("pylon_5"), "fuselage")
 		self.assertEqual(check.carrier("pylon_3"), "wing_inner_left")
 		self.assertEqual(check.carrier("ejector_6"), "fuselage")
+		# a wing pylon's BRU-32 hangs in its pylon, its sway brace pads from it
+		self.assertEqual(check.carrier("ejector_8"), "pylon_8")
+		self.assertEqual(check.carrier("ejector_3"), "pylon_3")
+		self.assertEqual(check.carrier("brace_2c"), "ejector_2")
 
 	def test_seated_over_a_hole_in_the_skin(self):
 		# the skin a fin's root encloses is not built (hidden.py): a foot over

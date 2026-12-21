@@ -148,7 +148,7 @@ describe("the engine's dial", () => {
   async function dial(settle: 'resolve' | 'reject', stopped: boolean) {
     let finish: { resolve: (n: unknown) => void; reject: (e: unknown) => void } = { resolve: () => {}, reject: () => {} }
     const pending = new Promise((resolve, reject) => (finish = { resolve, reject }))
-    const seen = { left: 0, lounge: 0, notices: [] as string[], joined: null as unknown }
+    const seen = { left: 0, lounge: 0, notices: [] as string[], joined: null as unknown, situation: 0, filled: 0, cheats: undefined as unknown }
     const quit = new AbortController()
     const world = new Function(
       'pending',
@@ -160,22 +160,24 @@ describe("the engine's dial", () => {
        const lounge_start = () => seen.lounge++
        const notice = (s) => seen.notices.push(s), translate = (s) => s
        const apply_own_state = () => {}, arrival = () => {}, apply_model_all = () => {}, assign_loadout = () => {}, loadout = () => {}, magazine = () => 0, update_rails = () => {}, default_master = () => '', default_radar = () => {}
+       const sa_reset = () => seen.situation++, dispenser_fill = () => seen.filled++
        const ownship = {}, cfg = {}, TOD = {}, CLOUDS = {}
        let net_waiting = false, weapons_hold = false, weapons_rule = '', master = ''
        let running = true, onExit = null
        ${lift('net_connect')}
        net_connect()
-       return { stop() { session_over = true }, get net() { return net } }`
-    )(pending, seen, quit.signal) as { stop(): void; net: unknown }
+       return { stop() { session_over = true }, get net() { return net }, get cheats() { return cfg.cheats } }`
+    )(pending, seen, quit.signal) as { stop(): void; net: unknown; cheats: unknown }
     if (stopped) {
       world.stop()
       quit.abort()
     }
-    const n = { leave: () => seen.left++, welcome: { parameters: {} } }
+    const n = { leave: () => seen.left++, welcome: { parameters: { cheats: { ammunition: true } } } }
     if (settle === 'resolve') finish.resolve(n)
     else finish.reject(new Error('aborted'))
     await new Promise((r) => setTimeout(r, 0))
     seen.joined = world.net
+    seen.cheats = world.cheats
     return seen
   }
 
@@ -187,14 +189,98 @@ describe("the engine's dial", () => {
   })
 
   it('takes the match it dialled while it runs', async () => {
+    const failed = vi.spyOn(console, 'error').mockImplementation(() => {})
     const seen = await dial('resolve', false)
     expect([seen.left, seen.lounge]).toEqual([0, 1])
     expect(seen.joined).not.toBeNull()
+    // The welcome runs to its end: the SA page cleared, the dispenser filled
+    // for the match's rule, and the creator's cheats taken, nothing thrown.
+    expect([seen.situation, seen.filled]).toEqual([1, 1])
+    expect(seen.cheats).toEqual({ ammunition: true })
+    expect(failed).not.toHaveBeenCalled()
+    failed.mockRestore()
   })
 
   it('reports no failure for a dial it abandoned, and does for one that failed', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     expect((await dial('reject', true)).notices).toEqual([])
     expect((await dial('reject', false)).notices).toEqual(['CONNECTION FAILED'])
+  })
+})
+
+// Every join broadcast the whole roster to every player, and a few dozen joins
+// in one tick filled each player's reliable queue, which the server answers by
+// closing the player. The joiner is told every aircraft in its welcome, and
+// each newcomer after it comes as a roster event of its own.
+describe('the roster a match tells', () => {
+  // Live is a stand-in WebTransport for a match that runs: its stream hands
+  // over the server's frames once, then waits, and no datagram ever comes.
+  class Live {
+    static frames: Uint8Array = new Uint8Array(0)
+    closed = new Promise<void>(() => {})
+    ready = Promise.resolve()
+    datagrams = {
+      writable: { getWriter: () => ({ write: () => Promise.resolve() }) },
+      readable: { getReader: () => ({ read: () => new Promise(() => {}) }) },
+    }
+    createBidirectionalStream() {
+      let opening: Uint8Array | null = Live.frames
+      const read = () => {
+        if (!opening) return new Promise(() => {})
+        const value = opening
+        opening = null
+        return Promise.resolve({ value, done: false })
+      }
+      return Promise.resolve({
+        writable: { getWriter: () => ({ write: () => Promise.resolve() }) },
+        readable: { getReader: () => ({ read, releaseLock: () => {}, cancel: () => Promise.resolve() }) },
+      })
+    }
+    close() {}
+  }
+
+  it('names every aircraft flying from the welcome, and each newcomer from its event', async () => {
+    const rail = { '1': { fixture: 'rail', stores: ['9m'] } }, pylon = { '5': { fixture: 'pylon', stores: ['tank'] } }
+    const welcome = frame(cbor_encode({ kind: 'welcome', slot: 1, players: [{ slot: 1, name: 'me' }], spawn: { roster: [
+      { slot: 1, name: 'me', team: 'red', stores: rail },
+      { slot: 99, name: 'bot', team: 'blue', stores: pylon },
+      'junk',
+      { slot: -4, name: 'nobody', team: 'red', stores: rail },
+    ] } }))
+    const newcomer = frame(cbor_encode({ kind: 'event', tick: 2, event: { kind: 'roster', slot: 2, name: 'late', team: 'blue', stores: rail } }))
+    Live.frames = new Uint8Array([...welcome, ...newcomer])
+    vi.stubGlobal('WebTransport', Live)
+    const net = await connect(join, handlers)
+    await vi.waitFor(() => expect(net.names.get(2)).toBe('late'))
+    expect([...net.names].sort(([a], [b]) => a - b)).toEqual([[1, 'me'], [2, 'late'], [99, 'bot']])
+    expect([...net.teams].sort(([a], [b]) => a - b)).toEqual([[1, 'red'], [2, 'blue'], [99, 'blue']])
+    expect(net.racks.get(99)).toEqual(pylon)
+    expect(net.racks.get(2)).toEqual(rail)
+    expect(net.racksRevision).toBe(3)
+    net.leave()
+  })
+
+  it("reads a hostile server's names, sides, banners and end as the honest server writes them: no control or format character, cut to its limits", async () => {
+    const [override, space, isolate] = [0x202e, 0x200b, 0x2066].map((c) => String.fromCodePoint(c)) // a bidi override, a zero-width space, a bidi isolate
+    const long = 'V' + override + 'iper' + space + 'x'.repeat(30000), side = isolate + 'blue' + 'e'.repeat(40)
+    const welcome = frame(cbor_encode({ kind: 'welcome', slot: 1, players: [{ slot: 3, name: long }], spawn: { team: side, roster: [{ slot: 4, name: long, team: side }] } }))
+    const events = [
+      { kind: 'roster', slot: 5, name: long, team: side },
+      { kind: 'join', slot: 6, name: long },
+      { kind: 'chat', slot: 6, name: long, text: override + 'y'.repeat(500), scope: 'all' },
+      { kind: 'leave', slot: 6, name: long },
+    ].map((event) => frame(cbor_encode({ kind: 'event', tick: 2, event })))
+    const end = frame(cbor_encode({ kind: 'end', reason: 'r'.repeat(5000), results: { winner: 3, loser: 1, name: long } }))
+    Live.frames = new Uint8Array([...welcome, ...events.flatMap((e) => [...e]), ...end])
+    vi.stubGlobal('WebTransport', Live)
+    const heard: Record<string, unknown>[] = [], ended: unknown[][] = []
+    const net = await connect(join, { event: (e: Record<string, unknown>) => heard.push({ ...e }), end: (reason: string, results: unknown) => ended.push([reason, results]), close: () => {} } as unknown as Parameters<typeof connect>[1])
+    await vi.waitFor(() => expect(ended).toHaveLength(1))
+    const name = 'Viper' + 'x'.repeat(27)
+    expect([net.names.get(3), net.names.get(4), net.names.get(5)]).toEqual([name, name, name])
+    expect([net.teams.get(1), net.teams.get(4), net.teams.get(5)]).toEqual(Array(3).fill('blue' + 'e'.repeat(12)))
+    expect(heard.map((e) => e.name)).toEqual([name, name, name, name])
+    expect(heard[2].text).toBe('y'.repeat(200))
+    expect(ended[0]).toEqual(['r'.repeat(32), { winner: 3, loser: 1, name }])
   })
 })

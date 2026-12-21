@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Egiaztatu zure interneteko konexioa eta saiatu berriro."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(editatua)"
@@ -134,6 +139,10 @@ msgstr "{0} {1} kontroletan zegoen, eta orain lotu gabe daude."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} {1} kontrolean zegoen, eta orain lotu gabe dago."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# ardatz} other {# ardatz}}"
@@ -176,6 +185,14 @@ msgstr "{key} ixteko"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer}(e)k {victim} suntsitu du"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "{victim} erori da"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> atzera egiteko"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> hurbiltzeko"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> okertzeko"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Arrastatu</0> edo <1>{orbit}</1> orbitatzeko"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} bere armak suntsitu du"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "KABLE 1"
+msgid "1 wire"
+msgstr "kable 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "%1 baxua"
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: trena, flap osoak, kakoa, on-speed 8.1° AOA 6 NM-ra, azken norabidea {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 ordu"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 korapilo: sudurra 8° gora"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "KABLE 2"
+msgid "2 wire"
+msgstr "kable 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "24 ordu"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "KABLE 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "kable 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 milia: igo norabidean"
+msgid "¾ mile, call the ball"
+msgstr "¾ milia, esan bola"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Apur bat azkar"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Apur bat altu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Apur bat baxu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Apur bat motel"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Grabazio bat abian da dagoeneko."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Zenbakien parean, 600': inklinazioa 27-30°, hasi jaisten 200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Postkonbustioa"
 msgid "AI"
 msgstr "AA"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Airea-lurra"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Hegazkin-eredua <0>“F/A-18C Hornet”</0>, <1>CreadorDeMu</1>-k egina (Sketchfab), <2>CC BY 4.0</2> lizentziapean. Aldatua: berbideratua eta birreskalatua, erabili gabeko testura-datuak kenduta, kanpoko kargak fitxategi bereizi batera bereizita, eta estalki-sare bat ispilatuta."
@@ -486,17 +496,17 @@ msgstr "Saioa hasi duen edonor"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Jario honetara harpidetutako guztiak jasotzeari utziko dio. Ondoren URL berri bat kopia dezakezu."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Hurbilketa kanala {button}, altimetroa {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Hurbilketa-potentzia (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Hurbilketa, abiadura egokian (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, eskuineko gas-palanka IDLE posiziora N2 % 15ean"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "asimetria"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Itsasoan"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Arrapalan"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Hasieran"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 segundo atzera"
 msgid "Back to home"
 msgstr "Itzuli hasierara"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Ball deia: erantzun, jarraitu ball-i lur hartu arte"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Etsaia"
@@ -619,38 +635,22 @@ msgstr "Iragarki-banda eguneratu da"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "ALBOZ"
+msgid "beam"
+msgstr "alboz"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250 AZPITIK — TRENA ETA FLAPAK"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "250 korapilotik behera: trena, flap osoak, kakoa, jaitsi 600'-ra, moteldu on-speed-era"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "250 korapilotik behera: trena, flap osoak; jaitsi 600'-ra, moteldu on-speed-era"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "5000'-tik behera: mantendu FPM altuera baino txikiagoa"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Igoera onena (Vy, 100% bultzada)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Igoera onena (Vy, posterrekuntza)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Planeo onena (motorrak itzalita)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Bira jarraitu onenaren abiadura"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Urdina"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "URDINA {score}"
+msgid "Blue {score}"
+msgstr "Urdina {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Ontzi gaineko lurreratze-tasa"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Etsaiaren kokapena"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "BOLTER"
+msgid "Bolter"
+msgstr "Bolter"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Bolter: potentzia osoa, aerofrenoak barrura, kakoa behera, igo 1200'-ra, biratu haize-aldera, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Bolter: potentzia osoa, aerofrenoak barrura, kakoa behera, igo 600'-ra, biratu haize-aldera, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Bonbak"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Botak"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "balaztak"
+msgid "Break left"
+msgstr "Biratu ezkerrera"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "BIRATU EZKERRERA"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "BIRATU ESKUINERA"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "PREST ZAUDENEAN BIRATU"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Break: bira laua, gasa ralentira, aerofrenoak kanpora, tira 1 g 100 korapiloko"
+msgid "Break right"
+msgstr "Biratu eskuinera"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Nabigatzaile jakinarazpenak"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "{i}. botoia"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "{i}. botoiari eutsi"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Blokeatu / askatu"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Egutegi-zerbitzaria"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ESAN BOLA"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "KUPULA"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "KUPULA BLOKEATUTA"
+msgid "Canopy locked"
+msgstr "Kupula blokeatuta"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Kasua I (eguna)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: hegan egin uberan, {heading}, 800', 350 korapilo"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Kasua I, BRC {brc}, altimetroa {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Kasua II (eguraldia)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: azken tartean, {heading}, 1200', trena, flapak behera, on-speed 8.1° AOA, 140 korapilo"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Kasua II, BRC {brc}, altimetroa {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Kasua III (gaua)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: itxarote-eremua 6000', 250 korapilo, azken norabidea {heading}, hasi zeroan"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Kasua III lurreratzea, CV-1 hurbilketa"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Aldatutako agerraldia"
 msgid "Chase view"
 msgstr "Jarraipen-ikuspegia"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Jarraipen-ikuspegia:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "txata"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Trikimailuak"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Kontrol-laukia"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Harremanetan, erregaia {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Oskarbi"
 msgid "Clear search"
 msgstr "Garbitu bilaketa"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "Garbitze-bira {side}, gero {heading} norabidearekin paraleloan 500'-an, 300 korapilo 7 miliaraino"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Igoera: pistaren norabidea {heading}, 350 korapilo"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Kabina-ikuspegiaren aukerak"
 msgid "Cold and dark"
 msgstr "Guztiz itzalita"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Hotzean abiaraztea: BATT etengailua ON posiziora, gero APU etengailua ON posiziora"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Tolestu alboko barra"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "TALKA"
+msgid "Collided"
+msgstr "Talka"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "{callsign}-REKIN TALKA"
+msgid "Collided with {callsign}"
+msgstr "{callsign}-rekin talka"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "HONDAKIN BATEKIN TALKA"
+msgid "Collided with a wreck"
+msgstr "Hondakin batekin talka"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Komando-paleta"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "HASTEN"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Hasten: barrurantz {heading}, 250 korapilo, 4000 FPM behera 5000'-ko plataformaraino"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Hasten, {altimeter}, erregaia {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Konektatzen…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "KONEXIOAK HUTS EGIN DU"
+msgid "Connection failed"
+msgstr "Konexioak huts egin du"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Arbelera kopiatu da"
 msgid "Copy"
 msgstr "Kopiatu"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Izkina-abiadura (berehalako bira onena)"
 
@@ -1273,6 +1242,14 @@ msgstr "Ezin izan da grabaketa gorde"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Ezin izan da mezua bidali"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Ezin izan da hegazkina deskargatu: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Ezin izan da hegazkin-ontzia deskargatu: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Ibilbidea ezarri eskuinera"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Lurra jo du"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "ERORITA"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Sortu"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Sortu eta hegan egin"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Sortu hegaldia"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Pertsonalizatua"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "ARRISKUTSUA"
+msgid "Cut"
+msgstr "Arriskutsua"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Heriotzak"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "BIZKARREKO POSIZIOA GORDETA"
+msgid "Deck position saved"
+msgstr "Bizkarreko posizioa gordeta"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Ukatu"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Radarraren irismena txikitu"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Izendatzailea gora"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "SUNTSITUA"
+msgid "Destroyed"
+msgstr "Suntsitua"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "{callsign}-EK SUNTSITUA"
+msgid "Destroyed by {callsign}"
+msgstr "{callsign}-ek suntsitua"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Suteak suntsitu du"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Zure armak suntsitua"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Beste joko-ostalari bat"
 msgid "Directory"
 msgstr "Direktorioa"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "TRENA JAITSI"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Jaurtigailua"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "JAURTIGAILUA ITZALITA"
+msgid "Dispenser off"
+msgstr "Jaurtigailua itzalita"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Deskargak huts egin du"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "HAIZE-ALDEA 600 OIN"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Haize-aldea: lau 600'-an, ontzia 1NM hegaletik"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "URRUNTZEN"
+msgid "drag"
+msgstr "urruntzen"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Dislexiarako egokia"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "GOIZ"
+msgid "early"
+msgstr "goiz"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Eiekzioa"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Jaurtita"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "JAURTITA"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "Posta elektronikoa"
 msgid "Email code"
 msgstr "Posta elektronikoko kodea"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "LARRIALDIKO ASKATZEA"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Lurreratze-trenaren larrialdiko hedapena"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Larrialdiko askatzea"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "hutsik"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Piloi bikoitz hutsa"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Piloi hutsa"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Hasi baino lehen amaitzen da"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "ERASOTZEN ARI NAIZ"
+msgid "Engaged"
+msgstr "Erasotzen ari naiz"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Borrokaldia"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Motorra"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Motorrak ralentian: INS hautagailua {mode} posiziora lerrokatzeko"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Minutu oro"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Denak"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "DENAK"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Irten partidatik"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Irten misiotik"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Irten erreprodukziotik"
 
@@ -1859,6 +1822,14 @@ msgstr "Zabaldu guztiak"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Zabaldu alboko barra"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Espero den hurbilketa-ordua {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Espero den azken norabidea {bearing}, espero den hurbilketa-ordua {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "Kanpoko URLa"
 msgid "Extra large"
 msgstr "Oso handia"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C erreferentzia"
 
@@ -2014,8 +1985,13 @@ msgstr "Ezin izan da eranskina igo"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "NAHIKOA"
+msgid "Fair"
+msgstr "Nahikoa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Azkar"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Iritzia"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "BORROKA HASI DA"
+msgid "Fight's on"
+msgstr "Borroka hasi da"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "BORROKA HASI DA"
 msgid "Files"
 msgstr "Fitxategiak"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "azken norabidea {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Azken tartea, pista {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Azken tartea: pistaren norabidea {heading}, potentzia bi gorri eta bi zuri PAPI-n"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Amaitu kontuaren mugiketa"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Amaituta"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "tiro egin"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "ITZALTZEA"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "ZEHARKA"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flapak"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "bengalak"
+msgid "flank"
+msgstr "zeharka"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Hegaldia"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "HEGALDI-NUKLEOAK HUTS EGIN DU"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Hegaldi-aholkuak"
+msgid "Flight core failed"
+msgstr "Hegaldi-nukleoak huts egin du"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Hegan egina"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Hegan"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Hegan egin berriro"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Jarraitu orratzei behera: 1200' 3NM-an, 800' 2NM-an, 400' 1NM-an"
+msgid "Fly down"
+msgstr "Beherantz"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "ezkerrera"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "eskuinera"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Gorantz"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "jarraitu orratzei"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Fotograma-tasaren kontagailua"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Hegaldi librea"
@@ -2209,9 +2185,9 @@ msgstr "Erregai-zunda"
 msgid "Fuel tank"
 msgstr "Erregai-tanga"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "postkonbustore osoa"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Erregai-tangak"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Jokoa"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "trena"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "TREN"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Orokorra"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Planeo-bidea aktibo: hasi jaisten, 800' 2NM-an, 400' 1NM-an, 200' ½NM-an"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Hegaldi frustratua: potentzia osoa, aerofrenoak barrura, hegalak zuzen, igo {heading} norabidean 600'-raino"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Atzera"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Joan foroa"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Kanoiak soilik"
 msgid "Guns only"
 msgstr "Kanoiak soilik"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Kendu eskua palankatik; sakatu {key} agurtu eta abiarazteko"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Hardware bidezko grafiko-azelerazioa itzalita dago — begiratu nabigatzailearen ezarpenak edo grafiko-kontrolatzaileak."
@@ -2323,6 +2288,18 @@ msgstr "Burua"
 msgid "Head tracking"
 msgstr "Buruaren jarraipena"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "Buruaren jarraipena bertan behera utzi da"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Buruaren jarraipenak huts egin du"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Buruaren jarraipenak huts egin du: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Norabidea ezarri ezkerrera"
@@ -2338,6 +2315,16 @@ msgstr "Kode hamaseitarra"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Altua"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Altu"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "erresistentzia handiko"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Hasiera"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "kako"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "KAKO"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Kakoaren saihesbidea"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Kakoan: {power}, mugitu kontrolak muturreraino"
+msgctxt "aspect"
+msgid "hot"
+msgstr "aurrez aurre"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Beroa"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "AURREZ AURRE"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "HUDaren altuera-iturria"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "HUDaren sinplifikazioa"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "HUD orratzak: eutsi planeo-bideari eta erdiko lerroari"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Inportatu"
 msgid "In air"
 msgstr "Airean"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Ontzitik gertu"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Groove-an"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Erdian"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Kableetan"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Erabiltzaile anonimoak barne"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Hasierakoa: pistaren gainean, {heading}, 800', 350 korapilo"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Radarraren irismena handitu"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Askatu tangak"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "ASKATZEA: TRENA"
+msgid "Jettison: gear"
+msgstr "Askatzea: trena"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Elkartu zerbitzarira"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "BATU DA"
+msgid "joined"
+msgstr "batu da"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Dueloa"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Duelua — 1v1, lehen eraisteak irabazten du"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Duelua botaren aurka"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Teklak"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "ERAITSITA"
+msgid "Kill"
+msgstr "Eraitsita"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Handia"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "BERANDU"
+msgid "late"
+msgstr "berandu"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Jaurtiketa (katapulta)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "jaurtiketa / jomuga"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Irten zerbitzaritik"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "ezkerrera"
+msgstr "alde egin du"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Irten da"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "ALDE EGIN DU"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Letrak, zenbakiak, marratxoak eta azpimarrak soilik"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Letrak, zenbakiak, zuriuneak, marratxoak eta barrak soilik"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200EAN BERDINDUTA, TRENA BEHERA"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Argia"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "argiak"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "ARGIAK"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Argien proba"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Ardatzetik apur bat ezkerrera"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Ardatzetik apur bat eskuinera"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Ardatzetik ezkerrera"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Ardatzetik eskuinera"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Ardatzetik asko ezkerrera"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Ardatzetik asko eskuinera"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Kargatu aldaketak"
 msgid "Load more"
 msgstr "Kargatu gehiago"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "KARGATZEN"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Kargatzen"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Kargatzen % {percent}"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Hegazkina kargatzen"
 msgid "Loading content…"
 msgstr "Edukia kargatzen…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "KARGAK HUTS EGIN DU"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Elementua kargatzen"
@@ -2719,6 +2724,10 @@ msgstr "Elementua kargatzen"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Elementuaren xehetasunak kargatzen"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Zure kontua kargatzen…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Gora begiratu"
 msgid "Low"
 msgstr "Baxua"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Baxu"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Kudeatu kategoriak"
 msgid "Manual"
 msgstr "Eskuz"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "mapa"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Mapa"
@@ -2825,13 +2835,21 @@ msgstr "Mapa"
 msgid "Mark all as read"
 msgstr "Markatu denak irakurritzat"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "Itxaron {radial} erradialean, {range} milia, {angels} mila"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, {radial} erradialean, {range} miliatara, {angels} mila, erregaia {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Armatze nagusia"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "ARMATZE NAGUSIA SEGURUAN"
+msgid "Master arm safe"
+msgstr "Armatze nagusia seguruan"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Ertaina"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Kideak"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menua"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Midway atoloiaren mapa — irudiek <0>Copernicus Sentinel-2</0> datu ald
 msgid "Midway Island"
 msgstr "Midway uhartea"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "potentzia militarra"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Gutxieneko luzera"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "MISIL"
+msgid "Missile"
+msgstr "Misil"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Misil eredua <0>“AIM-120C AMRAAM”</0> hegazkin-ontzia, <1>Pippa</1>-ren lana (Sketchfab), <2>CC BY 4.0</2> lizentziapean. Aldatuta: birreskalatua, birbideratua eta kokatzeko zentratua."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Misilak"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Ekintza gehiago"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Aukera gehiago"
 
@@ -3010,13 +3025,10 @@ msgstr "Hona eramaten: {0}"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Jokalari anitzekoak WebTransport behar du, eta nabigatzaile honek ez du oraindik onartzen."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Elkarren eraisketa"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "ELKARREN ERAISKETA"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "BEH"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Sareko errorea"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Inoiz ez gainditu (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Oraindik hegaldirik ez"
 msgid "No games yet"
 msgstr "Oraindik jokorik ez"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Notarik gabe"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Ez dago talde erabilgarririk"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Ez da emaitzarik aurkitu"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "TANGARIK EZ"
+msgid "No tanks"
+msgstr "Tangarik ez"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "JOMUGARIK EZ"
+msgid "No target"
+msgstr "Jomugarik ez"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Ikuspegirik ez"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "EZ DAGO ARMARIK HEGAN"
+msgid "No weapon in flight"
+msgstr "Ez dago armarik hegan"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Ez dago mundu-zerbitzaririk."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "NOTARIK GABE"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Zenbakia"
 msgid "Ocean detail"
 msgstr "Ozeanoaren xehetasuna"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Katapultatik kanpo: kendu eskua palankatik, utzi hegazkinari 12° sudurra gora biratzen"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "lineaz kanpo"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "Katapultan: jaitsi jaurtiketa-barra kakotzeko"
+msgctxt "needle"
+msgid "on"
+msgstr "erdian"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "Pistan: flapak erdira, potentzia militarra, balaztak aske"
+msgctxt "needle"
+msgid "On"
+msgstr "Erdian"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Laranja"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Bestelakoa"
 
@@ -3387,6 +3402,11 @@ msgstr "Bestelakoa"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "G muga gainditu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Lurreratzea bere kabuz etena"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "pilotua"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "PILOTUA HILDA"
+msgid "Pilot down"
+msgstr "Pilotua hilda"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Pilotua hil da"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Arrosa"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "kabezeo"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "Sudurra gora"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "PLATAFORMA"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Plataforma: 2000 FPM, lau 1200'-an"
+msgid "Platform"
+msgstr "Plataforma"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Posizioa"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Igoera positiboa: trena gora; flapak auto 250 korapilo pasatzean"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Igoera positiboa: hartu palanka, trena gora, flapak auto"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Argitaratu iritzia"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Argitalpenak eta iruzkinak"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "SAKATU {key} ABIARAZTEKO"
+msgid "Press {key} to launch"
+msgstr "Sakatu {key} abiarazteko"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Push jakinarazpena"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "HURBILKETA-ORDUA"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "ESK MOTORRA"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "ESKUIN TREN"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Radarraren eskaneatze-barrak"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Radarraren modua (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar isila"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Irratia"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Prest"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "BERRARMATUTA"
+msgid "Rearmed"
+msgstr "Berrarmatuta"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Gorria"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "GORRIA {score}"
+msgid "Red {score}"
+msgstr "Gorria {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Saio-hasierara birbideratzen."
 msgid "Reduce interest"
 msgstr "Murriztu interesa"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Erreferentzia"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Freskatu"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "FORMAZIORA ITZULTZEN"
+msgid "Rejoining"
+msgstr "Formaziora itzultzen"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Erlatiboa (5m, 3o, 2e)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "Erlatiboa 24 ordu barruan, bestela absolutua"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Askatu arma"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "Jokoan amore eman?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Aldatu alboko barraren tamaina"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Ezeztatu sarbidea"
 msgid "Revoke RSS access?"
 msgstr "RSS sarbidea baliogabetu?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "eskuinera"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Eskuineko motorra ralentian: ENG CRANK L, ezkerreko gas-palanka IDLE posiziora N2 % 15ean"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Eskuineko hegala"
 msgid "Right wingtip"
 msgstr "Eskuineko hegal-punta"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "alabeo"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Alabeoa"
@@ -3962,14 +3967,6 @@ msgstr "Alabeoa"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Ezkerrera okertu"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Lautu haize-aldean: {heading}, 1NM ontziaren parean"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Lautu haize-aldean: {heading}, 800', 1 NM pistaren parean"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "RSS jarioa"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "POTENTZIA OSOA"
+msgid "Run up engine"
+msgstr "Potentzia osoa"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "Larunbata"
 msgid "Save"
 msgstr "Gorde"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Itsas maila"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "esan orratzak"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Bilatzen..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "ESERLEKUA SEGURTATUTA"
+msgid "Seat safe"
+msgstr "Eserlekua segurtatuta"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Hautatu erabiltzaile, talde edo beste arau bat sarbidea emateko."
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Hautatu sarbide-araua"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Hautatu airea-lurra arma"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Zerbitzaria itzali da"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "SAIOA AMAITU DA"
+msgid "Session ended"
+msgstr "Saioa amaitu da"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Ezarri jatorria eta helmuga"
 msgid "Settings"
 msgstr "Ezarpenak"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Hondoratu da"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Apur bat hondoratu da"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Asko hondoratu da"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Itzalak"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Partekatu"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Ontzia parean: inklinazioa 27-30°, hasi jaisten 200-300 FPM"
+msgid "Shot down"
+msgstr "Eraitsia"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Isildu lur-trenaren tonua"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "TALDE BAKARRA BRAA {bearing}/{range}, {altitude} MILA, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Talde bakarra BRAA {bearing}/{range}, {altitude} mila, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Lerro bakarreko testua soilik"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Motor bakarreko igoera onena (Vyse, posterrekuntza)"
 
@@ -4294,6 +4310,11 @@ msgstr "Motor bakarreko igoera onena (Vyse, posterrekuntza)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Arbel-grisa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Motel"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "{rate}-ra moteldua"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Txikia"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Esleitutako kontrol batzuk ez daude palanka honetan: ikusi Ezarpenak, Palanka"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Lasaia"
 msgid "SPD BK"
 msgstr "AIREB"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "aire-balazta"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Aire-balazta"
 msgid "Speed up time"
 msgstr "Azkartu denbora"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Abiadurak KCAS-etan, arina (erregai minimoa, kargarik gabe) izatetik astuna (gehienezko pisu gordina) izatera bitarteko tarte gisa. Datuak jokoan bertan esperimentalki lortuak. Benetako hegazkinarekiko edozein desberdintasun simuladorearen hegaldi-ereduaren erroreen ondorio da."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Abiadurak KCAS-etan. Datuak jokoan bertan esperimentalki lortuak. Benetako hegazkinarekiko edozein desberdintasun simuladorearen hegaldi-ereduaren erroreen ondorio da."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Agortuta"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Banatu"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "HEGOAK ZABALDU"
+msgid "Spread wings"
+msgstr "Hegoak zabaldu"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Galera, garbi (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Galera, lurreratze-konfigurazioa (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Istriborreko aldea: mantendu 800'; hasi break-a brankatik aurrera"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Hasi"
 msgid "Start the discussion by adding the first comment."
 msgstr "Hasi eztabaida lehen iruzkina gehituz."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Igoera aldapatsuena (Vx, 100% bultzada)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Igoera aldapatsuena (Vx, posterrekuntza)"
 
@@ -4425,6 +4439,10 @@ msgstr "Igandea"
 msgid "Superhuman"
 msgstr "Gizagaindiko"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "aldatu hurbilketara, kanala {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "Aldatu 1-9 ikuspegira"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Sistemak"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "MAPA TAKTIKOA"
+msgid "Tactical map"
+msgstr "Mapa taktikoa"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Aireratzea eta lurreratzea"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "ETSAIA BISTAN"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Zeregina"
+msgid "Tally"
+msgstr "Etsaia bistan"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Taldea"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "TALDEA"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Ezin izan da bidali. Fitxategiak handiegiak izan daitezke, edo konexioak
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Handiegia zen igotzeko. Kendu edo txikitu fitxategiak eta saiatu berriro."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45: 325-375', sartu groove-an, {heading}, jarraitu ball-i potentziarekin"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Kamera dagoeneko erabiltzen ari da"
@@ -4536,6 +4539,14 @@ msgstr "Kamera dagoeneko erabiltzen ari da"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Kamera eskaerak ez du erantzunik jaso"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Deskarga gelditu da"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Hegaldi-eredua ez da abiarazi: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Makina hau motelegia izan daiteke hegaldi leunerako."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Honek jokoa eta bere txata betiko ezabatuko ditu. Ekintza hau ezin da desegin."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "gasa"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Azelerazioa"
@@ -4622,13 +4629,9 @@ msgstr "Azelerazioa igo"
 msgid "Thursday"
 msgstr "Osteguna"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Bira jarraitu estuenaren abiadura"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "denbora"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Eskaera gehiegi mundu-zerbitzariari"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Onenak"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Goi-maila"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Lur hartzea: gasa ralentira; aerobalaztatu 10° sudurra gora, jaitsi sudurra 100 korapilotan, balaztatu"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Bidaian"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "Trimatu HUD ondoko argi anbarrera (8.1° AOA), potentzia altuerarako"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Igo"
 msgid "Upload progress"
 msgstr "Igoeraren aurrerapena"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "AEB · Hawaii · Midway uhartea · Henderson Field · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Erabili zure sarbide-gakoa"
@@ -4896,9 +4884,29 @@ msgstr "Egiaztatu"
 msgid "Verify email address"
 msgstr "Egiaztatu helbide elektronikoa"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Bertikala"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Oso azkar"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Oso altu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Oso baxu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Oso motel"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Ikusi eta editatu elementuaren xehetasunak"
 msgid "View controls"
 msgstr "Ikuspegi-kontrolak"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "ikuspegiak"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Bolumenak"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "AURKARIAREN ZAIN"
+msgid "Waiting for opponent"
+msgstr "Aurkariaren zain"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Ikusi"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Ikusi bot batek nola hegan egiten duen"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Ikusiak soilik"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "LURRERATZEA ETEN"
+msgid "Wave off"
+msgstr "Lurreratzea eten"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Wave-off: potentzia osoa, aerofrenoak barrura, hegalak zuzen, igo 1200'-ra, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Wave-off: potentzia osoa, aerofrenoak barrura, hegalak zuzen, igo, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Lurreratzea aginduz etena: bizkarra ez dago libre"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Egiaztapen-kode bat bidali dugu <0>{0}</0> helbidera. Sartu kodea behean zure helbide elektronikoa egiaztatzeko."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "arma"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Arma hautatzeko txapela"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Arma-ikuspegia"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Arma-ikuspegiaren aukerak"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "HEGOAK"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "HEGOAK BLOKEATUTA"
+msgid "Wings locked"
+msgstr "Hegoak blokeatuta"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "GARAILE"
+msgid "wins"
+msgstr "garaile"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Mundu-zerbitzaria"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Ezin da mundu-zerbitzarira iritsi"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "guiñada"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Bai"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "ZU"
+msgid "You"
+msgstr "Zu"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

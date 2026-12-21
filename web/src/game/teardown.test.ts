@@ -80,7 +80,7 @@ describe('an engine that stops', () => {
         disposed++
       }
     }
-    const vars = { teardown: [] as (() => void)[], ktx2: null, KTX2Loader, renderer: {} }
+    const vars = { teardown: [] as (() => void)[], ktx2: null, model_transcoder: () => new KTX2Loader().setTranscoderPath().detectSupport(), renderer: {} }
     sandbox(`const on_stop = (f) => teardown.push(f); ${lift('ktx2_loader')}
  ktx2_loader(); ktx2_loader()`, vars)
     for (const release of vars.teardown) release()

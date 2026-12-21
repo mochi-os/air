@@ -41,12 +41,12 @@ const DATE = Date.UTC(2026, 9, 30)
 const variation = (x: number, y: number, z: number) => magnetic.variation(earth.HOME.place({ x, y, z }), magnetic.year(new Date(DATE))) / D
 const V = variation(0, 3000, 0), STATION = variation(-18500, 0, 7500)
 // The jet: at 3,000 m over the map's origin heading north at 200 m/s, the ship 10.8 nm to the west-south-west.
-const world = `const D2R=Math.PI/180, NM=1852;
+const world = `const D2R=Math.PI/180, NM=1852, surfaced=()=>false;
   let cold_start=false, sim_time=0, glance=0, beat=0.1, presenting=true, ddi_dirty=false, WORLD_WRAP=0, parking=false, master="nav", designator="center", last_out=null, ufc_dirty=false, law_primary=false, law_disabled=false, emcon=false, designated=-1, radar_calls=0;
   const theatre=earth.theatre, mission_clock=()=>new Date(${DATE});
   const HOME=earth.HOME, homeward=(p)=>earth.point(earth.theatre.charting,{ x:p.x, y:p.y??0, z:p.z }), chart_point=(p)=>earth.point(earth.theatre.charted,{ x:p.x, y:p.y??0, z:p.z }), theatre_point=(p)=>earth.point(earth.theatre.inward,{ x:p.x, y:p.y??0, z:p.z });   // the engine's frame on the chart and on the world frame
   const cfg={ task:"free" }, CARRIER={ x:-18500, z:7500, deckY:20, height:20 }, SHIP={ ident:"NIM", tacan:{ channel:74, band:"X" } }, buses={ ac:true }, fed=()=>true, STATE={ mach:0 };
-  const RADAR={ silent:()=>false, mode:"rws", stt:null, tracks:[], ls:null }, radar_undesignate=()=>{ radar_calls++; return false; }, radar_events=[], carrier_ols=true;
+  let agr=null; const RADAR={ silent:()=>false, mode:"rws", stt:null, tracks:[], ls:null }, radar_undesignate=()=>{ radar_calls++; return false; }, radar_events=[], carrier_ols=true;
   const ownship={ pos:{ x:0, y:3000, z:0 }, velx:0, vely:0, velz:-200, speed:200, grounded:false, vel_dir:{ x:0, y:0, z:-1 }, gauges:{ heading:0, pitch:0, bank:0, track:0, ground:389, zulu:0 } };
   const airports=[{ x:-1429, z:3537, sy:5.7, code:"PMDY" }, { x:9, z:9, sy:3 }], radios={ tacan:{ on:true, channel:74, band:"X", mode:"tr", air:false }, ils:{ on:true, channel:11 } };
   const keys_down=new Set(), held=(a)=>keys_down.has(a), airspeed=(mach)=>mach*340, emcon_set=()=>{}, ufc_update=()=>{}, performance={ now:()=>1000 }, timer_enter=()=>false, timer={ shown:"" };
@@ -61,6 +61,7 @@ const functions = ['magnetic_place', 'magnetic_variation', 'magnetic_frame', 'bu
 function cockpit<T>(body: string, raw = false): T {
   return new Function('navigate', 'THREE', 'communication', 'identification', 'mids', 'helmet', 'earth', 'magnetic', `${world} ${defs} ${functions}
     const hmd=helmet.fresh(false,{ azimuth:0, elevation:0, roll:0 },0);   // the helmet off: the TDC is the displays' (helmet-cockpit.test.ts gives it to the HMD)
+    let hud_priority=false;   // nor the HUD's, which only A/G gives it (#21)
     map_name="MIDWAY ATOLL"; const point=(x,z,more)=>({ x, z, elevation:0, name:"", offset:null, ...more }), keys=(...b)=>{ for(const k of b) ufc_press(k); };
     ${raw ? '' : 'nav_reset(); nav_frame(0.1);'}
     ${body}`)(navigate, THREE, communication, identification, mids, helmet, earth, magnetic) as T
@@ -646,8 +647,8 @@ describe('the steering the HUD shows', () => {
 })
 
 describe('the designated target on the HUD', () => {
-  const block = (/\n\tif\([^\n]*\)\{ const sight=designation_line\(\)[^\n]*\n\t\tif\(at\)\{[^\n]*\} \}\n/.exec(source)?.[0] ?? '') + (/\nfunction designation_line\(\)[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? '')
-  const run = (designation: string, master = 'nav', error = '{ x:0, z:0 }') => new Function('navigate', 'THREE', `const master=${JSON.stringify(master)}, GR='g', hs=1, wrap_axis=(v)=>v, ownship={ pos:{ x:0, y:1000, z:0 } };
+  const block = (/\n\t(?:else )?if\([^\n]*\)\{ const sight=designation_line\(\)[^\n]*\n\t\tif\(at\)\{[^\n]*\} \}\n/.exec(source)?.[0] ?? '').replace(/^\n\telse /, '\n\t') + (/\nfunction designation_line\(\)[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? '')
+  const run = (designation: string, master = 'nav', error = '{ x:0, z:0 }', surface = false) => new Function('navigate', 'THREE', `const master=${JSON.stringify(master)}, GR='g', hs=1, wrap_axis=(v)=>v, ownship={ pos:{ x:0, y:1000, z:0 } }, surfaced=()=>${surface};
     const nav=navigate.fresh(1); navigate.ready(nav,{ x:0, z:0 }); nav.ins.error=${error}; nav.designation=${designation};
     const nav_sense=()=>({ dt:0, x:0, z:0, east:0, south:0, tas:0, heading:0, pitch:0, bank:0, airborne:true, brake:false, power:true, radar:false, deck:false, tacan:null });
     const sights=[], points=[], _hud_diamond=[0,0]; const proj_dir=(v)=>{ sights.push([v.x,v.y,v.z]); return [400,300]; };
@@ -669,6 +670,11 @@ describe('the designated target on the HUD', () => {
     expect(block).toContain('const sight=designation_line()')
     expect(run('null').points).toEqual([])
     expect(run('{ x:0, z:-3000, elevation:0, stage:"tgt" }', '9m').points).toEqual([])
+  })
+  it('leaves A/G\'s target to the bombing symbology, which draws its TD while the air-to-ground sensors are open (#21, aiming.test.ts)', () => {
+    expect(source).toContain('\n\tif(surfaced()) hud_aiming(hctx,GR,bore,fpm,field,ppd,hs);   // A/G\'s TD and the bombing symbology (#21)\n\telse if(master==="nav"){ const sight=designation_line()')
+    expect(run('{ x:0, z:-3000, elevation:0, stage:"tgt", sensor:"radar" }', 'ag', '{ x:0, z:0 }', true).points).toEqual([])
+    expect(run('{ x:0, z:-3000, elevation:0, stage:"tgt" }', 'ag').points).toEqual([]) // without the developer gate A/G draws none, as before
   })
 })
 

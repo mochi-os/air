@@ -16,7 +16,7 @@
 # face, found by those cycles.
 #
 # Runs inside Blender (bpy).
-import hashlib, inspect, itertools, json, math, os, shutil
+import atexit, hashlib, inspect, itertools, json, math, os, shutil, tempfile
 from pathlib import Path
 
 import bpy
@@ -221,6 +221,72 @@ def uvs(o, uv=None):
 		loops = starts[p] + (np.arange(len(face)) + k) % len(face)
 		out.append((face, loops, None if uv is None else uv[loops]))
 	return out
+
+
+# The file in each folder temporary() makes naming the process that owns it
+OWNER = "owner.json"
+
+
+def identity(process=None):
+	# A process (this one by default) as a folder's owner: its id, when it
+	# started (clock ticks after boot), the boot it started in and the process
+	# id namespace it runs in (a sandbox has its own, whose ids name other
+	# processes or none outside it), as Linux gives them; None for a process
+	# that is gone, or where they cannot be read
+	process = process or os.getpid()
+	try:
+		stat = Path(f"/proc/{process}/stat").read_text()
+		boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+		namespace = os.readlink(f"/proc/{process}/ns/pid")
+	except OSError:
+		return None
+	# the fields after the name in brackets, from the third: the 22nd, its start
+	return {"process": process, "start": int(stat.rsplit(")", 1)[1].split()[19]), "boot": boot, "namespace": namespace}
+
+
+def abandoned(directory):
+	# The folders temporary() made in `directory` whose owner is gone (killed
+	# before its exit could remove them): each holds the OWNER file it wrote,
+	# naming a process that no longer runs, or another that took its id since,
+	# or one from an earlier boot; none where this process cannot tell, as for
+	# an owner in another process id namespace this boot (another sandbox)
+	me = identity()
+	if me is None:
+		return []
+	out = []
+	for folder in sorted(Path(directory).glob("blender-*")):
+		if folder.is_symlink() or not folder.is_dir():
+			continue
+		try:
+			named = json.loads((folder / OWNER).read_text())
+			process = int(named["process"])
+		except (OSError, ValueError, KeyError, TypeError):
+			continue
+		if named.get("boot") != me["boot"]:
+			out.append(folder)
+		elif named.get("namespace") == me["namespace"] and identity(process) != named:
+			out.append(folder)
+	return out
+
+
+def temporary(directory):
+	# Blender's temporary folder moved to a new folder in `directory`, removed
+	# when Blender exits; call it after read_factory_settings, which puts it
+	# back. A bake larger than one Cycles tile (2048 by 2048 texels: an atlas's
+	# band with its margin) writes each tile's buffers there before joining
+	# them, and /tmp may be held in memory, where they count against a build's
+	# memory as data that cannot be dropped. A build killed outright leaves its
+	# folder, gigabytes of them: each call first removes those whose owner is
+	# gone (abandoned())
+	for folder in abandoned(directory):
+		shutil.rmtree(folder, True)
+	folder = Path(tempfile.mkdtemp(prefix="blender-", dir=directory))
+	me = identity()
+	if me is not None:
+		(folder / OWNER).write_text(json.dumps(me))
+	bpy.context.preferences.filepaths.temporary_directory = str(folder)
+	atexit.register(shutil.rmtree, folder, True)
+	return folder
 
 
 def entry(folder, group, key):

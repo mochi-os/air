@@ -13,19 +13,58 @@ import * as THREE from 'three'
 // the marker as it is drawn. engine.ts reaches for WebGL at module scope and
 // cannot be imported, so it is read as text, as hud-stack.test.ts does. The
 // behaviour itself is flown in claude/scripts/air/hudcheck.py parts C and D.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 const conformal = source.slice(source.indexOf('if(flight_symbols){'), source.indexOf('// ---- E bracket'))
 
 describe('the pitch ladder hangs on the velocity vector', () => {
-  it('fades the flight path in from the nose rather than switching at a speed', () => {
-    // vel_dir switches from the nose to the velocity at 0.5 m/s, and a HUD
-    // drawn on it snapped the marker and the ladder sideways as a taxi turn
-    // crossed that speed.
-    expect(conformal).toMatch(
-      /const path=_hud_path\.set\(ownship\.velx[^;]*\.addScaledVector\(ownship\.fwd,Math\.max\(0,2-ownship\.speed\)\)/,
-    )
+  // The velocity vector marks the flight path over the sea, as the INS gives it, except on the wheels below 80 kt of
+  // ground speed, where the real jet's is invalid and holds the horizon on the HUD's vertical centreline (VRS
+  // Superbug's HUD, from NATOPS). The flight path over the sea aboard the moving carrier is mostly the ship's, so a
+  // marker drawn on it swung with her and flashed at its limit in every taxi turn.
+  const valid = /const VECTOR_VALID=[^;]*;/.exec(source)?.[0] ?? ''
+  const body = (() => { const at = source.indexOf('function flight_path('); return at < 0 ? '' : source.slice(at, source.indexOf('\n// hud_limit', at)) })()
+  type Jet = { fwd: THREE.Vector3; up: THREE.Vector3; vel_dir: THREE.Vector3; speed: number; velx?: number; vely?: number; velz?: number; grounded?: boolean; launching?: boolean }
+  const path = (jet: Jet) => new Function('THREE', 'ownship', `${valid} function on_ground(){ return ownship.launching||!!ownship.grounded; } ${body} return flight_path(new THREE.Vector3());`)(THREE, jet) as THREE.Vector3
+  // A jet heading north (-z), pitched and rolled by the given degrees, moving at v (x east, y up, z south).
+  const jet = (v: [number, number, number], o: { pitch?: number; roll?: number; grounded?: boolean; launching?: boolean } = {}): Jet => {
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler((o.pitch ?? 0) * Math.PI / 180, 0, -(o.roll ?? 0) * Math.PI / 180, 'YXZ'))
+    return { fwd: new THREE.Vector3(0, 0, -1).applyQuaternion(q), up: new THREE.Vector3(0, 1, 0).applyQuaternion(q), vel_dir: new THREE.Vector3(0, 0, -1),
+      speed: Math.hypot(...v), velx: v[0], vely: v[1], velz: v[2], grounded: o.grounded, launching: o.launching }
+  }
+  const knots = 0.514444
+
+  it('marks the flight path over the sea in the air, and the horizon on the centreline on the wheels below 80 kt', () => {
+    expect(valid).toBe('const VECTOR_VALID=80*0.514444;')
+    const flying = path(jet([20, -3, -60], { pitch: 5, roll: 30 }))
+    expect(flying.toArray().map((c) => +c.toFixed(4))).toEqual(new THREE.Vector3(20, -3, -60).normalize().toArray().map((c) => +c.toFixed(4))) // drift and all
+    // Parked aboard the carrier, the ship carrying the jet 3 m/s at 42° off its nose, on a deck pitched 1° and rolled 2°.
+    const parked = jet([3 * Math.sin(0.733), 0.02, -3 * Math.cos(0.733)], { pitch: 1, roll: 2, grounded: true })
+    const held = path(parked)
+    expect(held.y).toBeCloseTo(0, 6) // on the horizon
+    expect(held.dot(new THREE.Vector3().crossVectors(parked.fwd, parked.up))).toBeCloseTo(0, 6) // on the HUD's vertical centreline
+    expect(held.dot(parked.fwd)).toBeGreaterThan(0.99) // ahead, not behind
+    expect(held.length()).toBeCloseTo(1, 6)
+    for (const speed of [0, 10, 40, 79.9]) {
+      const rolling = path(jet([0, 0.3, -speed * knots], { pitch: 3, grounded: true }))
+      expect(rolling.y, `${speed} kt`).toBeCloseTo(0, 6) // neither the 3° nose-up attitude nor the deck heaving 0.3 m/s lifts it
+    }
+    expect(path(jet([20 * knots, 20, -70 * knots], { grounded: true })).y).toBeCloseTo(0, 6) // ground speed is the level speed: 73 kt, 82 kt only with the climb counted
+    expect(path(jet([0, 0.3, -50 * knots], { pitch: 3, launching: true })).y).toBeCloseTo(0, 6) // the catapult's stroke below 80 kt
+    const fast = path(jet([0, -1, -80.5 * knots], { pitch: 3, grounded: true }))
+    expect(fast.y).toBeCloseTo(-1 / Math.hypot(1, 80.5 * knots), 6) // a rollout or a stroke past 80 kt shows the path
+    expect(path(jet([0, 0, 0], {})).toArray()).toEqual([0, 0, -1]) // no velocity: the nose
+  })
+
+  it('takes the HUD and its DDI repeat from the one flight path, and flashes the limited marker and ghost twice a second', () => {
+    expect(conformal).toMatch(/const path=flight_path\(_hud_path\);/)
     expect(conformal).toMatch(/fpm=proj_dir\(path,_hud_fpm_raw\)/)
-    expect(conformal).not.toMatch(/proj_dir\(ownship\.vel_dir\)/)
+    expect(source).toMatch(/const path=flight_path\(_ddi_path\);/)
+    expect(source).not.toMatch(/2-ownship\.speed/)
+    const symbols = source.slice(source.indexOf('function hud_symbols('), source.indexOf('// ---- E bracket', source.indexOf('function hud_symbols(')))
+    expect(symbols).toMatch(/if\(!fpm_limited\|\|\(glance\*4\)%2<1\)\{/)
+    expect(symbols).toMatch(/if\(ghost&&\(!ghost_limited\|\|\(glance\*4\)%2<1\)\)\{/)
+    expect(source).not.toMatch(/glance\*6/)
   })
 
   it('keeps the ghost for the NAV cage and not for the limit', () => {
@@ -143,7 +182,7 @@ describe('the landing symbology gate', () => {
 // nose along -z and an equidistant projection, so a screen pixel is a degree
 // off the nose, y down.
 describe('the velocity vector limit', () => {
-  const from = conformal.indexOf('\n', conformal.indexOf('if(path.lengthSq()>1e-9)')) + 1
+  const from = conformal.indexOf('\n', conformal.indexOf('const path=flight_path(_hud_path);')) + 1
   const section = conformal.slice(from, conformal.indexOf('\tconst cage='))
   const held = /\nfunction hud_limit\(p,centre,rmax,out\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''
   const proj_dir = (d: THREE.Vector3) => [Math.atan2(d.x, -d.z) / (Math.PI / 180), -Math.atan2(d.y, Math.hypot(d.x, d.z)) / (Math.PI / 180)]
@@ -233,12 +272,20 @@ describe('the HUD symbols as figure 2-26 draws them', () => {
 
   it('draws the ghost as the wings and tail without the circle, solid', () => {
     const c = record()
-    new Function('hctx', 'fpm', 'ghost', 'fpm_limited', 'ghost_limited', 'cage', 'bore', 'hs', 'GR', 'glance', 'hud_ladder',
-      `${section('\t// ---- the velocity vector, placed above', '\t// ---- the course line')}`)(c.hctx, [100, 100], [140, 100], false, false, true, [100, 80], 1, 'g', 0, {})
+    new Function('hctx', 'fpm', 'ghost', 'fpm_limited', 'ghost_limited', 'cage', 'bore', 'hs', 'GR', 'glance', 'hud_ladder', 'hud_priority',
+      `${section('\t// ---- the velocity vector, placed above', '\t// ---- the course line')}`)(c.hctx, [100, 100], [140, 100], false, false, true, [100, 80], 1, 'g', 0, {}, false)
     expect(c.arcs.map(([x, y]) => [x, y])).toEqual([[100, 100]])
     const ghost = c.paths.find(path => path.points.some(([, x]) => x > 125))
     expect(ghost?.points.map(([, x, y]) => [x, y])).toEqual([[134, 100], [126, 100], [146, 100], [154, 100], [140, 94], [140, 88]])
     expect(ghost?.dash).toBe(0)
+  })
+
+  it('dots the velocity vector\'s centre while the TDC is at the HUD (#21, the DCS guide)', () => {
+    const c = record()
+    new Function('hctx', 'fpm', 'ghost', 'fpm_limited', 'ghost_limited', 'cage', 'bore', 'hs', 'GR', 'glance', 'hud_ladder', 'hud_priority',
+      `${section('\t// ---- the velocity vector, placed above', '\t// ---- the course line')}`)(c.hctx, [100, 100], null, false, false, true, [100, 80], 1, 'g', 0, {}, true)
+    expect(c.arcs).toEqual([[100, 100, 6], [100, 100, 1.5]])
+    expect(c.paths[c.paths.length - 1]?.end).toBe('fill')
   })
 
   it('ends the horizon bar in short downward ticks, extended or not, and the pitch lines toward the horizon', () => {

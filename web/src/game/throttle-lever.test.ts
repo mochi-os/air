@@ -107,12 +107,12 @@ describe('the throttle levers', () => {
 // a physical lever only at its forward stop (the 32 lb that forces it).
 describe('the afterburner lockout', () => {
   const state = /\nconst lockout=\{[^\n]*\nfunction locked_out\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
-  const keys = /\n\tconst advancing=keys\.has\(key_of\("throttle\.up"\)\);\n[\s\S]*?\n\tif\(advancing\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
+  const keys = /\n\tconst advancing=keys\.has\(key_of\("throttle\.up"\)\);\n[\s\S]*?\n\tif\(up>0\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
   type Throttle = { frame(held: boolean, dt: number): number; pull(): void }
   const throttle = (w: { bar?: number; hook?: number; ground?: boolean }) => {
     if (!state || !keys) throw new Error('the lockout not found in engine.ts')
     return new Function('w', `const keys=new Set(), key_of=(a)=>a, ownship={ throttle:1, burner:0, bar:w.bar??0, hook:w.hook??0 }; let sim_time=0, glance=0;
-      const on_ground=()=>w.ground??true; ${state}
+      const on_ground=()=>w.ground??true, throttle_ramp=(key,held,dt)=>held?dt:0; ${state}
       return { frame(held,dt){ if(held) keys.add("throttle.up"); else keys.delete("throttle.up"); sim_time+=dt; glance+=dt; ${keys} return ownship.burner; }, pull(){ ownship.burner=0; } };`)(w) as Throttle
   }
   const hold = (t: Throttle, seconds: number, held = true) => { let b = 0; for (let i = 0; i < seconds * 10; i++) b = t.frame(held, 0.1); return b }
@@ -163,3 +163,131 @@ describe('the throttle at OFF', () => {
   })
 })
 
+
+// The airborne carrier starts and the runway final begin trimmed on their
+// approach. A bound lever used to set the power at the start from wherever it
+// was parked, so a short lever had to find the setting blind while the jet
+// settled or ballooned: the groove starts of one morning began between 12% and
+// 41% of MIL against the 34% the trim had set. There the lever now takes the
+// throttle only by being moved through the trimmed power, as pad_lever gives a
+// control back after ATC or the keys.
+describe('an approach start keeps its trimmed power until the lever meets it', () => {
+  const lever = /\nfunction pad_lever\([\s\S]*?\n\treturn travel; \}[^\n]*\n/.exec(source)?.[0] ?? ''
+  const seed = /\nfunction approach_start\(\)\{[\s\S]*?\nfunction throttle_from_lever\(\)\{[\s\S]*?\n\township\.throttle=[^\n]*\}\n/.exec(source)?.[0] ?? ''
+  type Start = { lever_wait: boolean; armed: boolean; throttle: number; step(travel: number): number | null }
+  // The spawn at `start` with the lever at `travel` (raw, 1 = idle) and the
+  // trim's power `trimmed`, of MIL; step moves the lever and returns the power
+  // it commands, of MIL, or null while it does not hold the throttle.
+  const spawn = (start: string, travel: number, trimmed = 0.34) => {
+    if (!seed || !lever) throw new Error('throttle_from_lever() or pad_lever() not found in engine.ts')
+    return new Function('start', 'travel', 'trimmed', `const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(Math.max(v,a),b)}}; const pad_levers={};
+      const pad={axes:[travel*2-1]}, read_gamepad=()=>pad, pad_bindings=()=>({axes:{throttle:"0"}}), mission_start=()=>start, locked_out=()=>false;
+      const ownship={ throttle:trimmed, burner:0 };
+      ${seed}
+      ${lever}
+      throttle_from_lever();
+      return { get lever_wait(){ return lever_wait; }, get armed(){ return !!pad_levers.throttle?.armed; }, get throttle(){ return ownship.throttle; },
+        step(t){ pad.axes[0]=t*2-1; const p=pad_lever(pad,"0","throttle",1-Math.min(1,ownship.throttle)*0.75); if(p===null) return null; lever_wait=false; ownship.throttle=Math.min(1,(1-p)/0.75); return ownship.throttle; } };`)(start, travel, trimmed) as Start
+  }
+
+  it('keeps the trimmed power on the groove, Case I, II and III and the final, the lever parked at idle', () => {
+    for (const start of ['groove', 'case1', 'case2', 'case3', 'final']) {
+      const s = spawn(start, 1)
+      expect(s.throttle, start).toBe(0.34)
+      expect(s.armed, start).toBe(false)
+      expect(s.lever_wait, start).toBe(true)
+    }
+  })
+
+  it('still takes the lever at every other start', () => {
+    for (const start of ['air', 'runway', 'apron', 'carrier', 'deck', 'joust']) {
+      const s = spawn(start, 1)
+      expect(s.throttle, start).toBe(0)
+      expect(s.armed, start).toBe(true)
+      expect(s.lever_wait, start).toBe(false)
+    }
+  })
+
+  it('hands the lever the throttle as it moves through the trimmed power, without a jump', () => {
+    const s = spawn('groove', 1)
+    let took: number | null = null
+    for (let travel = 1; travel >= 0.6 && took === null; travel -= 0.02) took = s.step(travel) // advancing from idle, 2% a frame
+    expect(took).not.toBeNull()
+    expect(Math.abs((took ?? 0) - 0.34)).toBeLessThan(0.03) // within one frame's movement of the trim
+    expect(s.lever_wait).toBe(false)
+  })
+
+  it('holds the trim against a lever moved short of it', () => {
+    const s = spawn('final', 1)
+    for (let travel = 1; travel >= 0.8; travel -= 0.02) expect(s.step(travel)).toBeNull() // 20% of travel, still aft of the 25% the trim stands at
+    expect(s.throttle).toBe(0.34)
+  })
+
+  it('seeds at the spawn before the core trims the power, and clears the wait as the lever takes over', () => {
+    const spawned = source.indexOf('\tthrottle_from_lever();   // a connected stick')
+    expect(spawned).toBeGreaterThan(0)
+    expect(source.indexOf('\tflight_push();', spawned)).toBeGreaterThan(spawned) // flight_push then sets the trim's power over the spawn default
+    expect(source).toContain('if(p!==null){ const lever=1-p; lever_wait=false;')
+  })
+})
+
+// While the lever has not taken over, the HUD reads THR where ATC would, with an
+// arrow the way to move it to meet the power.
+describe('the HUD lever cue', () => {
+  const body = /\nfunction hud_lever\(x,y\)\{[\s\S]*?hctx\.fill\(\); \}\n/.exec(source)?.[0] ?? ''
+  const apex = (gap: number) => {
+    if (!body) throw new Error('hud_lever() not found in engine.ts')
+    const points: number[][] = []
+    const hctx = { measureText: () => ({ width: 20 }), fillText: () => {}, beginPath: () => {}, closePath: () => {}, fill: () => {},
+      moveTo: (x: number, y: number) => points.push([x, y]), lineTo: (x: number, y: number) => points.push([x, y]) }
+    new Function('hctx', 'pad_levers', `${body} hud_lever(0,100);`)(hctx, { throttle: { gap } })
+    return points[2][1] - (points[0][1] + points[1][1]) / 2 // the arrow's point against its base, + down the screen
+  }
+
+  it('points up for a lever short of the power and down for one past it', () => {
+    expect(apex(0.2)).toBeLessThan(0)
+    expect(apex(-0.2)).toBeGreaterThan(0)
+  })
+
+  it('shows only while an approach start waits on a lever the stick reports, ATC and NWS first', () => {
+    const atc = source.indexOf('hctx.fillText(steering>0?"NWS HI":"NWS",column,cy+7.2*ppdv-17-raised);')
+    const cue = source.indexOf('else if(!limited&&lever_wait&&!test_active&&pad_levers.throttle?.rest!==undefined) hud_lever(column,cy+7.2*ppdv-17-raised);')
+    expect(atc).toBeGreaterThan(0)
+    expect(cue).toBeGreaterThan(atc)
+  })
+})
+
+// The throttle keys landing (landing_configured): a press steps the levers 1% of the dry range, where a tap at the
+// ramp's half range a second was some 5%; held past THROTTLE_HOLD they ramp as ever, so a wave-off still runs them up.
+describe('the throttle keys landing', () => {
+  const ramp = /\nconst THROTTLE_STEP=[^\n]*\nconst throttle_pressed=[^\n]*\nfunction throttle_ramp\([\s\S]*?\n\treturn [^\n]*\n/.exec(source)?.[0] ?? ''
+  const drive = /\n\tconst up=throttle_ramp\([^\n]*\n\tif\(up>0\)\{[^\n]*\n\tif\(down>0\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
+  type Keys = { frame(key: '' | 'up' | 'down', dt: number): number }
+  const levers = (landing: boolean, throttle = 0.3) => {
+    if (!ramp || !drive) throw new Error('the throttle keys not found in engine.ts')
+    return new Function('landing', 'throttle', `const keys=new Set(), key_of=(a)=>a, lockout={ lifted:false }, locked_out=()=>false, landing_configured=()=>landing, ownship={ throttle, burner:0 }; let glance=0;
+      ${ramp}
+      return { frame(key,dt){ keys.clear(); if(key) keys.add("throttle."+key); glance+=dt; const advancing=keys.has("throttle.up"); ${drive} return ownship.throttle; } };`)(landing, throttle) as Keys
+  }
+  // press holds a key for some seconds at 60 frames a second, then lets it go for a frame
+  const press = (k: Keys, key: 'up' | 'down', seconds: number) => { for (let i = 0; i < Math.round(seconds * 60); i++) k.frame(key, 1 / 60); return k.frame('', 1 / 60) }
+
+  it('steps the levers 1% of the dry range a press, up and down', () => {
+    const k = levers(true)
+    expect(press(k, 'up', 0.1)).toBeCloseTo(0.31, 6)
+    expect(press(k, 'up', 0.25)).toBeCloseTo(0.32, 6) // a slower press is still one step
+    expect(press(k, 'down', 0.05)).toBeCloseTo(0.31, 6)
+  })
+  it('ramps them once a key is held past THROTTLE_HOLD, for a wave-off', () => {
+    expect(press(levers(true), 'up', 1.3)).toBeCloseTo(0.3 + 0.01 + 0.5, 1)
+    expect(press(levers(true), 'up', 3)).toBe(1)
+  })
+  it('ramps them from the first frame as ever when not landing', () => {
+    expect(press(levers(false), 'up', 0.1)).toBeCloseTo(0.35, 6)
+  })
+  it('takes the step from the landing configuration the padlock and the recorder use', () => {
+    expect(source).toContain('function landing_configured(){ return !on_ground()&&!ownship.trapped&&handle_down(ownship); }')
+    expect(source).toContain('function approach_now(){ if(!landing_configured()) return undefined;')
+    expect(source).toContain('function look_landing(){ if(!landing_configured()) return null;')
+  })
+})

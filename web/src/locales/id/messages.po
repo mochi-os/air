@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Periksa koneksi internet Anda dan coba lagi."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(disunting)"
@@ -134,6 +139,10 @@ msgstr "{0} ada di {1}, yang kini semuanya tidak terikat."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} ada di {1}, yang kini tidak terikat."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# sumbu} other {# sumbu}}"
@@ -176,6 +185,14 @@ msgstr "{key} untuk menutup"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} menghancurkan {victim}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "{victim} jatuh"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> untuk menjauh"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> untuk mendekat"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> untuk memiringkan"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Seret</0> atau <1>{orbit}</1> untuk mengorbit"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} dihancurkan senjatanya sendiri"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "KABEL 1"
+msgid "1 wire"
+msgstr "kabel 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% terendah"
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: roda, flap penuh, hook, on-speed 8.1° AOA sebelum 6 NM, arah akhir {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 jam"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 knot: angkat hidung 8°"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "KABEL 2"
+msgid "2 wire"
+msgstr "kabel 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "24 jam"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "KABEL 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "kabel 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 mil: naik sesuai arah"
+msgid "¾ mile, call the ball"
+msgstr "¾ mil, laporkan bola"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Sedikit cepat"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Sedikit tinggi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Sedikit rendah"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Sedikit lambat"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Perekaman sudah berlangsung."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Sejajar nomor landasan, 600': miring 27-30°, mulai turun 200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Afterburner"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Udara ke darat"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Model pesawat <0>“F/A-18C Hornet”</0> oleh <1>CreadorDeMu</1> (Sketchfab), dilisensikan di bawah <2>CC BY 4.0</2>. Dimodifikasi: diorientasikan ulang dan diskalakan ulang, data tekstur yang tidak terpakai dihapus, muatan eksternal dipisahkan ke berkas terpisah, satu mesh selubung dicerminkan."
@@ -486,17 +496,17 @@ msgstr "Siapa pun yang masuk"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Apa pun yang berlangganan umpan ini akan berhenti menerimanya. Anda dapat menyalin URL baru setelahnya."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Pendekatan, kanal {button}, altimeter {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Tenaga pendekatan (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Pendekatan, kecepatan tepat (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, throttle kanan ke IDLE di 15% N2"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "asimetri"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Di laut"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Di atas buritan"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Di awal"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "Mundur 5 detik"
 msgid "Back to home"
 msgstr "Kembali ke beranda"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Ball call: jawab, terbangkan ball sampai menyentuh dek"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Pesawat musuh"
@@ -619,38 +635,22 @@ msgstr "Banner diperbarui"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "MELINTANG"
+msgid "beam"
+msgstr "melintang"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "DI BAWAH 250 — RODA DAN FLAP"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "Di bawah 250 knot: roda, flap penuh, hook, turun ke 600', perlambat ke on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "Di bawah 250 knot: roda, flap penuh; turun ke 600', perlambat ke on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "Di bawah 5000': jaga FPM lebih kecil dari ketinggian"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Pendakian terbaik (Vy, 100% daya dorong)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Pendakian terbaik (Vy, afterburner)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Luncur terbaik (mesin mati)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Kecepatan belok berkelanjutan terbaik"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Biru"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "BIRU {score}"
+msgid "Blue {score}"
+msgstr "Biru {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Tingkat pendaratan di kapal"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Posisi musuh"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "BOLTER"
+msgid "Bolter"
+msgstr "Bolter"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Bolter: tenaga penuh, rem udara masuk, hook turun, naik ke 1200', belok ke downwind, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Bolter: tenaga penuh, rem udara masuk, hook turun, naik ke 600', belok ke downwind, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Bom"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Bot"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "rem"
+msgid "Break left"
+msgstr "Break kiri"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "BREAK KIRI"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "BREAK KANAN"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "BELOK SAAT SIAP"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Break: belok datar, throttle idle, rem udara keluar, tarik 1 g tiap 100 knot"
+msgid "Break right"
+msgstr "Break kanan"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Notifikasi browser"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Tombol {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Tombol {i} ditahan"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Kunci / lepaskan"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Server kalender"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "LAPORKAN BOLA"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "KANOPI"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "KANOPI TERKUNCI"
+msgid "Canopy locked"
+msgstr "Kanopi terkunci"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Kasus I (siang)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: terbang menyusuri jejak air kapal, {heading}, 800', 350 knot"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Kasus I, BRC {brc}, altimeter {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Kasus II (cuaca)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: di final, {heading}, 1200', roda, flap turun, on-speed 8.1° AOA, 140 knot"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Kasus II, BRC {brc}, altimeter {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Kasus III (malam)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: marshal 6000', 250 knot, arah akhir {heading}, mulai pada nol"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Pendaratan kasus III, pendekatan CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Kemunculan yang diubah"
 msgid "Chase view"
 msgstr "Tampilan kejar"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Tampilan kejar:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "chat"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Cheat"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Kotak centang"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Melapor masuk, bahan bakar {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Cerah"
 msgid "Clear search"
 msgstr "Bersihkan pencarian"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "Belok menjauh {side}, lalu sejajar {heading} di 500', 300 knot sampai 7 mil"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Naik: arah landasan {heading}, 350 knot"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Opsi tampilan kokpit"
 msgid "Cold and dark"
 msgstr "Mati total"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Penyalaan dingin: sakelar BATT ke ON, lalu sakelar APU ke ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Ciutkan sidebar"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "TABRAKAN"
+msgid "Collided"
+msgstr "Tabrakan"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "TABRAKAN DENGAN {callsign}"
+msgid "Collided with {callsign}"
+msgstr "Tabrakan dengan {callsign}"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "TABRAKAN DENGAN BANGKAI PESAWAT"
+msgid "Collided with a wreck"
+msgstr "Tabrakan dengan bangkai pesawat"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Palet perintah"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "MEMULAI"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Mulai: menuju {heading}, 250 knot, turun 4000 FPM ke platform 5000'"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Memulai, {altimeter}, bahan bakar {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Menghubungkan…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "KONEKSI GAGAL"
+msgid "Connection failed"
+msgstr "Koneksi gagal"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Disalin ke clipboard"
 msgid "Copy"
 msgstr "Salin"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Kecepatan sudut (belok seketika terbaik)"
 
@@ -1273,6 +1242,14 @@ msgstr "Rekaman tidak dapat disimpan"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Pesan tidak dapat dikirim"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Tidak dapat mengunduh pesawat: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Tidak dapat mengunduh kapal induk: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Atur jalur ke kanan"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Pesawat jatuh"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "JATUH"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Buat"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Buat dan terbang"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Buat penerbangan"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Kustom"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "BERBAHAYA"
+msgid "Cut"
+msgstr "Berbahaya"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Mati"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "POSISI DEK TERSIMPAN"
+msgid "Deck position saved"
+msgstr "Posisi dek tersimpan"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Tolak"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Kurangi jangkauan radar"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Penunjuk ke atas"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "HANCUR"
+msgid "Destroyed"
+msgstr "Hancur"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "DIHANCURKAN {callsign}"
+msgid "Destroyed by {callsign}"
+msgstr "Dihancurkan {callsign}"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Hancur terbakar"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Dihancurkan senjata sendiri"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Host game berbeda"
 msgid "Directory"
 msgstr "Direktori"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "TURUNKAN RODA"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Dispenser"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "DISPENSER MATI"
+msgid "Dispenser off"
+msgstr "Dispenser mati"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Unduhan gagal"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "SEARAH ANGIN 600 KAKI"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Downwind: datar di 600', kapal 1NM dari sayap"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "MENJAUH"
+msgid "drag"
+msgstr "menjauh"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Ramah disleksia"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "AWAL"
+msgid "early"
+msgstr "awal"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Lontar diri"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Terlontar"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "TERLONTAR"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "Email"
 msgid "Email code"
 msgstr "Kode email"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "BUANG DARURAT"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Penurunan darurat roda pendarat"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Buang darurat"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "kosong"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Pilon ganda kosong"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Pilon kosong"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Berakhir sebelum dimulai"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "MENYERANG"
+msgid "Engaged"
+msgstr "Menyerang"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Pertempuran"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Mesin"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Kedua mesin idle: kenop INS ke {mode} untuk penyelarasan"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Setiap menit"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Semua"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "SEMUA"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Keluar dari pertandingan"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Keluar dari misi"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Keluar dari pemutaran"
 
@@ -1859,6 +1822,14 @@ msgstr "Perluas semua"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Perluas sidebar"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Perkiraan waktu pendekatan {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Perkiraan arah akhir {bearing}, perkiraan waktu pendekatan {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "URL eksternal"
 msgid "Extra large"
 msgstr "Ekstra besar"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Referensi F/A-18C"
 
@@ -2014,8 +1985,13 @@ msgstr "Gagal mengunggah lampiran"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "CUKUP"
+msgid "Fair"
+msgstr "Cukup"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Cepat"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Masukan"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "PERTARUNGAN DIMULAI"
+msgid "Fight's on"
+msgstr "Pertarungan dimulai"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "PERTARUNGAN DIMULAI"
 msgid "Files"
 msgstr "Berkas"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "arah akhir {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, landasan {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Final: arah landasan {heading}, atur tenaga untuk dua merah, dua putih di PAPI"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Selesaikan pemindahan akun"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Selesai"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "tembak"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "MESIN MATI"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "MENYERONG"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flap"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "suar"
+msgid "flank"
+msgstr "menyerong"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Penerbangan"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "INTI PENERBANGAN GAGAL"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Petunjuk penerbangan"
+msgid "Flight core failed"
+msgstr "Inti penerbangan gagal"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Terbang"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Terbang"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Terbang lagi"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Ikuti jarum turun: 1200' di 3NM, 800' di 2NM, 400' di 1NM"
+msgid "Fly down"
+msgstr "Terbang turun"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "terbang kiri"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "terbang kanan"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Terbang naik"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "ikuti jarum Anda"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Penghitung framerate"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Terbang bebas"
@@ -2209,9 +2185,9 @@ msgstr "Probe bahan bakar"
 msgid "Fuel tank"
 msgstr "Tangki bahan bakar"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "afterburner penuh"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Tangki bahan bakar"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Permainan"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "roda pendarat"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "RODA"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Umum"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Jalur luncur hidup: mulai turun, 800' di 2NM, 400' di 1NM, 200' di ½NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Go around: tenaga penuh, rem udara masuk, sayap rata, naik pada arah {heading} ke 600'"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Kembali"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Buka forum"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Hanya meriam"
 msgid "Guns only"
 msgstr "Hanya meriam"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Lepas tangan dari stik; tekan {key} untuk memberi hormat dan meluncur"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Akselerasi grafis perangkat keras mati — periksa pengaturan peramban atau driver grafis."
@@ -2323,6 +2288,18 @@ msgstr "Kepala"
 msgid "Head tracking"
 msgstr "Pelacakan kepala"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "Pelacakan kepala dibatalkan"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Pelacakan kepala gagal"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Pelacakan kepala gagal: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Atur haluan ke kiri"
@@ -2338,6 +2315,16 @@ msgstr "Kode heks"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Tinggi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Tinggi"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "hambatan tinggi"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Beranda"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Kait"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "KAIT"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Pintasan kait"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Terpasang ke katapel: naikkan tenaga ke {power}, gerakkan kemudi penuh"
+msgctxt "aspect"
+msgid "hot"
+msgstr "mendekat"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Populer"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "MENDEKAT"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "Sumber ketinggian HUD"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "Sederhanakan HUD"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "Jarum HUD: jaga jalur luncur dan garis tengah"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Impor"
 msgid "In air"
 msgstr "Di udara"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Dekat kapal"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Di groove"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Di tengah"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Di kabel penahan"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Termasuk pengguna anonim"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Initial: di atas landasan, {heading}, 800', 350 knot"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Tambah jangkauan radar"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Buang tangki"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "BUANG: RODA PENDARAT"
+msgid "Jettison: gear"
+msgstr "Buang: roda pendarat"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Gabung ke server"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "BERGABUNG"
+msgid "joined"
+msgstr "bergabung"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Duel"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Duel — 1v1, kill pertama menang"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Duel melawan bot"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Tombol"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "KILL"
+msgid "Kill"
+msgstr "Tembak jatuh"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Besar"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "TERLAMBAT"
+msgid "late"
+msgstr "terlambat"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Luncurkan (ketapel)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "luncur / target"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Tinggalkan server"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "kiri"
+msgstr "keluar"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Keluar"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "KELUAR"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Hanya huruf, angka, tanda hubung, dan garis bawah"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Hanya huruf, angka, spasi, tanda hubung, dan garis miring"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "RATA DI 1200, RODA TURUN"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Terang"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "lampu"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "LAMPU"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Uji lampu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Sedikit di kiri garis tengah"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Sedikit di kanan garis tengah"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Di kiri garis tengah"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Di kanan garis tengah"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Jauh di kiri garis tengah"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Jauh di kanan garis tengah"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Muat perbedaan"
 msgid "Load more"
 msgstr "Muat lebih banyak"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "MEMUAT"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Memuat"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Memuat {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Memuat pesawat"
 msgid "Loading content…"
 msgstr "Memuat konten…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "PEMUATAN GAGAL"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Memuat item"
@@ -2719,6 +2724,10 @@ msgstr "Memuat item"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Memuat detail item"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Memuat akun Anda…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Lihat ke atas"
 msgid "Low"
 msgstr "Rendah"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Rendah"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Kelola kategori"
 msgid "Manual"
 msgstr "Manual"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "peta"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Peta"
@@ -2825,13 +2835,21 @@ msgstr "Peta"
 msgid "Mark all as read"
 msgstr "Tandai semua sebagai sudah dibaca"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "Tunggu di radial {radial}, {range}, {angels} ribu"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, radial {radial}, jarak {range}, {angels} ribu, bahan bakar {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Sakelar senjata utama"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "SENJATA UTAMA AMAN"
+msgid "Master arm safe"
+msgstr "Senjata utama aman"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Sedang"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Anggota"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Peta Atol Midway — citra memuat data <0>Copernicus Sentinel-2</0> yang
 msgid "Midway Island"
 msgstr "Pulau Midway"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "tenaga militer"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Panjang minimum"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "RUDAL"
+msgid "Missile"
+msgstr "Rudal"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Model rudal <0>“AIM-120C AMRAAM”</0> oleh <1>Pippa</1> (Sketchfab), dilisensikan di bawah <2>CC BY 4.0</2>. Dimodifikasi: diskalakan ulang, diorientasikan ulang, dan dipusatkan untuk penempatan."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Rudal"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Tindakan lainnya"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Opsi lainnya"
 
@@ -3010,13 +3025,10 @@ msgstr "Memindahkan ke {0}"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Multipemain memerlukan WebTransport, yang belum didukung browser ini."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Saling tembak jatuh"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "SALING TEMBAK JATUH"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "HT"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Kesalahan jaringan"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Jangan pernah dilampaui (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Belum ada penerbangan"
 msgid "No games yet"
 msgstr "Belum ada permainan"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Tanpa nilai"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Tidak ada grup yang tersedia"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Tidak ada hasil"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "TIDAK ADA TANGKI"
+msgid "No tanks"
+msgstr "Tidak ada tangki"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "TIDAK ADA TARGET"
+msgid "No target"
+msgstr "Tidak ada target"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Tidak ada tampilan"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "TIDAK ADA SENJATA YANG TERBANG"
+msgid "No weapon in flight"
+msgstr "Tidak ada senjata yang terbang"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Tidak ada server dunia."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "TANPA NILAI"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Nomor"
 msgid "Ocean detail"
 msgstr "Detail laut"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Lepas dari katapel: lepas tangan dari stik, biarkan pesawat mengangkat hidung 12°"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "offline"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "Di katapel: turunkan batang peluncur untuk terpasang"
+msgctxt "needle"
+msgid "on"
+msgstr "di tengah"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "Di landasan: flap setengah, naikkan ke tenaga militer, rem lepas"
+msgctxt "needle"
+msgid "On"
+msgstr "Di tengah"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Oranye"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Lainnya"
 
@@ -3387,6 +3402,11 @@ msgstr "Lainnya"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "Lampaui batas G"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Batal mendarat atas inisiatif sendiri"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "pilot"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "PILOT TEWAS"
+msgid "Pilot down"
+msgstr "Pilot tewas"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Pilot tewas"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Merah muda"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "angguk"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "Pitch naik"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "PLATFORM"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Platform: 2000 FPM, datar di 1200'"
+msgid "Platform"
+msgstr "Platform"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Posisi"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Laju naik positif: roda naik; flap auto saat melewati 250 knot"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Laju naik positif: pegang stik, roda naik, flap auto"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Kirim masukan"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Postingan dan komentar"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "TEKAN {key} UNTUK LEPAS LANDAS"
+msgid "Press {key} to launch"
+msgstr "Tekan {key} untuk lepas landas"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Notifikasi push"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "WAKTU PENDEKATAN"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "MESIN KANAN"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "RODA KANAN"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Baris pemindaian radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Mode radar (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar senyap"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radio"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Siap"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "DIPERSENJATAI ULANG"
+msgid "Rearmed"
+msgstr "Dipersenjatai ulang"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Merah"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "MERAH {score}"
+msgid "Red {score}"
+msgstr "Merah {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Mengalihkan ke login."
 msgid "Reduce interest"
 msgstr "Kurangi minat"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Referensi"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Segarkan"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "KEMBALI KE FORMASI"
+msgid "Rejoining"
+msgstr "Kembali ke formasi"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Relatif (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "Relatif dalam 24 jam, selainnya absolut"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Lepaskan senjata"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "Menyerah dalam permainan?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Ubah ukuran bilah samping"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Cabut akses"
 msgid "Revoke RSS access?"
 msgstr "Cabut akses RSS?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "kanan"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Mesin kanan idle: ENG CRANK L, throttle kiri ke IDLE di 15% N2"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Sayap kanan"
 msgid "Right wingtip"
 msgstr "Ujung sayap kanan"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "guling"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Guling"
@@ -3962,14 +3967,6 @@ msgstr "Guling"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Roll kiri"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Rata di downwind: {heading}, 1NM sejajar kapal"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Rata di downwind: {heading}, 800', 1 NM sejajar landasan"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "Feed RSS"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "TENAGA PENUH"
+msgid "Run up engine"
+msgstr "Tenaga penuh"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "Sabtu"
 msgid "Save"
 msgstr "Simpan"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Permukaan laut"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "laporkan jarum"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Mencari..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "KURSI AMAN"
+msgid "Seat safe"
+msgstr "Kursi aman"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Pilih pengguna, grup, atau aturan lain untuk memberikan akses."
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Pilih aturan akses"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Pilih senjata udara ke darat"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Server dimatikan"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "SESI BERAKHIR"
+msgid "Session ended"
+msgstr "Sesi berakhir"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Tetapkan asal dan tujuan"
 msgid "Settings"
 msgstr "Pengaturan"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Anjlok"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Sedikit anjlok"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Sangat anjlok"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Bayangan"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Bagikan"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Kapal sejajar: miring 27-30°, mulai turun 200-300 FPM"
+msgid "Shot down"
+msgstr "Ditembak jatuh"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Bisukan nada roda pendarat"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "KELOMPOK TUNGGAL BRAA {bearing}/{range}, {altitude} RIBU, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Kelompok tunggal BRAA {bearing}/{range}, {altitude} ribu, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Hanya satu baris teks"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Pendakian terbaik satu mesin (Vyse, afterburner)"
 
@@ -4294,6 +4310,11 @@ msgstr "Pendakian terbaik satu mesin (Vyse, afterburner)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Abu-abu batu tulis"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Lambat"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "Melambat ke {rate}"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Kecil"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Beberapa kontrol yang terikat tidak ada pada stik ini: lihat Pengaturan, Joystick"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Luas"
 msgid "SPD BK"
 msgstr "REM U"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "rem udara"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Rem Udara"
 msgid "Speed up time"
 msgstr "Percepat waktu"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Kecepatan dalam KCAS, sebagai rentang dari ringan (bahan bakar minimum, tanpa muatan) hingga berat (berat kotor maksimum). Data diperoleh secara eksperimental di dalam permainan. Perbedaan apa pun dari pesawat sebenarnya mencerminkan kesalahan model terbang simulator."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Kecepatan dalam KCAS. Data diperoleh secara eksperimental di dalam permainan. Perbedaan apa pun dari pesawat sebenarnya mencerminkan kesalahan model terbang simulator."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Habis"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Bagi"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "BENTANGKAN SAYAP"
+msgid "Spread wings"
+msgstr "Bentangkan sayap"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stall, konfigurasi bersih (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Stall, konfigurasi pendaratan (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Sisi kanan kapal: jaga 800'; break setelah melewati haluan"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Mulai"
 msgid "Start the discussion by adding the first comment."
 msgstr "Mulai diskusi dengan menambahkan komentar pertama."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Pendakian tercuram (Vx, 100% daya dorong)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Pendakian tercuram (Vx, afterburner)"
 
@@ -4425,6 +4439,10 @@ msgstr "Minggu"
 msgid "Superhuman"
 msgstr "Manusia super"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "pindah ke pendekatan, kanal {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "Beralih ke tampilan 1-9"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Sistem"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "PETA TAKTIS"
+msgid "Tactical map"
+msgstr "Peta taktis"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Lepas landas dan pendaratan"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "MUSUH TERLIHAT"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Tugas"
+msgid "Tally"
+msgstr "Musuh terlihat"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Tim"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "TIM"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Tidak dapat dikirim. Berkas mungkin terlalu besar, atau koneksi Anda gag
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Terlalu besar untuk diunggah. Hapus atau perkecil berkas lalu coba lagi."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "Posisi 45: 325-375', masuk groove, {heading}, terbangkan ball dengan tenaga"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "Posisi 90: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Kamera sudah digunakan"
@@ -4536,6 +4539,14 @@ msgstr "Kamera sudah digunakan"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Permintaan kamera tidak dijawab"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Unduhan terhenti"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Model terbang gagal dimulai: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Mesin ini mungkin terlalu lambat untuk penerbangan mulus."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Ini akan menghapus permainan dan obrolannya secara permanen. Tindakan ini tidak dapat dibatalkan."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "gas"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Gas"
@@ -4622,13 +4629,9 @@ msgstr "Throttle naik"
 msgid "Thursday"
 msgstr "Kamis"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Kecepatan belok berkelanjutan terketat"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "waktu"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Terlalu banyak permintaan ke server dunia"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Teratas"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Tingkat atas"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Sentuhan roda: throttle idle; pengereman aerodinamis di 10° hidung naik, turunkan hidung di 100 knot, rem"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Bepergian"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "Trim sampai lampu kuning di samping HUD menyala (8.1° AOA), tenaga untuk ketinggian"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Unggah"
 msgid "Upload progress"
 msgstr "Progres unggahan"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "AS · Hawaii · Pulau Midway · Henderson Field · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Gunakan kunci sandi Anda"
@@ -4896,9 +4884,29 @@ msgstr "Verifikasi"
 msgid "Verify email address"
 msgstr "Verifikasi alamat email"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Vertikal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Sangat cepat"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Sangat tinggi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Sangat rendah"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Sangat lambat"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Lihat dan edit detail item"
 msgid "View controls"
 msgstr "Kontrol tampilan"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "tampilan"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Volume"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "MENUNGGU LAWAN"
+msgid "Waiting for opponent"
+msgstr "Menunggu lawan"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Pantau"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Tonton bot menerbangkannya"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Hanya yang dipantau"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "GO AROUND"
+msgid "Wave off"
+msgstr "Batalkan pendaratan"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Wave-off: tenaga penuh, rem udara masuk, sayap rata, naik ke 1200', {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Wave-off: tenaga penuh, rem udara masuk, sayap rata, naik, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Diperintahkan batal karena dek tidak kosong"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Kami mengirim kode verifikasi ke <0>{0}</0>. Masukkan kode di bawah untuk memverifikasi alamat email Anda."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "senjata"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Topi pilih senjata"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Tampilan senjata"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Opsi tampilan senjata"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "SAYAP"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "SAYAP TERKUNCI"
+msgid "Wings locked"
+msgstr "Sayap terkunci"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "MENANG"
+msgid "wins"
+msgstr "menang"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Server dunia"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Server dunia tidak dapat dijangkau"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "geleng"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Ya"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "ANDA"
+msgid "You"
+msgstr "Anda"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

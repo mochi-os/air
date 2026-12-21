@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Интернет холболтоо шалгаад дахин оролдоно уу."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(засварласан)"
@@ -134,6 +139,10 @@ msgstr "{0} нь {1} дээр байсан бөгөөд тэдгээр нь од
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} нь {1} дээр байсан бөгөөд одоо холбогдоогүй."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# тэнхлэг} other {# тэнхлэг}}"
@@ -176,6 +185,14 @@ msgstr "{key} дарж хаах"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} {victim}-г устгав"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "{victim} сүйрэв"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> ухрахын тулд"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> ойртохын тулд"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> хазайлгахын тулд"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Чирнэ</0> эсвэл <1>{orbit}</1> тойрохын тулд"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} өөрийн зэвсгээр устгагдав"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "ТРОС 1"
+msgid "1 wire"
+msgstr "трос 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% доод"
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: шасси, бүрэн флап, дэгээ, 6 NM-д on-speed 8.1° AOA, эцсийн чиглэл {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 цаг"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 зангилаа: хамрыг 8° өргө"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "ТРОС 2"
+msgid "2 wire"
+msgstr "трос 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "24 цаг"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "ТРОС 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "трос 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 миль: чиглэлийн дагуу өндөрс"
+msgid "¾ mile, call the ball"
+msgstr "¾ миль, бөмбөгийг мэдэгд"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Бага зэрэг хурдан"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Бага зэрэг өндөр"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Бага зэрэг нам"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Бага зэрэг удаан"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Бичлэг аль хэдийн явагдаж байна."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Дугаарын хажууд, 600': 27-30° хазайлт, 200-300 FPM-ээр доошилж эхэл"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Форсаж"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Агаараас газар"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Онгоцны загвар <0>“F/A-18C Hornet”</0>, зохиогч <1>CreadorDeMu</1> (Sketchfab), <2>CC BY 4.0</2>-ийн дагуу лицензтэй. Өөрчилсөн: чиглэл болон хэмжээг өөрчилж, ашиглагдаагүй текстурын өгөгдлийг устгаж, гадна дүүжин ачааг тусдаа файлд салгаж, нэг бүрхүүлийн мэшийг толин тусгал болгосон."
@@ -486,17 +496,17 @@ msgstr "Нэвтэрсэн хэн ч"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Энэ хангамжид бүртгүүлсэн бүх зүйл хүлээн авахаа болино. Дараа нь та шинэ URL хуулж болно."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Ойртолтын суваг {button}, өндөр хэмжигч {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Ойртолтын чадал (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Ойртолт, зөв хурдтай (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, 15% N2 үед баруун хийн бариулыг IDLE рүү"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "тэнцвэргүй байдал"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Далайд"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Хөлгийн хойд захын дээр"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Эхэнд"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 секунд ухрах"
 msgid "Back to home"
 msgstr "Нүүр хуудас руу буцах"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Бөмбөгийн дуудлага: хариул, хүрэлт хүртэл бөмбөгөөр нис"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Дайсны онгоц"
@@ -619,38 +635,22 @@ msgstr "Баннер шинэчлэгдсэн"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "ХӨНДЛӨН"
+msgid "beam"
+msgstr "хөндлөн"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250-ААС ДООШ — ШАССИ БА ЖИГҮҮР"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "250 зангилаанаас доош: шасси, бүрэн флап, дэгээ, 600' хүртэл буу, on-speed хүртэл удаашир"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "250 зангилаанаас доош: шасси, бүрэн флап; 600' хүртэл буу, on-speed хүртэл удаашир"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "5000'-аас доош: FPM-ийг өндрөөс бага байлга"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Хамгийн сайн авиралт (Vy, 100% түлхэх хүч)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Хамгийн сайн авиралт (Vy, форсаж)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Хамгийн сайн хөвөлт (хөдөлгүүр унтарсан)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Хамгийн сайн тогтвортой эргэлтийн хурд"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Хөх"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "ЦЭНХЭР {score}"
+msgid "Blue {score}"
+msgstr "Цэнхэр {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Хөлөг дээр газардах хувь"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Дайсны байршил"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "БОЛТЕР"
+msgid "Bolter"
+msgstr "Болтер"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Болтер: бүрэн хүч, тоормос хураа, дэгээ доош, 1200' хүртэл өндөрс, салхины дагуу эргэ, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Болтер: бүрэн хүч, тоормос хураа, дэгээ доош, 600' хүртэл өндөрс, салхины дагуу эргэ, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Бөмбөг"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Ботууд"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "гальм"
+msgid "Break left"
+msgstr "Огцом зүүн тийш"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "ОГЦОМ ЗҮҮН ТИЙШ"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "ОГЦОМ БАРУУН ТИЙШ"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "БЭЛЭН БОЛМОГЦ ЭРГЭ"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Огцом эргэлт: тэгш эргэлт, хий сул, тоормос гарга, 100 зангилаа тутамд 1 g тат"
+msgid "Break right"
+msgstr "Огцом баруун тийш"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Хөтчийн мэдэгдэл"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Товч {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Товч {i} дарж барих"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Түгжих / чөлөөлөх"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Хуанлийн сервер"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "БӨМБӨГИЙГ МЭДЭГД"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "БҮРХҮҮЛ"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "БҮРХҮҮЛ ЦООЖТОЙ"
+msgid "Canopy locked"
+msgstr "Бүрхүүл цоожтой"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Тохиолдол I (өдөр)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: хөлгийн мөрөөр нис, {heading}, 800', 350 зангилаа"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Тохиолдол I, BRC {brc}, өндөр хэмжигч {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Тохиолдол II (цаг агаар)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: эцсийн шулуун дээр, {heading}, 1200', шасси, флап доош, on-speed 8.1° AOA, 140 зангилаа"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Тохиолдол II, BRC {brc}, өндөр хэмжигч {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Тохиолдол III (шөнө)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: 6000'-д хүлээлт, 250 зангилаа, эцсийн чиглэл {heading}, тэг дээр эхэл"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Тохиолдол III буулт, CV-1 ойртолт"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Өөрчлөгдсөн давталт"
 msgid "Chase view"
 msgstr "Хөөх харагдац"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Хөөх харагдац:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "чат"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Читүүд"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Чекбокс"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Холбогдож байна, түлш {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Цэлмэг"
 msgid "Clear search"
 msgstr "Хайлтыг цэвэрлэх"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "{side} тийш чөлөөлөх эргэлт, дараа нь 500'-д {heading}-тай зэрэгцэн, 7 миль хүртэл 300 зангилаа"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Өндөрсөлт: зурвасын чиглэл {heading}, 350 зангилаа"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Бүхээгийн харагдацын тохиргоо"
 msgid "Cold and dark"
 msgstr "Бүрэн унтраасан"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Хүйтэн асаалт: BATT унтраалга ON, дараа нь APU унтраалга ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Хажуугийн самбарыг хумих"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "МӨРГӨЛДӨӨН"
+msgid "Collided"
+msgstr "Мөргөлдөөн"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "{callsign}-ТАЙ МӨРГӨЛДӨВ"
+msgid "Collided with {callsign}"
+msgstr "{callsign}-тай мөргөлдөв"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "ОНГОЦНЫ СЭГТЭЙ МӨРГӨЛДӨВ"
+msgid "Collided with a wreck"
+msgstr "Онгоцны сэгтэй мөргөлдөв"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Командын самбар"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ЭХЭЛЖ БАЙНА"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Эхэлж байна: {heading} чиглэлд ойртолт, 250 зангилаа, 5000' платформ хүртэл 4000 FPM доош"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Эхэлж байна, {altimeter}, түлш {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Холбогдож байна…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "ХОЛБОЛТ АМЖИЛТГҮЙ"
+msgid "Connection failed"
+msgstr "Холболт амжилтгүй"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Хуулбарласан"
 msgid "Copy"
 msgstr "Хуулах"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Булангийн хурд (хамгийн сайн шуурхай эргэлт)"
 
@@ -1273,6 +1242,14 @@ msgstr "Бичлэгийг хадгалж чадсангүй"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Зурвасыг илгээж чадсангүй"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Онгоцыг татаж чадсангүй: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Нисэх онгоц тээгч хөлгийг татаж чадсангүй: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Замын шугамыг баруун тийш тохируулах"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Осолдсон"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "СҮЙРЭВ"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Үүсгэх"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Үүсгээд нисэх"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Нислэг үүсгэх"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Захиалгат"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "АЮУЛТАЙ"
+msgid "Cut"
+msgstr "Аюултай"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Үхэл"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "ТАВЦАН ДАХЬ БАЙРЛАЛ ХАДГАЛАГДЛАА"
+msgid "Deck position saved"
+msgstr "Тавцан дахь байрлал хадгалагдлаа"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Татгалзах"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Радарын зайг багасгах"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Тэмдэглэгч дээш"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "УСТГАГДСАН"
+msgid "Destroyed"
+msgstr "Устгагдсан"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "{callsign} УСТГАВ"
+msgid "Destroyed by {callsign}"
+msgstr "{callsign} устгав"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Галд сүйрсэн"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Өөрийн зэвсгээр устгагдсан"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Өөр тоглоомын сервер"
 msgid "Directory"
 msgstr "Лавлах"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ШАССИ БУУЛГА"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Цацагч"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "ЦАЦАГЧ УНТРААЛТТАЙ"
+msgid "Dispenser off"
+msgstr "Цацагч унтраалттай"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Татаж чадсангүй"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "САЛХИНЫ ДАГУУ 600 ФУТ"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Салхины дагуу: 600'-д тэгш, хөлөг жигүүрээс 1NM"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "ХОЛДОЖ БАЙНА"
+msgid "drag"
+msgstr "холдож байна"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Дислексид зориулсан"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "ЭРТ"
+msgid "early"
+msgstr "эрт"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Катапультлах"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Катапультлав"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "КАТАПУЛЬТЛАВ"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "Имэйл"
 msgid "Email code"
 msgstr "Имэйл код"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "ОСЛЫН ХАЯЛТ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Буултын тоногийг ослоор гаргах"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Ослын хаялт"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "хоосон"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Хоосон давхар пилон"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Хоосон пилон"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Эхлэхээс өмнө дуусна"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "ДОВТОЛЖ БАЙНА"
+msgid "Engaged"
+msgstr "Довтолж байна"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Тулаан"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Хөдөлгүүр"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Хөдөлгүүрүүд сул горимд: тохируулахын тулд INS эргүүлгийг {mode} рүү"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Минут бүр"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Бүгд"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "БҮГД"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Тоглолтоос гарах"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Даалгавраас гарах"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Тоглуулалтаас гарах"
 
@@ -1859,6 +1822,14 @@ msgstr "Бүгдийг дэлгэх"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Хажуугийн самбарыг тэлэх"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Хүлээгдэж буй ойртолтын цаг {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Хүлээгдэж буй эцсийн чиг {bearing}, хүлээгдэж буй ойртолтын цаг {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "Гадаад URL"
 msgid "Extra large"
 msgstr "Маш том"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C лавлагаа"
 
@@ -2014,8 +1985,13 @@ msgstr "Хавсралт байршуулж чадсангүй"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "ДУНД"
+msgid "Fair"
+msgstr "Дунд"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Хурдан"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Санал хүсэлт"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "ТУЛААН ЭХЭЛЛЭЭ"
+msgid "Fight's on"
+msgstr "Тулаан эхэллээ"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "ТУЛААН ЭХЭЛЛЭЭ"
 msgid "Files"
 msgstr "Файлууд"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "эцсийн чиг {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Эцсийн шулуун, хөөрөлтийн зам {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Эцсийн шулуун: зурвасын чиглэл {heading}, PAPI дээр хоёр улаан, хоёр цагаан гарахаар хий нэм"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Бүртгэлээ шилжүүлэхийг дуусгана уу"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Дууссан"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "буудах"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "ДӨЛ УНТРАЛТ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "ХАЖУУ ТАЛААС"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "флап"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "дулааны хавх"
+msgid "flank"
+msgstr "хажуу талаас"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Нислэг"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "НИСЛЭГИЙН ЦӨМ АМЖИЛТГҮЙ"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Нислэгийн зөвлөмж"
+msgid "Flight core failed"
+msgstr "Нислэгийн цөм амжилтгүй"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Ниссэн"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Нисэх"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Дахин нисэх"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Зүүг дагаж доошил: 3NM-д 1200', 2NM-д 800', 1NM-д 400'"
+msgid "Fly down"
+msgstr "Доош"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "зүүн тийш"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "баруун тийш"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Дээш"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "зүүнүүдийг дага"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Кадрын хурдны тоолуур"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Чөлөөт нислэг"
@@ -2209,9 +2185,9 @@ msgstr "Түлшний зонд"
 msgid "Fuel tank"
 msgstr "Түлшний сав"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "бүрэн форсаж"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Түлшний сав"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Тоглоом"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "Шасси"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "ШАССИ"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Ерөнхий"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Глиссад идэвхжлээ: доошилж эхэл, 2NM-д 800', 1NM-д 400', ½NM-д 200'"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Дахин тойрох: бүрэн хүч, тоормос хураа, жигүүр тэгш, {heading} чиглэлээр 600' хүртэл өндөрс"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Буцах"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Чуулга руу очих"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Зөвхөн их буу"
 msgid "Guns only"
 msgstr "Зөвхөн их буу"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Бариулаас гараа ав; мэндчилж хөөрөхийн тулд {key} дар"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Техник хангамжийн график хурдасгуур унтраалттай байна — хөтчийн тохиргоо эсвэл график драйверуудыг шалгана уу."
@@ -2323,6 +2288,18 @@ msgstr "Толгой"
 msgid "Head tracking"
 msgstr "Толгой хянах"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "Толгой хянахыг цуцалсан"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Толгой хянах амжилтгүй"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Толгой хянах амжилтгүй: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Чиглэлийг зүүн тийш тохируулах"
@@ -2338,6 +2315,16 @@ msgstr "Арван зургаатын код"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Өндөр"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Өндөр"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "өндөр эсэргүүцэлтэй"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Нүүр"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Дэгээ"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "ДЭГЭЭ"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Дэгээний тойрох"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Дэгээлэгдлээ: {power} хүртэл нэм, удирдлагыг бүтэн хэмжээгээр шалга"
+msgctxt "aspect"
+msgid "hot"
+msgstr "өөдөөс"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Хот"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "ӨӨДӨӨС"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "HUD өндрийн эх үүсвэр"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "HUD хялбарчлах"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "HUD зүүнүүд: глиссад ба төв шугамыг барь"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Импортлох"
 msgid "In air"
 msgstr "Агаарт"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Хөлөгт ойрхон"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Эцсийн ойртолтын шугам дээр"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Дунд хэсэгт"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Тормозны тросон дээр"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Нэргүй хэрэглэгчид оролцуулан"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Эхний шулуун: зурвасын дээгүүр, {heading}, 800', 350 зангилаа"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Радарын зайг нэмэгдүүлэх"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Сав хаях"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "ХАЯЛТ: БУУХ ТӨХӨӨРӨМЖ"
+msgid "Jettison: gear"
+msgstr "Хаялт: буух төхөөрөмж"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Сервэрт нэгдэх"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "НЭГДЛЭЭ"
+msgid "joined"
+msgstr "нэгдлээ"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Дуэль"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Тулаан — 1v1, түрүүлж унагасан нь ялна"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Тулаан боттой"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Товчлуур"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "АЛАЛТ"
+msgid "Kill"
+msgstr "Алалт"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Том"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "ОРОЙ"
+msgid "late"
+msgstr "орой"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Хөөргөх (катапульт)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "хөөрөх / бай"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Сервэрээс гарах"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "зүүн"
+msgstr "гарлаа"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Гарсан"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "ГАРЛАА"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Зөвхөн үсэг, тоо, зураас болон доогуур з
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Зөвхөн үсэг, тоо, хоосон зай, зураас, ташуу зураас"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200-Д ТЭГШ, АРАА БУУЛГА"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Цайвар"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "гэрлүүд"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "ГЭРЛҮҮД"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Гэрлийн шалгалт"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Тэнхлэгээс бага зэрэг зүүн тийш"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Тэнхлэгээс бага зэрэг баруун тийш"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Тэнхлэгээс зүүн тийш"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Тэнхлэгээс баруун тийш"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Тэнхлэгээс хол зүүн тийш"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Тэнхлэгээс хол баруун тийш"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Ялгааг ачаалах"
 msgid "Load more"
 msgstr "Илүү ачаалах"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "АЧААЛЖ БАЙНА"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Ачаалж байна"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Ачаалж байна {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Онгоц ачааллаж байна"
 msgid "Loading content…"
 msgstr "Контент ачааллаж байна…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "АЧААЛАЛТ АМЖИЛТГҮЙ"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Зүйл ачаалж байна"
@@ -2719,6 +2724,10 @@ msgstr "Зүйл ачаалж байна"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Зүйлийн дэлгэрэнгүй ачаалж байна"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Таны бүртгэлийг ачааллаж байна…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Дээш харах"
 msgid "Low"
 msgstr "Бага"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Нам"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Ангиллуудыг удирдах"
 msgid "Manual"
 msgstr "Гар аргаар"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "газрын зураг"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Газрын зураг"
@@ -2825,13 +2835,21 @@ msgstr "Газрын зураг"
 msgid "Mark all as read"
 msgstr "Бүгдийг уншсан гэж тэмдэглэх"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "{radial} радиал дээр хүлээ, {range}, {angels} мянга"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, {radial} радиал дээр, {range} милийн зайд, {angels} мянга, түлш {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Зэвсгийн ерөнхий унтраалга"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "ЗЭВСЭГ ХАМГААЛАЛТТАЙ"
+msgid "Master arm safe"
+msgstr "Зэвсэг хамгаалалттай"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Дунд"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Гишүүд"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "цэс"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Мидвэй шүрэн арлын газрын зураг — зура�
 msgid "Midway Island"
 msgstr "Мидвэй арал"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "цэргийн горим"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Хамгийн бага урт"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "ПУУЖИН"
+msgid "Missile"
+msgstr "Пуужин"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Пуужингийн загвар <0>“AIM-120C AMRAAM”</0>, зохиогч <1>Pippa</1> (Sketchfab), <2>CC BY 4.0</2>-ийн дагуу лицензжүүлсэн. Өөрчилсөн: масштаб, чиглэлийг өөрчилж, суурилуулахад голлуулсан."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Пуужин"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Илүү үйлдлүүд"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Бусад сонголтууд"
 
@@ -3010,13 +3025,10 @@ msgstr "{0} руу зөөж байна"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Мультиплеерт WebTransport шаардлагатай бөгөөд энэ хөтөч үүнийг одоогоор дэмждэггүй."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Харилцан устгал"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "ХАРИЛЦАН УСТГАЛ"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "ДООШ"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Сүлжээний алдаа"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Хэзээ ч бүү хэтрүүл (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Одоогоор нислэг алга"
 msgid "No games yet"
 msgstr "Тоглоом алга"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Үнэлгээгүй"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Боломжит групп байхгүй"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Үр дүн олдсонгүй"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "САВ БАЙХГҮЙ"
+msgid "No tanks"
+msgstr "Сав байхгүй"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "БАЙ АЛГА"
+msgid "No target"
+msgstr "Бай алга"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Үзэлт алга"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "НИСЭЖ БУЙ ЗЭВСЭГ АЛГА"
+msgid "No weapon in flight"
+msgstr "Нисэж буй зэвсэг алга"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Ертөнцийн сервер алга."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "ҮНЭЛГЭЭГҮЙ"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Дугаар"
 msgid "Ocean detail"
 msgstr "Далайн нарийвчлал"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Катапультаас гарлаа: бариулаас гараа ав, онгоц 12° хамраа өргөг"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "офлайн"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "Катапульт дээр: дэгээлэхийн тулд хөөргөх штангийг буулга"
+msgctxt "needle"
+msgid "on"
+msgstr "төвдөө"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "Зурвас дээр: хагас флап, цэргийн горим хүртэл нэм, тоормосыг тавь"
+msgctxt "needle"
+msgid "On"
+msgstr "Төвдөө"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Улбар шар"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Бусад"
 
@@ -3387,6 +3402,11 @@ msgstr "Бусад"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "G хязгаар давах"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Өөрийн санаачилгаар буултыг цуцалсан"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "нисгэгч"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "НИСГЭГЧ АМЬ ҮРЭГДЭВ"
+msgid "Pilot down"
+msgstr "Нисгэгч амь үрэгдэв"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Нисгэгч алагдсан"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Ягаан"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "тангаж"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "Тангаж дээш"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "ТАВЦАН"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Платформ: 2000 FPM, 1200'-д тэгш"
+msgid "Platform"
+msgstr "Тавцан"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Байрлал"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Эерэг өсөлт: шасси дээш; 250 зангилаа өнгөрөхөд флап автомат"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Эерэг өсөлт: бариулаа бариад, шасси дээш, флап автомат"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Санал хүсэлт нийтлэх"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Нийтлэл болон сэтгэгдэл"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "НИСЭХИЙН ТУЛД {key} ДАР"
+msgid "Press {key} to launch"
+msgstr "Нисэхийн тулд {key} дар"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Пуш мэдэгдэл"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ОЙРТОЛТЫН ЦАГ"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "БАРУУН ХӨД"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "БАРУУН ШАССИ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Радарын хайлтын зурвас"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Радарын горим (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Радарын чимээгүй байдал"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Радио"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Бэлэн"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "ДАХИН ЗЭВСЭГЛЭВ"
+msgid "Rearmed"
+msgstr "Дахин зэвсэглэв"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Улаан"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "УЛААН {score}"
+msgid "Red {score}"
+msgstr "Улаан {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Нэвтрэх рүү дахин чиглүүлж байна."
 msgid "Reduce interest"
 msgstr "Сонирхлыг бууруулах"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Лавлагаа"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Сэргээх"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "ЭГНЭЭНД БУЦАЖ БАЙНА"
+msgid "Rejoining"
+msgstr "Эгнээнд буцаж байна"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Харьцангуй (5м, 3ц, 2ө)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "24 цагийн дотор харьцангуй, эс бөгөөс үнэмлэхүй"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Зэвсэг хаях"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "Тоглоомоос тэрсэх үү?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Хажуугийн самбарын хэмжээг өөрчлөх"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Хандалтыг хүчингүй болгох"
 msgid "Revoke RSS access?"
 msgstr "RSS хандалтыг хүчингүй болгох уу?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "баруун"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Баруун хөдөлгүүр сул горимд: ENG CRANK L, 15% N2 үед зүүн хийн бариулыг IDLE рүү"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Баруун далавч"
 msgid "Right wingtip"
 msgstr "Баруун далавчны үзүүр"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "хазайлт"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Хажуу эргэлт"
@@ -3962,14 +3967,6 @@ msgstr "Хажуу эргэлт"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Хажуу эргэлт зүүн тийш"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Салхины дагуу тэгшил: {heading}, хөлгөөс хажуу тийш 1NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Салхины дагуу тэгшил: {heading}, 800', зурвасаас хажуу тийш 1 NM"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "RSS фид"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "БҮРЭН ХҮЧ"
+msgid "Run up engine"
+msgstr "Бүрэн хүч"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "Бямба"
 msgid "Save"
 msgstr "Хадгалах"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Далайн түвшин"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "зүүнүүдийг мэдэгд"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Хайж байна..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "СУУДАЛ ХАМГААЛАГДСАН"
+msgid "Seat safe"
+msgstr "Суудал хамгаалагдсан"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Хандалтын эрх олгох хэрэглэгч, групп, э�
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Хандалтын дүрэм сонгох"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Агаараас газар зэвсэг сонгох"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Сервер унтарсан"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "СЕШН ДУУСЛАА"
+msgid "Session ended"
+msgstr "Сешн дууслаа"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Эхлэл, очих газрыг тогтоох"
 msgid "Settings"
 msgstr "Тохиргоо"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Доош суусан"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Бага зэрэг доош суусан"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Их доош суусан"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Сүүдэр"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Хуваалцах"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Хөлөг хажууд: 27-30° хазайлт, 200-300 FPM-ээр доошилж эхэл"
+msgid "Shot down"
+msgstr "Буудаж унагаагдсан"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Шассигийн дохиог унтраах"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "ГАНЦ БҮЛЭГ BRAA {bearing}/{range}, {altitude} МЯНГА, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Ганц бүлэг BRAA {bearing}/{range}, {altitude} мянга, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Зөвхөн нэг мөр текст"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Нэг хөдөлгүүрт хамгийн сайн авиралт (Vyse, форсаж)"
 
@@ -4294,6 +4310,11 @@ msgstr "Нэг хөдөлгүүрт хамгийн сайн авиралт (Vyse
 msgctxt "colour"
 msgid "Slate"
 msgstr "Шифер саарал"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Удаан"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "{rate} хүртэл удааширсан"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Жижиг"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Зарим оноосон удирдлага энэ бариулд байхгүй: Тохиргоо, Жойстик хэсгийг үзнэ үү"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Уужим"
 msgid "SPD BK"
 msgstr "ХУ.ГЛ"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "хурдны гальм"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Хурдны гальм"
 msgid "Speed up time"
 msgstr "Цагийг хурдасгах"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Хурд нь KCAS-аар, хөнгөнөөс (хамгийн бага түлш, гадна ачаагүй) хүнд (хамгийн их нийт жин) хүртэлх хүрээнд. Өгөгдлийг тоглоом дотор туршилтаар гаргаж авсан. Жинхэнэ нисэх онгоцтой харьцуулахад гарах аливаа зөрүү нь симуляторын нислэгийн загварын алдааг илэрхийлнэ."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Хурд нь KCAS-аар. Өгөгдлийг тоглоом дотор туршилтаар гаргаж авсан. Жинхэнэ нисэх онгоцтой харьцуулахад гарах аливаа зөрүү нь симуляторын нислэгийн загварын алдааг илэрхийлнэ."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Дууссан"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Хуваах"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "ЖИГҮҮР ДЭЛГЭХ"
+msgid "Spread wings"
+msgstr "Жигүүр дэлгэх"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Өргөх хүч алдалт, цэвэр (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Өргөх хүч алдалт, буултын тохиргоо (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Баруун тал: 800' барь; хөлгийн хамрыг өнгөрөөд огцом эргэ"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Эхлүүлэх"
 msgid "Start the discussion by adding the first comment."
 msgstr "Эхний сэтгэгдэл нэмж хэлэлцүүлэг эхлүүл."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Хамгийн эгц авиралт (Vx, 100% түлхэх хүч)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Хамгийн эгц авиралт (Vx, форсаж)"
 
@@ -4425,6 +4439,10 @@ msgstr "Ням гараг"
 msgid "Superhuman"
 msgstr "Хүнээс давсан"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "ойртолт руу шилж, суваг {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "1-9 харагдац руу шилжих"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Системүүд"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "ТАКТИКИЙН ЗУРАГ"
+msgid "Tactical map"
+msgstr "Тактикийн зураг"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Хөөрөлт ба буулт"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "ДАЙСАН ХАРАГДЛАА"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Зорилт"
+msgid "Tally"
+msgstr "Дайсан харагдлаа"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Баг"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "БАГ"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Илгээж чадсангүй. Файлууд хэт том байж �
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Байршуулахад хэт том байлаа. Файлуудыг устгах эсвэл багасгаад дахин оролдоно уу."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45-ийн цэг: 325-375', эцсийн ойртолтын шугам руу эргэ, {heading}, хийгээр бөмбөгөөр нис"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90-ийн цэг: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Камер аль хэдийн ашиглагдаж байна"
@@ -4536,6 +4539,14 @@ msgstr "Камер аль хэдийн ашиглагдаж байна"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Камерын хүсэлтэд хариу ирсэнгүй"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Татаж авалт зогслоо"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Нислэгийн загвар эхэлсэнгүй: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Энэ машин жигд нислэгт хэт удаан байж м�
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Энэ нь тоглоом болон түүний чатыг бүрмөсөн устгана. Энэ үйлдлийг буцаах боломжгүй."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "хурдасгуур"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Хурдатгал"
@@ -4622,13 +4629,9 @@ msgstr "Хурдатгал нэмэх"
 msgid "Thursday"
 msgstr "Пүрэв гараг"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Хамгийн нарийн тогтвортой эргэлтийн хурд"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "цаг"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Ертөнцийн серверт хэт олон хүсэлт ирсэн"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Шилдэг"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Дээд түвшин"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Хүрэлт: хий сул; 10° хамар дээш аэродинамик тоормослолт, 100 зангилаад хамраа буулга, тоормосло"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Аялж байна"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "трим"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "ТРИМ {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "HUD-ийн хажуугийн шар гэрэлд (8.1° AOA) триммдэ, өндөрт хий нэм"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Байршуулах"
 msgid "Upload progress"
 msgstr "Байршуулалтын явц"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "АНУ · Хавай · Мидвэй арал · Хендерсон Филд · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Нэвтрэх түлхүүрээ ашиглах"
@@ -4896,9 +4884,29 @@ msgstr "Баталгаажуулах"
 msgid "Verify email address"
 msgstr "Имэйл хаягийг баталгаажуулах"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Босоо"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Маш хурдан"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Маш өндөр"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Маш нам"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Маш удаан"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Зүйлийн дэлгэрэнгүйг үзэх, засварлах"
 msgid "View controls"
 msgstr "Хяналт үзэх"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "харагдацууд"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Дууны түвшин"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "ӨРСӨЛДӨГЧИЙГ ХҮЛЭЭЖ БАЙНА"
+msgid "Waiting for opponent"
+msgstr "Өрсөлдөгчийг хүлээж байна"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Үзэх"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Бот нисэхийг үзэх"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Зөвхөн үзсэн"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "БУУЛТЫГ ЦУЦАЛ"
+msgid "Wave off"
+msgstr "Буултыг цуцал"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Буултыг цуцлах: бүрэн хүч, тоормос хураа, жигүүр тэгш, 1200' хүртэл өндөрс, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Буултыг цуцлах: бүрэн хүч, тоормос хураа, жигүүр тэгш, өндөрс, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Тавцан чөлөөгүй тул буултыг цуцлуулсан"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Бид <0>{0}</0> хаяг руу баталгаажуулах код илгээлээ. Имэйл хаягаа баталгаажуулахын тулд доор кодоо оруулна уу."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "зэвсэг"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Зэвсэг сонгох малгай"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Зэвсгийн харагдац"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Зэвсгийн харагдацын тохиргоо"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "ЖИГҮҮР"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "ЖИГҮҮР ЦООЖТОЙ"
+msgid "Wings locked"
+msgstr "Жигүүр цоожтой"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "ЯЛЛАА"
+msgid "wins"
+msgstr "яллаа"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Ертөнцийн сервер"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Ертөнцийн серверт холбогдох боломжгүй"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "эргэлт"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Тийм"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "ТА"
+msgid "You"
+msgstr "Та"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

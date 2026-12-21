@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "インターネット接続を確認して、もう一度お試しください。"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}、{guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(編集済み)"
@@ -134,6 +139,10 @@ msgstr "{0} は {1} に割り当てられていましたが、いずれも解除
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} は {1} に割り当てられていましたが、解除されました。"
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# 軸} other {# 軸}}"
@@ -176,6 +185,14 @@ msgstr "{key} で閉じる"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} が {victim} を撃墜"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,49 +244,25 @@ msgid "{victim} crashed"
 msgstr "{victim} が墜落"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> で引く"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> で近づく"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> で傾ける"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>ドラッグ</0> または <1>{orbit}</1> で旋回"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} が自分の武器で撃墜"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
+msgid "1 wire"
 msgstr "1番ワイヤー"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "下位1%"
 
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: ギア、フルフラップ、フック、6 NMまでにオンスピード8.1° AOA、最終方位 {heading}"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12時間"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140ノット: 機首を8°上げる"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
+msgid "2 wire"
 msgstr "2番ワイヤー"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -278,24 +271,36 @@ msgstr "24時間"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
+msgid "3 wire"
 msgstr "3番ワイヤー"
 
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
-
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7マイル: 方位を保って上昇"
+msgid "¾ mile, call the ball"
+msgstr "¾ マイル、ボールをコール"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "やや速い"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "やや高い"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "やや低い"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "やや遅い"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "すでに録音が進行中です。"
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "滑走路番号アビーム、600': バンク27-30°、200-300 FPMで降下開始"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "アフターバーナー"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "空対地"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "航空機モデル <0>“F/A-18C Hornet”</0>（<1>CreadorDeMu</1> 作、Sketchfab）、<2>CC BY 4.0</2> の下でライセンス。変更点: 再配向と再スケーリング、未使用のテクスチャデータを削除、外部搭載物を別ファイルに分離、シュラウドメッシュ1つをミラー反転。"
@@ -486,17 +496,17 @@ msgstr "ログインしている全員"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "このフィードを購読しているものはすべて受信しなくなります。あとで新しい URL をコピーできます。"
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "進入管制 チャンネル{button}、高度計{altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "進入出力 (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "進入、オンスピード (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R、N2 15%で右スロットルをIDLEへ"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "非対称"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "海上"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "艦尾付近"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "進入開始時"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5秒戻る"
 msgid "Back to home"
 msgstr "ホームに戻る"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "ボールコール: 応答、接地までボールを飛ばす"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "敵機"
@@ -619,38 +635,22 @@ msgstr "バナーを更新しました"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
+msgid "beam"
 msgstr "横向き"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250以下 — ギアとフラップ"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "250ノット以下: ギア、フルフラップ、フック、600'へ降下、オンスピードまで減速"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "250ノット以下: ギア、フルフラップ; 600'へ降下、オンスピードまで減速"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "5000'以下: FPMを高度より小さく保つ"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "最良上昇 (Vy, 100%推力)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "最良上昇 (Vy, アフターバーナー)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "最良滑空 (エンジン停止)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "最良持続旋回速度"
 
@@ -705,7 +705,7 @@ msgid "Blue"
 msgstr "青"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
+msgid "Blue {score}"
 msgstr "青 {score}"
 
 #: src/components/Multiplayer.tsx
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "着艦率"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "敵機情報"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
+msgid "Bolter"
 msgstr "ボルター"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "ボルター: フルパワー、スピードブレーキ収納、フック下げ、1200'へ上昇、ダウンウインドへ旋回、{heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "ボルター: フルパワー、スピードブレーキ収納、フック下げ、600'へ上昇、ダウンウインドへ旋回、{heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "爆弾"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "ボット"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "ブレーキ"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
+msgid "Break left"
 msgstr "左ブレイク"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
+msgid "Break right"
 msgstr "右ブレイク"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "準備でき次第ブレーク"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "ブレイク: 水平旋回、スロットルアイドル、スピードブレーキ展開、100ノットにつき1 g引く"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "ブラウザ通知"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "ボタン {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "ボタン {i} 長押し"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "固定 / 解放"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "カレンダーサーバー"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ボールをコール"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,7 +853,7 @@ msgid "CANOPY"
 msgstr "キャノピー"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
+msgid "Canopy locked"
 msgstr "キャノピーロック"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "ケース I (昼)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: 航跡に沿って飛ぶ、{heading}、800'、350ノット"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "ケース I、BRC {brc}、高度計{altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "ケース II (気象)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: ファイナル、{heading}、1200'、ギア、フラップ下げ、オンスピード8.1° AOA、140ノット"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "ケース II、BRC {brc}、高度計{altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "ケース III (夜)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: マーシャル6000'、250ノット、最終方位 {heading}、ゼロで開始"
+msgid "Case III recovery, CV-1 approach"
+msgstr "ケース III 着艦、CV-1 進入"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "変更された予定"
 msgid "Chase view"
 msgstr "追跡視点"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "追跡視点："
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "チャット"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "チート"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "チェックボックス"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "チェックイン、燃料{state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "晴れ"
 msgid "Clear search"
 msgstr "検索をクリア"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "クリアリングターン{side}、その後500'で{heading}に平行、300ノットで7マイルまで"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "上昇: 滑走路方位 {heading}、350ノット"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "コックピット視点のオプション"
 msgid "Cold and dark"
 msgstr "コールド&ダーク"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "コールドスタート: BATTスイッチをON、次にAPUスイッチをON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,15 +1067,15 @@ msgid "Collapse sidebar"
 msgstr "サイドバーを折りたたむ"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
+msgid "Collided"
 msgstr "衝突"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
+msgid "Collided with {callsign}"
 msgstr "{callsign} と衝突"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
+msgid "Collided with a wreck"
 msgstr "残骸と衝突"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "コマンドパレット"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "進入開始"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "進入開始: {heading}へ、250ノット、4000 FPMで5000'プラットフォームまで降下"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "進入開始、{altimeter}、燃料{state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,7 +1160,7 @@ msgid "Connecting…"
 msgstr "接続中…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
+msgid "Connection failed"
 msgstr "接続失敗"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
@@ -1240,7 +1209,7 @@ msgstr "クリップボードにコピーしました"
 msgid "Copy"
 msgstr "コピー"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "コーナー速度 (最良瞬間旋回)"
 
@@ -1273,6 +1242,14 @@ msgstr "記録を保存できませんでした"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "メッセージを送信できませんでした"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "機体をダウンロードできませんでした: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "空母をダウンロードできませんでした: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,11 +1288,8 @@ msgid "Course set right"
 msgstr "コース設定 右"
 
 #: src/components/GameCanvas.tsx
-msgid "Crashed"
-msgstr "墜落"
-
 #: src/components/GameCanvas.tsx
-msgid "CRASHED"
+msgid "Crashed"
 msgstr "墜落"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "作成"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "作成して出撃"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "フライト作成"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,7 +1341,7 @@ msgstr "カスタム"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
+msgid "Cut"
 msgstr "危険"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "デス"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
+msgid "Deck position saved"
 msgstr "デッキ位置を保存しました"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "拒否"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "レーダーレンジを狭める"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "目標指示 上"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
+msgid "Destroyed"
 msgstr "撃墜"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
+msgid "Destroyed by {callsign}"
 msgstr "{callsign} に撃墜された"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "焼失"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "自分の武器で撃墜された"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "別のゲームホスト"
 msgid "Directory"
 msgstr "ディレクトリ"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ギアダウン"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,7 +1585,7 @@ msgid "Dispenser"
 msgstr "ディスペンサー"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
+msgid "Dispenser off"
 msgstr "ディスペンサー オフ"
 
 #: src/components/SettingsDialog.tsx
@@ -1653,16 +1628,8 @@ msgid "Download failed"
 msgstr "ダウンロードに失敗しました"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ダウンウインド 600フィート"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "ダウンウインド: 600'で水平、艦は翼から1NM"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
+msgid "drag"
 msgstr "離脱中"
 
 #: src/components/Multiplayer.tsx
@@ -1691,7 +1658,7 @@ msgid "Dyslexia-friendly"
 msgstr "ディスレクシア対応"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
+msgid "early"
 msgstr "早い"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,11 +1713,8 @@ msgid "Eject"
 msgstr "射出"
 
 #: src/components/GameCanvas.tsx
-msgid "Ejected"
-msgstr "射出"
-
 #: src/components/GameCanvas.tsx
-msgid "EJECTED"
+msgid "Ejected"
 msgstr "射出"
 
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -1761,13 +1725,13 @@ msgstr "メールアドレス"
 msgid "Email code"
 msgstr "メールコード"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "緊急投棄"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "着陸装置の緊急展開"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "緊急投棄"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "無人"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "空のダブルパイロン"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "空のパイロン"
@@ -1796,7 +1763,7 @@ msgid "Ends before it starts"
 msgstr "開始より前に終了"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
+msgid "Engaged"
 msgstr "エンゲージ"
 
 #: src/components/MissionSetup.tsx
@@ -1806,10 +1773,6 @@ msgstr "交戦"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "エンジン"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "両エンジンアイドル: INSノブを{mode}にしてアライメント"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "1分ごと"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "全員"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "全員"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "マッチを退出"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "ミッション終了"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "再生を終了"
 
@@ -1859,6 +1822,14 @@ msgstr "すべて展開"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "サイドバーを展開"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "予定進入時刻{time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "予定最終進入方位{bearing}、予定進入時刻{time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "外部 URL"
 msgid "Extra large"
 msgstr "特大"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C 基準"
 
@@ -2014,8 +1985,13 @@ msgstr "添付ファイルのアップロードに失敗しました"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
+msgid "Fair"
 msgstr "可"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "速い"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,7 +2003,7 @@ msgid "Feedback"
 msgstr "フィードバック"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
+msgid "Fight's on"
 msgstr "戦闘開始"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -2036,13 +2012,13 @@ msgstr "戦闘開始"
 msgid "Files"
 msgstr "ファイル"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "最終進入方位{bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "ファイナル、滑走路 {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "ファイナル: 滑走路方位 {heading}、PAPIが赤二つ、白二つになるパワー"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "アカウントの移行を完了する"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "終了"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "射撃"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "フレームアウト"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
+msgid "flank"
 msgstr "斜行"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "フラップ"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "フレア"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "飛行"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
+msgid "Flight core failed"
 msgstr "飛行コア障害"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "飛行ヒント"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "飛行"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "飛行"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "もう一度飛ぶ"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "ニードルに従って降下: 3NMで1200'、2NMで800'、1NMで400'"
+msgid "Fly down"
+msgstr "下へ"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "左へ"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "右へ"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "上へ"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "指針に従え"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "フレームレートカウンター"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "フリーフライト"
@@ -2209,9 +2185,9 @@ msgstr "給油プローブ"
 msgid "Fuel tank"
 msgstr "燃料タンク"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "フルアフターバーナー"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "燃料タンク"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "ゲーム"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "脚"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "脚"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "一般"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "グライドスロープ作動: 降下開始、2NMで800'、1NMで400'、½NMで200'"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "ゴーアラウンド: フルパワー、スピードブレーキ収納、翼を水平に、方位 {heading}で600'まで上昇"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "戻る"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "フォーラムへ移動"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "機関砲のみ"
 msgid "Guns only"
 msgstr "機関砲のみ"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "スティックから手を離す; {key} を押して敬礼し発艦"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "ハードウェアグラフィックスアクセラレーションがオフです — ブラウザ設定またはグラフィックスドライバを確認してください。"
@@ -2323,6 +2288,18 @@ msgstr "ヘッド"
 msgid "Head tracking"
 msgstr "ヘッドトラッキング"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "ヘッドトラッキング中止"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "ヘッドトラッキング失敗"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "ヘッドトラッキング失敗: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "ヘディング設定 左"
@@ -2338,6 +2315,16 @@ msgstr "16進コード"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "高"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "高い"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "高抗力"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "ホーム"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "フック"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "フック"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "フックバイパス"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "フックアップ: {power}まで出力を上げ、操縦装置をフルストローク"
+msgctxt "aspect"
+msgid "hot"
+msgstr "接近中"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "人気"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "接近中"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "HUD高度ソース"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "HUDデクラッター"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "HUDニードル: グライドスロープとセンターラインを保持"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "インポート"
 msgid "In air"
 msgstr "空中"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "艦の直前"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "グルーブ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "進入中盤"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "着艦ワイヤー上"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "匿名ユーザーを含む"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "イニシャル: 滑走路上空、{heading}、800'、350ノット"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "レーダーレンジを広げる"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,7 +2498,7 @@ msgid "Jettison tanks"
 msgstr "タンク投棄"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
+msgid "Jettison: gear"
 msgstr "投棄：降着装置"
 
 #: src/components/Multiplayer.tsx
@@ -2522,7 +2512,7 @@ msgid "Join server"
 msgstr "サーバーに参加"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
+msgid "joined"
 msgstr "参加"
 
 #: src/components/MatchLog.tsx
@@ -2534,6 +2524,7 @@ msgstr "ジャウスト"
 msgid "Joust — 1v1, first kill wins"
 msgstr "一騎打ち — 1v1、先に撃墜した方が勝ち"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "一騎打ち ボット戦"
@@ -2563,7 +2554,7 @@ msgid "Keys"
 msgstr "キー"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
+msgid "Kill"
 msgstr "撃墜"
 
 #: src/components/MatchLog.tsx
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "大"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
+msgid "late"
 msgstr "遅い"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "発艦 (カタパルト)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "発艦 / 捕捉"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,14 +2613,10 @@ msgstr "サーバーから退出"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "左"
+msgstr "退出"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
-msgstr "退出"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
 msgstr "退出"
 
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "文字、数字、ハイフン、アンダースコアのみ"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "使用できるのは文字、数字、スペース、ハイフン、スラッシュのみです"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200で水平、脚下げ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ライト"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "灯火"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "ライト"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "ランプテスト"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "中心線よりやや左"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "中心線よりやや右"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "中心線より左"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "中心線より右"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "中心線より大きく左"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "中心線より大きく右"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "差分を読み込む"
 msgid "Load more"
 msgstr "もっと読み込む"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
+#: src/components/Loading.tsx
+msgid "Loading"
 msgstr "読み込み中"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "読み込み中 {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "機体を読み込み中"
 msgid "Loading content…"
 msgstr "コンテンツを読み込んでいます…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "読み込み失敗"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "項目を読み込み中"
@@ -2719,6 +2724,10 @@ msgstr "項目を読み込み中"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "項目の詳細を読み込み中"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "アカウントを読み込んでいます…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "上を見る"
 msgid "Low"
 msgstr "低"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "低い"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "カテゴリを管理"
 msgid "Manual"
 msgstr "手動"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "マップ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "マップ"
@@ -2825,12 +2835,20 @@ msgstr "マップ"
 msgid "Mark all as read"
 msgstr "すべて既読にする"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "ラジアル{radial}、{range}、高度{angels}千で待機"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal、ラジアル{radial}、距離{range}、高度{angels}千、燃料{state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "マスターアーム"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
+msgid "Master arm safe"
 msgstr "マスターアーム セーフ"
 
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "中"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "メンバー"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "メニュー"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "ミッドウェー環礁の地図 — 画像には改変された<0>Cope
 msgid "Midway Island"
 msgstr "ミッドウェー島"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "ミリタリーパワー"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "最小長"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
+msgid "Missile"
 msgstr "ミサイル"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "ミサイルモデル <0>“AIM-120C AMRAAM”</0>（作者 <1>Pippa</1>、Sketchfab）、<2>CC BY 4.0</2> ライセンス。 変更点：スケール調整、向きの修正、配置用に中心合わせ。"
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "ミサイル"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "その他の操作"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "その他のオプション"
 
@@ -3010,12 +3025,9 @@ msgstr "{0} に移動しています"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "マルチプレイには WebTransport が必要ですが、このブラウザはまだ対応していません。"
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
-msgstr "相撃ち"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
 msgstr "相撃ち"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -3047,6 +3059,10 @@ msgstr "機首下"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "ネットワークエラー"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "超過禁止速度 (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "まだフライトがありません"
 msgid "No games yet"
 msgstr "まだゲームがありません"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "評価なし"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "利用可能なグループがありません"
@@ -3157,11 +3178,11 @@ msgid "No results found"
 msgstr "結果が見つかりません"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
+msgid "No tanks"
 msgstr "タンクなし"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
+msgid "No target"
 msgstr "目標なし"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "ビューがありません"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
+msgid "No weapon in flight"
 msgstr "飛翔中の兵装なし"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "ワールドサーバーがありません。"
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "評価なし"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "番号"
 msgid "Ocean detail"
 msgstr "海洋ディテール"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "カタパルト離脱: スティックから手を離し、機首を12°上げさせる"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "オフライン"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "カタパルト上: ランチバーを下げてフックアップ"
+msgctxt "needle"
+msgid "on"
+msgstr "中心"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "滑走路上: フラップハーフ、ミリタリーパワーまで出力を上げ、ブレーキ解除"
+msgctxt "needle"
+msgid "On"
+msgstr "中心"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "オレンジ"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "その他"
 
@@ -3387,6 +3402,11 @@ msgstr "その他"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "G制限の解除"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "自主的な着艦中止"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,7 +3482,7 @@ msgid "pilot"
 msgstr "パイロット"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
+msgid "Pilot down"
 msgstr "パイロット死亡"
 
 #: src/components/GameCanvas.tsx
@@ -3473,10 +3493,6 @@ msgstr "パイロット死亡"
 msgctxt "colour"
 msgid "Pink"
 msgstr "ピンク"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "ピッチ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "ピッチアップ"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
+msgid "Platform"
 msgstr "プラットフォーム"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "プラットフォーム: 2000 FPM、1200'で水平"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "位置"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "正の上昇率: ギアアップ; 250ノット通過でフラップAUTO"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "正の上昇率: スティックを握る、ギアアップ、フラップAUTO"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "フィードバックを投稿"
@@ -3558,7 +3562,7 @@ msgid "Posts and comments"
 msgstr "投稿とコメント"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
+msgid "Press {key} to launch"
 msgstr "{key} で発艦"
 
 #: src/components/SettingsDialog.tsx
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "プッシュ通知"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "進入時刻"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "右エンジン"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "右脚"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "レーダーバー数"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "レーダーモード (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "レーダー停波"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "無線"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,7 +3692,7 @@ msgid "Ready"
 msgstr "準備完了"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
+msgid "Rearmed"
 msgstr "再武装完了"
 
 #: src/components/MissionSetup.tsx
@@ -3720,7 +3733,7 @@ msgid "Red"
 msgstr "赤"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
+msgid "Red {score}"
 msgstr "赤 {score}"
 
 #: src/components/Multiplayer.tsx
@@ -3736,7 +3749,7 @@ msgstr "ログイン画面にリダイレクトしています。"
 msgid "Reduce interest"
 msgstr "関心を下げる"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "基準"
 
@@ -3745,7 +3758,7 @@ msgid "Refresh"
 msgstr "更新"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
+msgid "Rejoining"
 msgstr "編隊復帰"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
@@ -3760,6 +3773,10 @@ msgstr "相対 (5分、3時間、2日)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "24時間以内は相対、それ以外は絶対"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "兵装投下"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "ゲームを投了しますか?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "サイドバーのサイズを変更"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "アクセスを取り消す"
 msgid "Revoke RSS access?"
 msgstr "RSS アクセスを取り消しますか？"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "右"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "右エンジンアイドル: ENG CRANK L、N2 15%で左スロットルをIDLEへ"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "右翼"
 msgid "Right wingtip"
 msgstr "右翼端"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "ロール"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "ロール"
@@ -3962,14 +3967,6 @@ msgstr "ロール"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "左ロール"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "ダウンウインドで水平: {heading}、艦から1NMアビーム"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "ダウンウインドで水平: {heading}、800'、滑走路から1 NMアビーム"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,7 +3991,7 @@ msgid "RSS feed"
 msgstr "RSS フィード"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
+msgid "Run up engine"
 msgstr "フルスロットル"
 
 #: src/components/MissionSetup.tsx
@@ -4019,9 +4016,9 @@ msgstr "土曜日"
 msgid "Save"
 msgstr "保存"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "海面"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "指針を報告せよ"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,7 +4070,7 @@ msgid "Searching..."
 msgstr "検索中..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
+msgid "Seat safe"
 msgstr "座席 安全"
 
 #: src/components/SettingsDialog.tsx
@@ -4100,6 +4097,10 @@ msgstr "アクセスを付与するユーザー、グループ、または他の
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "アクセスルールを選択"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "空対地兵装選択"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,7 +4202,7 @@ msgid "Server shut down"
 msgstr "サーバー停止"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
+msgid "Session ended"
 msgstr "セッション終了"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
@@ -4226,6 +4227,21 @@ msgstr "出発地と目的地を設定"
 msgid "Settings"
 msgstr "設定"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "沈下"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "やや沈下"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "大きく沈下"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "影"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "共有"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "艦アビーム: バンク27-30°、200-300 FPMで降下開始"
+msgid "Shot down"
+msgstr "撃墜"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,7 +4294,7 @@ msgid "Silence gear tone"
 msgstr "ギア警告音を消音"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
 msgstr "単一グループ BRAA {bearing}/{range}、高度{altitude}千、{aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -4286,7 +4302,7 @@ msgstr "単一グループ BRAA {bearing}/{range}、高度{altitude}千、{aspec
 msgid "Single line of text only"
 msgstr "1 行のテキストのみ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "単発最良上昇 (Vyse, アフターバーナー)"
 
@@ -4294,6 +4310,11 @@ msgstr "単発最良上昇 (Vyse, アフターバーナー)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "スレート"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "遅い"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "{rate} に低下"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "小"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "割り当てた操作の一部がこのスティックにありません: 設定、ジョイスティックを確認"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "ゆったり"
 msgid "SPD BK"
 msgstr "スピブレ"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "スピードブレーキ"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "スピードブレーキ"
 msgid "Speed up time"
 msgstr "時間を速める"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "速度はKCASで、軽荷（最小燃料、兵装なし）から重荷（最大総重量）までの範囲です。データはゲーム内で実験的に取得しました。実機との差異はシミュレーターの飛行モデルの誤差を反映しています。"
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "速度はKCASです。データはゲーム内で実験的に取得しました。実機との差異はシミュレーターの飛行モデルの誤差を反映しています。"
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "消耗"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "分割"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
+msgid "Spread wings"
 msgstr "主翼展開"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "失速、クリーン (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "失速、着陸形態 (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "右舷: 800'を維持; 艦首を過ぎたらブレイク"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "スタート"
 msgid "Start the discussion by adding the first comment."
 msgstr "最初のコメントを追加してディスカッションを始めましょう。"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "最急上昇 (Vx, 100%推力)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "最急上昇 (Vx, アフターバーナー)"
 
@@ -4425,6 +4439,10 @@ msgstr "日曜日"
 msgid "Superhuman"
 msgstr "超人"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "進入管制へ切替、チャンネル{button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "ビュー 1〜9 に切り替え"
@@ -4444,7 +4462,7 @@ msgid "Systems"
 msgstr "システム"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
+msgid "Tactical map"
 msgstr "戦術マップ"
 
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "離着陸"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
+msgid "Tally"
 msgstr "敵機視認"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "タスク"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,11 +4492,8 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
-msgid "Team"
-msgstr "チーム"
-
 #: src/components/GameCanvas.tsx
-msgid "TEAM"
+msgid "Team"
 msgstr "チーム"
 
 #: src/components/MatchLog.tsx
@@ -4521,14 +4532,6 @@ msgstr "送信できませんでした。ファイルが大きすぎるか、接
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "サイズが大きすぎてアップロードできませんでした。ファイルを削除するか縮小して、もう一度お試しください。"
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45: 325-375'、グルーブへ旋回、{heading}、パワーでボールを飛ばす"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450'、500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "カメラは既に使用中です"
@@ -4536,6 +4539,14 @@ msgstr "カメラは既に使用中です"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "カメラの要求に応答がありませんでした"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "ダウンロードが停止しました"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "飛行モデルが起動しませんでした: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "このマシンは滑らかな飛行には遅すぎる可能性があり
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "この操作でゲームとそのチャットが完全に削除されます。この操作は元に戻せません。"
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "スロットル"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "スロットル"
@@ -4622,13 +4629,9 @@ msgstr "スロットルアップ"
 msgid "Thursday"
 msgstr "木曜日"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "最小持続旋回速度"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "時間"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "ワールドサーバーへのリクエストが多すぎます"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "トップ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "最上位"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "接地: スロットルアイドル; 機首10°上げでエアロブレーキ、100ノットで機首下げ、ブレーキ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "移動中"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "トリム"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "トリム {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "HUD横のアンバーライトにトリム (8.1° AOA)、高度はパワーで"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "アップロード"
 msgid "Upload progress"
 msgstr "アップロードの進行状況"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "アメリカ · ハワイ · ミッドウェー島 · ヘンダーソン飛行場 · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "パスキーを使用"
@@ -4896,9 +4884,29 @@ msgstr "認証"
 msgid "Verify email address"
 msgstr "メールアドレスを認証"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "垂直"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "非常に速い"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "非常に高い"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "非常に低い"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "非常に遅い"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "項目の詳細を表示・編集"
 msgid "View controls"
 msgstr "ビューコントロール"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "視点"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "音量"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
+msgid "Waiting for opponent"
 msgstr "対戦相手を待っています"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "ウォッチ"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "ボットの飛行を見る"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "ウォッチ中のみ"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
+msgid "Wave off"
 msgstr "ウェーブオフ"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "ウェーブオフ: フルパワー、スピードブレーキ収納、翼を水平に、1200'へ上昇、{heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "ウェーブオフ: フルパワー、スピードブレーキ収納、翼を水平に、上昇、{heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "甲板が空いていないため着艦中止"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "<0>{0}</0> に確認コードを送信しました。メールアドレスを確認するには、下にコードを入力してください。"
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "兵装"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "武器選択ハット"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "兵装視点"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "兵装視点のオプション"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,11 +5031,11 @@ msgid "WINGS"
 msgstr "主翼"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
+msgid "Wings locked"
 msgstr "主翼ロック"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
+msgid "wins"
 msgstr "の勝利"
 
 #: src/components/MatchLog.tsx
@@ -5062,10 +5051,6 @@ msgstr "ワールドサーバー"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "ワールドサーバーに接続できません"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "ヨー"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,7 +5073,7 @@ msgid "Yes"
 msgstr "はい"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
+msgid "You"
 msgstr "自機"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx

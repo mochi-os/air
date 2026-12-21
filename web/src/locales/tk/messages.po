@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Internet birikmäňizi barlaň we täzeden synanyşyň."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(redaktirlendi)"
@@ -134,6 +139,10 @@ msgstr "{0} {1} üstündedi, olar indi baglanyşyksyz."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} {1} üstündedi, ol indi baglanyşyksyz."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# ok} other {# ok}}"
@@ -176,6 +185,14 @@ msgstr "{key} ýapmak üçin"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} {victim} weýran etdi"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "{victim} heläk boldy"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> yza çekilmek üçin"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> ýakynlaşmak üçin"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> egmek üçin"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Süýşüriň</0> ýa-da <1>{orbit}</1> aýlanmak üçin"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} öz ýaragy bilen weýran edildi"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "TROS 1"
+msgid "1 wire"
+msgstr "tros 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% pes"
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: şassi, doly flaplar, çeňňek, 6 NM-e çenli on-speed 8.1° AOA, soňky ugur {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 sagat"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 uzel: burny 8° galdyr"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "TROS 2"
+msgid "2 wire"
+msgstr "tros 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "24 sagat"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "TROS 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "tros 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 mil: kurs boýunça beýige çyk"
+msgid "¾ mile, call the ball"
+msgstr "¾ mil, topy habar ber"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Biraz çalt"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Biraz ýokary"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Biraz pes"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Biraz haýal"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Ýazgy eýýäm dowam edýär."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Zolak belgileriniň deňinde, 600': 27-30° gyşar, 200-300 FPM bilen aşak düş"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Forsaž"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Howa-ýer"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Uçar modeli <0>“F/A-18C Hornet”</0>, <1>CreadorDeMu</1> (Sketchfab) tarapyndan, <2>CC BY 4.0</2> ygtyýarnamasy esasynda. Üýtgedildi: ugry we ölçegi üýtgedildi, ulanylmaýan tekstura maglumatlary aýryldy, daşky asma ýükler aýratyn faýla bölündi, bir örtük meşi aýna görnüşine öwrüldi."
@@ -486,17 +496,17 @@ msgstr "Giren islendik adam"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Bu akyma ýazylan ähli zat ony almagy bes eder. Soňra täze URL göçürip bilersiňiz."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Ýakynlaşma düwmesi {button}, altimetr {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Golaýlaşma kuwwaty (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Golaýlaşma, dogry tizlikde (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, 15% N2-de sag gaz IDLE ýagdaýyna"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "asimmetriýa"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Deňizde"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Gäminiň yzky ujunda"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Başynda"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 sekunt yza"
 msgid "Back to home"
 msgstr "Baş sahypa dolan"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Ball çagyryşy: jogap ber, tekerler degýänçä ball boýunça uç"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Duşman uçary"
@@ -619,38 +635,22 @@ msgstr "Banner täzelendi"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "GAPDALDAN"
+msgid "beam"
+msgstr "gapdaldan"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250-DEN AŞAK — ŞASSI WE GANAT"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "250 uzelden pes: şassi, doly flaplar, çeňňek, 600' çenli aşak düş, on-speed çenli haýalla"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "250 uzelden pes: şassi, doly flaplar; 600' çenli aşak düş, on-speed çenli haýalla"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "5000'-den pes: FPM beýiklikden az bolsun"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Iň gowy galyş (Vy, 100% itergi)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Iň gowy galyş (Vy, forsaž)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Iň gowy süýşüş (hereketlendirijiler öçük)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Iň gowy durnukly öwrümiň tizligi"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Gök"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "GÖK {score}"
+msgid "Blue {score}"
+msgstr "Gök {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Gämä gonmak paýy"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Duşmanyň ýeri"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "BOLTER"
+msgid "Bolter"
+msgstr "Bolter"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Bolter: doly güýç, tormozlar içeri, çeňňek aşak, 1200' çenli çyk, ýel astyna öwrül, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Bolter: doly güýç, tormozlar içeri, çeňňek aşak, 600' çenli çyk, ýel astyna öwrül, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Bombalar"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Botlar"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "tormozlar"
+msgid "Break left"
+msgstr "Çepe öwrül"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "ÇEPE ÖWRÜL"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "SAGA ÖWRÜL"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "TAÝÝAR BOLANDA ÖWRÜL"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Break: gorizontal öwrüm, gaz boşa, tormozlar daşary, her 100 uzele 1 g çek"
+msgid "Break right"
+msgstr "Saga öwrül"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Brauzer bildirişleri"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Düwme {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Düwme {i} basyp saklamak"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Gulpla / boşat"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Senenama serweri"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "TOPY HABAR BER"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "KANOPI"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "KANOPI GULPLY"
+msgid "Canopy locked"
+msgstr "Kanopi gulply"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Ýagdaý I (gündiz)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: gäminiň yzy boýunça uç, {heading}, 800', 350 uzel"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Ýagdaý I, BRC {brc}, altimetr {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Ýagdaý II (howa)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: finalda, {heading}, 1200', şassi, flaplar aşak, on-speed 8.1° AOA, 140 uzel"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Ýagdaý II, BRC {brc}, altimetr {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Ýagdaý III (gije)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: marshal 6000', 250 uzel, soňky ugur {heading}, nulda başla"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Ýagdaý III gonuşy, CV-1 ýakynlaşmasy"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Üýtgedilen gaýtalanma"
 msgid "Chase view"
 msgstr "Yzarlaýyş görnüşi"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Yzarlaýyş görnüşi:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "çat"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Hileler"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Bellik gutusy"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Aragatnaşykda, ýangyç {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Açyk asman"
 msgid "Clear search"
 msgstr "Gözlegi arassalamak"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "{side} tarapa arassalaýyş öwrümi, soňra 500'-de {heading} bilen parallel, 7 mile çenli 300 uzel"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Beýige çykyş: zolak kursy {heading}, 350 uzel"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Kabina görnüşiniň saýlawlary"
 msgid "Cold and dark"
 msgstr "Doly öçük"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Sowuk işe goýbermek: BATT açary ON ýagdaýyna, soňra APU açary ON ýagdaýyna"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Gapdal paneli ýygyrmak"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "ÇAKYŞYK"
+msgid "Collided"
+msgstr "Çakyşyk"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "{callsign} BILEN ÇAKYŞYK"
+msgid "Collided with {callsign}"
+msgstr "{callsign} bilen çakyşyk"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "UÇAR GALYNDYSY BILEN ÇAKYŞYK"
+msgid "Collided with a wreck"
+msgstr "Uçar galyndysy bilen çakyşyk"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Buýruk paneli"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "BAŞLAÝARYN"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Başlaýyş: gämä tarap {heading}, 250 uzel, 5000' platforma çenli 4000 FPM aşak"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Başlaýaryn, {altimeter}, ýangyç {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Birikdirilýär…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "BIRIKME ŞOWSUZ BOLDY"
+msgid "Connection failed"
+msgstr "Birikme şowsuz boldy"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Aralyk buferine nusgalandy"
 msgid "Copy"
 msgstr "Nusgalamak"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Burç tizligi (iň gowy pursatlyk öwrüm)"
 
@@ -1273,6 +1242,14 @@ msgstr "Ýazgyny saklap bolmady"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Habary ibermek başartmady"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Uçary ýükläp alyp bolmady: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Awianosesi ýükläp alyp bolmady: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Ýol çyzygyny saga sazla"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Heläkçilige uçrady"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "ÝYKYLDY"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Döretmek"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Döret we uç"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Uçuş döret"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Hususy"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "HOWPLY"
+msgid "Cut"
+msgstr "Howply"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Ölümler"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "PALUBA ORNY SAKLANDY"
+msgid "Deck position saved"
+msgstr "Paluba orny saklandy"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Ret etmek"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Radaryň aralygyny azalt"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Belleýji ýokary"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "WEÝRAN EDILDI"
+msgid "Destroyed"
+msgstr "Weýran edildi"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "{callsign} WEÝRAN ETDI"
+msgid "Destroyed by {callsign}"
+msgstr "{callsign} weýran etdi"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Ýangyn sebäpli ýok boldy"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Öz ýaragyň bilen weýran edildiň"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Başga oýun hosty"
 msgid "Directory"
 msgstr "Katalog"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ŞASSINI DÜŞÜR"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Zyňyjy"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "ZYŇYJY ÖÇÜK"
+msgid "Dispenser off"
+msgstr "Zyňyjy öçük"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Ýükläp almak başartmady"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ÝEL BILEN 600 FUT"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Ýel astynda: 600'-de gorizontal, gämi ganatdan 1NM"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "DAŞLAŞÝAR"
+msgid "drag"
+msgstr "daşlaşýar"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Disleksiýa uýgunlaşan"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "IR"
+msgid "early"
+msgstr "ir"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Katapult"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Katapult edildi"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "KATAPULT EDILDI"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "E-poçta"
 msgid "Email code"
 msgstr "E-poçta kody"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "GYSSAGLY TAŞLAMA"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Şassini gyssagly çykarmak"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Gyssagly taşlama"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "boş"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Boş goşa pilon"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Boş pilon"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Başlamanka tamamlanýar"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "HÜJÜM EDÝÄRIN"
+msgid "Engaged"
+msgstr "Hüjüm edýärin"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Çaknyşyk"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Hereketlendiriji"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Hereketlendirijiler boş işleýär: sazlamak üçin INS düwmesi {mode} ýagdaýyna"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Her minut"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Hemmeler"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "HEMMELER"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Oýundan çyk"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Tabşyrykdan çyk"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Oýnatmakdan çyk"
 
@@ -1859,6 +1822,14 @@ msgstr "Hemmesini giňelt"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Gapdal paneli giňelt"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Garaşylýan ýakynlaşma wagty {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Garaşylýan soňky ugur {bearing}, garaşylýan ýakynlaşma wagty {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "Daşarky URL"
 msgid "Extra large"
 msgstr "Goşmaça uly"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C salgylanmasy"
 
@@ -2014,8 +1985,13 @@ msgstr "Goşundy ýüklenmedi"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "ORTAÇA"
+msgid "Fair"
+msgstr "Ortaça"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Çalt"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Pikir"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "SÖWEŞ BAŞLADY"
+msgid "Fight's on"
+msgstr "Söweş başlady"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "SÖWEŞ BAŞLADY"
 msgid "Files"
 msgstr "Faýllar"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "soňky ugur {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, uçuş zolagy {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Final: zolak kursy {heading}, PAPI-de iki gyzyl, iki ak üçin gaz ber"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Hasabyňyzy göçürip gutaryň"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Tamamlandy"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "ot açmak"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "ALAW SÖNMEGI"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "GYŞYK"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flaplar"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "signal otlary"
+msgid "flank"
+msgstr "gyşyk"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Uçuş"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "UÇUŞ ÖZENI ŞOWSUZ BOLDY"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Uçuş maslahatlary"
+msgid "Flight core failed"
+msgstr "Uçuş özeni şowsuz boldy"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Uçuldy"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Uç"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Ýene uç"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Oklar boýunça aşak uç: 1200' 3NM-de, 800' 2NM-de, 400' 1NM-de"
+msgid "Fly down"
+msgstr "Aşak"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "çepe"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "saga"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Ýokary"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "iňňelere görä uç"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Kadr tizligi hasaplaýjysy"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Erkin uçuş"
@@ -2209,9 +2185,9 @@ msgstr "Ýangyç zondy"
 msgid "Fuel tank"
 msgstr "Ýangyç çelegi"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "doly forsaž"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Ýangyç çelekleri"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Oýun"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "şassi"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "ŞASSI"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Umumy"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Glissada janlandy: aşak düş, 800' 2NM-de, 400' 1NM-de, 200' ½NM-de"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Ikinji aýlaw: doly güýç, tormozlar içeri, ganatlar gorizontal, {heading} kursy bilen 600' çenli çyk"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Yza"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Foruma git"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Diňe toplar"
 msgid "Guns only"
 msgstr "Diňe toplar"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Eliňi şturwaldan aýyr; salam berip uçmak üçin {key} bas"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Enjam grafika tizleşdirmesi öçük — brauzer sazlamalaryny ýa-da grafika draýwerlerini barlaň."
@@ -2323,6 +2288,18 @@ msgstr "Kelle"
 msgid "Head tracking"
 msgstr "Kelläni yzarlamak"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "Kelläni yzarlamak ýatyryldy"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Kelläni yzarlamak şowsuz boldy"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Kelläni yzarlamak şowsuz boldy: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Ugry çepe sazla"
@@ -2338,6 +2315,16 @@ msgstr "On altylyk kod"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Ýokary"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Ýokary"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "ýokary garşylykly"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Baş sahypa"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Çeňňek"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "ÇEŇŇEK"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Çeňňek aýlawy"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Katapulta birikdi: gaz {power}, dolandyryşlary doly gezdir"
+msgctxt "aspect"
+msgid "hot"
+msgstr "garşydan"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Gyzgyn"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "GARŞYDAN"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "HUD beýiklik çeşmesi"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "HUD-y ýönekeýleşdirmek"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "HUD oklary: glissadany we merkez çyzygyny sakla"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Import etmek"
 msgid "In air"
 msgstr "Howada"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Golaýda"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Gonuş ýolunda"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Ortasynda"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Troslarda"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Anonim ulanyjylary hem goşmak bilen"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Başlangyç: zolagyň üstünde, {heading}, 800', 350 uzel"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Radaryň aralygyny artdyr"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Baklary taşla"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "TAŞLAMA: ŞASSI"
+msgid "Jettison: gear"
+msgstr "Taşlama: şassi"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Sergä goşul"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "GOŞULDY"
+msgid "joined"
+msgstr "goşuldy"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Tutluşyk"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Duel — 1v1, ilki urup düşüren ýeňýär"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Duel bota garşy"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Düwmeler"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "URUP DÜŞÜRDIŇ"
+msgid "Kill"
+msgstr "Urup düşürdiň"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Uly"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "GIÇ"
+msgid "late"
+msgstr "giç"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Uçuryş (katapult)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "uçur / nyşana"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Serweri terk et"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "çep"
+msgstr "çykdy"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Çykdy"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "ÇYKDY"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Diňe harplar, sanlar, defisler we aşaky çyzyklar"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Diňe harplar, sanlar, boşluklar, defisler we kese çyzyklar"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200-DE DÜZ, ŞASSI AŞAK"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Açyk"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "çyralar"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "ÇYRALAR"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Çyralary barlamak"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Okdan biraz çepde"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Okdan biraz sagda"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Okdan çepde"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Okdan sagda"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Okdan has çepde"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Okdan has sagda"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Tapawutlary ýükle"
 msgid "Load more"
 msgstr "Has köp ýükle"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "ÝÜKLENÝÄR"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Ýüklenýär"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Ýüklenýär {percent} %"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Uçar ýüklenýär"
 msgid "Loading content…"
 msgstr "Mazmun ýüklenýär…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "ÝÜKLEME ŞOWSUZ BOLDY"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Element ýüklenýär"
@@ -2719,6 +2724,10 @@ msgstr "Element ýüklenýär"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Element jikme-jiklikleri ýüklenýär"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Hasabyňyz ýüklenýär…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Ýokaryk seret"
 msgid "Low"
 msgstr "Pes"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Pes"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Kategoriýalary dolandyr"
 msgid "Manual"
 msgstr "El bilen"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "karta"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Karta"
@@ -2825,13 +2835,21 @@ msgstr "Karta"
 msgid "Mark all as read"
 msgstr "Hemmesini okaldy diýip belgile"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "{radial} radialda garaş, {range}, {angels} müň"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, {radial} radialda {range} mil aralykda, {angels} müň, ýangyç {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Ýaragyň baş açary"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "ÝARAG HOWPSUZ ÝAGDAÝDA"
+msgid "Master arm safe"
+msgstr "Ýarag howpsuz ýagdaýda"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Orta"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Agzalar"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menýu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Midway atolynyň kartasy — suratlarda üýtgedilen <0>Copernicus Senti
 msgid "Midway Island"
 msgstr "Midway adasy"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "harby kuwwat"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Iň az uzynlyk"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "RAKETA"
+msgid "Missile"
+msgstr "Raketa"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Raketa modeli <0>“AIM-120C AMRAAM”</0> — <1>Pippa</1> (Sketchfab), <2>CC BY 4.0</2> boýunça ygtyýarlandyrylan. Üýtgedildi: gaýtadan ölçeglendi, gaýtadan ugrukdyryldy we ýerleşdirmek üçin merkezleşdirildi."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Raketalar"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Has köp hereket"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Goşmaça opsiýalar"
 
@@ -3010,13 +3025,10 @@ msgstr "{0} senesine geçirilýär"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Köp oýunçyly oýun WebTransport talap edýär, bu brauzer ony entek goldamaýar."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Özara urup düşürme"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "ÖZARA URUP DÜŞÜRME"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "BA"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Tor ýalňyşlygy"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Hiç haçan geçmeli däl (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Heniz uçuş ýok"
 msgid "No games yet"
 msgstr "Heniz oýunlar ýok"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Baha ýok"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Elýeterli toparlar ýok"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Netije tapylmady"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "BAK ÝOK"
+msgid "No tanks"
+msgstr "Bak ýok"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "NYŞANA ÝOK"
+msgid "No target"
+msgstr "Nyşana ýok"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Görnüşler ýok"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "UÇUŞDA ÝARAG ÝOK"
+msgid "No weapon in flight"
+msgstr "Uçuşda ýarag ýok"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Dünýä serweri ýok."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "BAHA ÝOK"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Belgi"
 msgid "Ocean detail"
 msgstr "Okean jikme-jikligi"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Katapultdan soň: eliňi şturwaldan aýyr, uçar burnuny 12° galdyrsyn"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "oflaýn"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "Katapultda: birikmek üçin uçuryş ştangasyny düşür"
+msgctxt "needle"
+msgid "on"
+msgstr "merkezde"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "Zolakda: ýarym flaplar, harby kuwwata çenli gaz ber, tormozlary aýyr"
+msgctxt "needle"
+msgid "On"
+msgstr "Merkezde"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Mämişi"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Beýleki"
 
@@ -3387,6 +3402,11 @@ msgstr "Başga"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "G çäginden geçmek"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Gonmak öz karary bilen bes edildi"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "uçarman"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "UÇARMAN WEPAT BOLDY"
+msgid "Pilot down"
+msgstr "Uçarman wepat boldy"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Uçarman öldürildi"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Gülgüne"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "tangaž"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "Tangaž ýokaryk"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "PLATFORMA"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Platforma: 2000 FPM, 1200'-de gorizontal"
+msgid "Platform"
+msgstr "Platforma"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Orun"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Galyş bar: şassi ýokary; 250 uzelden geçende flaplar awto"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Galyş bar: şturwaly al, şassi ýokary, flaplar awto"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Pikiri ibermek"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Postlar we teswirler"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "UÇMAK ÜÇIN {key} BASYŇ"
+msgid "Press {key} to launch"
+msgstr "Uçmak üçin {key} basyň"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Push bildirişi"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ÝAKYNLAŞMA WAGTY"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "SAG MOTOR"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "SAG ŞASSI"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Radaryň setirleri"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Radaryň režimi (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radaryň ümsümligi"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radio"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Taýýar"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "TÄZEDEN ÝARAGLANDY"
+msgid "Rearmed"
+msgstr "Täzeden ýaraglandy"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Gyzyl"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "GYZYL {score}"
+msgid "Red {score}"
+msgstr "Gyzyl {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Girişe gönükdirilýär."
 msgid "Reduce interest"
 msgstr "Gyzyklanmany azalt"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Salgylanma"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Täzele"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "HATARA DOLANÝARYN"
+msgid "Rejoining"
+msgstr "Hatara dolanýaryn"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Otnositel (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "24 sagat içinde otnositel, başga absolýut"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Ýaragy taşlamak"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "Oýny resign etmek?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Gapdal paneliň ölçegini üýtget"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Elýeterliligi yzyna al"
 msgid "Revoke RSS access?"
 msgstr "RSS elýeterliligi yzyna alynsynmy?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "sag"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Sag hereketlendiriji boş işleýär: ENG CRANK L, 15% N2-de çep gaz IDLE ýagdaýyna"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Sag ganat"
 msgid "Right wingtip"
 msgstr "Sag ganatyň ujy"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "kren"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Kren"
@@ -3962,14 +3967,6 @@ msgstr "Kren"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Kren çepe"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Ýel astyna çyk: {heading}, gäminiň deňinde 1NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Ýel astyna çyk: {heading}, 800', zolagyň deňinde 1 NM"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "RSS akymy"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "DOLY KUWWAT"
+msgid "Run up engine"
+msgstr "Doly kuwwat"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "Şenbe"
 msgid "Save"
 msgstr "Saklamak"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Deňiz derejesi"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "iňňeleri habar ber"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Gözlenýär..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "OTURGYÇ GORAGLY"
+msgid "Seat safe"
+msgstr "Oturgyç goragly"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Giriş bermek üçin ulanyjy, topar ýa-da başga düzgün saýla."
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Giriş düzgünini saýla"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Howa-ýer ýaragyny saýlamak"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Serwer öçürildi"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "SESSIÝA TAMAMLANDY"
+msgid "Session ended"
+msgstr "Sessiýa tamamlandy"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Başlangyç we baryljak ýeri belle"
 msgid "Settings"
 msgstr "Sazlamalar"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Çökdi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Biraz çökdi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Köp çökdi"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Kölegeler"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Paýlaşmak"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Gämi deňinde: 27-30° gyşar, 200-300 FPM bilen aşak düş"
+msgid "Shot down"
+msgstr "Atylyp düşürildi"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Şassi sesini öçür"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "ÝEKE TOPAR BRAA {bearing}/{range}, {altitude} MÜŇ, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Ýeke topar BRAA {bearing}/{range}, {altitude} müň, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Diňe bir setir tekst"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Bir hereketlendirijili iň gowy galyş (Vyse, forsaž)"
 
@@ -4294,6 +4310,11 @@ msgstr "Bir hereketlendirijili iň gowy galyş (Vyse, forsaž)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Şifer çal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Haýal"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "{rate} çenli haýallady"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Kiçi"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Käbir bellenen dolandyryşlar bu taýakda ýok: Sazlamalar, Joýstik serediň"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Giňiş"
 msgid "SPD BK"
 msgstr "HW.TRM"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "howa tormoz"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Howa tormoz"
 msgid "Speed up time"
 msgstr "Wagty çaltlandyr"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Tizlikler KCAS-da, ýeňilden (iň az ýangyç, ýüksüz) agyra (iň ýokary umumy agram) çenli aralykda. Maglumatlar oýnuň içinde synag arkaly alyndy. Hakyky uçardan islendik tapawut simulýatoryň uçuş modelindäki ýalňyşlyklary görkezýär."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Tizlikler KCAS-da. Maglumatlar oýnuň içinde synag arkaly alyndy. Hakyky uçardan islendik tapawut simulýatoryň uçuş modelindäki ýalňyşlyklary görkezýär."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Tükendi"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Bölmek"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "GANATLARY AÇ"
+msgid "Spread wings"
+msgstr "Ganatlary aç"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stall, arassa konfigurasiýa (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Stall, gonuş konfigurasiýasy (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Sag bort: 800' sakla; burundan geçip break et"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Başla"
 msgid "Start the discussion by adding the first comment."
 msgstr "Birinji teswiri goşup, ara alyp maslahatlaşmagy başla."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Iň dik galyş (Vx, 100% itergi)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Iň dik galyş (Vx, forsaž)"
 
@@ -4425,6 +4439,10 @@ msgstr "Ýekşenbe"
 msgid "Superhuman"
 msgstr "Adamdan ýokary"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "ýakynlaşma geç, düwme {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "1-9 görnüşine geç"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Ulgamlar"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "TAKTIKI KARTA"
+msgid "Tactical map"
+msgstr "Taktiki karta"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Uçuş we gonuş"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "DUŞMAN GÖRÜNÝÄR"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Wezipe"
+msgid "Tally"
+msgstr "Duşman görünýär"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Topar"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "TOPAR"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Iberip bolmady. Faýllar gaty uly bolup biler ýa-da baglanyşygyňyz ke
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Ýüklemek üçin gaty uludy. Faýllary aýryň ýa-da kiçeldiň-de, gaýtadan synanyşyň."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45-nji nokat: 325-375', gonuş ýoluna öwrül, {heading}, gaz bilen ball boýunça uç"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90-njy nokat: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Kamera eýýäm ulanylýar"
@@ -4536,6 +4539,14 @@ msgstr "Kamera eýýäm ulanylýar"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Kamera haýyşyna jogap berilmedi"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Ýükläp almak saklandy"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Uçuş modeli işe başlamady: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Bu maşyn tekiz uçuş üçin gaty haýal bolup biler."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Bu oýny we onuň söhbetdeşligini hemişelik pozar. Bu hereketi yzyna gaýtaryp bolmaz."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "gaz"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Gaz"
@@ -4622,13 +4629,9 @@ msgstr "Gazy artdyr"
 msgid "Thursday"
 msgstr "Penşenbe"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Iň dar durnukly öwrümiň tizligi"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "wagt"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Dünýä serwerine gaty köp haýyş"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Iň gowy"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Iň ýokarky derejesi"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Gonuş: gaz boşa; burny 10° galdyryp aerotormozla, 100 uzelde burny goýber, tormozla"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Sapar"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "HUD-yň gapdalyndaky sary çyra üçin trimle (8.1° AOA), beýiklik üçin gaz"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Ýükle"
 msgid "Upload progress"
 msgstr "Ýükleme ýagdaýy"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "ABŞ · Gawaýi · Midway adasy · Henderson Field · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Geçiş açaryňyzy ulanyň"
@@ -4896,9 +4884,29 @@ msgstr "Tassykla"
 msgid "Verify email address"
 msgstr "E-poçta salgysyny tassykla"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Dik"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Gaty çalt"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Gaty ýokary"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Gaty pes"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Gaty haýal"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Element jikme-jikliklerini görkez we redaktirle"
 msgid "View controls"
 msgstr "Görnüş dolandyryşlary"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "görnüşler"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Ses derejeleri"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "GARŞYDAŞA GARAŞYLÝAR"
+msgid "Waiting for opponent"
+msgstr "Garşydaşa garaşylýar"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Synla"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Botuň uçuşyna tomaşa et"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Diňe synlandy"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "GONMAGY ÝATYR"
+msgid "Wave off"
+msgstr "Gonmagy ýatyr"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Wave-off: doly güýç, tormozlar içeri, ganatlar gorizontal, 1200' çenli çyk, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Wave-off: doly güýç, tormozlar içeri, ganatlar gorizontal, çyk, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Paluba boş däldigi üçin gonmak buýruk bilen bes edildi"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Biz <0>{0}</0> salgysyna tassyklaýyş kody iberdik. E-poçta salgyňyzy tassyklamak üçin aşakda kody giriziň."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "ýarag"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Ýarag saýlama şlýapasy"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Ýarag görnüşi"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Ýarag görnüşiniň saýlawlary"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "GANATLAR"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "GANATLAR GULPLY"
+msgid "Wings locked"
+msgstr "Ganatlar gulply"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "ÝEŇÝÄR"
+msgid "wins"
+msgstr "ýeňýär"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Dünýä serweri"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Dünýä serweri elýeterli däl"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "ryskama"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Hawa"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "SEN"
+msgid "You"
+msgstr "Sen"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

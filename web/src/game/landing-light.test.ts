@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 // every exterior light on except the taxi/landing light (NATOPS
 // A1-F18AC-NFM-000 8.3.9); lit, its beam flooded the whole ship from 0.2 NM.
 // engine.ts cannot be imported (WebGL at module scope), so it is read as text,
-// as hint-selection.test.ts does, and the two start functions are evaluated.
+// and the two start functions are evaluated.
 const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 
 // The body of one top-level `function name(` up to the next one; '' when the
@@ -69,7 +69,7 @@ function frame(jet: Jet): Frame {
   const update = body('update_aircraft_lights')
   if (!update) throw new Error('update_aircraft_lights not found in engine.ts')
   return new Function('jet', `const sim_time=(jet.at??0)/1000, instrument_backlight=()=>{}, cfg={ view:jet.view||"hud" }, lighting={ flood:0, consoles:0, chart:0, ...jet.lighting };
-    const cockpit_flood={ position:{ set(){} }, intensity:0 }, console_lights=[], chart_light={ intensity:0 };
+    const cockpit_flood={ position:{ set(){} }, intensity:0 }, console_lights=[], chart_light={ intensity:0 }, DESIGN_EYE={ x:4.8, y:0.86 };
     const exterior={ position:1, formation:1, strobe:"bright", landing:false, ...jet.exterior };
     const v=()=>{ const o={ copy(){ return o; }, addScaledVector(){ return o; } }; return o; }, point=()=>({ visible:false, material:{ opacity:1 } });
     const ownship={ lights:!!jet.lights, gear:jet.gear??1, gearTarget:jet.gearTarget??1, group:{ userData:{} }, pos:v(), fwd:v(), up:v() }, datum=(st)=>st.pos;

@@ -46,7 +46,9 @@ interface Harness {
   move(turn: THREE.Quaternion, by: THREE.Vector3): void
   carry(): void
   pool: Pool
+  radar: { tracks: Track[]; latent: Track[]; bricks: unknown[] }
 }
+type Track = { x: number; y: number; z: number; vx: number; vy: number; vz: number }
 
 function harness(): Harness {
   return new Function(
@@ -58,11 +60,11 @@ function harness(): Harness {
     const ownship=stand(), bandit=stand(), remotes=new Map(), sync_core=()=>{}, flight_get=()=>null;
     const pool=()=>({ activeList:[], px:new Float32Array(4), py:new Float32Array(4), pz:new Float32Array(4), vx:new Float32Array(4), vy:new Float32Array(4), vz:new Float32Array(4) });
     const tracers=pool(), flares=pool(), smoke=pool(), strikes=pool(), debris=pool(), vapour_pool=pool();
-    const missiles=[], contrails=[], falling=[], soot_queue=[], RADAR={ tracks:[], bricks:[] }, navigate={ carry(){} }, nav={};
+    const missiles=[], contrails=[], falling=[], soot_queue=[], RADAR={ tracks:[], latent:[], bricks:[] }, navigate={ carry(){} }, nav={}, bombs=new Map(), bomb_ends=[];
     ${line(/^const moving=[^\n]*/m)}
     ${line(/^const _carried=[^\n]*/m)}
     ${lift('moved')}${lift('turned')}${lift('moved_at')}${lift('turned_at')}${lift('moved_fields')}${lift('turned_fields')}${lift('carry_state')}const jets_all=()=>[...new Set([ownship,bandit,...remotes.values()])];${lift('theatre_carry')}
-    return { scene, pool:smoke, carry:()=>theatre_carry(null,null),
+    return { scene, pool:smoke, radar:RADAR, carry:()=>theatre_carry(null,null),
       move:(q,by)=>{ const x=q.x, y=q.y, z=q.z, w=q.w;
         moving.rows=[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y), 2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x), 2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)];
         moving.move={ x:by.x, y:by.y, z:by.z }; moving.turn.copy(q); } };`
@@ -111,10 +113,24 @@ describe("a move of the engine's frame", () => {
     expect(points.position.toArray()).toEqual([0, 0, 0])
   })
 
+  it("carries the radar's trackfiles, RWS's latent ones with them (#325)", () => {
+    const h = harness()
+    h.move(turn, by)
+    const file = () => ({ x: -3990, y: 6000, z: 140, vx: 250, vy: 0, vz: 0 })
+    h.radar.tracks.push(file())
+    h.radar.latent.push(file())
+    h.carry()
+    const at = new THREE.Vector3(-3990, 6000, 140).applyQuaternion(turn).add(by), velocity = new THREE.Vector3(250, 0, 0).applyQuaternion(turn)
+    for (const t of [h.radar.tracks[0], h.radar.latent[0]]) {
+      expect(new THREE.Vector3(t.x, t.y, t.z).distanceTo(at)).toBeLessThan(1e-6)
+      expect(new THREE.Vector3(t.vx, t.vy, t.vz).distanceTo(velocity)).toBeLessThan(1e-9)
+    }
+  })
+
   it("reads the server's rounds in the engine's frame, as everything it draws or warns of from the wire", () => {
     // the RWR measures a seeker's reach and closure against the jet: from the
     // raw wire, 20 km from Midway, every round was out of reach and B never heard MISSILE
-    expect(source).toMatch(/const r=theatre\.inward; for\(const d of \(net\.darts\|\|\[\]\)\)\{\n\t+if\(!d\.radar\|\|d\.shooter===net\.slot\) continue;\n\t+const at=earth_point\(r,\{ x:d\.position\[0\], y:d\.position\[1\], z:d\.position\[2\] \}\), v=earth_vector\(r,/)
+    expect(source).toMatch(/const r=theatre\.inward; for\(const d of \(net\.darts\|\|\[\]\)\)\{\n\t+if\(!d\.radar\|\|d\.shooter===net\.slot\|\|d\.spent\) continue;[^\n]*\n\t+const at=earth_point\(r,\{ x:d\.position\[0\], y:d\.position\[1\], z:d\.position\[2\] \}\), v=earth_vector\(r,/)
     expect(source).not.toMatch(/d\.position\[0\]-ownship\.pos\.x/)
     expect(lift('update_darts')).toMatch(/const r=theatre\.inward;/)
   })

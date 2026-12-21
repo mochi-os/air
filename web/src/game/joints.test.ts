@@ -182,8 +182,8 @@ describe('fa18c.json', () => {
 
 // The engine's side (engine.ts, claude/plans/air-fa18c.md step 4): our model on
 // every jet and in every external view, the old one on the pilot's jet in first
-// person, and the joints driven from the jet's state.
-const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// person, and the joints driven from the jet's state. AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const engine = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = engine.indexOf(`function ${name}(`)
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -201,6 +201,7 @@ describe('the airframe each view draws', () => {
   }
   const run = new Function(`const cfg={ view:"chase" };
     ${lift('airframe_show')}
+    ${lift('airframe_seen')}
     return (g,view,force)=>{ cfg.view=view; airframe_show(g,force); const u=g.userData; return { ours:u.exterior.object.visible, frame:u.exterior.airframe.map((o)=>o.visible), pit:u.pitnew[0].visible }; };`)() as (
     g: ReturnType<typeof jet>, view: string, force?: boolean) => { ours: boolean; frame: boolean[]; pit: boolean }
   it('draws our whole model outside, and in first person on the pilot\'s jet the detailed cockpit in place of the simple one and the pilot, through no glass', () => {
@@ -293,14 +294,17 @@ describe('the wires the hooks hold', () => {
     pos: new THREE.Vector3(x, 0, z), fwd: new THREE.Vector3(1, 0, 0), right: new THREE.Vector3(0, 0, 1),
     group: { visible: true, updateMatrixWorld() {} }, ...extra,
   })
-  const run = (ownship: Jet, remotes: Map<number, Jet>, lost = false) => {
+  // frame: the rig's frame against the frame flown (both decks at 0 unless given); claw: each jet's claw, or null before its model resolves
+  type Frame = { flown: number; ship: number; shift: THREE.Vector3 }
+  const level: Frame = { flown: 0, ship: 0, shift: new THREE.Vector3() }
+  const aft = (st: { pos: THREE.Vector3 }, out: THREE.Vector3): THREE.Vector3 | null => out.set(st.pos.x - 6, st.pos.y, st.pos.z)   // the claw 6 m aft of each jet
+  const run = (ownship: Jet, remotes: Map<number, Jet>, lost = false, frame = level, claw = aft) => {
     const wires = [0, 1, 2].map((i) => ({ ax: -10 * i, az: -15, bx: -10 * i, bz: 15, mesh: { visible: true }, vsegs: [mesh(), mesh()] }))
-    const carrier = { wires, dy: 0 }
+    const carrier = { wires, dy: frame.flown, chart: { dy: frame.ship } }
     const update = new Function('THREE', 'ownship', 'remotes', 'carrier_ols', 'claw_world', 'rig_local', '_wireApex', 'carrier_rig', 'MOTION', 'D2R', '_swing_q', '_swing_fwd', '_swing_right', 'lost',
       `${lift('seg_between')}\n${lift('wire_holders')}\n${lift('hook_swing')}\n${lift('update_wire_drag')}\nreturn update_wire_drag`)(
-      THREE, ownship, remotes, carrier,
-      (st: { pos: THREE.Vector3 }, out: THREE.Vector3) => out.set(st.pos.x - 6, 0, st.pos.z),   // the claw 6 m aft of each jet
-      (v: THREE.Vector3) => v, new THREE.Vector3(), { getWorldQuaternion: (q: THREE.Quaternion) => q.identity() },
+      THREE, ownship, remotes, carrier, claw,
+      (v: THREE.Vector3) => v.add(frame.shift), new THREE.Vector3(), { getWorldQuaternion: (q: THREE.Quaternion) => q.identity() },
       { swing: 20 }, D2R, new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(), () => lost
     ) as () => void
     update()
@@ -314,6 +318,27 @@ describe('the wires the hooks hold', () => {
     expect(wires.map((w) => w.vsegs[0].visible && w.vsegs[1].visible)).toEqual([true, false, true])
     // the V's apex lies under each holder's claw: the legs meet there
     expect(wires[2].vsegs[0].position.x).toBeCloseTo((-20 + 34) / 2, 6)
+  })
+  // On the curved earth the ship's deck stands 1.29 m higher in her rig's frame than in the frame flown (the
+  // curve between the frame's anchor and her, measured on a trap), and the rig is moved 3 m along x besides.
+  const curved: Frame = { flown: 16.98, ship: 18.27, shift: new THREE.Vector3(3, 1.29, 0) }
+  it('hangs the V on the ship\'s deck in her own frame, where the frame flown stands apart from it', () => {
+    const own = jet(30, 0, { trapped: true, wire: 1 })
+    own.pos.y = 17.5   // the claw half a metre over the deck in the frame flown
+    const [held] = run(own, new Map(), false, curved)
+    expect(held.vsegs[0].position.y).toBeCloseTo(18.79, 6)   // half a metre over her deck in hers
+    expect(held.vsegs[1].position.y).toBeCloseTo(18.79, 6)
+    expect(held.vsegs[0].position.x).toBeCloseTo((0 + 24 + 3) / 2, 6)   // and its place carried into her frame
+    const low = jet(30, 0, { trapped: true, wire: 1 })
+    low.pos.y = 16.9   // the mesh's tip dipping below the deck
+    expect(run(low, new Map(), false, curved)[0].vsegs[0].position.y).toBeCloseTo(18.32, 6)   // rides on top of hers
+  })
+  it('hangs the V half a metre over her deck before the jet\'s model resolves', () => {
+    const own = jet(30, 0, { trapped: true, wire: 1 })
+    own.pos.y = 19
+    const [held] = run(own, new Map(), false, curved, () => null)
+    expect(held.vsegs[0].position.y).toBeCloseTo(18.77, 6)
+    expect(held.vsegs[0].position.x).toBeCloseTo((0 + 23.5 + 3) / 2, 6)   // 6.5 m aft of the jet, in her frame
   })
   it('swings each holder\'s hook to its own wire\'s pull and centres every other jet', () => {
     const own = jet(30, 0, { trapped: true, wire: 1 })

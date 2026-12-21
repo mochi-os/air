@@ -14,7 +14,7 @@
 // and the writer's change detection emits every one. A reader takes each
 // distinct value once. Separators avoid the comma, which field() would strip.
 
-export interface Decision {
+interface Decision {
   tick: number
   play: string
   scores: Record<string, number>
@@ -23,21 +23,21 @@ export interface Decision {
   promise: number
 }
 
-export interface Forecast {
+interface Forecast {
   tick: number
   subject: string // 'his': the opponent phantom; 'own': the winner's rehearsed track
   span: number // seconds of lookahead
   error: number // metres from where the subject really was
 }
 
-export interface Bypass {
+interface Bypass {
   tick: number
   name: string
   speed: number
   gate: number
 }
 
-export interface Demand {
+interface Demand {
   law: number
   corner: number
   capped: number

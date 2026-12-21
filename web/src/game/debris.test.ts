@@ -27,8 +27,9 @@ describe('the bandit falls', () => {
       'flight_debris_lay',
       'credit',
       `const bandit={ pos:{x:1,y:2000,z:3}, velx:150, vely:-5, velz:0, group:{ visible:true } };
-       let has_enemy=true, sim_time=12, crash_t=0, traded=false; const cfg={}; const BANDIT="Bandit";
+       let has_enemy=true, sim_time=12, crash_t=0, traded=false, own_kills=0; const cfg={}; const BANDIT="Bandit", CREDIT=60;
        const explosion_at=()=>{}, feed=()=>{}, opponent=()=>"", notice=()=>{}, translate=(t)=>t, audio_remote_drop=()=>{};
+       ${lift('bandit_decide')}
        ${lift('bandit_destroy')}
        bandit_destroy(${JSON.stringify(why)});`
     )((...args: unknown[]) => laid.push(args), credit)
