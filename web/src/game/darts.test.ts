@@ -50,6 +50,7 @@ describe('parseDarts', () => {
         chaff: false,
         reason: '',
         spent: false,
+        stale: false,
       },
       {
         position: [8, 9, 10],
@@ -63,6 +64,7 @@ describe('parseDarts', () => {
         chaff: false,
         reason: '',
         spent: false,
+        stale: false,
       },
     ])
   })
@@ -105,6 +107,23 @@ describe('parseDarts', () => {
     expect(other.map((d) => [d.reason, d.chaff])).toEqual([
       ['', false],
       ['', true],
+    ])
+  })
+
+  it("reads his own AIM-120's lost datalink from the target byte's high bit, and the slot from the rest (#346)", () => {
+    const out = parseDarts(
+      concat([
+        dart([1, 2, 3], [4, 5, 6], 0x80, 1, 4, 0x80 | 9),
+        dart([1, 2, 3], [4, 5, 6], 0x80, 1, 5, 0x80 | 0),
+        dart([1, 2, 3], [4, 5, 6], 0x80, 1, 6, 9),
+        dart([1, 2, 3], [4, 5, 6], 0x80, 1, 7, 0xff),
+      ])
+    )
+    expect(out.map((d) => [d.target, d.stale])).toEqual([
+      [9, true],
+      [0, true],
+      [9, false],
+      [-1, false],
     ])
   })
 
