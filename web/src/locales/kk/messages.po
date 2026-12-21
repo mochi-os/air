@@ -378,6 +378,11 @@ msgstr "Өріс қосу"
 msgid "Add item"
 msgstr "Тармақ қосу"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "keyboard"
+msgid "Add key"
+msgstr "Перне қосу"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Add link"
 msgstr "Сілтеме қосу"
@@ -760,10 +765,18 @@ msgid "Browser notifications"
 msgstr "Браузер хабарландырулары"
 
 #: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Button"
+msgstr "Түйме"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Түйме {i}"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i} hold"
@@ -816,6 +829,7 @@ msgstr "Камера қолжетімсіз"
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
 msgstr "Болдырмау"
@@ -2189,6 +2203,11 @@ msgstr "Отын багы"
 msgid "Fuel tanks"
 msgstr "Отын бактары"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Function"
+msgstr "Функция"
+
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2335,6 +2354,11 @@ msgstr "Жоғары стратус"
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "Тарих"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "button press"
+msgid "Hold"
+msgstr "Ұстап тұру"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2544,6 +2568,11 @@ msgstr "K/D"
 #: src/components/Feedback.tsx
 msgid "Keep editing"
 msgstr "Өңдеуді жалғастыру"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Key"
+msgstr "Перне"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
@@ -3237,6 +3266,8 @@ msgstr "Әлем сервері жоқ."
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 msgid "None"
 msgstr "Жоқ"
 
@@ -3266,6 +3297,7 @@ msgstr "Салыстырылмады: өлшем шегінен асады"
 msgid "Not found"
 msgstr "Табылмады"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Not on this device"
@@ -3565,6 +3597,7 @@ msgstr "Жазбалар мен пікірлер"
 msgid "Press {key} to launch"
 msgstr "Ұшу үшін {key} басыңыз"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
 msgstr "Пернені басыңыз…"

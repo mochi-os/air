@@ -378,6 +378,11 @@ msgstr "Bæta við sviði"
 msgid "Add item"
 msgstr "Bæta við atriði"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "keyboard"
+msgid "Add key"
+msgstr "Bæta við lykli"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Add link"
 msgstr "Bæta við tengli"
@@ -760,10 +765,18 @@ msgid "Browser notifications"
 msgstr "Tilkynningar vafra"
 
 #: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Button"
+msgstr "Hnappur"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Hnappur {i}"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i} hold"
@@ -816,6 +829,7 @@ msgstr "Myndavél ekki tiltæk"
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
 msgstr "Hætta við"
@@ -2189,6 +2203,11 @@ msgstr "Eldsneytistankur"
 msgid "Fuel tanks"
 msgstr "Eldsneytistankar"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Function"
+msgstr "Virkni"
+
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2335,6 +2354,11 @@ msgstr "Há lagský"
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "Saga"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "button press"
+msgid "Hold"
+msgstr "Halda inni"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2544,6 +2568,11 @@ msgstr "K/D"
 #: src/components/Feedback.tsx
 msgid "Keep editing"
 msgstr "Halda áfram að breyta"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Key"
+msgstr "Lykill"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
@@ -3237,6 +3266,8 @@ msgstr "Enginn heimsþjónn."
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 msgid "None"
 msgstr "Ekkert"
 
@@ -3266,6 +3297,7 @@ msgstr "Ekki borið saman: yfir stærðarmörkum"
 msgid "Not found"
 msgstr "Fannst ekki"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Not on this device"
@@ -3565,6 +3597,7 @@ msgstr "Færslur og athugasemdir"
 msgid "Press {key} to launch"
 msgstr "Ýttu á {key} til flugtaks"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
 msgstr "Ýttu á lykil…"

@@ -378,6 +378,11 @@ msgstr "បន្ថែមប្រអប់"
 msgid "Add item"
 msgstr "បន្ថែមធាតុ"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "keyboard"
+msgid "Add key"
+msgstr "បន្ថែមគ្រាប់ចុច"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Add link"
 msgstr "បន្ថែមតំណ"
@@ -760,10 +765,18 @@ msgid "Browser notifications"
 msgstr "ការជូនដំណឹងពីកម្មវិធីរុករក"
 
 #: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Button"
+msgstr "ប៊ូតុង"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "ប៊ូតុង {i}"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i} hold"
@@ -816,6 +829,7 @@ msgstr "កាមេរ៉ាមិនអាចប្រើបាន"
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
 msgstr "បោះបង់"
@@ -2189,6 +2203,11 @@ msgstr "ធុងប្រេង"
 msgid "Fuel tanks"
 msgstr "ធុងប្រេង"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Function"
+msgstr "មុខងារ"
+
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2335,6 +2354,11 @@ msgstr "ស្ត្រាទុសខ្ពស់"
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "ប្រវត្តិ"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "button press"
+msgid "Hold"
+msgstr "ចុចឱ្យជាប់"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2544,6 +2568,11 @@ msgstr "K/D"
 #: src/components/Feedback.tsx
 msgid "Keep editing"
 msgstr "បន្តកែសម្រួល"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Key"
+msgstr "គ្រាប់ចុច"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
@@ -3237,6 +3266,8 @@ msgstr "គ្មានម៉ាស៊ីនមេពិភពទេ។"
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 msgid "None"
 msgstr "គ្មាន"
 
@@ -3266,6 +3297,7 @@ msgstr "មិនបានប្រៀបធៀបទេ៖ លើសដែន�
 msgid "Not found"
 msgstr "រកមិនឃើញ"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Not on this device"
@@ -3565,6 +3597,7 @@ msgstr "ប្រកាស និងមតិយោបល់"
 msgid "Press {key} to launch"
 msgstr "ចុច {key} ដើម្បីហោះឡើង"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
 msgstr "ចុចគ្រាប់ចុចមួយ…"

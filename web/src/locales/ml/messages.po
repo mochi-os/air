@@ -378,6 +378,11 @@ msgstr "ഫീൽഡ് ചേർക്കുക"
 msgid "Add item"
 msgstr "ഇനം ചേർക്കുക"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "keyboard"
+msgid "Add key"
+msgstr "കീ ചേർക്കുക"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Add link"
 msgstr "ലിങ്ക് ചേർക്കുക"
@@ -760,10 +765,18 @@ msgid "Browser notifications"
 msgstr "ബ്രൗസർ അറിയിപ്പുകൾ"
 
 #: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Button"
+msgstr "ബട്ടൺ"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "ബട്ടൺ {i}"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i} hold"
@@ -816,6 +829,7 @@ msgstr "ക്യാമറ ലഭ്യമല്ല"
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
 msgstr "റദ്ദാക്കുക"
@@ -2189,6 +2203,11 @@ msgstr "ഇന്ധന ടാങ്ക്"
 msgid "Fuel tanks"
 msgstr "ഇന്ധന ടാങ്കുകൾ"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Function"
+msgstr "പ്രവർത്തനം"
+
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2335,6 +2354,11 @@ msgstr "ഉയർന്ന സ്ട്രാറ്റസ്"
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "ചരിത്രം"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "button press"
+msgid "Hold"
+msgstr "അമർത്തിപ്പിടിക്കുക"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2544,6 +2568,11 @@ msgstr "K/D"
 #: src/components/Feedback.tsx
 msgid "Keep editing"
 msgstr "എഡിറ്റിംഗ് തുടരുക"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Key"
+msgstr "കീ"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
@@ -3237,6 +3266,8 @@ msgstr "വേൾഡ് സെർവർ ഇല്ല."
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 msgid "None"
 msgstr "ഒന്നുമില്ല"
 
@@ -3266,6 +3297,7 @@ msgstr "താരതമ്യം ചെയ്തിട്ടില്ല: വല
 msgid "Not found"
 msgstr "കണ്ടെത്തിയില്ല"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Not on this device"
@@ -3565,6 +3597,7 @@ msgstr "പോസ്റ്റുകളും അഭിപ്രായങ്ങ�
 msgid "Press {key} to launch"
 msgstr "പറന്നുയരാൻ {key} അമർത്തുക"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
 msgstr "ഒരു കീ അമർത്തുക…"

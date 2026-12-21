@@ -378,6 +378,11 @@ msgstr "အကွက် ထည့်မည်"
 msgid "Add item"
 msgstr "အရာ ထည့်ရန်"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "keyboard"
+msgid "Add key"
+msgstr "ခလုတ် ထည့်မည်"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Add link"
 msgstr "လင့်ခ် ထည့်မည်"
@@ -760,10 +765,18 @@ msgid "Browser notifications"
 msgstr "ဘရောက်ဇာ အကြောင်းကြားချက်များ"
 
 #: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Button"
+msgstr "ခလုတ်"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "ခလုတ် {i}"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i} hold"
@@ -816,6 +829,7 @@ msgstr "ကင်မရာ မရနိုင်ပါ"
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
 msgstr "မလုပ်တော့ပါ"
@@ -2189,6 +2203,11 @@ msgstr "လောင်စာတိုင်ကီ"
 msgid "Fuel tanks"
 msgstr "လောင်စာတိုင်ကီများ"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Function"
+msgstr "လုပ်ဆောင်ချက်"
+
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2335,6 +2354,11 @@ msgstr "အမြင့် စထရေးတပ်စ်"
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "မှတ်တမ်း"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "button press"
+msgid "Hold"
+msgstr "ဖိထား"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2544,6 +2568,11 @@ msgstr "K/D"
 #: src/components/Feedback.tsx
 msgid "Keep editing"
 msgstr "တည်းဖြတ်မှု ဆက်လုပ်ရန်"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Key"
+msgstr "ခလုတ်"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
@@ -3237,6 +3266,8 @@ msgstr "ကမ္ဘာ့ဆာဗာ မရှိပါ။"
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 msgid "None"
 msgstr "မရှိ"
 
@@ -3266,6 +3297,7 @@ msgstr "နှိုင်းယှဉ်မထားပါ - အရွယ်အ
 msgid "Not found"
 msgstr "ရှာမတွေ့ပါ"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Not on this device"
@@ -3565,6 +3597,7 @@ msgstr "ပို့စ်နှင့် comment များ"
 msgid "Press {key} to launch"
 msgstr "ပျံတက်ရန် {key} နှိပ်ပါ"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
 msgstr "ခလုတ်တစ်ခု နှိပ်ပါ…"

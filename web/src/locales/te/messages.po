@@ -378,6 +378,11 @@ msgstr "ఫీల్డ్‌ను జోడించండి"
 msgid "Add item"
 msgstr "ఐటెమ్‌ను జోడించండి"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "keyboard"
+msgid "Add key"
+msgstr "కీని జోడించండి"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Add link"
 msgstr "లింక్‌ను జోడించండి"
@@ -760,10 +765,18 @@ msgid "Browser notifications"
 msgstr "బ్రౌజర్ నోటిఫికేషన్‌లు"
 
 #: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Button"
+msgstr "బటన్"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "బటన్ {i}"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i} hold"
@@ -816,6 +829,7 @@ msgstr "కెమెరా అందుబాటులో లేదు"
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
 msgstr "రద్దు చేయండి"
@@ -2189,6 +2203,11 @@ msgstr "ఇంధన ట్యాంక్"
 msgid "Fuel tanks"
 msgstr "ఇంధన ట్యాంకులు"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Function"
+msgstr "పని"
+
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2335,6 +2354,11 @@ msgstr "ఎత్తైన స్ట్రాటస్"
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "చరిత్ర"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "button press"
+msgid "Hold"
+msgstr "పట్టుకోవడం"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2544,6 +2568,11 @@ msgstr "K/D"
 #: src/components/Feedback.tsx
 msgid "Keep editing"
 msgstr "సవరిస్తూ ఉండండి"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Key"
+msgstr "కీ"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
@@ -3237,6 +3266,8 @@ msgstr "వరల్డ్ సర్వర్ లేదు."
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 msgid "None"
 msgstr "ఏదీ లేదు"
 
@@ -3266,6 +3297,7 @@ msgstr "పోల్చలేదు: పరిమాణ పరిమితిన
 msgid "Not found"
 msgstr "కనుగొనబడలేదు"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Not on this device"
@@ -3565,6 +3597,7 @@ msgstr "పోస్ట్‌లు మరియు కామెంట్‌ల�
 msgid "Press {key} to launch"
 msgstr "ఎగరడానికి {key} నొక్కండి"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
 msgstr "ఒక కీని నొక్కండి…"

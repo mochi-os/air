@@ -52,7 +52,6 @@ import {
   SelectValue,
 } from '@mochi/web/components/ui/select'
 import { Switch } from '@mochi/web/components/ui/switch'
-import { Tabs, TabsList, TabsTrigger } from '@mochi/web/components/ui/tabs'
 import {
   Tooltip,
   TooltipContent,
@@ -129,54 +128,24 @@ import { LobbyFailure, Multiplayer } from './Multiplayer'
 import { ServerList, ServerRow } from './ServerList'
 import { SettingsDialog } from './SettingsDialog'
 import { CLOUD_ICONS, START_ICONS, TOD_ICONS } from './menu-icons'
-import { SliderRow, SplitRow, SwitchRow, MenuDialog } from './menu-parts'
+import {
+  type Choice,
+  MenuDialog,
+  Segmented,
+  SliderRow,
+  SplitRow,
+  SwitchRow,
+} from './menu-parts'
 import { FeedbackDialog } from './Feedback'
 
 const LoadoutPreview = lazy(() =>
   import('./LoadoutPreview').then((m) => ({ default: m.LoadoutPreview }))
 )
 
-// Both controls take an optional icon per option. The Select trigger and the
-// item row are already laid out as an icon-and-text flex pair upstream, so the
-// icon travels into the closed control along with the selection, and a list of
-// five near-identical words reads as a picture instead.
-interface Choice<T extends string> {
-  value: T
-  label: ReactNode
-  icon?: LucideIcon
-}
-
-function Segmented<T extends string>({
-  value,
-  onChange,
-  options,
-}: {
-  value: T
-  onChange: (value: T) => void
-  options: Choice<T>[]
-}) {
-  return (
-    <Tabs
-      variant='segmented'
-      value={value}
-      onValueChange={(v) => onChange(v as T)}
-      className='w-full'
-    >
-      <TabsList className='flex w-full'>
-        {options.map(({ value: v, label, icon: Icon }) => (
-          <TabsTrigger
-            key={v}
-            value={v}
-            className='data-[state=active]:bg-primary data-[state=active]:text-primary-foreground flex-1 text-xs font-semibold'
-          >
-            {Icon && <Icon className='size-3.5' />}
-            {label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
-  )
-}
+// The menu's options take an optional icon each (Choice, menu-parts.tsx). The
+// Select trigger and the item row are already laid out as an icon-and-text flex
+// pair upstream, so the icon travels into the closed control along with the
+// selection, and a list of five near-identical words reads as a picture instead.
 
 // The front page's buttons: compact cards, the icon beside its name. They are
 // real buttons, so Enter and Space open them as any button does, and a button
@@ -460,7 +429,7 @@ function Armament({
         const store = ORDNANCE[id]
         if (store) {
           const weight = `${formatNumber(store.pounds)} lb`
-          const guidance = store.guidance === 'gps' ? t({ message: 'GPS', context: 'bomb guidance' }) : ''
+          const guidance = store.guidance === 'gps' ? t({ message: 'GPS', context: 'bomb guidance' }) : store.guidance === 'laser' ? t({ message: 'laser', context: 'bomb guidance' }) : ''
           return (
             <>
               {store.name} {store.retard && <><Trans context='bomb tail'>high drag</Trans>{' '}</>}
