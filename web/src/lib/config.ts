@@ -666,6 +666,17 @@ export function start_of(config: Pick<MissionConfig, 'task' | 'duel'>): Start {
   return config.task !== 'joust' ? 'free' : config.duel === 'bvr' ? 'bvr' : 'merge'
 }
 
+// Launch is how a start's jet leaves: off a catapult, down Midway's runway,
+// or already in the air.
+export type Launch = 'catapult' | 'runway' | 'air'
+// launch_of is single player's: a joust starts in the air, and free flight from its start.
+export function launch_of(config: Pick<MissionConfig, 'task' | 'start'>): Launch {
+  if (config.task === 'joust') return 'air'
+  if (config.start === 'carrier' || config.start === 'deck') return 'catapult'
+  if (config.start === 'runway' || config.start === 'apron') return 'runway'
+  return 'air'
+}
+
 // fight_of is a match's: a BVR joust's, else the dogfight's.
 export function fight_of(fight: { mode: string; parameters: Record<string, unknown> }): Start {
   const { mode, parameters } = fight

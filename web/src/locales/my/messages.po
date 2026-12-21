@@ -18,11 +18,6 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "သင့်အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။"
 
-#: src/components/MissionSetup.tsx
-msgctxt "bomb label"
-msgid "({weight}, {guidance})"
-msgstr "({weight}၊ {guidance})"
-
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(တည်းဖြတ်ပြီး)"
@@ -108,19 +103,28 @@ msgstr "{0, plural, other {+# ခု အတွင်း}}"
 
 #. placeholder {0}: line.name
 #. placeholder {1}: line.label
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} created “{1}”"
 msgstr "{0} က “{1}” ကို ဖန်တီးခဲ့သည်"
 
-#. placeholder {0}: formatNumber(moment - CATAPULT)
+#. placeholder {0}: formatNumber(moment - LIMIT)
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over the catapult asymmetry limit"
-msgstr "ကတ်တပတ် မညီမျှမှု ကန့်သတ်ချက်ထက် {0} ft·lb ပို"
+msgid "{0} ft·lb over asymmetry limit"
+msgstr "မညီမျှမှု ကန့်သတ်ချက်ထက် {0} ft·lb ပို"
 
-#. placeholder {0}: formatNumber(gross - LAUNCH)
+#. placeholder {0}: formatNumber(gross - MAXIMUM)
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum launch weight"
-msgstr "{0} lb အများဆုံးလွှတ်တင်အလေးချိန်ထက် ပိုနေသည်"
+msgid "{0} lb over maximum weight"
+msgstr "{0} lb အများဆုံးအလေးချိန်ထက် ပိုနေသည်"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -423,6 +427,9 @@ msgstr "AI"
 msgid "Air-to-ground"
 msgstr "လေမှ မြေပြင်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "လေယာဉ်ပုံစံ <0>“F/A-18C Hornet”</0>၊ ဖန်တီးသူ <1>CreadorDeMu</1> (Sketchfab)၊ <2>CC BY 4.0</2> လိုင်စင်ဖြင့်။ ပြင်ဆင်ထားသည်- ဦးတည်ရာနှင့် အရွယ်အစားကို ပြန်လည်ချိန်ညှိ၍ အသုံးမပြုသော တက်စ်ချာ ဒေတာများကို ဖယ်ရှားကာ ပြင်ပတွဲချိတ်ပစ္စည်းများကို သီးခြားဖိုင်အဖြစ် ခွဲထုတ်ပြီး အဖုံးအကာ မက်ရှ် တစ်ခုကို မှန်ပြောင်းပြန်ပုံစံသို့ ပြောင်းလဲထားသည်။"
@@ -448,6 +455,9 @@ msgstr "မုဒ်အားလုံး"
 msgid "All servers"
 msgstr "ဆာဗာအားလုံး"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -550,6 +560,9 @@ msgstr "တားဆီးချိတ်"
 msgid "Ascending"
 msgstr "ငယ်စဉ်ကြီးလိုက်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "asymmetry"
 msgstr "အချိုးမညီမှု"
@@ -569,10 +582,12 @@ msgid "At the start"
 msgstr "အစတွင်"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Attach comment files"
 msgstr "မှတ်ချက်ဖိုင်များ ပူးတွဲမည်"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Attach reply files"
 msgstr "အကြောင်းပြန်ဖိုင်များ ပူးတွဲမည်"
 
@@ -622,6 +637,9 @@ msgstr "5 စက္ကန့် နောက်ပြန်"
 msgid "Back to home"
 msgstr "ပင်မစာမျက်နှာ သို့ပြန်သွားရန်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "ရန်သူ့လေယာဉ်"
@@ -660,6 +678,9 @@ msgstr "အကောင်းဆုံးလွင့်ဆင်းမှု (�
 msgid "Best sustained turn speed"
 msgstr "အကောင်းဆုံးစဉ်ဆက်ကွေ့ဝိုက်မှုအမြန်နှုန်း"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Beyond visual range"
 msgstr "မျက်မြင်အကွာအဝေးကျော်"
@@ -735,10 +756,6 @@ msgstr "ရန်သူ့တည်နေရာ"
 #: src/components/MatchLog.tsx
 msgid "Bolter"
 msgstr "Bolter"
-
-#: src/components/MissionSetup.tsx
-msgid "Bombs"
-msgstr "ဗုံးများ"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -876,6 +893,9 @@ msgstr "အခုံးသော့ခတ်"
 msgid "Caption"
 msgstr "စာတန်း"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
 msgstr "ဖြစ်ရပ် I (နေ့)"
@@ -884,6 +904,9 @@ msgstr "ဖြစ်ရပ် I (နေ့)"
 msgid "Case I, BRC {brc}, altimeter {altimeter}"
 msgstr "ဖြစ်ရပ် I၊ BRC {brc}၊ အမြင့်တိုင်းကိရိယာ {altimeter}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "ဖြစ်ရပ် II (မိုးလေဝသ)"
@@ -892,6 +915,9 @@ msgstr "ဖြစ်ရပ် II (မိုးလေဝသ)"
 msgid "Case II, BRC {brc}, altimeter {altimeter}"
 msgstr "ဖြစ်ရပ် II၊ BRC {brc}၊ အမြင့်တိုင်းကိရိယာ {altimeter}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "ဖြစ်ရပ် III (ည)"
@@ -900,6 +926,9 @@ msgstr "ဖြစ်ရပ် III (ည)"
 msgid "Case III recovery, CV-1 approach"
 msgstr "ဖြစ်ရပ် III ဆင်းသက်ခြင်း၊ CV-1 ချဉ်းကပ်ခြင်း"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
 msgstr "ကက်တာပတ် {number}"
@@ -908,10 +937,16 @@ msgstr "ကက်တာပတ် {number}"
 msgid "Category updated"
 msgstr "အမျိုးအစား ပြောင်းပြီး"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Centreline"
 msgstr "အလယ်မျဉ်း"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
@@ -947,6 +982,9 @@ msgstr "ပြောင်းလဲထားသော အကြိမ်"
 msgid "Chase view"
 msgstr "လိုက်ကြည့်မြင်ကွင်း"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -958,6 +996,9 @@ msgstr "အားလုံးနှင့် ချတ်"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cheats"
@@ -1046,10 +1087,16 @@ msgstr "ပန်နယ် ပိတ်မည် / မလုပ်တော့�
 msgid "Close search"
 msgstr "ရှာဖွေမှု ပိတ်မည်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Clouds"
 msgstr "တိမ်များ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "လေယာဉ်မှူးခန်း မျက်နှာပြင် ဖောင့် <0>“Hornet Display”</0>၊ <1>Mørkvitnir</1> မှ၊ © 2022၊ <2>MIT</2> လိုင်စင်ဖြင့်။"
@@ -1062,6 +1109,9 @@ msgstr "လေယာဉ်မှူးခန်းမြင်ကွင်း"
 msgid "Cockpit view options"
 msgstr "လေယာဉ်မှူးခန်းမြင်ကွင်း ရွေးချယ်စရာများ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
 msgstr "လုံးဝပိတ်ထား"
@@ -1154,10 +1204,16 @@ msgstr "ကြည့်ရှုမှု ဆက်တင်များ ပြ�
 msgid "Confirm"
 msgstr "အတည်ပြုမည်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect"
 msgstr "ချိတ်ဆက်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect to private server"
 msgstr "ကိုယ်ပိုင်ဆာဗာသို့ ချိတ်ဆက်ရန်"
@@ -1254,6 +1310,9 @@ msgstr "ပရိုဖိုင်ကို သိမ်း၍မရပါ"
 msgid "Could not save the recording"
 msgstr "မှတ်တမ်းကို သိမ်းဆည်း၍ မရပါ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "မက်ဆေ့ချ်ကို ပို့၍မရပါ"
@@ -1338,11 +1397,20 @@ msgstr "ဖန်တီးပြီး"
 msgid "Created {field}"
 msgstr "{field} ကို ဖန်တီးခဲ့သည်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Credits"
 msgstr "ကျေးဇူးတင်လွှာ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -1381,6 +1449,9 @@ msgstr "ဒေတာ ကွဲလွဲမှု"
 msgid "Date"
 msgstr "ရက်စွဲ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
@@ -1590,6 +1661,9 @@ msgstr "ချိတ်ဆက်မှု ပြတ်တောက်ပြီ�
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Dismiss"
@@ -1619,6 +1693,9 @@ msgstr "မိုဘိုင်း ဘေးဘားကို ပြသသည�
 msgid "Does not match the required pattern"
 msgstr "လိုအပ်သော ပုံစံနှင့် မကိုက်ညီပါ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Dogfight, weapons disabled until the merge"
 msgstr "လေကြောင်းအနီးကပ်တိုက်ပွဲ၊ မာ့ဂျ်အထိ လက်နက်ပိတ်ထား"
@@ -1756,10 +1833,16 @@ msgstr "အရေးပေါ်ပစ်ချခြင်း (ဖိထား�
 msgid "empty"
 msgstr "ဗလာ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty dual pylon"
 msgstr "နှစ်ထပ်ပိုင်လွန်အလွတ်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "ပိုင်လွန်အလွတ်"
@@ -1781,6 +1864,9 @@ msgstr "မစတင်မီ ပြီးဆုံးသည်"
 msgid "Engaged"
 msgstr "တိုက်ခိုက်နေပြီ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
 msgstr "တိုက်ပွဲ"
@@ -1846,11 +1932,17 @@ msgstr "မျှော်မှန်း ချဉ်းကပ်ချိန�
 msgid "Expected final bearing {bearing}, expected approach time {time}"
 msgstr "မျှော်မှန်း နောက်ဆုံးလားရာ {bearing}၊ မျှော်မှန်း ချဉ်းကပ်ချိန် {time}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
 msgstr "ကျွမ်းကျင်သူ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
 msgstr "ပေါက်ကွဲမှု လှုပ်ရှားပုံ <0>“Explosion02HD”</0>၊ <1>Unity Technologies</1> ဖန်တီးသည် (Unity Labs VFX ပုံအစီအစဉ်များ)၊ <2>CC0</2> အောက်တွင် ထုတ်ဝေသည်။ ပြင်ဆင်ချက်- ဝဘ်အတွက် ပြန်လည်ဖိသိပ်ထားသည်။"
@@ -2013,6 +2105,9 @@ msgid "FCS"
 msgstr "FCS"
 
 #: src/components/Feedback.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Feedback"
 msgstr "အကြံပြုချက်"
@@ -2031,6 +2126,9 @@ msgstr "ဖိုင်များ"
 msgid "final bearing {bearing}"
 msgstr "နောက်ဆုံးလားရာ {bearing}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "နောက်ဆုံးအဆင့်, ပြေးလမ်း {end}"
@@ -2060,6 +2158,9 @@ msgctxt "aspect"
 msgid "flank"
 msgstr "စောင်း၍"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flares"
 msgstr "မီးပန်းများ"
@@ -2084,6 +2185,9 @@ msgstr "ပျံသန်းမှု"
 msgid "Flight core failed"
 msgstr "ပျံသန်းရေးအူတိုင် မအောင်မြင်ပါ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
 msgstr "ပျံသန်းမှုမှတ်တမ်း"
@@ -2096,6 +2200,9 @@ msgstr "ပျံသန်းမှုများ"
 msgid "Flown"
 msgstr "ပျံသန်းပြီး"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "ပျံသန်း"
@@ -2143,6 +2250,12 @@ msgid "Framerate counter"
 msgstr "ဖရိမ်နှုန်းပြချက်"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
@@ -2196,19 +2309,28 @@ msgstr "လောင်စာနည်း"
 msgid "Fuel probe"
 msgstr "လောင်စာပရုပ်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "လောင်စာတိုင်ကီ"
-
-#: src/components/MissionSetup.tsx
-msgid "Fuel tanks"
-msgstr "လောင်စာတိုင်ကီများ"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
 msgid "Function"
 msgstr "လုပ်ဆောင်ချက်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2239,6 +2361,9 @@ msgstr "ပြန်သွားပါ"
 msgid "Go to forum"
 msgstr "ဖိုရမ်သို့ သွားရန်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "GPS"
@@ -2262,6 +2387,9 @@ msgctxt "colour"
 msgid "Green"
 msgstr "အစိမ်း"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "စုစုပေါင်းအလေးချိန်"
@@ -2283,6 +2411,9 @@ msgstr "အုပ်စု- {0}"
 msgid "GUN"
 msgstr "သေနတ်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "အမြောက်များသာ"
@@ -2292,10 +2423,16 @@ msgstr "အမြောက်များသာ"
 msgid "Guns only"
 msgstr "အမြောက်များသာ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "ဟာ့ဒ်ဝဲဂရပ်ဖစ်အရှိန်မြှင့်ခြင်း ပိတ်ထားသည် — ဘရောက်ဇာဆက်တင်များ သို့မဟုတ် ဂရပ်ဖစ်ဒရိုက်ဗာများကို စစ်ဆေးပါ။"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
 msgstr "မြူကို NASA ၏ <0>MERRA-2</0> လေထုအမှုန် ပြန်လည်ခွဲခြမ်းစိတ်ဖြာမှုမှ ယူထားသည်၊ <1>Global Modeling and Assimilation Office</1> မှ ပြုစုသည် (အများပိုင်)။ 2015-2024 အတွင်း လတိုင်း၏ ပျမ်းမျှ။"
@@ -2341,11 +2478,17 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "မြင့်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "လေခုခံအား မြင့်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2420,6 +2563,9 @@ msgstr "အင်ပီးရီးယယ်"
 msgid "Import"
 msgstr "တင်သွင်း"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In air"
 msgstr "လေထဲတွင်"
@@ -2429,6 +2575,9 @@ msgctxt "landing segment"
 msgid "In close"
 msgstr "သင်္ဘောအနီးတွင်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "ဂရုဗ်ထဲတွင်"
@@ -2475,11 +2624,17 @@ msgstr "စိတ်ဝင်စားမှု {weight}"
 msgid "Interests"
 msgstr "စိတ်ဝင်စားမှုများ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Intermediate"
 msgstr "အလယ်အလတ်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Internal fuel"
 msgstr "အတွင်းလောင်စာ"
@@ -2488,6 +2643,9 @@ msgstr "အတွင်းလောင်စာ"
 msgid "Invalid date"
 msgstr "မမှန်ကန်သော ရက်စွဲ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
@@ -2497,6 +2655,9 @@ msgstr "မထိခိုက်နိုင်"
 msgid "INVULNERABLE"
 msgstr "မသေနိုင်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable (human players only)"
@@ -2531,6 +2692,12 @@ msgstr "ပစ်ချ- လျှောက်ခုံ"
 msgid "Join"
 msgstr "ဝင်ရန်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Join server"
@@ -2549,6 +2716,12 @@ msgstr "မျက်နှာချင်းဆိုင်တိုက်ပွ
 msgid "Joust — 1v1, first kill wins"
 msgstr "တစ်ဦးချင်းတိုက်ပွဲ — 1v1၊ အရင်ပစ်ချသူ အနိုင်ရသည်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
@@ -2621,6 +2794,9 @@ msgstr "ဆင်းသက်ဂီယာ"
 msgid "Large"
 msgstr "ကြီး"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "laser"
@@ -2654,11 +2830,20 @@ msgstr "ထွက်သွားသည်"
 msgid "Left"
 msgstr "ထွက်ခွာသည်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
 msgstr "ဘယ်တောင်ပံ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wingtip"
 msgstr "ဘယ်တောင်ပံထိပ်"
@@ -2827,6 +3012,9 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "နိမ့်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2849,6 +3037,9 @@ msgstr "ရေဒါ အင်တာနာ နှိမ့်"
 msgid "LWD"
 msgstr "ဘယ်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Magnetic field from the <0>World Magnetic Model 2025</0> of <1>NOAA NCEI</1> and the <2>British Geological Survey</2> (public domain)."
 msgstr "သံလိုက်စက်ကွင်းကို <1>NOAA NCEI</1> နှင့် <2>British Geological Survey</2> ၏ <0>World Magnetic Model 2025</0> မှ ရယူထားသည် (အများပိုင်)။"
@@ -2899,6 +3090,9 @@ msgstr "ပွဲစဉ်"
 msgid "Match type"
 msgstr "ပွဲစဉ်အမျိုးအစား"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "ပွဲများ"
@@ -2935,6 +3129,9 @@ msgid "Merge — fight on at the pass"
 msgstr "မာ့ဂျ် — ဖြတ်သန်းချိန်တွင် တိုက်ပွဲစတင်"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
 msgstr "မက်ဆေ့ဂျ်"
@@ -2959,6 +3156,9 @@ msgstr "မက်ထရစ်"
 msgid "Microphone permission denied"
 msgstr "မိုက်ခရိုဖုန်း ခွင့်ပြုချက် ငြင်းပယ်ခံရသည်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2969,10 +3169,16 @@ msgstr "အလယ် စထရေးတပ်စ်"
 msgid "Midair collision"
 msgstr "လေထဲတွင် တိုက်မိသည်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
 msgstr "မစ်ဝေး သန္တာကျွန်း မြေပုံ — ရုပ်ပုံများတွင် ပြင်ဆင်ထားသော <0>Copernicus Sentinel-2</0> ဒေတာ (2026) ပါဝင်သည်။ လေယာဉ်ကွင်း ဂျီဩမေတြီ (ပြေးလမ်း၊ တက္ကစီလမ်း၊ ရပ်နားကွင်း) © <1>OpenStreetMap</1> ပံ့ပိုးသူများ၊ <2>ODbL</2> ဖြင့် လိုင်စင်ချထားသည်။ ကမ်းရိုးတန်းနှင့် ကျောက်တန်းဒေတာကို <3>NOAA NCCOS</3> မှ (အများပိုင်)။"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
 msgstr "မစ်ဝေးကျွန်း"
@@ -2985,13 +3191,12 @@ msgstr "အနည်းဆုံး အရှည်"
 msgid "Missile"
 msgstr "ဒုံးကျည်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "ဒုံးကျည်မော်ဒယ် <0>“AIM-120C AMRAAM”</0>၊ <1>Pippa</1> မှ (Sketchfab)၊ <2>CC BY 4.0</2>. ပြင်ဆင်ပြီး: အရွယ်ပြန်ညှိ၊ ဦးတည်ချက်ပြန်ညှိပြီး တပ်ဆင်ရန် အလယ်ချထားသည်။"
-
-#: src/components/MissionSetup.tsx
-msgid "Missiles"
-msgstr "ဒုံးကျည်များ"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3022,6 +3227,9 @@ msgstr "တနင်္လာ"
 msgid "Month"
 msgstr "လ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "လကို <1>NASA Scientific Visualization Studio</1> ၏ <0>CGI Moon Kit</0> မှ ရယူထားပြီး <2>Lunar Reconnaissance Orbiter</2> ကင်မရာ မိုဆိုက်မှ တည်ဆောက်ထားသည် (အများပိုင်)။ တည်နေရာများကို <3>JPL Horizons</3> မှ ရယူထားသည်။ ပြင်ဆင်ထားသည်- ဂိမ်း၏ နေ့နှင့် ညအချိန်များတွင် မစ်ဝေးမှ မြင်ရသည့် အနီးဘက်မျက်နှာအဖြစ် ပုံဖော်ထားသည်။"
@@ -3032,6 +3240,9 @@ msgid "More actions"
 msgstr "ပိုလုပ်ဆောင်ချက်များ"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "နောက်ထပ် ရွေးချယ်စရာများ"
@@ -3126,6 +3337,9 @@ msgstr "နောက်လ"
 msgid "Next year"
 msgstr "နောက်နှစ်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3244,6 +3458,9 @@ msgstr "view များ မရှိ"
 msgid "No weapon in flight"
 msgstr "ပျံသန်းနေသော လက်နက် မရှိ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3267,6 +3484,12 @@ msgstr "ကမ္ဘာ့ဆာဗာ မရှိပါ။"
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -3317,6 +3540,9 @@ msgstr "မသတ်မှတ်ထားပါ"
 msgid "Nothing found"
 msgstr "ဘာမှ မတွေ့ပါ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Nothing yet — say hello."
 msgstr "ဘာမှမရှိသေးပါ — နှုတ်ဆက်လိုက်ပါ။"
@@ -3326,6 +3552,9 @@ msgstr "ဘာမှမရှိသေးပါ — နှုတ်ဆက်လ�
 msgid "Notifications: {0}"
 msgstr "အကြောင်းကြားချက်များ- {0}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Novice"
@@ -3428,7 +3657,6 @@ msgid "Orange"
 msgstr "လိမ္မော်"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
-#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "အခြား"
 
@@ -3465,6 +3693,12 @@ msgstr "ရပ်နားဘရိတ်"
 msgid "PARK BRK"
 msgstr "ရပ်နားဘရိတ် ဖွင့်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Parking"
@@ -3513,6 +3747,9 @@ msgstr "ခေတ္တရပ်ထားသည်"
 msgid "People"
 msgstr "လူများ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3582,6 +3819,9 @@ msgstr "ကျေးဇူးပြု၍ ထပ်ကြိုးစားပ�
 msgid "Please wait a moment and try again."
 msgstr "ကျေးဇူးပြု၍ ခဏစောင့်ပြီး ထပ်စမ်းကြည့်ပါ။"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "flight start"
 msgid "Position"
@@ -3659,6 +3899,12 @@ msgstr "ညွှန်ကြားချက် သိမ်းပြီးပ�
 msgid "Properties"
 msgstr "ဂုဏ်သတ္တိများ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Public servers"
@@ -3725,6 +3971,9 @@ msgstr "ဤဆာဗာပေါ်တွင် သင်၏အကောင့�
 msgid "Re-register your passkeys on this server"
 msgstr "ဤဆာဗာတွင် သင်၏ ဝင်ရောက်ခွင့်သော့များကို ပြန်လည်မှတ်ပုံတင်ပါ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "aircraft state"
 msgid "Ready"
@@ -3734,6 +3983,9 @@ msgstr "အသင့်"
 msgid "Rearmed"
 msgstr "လက်နက်ပြန်တပ်ပြီး"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Recent"
 msgstr "မကြာသေးမီ"
@@ -3849,6 +4101,9 @@ msgstr "ဖယ်ရှား"
 msgid "Remove {name}"
 msgstr "{name} ဖယ်ရှား"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Remove {r}"
 msgstr "{r} ဖယ်ရှား"
@@ -3898,6 +4153,9 @@ msgstr "ကော်လံ အမည်ပြောင်း"
 msgid "Rename this board column"
 msgstr "ဤ ဘုတ် ကော်လံ ကို အမည်ပြောင်း"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Rendering by <0>three.js</0> (MIT licence)."
 msgstr "ပုံဖော်တင်ဆက်မှုကို <0>three.js</0> ဖြင့် ဆောင်ရွက်သည် (MIT လိုင်စင်)။"
@@ -3990,11 +4248,20 @@ msgstr "အသုံးပြုခွင့် ရုပ်သိမ်းရ�
 msgid "Revoke RSS access?"
 msgstr "RSS ဝင်ရောက်ခွင့် ရုပ်သိမ်းမလား။"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
 msgstr "ညာတောင်ပံ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wingtip"
 msgstr "ညာတောင်ပံထိပ်"
@@ -4033,6 +4300,9 @@ msgstr "RSS ဖိဒ်"
 msgid "Run up engine"
 msgstr "အားအပြည့်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
 msgstr "ပြေးလမ်း {end}"
@@ -4059,6 +4329,9 @@ msgstr "သိမ်းမည်"
 msgid "say needles"
 msgstr "လက်တံများကို ပြောပါ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
 msgstr "ပင်လယ်ရေမျက်နှာပြင်ကို <2>GeographicLib</2> ဖြန့်ဝေသည့်အတိုင်း <1>National Geospatial-Intelligence Agency</1> ၏ <0>Earth Gravitational Model 2008</0> မှ ရယူထားသည် (အမေရိကန်အစိုးရ၏ လက်ရာ)။ ပြင်ဆင်ထားသည်- ဒီဂရီပြည့် တစ်ခုစီတွင် နမူနာယူထားသည်။"
@@ -4170,6 +4443,9 @@ msgstr "လက်နက် ရွေးချယ်"
 msgid "Selected: <0>{0}</0>"
 msgstr "ရွေးထား: <0>{0}</0>"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Send"
 msgstr "ပို့"
@@ -4260,6 +4536,9 @@ msgstr "မူရင်းနှင့် ဦးတည်ရာ သတ်မှ�
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4473,6 +4752,9 @@ msgstr "စာရင်းသွင်းမည်"
 msgid "Sunday"
 msgstr "တနင်္ဂနွေ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
@@ -4636,6 +4918,9 @@ msgstr "ဤအက်ပ်ကို အပ်ဒိတ်လုပ်ထား�
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."
 msgstr "ဤအက်ပ်သည် သင့် ဝင်ရောက်ခွင့်သော့ ကို အသုံးပြုခွင့်မရှိပါ။ ဆက်တင်များရှိ ခွင့်ပြုချက်များအောက်တွင် ခွင့်ပြုပါ။"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This browser does not support WebGL 2, so the game cannot run — try a different browser."
 msgstr "ဤဘရောက်ဇာသည် WebGL 2 ကို မထောက်ပံ့သောကြောင့် ဂိမ်းမလည်ပတ်နိုင်ပါ — အခြားဘရောက်ဇာကို စမ်းကြည့်ပါ။"
@@ -4644,6 +4929,9 @@ msgstr "ဤဘရောက်ဇာသည် WebGL 2 ကို မထောက�
 msgid "This lobby is sending your game connection to a different host ({redirectHost}). Only continue if you trust this server."
 msgstr "ဤအခန်းသည် သင့်ဂိမ်းချိတ်ဆက်မှုကို အခြားဆာဗာ ({redirectHost}) သို့ လမ်းကြောင်းပြောင်းနေသည်။ ဤဆာဗာကို ယုံကြည်မှသာ ဆက်လုပ်ပါ။"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This machine may be too slow for smooth flight."
 msgstr "ချောမွေ့သောပျံသန်းမှုအတွက် ဤစက်သည် နှေးလွန်းနိုင်သည်။"
@@ -4676,6 +4964,9 @@ msgstr "အကျဉ်းဆုံးစဉ်ဆက်ကွေ့ဝိုက
 msgid "Time"
 msgstr "အချိန်"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Time of day"
 msgstr "နေ့အချိန်"
@@ -4844,22 +5135,34 @@ msgstr "မသိရသော"
 msgid "Unlimited"
 msgstr "အကန့်အသတ်မဲ့"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "ခဲယမ်း အကန့်အသတ်မရှိ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "ခဲယမ်း အကန့်အသတ်မရှိ (ကစားသမားအားလုံး)"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "လောင်စာဆီ အကန့်အသတ်မရှိ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "လောင်စာဆီ အကန့်အသတ်မရှိ (ကစားသမားအားလုံး)"
@@ -4902,6 +5205,9 @@ msgstr "သင့်ဝင်ရောက်ခွင့်သော့ကို
 msgid "User"
 msgstr "သုံးစွဲသူ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "USS Gerald R. Ford"
 msgstr "Gerald R. Ford လေယာဉ်တင်သင်္ဘော"

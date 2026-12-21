@@ -46,7 +46,6 @@ import {
   SelectContent,
   SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectSeparator,
   SelectTrigger,
   SelectValue,
@@ -121,7 +120,7 @@ import {
 } from '../game/stores'
 import { available } from '../game/ground'
 import { useServers } from '../hooks/use-servers'
-import { type MissionConfig, type Start, type StationSlot, answered, fight_of, rearm, seedStart, start_of } from '../lib/config'
+import { type Launch, type MissionConfig, type Start, type StationSlot, answered, fight_of, launch_of, rearm, seedStart, start_of } from '../lib/config'
 import { useIdentityName } from '../lib/config-store'
 import { diagnose } from '../lib/graphics'
 import { LobbyFailure, Multiplayer } from './Multiplayer'
@@ -353,7 +352,7 @@ function Armament({
   fuel,
   chaff,
   fight,
-  catapult,
+  launch,
   onChange,
   onFuel,
   onChaff,
@@ -363,17 +362,13 @@ function Armament({
   fuel: number
   chaff?: number | null // the dispenser's chaff bundles the pilot set, the rest of its cartridges flares (#233); null or none for the fight's own
   fight: countermeasures.Programme // the programme of the fight the loadout is armed for (#221): the slider shows what the jet loads in it
-  catapult: boolean
+  launch: Launch
   onChange: (stores: Record<string, StationSlot>) => void
   onFuel: (fuel: number) => void
   onChaff: (chaff: number) => void
   onPreset: (stores: Record<string, StationSlot>, fuel: number, chaff: null) => void
 }) {
   const { t } = useLingui()
-  // Through the app's formatter, not the browser's: the flight log and the
-  // server list already group their numbers on the account's locale, and this
-  // was the last screen in air printing a raw one.
-  const { formatNumber } = useFormat()
   const read = () => {
     const raw = flight_catalog('fa18c')
     return raw ? resolve(raw) : null
@@ -402,25 +397,37 @@ function Armament({
     9: <Trans>Right wingtip</Trans>,
   }
   const label = (id: string): ReactNode => {
+    // A missile is named as a bomb is, its description its name: AIM-9M ·
+    // Sidewinder.
     switch (id) {
       case '9m':
-        return 'AIM-9M'
+        return 'AIM-9M · Sidewinder'
       case '9m2':
-        return '2× AIM-9M'
+        return '2× AIM-9M · Sidewinder'
       case '120c':
-        return 'AIM-120C'
+        return 'AIM-120C · AMRAAM'
       case '120c2':
-        return '2× AIM-120C'
-      case 'tank':
-        return <Trans>Fuel tank</Trans>
+        return '2× AIM-120C · AMRAAM'
+      case 'tank': {
+        // its description a full tank's fuel, in pounds as the jet's fuel
+        // readouts give it, once the catalogue has loaded
+        const fuel = book
+          ? weight(
+              normalize({ 5: { fixture: 'pylon', stores: ['tank'] } }),
+              book
+            ).fuel
+          : 0
+        const pounds = `${Math.round((fuel * 2.2046) / 10) * 10}lb`
+        return fuel ? `${t`Fuel tank`} · ${pounds}` : t`Fuel tank`
+      }
       case 'pylon':
         return <Trans>Empty pylon</Trans>
       case 'twin1':
       case 'twin1b':
-        return 'AIM-9M'
+        return 'AIM-9M · Sidewinder'
       case '120c1':
       case '120c1b':
-        return 'AIM-120C'
+        return 'AIM-120C · AMRAAM'
       case 'mixed':
       case 'mixedb':
         return 'AIM-9M + AIM-120C'
@@ -429,37 +436,31 @@ function Armament({
       default: {
         const store = ORDNANCE[id]
         if (store) {
-          const weight = `${formatNumber(store.pounds)} lb`
+          // as a store is named, GBU-31 · 2000lb GPS: a dot between the name
+          // and its description, the weight ungrouped and run into its unit
           const guidance = store.guidance === 'gps' ? t({ message: 'GPS', context: 'bomb guidance' }) : store.guidance === 'laser' ? t({ message: 'laser', context: 'bomb guidance' }) : ''
-          return (
-            <>
-              {store.name} {store.retard && <><Trans context='bomb tail'>high drag</Trans>{' '}</>}
-              <span className='text-muted-foreground text-[0.85em]'>
-                {guidance ? t({ message: `(${weight}, ${guidance})`, context: 'bomb label' }) : `(${weight})`}
-              </span>
-            </>
-          )
+          const description = [
+            store.retard
+              ? t({ message: 'high drag', context: 'bomb tail' })
+              : '',
+            `${store.pounds}lb`,
+            guidance,
+          ]
+            .filter(Boolean)
+            .join(' ')
+          return `${store.name} · ${description}`
         }
         return <Trans>None</Trans>
       }
     }
   }
-  // The heading of each kind of store a station offers, where it mixes kinds.
-  const headings: Record<string, ReactNode> = {
-    missiles: <Trans>Missiles</Trans>,
-    tanks: <Trans>Fuel tanks</Trans>,
-    bombs: <Trans>Bombs</Trans>,
-    other: <Trans>Other</Trans>,
-  }
   const w = book ? weight(loadout, book) : { hardware: 0, fuel: 0 }
   const gross = book
     ? Math.round(((book.empty + w.hardware + w.fuel) * 2.2046 + fuel) / 10) * 10
     : 0
-  const LAUNCH = 48000
   const moment = book
     ? Math.round((Math.abs(asymmetry(loadout, book)) * 7.233) / 10) * 10
     : 0
-  const CATAPULT = 6000
   return (
     <div className='relative space-y-2.5'>
       <DropdownMenu>
@@ -502,9 +503,10 @@ function Armament({
           const open = outcomes(station, available())
           const current = outcome(station, slot)
           const usable = open.filter((o) => !o.hidden || o.id === current)
-          // the choices by kind, in FAMILIES' order, headed where the station mixes kinds
+          // the choices by kind, in FAMILIES' order, each kind set off by a
+          // rule where the station mixes kinds
           const kinds = FAMILIES.map((f) => ({ f, items: usable.filter((o) => family(o.id) === f) })).filter((k) => k.items.length > 0)
-          const headed = kinds.filter((k) => k.f !== '').length > 1
+          const mixed = kinds.filter((k) => k.f !== '').length > 1
           const dead = usable.length <= 1
           // The dense pre-merge cell: a label line and the dropdown, no card
           // chrome — nine bordered cells pushed the dialog past its height and
@@ -533,30 +535,20 @@ function Armament({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {kinds.map((k, i) => {
-                      // a kind under its heading: set off by a rule, its
-                      // heading bold and its choices indented beneath it
-                      const under = headed && k.f !== ''
-                      return (
-                        <SelectGroup key={k.f || 'none'}>
-                          {under && i > 0 && <SelectSeparator />}
-                          {under && (
-                            <SelectLabel className='text-foreground text-xs font-semibold'>
-                              {headings[k.f]}
-                            </SelectLabel>
-                          )}
-                          {k.items.map((o) => (
-                            <SelectItem
-                              key={o.id || 'none'}
-                              value={o.id || 'none'}
-                              className={under ? 'ps-5 text-xs' : 'text-xs'}
-                            >
-                              {label(o.id)}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      )
-                    })}
+                    {kinds.map((k, i) => (
+                      <SelectGroup key={k.f || 'none'}>
+                        {mixed && i > 0 && <SelectSeparator />}
+                        {k.items.map((o) => (
+                          <SelectItem
+                            key={o.id || 'none'}
+                            value={o.id || 'none'}
+                            className='text-xs'
+                          >
+                            {label(o.id)}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    ))}
                   </SelectContent>
                 </Select>
               )}
@@ -599,58 +591,82 @@ function Armament({
         onChange={onChaff}
       />
 
-      {book && (
-        <div className='px-3 text-xs'>
-          {/* px-3 matches SliderRow's p-3, so this line's left edge sits under
-              the fuel label above it. */}
-          {/* jsx-text-ok: LB and ft·lb are the cockpit's own unit annunciations, verbatim like the IFEI */}
-          <Trans>Gross weight</Trans>{' '}
+      {book && <Weight gross={gross} moment={moment} launch={launch} />}
+    </div>
+  )
+}
+
+// Weight is the loadout's gross weight line, in pounds: the weight and its
+// asymmetry in brackets, then how far each is past its limit, the asymmetry's
+// for how the jet leaves.
+export function Weight({
+  gross,
+  moment,
+  launch,
+}: {
+  gross: number
+  moment: number // ft·lb
+  launch: Launch
+}) {
+  // Through the app's formatter, not the browser's: the flight log and the
+  // server list group their numbers on the account's locale.
+  const { formatNumber } = useFormat()
+  // NATOPS 4.1.7: the most the jet may weigh for a field takeoff or a
+  // catapult launch, 51,900 lb for both.
+  const MAXIMUM = 51900
+  // NATOPS 4.1.5: a catapult launch allows 6,000 ft·lb of asymmetry on a
+  // weight board of 36,000 lb or less and 22,000 ft·lb from 37,000 lb, the
+  // board being the gross weight rounded up to the next thousand; a field
+  // takeoff 22,000 ft·lb, and flight 26,000 ft·lb.
+  const LIMIT = {
+    catapult: gross > 36000 ? 22000 : 6000,
+    runway: 22000,
+    air: 26000,
+  }[launch]
+  return (
+    <div className='px-3 text-xs'>
+      {/* px-3 matches SliderRow's p-3, so this line's left edge sits under
+          the fuel label above it. */}
+      {/* jsx-text-ok: LB and ft·lb are the cockpit's own unit annunciations, verbatim like the IFEI */}
+      <Trans>Gross weight</Trans>{' '}
+      <span className='tabular-nums' style={{ fontFamily: 'var(--air-mono)' }}>
+        {/* jsx-text-ok: cockpit unit annunciation */}
+        {formatNumber(gross)} lb
+      </span>
+      {/* The asymmetry rides in brackets on the gross-weight line: it is a
+          property of the same loadout, and its own line read as a second
+          headline for what is really a qualifier. */}
+      {moment > 0 && (
+        <>
+          {' ('}
+          {/* Lower case as a mid-sentence qualifier, and a msgid of its own rather than a
+              CSS transform of the capitalised one: German capitalises its nouns, so
+              Asymmetrie must stay capitalised where English asymmetry does not. */}
+          <Trans>asymmetry</Trans>{' '}
           <span
             className='tabular-nums'
             style={{ fontFamily: 'var(--air-mono)' }}
           >
             {/* jsx-text-ok: cockpit unit annunciation */}
-            {formatNumber(gross)} lb
+            {formatNumber(moment)} ft·lb
           </span>
-          {/* The asymmetry rides in brackets on the gross-weight line: it is a
-              property of the same loadout, and its own line read as a second
-              headline for what is really a qualifier. The over-limit warnings
-              below stay on their own lines — those ARE headlines. */}
-          {moment > 0 && (
-            <>
-              {' ('}
-              {/* Lower case as a mid-sentence qualifier, and a msgid of its own rather than a
-                  CSS transform of the capitalised one: German capitalises its nouns, so
-                  Asymmetrie must stay capitalised where English asymmetry does not. */}
-              <Trans>asymmetry</Trans>{' '}
-              <span
-                className='tabular-nums'
-                style={{ fontFamily: 'var(--air-mono)' }}
-              >
-                {/* jsx-text-ok: cockpit unit annunciation */}
-                {formatNumber(moment)} ft·lb
-              </span>
-              {')'}
-            </>
-          )}
-          {gross > LAUNCH && (
-            <div className='mt-1 flex items-center gap-1.5 text-amber-500'>
-              <TriangleAlert className='size-4' />
-              <Trans>
-                {formatNumber(gross - LAUNCH)} lb over maximum launch weight
-              </Trans>
-            </div>
-          )}
-          {catapult && moment > CATAPULT && (
-            <div className='mt-1 flex items-center gap-1.5 text-amber-500'>
-              <TriangleAlert className='size-4' />
-              <Trans>
-                {formatNumber(moment - CATAPULT)} ft·lb over the catapult
-                asymmetry limit
-              </Trans>
-            </div>
-          )}
-        </div>
+          {')'}
+        </>
+      )}
+      {/* Each figure past its limit ends the line. */}
+      {gross > MAXIMUM && (
+        <span className='ms-2 inline-flex items-center gap-1 align-bottom text-amber-500'>
+          <TriangleAlert className='size-4' />
+          <Trans>{formatNumber(gross - MAXIMUM)} lb over maximum weight</Trans>
+        </span>
+      )}
+      {moment > LIMIT && (
+        <span className='ms-2 inline-flex items-center gap-1 align-bottom text-amber-500'>
+          <TriangleAlert className='size-4' />
+          <Trans>
+            {formatNumber(moment - LIMIT)} ft·lb over asymmetry limit
+          </Trans>
+        </span>
       )}
     </div>
   )
@@ -669,14 +685,14 @@ function Armed({
   onChange,
   start,
   fight,
-  catapult,
+  launch,
 }: {
   config: MissionConfig
   settled: boolean
   onChange: (config: MissionConfig) => void
   start: Start
   fight: countermeasures.Programme
-  catapult: boolean
+  launch: Launch
 }) {
   useEffect(() => {
     const next = rearm(config, settled, start)
@@ -688,7 +704,7 @@ function Armed({
       fuel={Number(config.fuel) || FULL_FUEL}
       chaff={config.chaff}
       fight={fight}
-      catapult={catapult}
+      launch={launch}
       onChange={(stores) => onChange({ ...config, stores })}
       onFuel={(fuel) => onChange({ ...config, fuel })}
       onChaff={(chaff) => onChange({ ...config, chaff })}
@@ -1421,9 +1437,9 @@ function ServerFlow({
             /* The same editor the mission panel uses, so a match is armed and
                fuelled exactly as single player is (2026-09-15). Every join
                carries it — the creator's as much as anyone else's — and the
-               match's weapons class clamps the result at the server. There is
-               no catapult in multiplayer (every spawn is airborne on the merge
-               ring), so that warning is not passed. */
+               match's weapons class clamps the result at the server. Every
+               spawn is airborne on the merge ring, so its jet is judged in
+               flight. */
             loadout={(fight) => (
               <Armed
                 config={config}
@@ -1431,7 +1447,7 @@ function ServerFlow({
                 onChange={onChange}
                 start={fight_of(fight)}
                 fight={rival(fight)}
-                catapult={false}
+                launch='air'
               />
             )}
             /* The recordings question rides the dialog every join and create
@@ -1440,11 +1456,14 @@ function ServerFlow({
             sharing={
               <SharingSwitch
                 sharing={config.sharing}
+                settled={settled}
                 onChange={(v) => set('sharing', v)}
               />
             }
             onFly={() => {
-              const flown = answered(config)
+              // as the fly page's Fly: answered only once the saved config has
+              // loaded, when its switch can have shown
+              const flown = settled ? answered(config) : config
               if (flown !== config) onChange(flown)
             }}
             hideServer
@@ -1469,15 +1488,23 @@ function ServerFlow({
 // fly page's Fly button and in a match's loadout dialog until the player has
 // set it, and from then on only in the general settings. Unset reads as
 // allowed. Judged once per opening, as each page and dialog mounts its content
-// afresh, so the switch stays put while it is flipped.
+// afresh, so the switch stays put while it is flipped, and only once the saved
+// config has loaded (settled): until then the config is this device's cache
+// or the defaults, which read unset whatever the player saved, and a page
+// opened at its address, or reloaded, opens before the load answers.
 function SharingSwitch({
   sharing,
+  settled,
   onChange,
 }: {
   sharing: boolean | undefined
+  settled: boolean
   onChange: (value: boolean) => void
 }) {
-  const [unset] = useState(() => sharing === undefined)
+  const [unset, setUnset] = useState<boolean | null>(() =>
+    settled ? sharing === undefined : null
+  )
+  if (unset === null && settled) setUnset(sharing === undefined)
   if (!unset) return null
   return (
     <div className='flex min-w-0 items-center gap-3'>
@@ -1710,7 +1737,7 @@ function MissionPanel({
           onChange={onChange}
           start={start_of(config)}
           fight={solo(config)}
-          catapult={config.start === 'carrier'}
+          launch={launch_of(config)}
         />
       </section>
     </div>
@@ -1880,6 +1907,7 @@ export function MissionSetup({
           <div className='flex items-center gap-4'>
             <SharingSwitch
               sharing={config.sharing}
+              settled={settled}
               onChange={(v) => set('sharing', v)}
             />
             <Button
@@ -1887,8 +1915,9 @@ export function MissionSetup({
               onClick={() => {
                 // Flying with the switch shown answers it as shown: allowed
                 // unless turned off. Saved, so it shows on the first flight
-                // only.
-                const flown = answered(current)
+                // only. Before the saved config has loaded no switch shows,
+                // and Fly answers nothing.
+                const flown = settled ? answered(current) : current
                 if (flown !== config) onChange(flown)
                 onStart()
               }}
