@@ -5007,8 +5007,7 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 		x.restore(); });
 	if(program&&jdam.guided(state.selected)) guided_format(x,lo,program,priority,ready);   // a GPS weapon's own options and data
 	else if(program){
-		if(state.option){ const option=delivery.OPTIONS[state.option];
-			option.choices.forEach(([value,legend],i)=>ddi_legend(x,5-i,legend,true,program[state.option]===value)); }
+		if(state.option) delivery.choices(state).forEach(([value,legend],i)=>ddi_legend(x,5-i,legend,true,program[state.option]===value));
 		else delivery.offered(state).forEach((option,i)=>ddi_legend(x,5-i,delivery.OPTIONS[option].legend,true,false));
 		const index=(state.program[state.selected]??0)+1, rows=["PROG "+index, "MODE "+delivery.legend("mode",program.mode), "MFUZ "+delivery.legend("mechanical",program.mechanical),
 			"EFUZ "+delivery.legend("electronic",program.electronic), "DRAG "+delivery.legend("drag",program.drag), "QTY "+program.quantity, "MULT "+program.multiple, "INT "+program.interval];
@@ -5059,7 +5058,7 @@ function sms_press(pb){ const lo=ownship.loadout||{}, state=sms_delivery;
 	if(pb===11){ delivery.gun(state); if(ufc.func==="bomb"&&!ufc_bomb_page()) ufc_bomb_close(); return true; }
 	if(pb>=1&&pb<=5&&delivery.gunnery(state)==="priority") return pb===5?delivery.aim(state,"ccip"):pb===4?delivery.aim(state,"manual"):false;
 	if(pb>=1&&pb<=5){
-		if(state.option){ const choice=delivery.OPTIONS[state.option].choices[5-pb]; return !!choice&&delivery.choose(state,choice[0]); }
+		if(state.option){ const choice=delivery.choices(state)[5-pb]; return !!choice&&delivery.choose(state,choice[0]); }
 		const option=delivery.offered(state)[5-pb]; return !!option&&delivery.open(state,option); }
 	if(pb===20) return delivery.cycle(state);
 	if(pb===14&&ufc_bomb_page()){ ufc.func=ufc.func==="bomb"?"":"bomb"; ufc.option=-1; ufc.entry=""; ufc.letter=""; ufc.error=false; ufc.back=""; ufc.half=null; ufc.after=null; uhf.pulled=""; ufc_dirty=true; ufc_update(true); return true; }
@@ -9355,7 +9354,7 @@ function pit_press(action,direction){ const d=direction||0;
 	case "hook": ownship.hookTarget=(ownship.hookTarget??0)>0.5?0:1; break;
 	case "flaps": if(d<0&&flap_select<2){ flap_select++; flap_armed=sim_time+4; } else if(d>0&&flap_select>0){ flap_select--; flap_armed=sim_time+4; } break;   // AUTO at the top, FULL at the bottom; no notice: the legend shows the selection and its travel
 	case "atc": if(atc_on){ atc_on=false; atc_flash=-Infinity; } else { const mode=atc_engage(); if(mode){ atc_on=true; atc_flash=-Infinity; atc_alpha=ownship.aoa; atc_seen=sim_time; atc_speed=mode==="cruise"?(ownship.speed??0)*1.944:null; atc_last=atc_speed??0;
-			if(pad_levers.throttle){ pad_levers.throttle.armed=false; pad_levers.throttle.rest=undefined; } } else atc_flash=glance; } break;   // the key and the UFC's A/P selector: engages the mode the FLAP switch sets (atc_engage), and a refused engage flashes the advisory; toggling off is always allowed, and silent
+			if(pad_levers.throttle){ pad_levers.throttle.armed=false; pad_levers.throttle.rest=undefined; pad_levers.throttle.seed=false; } } else atc_flash=glance; } break;   // the key and the UFC's A/P selector: engages the mode the FLAP switch sets (atc_engage), and a refused engage flashes the advisory; toggling off is always allowed, and silent
 	} }
 // The detailed cockpit wired to the game (#308), by joint name, each joint's positions in the travel order of the
 // rig contract's Joints table (claude/plans/air-cockpit-inventory.md). read gives a joint's drive from what the game
@@ -9718,9 +9717,13 @@ function throttle_from_lever(){   // mission start: seed the throttle from the p
 	const text=String(pad_bindings(pad).axes.throttle??""); if(text==="") return;
 	const index=Math.abs(+text); if(!(pad.axes.length>index)) return;
 	if(approach_start()){ pad_levers.throttle={ rest:undefined, armed:false }; lever_wait=true; return; }   // the start's trimmed power stands until the lever is moved through it
-	const value=(text.startsWith("-")?-1:1)*pad.axes[index];
 	const lever=pad_levers.throttle||(pad_levers.throttle={ rest:undefined, armed:false });
-	lever.armed=true; lever.rest=value;
+	// A stick reports an axis it has sent nothing for yet at its exact centre, and a lever parked before the stick was
+	// seen sends nothing until it moves: seeded and armed on that, the throttle held 67% of MIL for 69 s with the lever
+	// full forward (#348). An exact 0 is no report: the spawn power stands, and read_input seeds on the first reading.
+	if(pad.axes[index]===0){ lever.armed=false; lever.rest=undefined; lever.seed=true; return; }
+	const value=(text.startsWith("-")?-1:1)*pad.axes[index];
+	lever.armed=true; lever.rest=value; lever.seed=false;
 	const power=1-THREE.MathUtils.clamp((value+1)/2,0,1);
 	ownship.throttle=Math.min(1,power/0.75); ownship.burner=locked_out()&&power<0.99?0:THREE.MathUtils.clamp((power-0.75)/0.25,0,1); }
 // The afterburner lockout (2.1.1.7.2, #118): with weight on the wheels and the launch bar extended
@@ -10019,7 +10022,9 @@ function read_input(dt){
 		py=ax("yaw");
 		const hand=name=>{ const e=String(bind.axes[name]??""); if(e==="") return 0; const v=pad.axes[+e.replace("-","")]??0; return e.startsWith("-")?-v:v; };   // where the stick itself stands, before pad_axis's deadzone and expo shape its command
 		hp=hand("pitch"); hr=hand("roll");
-		{ const p=(test_active||sim_time<test_idle)?null:pad_lever(pad,bind.axes.throttle,"throttle",1-throttle_travel());   // throttle: power grows from the HIGH raw end (idle at high; "-" prefix flips). The lever yields during a scripted scenario and its rollout grace — a parked lever re-powering the touchdown floated every test landing (#72)
+		{ const yielded=test_active||sim_time<test_idle, entry=String(bind.axes.throttle??"");
+			if(!yielded&&pad_levers.throttle?.seed&&entry!==""&&(pad.axes[Math.abs(+entry)]??0)!==0) throttle_from_lever();   // the lever's first report since the start: its position IS the power, as if read at the spawn (#348)
+			const p=yielded?null:pad_lever(pad,bind.axes.throttle,"throttle",1-throttle_travel());   // throttle: power grows from the HIGH raw end (idle at high; "-" prefix flips). The lever yields during a scripted scenario and its rollout grace — a parked lever re-powering the touchdown floated every test landing (#72)
 			if(p!==null){ const lever=1-p; lever_wait=false;
 				ownship.throttle=Math.min(1,lever/0.75); ownship.burner=locked_out()&&lever<0.99?0:THREE.MathUtils.clamp((lever-0.75)/0.25,0,1); } }   // lever: 0..75% = idle..MIL, the top quarter sweeps the five AB zones
 		{ const p=pad_lever(pad,bind.axes.speedbrake,"speedbrake",ownship.speedbrakeTarget??0);   // speed brake: full forward retracted, aft deployed (deployed at the HIGH raw end; "-" prefix flips)
@@ -10075,7 +10080,7 @@ function read_input(dt){
 		if(keys.has("KeyU")) dev_nudge.hd+=turn; if(keys.has("KeyO")) dev_nudge.hd-=turn;
 	}
 	const throttling=keys.has(key_of("throttle.up"))||keys.has(key_of("throttle.down"));
-	if(throttling&&pad_levers.throttle){ pad_levers.throttle.armed=false; pad_levers.throttle.rest=undefined; }   // the keyboard takes the throttle back from an armed physical lever (else the lever pins it every frame and e.g. the catapult unhook — throttle below 30% + full pedal — can never fire); the next deliberate lever sweep re-takes control
+	if(throttling&&pad_levers.throttle){ pad_levers.throttle.armed=false; pad_levers.throttle.rest=undefined; pad_levers.throttle.seed=false; }   // the keyboard takes the throttle back from an armed physical lever (else the lever pins it every frame and e.g. the catapult unhook — throttle below 30% + full pedal — can never fire); the next deliberate lever sweep re-takes control
 	const advancing=keys.has(key_of("throttle.up"));
 	if(advancing&&!lockout.held&&glance-lockout.released<0.5) lockout.lifted=true;   // a second push straight after the first: the finger lifts raised
 	if(!advancing&&lockout.held) lockout.released=glance;
@@ -10307,7 +10312,7 @@ function splash_note(at){ if(splashes.length<ENDS) splashes.push(worldward(at));
 function splashes_record(list){ for(const p of splashes.splice(0)) list.push({ id:SPLASH_OBJECT+splash_count++, x:p.x, y:p.y, z:p.z, roll:0, pitch:0, yaw:0, name:"Splash", label:"", colour:"Orange", kind:SPLASH_KIND, data:{ fate:"splash" } }); }
 // bombs_record writes each bomb falling as its own object, under its number, and each done since the last sample once
 // more with its fate (#36): burst, or dud for one whose fuze did not function.
-const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117", bsu86:"BLU-111/BSU-86", gbu38:"GBU-38", gbu32:"GBU-32", gbu31:"GBU-31" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
+const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117", bsu86:"BLU-111/BSU-86", gbu38:"GBU-38", gbu32:"GBU-32", gbu31:"GBU-31", gbu12:"GBU-12" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
 function bombs_record(list,recorded){ const degrees=(v)=>v*180/Math.PI;
 	const object=(number,b,shooter)=>({ id:BOMB_OBJECT+number, x:b.position.x, y:b.position.y, z:b.position.z, roll:0,
 		pitch:degrees(Math.atan2(b.velocity.y,Math.hypot(b.velocity.x,b.velocity.z)||1)), yaw:(degrees(Math.atan2(b.velocity.x,-b.velocity.z))+360)%360,
@@ -14000,7 +14005,7 @@ function draw_hud(){
 	if(furnished){ hctx.save(); hctx.setTransform(screen); const tgx=30, tgcy=cy, tgh=140; hctx.strokeStyle=GR; hctx.fillStyle=GR; hctx.textAlign="center"; hctx.lineWidth=1.5;
 	hctx.strokeRect(tgx-5,tgcy-tgh/2,10,tgh);
 	const fh=tgh*(ownship.throttle*0.75+(ownship.burner??0)*0.25); hctx.fillRect(tgx-5,tgcy+tgh/2-fh,10,fh);   // the full lever: 0..75% dry, the top quarter is the AB range
-	{ const lever=pad_levers.throttle; if(lever&&!lever.armed&&lever.last!==undefined){ const ly=tgcy+tgh/2-tgh*(1-lever.last);   // where the physical lever is while it does not hold the throttle: move it to the bar to take over
+	{ const lever=pad_levers.throttle; if(lever&&!lever.armed&&!lever.seed&&lever.last!==undefined){ const ly=tgcy+tgh/2-tgh*(1-lever.last);   // where the physical lever is while it does not hold the throttle: move it to the bar to take over
 		hctx.beginPath(); hctx.moveTo(tgx+7,ly); hctx.lineTo(tgx+13,ly-4); hctx.lineTo(tgx+13,ly+4); hctx.closePath(); hctx.fill(); } }
 	hctx.beginPath(); hctx.moveTo(tgx-5,tgcy+tgh/2-tgh*0.75); hctx.lineTo(tgx+5,tgcy+tgh/2-tgh*0.75); hctx.stroke();   // MIL detent tick
 	hctx.font="11px 'Hornet Display', monospace"; hctx.fillStyle=GR; hctx.fillText("THR",tgx,tgcy-tgh/2-9);

@@ -231,6 +231,67 @@ describe('an approach start keeps its trimmed power until the lever meets it', (
   })
 })
 
+// A stick reports an axis it has sent nothing for yet at its exact centre, and a
+// lever parked before the stick was seen sends nothing until it moves. Seeded and
+// armed on that phantom, a BVR joust held 67% of MIL for 69 s with the lever full
+// forward (#348). The spawn power now stands until the lever's first report, which
+// sets the power as a reading at the spawn would have.
+describe('an untouched lever at the start', () => {
+  const lever = /\nfunction pad_lever\([\s\S]*?\n\treturn travel; \}[^\n]*\n/.exec(source)?.[0] ?? ''
+  const seed = /\nfunction approach_start\(\)\{[\s\S]*?\nfunction throttle_from_lever\(\)\{[\s\S]*?\n\township\.throttle=[^\n]*\}\n/.exec(source)?.[0] ?? ''
+  const frame = /\n\t\t\{ const yielded=test_active\|\|sim_time<test_idle[\s\S]*?\n\t\t\t\township\.throttle=[^\n]*\n/.exec(source)?.[0] ?? ''
+  const keys = /\n\tif\(throttling&&pad_levers\.throttle\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
+  type Start = { armed: boolean; seed: boolean; throttle: number; burner: number; step(axis: number): void; keyboard(): void }
+  // A joust spawned at `spawned` of MIL with the throttle lever's raw axis at
+  // `axis` (exactly 0 is the phantom; -1 is full forward, MAX).
+  const spawn = (axis: number, spawned = 0.85) => {
+    if (!lever || !seed || !frame || !keys) throw new Error('the throttle lever code not found in engine.ts')
+    return new Function('axis', 'spawned', `const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(Math.max(v,a),b)}}; const pad_levers={};
+      const pad={axes:[axis]}, bind={axes:{throttle:"0"}}, read_gamepad=()=>pad, pad_bindings=()=>bind, mission_start=()=>"joust", locked_out=()=>false;
+      const test_active=false, sim_time=10, test_idle=0, ownship={ throttle:spawned, burner:0 };
+      const throttle_travel=()=>(ownship.burner??0)>0?0.75+0.25*ownship.burner:Math.min(1,ownship.throttle??0)*0.75;
+      ${seed}
+      ${lever}
+      throttle_from_lever();
+      return { get armed(){ return !!pad_levers.throttle?.armed; }, get seed(){ return !!pad_levers.throttle?.seed; },
+        get throttle(){ return ownship.throttle; }, get burner(){ return ownship.burner; },
+        step(a){ pad.axes[0]=a; ${frame} },
+        keyboard(){ const throttling=true; ${keys} ownship.throttle=0.5; } };`)(axis, spawned) as Start
+  }
+
+  it('keeps the spawn power while the lever reports its phantom centre', () => {
+    const s = spawn(0)
+    expect(s.throttle).toBe(0.85) // not the 0.67 the phantom commands
+    expect(s.armed).toBe(false)
+    expect(s.seed).toBe(true)
+    for (let i = 0; i < 60; i++) s.step(0)
+    expect(s.throttle).toBe(0.85)
+  })
+
+  it('takes the lever\'s first report as its position, full forward to MAX', () => {
+    const s = spawn(0)
+    s.step(0)
+    s.step(-1) // the lever full forward, reported for the first time
+    expect(s.throttle).toBe(1)
+    expect(s.burner).toBe(1)
+    expect(s.armed).toBe(true)
+    expect(s.seed).toBe(false)
+  })
+
+  it('hands the keyboard the throttle, leaving the lever to earn it back', () => {
+    const s = spawn(0)
+    s.keyboard()
+    s.step(-1) // the lever's first report, after the keys took the throttle
+    expect(s.throttle).toBe(0.5)
+    expect(s.armed).toBe(false)
+  })
+
+  it('cancels the wait when ATC engages, and draws no lever on the gauge while it waits', () => {
+    expect(source).toContain('if(pad_levers.throttle){ pad_levers.throttle.armed=false; pad_levers.throttle.rest=undefined; pad_levers.throttle.seed=false; } } else atc_flash=glance;')
+    expect(source).toContain('if(lever&&!lever.armed&&!lever.seed&&lever.last!==undefined){')
+  })
+})
+
 // While the lever has not taken over, the HUD reads THR where ATC would, with an
 // arrow the way to move it to meet the power.
 describe('the HUD lever cue', () => {
