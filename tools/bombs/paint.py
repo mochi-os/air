@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw, ImageFont
 INCH = 0.0254
 DENSITY = 60   # pixels per inch a marking is drawn at before it is sampled
 # the parts build.py tells apart (each object's pass index)
-PARTS = {"body": 1, "fin": 2, "hung": 3, "collar": 4, "blade_1": 5, "blade_2": 6, "blade_3": 7, "blade_4": 8, "strut_1": 9, "strut_2": 10, "strut_3": 11, "strut_4": 12}
+PARTS = {"body": 1, "fin": 2, "hung": 3, "collar": 4, "blade_1": 5, "blade_2": 6, "blade_3": 7, "blade_4": 8, "strut_1": 9, "strut_2": 10, "strut_3": 11, "strut_4": 12, "wing_1": 13, "wing_2": 14, "wing_3": 15, "wing_4": 16}
 
 
 def linear(srgb):

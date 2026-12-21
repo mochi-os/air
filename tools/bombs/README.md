@@ -6,7 +6,9 @@ the BLU-110A/B with the Mk 83's and the BLU-117A/B with the Mk 84's (its tube op
 DSU-33 proximity sensor in its nose and the Mk 122 arming safety switch; `bsu86`, the BLU-111A/B on its BSU-86A/B
 retarding fin, whose blades open on its `open` drive; `gbu38`, the BLU-111A/B with the JDAM kit (a KMU-572 tail
 kit and a strake kit round its nose); and `gbu32` and `gbu31`, the BLU-110A/B and BLU-117A/B with theirs (KMU-559/B
-and KMU-556/B tail kits, the strakes on a saddle round the case's middle). The F/A-18C's BRU-32 racks are part of `fa18c.glb`
+and KMU-556/B tail kits, the strakes on a saddle round the case's middle); and `gbu12`, the BLU-111A/B with the
+Paveway II laser kit (its guidance group and forward fairing on the nose, the MXU-650 wing group on the tail, whose
+wings open on its `open` drive). The F/A-18C's BRU-32 racks are part of `fa18c.glb`
 (../fa18c), not these.
 
 ## Files
@@ -19,8 +21,9 @@ and KMU-556/B tail kits, the strakes on a saddle round the case's middle). The F
   case's profile, the joint, the lugs' station, the sensor's parts, the switch's parts, the fin's cone and blades, the
   arming wire's and switch cable's paths, the finishes, bands, stencils, the coating's bumps and its wear. A kind
   built on another's case names it as `base`, in its facts and its layout alike: it takes the base's entries, each of
-  its own replacing the base's whole (`build.py` and `check.py` `kind()`), so `bsu86` holds only its tail, span,
-  length, weight, opening, finishes and hung wires.
+  its own replacing the base's whole and one it sets to null leaving the base's out (`build.py` and `check.py`
+  `kind()`), so `bsu86` holds only its tail, span, length, weight, opening, finishes and hung wires, and `gbu12`'s
+  facts drop the DSU-33, whose nose well its guidance group fills.
 - `photos.json`: the single photos measured and their marks and guides, which `measure.py` reads, each naming the
   bomb it shows (`bomb`, the BLU-111 if none).
 - `outlines.json`: what `measure.py --trace` followed in those photos, so the rest runs without the images.
@@ -50,7 +53,13 @@ and KMU-556/B tail kits, the strakes on a saddle round the case's middle). The F
   short at the shroud's edge, and its `strakes` add the strake kit to the body (`strakes()`): the saddles as one sheet
   laid off the skin with windows cut through it (`shell()`: round the nose, or round the middle with the lugs through
   cut-outs and the bottom left open), the strakes, the straps and their latches. A kit whose connector stands on the
-  case ahead of it carries the harness's `cover` along the top to it. Then the faces no view can see go
+  case ahead of it carries the harness's `cover` along the top to it. A layout with a `seeker` builds a laser kit's
+  guidance group on the nose in place of the sensor (`seeker()`): the glass dome and head, the ring on its struts, the
+  cone and body with a groove at each joint of its sections, the forward fairing seated on the case, the canards and
+  their bosses; a fin with `arms` is its wing group (`wings()`): the tube, four arms each a core, a head and two
+  leaves round the slot its wing folds into, the pivots' bosses and the latch release on the fin node, and four
+  `wing_` nodes on the `open` drive, each turning about its pivot until the wings' tips stand the cited span apart.
+  Then the faces no view can see go
   (`../hidden.py`): the lugs' and switch's feet in the case, the sensor's neck and body in its well, the blades' roots in the
   cone.
 - `paint.py`: the paint over the atlas's bakes, plain numpy and Pillow: the yellow bands round the nose and on its
@@ -62,7 +71,7 @@ and KMU-556/B tail kits, the strakes on a saddle round the case's middle). The F
 ## Build
 
     blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
-    python3 -I check.py BOMB OUT.glb OUT.json      (BOMB: blu111, bsu86, gbu38, blu110, gbu32, blu117 or gbu31)
+    python3 -I check.py BOMB OUT.glb OUT.json      (BOMB: blu111, bsu86, gbu38, gbu12, blu110, gbu32, blu117 or gbu31)
 
 The build paints an atlas (`layout.atlas` texels a side): every part's UVs unique, the case's and cone's skins
 unrolled in pieces, Cycles' bakes of ambient occlusion, normals, each material's colour, each texel's place and

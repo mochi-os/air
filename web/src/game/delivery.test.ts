@@ -269,6 +269,45 @@ describe('the delivery programs', () => {
   })
 })
 
+// A laser-guided bomb: delivered as a general purpose bomb, on its own
+// programs, but with its seeker in the nose well it comes MFUZ OFF, and EFUZ
+// VT, which needs the DSU-33 there, is neither offered nor valid.
+describe('a laser-guided bomb\'s program', () => {
+  const LASER = normalize({ 2: { fixture: 'pylon', stores: ['gbu12'] }, 3: { fixture: 'pylon', stores: ['blu111'] } })
+  const laser = () => {
+    const state = delivery.fresh()
+    delivery.select(state, LASER, 'gbu12')
+    return state
+  }
+
+  it('comes CCIP with MFUZ OFF and EFUZ INST, one at 100 ft, and can release', () => {
+    const program = delivery.current(laser())!
+    expect(program).toEqual({ ...delivery.standard(), mechanical: 'off' })
+    expect(delivery.valid(program, 'gbu12')).toBe(true)
+  })
+
+  it('offers a general purpose bomb\'s options but no drag, and its electronic fuzing without VT', () => {
+    const state = laser()
+    expect(delivery.offered(state)).toEqual(['mode', 'mechanical', 'electronic'])
+    expect(delivery.open(state, 'electronic')).toBe(true)
+    expect(delivery.choices(state).map((c) => c[0])).toEqual(['off', 'instant', 'delay1', 'delay2'])
+    expect(delivery.choose(state, 'proximity')).toBe(false)
+    expect(delivery.choose(state, 'delay1')).toBe(true)
+    expect(delivery.valid({ ...delivery.current(state)!, electronic: 'proximity' }, 'gbu12')).toBe(false)
+    delivery.select(state, LASER, 'blu111')
+    expect(delivery.open(state, 'electronic')).toBe(true)
+    expect(delivery.choices(state).map((c) => c[0])).toContain('proximity')
+  })
+
+  it('steps its programs and takes the UFC\'s entries', () => {
+    const state = laser()
+    expect(delivery.cycle(state)).toBe(true)
+    expect(state.program.gbu12).toBe(1)
+    expect(delivery.enter(state, 'QTY', 2)).toBe(true)
+    expect(delivery.current(state)!.quantity).toBe(2)
+  })
+})
+
 // A GPS weapon (jdam.ts): released by hand with its tail fuze set
 // electrically, no programs to step and no quantity to enter.
 describe('a GPS weapon\'s program', () => {

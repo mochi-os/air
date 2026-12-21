@@ -1915,6 +1915,163 @@
 				"source": "layout",
 				"where": "(station, inches right, inches up off the axis) along each run, the BLU-111's paths carried to this case's lugs and radius: the Mk 3 arming wire from the rack beside the aft lug down to the case and aft along it into the fin's skirt; the Mk 122's coaxial cable from its switching unit's top up to the rack, and its lanyard beside it. Their paths are guessed: no photo found sees a round hung with them in place (dvids9744455 sees the switch's lead on four rounds in a magazine); and the MIL-STD-1760 umbilical cable from the kit's connector up to the rack, its route guessed as the GBU-38's: no photo found sees it on a hung round"
 			}
+		},
+		"gbu12": {
+			"base": "blu111",
+			"about": "The BLU-111A/B with the Paveway II kit as the Marines' rounds of the 2020s carry it: the guidance group on the nose (its seeker's dome and ring, the cone to its body, its three sections), the forward fairing over the case's nose, four canards, and the MXU-650 wing group on the tail, its four wings folded in its arms' slots, opening on release; all of the kit grey",
+			"seeker": {
+				"value": {
+					"tip": -44.45,
+					"dome": {
+						"length": 1.6,
+						"radius": 1.45
+					},
+					"head": [[-42.85, 1.45], [-39.45, 1.45], [-38.45, 2.25], [-35.35, 2.25], [-35.0, 1.0], [-34.35, 1.0]],
+					"ring": {
+						"front": -37.45,
+						"back": -35.35,
+						"outer": 3.07,
+						"inner": 2.95
+					},
+					"struts": {
+						"rolls": [45, 135, 225, 315],
+						"front": -37.15,
+						"back": -35.65,
+						"thickness": 0.15,
+						"low": 2.2,
+						"high": 3.0
+					},
+					"cone": [[-34.35, 1.85], [-29.75, 4.0]],
+					"radius": 4.0,
+					"seams": [-22.85, -14.45],
+					"end": -3.45,
+					"fairing": {
+						"back": 5.5,
+						"seat": 5.0
+					},
+					"canards": {
+						"rolls": [45, 135, 225, 315],
+						"outline": [[-15.4, 3.85], [-11.4, 8.9], [-0.7, 8.9], [-0.7, 3.85]],
+						"thickness": 0.35,
+						"bevel": 0.5,
+						"edge": 0.06,
+						"boss": {
+							"station": -12.2,
+							"radius": 0.7,
+							"height": 0.12
+						}
+					},
+					"decals": {
+						"fairing": {
+							"front": -0.73,
+							"back": 2.3,
+							"rolls": [264.6, 275.4]
+						},
+						"canards": {
+							"front": -5.9,
+							"back": -1.7,
+							"low": 7.0,
+							"high": 7.95,
+							"side": -1
+						}
+					}
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "(station, radius off the axis) on the BLU-111's stations. The fairing's aft edge at 5.5: dvids8879645 (a Marine round of 2025, level, its left side, 46.1 px to the inch across the fairing's cited 8.0 in) shows the end of one yellow band 0.40 in aft of it and the next band from 2.37 to 4.46 in aft, which the BLU-111's bands (layout.bands) put at 5.41 and 5.47; commons4264077 (a training round square side on, 26.0 px to the inch by its lugs' cited 14 in) puts it 21.65 in ahead of the forward lug, 5.1. Both photos show the case there as wide as the fairing, where the BLU-111's profile is 7.24 in across: the fairing ends in a 0.5 in taper onto the case. The guidance group the cited sections end to end from its dome's tip, 44.45 ahead of the nose face, which the cited length puts there from the wing tips (fin.where): its seams at the sections' joints, its aft end at -3.45 (commons4264077: 9.85 in ahead of the fairing's edge). Its head from commons2292656 (a display round square side on, its seeker in line), against the body's cited 8.0 in, 18.75 px to the inch: the dome's tip to the ring's front 7.0 in, the ring 6.13 in across and 2.1 in long, the cone's front 10.1 in from the tip, 3.7 in across, its foot on the body 14.7 in from the tip; commons4264077's tilted head reads the ring 6.2 in across and the housing 3.45 in. The canards from dvids8879645's upper canard, which stands 45 deg to the view: its root's leading edge 20.9 in ahead of the fairing's edge, its tip's 16.9, its trailing edge square 6.2 ahead, its tip 6.3 in over the axis in the view (8.9 in out); their bosses' rings 17.7 in ahead. The red decals from dvids8879645: one on the fairing's left side, 3.0 in long from 6.2 in ahead of its edge and 0.75 in tall at mid-height (its pixels 1240 to 1380 along, 1775 to 1810 across), and one on the upper canard's face toward the view, 4.2 in long from 11.4 in ahead of the fairing's edge, 7.0 to 7.95 in out. The dome's and housing's shapes between those measures, the struts' size and the seams' grooves and the other three canards' decals, each on its face toward decreasing roll as the seen one's, are guessed; the fairing's right side carries none.",
+				"uncertainty": 0.3
+			},
+			"fin": {
+				"about": "The MXU-650 wing group: a tube clamped over the case's end, tapering to its aft end; four arms in an X to the lugs, each 1.0 in thick, its outer part a slot holding its folded wing; a pivot boss on each side of each arm; the latch release on the tube's left (9 o'clock seen from behind)",
+				"value": {
+					"tube": [[58.3, 4.62], [61.5, 4.62], [64.0, 3.69], [84.7, 3.69]],
+					"bore": {
+						"radius": 2.92,
+						"depth": 3.0
+					},
+					"arms": {
+						"rolls": [45, 135, 225, 315],
+						"root": 3.5,
+						"reach": 9.0,
+						"thickness": 1.0,
+						"front": [[58.65, 3.5], [56.85, 9.0]],
+						"back": 84.7
+					},
+					"slot": {
+						"front": 61.0,
+						"inner": 6.0,
+						"width": 0.4
+					},
+					"wing": {
+						"back": 86.7,
+						"inner": 6.05,
+						"outer": 8.95,
+						"thickness": 0.3,
+						"corner": 0.3,
+						"pivot": {
+							"station": 62.5,
+							"radius": 7.5,
+							"boss": 0.45,
+							"height": 0.06
+						}
+					},
+					"latch": {
+						"roll": 270,
+						"front": 59.8,
+						"back": 61.8,
+						"width": 1.0,
+						"low": 4.5,
+						"high": 5.2
+					}
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "(station, radius off the axis). dvids8879645 (46.1 px to the inch): the arms' foremost corner 52.0 in aft of the fairing's edge (57.5), the tube's collar 54.1 (59.6), the arms' aft end 79.2 (84.7), flush with the wings' tips in that view; commons4264077 (26.0): the arms' foremost 56.75 and their aft end 81.6, the folded wings' tips 5.2 in past it; dvids5076083 sees them about 2 in past it. The arms' end at 84.7 and the wings' tips 2.0 in past it, the cited 30.0 in from the arms' foremost (56.85, between the two photos'). The folded span the cited 18.0 in; the tube's aft end 7.38 in across with a 5.83 in bore, against the arms' tips at the cited span (dvids3589827, tail on, 103 px to the inch); the arms 1.0 in thick (the same view); the collar lapping the case's end from 58.3, 0.2 in over the profile's last ring (the photo's 59.6 is the coating's end). The wings in the arms' slots from their pivots (dvids8879645's boss at 62.5) to their tips, their outer edges at the arms' (commons4264077); the latch release on the tube at 9 o'clock (navedtra14313ch13 p13-16, fig 13-17; dvids8879645 and 8447893 see it on the left). The tube's taper between its collar and its aft section, the slot's depth (the wings' 2.9 in width) and width, the pivot's radius and the wings' tip corner are guessed.",
+				"uncertainty": 0.3
+			},
+			"finishes": {
+				"value": {
+					"paint": [201, 191, 166],
+					"fin": [159, 161, 178],
+					"sensor": [214, 203, 185],
+					"collar": [28, 24, 18],
+					"metal": [140, 128, 108],
+					"brass": [197, 164, 123],
+					"red": [190, 35, 40],
+					"cable": [205, 200, 190],
+					"sheen": {
+						"metallic": 0.6,
+						"roughness": 0.45
+					},
+					"kit": [159, 161, 178],
+					"dome": [214, 150, 40],
+					"decal": [190, 35, 40]
+				},
+				"source": "photo match",
+				"where": "sRGB. as the BLU-111's; the kit (fin, kit) FED-STD-595 36375 grey: the Marines' rounds of 2023-2025 carry it grey throughout (dvids8879645, 7616236, 9631192), and the catalogue records it grey (nsn1325012590556, 1325012585463), but no source names its number: guessed as the jets' own grey beside them. The decals (decal) the charging well's red, apart so that a check finding the well by its red sees only the well. The seeker's dome amber, read by eye off commons20752844 and 8211040, its glass gold-tinted under the photos' sun"
+			},
+			"hung": {
+				"value": [
+					{
+						"diameter": 0.032,
+						"finish": "metal",
+						"path": [[41.5, 0.6, 7.5], [42.2, 0.6, 6.2], [43.5, 0.55, 5.52], [50.0, -1.0, 5.2], [55.0, -3.2, 3.95], [57.6, -4.6, 1.55], [58.2, -4.8, 0.6]]
+					},
+					{
+						"diameter": 0.3,
+						"finish": "cable",
+						"path": [[30.28, 0.0, 6.9], [30.1, 0.1, 7.15], [29.6, 0.2, 7.4], [29.0, 0.25, 7.6]]
+					},
+					{
+						"diameter": 0.08,
+						"finish": "metal",
+						"path": [[30.0, 0.55, 6.6], [29.8, 0.6, 7.0], [29.5, 0.6, 7.6]]
+					}
+				],
+				"unit": "in",
+				"source": "layout",
+				"where": "(station, inches right, inches up off the axis) along each run: the Mk 3 arming wire (cited 0.032 in) from the rack beside the aft lug down to the case, aft along it and round its left side to the wing group's pop-out pin beside the latch release at 9 o'clock (navedtra14313ch13 fig 13-17, the MAU-166 swivel loop cut off as its preferred attachment); the Mk 122's coaxial cable and lanyard as the BLU-111's. The wire's path round the case is guessed."
+			}
 		}
 	},
 	"bsu86": {
@@ -2049,6 +2206,67 @@
 			"unit": "in",
 			"source": "milstd8591",
 			"where": "figure 7, 30 in lug stores: the MIL-STD-1760 primary connector's centre 9.00 +-.25 in aft of the aft lug"
+		}
+	},
+	"gbu12": {
+		"base": "blu111",
+		"sensor": null,
+		"length": {
+			"value": 131.15,
+			"unit": "in",
+			"source": "weaponsfile2003",
+			"where": "p5-9, GBU-12 Characteristics: 'Length 131.15 in.', the seeker's dome to the folded wings' tips",
+			"also": "idguideafghanistan1 p55 (GBU-12B/B to D/B) '10.94 FT (3.33 M)'; fas-gbu12 and af-gbu12-art 129 in",
+			"uncertainty": 0.5
+		},
+		"weight": {
+			"value": 606.67,
+			"unit": "lb",
+			"source": "weaponsfile2003",
+			"where": "p5-9: 'Weight (full) 606.67 lbs +/- 5%'",
+			"also": "designation-systems-paveway2 606 lb; fas-gbu12 800 lb, which the kit's parts do not sum to"
+		},
+		"gravity": {
+			"value": 5.33,
+			"unit": "in",
+			"source": "weaponsfile2003",
+			"where": "p5-9: 'cg (x) 5.33 in. +/- 0.50 in.', aft of the forward lug as the file states it for its lugged stores (p4-18 the Mk 82 with the BSU-49: 'aft of forward lug'); every lugged store's figure lies between its lugs"
+		},
+		"span": {
+			"value": 18.0,
+			"unit": "in",
+			"source": "nsn1325012590556",
+			"where": "MXU-650A/B: 'O/A DIMEN 30.0 IN X 18.0 IN DIA', the folded wing group across its arms",
+			"also": "idguideafghanistan1 p55 '18.00 IN (457 MM)'"
+		},
+		"unfolded": {
+			"value": 52.4,
+			"unit": "in",
+			"source": "idguideafghanistan1",
+			"where": "p55, GBU-12B/B to D/B drawing: '52.40 IN (1.33 M)', the opened wings tip to tip",
+			"also": "afa-paveway2 4.4 ft; designation-systems-paveway2's 1.60 m is the GBU-16's wing (its MXU-667's catalogued 63.6 in)"
+		},
+		"guidance": {
+			"length": {
+				"value": 41.0,
+				"unit": "in",
+				"source": "nsn1325012596002",
+				"where": "the guidance group's sections end to end: the detector's 'OVERALL LENGTH 21.600 INCHES NOMINAL', the computer's 8.4 in (nsn1325012585464) and the control section's '11.000 INCHES NOMINAL' (nsn1325013524581)",
+				"also": "the MAU-169's catalogued overall 42.0 in (nsn1325004773758, 1325012698006, 1325012585463) counts its adapter's lip; the museum round commons4264077 reads the sections 21.5, 8.4 and 10.7 in"
+			},
+			"diameter": {
+				"value": 8.0,
+				"unit": "in",
+				"source": "nsn1325004773758",
+				"where": "MAU-169/B: 'OVERALL DIAMETER 8.000 INCHES NOMINAL', each section's the same"
+			}
+		},
+		"wings": {
+			"value": 30.0,
+			"unit": "in",
+			"source": "nsn1325012590556",
+			"where": "MXU-650A/B: 'O/A DIMEN 30.0 IN X 18.0 IN DIA', the arms' foremost to the folded wings' tips",
+			"also": "commons4264077 30.1 in"
 		}
 	}
 }

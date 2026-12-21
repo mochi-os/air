@@ -84,6 +84,10 @@ GUESSES = {
 	"layout.gbu31.finishes.where": (1, "the tail cap's dark bronze, as the GBU-38's"),
 	"layout.gbu31.hung.where": (2, "the arming wire's, coaxial cable's and lanyard's paths, the BLU-117's carried over; the umbilical cable's route from the connector to the rack, as the GBU-38's"),
 	"layout.gbu38.finishes.where": (1, "the tail cap's dark bronze, read by eye against the kit's grey beside it: the photos that show it are lit by a sky the kit's other faces don't share"),
+	"layout.gbu12.seeker.where": (1, "the seeker's dome's and housing's shapes between the display round's measures, the ring's struts' size, the grooves at the guidance group's joints, and the red decal on the three canards no photo shows: no square close-up of an uncovered head or of a joint was found, and the one live round side on shows one canard's face"),
+	"layout.gbu12.fin.where": (1, "the wing group's tube taper between its collar and its aft section, the slot's depth and width, the wings' pivot radius and their tip corner: the arms hide the tube in every side view, and no photo looks into an empty slot or at a pivot square on"),
+	"layout.gbu12.finishes.where": (2, "the kit's grey as FED-STD-595 36375, the jets' own, where the catalogue says only gray and the photos' light fails the yellow-band control; the dome's amber read by eye off sunlit photos of its gold-tinted glass"),
+	"layout.gbu12.hung.where": (1, "the arming wire's path round the case's left side to the pop-out pin, which no photo of a hung round follows"),
 }
 
 EXEMPT = {
@@ -103,7 +107,7 @@ def kind(table, name):
 	entry = table[name]
 	if "base" not in entry:
 		return entry
-	return {k: v for k, v in {**kind(table, entry["base"]), **entry}.items() if k != "base"}
+	return {k: v for k, v in {**kind(table, entry["base"]), **entry}.items() if k != "base" and v is not None}
 
 
 def measure(bomb, glb, points):
@@ -166,16 +170,33 @@ def measure(bomb, glb, points):
 	# face (the case's foremost) where the layout puts it. Its cited length
 	# ends in the nose well, where a shipped build keeps no face:
 	# test_build.py probes its body's end on a whole build
-	layout = kind(FACTS["layout"], bomb)["sensor"]
-	collar = materials(["collar"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
-	result("sensor", "the sensor's collar across", value(facts["sensor"]["diameter"]), 2 * radial(collar).max() / INCH if len(collar) else math.nan, 0.03)
-	radome = materials(["sensor"]).get("body", np.zeros((0, 3, 3)))
-	face = case[:, 0].max() if len(case) else math.nan
-	ahead = (value(layout["collar"]) + value(layout["bosses"])["length"] + value(layout["ribs"])["span"][0]) / 2
-	section = verify.cut(radome, (face + ahead * INCH, 0, 0), (1, 0, 0)).reshape(-1, 3) if len(radome) and math.isfinite(face) else np.zeros((0, 3))
-	result("sensor", "the radome's skirt across", 2 * value(layout["skirt"]), 2 * float(np.median(radial(section))) / INCH if len(section) else math.nan, 0.03)
-	fitted = np.concatenate([radome.reshape(-1, 3), collar])
-	result("sensor", "the sensor's tip ahead of the case's nose face", value(layout["dome"])[1], (fitted[:, 0].max() - face) / INCH if len(fitted) else math.nan, 0.05)
+	if "sensor" in facts:
+		layout = kind(FACTS["layout"], bomb)["sensor"]
+		collar = materials(["collar"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
+		result("sensor", "the sensor's collar across", value(facts["sensor"]["diameter"]), 2 * radial(collar).max() / INCH if len(collar) else math.nan, 0.03)
+		radome = materials(["sensor"]).get("body", np.zeros((0, 3, 3)))
+		face = case[:, 0].max() if len(case) else math.nan
+		ahead = (value(layout["collar"]) + value(layout["bosses"])["length"] + value(layout["ribs"])["span"][0]) / 2
+		section = verify.cut(radome, (face + ahead * INCH, 0, 0), (1, 0, 0)).reshape(-1, 3) if len(radome) and math.isfinite(face) else np.zeros((0, 3))
+		result("sensor", "the radome's skirt across", 2 * value(layout["skirt"]), 2 * float(np.median(radial(section))) / INCH if len(section) else math.nan, 0.03)
+		fitted = np.concatenate([radome.reshape(-1, 3), collar])
+		result("sensor", "the sensor's tip ahead of the case's nose face", value(layout["dome"])[1], (fitted[:, 0].max() - face) / INCH if len(fitted) else math.nan, 0.05)
+	if "guidance" in facts:
+		# a laser kit's guidance group: its body across, cut midway along its
+		# computer section, and its length from the dome's tip (the points
+		# file's nose) to its aft end, the last of the shallow grooves round
+		# its body at its sections' joints, their floors 0.04 in under its
+		# radius; the fairing after it is the same grey
+		guidance = facts["guidance"]
+		wide = value(guidance["diameter"]) / 2
+		body = materials(["kit"]).get("body", np.zeros((0, 3, 3)))
+		seams = kind(FACTS["layout"], bomb)["seeker"]["value"]["seams"]
+		section = verify.cut(body, (point_at(sum(seams) / 2), 0, 0), (1, 0, 0)).reshape(-1, 3) if len(body) else np.zeros((0, 3))
+		result("guidance", "the guidance group's body across", value(guidance["diameter"]), 2 * float(np.median(radial(section))) / INCH if len(section) else math.nan, 0.03)
+		points = body.reshape(-1, 3)
+		dips = points[np.abs(radial(points) - (wide - 0.04) * INCH) < 0.005 * INCH] if len(points) else points
+		aft = dips[:, 0].min() if len(dips) else math.nan
+		result("guidance", "the dome's tip to the guidance group's aft end", value(guidance["length"]), (document["points"]["nose"][0] - aft) / INCH, 0.05)
 	# the blades' tips tip to tip, over every node the fin's paint is on (a
 	# retarding tail's blades are their own nodes), shut
 	fins = [t.reshape(-1, 3) for t in materials(["fin"]).values()]
@@ -218,6 +239,16 @@ def measure(bomb, glb, points):
 		centre = (posts[:, 0].min() + posts[:, 0].max()) / 2 if len(posts) else math.nan
 		aft = centres[1] if len(centres) == 2 else math.nan
 		result("connector", "the connector's centre aft of the aft lug", value(facts["connector"]), (aft - centre) / INCH, 0.25)
+	if "unfolded" in facts:
+		# a wing group: its wings' tips tip to tip turned open, and its length
+		# from its arms' foremost (the fin node's) to the folded wings' tips
+		# (the points file's tail)
+		wide = model.parts(verify.pose(document["joints"], {"open": 1.0}))
+		tips = [radial(wide[n].reshape(-1, 3)).max() for n in wide if n.startswith("wing_")]
+		result("unfolded", "the wings' tips tip to tip, open", value(facts["unfolded"]), 2 * max(tips) / INCH if tips else math.nan, 0.1)
+		group = parts.get("fin", np.zeros((0, 3, 3))).reshape(-1, 3)
+		result("wings", "the wing group's foremost to its folded wings' tips", value(facts["wings"]), (group[:, 0].max() - document["points"]["tail"][0]) / INCH if len(group) else math.nan, 0.25)
+		result("length", "the nose's tip to the folded wings' tips", value(facts["length"]), (document["points"]["nose"][0] - document["points"]["tail"][0]) / INCH, 0.5)
 	if "kit" in facts:
 		# the tail kit's cited length, from its shroud's forward edge (where the
 		# layout ends the coated case) to its cap's end

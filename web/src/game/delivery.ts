@@ -72,10 +72,18 @@ export const RETICLE = 270 // the most the manual reticle is depressed, mils (th
 // one bomb at 100 ft, the manual reticle undepressed. A GPS weapon's (jdam.ts)
 // is released by hand, MAN the one release type the guide's simulator has,
 // its tail fuze set electrically, INST (the guide's EFUZ for the JDAM), one a
-// press: its stations and targets are its own format's.
+// press: its stations and targets are its own format's. A laser-guided bomb
+// is delivered as a general purpose one, on the guide's MFUZ OFF and EFUZ
+// INST for it: its seeker fills the nose well.
 export function standard(kind = ''): Program {
-  if (ORDNANCE[kind]?.guidance) return { mode: 'manual', mechanical: 'off', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 }
-  return { mode: 'ccip', mechanical: 'nose', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 100, reticle: 0 }
+  if (gps(kind)) return { mode: 'manual', mechanical: 'off', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 }
+  return { mode: 'ccip', mechanical: ORDNANCE[kind]?.guidance === 'laser' ? 'off' : 'nose', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 100, reticle: 0 }
+}
+
+// gps reports whether a weapon is guided by GPS: one whose stations and
+// targets its own format keeps (jdam.ts), with no programs to step through.
+function gps(kind: string): boolean {
+  return ORDNANCE[kind]?.guidance === 'gps'
 }
 
 export function fresh(): Delivery {
@@ -214,7 +222,7 @@ export function current(state: Delivery): Program | null {
 // cycle selects the selected weapon's next program, 1 to 5 and round again. A
 // GPS weapon has none to step through.
 export function cycle(state: Delivery): boolean {
-  if (!state.selected || ORDNANCE[state.selected]?.guidance) return false
+  if (!state.selected || gps(state.selected)) return false
   state.program[state.selected] = ((state.program[state.selected] ?? 0) + 1) % PROGRAMS
   return true
 }
@@ -224,8 +232,18 @@ export function cycle(state: Delivery): boolean {
 // alone.
 export function offered(state: Delivery): string[] {
   if (!state.selected) return []
-  if (ORDNANCE[state.selected]?.guidance) return ['electronic']
+  if (gps(state.selected)) return ['electronic']
   return Object.keys(OPTIONS).filter((o) => o !== 'drag' || ORDNANCE[state.selected]?.retard)
+}
+
+// choices lists the open option's choices the selected weapon can take, in
+// the order the left pushbuttons offer them: EFUZ VT only for a bomb with the
+// DSU-33 in its nose, which a laser seeker's place leaves out.
+export function choices(state: Delivery): [string, string][] {
+  const option = OPTIONS[state.option]
+  if (!option) return []
+  if (state.option === 'electronic' && ORDNANCE[state.selected]?.guidance === 'laser') return option.choices.filter((c) => c[0] !== 'proximity')
+  return option.choices
 }
 
 // open shows an option's choices on the left pushbuttons, or closes them.
@@ -237,8 +255,8 @@ export function open(state: Delivery, option: string): boolean {
 
 // choose sets the open option to one of its choices and closes the choices.
 export function choose(state: Delivery, value: string): boolean {
-  const program = current(state), option = OPTIONS[state.option]
-  if (!program || !option || !option.choices.some((c) => c[0] === value)) return false
+  const program = current(state)
+  if (!program || !choices(state).some((c) => c[0] === value)) return false
   ;(program as unknown as Record<string, string>)[state.option] = value
   state.option = ''
   return true
@@ -257,7 +275,7 @@ export function enter(state: Delivery, field: string, value: number): boolean {
     return true
   }
   const program = current(state)
-  if (!program || ORDNANCE[state.selected]?.guidance) return false // a GPS weapon's quantity is the stations its format boxes
+  if (!program || gps(state.selected)) return false // a GPS weapon's quantity is the stations its format boxes
   if (field === 'QTY' && value >= 1 && value <= QUANTITY) program.quantity = value
   else if (field === 'MULT' && value >= 1 && value <= QUANTITY) program.multiple = value
   else if (field === 'INT' && value >= 0 && value <= INTERVAL) program.interval = value
@@ -267,12 +285,14 @@ export function enter(state: Delivery, field: string, value: number): boolean {
 }
 
 // valid reports whether a program can release: some fuzing set, no more
-// multiples than the quantity, and retarded drag only from a tail that can
-// give it. An invalid program's PROG is crossed out.
+// multiples than the quantity, retarded drag only from a tail that can give
+// it, and VT only from a nose with the DSU-33. An invalid program's PROG is
+// crossed out.
 export function valid(program: Program, kind: string): boolean {
   if (program.mechanical === 'off' && program.electronic === 'off') return false
   if (program.multiple > program.quantity) return false
   if (program.drag === 'retarded' && !ORDNANCE[kind]?.retard) return false
+  if (program.electronic === 'proximity' && ORDNANCE[kind]?.guidance === 'laser') return false
   return true
 }
 
