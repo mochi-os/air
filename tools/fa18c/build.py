@@ -5081,8 +5081,13 @@ def actuator(n, pin, undo, skin):
 	rise = math.atan2(up.z, up.x * -1.0)
 	out = 456.0 - hit.x / INCH + cyl_r / math.sin(abs(rise)) + 1.0
 	slot = [[aft_edge(-half), -half], [out, -half], [out, half], [aft_edge(half), half]]
-	OPENINGS.setdefault("nose", {"below": True, "pieces": []})["pieces"].append(slot)
-	strip = cut(None, None, below=True, outline=slot, inside="white")
+	# under the cylinder's pin: the slot's plan runs the length of the
+	# cockpit's aft end, whose spine creases down under the canopy's aft edge
+	ceiling = a["pin"][1]
+	o = OPENINGS.setdefault("nose", {"below": True, "pieces": []})
+	o.setdefault("ceilings", {})[len(o["pieces"])] = ceiling
+	o["pieces"].append(slot)
+	strip = cut(None, None, below=True, outline=slot, inside="white", ceiling=ceiling)
 	seamed("gear_nose_door_brace")
 	# the strip's two brackets up to the cylinder, at rest
 	brackets = []
@@ -7167,11 +7172,14 @@ def opened():
 			facing = DOWN if o["below"] else UP
 			least_ = o.get("least", [])
 			least_ = least_ + [0.3] * (len(o["pieces"]) - len(least_))   # pieces added past the doors take the default
-			for piece, least in zip(o["pieces"], least_):
+			ceilings = o.get("ceilings", {})
+			for index, (piece, least) in enumerate(zip(o["pieces"], least_)):
 				corners = [at(f, 0, b) for f, b in piece]
 				x0, x1 = min(c.x for c in corners) - 0.02, max(c.x for c in corners) + 0.02
 				y0, y1 = min(c.y for c in corners) - 0.02, max(c.y for c in corners) + 0.02
-				near = lambda f: max(v.co.x for v in f.verts) >= x0 and min(v.co.x for v in f.verts) <= x1 and max(v.co.y for v in f.verts) >= y0 and min(v.co.y for v in f.verts) <= y1
+				# a piece with a ceiling (cut()'s) leaves the skin above it whole
+				top = at(0, ceilings[index], 0).z if index in ceilings else math.inf
+				near = lambda f: max(v.co.x for v in f.verts) >= x0 and min(v.co.x for v in f.verts) <= x1 and max(v.co.y for v in f.verts) >= y0 and min(v.co.y for v in f.verts) <= y1 and f.calc_center_median().z <= top
 				removed[name] = removed.get(name, 0) + split(sides(piece), facing, near, least)
 		else:
 			# in six pieces along the stations, each edge a plane through its
@@ -7305,7 +7313,7 @@ def seat(bm, plan, surface, facing, reach):
 	return moved
 
 
-def cut(stations, buttlines, below=False, proud=0.0, under=UNDER, outline=None, inside=None, seams=(), least=0.3, edge=None):
+def cut(stations, buttlines, below=False, proud=0.0, under=UNDER, outline=None, inside=None, seams=(), least=0.3, edge=None, ceiling=None):
 	# A thin panel cut from the built fuselage's own skin between two
 	# stations and two buttlines, or inside a convex plan `outline` of
 	# [FS, BL] corners, on its top or its bottom: its outer face `proud` off
@@ -7319,7 +7327,9 @@ def cut(stations, buttlines, below=False, proud=0.0, under=UNDER, outline=None, 
 	# outer face's; with `edge`, its edges below a tenth of an inch of the
 	# skin's paint in that finish instead (a door's red edges). It takes the
 	# skin's facets turned to its side by at least `least` (the cosine of
-	# their slope)
+	# their slope), and with `ceiling` (a waterline) only those whose middle
+	# stands under it: a plan the length of a section takes in the facets of
+	# every crease turned its way, top and bottom alike
 	bm = bmesh.new()
 	bm.from_mesh(NODES["fuselage"].data)
 	bmesh.ops.translate(bm, verts=bm.verts, vec=HINGES["fuselage"])
@@ -7342,6 +7352,9 @@ def cut(stations, buttlines, below=False, proud=0.0, under=UNDER, outline=None, 
 	bm.normal_update()
 	facing = DOWN if below else UP
 	bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.dot(facing) < least], context="FACES")
+	if ceiling is not None:
+		top = at(0, ceiling, 0).z
+		bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z > top], context="FACES")
 	# a sliver a cut left (an edge shorter than a twentieth of an inch, or a
 	# triangle narrower than a fiftieth across its longest edge), which
 	# moving the corners out along their normals can turn inside out; in
