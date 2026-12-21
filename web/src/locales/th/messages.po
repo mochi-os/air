@@ -103,25 +103,16 @@ msgstr "{0, plural, other {+# ที่ซ้อนอยู่}}"
 
 #. placeholder {0}: line.name
 #. placeholder {1}: line.label
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} created “{1}”"
 msgstr "{0} ได้สร้าง “{1}”"
 
 #. placeholder {0}: formatNumber(moment - LIMIT)
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} ft·lb over asymmetry limit"
 msgstr "{0} ft·lb เกินขีดจำกัดความไม่สมมาตร"
 
 #. placeholder {0}: formatNumber(gross - MAXIMUM)
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} lb over maximum weight"
 msgstr "{0} lb เกินน้ำหนักสูงสุด"
@@ -427,9 +418,6 @@ msgstr "AI"
 msgid "Air-to-ground"
 msgstr "อากาศสู่พื้น"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "โมเดลอากาศยาน <0>“F/A-18C Hornet”</0> โดย <1>CreadorDeMu</1> (Sketchfab) อนุญาตภายใต้ <2>CC BY 4.0</2> แก้ไข: ปรับทิศทางและปรับขนาดใหม่ ลบข้อมูลเท็กซ์เจอร์ที่ไม่ได้ใช้ออก แยกอุปกรณ์ติดตั้งภายนอกออกเป็นไฟล์ต่างหาก และทำเมชฝาครอบหนึ่งชิ้นเป็นภาพสะท้อนกระจก"
@@ -455,9 +443,6 @@ msgstr "ทุกโหมด"
 msgid "All servers"
 msgstr "ทุกเซิร์ฟเวอร์"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -560,9 +545,6 @@ msgstr "ตะขอหยุด"
 msgid "Ascending"
 msgstr "จากน้อยไปมาก"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "asymmetry"
 msgstr "ความไม่สมมาตร"
@@ -637,9 +619,6 @@ msgstr "ย้อนกลับ 5 วินาที"
 msgid "Back to home"
 msgstr "กลับไปหน้าหลัก"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "ข้าศึก"
@@ -678,9 +657,6 @@ msgstr "ร่อนดีที่สุด (เครื่องยนต์�
 msgid "Best sustained turn speed"
 msgstr "ความเร็วเลี้ยวต่อเนื่องที่ดีที่สุด"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Beyond visual range"
 msgstr "นอกระยะสายตา"
@@ -893,9 +869,6 @@ msgstr "ฝาครอบล็อก"
 msgid "Caption"
 msgstr "คำบรรยายภาพ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
 msgstr "กรณี I (กลางวัน)"
@@ -904,9 +877,6 @@ msgstr "กรณี I (กลางวัน)"
 msgid "Case I, BRC {brc}, altimeter {altimeter}"
 msgstr "กรณี I, BRC {brc}, มาตรวัดความสูง {altimeter}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "กรณี II (สภาพอากาศ)"
@@ -915,9 +885,6 @@ msgstr "กรณี II (สภาพอากาศ)"
 msgid "Case II, BRC {brc}, altimeter {altimeter}"
 msgstr "กรณี II, BRC {brc}, มาตรวัดความสูง {altimeter}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "กรณี III (กลางคืน)"
@@ -926,9 +893,6 @@ msgstr "กรณี III (กลางคืน)"
 msgid "Case III recovery, CV-1 approach"
 msgstr "ลงจอดกรณี III, เข้าใกล้แบบ CV-1"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
 msgstr "เครื่องดีดส่ง {number}"
@@ -937,16 +901,10 @@ msgstr "เครื่องดีดส่ง {number}"
 msgid "Category updated"
 msgstr "อัปเดตหมวดหมู่แล้ว"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Centreline"
 msgstr "เส้นกึ่งกลาง"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
@@ -982,9 +940,6 @@ msgstr "ครั้งที่ถูกเปลี่ยนแปลง"
 msgid "Chase view"
 msgstr "มุมมองไล่ตาม"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -996,9 +951,6 @@ msgstr "แชทกับทุกคน"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cheats"
@@ -1087,16 +1039,10 @@ msgstr "ปิดแผง / ยกเลิก"
 msgid "Close search"
 msgstr "ปิดการค้นหา"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Clouds"
 msgstr "เมฆ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "ฟอนต์จอแสดงผลในห้องนักบิน <0>“Hornet Display”</0> โดย <1>Mørkvitnir</1> © 2022 อนุญาตภายใต้ <2>MIT</2>."
@@ -1109,9 +1055,6 @@ msgstr "มุมมองห้องนักบิน"
 msgid "Cockpit view options"
 msgstr "ตัวเลือกมุมมองห้องนักบิน"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
 msgstr "ดับสนิท"
@@ -1204,16 +1147,10 @@ msgstr "ตั้งค่ามุมมอง"
 msgid "Confirm"
 msgstr "ยืนยัน"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect"
 msgstr "เชื่อมต่อ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect to private server"
 msgstr "เชื่อมต่อกับเซิร์ฟเวอร์ส่วนตัว"
@@ -1310,9 +1247,6 @@ msgstr "ไม่สามารถบันทึกโปรไฟล์ได
 msgid "Could not save the recording"
 msgstr "ไม่สามารถบันทึกไฟล์การบินได้"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "ไม่สามารถส่งข้อความได้"
@@ -1397,20 +1331,11 @@ msgstr "สร้างแล้ว"
 msgid "Created {field}"
 msgstr "สร้าง {field}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Credits"
 msgstr "เครดิต"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -1449,9 +1374,6 @@ msgstr "ข้อมูลขัดแย้งกัน"
 msgid "Date"
 msgstr "วันที่"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
@@ -1661,9 +1583,6 @@ msgstr "ตัดการเชื่อมต่อแล้ว"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Dismiss"
@@ -1693,9 +1612,6 @@ msgstr "แสดงแถบด้านข้างบนมือถือ"
 msgid "Does not match the required pattern"
 msgstr "ไม่ตรงกับรูปแบบที่กำหนด"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Dogfight, weapons disabled until the merge"
 msgstr "ด็อกไฟต์ ปิดอาวุธจนกว่าจะเมิร์จ"
@@ -1833,16 +1749,10 @@ msgstr "สลัดทิ้งฉุกเฉิน (กดค้าง)"
 msgid "empty"
 msgstr "ว่าง"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty dual pylon"
 msgstr "ไพลอนคู่ว่าง"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "ไพลอนว่าง"
@@ -1864,9 +1774,6 @@ msgstr "สิ้นสุดก่อนเริ่มต้น"
 msgid "Engaged"
 msgstr "เข้าโจมตี"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
 msgstr "การปะทะ"
@@ -1932,17 +1839,11 @@ msgstr "เวลาเข้าใกล้ที่คาด {time}"
 msgid "Expected final bearing {bearing}, expected approach time {time}"
 msgstr "ทิศสุดท้ายที่คาด {bearing}, เวลาเข้าใกล้ที่คาด {time}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
 msgstr "ผู้เชี่ยวชาญ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
 msgstr "แอนิเมชันการระเบิด <0>“Explosion02HD”</0> โดย <1>Unity Technologies</1> (ลำดับภาพ VFX ของ Unity Labs) เผยแพร่ภายใต้ <2>CC0</2> แก้ไข: บีบอัดใหม่สำหรับเว็บ"
@@ -2105,9 +2006,6 @@ msgid "FCS"
 msgstr "FCS"
 
 #: src/components/Feedback.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Feedback"
 msgstr "ความคิดเห็น"
@@ -2126,9 +2024,6 @@ msgstr "ไฟล์"
 msgid "final bearing {bearing}"
 msgstr "ทิศสุดท้าย {bearing}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "ช่วงสุดท้าย รันเวย์ {end}"
@@ -2158,9 +2053,6 @@ msgctxt "aspect"
 msgid "flank"
 msgstr "เฉียง"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flares"
 msgstr "พลุล่อ"
@@ -2185,9 +2077,6 @@ msgstr "การบิน"
 msgid "Flight core failed"
 msgstr "แกนการบินล้มเหลว"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
 msgstr "สมุดบันทึกการบิน"
@@ -2200,9 +2089,6 @@ msgstr "เที่ยวบิน"
 msgid "Flown"
 msgstr "บินแล้ว"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "บิน"
@@ -2250,12 +2136,6 @@ msgid "Framerate counter"
 msgstr "ตัวนับเฟรมเรต"
 
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
@@ -2309,12 +2189,6 @@ msgstr "เชื้อเพลิงต่ำ"
 msgid "Fuel probe"
 msgstr "ท่อรับเชื้อเพลิง"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
@@ -2325,12 +2199,6 @@ msgctxt "sort order"
 msgid "Function"
 msgstr "ฟังก์ชัน"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2361,9 +2229,6 @@ msgstr "กลับ"
 msgid "Go to forum"
 msgstr "ไปที่ฟอรัม"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "GPS"
@@ -2387,9 +2252,6 @@ msgctxt "colour"
 msgid "Green"
 msgstr "เขียว"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "น้ำหนักรวม"
@@ -2411,9 +2273,6 @@ msgstr "กลุ่ม: {0}"
 msgid "GUN"
 msgstr "ปืนใหญ่"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "ปืนใหญ่เท่านั้น"
@@ -2423,16 +2282,10 @@ msgstr "ปืนใหญ่เท่านั้น"
 msgid "Guns only"
 msgstr "ปืนใหญ่เท่านั้น"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "การเร่งกราฟิกด้วยฮาร์ดแวร์ปิดอยู่ — ตรวจสอบการตั้งค่าเบราว์เซอร์หรือไดรเวอร์กราฟิก"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
 msgstr "หมอกควันจากการวิเคราะห์ซ้ำละอองลอย <0>MERRA-2</0> ของ NASA โดย <1>Global Modeling and Assimilation Office</1> (สาธารณสมบัติ): ค่าเฉลี่ยของแต่ละเดือนในช่วงปี 2015-2024"
@@ -2478,17 +2331,11 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "สูงไป"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "แรงต้านสูง"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2563,9 +2410,6 @@ msgstr "อิมพีเรียล"
 msgid "Import"
 msgstr "นำเข้า"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In air"
 msgstr "กลางอากาศ"
@@ -2575,9 +2419,6 @@ msgctxt "landing segment"
 msgid "In close"
 msgstr "ใกล้เรือ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "ในกรูฟ"
@@ -2624,17 +2465,11 @@ msgstr "ความสนใจ {weight}"
 msgid "Interests"
 msgstr "ความสนใจ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Intermediate"
 msgstr "ระดับกลาง"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Internal fuel"
 msgstr "เชื้อเพลิงภายใน"
@@ -2643,9 +2478,6 @@ msgstr "เชื้อเพลิงภายใน"
 msgid "Invalid date"
 msgstr "วันที่ไม่ถูกต้อง"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
@@ -2655,9 +2487,6 @@ msgstr "อมตะ"
 msgid "INVULNERABLE"
 msgstr "อมตะ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable (human players only)"
@@ -2692,12 +2521,6 @@ msgstr "สลัดทิ้ง: ฐานล้อ"
 msgid "Join"
 msgstr "เข้าร่วม"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Join server"
@@ -2716,12 +2539,6 @@ msgstr "ประจัญหน้า"
 msgid "Joust — 1v1, first kill wins"
 msgstr "ดวล — 1v1 ใครยิงตกก่อนชนะ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
@@ -2794,9 +2611,6 @@ msgstr "ล้อลงจอด"
 msgid "Large"
 msgstr "ใหญ่"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "laser"
@@ -2830,20 +2644,11 @@ msgstr "ออกแล้ว"
 msgid "Left"
 msgstr "ออกจากเกม"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
 msgstr "ปีกซ้าย"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wingtip"
 msgstr "ปลายปีกซ้าย"
@@ -3012,9 +2817,6 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "ต่ำไป"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3037,9 +2839,6 @@ msgstr "ลดเสาอากาศเรดาร์ลง"
 msgid "LWD"
 msgstr "ซ้าย"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Magnetic field from the <0>World Magnetic Model 2025</0> of <1>NOAA NCEI</1> and the <2>British Geological Survey</2> (public domain)."
 msgstr "สนามแม่เหล็กจาก <0>World Magnetic Model 2025</0> ของ <1>NOAA NCEI</1> และ <2>British Geological Survey</2> (สาธารณสมบัติ)"
@@ -3090,9 +2889,6 @@ msgstr "แมตช์"
 msgid "Match type"
 msgstr "ประเภทแมตช์"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "แมตช์"
@@ -3129,9 +2925,6 @@ msgid "Merge — fight on at the pass"
 msgstr "เมิร์จ — เริ่มสู้เมื่อบินสวนกัน"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
 msgstr "ข้อความ"
@@ -3156,9 +2949,6 @@ msgstr "เมตริก"
 msgid "Microphone permission denied"
 msgstr "สิทธิ์ไมโครโฟนถูกปฏิเสธ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3169,16 +2959,10 @@ msgstr "สเตรตัสกลาง"
 msgid "Midair collision"
 msgstr "ชนกันกลางอากาศ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
 msgstr "แผนที่อะทอลล์มิดเวย์ — ภาพถ่ายมีข้อมูล <0>Copernicus Sentinel-2</0> ที่ปรับแก้แล้ว (2026); เรขาคณิตของสนามบิน (ทางวิ่ง ทางขับ ลานจอด) © ผู้ร่วมสร้าง <1>OpenStreetMap</1> ได้รับอนุญาตภายใต้ <2>ODbL</2>; ข้อมูลแนวชายฝั่งและแนวปะการังจาก <3>NOAA NCCOS</3> (สาธารณสมบัติ)."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
 msgstr "เกาะมิดเวย์"
@@ -3191,9 +2975,6 @@ msgstr "ความยาวขั้นต่ำ"
 msgid "Missile"
 msgstr "ขีปนาวุธ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "โมเดลขีปนาวุธ <0>“AIM-120C AMRAAM”</0> โดย <1>Pippa</1> (Sketchfab) อนุญาตภายใต้ <2>CC BY 4.0</2>. แก้ไข: ปรับขนาดใหม่ ปรับทิศทางใหม่ และจัดกึ่งกลางสำหรับการติดตั้ง"
@@ -3227,9 +3008,6 @@ msgstr "วันจันทร์"
 msgid "Month"
 msgstr "เดือน"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "ดวงจันทร์จาก <0>CGI Moon Kit</0> โดย <1>NASA Scientific Visualization Studio</1> ซึ่งสร้างจากภาพโมเสกของกล้อง <2>Lunar Reconnaissance Orbiter</2> (สาธารณสมบัติ); ตำแหน่งจาก <3>JPL Horizons</3> ปรับแก้: แสดงเป็นด้านใกล้ตามที่มองเห็นจากมิดเวย์ในช่วงเวลากลางวันและกลางคืนของเกม"
@@ -3240,9 +3018,6 @@ msgid "More actions"
 msgstr "การกระทำเพิ่มเติม"
 
 #: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "ตัวเลือกเพิ่มเติม"
@@ -3337,9 +3112,6 @@ msgstr "เดือนถัดไป"
 msgid "Next year"
 msgstr "ปีถัดไป"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3458,9 +3230,6 @@ msgstr "ไม่มีการเข้าชม"
 msgid "No weapon in flight"
 msgstr "ไม่มีอาวุธที่กำลังบิน"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3484,12 +3253,6 @@ msgstr "ไม่มีเซิร์ฟเวอร์โลก"
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -3540,9 +3303,6 @@ msgstr "ยังไม่ได้ตั้งค่า"
 msgid "Nothing found"
 msgstr "ไม่พบสิ่งใด"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Nothing yet — say hello."
 msgstr "ยังไม่มีข้อความ ลองทักทายกันดูสิ"
@@ -3552,9 +3312,6 @@ msgstr "ยังไม่มีข้อความ ลองทักทา�
 msgid "Notifications: {0}"
 msgstr "การแจ้งเตือน: {0}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Novice"
@@ -3693,12 +3450,6 @@ msgstr "เบรกจอด"
 msgid "PARK BRK"
 msgstr "เบรกจอดทำงาน"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Parking"
@@ -3747,9 +3498,6 @@ msgstr "หยุดชั่วคราวแล้ว"
 msgid "People"
 msgstr "ผู้คน"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3819,9 +3567,6 @@ msgstr "โปรดลองอีกครั้ง"
 msgid "Please wait a moment and try again."
 msgstr "โปรดรอสักครู่แล้วลองอีกครั้ง"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "flight start"
 msgid "Position"
@@ -3899,12 +3644,6 @@ msgstr "บันทึกพรอมต์แล้ว"
 msgid "Properties"
 msgstr "คุณสมบัติ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Public servers"
@@ -3971,9 +3710,6 @@ msgstr "เชื่อมโยงบัญชีของคุณใหม่
 msgid "Re-register your passkeys on this server"
 msgstr "ลงทะเบียนพาสคีย์ของคุณใหม่บนเซิร์ฟเวอร์นี้"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "aircraft state"
 msgid "Ready"
@@ -3983,9 +3719,6 @@ msgstr "พร้อม"
 msgid "Rearmed"
 msgstr "ติดอาวุธใหม่แล้ว"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Recent"
 msgstr "ล่าสุด"
@@ -4101,9 +3834,6 @@ msgstr "ลบ"
 msgid "Remove {name}"
 msgstr "ลบ {name}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Remove {r}"
 msgstr "ลบ {r}"
@@ -4153,9 +3883,6 @@ msgstr "เปลี่ยนชื่อคอลัมน์"
 msgid "Rename this board column"
 msgstr "เปลี่ยนชื่อคอลัมน์ของบอร์ดนี้"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Rendering by <0>three.js</0> (MIT licence)."
 msgstr "การเรนเดอร์ใช้ <0>three.js</0> (สัญญาอนุญาต MIT)"
@@ -4248,20 +3975,11 @@ msgstr "เพิกถอนการเข้าถึง"
 msgid "Revoke RSS access?"
 msgstr "เพิกถอนการเข้าถึง RSS หรือไม่"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
 msgstr "ปีกขวา"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wingtip"
 msgstr "ปลายปีกขวา"
@@ -4300,9 +4018,6 @@ msgstr "ฟีด RSS"
 msgid "Run up engine"
 msgstr "กำลังเต็มที่"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
 msgstr "รันเวย์ {end}"
@@ -4329,9 +4044,6 @@ msgstr "บันทึก"
 msgid "say needles"
 msgstr "แจ้งเข็ม"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
 msgstr "ระดับน้ำทะเลจาก <0>Earth Gravitational Model 2008</0> ของ <1>National Geospatial-Intelligence Agency</1> (ผลงานของรัฐบาลสหรัฐฯ) ตามที่ <2>GeographicLib</2> เผยแพร่ ปรับแก้: สุ่มตัวอย่างที่ทุกองศาเต็ม"
@@ -4443,9 +4155,6 @@ msgstr "เลือกอาวุธ"
 msgid "Selected: <0>{0}</0>"
 msgstr "เลือก: <0>{0}</0>"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Send"
 msgstr "ส่ง"
@@ -4536,9 +4245,6 @@ msgstr "ตั้งค่าต้นทางและปลายทาง"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/GameCanvas.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4752,9 +4458,6 @@ msgstr "ติดตาม"
 msgid "Sunday"
 msgstr "วันอาทิตย์"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
@@ -4918,9 +4621,6 @@ msgstr "แอปนี้ได้รับการอัปเดตแล้
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."
 msgstr "แอปนี้ไม่ได้รับอนุญาตให้ใช้พาสคีย์ของคุณ อนุญาตได้ในการตั้งค่า ภายใต้สิทธิ์"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This browser does not support WebGL 2, so the game cannot run — try a different browser."
 msgstr "เบราว์เซอร์นี้ไม่รองรับ WebGL 2 เกมจึงทำงานไม่ได้ — ลองใช้เบราว์เซอร์อื่น"
@@ -4929,9 +4629,6 @@ msgstr "เบราว์เซอร์นี้ไม่รองรับ We
 msgid "This lobby is sending your game connection to a different host ({redirectHost}). Only continue if you trust this server."
 msgstr "ล็อบบี้นี้กำลังส่งการเชื่อมต่อเกมของคุณไปยังโฮสต์อื่น ({redirectHost}) ดำเนินการต่อเฉพาะเมื่อคุณเชื่อถือเซิร์ฟเวอร์นี้เท่านั้น"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This machine may be too slow for smooth flight."
 msgstr "เครื่องนี้อาจช้าเกินไปสำหรับการบินที่ราบรื่น"
@@ -4964,9 +4661,6 @@ msgstr "ความเร็วเลี้ยวต่อเนื่องแ
 msgid "Time"
 msgstr "เวลา"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Time of day"
 msgstr "ช่วงเวลาของวัน"
@@ -5135,34 +4829,22 @@ msgstr "ไม่ทราบ"
 msgid "Unlimited"
 msgstr "ไม่จำกัด"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "กระสุนไม่จำกัด"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "กระสุนไม่จำกัด (ผู้เล่นทุกคน)"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "เชื้อเพลิงไม่จำกัด"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "เชื้อเพลิงไม่จำกัด (ผู้เล่นทุกคน)"
@@ -5205,9 +4887,6 @@ msgstr "ใช้พาสคีย์ของคุณ"
 msgid "User"
 msgstr "ผู้ใช้"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "USS Gerald R. Ford"
 msgstr "ยูเอสเอส เจอรัลด์ อาร์. ฟอร์ด"

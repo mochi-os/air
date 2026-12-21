@@ -103,25 +103,16 @@ msgstr "{0, plural, zero {+# ligzdoti} one {+# ligzdots} other {+# ligzdoti}}"
 
 #. placeholder {0}: line.name
 #. placeholder {1}: line.label
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} created “{1}”"
 msgstr "{0} izveidoja „{1}“"
 
 #. placeholder {0}: formatNumber(moment - LIMIT)
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} ft·lb over asymmetry limit"
 msgstr "{0} ft·lb virs asimetrijas robežas"
 
 #. placeholder {0}: formatNumber(gross - MAXIMUM)
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} lb over maximum weight"
 msgstr "{0} lb virs maksimālā svara"
@@ -427,9 +418,6 @@ msgstr "AI"
 msgid "Air-to-ground"
 msgstr "Gaiss-zeme"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Lidmašīnas modelis <0>“F/A-18C Hornet”</0>, autors <1>CreadorDeMu</1> (Sketchfab), licencēts saskaņā ar <2>CC BY 4.0</2>. Pārveidots: mainīta orientācija un mērogs, noņemti neizmantotie tekstūru dati, ārējais piekaramais aprīkojums atdalīts atsevišķā failā, viens apvalka tīkls atspoguļots spoguļveidā."
@@ -455,9 +443,6 @@ msgstr "Visi režīmi"
 msgid "All servers"
 msgstr "Visi serveri"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -560,9 +545,6 @@ msgstr "Bremzēšanas āķis"
 msgid "Ascending"
 msgstr "Augošā secībā"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "asymmetry"
 msgstr "asimetrija"
@@ -637,9 +619,6 @@ msgstr "5 sekundes atpakaļ"
 msgid "Back to home"
 msgstr "Atpakaļ uz sākumu"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Bandīts"
@@ -678,9 +657,6 @@ msgstr "Labākā planēšana (dzinēji izslēgti)"
 msgid "Best sustained turn speed"
 msgstr "Labākais noturētā pagrieziena ātrums"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Beyond visual range"
 msgstr "Ārpus redzamības attāluma"
@@ -893,9 +869,6 @@ msgstr "Jumts nobloķēts"
 msgid "Caption"
 msgstr "Paraksts"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
 msgstr "Gadījums I (diena)"
@@ -904,9 +877,6 @@ msgstr "Gadījums I (diena)"
 msgid "Case I, BRC {brc}, altimeter {altimeter}"
 msgstr "Gadījums I, BRC {brc}, augstummērs {altimeter}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Gadījums II (laikapstākļi)"
@@ -915,9 +885,6 @@ msgstr "Gadījums II (laikapstākļi)"
 msgid "Case II, BRC {brc}, altimeter {altimeter}"
 msgstr "Gadījums II, BRC {brc}, augstummērs {altimeter}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Gadījums III (nakts)"
@@ -926,9 +893,6 @@ msgstr "Gadījums III (nakts)"
 msgid "Case III recovery, CV-1 approach"
 msgstr "Gadījuma III nosēšanās, pieeja CV-1"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
 msgstr "Katapulta {number}"
@@ -937,16 +901,10 @@ msgstr "Katapulta {number}"
 msgid "Category updated"
 msgstr "Kategorija atjaunināta"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Centreline"
 msgstr "Centrālā līnija"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
@@ -982,9 +940,6 @@ msgstr "Mainīts atkārtojums"
 msgid "Chase view"
 msgstr "Sekošanas skats"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -996,9 +951,6 @@ msgstr "Čats ar visiem"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cheats"
@@ -1087,16 +1039,10 @@ msgstr "Aizvērt paneli / atcelt"
 msgid "Close search"
 msgstr "Aizvērt meklēšanu"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Clouds"
 msgstr "Mākoņi"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Kabīnes displeju fonts <0>“Hornet Display”</0>, autors <1>Mørkvitnir</1>, © 2022, licencēts saskaņā ar <2>MIT</2>."
@@ -1109,9 +1055,6 @@ msgstr "Kabīnes skats"
 msgid "Cockpit view options"
 msgstr "Kabīnes skata iespējas"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
 msgstr "Pilnībā izslēgts"
@@ -1204,16 +1147,10 @@ msgstr "Konfigurē skata iestatījumus"
 msgid "Confirm"
 msgstr "Apstiprināt"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect"
 msgstr "Savienot"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect to private server"
 msgstr "Pievienoties privātam serverim"
@@ -1310,9 +1247,6 @@ msgstr "Neizdevās saglabāt profilu"
 msgid "Could not save the recording"
 msgstr "Neizdevās saglabāt ierakstu"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Ziņu neizdevās nosūtīt"
@@ -1397,20 +1331,11 @@ msgstr "Izveidots"
 msgid "Created {field}"
 msgstr "Izveidots {field}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Credits"
 msgstr "Veidotāji"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -1449,9 +1374,6 @@ msgstr "Datu konflikts"
 msgid "Date"
 msgstr "Datums"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
@@ -1661,9 +1583,6 @@ msgstr "Atvienots"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Dismiss"
@@ -1693,9 +1612,6 @@ msgstr "Parāda mobilo sānu joslu."
 msgid "Does not match the required pattern"
 msgstr "Neatbilst prasītajam šablonam"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Dogfight, weapons disabled until the merge"
 msgstr "Gaisa tuvcīņa, ieroči atslēgti līdz satikšanās brīdim"
@@ -1833,16 +1749,10 @@ msgstr "Avārijas nomešana (turēt)"
 msgid "empty"
 msgstr "tukša"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty dual pylon"
 msgstr "Tukšs dubultpilons"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Tukšs pilons"
@@ -1864,9 +1774,6 @@ msgstr "Beidzas, pirms sākas"
 msgid "Engaged"
 msgstr "Uzbrūku"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
 msgstr "Kauja"
@@ -1932,17 +1839,11 @@ msgstr "Paredzamais pieejas laiks {time}"
 msgid "Expected final bearing {bearing}, expected approach time {time}"
 msgstr "Paredzamais gala kurss {bearing}, paredzamais pieejas laiks {time}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
 msgstr "Eksperts"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
 msgstr "Sprādziena animācija <0>“Explosion02HD”</0> no <1>Unity Technologies</1> (Unity Labs VFX attēlu sekvences), izdota ar <2>CC0</2>. Mainīts: atkārtoti saspiesta tīmeklim."
@@ -2105,9 +2006,6 @@ msgid "FCS"
 msgstr "FCS"
 
 #: src/components/Feedback.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Feedback"
 msgstr "Atsauksmes"
@@ -2126,9 +2024,6 @@ msgstr "Faili"
 msgid "final bearing {bearing}"
 msgstr "gala kurss {bearing}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Fināls, skrejceļš {end}"
@@ -2158,9 +2053,6 @@ msgctxt "aspect"
 msgid "flank"
 msgstr "slīpi"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flares"
 msgstr "Uguņi"
@@ -2185,9 +2077,6 @@ msgstr "Lidojums"
 msgid "Flight core failed"
 msgstr "Lidojuma kodola kļūme"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
 msgstr "Lidojumu žurnāls"
@@ -2200,9 +2089,6 @@ msgstr "Lidojumi"
 msgid "Flown"
 msgstr "Nolidots"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Lidot"
@@ -2250,12 +2136,6 @@ msgid "Framerate counter"
 msgstr "Kadru ātruma skaitītājs"
 
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
@@ -2309,12 +2189,6 @@ msgstr "MAZ DEGVIELAS"
 msgid "Fuel probe"
 msgstr "Degvielas zonde"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
@@ -2325,12 +2199,6 @@ msgctxt "sort order"
 msgid "Function"
 msgstr "Funkcija"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2361,9 +2229,6 @@ msgstr "Atpakaļ"
 msgid "Go to forum"
 msgstr "Doties uz forumu"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "GPS"
@@ -2387,9 +2252,6 @@ msgctxt "colour"
 msgid "Green"
 msgstr "Zaļa"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "Kopējais svars"
@@ -2411,9 +2273,6 @@ msgstr "Grupa: {0}"
 msgid "GUN"
 msgstr "LIELGABALS"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Tikai lielgabali"
@@ -2423,16 +2282,10 @@ msgstr "Tikai lielgabali"
 msgid "Guns only"
 msgstr "Tikai lielgabali"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Aparatūras grafikas paātrinājums ir izslēgts — pārbaudiet pārlūka iestatījumus vai grafikas draiverus."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
 msgstr "Dūmaka no NASA aerosolu atkārtotās analīzes <0>MERRA-2</0>, ko sagatavo <1>Global Modeling and Assimilation Office</1> (publiskais īpašums): katra mēneša vidējais 2015-2024."
@@ -2478,17 +2331,11 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Augstu"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "ar lielu pretestību"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2563,9 +2410,6 @@ msgstr "Imperiāls"
 msgid "Import"
 msgstr "Importēt"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In air"
 msgstr "Gaisā"
@@ -2575,9 +2419,6 @@ msgctxt "landing segment"
 msgid "In close"
 msgstr "Tuvu kuģim"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Groove posmā"
@@ -2624,17 +2465,11 @@ msgstr "Interese {weight}"
 msgid "Interests"
 msgstr "Intereses"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Intermediate"
 msgstr "Vidējs"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Internal fuel"
 msgstr "Iekšējā degviela"
@@ -2643,9 +2478,6 @@ msgstr "Iekšējā degviela"
 msgid "Invalid date"
 msgstr "Nederīgs datums"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
@@ -2655,9 +2487,6 @@ msgstr "Neievainojams"
 msgid "INVULNERABLE"
 msgstr "NEIEVAINOJAMS"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable (human players only)"
@@ -2692,12 +2521,6 @@ msgstr "Nomešana: šasija"
 msgid "Join"
 msgstr "Pievienoties"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Join server"
@@ -2716,12 +2539,6 @@ msgstr "Duelis"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Duelis — 1v1, uzvar tas, kurš notriec pirmais"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
@@ -2794,9 +2611,6 @@ msgstr "Šasija"
 msgid "Large"
 msgstr "Liels"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "laser"
@@ -2830,20 +2644,11 @@ msgstr "izgāja"
 msgid "Left"
 msgstr "Pameta"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
 msgstr "Kreisais spārns"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wingtip"
 msgstr "Kreisā spārna gals"
@@ -3012,9 +2817,6 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Zemu"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3037,9 +2839,6 @@ msgstr "Nolaist radara antenu"
 msgid "LWD"
 msgstr "KSL"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Magnetic field from the <0>World Magnetic Model 2025</0> of <1>NOAA NCEI</1> and the <2>British Geological Survey</2> (public domain)."
 msgstr "Magnētiskais lauks no <1>NOAA NCEI</1> un <2>British Geological Survey</2> modeļa <0>World Magnetic Model 2025</0> (publiskais īpašums)."
@@ -3090,9 +2889,6 @@ msgstr "Mačs"
 msgid "Match type"
 msgstr "Mača veids"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Spēles"
@@ -3129,9 +2925,6 @@ msgid "Merge — fight on at the pass"
 msgstr "Satikšanās — cīņa sākas samainoties"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
 msgstr "Ziņojums"
@@ -3156,9 +2949,6 @@ msgstr "Metrisks"
 msgid "Microphone permission denied"
 msgstr "Mikrofona atļauja liegta"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3169,16 +2959,10 @@ msgstr "Vidēji slāņu mākoņi"
 msgid "Midair collision"
 msgstr "Sadursme gaisā"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
 msgstr "Midvejas atola karte — attēli satur modificētus <0>Copernicus Sentinel-2</0> datus (2026); lidlauka ģeometrija (skrejceļš, manevrēšanas ceļi, peroni) © <1>OpenStreetMap</1> līdzautori, licencēts saskaņā ar <2>ODbL</2>; krasta līnijas un rifu dati no <3>NOAA NCCOS</3> (publiskais īpašums)."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
 msgstr "Midvejas sala"
@@ -3191,9 +2975,6 @@ msgstr "Min. garums"
 msgid "Missile"
 msgstr "Raķete"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Raķetes modelis <0>“AIM-120C AMRAAM”</0>, autors <1>Pippa</1> (Sketchfab), licencēts saskaņā ar <2>CC BY 4.0</2>. Modificēts: mainīts mērogs, mainīta orientācija un centrēts novietošanai."
@@ -3227,9 +3008,6 @@ msgstr "Pirmdiena"
 msgid "Month"
 msgstr "Mēnesis"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "Mēness no <1>NASA Scientific Visualization Studio</1> komplekta <0>CGI Moon Kit</0>, kas veidots no <2>Lunar Reconnaissance Orbiter</2> kameras mozaīkas (publiskais īpašums); pozīcijas no <3>JPL Horizons</3>. Mainīts: attēlota redzamā puse, kā tā redzama no Midvejas spēles dienas un nakts laikā."
@@ -3240,9 +3018,6 @@ msgid "More actions"
 msgstr "Vairāk darbību"
 
 #: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Vairāk opciju"
@@ -3337,9 +3112,6 @@ msgstr "Nākamais mēnesis"
 msgid "Next year"
 msgstr "Nākamais gads"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3458,9 +3230,6 @@ msgstr "Nav skatījumu"
 msgid "No weapon in flight"
 msgstr "Lidojumā nav ieroča"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3484,12 +3253,6 @@ msgstr "Nav pasaules servera."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -3540,9 +3303,6 @@ msgstr "Nav iestatīts"
 msgid "Nothing found"
 msgstr "Nekas nav atrasts"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Nothing yet — say hello."
 msgstr "Pagaidām nekā nav — sasveicinieties!"
@@ -3552,9 +3312,6 @@ msgstr "Pagaidām nekā nav — sasveicinieties!"
 msgid "Notifications: {0}"
 msgstr "Paziņojumi: {0}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Novice"
@@ -3693,12 +3450,6 @@ msgstr "STĀVBREMZE"
 msgid "PARK BRK"
 msgstr "STĀVBREMZE IESLĒGTA"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Parking"
@@ -3747,9 +3498,6 @@ msgstr "Apturēts"
 msgid "People"
 msgstr "Cilvēki"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3819,9 +3567,6 @@ msgstr "Mēģini vēlreiz."
 msgid "Please wait a moment and try again."
 msgstr "Lūdzu, uzgaidiet brīdi un mēģiniet vēlreiz."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "flight start"
 msgid "Position"
@@ -3899,12 +3644,6 @@ msgstr "Pamudinājums saglabāts"
 msgid "Properties"
 msgstr "Īpašības"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Public servers"
@@ -3971,9 +3710,6 @@ msgstr "Atkārtoti saistiet savus kontus šajā serverī"
 msgid "Re-register your passkeys on this server"
 msgstr "Atkārtoti reģistrējiet savas piekļuves atslēgas šajā serverī"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "aircraft state"
 msgid "Ready"
@@ -3983,9 +3719,6 @@ msgstr "Gatavs"
 msgid "Rearmed"
 msgstr "Pārapbruņots"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Recent"
 msgstr "Nesenie"
@@ -4101,9 +3834,6 @@ msgstr "Noņemt"
 msgid "Remove {name}"
 msgstr "Noņemt {name}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Remove {r}"
 msgstr "Noņemt {r}"
@@ -4153,9 +3883,6 @@ msgstr "Pārdēvēt kolonnu"
 msgid "Rename this board column"
 msgstr "Pārdēvēt šo dēļa kolonnu"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Rendering by <0>three.js</0> (MIT licence)."
 msgstr "Renderēšanu nodrošina <0>three.js</0> (MIT licence)."
@@ -4248,20 +3975,11 @@ msgstr "Atsaukt piekļuvi"
 msgid "Revoke RSS access?"
 msgstr "Vai atsaukt RSS piekļuvi?"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
 msgstr "Labais spārns"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wingtip"
 msgstr "Labā spārna gals"
@@ -4300,9 +4018,6 @@ msgstr "RSS plūsma"
 msgid "Run up engine"
 msgstr "Pilna jauda"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
 msgstr "Skrejceļš {end}"
@@ -4329,9 +4044,6 @@ msgstr "Saglabāt"
 msgid "say needles"
 msgstr "ziņo rādītājus"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
 msgstr "Jūras līmenis no <1>National Geospatial-Intelligence Agency</1> modeļa <0>Earth Gravitational Model 2008</0> (ASV valdības darbs), kā to izplata <2>GeographicLib</2>. Mainīts: paraugi ņemti katrā veselā grādā."
@@ -4443,9 +4155,6 @@ msgstr "Izvēlēties ieroci"
 msgid "Selected: <0>{0}</0>"
 msgstr "Izvēlēts: <0>{0}</0>"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Send"
 msgstr "Sūtīt"
@@ -4536,9 +4245,6 @@ msgstr "Iestatīt sākuma un galapunktu"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/GameCanvas.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4752,9 +4458,6 @@ msgstr "Abonēt"
 msgid "Sunday"
 msgstr "Svētdiena"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
@@ -4918,9 +4621,6 @@ msgstr "Šī lietotne ir atjaunināta. Pārlādējiet, lai iegūtu jauno versiju
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."
 msgstr "Šai lietotnei nav atļauts izmantot jūsu piekļuves atslēgu. Atļaujiet to Iestatījumos, sadaļā Atļaujas."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This browser does not support WebGL 2, so the game cannot run — try a different browser."
 msgstr "Šī pārlūkprogramma neatbalsta WebGL 2, tāpēc spēle nevar darboties — izmēģiniet citu pārlūkprogrammu."
@@ -4929,9 +4629,6 @@ msgstr "Šī pārlūkprogramma neatbalsta WebGL 2, tāpēc spēle nevar darbotie
 msgid "This lobby is sending your game connection to a different host ({redirectHost}). Only continue if you trust this server."
 msgstr "Šī uzgaidāmā telpa novirza jūsu spēles savienojumu uz citu serveri ({redirectHost}). Turpiniet tikai tad, ja uzticaties šim serverim."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This machine may be too slow for smooth flight."
 msgstr "Šī mašīna var būt pārāk lēna vienmērīgam lidojumam."
@@ -4964,9 +4661,6 @@ msgstr "Šaurākais noturētā pagrieziena ātrums"
 msgid "Time"
 msgstr "Laiks"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Time of day"
 msgstr "Diennakts laiks"
@@ -5135,34 +4829,22 @@ msgstr "Nezināms"
 msgid "Unlimited"
 msgstr "Neierobežots"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Neierobežota munīcija"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Neierobežota munīcija (visi spēlētāji)"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Neierobežota degviela"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Neierobežota degviela (visi spēlētāji)"
@@ -5205,9 +4887,6 @@ msgstr "Izmantojiet savu piekļuves atslēgu"
 msgid "User"
 msgstr "Lietotājs"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "USS Gerald R. Ford"
 msgstr "USS Gerald R. Ford"

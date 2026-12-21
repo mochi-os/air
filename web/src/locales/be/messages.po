@@ -103,25 +103,16 @@ msgstr "{0, plural, one {+# укладзены} few {+# укладзеныя} ma
 
 #. placeholder {0}: line.name
 #. placeholder {1}: line.label
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} created “{1}”"
 msgstr "{0} стварыў(-ла) «{1}»"
 
 #. placeholder {0}: formatNumber(moment - LIMIT)
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} ft·lb over asymmetry limit"
 msgstr "{0} ft·lb звыш ліміту асіметрыі"
 
 #. placeholder {0}: formatNumber(gross - MAXIMUM)
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} lb over maximum weight"
 msgstr "{0} lb звыш максімальнай вагі"
@@ -427,9 +418,6 @@ msgstr "AI"
 msgid "Air-to-ground"
 msgstr "Паветра-зямля"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Мадэль самалёта <0>“F/A-18C Hornet”</0> ад <1>CreadorDeMu</1> (Sketchfab), ліцэнзавана паводле <2>CC BY 4.0</2>. Зменена: пераарыентавана і зменены маштаб, выдалены нявыкарыстаныя даныя тэкстур, вонкавыя падвескі вынесены ў асобны файл, адзін мэш кажуха люстэркава адлюстраваны."
@@ -455,9 +443,6 @@ msgstr "Усе рэжымы"
 msgid "All servers"
 msgstr "Усе серверы"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -560,9 +545,6 @@ msgstr "Пасадачны гак"
 msgid "Ascending"
 msgstr "Па ўзрастанні"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "asymmetry"
 msgstr "асіметрыя"
@@ -637,9 +619,6 @@ msgstr "5 секунд назад"
 msgid "Back to home"
 msgstr "На галоўную"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Бандыт"
@@ -678,9 +657,6 @@ msgstr "Найлепшае планіраванне (рухавікі выклю
 msgid "Best sustained turn speed"
 msgstr "Хуткасць найлепшага ўсталяванага разварота"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Beyond visual range"
 msgstr "За межамі візуальнай бачнасці"
@@ -893,9 +869,6 @@ msgstr "Ліхтар зафіксаваны"
 msgid "Caption"
 msgstr "Подпіс"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
 msgstr "Выпадак I (дзень)"
@@ -904,9 +877,6 @@ msgstr "Выпадак I (дзень)"
 msgid "Case I, BRC {brc}, altimeter {altimeter}"
 msgstr "Выпадак I, BRC {brc}, вышынямер {altimeter}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Выпадак II (надвор’е)"
@@ -915,9 +885,6 @@ msgstr "Выпадак II (надвор’е)"
 msgid "Case II, BRC {brc}, altimeter {altimeter}"
 msgstr "Выпадак II, BRC {brc}, вышынямер {altimeter}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Выпадак III (ноч)"
@@ -926,9 +893,6 @@ msgstr "Выпадак III (ноч)"
 msgid "Case III recovery, CV-1 approach"
 msgstr "Выпадак III пасадка, заход CV-1"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
 msgstr "Катапульта {number}"
@@ -937,16 +901,10 @@ msgstr "Катапульта {number}"
 msgid "Category updated"
 msgstr "Катэгорыя абноўлена"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Centreline"
 msgstr "Цэнтральная лінія"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
@@ -982,9 +940,6 @@ msgstr "Зменены паўтор"
 msgid "Chase view"
 msgstr "Від пагоні"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -996,9 +951,6 @@ msgstr "Чат з усімі"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cheats"
@@ -1087,16 +1039,10 @@ msgstr "Закрыць панэль / адмяніць"
 msgid "Close search"
 msgstr "Закрыць пошук"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Clouds"
 msgstr "Аблокі"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Шрыфт дысплэяў кабіны <0>“Hornet Display”</0> ад <1>Mørkvitnir</1>, © 2022, ліцэнзаваны паводле <2>MIT</2>."
@@ -1109,9 +1055,6 @@ msgstr "Від з кабіны"
 msgid "Cockpit view options"
 msgstr "Параметры віду з кабіны"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
 msgstr "Цалкам абясточаны"
@@ -1204,16 +1147,10 @@ msgstr "Наладзіць налады выгляду"
 msgid "Confirm"
 msgstr "Пацвердзіць"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect"
 msgstr "Злучыцца"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect to private server"
 msgstr "Падключыцца да прыватнага сервера"
@@ -1310,9 +1247,6 @@ msgstr "Не ўдалося захаваць профіль"
 msgid "Could not save the recording"
 msgstr "Не ўдалося захаваць запіс"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Не атрымалася даслаць паведамленне"
@@ -1397,20 +1331,11 @@ msgstr "Створана"
 msgid "Created {field}"
 msgstr "Створана {field}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Credits"
 msgstr "Падзякі"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -1449,9 +1374,6 @@ msgstr "Канфлікт даных"
 msgid "Date"
 msgstr "Дата"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
@@ -1661,9 +1583,6 @@ msgstr "Адключана"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Dismiss"
@@ -1693,9 +1612,6 @@ msgstr "Адлюстроўвае мабільную бакавую панэль.
 msgid "Does not match the required pattern"
 msgstr "Не адпавядае патрэбнаму шаблону"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Dogfight, weapons disabled until the merge"
 msgstr "Блізкі паветраны бой, зброя адключана да збліжэння"
@@ -1833,16 +1749,10 @@ msgstr "Аварыйны скід (утрымліваць)"
 msgid "empty"
 msgstr "пустая"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty dual pylon"
 msgstr "Пусты падвойны пілон"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Пусты пілон"
@@ -1864,9 +1774,6 @@ msgstr "Заканчваецца раней, чым пачынаецца"
 msgid "Engaged"
 msgstr "Атакую"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
 msgstr "Бой"
@@ -1932,17 +1839,11 @@ msgstr "Чаканы час заходу {time}"
 msgid "Expected final bearing {bearing}, expected approach time {time}"
 msgstr "Чаканы пасадачны курс {bearing}, чаканы час заходу {time}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
 msgstr "Эксперт"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
 msgstr "Анімацыя выбуху <0>“Explosion02HD”</0> ад <1>Unity Technologies</1> (паслядоўнасці кадраў VFX Unity Labs), выпушчана пад <2>CC0</2>. Зменена: перасціснута для вэба."
@@ -2105,9 +2006,6 @@ msgid "FCS"
 msgstr "FCS"
 
 #: src/components/Feedback.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Feedback"
 msgstr "Водгук"
@@ -2126,9 +2024,6 @@ msgstr "Файлы"
 msgid "final bearing {bearing}"
 msgstr "пасадачны курс {bearing}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Пасадачная прамая, паласа {end}"
@@ -2158,9 +2053,6 @@ msgctxt "aspect"
 msgid "flank"
 msgstr "з фланга"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flares"
 msgstr "Цеплавыя пасткі"
@@ -2185,9 +2077,6 @@ msgstr "Палёт"
 msgid "Flight core failed"
 msgstr "Збой палётнага ядра"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
 msgstr "Журнал палётаў"
@@ -2200,9 +2089,6 @@ msgstr "Палёты"
 msgid "Flown"
 msgstr "Праляцеў"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Ляцець"
@@ -2250,12 +2136,6 @@ msgid "Framerate counter"
 msgstr "Лічыльнік частаты кадраў"
 
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
@@ -2309,12 +2189,6 @@ msgstr "МАЛА ПАЛІВА"
 msgid "Fuel probe"
 msgstr "Паліўны зонд"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
@@ -2325,12 +2199,6 @@ msgctxt "sort order"
 msgid "Function"
 msgstr "Функцыя"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2361,9 +2229,6 @@ msgstr "Назад"
 msgid "Go to forum"
 msgstr "Перайсці на форум"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "GPS"
@@ -2387,9 +2252,6 @@ msgctxt "colour"
 msgid "Green"
 msgstr "Зялёны"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "Агульная вага"
@@ -2411,9 +2273,6 @@ msgstr "Група: {0}"
 msgid "GUN"
 msgstr "ГАРМАТА"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Толькі гарматы"
@@ -2423,16 +2282,10 @@ msgstr "Толькі гарматы"
 msgid "Guns only"
 msgstr "Толькі гарматы"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Апаратнае паскарэнне графікі выключана — праверце налады браўзера або графічныя драйверы."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
 msgstr "Смуга з рэаналізу аэразоляў NASA <0>MERRA-2</0> ад <1>Global Modeling and Assimilation Office</1> (грамадскі набытак): сярэдняе за кожны месяц за 2015-2024 гады."
@@ -2478,17 +2331,11 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Высока"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "з высокім супраціўленнем"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2563,9 +2410,6 @@ msgstr "Імперская"
 msgid "Import"
 msgstr "Імпарт"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In air"
 msgstr "У паветры"
@@ -2575,9 +2419,6 @@ msgctxt "landing segment"
 msgid "In close"
 msgstr "Каля карабля"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "У фінальным калідоры"
@@ -2624,17 +2465,11 @@ msgstr "Цікавасць {weight}"
 msgid "Interests"
 msgstr "Інтарэсы"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Intermediate"
 msgstr "Сярэдні"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Internal fuel"
 msgstr "Унутранае паліва"
@@ -2643,9 +2478,6 @@ msgstr "Унутранае паліва"
 msgid "Invalid date"
 msgstr "Няправільная дата"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
@@ -2655,9 +2487,6 @@ msgstr "Няўразлівы"
 msgid "INVULNERABLE"
 msgstr "НЯЎРАЗЛІВАСЦЬ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable (human players only)"
@@ -2692,12 +2521,6 @@ msgstr "Скід: шасі"
 msgid "Join"
 msgstr "Далучыцца"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Join server"
@@ -2716,12 +2539,6 @@ msgstr "Паядынак"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Дуэль — 1v1, перамагае першы кіл"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
@@ -2794,9 +2611,6 @@ msgstr "Шасі"
 msgid "Large"
 msgstr "Вялікі"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "laser"
@@ -2830,20 +2644,11 @@ msgstr "выйшаў"
 msgid "Left"
 msgstr "Пакінуў"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
 msgstr "Левае крыло"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wingtip"
 msgstr "Канец левага крыла"
@@ -3012,9 +2817,6 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Нізка"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3037,9 +2839,6 @@ msgstr "Апусціць антэну радара"
 msgid "LWD"
 msgstr "ЛЕВ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Magnetic field from the <0>World Magnetic Model 2025</0> of <1>NOAA NCEI</1> and the <2>British Geological Survey</2> (public domain)."
 msgstr "Магнітнае поле з <0>World Magnetic Model 2025</0> ад <1>NOAA NCEI</1> і <2>British Geological Survey</2> (грамадскі набытак)."
@@ -3090,9 +2889,6 @@ msgstr "Матч"
 msgid "Match type"
 msgstr "Тып матчу"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Матчы"
@@ -3129,9 +2925,6 @@ msgid "Merge — fight on at the pass"
 msgstr "Збліжэнне — бой пачынаецца на сустрэчы"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
 msgstr "Паведамленне"
@@ -3156,9 +2949,6 @@ msgstr "Метрычная"
 msgid "Microphone permission denied"
 msgstr "Дазвол на мікрафон адхілены"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3169,16 +2959,10 @@ msgstr "Сярэднія слаістыя"
 msgid "Midair collision"
 msgstr "Сутыкненне ў паветры"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
 msgstr "Карта атола Мідуэй — здымкі змяшчаюць мадыфікаваныя даныя <0>Copernicus Sentinel-2</0> (2026); геаметрыя аэрадрома (узлётна-пасадачная паласа, рулёжныя дарожкі, перроны) © удзельнікі <1>OpenStreetMap</1>, ліцэнзавана паводле <2>ODbL</2>; даныя пра берагавую лінію і рыфы з <3>NOAA NCCOS</3> (грамадскі набытак)."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
 msgstr "Востраў Мідуэй"
@@ -3191,9 +2975,6 @@ msgstr "Мінімальная даўжыня"
 msgid "Missile"
 msgstr "Ракета"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Мадэль ракеты <0>“AIM-120C AMRAAM”</0> ад <1>Pippa</1> (Sketchfab), ліцэнзавана паводле <2>CC BY 4.0</2>. Зменена: маштаб, арыентацыя і цэнтраванне для ўстаноўкі."
@@ -3227,9 +3008,6 @@ msgstr "Панядзелак"
 msgid "Month"
 msgstr "Месяц"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "Месяц з <0>CGI Moon Kit</0> ад <1>NASA Scientific Visualization Studio</1>, створаны з мазаікі камеры <2>Lunar Reconnaissance Orbiter</2> (грамадскі набытак); становішчы з <3>JPL Horizons</3>. Зменена: адлюстраваны бачным бокам, як яго відаць з Мідуэя ў дзённы і начны час гульні."
@@ -3240,9 +3018,6 @@ msgid "More actions"
 msgstr "Больш дзеянняў"
 
 #: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Больш параметраў"
@@ -3337,9 +3112,6 @@ msgstr "Наступны месяц"
 msgid "Next year"
 msgstr "Наступны год"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3458,9 +3230,6 @@ msgstr "Праглядаў няма"
 msgid "No weapon in flight"
 msgstr "Няма зброі ў палёце"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3484,12 +3253,6 @@ msgstr "Няма сервера свету."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -3540,9 +3303,6 @@ msgstr "Не ўсталявана"
 msgid "Nothing found"
 msgstr "Нічога не знойдзена"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Nothing yet — say hello."
 msgstr "Пакуль нічога няма — павітайцеся!"
@@ -3552,9 +3312,6 @@ msgstr "Пакуль нічога няма — павітайцеся!"
 msgid "Notifications: {0}"
 msgstr "Апавяшчэнні: {0}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Novice"
@@ -3693,12 +3450,6 @@ msgstr "СТАЯНАЧНЫ ТОРМАЗ"
 msgid "PARK BRK"
 msgstr "СТАЯНАЧНЫ ТОРМАЗ УКЛ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Parking"
@@ -3747,9 +3498,6 @@ msgstr "Прыпынена"
 msgid "People"
 msgstr "Людзі"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3819,9 +3567,6 @@ msgstr "Паспрабуйце яшчэ раз."
 msgid "Please wait a moment and try again."
 msgstr "Калі ласка, пачакайце крыху і паспрабуйце зноў."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "flight start"
 msgid "Position"
@@ -3899,12 +3644,6 @@ msgstr "Падказка захавана"
 msgid "Properties"
 msgstr "Уласцівасці"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Public servers"
@@ -3971,9 +3710,6 @@ msgstr "Паўторна прывяжыце свае акаўнты на гэт�
 msgid "Re-register your passkeys on this server"
 msgstr "Зарэгіструйце ключы доступу на гэтым серверы зноў"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "aircraft state"
 msgid "Ready"
@@ -3983,9 +3719,6 @@ msgstr "Гатовы"
 msgid "Rearmed"
 msgstr "Пераўзброены"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Recent"
 msgstr "Нядаўнія"
@@ -4101,9 +3834,6 @@ msgstr "Выдаліць"
 msgid "Remove {name}"
 msgstr "Выдаліць {name}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Remove {r}"
 msgstr "Выдаліць {r}"
@@ -4153,9 +3883,6 @@ msgstr "Перайменаваць слупок"
 msgid "Rename this board column"
 msgstr "Перайменаваць гэты слупок дошкі"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Rendering by <0>three.js</0> (MIT licence)."
 msgstr "Рэндэрынг выконвае <0>three.js</0> (ліцэнзія MIT)."
@@ -4248,20 +3975,11 @@ msgstr "Адклікаць доступ"
 msgid "Revoke RSS access?"
 msgstr "Адклікаць доступ RSS?"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
 msgstr "Правае крыло"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wingtip"
 msgstr "Канец правага крыла"
@@ -4300,9 +4018,6 @@ msgstr "RSS-стужка"
 msgid "Run up engine"
 msgstr "Поўны газ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
 msgstr "Паласа {end}"
@@ -4329,9 +4044,6 @@ msgstr "Захаваць"
 msgid "say needles"
 msgstr "даложы стрэлкі"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
 msgstr "Узровень мора з <0>Earth Gravitational Model 2008</0> ад <1>National Geospatial-Intelligence Agency</1> (твор урада ЗША), як яго распаўсюджвае <2>GeographicLib</2>. Зменена: выбарка ў кожным цэлым градусе."
@@ -4443,9 +4155,6 @@ msgstr "Выбраць зброю"
 msgid "Selected: <0>{0}</0>"
 msgstr "Выбрана: <0>{0}</0>"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Send"
 msgstr "Адправіць"
@@ -4536,9 +4245,6 @@ msgstr "Задаць адпраўленне і прызначэнне"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/GameCanvas.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4752,9 +4458,6 @@ msgstr "Падпісацца"
 msgid "Sunday"
 msgstr "Нядзеля"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
@@ -4918,9 +4621,6 @@ msgstr "Гэта праграма абноўлена. Перазагрузіце
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."
 msgstr "Гэтай праграме не дазволена выкарыстоўваць ваш ключ доступу. Дазвольце гэта ў Наладах, у раздзеле Дазволы."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This browser does not support WebGL 2, so the game cannot run — try a different browser."
 msgstr "Гэты браўзер не падтрымлівае WebGL 2, таму гульня не можа працаваць — паспрабуйце іншы браўзер."
@@ -4929,9 +4629,6 @@ msgstr "Гэты браўзер не падтрымлівае WebGL 2, таму 
 msgid "This lobby is sending your game connection to a different host ({redirectHost}). Only continue if you trust this server."
 msgstr "Гэта лобі накіроўвае ваша гульнявое злучэнне на іншы хост ({redirectHost}). Працягвайце толькі калі давяраеце гэтаму серверу."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This machine may be too slow for smooth flight."
 msgstr "Гэтая машына можа быць занадта павольнай для плаўнага палёту."
@@ -4964,9 +4661,6 @@ msgstr "Хуткасць найменшага ўсталяванага разв�
 msgid "Time"
 msgstr "Час"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Time of day"
 msgstr "Час сутак"
@@ -5135,34 +4829,22 @@ msgstr "Невядома"
 msgid "Unlimited"
 msgstr "Без абмежаванняў"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Бясконцыя боепрыпасы"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Бясконцыя боепрыпасы (усе гульцы)"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Бясконцае паліва"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Бясконцае паліва (усе гульцы)"
@@ -5205,9 +4887,6 @@ msgstr "Скарыстайцеся ключом доступу"
 msgid "User"
 msgstr "Карыстальнік"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "USS Gerald R. Ford"
 msgstr "Авіяносец «Джэральд Р. Форд»"

@@ -103,25 +103,16 @@ msgstr "{0, plural, one {+# үүрлэсэн} other {+# үүрлэсэн}}"
 
 #. placeholder {0}: line.name
 #. placeholder {1}: line.label
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} created “{1}”"
 msgstr "{0} «{1}»-ийг үүсгэлээ"
 
 #. placeholder {0}: formatNumber(moment - LIMIT)
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} ft·lb over asymmetry limit"
 msgstr "Тэгш бус байдлын хязгаараас {0} ft·lb илүү"
 
 #. placeholder {0}: formatNumber(gross - MAXIMUM)
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} lb over maximum weight"
 msgstr "{0} lb хамгийн их жингээс хэтэрсэн"
@@ -427,9 +418,6 @@ msgstr "AI"
 msgid "Air-to-ground"
 msgstr "Агаараас газар"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Онгоцны загвар <0>“F/A-18C Hornet”</0>, зохиогч <1>CreadorDeMu</1> (Sketchfab), <2>CC BY 4.0</2>-ийн дагуу лицензтэй. Өөрчилсөн: чиглэл болон хэмжээг өөрчилж, ашиглагдаагүй текстурын өгөгдлийг устгаж, гадна дүүжин ачааг тусдаа файлд салгаж, нэг бүрхүүлийн мэшийг толин тусгал болгосон."
@@ -455,9 +443,6 @@ msgstr "Бүх горим"
 msgid "All servers"
 msgstr "Бүх сервер"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -560,9 +545,6 @@ msgstr "Тоормослох дэгээ"
 msgid "Ascending"
 msgstr "Өсөхөөр"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "asymmetry"
 msgstr "тэнцвэргүй байдал"
@@ -637,9 +619,6 @@ msgstr "5 секунд ухрах"
 msgid "Back to home"
 msgstr "Нүүр хуудас руу буцах"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Дайсны онгоц"
@@ -678,9 +657,6 @@ msgstr "Хамгийн сайн хөвөлт (хөдөлгүүр унтарса�
 msgid "Best sustained turn speed"
 msgstr "Хамгийн сайн тогтвортой эргэлтийн хурд"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Beyond visual range"
 msgstr "Харааны зайнаас цааш"
@@ -893,9 +869,6 @@ msgstr "Бүрхүүл цоожтой"
 msgid "Caption"
 msgstr "Тайлбар"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
 msgstr "Тохиолдол I (өдөр)"
@@ -904,9 +877,6 @@ msgstr "Тохиолдол I (өдөр)"
 msgid "Case I, BRC {brc}, altimeter {altimeter}"
 msgstr "Тохиолдол I, BRC {brc}, өндөр хэмжигч {altimeter}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Тохиолдол II (цаг агаар)"
@@ -915,9 +885,6 @@ msgstr "Тохиолдол II (цаг агаар)"
 msgid "Case II, BRC {brc}, altimeter {altimeter}"
 msgstr "Тохиолдол II, BRC {brc}, өндөр хэмжигч {altimeter}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Тохиолдол III (шөнө)"
@@ -926,9 +893,6 @@ msgstr "Тохиолдол III (шөнө)"
 msgid "Case III recovery, CV-1 approach"
 msgstr "Тохиолдол III буулт, CV-1 ойртолт"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
 msgstr "Катапульт {number}"
@@ -937,16 +901,10 @@ msgstr "Катапульт {number}"
 msgid "Category updated"
 msgstr "Ангилал шинэчилсэн"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Centreline"
 msgstr "Төв шугам"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
@@ -982,9 +940,6 @@ msgstr "Өөрчлөгдсөн давталт"
 msgid "Chase view"
 msgstr "Хөөх харагдац"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -996,9 +951,6 @@ msgstr "Бүгдтэй чатлах"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cheats"
@@ -1087,16 +1039,10 @@ msgstr "Самбар хаах / цуцлах"
 msgid "Close search"
 msgstr "Хайлтыг хаах"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Clouds"
 msgstr "Үүл"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Бүхээгийн дэлгэцийн фонт <0>“Hornet Display”</0>, зохиогч <1>Mørkvitnir</1>, © 2022, <2>MIT</2>-ийн дагуу лицензжүүлсэн."
@@ -1109,9 +1055,6 @@ msgstr "Бүхээгийн харагдац"
 msgid "Cockpit view options"
 msgstr "Бүхээгийн харагдацын тохиргоо"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
 msgstr "Бүрэн унтраасан"
@@ -1204,16 +1147,10 @@ msgstr "Харагдацын тохиргоог тохируулах"
 msgid "Confirm"
 msgstr "Баталгаажуулах"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect"
 msgstr "Холбогдох"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect to private server"
 msgstr "Хувийн сервертэй холбогдох"
@@ -1310,9 +1247,6 @@ msgstr "Профайлыг хадгалж чадсангүй"
 msgid "Could not save the recording"
 msgstr "Бичлэгийг хадгалж чадсангүй"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Зурвасыг илгээж чадсангүй"
@@ -1397,20 +1331,11 @@ msgstr "Үүсгэгдсэн"
 msgid "Created {field}"
 msgstr "{field} үүсгэсэн"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Credits"
 msgstr "Талархал"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -1449,9 +1374,6 @@ msgstr "Өгөгдлийн зөрчил"
 msgid "Date"
 msgstr "Огноо"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
@@ -1661,9 +1583,6 @@ msgstr "Салгагдсан"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Dismiss"
@@ -1693,9 +1612,6 @@ msgstr "Гар утасны хажуугийн самбарыг харуулна
 msgid "Does not match the required pattern"
 msgstr "Шаардлагатай хэв маягт тохирохгүй байна"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Dogfight, weapons disabled until the merge"
 msgstr "Ойрын агаарын тулаан, нэгдэл хүртэл зэвсэг идэвхгүй"
@@ -1833,16 +1749,10 @@ msgstr "Ослын хаялт (барих)"
 msgid "empty"
 msgstr "хоосон"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty dual pylon"
 msgstr "Хоосон давхар пилон"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Хоосон пилон"
@@ -1864,9 +1774,6 @@ msgstr "Эхлэхээс өмнө дуусна"
 msgid "Engaged"
 msgstr "Довтолж байна"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
 msgstr "Тулаан"
@@ -1932,17 +1839,11 @@ msgstr "Хүлээгдэж буй ойртолтын цаг {time}"
 msgid "Expected final bearing {bearing}, expected approach time {time}"
 msgstr "Хүлээгдэж буй эцсийн чиг {bearing}, хүлээгдэж буй ойртолтын цаг {time}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
 msgstr "Мэргэжилтэн"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
 msgstr "Дэлбэрэлтийн хөдөлгөөнт зураг <0>“Explosion02HD”</0>, <1>Unity Technologies</1>-ийн бүтээл (Unity Labs VFX зургийн дараалал), <2>CC0</2>-оор гаргасан. Өөрчилсөн: вебэд зориулж дахин шахсан."
@@ -2105,9 +2006,6 @@ msgid "FCS"
 msgstr "FCS"
 
 #: src/components/Feedback.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Feedback"
 msgstr "Санал хүсэлт"
@@ -2126,9 +2024,6 @@ msgstr "Файлууд"
 msgid "final bearing {bearing}"
 msgstr "эцсийн чиг {bearing}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Эцсийн шулуун, хөөрөлтийн зам {end}"
@@ -2158,9 +2053,6 @@ msgctxt "aspect"
 msgid "flank"
 msgstr "хажуу талаас"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flares"
 msgstr "Дулааны хавх"
@@ -2185,9 +2077,6 @@ msgstr "Нислэг"
 msgid "Flight core failed"
 msgstr "Нислэгийн цөм амжилтгүй"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
 msgstr "Нислэгийн бүртгэл"
@@ -2200,9 +2089,6 @@ msgstr "Нислэгүүд"
 msgid "Flown"
 msgstr "Ниссэн"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Нисэх"
@@ -2250,12 +2136,6 @@ msgid "Framerate counter"
 msgstr "Кадрын хурдны тоолуур"
 
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
@@ -2309,12 +2189,6 @@ msgstr "ТҮЛШ БАГА"
 msgid "Fuel probe"
 msgstr "Түлшний зонд"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
@@ -2325,12 +2199,6 @@ msgctxt "sort order"
 msgid "Function"
 msgstr "Үйлдэл"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2361,9 +2229,6 @@ msgstr "Буцах"
 msgid "Go to forum"
 msgstr "Чуулга руу очих"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "GPS"
@@ -2387,9 +2252,6 @@ msgctxt "colour"
 msgid "Green"
 msgstr "Ногоон"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "Нийт жин"
@@ -2411,9 +2273,6 @@ msgstr "Бүлэг: {0}"
 msgid "GUN"
 msgstr "БУУ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Зөвхөн их буу"
@@ -2423,16 +2282,10 @@ msgstr "Зөвхөн их буу"
 msgid "Guns only"
 msgstr "Зөвхөн их буу"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Техник хангамжийн график хурдасгуур унтраалттай байна — хөтчийн тохиргоо эсвэл график драйверуудыг шалгана уу."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
 msgstr "Манан NASA-гийн <0>MERRA-2</0> аэрозолийн дахин шинжилгээнээс, <1>Global Modeling and Assimilation Office</1> бэлтгэсэн (нийтийн эзэмшил): 2015-2024 оны сар бүрийн дундаж."
@@ -2478,17 +2331,11 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Өндөр"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "өндөр эсэргүүцэлтэй"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2563,9 +2410,6 @@ msgstr "Империал"
 msgid "Import"
 msgstr "Импортлох"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In air"
 msgstr "Агаарт"
@@ -2575,9 +2419,6 @@ msgctxt "landing segment"
 msgid "In close"
 msgstr "Хөлөгт ойрхон"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Эцсийн ойртолтын шугам дээр"
@@ -2624,17 +2465,11 @@ msgstr "Сонирхол {weight}"
 msgid "Interests"
 msgstr "Сонирхлууд"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Intermediate"
 msgstr "Дунд"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Internal fuel"
 msgstr "Дотоод түлш"
@@ -2643,9 +2478,6 @@ msgstr "Дотоод түлш"
 msgid "Invalid date"
 msgstr "Огноо хүчингүй"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
@@ -2655,9 +2487,6 @@ msgstr "Халдашгүй"
 msgid "INVULNERABLE"
 msgstr "ХАЛДАШГҮЙ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable (human players only)"
@@ -2692,12 +2521,6 @@ msgstr "Хаялт: буух төхөөрөмж"
 msgid "Join"
 msgstr "Нэгдэх"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Join server"
@@ -2716,12 +2539,6 @@ msgstr "Дуэль"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Тулаан — 1v1, түрүүлж унагасан нь ялна"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
@@ -2794,9 +2611,6 @@ msgstr "Буултын тоног"
 msgid "Large"
 msgstr "Том"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "laser"
@@ -2830,20 +2644,11 @@ msgstr "гарлаа"
 msgid "Left"
 msgstr "Гарсан"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
 msgstr "Зүүн далавч"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wingtip"
 msgstr "Зүүн далавчны үзүүр"
@@ -3012,9 +2817,6 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Нам"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3037,9 +2839,6 @@ msgstr "Радарын антенныг буулгах"
 msgid "LWD"
 msgstr "ЗДД"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Magnetic field from the <0>World Magnetic Model 2025</0> of <1>NOAA NCEI</1> and the <2>British Geological Survey</2> (public domain)."
 msgstr "Соронзон орон нь <1>NOAA NCEI</1> болон <2>British Geological Survey</2>-ийн <0>World Magnetic Model 2025</0>-аас (нийтийн эзэмшил)."
@@ -3090,9 +2889,6 @@ msgstr "Тоглолт"
 msgid "Match type"
 msgstr "Тоглолтын төрөл"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Тоглолт"
@@ -3129,9 +2925,6 @@ msgid "Merge — fight on at the pass"
 msgstr "Нэгдэл — зөрөх үед тулаан эхэлнэ"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
 msgstr "Мессеж"
@@ -3156,9 +2949,6 @@ msgstr "Метрик"
 msgid "Microphone permission denied"
 msgstr "Микрофоны зөвшөөрөл татгалзагдсан"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3169,16 +2959,10 @@ msgstr "Дунд давхарга үүл"
 msgid "Midair collision"
 msgstr "Агаарт мөргөлдсөн"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
 msgstr "Мидвэй шүрэн арлын газрын зураг — зурагт өөрчилсөн <0>Copernicus Sentinel-2</0> өгөгдөл багтсан (2026); нисэх онгоцны буудлын геометр (хөөрч буух зурвас, гулгах зам, зогсоолын талбай) © <1>OpenStreetMap</1> хувь нэмэр оруулагчид, <2>ODbL</2>-ийн дагуу лицензлэгдсэн; эрэг орчмын болон шүрэн хадны өгөгдөл <3>NOAA NCCOS</3>-оос (нийтийн эзэмшил)."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
 msgstr "Мидвэй арал"
@@ -3191,9 +2975,6 @@ msgstr "Хамгийн бага урт"
 msgid "Missile"
 msgstr "Пуужин"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Пуужингийн загвар <0>“AIM-120C AMRAAM”</0>, зохиогч <1>Pippa</1> (Sketchfab), <2>CC BY 4.0</2>-ийн дагуу лицензжүүлсэн. Өөрчилсөн: масштаб, чиглэлийг өөрчилж, суурилуулахад голлуулсан."
@@ -3227,9 +3008,6 @@ msgstr "Даваа"
 msgid "Month"
 msgstr "Сар"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "Сар <1>NASA Scientific Visualization Studio</1>-ийн <0>CGI Moon Kit</0>-ээс, <2>Lunar Reconnaissance Orbiter</2>-ийн камерын мозайкаас бүтээсэн (нийтийн эзэмшил); байрлал <3>JPL Horizons</3>-оос. Өөрчилсөн: тоглоомын өдөр ба шөнийн цагт Мидвэйгээс харагдах ойрын талаар дүрсэлсэн."
@@ -3240,9 +3018,6 @@ msgid "More actions"
 msgstr "Илүү үйлдлүүд"
 
 #: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Бусад сонголтууд"
@@ -3337,9 +3112,6 @@ msgstr "Дараа сар"
 msgid "Next year"
 msgstr "Дараа жил"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3458,9 +3230,6 @@ msgstr "Үзэлт алга"
 msgid "No weapon in flight"
 msgstr "Нисэж буй зэвсэг алга"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3484,12 +3253,6 @@ msgstr "Ертөнцийн сервер алга."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -3540,9 +3303,6 @@ msgstr "Тохируулаагүй"
 msgid "Nothing found"
 msgstr "Юу ч олдсонгүй"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Nothing yet — say hello."
 msgstr "Одоогоор юу ч алга — мэндчилээрэй."
@@ -3552,9 +3312,6 @@ msgstr "Одоогоор юу ч алга — мэндчилээрэй."
 msgid "Notifications: {0}"
 msgstr "Мэдэгдэл: {0}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Novice"
@@ -3693,12 +3450,6 @@ msgstr "ЗОГСООЛЫН ТОРМОЗ"
 msgid "PARK BRK"
 msgstr "ЗОГСООЛЫН ТОРМОЗ ИДЭВХТЭЙ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Parking"
@@ -3747,9 +3498,6 @@ msgstr "Түр зогссон"
 msgid "People"
 msgstr "Хүмүүс"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3819,9 +3567,6 @@ msgstr "Дахин оролдоно уу."
 msgid "Please wait a moment and try again."
 msgstr "Түр хүлээгээд дахин оролдоно уу."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "flight start"
 msgid "Position"
@@ -3899,12 +3644,6 @@ msgstr "Промпт хадгалагдсан"
 msgid "Properties"
 msgstr "Шинж чанарууд"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Public servers"
@@ -3971,9 +3710,6 @@ msgstr "Энэ серверт бүртгэлүүдээ дахин холбоно
 msgid "Re-register your passkeys on this server"
 msgstr "Энэ серверт нэвтрэх түлхүүрээ дахин бүртгүүлнэ үү"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "aircraft state"
 msgid "Ready"
@@ -3983,9 +3719,6 @@ msgstr "Бэлэн"
 msgid "Rearmed"
 msgstr "Дахин зэвсэглэв"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Recent"
 msgstr "Сүүлийн"
@@ -4101,9 +3834,6 @@ msgstr "Хасах"
 msgid "Remove {name}"
 msgstr "{name} хасах"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Remove {r}"
 msgstr "{r} хасах"
@@ -4153,9 +3883,6 @@ msgstr "Багана нэр өөрчлөх"
 msgid "Rename this board column"
 msgstr "Энэ самбарын баганын нэр өөрчлөх"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Rendering by <0>three.js</0> (MIT licence)."
 msgstr "Рендэрийг <0>three.js</0> гүйцэтгэнэ (MIT лиценз)."
@@ -4248,20 +3975,11 @@ msgstr "Хандалтыг хүчингүй болгох"
 msgid "Revoke RSS access?"
 msgstr "RSS хандалтыг хүчингүй болгох уу?"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
 msgstr "Баруун далавч"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wingtip"
 msgstr "Баруун далавчны үзүүр"
@@ -4300,9 +4018,6 @@ msgstr "RSS фид"
 msgid "Run up engine"
 msgstr "Бүрэн хүч"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
 msgstr "Хөөрөлтийн зам {end}"
@@ -4329,9 +4044,6 @@ msgstr "Хадгалах"
 msgid "say needles"
 msgstr "зүүнүүдийг мэдэгд"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
 msgstr "Далайн түвшин нь <1>National Geospatial-Intelligence Agency</1>-ийн <0>Earth Gravitational Model 2008</0>-аас (АНУ-ын засгийн газрын бүтээл), <2>GeographicLib</2>-ийн түгээсэн хэлбэрээр. Өөрчилсөн: бүхэл градус бүрт түүвэрласан."
@@ -4443,9 +4155,6 @@ msgstr "Зэвсэг сонгох"
 msgid "Selected: <0>{0}</0>"
 msgstr "Сонгогдсон: <0>{0}</0>"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Send"
 msgstr "Илгээх"
@@ -4536,9 +4245,6 @@ msgstr "Эхлэл, очих газрыг тогтоох"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/GameCanvas.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4752,9 +4458,6 @@ msgstr "Захиалах"
 msgid "Sunday"
 msgstr "Ням гараг"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
@@ -4918,9 +4621,6 @@ msgstr "Энэ апп шинэчлэгдсэн. Шинэ хувилбарыг а
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."
 msgstr "Энэ аппад таны нэвтрэх түлхүүрийг ашиглахыг зөвшөөрөөгүй. Тохиргооны Зөвшөөрөл хэсэгт зөвшөөрнө үү."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This browser does not support WebGL 2, so the game cannot run — try a different browser."
 msgstr "Энэ хөтөч WebGL 2-ыг дэмждэггүй тул тоглоом ажиллах боломжгүй — өөр хөтөч туршиж үзнэ үү."
@@ -4929,9 +4629,6 @@ msgstr "Энэ хөтөч WebGL 2-ыг дэмждэггүй тул тоглоо�
 msgid "This lobby is sending your game connection to a different host ({redirectHost}). Only continue if you trust this server."
 msgstr "Энэ лобби таны тоглоомын холболтыг өөр сервер рүү ({redirectHost}) чиглүүлж байна. Энэ серверт итгэж байвал л үргэлжлүүлээрэй."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This machine may be too slow for smooth flight."
 msgstr "Энэ машин жигд нислэгт хэт удаан байж магадгүй."
@@ -4964,9 +4661,6 @@ msgstr "Хамгийн нарийн тогтвортой эргэлтийн ху
 msgid "Time"
 msgstr "Хугацаа"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Time of day"
 msgstr "Өдрийн цаг"
@@ -5135,34 +4829,22 @@ msgstr "Үл мэдэгдэх"
 msgid "Unlimited"
 msgstr "Хязгааргүй"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Хязгааргүй сум"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Хязгааргүй сум (бүх тоглогчид)"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Хязгааргүй шатахуун"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Хязгааргүй шатахуун (бүх тоглогчид)"
@@ -5205,9 +4887,6 @@ msgstr "Нэвтрэх түлхүүрээ ашиглах"
 msgid "User"
 msgstr "Хэрэглэгч"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "USS Gerald R. Ford"
 msgstr "«Жеральд Р. Форд» онгоц тээгч"
