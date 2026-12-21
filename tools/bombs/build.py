@@ -78,11 +78,13 @@ def plain(entry):
 
 def kind(table, name):
 	# A kind's entry: its own keys over its base's, each replacing the base's
-	# whole (a store built on another's case: the BLU-111 on its retarding tail)
+	# whole (a store built on another's case: the BLU-111 on its retarding
+	# tail), and a key it sets to null leaving the base's out (a laser kit's
+	# seeker in place of the DSU-33)
 	entry = table[name]
 	if "base" not in entry:
 		return entry
-	return {k: v for k, v in {**kind(table, entry["base"]), **entry}.items() if k != "base"}
+	return {k: v for k, v in {**kind(table, entry["base"]), **entry}.items() if k != "base" and v is not None}
 
 
 def linear(srgb):
@@ -897,6 +899,112 @@ def guided():
 	return pieces
 
 
+def seeker():
+	# The Paveway II's guidance group on the nose (layout.seeker): the
+	# seeker's glass dome and the head behind it, the ring round the head on
+	# its four struts, the neck and the cone down to the group's body, the
+	# body with a shallow groove at each joint of its sections and at its aft
+	# end, and the forward fairing on from it over the case's nose, seated on
+	# the case in a short taper; the four canards across the group's end and
+	# the fairing, and the ring of each one's boss on the body
+	spec = LAYOUT["seeker"]
+	tip, dome, ring, struts = spec["tip"], spec["dome"], spec["ring"], spec["struts"]
+	back = tip + dome["length"]
+	cap = [(back - dome["length"] * math.cos(math.radians(a)), dome["radius"] * math.sin(math.radians(a))) for a in range(0, 91, 10)]
+	# the dome and the head share the ring between them; the neck runs on into the cone
+	head = [(back, dome["radius"])] + [tuple(k) for k in spec["head"]] + [(spec["cone"][0][0] + 0.1, spec["head"][-1][1])]
+	pieces = [revolved(cap, back=False) + ("dome",), revolved(head, front=False) + ("kit",)]
+	loop = [(ring["front"], ring["inner"]), (ring["front"], ring["outer"]), (ring["back"], ring["outer"]), (ring["back"], ring["inner"]), (ring["front"], ring["inner"])]
+	pieces.append(revolved(loop, front=False, back=False) + ("kit",))
+	half = struts["thickness"] / 2
+	for roll in struts["rolls"]:
+		pieces.append(box([at(s, c, r, roll) for s in (struts["front"], struts["back"]) for c, r in ((-half, struts["low"]), (half, struts["low"]), (half, struts["high"]), (-half, struts["high"]))]) + ("kit",))
+	wide = spec["radius"]
+	cone = monotone(spec["cone"])
+	rings = [(s, cone(s)) for s in stations(spec["cone"], step=0.4)]
+	for s in sorted(spec["seams"] + [spec["end"]]):
+		rings += [(s - 0.05, wide), (s, wide - 0.04), (s + 0.05, wide)]
+	fairing = spec["fairing"]
+	rings += [(fairing["seat"], wide), (fairing["back"], RADIUS_AT(fairing["back"]) + 0.02)]
+	pieces.append(revolved(rings) + ("kit",))
+	canards = spec["canards"]
+	boss = canards["boss"]
+	decals = spec["decals"]
+	sign = decals["canards"]
+	for roll in canards["rolls"]:
+		pieces.append(bevelled(canards["outline"], roll, canards["thickness"], canards["bevel"], canards["edge"]) + ("kit",))
+		pieces.append(peg(point(boss["station"], wide - 0.05, roll), outward(roll), boss["radius"], boss["height"] + 0.05, 20) + ("metal",))
+		# its red decal on the face toward decreasing roll, standing a little proud of it
+		face = sign["side"] * (canards["thickness"] / 2 - 0.005)
+		outline = [at(s, face, r, roll) for s, r in ((sign["front"], sign["low"]), (sign["back"], sign["low"]), (sign["back"], sign["high"]), (sign["front"], sign["high"]))]
+		pieces.append(plate(outline, None, turning(roll) * sign["side"], 0.02) + ("decal",))
+	fairing = decals["fairing"]
+	pieces.append(shell(fairing["front"], fairing["back"], -0.01, 0.025, [], 0.5, 2.0, lambda s: wide, tuple(fairing["rolls"])) + ("decal",))
+	return pieces
+
+
+def leaf(outline, near, far, roll):
+	# A closed prism like slab()'s, between `near` and `far` inches across the
+	# plane through the axis at `roll` rather than centred on it
+	n = len(outline)
+	vertices = [at(s, c, r, roll) for c in (near, far) for s, r in outline]
+	faces = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+	return vertices, faces
+
+
+def wings():
+	# The MXU-650 wing group (layout.fin): on the fin node its tube from the
+	# collar over the case's end to its open aft end; each arm a core, a head
+	# ahead of its slot and the two leaves either side of the slot, its
+	# foremost edge swept forward out to its tip; the pivot's boss on each
+	# leaf, and the latch release on the tube. Each wing is its own node,
+	# folded in its arm's slot, its forward end round about its pivot, turning
+	# about the pivot on the "open" drive until the wings' tips stand the
+	# cited span apart
+	spec = LAYOUT["fin"]
+	tube, bore, arms, slot, wing, latch = (spec[k] for k in ("tube", "bore", "arms", "slot", "wing", "latch"))
+	radius = monotone(tube)
+	rings = [(s, radius(s)) for s in stations(tube, step=0.5)]
+	end = rings[-1][0]
+	rings += [(end, bore["radius"]), (end - bore["depth"], bore["radius"]), (end - bore["depth"], 0.0)]
+	fixed = [revolved(rings) + ("fin",)]
+	(s0, r0), (s1, r1) = arms["front"]
+	foremost = lambda r: s0 + (r - r0) / (r1 - r0) * (s1 - s0)
+	inner, reach, back, thick, gap = slot["inner"], arms["reach"], arms["back"], arms["thickness"] / 2, slot["width"] / 2
+	pivot = wing["pivot"]
+	for roll in arms["rolls"]:
+		fixed.append(slab([(foremost(arms["root"]), arms["root"]), (foremost(inner), inner), (back, inner), (back, arms["root"])], arms["thickness"], roll) + ("fin",))
+		fixed.append(slab([(foremost(inner), inner), (foremost(reach), reach), (slot["front"], reach), (slot["front"], inner)], arms["thickness"], roll) + ("fin",))
+		for side in (-1, 1):
+			fixed.append(leaf([(slot["front"], inner), (slot["front"], reach), (back, reach), (back, inner)], side * gap, side * thick, roll) + ("fin",))
+			fixed.append(peg(at(pivot["station"], side * (thick - 0.02), pivot["radius"], roll), turning(roll) * side, pivot["boss"], pivot["height"] + 0.02, 20) + ("metal",))
+	w = latch["width"] / 2
+	fixed.append(box([at(s, c, r, latch["roll"]) for s in (latch["front"], latch["back"]) for c, r in ((-w, latch["low"]), (w, latch["low"]), (w, latch["high"]), (-w, latch["high"]))]) + ("fin",))
+	node("fin", fixed)
+	# each wing's outline in its arm's plane: round its pivot forward, square
+	# aft but for its outer corner
+	middle, around = pivot["radius"], (wing["outer"] - wing["inner"]) / 2
+	outline = [(pivot["station"] + around * math.cos(math.pi / 2 + math.pi * k / 12), middle + around * math.sin(math.pi / 2 + math.pi * k / 12)) for k in range(13)]
+	outline += [(wing["back"], wing["inner"]), (wing["back"], wing["outer"] - wing["corner"]), (wing["back"] - wing["corner"], wing["outer"])]
+	half = value(SPEC["unfolded"]) / 2
+	for i, roll in enumerate(arms["rolls"], 1):
+		hinge = at(pivot["station"], 0, middle, roll)
+		axis = turning(roll)
+		corners = [at(s, 0, r, roll) - hinge for s, r in outline]
+
+		def reach_at(angle):
+			# the wing's farthest corner off the bomb's axis turned `angle` open
+			turn = mathutils.Matrix.Rotation(angle, 3, axis)
+			return max(math.hypot(v.y, v.z) for v in (hinge + turn @ c for c in corners)) / INCH
+		sign = 1 if reach_at(0.1) > reach_at(-0.1) else -1
+		low, high = 0.0, math.pi / 2
+		for _ in range(60):
+			mid = (low + high) / 2
+			low, high = (mid, high) if reach_at(sign * mid) < half else (low, mid)
+		node(f"wing_{i}", [slab(outline, wing["thickness"], roll) + ("fin",)], origin=hinge)
+		JOINTS[f"wing_{i}"] = {"motion": "rotate", "axis": exported(axis * sign), "drive": "open", "keys": [[0, 0], [1, round((low + high) / 2, 5)]]}
+
+
 def shell(front, back, lift, thickness, windows, step=0.2, turn=2.0, skin=None, rolls=None):
 	# A sheet laid `lift` inches off a skin (the case's, or `skin`, a radius by
 	# station) from `front` to `back`, `thickness` thick, with windows cut
@@ -1022,6 +1130,8 @@ def skins():
 	# on the profile
 	if "tail" in LAYOUT["fin"]:
 		return {"body": RADIUS_AT, "fin": monotone(LAYOUT["fin"]["tail"]["profile"])}
+	if "arms" in LAYOUT["fin"]:
+		return {"body": RADIUS_AT, "fin": monotone(LAYOUT["fin"]["tube"])}
 	if "cone" not in LAYOUT["fin"]:
 		return {"body": RADIUS_AT}   # the retarding tail is flat plate, projected as it lies
 	cone = monotone(LAYOUT["fin"]["cone"])
@@ -1149,15 +1259,17 @@ def atlas(folder=None, keep=None):
 		{o.name: o.pass_index for o in parts})
 	key.code(bakes, baked, unwrap, skins, monotone)
 	def made_open():
-		# the retarding tail baked open: what only an open tail shows (the
-		# blades' insides, the struts, the tube and absorber) is lit as seen,
-		# and what a shut one shows faces out either way
+		# a tail that opens baked open: what only an open tail shows (a
+		# retarding tail's blades' insides, its struts, tube and absorber; a
+		# wing group's wings' faces and their empty slots) is lit as seen, and
+		# what a shut one shows faces out either way
 		restore = posed(1.0)
 		try:
 			return bakes(parts, size)
 		finally:
 			restore()
-	made = cache.fetch(folder, BOMB, key, parts, made_open if "collar" in JOINTS else lambda: bakes(parts, size))
+	opening = any(j["drive"] == "open" for j in JOINTS.values())
+	made = cache.fetch(folder, BOMB, key, parts, made_open if opening else lambda: bakes(parts, size))
 	shade = made["shade"].astype(np.float64)
 	normal = made["normal"].astype(np.float64) * 2 - 1
 	albedo = made["albedo"].astype(np.float64)
@@ -1240,7 +1352,7 @@ def main():
 	out = [a for a in ARGS[1:] if not a.startswith("--")]
 	bpy.ops.wm.read_factory_settings(use_empty=True)
 	RADIUS_AT = monotone(LAYOUT["profile"])
-	pieces = [case() + ("paint",)] + sensor()
+	pieces = [case() + ("paint",)] + (seeker() if "seeker" in LAYOUT else sensor())
 	for station in LUGS:
 		pieces += [p + ("metal",) for p in lug(station)]
 	pieces += switch()
@@ -1251,6 +1363,8 @@ def main():
 		node("fin", fin())
 	elif "tail" in LAYOUT["fin"]:
 		node("fin", guided())
+	elif "arms" in LAYOUT["fin"]:
+		wings()
 	else:
 		retarding()
 	node("hung", hung())
@@ -1266,9 +1380,11 @@ def main():
 		tail = LAYOUT["fin"]["cone"][-1][0]
 	elif "tail" in LAYOUT["fin"]:
 		tail = LAYOUT["fin"]["tail"]["cap"]["back"]
+	elif "arms" in LAYOUT["fin"]:
+		tail = LAYOUT["fin"]["wing"]["back"]
 	else:
 		tail = LAYOUT["fin"]["hub"]["nipple"]["back"]
-	ends = [-LAYOUT["sensor"]["dome"][1], tail]
+	ends = [LAYOUT["seeker"]["tip"] if "seeker" in LAYOUT else -LAYOUT["sensor"]["dome"][1], tail]
 	middle = (LUGS[0] + LUGS[1]) / 2
 	points = {
 		"length": round((ends[1] - ends[0]) * INCH, 5),

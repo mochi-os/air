@@ -220,8 +220,8 @@ const MOTION = {
 }
 
 // The built store whose parts the Motion button moves when it is shown: a
-// bomb with a retarding tail, opened and shut on its drive as the engine
-// opens a released one (hang.ts pose)
+// bomb with a retarding tail or folding wings, opened and shut on its drive
+// as the engine opens a released one (hang.ts pose)
 function opening(name: string) {
   const model = available() && name.endsWith('-new.glb') ? built[name.slice(0, -'-new.glb'.length) as Kind] : undefined
   return model && Object.values(model.points.joints ?? {}).some((j) => j.drive === 'open') ? model : undefined
