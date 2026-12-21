@@ -139,6 +139,10 @@ msgstr "{0} روی {1} بود که اکنون بدون تخصیص هستند."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} روی {1} بود که اکنون بدون تخصیص است."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# محور} other {# محور}}"
@@ -256,10 +260,6 @@ msgstr "1% پایین"
 msgid "12 hours"
 msgstr "۱۲ ساعت"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "کابل 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ مایل، توپ را اعلام کن"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "تقرب روی کانال {button}، ارتفاع‌سنج {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "توان تقرب (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "تقرب، در سرعت مطلوب (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "عرضی"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "بهترین صعود (Vy، 100% رانش)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "بهترین صعود (Vy، پس‌سوز)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "بهترین سُرش (موتورها خاموش)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "بهترین سرعت گردش پایدار"
 
@@ -1213,7 +1209,7 @@ msgstr "در کلیپ‌بورد کپی شد"
 msgid "Copy"
 msgstr "کپی"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "سرعت گوشه (بهترین گردش آنی)"
 
@@ -1864,7 +1860,7 @@ msgstr "آدرس خارجی"
 msgid "Extra large"
 msgstr "خیلی بزرگ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "مرجع F/A-18C"
 
@@ -3064,6 +3060,10 @@ msgstr "پایین"
 msgid "Network error"
 msgstr "خطای شبکه"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "هرگز تجاوز نکنید (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "جدید"
@@ -3749,7 +3749,7 @@ msgstr "در حال تغییر مسیر به ورود."
 msgid "Reduce interest"
 msgstr "کاهش علاقه"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "مرجع"
 
@@ -4015,10 +4015,6 @@ msgstr "ذخیره"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "عقربه‌ها را اعلام کن"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "سطح دریا"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "یک گروه BRAA {bearing}/{range}، {altitude} هزار، {aspect}"
 msgid "Single line of text only"
 msgstr "فقط یک خط متن"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "بهترین صعود تک‌موتوره (Vyse، پس‌سوز)"
 
@@ -4358,9 +4354,9 @@ msgstr "ترمز هوایی"
 msgid "Speed up time"
 msgstr "سریع‌تر کردن زمان"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "سرعت‌ها بر حسب KCAS، به‌صورت بازه‌ای از سبک (حداقل سوخت، بدون بار بیرونی) تا سنگین (حداکثر وزن ناخالص). داده‌ها به‌صورت تجربی درون بازی به‌دست آمده‌اند. هرگونه تفاوت با هواپیمای واقعی، بازتاب خطاهای مدل پروازی شبیه‌ساز است."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "سرعت‌ها بر حسب KCAS. داده‌ها به‌صورت تجربی درون بازی به‌دست آمده‌اند. هرگونه تفاوت با هواپیمای واقعی، بازتاب خطاهای مدل پروازی شبیه‌ساز است."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "تقسیم"
 msgid "Spread wings"
 msgstr "بال‌ها را باز کن"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "واماندگی، تمیز (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "واماندگی، پیکربندی فرود (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "شروع"
 msgid "Start the discussion by adding the first comment."
 msgstr "با افزودن اولین نظر، گفت‌وگو را آغاز کنید."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "پرشیب‌ترین صعود (Vx، 100% رانش)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "پرشیب‌ترین صعود (Vx، پس‌سوز)"
 
@@ -4625,7 +4621,7 @@ msgstr "افزایش گاز"
 msgid "Thursday"
 msgstr "پنجشنبه"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "تنگ‌ترین سرعت گردش پایدار"
 
@@ -4880,7 +4876,7 @@ msgstr "تأیید"
 msgid "Verify email address"
 msgstr "تأیید نشانی ایمیل"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "عمودی"
 

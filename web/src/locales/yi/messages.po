@@ -139,6 +139,10 @@ msgstr "{0} איז געווען אויף {1}, וואָס זענען יצט ני�
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} איז געווען אויף {1}, וואָס איז יצט ניט געבונדן."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# אַקס} other {# אַקסן}}"
@@ -256,10 +260,6 @@ msgstr "1% נידעריק"
 msgid "12 hours"
 msgstr "12 שעה"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "דראָט 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ מייל, מעלד די באַלל"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "צוגאַנג קנעפּל {button}, הייכמעסער {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "דערנעענטערונג־כּוח (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "אָנפֿלי, ריכטיקע גיכקײט (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "פֿון דער זייט"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "בעסטע שטײַגונג (Vy, 100% שטופּקראַפֿט)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "בעסטע שטײַגונג (Vy, נאָכברענער)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "בעסטער גליטש (מאָטאָרן אויס)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "בעסטע אָנגעהאַלטענע דריי־גיכקײט"
 
@@ -1213,7 +1209,7 @@ msgstr "קאָפּירט צו קליפּברעט"
 msgid "Copy"
 msgstr "קאָפּירן"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "װינקל־גיכקײט (בעסטער מאָמענטאַנער דריי)"
 
@@ -1864,7 +1860,7 @@ msgstr "אינדרויסנדיקער URL"
 msgid "Extra large"
 msgstr "עקסטרא גרויס"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C רעפֿערענץ"
 
@@ -3064,6 +3060,10 @@ msgstr "אַראָפּ"
 msgid "Network error"
 msgstr "נעץ פֿעלער"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "קיינמאָל ניט איבערשרייטן (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "נײַ"
@@ -3749,7 +3749,7 @@ msgstr "רעדירעקטירן צו לאָגן."
 msgid "Reduce interest"
 msgstr "פֿאַרמינער אינטערעס"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "רעפֿערענץ"
 
@@ -4015,10 +4015,6 @@ msgstr "היט אויף"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "מעלד די נאָדלען"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "ים־שפּיגל"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "איין גרופּע BRAA {bearing}/{range}, {altitude} טויזנט, {
 msgid "Single line of text only"
 msgstr "בלויז איין שורה טעקסט"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "בעסטע שטײַגונג מיט אײן מאָטאָר (Vyse, נאָכברענער)"
 
@@ -4358,9 +4354,9 @@ msgstr "לופֿטברעמז"
 msgid "Speed up time"
 msgstr "פֿאַרגיכערן די צײַט"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "גיכקײטן אין KCAS, װי אַ באַרייך פֿון גרינג (מינימאַלער ברענשטאָף, אָן לאַסט) ביז שװער (מאַקסימאַלער ברוטאָ־װאָג). די דאַטן זײַנען עקספּערימענטעל אַרויסגעפֿונען געװאָרן אינעם שפּיל. אַלע אונטערשיידן פֿונעם עכטן עראָפּלאַן שפּיגלען אָפּ די טעותן אינעם סימולאַטאָרס פֿלי־מאָדעל."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "גיכקײטן אין KCAS. די דאַטן זײַנען עקספּערימענטעל אַרויסגעפֿונען געװאָרן אינעם שפּיל. אַלע אונטערשיידן פֿונעם עכטן עראָפּלאַן שפּיגלען אָפּ די טעותן אינעם סימולאַטאָרס פֿלי־מאָדעל."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "טייל"
 msgid "Spread wings"
 msgstr "שפּרייט די פֿליגלען"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "הייב־פֿאַרלוסט, ריין (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "הייב־פֿאַרלוסט, לאַנדונג־סטעלונג (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "אָנהייבן"
 msgid "Start the discussion by adding the first comment."
 msgstr "הייב אָן די דיסקוסיע מיטן צולייגן דעם ערשטן קאָמענטאַר."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "שטײַלסטע שטײַגונג (Vx, 100% שטופּקראַפֿט)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "שטײַלסטע שטײַגונג (Vx, נאָכברענער)"
 
@@ -4625,7 +4621,7 @@ msgstr "גאַז אַרויף"
 msgid "Thursday"
 msgstr "דאָנערשטיק"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "ענגסטע אָנגעהאַלטענע דריי־גיכקײט"
 
@@ -4880,7 +4876,7 @@ msgstr "פֿאַריפֿיצירן"
 msgid "Verify email address"
 msgstr "פֿאַריפֿיצירן אי־מייל אַדרעס"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "סענקרעכט"
 

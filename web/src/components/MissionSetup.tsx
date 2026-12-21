@@ -62,7 +62,6 @@ import {
   ChevronRight,
   CircleDot,
   CloudRain,
-  Compass,
   Crosshair,
   History,
   Info,
@@ -687,73 +686,6 @@ function Armament({
   )
 }
 
-const REFERENCE_ROWS: {
-  id: string
-  label: ReactNode
-  cells: [string, string, string]
-}[] = [
-  {
-    id: 'vx-mil',
-    label: <Trans>Steepest climb (Vx, 100% thrust)</Trans>,
-    cells: ['186-318', '270-337', '284-343'],
-  },
-  {
-    id: 'vx-ab',
-    label: <Trans>Steepest climb (Vx, afterburner)</Trans>,
-    cells: ['Vertical', '229-219', '192-259'],
-  },
-  {
-    id: 'vy-mil',
-    label: <Trans>Best climb (Vy, 100% thrust)</Trans>,
-    cells: ['562-576', '445-387', '342-348'],
-  },
-  {
-    id: 'vy-ab',
-    label: <Trans>Best climb (Vy, afterburner)</Trans>,
-    cells: ['600-530', '463-475', '354-273'],
-  },
-  {
-    id: 'vyse',
-    label: <Trans>Single-engine best climb (Vyse, afterburner)</Trans>,
-    cells: ['359-433', '366-232', '178-199'],
-  },
-  {
-    id: 'glide',
-    label: <Trans>Best glide (engines out)</Trans>,
-    cells: ['223-263', '225-266', '229-274'],
-  },
-  {
-    id: 'corner',
-    label: <Trans>Corner speed (best instant turn)</Trans>,
-    cells: ['339-386', '337-392', '336-340'],
-  },
-  {
-    id: 'sustained',
-    label: <Trans>Best sustained turn speed</Trans>,
-    cells: ['373-470', '408-437', '326-328'],
-  },
-  {
-    id: 'tightest',
-    label: <Trans>Tightest sustained turn speed</Trans>,
-    cells: ['167-196', '173-197', '186-201'],
-  },
-  {
-    id: 'vs1',
-    label: <Trans>Stall, clean (Vs1)</Trans>,
-    cells: ['159-186', '159-187', '161-191'],
-  },
-  {
-    id: 'vs0',
-    label: <Trans>Stall, landing config (Vs0)</Trans>,
-    cells: ['110-126', '108-126', '—'],
-  },
-  {
-    id: 'vapp',
-    label: <Trans>Approach, on-speed (Vapp)</Trans>,
-    cells: ['126-148', '126-147', '—'],
-  },
-]
-
 // Armed is the loadout editor for one start (#293): each start remembers the
 // loadout it was last armed with, so the editor first puts that start's in hand
 // (arm), keeping the one it held for the start it was armed for. The free
@@ -792,80 +724,6 @@ function Armed({
       onChaff={(chaff) => onChange({ ...config, chaff })}
       onPreset={(stores, fuel, chaff) => onChange({ ...config, stores, fuel, chaff })}
     />
-  )
-}
-
-function ReferenceDialog() {
-  return (
-    <ResponsiveDialog>
-      <ResponsiveDialogTrigger asChild>
-        <Button
-          type='button'
-          variant='ghost'
-          size='sm'
-          className='text-muted-foreground hover:text-foreground h-7 gap-1.5 px-2 text-xs'
-        >
-          <Compass className='size-3.5' />
-          <Trans>Reference</Trans>
-        </Button>
-      </ResponsiveDialogTrigger>
-      <ResponsiveDialogContent
-        className='sm:max-w-2xl'
-        aria-describedby={undefined}
-      >
-        <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>
-            <Trans>F/A-18C reference</Trans>
-          </ResponsiveDialogTitle>
-        </ResponsiveDialogHeader>
-        <div className='overflow-x-auto'>
-          <table className='w-full text-sm'>
-            <thead>
-              <tr className='text-muted-foreground border-border border-b text-left'>
-                <th className='py-1.5 pr-3 font-medium'></th>
-                <th className='px-3 py-1.5 text-right font-medium'>
-                  <Trans>Sea level</Trans>
-                </th>
-                <th className='px-3 py-1.5 text-right font-medium'>
-                  <Trans>15,000 AMSL</Trans>
-                </th>
-                <th className='px-3 py-1.5 text-right font-medium'>
-                  <Trans>30,000 AMSL</Trans>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {REFERENCE_ROWS.map((row) => (
-                <tr
-                  key={row.id}
-                  className='border-border/40 border-b border-dashed last:border-0'
-                >
-                  <td className='py-1.5 pr-3 whitespace-nowrap'>{row.label}</td>
-                  {row.cells.map((cell, i) => (
-                    <td
-                      key={i}
-                      className='text-muted-foreground px-3 py-1.5 text-right whitespace-nowrap tabular-nums'
-                    >
-                      {cell === 'Vertical' ? <Trans>Vertical</Trans> : cell}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className='text-muted-foreground space-y-1 text-xs leading-relaxed'>
-          <p>
-            <Trans>
-              Speeds in KCAS, as a range from light (minimum fuel, no stores) to
-              heavy (maximum gross). Data derived experimentally in-game. Any
-              differences from the real aircraft reflect simulator flight model
-              errors.
-            </Trans>
-          </p>
-        </div>
-      </ResponsiveDialogContent>
-    </ResponsiveDialog>
   )
 }
 
@@ -2020,8 +1878,6 @@ export function MissionSetup({
           </div>
 
           <div className='text-muted-foreground border-border flex items-center justify-center gap-2 border-t pt-4 text-xs'>
-            <ReferenceDialog />
-            <span>•</span>
             <CreditsDialog />
           </div>
         </div>

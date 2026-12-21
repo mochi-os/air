@@ -139,6 +139,10 @@ msgstr "{0} låg på {1}, som nu är obundna."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} låg på {1}, som nu är obunden."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# axel} other {# axlar}}"
@@ -256,10 +260,6 @@ msgstr "1 % lägsta"
 msgid "12 hours"
 msgstr "12 timmar"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "vajer 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ sjömil, anmäl bollen"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Inflygning på kanal {button}, höjdmätare {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Inflygningseffekt (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Inflygning, på rätt hastighet (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "tvärs"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Bästa stigning (Vy, 100% dragkraft)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Bästa stigning (Vy, efterbrännkammare)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Bästa glidflykt (utan motorer)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Bästa uthålliga svänghastighet"
 
@@ -1213,7 +1209,7 @@ msgstr "Kopierat till urklipp"
 msgid "Copy"
 msgstr "Kopiera"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Hörnhastighet (bästa momentana sväng)"
 
@@ -1864,7 +1860,7 @@ msgstr "Extern URL"
 msgid "Extra large"
 msgstr "Extra stor"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C-referens"
 
@@ -3064,6 +3060,10 @@ msgstr "NN"
 msgid "Network error"
 msgstr "Nätverksfel"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Får aldrig överskridas (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Ny"
@@ -3749,7 +3749,7 @@ msgstr "Omdirigerar till inloggning."
 msgid "Reduce interest"
 msgstr "Minska intresse"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Referens"
 
@@ -4015,10 +4015,6 @@ msgstr "Spara"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "anmäl nålarna"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Havsnivå"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Ensam grupp BRAA {bearing}/{range}, {altitude} tusen, {aspect}"
 msgid "Single line of text only"
 msgstr "Endast en rad text"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Bästa enmotoriga stigning (Vyse, efterbrännkammare)"
 
@@ -4358,9 +4354,9 @@ msgstr "Luftbroms"
 msgid "Speed up time"
 msgstr "Snabba upp tiden"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Hastigheter i KCAS, som ett intervall från lätt (minimalt bränsle, inga yttre laster) till tung (maximal bruttovikt). Data framtagna experimentellt i spelet. Eventuella skillnader från det verkliga flygplanet återspeglar fel i simulatorns flygmodell."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Hastigheter i KCAS. Data framtagna experimentellt i spelet. Eventuella skillnader från det verkliga flygplanet återspeglar fel i simulatorns flygmodell."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Sida vid sida"
 msgid "Spread wings"
 msgstr "Fäll ut vingar"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Överstegring, ren (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Överstegring, landningskonfiguration (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Starta"
 msgid "Start the discussion by adding the first comment."
 msgstr "Starta diskussionen genom att lägga till den första kommentaren."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Brantaste stigning (Vx, 100% dragkraft)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Brantaste stigning (Vx, efterbrännkammare)"
 
@@ -4625,7 +4621,7 @@ msgstr "Öka gasen"
 msgid "Thursday"
 msgstr "Torsdag"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Snävaste uthålliga svänghastighet"
 
@@ -4880,7 +4876,7 @@ msgstr "Verifiera"
 msgid "Verify email address"
 msgstr "Verifiera e-postadress"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Vertikal"
 

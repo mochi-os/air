@@ -139,6 +139,10 @@ msgstr "{0} је било на {1}, које сада нису додељене.
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} је било на {1}, што сада није додељено."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# оса} few {# осе} other {# оса}}"
@@ -256,10 +260,6 @@ msgstr "1% мин."
 msgid "12 hours"
 msgstr "12 сати"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "сајла 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ миље, јави лопту"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Прилаз на каналу {button}, висиномер {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Снага при прилазу (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Прилаз, на правој брзини (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "бочно"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Најбоље пењање (Vy, 100% потиска)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Најбоље пењање (Vy, форсаж)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Најбоље једрење (мотори угашени)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Брзина најбољег одрживог заокрета"
 
@@ -1213,7 +1209,7 @@ msgstr "Копирано у привремену меморију"
 msgid "Copy"
 msgstr "Копирај"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Угаона брзина (најбољи тренутни заокрет)"
 
@@ -1864,7 +1860,7 @@ msgstr "Спољни URL"
 msgid "Extra large"
 msgstr "Веома велико"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C референца"
 
@@ -3064,6 +3060,10 @@ msgstr "НД"
 msgid "Network error"
 msgstr "Грешка мреже"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Никад не прекорачити (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Ново"
@@ -3749,7 +3749,7 @@ msgstr "Преусмеравање на пријаву."
 msgid "Reduce interest"
 msgstr "Смањи интересовање"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Референца"
 
@@ -4015,10 +4015,6 @@ msgstr "Сачувај"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "јави казаљке"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Ниво мора"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Једна група BRAA {bearing}/{range}, {altitude} хиљада, {
 msgid "Single line of text only"
 msgstr "Само један ред текста"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Најбоље пењање на једном мотору (Vyse, форсаж)"
 
@@ -4358,9 +4354,9 @@ msgstr "Ваздушна кочница"
 msgid "Speed up time"
 msgstr "Убрзај време"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Брзине у KCAS, као опсег од лаког (минимум горива, без наоружања) до тешког (максимална бруто маса). Подаци добијени експериментално у игри. Све разлике у односу на стварни авион одражавају грешке модела лета симулатора."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Брзине у KCAS. Подаци добијени експериментално у игри. Све разлике у односу на стварни авион одражавају грешке модела лета симулатора."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Подели"
 msgid "Spread wings"
 msgstr "Рашири крила"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Превлачење, чиста конфигурација (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Превлачење, слетна конфигурација (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Почни"
 msgid "Start the discussion by adding the first comment."
 msgstr "Започни дискусију додавањем првог коментара."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Најстрмије пењање (Vx, 100% потиска)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Најстрмије пењање (Vx, форсаж)"
 
@@ -4625,7 +4621,7 @@ msgstr "Додај гас"
 msgid "Thursday"
 msgstr "Четвртак"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Брзина најтешњег одрживог заокрета"
 
@@ -4880,7 +4876,7 @@ msgstr "Верификуј"
 msgid "Verify email address"
 msgstr "Верификуј адресу е-поште"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Вертикално"
 

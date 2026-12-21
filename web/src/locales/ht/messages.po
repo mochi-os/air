@@ -139,6 +139,10 @@ msgstr "{0} te sou {1}, yo pa lye ankò."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} te sou {1}, ki pa lye ankò."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# aks} other {# aks}}"
@@ -256,10 +260,6 @@ msgstr "1% ba"
 msgid "12 hours"
 msgstr "12 èdtan"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "kab 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ mil, anonse boul la"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Apwòch, kanal {button}, altimèt {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Pisans apwòch (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Apwòch, sou vitès (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "sou kote"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Pi bon monte (Vy, 100% pouse)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Pi bon monte (Vy, postkonbisyon)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Pi bon plane (motè etenn)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Pi bon vitès pou vire soutni"
 
@@ -1213,7 +1209,7 @@ msgstr "Kopye nan clipboard"
 msgid "Copy"
 msgstr "Kopye"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Vitès kwen (pi bon vire enstantane)"
 
@@ -1864,7 +1860,7 @@ msgstr "URL Ekstèn"
 msgid "Extra large"
 msgstr "Trè gwo"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Referans F/A-18C"
 
@@ -3064,6 +3060,10 @@ msgstr "NB"
 msgid "Network error"
 msgstr "Erè rezo"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Pa janm depase (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Nouvo"
@@ -3749,7 +3749,7 @@ msgstr "Ap redirije nan koneksyon."
 msgid "Reduce interest"
 msgstr "Diminye enterè"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Referans"
 
@@ -4015,10 +4015,6 @@ msgstr "Sove"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "di zegwi yo"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Nivo lanmè"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Yon sèl gwoup BRAA {bearing}/{range}, {altitude} mil, {aspect}"
 msgid "Single line of text only"
 msgstr "Yon sèl liy tèks sèlman"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Pi bon monte ak yon sèl motè (Vyse, postkonbisyon)"
 
@@ -4358,9 +4354,9 @@ msgstr "Frèn lè"
 msgid "Speed up time"
 msgstr "Akselere tan an"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Vitès yo an KCAS, kòm yon dyapazon soti nan lejè (minimòm gazolin, san chaj) pou rive nan lou (maksimòm pwa brit). Done yo sòti eksperimantalman anndan jwèt la. Nenpòt diferans ak vrè avyon an reflete erè nan modèl vòl similatè a."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Vitès yo an KCAS. Done yo sòti eksperimantalman anndan jwèt la. Nenpòt diferans ak vrè avyon an reflete erè nan modèl vòl similatè a."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Divize"
 msgid "Spread wings"
 msgstr "Louvri zèl yo"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Dekwochaj, pwòp (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Dekwochaj, konfigirasyon aterisaj (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Kòmanse"
 msgid "Start the discussion by adding the first comment."
 msgstr "Kòmanse diskisyon an pa ajoute premye kòmantè a."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Monte ki pi apik (Vx, 100% pouse)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Monte ki pi apik (Vx, postkonbisyon)"
 
@@ -4625,7 +4621,7 @@ msgstr "Ogmante gaz"
 msgid "Thursday"
 msgstr "Jedi"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Pi sere vitès vire soutni"
 
@@ -4880,7 +4876,7 @@ msgstr "Verifye"
 msgid "Verify email address"
 msgstr "Verifye adrès imèl"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Vètikal"
 

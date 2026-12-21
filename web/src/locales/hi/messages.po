@@ -139,6 +139,10 @@ msgstr "{0} {1} पर था, जो अब असंबद्ध हैं।"
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} {1} पर था, जो अब असंबद्ध है।"
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# अक्ष} other {# अक्ष}}"
@@ -256,10 +260,6 @@ msgstr "1% निम्न"
 msgid "12 hours"
 msgstr "12 घंटे"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "तार 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ मील, बॉल की घोषणा करो"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "अप्रोच चैनल {button}, अल्टीमीटर {a
 msgid "Approach power (ATC)"
 msgstr "अप्रोच पावर (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "अवतरण, सही गति पर (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "बगल से"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "सर्वोत्तम आरोहण (Vy, 100% प्रणोद)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "सर्वोत्तम आरोहण (Vy, आफ्टरबर्नर)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "सर्वोत्तम सर्पण (इंजन बंद)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "सर्वोत्तम सतत मोड़ गति"
 
@@ -1213,7 +1209,7 @@ msgstr "क्लिपबोर्ड पर कॉपी किया गय�
 msgid "Copy"
 msgstr "कॉपी करें"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "कॉर्नर गति (सर्वोत्तम तात्क्षणिक मोड़)"
 
@@ -1864,7 +1860,7 @@ msgstr "बाहरी URL"
 msgid "Extra large"
 msgstr "अतिरिक्त बड़ा"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C संदर्भ"
 
@@ -3064,6 +3060,10 @@ msgstr "नीचे"
 msgid "Network error"
 msgstr "नेटवर्क त्रुटि"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "कभी पार न करें (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "नया"
@@ -3749,7 +3749,7 @@ msgstr "लॉगिन पर रीडायरेक्ट हो रहा �
 msgid "Reduce interest"
 msgstr "रुचि कम करें"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "संदर्भ"
 
@@ -4015,10 +4015,6 @@ msgstr "सेव करें"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "सुइयाँ बताओ"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "समुद्र तल"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "एकल समूह BRAA {bearing}/{range}, {altitude} हज़ा�
 msgid "Single line of text only"
 msgstr "केवल टेक्स्ट की एक लाइन"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "एकल-इंजन सर्वोत्तम आरोहण (Vyse, आफ्टरबर्नर)"
 
@@ -4358,9 +4354,9 @@ msgstr "वायु ब्रेक"
 msgid "Speed up time"
 msgstr "समय तेज़ करें"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "KCAS में गति, हल्के (न्यूनतम ईंधन, कोई बाहरी भार नहीं) से भारी (अधिकतम सकल भार) तक की सीमा के रूप में। डेटा खेल में प्रयोगात्मक रूप से प्राप्त किया गया। वास्तविक विमान से कोई भी अंतर सिम्युलेटर के उड़ान मॉडल की त्रुटियों को दर्शाता है।"
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "KCAS में गति। डेटा खेल में प्रयोगात्मक रूप से प्राप्त किया गया। वास्तविक विमान से कोई भी अंतर सिम्युलेटर के उड़ान मॉडल की त्रुटियों को दर्शाता है।"
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "स्प्लिट"
 msgid "Spread wings"
 msgstr "पंख फैलाएँ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "स्टॉल, स्वच्छ विन्यास (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "स्टॉल, लैंडिंग विन्यास (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "आरंभ"
 msgid "Start the discussion by adding the first comment."
 msgstr "पहला कमेंट जोड़कर चर्चा शुरू करें।"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "सर्वाधिक तीव्र आरोहण (Vx, 100% प्रणोद)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "सर्वाधिक तीव्र आरोहण (Vx, आफ्टरबर्नर)"
 
@@ -4625,7 +4621,7 @@ msgstr "थ्रॉटल बढ़ाएँ"
 msgid "Thursday"
 msgstr "गुरुवार"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "सबसे तंग सतत मोड़ गति"
 
@@ -4880,7 +4876,7 @@ msgstr "वेरिफ़ाई करें"
 msgid "Verify email address"
 msgstr "ईमेल पता वेरिफ़ाई करें"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "ऊर्ध्वाधर"
 

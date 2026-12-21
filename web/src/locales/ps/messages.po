@@ -139,6 +139,10 @@ msgstr "{0} په {1} و، چې اوس نه دي تړل شوي."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} په {1} و، چې اوس نه دی تړل شوی."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# محور} other {# محورونه}}"
@@ -256,10 +260,6 @@ msgstr "1% ټیټ"
 msgid "12 hours"
 msgstr "12 ساعته"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "تار 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ میل، توپ اعلان کړه"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "د نږدې کېدنې تڼۍ {button}، ارتفاع سنج {altimeter}
 msgid "Approach power (ATC)"
 msgstr "د نږدې کېدنې ځواک (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "نږدېدنه، په سمه چټکۍ (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "اړخيز"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "غوره پورته کېدنه (Vy, 100% زور)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "غوره پورته کېدنه (Vy, افټربرنر)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "غوره ښویېدنه (انجنونه بند)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "د دوامداره ګرځ غوره چټکي"
 
@@ -1213,7 +1209,7 @@ msgstr "په کلیپ بورډ کاپي شو"
 msgid "Copy"
 msgstr "کاپي کړئ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "د کونج چټکي (غوره سملاسي ګرځ)"
 
@@ -1864,7 +1860,7 @@ msgstr "بهرنی URL"
 msgid "Extra large"
 msgstr "ډېر لوی"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "د F/A-18C حواله"
 
@@ -3064,6 +3060,10 @@ msgstr "ښکته"
 msgid "Network error"
 msgstr "د شبکې تېروتنه"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "هېڅکله مه تېرېږه (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "نوی"
@@ -3749,7 +3749,7 @@ msgstr "ننوتلو ته بیرته لارښود کول."
 msgid "Reduce interest"
 msgstr "د علاقې کمول"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "حواله"
 
@@ -4015,10 +4015,6 @@ msgstr "خوندي کول"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "ستنې ووایه"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "د سمندر کچه"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "یوه ډله BRAA {bearing}/{range}، {altitude} زره، {aspect}"
 msgid "Single line of text only"
 msgstr "یوازې د متن یوه کرښه"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "د یو انجن غوره پورته کېدنه (Vyse, افټربرنر)"
 
@@ -4358,9 +4354,9 @@ msgstr "سرعتي بریک"
 msgid "Speed up time"
 msgstr "وخت ګړندی کول"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "چټکۍ په KCAS کې، له سپکې (لږترلږه تیل، بې وسلو) څخه تر درنې (اعظمي ټول وزن) پورې د یوې لړۍ په توګه. معلومات په لوبه کې په تجربوي ډول ترلاسه شوي. له اصلي الوتکې سره هر ډول توپیر د سمیوليټر د الوتنې ماډل تېروتنې ښیي."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "چټکۍ په KCAS کې. معلومات په لوبه کې په تجربوي ډول ترلاسه شوي. له اصلي الوتکې سره هر ډول توپیر د سمیوليټر د الوتنې ماډل تېروتنې ښیي."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "وېشل"
 msgid "Spread wings"
 msgstr "وزرې خلاص کړه"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "سټال، پاکه بڼه (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "سټال، د ښکته کېدو بڼه (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "پیل"
 msgid "Start the discussion by adding the first comment."
 msgstr "د لومړۍ تبصرې اضافه کولو سره بحث پیل کړئ."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "تر ټولو تیزه پورته کېدنه (Vx, 100% زور)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "تر ټولو تیزه پورته کېدنه (Vx, افټربرنر)"
 
@@ -4625,7 +4621,7 @@ msgstr "تروتل زیات کړئ"
 msgid "Thursday"
 msgstr "پنجشنبه"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "د دوامداره ګرځ تر ټولو تنګه چټکي"
 
@@ -4880,7 +4876,7 @@ msgstr "تصدیق"
 msgid "Verify email address"
 msgstr "د ایمیل پته تصدیق کړئ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "عمودي"
 

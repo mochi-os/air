@@ -139,6 +139,10 @@ msgstr "{0} ezeken volt: {1}, amelyek most nincsenek hozzárendelve."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} ezen volt: {1}, ami most nincs hozzárendelve."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# tengely} other {# tengely}}"
@@ -256,10 +260,6 @@ msgstr "1% min."
 msgid "12 hours"
 msgstr "12 óra"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "kötél 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ mérföld, jelentsd a labdát"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Megközelítés, csatorna {button}, magasságmérő {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Megközelítési teljesítmény (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Megközelítés, előírt sebességen (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "oldalról"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Legjobb emelkedés (Vy, 100% tolóerő)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Legjobb emelkedés (Vy, utánégető)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Legjobb siklás (leállt hajtóművek)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Legjobb tartós fordulási sebesség"
 
@@ -1213,7 +1209,7 @@ msgstr "A vágólapra másolva"
 msgid "Copy"
 msgstr "Másolás"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Saroksebesség (legjobb pillanatnyi forduló)"
 
@@ -1864,7 +1860,7 @@ msgstr "Külső URL"
 msgid "Extra large"
 msgstr "Extra nagy"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C referencia"
 
@@ -3064,6 +3060,10 @@ msgstr "OL"
 msgid "Network error"
 msgstr "Hálózati hiba"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Soha nem túlléphető (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Új"
@@ -3749,7 +3749,7 @@ msgstr "Átirányítás a bejelentkezéshez."
 msgid "Reduce interest"
 msgstr "Érdeklődés csökkentése"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Referencia"
 
@@ -4015,10 +4015,6 @@ msgstr "Mentés"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "jelentsd a mutatókat"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Tengerszint"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Egy csoport BRAA {bearing}/{range}, {altitude} ezer, {aspect}"
 msgid "Single line of text only"
 msgstr "Csak egy sornyi szöveg"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Legjobb egyhajtóműves emelkedés (Vyse, utánégető)"
 
@@ -4358,9 +4354,9 @@ msgstr "Sebességfék"
 msgid "Speed up time"
 msgstr "Idő gyorsítása"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Sebességek KCAS-ban, könnyűtől (minimális üzemanyag, függesztmények nélkül) nehézig (maximális össztömeg) terjedő tartományban. Az adatok a játékon belül, kísérleti úton lettek meghatározva. A valódi repülőgéptől való bármely eltérés a szimulátor repülési modelljének hibáit tükrözi."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Sebességek KCAS-ban. Az adatok a játékon belül, kísérleti úton lettek meghatározva. A valódi repülőgéptől való bármely eltérés a szimulátor repülési modelljének hibáit tükrözi."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Osztott"
 msgid "Spread wings"
 msgstr "Szárnyak kinyitása"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Átesés, tiszta (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Átesés, leszálló konfiguráció (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Indítás"
 msgid "Start the discussion by adding the first comment."
 msgstr "Indítsa el a beszélgetést az első hozzászólás hozzáadásával."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Legmeredekebb emelkedés (Vx, 100% tolóerő)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Legmeredekebb emelkedés (Vx, utánégető)"
 
@@ -4625,7 +4621,7 @@ msgstr "Gázadás"
 msgid "Thursday"
 msgstr "Csütörtök"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Legszűkebb tartós fordulási sebesség"
 
@@ -4880,7 +4876,7 @@ msgstr "Ellenőrzés"
 msgid "Verify email address"
 msgstr "E-mail-cím ellenőrzése"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Függőleges"
 

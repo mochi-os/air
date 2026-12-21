@@ -139,6 +139,10 @@ msgstr "{0} дар {1} буд, ки ҳоло пайваст нестанд."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} дар {1} буд, ки ҳоло пайваст нест."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# меҳвар} other {# меҳварҳо}}"
@@ -256,10 +260,6 @@ msgstr "1% ҳадди ақал"
 msgid "12 hours"
 msgstr "12 соат"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "трос 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ мил, тӯбро эълон кун"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Тугмаи наздикшавӣ {button}, баландисанҷ {alti
 msgid "Approach power (ATC)"
 msgstr "Қувваи наздикшавӣ (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Наздикшавӣ, дар суръати дуруст (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "аз паҳлӯ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Беҳтарин авҷгирӣ (Vy, 100% рониш)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Беҳтарин авҷгирӣ (Vy, форсаж)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Беҳтарин лағжиш (муҳаррикҳо хомӯш)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Суръати беҳтарин гардиши устувор"
 
@@ -1213,7 +1209,7 @@ msgstr "Ба буфер нусхабардорӣ шуд"
 msgid "Copy"
 msgstr "Нусхабардорӣ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Суръати кунҷӣ (беҳтарин гардиши фаврӣ)"
 
@@ -1864,7 +1860,7 @@ msgstr "URL-и берунӣ"
 msgid "Extra large"
 msgstr "Хеле калон"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Истиноди F/A-18C"
 
@@ -3064,6 +3060,10 @@ msgstr "БП"
 msgid "Network error"
 msgstr "Хатогии шабака"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Ҳеҷ гоҳ зиёд накунед (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Нав"
@@ -3749,7 +3749,7 @@ msgstr "Тағйир ба воридшавӣ."
 msgid "Reduce interest"
 msgstr "Кам кардани шавқу ҳавас"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Истинод"
 
@@ -4015,10 +4015,6 @@ msgstr "Захира"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "ақрабакҳоро эълон кун"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Сатҳи баҳр"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Гурӯҳи якка BRAA {bearing}/{range}, {altitude} ҳазор, {as
 msgid "Single line of text only"
 msgstr "Танҳо як сатри матн"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Беҳтарин авҷгирӣ бо як муҳаррик (Vyse, форсаж)"
 
@@ -4358,9 +4354,9 @@ msgstr "Тормози ҳавоӣ"
 msgid "Speed up time"
 msgstr "Вақтро тезонидан"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Суръатҳо бо KCAS, ҳамчун маҳдуда аз сабук (сӯзишвории ҳадди ақал, бе бори берунӣ) то вазнин (вазни умумии ҳадди аксар). Маълумот дар дохили бозӣ ба таври таҷрибавӣ ба даст оварда шудааст. Ҳама гуна фарқият аз ҳавопаймои воқеӣ хатогиҳои модели парвози симуляторро инъикос мекунад."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Суръатҳо бо KCAS. Маълумот дар дохили бозӣ ба таври таҷрибавӣ ба даст оварда шудааст. Ҳама гуна фарқият аз ҳавопаймои воқеӣ хатогиҳои модели парвози симуляторро инъикос мекунад."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Тақсим"
 msgid "Spread wings"
 msgstr "Болҳоро кушодан"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Вомондагӣ, тоза (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Вомондагӣ, ҳолати нишаст (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Оғоз"
 msgid "Start the discussion by adding the first comment."
 msgstr "Сӯҳбатро бо илова кардани шарҳи аввал оғоз кунед."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Тундтарин авҷгирӣ (Vx, 100% рониш)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Тундтарин авҷгирӣ (Vx, форсаж)"
 
@@ -4625,7 +4621,7 @@ msgstr "Зиёд кардани газ"
 msgid "Thursday"
 msgstr "Панҷшанбе"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Суръати тангтарин гардиши устувор"
 
@@ -4880,7 +4876,7 @@ msgstr "Тасдиқ кардан"
 msgid "Verify email address"
 msgstr "Тасдиқи суроғаи почтаи электронӣ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Амудӣ"
 

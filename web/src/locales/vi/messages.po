@@ -139,6 +139,10 @@ msgstr "{0} nằm trên {1}, tất cả hiện không được gán."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} nằm trên {1}, hiện không được gán."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# trục} other {# trục}}"
@@ -256,10 +260,6 @@ msgstr "1% thấp"
 msgid "12 hours"
 msgstr "12 giờ"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "cáp 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ dặm, báo bóng"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Tiếp cận ở nút {button}, khí áp {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Công suất tiếp cận (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Tiếp cận, đúng tốc độ (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "ngang"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Lấy độ cao tốt nhất (Vy, 100% lực đẩy)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Lấy độ cao tốt nhất (Vy, buồng đốt tăng lực)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Lượn tốt nhất (tắt động cơ)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Tốc độ vòng lượn duy trì tốt nhất"
 
@@ -1213,7 +1209,7 @@ msgstr "Đã sao chép vào bộ nhớ tạm"
 msgid "Copy"
 msgstr "Sao chép"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Tốc độ góc (vòng lượn tức thời tốt nhất)"
 
@@ -1864,7 +1860,7 @@ msgstr "URL bên ngoài"
 msgid "Extra large"
 msgstr "Rất lớn"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Tham chiếu F/A-18C"
 
@@ -3064,6 +3060,10 @@ msgstr "XUỐNG"
 msgid "Network error"
 msgstr "Lỗi mạng"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Không bao giờ vượt quá (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Mới"
@@ -3749,7 +3749,7 @@ msgstr "Đang chuyển hướng đến đăng nhập."
 msgid "Reduce interest"
 msgstr "Giảm sự quan tâm"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Tham chiếu"
 
@@ -4015,10 +4015,6 @@ msgstr "Lưu"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "báo kim"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Mực nước biển"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Một nhóm BRAA {bearing}/{range}, {altitude} nghìn, {aspect}"
 msgid "Single line of text only"
 msgstr "Chỉ một dòng văn bản"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Lấy độ cao tốt nhất một động cơ (Vyse, buồng đốt tăng lực)"
 
@@ -4358,9 +4354,9 @@ msgstr "Phanh tốc độ"
 msgid "Speed up time"
 msgstr "Tăng tốc thời gian"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Tốc độ theo KCAS, dưới dạng khoảng từ nhẹ (nhiên liệu tối thiểu, không mang tải ngoài) đến nặng (trọng lượng tối đa). Dữ liệu thu được bằng thực nghiệm trong trò chơi. Mọi khác biệt so với máy bay thật phản ánh sai số của mô hình bay của trình mô phỏng."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Tốc độ theo KCAS. Dữ liệu thu được bằng thực nghiệm trong trò chơi. Mọi khác biệt so với máy bay thật phản ánh sai số của mô hình bay của trình mô phỏng."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Chia"
 msgid "Spread wings"
 msgstr "Mở cánh"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Thất tốc, cấu hình sạch (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Thất tốc, cấu hình hạ cánh (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Bắt đầu"
 msgid "Start the discussion by adding the first comment."
 msgstr "Bắt đầu thảo luận bằng cách thêm bình luận đầu tiên."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Lấy độ cao dốc nhất (Vx, 100% lực đẩy)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Lấy độ cao dốc nhất (Vx, buồng đốt tăng lực)"
 
@@ -4625,7 +4621,7 @@ msgstr "Tăng ga"
 msgid "Thursday"
 msgstr "Thứ năm"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Tốc độ vòng lượn duy trì gắt nhất"
 
@@ -4880,7 +4876,7 @@ msgstr "Xác minh"
 msgid "Verify email address"
 msgstr "Xác minh địa chỉ email"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Thẳng đứng"
 

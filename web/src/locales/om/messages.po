@@ -139,6 +139,10 @@ msgstr "{0} {1} irra ture, kunneenis amma hin hidhamne."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} {1} irra ture, kunis amma hin hidhamne."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# axiisii} other {# axiisii}}"
@@ -256,10 +260,6 @@ msgstr "1% gadi"
 msgid "12 hours"
 msgstr "Sa'aatii 12"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "haada 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ maayilii, kubbaa labsi"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Dhiyaachuu, sarara {button}, safartuu ol'aanaa {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Humna itti dhiyaachuu (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Dhiyaachuu, saffisa sirrii (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "cinaachaan"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Ol-ba'uu gaarii (Vy, dhiibbaa 100%)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Ol-ba'uu gaarii (Vy, afterburner)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Gadi-bu'uu gaarii (injinoonni dhaabatan)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Saffisa goruu itti-fufaa gaarii"
 
@@ -1213,7 +1209,7 @@ msgstr "Garagalfamee gara saanduqa garagalchaa"
 msgid "Copy"
 msgstr "Garagalchi"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Saffisa golee (goruu battalaa gaarii)"
 
@@ -1864,7 +1860,7 @@ msgstr "URL alaa"
 msgid "Extra large"
 msgstr "Guddaa Akkaan"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Wabii F/A-18C"
 
@@ -3064,6 +3060,10 @@ msgstr "FG"
 msgid "Network error"
 msgstr "Dogoggora networkii"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Gonkumaa hin darbin (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Haaraa"
@@ -3749,7 +3749,7 @@ msgstr "Gara galmeetti deebi'aa jira."
 msgid "Reduce interest"
 msgstr "Dantaa hir'isi"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Wabii"
 
@@ -4015,10 +4015,6 @@ msgstr "Olkaa'i"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "lilmoowwan himi"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Sadarkaa galaanaa"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Garee tokkoo BRAA {bearing}/{range}, {altitude} kuma, {aspect}"
 msgid "Single line of text only"
 msgstr "Sararoota barreeffamaa qofa"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Ol-ba'uu gaarii injinii tokkoon (Vyse, afterburner)"
 
@@ -4358,9 +4354,9 @@ msgstr "Bireekii saffisaa"
 msgid "Speed up time"
 msgstr "Yeroo saffisi"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Saffisawwan KCAS keessatti, salphaa (boba'aa xiqqaa, fe'umsa malee) irraa hanga ulfaataa (ulfina waliigalaa guddaa) tti hangaan. Daataan taphicha keessatti yaalidhaan argame. Garaagarummaan xiyyaara dhugaa irraa jiru kamiyyuu dogoggora moodeela balali'ii simuleetara agarsiisa."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Saffisawwan KCAS keessatti. Daataan taphicha keessatti yaalidhaan argame. Garaagarummaan xiyyaara dhugaa irraa jiru kamiyyuu dogoggora moodeela balali'ii simuleetara agarsiisa."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Hiri"
 msgid "Spread wings"
 msgstr "Qoochoo diriirsi"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stall, haala qulqulluu (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Stall, haala qubannaa (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Jalqabi"
 msgid "Start the discussion by adding the first comment."
 msgstr "Yaada jalqabaa dabaluudhaan marii jalqabi."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Ol-ba'uu golee guddaa (Vx, dhiibbaa 100%)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Ol-ba'uu golee guddaa (Vx, afterburner)"
 
@@ -4625,7 +4621,7 @@ msgstr "Throttle dabali"
 msgid "Thursday"
 msgstr "Kamisa"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Saffisa goruu itti-fufaa cimaa"
 
@@ -4880,7 +4876,7 @@ msgstr "Mirkaneessi"
 msgid "Verify email address"
 msgstr "Teessoo iimeelii mirkaneessi"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Ol-ka'aa"
 

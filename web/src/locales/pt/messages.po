@@ -139,6 +139,10 @@ msgstr "{0} estava em {1}, que estão agora sem atribuição."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} estava em {1}, que está agora sem atribuição."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# eixo} other {# eixos}}"
@@ -256,10 +260,6 @@ msgstr "1% mín."
 msgid "12 hours"
 msgstr "12 horas"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "cabo 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ de milha, canta a bola"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Aproximação no canal {button}, altímetro {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Potência de aproximação (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Aproximação, à velocidade (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "de través"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Melhor subida (Vy, 100% impulso)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Melhor subida (Vy, pós-combustor)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Melhor planeio (motores desligados)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Melhor velocidade de curva sustentada"
 
@@ -1213,7 +1209,7 @@ msgstr "Copiado para a área de transferência"
 msgid "Copy"
 msgstr "Copiar"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Velocidade de canto (melhor curva instantânea)"
 
@@ -1864,7 +1860,7 @@ msgstr "URL externo"
 msgid "Extra large"
 msgstr "Extra grande"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Referência do F/A-18C"
 
@@ -3064,6 +3060,10 @@ msgstr "NB"
 msgid "Network error"
 msgstr "Erro de rede"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Nunca exceder (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Novo"
@@ -3749,7 +3749,7 @@ msgstr "A redirecionar para o início de sessão."
 msgid "Reduce interest"
 msgstr "Reduzir interesse"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Referência"
 
@@ -4015,10 +4015,6 @@ msgstr "Guardar"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "indica as agulhas"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Nível do mar"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Grupo único BRAA {bearing}/{range}, {altitude} mil, {aspect}"
 msgid "Single line of text only"
 msgstr "Apenas uma linha de texto"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Melhor subida com um motor (Vyse, pós-combustor)"
 
@@ -4358,9 +4354,9 @@ msgstr "Aerofreio"
 msgid "Speed up time"
 msgstr "Acelerar o tempo"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Velocidades em KCAS, como um intervalo de leve (combustível mínimo, sem cargas externas) a pesado (peso bruto máximo). Dados obtidos experimentalmente no jogo. Quaisquer diferenças em relação à aeronave real refletem erros do modelo de voo do simulador."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Velocidades em KCAS. Dados obtidos experimentalmente no jogo. Quaisquer diferenças em relação à aeronave real refletem erros do modelo de voo do simulador."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Dividido"
 msgid "Spread wings"
 msgstr "Abrir asas"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Perda, limpa (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Perda, configuração de aterragem (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Iniciar"
 msgid "Start the discussion by adding the first comment."
 msgstr "Inicie a discussão adicionando o primeiro comentário."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Subida mais íngreme (Vx, 100% impulso)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Subida mais íngreme (Vx, pós-combustor)"
 
@@ -4625,7 +4621,7 @@ msgstr "Aumentar acelerador"
 msgid "Thursday"
 msgstr "Quinta-feira"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Velocidade de curva sustentada mais fechada"
 
@@ -4880,7 +4876,7 @@ msgstr "Verificar"
 msgid "Verify email address"
 msgstr "Verificar endereço de e-mail"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Vertical"
 

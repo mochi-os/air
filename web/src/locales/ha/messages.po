@@ -139,6 +139,10 @@ msgstr "{0} yana kan {1}, waɗanda yanzu ba a ɗaure su ba."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} yana kan {1}, wanda yanzu ba a ɗaure ba."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# gatari} other {# gatura}}"
@@ -256,10 +260,6 @@ msgstr "1% ƙasa"
 msgid "12 hours"
 msgstr "Awa 12"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "waya 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ mil, sanar da ball"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Kusantowa a tasha {button}, ma'aunin tsayi {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Ƙarfin kusantowa (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Kusanci, daidai gudu (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "a gefe"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Hawa mafi kyau (Vy, 100% turawa)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Hawa mafi kyau (Vy, afterburner)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Shawagi mafi kyau (injina sun gaza)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Gudun juyi mai dorewa mafi kyau"
 
@@ -1213,7 +1209,7 @@ msgstr "An kwafi zuwa clipboard"
 msgid "Copy"
 msgstr "Kwafi"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Gudun kusurwa (juyi mafi kyau nan take)"
 
@@ -1864,7 +1860,7 @@ msgstr "URL na waje"
 msgid "Extra large"
 msgstr "Babba sosai"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Ma'aunin F/A-18C"
 
@@ -3064,6 +3060,10 @@ msgstr "ƘASA"
 msgid "Network error"
 msgstr "Kuskuren hanyar sadarwa"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Kada a taɓa wuce (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Sabon"
@@ -3749,7 +3749,7 @@ msgstr "Ana redirecting zuwa shiga."
 msgid "Reduce interest"
 msgstr "Rage sha'awa"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Ma'auni"
 
@@ -4015,10 +4015,6 @@ msgstr "Adana"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "sanar da allurai"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Matakin teku"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Rukuni ɗaya BRAA {bearing}/{range}, {altitude} dubu, {aspect}"
 msgid "Single line of text only"
 msgstr "Layi ɗaya ne kawai na rubutu"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Hawa mafi kyau da inji ɗaya (Vyse, afterburner)"
 
@@ -4358,9 +4354,9 @@ msgstr "Birki iska"
 msgid "Speed up time"
 msgstr "Hanzarta lokaci"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Gudu cikin KCAS, a matsayin kewayo daga sauƙi (mafi ƙarancin mai, babu kaya) zuwa nauyi (mafi girman jimillar nauyi). An samo bayanai ta gwaji cikin wasa. Duk wani bambanci daga ainihin jirgin yana nuna kurakuran samfurin tashi na na'urar kwaikwayo."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Gudu cikin KCAS. An samo bayanai ta gwaji cikin wasa. Duk wani bambanci daga ainihin jirgin yana nuna kurakuran samfurin tashi na na'urar kwaikwayo."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Raba"
 msgid "Spread wings"
 msgstr "Buɗe fikafikai"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Rasa ɗagawa, tsabtacce (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Rasa ɗagawa, shirin sauka (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Fara"
 msgid "Start the discussion by adding the first comment."
 msgstr "Fara tattaunawa ta hanyar ƙara sharhi na farko."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Hawa mafi karkata (Vx, 100% turawa)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Hawa mafi karkata (Vx, afterburner)"
 
@@ -4625,7 +4621,7 @@ msgstr "Ƙara throttle"
 msgid "Thursday"
 msgstr "Alhamis"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Gudun juyi mai dorewa mafi ƙunci"
 
@@ -4880,7 +4876,7 @@ msgstr "Tabbatar"
 msgid "Verify email address"
 msgstr "Tabbatar da adireshin imel"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "A tsaye"
 
