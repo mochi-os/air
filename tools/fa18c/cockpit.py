@@ -1698,6 +1698,8 @@ def panel(c, layout):
 		sides(c, layout["canopy"]["sides"])   # on the canopy's joints, along its sills
 	if "throttles" in layout:
 		throttles(c, layout["throttles"], layout["modules"], solved)
+	if "equipment" in layout:
+		equipment(c, layout["equipment"])
 	if layout is FACTS["layout"]["panel"] and "details" in FACTS["layout"]:
 		import details   # the small fittings on what is built (details.py), on the jet's own layout alone
 		details.laid(c, FACTS["layout"]["details"], sys.modules[__name__])
@@ -2429,6 +2431,7 @@ def seat(c, spec):
 	rest = h.get("headrest")
 	if rest:
 		c.piece("cockpit", headrest(rest, face), finish=rest.get("finish", "cushion"))
+	structure(c, spec)
 	handle = spec["handle"]
 	top, width, height, tube = at(*handle["top"]), handle["width"], handle["height"], handle["tube"]
 	c.joint("seat_ejection", top - UP * ((height - tube) * INCH), "slide", UP, "cockpit.seat_ejection", [[0, 0], [1, handle["travel"] * INCH]], parent=bucket_bone, positions=2)   # hinged between its legs' feet
@@ -2525,6 +2528,67 @@ def seat(c, spec):
 		c.joint(name, where, "slide", PORT * side, f"cockpit.{name}", [[0, 0], [1, tab["travel"] * INCH]], parent=bucket_bone, momentary=True)
 		c.piece("cockpit", slab(where - FORWARD * (0.15 * INCH), PORT, UP, FORWARD, tab["size"][0] * INCH, tab["size"][1] * INCH, 0.15 * INCH), name, tab.get("finish", "red"))
 		c.grip(name, where, max(tab["size"]) / 2 * INCH)
+
+
+def sided(c, outline, starboard, width, finish):
+	# a solid whose side view is outline ([FS, WL] points, either winding),
+	# from buttline starboard - width to starboard (inches)
+	points = [at(f, w, 0) - at(*outline[0], 0) for f, w in outline]
+	if sum(a.cross(b).dot(-PORT) for a, b in zip(points, points[1:] + points[:1])) < 0:
+		points.reverse()
+	c.piece("cockpit", prism(points, at(*outline[0], starboard - width), -PORT, width * INCH), finish=finish)
+
+
+def structure(c, spec):
+	# What the headbox stands on (layout.panel seat beams, catapult,
+	# mechanism), fixed with it: behind the back pad, each line `behind`
+	# inches behind the pad's face and parallel to it, so leaning with the
+	# pad (its face at a waterline: face(wl)). The main beams, two bars
+	# `width` across and `depth` deep either side of the centreline at
+	# `half`, and the catapult between them, a tube of `radius` on the
+	# centreline, each from `bottom` up into the headbox (`sink` inches past
+	# its bottom); the mechanisms under the headbox (the harness reel, the
+	# cartridges and their hoses, as one block) from the headbox's bottom
+	# down to `bottom`, from their line back to `back`, `half` either side.
+	# The lines stand clear of the back pad's frame by more than the
+	# bucket's travel shifts it across them
+	pad, h = spec["back"], spec["headbox"]
+	(f0, w0), (f1, w1) = pad["foot"], pad["head"]
+	lean = (f1 - f0) / (w1 - w0)
+	square = math.sqrt(1 + lean * lean)   # a line `behind` inches behind the face, square to it, lies this much further aft at a waterline
+
+	def face(wl, behind=0.0):
+		return f0 + lean * (wl - w0) + behind * square
+
+	beams = spec.get("beams")
+	if beams:
+		top = h["bottom"] + beams.get("sink", 0.1)
+		for side in (-1, 1):
+			outline = [(face(beams["bottom"], beams["behind"]), beams["bottom"]), (face(beams["bottom"], beams["behind"] + beams["depth"]), beams["bottom"]),
+				(face(top, beams["behind"] + beams["depth"]), top), (face(top, beams["behind"]), top)]
+			sided(c, outline, side * beams["half"] + beams["width"] / 2, beams["width"], beams.get("finish", "black"))
+	catapult = spec.get("catapult")
+	if catapult:
+		base = at(face(catapult["bottom"], catapult["behind"]), catapult["bottom"], 0)
+		top = at(face(h["bottom"] + catapult.get("sink", 0.6), catapult["behind"]), h["bottom"] + catapult.get("sink", 0.6), 0)
+		c.piece("cockpit", cylinder(base, top - base, catapult["radius"] * INCH, (top - base).length, 20), finish=catapult.get("finish", "grey"))
+	mechanism = spec.get("mechanism")
+	if mechanism:
+		top = h["bottom"] + mechanism.get("sink", 0.1)
+		low = mechanism["bottom"]
+		outline = [(face(low, mechanism["behind"]), low), (mechanism["back"], low), (mechanism["back"], top), (face(top, mechanism["behind"]), top)]
+		sided(c, outline, mechanism["half"], 2 * mechanism["half"], mechanism.get("finish", "black"))
+
+
+def equipment(c, spec):
+	# The boxes on the deck behind the seat (layout.panel equipment): each
+	# [FS from, FS to, BL from, BL to, its foot's WL, its height, finish], a
+	# block standing up from its foot
+	for f0, f1, b0, b1, foot, height, finish in spec["boxes"]:
+		points = [at(f, foot, b) - at(f0, foot, b0) for f, b in ((f0, b0), (f1, b0), (f1, b1), (f0, b1))]
+		if sum(a.cross(b).dot(UP) for a, b in zip(points, points[1:] + points[:1])) < 0:
+			points.reverse()
+		c.piece("cockpit", prism(points, at(f0, foot, b0), UP, height * INCH), finish=finish)
 
 
 def breaker(spec, h, face):
@@ -3511,14 +3575,13 @@ def figure(c, spec):
 	# The pilot (layout.pilot; the plan's decision 9): a mannequin of ANSUR
 	# II's median male, seated in the seat as the cockpit lays it out
 	# (layout.panel seat) and posed on the stick, the throttles and the
-	# pedals at rest, his head where the design eye puts it, in flight suit,
+	# pedals at rest, his head where the exterior's photos see the helmet, in flight suit,
 	# torso harness, helmet with its visor down and oxygen mask and hose.
 	# Returns [(vertices, faces, finish)] in the cockpit's frame
 	body = {k: v / 25.4 for k, v in spec["body"].items()}   # mm to inches
 	gear = spec["gear"]
 	seat = FACTS["layout"]["panel"]["seat"]
 	panel = FACTS["layout"]["panel"]
-	eye = FACTS["layout"]["eye"]
 	pieces = []
 	add = lambda shape, finish: pieces.append((*shape, finish))
 	# the seat's back pad's face (its foot to its head) and the cushion's top
@@ -3608,13 +3671,21 @@ def figure(c, spec):
 	trunk = [ellipse(torso(h, d / 2), up, w / 2, d / 2, 24) for h, w, d in rows]
 	parts = {"trunk": len(pieces)}   # the pieces the suit's seams lie on, by lines()'s names
 	add(loft(trunk), "suit")
-	# the head, upright, its eyes on the design eye; the neck from the
-	# trunk's top to under the skull
-	e = at(eye["station"], eye["waterline"], 0)
-	head_centre = e + Vector((-3.2, 0, -0.1)) * INCH   # the crown 4.5 in over the eyes (sitting height less eye height), the chin as far under them
+	# the head, upright, where the exterior's photos see the helmet
+	# (layout.cockpit helmet): the shell's back on its back and its top on
+	# its top, the skull's middle 0.2 in ahead of and 0.3 in under the
+	# shell's (below); the eyes 3.2 in ahead of the skull's middle and 0.1 in
+	# over it; the neck from the trunk's top to under the skull. Seated in
+	# the built seat, his crown stands lower than ANSUR II's median sitting
+	# height would put it: pilots sit lower than an upright subject, and the
+	# photos' helmet sits on shoulders at the built height
 	# (its height from the crown to the chin: the crown above the ear
 	# canal, and the chin as far below it, less the mask's hidden share)
 	half = Vector((body["headlength"] / 2, body["headbreadth"] / 2, (body["tragiontopofhead"] + gear["chin"]) / 2))
+	h = gear["helmet"]
+	seen = FACTS["layout"]["cockpit"]["helmet"]
+	head_centre = at(seen["back"] - (half.x + h["shell"]) - 0.2, seen["top"] - (half.z + h["shell"]) - 0.3, 0)
+	e = head_centre + Vector((3.2, 0, 0.1)) * INCH
 	vs, fs = spheroid(head_centre, UP, 1.0 * INCH, 2.0 * INCH, 16, 10)
 	vs = [head_centre + Vector(((q - head_centre).x * half.x, (q - head_centre).y * half.y, (q - head_centre).z * half.z)) for q in vs]
 	add((vs, fs), "skin")
@@ -3624,7 +3695,6 @@ def figure(c, spec):
 	add(limb([neck_base, neck_base.lerp(neck_top, 0.5), neck_top], [radius + 0.4, radius, radius]), "suit")
 	# the helmet: a shell over the skull, its rim low at the back and over the
 	# ears, up over the face's opening; the visor's housing across its brow
-	h = gear["helmet"]
 	axes = (half.x + h["shell"], half.y + h["shell"], half.z + h["shell"])
 	centre = head_centre + Vector((-0.2, 0, 0.3)) * INCH
 

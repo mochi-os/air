@@ -170,7 +170,8 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   inside the skin (a piece wider than its trimmed taken in at that line point by point, a smaller one moved in
   whole); the canopy's bow frame, mirrors and chart light riding the canopy as `cockpit_canopy`, held the same
   way inside the canopy's outermost skin, shut; and the pilot (`figure()`, `layout.pilot`): ANSUR II's
-  median male in the seat, eyes on the design eye, hands on the stick and throttles, feet on the pedals (the
+  median male in the seat, his helmet where the exterior's photos see it (`layout.cockpit` helmet: the shell's
+  back and top on theirs), hands on the stick and throttles, feet on the pedals (the
   trunk's shoulders rounding over the acromions to the neck, the harness and hose draped on it: `draped()`; each
   arm and leg one tube bent round its elbow or knee, `rounded()`, where two tubes crossed in a jagged crease the
   occlusion bake drew dark), in a
@@ -713,13 +714,18 @@ It builds the cockpit from `layout.panel` (#305):
   to the exterior's sill set it;
 - `units`: a module's parts shared by several (the two DDIs);
 - `faces`: the flat panel round the modules, open where a module stands in it;
-- `surfaces`: the shell (sills, walls, the knee well, the floor), each ruled between two lines;
+- `surfaces`: the shell (sills, walls, the knee well, the floor), each ruled between two lines, and behind the
+  seat the bulkhead across the tub's aft end, the deck over the fuselage under the canopy and the partition
+  closing it at the canopy's aft end;
+- `equipment`: plain blocks standing on that deck;
 - `compass`: the standby compass, a flange and bowl turned and tilted as its facts say, the bowl's back rounded
   over (`dome`), a plate over its top running on over the bowl (or `length` forward of the face), its card a
   flown drum (`compass_card`) turning about the jet's vertical to the heading the engine reads off it
   (`gauges.compass`);
 - `seat`: the ejection seat's thigh pads round their notch, bucket, side plates, back pad and headbox (its
-  headrest a cushion, its front edges rounded all round, and a canopy breaker rising at each top front corner), and its handles on joints: the ejection handle's banded loop pulled up, the emergency oxygen ring and its reset, SAFE/ARMED
+  headrest a cushion, its front edges rounded all round, and a canopy breaker rising at each top front corner) standing
+  on the main beams and catapult over the mechanisms' block (`structure()`, fixed, behind the back pad and clear of
+  its frame through the bucket's travel), and its handles on joints: the ejection handle's banded loop pulled up, the emergency oxygen ring and its reset, SAFE/ARMED
   and its locking lever, the manual override and its thumb button, the harness handle lifted then moved, the bucket
   switch and the snubber tabs; all but the headbox ride the bucket's flown slide (`seat_bucket`), the back pad its
   handle's three detents;

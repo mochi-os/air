@@ -277,7 +277,14 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 		# the snubber tabs; the SAFE/ARMED handle's lever and the oxygen handle's reset
 		"travel": 6, "backrest": {"travel": 1.6, "handle": {"pivot": [410, 60, 10.3], "tip": [408, 60.5, 10.3], "throw": 50, "tube": 0.15, "knob": 0.5}},
 		"harness": {"pivot": [410, 61, -10.3], "tip": [407, 61.5, -10.3], "throw": 40, "tube": 0.15, "knob": 0.6, "pull": 0.3},
-		"switch": {"at": [405, 59, -10.4]}, "snubber": {"at": [401, 55, 6.5], "size": [0.8, 0.5], "travel": 0.3}},
+		"switch": {"at": [405, 59, -10.4]}, "snubber": {"at": [401, 55, 6.5], "size": [0.8, 0.5], "travel": 0.3},
+		# what holds the headbox up: the beams 5 in behind the back pad's face and the catapult's axis 6 in, from WL 50 into the
+		# headbox's bottom; the mechanisms' block from 5 in behind the face back to FS 424, from WL 70 up into the headbox
+		"beams": {"half": 4, "width": 1.5, "behind": 5, "depth": 2, "bottom": 50, "sink": 0.1},
+		"catapult": {"radius": 1, "behind": 6, "bottom": 50, "sink": 0.5},
+		"mechanism": {"half": 5, "behind": 5, "back": 424, "bottom": 70, "sink": 0.1}},
+	# a box on the deck behind the seat
+	"equipment": {"boxes": [[430, 436, -3, 2, 60, 2.5, "grey"]]},
 	# the canopy's mirrors and chart light, on joints copying the canopy's motion in facts.json
 	"canopy": {"gone": 50, "mirrors": {"centres": [[237.2, 156.6, 0], [237.6, 152.4, -9]], "sizes": [[5.6, 1.4], [1.0, 6.0]], "corners": [0.3, 0.5], "rolls": [0, 18], "mounts": [[236.0, 158.0, 0], [236.4, 152.0, -11.0]],
 		"links": [[[-2.0, [236.0, 157.7, -2.1]], [2.0, [236.0, 157.7, 2.1]]], [[-2.4, [236.7, 149.7, -11.7]], [0.0, [236.4, 152.0, -11.0]], [2.4, [236.1, 154.3, -10.1]]]], "blocks": [[0.8, 0.4], None],
@@ -1478,6 +1485,40 @@ class PanelTest(unittest.TestCase):
 		# the handle's loop: its top bar 7.5 in above its legs' ends, banded yellow and black
 		loop = [q for q in positions if abs(q[0] - seat(403, 68, 0)[0]) < 0.4 * INCH and abs(q[2]) < 1.8 * INCH and q[1] > seat(0, 60, 0)[1]]
 		self.assertAlmostEqual((max(q[1] for q in loop) - min(q[1] for q in loop)) / INCH, 7.5, 0)
+
+	def test_the_headbox_stands_on_its_beams_and_catapult_over_its_mechanisms(self):
+		# the back pad leaning 5 in aft over 21.5 in from FS 411, WL 58.5: a line `behind` inches behind its face, square to
+		# it, lies behind * hypot(1, lean) aft of it at any waterline
+		positions = self.mesh("panels")[0]
+		lean = 5 / 21.5
+		def face(wl, behind):
+			return 411 + lean * (wl - 58.5) + behind * math.hypot(1, lean)
+		# each beam's four side corners from WL 50 up to 0.1 in into the headbox's bottom (WL 78), 1.5 in across at BL 4
+		for side in (-1, 1):
+			for wl in (50, 78.1):
+				for behind in (5, 7):
+					for across in (3.25, 4.75):
+						self.assertTrue(self.near(positions, seat(face(wl, behind), wl, side * across), 2e-4), (side, wl, behind, across))
+		# the catapult: a tube of 1 in radius about its axis 6 in behind the face, from WL 50 to 0.5 in into the headbox
+		base, top = seat(face(50, 6), 50, 0), seat(face(78.5, 6), 78.5, 0)
+		axis = [b - a for a, b in zip(base, top)]
+		length = math.sqrt(sum(a * a for a in axis))
+		def off(p):
+			# how far p lies from the axis's line, and where along it (a share of its length)
+			d = [a - b for a, b in zip(p, base)]
+			along = sum(a * b for a, b in zip(d, axis)) / length
+			return math.sqrt(max(0.0, sum(a * a for a in d) - along * along)), along / length
+		ring = [s for s in map(off, positions) if abs(s[0] - 1 * INCH) < 2e-5 and -1e-4 < s[1] < 1 + 1e-4]
+		self.assertGreaterEqual(len(ring), 40)
+		self.assertAlmostEqual(min(s[1] for s in ring), 0, 3)
+		self.assertAlmostEqual(max(s[1] for s in ring), 1, 3)
+		# the mechanisms' block: from 5 in behind the face back to FS 424, WL 70 up to 0.1 in into the headbox, 5 in either side
+		for side in (-1, 1):
+			for point in ([face(70, 5), 70, side * 5], [424, 70, side * 5], [424, 78.1, side * 5], [face(78.1, 5), 78.1, side * 5]):
+				self.assertTrue(self.near(positions, seat(*point), 2e-4), point)
+		# the box on the deck: its foot's and top's corners, 2.5 in up from WL 60
+		for point in ([430, 60, -3], [436, 60, 2], [430, 62.5, 2], [436, 62.5, -3]):
+			self.assertTrue(self.near(positions, seat(*point), 2e-4), point)
 
 	def test_the_stick_runs_from_its_floor_fitting_through_its_collar_to_its_crown(self):
 		positions, triangles, uvs, normals = self.mesh("panels")
@@ -3672,8 +3713,8 @@ class FrameTest(unittest.TestCase):
 
 
 class FigureTest(unittest.TestCase):
-	# The pilot (cockpit.py figure()) in the facts' own cockpit: his eyes on
-	# the design eye, his right hand on the stick's grip, his left on the
+	# The pilot (cockpit.py figure()) in the facts' own cockpit: his helmet
+	# where the exterior's photos see it, his right hand on the stick's grip, his left on the
 	# throttles, his feet on the pedals, all of him inside the cockpit's
 	# walls and under the canopy
 	@classmethod
@@ -3684,16 +3725,28 @@ class FigureTest(unittest.TestCase):
 	def nearest(self, point):
 		return min(math.dist(point, v) for v in self.out["figure"]["vertices"])
 
-	def test_his_crown_stands_his_sitting_height_and_the_helmet_over_the_seat(self):
-		# his head placed by the design eye, his trunk by the seat: the two
-		# agree within an inch and a half (ANSUR II's spread of sitting height)
-		pilot = self.facts["pilot"]
-		crown = max(v[1] for v in self.out["figure"]["vertices"])
-		self.assertAlmostEqual(crown - self.out["figure"]["seat"][1], pilot["body"]["sittingheight"] / 25.4 + pilot["gear"]["helmet"]["shell"], delta=1.5)
-		# and his eyes just behind the visor, in front of the design eye
-		eye = self.facts["eye"]
-		ahead = [v for v in self.out["figure"]["vertices"] if abs(v[1] - eye["waterline"]) < 0.5 and abs(v[2]) < 0.5 and v[0] < eye["station"]]
-		self.assertTrue(ahead and eye["station"] - max(v[0] for v in ahead) < 1.5)
+	def test_his_helmet_stands_where_the_exterior_photos_see_it_clear_of_the_headrest(self):
+		# his head placed by the photos' helmet (layout.cockpit helmet): the
+		# shell's top on its top and its widest at the back on its back, read
+		# above the shell's middle height (its rings' vertices stand up to
+		# 0.03 in inside the ellipsoid there); nothing over the headrest pad's
+		# height within its width passing behind the pad's front, the pad
+		# `thickness` ahead of the headbox's raked face; and his eyes just
+		# behind the visor
+		helmet, pilot = self.facts["cockpit"]["helmet"], self.facts["pilot"]
+		vertices = self.out["figure"]["vertices"]
+		self.assertAlmostEqual(max(v[1] for v in vertices), helmet["top"], delta=0.05)
+		shell = (pilot["body"]["tragiontopofhead"] / 25.4 + pilot["gear"]["chin"]) / 2 + pilot["gear"]["helmet"]["shell"]
+		above = [v for v in vertices if v[1] > helmet["top"] - shell]
+		self.assertAlmostEqual(max(v[0] for v in above), helmet["back"], delta=0.1)
+		box = self.facts["panel"]["seat"]["headbox"]
+		pad, (low, high) = box["headrest"], box["front"]
+		behind = [v[0] - (low + (high - low) * (v[1] - box["bottom"]) / (box["top"] - box["bottom"]) - pad["thickness"])
+			for v in vertices if pad["bottom"] < v[1] < pad["top"] and abs(v[2]) < pad["half"]]
+		self.assertLess(max(behind), -0.5)
+		eye = self.out["figure"]["eye"]
+		ahead = [v for v in vertices if abs(v[1] - eye[1]) < 0.5 and abs(v[2]) < 0.5 and v[0] < eye[0]]
+		self.assertTrue(ahead and eye[0] - max(v[0] for v in ahead) < 1.5)
 
 	def test_his_hands_close_on_the_stick_and_the_throttles(self):
 		# the stick's grip, 0.42 of the way from its collar to its crown (the
