@@ -72,9 +72,12 @@ export function fresh(): Kit {
   return { powered: '', since: 0, display: false, page: '', modes: {}, assigned: {}, missions: Array.from({ length: MISSIONS }, blank), quantity: [], erased: -1e9 }
 }
 
-// guided reports whether a store is a GPS weapon.
+// guided reports whether a store is a GPS weapon, with a laser seeker beside
+// it or without: one whose stations and targets its own format keeps, with no
+// delivery programs to step through (delivery.ts).
 export function guided(kind: string): boolean {
-  return ORDNANCE[kind]?.guidance === 'gps'
+  const guidance = ORDNANCE[kind]?.guidance
+  return guidance === 'gps' || guidance === 'dual'
 }
 
 // power follows the weapon selected on the stores format: selecting a GPS
