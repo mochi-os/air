@@ -80,7 +80,9 @@ export function points(fixture: string): number {
 // BLU-111, BLU-110 and BLU-117 with the JDAM kit, J-82, J-83 and J-84 as the
 // DCS F/A-18C names them; gbu12, gbu16 and gbu10 the BLU-111, BLU-110 and
 // BLU-117 with the Paveway II laser kit, 82LG, 83LG and 84LG, the guide's
-// codes for them. Only a match open to
+// codes for them. gbu54 is the GBU-38 with a laser seeker beside its satellite
+// guidance; no source shows the F/A-18's page with one, so it takes J82L, the
+// name the DCS AV-8B shows for it. Only a match open to
 // air-to-ground grants them (granted). Mirrors world/games/air/stores.go
 // stores_ground. Its diameter in metres closes the BRU-32's sway braces onto
 // it (hang.ts braced): the flight catalogue's (world/games/air/aircraft/fa18c
@@ -89,12 +91,14 @@ export function points(fixture: string): number {
 // name and pounds are its setup label, the designation and its weight class:
 // `BLU-111 · 500lb`, with `high drag` before the weight of one whose tail can
 // retard it and its guidance after the weight of a guided one, `GBU-38 ·
-// 500lb GPS`, `GBU-12 · 500lb laser` (MissionSetup.tsx label).
-export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge: number; diameter: number; name: string; pounds: number; guidance?: 'gps' | 'laser' }> = {
+// 500lb GPS`, `GBU-12 · 500lb laser`, `GBU-54 ·
+// 500lb laser and GPS` (MissionSetup.tsx label).
+export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge: number; diameter: number; name: string; pounds: number; guidance?: 'gps' | 'laser' | 'dual' }> = {
   blu111: { mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   bsu86: { mnemonic: '82XT', retard: true, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   gbu38: { mnemonic: 'J-82', retard: false, charge: 89, diameter: 0.273, name: 'GBU-38', pounds: 500, guidance: 'gps' },
   gbu12: { mnemonic: '82LG', retard: false, charge: 89, diameter: 0.273, name: 'GBU-12', pounds: 500, guidance: 'laser' },
+  gbu54: { mnemonic: 'J82L', retard: false, charge: 89, diameter: 0.273, name: 'GBU-54', pounds: 500, guidance: 'dual' },
   blu110: { mnemonic: '83LD', retard: false, charge: 202, diameter: 0.356, name: 'BLU-110', pounds: 1000 },
   gbu32: { mnemonic: 'J-83', retard: false, charge: 202, diameter: 0.356, name: 'GBU-32', pounds: 1000, guidance: 'gps' },
   gbu16: { mnemonic: '83LG', retard: false, charge: 202, diameter: 0.356, name: 'GBU-16', pounds: 1000, guidance: 'laser' },

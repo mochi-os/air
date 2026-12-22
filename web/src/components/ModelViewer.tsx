@@ -39,9 +39,9 @@ import { built, outfit, pose as hang_pose, type Fittings, type Kind, type Seat }
 import { pose, rig, type Joint } from '../game/joints'
 import { model } from '../game/library'
 import { dome, glazed } from '../game/model'
-import { available } from '../game/ground'
 import { deflectors, layout, meatball, raising, stations } from '../game/ship'
 import { normalize, PRESETS, SHOWCASE, type Loadout } from '../game/stores'
+import * as tanker from '../game/tanker'
 
 interface Entry {
   name: string // the asset's file name: the bundle serves it under a content-hashed one
@@ -65,14 +65,10 @@ const LOADOUTS: { name: string; stores: Loadout }[] = [
   { name: 'Fox 2', stores: PRESETS.fox2 },
   { name: 'Fox 3', stores: PRESETS.fox3 },
   { name: 'showcase', stores: SHOWCASE },
-  // the wing pylons bare, their BRU-32s below them, where air-to-ground is open
-  ...(available()
-    ? [
-        { name: 'bare pylons', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [''] }]))) },
-        { name: 'strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [station === 3 || station === 7 ? 'blu110' : 'blu111'] }]))) },
-        { name: 'heavy strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [station === 3 || station === 7 ? 'blu117' : 'blu110'] }]))) },
-      ]
-    : []),
+  // the wing pylons bare, their BRU-32s below them
+  { name: 'bare pylons', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [''] }]))) },
+  { name: 'strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [station === 3 || station === 7 ? 'blu110' : 'blu111'] }]))) },
+  { name: 'heavy strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [station === 3 || station === 7 ? 'blu117' : 'blu110'] }]))) },
 ]
 
 // The detailed cockpit (tools/fa18c/cockpit.py), the pilot's in first person,
@@ -155,8 +151,10 @@ const MODELS: Entry[] = [
   { name: 'aim120c.glb', url: amraam_model_url, prepare: (gltf: GLTF) => gltf.scene.clone(true) },
   { name: 'aim9m.glb', url: aim9m_model_url, prepare: (gltf: GLTF) => gltf.scene.clone(true) },
   // Our own bombs as tools/bombs/build.py builds them, hung, while each sits
-  // beside the game as <kind>-new.glb (hang.ts built), where air-to-ground is open.
-  ...(available() ? Object.entries(built).map(([kind, model]) => ({ name: `${kind}-new.glb`, url: model.url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })) : []),
+  // beside the game as <kind>-new.glb (hang.ts built).
+  ...Object.entries(built).map(([kind, model]) => ({ name: `${kind}-new.glb`, url: model.url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own KC-30A and its drogue as tools/kc30a builds them.
+  ...Object.entries(tanker.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own F/A-18C as tools/fa18c/build.py builds it, at rest: gear up, every
   // surface neutral, clean (its stores hidden but the wingtip rails) until its
   // button hangs a loadout.
@@ -223,7 +221,7 @@ const MOTION = {
 // bomb with a retarding tail or folding wings, opened and shut on its drive
 // as the engine opens a released one (hang.ts pose)
 function opening(name: string) {
-  const model = available() && name.endsWith('-new.glb') ? built[name.slice(0, -'-new.glb'.length) as Kind] : undefined
+  const model = name.endsWith('-new.glb') ? built[name.slice(0, -'-new.glb'.length) as Kind] : undefined
   return model && Object.values(model.points.joints ?? {}).some((j) => j.drive === 'open') ? model : undefined
 }
 
@@ -733,8 +731,8 @@ export function ModelViewer({
     if (!current || !loaded || (chosen !== 'fa18c.glb' && chosen !== 'fa18c-far.glb')) return
     const jet = loaded
     let wanted = true
-    // the distant stage wears the rounds' distant stage, the jet our own missiles and, where air-to-ground is open, the bombs built
-    const bombs = (available() ? Object.keys(built) : []) as Kind[]
+    // the distant stage wears the rounds' distant stage, the jet our own missiles and the bombs built
+    const bombs = Object.keys(built) as Kind[]
     const sources =
       chosen === 'fa18c-far.glb'
         ? [model(rounds_far_url, current.renderer)]
@@ -744,7 +742,7 @@ export function ModelViewer({
         if (!wanted || current.shown !== jet) return
         const missiles: Partial<Record<Kind, THREE.Object3D>> =
           chosen === 'fa18c-far.glb' ? held(loads[0]) : { aim9m: loads[0].scene, aim120c: loads[1].scene, ...Object.fromEntries(bombs.map((kind, i) => [kind, loads[2 + i].scene])) }
-        outfit(jet, LOADOUTS[worn].stores, missiles, FITTINGS, available())
+        outfit(jet, LOADOUTS[worn].stores, missiles, FITTINGS, true)
         current.draw()
         setCount(polygons(jet))
       },

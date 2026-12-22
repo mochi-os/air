@@ -9,6 +9,7 @@
 // guide, the A/G stores page and A/G stores programming). Pure: the engine
 // keeps one Delivery and draws the page from it.
 
+import { guided } from './jdam'
 import { carried, ORDNANCE, type Loadout } from './stores'
 
 // A delivery program: the release mode, the mechanical and electronic fuzing,
@@ -76,14 +77,8 @@ export const RETICLE = 270 // the most the manual reticle is depressed, mils (th
 // is delivered as a general purpose one, on the guide's MFUZ OFF and EFUZ
 // INST for it: its seeker fills the nose well.
 export function standard(kind = ''): Program {
-  if (gps(kind)) return { mode: 'manual', mechanical: 'off', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 }
+  if (guided(kind)) return { mode: 'manual', mechanical: 'off', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 }
   return { mode: 'ccip', mechanical: ORDNANCE[kind]?.guidance === 'laser' ? 'off' : 'nose', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 100, reticle: 0 }
-}
-
-// gps reports whether a weapon is guided by GPS: one whose stations and
-// targets its own format keeps (jdam.ts), with no programs to step through.
-function gps(kind: string): boolean {
-  return ORDNANCE[kind]?.guidance === 'gps'
 }
 
 export function fresh(): Delivery {
@@ -222,7 +217,7 @@ export function current(state: Delivery): Program | null {
 // cycle selects the selected weapon's next program, 1 to 5 and round again. A
 // GPS weapon has none to step through.
 export function cycle(state: Delivery): boolean {
-  if (!state.selected || gps(state.selected)) return false
+  if (!state.selected || guided(state.selected)) return false
   state.program[state.selected] = ((state.program[state.selected] ?? 0) + 1) % PROGRAMS
   return true
 }
@@ -232,7 +227,7 @@ export function cycle(state: Delivery): boolean {
 // alone.
 export function offered(state: Delivery): string[] {
   if (!state.selected) return []
-  if (gps(state.selected)) return ['electronic']
+  if (guided(state.selected)) return ['electronic']
   return Object.keys(OPTIONS).filter((o) => o !== 'drag' || ORDNANCE[state.selected]?.retard)
 }
 
@@ -275,7 +270,7 @@ export function enter(state: Delivery, field: string, value: number): boolean {
     return true
   }
   const program = current(state)
-  if (!program || gps(state.selected)) return false // a GPS weapon's quantity is the stations its format boxes
+  if (!program || guided(state.selected)) return false // a GPS weapon's quantity is the stations its format boxes
   if (field === 'QTY' && value >= 1 && value <= QUANTITY) program.quantity = value
   else if (field === 'MULT' && value >= 1 && value <= QUANTITY) program.multiple = value
   else if (field === 'INT' && value >= 0 && value <= INTERVAL) program.interval = value

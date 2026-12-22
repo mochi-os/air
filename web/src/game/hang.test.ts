@@ -559,12 +559,14 @@ describe('the engine hands the cores what each jet carries', () => {
 describe('the model viewer', () => {
   const viewer = readFileSync(process.env.AIR_VIEWER_SOURCE ?? fileURLToPath(new URL('../components/ModelViewer.tsx', import.meta.url)), 'utf8') // AIR_VIEWER_SOURCE: a negative control's scratch copy
 
-  it('lists the bombs built and fetches them for the jet only where air-to-ground is open', () => {
+  it('lists the bombs built, and hangs them on the jet, for everyone who opens it', () => {
     const listed = viewer.split('\n').filter((line) => line.includes('`${kind}-new.glb`'))
     expect(listed).toHaveLength(1)
-    expect(listed[0]).toMatch(/^\s*\.\.\.\(available\(\) \? Object\.entries\(built\)\.map\(.*\) : \[\]\),$/)
+    expect(listed[0]).toMatch(/^\s*\.\.\.Object\.entries\(built\)\.map\(.*\),$/)
     const fetched = viewer.split('\n').filter((line) => /\bconst bombs\b/.test(line))
-    expect(fetched).toEqual(['    const bombs = (available() ? Object.keys(built) : []) as Kind[]'])
+    expect(fetched).toEqual(['    const bombs = Object.keys(built) as Kind[]'])
+    expect(viewer).toContain('outfit(jet, LOADOUTS[worn].stores, missiles, FITTINGS, true)')
+    expect(viewer).not.toMatch(/\bavailable\(|developer=1/) // no model in progress waits on developer mode
   })
 })
 

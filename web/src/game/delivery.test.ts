@@ -345,3 +345,31 @@ describe('a GPS weapon\'s program', () => {
     expect(delivery.current(state)!.quantity).toBe(1)
   })
 })
+
+// A laser JDAM: delivered as a GPS weapon, its stations and targets kept by
+// its own format, but fuzed as a bomb with a proximity sensor in its nose,
+// which its seeker holds: EFUZ VT is offered and valid.
+describe('a laser JDAM\'s program', () => {
+  const DUAL = normalize({ 2: { fixture: 'pylon', stores: ['gbu54'] } })
+  const dual = () => {
+    const state = delivery.fresh()
+    delivery.select(state, DUAL, 'gbu54')
+    return state
+  }
+
+  it('comes as a GPS weapon\'s, with only its electronic fuzing to set and no programs to step through', () => {
+    const state = dual()
+    expect(delivery.current(state)).toEqual(delivery.standard('gbu38'))
+    expect(delivery.offered(state)).toEqual(['electronic'])
+    expect(delivery.cycle(state)).toBe(false)
+    expect(delivery.enter(state, 'QTY', 2)).toBe(false)
+  })
+
+  it('offers VT among its electronic fuzing', () => {
+    const state = dual()
+    expect(delivery.open(state, 'electronic')).toBe(true)
+    expect(delivery.choices(state).map((c) => c[0])).toEqual(['off', 'proximity', 'instant', 'delay1', 'delay2'])
+    expect(delivery.choose(state, 'proximity')).toBe(true)
+    expect(delivery.valid(delivery.current(state)!, 'gbu54')).toBe(true)
+  })
+})

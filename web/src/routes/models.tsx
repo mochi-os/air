@@ -46,9 +46,8 @@ export const Route = createFileRoute('/models')({
   component: Models,
   // ?file=ford.glb - the model being viewed; the viewer checks it against its
   // list. The rest of the query passes through unchanged, as the game's own
-  // route passes it: validateSearch strips anything it does not return, and
-  // the viewer reads ?developer straight off location.search for its
-  // air-to-ground entries (game/ground.ts).
+  // route passes it: validateSearch strips anything it does not return, and a
+  // developer's ?developer=1 is to stay in the address.
   validateSearch: (
     search: Record<string, unknown>
   ): Record<string, unknown> & { file?: string } => ({

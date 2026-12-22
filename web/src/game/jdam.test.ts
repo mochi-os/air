@@ -8,8 +8,8 @@ import * as jdam from './jdam'
 
 describe('the GPS weapons power and alignment', () => {
   it('knows the JDAMs for GPS weapons and the plain bombs for none', () => {
-    expect(['gbu38', 'gbu32', 'gbu31'].map(jdam.guided)).toEqual([true, true, true])
-    expect(['blu111', 'bsu86', 'blu110', 'blu117', '', '9m'].map(jdam.guided)).toEqual([false, false, false, false, false, false])
+    expect(['gbu38', 'gbu32', 'gbu31', 'gbu54'].map(jdam.guided)).toEqual([true, true, true, true])
+    expect(['blu111', 'gbu12', 'bsu86', 'blu110', 'blu117', '', '9m'].map(jdam.guided)).toEqual([false, false, false, false, false, false, false])
   })
 
   it('powers the kind selected, starts again on a new selection and takes the power off for anything else', () => {
