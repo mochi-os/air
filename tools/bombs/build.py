@@ -1102,11 +1102,111 @@ def strakes():
 	for s in straps["stations"]:
 		a, b = s - straps["width"] / 2, s + straps["width"] / 2
 		r = max(top(a), top(b))
-		pieces.append(revolved([(a, r - 0.02), (a, r + straps["thickness"]), (b, r + straps["thickness"]), (b, r - 0.02), (a, r - 0.02)], front=False, back=False) + ("strap",))
+		if "laser" in LAYOUT:
+			pieces.append(belt(s, r, 0.02, straps) + ("strap",))   # over the laser kit's cable cover too
+		else:
+			pieces.append(revolved([(a, r - 0.02), (a, r + straps["thickness"]), (b, r + straps["thickness"]), (b, r - 0.02), (a, r - 0.02)], front=False, back=False) + ("strap",))
 		for roll in latch["rolls"]:
-			outline = rounded(s - latch["width"] / 2, s + latch["width"] / 2, -latch["length"] / 2, latch["length"] / 2, 0.08, 2)
-			pieces.append(pad(outline, r, r + latch["height"], roll) + ("strap",))
-			pieces.append(peg(point(s, r + latch["height"] / 2, roll) - turning(roll) * (latch["length"] / 2 + 0.3) * INCH, turning(roll), latch["bolt"], latch["length"] + 0.6, 8) + ("metal",))
+			pieces += clasp(s, r, roll, latch)
+	return pieces
+
+
+def clasp(s, r, roll, latch):
+	# A strap's latch at a station and roll, seated r inches off the axis: its
+	# block and the bolt through it
+	outline = rounded(s - latch["width"] / 2, s + latch["width"] / 2, -latch["length"] / 2, latch["length"] / 2, 0.08, 2)
+	return [pad(outline, r, r + latch["height"], roll) + ("strap",),
+		peg(point(s, r + latch["height"] / 2, roll) - turning(roll) * (latch["length"] / 2 + 0.3) * INCH, turning(roll), latch["bolt"], latch["length"] + 0.6, 8) + ("metal",)]
+
+
+def belt(s, r, sink, straps):
+	# A steel strap round the bomb at a station, its inside r inches off the
+	# axis and sunk `sink` under it, lifted over the laser kit's cable cover
+	# where it crosses it along the belly
+	cover = LAYOUT["laser"]["cover"]
+	w, h = monotone(cover["width"])(s) / 2, monotone(cover["height"])(s)
+	rolls = sorted({360 * k / 96 for k in range(96)} | {180 + side * math.degrees(math.asin((w + e) / r)) for side in (-1, 1) for e in (-0.05, 0.25)})
+
+	def over(roll):
+		c = abs(r * math.sin(math.radians(roll - 180))) if 90 < roll < 270 else math.inf
+		return r + h * min(1.0, max(0.0, 1 - (c - w) / 0.25))
+	half, n = straps["width"] / 2, len(rolls)
+	loops = [[point(s + dx, over(roll) + dr, roll) for roll in rolls] for dx, dr in ((-half, -sink), (-half, straps["thickness"]), (half, straps["thickness"]), (half, -sink))]
+	return [v for loop in loops for v in loop], [(a * n + i, a * n + (i + 1) % n, (a + 1) % 4 * n + (i + 1) % n, (a + 1) % 4 * n + i) for a in range(4) for i in range(n)]
+
+
+def laser():
+	# The laser JDAM's guidance set (layout.laser) in place of the DSU-33: its
+	# steel ring ahead of the strake kit; the seeker's black body, a pocket
+	# sunk in its rim at each of its rolls and its numbered pins standing on
+	# it, tapering to the neck the dome springs from, the window flat across
+	# the dome's tip between two screws; the cable's cover along the belly, from under the
+	# seeker over the strake kit to the tail kit, where it widens over the
+	# kit's edge; and the straps that hold it round the body, over the cover,
+	# each with its latch
+	spec = LAYOUT["laser"]
+	ring, body, dome, window = spec["ring"], spec["body"], spec["dome"], spec["window"]
+	pieces = [revolved([(ring["front"], ring["radius"] - ring["chamfer"]), (ring["front"] + ring["chamfer"], ring["radius"]), (ring["back"], ring["radius"])]) + ("ring",)]
+	pieces.append(revolved([(body["back"] - 0.1, ring["spigot"]), (ring["front"] + 0.1, ring["spigot"])]) + ("seeker",))   # what shows in the gap between the two
+	holes = ring["holes"]
+	for k in range(holes["count"]):
+		# the ring's spanner holes: a dark face a hundredth proud of its rim
+		roll = holes["roll"] + 360 * k / holes["count"]
+		pieces.append(peg(point(holes["station"], ring["radius"] - 0.05, roll), outward(roll), holes["radius"], 0.06, 10) + ("window",))
+	pocket = body["pockets"]
+
+	def rim(roll):
+		# the body's radius round it: its rim, or a pocket's flat floor
+		turn = min(abs((roll - k + 180) % 360 - 180) for k in pocket["rolls"])
+		half = math.degrees(math.asin(pocket["width"] / 2 / body["radius"]))
+		return body["radius"] if turn > half else (body["radius"] * math.cos(math.radians(half)) - pocket["depth"]) / math.cos(math.radians(turn))
+	pieces.append(lobed([(body["front"], 0.0), (body["back"], 0.0)], rim, 144) + ("seeker",))
+	flat = math.sqrt(1 - (window["radius"] / dome["radius"]) ** 2)
+	long = (dome["centre"] - spec["tip"]) / flat   # the dome's half axis: its section is the window's width where the window lies
+	a = math.asin(window["radius"] / dome["radius"])
+	nose = [(dome["centre"] - long * math.cos(x), dome["radius"] * math.sin(x)) for x in (a + (math.pi / 2 - a) * k / 14 for k in range(15))]
+	pieces.append(revolved(nose + [(body["neck"], dome["radius"]), (body["neck"], body["throat"]), (body["taper"], body["throat"]), (body["front"], body["radius"] - 0.1), (body["front"] + 0.05, body["radius"] - 0.1)]) + ("seeker",))
+	pieces.append(revolved([(spec["tip"] - 0.012, window["radius"] - 0.06), (spec["tip"] + 0.03, window["radius"] - 0.06)]) + ("window",))
+	ahead = (point(-1.0) - point(0.0)).normalized()
+	screws = spec["screws"]
+	seat = dome["centre"] - long * math.sqrt(1 - (screws["off"] / dome["radius"]) ** 2)
+	for roll in screws["rolls"]:
+		pieces.append(peg(point(seat + 0.06, screws["off"], roll), ahead, screws["radius"], 0.1, 8) + ("metal",))
+	pins = spec["pins"]
+	for roll in pins["rolls"]:
+		pieces.append(peg(point(pins["station"], body["radius"] - 0.05, roll), outward(roll), pins["radius"], pins["height"] + 0.05, 8) + ("metal",))
+	cover = spec["cover"]
+	wide, deep = monotone(cover["width"]), monotone(cover["height"])
+	kit = monotone(LAYOUT["fin"]["tail"]["profile"])
+	saddle = LAYOUT["strakes"]
+
+	def under(s):
+		# what the cover lies on: the seeker's rim, the strake kit's saddle
+		# and, an inch past its end, the case, then the tail kit's shroud
+		if s >= LAYOUT["end"]:
+			step = RADIUS_AT(LAYOUT["end"]) - kit(LAYOUT["end"])   # the coating stands proud of the shroud: eased over an inch
+			return kit(s) + max(0.0, step) * max(0.0, 1 - (s - LAYOUT["end"]))
+		return max(body["radius"], RADIUS_AT(max(s, 0.0)) + (saddle["lift"] + saddle["thickness"]) * min(1.0, max(0.0, saddle["back"] + 1 - s)))
+	places = np.linspace(-1, 1, 9)
+
+	def section(s):
+		# the cover's section at a station: along the skin under it, then back
+		# along its own face, its edges rounded down to it
+		w, h, r = wide(s) / 2, deep(s), under(s)
+		skin = [(c * w, math.sqrt(r * r - (c * w) ** 2)) for c in places]
+		face = [(c * w * 0.97, y + h * (1 - abs(c) ** 6 * 0.75)) for c, (_, y) in zip(places, skin)]
+		return [at(s, c, y - 0.08, 180) for c, y in skin] + [at(s, c, y, 180) for c, y in reversed(face)]
+	pieces.append(swept([section(s) for s in stations(cover["width"], [k[0] for k in cover["height"]] + [0.0, LAYOUT["end"]] + [cover["foot"]["station"] - 2.4 + 0.2 * k for k in range(9)], 1.0)]) + ("fin",))
+	foot = cover["foot"]
+	for across in (-foot["across"], foot["across"]):
+		seat = math.sqrt(under(foot["station"]) ** 2 - across ** 2) + deep(foot["station"]) - 0.06
+		pieces.append(peg(at(foot["station"], across, seat, 180), at(0.0, 0.0, 1.0, 180) - at(0.0, 0.0, 0.0, 180), foot["radius"], 0.12, 10) + ("metal",))
+	straps, latch = spec["straps"], spec["latches"]
+	for s in straps["stations"]:
+		r = RADIUS_AT(s)
+		pieces.append(belt(s, r, 0.06, straps) + ("strap",))
+		for roll in latch["rolls"]:
+			pieces += clasp(s, r + straps["thickness"], roll, latch)
 	return pieces
 
 
@@ -1352,7 +1452,7 @@ def main():
 	out = [a for a in ARGS[1:] if not a.startswith("--")]
 	bpy.ops.wm.read_factory_settings(use_empty=True)
 	RADIUS_AT = monotone(LAYOUT["profile"])
-	pieces = [case() + ("paint",)] + (seeker() if "seeker" in LAYOUT else sensor())
+	pieces = [case() + ("paint",)] + (seeker() if "seeker" in LAYOUT else laser() if "laser" in LAYOUT else sensor())
 	for station in LUGS:
 		pieces += [p + ("metal",) for p in lug(station)]
 	pieces += switch()
@@ -1384,7 +1484,8 @@ def main():
 		tail = LAYOUT["fin"]["wing"]["back"]
 	else:
 		tail = LAYOUT["fin"]["hub"]["nipple"]["back"]
-	ends = [LAYOUT["seeker"]["tip"] if "seeker" in LAYOUT else -LAYOUT["sensor"]["dome"][1], tail]
+	nose = LAYOUT.get("seeker") or LAYOUT.get("laser")
+	ends = [nose["tip"] if nose else -LAYOUT["sensor"]["dome"][1], tail]
 	middle = (LUGS[0] + LUGS[1]) / 2
 	points = {
 		"length": round((ends[1] - ends[0]) * INCH, 5),

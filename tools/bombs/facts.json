@@ -2386,6 +2386,135 @@
 				"source": "layout",
 				"where": "(station, inches right, inches up off the axis) along each run: the Mk 3 arming wire from the rack beside the aft lug down to the case, aft along it and round its left side to the wing group's pop-out pin beside the latch release at 9 o'clock, as the GBU-12's; the Mk 122's coaxial cable and lanyard as the BLU-117's. The wire's path round the case is guessed."
 			}
+		},
+		"gbu54": {
+			"base": "gbu38",
+			"about": "The GBU-54/B Laser JDAM: the GBU-38 with a laser guidance set screwed into the case's nose in place of the DSU-33 (the Navy's DSU-38/B and A/B), its cable run aft to the tail kit under a sheet cover along the belly, held by three steel straps round the body (ndia2009-simpson p5 names the parts: Laser Seeker, Forward Cable Cover, GCU/Cable Cover, Mounting Straps). It keeps the GBU-38's strake kit, tail kit and connector",
+			"laser": {
+				"value": {
+					"tip": -5.65,
+					"dome": {
+						"centre": -3.2,
+						"radius": 2.5
+					},
+					"window": {
+						"radius": 0.76
+					},
+					"screws": {
+						"off": 1.05,
+						"rolls": [90, 270],
+						"radius": 0.07
+					},
+					"body": {
+						"front": -2.0,
+						"back": -0.82,
+						"radius": 2.91,
+						"throat": 2.61,
+						"taper": -2.32,
+						"neck": -2.4,
+						"pockets": {
+							"rolls": [90, 270],
+							"width": 2.0,
+							"depth": 0.1
+						}
+					},
+					"ring": {
+						"front": -0.7,
+						"back": 0.25,
+						"radius": 2.9,
+						"chamfer": 0.18,
+						"spigot": 2.6,
+						"holes": {
+							"station": -0.35,
+							"count": 8,
+							"roll": 22.5,
+							"radius": 0.075
+						}
+					},
+					"pins": {
+						"station": -1.4,
+						"rolls": [0, 12.5, 25],
+						"radius": 0.06,
+						"height": 0.28
+					},
+					"cover": {
+						"width": [[-2.25, 1.3], [-1.7, 2.3], [0.5, 2.3], [6.0, 2.8], [55.9, 2.8], [57.3, 5.0], [59.2, 5.0]],
+						"height": [[-2.25, 0.25], [55.9, 0.25], [57.3, 0.2], [59.2, 0.2]],
+						"foot": {
+							"station": 58.3,
+							"across": 1.6,
+							"radius": 0.15
+						}
+					},
+					"straps": {
+						"stations": [17.9, 35.9, 49.1],
+						"width": 0.65,
+						"thickness": 0.04
+					},
+					"latches": {
+						"rolls": [27],
+						"length": 1.6,
+						"width": 0.5,
+						"height": 0.4,
+						"bolt": 0.12
+					}
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "stations. The tip from the cited length less the tail kit's (its cap back at 88.05). commons84612049 (100 mm on a cropped sensor, square side on, its covered seeker), solved on the strake kit's straps and ends (270 px to the inch at the axis): the ring from 0.2-0.4 to -0.7, 2.91 across the radius, a gap, the body from -0.8 to -2.0 at 2.92, tapering to 2.6 at -2.3; the ground cover over the dome 2.63, its tip at -7.0, so the bare dome's radius is taken from its share of the body's: 0.86 to 0.87 in boeing-ljdam-2015's picture, ndia2015-engdahl p9 and dvids591248. The window's share of the dome, 0.30 in ndia2015-engdahl p9 and 0.31 in dvids9172452, a screw either side of it 1.05 in off the axis. The three numbered pins 0.25 of the dome's radius apart, the first at the top (dvids591248, commons84612049). The pockets milled in the body's sides: dvids589442, commons84612049, 591248. The straps: dvids8910361 (square, the lugs to the camera, 47.5 px to the inch over the lugs' cited 14 in), 9.05 in ahead of the forward lug, 9.05 aft of it and 8.4 aft of the aft lug; commons84612050 and 84612053 read 8.9 to 9.0, 9.2 to 9.3 and 8.2 to 8.3, dvids7417638's solved camera 18.0, 35.7 and 49.0; each strap's one latch 27 deg to the right of the lugs, 0.65 in wide there. The cover: along the bottom centre line (dvids8910374, 9380916), 2.3 in wide under the strake kit and 2.8 aft of it against the body's width in 8910374, the cover's nearer the lens allowed for, a fifth to a quarter of an inch deep over the kit in commons84612049's lower outline, its rounded front bolted under the seeker's body (dvids8151517, 659523), its aft end a wider foot screwed over the tail kit's forward edge (dvids659523, 9380916). The dome's half axis, the pockets' depth and the foot's length and screws are guessed: no bare seeker square side on, and no close view of the foot, was found",
+				"uncertainty": 0.4
+			},
+			"finishes": {
+				"value": {
+					"paint": [201, 191, 166],
+					"fin": [154, 154, 137],
+					"sensor": [214, 203, 185],
+					"collar": [28, 24, 18],
+					"metal": [140, 128, 108],
+					"brass": [197, 164, 123],
+					"red": [190, 35, 40],
+					"cable": [205, 200, 190],
+					"sheen": {
+						"metallic": 0.6,
+						"roughness": 0.45
+					},
+					"cap": [100, 94, 86],
+					"strap": [150, 150, 148],
+					"label": [227, 218, 210],
+					"seeker": [38, 37, 37],
+					"window": [24, 28, 27],
+					"ring": [126, 108, 86]
+				},
+				"source": "photo match",
+				"where": "sRGB. as the GBU-38's (its tail cap's bronze as there), and the seeker's: its body and dome a satin black (dvids591248, 659523, 589442; the Air Force's and Japan's are also made pale grey, dvids9243037, commons84612049, the Navy's and Marines' black in every photo found); its window dark glass (dvids591248, 9172452; ndia2015-engdahl p9's shines amber in the sun); the steel ring's heat-tinted brown, dvids2784381 and commons84612049. The three read by eye beside the kit's grey"
+			},
+			"hung": {
+				"value": [
+					{
+						"diameter": 0.032,
+						"finish": "metal",
+						"path": [[41.5, 0.6, 7.5], [42.2, 0.6, 6.2], [43.5, 0.55, 5.52], [52.0, 0.45, 5.06], [58.6, 0.4, 4.43]]
+					},
+					{
+						"diameter": 0.3,
+						"finish": "cable",
+						"path": [[30.28, 0.0, 6.9], [30.1, 0.1, 7.15], [29.6, 0.2, 7.4], [29.0, 0.25, 7.6]]
+					},
+					{
+						"diameter": 0.08,
+						"finish": "metal",
+						"path": [[30.0, 0.55, 6.6], [29.8, 0.6, 7.0], [29.5, 0.6, 7.6]]
+					},
+					{
+						"diameter": 0.55,
+						"finish": "collar",
+						"path": [[57.78, 0.0, 5.0], [57.6, 0.0, 5.6], [57.0, 0.0, 6.4], [55.8, 0.0, 7.1]]
+					}
+				],
+				"unit": "in",
+				"source": "layout",
+				"where": "(station, inches right, inches up off the axis) along each run: the Mk 3 arming wire (cited 0.032 in) from the rack beside the aft lug down to the case and aft along it into the fin's skirt; the Mk 122's coaxial cable from its switching unit's top up to the rack, and its lanyard beside it (navedtra14313ch1 fig 1-10, ch13 p13-6). Their paths are guessed: no photo found sees a round hung with them in place close enough; and the MIL-STD-1760 umbilical cable from the kit's connector up to the rack (the GBU-38's), its route guessed: no photo found sees it on a hung round"
+			}
 		}
 	},
 	"bsu86": {
@@ -2701,6 +2830,24 @@
 			"unit": "in",
 			"source": "photo match",
 			"where": "dvids1148443 (34.6 px to the inch by its 30 in lugs): the MXU-651's arms' foremost to their aft end, the folded wings' tips with them; no source found gives the MXU-651's length"
+		}
+	},
+	"gbu54": {
+		"base": "gbu38",
+		"sensor": null,
+		"length": {
+			"value": 93.7,
+			"unit": "in",
+			"source": "boeing-ljdam-2015",
+			"where": "p2, the GBU-54 card: 'Length: 93.7 in.'",
+			"also": "the photos agree within what they resolve: dvids659523, its camera solved on the strake kit's and the body's five straps, puts the bare seeker's tip 5.4 to 7.2 in ahead of the case's nose face, where this length puts it 5.65",
+			"uncertainty": 0.5
+		},
+		"weight": {
+			"value": 591.0,
+			"unit": "lb",
+			"source": "boeing-ljdam-2015",
+			"where": "p2: 'USAF=575 lb, USN=591 lb'"
 		}
 	}
 }

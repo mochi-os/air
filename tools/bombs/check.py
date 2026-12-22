@@ -91,6 +91,9 @@ GUESSES = {
 	"layout.gbu16.seeker.where": (1, "the canards' decals' place and size, as the GBU-12's: the GBU-16's photos show them only at an angle"),
 	"layout.gbu16.fin.where": (2, "the MXU-667 at the MXU-650's measured proportions scaled by the folded spans' ratio, the one astern photo agreeing within 0.01; and the wings' overhang and the arms' thickness: no photo sees either square"),
 	"layout.gbu16.hung.where": (1, "the arming wire's path round the case's left side to the pop-out pin, as the GBU-12's"),
+	"layout.gbu54.laser.where": (1, "the dome's half axis between its measured tip and radius, the depth of the pockets in the seeker's sides and the length and the screws' places of the cable cover's foot on the tail kit: no bare seeker square side on, and no close view of the foot, was found"),
+	"layout.gbu54.finishes.where": (1, "the seeker's black, its window's dark glass and its ring's heat-tinted brown, read by eye: no photo shows them beside a known paint in one light"),
+	"layout.gbu54.hung.where": (2, "the arming wire's, coaxial cable's and lanyard's paths and the umbilical cable's route, all as the GBU-38's"),
 	"gbu16.gravity.where": (1, "the centre of gravity, the BLU-110's midway less the 1.7 in forward the GBU-12's and GBU-10's kits put theirs: no source found gives the GBU-16's"),
 	"layout.gbu10.seeker.where": (2, "the canards' size, within their cited shipping box, and their decals, as the GBU-16's: no photo of a GBU-10's canard square on was found"),
 	"layout.gbu10.fin.where": (2, "the MXU-651 at the MXU-650's measured proportions scaled by the folded spans' ratio; and the wings' overhang and the arms' thickness: no photo sees either square"),
@@ -204,6 +207,41 @@ def measure(bomb, glb, points):
 		dips = points[np.abs(radial(points) - (wide - 0.04) * INCH) < 0.005 * INCH] if len(points) else points
 		aft = dips[:, 0].min() if len(dips) else math.nan
 		result("guidance", "the dome's tip to the guidance group's aft end", value(guidance["length"]), (document["points"]["nose"][0] - aft) / INCH, 0.05)
+	guided = kind(FACTS["layout"], bomb).get("laser")
+	if guided:
+		# a laser JDAM's guidance set: the seeker's dome and body across, each
+		# cut where nothing else crosses it; its tip ahead of the case's nose
+		# face; the straps' centres from the forward lug, each the steel at the
+		# bomb's left side, where no latch stands; and the cable cover under
+		# the bomb, opposite the lugs, from the seeker to the tail kit
+		spec = value(guided)
+		seeker = materials(["seeker"]).get("body", np.zeros((0, 3, 3)))
+		for what, station, wide in (("the seeker's dome across", spec["dome"]["centre"] + 0.3, spec["dome"]["radius"]), ("the seeker's body across", (spec["body"]["front"] + spec["body"]["back"]) / 2, spec["body"]["radius"])):
+			section = verify.cut(seeker, (point_at(station), 0, 0), (1, 0, 0)).reshape(-1, 3) if len(seeker) else np.zeros((0, 3))
+			result("laser", what, 2 * wide, 2 * radial(section).max() / INCH if len(section) else math.nan, 0.03)
+		result("laser", "the seeker's tip ahead of the case's nose face", -spec["tip"], (document["points"]["nose"][0] - case[:, 0].max()) / INCH if len(case) else math.nan, 0.05)
+		steel = materials(["strap"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
+		side = steel[np.abs(steel[:, 1]) < 1.0 * INCH] if len(steel) else steel
+		for i, s in enumerate(spec["straps"]["stations"]):
+			ring = side[np.abs(side[:, 0] - point_at(s)) < 2.0 * INCH] if len(side) else side
+			centre = (ring[:, 0].min() + ring[:, 0].max()) / 2 if len(ring) else math.nan
+			result("laser", f"the {('forward', 'middle', 'aft')[i]} body strap aft of the forward lug", s - (point_at(0.0) - forward) / INCH, (forward - centre) / INCH, 0.05)
+		sheet = materials(["fin"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
+		under = sheet[(sheet[:, 1] < 0) & (np.abs(sheet[:, 2]) < 0.2 * INCH)] if len(sheet) else sheet
+		for what, station, place in (("the cable cover's front under the seeker", spec["cover"]["width"][0][0], max), ("the cable cover's foot on the tail kit", spec["cover"]["width"][-1][0], min)):
+			result("laser", what, station, (point_at(0.0) - place(under[:, 0])) / INCH if len(under) else math.nan, 0.1)
+		# each strap, the strake kit's too, runs over the cover: a cut through
+		# its middle, its steel's lowest under the cover's by its own thickness
+		clear = []
+		kit = kind(FACTS["layout"], bomb)["strakes"]["value"]["straps"]
+		for s in kit["stations"] + spec["straps"]["stations"]:
+			low = []
+			for name in ("fin", "strap"):
+				section = verify.cut(materials([name]).get("body", np.zeros((0, 3, 3))), (point_at(s), 0, 0), (1, 0, 0)).reshape(-1, 3)
+				section = section[(section[:, 1] < 0) & (np.abs(section[:, 2]) < 0.8 * INCH)] if len(section) else section
+				low.append(section[:, 1].min() if len(section) else math.nan)
+			clear.append((low[0] - low[1]) / INCH)
+		result("laser", "the straps under the cable cover, the least of the five", spec["straps"]["thickness"], min(clear) if all(map(math.isfinite, clear)) else math.nan, 0.03)
 	# the blades' tips tip to tip, over every node the fin's paint is on (a
 	# retarding tail's blades are their own nodes), shut
 	fins = [t.reshape(-1, 3) for t in materials(["fin"]).values()]
