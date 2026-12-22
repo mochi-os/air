@@ -723,7 +723,7 @@ describe("the stick's buttons: a press, a click or a hold (#322), debounced (#31
       ${lift('pad_act')}
       pad_act("radar.mode",true); pad_act("radar.mode",false); pad_act("acquire",true); pad_act("view",true); pad_act("view",false);
       return { sent:[...new Set(sent)], acted };`)(KEY_DEFAULTS) as { sent: string[]; acted: string[] }
-    expect(r.sent).toEqual(['keydown Shift+KeyV', 'keyup Shift+KeyV', 'keydown KeyQ']) // the RWS/TWS key, and acquire as the player rebound it
+    expect(r.sent).toEqual(['keydown Quote', 'keyup Quote', 'keydown KeyQ']) // the RWS/TWS key, and acquire as the player rebound it
     expect(r.acted).toEqual(['cockpit stick'])
     expect(source).toMatch(/\n\t\t\{ const now=performance\.now\(\); pad_frame\(pad,now\); pad_press\(pad,bind,now\); pad_read=true; \}/) // every frame read_input sees the stick
     expect(source).toMatch(/\n\tif\(map_on&&running&&!pad_read\)\{ const pad=read_gamepad\(\); if\(pad\)\{ pad_frame\(pad,performance\.now\(\)\); scan_zoom\([^\n]*\n\tpad_read=false;\n/) // and the map's wheel, only where read_input has not read the stick this frame: read twice, a fast roll's two notches would be read as one

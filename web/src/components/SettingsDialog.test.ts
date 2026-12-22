@@ -26,12 +26,15 @@ const render = (panel: typeof KeysPanel, config: MissionConfig, order: Order) =>
   renderToStaticMarkup(createElement(I18nProvider, { i18n }, createElement(panel, { config, set: () => {}, order, onOrder: () => {} })))
 // By key: each row's caps and the control each chooses, in the order the tab lists them
 const picked = (row: string) => [...row.matchAll(/data-slot="select-value"[^>]*>([^<]*)</g)].map((m) => m[1])
+// a cap as the player reads it: the markup escapes ' " & < and >
+const unescaped = (text: string) =>
+  text.replace(/&(#x27|quot|lt|gt|amp);/g, (_, name: string) => ({ '#x27': "'", quot: '"', lt: '<', gt: '>', amp: '&' })[name] ?? name)
 const keyRows = (shown: string) =>
   shown
     .split(' data-key=')
     .slice(1)
     .map((row) => {
-      const caps = [...row.matchAll(/<kbd[^>]*>([^<]*)<\/kbd>/g)].map((m) => m[1])
+      const caps = [...row.matchAll(/<kbd[^>]*>([^<]*)<\/kbd>/g)].map((m) => unescaped(m[1]))
       return caps.map((cap, index) => [cap, picked(row)[index]])
     })
 // By button: each row's button, then what its press and its hold choose

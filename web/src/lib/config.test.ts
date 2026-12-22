@@ -669,7 +669,7 @@ describe('rebind', () => {
       'utf8'
     )
     expect(settings).toMatch(/= rebind\(overrides, arming, chord, typed\)/)
-    expect(settings).toMatch(/const typed =\n\s+e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey \|\| e\.getModifierState\('AltGraph'\) \? undefined : e\.key\n/)
+    expect(settings).toMatch(/const typed =\n(?:\s+\/\/[^\n]*\n)?\s+e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey \|\| e\.getModifierState\('AltGraph'\) \? undefined : e\.key\n/) // past the lint note on the modifier's name
     expect(settings).toMatch(/const told = next\.taken\.filter\(/) // all it took that the tab offers (keys.test.ts)
     expect(settings).toMatch(/\{ from: told, chord \}/)
     expect(settings).toMatch(/formatList\(named\.map\(/)

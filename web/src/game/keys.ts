@@ -109,7 +109,7 @@ export const KEY_DEFAULTS: Record<string, string> = {
   'tdc.designate': 'None', // Enter acquires
   'antenna.down': 'KeyT', // the throttle's antenna elevation wheel, a step each press
   'antenna.up': 'Shift+KeyT',
-  'radar.mode': 'Shift+KeyV', // the attack format's RWS/TWS, pushbutton 6, and out of ACM to search (#318, #330)
+  'radar.mode': 'Quote', // the attack format's RWS/TWS, pushbutton 6, and out of ACM to search (#318, #330): beside acquire on Enter
   'radar.bars': 'KeyI', // the attack format's bars, pushbutton 13 (#318)
   jammer: 'KeyX', // XMIT on the key marked X (#31): arm the jammer; it radiates only while a threat paints us
   arm: 'KeyU', // the MASTER ARM switch, ARM <-> SAFE (NATOPS 2.17.1.2): for the views without the panel

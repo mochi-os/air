@@ -9065,7 +9065,7 @@ function on_ground(){ return ownship.launching||!!ownship.grounded; }   // the r
 function watching(ch){ if(ch===key_of("pause")){ playback_hold(!playback_held); return false; }
 	return ["view.cockpit","view.hud","view.displays","view.chase","view.flypast","view.weapon","option.cockpit","option.hud","option.displays","view","view.reset","look.target","zoom.in","zoom.out","range.up","range.down","map","menu"].some(action=>ch===key_of(action)); }   // the range keys for their zoom outside the cockpit and HUD views: the radar's step stays the recording's (#329)
 addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement) return;   // the chat box owns the keyboard while focused (#84) — no flares while typing f
-	if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","PageUp","PageDown","Home","End","/"].includes(e.key)) e.preventDefault();
+	if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","PageUp","PageDown","Home","End","/","'"].includes(e.key)) e.preventDefault();   // the page must not scroll, and / and ' open Firefox's quick find
 	audio_gesture();   // the first gesture unlocks the audio context (browser policy)
 	const k=e.code; if(!keys.has(k)){ // edge-triggered actions
 		const ch=(e.shiftKey?"Shift+":"")+k, source=e.isTrusted?"key":"stick";   // the source a view change records: a stick button arrives here as a synthetic key — remappable actions match this, so a shift-chord never fires the bare-key action and vice versa
@@ -15348,14 +15348,18 @@ function aacq(){ const own=radar_own(), half=RADAR.half(), scaleM=RADAR.scale*NM
 	if(!radar_lock(id)) return false;
 	radar_events.push(`${sim_time.toFixed(1)}|acquire|aacq`); return true; }   // i18n-format-ok: ACMI event timestamp, not display text
 // default_radar: the set at spawn, as default_master has the weapon up - a
-// merge joust commands boresight at 10 nm, another AMRAAM fight is TWS at 40
-// nm, and free flight searches in RWS. A BVR start searches in RWS on the 80
-// nm scale: its opening turns each jet up to 45 degrees off the line to the
-// other, and the bearing opens as they close, past TWS's 45 degrees and inside
-// RWS's 70, where the bandit's own radar sees 60; and it puts him 50-65 nm off,
-// beyond the 40 nm scale, past which the format draws nothing the radar paints.
-// It scans two bars, not four (#321): two bars (±3.3°) held the bandit's
-// starting elevation in every recorded BVR opening, and frame in half the time.
+// merge joust commands boresight at 10 nm, an AMRAAM fight is TWS, and free
+// flight searches in RWS. A BVR start is TWS too (#353), on the 80 nm scale,
+// which reaches the bandit 50-65 nm off where 40 draws nothing the radar
+// paints: the first acquire makes an L&S, and the shot leaves no lock the
+// bandit's warning receiver hears. Its opening turns each jet up to 45 degrees
+// off the line to the other, and the bearing opens as they close: flown
+// straight, the bandit stands past TWS's 45 degrees in 7% of starts as he comes
+// inside the 44 nm a nose-on fighter paints at, and 20% at 35 nm, against none
+// and 1% for RWS's 70. Turning toward him, on the RWR's strobe or AWACS's
+// bearing, brings him in, and RWS/TWS widens the scan. It scans two bars, not
+// four (#321): two bars (±3.3°) held the bandit's starting elevation in every
+// recorded BVR opening, and in TWS's ±45° they frame in 2.4 s, under its 2.5.
 //
 // joust_duel is how the mission's jets start. A match's comes from its rules,
 // never from the menu's own single-player choice, which says nothing about it:
@@ -15371,7 +15375,7 @@ function default_radar(){
 	RADAR.sil=false; RADAR.width=0; RADAR.bars=bvr_start()?1:2; RADAR.stt=null; RADAR.ls=null; RADAR.memory=0; RADAR.auto=false; RADAR.acm="bst";
 	RADAR.picture=new RadarPicture(); map_cursor.across=0; map_cursor.along=RADAR.picture.scale*NM/2;   // the A/G modes at MAP, their widest sector and 20 nm
 	if(merge_joust()){ RADAR.mode="rws"; RADAR.auto=true; }
-	else RADAR.mode=master==="120c"&&!bvr_start()?"tws":"rws";
+	else RADAR.mode=master==="120c"?"tws":"rws";
 	if(master==="gun"){ RADAR.auto=true; RADAR.acm="gacq"; }   // a start on the gun is in GACQ, as selecting it commands (#334)
 	rdr_reset(); }
 function notice(text,secs){ net_notice=text; net_notice_t=secs||3;
