@@ -8,7 +8,9 @@ retarding fin, whose blades open on its `open` drive; `gbu38`, the BLU-111A/B wi
 kit and a strake kit round its nose); and `gbu32` and `gbu31`, the BLU-110A/B and BLU-117A/B with theirs (KMU-559/B
 and KMU-556/B tail kits, the strakes on a saddle round the case's middle); and `gbu12`, `gbu16` and `gbu10`, the BLU-111A/B,
 BLU-110A/B and BLU-117A/B with the Paveway II laser kit (its guidance group and forward fairing on the nose, the
-MXU-650, MXU-667 or MXU-651 wing group on the tail, whose wings open on its `open` drive). The F/A-18C's BRU-32 racks are part of `fa18c.glb`
+MXU-650, MXU-667 or MXU-651 wing group on the tail, whose wings open on its `open` drive); and `gbu54`, the `gbu38`
+with the laser JDAM's guidance set (a seeker in place of the sensor, its cable's cover along the belly, three straps
+round the body). The F/A-18C's BRU-32 racks are part of `fa18c.glb`
 (../fa18c), not these.
 
 ## Files
@@ -59,6 +61,9 @@ MXU-650, MXU-667 or MXU-651 wing group on the tail, whose wings open on its `ope
   their bosses; a fin with `arms` is its wing group (`wings()`): the tube, four arms each a core, a head and two
   leaves round the slot its wing folds into, the pivots' bosses and the latch release on the fin node, and four
   `wing_` nodes on the `open` drive, each turning about its pivot until the wings' tips stand the cited span apart.
+  A layout with a `laser` is the laser JDAM's (`laser()`): the steel ring, the seeker's body, dome and flat window in
+  place of the sensor, the cable's cover swept along the belly over the strake kit to a foot on the tail kit, and the
+  straps, each run over the cover (`belt()`), the strake kit's two as well.
   Then the faces no view can see go
   (`../hidden.py`): the lugs' and switch's feet in the case, the sensor's neck and body in its well, the blades' roots in the
   cone.
@@ -71,7 +76,7 @@ MXU-650, MXU-667 or MXU-651 wing group on the tail, whose wings open on its `ope
 ## Build
 
     blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
-    python3 -I check.py BOMB OUT.glb OUT.json      (BOMB: blu111, bsu86, gbu38, gbu12, blu110, gbu32, gbu16, blu117, gbu31 or gbu10)
+    python3 -I check.py BOMB OUT.glb OUT.json      (BOMB: blu111, bsu86, gbu38, gbu12, blu110, gbu32, gbu16, blu117, gbu31, gbu10 or gbu54)
 
 The build paints an atlas (`layout.atlas` texels a side): every part's UVs unique, the case's and cone's skins
 unrolled in pieces, Cycles' bakes of ambient occlusion, normals, each material's colour, each texel's place and
