@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { Radar, Picture, SCALES, BARS, GIMBAL, FRAME, TILT, boresight, geometry, pick, notched, fixes, type Track } from './radar'
+import { Radar, Picture, SCALES, BARS, WIDTHS, GIMBAL, FRAME, TILT, boresight, geometry, pick, notched, fixes, type Track } from './radar'
 import * as identification from './identification'
 import * as mids from './mids'
 import * as countermeasures from './countermeasures'
@@ -188,7 +188,7 @@ describe('a new mission sets the radar up afresh', () => {
   it("reads a match's start from its rules, never from the menu's single-player choice", () => {
     for (const welcome of [match('joust', { start: 'bvr' }), match('teams', { spaced: true })]) {
       const radar = spawn('joust', 'merge', '120c', welcome)
-      expect([radar.scale, radar.mode, radar.auto], welcome.spawn.mode).toEqual([80, 'rws', false])
+      expect([radar.scale, radar.mode, radar.auto], welcome.spawn.mode).toEqual([80, 'tws', false]) // TWS on the AMRAAM, as a single-player BVR joust (#353)
     }
     for (const welcome of [match('joust', {}), match('teams', {}), match('furball', { start: 'bvr' })]) {
       const radar = spawn('joust', 'bvr', '120c', welcome)
@@ -213,19 +213,23 @@ describe('a new mission sets the radar up afresh', () => {
   })
   // Two bars (±3.3°) held the bandit's starting elevation in every recorded
   // BVR opening, and frame in half the time four take (#321).
-  it('scans two bars at any start that opens the BVR separation apart, single player or a match, keeping the full ±70°', () => {
-    for (const [radar, start] of [
-      [spawn('joust', 'bvr', '120c'), 'single player'],
-      [spawn('joust', 'merge', '120c', match('joust', { start: 'bvr' })), 'a BVR joust match'],
-      [spawn('joust', 'merge', '9m', match('teams', { spaced: true })), 'spaced teams'],
+  it('scans two bars at any start that opens the BVR separation apart, single player or a match, in TWS on the AMRAAM', () => {
+    for (const [radar, start, mode] of [
+      [spawn('joust', 'bvr', '120c'), 'single player', 'tws'],
+      [spawn('joust', 'merge', '120c', match('joust', { start: 'bvr' })), 'a BVR joust match', 'tws'],
+      [spawn('joust', 'merge', '9m', match('teams', { spaced: true })), 'spaced teams', 'rws'],
     ] as const) {
-      expect([BARS[radar.bars], radar.count(), radar.width, radar.mode, radar.scale, radar.elevation], start).toEqual([2, 2, 0, 'rws', 80, 0])
+      expect([BARS[radar.bars], radar.count(), radar.width, radar.mode, radar.scale, radar.elevation], start).toEqual([2, 2, 0, mode, 80, 0])
     }
   })
-  it('searches a BVR joust in RWS, whose scan takes in the bandit its opening puts up to 45 degrees off the nose', () => {
+  // The first acquire in TWS makes an L&S, so the opening shot leaves no
+  // lock the bandit hears (#353); the scan narrows to ±45° and frames faster.
+  it('searches a BVR joust in TWS, two bars at ±45° inside its frame', () => {
     const radar = spawn('joust', 'bvr', '120c')
-    expect(radar.mode).toBe('rws')
-    expect(radar.half()).toBeGreaterThan(54 * Math.PI / 180) // the user's 43 degree flank had opened to 54 when the minute was up
+    expect(radar.mode).toBe('tws')
+    expect(radar.half()).toBe(WIDTHS[1])
+    expect(radar.count()).toBe(2) // both bars kept: 2.4 s, under TWS's 2.5 s frame
+    expect(radar.frame()).toBeLessThan(FRAME)
     expect(radar.auto).toBe(false) // a search, not the ACM conditions
   })
   it('keeps another AMRAAM fight in TWS, and a merge in boresight', () => {

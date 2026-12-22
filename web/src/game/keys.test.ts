@@ -803,12 +803,15 @@ describe('the keyboard: Shift chords, the range keys and the radar keys', () => 
   })
 
   it('steps the RWS/TWS and the bars on their own keys, as the attack format\'s pushbuttons 6 and 13 (#318, #330)', () => {
-    expect([KEY_DEFAULTS['radar.mode'], KEY_DEFAULTS['radar.bars']]).toEqual(['Shift+KeyV', 'KeyI'])
+    expect([KEY_DEFAULTS['radar.mode'], KEY_DEFAULTS['radar.bars']]).toEqual(['Quote', 'KeyI'])
+    expect(pretty(KEY_DEFAULTS['radar.mode'])).toBe("'")
     const r = presser('hud')
-    r.press('Shift+KeyV')
+    r.press('Quote')
     expect(r.modes).toBe(1) // mode_press: radar-input.test.ts flies it
     r.press('KeyV')
+    r.press('Shift+KeyV')
     expect(r.modes).toBe(1)
+    expect(read('./engine.ts')).toContain(`"End","/","'"].includes(e.key)) e.preventDefault();`) // ' would open Firefox's quick find (links only)
     expect(r.RADAR.bars).toBe(2) // four
     r.press('KeyI')
     expect(r.RADAR.bars).toBe(3)
