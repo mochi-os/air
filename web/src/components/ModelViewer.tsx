@@ -35,13 +35,24 @@ import aim120c_points from '../assets/aim120c.json'
 import fa18c_points from '../assets/fa18c.json'
 import { fit, point, press, release, wheel, type Points as CockpitPoints, type Ring } from '../game/cockpit'
 import * as cycle from '../game/cycle'
+import * as defender from '../game/defender'
+import * as h125 from '../game/h125'
 import { built, outfit, pose as hang_pose, type Fittings, type Kind, type Seat } from '../game/hang'
+import * as j15t from '../game/j15t'
+import * as j35 from '../game/j35'
 import { pose, rig, type Joint } from '../game/joints'
 import { model } from '../game/library'
+import * as lightning from '../game/lightning'
 import { dome, glazed } from '../game/model'
+import * as raptor from '../game/raptor'
+import * as rockets from '../game/rockets'
 import { deflectors, layout, meatball, raising, stations } from '../game/ship'
 import { normalize, PRESETS, SHOWCASE, type Loadout } from '../game/stores'
+import * as sr22 from '../game/sr22'
+import * as su57 from '../game/su57'
 import * as tanker from '../game/tanker'
+import * as typhoon from '../game/typhoon'
+import * as wales from '../game/wales'
 
 interface Entry {
   name: string // the asset's file name: the bundle serves it under a content-hashed one
@@ -153,8 +164,30 @@ const MODELS: Entry[] = [
   // Our own bombs as tools/bombs/build.py builds them, hung, while each sits
   // beside the game as <kind>-new.glb (hang.ts built).
   ...Object.entries(built).map(([kind, model]) => ({ name: `${kind}-new.glb`, url: model.url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own Hydra 70 rocket and its pod as tools/rockets builds them.
+  ...Object.entries(rockets.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own KC-30A and its drogue as tools/kc30a builds them.
   ...Object.entries(tanker.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own F-35s as tools/f35 builds them.
+  ...Object.entries(lightning.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own F-22A as tools/f22 builds it, nothing hung under its wings.
+  ...Object.entries(raptor.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => raptor.clean(gltf.scene) })),
+  // Our own Su-57 and its missiles as tools/su57 builds them.
+  ...Object.entries(su57.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own J-15T and its missiles as tools/j15t builds them.
+  ...Object.entries(j15t.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own J-35 as tools/j35 builds it, nothing hung under its wings.
+  ...Object.entries(j35.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => j35.clean(gltf.scene) })),
+  // Our own Cirrus SR22 and SR22T as tools/sr22 builds them.
+  ...Object.entries(sr22.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own H125 as tools/h125 builds it.
+  ...Object.entries(h125.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own Typhoon and its missiles as tools/typhoon builds them.
+  ...Object.entries(typhoon.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own HMS Defender as tools/defender builds her.
+  ...Object.entries(defender.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own HMS Prince of Wales as tools/wales builds her.
+  ...Object.entries(wales.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own F/A-18C as tools/fa18c/build.py builds it, at rest: gear up, every
   // surface neutral, clean (its stores hidden but the wingtip rails) until its
   // button hangs a loadout.
@@ -332,41 +365,49 @@ function polygons(object: THREE.Object3D): number {
   return count
 }
 
-// frame puts the camera on a three-quarter view from above, orbiting the
-// model's centre, at the distance where its box fills most of the screen: the
-// bounding sphere alone leaves a long ship a third of the width.
+// The light sky blue behind the model, and how much of the screen the model
+// reaches across when it is first shown.
+const BACKGROUND = '#87cefa'
+const FILL = 0.7
+
+// frame puts the camera on a three-quarter view from above, at the nearest
+// distance where everything the model shows is on the screen, centred there. It
+// is measured on the vertices drawn: a box round an aircraft has empty corners
+// that reach well past it, and hidden parts would count.
 function frame(view: View, object: THREE.Object3D, from: [number, number, number] = [1, 0.6, 1]): void {
   const { camera, controls } = view
-  const box = new THREE.Box3().setFromObject(object)
-  const sphere = box.getBoundingSphere(new THREE.Sphere())
-  const radius = sphere.radius || 1
   const along = new THREE.Vector3(...from).normalize()
-  let distance = (radius / Math.sin((camera.fov * Math.PI) / 360)) * 1.05
-  const corner = new THREE.Vector3()
-  view.radius = radius
-  controls.target.copy(sphere.center)
-  for (let pass = 0; pass < 4; pass++) {
-    camera.position.copy(sphere.center).addScaledVector(along, distance)
-    camera.lookAt(sphere.center)
-    camera.near = distance / 1000
-    camera.far = distance + radius * 4
-    camera.updateMatrixWorld(true)
-    camera.updateProjectionMatrix()
-    let fill = 0
-    for (let k = 0; k < 8; k++) {
-      corner
-        .set(
-          k & 1 ? box.max.x : box.min.x,
-          k & 2 ? box.max.y : box.min.y,
-          k & 4 ? box.max.z : box.min.z
-        )
-        .project(camera)
-      fill = Math.max(fill, Math.abs(corner.x), Math.abs(corner.y))
+  camera.position.copy(along)
+  camera.lookAt(0, 0, 0)
+  const turned = camera.quaternion.clone().invert() // into the camera's axes: x right, y up, z towards it
+  const high = Math.tan((camera.fov * Math.PI) / 360) * FILL
+  const wide = high * camera.aspect
+  const box = new THREE.Box3()
+  const vertex = new THREE.Vector3()
+  let [right, left, top, bottom] = [-Infinity, -Infinity, -Infinity, -Infinity]
+  object.updateMatrixWorld(true)
+  object.traverseVisible((o) => {
+    const mesh = o as THREE.Mesh
+    if (!mesh.isMesh) return
+    const total = mesh.geometry.attributes.position?.count ?? 0
+    for (let i = 0; i < total; i++) {
+      mesh.getVertexPosition(i, vertex).applyMatrix4(mesh.matrixWorld)
+      box.expandByPoint(vertex)
+      vertex.applyQuaternion(turned)
+      right = Math.max(right, vertex.x + wide * vertex.z)
+      left = Math.max(left, -vertex.x + wide * vertex.z)
+      top = Math.max(top, vertex.y + high * vertex.z)
+      bottom = Math.max(bottom, -vertex.y + high * vertex.z)
     }
-    distance *= fill / 0.85
-  }
-  camera.position.copy(sphere.center).addScaledVector(along, distance)
-  controls.minDistance = radius / 1000
+  })
+  if (box.isEmpty()) return
+  const sphere = box.getBoundingSphere(new THREE.Sphere())
+  const middle = sphere.center.applyQuaternion(turned).z
+  const distance = Math.max((right + left) / (2 * wide), (top + bottom) / (2 * high)) - middle
+  view.radius = sphere.radius || 1
+  controls.target.set((right - left) / 2, (top - bottom) / 2, middle).applyQuaternion(camera.quaternion)
+  camera.position.copy(controls.target).addScaledVector(along, distance)
+  controls.minDistance = view.radius / 1000
   controls.maxDistance = distance * 10
   controls.update()
 }
@@ -411,7 +452,7 @@ export function ModelViewer({
       return
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-    renderer.setClearColor(0x6b7680)
+    renderer.setClearColor(BACKGROUND)
     renderer.domElement.style.display = 'block'
     host.appendChild(renderer.domElement)
     const scene = new THREE.Scene()
@@ -756,7 +797,7 @@ export function ModelViewer({
   }, [worn, loaded, chosen])
 
   return (
-    <div className='bg-background fixed inset-0'>
+    <div className='fixed inset-0' style={{ background: BACKGROUND }}>
       <div ref={mount} className='absolute inset-0' />
       {/* Top right: the shell's menu sits over the top-left corner. */}
       <div className='absolute end-4 top-4 flex flex-col items-end gap-1'>
@@ -805,14 +846,14 @@ export function ModelViewer({
           </Button>
         )}
         {count !== null && (
-          <div className='font-mono text-sm text-white'>
+          <div className='font-mono text-sm text-black'>
             {/* jsx-text-ok: developer page, English only by decision */}
             {formatNumber(count)} polygons
           </div>
         )}
       </div>
       {status && (
-        <div className='pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-sm text-white/80'>
+        <div className='pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-sm text-black/80'>
           {status}
         </div>
       )}
