@@ -1,0 +1,379 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# This file is part of Mochi, licensed under the GNU AGPL v3 with the
+# Mochi Application Interface Exception - see license.txt and license-exception.md.
+#
+# Measures a built rocket or pod back against its facts (facts.json), by its
+# shape alone, since a painted build keeps only two materials. The rocket:
+# its length and its joints' stations, its width folded, its fins' count and
+# reach open, its centre of gravity. The pod: its length and width, its lugs'
+# spacing and form, its tubes' count, bore and that each runs through open,
+# and a loaded rocket's place in each. For both, where the points file puts
+# everything it names, and on a painted build that every face finds its own
+# paint in the atlas. Every cited size is measured or listed in EXEMPT with
+# the reason, so a new fact cannot go unchecked. Exits non-zero on a miss past
+# its tolerance.
+#
+# usage: python3 -I check.py KIND MODEL.glb POINTS.json   (KIND: hydra70 or lau61)
+import io, json, math, struct, sys
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "verify"))
+import model as verify  # noqa: E402
+
+FACTS = json.loads((HERE / "facts.json").read_text())
+INCH = 0.0254
+# Where every source and photo has been tried and none shows a value, it is
+# guessed (user, 2026-12-07): every facts.json text saying so (verify's GUESS
+# words) is listed here with how many guesses it holds, what was guessed and
+# why no source served, or test_check fails; a text that gains a guess fails
+# again until its entry says what the new one is
+GUESSES = {
+	"layout.hydra70.exit.where": (2, "the nozzle inside its mouth: the manual's section stretches its heights, and no photo looks into a fired or unsealed one; the flutes' cant from the spin they give, and how deep the foil is pressed into them, which one photo's shading can't tell"),
+	"layout.hydra70.fins.where": (1, "the fins' thickness and where round the rocket they sit: every photo found shows them folded under their tape"),
+	"layout.hydra70.open.where": (1, "how far the fins turn: no photo of a rocket with its fins out was found, only the manual's drawing"),
+	"layout.hydra70.stencils.where": (1, "the motor's third line, its head's two, and the lot numbers and dates: too blurred to read in the one photo of them"),
+	"layout.hydra70.wear.where": (1, "the paint's mottle and grain and the lettering's fading, as the bombs': the photos' light varies more across one round than the mottle does"),
+	"layout.lau61.arms.where": (1, "how far the contact arms stand off the bulkhead: the photo sees them face on, which gives no height"),
+	"layout.lau61.detents.where": (1, "how deep in the tube the sprung strip lies: seen only face on"),
+	"layout.lau61.fittings.where": (1, "how far the rivets and screws stand proud: seen only face on"),
+	"layout.lau61.gravity.where": (1, "the empty pod's centre of gravity: no source found gives the C/A's, so the G/A's share of its length"),
+	"layout.lau61.lettering.where": (1, "the plates' small lines: too small to read in the photos"),
+	"layout.lau61.lugsink.where": (1, "how far the lugs' legs run under their plates: hidden inside the pod, so no photo can show it"),
+	"layout.lau61.slots.where": (2, "the bayonet slots' depth, seen only at an angle, and the front ring's, which no photo sees close"),
+	"layout.lau61.stencils.where": (1, "the last two stencil lines' digits: not legible in the one photo of them"),
+	"layout.lau61.bumps.where": (1, "the coating's bumps' depth, as the bombs': a height can't be read off one photo's shading without knowing its light"),
+	"layout.lau61.wear.where": (2, "how dark the plates' sealer and the aft bulkhead's dirt are and how heavy the plates' rust stains, off one photo each; the coating's mottle and grain and the stencils' fading, as the bombs'"),
+}
+
+EXEMPT = {
+	"hydra70.weight": "a weight, not a shape: the jet's store catalogue takes it, and the pod's centre of gravity is worked from it",
+	"lau61.weight": "a weight, not a shape: the jet's store catalogue takes it, and the origin's place is worked from it",
+	"lau61.lug.corner": "the lug's corner radius: part of the outline ../bombs/test_build.py holds to the same drawing",
+	"lau61.lug.draft": "the lug's draft angle: part of the outline ../bombs/test_build.py holds to the same drawing",
+	"lau61.lug.flare": "the lug's flare angle: part of the outline ../bombs/test_build.py holds to the same drawing",
+	"lau61.lug.crown": "the crown's rounding: half the bail's measured width (lug.blade)",
+}
+
+
+def value(entry):
+	return entry["value"] if isinstance(entry, dict) and "value" in entry else entry
+
+
+def leaves(table, path):
+	# the cited sizes under a table, by their paths
+	out = {}
+	for key, entry in table.items():
+		if isinstance(entry, dict):
+			out.update({f"{path}.{key}": entry["value"]} if "value" in entry else leaves(entry, f"{path}.{key}"))
+	return out
+
+
+def loops(section, reach=2e-5):
+	# A cut's closed outlines, each as its points: segments joined where their
+	# ends meet, which is where they share a cell of one of four grids `reach`
+	# metres across, each half a cell off the others
+	ends = section.reshape(-1, 3)
+	owner = list(range(len(ends)))
+
+	def root(i):
+		while owner[i] != i:
+			owner[i] = owner[owner[i]]
+			i = owner[i]
+		return i
+
+	for i in range(0, len(ends), 2):
+		owner[root(i + 1)] = root(i)
+	for shift in ((0, 0), (0, 0.5), (0.5, 0), (0.5, 0.5)):
+		cells = {}
+		for i, cell in enumerate(map(tuple, np.floor(ends[:, 1:] / reach + shift).astype(int).tolist())):
+			owner[root(i)] = root(cells.setdefault(cell, i))
+	groups = {}
+	for i in range(len(ends)):
+		groups.setdefault(root(i), []).append(i)
+	return [ends[g] for g in groups.values()]
+
+
+def bores(tris, x):
+	# The round outlines of about a tube's size in a cut across the pod at `x`
+	# (metres): each one's centre and the least and median distance of its
+	# wall from it
+	out = []
+	for loop in loops(verify.cut(tris, (x, 0, 0), (1, 0, 0))):
+		flat = np.unique(np.round(loop[:, 1:], 6), axis=0)
+		centre = (flat.min(0) + flat.max(0)) / 2
+		off = np.linalg.norm(flat - centre, axis=1)
+		if 1.0 * INCH < np.median(off) < 2.0 * INCH and np.ptp(off) < 0.1 * INCH:
+			out.append((centre, off.min(), float(np.median(off))))
+	return out
+
+
+def crossings(tris, line, low, high):
+	# How many triangles a line along the axis at `line` (up, right) meets
+	# between two stations' places
+	a, b, c = (tris[:, i, 1:] - line for i in range(3))
+	turn = lambda p, q: p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]
+	u, v, w = turn(b, c), turn(c, a), turn(a, b)
+	total = u + v + w
+	hit = (np.abs(total) > 1e-14) & (((u >= 0) & (v >= 0) & (w >= 0)) | ((u <= 0) & (v <= 0) & (w <= 0)))
+	x = (u[hit] * tris[hit, 0, 0] + v[hit] * tris[hit, 1, 0] + w[hit] * tris[hit, 2, 0]) / total[hit]
+	return int(((x > low) & (x < high)).sum())
+
+
+def picture(glb):
+	# The side of the model's atlas in texels; None for a draft, which has none
+	raw = Path(glb).read_bytes()
+	length = struct.unpack("<I", raw[12:16])[0]
+	document, binary = json.loads(raw[20 : 20 + length]), raw[28 + length :]
+	if not document.get("images"):
+		return None
+	from PIL import Image
+	view = document["bufferViews"][document["images"][0]["bufferView"]]
+	start = view.get("byteOffset", 0)
+	return Image.open(io.BytesIO(binary[start : start + view["byteLength"]])).size[0]
+
+
+# how far past its islands the atlas spreads their edges, texels (build.py
+# spread())
+MARGIN = 16
+
+
+def islands(corners):
+	# Which island each triangle (its corners' place and UV, (n, 3, 5)) lies
+	# in: those sharing a corner on the model whose UVs lie within a tenth of
+	# a texel or so, as Blender's packing joins them
+	flat = corners.reshape(-1, 5)
+	_, place = np.unique(np.round(flat[:, :3], 7), axis=0, return_inverse=True)
+	owner = list(range(len(flat)))
+
+	def root(i):
+		while owner[i] != i:
+			owner[i] = owner[owner[i]]
+			i = owner[i]
+		return i
+
+	for a in range(0, len(flat), 3):
+		owner[a + 1] = owner[a + 2] = a
+	order = np.argsort(place.reshape(-1), kind="stable")
+	for shared in np.split(order, np.flatnonzero(np.diff(place.reshape(-1)[order])) + 1):
+		spots, index = flat[shared, 3:], shared.tolist()
+		near = np.abs(spots[:, None] - spots[None]).max(-1) < 1e-4
+		for i, j in zip(*np.nonzero(np.triu(near, 1))):
+			owner[root(index[j])] = root(index[i])
+	return np.unique([root(a) for a in range(0, len(flat), 3)], return_inverse=True)[1]
+
+
+def reached(uvs, island, size):
+	# Whose paint each texel of the atlas holds, and how many texels two
+	# islands lie over: the island whose face its middle is on, then the bake's
+	# margin, each empty texel taking what lies round it, step by step (-1:
+	# nothing, -2: more than one's). uvs: texels
+	held, crossed = np.full((size, size), -1), 0
+	for t, i in zip(uvs, island):
+		(x0, y0), (x1, y1) = np.maximum(np.ceil(t.min(0) - 0.5), 0).astype(int), np.minimum(np.floor(t.max(0) - 0.5), size - 1).astype(int)
+		if x1 < x0 or y1 < y0:
+			continue
+		x, y = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+		sides = [(b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0]))]
+		inside = np.logical_and.reduce([s >= 0 for s in sides]) | np.logical_and.reduce([s <= 0 for s in sides])
+		box = held[y0 : y1 + 1, x0 : x1 + 1]
+		crossed += int((inside & (box >= 0) & (box != i)).sum())
+		box[inside] = i
+	for _ in range(MARGIN):
+		wide = np.pad(held, 1, constant_values=-1)
+		round_ = [wide[1 + dy : 1 + dy + size, 1 + dx : 1 + dx + size] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy]
+		most = np.maximum.reduce(round_)
+		least = np.minimum.reduce([np.where(r == -1, size * size, r) for r in round_])
+		spread = np.where(least == size * size, -1, np.where((least == -2) | (least != most), -2, most))
+		held = np.where(held == -1, spread, held)
+	return held, crossed
+
+
+def atlas(sheet, size):
+	# Every face finds its own island's paint wherever it looks in the atlas:
+	# along its edges, where the four texels read between may be a
+	# neighbour's, and in islands too thin to hold a texel's middle
+	corners = np.concatenate([np.concatenate([t, uv], -1) for parts, uvs in zip(sheet.model.meshes, sheet.model.uvs) for (t, _), uv in zip(parts, uvs)])
+	island = islands(corners)
+	uvs = corners[..., 3:] * size
+	held, crossed = reached(uvs, island, size)
+	a, b = uvs.reshape(-1, 2), np.roll(uvs, -1, axis=1).reshape(-1, 2)
+	steps = np.maximum(1, np.ceil(np.linalg.norm(b - a, axis=1) / 0.5)).astype(int)
+	edge = np.repeat(np.arange(len(a)), steps)
+	along = (np.arange(len(edge)) - np.repeat(np.cumsum(steps) - steps, steps)) / steps[edge]
+	place = a[edge] + (b - a)[edge] * along[:, None] - 0.5
+	low = np.floor(place).astype(int)
+	part, own = place - low, island[edge // 3]
+	strange = np.zeros(len(edge))
+	for dx in (0, 1):
+		for dy in (0, 1):
+			share = np.abs(1 - dx - part[:, 0]) * np.abs(1 - dy - part[:, 1])
+			strange += share * (held[np.clip(low[:, 1] + dy, 0, size - 1), np.clip(low[:, 0] + dx, 0, size - 1)] != own)
+	faces = np.unique(edge[strange > 0.05] // 3)
+	sheet.result("atlas", f"the faces that read another island's paint, of {len(uvs)} in {island.max() + 1} islands", 0, len(faces), 0, "faces")
+	sheet.result("atlas", "the texels two islands lie over", 0, crossed, 0, "texels")
+	return corners[faces]
+
+
+class Sheet:
+	# The measurements of one model, as they are taken
+	def __init__(self, kind, glb, points):
+		self.kind, self.rows = kind, []
+		self.model, self.document = verify.Model(glb), json.loads(Path(points).read_text())
+		self.points, self.facts, self.layout = self.document["points"], leaves(FACTS[kind], kind), FACTS["layout"][kind]
+
+	def parts(self, **drives):
+		return self.model.parts(verify.pose(self.document["joints"], drives))
+
+	def result(self, fact, what, expected, measured, tolerance, unit="in"):
+		self.rows.append({"fact": f"{self.kind}.{fact}", "what": what, "expected": round(float(expected), 3), "measured": round(float(measured), 3), "tolerance": tolerance, "unit": unit})
+
+	def cited(self, fact, what, measured, tolerance, unit="in"):
+		self.result(fact, what, self.facts[f"{self.kind}.{fact}"], measured, tolerance, unit)
+
+	def placed(self, name, what, place):
+		# a point of the points file where the model has it
+		self.result("points", f"the points file's {name} {what}", 0.0, float(np.linalg.norm(np.subtract(self.points[name], place))) / INCH, 0.03)
+
+
+radial = lambda p: np.hypot(p[..., 1], p[..., 2])
+
+
+def rocket(sheet):
+	folded, opened = sheet.parts(open=0.0, hung=1.0), sheet.parts(open=1.0, hung=0.0)
+	body = folded["body"].reshape(-1, 3)
+	front, back = body[:, 0].max(), body[:, 0].min()
+	station = lambda p: (front - p[:, 0]) / INCH
+	s, r = station(body), radial(body) / INCH
+	first = lambda chosen: float(s[chosen].min()) if chosen.any() else math.nan
+	sheet.cited("length", "the fuze's tip to the nozzle's end", (front - back) / INCH, 0.15)   # its cited parts add up to 0.12 in less
+	everything = np.concatenate([t.reshape(-1, 3) for t in folded.values()])
+	sheet.cited("diameter", "the widest, fins folded and taped", 2 * radial(everything).max() / INCH, 0.03)
+	ogive = first(r > sheet.facts["hydra70.fuze.diameter"] / 2 + 0.04)
+	sheet.cited("fuze.length", "the fuze's tip to the warhead's front", ogive, 0.02)
+	sheet.cited("fuze.diameter", "the fuze across", 2 * r[s < ogive - 0.01].max() if (s < ogive - 0.01).any() else math.nan, 0.03)
+	# the warhead ends where the motor's neck, a little narrower, begins
+	shoulder = first((s > 8) & (r > 1.32) & (r < 1.35))
+	sheet.cited("warhead", "the warhead's front to its shoulder", shoulder - ogive, 0.03)
+	sheet.cited("motor", "the warhead's shoulder to the nozzle's end", (front - back) / INCH - shoulder, 0.05)
+	# the fins open: how many stand out past the body, and how far their tips
+	# reach, where their hinges and curve put them with the chord straight out
+	fins = value(sheet.layout["fins"])
+	middle = front - sum(fins["station"]) / 2 * INCH
+	wide = verify.cut(np.concatenate(list(opened.values())), (middle, 0, 0), (1, 0, 0)).reshape(-1, 3)
+	out = wide[radial(wide) > 1.8 * INCH] if len(wide) else wide
+	bearings = np.sort(np.degrees(np.arctan2(out[:, 2], out[:, 1])) % 360) if len(out) else np.zeros(0)
+	gaps = np.diff(np.append(bearings, bearings[:1] + 360))
+	sheet.cited("fins", "the fins standing out, open", int((gaps > 45).sum()), 0, "fins")
+	radius = (fins["inner"] + fins["outer"]) / 2
+	sheet.result("points", "the open fins' tips off the axis", radius * (1 + 2 * math.sin(math.radians(fins["span"] / 2))), radial(out).max() / INCH if len(out) else math.nan, 0.08)
+	sheet.cited("gravity", "the origin ahead of the nozzle's end", -back / INCH, 0.03)
+	sheet.placed("nose", "on the fuze's tip", (front, 0, 0))
+	sheet.placed("tail", "on the nozzle's end", (back, 0, 0))
+	sheet.placed("gravity", "on the origin", (0, 0, 0))
+	sheet.placed("mount", "on the origin", (0, 0, 0))
+
+
+def pod(sheet):
+	tris = np.concatenate(list(sheet.parts().values()))
+	whole = tris.reshape(-1, 3)
+	front, back = whole[:, 0].max(), whole[:, 0].min()
+	faces = value(sheet.layout["faces"])
+	at = lambda station: front - station * INCH
+	sheet.cited("length", "the front ring's face to the aft ring's", (front - back) / INCH, 0.05)
+	# across, where nothing stands on the skin
+	bare = verify.cut(tris, (at(22.0), 0, 0), (1, 0, 0)).reshape(-1, 3)
+	skin = radial(bare).max() / INCH if len(bare) else math.nan
+	sheet.cited("diameter", "the pod across its bare skin", 2 * skin, 0.05)
+	# the lugs, all that stands an inch clear of the skin
+	standing = whole[whole[:, 1] > (skin + 1.0) * INCH] if math.isfinite(skin) else whole[:0]
+	order = np.sort(standing[:, 0])
+	split = order[np.argmax(np.diff(order))] if len(order) > 1 else math.nan
+	pair = [standing[standing[:, 0] > split], standing[standing[:, 0] <= split]]   # forward first
+	centres = [(p[:, 0].min() + p[:, 0].max()) / 2 if len(p) else math.nan for p in pair]
+	sheet.cited("lugs.spacing", "the lugs' centres apart", (centres[0] - centres[1]) / INCH, 0.05)
+	for i, name in enumerate(("forward", "aft")):
+		sheet.cited("lug.height", f"the {name} lug's top over the skin", pair[i][:, 1].max() / INCH - skin if len(pair[i]) else math.nan, 0.03)
+		near = tris[(np.abs(tris[:, :, 0] - centres[i]) < 1.0 * INCH).all(1) & (tris[:, :, 1] > (skin + 0.3) * INCH).any(1)]
+		head = verify.cut(near, (0, (skin + 0.7) * INCH, 0), (0, 1, 0)).reshape(-1, 3)
+		sheet.cited("lug.width", f"the {name} lug across", np.ptp(head[:, 2]) / INCH if len(head) else math.nan, 0.03)
+		sheet.cited("lug.eye", f"the {name} lug's eye across", 2 * np.abs(head[:, 2]).min() / INCH if len(head) else math.nan, 0.03)
+		bar = verify.cut(near, (0, 0, 0), (0, 0, 1)).reshape(-1, 3)
+		sheet.cited("lug.crossbar", f"the {name} lug's crossbar over the skin", bar[:, 1].min() / INCH - skin if len(bar) else math.nan, 0.03)
+		# its bail is drafted, wider lower down: its cited width is its crown's
+		crown = bar[bar[:, 1] > bar[:, 1].max() - 0.22 * INCH] if len(bar) else bar
+		sheet.cited("lug.blade", f"the {name} lug's bail across its crown", np.ptp(crown[:, 0]) / INCH if len(crown) else math.nan, 0.03)
+	# the tubes: as many just inside each bulkhead as half way along, none
+	# closed, each with a place in the points file on its centre
+	spec = value(sheet.layout["tubes"])
+	found = [bores(tris, at(s)) for s in (faces["front"] + 0.2, 30.0, 56.0)]
+	sheet.cited("capacity", "the tubes at the front, middle and aft, the least", min(len(f) for f in found), 0, "tubes")
+	middle = found[1]
+	narrowest = min((least for f in found for _, least, _ in f), default=math.nan)
+	sheet.result("calibre", "the narrowest bore across, a 2.75 in round clear in it", 2 * spec["bore"], 2 * narrowest / INCH, 0.03)
+	sheet.result("capacity", "the tubes closed anywhere ahead of their contacts", 0, sum(crossings(tris, centre, at(57.0), front + INCH) > 0 for centre, _, _ in middle) if middle else math.nan, 0, "tubes")
+	places = [t["place"] for t in sheet.points["tubes"]]
+	miss = [min((float(np.linalg.norm(np.subtract(p[1:], centre))) for centre, _, _ in middle), default=math.nan) for p in places]
+	sheet.result("points", "the points file's tubes off their bores' centres, the most", 0.0, max(miss) / INCH if miss else math.nan, 0.03)
+	apart = min((math.dist(p, q) for i, p in enumerate(places) for q in places[:i]), default=math.nan)
+	sheet.result("points", "the nearest two places apart, a tube's pitch", spec["pitch"], apart / INCH, 0.03)
+	numbers = sorted(t["number"] for t in sheet.points["tubes"])
+	sheet.cited("capacity", "the places numbered from 1 with none missing", len(numbers) if numbers == list(range(1, len(numbers) + 1)) else math.nan, 0, "tubes")
+	# a loaded rocket's tip, its own origin on the place
+	cited = leaves(FACTS["hydra70"], "hydra70")
+	tip = sum(cited[f"hydra70.{k}"] for k in ("fuze.length", "warhead", "motor")) - cited["hydra70.gravity"]
+	tips = [(front - p[0]) / INCH - tip for p in places] or [math.nan]
+	seated = value(sheet.layout["seated"])
+	for what, pick in (("least", min), ("most", max)):
+		sheet.result("points", f"the loaded rockets' tips inside the front face, the {what}", seated, pick(tips), 0.03)
+	# the origin: the centre of gravity with a rocket in every tube
+	empty, count, load = value(sheet.layout["gravity"])["empty"], sheet.facts["lau61.capacity"], cited["hydra70.weight"]
+	balance = (sheet.facts["lau61.weight"] * empty + count * load * (seated + tip)) / (sheet.facts["lau61.weight"] + count * load)
+	sheet.result("points", "the origin aft of the front face, the loaded pod's balance", balance, front / INCH, 0.03)
+	sheet.placed("nose", "on the front ring's face", (front, 0, 0))
+	sheet.placed("tail", "on the aft ring's face", (back, 0, 0))
+	sheet.placed("gravity", "on the origin", (0, 0, 0))
+	sheet.placed("empty", "on the empty pod's balance", (at(empty), 0, 0))
+	sheet.placed("mount", "on the skin between the lugs", (sum(centres) / 2, skin * INCH, 0))
+	for i, name in enumerate(("forward", "aft")):
+		sheet.result("points", f"the points file's {name} lug off its lug", 0.0, float(np.linalg.norm(np.subtract(sheet.points["lugs"][i], (centres[i], skin * INCH, 0)))) / INCH, 0.03)
+
+
+def measure(kind, glb, points):
+	sheet = Sheet(kind, glb, points)
+	(pod if "tubes" in sheet.layout else rocket)(sheet)
+	size = picture(glb)
+	if size:
+		atlas(sheet, size)
+	return sheet.rows
+
+
+def failed(r):
+	# past its tolerance, or nothing measured (NaN compares false against any tolerance, and would pass)
+	return not math.isfinite(r["measured"]) or abs(r["measured"] - r["expected"]) > r["tolerance"]
+
+
+def unaccounted(kind, results):
+	measured = {r["fact"] for r in results}
+	return [k for k in leaves(FACTS[kind], kind) if k not in measured and k not in EXEMPT]
+
+
+def main():
+	kind, glb, points = sys.argv[1:4]
+	results = measure(kind, glb, points)
+	failures = [r for r in results if failed(r)]
+	for r in results:
+		miss = r["measured"] - r["expected"]
+		off = f"{miss:+.3f} in ({miss * 25.4:+.1f} mm; +-{r['tolerance']})" if r["unit"] == "in" else f"{miss:+.0f}"
+		print(f"{'FAIL' if r in failures else 'ok':5s} {r['fact']:20s} {r['what']:62s} {r['expected']:9.3f} {r['measured']:9.3f} {r['unit']}, off {off}")
+	missing = unaccounted(kind, results)
+	for name in missing:
+		print(f"FAIL  {name}: neither measured nor exempt")
+	print(f"{len(results)} measurements, {len(failures)} outside tolerance, {len(missing)} unaccounted")
+	sys.exit(1 if failures or missing else 0)
+
+
+if __name__ == "__main__":
+	main()
