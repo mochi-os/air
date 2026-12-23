@@ -1,0 +1,303 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# This file is part of Mochi, licensed under the GNU AGPL v3 with the
+# Mochi Application Interface Exception - see license.txt and license-exception.md.
+#
+# The checker against rockets and pods made here to its facts, and with each
+# of their sizes put wrong in turn.
+#
+# usage: python3 -I test_check.py
+import io, json, math, re, struct, sys, tempfile, unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "verify"))
+
+import check  # noqa: E402
+import model as verify  # noqa: E402
+from test_verify import guess_counts  # noqa: E402
+
+INCH = 0.0254
+
+
+def turned(path, centre=(0.0, 0.0), sides=64):
+	# A surface of revolution about a line along x at `centre` (up, right):
+	# its path's (x, radius), inches, left open at its ends
+	v = [(x * INCH, (centre[0] + r * math.cos(2 * math.pi * k / sides)) * INCH, (centre[1] + r * math.sin(2 * math.pi * k / sides)) * INCH) for x, r in path for k in range(sides)]
+	f = []
+	for i in range(len(path) - 1):
+		for k in range(sides):
+			a, b, c, d = i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k
+			f += [(a, b, c), (a, c, d)]
+	return np.array(v), np.array(f)
+
+
+def disc(x, radius, centre, sides=32):
+	v, _ = turned([(x, 0.0), (x, radius)], centre, sides)
+	return v, np.array([(k, sides + k, sides + (k + 1) % sides) for k in range(sides)])
+
+
+def block(x0, x1, y0, y1, z0, z1):
+	# A closed box, inches: (vertices in metres, faces)
+	v = np.array([[x, y, z] for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)], float) * INCH
+	return v, np.array([(0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1), (2, 3, 7), (2, 7, 6), (0, 2, 6), (0, 6, 4), (1, 5, 7), (1, 7, 3)])
+
+
+def write(path, nodes):
+	# A minimal glTF binary: nodes {name: (translation in metres, [(vertices, faces)])}
+	blob, views, accessors, meshes, out = bytearray(), [], [], [], []
+	for name, (place, pieces) in nodes.items():
+		primitives = []
+		for v, f in pieces:
+			for data, kind, count, width in ((np.asarray(v, np.float32), 5126, len(v), "VEC3"), (np.asarray(f, np.uint32).ravel(), 5125, f.size, "SCALAR")):
+				views.append({"buffer": 0, "byteOffset": len(blob), "byteLength": data.nbytes})
+				blob.extend(data.tobytes())
+				accessors.append({"bufferView": len(views) - 1, "componentType": kind, "count": int(count), "type": width})
+			primitives.append({"attributes": {"POSITION": len(accessors) - 2}, "indices": len(accessors) - 1})
+		meshes.append({"primitives": primitives})
+		out.append({"name": name, "mesh": len(meshes) - 1, "translation": [float(c) for c in place]})
+	text = json.dumps({"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": list(range(len(out)))}], "nodes": out, "meshes": meshes,
+		"accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(blob)}]}).encode()
+	text += b" " * (-len(text) % 4)
+	total = 12 + 8 + len(text) + 8 + len(blob)
+	Path(path).write_bytes(struct.pack("<III", 0x46546C67, 2, total) + struct.pack("<II", len(text), 0x4E4F534A) + text + struct.pack("<II", len(blob), 0x004E4942) + bytes(blob))
+
+
+def saved(root, nodes, joints, points):
+	write(root / "m.glb", nodes)
+	(root / "m.json").write_text(json.dumps({"joints": joints, "points": points}))
+	return root / "m.glb", root / "m.json"
+
+
+CITED = check.leaves(check.FACTS["hydra70"], "hydra70")
+TAIL = sum(CITED[f"hydra70.{k}"] for k in ("fuze.length", "warhead", "motor"))
+BALANCE = TAIL - CITED["hydra70.gravity"]
+
+
+def rocket(root, fuze=3.103, thick=0.875, warhead=10.2, motor=41.7, wide=1.375, count=3, turn=1.0, balance=0.0, **marks):
+	# A "Hydra 70" about its centre of gravity: its body, `count` fins that lie
+	# along their chords folded and turn `turn` of the way to standing out
+	shoulder, tail = fuze + warhead, fuze + warhead + motor
+	x = lambda station: tail - CITED["hydra70.gravity"] + balance - station
+	path = [(0, 0.2), (0.78, thick), (fuze, thick), (fuze, 0.955), (fuze + 4.6, wide), (shoulder - 0.03, wide), (shoulder, 1.335), (shoulder + 2.6, 1.335), (shoulder + 2.7, wide), (tail - 5, wide), (tail - 5, 1.19), (tail, 1.33)]
+	nodes, joints = {"body": ((0, 0, 0), [turned([(x(s), r) for s, r in path])])}, {}
+	spec = check.value(check.FACTS["layout"]["hydra70"]["fins"])
+	radius = (spec["inner"] + spec["outer"]) / 2
+	chord, swing = 2 * radius * math.sin(math.radians(spec["span"] / 2)), math.radians(148)
+	for k in range(count):
+		v, f = block(x(53.5), x(50.6), 0.0, chord, -0.02, 0.02)   # standing out from its hinge, straight up
+		around = lambda angle: np.asarray(verify.rotation(np.array([1.0, 0, 0]), angle))[:3, :3]
+		bearing = around(2 * math.pi * k / 3)
+		hinge = bearing @ np.array([0.0, radius * INCH, 0.0])
+		nodes[f"fin_{k + 1}"] = (hinge, [((bearing @ around(swing) @ v.T).T, f)])
+		joints[f"fin_{k + 1}"] = {"motion": "rotate", "drive": "open", "axis": [1, 0, 0], "keys": [[0, 0], [1, -swing * turn]]}
+	points = {"nose": [x(0) * INCH, 0, 0], "tail": [x(tail) * INCH, 0, 0], "gravity": [0, 0, 0], "mount": [0, 0, 0]}
+	for name, amount in marks.items():
+		points[name] = [points[name][0] + amount * INCH, 0, 0]
+	return saved(root, nodes, joints, points)
+
+
+LAYOUT = check.FACTS["layout"]["lau61"]
+LOADED = (155 * LAYOUT["gravity"]["value"]["empty"] + 19 * CITED["hydra70.weight"] * (0.5 + BALANCE)) / (155 + 19 * CITED["hydra70.weight"])
+
+
+def pod(root, length=59.8, skin=8.0, spacing=14.0, height=1.596, width=1.74, eye=0.72, crossbar=1.0, blade=0.422, count=19, bore=1.415, short=False, capped=False,
+		seat=0.5, aside=0.0, lost=False, balance=0.0, **marks):
+	# A "LAU-61C/A" about its loaded centre of gravity: its skin, 19 tubes
+	# right through it (`short` ends one before the aft bulkhead, `capped`
+	# closes one), two lugs, and a place for each tube's rocket
+	x = lambda station: LOADED + balance - station
+	pieces = [turned([(x(0), skin - 0.2), (x(1.5), skin - 0.2), (x(1.5), skin), (x(length - 1.5), skin), (x(length - 1.5), skin - 0.2), (x(length), skin - 0.2)])]
+	middle, places = 23.35, []
+	for sign in (-1, 1):
+		at = x(middle + sign * spacing / 2)
+		pieces.append(block(at - blade / 2, at + blade / 2, skin + crossbar, skin + height, -width / 2, width / 2))
+		pieces += [block(at - blade / 2, at + blade / 2, skin - 0.3, skin + crossbar, *sorted((side * eye / 2, side * width / 2))) for side in (-1, 1)]
+	centres = [((2 - i) * 3.013 * math.sqrt(3) / 2, ((n - 1) / 2 - k) * 3.013) for i, n in enumerate((3, 4, 5, 4, 3)) for k in range(n)]
+	for i, centre in enumerate(centres[:count]):
+		pieces.append(turned([(x(0.7), bore), (x(50.0 if short and i == 7 else 58.64), bore)], centre, 32))
+		if capped and i == 7:
+			pieces.append(disc(x(20.0), bore, centre))
+	for i, (up, right) in enumerate(centres):
+		places.append({"number": 19 if lost and i == 0 else i + 1, "place": [(x(seat) - BALANCE) * INCH, (up + (aside if i == 4 else 0)) * INCH, right * INCH]})
+	points = {"nose": [x(0) * INCH, 0, 0], "tail": [x(length) * INCH, 0, 0], "gravity": [0, 0, 0], "empty": [x(29.7) * INCH, 0, 0], "mount": [x(middle) * INCH, skin * INCH, 0],
+		"lugs": [[x(middle + sign * spacing / 2) * INCH, skin * INCH, 0] for sign in (-1, 1)], "tubes": places}
+	for name, amount in marks.items():
+		if name in ("forward", "aft"):
+			points["lugs"][name == "aft"][0] += amount * INCH
+		else:
+			points[name][0] += amount * INCH
+	return saved(root, {"body": ((0, 0, 0), pieces)}, {}, points)
+
+
+class CheckTest(unittest.TestCase):
+	def setUp(self):
+		self.folder = tempfile.TemporaryDirectory()
+		self.addCleanup(self.folder.cleanup)
+
+	def failing(self, kind, **changes):
+		rows = check.measure(kind, *{"hydra70": rocket, "lau61": pod}[kind](Path(self.folder.name), **changes))
+		self.assertEqual(check.unaccounted(kind, rows), [])
+		return {r["what"] for r in rows if check.failed(r)}
+
+	def test_a_true_rocket_and_pod_pass(self):
+		self.assertEqual(self.failing("hydra70"), set())
+		self.assertEqual(self.failing("lau61"), set())
+
+	# each size put wrong, and every row that must fail for it: no other may
+	ROCKET = (
+		({"fuze": 3.2, "motor": 41.603}, {"the fuze's tip to the warhead's front", "the warhead's shoulder to the nozzle's end"}),
+		({"thick": 0.905}, {"the fuze across"}),
+		({"warhead": 10.3, "motor": 41.6}, {"the warhead's front to its shoulder", "the warhead's shoulder to the nozzle's end"}),
+		({"motor": 42.0}, {"the fuze's tip to the nozzle's end", "the warhead's shoulder to the nozzle's end"}),
+		({"wide": 1.41}, {"the widest, fins folded and taped"}),
+		({"count": 2}, {"the fins standing out, open"}),
+		({"turn": 0.8}, {"the open fins' tips off the axis"}),
+		({"turn": -1.0}, {"the open fins' tips off the axis"}),
+		({"balance": 0.1}, {"the origin ahead of the nozzle's end"}),
+		({"nose": 0.1}, {"the points file's nose on the fuze's tip"}),
+		({"tail": 0.1}, {"the points file's tail on the nozzle's end"}),
+		({"gravity": 0.1}, {"the points file's gravity on the origin"}),
+		({"mount": 0.1}, {"the points file's mount on the origin"}),
+	)
+	POD = (
+		({"length": 60.0}, {"the front ring's face to the aft ring's"}),
+		({"skin": 8.05}, {"the pod across its bare skin"}),
+		({"spacing": 14.1}, {"the lugs' centres apart"}),
+		({"height": 1.65}, {"the forward lug's top over the skin", "the aft lug's top over the skin"}),
+		({"width": 1.8}, {"the forward lug across", "the aft lug across"}),
+		({"eye": 0.8}, {"the forward lug's eye across", "the aft lug's eye across"}),
+		({"crossbar": 1.05}, {"the forward lug's crossbar over the skin", "the aft lug's crossbar over the skin"}),
+		({"blade": 0.5}, {"the forward lug's bail across its crown", "the aft lug's bail across its crown"}),
+		({"count": 18}, {"the tubes at the front, middle and aft, the least", "the points file's tubes off their bores' centres, the most"}),
+		({"short": True}, {"the tubes at the front, middle and aft, the least"}),
+		({"bore": 1.38}, {"the narrowest bore across, a 2.75 in round clear in it"}),
+		({"capped": True}, {"the tubes closed anywhere ahead of their contacts"}),
+		({"aside": -0.1}, {"the points file's tubes off their bores' centres, the most", "the nearest two places apart, a tube's pitch"}),
+		({"lost": True}, {"the places numbered from 1 with none missing"}),
+		({"seat": 0.6}, {"the loaded rockets' tips inside the front face, the least", "the loaded rockets' tips inside the front face, the most"}),
+		({"balance": 0.1}, {"the origin aft of the front face, the loaded pod's balance"}),
+		({"nose": 0.1}, {"the points file's nose on the front ring's face"}),
+		({"tail": 0.1}, {"the points file's tail on the aft ring's face"}),
+		({"gravity": 0.1}, {"the points file's gravity on the origin"}),
+		({"empty": 0.1}, {"the points file's empty on the empty pod's balance"}),
+		({"mount": 0.1}, {"the points file's mount on the skin between the lugs"}),
+		({"forward": 0.1}, {"the points file's forward lug off its lug"}),
+		({"aft": 0.1}, {"the points file's aft lug off its lug"}),
+	)
+
+	def test_each_miss_fails_its_own_rows(self):
+		reached = {"hydra70": set(), "lau61": set()}
+		for kind, cases in (("hydra70", self.ROCKET), ("lau61", self.POD)):
+			for changes, rows in cases:
+				with self.subTest(kind=kind, **changes):
+					self.assertEqual(self.failing(kind, **changes), rows)
+				reached[kind] |= rows
+			# and no row is left that none of them fails
+			every = {r["what"] for r in check.measure(kind, *{"hydra70": rocket, "lau61": pod}[kind](Path(self.folder.name)))}
+			self.assertEqual(every - reached[kind], set())
+
+	def test_a_model_without_its_lugs_fails(self):
+		# nothing standing over the skin measures nothing: a failure, not a pass
+		self.assertIn("the lugs' centres apart", self.failing("lau61", height=0.9, crossbar=0.5))
+
+	def test_every_fact_is_measured_or_exempt(self):
+		rows = check.measure("lau61", *pod(Path(self.folder.name)))
+		check.FACTS["lau61"]["fairing"] = {"length": {"value": 7.8}}
+		try:
+			self.assertEqual(check.unaccounted("lau61", rows), ["lau61.fairing.length"])
+		finally:
+			del check.FACTS["lau61"]["fairing"]
+
+	def test_every_exemption_names_a_fact(self):
+		cited = {**check.leaves(check.FACTS["hydra70"], "hydra70"), **check.leaves(check.FACTS["lau61"], "lau61")}
+		self.assertEqual(set(check.EXEMPT) - set(cited), set())
+
+	def test_every_guess_is_in_the_ledger(self):
+		# any facts.json text saying it guesses is in check.GUESSES with what
+		# was guessed and why, and every entry there names a text that still
+		# says it, with as many guesses as it holds
+		counts = guess_counts(check.FACTS)
+		self.assertEqual(counts, {path: count for path, (count, _) in check.GUESSES.items()})
+
+	def test_every_source_is_in_the_manifest(self):
+		# each source an entry names, and each photo its text does, is a
+		# reference fetch.py can bring back
+		text = (HERE / "facts.json").read_text()
+		cited = set(re.findall(r'"source": "([^"]+)"', text)) - {"photo match", "layout"} | set(re.findall(r"\bdvids\d+", text))
+		self.assertGreater(len(cited), 8)
+		self.assertEqual(cited - {r["id"] for r in json.loads((HERE / "references.json").read_text())["references"]}, set())
+
+	def test_no_key_repeats(self):
+		# the second of two keys alike shadows the first silently
+		def once(pairs):
+			keys = [k for k, _ in pairs]
+			self.assertEqual(len(keys), len(set(keys)), [k for k in keys if keys.count(k) > 1])
+			return dict(pairs)
+		json.loads((HERE / "facts.json").read_text(), object_pairs_hook=once)
+
+
+class AtlasTest(unittest.TestCase):
+	# Flat squares of a model an inch across each, laid in a 64-texel atlas
+
+	def square(self, x0, y0, x1, y1, at=0.0):
+		# two triangles with their corners' places (metres) and texels
+		corners = [((x, y), (at + (x - x0) * 0.001, (y - y0) * 0.001, 0.0)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+		return [[corners[i] for i in triangle] for triangle in ((0, 1, 2), (0, 2, 3))]
+
+	def faults(self, *squares):
+		faces = [face for s in squares for face in s]
+		places = np.array([[c[1] for c in face] for face in faces], float)
+		uvs = np.array([[c[0] for c in face] for face in faces], float) / 64
+		rows = []
+		sheet = SimpleNamespace(model=SimpleNamespace(meshes=[[(places, "paint")]], uvs=[[uvs]]), result=lambda fact, what, expected, measured, *rest: rows.append(int(measured)))
+		check.atlas(sheet, 64)
+		return tuple(rows)   # faces reading another's paint, texels crossed
+
+	def test_islands_standing_clear_pass(self):
+		self.assertEqual(self.faults(self.square(10, 10, 20, 20), self.square(25, 10, 35, 20, 1.0)), (0, 0))
+
+	def test_islands_side_by_side_fail(self):
+		faces, crossed = self.faults(self.square(10, 10, 20.2, 20), self.square(20.4, 10, 30, 20, 1.0))
+		self.assertGreater(faces, 0)
+		self.assertEqual(crossed, 0)
+
+	def test_islands_one_over_the_other_fail(self):
+		faces, crossed = self.faults(self.square(10, 10, 20, 20), self.square(15, 10, 25, 20, 1.0))
+		self.assertGreater(faces, 0)
+		self.assertEqual(crossed, 50)
+
+	def test_faces_joined_on_the_model_and_the_atlas_are_one_island(self):
+		self.assertEqual(self.faults(self.square(10, 10, 20.2, 20), self.square(20.2, 10, 30, 20, 0.0102)), (0, 0))
+
+	def test_faces_joined_on_the_model_alone_are_two(self):
+		# a seam: the model runs on, the atlas does not
+		self.assertGreater(self.faults(self.square(10, 10, 20.2, 20), self.square(20.4, 10, 30, 20, 0.0102))[0], 0)
+
+	def test_an_island_holding_no_texels_middle_fails(self):
+		self.assertEqual(self.faults(self.square(10, 10, 20, 20), self.square(40.6, 40, 40.9, 60, 1.0))[0], 2)
+
+	def test_a_face_reaching_past_the_margin_fails(self):
+		spike = [[((10, 10), (0.0, 0.0, 0.0)), ((20, 10), (0.01, 0.0, 0.0)), ((20, 20), (0.01, 0.01, 0.0))], [((20, 10), (0.01, 0.0, 0.0)), ((20, 10.3), (0.01, 0.0003, 0.0)), ((44, 10.1), (0.034, 0.0001, 0.0))]]
+		self.assertGreater(self.faults(spike)[0], 0)
+
+	def test_a_draft_has_no_atlas(self):
+		with tempfile.TemporaryDirectory() as folder:
+			root = Path(folder)
+			write(root / "draft.glb", {"body": ((0, 0, 0), [block(0, 1, 0, 1, 0, 1)])})
+			self.assertIsNone(check.picture(root / "draft.glb"))
+			from PIL import Image
+			picture = io.BytesIO()
+			Image.new("RGB", (48, 48)).save(picture, "PNG")
+			blob = picture.getvalue() + b"\0" * (-len(picture.getvalue()) % 4)
+			text = json.dumps({"images": [{"bufferView": 0}], "bufferViews": [{"buffer": 0, "byteLength": len(picture.getvalue())}]}).encode()
+			text += b" " * (-len(text) % 4)
+			(root / "painted.glb").write_bytes(struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(blob)) + struct.pack("<II", len(text), 0x4E4F534A) + text + struct.pack("<II", len(blob), 0x004E4942) + blob)
+			self.assertEqual(check.picture(root / "painted.glb"), 48)
+
+
+if __name__ == "__main__":
+	unittest.main()

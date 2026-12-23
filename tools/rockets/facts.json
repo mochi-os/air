@@ -1,0 +1,1961 @@
+{
+	"about": "Air's folding-fin rocket and its launcher pod (claude/plans/air-ground.md, Model files): cited sizes by kind, each with its source (references.json) and where in it, in the unit the source gives. `layout` holds what no source states: placements measured on the photos (\"photo match\", with what was measured) and guesses, each saying what from. Stations are inches aft of the rocket's fuze tip, or of the front face of the pod's front ring; rolls are degrees from the top (the pod's lugs) toward the right; across is inches to the right and up toward the lugs.",
+	"hydra70": {
+		"about": "2.75 in Hydra 70 folding-fin rocket: M423 fuze (the Navy's Mk 352 Mod 2 is of its form), M151 high-explosive warhead, Mk 66 Mod 4 motor",
+		"length": {
+			"value": 55.125,
+			"unit": "in",
+			"source": "hydrainfo",
+			"where": "mass properties table, M151 HE/M423 PD with MK66",
+			"also": "ntsp gives 54.39 in for the same warhead, fuze and motor; the parts' own lengths (3.10 + 10.20 + 41.7) add to 55.0, which bears out the longer"
+		},
+		"diameter": {
+			"value": 2.75,
+			"unit": "in",
+			"source": "ntsp",
+			"where": "rocket motor table, Mk 66: 2.75",
+			"also": "tm43 p3-7, the 2.75-inch rocket with the M151 warhead"
+		},
+		"weight": {
+			"value": 22.95,
+			"unit": "lb",
+			"source": "ntsp",
+			"where": "rocket table, M151 with M423 or Mk 352",
+			"also": "hydrainfo, mass properties table: 22.95 live, 15.73 fired"
+		},
+		"gravity": {
+			"value": 29.96,
+			"unit": "in",
+			"source": "hydrainfo",
+			"where": "mass properties table: centre of gravity from the rocket's aft end, live; 33.55 fired"
+		},
+		"fuze": {
+			"length": {
+				"value": 3.103,
+				"unit": "in",
+				"source": "tm43",
+				"where": "p4-3 drawing, M423: 4.003 overall, less p4-4's intrusion, 0.90"
+			},
+			"diameter": {
+				"value": 1.75,
+				"unit": "in",
+				"source": "tm43",
+				"where": "p4-4, M423 tabulated data"
+			}
+		},
+		"warhead": {
+			"value": 10.2,
+			"unit": "in",
+			"source": "idguideafghanistan1",
+			"where": "p194 drawing, M151: 10.20 to its shoulder, 12.90 with the threaded end in the motor",
+			"also": "tm43 p3-7 drawing: 12.9 overall"
+		},
+		"motor": {
+			"value": 41.7,
+			"unit": "in",
+			"source": "tm43",
+			"where": "p5-15 drawing and p5-16: length"
+		},
+		"fins": {
+			"value": 3,
+			"unit": "count",
+			"source": "tm43",
+			"where": "p5-15: wrap-around fins (3)",
+			"also": "ntsp: three built-in wrap-around fins"
+		}
+	},
+	"lau61": {
+		"about": "LAU-61C/A rocket launcher: 19 tubes, thermally coated, for fixed-wing aircraft; the pod the Navy's rocket training plan gives the F/A-18 with this rocket (the G/A, 76.54 in, is made for the longer APKWS)",
+		"length": {
+			"value": 59.8,
+			"unit": "in",
+			"source": "ntsp",
+			"where": "launcher table, LAU-61C/A",
+			"also": "arnold61ca, launcher dimensions (1,518.9 mm)"
+		},
+		"diameter": {
+			"value": 16.0,
+			"unit": "in",
+			"source": "arnold61ca",
+			"where": "launcher dimensions, height/width (406.4 mm)"
+		},
+		"weight": {
+			"value": 155,
+			"unit": "lb",
+			"source": "ntsp",
+			"where": "launcher table, LAU-61C/A empty",
+			"also": "arnold61ca, unloaded weight (70.31 kg)"
+		},
+		"capacity": {
+			"value": 19,
+			"unit": "count",
+			"source": "ntsp",
+			"where": "the LAU-61C/A (19 rounds)",
+			"also": "arnold61ca, capacity"
+		},
+		"calibre": {
+			"value": 2.75,
+			"unit": "in",
+			"source": "arnold61ca",
+			"where": "general: caliber 2.75 in / 70 mm"
+		},
+		"lugs": {
+			"spacing": {
+				"value": 14.0,
+				"unit": "in",
+				"source": "ntsp",
+				"where": "2.75 inch rocket launchers use 14-inch suspension",
+				"also": "milstd8591 fig 5: 14.00 +-.03"
+			}
+		},
+		"lug": {
+			"about": "MS3314 1000-lb class suspension lug (ms3314b fig 1 p5; milstd8591 fig 3), in inches over the base shoulder",
+			"width": {
+				"value": 1.74,
+				"unit": "in",
+				"source": "ms3314b",
+				"where": "fig 1: head 1.750 +.000/-.010 across"
+			},
+			"height": {
+				"value": 1.596,
+				"unit": "in",
+				"source": "ms3314b",
+				"where": "fig 1: 2.375 overall less the .779 below the shoulder (thread .731 and the shoulder's .048)",
+				"also": "milstd8591 fig 3"
+			},
+			"eye": {
+				"value": 0.72,
+				"unit": "in",
+				"source": "ms3314b",
+				"where": "fig 1: eye opening .720 +.030/-.000 wide"
+			},
+			"crossbar": {
+				"value": 1.0,
+				"unit": "in",
+				"source": "ms3314b",
+				"where": "fig 1: crossbar underside 1.000 +.031/-.000 over the base shoulder"
+			},
+			"corner": {
+				"value": 0.625,
+				"unit": "in",
+				"source": "ms3314b",
+				"where": "fig 1: 2X R.625 +-.015 head corners"
+			},
+			"blade": {
+				"value": 0.422,
+				"unit": "in",
+				"source": "ms3314b",
+				"where": "fig 1: bail width .422 +.000/-.030"
+			},
+			"draft": {
+				"value": 5,
+				"unit": "deg",
+				"source": "ms3314b",
+				"where": "fig 1: 2X 5 deg +-0.5 draft"
+			},
+			"flare": {
+				"value": 58,
+				"unit": "deg",
+				"source": "ms3314b",
+				"where": "fig 1: 2X 58 deg +-2"
+			},
+			"crown": {
+				"value": 0.203,
+				"unit": "in",
+				"source": "ms3314b",
+				"where": "fig 1: R.203 +-.015"
+			}
+		}
+	},
+	"layout": {
+		"hydra70": {
+			"atlas": 1024,
+			"fuze": {
+				"value": [
+					[
+						0,
+						0.21
+					],
+					[
+						0.04,
+						0.25
+					],
+					[
+						0.74,
+						0.865
+					],
+					[
+						0.78,
+						0.875
+					],
+					[
+						1.63,
+						0.875
+					],
+					[
+						1.68,
+						0.825
+					],
+					[
+						1.73,
+						0.825
+					],
+					[
+						1.78,
+						0.875
+					],
+					[
+						2.36,
+						0.875
+					],
+					[
+						2.375,
+						0.775
+					],
+					[
+						2.515,
+						0.775
+					],
+					[
+						2.53,
+						0.875
+					],
+					[
+						3.1,
+						0.875
+					]
+				],
+				"source": "photo match",
+				"where": "[station, radius]: tm43 p4-3's drawing traced at its printed 4.003 in (112 px/in, its width there 1.80 in against the cited 1.75): the flat-tipped cone, the crimp round the body, the deep groove and the flange, whose two spanner slots are left out, black in black"
+			},
+			"green": {
+				"value": 2.36,
+				"source": "photo match",
+				"where": "where the fuze's green gives way to black, at its deep groove: idguideafghanistan1 p194's photograph"
+			},
+			"ogive": {
+				"value": [
+					[
+						0,
+						0.955
+					],
+					[
+						0.55,
+						1.03
+					],
+					[
+						1.1,
+						1.1
+					],
+					[
+						1.8,
+						1.225
+					],
+					[
+						2.6,
+						1.3
+					],
+					[
+						3.5,
+						1.345
+					],
+					[
+						4.6,
+						1.375
+					]
+				],
+				"source": "photo match",
+				"where": "[inches aft of the fuze, radius]: idguideafghanistan1 p194's drawing traced at its printed 10.20 in and 2.75 in (0.95 in off the axis at the fuze, 1.225 at 1.8 in, 1.345 at 3.5 in), its last inch eased as the two photographs there show; good to about 0.04 in"
+			},
+			"neck": {
+				"value": {
+					"length": 2.65,
+					"radius": 1.335
+				},
+				"source": "photo match",
+				"where": "the motor's head, white, a little narrower than the tube, from the warhead's shoulder to the brown band: 2.5 in long in dvids7565280, 2.65 in tm43 p5-15's drawing; its radius 0.04 in under the tube's in idguideafghanistan1 p194 (the drawing narrows it far more, but its heights are stretched and the photographs show no such step)"
+			},
+			"band": {
+				"value": [
+					15.95,
+					17.55
+				],
+				"source": "photo match",
+				"where": "the brown band near the head (tm43 p5-16): dvids7565280, 70 px/in"
+			},
+			"yellow": {
+				"value": [
+					3.12,
+					4.95
+				],
+				"source": "photo match",
+				"where": "the warhead's yellow band behind the fuze: dvids7565280, 70 px/in"
+			},
+			"tube": {
+				"value": {
+					"end": 50.5,
+					"gold": 50.04,
+					"groove": [
+						50.16,
+						50.37
+					],
+					"depth": 0.09
+				},
+				"source": "photo match",
+				"where": "the motor tube's aft end, its bare brass-coloured stretch and the detent groove round that: the end by tm43 p5-15's drawing at 32.9 px/in, 4.53 in ahead of the nozzle's, and 4.37 +-0.12 in in dvids7565280, solved as a camera at its lens's 39 mm on the tube's own radius; the brass and the groove by the brightness along the tube in that photo"
+			},
+			"nozzle": {
+				"value": {
+					"radius": 1.19,
+					"foot": 53.6,
+					"rim": 1.33,
+					"groove": [
+						53.88,
+						54.83
+					],
+					"band": 1.3,
+					"lip": 0.05
+				},
+				"source": "photo match",
+				"where": "the nozzle the fins wrap round and its rim behind them, bare metal but for a brass-coloured lip at its end: tm43 p5-15's drawing for the rim's front; the lip 0.13 to 0.22 in long in dvids275009 and dvids7566418, both solved on the rocket's own rings, its outer corner rounded there; the band ahead of it nearly flush, where the drawing sinks it"
+			},
+			"mouth": {
+				"value": {
+					"lobes": 9,
+					"crest": 1.17,
+					"land": 0.9,
+					"roll": 17
+				},
+				"source": "photo match",
+				"where": "the nozzle's mouth, nine round lobes with a sharp land between each two: the foil pressed into them in dvids275009, squared up by its rim's ellipse (crests at 0.92 of its radius, lands at 0.71, every lobe within 5 deg of even), and faintly in dvids7566418"
+			},
+			"exit": {
+				"value": {
+					"throat": 0.5,
+					"depth": 2.4,
+					"run": 0.75,
+					"cant": 12,
+					"dent": 0.12
+				},
+				"source": "layout",
+				"where": "inside the mouth: guessed from tm43 p5-15's section, whose flutes run its last 0.75 in but whose heights are stretched; the flutes' cant from the spin they give, and how deep the foil is pressed in, are guessed"
+			},
+			"fins": {
+				"value": {
+					"station": [
+						50.7,
+						53.5
+					],
+					"inner": 1.215,
+					"outer": 1.305,
+					"span": 116,
+					"roll": 20,
+					"gap": 2
+				},
+				"source": "layout",
+				"where": "three curved plates, each wrapped a third of the way round the nozzle: their front end by dvids7565280, their length by tm43 p5-15 (3.2 in with its hinge), and by the drawing at its body's own scale they stand 2.0 to 2.2 in out when open, as a plate of 116 deg does (2.14 in); their thickness, and where round the rocket they sit, are guessed"
+			},
+			"open": {
+				"value": 148,
+				"source": "layout",
+				"where": "deg each fin turns about its hinge to stand its chord straight out: guessed, the usual rest of a wrap-around fin; tm43 p5-15 draws them so"
+			},
+			"tape": {
+				"value": {
+					"station": [
+						53.0,
+						54.2
+					],
+					"thickness": 0.02
+				},
+				"source": "photo match",
+				"where": "the red tape round the folded fins' aft ends and the nozzle's rim: its aft edge 0.7 to 0.9 in ahead of the nozzle's end in dvids275009, 0.8 to 1.0 in dvids7566418 and 0.65 in dvids7565280, its front edge 2.05 in in the second, each camera solved on the rocket's own rings, +-0.1 in"
+			},
+			"seal": {
+				"value": {
+					"thickness": 0.02,
+					"radius": 1.26,
+					"holes": 0.047,
+					"ring": 1.2
+				},
+				"source": "photo match",
+				"where": "the foil seal over the nozzle's mouth, inside the lip, and its three small holes, one on every third land: dvids275009, its radius 1.25 to 1.27 in on the solved camera"
+			},
+			"finishes": {
+				"paint": [
+					84,
+					84,
+					62
+				],
+				"fuze": [
+					53,
+					74,
+					71
+				],
+				"tip": [
+					150,
+					156,
+					146
+				],
+				"groove": [
+					28,
+					30,
+					30
+				],
+				"white": [
+					226,
+					226,
+					220
+				],
+				"metal": [
+					176,
+					177,
+					178
+				],
+				"gold": [
+					170,
+					138,
+					84
+				],
+				"foil": [
+					176,
+					170,
+					160
+				],
+				"tape": [
+					132,
+					22,
+					34
+				],
+				"graphite": [
+					44,
+					43,
+					42
+				],
+				"sheen": {
+					"metallic": 0.6,
+					"roughness": 0.4,
+					"of": [
+						"metal",
+						"gold",
+						"foil"
+					]
+				},
+				"where": "sRGB, sampled in idguideafghanistan1 p194 (olive drab, dark green, white) and dvids7566418 (metal, gold, foil, red); tm43 p5-16 names the motor's white and brown"
+			},
+			"yellowed": [
+				206,
+				184,
+				24
+			],
+			"brown": [
+				148,
+				78,
+				22
+			],
+			"stencils": {
+				"value": [
+					{
+						"station": [
+							10.3,
+							13.03
+						],
+						"arc": [
+							-1.55,
+							1.55
+						],
+						"upward": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							206,
+							190,
+							40
+						],
+						"height": 0.6,
+						"text": [
+							"2.75 INCH",
+							"HE COMP B4",
+							"WARHEAD M151",
+							"016-034",
+							"04-02",
+							"1340-HA12"
+						]
+					},
+					{
+						"station": [
+							2.03,
+							2.31
+						],
+						"arc": [
+							-0.75,
+							0.75
+						],
+						"upward": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							206,
+							190,
+							40
+						],
+						"height": 0.5,
+						"text": [
+							"FUZE ROCKET M423"
+						]
+					},
+					{
+						"station": [
+							2.57,
+							3.05
+						],
+						"arc": [
+							-0.85,
+							0.85
+						],
+						"upward": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							206,
+							190,
+							40
+						],
+						"height": 0.5,
+						"text": [
+							"DATE LOADED 03-02",
+							"LOT NO. 016"
+						]
+					},
+					{
+						"station": [
+							14.3,
+							15.6
+						],
+						"arc": [
+							-1.3,
+							1.3
+						],
+						"upward": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							40,
+							40,
+							42
+						],
+						"height": 0.42,
+						"text": [
+							"MK 66 MOD 4",
+							"LOT IH-02A117"
+						]
+					},
+					{
+						"station": [
+							20.95,
+							26.8
+						],
+						"arc": [
+							-0.58,
+							0.58
+						],
+						"aft": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							40,
+							40,
+							42
+						],
+						"height": 0.57,
+						"text": [
+							"MOTOR ROCKET 2.75 INCH MARK 66 MOD 4",
+							"DO NOT USE IF DROPPED",
+							"LOT IH-02A117 04-02"
+						]
+					}
+				],
+				"source": "layout",
+				"where": "the warhead's wording by tm43 p3-7's drawing (its last lines the lot, the date and p3-8's DODAC for this round) and the fuze's by p4-3's, the motor's first two lines as dvids7565280 reads ('MOTOR ROCKET 2.75 INCH MARK 6...', 'DO NOT USE IF DROPPED'); where they stand, their size and which way they run by dvids7565280 at 109 px/in: six lines round the warhead and two round the motor's head, their tops toward the nose, and three along the motor reading aft; the fuze's lines aft of its groove by dvids7566420. The motor's third line and its head's two, and every lot number and date, are guessed, too small to read there, as is that each is marked twice, once either side"
+			},
+			"wear": {
+				"mottle": 0.02,
+				"grain": 0.012,
+				"fade": 0.12,
+				"where": "the paint's mottle and grain and the lettering's fading, guessed as ../bombs' paint and lighter"
+			}
+		},
+		"lau61": {
+			"atlas": 2048,
+			"ring": {
+				"value": {
+					"width": 1.58,
+					"radius": 7.8,
+					"wall": 0.25
+				},
+				"source": "photo match",
+				"where": "the bare end rings: 1.58 in long and 7.80 in off the axis on the maker's G/A drawings (arnold61ga, solved to 1.8 px), which dvids2007994 reads as 1.6 to 2.0 and 7.8 to 8.4 on this pod; the wall by dvids3145484"
+			},
+			"edge": {
+				"value": 0.06,
+				"source": "photo match",
+				"where": "the skin's rounded end edges: dvids4333218"
+			},
+			"slots": {
+				"value": {
+					"roll": 328,
+					"count": 8,
+					"span": 21,
+					"length": 0.82,
+					"depth": 0.08
+				},
+				"source": "photo match",
+				"where": "the fairings' bayonet slots in the aft ring, 8 round, centred near rolls 328 and 283 with their mouths at the ring's edge: dvids4333218 and dvids2007994; their depth is guessed, and the front ring is guessed the same, no photo seeing its rim close"
+			},
+			"faces": {
+				"value": {
+					"front": 0.7,
+					"aft": 58.64
+				},
+				"source": "photo match",
+				"where": "the bulkheads' stations: the aft 1.16 +-0.08 in inside the ring's edge (dvids4333218); the front by the maker's photographs of the loaded pod (arnold61ca)"
+			},
+			"tubes": {
+				"value": {
+					"rows": [
+						3,
+						4,
+						5,
+						4,
+						3
+					],
+					"pitch": 3.013,
+					"bore": 1.415,
+					"mouth": 1.46,
+					"flare": 0.08,
+					"numbers": [
+						[
+							19,
+							8,
+							9
+						],
+						[
+							18,
+							7,
+							2,
+							10
+						],
+						[
+							17,
+							6,
+							1,
+							3,
+							11
+						],
+						[
+							16,
+							5,
+							4,
+							12
+						],
+						[
+							15,
+							14,
+							13
+						]
+					]
+				},
+				"source": "photo match",
+				"where": "rows top to bottom, each a tube's number from the pod's right to its left, as read from the front: the maker's head-on picture (arnold61gfront), where the numbers are painted beside the tubes; pitch 3.013 +-0.01 in and bore 2.83 +-0.01 in from its 19 tubes, 0.4 px rms"
+			},
+			"seated": {
+				"value": 0.5,
+				"source": "photo match",
+				"where": "how far a loaded rocket's tip sits aft of the front face: arnold61ca's photographs of the loaded pod, its fuzes just inside the ring"
+			},
+			"lug": {
+				"value": 16.35,
+				"source": "photo match",
+				"where": "the forward lug's station (the aft 14 in behind): dvids2007994 and dvids4333221, 43.45 in ahead of the aft face, +-0.8"
+			},
+			"lugsink": {
+				"value": 0.4,
+				"source": "layout",
+				"where": "how far the lugs' legs run under their plates: guessed, hidden inside the pod"
+			},
+			"lugplate": {
+				"value": {
+					"across": 2.45,
+					"thick": 0.25,
+					"well": 0.93
+				},
+				"source": "photo match",
+				"where": "the six-sided plate each lug and receptacle stands in, a corner forward and one aft: dvids4333221"
+			},
+			"receptacles": {
+				"value": [
+					{
+						"station": 13.9,
+						"opening": 0.72,
+						"connector": 0.4
+					},
+					{
+						"station": 44.9,
+						"opening": 0.72,
+						"connector": 0.4
+					}
+				],
+				"source": "photo match",
+				"where": "the two electrical receptacles in plates like the lugs': the forward 2.45 in ahead of the forward lug, the aft 14.9 in ahead of the aft face (dvids4333221, 14.7 and 15.0 by two photos)"
+			},
+			"breaker": {
+				"value": {
+					"station": 54.0,
+					"base": [
+						2.3,
+						2.6,
+						0.12
+					],
+					"body": [
+						1.35,
+						1.7,
+						0.75
+					],
+					"pin": 0.13,
+					"screws": 0.17
+				},
+				"source": "photo match",
+				"where": "the safety breaker's box on the top line, its base plate screwed at each corner, the stub its safety pin goes through: dvids4333221; its pin, ring and flag come off before flight and are left out"
+			},
+			"panel": {
+				"value": {
+					"station": [
+						46.7,
+						54.6
+					],
+					"roll": [
+						233.5,
+						262.5
+					],
+					"corner": 0.9,
+					"rise": 0.06,
+					"rivets": 0.13,
+					"inset": 0.36,
+					"along": 5,
+					"ends": 2
+				},
+				"source": "photo match",
+				"where": "the riveted access panel under the coating, low on the left side: dvids2007994 and dvids4333221, each solved on the ring, the lugs and the pod's outlines; the two agree within 0.5 in and 3 deg"
+			},
+			"plates": {
+				"value": [
+					{
+						"name": "warning",
+						"station": [
+							45.3,
+							50.8
+						],
+						"roll": [
+							315,
+							333.5
+						]
+					},
+					{
+						"name": "data",
+						"station": [
+							44.85,
+							48.7
+						],
+						"roll": [
+							275,
+							303
+						]
+					},
+					{
+						"name": "lock",
+						"station": [
+							54.45,
+							55.7
+						],
+						"roll": [
+							274,
+							294
+						]
+					}
+				],
+				"source": "photo match",
+				"where": "the three yellow plates on the left side: dvids2007994 and dvids4333221, each solved on the ring, the lugs and the pod's outlines; the two agree within 0.5 in and 3 deg"
+			},
+			"front": {
+				"value": {
+					"rivets": [
+						[
+							1.5,
+							4.35
+						],
+						[
+							-1.5,
+							4.35
+						],
+						[
+							-4.51,
+							4.36
+						],
+						[
+							4.51,
+							4.36
+						],
+						[
+							3.02,
+							1.74
+						],
+						[
+							-3.02,
+							1.74
+						],
+						[
+							-6.03,
+							1.76
+						],
+						[
+							6.03,
+							1.76
+						],
+						[
+							4.52,
+							-0.86
+						],
+						[
+							-4.52,
+							-0.86
+						],
+						[
+							6.03,
+							-1.74
+						],
+						[
+							3.02,
+							-3.49
+						],
+						[
+							0,
+							-3.48
+						],
+						[
+							-3.02,
+							-3.49
+						],
+						[
+							4.53,
+							-4.36
+						],
+						[
+							1.52,
+							-6.12
+						],
+						[
+							-1.52,
+							-6.12
+						]
+					],
+					"screws": [
+						[
+							6.04,
+							3.5
+						],
+						[
+							-6.04,
+							3.5
+						],
+						[
+							0,
+							-6.98
+						],
+						[
+							0,
+							1.74
+						],
+						[
+							1.51,
+							-0.86
+						],
+						[
+							-1.51,
+							-0.86
+						]
+					],
+					"holes": [
+						[
+							6.48,
+							2.1
+						],
+						[
+							-6.48,
+							2.1
+						],
+						[
+							1.79,
+							-6.6
+						]
+					]
+				},
+				"source": "photo match",
+				"where": "[across, up] of the front bulkhead's fittings: arnold61gfront (53.9 px/in, 0.015 in rms on the tubes); the aft face of this pod carries the same pattern (dvids3145484), so its front is taken as the G/A's"
+			},
+			"aft": {
+				"value": {
+					"rivets": [
+						[
+							-1.51,
+							6.11
+						],
+						[
+							1.51,
+							6.11
+						],
+						[
+							-4.55,
+							4.35
+						],
+						[
+							4.55,
+							4.35
+						],
+						[
+							-6.07,
+							1.74
+						],
+						[
+							6.07,
+							1.74
+						],
+						[
+							6.07,
+							-1.75
+						],
+						[
+							-4.56,
+							-4.38
+						],
+						[
+							4.56,
+							-4.38
+						],
+						[
+							-1.51,
+							-6.13
+						],
+						[
+							1.51,
+							-6.13
+						]
+					],
+					"screws": [
+						[
+							-6.08,
+							3.49
+						],
+						[
+							6.08,
+							3.49
+						],
+						[
+							0,
+							-6.99
+						]
+					],
+					"holes": [
+						[
+							-6.52,
+							2.1
+						],
+						[
+							6.52,
+							2.1
+						],
+						[
+							-1.79,
+							-6.61
+						]
+					]
+				},
+				"source": "photo match",
+				"where": "[across, up] of the aft bulkhead's fittings: dvids3145484 (the aft face square on, 90.9 px/in on its ring and tube pitch)"
+			},
+			"fittings": {
+				"value": {
+					"rivet": 0.155,
+					"crown": 0.05,
+					"screw": 0.2,
+					"proud": 0.03,
+					"hole": 0.07
+				},
+				"source": "photo match",
+				"where": "the domed rivets 0.31 in across, the cross-head screws 0.40 in and the small holes 0.14 in: dvids3145484 (the aft face square on, 90.9 px/in on its ring and tube pitch); how far they stand proud is guessed"
+			},
+			"switch": {
+				"value": {
+					"place": [
+						-0.06,
+						7.17
+					],
+					"opening": 0.36,
+					"lever": [
+						0.09,
+						0.45
+					],
+					"lean": 28
+				},
+				"source": "photo match",
+				"where": "the RIPPLE and SINGLE switch in its opening at the top of the aft face, its lever leaning to SINGLE: dvids3145484 (the aft face square on, 90.9 px/in on its ring and tube pitch)"
+			},
+			"dial": {
+				"value": {
+					"place": [
+						-6.77,
+						-2.21
+					],
+					"knob": 0.26,
+					"plate": [
+						[
+							-7.3,
+							-1.52
+						],
+						[
+							-7.18,
+							-1.36
+						],
+						[
+							-6.85,
+							-1.36
+						],
+						[
+							-5.82,
+							-1.54
+						],
+						[
+							-5.68,
+							-1.68
+						],
+						[
+							-6.06,
+							-2.4
+						],
+						[
+							-6.24,
+							-2.98
+						],
+						[
+							-6.42,
+							-3.1
+						],
+						[
+							-6.9,
+							-2.47
+						]
+					],
+					"screws": [
+						[
+							-7.13,
+							-1.58
+						],
+						[
+							-6.07,
+							-1.77
+						],
+						[
+							-6.4,
+							-2.87
+						]
+					],
+					"thick": 0.06
+				},
+				"source": "photo match",
+				"where": "the firing-order switch's knob on its plate at the aft face's left: dvids3145484 (the aft face square on, 90.9 px/in on its ring and tube pitch)"
+			},
+			"tag": {
+				"value": {
+					"corners": [
+						[
+							6.62,
+							-2.63
+						],
+						[
+							6.82,
+							-2.76
+						],
+						[
+							5.78,
+							-4.61
+						],
+						[
+							5.58,
+							-4.49
+						]
+					],
+					"thick": 0.03
+				},
+				"source": "photo match",
+				"where": "the contractor's tag on the aft face: dvids3145484 (the aft face square on, 90.9 px/in on its ring and tube pitch)"
+			},
+			"arms": {
+				"value": {
+					"pivots": [
+						[
+							-30,
+							-30,
+							-90
+						],
+						[
+							-30,
+							150,
+							150,
+							-150
+						],
+						[
+							-30,
+							150,
+							150,
+							150,
+							150
+						],
+						[
+							-30,
+							150,
+							150,
+							150
+						],
+						[
+							30,
+							90,
+							150
+						]
+					],
+					"junction": 1.74,
+					"hinge": 2.05,
+					"width": 0.24,
+					"deep": 0.16,
+					"stand": 0.42,
+					"tip": 0.05,
+					"bracket": [
+						0.34,
+						0.3
+					],
+					"yellow": [
+						1,
+						6,
+						12
+					]
+				},
+				"source": "photo match",
+				"where": "one contact arm to a tube, hinged on a bracket where three tubes meet and lying across its tube to the middle: rows top to bottom, each arm's bearing from its tube's centre in degrees turning left from the right as seen from behind (dvids3145484 (the aft face square on, 90.9 px/in on its ring and tube pitch)); how far they stand off the bulkhead is guessed from the 1.16 in the ring leaves them"
+			},
+			"detents": {
+				"value": {
+					"radius": 1.33,
+					"thick": 0.09,
+					"span": 104,
+					"parts": 3,
+					"station": [
+						57.0,
+						58.0
+					]
+				},
+				"source": "photo match",
+				"where": "the dark sprung strip in each tube opposite its arm, in three pieces: dvids3145484 (the aft face square on, 90.9 px/in on its ring and tube pitch); how deep it lies is guessed from the shadow at its edge"
+			},
+			"gravity": {
+				"value": {
+					"empty": 29.7
+				},
+				"source": "layout",
+				"where": "the empty pod's centre of gravity: guessed 0.2 in ahead of its middle, where the maker marks the G/A's EMPTY (38.05 of 76.54 in, arnold61ga); loaded, it is this and 19 rockets at theirs"
+			},
+			"finishes": {
+				"paint": [
+					98,
+					99,
+					76
+				],
+				"metal": [
+					168,
+					168,
+					166
+				],
+				"lug": [
+					140,
+					128,
+					108
+				],
+				"arm": [
+					110,
+					109,
+					103
+				],
+				"dark": [
+					44,
+					39,
+					36
+				],
+				"bore": [
+					74,
+					72,
+					68
+				],
+				"pale": [
+					170,
+					171,
+					163
+				],
+				"box": [
+					150,
+					146,
+					143
+				],
+				"decal": [
+					234,
+					190,
+					82
+				],
+				"black": [
+					30,
+					30,
+					31
+				],
+				"sheen": {
+					"metallic": 0.6,
+					"roughness": 0.45,
+					"of": [
+						"metal",
+						"lug",
+						"arm"
+					]
+				},
+				"floors": {
+					"bore": 0.1,
+					"dark": 0.3,
+					"pale": 0.35
+				},
+				"where": "sRGB, sampled in dvids2007994 (coating, plates), dvids3145484 (aft bulkhead, arms, ring), dvids4333221 (breaker) and arnold61ca (front bulkhead)"
+			},
+			"stencils": {
+				"value": [
+					{
+						"station": [
+							28.3,
+							42.3
+						],
+						"arc": [
+							-0.55,
+							3.7
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							38,
+							38,
+							34
+						],
+						"height": 0.68,
+						"weight": 0.03,
+						"fixed": true,
+						"text": [
+							"LAUNCHER, LAU-61C/A",
+							"30003ASSY058AS121",
+							"NSN/NALC 1340-01-144-3436/H121",
+							"LOT NO HIR88C001-005A",
+							"SHIPPING WT EMPTY 190 LB",
+							"SHIPPING WT LOADED 630 LB"
+						]
+					}
+				],
+				"source": "photo match",
+				"where": "dvids2007994, six lines at a printer's fixed pitch, on the left side forward of the plates, cast on the skin through the photo's camera; the last two lines' digits are not legible and are guessed as the pod's 155 lb with its fairings, empty and with 19 rockets"
+			},
+			"lettering": {
+				"value": {
+					"warning": [
+						{
+							"box": [
+								0.2,
+								0.1,
+								0.62,
+								0.36
+							],
+							"text": [
+								"WARNING"
+							]
+						},
+						{
+							"box": [
+								0.07,
+								0.48,
+								0.93,
+								0.86
+							],
+							"text": [
+								"DO NOT REMOVE SAFETY PIN UNTIL AIRCRAFT",
+								"IS READY FOR FLIGHT. KEEP CLEAR FORE AND AFT"
+							]
+						},
+						{
+							"polygon": [
+								[
+									0.7,
+									0.4
+								],
+								[
+									0.775,
+									0.2
+								],
+								[
+									0.755,
+									0.17
+								],
+								[
+									0.85,
+									0.08
+								],
+								[
+									0.84,
+									0.3
+								],
+								[
+									0.815,
+									0.26
+								],
+								[
+									0.735,
+									0.45
+								]
+							]
+						}
+					],
+					"data": [
+						{
+							"box": [
+								0.02,
+								0.02,
+								0.98,
+								0.1
+							],
+							"text": [
+								"NAVAL AIR SYSTEMS COMMAND"
+							]
+						},
+						{
+							"box": [
+								0.04,
+								0.12,
+								0.96,
+								0.19
+							],
+							"text": [
+								"LAUNCHER ROCKET  LAU-61C/A"
+							]
+						},
+						{
+							"box": [
+								0.04,
+								0.22,
+								0.8,
+								0.4
+							],
+							"text": [
+								"CONTRACT NO. N00104-84-C",
+								"DWG NO. 30003-58AS121",
+								"NSN 1340-01-144-3436"
+							]
+						},
+						{
+							"box": [
+								0.36,
+								0.45,
+								0.62,
+								0.49
+							],
+							"text": [
+								"EMPTY"
+							]
+						},
+						{
+							"box": [
+								0.66,
+								0.45,
+								0.96,
+								0.49
+							],
+							"text": [
+								"LOADED MAX"
+							]
+						},
+						{
+							"box": [
+								0.04,
+								0.55,
+								0.32,
+								0.6
+							],
+							"text": [
+								"SHIPPING WT"
+							]
+						},
+						{
+							"box": [
+								0.04,
+								0.7,
+								0.3,
+								0.75
+							],
+							"text": [
+								"INSPECTED"
+							]
+						},
+						{
+							"frame": [
+								0.35,
+								0.51,
+								0.63,
+								0.63
+							]
+						},
+						{
+							"frame": [
+								0.67,
+								0.51,
+								0.95,
+								0.63
+							]
+						},
+						{
+							"frame": [
+								0.35,
+								0.67,
+								0.63,
+								0.79
+							]
+						},
+						{
+							"frame": [
+								0.67,
+								0.67,
+								0.95,
+								0.79
+							]
+						},
+						{
+							"box": [
+								0.04,
+								0.82,
+								0.6,
+								0.91
+							],
+							"text": [
+								"CONTRACTOR 30003",
+								"MANUFACTURER 30003"
+							]
+						},
+						{
+							"polygon": [
+								[
+									0.03,
+									0.955
+								],
+								[
+									0.09,
+									0.925
+								],
+								[
+									0.09,
+									0.945
+								],
+								[
+									0.17,
+									0.945
+								],
+								[
+									0.17,
+									0.965
+								],
+								[
+									0.09,
+									0.965
+								],
+								[
+									0.09,
+									0.985
+								]
+							]
+						},
+						{
+							"box": [
+								0.19,
+								0.93,
+								0.32,
+								0.98
+							],
+							"text": [
+								"FWD"
+							]
+						},
+						{
+							"box": [
+								0.48,
+								0.93,
+								0.96,
+								0.98
+							],
+							"text": [
+								"LOT NO. HIR88C001"
+							]
+						}
+					],
+					"lock": [
+						{
+							"box": [
+								0.06,
+								0.05,
+								0.3,
+								0.32
+							],
+							"text": [
+								"LOCK"
+							],
+							"upward": true
+						},
+						{
+							"box": [
+								0.06,
+								0.66,
+								0.3,
+								0.97
+							],
+							"text": [
+								"UNLOCK"
+							],
+							"upward": true
+						},
+						{
+							"polygon": [
+								[
+									0.36,
+									0.15
+								],
+								[
+									0.62,
+									0.15
+								],
+								[
+									0.62,
+									0.08
+								],
+								[
+									0.93,
+									0.185
+								],
+								[
+									0.62,
+									0.29
+								],
+								[
+									0.62,
+									0.22
+								],
+								[
+									0.36,
+									0.22
+								]
+							]
+						},
+						{
+							"polygon": [
+								[
+									0.36,
+									0.78
+								],
+								[
+									0.62,
+									0.78
+								],
+								[
+									0.62,
+									0.71
+								],
+								[
+									0.93,
+									0.815
+								],
+								[
+									0.62,
+									0.92
+								],
+								[
+									0.62,
+									0.85
+								],
+								[
+									0.36,
+									0.85
+								]
+							]
+						}
+					]
+				},
+				"source": "photo match",
+				"where": "the plates' lettering in shares of each plate, from its forward top corner: dvids2007994; the headings, frames and arrows as they show, the small lines too small to read guessed from what such a plate states"
+			},
+			"marks": {
+				"value": {
+					"aft": [
+						{
+							"place": [
+								-1.41,
+								7.18
+							],
+							"size": [
+								1.1,
+								0.25
+							],
+							"text": "RIPPLE"
+						},
+						{
+							"place": [
+								1.29,
+								7.18
+							],
+							"size": [
+								1.1,
+								0.25
+							],
+							"text": "SINGLE"
+						},
+						{
+							"place": [
+								-0.61,
+								7.19
+							],
+							"size": [
+								0.12,
+								0.12
+							],
+							"dot": true
+						},
+						{
+							"place": [
+								0.47,
+								7.21
+							],
+							"size": [
+								0.12,
+								0.12
+							],
+							"dot": true
+						},
+						{
+							"place": [
+								-6.46,
+								-1.62
+							],
+							"size": [
+								0.12,
+								0.16
+							],
+							"text": "1"
+						},
+						{
+							"place": [
+								-6.22,
+								-1.98
+							],
+							"size": [
+								0.12,
+								0.16
+							],
+							"text": "3"
+						},
+						{
+							"place": [
+								-6.27,
+								-2.36
+							],
+							"size": [
+								0.12,
+								0.16
+							],
+							"text": "5"
+						},
+						{
+							"place": [
+								-6.47,
+								-2.66
+							],
+							"size": [
+								0.12,
+								0.16
+							],
+							"text": "7"
+						},
+						{
+							"place": [
+								-6.86,
+								-1.62
+							],
+							"size": [
+								0.24,
+								0.16
+							],
+							"text": "LA"
+						}
+					],
+					"front": [
+						{
+							"place": [
+								1.29,
+								4.23
+							],
+							"size": [
+								0.16,
+								0.24
+							],
+							"text": "8"
+						},
+						{
+							"place": [
+								-4.6,
+								4.69
+							],
+							"size": [
+								0.16,
+								0.24
+							],
+							"text": "9"
+						},
+						{
+							"place": [
+								2.78,
+								1.62
+							],
+							"size": [
+								0.16,
+								0.24
+							],
+							"text": "7"
+						},
+						{
+							"place": [
+								-6.15,
+								2.21
+							],
+							"size": [
+								0.26,
+								0.24
+							],
+							"text": "10"
+						},
+						{
+							"place": [
+								-0.3,
+								1.61
+							],
+							"size": [
+								0.16,
+								0.24
+							],
+							"text": "2"
+						},
+						{
+							"place": [
+								-1.86,
+								-1.07
+							],
+							"size": [
+								0.16,
+								0.24
+							],
+							"text": "3"
+						},
+						{
+							"place": [
+								-7.3,
+								-1.04
+							],
+							"size": [
+								0.24,
+								0.24
+							],
+							"text": "11"
+						},
+						{
+							"place": [
+								-0.29,
+								-3.62
+							],
+							"size": [
+								0.16,
+								0.24
+							],
+							"text": "4"
+						},
+						{
+							"place": [
+								-5.93,
+								-3.61
+							],
+							"size": [
+								0.26,
+								0.24
+							],
+							"text": "12"
+						},
+						{
+							"place": [
+								-2.19,
+								-6.66
+							],
+							"size": [
+								0.26,
+								0.24
+							],
+							"text": "13"
+						},
+						{
+							"place": [
+								-0.81,
+								-6.6
+							],
+							"size": [
+								0.26,
+								0.24
+							],
+							"text": "14"
+						},
+						{
+							"place": [
+								2.27,
+								-6.63
+							],
+							"size": [
+								0.26,
+								0.24
+							],
+							"text": "15"
+						},
+						{
+							"place": [
+								4.24,
+								-1.02
+							],
+							"size": [
+								0.16,
+								0.24
+							],
+							"text": "6"
+						},
+						{
+							"place": [
+								1.22,
+								-1.04
+							],
+							"size": [
+								0.16,
+								0.24
+							],
+							"text": "1"
+						},
+						{
+							"place": [
+								2.82,
+								-3.59
+							],
+							"size": [
+								0.16,
+								0.24
+							],
+							"text": "5"
+						},
+						{
+							"place": [
+								5.87,
+								-3.58
+							],
+							"size": [
+								0.26,
+								0.24
+							],
+							"text": "16"
+						},
+						{
+							"place": [
+								7.33,
+								-1.04
+							],
+							"size": [
+								0.26,
+								0.24
+							],
+							"text": "17"
+						},
+						{
+							"place": [
+								6.04,
+								2.1
+							],
+							"size": [
+								0.26,
+								0.24
+							],
+							"text": "18"
+						},
+						{
+							"place": [
+								4.58,
+								4.76
+							],
+							"size": [
+								0.26,
+								0.24
+							],
+							"text": "19"
+						}
+					],
+					"tag": "HIR88-E 001-003"
+				},
+				"source": "photo match",
+				"where": "[across, up] of the lettering on the bulkheads: the aft dvids3145484 (the aft face square on, 90.9 px/in on its ring and tube pitch), the front's tube numbers, all nineteen, by the maker's head-on picture (arnold61gfront), 0.03 in rms"
+			},
+			"bumps": {
+				"value": {
+					"size": 0.12,
+					"depth": 0.004
+				},
+				"source": "photo match",
+				"where": "the thermal coating's orange-peel: its size dvids4333221 at 20 px/in; its depth is guessed as ../bombs' coating, a height not being readable off one photo's shading"
+			},
+			"stain": [
+				196,
+				128,
+				38
+			],
+			"wear": {
+				"seal": 0.35,
+				"stain": 0.7,
+				"speckle": 0.55,
+				"mottle": 0.045,
+				"grain": 0.02,
+				"fade": 0.15,
+				"where": "the dark sealer round the plates, the rust stains on them (dvids2007994) and the dirt specked over the aft bulkhead (dvids3145484) by eye; the coating's mottle and grain and the stencils' fading guessed as ../bombs' paint"
+			}
+		}
+	}
+}
