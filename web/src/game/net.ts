@@ -8,13 +8,15 @@
 // is self-asserted.
 import { createAppClient } from '@mochi/web'
 import { authenticated } from '../lib/config-store'
-import { closed } from './aircraft'
+import { engaged, type MissionConfig } from '../lib/config'
+import { allowed, closed } from './aircraft'
 import { cbor_encode, cbor_decode } from './cbor'
 import { parseDarts, type Dart } from './darts'
 import { SIZE, STATE } from './flight'
 import { frame, frames } from './framing'
 import { datagram, queue, room, type Queued } from './batch'
 import { read as status_read, type Report, type Status } from './mids'
+import { registered } from './registration'
 import { request } from './stores'
 import { attitude as earth_attitude, point as earth_point, theatre, vector as earth_vector } from './earth'
 import { parseWrecks, type Wreck } from './wrecks'
@@ -238,7 +240,8 @@ function hex(bytes: Uint8Array): string {
 // clamped to zero on the way out, so a trim, a raised flap or toe-out arrived
 // as nothing and every snapshot restarted the prediction from it.
 const UNIT: [number, number] = [0, 1]
-const FLAPS: [number, number] = [-0.14, 0.79] // the trailing edge, rad: 8 degrees up, 45 down
+const FLAPS: [number, number] = [-0.79, 0.79] // the trailing edge, rad: 45 degrees either way, for those that pitch the jet as well
+const CANARDS: [number, number] = [-1.6, 1.6] // rad: a quarter turn either way
 export const WIRE_TAIL: Record<number, [number, number]> = {
   [STATE.loss]: [0, 8000], // shed mass, kg
   [STATE.loss + 4]: [-1.5, 1.5], // the pitch damper's washout, rad/s
@@ -249,6 +252,8 @@ export const WIRE_TAIL: Record<number, [number, number]> = {
   [STATE.trailing]: FLAPS,
   [STATE.trailing + 1]: FLAPS,
   [STATE.toe]: [-0.27, 0.53], // the rudders' toe, rad: 15 degrees out, 30 in
+  [STATE.canard]: CANARDS,
+  [STATE.canard + 1]: CANARDS,
 }
 
 // wire_expand re-expands a snapshot's wire core to the flight core's SIZE
@@ -728,6 +733,7 @@ export interface Join {
   name: string
   team?: string // teams mode side choice ('red'/'blue'); absent = the server assigns the smaller side
   aircraft?: string // the aircraft asked for (aircraft.ts); the server flies the match's first where it is not allowed there, and says so in the welcome (refused). Absent takes the match's first
+  registration?: string // the player's registration (registration.ts), told to everyone in the roster
   stores?: Record<string, { fixture: string; stores: string[] }> // the requested loadout (#17); the server validates against the catalog and the match rules and spawns the granted result
   fuel?: number // the requested spawn fuel in POUNDS (#221), like the IFEI; the server bounds it by the airframe's tank. Absent takes the match's own default
   chaff?: number | null // the requested dispenser split (#233): chaff bundles of the 60 cartridges, the rest flares; the server clamps it. Absent takes the match's own load
@@ -801,33 +807,29 @@ export function lobby_row(
 // lobby_gates is what the panel's own buttons let through. Nothing is created
 // until the server has answered and this player's token is known (#568), so
 // every offer has its owner and every join is armed with the loadout as
-// loaded; and while a create is out nothing starts another, or closes the
-// form under it (#569).
+// loaded; and while a create is out nothing starts another, or leaves the
+// page under it (#569).
 export function lobby_gates(
   status: WorldStatus | null,
   pilot: string | null | undefined,
   busy: boolean
-): { waiting: boolean; create: boolean; confirm: boolean; toggle: boolean } {
+): { waiting: boolean; create: boolean; confirm: boolean } {
   const waiting = pilot === undefined
   return {
     waiting, // the token is still on its way, and the status line says so
-    create: !!status && !waiting, // Create and fly
-    confirm: !busy && !waiting, // the loadout dialog's Join or Create and fly
-    toggle: !!status && !busy && !waiting, // Create match, which opens and closes the form
+    create: !!status && !busy && !waiting, // Create match, and its page's Create and fly
+    confirm: !busy && !waiting, // the loadout dialog's Join
   }
 }
 
-// LobbyPending is a way into a match waiting on the loadout dialog: a listed
-// match's join and what it carries, or the create form's match.
-export type LobbyPending =
-  | {
-      kind: 'join'
-      params: Join
-      withdraw: string | null // the offer to retire on confirm, or null: carrying the token itself rather than a flag keeps "whose offer" and "whether" one decision
-      parameters?: Record<string, unknown> // the match's own, which the loadout is armed for
-      mode?: string
-    }
-  | { kind: 'create' }
+// LobbyPending is a listed match's join waiting on the loadout dialog, and
+// what it carries.
+export interface LobbyPending {
+  params: Join
+  withdraw: string | null // the offer to retire on confirm, or null: carrying the token itself rather than a flag keeps "whose offer" and "whether" one decision
+  parameters?: Record<string, unknown> // the match's own, which the loadout is armed for
+  mode?: string
+}
 
 // lobby_join is the join of a listed match, or null while none may be
 // entered: before the server has answered, and before this player's token is
@@ -846,12 +848,11 @@ export function lobby_join(
   },
   session: string,
   team?: string
-): Extract<LobbyPending, { kind: 'join' }> | null {
+): LobbyPending | null {
   const { status, sessions, server, name, pilot } = page
   if (!status || pilot === undefined) return null
   const target = sessions.find((s) => s.session === session)
   return {
-    kind: 'join',
     params: {
       server,
       title: status.name,
@@ -877,102 +878,87 @@ export function lobby_join(
 export function lobby_request(
   params: Join,
   fit: Join['stores'] | null,
-  load: Pick<Join, 'stores' | 'fuel' | 'chaff' | 'aircraft'>
+  load: Pick<Join, 'stores' | 'fuel' | 'chaff' | 'aircraft' | 'registration'>
 ): Join {
-  return { ...params, ...(load.aircraft ? { aircraft: load.aircraft } : {}), stores: fit ?? load.stores, fuel: load.fuel, chaff: load.chaff }
+  return { ...params, ...(load.aircraft ? { aircraft: load.aircraft } : {}), ...(load.registration ? { registration: load.registration } : {}), stores: fit ?? load.stores, fuel: load.fuel, chaff: load.chaff }
 }
 
-// lobby_shown is the way in the loadout dialog shows: the one pending, and
+// lobby_shown is the join the loadout dialog shows: the one pending, and
 // while the dialog closes the one it was opened for. Its content stays
-// mounted for the exit animation, and read from pending, now null, a join's
-// editor re-rendered as the create form's fight and armed that fight's
-// loadout under the join already sent.
+// mounted for the exit animation, and read from pending, now null, its editor
+// re-rendered as another fight and armed that fight's loadout under the join
+// already sent.
 export function lobby_shown(pending: LobbyPending | null, opened: LobbyPending | null): LobbyPending | null {
   return pending ?? opened
 }
 
-// LobbyMatch is the create form's choices.
+// LobbyMatch is the create page's choices.
 interface LobbyMatch {
   mode: 'furball' | 'joust' | 'teams'
   tod: 'day' | 'night'
   clouds: string
-  weapons: 'guns' | 'fox2' | 'open' // the weapons class (#32)
-  start: 'merge' | 'bvr' // a joust's start (#32)
-  spaced: boolean // a teams match's anchored sides (#32)
+  duel: MissionConfig['duel'] // the engagement (#359), which sets the weapons and the start
   cheats: Record<string, boolean> // invulnerable (humans only), ammunition, fuel
   ground: boolean // air-to-ground open (ground.ts)
-  aircraft?: string[] // the aircraft allowed (aircraft.ts), or none for every released one
+  aircraft?: string[] // the aircraft switched on (aircraft.ts), or none for every released one
   bots: Record<string, number> // server-flown aircraft per skill level; a teams match's red side
   blue: Record<string, number> // a teams match's blue side
 }
 
-// lobby_fight is the fight the loadout dialog arms for: a listed match's own
-// parameters and mode for a join, else the create form's - the weapons class,
-// a joust's start and a teams match's anchored sides, which decide the
-// loadout a start keeps (config.ts fight_of) and the dispenser split a preset
-// leaves to the fight (#221).
-export function lobby_fight(
-  shown: LobbyPending | null,
-  match: Pick<LobbyMatch, 'mode' | 'weapons' | 'start' | 'spaced' | 'aircraft'>
-): { parameters: Record<string, unknown>; mode: string } {
-  if (shown?.kind === 'join') return { parameters: shown.parameters ?? {}, mode: shown.mode ?? '' }
-  const { mode, weapons, start, spaced, aircraft } = match
-  return {
-    parameters: { weapons, ...(mode === 'joust' ? { start } : {}), ...(mode === 'teams' ? { spaced } : {}), ...(aircraft?.length ? { aircraft } : {}) },
-    mode,
-  }
+// lobby_fight is the fight the loadout dialog arms for: the match's own
+// parameters and mode, whose engagement decides the loadout it keeps
+// (config.ts fight_of) and the dispenser split a preset leaves to it (#221).
+export function lobby_fight(shown: LobbyPending | null): { parameters: Record<string, unknown>; mode: string } {
+  return { parameters: shown?.parameters ?? {}, mode: shown?.mode ?? '' }
 }
 
-// lobby_rules is the parameters a created match carries. weapons is the class
-// rule (#32); missiles stays derived from it so old servers and old rows keep
-// their meaning. A joust carries its start, and a teams match its anchored
-// sides (an open match places arrivals clear of the fight, always) and its
-// bots per side. No fuel (#221): every player, the creator included, brings
+// lobby_rules is the parameters a created match carries: what its engagement
+// sets (config.ts engaged) and its creator's other choices, a teams match's
+// bots by side. No fuel (#221): every player, the creator included, brings
 // their own load in the join request, and the parameter survives on the
 // server as the default for bots and for clients that send none. The match
-// carries the air-to-ground rule only when a developer turned it on, and a
-// list of aircraft only when a developer chose one: without it every released
-// aircraft is allowed.
+// carries the air-to-ground rule only when a developer turned it on. It lists
+// its aircraft only where they are not every released one, which is what a
+// match without a list allows, and one not released only for a developer.
 export function lobby_rules(match: LobbyMatch, open: LobbyOpen): Record<string, unknown> {
-  const { mode, tod, clouds, weapons, start, spaced, cheats, ground, aircraft, bots, blue } = match
+  const { mode, tod, clouds, duel, cheats, ground, bots, blue } = match
+  const rules = engaged(mode, duel)
+  const names = (aircraft?: string[]) => allowed({ ...rules, aircraft }).map((a) => a.kind)
+  const aircraft = names(match.aircraft?.filter((kind) => open.aircraft || !closed({ aircraft: [kind] })))
   return {
     tod,
     clouds,
-    weapons,
-    missiles: weapons !== 'guns',
-    ...(mode === 'joust' ? { start } : {}),
-    ...(mode === 'teams' ? { spaced } : {}),
+    ...rules,
     bots: mode === 'teams' ? { red: bots, blue } : bots,
     cheats,
     ...(ground && open.ground ? { ground: true } : {}),
-    ...(aircraft?.length && open.aircraft ? { aircraft } : {}),
+    ...(String(aircraft) !== String(names()) ? { aircraft } : {}),
   }
 }
 
-// LobbyCreating is the create form and its one create.
+// LobbyCreating is the create page and its one create.
 interface LobbyCreating {
-  making: boolean // the form is open
+  making: boolean // the page is open
   busy: boolean // a create is out
-  fault: unknown // the last create's failure, null with none: shown beside Create match
+  fault: unknown // the last create's failure, null with none: shown beside Create and fly, and beside Create match once the page is left
 }
 
 export const LOBBY_CREATING: LobbyCreating = { making: false, busy: false, fault: null }
 
 type LobbyCreatingEvent =
-  | { kind: 'toggle' } // Create match: opens the form, or closes it
-  | { kind: 'close' } // the form's own Cancel
+  | { kind: 'open' } // Create match
+  | { kind: 'close' } // the page's way back
   | { kind: 'attempt' } // a create goes out
   | { kind: 'made' } // and comes back a match
   | { kind: 'failed'; error: unknown } // or a failure
 
 // lobby_creating steps it. An attempt clears the last failure and a failure
-// sets it; nothing else touches it, so it outlives the form, which the create
-// made from the loadout dialog may find closed by the time it fails. The form
-// closes only once its create is back: one in flight keeps it open (#569).
+// sets it; nothing else touches it, so it outlives the page. The page is left
+// only once its create is back: one in flight keeps it open (#569).
 export function lobby_creating(state: LobbyCreating, event: LobbyCreatingEvent): LobbyCreating {
   switch (event.kind) {
-    case 'toggle':
-      return state.busy ? state : { ...state, making: !state.making }
+    case 'open':
+      return state.making ? state : { ...state, making: true }
     case 'close':
       return state.busy || !state.making ? state : { ...state, making: false }
     case 'attempt':
@@ -1121,13 +1107,15 @@ export interface InputSample {
   steps: number
 }
 
-// Release is a bomb release (#36): the stations whose bombs leave, and the
-// delivery program's fuzing by the names delivery.ts gives them (world air
-// stores.go dropping).
+// Release is a bomb release (#36): the weapon, the stations whose bombs leave,
+// one named again for each it lets go, and the delivery program's fuzing and
+// drag by the names delivery.ts gives them (world air stores.go dropping).
 interface Release {
+  store: string
   stations: number[]
   mechanical: string
   electronic: string
+  drag: string
 }
 
 export interface Welcome {
@@ -1197,6 +1185,7 @@ export class Net {
   names = new Map<number, string>() // slot -> callsign (welcome + roster events)
   teams = new Map<number, string>() // slot -> side ('red'/'blue'; teams mode roster events)
   kinds = new Map<number, string>() // slot -> the aircraft it flies (aircraft.ts), as the roster names it
+  registrations = new Map<number, string>() // slot -> the registration on its aircraft (registration.ts), as the roster gives it
   statuses = new Map<number, Status>() // slot -> its IFF and Link 16 status (status events); a slot with none is taken as STANDING
   racks = new Map<
     number,
@@ -1410,6 +1399,7 @@ export class Net {
     this.names.set(slot, spoken(entry.name, SPOKEN.name)) // names arrive out of the hot path (#81)
     const team = spoken(entry.team, SPOKEN.team)
     if (team) this.teams.set(slot, team)
+    this.registrations.set(slot, registered(entry.registration))
     const kind = spoken(entry.aircraft, SPOKEN.aircraft)
     if (kind && kind !== this.kinds.get(slot)) {
       this.kinds.set(slot, kind)
@@ -1436,6 +1426,7 @@ export class Net {
     this.statuses.delete(slot)
     this.teams.delete(slot)
     this.kinds.delete(slot)
+    this.registrations.delete(slot)
     this.names.delete(slot)
     this.racks.delete(slot)
     this.tallies.delete(slot)
@@ -1868,6 +1859,7 @@ export async function connect(join: Join, handlers: Handlers, signal?: AbortSign
             name: join.name,
             team: join.team ?? '',
             aircraft: join.aircraft ?? '',
+            registration: join.registration ?? '',
             stores: request(join.stores, join.fuel, join.chaff), // the fuel and the dispenser split ride in the stores map (stores.ts request)
             protocol: PROTOCOL,
           })

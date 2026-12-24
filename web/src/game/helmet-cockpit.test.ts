@@ -194,7 +194,7 @@ describe('the 9M\'s seeker under the helmet', () => {
   })
   it('sends the round after what it has, and unguided without tone', () => {
     const fired = (seen: string) => new Function(`let aim='unset'; const arms={ arm:true }, mc=()=>({ one:true, two:true }), notice=()=>{}, translate=(t)=>t, weapons_hold=false, ownship={ launching:false, gear:1, msl:2 }, MULTIPLAYER=false, has_enemy=true, bandit='bandit', master='9m';
-      const seeker_now=${seen}, trigger_amraam=()=>{}, launch_missile=(st,target)=>{ aim=target; return true; }, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}, lost=()=>false; ${lift('trigger_missile')}
+      const seeker_now=${seen}, bay_holds=()=>false, heater_next=()=>"", trigger_amraam=()=>{}, launch_missile=(st,target)=>{ aim=target; return true; }, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}, lost=()=>false; ${lift('trigger_missile')}
 } trigger_missile(); return aim;`)() as unknown
     expect([fired('{ quarry:"held" }'), fired('{ quarry:null }')]).toEqual(['held', null]) // no tone, unguided: never the bandit for being there (#147)
   })
@@ -644,7 +644,7 @@ describe('the AIM-120\'s field-of-view circle (the DCS guide, figure 154)', () =
     expect(lift('draw_hud')).toContain('hctx.arc(c[0],c[1],VISUAL/D2R*ppd,0,Math.PI*2);')
   })
   it('takes alone what lies inside it with a VISUAL shot, and nothing outside it', () => {
-    const shot = (az: number, visual: boolean, burning = false, locked = !visual && !burning) => pit<string | null>(`let aim='unset'; amraam_visual=${visual}; const weapons_hold=false, notice=()=>{}, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{};
+    const shot = (az: number, visual: boolean, burning = false, locked = !visual && !burning) => pit<string | null>(`let aim='unset'; amraam_visual=${visual}; const weapons_hold=false, notice=()=>{}, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}, bay_holds=()=>false;
       const amraam_departure=()=>({ name:'120c4' }), burning_stores=()=>${burning ? "['120c4']" : '[]'};
       ownship.amraam=2; RADAR.stt=${locked ? '"bandit"' : 'null'}; RADAR.ls=null; const launch_amraam=(st,target)=>{ aim=target&&target.name; return true; };
       bandit.name='bandit'; bandit.pos.copy(at(${az},0,4000)); ${lift('trigger_amraam')}

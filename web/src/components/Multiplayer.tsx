@@ -3,25 +3,22 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 // The multiplayer panel on the Mission tab: pick a world server, see its live
-// matches, join one or create your own. Creators choose match type, weather and
-// rules, carried as session parameters the world relays to every participant.
+// matches, join one or create your own. Creators choose match type, engagement,
+// aircraft, weather and rules, carried as session parameters the world relays to
+// every participant.
 // The standing "Furball" match is listed first.
 import {
   useCallback,
   useEffect,
-  useId,
   useReducer,
   useRef,
   useState,
 } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
+import { naturalCompare } from '@mochi/web'
 import { Button } from '@mochi/web/components/ui/button'
 import { Input } from '@mochi/web/components/ui/input'
 import { Label } from '@mochi/web/components/ui/label'
-import {
-  RadioGroup,
-  RadioGroupItem,
-} from '@mochi/web/components/ui/radio-group'
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -30,8 +27,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from '@mochi/web/components/ui/responsive-dialog'
-import { Switch } from '@mochi/web/components/ui/switch'
-import { LogIn, Plus, RefreshCw, type LucideIcon, X } from 'lucide-react'
+import { LogIn, Plus, RefreshCw, X } from 'lucide-react'
 import {
   default_server,
   normalize_server,
@@ -61,60 +57,31 @@ import {
 import { available } from '../game/ground'
 import * as fleet from '../game/aircraft'
 import { developer } from '../game/stores'
+import { type MissionConfig, engaged, fight_of } from '../lib/config'
 import { useIdentityName } from '../lib/config-store'
+import { MODE_ICONS } from './menu-icons'
 import {
-  CLOUD_ICONS,
-  MODE_ICONS,
-  START_ICONS,
-  TOD_ICONS,
-  WEAPON_ICONS,
-} from './menu-icons'
-import { NumberField } from './menu-parts'
+  Cheats,
+  Conditions,
+  Engagement,
+  MenuPage,
+  NumberField,
+  Picker,
+  SwitchRow,
+} from './menu-parts'
 
-function Option({
-  value,
-  label,
-  group,
-  icon: Icon,
-}: {
-  value: string
-  label: React.ReactNode
-  group: string
-  icon?: LucideIcon
-}) {
-  const id = `${group}-${value}`
-  return (
-    <div className='flex items-center gap-2'>
-      <RadioGroupItem value={value} id={id} />
-      {/* The icon sits inside the label so it is part of the click target, and
-          it is decorative: the words beside it already name the choice. */}
-      <Label htmlFor={id} className='font-normal'>
-        {Icon && (
-          <Icon aria-hidden className='text-muted-foreground size-4 shrink-0' />
-        )}
-        {label}
-      </Label>
-    </div>
-  )
-}
-
-// deviations lists a match's non-standard settings as stable keys in canonical
-// order - weapons, time, weather, cheats (#19); a fully standard match returns
-// nothing. The creator's fuel choice is deliberately absent: every player picks
-// their own load.
-function deviations(parameters: Record<string, unknown> | undefined): string[] {
-  const out: string[] = []
-  if (!parameters) return out
-  if (
-    parameters.weapons === 'guns' ||
-    (parameters.weapons == null && parameters.missiles === false)
-  )
-    out.push('guns')
-  if (parameters.weapons === 'fox2') out.push('fox2')
+// described lists what a match is flown under as stable keys in canonical
+// order: its engagement, which every match has, then whatever is not standard -
+// aircraft, time, weather, cheats (#19). The creator's fuel choice is
+// deliberately absent: every player picks their own load.
+function described(match: {
+  mode: string
+  parameters?: Record<string, unknown>
+}): string[] {
+  const parameters = match.parameters ?? {}
+  const out: string[] = [fight_of({ mode: match.mode, parameters })]
   if (parameters.ground === true) out.push('ground')
   if (Array.isArray(parameters.aircraft)) out.push('aircraft')
-  if (parameters.start === 'bvr') out.push('bvr')
-  if (parameters.spaced === true) out.push('spaced') // teams: anchored sides
   if (parameters.tod === 'night') out.push('night')
   if (
     parameters.clouds === 'cumulus' ||
@@ -129,8 +96,8 @@ function deviations(parameters: Record<string, unknown> | undefined): string[] {
   return out
 }
 
-// allowed is the aircraft a match's own list allows, by their designations,
-// the same in every language.
+// allowed is the aircraft a match's own list allows, by their names, the same
+// in every language.
 function allowed(parameters: Record<string, unknown> | undefined): string {
   return fleet.allowed(parameters).map((a) => a.name).join(', ')
 }
@@ -138,12 +105,11 @@ function allowed(parameters: Record<string, unknown> | undefined): string {
 // The most bots one match can fly.
 const BOTS = 99
 
-const DEVIATIONS: Record<string, React.ReactNode> = {
-  guns: <Trans>Guns only</Trans>,
-  fox2: 'Fox 2',
+const DESCRIPTIONS: Record<string, React.ReactNode> = {
+  guns: <Trans>Gun only dogfight</Trans>,
+  merge: <Trans>Missile dogfight</Trans>,
+  bvr: <Trans>Beyond visual range combat</Trans>,
   ground: <Trans>Air-to-ground</Trans>,
-  bvr: 'BVR',
-  spaced: <Trans>Anchored sides</Trans>, // the chip reuses the switch's own words rather than a second string to translate
   night: <Trans context='daytime'>Night</Trans>,
   cumulus: <Trans>Cumulus</Trans>,
   high_stratus: <Trans>High stratus</Trans>,
@@ -189,6 +155,7 @@ export function LobbyFailure({
 export function Multiplayer({
   server,
   callsign,
+  registration,
   onServer,
   onCallsign,
   onJoin,
@@ -213,19 +180,19 @@ export function Multiplayer({
   onLeave?: () => void // the server page's way out, on the panel's bottom row with the list's other actions
   pilot?: string | null // this player's stable offer token (#77): undefined until it is known, null where none can be had (#568)
   hideServer?: boolean // the server page owns the address and the callsign (Settings does): show only the match list and its controls
-  rules?: Record<string, unknown> // the creator's persisted match rules (#17/#32): the weapons class (missiles derived for old servers), spacing
+  rules?: Record<string, unknown> // the creator's last choices (config.ts rules): the engagement
   onRules?: (rules: Record<string, unknown>) => void
   stores?: Record<string, { fixture: string; stores: string[] }> // the player's persisted loadout, sent as the join request (#17)
   fuel?: number // the player's own spawn fuel in pounds (#221), sent with the loadout; the server bounds it by the tank and nothing else
   chaff?: number | null // the player's own dispenser split (#233), chaff bundles of the 60 cartridges, sent with the loadout; null or none for the match's own
   aircraft?: string // the aircraft the player chose (game/aircraft.ts), asked for in the join; the server gives the match's own where it is not allowed there
-  loadout?: (fight: { parameters: Record<string, unknown>; mode: string }) => React.ReactNode // the loadout editor, rendered in this panel's own dialog for the match it opens on (its parameters and mode: the weapons class, and a joust's start, decide the dispenser split a preset leaves to the fight, #221) — the page below owns it, and passing a render function avoids importing the mission setup back into here
-  sharing?: React.ReactNode // the recordings question, shown in the same dialog until the player has answered it: every join and every create passes through there
-  onFly?: () => void // that dialog's Join or Create and fly was pressed: flying with the question shown answers it as shown, as the single-player Fly does
+  registration?: string // the player's registration (game/registration.ts), which the join carries for the others to see
+  loadout: (fight: { parameters: Record<string, unknown>; mode: string }) => React.ReactNode // the loadout editor, rendered in this panel's join dialog and on the page a match is created on, for the match it is armed for (its parameters and mode: the aircraft, the weapons class, and the dispenser split a preset leaves to the fight, #221) — the page below owns it, and passing a render function avoids importing the mission setup back into here
+  sharing?: React.ReactNode // the recordings question, shown in both until the player has answered it: every join and every create passes through one
+  onFly?: () => void // Join or Create and fly was pressed: flying with the question shown answers it as shown, as the single-player Fly does
 }) {
   const { t } = useLingui()
   const identity = useIdentityName()
-  const group = useId()
   const [status, setStatus] = useState<WorldStatus | null>(null)
   const [redirect, setRedirect] = useState<{
     host: string
@@ -233,11 +200,10 @@ export function Multiplayer({
   } | null>(null)
   const [sessions, setSessions] = useState<WorldSession[]>([])
   const [failure, setFailure] = useState<unknown>(null) // the last poll's, null when it answered
-  // The create form and its one create (net.ts lobby_creating): whether the
-  // form is open, whether a create is out, and the last create's failure,
+  // The create page and its one create (net.ts lobby_creating): whether the
+  // page is open, whether a create is out, and the last create's failure,
   // shown beside its button until the next attempt: the status line above is
-  // the poll's, and the create made from the loadout dialog has closed that
-  // dialog by the time it fails.
+  // the poll's.
   const [{ making, busy, fault }, step] = useReducer(
     lobby_creating,
     LOBBY_CREATING
@@ -254,34 +220,31 @@ export function Multiplayer({
   const [pending, setPending] = useState<LobbyPending | null>(null)
   // shown is the fight the loadout dialog was opened for, kept while it closes:
   // its content stays mounted for the exit animation, and read from pending,
-  // now null, a join's editor re-rendered as the create form's fight and armed
-  // that fight's loadout under the join already sent.
+  // now null, its editor re-rendered as another fight and armed that fight's
+  // loadout under the join already sent.
   const opened = useRef(pending)
   if (pending) opened.current = pending
   const shown = lobby_shown(pending, opened.current)
   const [mode, setMode] = useState<'furball' | 'joust' | 'teams'>('furball')
   const [tod, setTod] = useState<'day' | 'night'>('day')
-  const [clouds, setClouds] = useState('none')
-  // The weapons class (#32) defaults to open and persists per-creator; the
-  // missiles boolean is derived from it for old servers and old rows.
-  const [weapons, setWeaponsState] = useState<'guns' | 'fox2' | 'open'>(
-    rules?.weapons === 'guns' ||
-      rules?.weapons === 'fox2' ||
-      rules?.weapons === 'open'
-      ? rules.weapons
-      : rules?.missiles === false
-        ? 'guns'
-        : 'open'
-  )
-  const setWeapons = (value: 'guns' | 'fox2' | 'open') => {
-    setWeaponsState(value)
-    onRules?.({ ...rules, weapons: value, missiles: value !== 'guns' })
+  const [clouds, setClouds] = useState<MissionConfig['clouds']>('none')
+  // The engagement (#359) sets the match's weapons and its start, and is
+  // remembered for the creator's next match; a save from before it holds the
+  // weapons class alone.
+  const [duel, setDuelState] = useState<MissionConfig['duel']>(() => {
+    const saved = rules?.duel
+    if (saved === 'guns' || saved === 'merge' || saved === 'bvr') return saved
+    return rules?.weapons || rules?.missiles === false
+      ? fight_of({ mode: 'furball', parameters: rules })
+      : 'merge'
+  })
+  const setDuel = (value: MissionConfig['duel']) => {
+    setDuelState(value)
+    onRules?.({ duel: value })
   }
-  const [start, setStart] = useState<'merge' | 'bvr'>('merge') // joust start (#32): today's merge, or the BVR pair across the derived separation
-  const [spaced, setSpaced] = useState(false) // open/teams (#32): spaced re-entries / anchored walls
   const [cheats, setCheats] = useState<Record<string, boolean>>({}) // invulnerable (humans only), ammunition, fuel
   const [ground, setGround] = useState(false) // air-to-ground open: offered to developers only, until it is opened to every player (game/ground.ts)
-  const [kinds, setKinds] = useState<string[]>([]) // the aircraft the match allows, none for every released one: offered to developers only while there is one not released (game/aircraft.ts)
+  const [kinds, setKinds] = useState<string[]>(() => fleet.allowed(engaged('furball', 'bvr')).map((a) => a.kind)) // the aircraft switched on: every released one until the creator says otherwise (game/aircraft.ts)
   const [bots, setBots] = useState<Record<string, number>>({
     drone: 0,
     novice: 0,
@@ -340,12 +303,13 @@ export function Multiplayer({
         fuel,
         chaff,
         aircraft: fleet.asked(aircraft, parameters), // one the match allows, as the dialog shows it
+        registration,
       })
       const other = crossHost(params.address, address)
       if (other) setRedirect({ host: other, proceed: () => onJoin(request) })
       else onJoin(request)
     },
-    [address, onJoin, stores, fuel, chaff, aircraft]
+    [address, onJoin, stores, fuel, chaff, aircraft, registration]
   )
 
   const join = useCallback(
@@ -358,39 +322,22 @@ export function Multiplayer({
         session,
         team
       )
-      if (!entry) return
-      if (loadout) {
-        setPending(entry)
-        return
-      }
-      if (entry.withdraw) void world_withdraw(address, entry.withdraw)
-      dispatch(entry.params, entry.parameters)
+      if (entry) setPending(entry)
     },
-    [address, name, status, dispatch, sessions, pilot, loadout]
+    [address, name, status, sessions, pilot]
+  )
+
+  // The match's rules (net.ts lobby_rules): what the engagement sets, the
+  // aircraft allowed where not every released one is, the bots per level and
+  // per side, the cheats, and air-to-ground for a developer who turned it on.
+  const parameters = lobby_rules(
+    { mode, tod, clouds, duel, cheats, ground, aircraft: kinds, bots, blue: blueBots },
+    { ground: available(), aircraft: fleet.developer() }
   )
 
   const create = async () => {
     step({ kind: 'attempt' })
     try {
-      // The match's rules (net.ts lobby_rules): the class, the start, the
-      // bots per level and per side, the cheats, and for a developer who
-      // turned them on, air-to-ground and the aircraft allowed.
-      const parameters = lobby_rules(
-        {
-          mode,
-          tod,
-          clouds,
-          weapons,
-          start,
-          spaced,
-          cheats,
-          ground,
-          aircraft: kinds,
-          bots,
-          blue: blueBots,
-        },
-        { ground: available(), aircraft: fleet.developer() }
-      )
       const made = await world_create(address, {
         pilot: pilot ?? undefined,
         game: 'air',
@@ -414,18 +361,13 @@ export function Multiplayer({
     }
   }
 
-  // The editor's two ways out. Confirming spends the withdraw decision taken
-  // when the tile was clicked, then joins; a creator's match is made only now,
-  // so cancelling leaves no empty match behind on the server.
+  // The dialog's Join spends the withdraw decision taken when the tile was
+  // clicked, then joins.
   const fly = () => {
     const now = pending
     setPending(null)
     if (!now) return
     onFly?.()
-    if (now.kind === 'create') {
-      void create()
-      return
-    }
     if (now.withdraw) void world_withdraw(address, now.withdraw)
     dispatch(now.params, now.parameters)
   }
@@ -451,6 +393,29 @@ export function Multiplayer({
     0
   )
   const limit = BOTS // named for the message below: the msgid reads {placed} of {limit}, not a shouting constant
+
+  // The aircraft the match may be opened to, a switch each, and those it
+  // allows as the server will read them. One must be: the last one on stays on,
+  // and where an engagement of guns alone leaves none of those switched on, the
+  // released ones are, as the server would have it.
+  const offered = fleet
+    .offered()
+    .filter((a) => duel !== 'guns' || fleet.armed(a.kind))
+    .sort((a, b) => naturalCompare(a.name, b.name))
+  const flown = fleet.allowed({ ...parameters, aircraft: kinds }).map((a) => a.kind)
+  const allow = (kind: string, on: boolean) =>
+    setKinds((held) => {
+      const others = [...new Set([...held, ...flown])].filter((k) => k !== kind)
+      return on ? [...others, kind] : others
+    })
+  const failed = fault !== null && (
+    <span role='alert' className='text-destructive self-center text-sm'>
+      <LobbyFailure
+        error={fault}
+        fallback={<Trans>Could not create the match</Trans>}
+      />
+    </span>
+  )
   return (
     // A full-height flex column: the controls and the create form size to
     // their content, and the match list takes whatever is left and scrolls —
@@ -488,40 +453,201 @@ export function Multiplayer({
           </ResponsiveDialogFooter>
         </ResponsiveDialogContent>
       </ResponsiveDialog>
-      {loadout && (
-        <ResponsiveDialog
-          open={!!pending}
-          onOpenChange={(open) => !open && setPending(null)}
-        >
-          <ResponsiveDialogContent className='max-h-[85vh] overflow-y-auto sm:max-w-md'>
-            <ResponsiveDialogHeader>
-              <ResponsiveDialogTitle>
-                <Trans>Loadout</Trans>
-              </ResponsiveDialogTitle>
-            </ResponsiveDialogHeader>
-            {loadout(lobby_fight(shown, { mode, weapons, start, spaced, aircraft: kinds }))}
+      <ResponsiveDialog
+        open={!!pending}
+        onOpenChange={(open) => !open && setPending(null)}
+      >
+        <ResponsiveDialogContent className='max-h-[85vh] overflow-y-auto sm:max-w-md'>
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>
+              <Trans>Loadout</Trans>
+            </ResponsiveDialogTitle>
+          </ResponsiveDialogHeader>
+          {shown && loadout(lobby_fight(shown))}
+          {sharing}
+          <ResponsiveDialogFooter>
+            <Button variant='outline' onClick={() => setPending(null)}>
+              <Trans>Cancel</Trans>
+            </Button>
+            <Button onClick={fly} disabled={!gates.confirm}>
+              <LogIn className='size-4' />
+              <Trans>Join</Trans>
+            </Button>
+          </ResponsiveDialogFooter>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
+      <MenuPage
+        open={making}
+        onClose={() => step({ kind: 'close' })}
+        title={<Trans>Create match</Trans>}
+        footer={
+          <div className='flex items-center gap-4'>
             {sharing}
-            <ResponsiveDialogFooter>
-              <Button variant='outline' onClick={() => setPending(null)}>
-                <Trans>Cancel</Trans>
+            <div className='ms-auto flex shrink-0 items-center gap-4'>
+              {failed}
+              <Button
+                className='min-w-36 gap-2 font-semibold shadow-sm'
+                disabled={!gates.create}
+                loading={busy}
+                icon={<Plus className='size-4' />}
+                onClick={() => {
+                  onFly?.()
+                  void create()
+                }}
+              >
+                <Trans>Create and fly</Trans>
               </Button>
-              <Button onClick={fly} disabled={!gates.confirm}>
-                {shown?.kind === 'create' ? (
-                  <>
-                    <Plus className='size-4' />
-                    <Trans>Create and fly</Trans>
-                  </>
-                ) : (
-                  <>
-                    <LogIn className='size-4' />
-                    <Trans>Join</Trans>
-                  </>
-                )}
-              </Button>
-            </ResponsiveDialogFooter>
-          </ResponsiveDialogContent>
-        </ResponsiveDialog>
-      )}
+            </div>
+          </div>
+        }
+      >
+        {/* The joust page's two columns: the player's own aircraft and its
+            loadout, then the match. */}
+        <div className='space-y-6 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-10 lg:space-y-0'>
+          <section>{loadout({ parameters, mode })}</section>
+          <div className='space-y-4'>
+            <div className='space-y-1'>
+              <Label className='text-muted-foreground text-xs font-medium'>
+                <Trans>Match type</Trans>
+              </Label>
+              <Picker
+                value={mode}
+                onChange={setMode}
+                options={[
+                  {
+                    value: 'furball',
+                    label: <Trans>Open — anyone may join or leave</Trans>,
+                    icon: MODE_ICONS.furball,
+                  },
+                  {
+                    value: 'joust',
+                    label: <Trans>Joust — 1v1, first kill wins</Trans>,
+                    icon: MODE_ICONS.joust,
+                  },
+                  {
+                    value: 'teams',
+                    label: <Trans>Teams — red versus blue</Trans>,
+                    icon: MODE_ICONS.teams,
+                  },
+                ]}
+              />
+            </div>
+            <Engagement
+              value={duel}
+              onChange={setDuel}
+              joust={mode === 'joust'}
+            />
+            {available() && (
+              <SwitchRow
+                id='rule-ground'
+                tight
+                label={<Trans>Air-to-ground</Trans>}
+                checked={ground}
+                onChange={setGround}
+              />
+            )}
+            {offered.length > 1 && (
+              <div className='space-y-1'>
+                <div className='text-muted-foreground text-xs font-medium'>
+                  <Trans>Aircraft allowed</Trans>
+                </div>
+                {offered.map(({ kind, name }) => (
+                  <SwitchRow
+                    key={kind}
+                    id={'rule-aircraft-' + kind}
+                    tight
+                    label={name}
+                    checked={flown.includes(kind)}
+                    disabled={flown.length === 1 && flown.includes(kind)}
+                    onChange={(on) => allow(kind, on)}
+                  />
+                ))}
+              </div>
+            )}
+            <Conditions
+              tod={tod}
+              onTod={setTod}
+              clouds={clouds}
+              onClouds={setClouds}
+            />
+            <div className='space-y-2'>
+              <div className='text-muted-foreground text-xs font-medium'>
+                <Trans>Bots</Trans>
+              </div>
+              {(mode === 'teams'
+                ? (['red', 'blue'] as const)
+                : (['all'] as const)
+              ).map((side) => {
+                const counts = side === 'blue' ? blueBots : bots
+                const update = side === 'blue' ? setBlueBots : setBots
+                // The cap used to be enforced by REFUSING the edit that broke
+                // it, which looked like a dead input box: the typed number
+                // vanished and nothing said why. Each box now carries the room
+                // actually left as its own ceiling, and the count under the
+                // grid says where that ceiling is.
+                return (
+                  <div key={side} className='space-y-1'>
+                    {mode === 'teams' && (
+                      <Label className='text-muted-foreground text-xs font-normal'>
+                        {side === 'red' ? (
+                          <Trans>Red bots</Trans>
+                        ) : (
+                          <Trans>Blue bots</Trans>
+                        )}
+                      </Label>
+                    )}
+                    <div className='grid grid-cols-5 gap-1'>
+                      {(
+                        [
+                          ['drone', t`Drone`],
+                          ['novice', t`Novice`],
+                          ['intermediate', t`Intermediate`],
+                          ['expert', t`Expert`],
+                          ['superhuman', t`Superhuman`],
+                        ] as const
+                      ).map(([level, label]) => (
+                        <div key={level} className='min-w-0'>
+                          <Label
+                            htmlFor={'bots-' + side + '-' + level}
+                            className='text-muted-foreground block truncate text-xs font-normal'
+                            title={label}
+                          >
+                            {label}
+                          </Label>
+                          <NumberField
+                            id={'bots-' + side + '-' + level}
+                            min={0}
+                            max={BOTS - (placed - counts[level])}
+                            value={counts[level]}
+                            onChange={(value) =>
+                              update((b) => ({ ...b, [level]: value }))
+                            }
+                            className='h-8 w-full'
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
+              <div className='text-muted-foreground text-xs tabular-nums'>
+                <Plural
+                  value={placed}
+                  one={`# of ${limit} bot`}
+                  other={`# of ${limit} bots`}
+                />
+              </div>
+            </div>
+            <Cheats
+              cheats={cheats}
+              onChange={(name, value) =>
+                setCheats((held) => ({ ...held, [name]: value }))
+              }
+              alone={false}
+            />
+          </div>
+        </div>
+      </MenuPage>
       {!hideServer && (
         <div className='grid gap-4 sm:grid-cols-2'>
           <div className='space-y-2'>
@@ -659,19 +785,16 @@ export function Multiplayer({
                       other={`#/${s.capacity} players`}
                     />
                   </div>
-                  {/* Non-standard settings only (#19), canonical order — weapons,
-                  time, weather, cheats. A fully standard match shows nothing:
-                  the absence IS the signal. */}
-                  {deviations(s.parameters).length > 0 && (
-                    <div className='text-muted-foreground truncate text-xs'>
-                      {deviations(s.parameters).map((key, i) => (
-                        <span key={key}>
-                          {i > 0 && ', '}
-                          {key === 'aircraft' ? allowed(s.parameters) : DEVIATIONS[key]}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+                  <div className='text-muted-foreground truncate text-xs'>
+                    {described(s).map((key, i) => (
+                      <span key={key}>
+                        {i > 0 && ', '}
+                        {key === 'aircraft'
+                          ? allowed(s.parameters)
+                          : DESCRIPTIONS[key]}
+                      </span>
+                    ))}
+                  </div>
                 </div>
                 <div className='flex shrink-0 gap-2'>
                   {/* Your own match is cancellable while it is an offer or
@@ -746,344 +869,6 @@ export function Multiplayer({
           })}
       </div>
 
-      {making && (
-        <div className='space-y-3 rounded-md border p-3'>
-          <div className='grid gap-3 sm:grid-cols-2'>
-            <div className='space-y-2'>
-              <div className='text-muted-foreground text-xs font-medium'>
-                <Trans>Match type</Trans>
-              </div>
-              <RadioGroup
-                value={mode}
-                onValueChange={(v) =>
-                  setMode(v as 'furball' | 'joust' | 'teams')
-                }
-              >
-                <Option
-                  group={group + 'mode'}
-                  value='furball'
-                  icon={MODE_ICONS.furball}
-                  label={<Trans>Open — anyone may join or leave</Trans>}
-                />
-                <Option
-                  group={group + 'mode'}
-                  value='joust'
-                  icon={MODE_ICONS.joust}
-                  label={<Trans>Joust — 1v1, first kill wins</Trans>}
-                />
-                <Option
-                  group={group + 'mode'}
-                  value='teams'
-                  icon={MODE_ICONS.teams}
-                  label={<Trans>Teams — red versus blue</Trans>}
-                />
-              </RadioGroup>
-            </div>
-            <div className='space-y-2'>
-              <div className='text-muted-foreground text-xs font-medium'>
-                <Trans>Weather</Trans>
-              </div>
-              <RadioGroup
-                value={tod}
-                onValueChange={(v) => setTod(v as 'day' | 'night')}
-              >
-                <Option
-                  group={group + 'tod'}
-                  value='day'
-                  icon={TOD_ICONS.day}
-                  label={<Trans context='daytime'>Day</Trans>}
-                />
-                <Option
-                  group={group + 'tod'}
-                  value='night'
-                  icon={TOD_ICONS.night}
-                  label={<Trans context='daytime'>Night</Trans>}
-                />
-              </RadioGroup>
-              <RadioGroup value={clouds} onValueChange={setClouds}>
-                <Option
-                  group={group + 'clouds'}
-                  value='none'
-                  icon={CLOUD_ICONS.none}
-                  label={<Trans context='weather'>Clear</Trans>}
-                />
-                <Option
-                  group={group + 'clouds'}
-                  value='cumulus'
-                  icon={CLOUD_ICONS.cumulus}
-                  label={<Trans>Cumulus</Trans>}
-                />
-                <Option
-                  group={group + 'clouds'}
-                  value='high_stratus'
-                  icon={CLOUD_ICONS.high_stratus}
-                  label={<Trans>High stratus</Trans>}
-                />
-                <Option
-                  group={group + 'clouds'}
-                  value='mid_stratus'
-                  icon={CLOUD_ICONS.mid_stratus}
-                  label={<Trans>Mid stratus</Trans>}
-                />
-                <Option
-                  group={group + 'clouds'}
-                  value='low_stratus'
-                  icon={CLOUD_ICONS.low_stratus}
-                  label={<Trans>Low stratus</Trans>}
-                />
-              </RadioGroup>
-            </div>
-          </div>
-          {/* A GRID of named groups, not one flex row. Twelve controls on a
-              single unwrapped row overflowed every narrow viewport, and this is
-              the surface a host drives while other people wait in the lobby.
-              Every header reuses an msgid the app already ships. */}
-          <div className='grid gap-4 sm:grid-cols-2'>
-            <div className='space-y-2'>
-              <div className='text-muted-foreground text-xs font-medium'>
-                <Trans>Weapons</Trans>
-              </div>
-              <RadioGroup
-                value={weapons}
-                onValueChange={(v) => setWeapons(v as 'guns' | 'fox2' | 'open')}
-              >
-                <Option
-                  group={group + 'weapons'}
-                  value='guns'
-                  icon={WEAPON_ICONS.guns}
-                  label={<Trans>Guns only</Trans>}
-                />
-                <Option
-                  group={group + 'weapons'}
-                  value='fox2'
-                  icon={WEAPON_ICONS.fox2}
-                  label='Fox 2'
-                />
-                <Option
-                  group={group + 'weapons'}
-                  value='open'
-                  icon={WEAPON_ICONS.open}
-                  label={<Trans>Unlimited</Trans>}
-                />
-              </RadioGroup>
-              {available() && (
-                <div className='flex items-center gap-2'>
-                  <Switch
-                    id='rule-ground'
-                    checked={ground}
-                    onCheckedChange={setGround}
-                  />
-                  <Label htmlFor='rule-ground' className='font-normal'>
-                    <Trans>Air-to-ground</Trans>
-                  </Label>
-                </div>
-              )}
-              {fleet.developer() &&
-                fleet.offered().length > 1 &&
-                fleet
-                  .offered()
-                  .filter((a) => weapons !== 'guns' || fleet.armed(a.kind))
-                  .map(({ kind, name }) => (
-                    <div key={kind} className='flex items-center gap-2'>
-                      <Switch
-                        id={'rule-aircraft-' + kind}
-                        checked={kinds.includes(kind)}
-                        onCheckedChange={(on) =>
-                          setKinds((held) =>
-                            on ? [...held, kind] : held.filter((k) => k !== kind)
-                          )
-                        }
-                      />
-                      <Label
-                        htmlFor={'rule-aircraft-' + kind}
-                        className='font-normal'
-                      >
-                        {name}
-                      </Label>
-                    </div>
-                  ))}
-            </div>
-
-            {/* An open match has no start rule to choose: arrivals are placed
-                clear of the fight and pointed at it, always. */}
-            {mode !== 'furball' && (
-              <div className='space-y-2'>
-                <div className='text-muted-foreground text-xs font-medium'>
-                  <Trans>Start</Trans>
-                </div>
-                {mode === 'joust' ? (
-                  <RadioGroup
-                    value={start}
-                    onValueChange={(v) => setStart(v as 'merge' | 'bvr')}
-                  >
-                    <Option
-                      group={group + 'start'}
-                      value='merge'
-                      icon={START_ICONS.merge}
-                      label={<Trans>Merge — fight on at the pass</Trans>}
-                    />
-                    <Option
-                      group={group + 'start'}
-                      value='bvr'
-                      icon={START_ICONS.bvr}
-                      label={<Trans>BVR — weapons free from spawn</Trans>}
-                    />
-                  </RadioGroup>
-                ) : (
-                  <div className='flex items-center gap-2'>
-                    <Switch
-                      id='rule-spaced'
-                      checked={spaced}
-                      onCheckedChange={setSpaced}
-                    />
-                    <Label htmlFor='rule-spaced' className='font-normal'>
-                      <Trans>Anchored sides</Trans>
-                    </Label>
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div className='space-y-2'>
-              <div className='text-muted-foreground text-xs font-medium'>
-                <Trans>Cheats</Trans>
-              </div>
-              <div className='flex items-center gap-2'>
-                <Switch
-                  id='rule-invulnerable'
-                  checked={!!cheats.invulnerable}
-                  onCheckedChange={(v) =>
-                    setCheats((c) => ({ ...c, invulnerable: v }))
-                  }
-                />
-                <Label htmlFor='rule-invulnerable' className='font-normal'>
-                  <Trans>Invulnerable (human players only)</Trans>
-                </Label>
-              </div>
-              <div className='flex items-center gap-2'>
-                <Switch
-                  id='rule-ammunition'
-                  checked={!!cheats.ammunition}
-                  onCheckedChange={(v) =>
-                    setCheats((c) => ({ ...c, ammunition: v }))
-                  }
-                />
-                <Label htmlFor='rule-ammunition' className='font-normal'>
-                  <Trans>Unlimited ammunition</Trans>
-                </Label>
-              </div>
-              <div className='flex items-center gap-2'>
-                <Switch
-                  id='rule-fuel-unlimited'
-                  checked={!!cheats.fuel}
-                  onCheckedChange={(v) => setCheats((c) => ({ ...c, fuel: v }))}
-                />
-                <Label htmlFor='rule-fuel-unlimited' className='font-normal'>
-                  <Trans>Unlimited fuel</Trans>
-                </Label>
-              </div>
-            </div>
-
-            <div className='space-y-2'>
-              <div className='text-muted-foreground text-xs font-medium'>
-                <Trans>Bots</Trans>
-              </div>
-              {(mode === 'teams'
-                ? (['red', 'blue'] as const)
-                : (['all'] as const)
-              ).map((side) => {
-                const counts = side === 'blue' ? blueBots : bots
-                const update = side === 'blue' ? setBlueBots : setBots
-                // The cap used to be enforced by REFUSING the edit that broke
-                // it, which looked like a dead input box: the typed number
-                // vanished and nothing said why. Each box now carries the room
-                // actually left as its own ceiling, and the count under the
-                // grid says where that ceiling is.
-                return (
-                  <div key={side} className='space-y-1'>
-                    {mode === 'teams' && (
-                      <Label className='text-muted-foreground text-xs font-normal'>
-                        {side === 'red' ? (
-                          <Trans>Red bots</Trans>
-                        ) : (
-                          <Trans>Blue bots</Trans>
-                        )}
-                      </Label>
-                    )}
-                    <div className='grid grid-cols-5 gap-1'>
-                      {(
-                        [
-                          ['drone', t`Drone`],
-                          ['novice', t`Novice`],
-                          ['intermediate', t`Intermediate`],
-                          ['expert', t`Expert`],
-                          ['superhuman', t`Superhuman`],
-                        ] as const
-                      ).map(([level, label]) => (
-                        <div key={level} className='min-w-0'>
-                          <Label
-                            htmlFor={'bots-' + side + '-' + level}
-                            className='text-muted-foreground block truncate text-xs font-normal'
-                            title={label}
-                          >
-                            {label}
-                          </Label>
-                          <NumberField
-                            id={'bots-' + side + '-' + level}
-                            min={0}
-                            max={BOTS - (placed - counts[level])}
-                            value={counts[level]}
-                            onChange={(value) =>
-                              update((b) => ({ ...b, [level]: value }))
-                            }
-                            className='h-8 w-full'
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )
-              })}
-              <div className='text-muted-foreground text-xs tabular-nums'>
-                <Plural
-                  value={placed}
-                  one={`# of ${limit} bot`}
-                  other={`# of ${limit} bots`}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className='flex items-center justify-end gap-2 border-t pt-3'>
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              disabled={busy}
-              onClick={() => step({ kind: 'close' })}
-            >
-              <X className='size-4' />
-              <Trans>Cancel</Trans>
-            </Button>
-            <Button
-              type='button'
-              size='sm'
-              disabled={!gates.create}
-              loading={busy}
-              icon={<Plus className='size-4' />}
-              /* The creator arms the same way everyone else does (#221), and
-                 asking BEFORE the match is made means a cancel leaves no empty
-                 match standing on the server. */
-              onClick={() =>
-                loadout ? setPending({ kind: 'create' }) : void create()
-              }
-            >
-              <Trans>Create and fly</Trans>
-            </Button>
-          </div>
-        </div>
-      )}
-
       {/* The page's actions on one row at the bottom, level with the chat's
           input beside it and right-justified with the list: the way out at
           the far left, away from the chat's Send, then the two that act on
@@ -1107,21 +892,12 @@ export function Multiplayer({
         >
           <Trans>Refresh</Trans>
         </Button>
-        {/* The last create's failure, here and not in the form, which may
-            have closed while it was out (#569); the next attempt clears it. */}
-        {fault !== null && (
-          <span role='alert' className='text-destructive self-center text-sm'>
-            <LobbyFailure
-              error={fault}
-              fallback={<Trans>Could not create the match</Trans>}
-            />
-          </span>
-        )}
+        {failed}
         <Button
           type='button'
           variant='outline'
-          disabled={!gates.toggle}
-          onClick={() => step({ kind: 'toggle' })}
+          disabled={!gates.create}
+          onClick={() => step({ kind: 'open' })}
         >
           <Plus className='size-4' />
           <Trans>Create match</Trans>

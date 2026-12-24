@@ -9,7 +9,7 @@ import ts from 'typescript'
 import { fit, fly, press as work, release, step, type Fitted, type Points } from './cockpit'
 import { airframe } from './airframes'
 import * as countermeasures from './countermeasures'
-import { CHATTER, HOLD, LEVELS, PHANTOM, deviceDefaults, slot } from '../lib/config'
+import { CHATTER, HOLD, LEVELS, PHANTOM, deviceDefaults, slot, weapons_of } from '../lib/config'
 import { KEY_DEFAULTS } from './keys'
 import { describe, expect, it } from 'vitest'
 
@@ -276,23 +276,24 @@ describe('the dispense switch', () => {
     expect(source).toMatch(/if\(sequence>0\)\{ flare_flag=false; solo_flag=false; chaff_flag=false;/)
   })
   it('puts out the rest of a programme as it falls due, every frame', () => {
-    expect(source).toMatch(/\n\tautopilot_frame\(dt\);[^\n]*\n\trelease\(countermeasures\.due\(suite,sim_time,\(ownship\.squish\?\?0\)>=0\.1\)\);/)
+    expect(source).toMatch(/\n\tif\(pit_station\?\.hands\) station_hands\(dt\); else autopilot_frame\(dt\);[^\n]*\n\trelease\(countermeasures\.due\(suite,sim_time,\(ownship\.squish\?\?0\)>=0\.1\)\);/)
   })
   it('runs the match\'s programme: by its weapons rule and start in a match, by the bandit\'s weapons alone', () => {
-    const chosen = (body: string) => new Function('countermeasures', `const calls=[]; const C={ programme:(rule,apart)=>{ calls.push([rule,apart]); return null; } };
-      ${body} ${lift('dispenser_programme').replace(/countermeasures\./g, 'C.')} dispenser_programme(); return calls[0];`)(countermeasures)
+    const chosen = (body: string) => new Function('countermeasures', 'weapons_of', `const calls=[]; const C={ programme:(rule,apart)=>{ calls.push([rule,apart]); return null; } };
+      ${body} ${lift('dispenser_programme').replace(/countermeasures\./g, 'C.')} dispenser_programme(); return calls[0];`)(countermeasures, weapons_of)
     expect(chosen('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" }, spawn:{ mode:"joust" } } }, cfg={};')).toEqual(['open', true])
     expect(chosen('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" }, spawn:{ mode:"furball" } } }, cfg={};')).toEqual(['open', false]) // a start outside a joust is not one (#221)
     expect(chosen('const MULTIPLAYER=true, weapons_rule="fox2", net={ welcome:{ parameters:{} } }, cfg={};')).toEqual(['fox2', false])
     expect(chosen('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr" }, missiles_on=()=>true;')).toEqual(['open', true])
-    expect(chosen('const MULTIPLAYER=false, cfg={ task:"joust", duel:"merge" }, missiles_on=()=>true;')).toEqual(['fox2', false])
+    expect(chosen('const MULTIPLAYER=false, cfg={ task:"joust", duel:"merge" }, missiles_on=()=>false;')).toEqual(['fox2', false]) // the bandit's heaters, whatever the pilot loads (#358)
+    expect(chosen('const MULTIPLAYER=false, cfg={ task:"joust", duel:"guns" }, missiles_on=()=>true;')).toEqual(['guns', false])
     expect(chosen('const MULTIPLAYER=false, cfg={ task:"free" }, missiles_on=()=>false;')).toEqual(['guns', false])
   })
   it('loads the dispenser with the match\'s default load, the split the server arms the jet with, at every fill', () => {
-    const filled = (body: string) => new Function('countermeasures', 'airframe', `const st={ flares:-1, chaff:-1 }; ${body}
+    const filled = (body: string) => new Function('countermeasures', 'airframe', 'weapons_of', `const st={ flares:-1, chaff:-1 }; ${body}
       ${lift('dispenser_programme')}
       ${lift('dispenser_fill')}
-      dispenser_fill(st); return st;`)(countermeasures, airframe)
+      dispenser_fill(st); return st;`)(countermeasures, airframe, weapons_of)
     expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" }, spawn:{ mode:"joust" } } }, cfg={};')).toEqual({ flares: 15, chaff: 45 })
     expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{} } }, cfg={};')).toEqual({ flares: 36, chaff: 24 })
     expect(filled('const MULTIPLAYER=true, weapons_rule="fox2", net={ welcome:{ parameters:{} } }, cfg={};')).toEqual({ flares: 60, chaff: 0 })
@@ -400,7 +401,7 @@ describe('nosewheel steering', () => {
 
   it('steers the core by the mode in single and multiplayer alike', () => {
     expect(source).toMatch(/fire:trigger_own\(\), steering, sequence:\+\+control_sequence \};/)
-    expect(source).toMatch(/port:secured\[0\], starboard:secured\[1\], steering,\n/)
+    expect(source).toMatch(/port:secured\[0\]\|\|!!station_work\?\.stop, starboard:secured\[1\]\|\|!!station_work\?\.stop, steering,\n/)
   })
 
   // The drawn nosewheel follows the core's law (gear.go, Strut.limit): LOW ±16°,

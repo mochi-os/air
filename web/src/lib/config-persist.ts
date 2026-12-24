@@ -166,6 +166,7 @@ export const DEVICE: readonly (keyof MissionConfig)[] = [
 const ACCOUNT: readonly (keyof MissionConfig)[] = [
   'pilot',
   'callsign',
+  'registration',
   'world',
   'servers',
   'sharing',

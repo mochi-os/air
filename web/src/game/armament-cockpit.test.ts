@@ -141,7 +141,7 @@ describe('the MASTER ARM switch', () => {
   })
   // trigger_missile's own closing brace stands alone, so the lift stops short of it
   const fired = (arm: boolean, master: string, down = false, match = false) => new Function('arm', 'master', 'down', 'match', `let fired="", missile_flag=false; const said=[], arms={ arm }, mc=()=>({ one:true, two:true }), notice=(t)=>said.push(t), translate=(t)=>t, weapons_hold=false, ownship={ launching:false, gear:1, msl:2 }, MULTIPLAYER=match, has_enemy=false;
-    const trigger_amraam=()=>{ fired="amraam"; }, launch_missile=()=>{ fired="sidewinder"; return true; }, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}, seeker_now={ quarry:null }, lost=()=>down; ${lift('trigger_missile')}
+    const bay_holds=()=>false, heater_next=()=>"", trigger_amraam=()=>{ fired="amraam"; }, launch_missile=()=>{ fired="sidewinder"; return true; }, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}, seeker_now={ quarry:null }, lost=()=>down; ${lift('trigger_missile')}
 } trigger_missile(); return match ? [fired, said, missile_flag, ownship.msl] : [fired, said];`)(arm, master, down, match) as [string, string[]]
   it("in a match, raises the heater's trigger edge and leaves the round to the server's word (#280)", () => {
     expect(fired(true, '9m', false, true)).toEqual(['', [], true, 2])
@@ -346,6 +346,15 @@ describe('the STORES page in A/G', () => {
     expect(at(d, 64, 342)).toEqual(['9M'])
     expect(at(d, 256, 446)).toEqual(['ARM'])
     expect(at(d, 256, 88)).toEqual(['578'])
+  })
+  it('counts a pair on a BRU-33 as two, and a pod by its rockets, which it offers no option to select', () => {
+    const d = page({ loadout: { 2: { fixture: 'bru33', stores: ['blu111', 'blu111'] }, 3: { fixture: 'bru33', stores: ['lau61', ''] }, 8: { fixture: 'bru33', stores: ['lau61', 'lau61'] } } })
+    const shown = ([px, py]: number[]) => [...at(d, px, py), ...at(d, px, py + 18), ...at(d, px, py + 34)]
+    expect(shown([112, 352])).toEqual(['82LD', '2', 'STBY'])
+    expect(shown([160, 362]).slice(0, 2)).toEqual(['61S', '19'])
+    expect(shown([400, 352]).slice(0, 2)).toEqual(['61S', '38'])
+    expect(at(d, 96, 30)).toEqual(['82LD'])
+    expect(d.text.filter((t) => t[2] === 30 && t[0] === '61S')).toEqual([])
   })
   it('draws the master arm status in the page\'s own green, whatever fill the last station left: the starboard tip spent', () => {
     const d = page({ missiles: 1 })

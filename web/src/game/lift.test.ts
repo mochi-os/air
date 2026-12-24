@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
 import { SIZE, STATE } from './flight'
 import { follow, read, rest, single, spin, stowed, value } from './lift'
@@ -42,5 +44,21 @@ describe('powered lift', () => {
     expect(Math.min(...seen.map((s) => s[1]))).toBeGreaterThanOrEqual(41.7499)
     expect(Math.max(...seen.map((s) => Math.abs(s[3])))).toBeLessThanOrEqual(Math.PI + 1e-9)
     expect(seen[390].slice(0, 3).map((v) => +v.toFixed(6))).toEqual([0, 41.75, 0])
+  })
+
+  // A jet is handed to the core with its engines set two by two (engine.ts
+  // flight_push), which on a one-engined jet would start the lift converting.
+  it('starts a one-engined jet with its engine at power and its lift at rest', () => {
+    const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+    const body = /\n\t\{ (const spool=cold_start[^\n]*\n[^\n]*engine_rest\(b,STATE\);) \}/.exec(source)?.[1]
+    expect(body).toBeDefined()
+    const started = (engines: number, cold: boolean) => {
+      const words = Array.from({ length: SIZE }, () => 9)
+      new Function('STATE', 'IDLE', 'cold_start', 'ownship', 'airframe', 'engine_rest', 'b', body!)(STATE, 0.2, cold, { throttle: 0.5 }, () => ({ engines }), rest, words)
+      return [...words.slice(STATE.engine, STATE.engine + 8), ...words.slice(STATE.rundown, STATE.rundown + 4)].map((v) => +v.toFixed(9))
+    }
+    expect(started(1, false)).toEqual([0.6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    expect(started(1, true)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0])
+    expect(started(2, false).slice(0, 4)).toEqual([0.6, 0, 0.6, 0]) // both of a twin's
   })
 })

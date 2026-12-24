@@ -201,6 +201,11 @@ msgstr "{opponentName} nabídl remízu"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {# z {limit} bota} few {# z {limit} botů} many {# z {limit} bota} other {# z {limit} botů}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# raketa} few {# rakety} many {# rakety} other {# raket}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Přídavné spalování"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Vyhřívání Pitotových trubic"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Vzduch-země"
 msgid "Aircraft"
 msgstr "Letadlo"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Model letadla <0>“F/A-18C Hornet”</0> od <1>CreadorDeMu</1> (Sketchfab), licencováno pod <2>CC BY 4.0</2>. Upraveno: změněna orientace a měřítko, odstraněna nepoužívaná texturová data, vnější podvěsy vyčleněny do samostatného souboru, jeden mesh krytu zrcadlově převrácen."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Povolená letadla"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Všechny komentáře"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Celý den"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Jas všech displejů"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Došlo k chybě"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Došlo k neočekávané chybě"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Ukotvené strany"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Přihlášení uživatelé"
 msgid "Authenticator code"
 msgstr "Autentizační kód"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Odpojit autopilota a řízení příďového kola"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Vypnout autopilota"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Autopilot: držet výšku"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Autopilot: držet letovou polohu"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Autopilot: držet malou výšku"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Pomocná energetická jednotka"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Dostupné klávesové zkratky"
@@ -628,6 +662,10 @@ msgstr "O 5 sekund zpět"
 msgid "Back to home"
 msgstr "Zpět na úvod"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Záložní řízení letu"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Bandita"
@@ -648,6 +686,10 @@ msgstr "Banner odstraněn"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Banner aktualizován"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Baterie"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Nejlepší klouzání (motory vypnuté)"
 msgid "Best sustained turn speed"
 msgstr "Nejlepší rychlost ustáleného zatáčení"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Mimo vizuální dosah"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Boj mimo vizuální dosah"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Boj mimo vizuální dosah, zbraně k dispozici ihned"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Tlačítko {i} (podržet)"
 msgid "Button mappings"
 msgstr "Mapování tlačítek"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — palba volná od startu"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Tlak v kabině"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Teplota v kabině"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Kamera není k dispozici"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Zrušit"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Zrušit komentář"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Zrušit číslo nebo hlavní výstrahu"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Zrušeno"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Překryt kabiny"
 
@@ -964,8 +1019,7 @@ msgstr "Chat všem"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Cheaty"
 
@@ -998,6 +1052,15 @@ msgstr "Vyberte čas"
 msgid "Choose language"
 msgstr "Vyberte jazyk"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Vybrat stránku"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Vybrat traťový bod podle čísla"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Třída"
 msgid "Clear"
 msgstr "Vymazat"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Jasno"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Vymazat hledání"
@@ -1038,6 +1096,10 @@ msgstr "Vymazat hledání"
 msgid "Close"
 msgstr "Zavřít"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Vzdušný boj zblízka"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Zavřít panel / zrušit"
 msgid "Close search"
 msgstr "Zavřít hledání"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Mraky"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Písmo displejů v kokpitu <0>“Hornet Display”</0> od <1>Mørkvitnir</1>, © 2022, licencováno pod <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Písmo displejů v kokpitu <0>“Noto Sans CJK SC”</0> od <1>Adobe</1>, © 2014-2021, licencováno pod <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Kokpit v angličtině"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Připojování…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Připojení selhalo"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Osvětlení bočních panelů"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Vytvořit"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Vytvořit a letět"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Vytvořit zápas"
@@ -1349,8 +1423,7 @@ msgstr "Vytvořeno {field}"
 msgid "Credits"
 msgstr "Tvůrci"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Kumulus"
@@ -1387,11 +1460,14 @@ msgstr "Konflikt dat"
 msgid "Date"
 msgstr "Datum"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Den"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Denní nebo noční osvětlení"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Smazat hru?"
 msgid "Delete item"
 msgstr "Smazat položku"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Smazat poslední číslici"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Smazat číslo"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Smazat možnost"
@@ -1488,6 +1572,10 @@ msgstr "Smazáno"
 msgid "Deleted {field}"
 msgstr "Smazáno {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Vypustit brzdicí padák"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Sestupně"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Popis"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Označit"
 
@@ -1613,6 +1702,12 @@ msgstr "Výmetnice"
 msgid "Dispenser off"
 msgstr "Výmetnice vypnuta"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Jas displeje"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Pohled na displej"
@@ -1628,10 +1723,6 @@ msgstr "Zobrazí mobilní postranní panel."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Neodpovídá požadovanému vzoru"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Vzdušný souboj, zbraně vypnuté až do sblížení"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Detail efektů"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Katapultáž"
 
@@ -1750,6 +1842,10 @@ msgstr "E-mail"
 msgid "Email code"
 msgstr "E-mailový kód"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Nouzové vysunutí palivové sondy"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Nouzové vysunutí podvozku"
@@ -1761,6 +1857,10 @@ msgstr "Nouzový odhoz"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Nouzové odhození (držet)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Nouzový kyslík"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Končí dříve, než začne"
 msgid "Engaged"
 msgstr "Útočím"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Střetnutí"
 
@@ -1803,6 +1903,10 @@ msgstr "Motor"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Zadejte text banneru (podporuje markdown)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Zadat číslo"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Dokončit přesun účtu"
 msgid "Finished"
 msgstr "Dokončeno"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Výstražná kontrolka požáru"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Zahájit palbu"
 
@@ -2102,6 +2211,10 @@ msgstr "Letový deník"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Lety"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Celkové osvětlení kabiny"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Od"
 msgid "From theme"
 msgstr "Z motivu"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Jas předního panelu"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "PALIVO"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Vypouštění paliva"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "MÁLO PALIVA"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Palivová sonda"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Světlo palivové sondy"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Palivové čerpadlo"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Palivová nádrž"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Ventily přečerpávání paliva"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Výstražná kontrolka paliva"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Funkce"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Trup"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Protipřetížkový oblek"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "PODVOZEK"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Obecné"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Výstražná kontrolka generátoru"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Vyhřívání skel"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "KANÓN"
 msgid "Gun only"
 msgstr "Jen kanóny"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Jen kanóny"
+msgid "Gun only dogfight"
+msgstr "Vzdušný souboj jen s kanónem"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Vzdušný souboj jen s kanónem, zbraně vypnuté až do sblížení"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Hardwarová akcelerace grafiky je vypnutá — zkontrolujte nastavení prohlížeče nebo grafické ovladače."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Zámek pásů"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Sledování hlavy selhalo"
 msgid "Head tracking failed: {error}"
 msgstr "Sledování hlavy selhalo: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Jas průhledového displeje"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Nastavení kurzu letadla vlevo"
@@ -2336,6 +2498,12 @@ msgstr "Nastavení kurzu letadla vlevo"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Nastavení kurzu letadla vpravo"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Vyhřívání"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Vysoko"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Vysoká obratnost"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "s vysokým odporem"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Dálková nebo tlumená světla"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Vysoký stratus"
@@ -2410,6 +2586,14 @@ msgstr "Pohled HUD"
 msgid "HUD view options"
 msgstr "Možnosti pohledu HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Hydraulický systém"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Výstražná kontrolka hydrauliky"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Včetně anonymních uživatelů"
 msgid "Increase radar range"
 msgstr "Zvětšit dosah radaru"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Infračervený senzor"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Avatar s iniciálami"
@@ -2472,9 +2660,18 @@ msgstr "Avatar s iniciálami uživatele {name}"
 msgid "Input hardware"
 msgstr "Vstupní hardware"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Osvětlení palubní desky"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Přístroje"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Přepad"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Vnitřní palivo"
 msgid "Invalid date"
 msgstr "Neplatné datum"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Nezranitelný"
@@ -2506,8 +2703,7 @@ msgstr "Nezranitelný"
 msgid "INVULNERABLE"
 msgstr "NEZRANITELNOST"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Nezranitelnost (pouze lidští hráči)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Podrobnosti položky"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Rušička"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Odhodit překryt kabiny"
 
@@ -2621,9 +2819,18 @@ msgstr "L MOTOR VYPNUT"
 msgid "L GEAR"
 msgstr "PODVOZEK L"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Přistávací a pojížděcí světla"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Podvozek"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Obejít blokování podvozku"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "odešel"
 msgid "Left"
 msgstr "Odešel"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Levý generátor"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Levá pumovnice"
@@ -2689,6 +2900,10 @@ msgstr "Pouze písmena, číslice, pomlčky a podtržítka"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Pouze písmena, číslice, mezery, spojovníky a lomítka"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "ZDVIHOVÉ DMYCHADLO"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Načítám..."
 msgid "Loadout"
 msgstr "Výzbroj"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Zaměřit přítele i nepřítele"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Deník"
@@ -2813,9 +3032,22 @@ msgstr "Úspěšně odhlášeno"
 msgid "Logging out…"
 msgstr "Odhlašování…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Vzdušný boj na velkou vzdálenost"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Útok na zem z velké vzdálenosti"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Pohled"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Rozhlížet se"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Nízko"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Nízký stratus"
@@ -2880,6 +3111,10 @@ msgstr "Spravovat kategorie"
 msgid "Manual"
 msgstr "Ručně"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Ruční navádění"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Mapa"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, radiála {radial} ve vzdálenosti {range} mil, {angels} tisíc, palivo {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Hlavní spínač zbraní"
 
@@ -2949,10 +3185,6 @@ msgstr "Členové"
 msgid "Menu"
 msgstr "Menu"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Sblížení — boj začíná při míjení"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Metrika"
 msgid "Microphone permission denied"
 msgstr "Oprávnění k mikrofonu odepřeno"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Střední stratus"
@@ -3004,9 +3235,14 @@ msgstr "Minimální délka"
 msgid "Missile"
 msgstr "Raketa"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Model střely <0>“AIM-120C AMRAAM”</0> od <1>Pippa</1> (Sketchfab), licencováno pod <2>CC BY 4.0</2>. Upraveno: změněno měřítko, přeorientováno a vystředěno pro umístění."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Vzdušný souboj s raketami"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Vzdušný souboj s raketami, zbraně vypnuté až do sblížení"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Další akce"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Další možnosti"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Posunout kurzor radaru"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Název je povinný"
 msgid "Name must be 1000 characters or less"
 msgstr "Název smí mít nejvýše 1000 znaků"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Navigace"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "DOL"
@@ -3133,16 +3377,23 @@ msgstr "Nová hra"
 msgid "Next image"
 msgstr "Další obrázek"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Další režim"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Další měsíc"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Další cíl"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Další rok"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Žádný server světa."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Číslo"
 msgctxt "item number"
 msgid "Number"
 msgstr "Číslo"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Číselná klávesa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Vlastní přerušení přistání"
 msgid "Owner"
 msgstr "Vlastník"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Kyslíková směs"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Přívod kyslíku"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Funkce stránky"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Pozastavit záznam"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Pozastaveno"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Poloha pedálů"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Chvíli počkejte a zkuste to znovu."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Pozice"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Polohová světla"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Režim radaru (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Radarové ticho"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Vysílač radaru"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Rádio"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Hlasitost rádia 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Hlasitost rádia 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Reference"
 msgid "Refresh"
 msgstr "Obnovit"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Imatrikulace"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Zařazuji se"
@@ -3831,7 +4124,16 @@ msgstr "Relativní (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Relativní do 24 hodin, jinak absolutní"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Odhodit brzdicí padák"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Vypustit protiopatření"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Uvolnit zbraň"
 
@@ -4008,6 +4310,10 @@ msgstr "Odvolat přístup"
 msgid "Revoke RSS access?"
 msgstr "Odvolat přístup RSS?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Pravý generátor"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Pravá pumovnice"
@@ -4063,6 +4369,10 @@ msgstr "Dráha {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "VPR"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Ochranná krytka"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Vybrat předchozí kartu"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Vybrat zbraň"
 
@@ -4213,6 +4525,10 @@ msgstr "Odeslat e-mail"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Odeslat zprávu"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Ovládání senzoru"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Platnost relace vypršela. Přihlaste se znovu."
 msgid "Set"
 msgstr "Nastavit"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Nastavit výšku autopilota"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Nastavit výchozí bod a cíl"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Nastavit frekvenci rádia"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Stíny"
 msgid "Share"
 msgstr "Sdílet"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Útok na zem z malé vzdálenosti"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Sestřelen"
@@ -4333,6 +4663,14 @@ msgstr "Zobrazit tuto nápovědu"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Zobrazeno {totalShown} z {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Vypnout levý motor a uhasit požár"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Vypnout pravý motor a uhasit požár"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "VZD BR"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Vzdušná brzda"
 
@@ -4445,9 +4784,13 @@ msgstr "Pád, čistá konfigurace (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Pád, přistávací konfigurace (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Start"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Spustit levý motor"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Spustit pravý motor"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Nejstrmější stoupání (Vx, 100% tahu)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Nejstrmější stoupání (Vx, přídavné spalování)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Ukončit rušení"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Systém"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Test systému"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Systémy"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Taktický odhoz podvěsů"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Předběžné"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Smluvní podmínky"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Vyzkoušet kontrolky"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Rychlost nejtěsnějšího ustáleného zatáčení"
 msgid "Time"
 msgstr "Čas"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Denní doba"
 
@@ -4755,6 +5114,25 @@ msgstr "Nejvyšší úroveň"
 msgid "Tracers"
 msgstr "Svítící střely"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Kód odpovídače"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Odpověď kódem odpovídače"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Identifikace odpovídače"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Režim odpovídače"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Cestuje se"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "VYVÁŽENÍ {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Klobouček vyvážení"
 
@@ -4863,27 +5242,21 @@ msgstr "Spojené státy"
 msgid "Unknown"
 msgstr "Neznámý"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Neomezeno"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Neomezená munice"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Neomezená munice (všichni hráči)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Neomezené palivo"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Neomezené palivo (všichni hráči)"
 
@@ -4974,6 +5347,10 @@ msgstr "Velmi pomalu"
 msgid "Victory"
 msgstr "Vítězství"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Jas videa"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Náhled videa"
@@ -5017,6 +5394,10 @@ msgstr "Hlasitosti"
 msgid "Waiting for opponent"
 msgstr "Čekání na soupeře"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Jas výstražných kontrolek"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Přerušení kvůli obsazené palubě"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Ověřovací kód jsme odeslali na <0>{0}</0>. Zadejte kód níže pro ověření vaší e-mailové adresy."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Zapalovač zbraně"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Klobouček výběru zbraně"
@@ -5053,15 +5438,10 @@ msgstr "Klobouček výběru zbraně"
 msgid "Weapon view"
 msgstr "Pohled ze zbraně"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Zbraně"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Počasí"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

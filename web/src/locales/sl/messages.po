@@ -201,6 +201,11 @@ msgstr "{opponentName} je ponudil neodločeno"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {# od {limit} bota} two {# od {limit} botov} few {# od {limit} botov} other {# od {limit} botov}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# raketa} two {# raketi} few {# rakete} other {# raket}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Dodatno zgorevanje"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Gretje Pitotovih cevi"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Zrak-zemlja"
 msgid "Aircraft"
 msgstr "Letalo"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Model letala <0>“F/A-18C Hornet”</0> avtorja <1>CreadorDeMu</1> (Sketchfab), licencirano pod <2>CC BY 4.0</2>. Spremenjeno: spremenjena usmerjenost in merilo, odstranjeni neuporabljeni podatki tekstur, zunanji podvesni tovor izločen v ločeno datoteko, ena mreža plašča zrcaljena."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Dovoljena letala"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Vsi komentarji"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Ves dan"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Svetlost vseh zaslonov"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Prišlo je do napake"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Prišlo je do nepričakovane napake"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Zasidrani strani"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Overjeni uporabniki"
 msgid "Authenticator code"
 msgstr "Koda avtentikacije"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Izklopi avtopilota in krmiljenje nosnega kolesa"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Izklopi avtopilota"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Avtopilot: drži višino"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Avtopilot: drži lego letala"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Avtopilot: drži majhno višino"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Pomožna pogonska enota"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Razpoložljive bližnjice na tipkovnici"
@@ -628,6 +662,10 @@ msgstr "5 sekund nazaj"
 msgid "Back to home"
 msgstr "Nazaj na začetek"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Rezervno krmiljenje letala"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Bandit"
@@ -648,6 +686,10 @@ msgstr "Pasica odstranjena"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Pasica posodobljena"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Akumulator"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Najboljše jadranje (ugasnjeni motorji)"
 msgid "Best sustained turn speed"
 msgstr "Hitrost najboljšega vzdržnega zavoja"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Onkraj vidnega dosega"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Boj onkraj vidnega dosega"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Boj onkraj vidnega dosega, orožje na voljo takoj"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Gumb {i}, držanje"
 msgid "Button mappings"
 msgstr "Preslikave gumbov"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — orožje prosto od začetka"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Tlak v kabini"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Temperatura v kabini"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Kamera ni na voljo"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Prekliči"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Prekliči komentar"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Prekliči številko ali glavno opozorilo"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Odpovedano"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Pokrov kabine"
 
@@ -964,8 +1019,7 @@ msgstr "Klepet z vsemi"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Goljufije"
 
@@ -998,6 +1052,15 @@ msgstr "Izberite uro"
 msgid "Choose language"
 msgstr "Izberite jezik"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Izberi stran"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Izberi točko poti po številki"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Razred"
 msgid "Clear"
 msgstr "Počisti"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Jasno"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Počisti iskanje"
@@ -1038,6 +1096,10 @@ msgstr "Počisti iskanje"
 msgid "Close"
 msgstr "Zapri"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Bližnji zračni boj"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Zapri ploščo / prekliči"
 msgid "Close search"
 msgstr "Zapri iskanje"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Oblaki"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Pisava zaslonov v pilotski kabini <0>“Hornet Display”</0> avtorja <1>Mørkvitnir</1>, © 2022, licencirano pod <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Pisava zaslonov v pilotski kabini <0>“Noto Sans CJK SC”</0> avtorja <1>Adobe</1>, © 2014-2021, licencirano pod <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Pilotska kabina v angleščini"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Povezovanje…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Povezava ni uspela"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Osvetlitev stranskih konzol"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Ustvari"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Ustvari in poleti"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Ustvari tekmo"
@@ -1349,8 +1423,7 @@ msgstr "Ustvarjeno {field}"
 msgid "Credits"
 msgstr "Zasluge"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Kumulus"
@@ -1387,11 +1460,14 @@ msgstr "Konflikt podatkov"
 msgid "Date"
 msgstr "Datum"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Dan"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Dnevna ali nočna osvetlitev"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Izbriši igro?"
 msgid "Delete item"
 msgstr "Izbriši element"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Izbriši zadnjo števko"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Izbriši številko"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Izbriši možnost"
@@ -1488,6 +1572,10 @@ msgstr "Izbrisano"
 msgid "Deleted {field}"
 msgstr "Izbrisano {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Odpri zavorno padalo"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Padajoče"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Opis"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Označi"
 
@@ -1613,6 +1702,12 @@ msgstr "Izmetalnik"
 msgid "Dispenser off"
 msgstr "Izmetalnik izklopljen"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Svetlost zaslona"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Pogled zaslona"
@@ -1628,10 +1723,6 @@ msgstr "Prikaže mobilno stransko vrstico."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Ne ustreza zahtevanemu vzorcu"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Zračni dvoboj, orožje onemogočeno do srečanja"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Podrobnost učinkov"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Katapultiranje"
 
@@ -1750,6 +1842,10 @@ msgstr "E-pošta"
 msgid "Email code"
 msgstr "E-poštna koda"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Zasilni izteg sonde za gorivo"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Zasilno izvlečenje podvozja"
@@ -1761,6 +1857,10 @@ msgstr "Zasilni odmet"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Zasilni odmet (drži)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Zasilni kisik"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Konča se, preden se začne"
 msgid "Engaged"
 msgstr "Napadam"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Spopad"
 
@@ -1803,6 +1903,10 @@ msgstr "Motor"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Vnesite besedilo pasice (markdown podprt)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Vnesi številko"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Dokončajte selitev računa"
 msgid "Finished"
 msgstr "Končano"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Opozorilna lučka za požar"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Sproži orožje"
 
@@ -2102,6 +2211,10 @@ msgstr "Dnevnik letov"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Leti"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Splošna osvetlitev kabine"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Od"
 msgid "From theme"
 msgstr "Iz teme"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Svetlost sprednje plošče"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "GORIVO"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Izpust goriva"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "MALO GORIVA"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Sonda za gorivo"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Luč sonde za gorivo"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Črpalka za gorivo"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Rezervoar za gorivo"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Ventili za prečrpavanje goriva"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Opozorilna lučka za gorivo"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Funkcija"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Trup"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Anti-G obleka"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "PODVOZJE"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Splošno"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Opozorilna lučka za generator"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Gretje stekel"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "TOP"
 msgid "Gun only"
 msgstr "Samo topovi"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Samo topovi"
+msgid "Gun only dogfight"
+msgstr "Zračni dvoboj samo s topom"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Zračni dvoboj samo s topom, orožje onemogočeno do srečanja"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Strojno pospeševanje grafike je izklopljeno — preverite nastavitve brskalnika ali grafične gonilnike."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Zapora pasov"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Sledenje glave ni uspelo"
 msgid "Head tracking failed: {error}"
 msgstr "Sledenje glave ni uspelo: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Svetlost prosojnega zaslona"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Nastavitev smeri levo"
@@ -2336,6 +2498,12 @@ msgstr "Nastavitev smeri levo"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Nastavitev smeri desno"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Gretje"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Visoko"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Velika okretnost"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "z velikim uporom"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Dolge ali kratke luči"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Visoki stratus"
@@ -2410,6 +2586,14 @@ msgstr "Pogled HUD"
 msgid "HUD view options"
 msgstr "Možnosti pogleda HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Hidravlični sistem"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Opozorilna lučka za hidravliko"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Vključno z anonimnimi uporabniki"
 msgid "Increase radar range"
 msgstr "Povečaj doseg radarja"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Infrardeči senzor"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Avatar z začetnicami"
@@ -2472,9 +2660,18 @@ msgstr "Avatar z začetnicami za {name}"
 msgid "Input hardware"
 msgstr "Vhodna strojna oprema"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Osvetlitev instrumentne plošče"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Instrumenti"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Prestrezanje"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Notranje gorivo"
 msgid "Invalid date"
 msgstr "Neveljaven datum"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Neranljiv"
@@ -2506,8 +2703,7 @@ msgstr "Neranljiv"
 msgid "INVULNERABLE"
 msgstr "NERANLJIVOST"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Neranljivost (samo človeški igralci)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Podrobnosti elementa"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Motilnik"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Odvrzi pokrov kabine"
 
@@ -2621,9 +2819,18 @@ msgstr "L MOTOR IZKLOPLJEN"
 msgid "L GEAR"
 msgstr "L PODVOZJE"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Luči za pristajanje in vožnjo po tleh"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Pristajalno podvozje"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Obidi zaporo pristajalnega podvozja"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "je odšel"
 msgid "Left"
 msgstr "Odšel"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Levi generator"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Levi prostor za orožje"
@@ -2689,6 +2900,10 @@ msgstr "Samo črke, številke, vezaji in podčrtaji"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Samo črke, številke, presledki, vezaji in poševnice"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "DVIŽNI VENTILATOR"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Nalaganje..."
 msgid "Loadout"
 msgstr "Oborožitev"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Zajemi prijatelja ali sovražnika"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Dnevnik"
@@ -2813,9 +3032,22 @@ msgstr "Uspešna odjava"
 msgid "Logging out…"
 msgstr "Odjavljanje…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Zračni boj na veliki razdalji"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Napad na tla z velike razdalje"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Pogled"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Razglej se"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Nizko"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Nizki stratus"
@@ -2880,6 +3111,10 @@ msgstr "Upravljanje kategorij"
 msgid "Manual"
 msgstr "Ročno"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Ročno vodenje"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Zemljevid"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, radial {radial}, oddaljenost {range}, {angels} tisoč, gorivo {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Glavno stikalo orožja"
 
@@ -2949,10 +3185,6 @@ msgstr "Člani"
 msgid "Menu"
 msgstr "Meni"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Srečanje — boj se začne ob srečanju"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Metrične enote"
 msgid "Microphone permission denied"
 msgstr "Dovoljenje za mikrofon zavrnjeno"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Srednji stratus"
@@ -3004,9 +3235,14 @@ msgstr "Najmanjša dolžina"
 msgid "Missile"
 msgstr "Raketa"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Model izstrelka <0>“AIM-120C AMRAAM”</0> avtorja <1>Pippa</1> (Sketchfab), licencirano pod <2>CC BY 4.0</2>. Spremenjeno: novo merilo, preusmerjeno in centrirano za namestitev."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Zračni dvoboj z raketami"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Zračni dvoboj z raketami, orožje onemogočeno do srečanja"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Več dejanj"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Več možnosti"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Premakni radarski kazalec"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Ime je obvezno"
 msgid "Name must be 1000 characters or less"
 msgstr "Ime mora imeti največ 1000 znakov"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Navigacija"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "ND"
@@ -3133,16 +3377,23 @@ msgstr "Nova igra"
 msgid "Next image"
 msgstr "Naslednja slika"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Naslednji način"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Naslednji mesec"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Naslednji cilj"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Naslednje leto"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Ni strežnika sveta."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Številka"
 msgctxt "item number"
 msgid "Number"
 msgstr "Številka"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Številska tipka"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Lastna prekinitev pristanka"
 msgid "Owner"
 msgstr "Lastnik"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Mešanica kisika"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Dovod kisika"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Funkcija strani"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Zaustavi posnetek"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "V premoru"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Položaj pedal"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Počakajte trenutek in poskusite znova."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Položaj"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Pozicijske luči"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Način radarja (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Radarska tišina"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Radarski oddajnik"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Radio"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Glasnost radia 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Glasnost radia 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Referenca"
 msgid "Refresh"
 msgstr "Osveži"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Registrska oznaka"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Vračam se v formacijo"
@@ -3831,7 +4124,16 @@ msgstr "Relativno (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Relativno v 24 urah, sicer absolutno"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Odvrzi zavorno padalo"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Sproži protiukrepe"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Spusti orožje"
 
@@ -4008,6 +4310,10 @@ msgstr "Odvzemi dostop"
 msgid "Revoke RSS access?"
 msgstr "Ali želite odvzeti dostop RSS?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Desni generator"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Desni prostor za orožje"
@@ -4063,6 +4369,10 @@ msgstr "Steza {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "DKD"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Varnostni pokrov"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Izberi prejšnjo kartico"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Izberi orožje"
 
@@ -4213,6 +4525,10 @@ msgstr "Pošlji e-pošto"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Pošlji sporočilo"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Upravljanje senzorja"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Seja je potekla. Znova se prijavite."
 msgid "Set"
 msgstr "Nastavi"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Nastavi višino avtopilota"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Nastavi izvor in cilj"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Nastavi radijsko frekvenco"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Sence"
 msgid "Share"
 msgstr "Deli"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Napad na tla z majhne razdalje"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Sestreljen"
@@ -4333,6 +4663,14 @@ msgstr "Prikaži to pomoč"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Prikaz {totalShown} od {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Ugasni levi motor in pogasi požar"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Ugasni desni motor in pogasi požar"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "ZR.ZAV"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Zračna zavora"
 
@@ -4445,9 +4784,13 @@ msgstr "Prevlek, čista konfiguracija (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Prevlek, pristajalna konfiguracija (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Začni"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Zaženi levi motor"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Zaženi desni motor"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Najstrmejše vzpenjanje (Vx, 100% potiska)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Najstrmejše vzpenjanje (Vx, dodatno zgorevanje)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Ustavi motenje"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Sistem"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Preizkus sistema"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Sistemi"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Taktični odmet tovora"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Začasno"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Pogoji uporabe"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Preizkusi lučke"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Hitrost najostrejšega vzdržnega zavoja"
 msgid "Time"
 msgstr "Čas"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Čas dneva"
 
@@ -4755,6 +5114,25 @@ msgstr "Najvišja raven"
 msgid "Tracers"
 msgstr "Sledilni naboji"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Koda transponderja"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Odgovor s kodo transponderja"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Identifikacija transponderja"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Način transponderja"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Potovanje"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Trim kapica"
 
@@ -4863,27 +5242,21 @@ msgstr "Združene države"
 msgid "Unknown"
 msgstr "Neznano"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Neomejeno"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Neomejeno strelivo"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Neomejeno strelivo (vsi igralci)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Neomejeno gorivo"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Neomejeno gorivo (vsi igralci)"
 
@@ -4974,6 +5347,10 @@ msgstr "Zelo počasi"
 msgid "Victory"
 msgstr "Zmaga"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Svetlost videa"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Sličica videoposnetka"
@@ -5017,6 +5394,10 @@ msgstr "Glasnosti"
 msgid "Waiting for opponent"
 msgstr "Čakanje na nasprotnika"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Svetlost opozorilnih lučk"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Prekinitev zaradi zasedenega krova"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Poslali smo potrditveno kodo na <0>{0}</0>. Spodaj vnesite kodo za potrditev svojega e-poštnega naslova."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Vžigalnik orožja"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Klobuček za izbiro orožja"
@@ -5053,15 +5438,10 @@ msgstr "Klobuček za izbiro orožja"
 msgid "Weapon view"
 msgstr "Pogled orožja"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Orožje"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Vreme"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

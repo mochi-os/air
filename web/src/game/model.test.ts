@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { ADAPTATION, casting, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, hold, lined, once, pane, shared as lend, SHEEN, sky, surfaced, textures, through, transcoder, type Source } from './model'
+import { ADAPTATION, casting, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, hold, lined, once, pane, returned, RETURNED, shared as lend, SHEEN, sky, surfaced, textures, through, transcoder, type Source } from './model'
 
 function material(name: string): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0.5, roughness: 0.4 })
@@ -134,6 +134,31 @@ describe('through', () => {
   })
 })
 
+describe('returned', () => {
+  const n = 1.4905
+  const at = (deg: number, coat: number) => returned(Math.cos((deg * Math.PI) / 180), n, coat)
+  it('returns all a plain pane does not let through', () => {
+    for (let deg = 0; deg <= 90; deg += 5) expect(at(deg, 1), `${deg} degrees`).toBeCloseTo(1 - through(Math.cos((deg * Math.PI) / 180), n), 9)
+    expect(returned(-0.5, n, 2)).toBe(returned(0.5, n, 2)) // either face
+  })
+  it("keeps the colour of a coat that takes light away at every angle: the windscreen's gold, strongest where it is seen edge on", () => {
+    for (const coat of [0.38, 0.79]) for (let deg = 0; deg <= 90; deg += 5) expect(at(deg, coat) / at(deg, 1), `${coat} at ${deg}`).toBeCloseTo(coat, 6)
+    expect(RETURNED).toContain('return min( coat, 1.0 ) * 2.0 * f / ( 1.0 + f );') // and the shader's own copy
+    expect(RETURNED).toContain('vec3 face = bare * max( coat, 1.0 );')
+  })
+  it("gives a coat that returns more its colour face on, fading to the plain pane's toward grazing, and never returns more than all the light", () => {
+    for (const coat of [1.1, 2, 3.4]) {
+      expect(at(0, coat) / at(0, 1), `${coat} face on`).toBeCloseTo((coat * (1 + 0.0388)) / (1 + 0.0388 * coat), 2) // the two faces' own share taken in
+      for (let deg = 5; deg <= 90; deg += 5) {
+        expect(at(deg, coat), `${coat} at ${deg}`).toBeLessThanOrEqual(1)
+        const far = (d: number) => Math.abs(Math.log(at(d, coat) / at(d, 1)))
+        expect(far(deg), `${coat} at ${deg}`).toBeLessThanOrEqual(far(deg - 5) + 0.002) // the plain pane's own share dips by a hair past face on
+      }
+      expect(at(90, coat)).toBeCloseTo(1, 6)
+    }
+  })
+})
+
 describe('pane', () => {
   // the windscreen as the build writes it: its colour at the face-on share as the base colour, its plastic's index as its ior
   function windscreen(): THREE.MeshPhysicalMaterial {
@@ -180,7 +205,7 @@ describe('pane', () => {
 describe('glaze', () => {
   // the windscreen as the build writes it, its reflection coloured
   function windscreen(): THREE.MeshPhysicalMaterial {
-    const m = new THREE.MeshPhysicalMaterial({ name: 'windscreen' })
+    const m = new THREE.MeshPhysicalMaterial({ name: 'windscreen', ior: 1.4905 })
     m.specularColor.setRGB(1, 0.79, 0.38, THREE.LinearSRGBColorSpace)
     return m
   }
@@ -189,21 +214,22 @@ describe('glaze', () => {
     const g = glaze(windscreen())
     expect(g.blending).toBe(THREE.CustomBlending)
     expect([g.blendSrc, g.blendDst, g.blendEquation]).toEqual([THREE.OneFactor, THREE.OneFactor, THREE.AddEquation])
-    expect(g.color.getHex()).toBe(0) // black: its only light is the reflection
-    expect([g.metalness, g.transparent, g.depthWrite, g.side]).toEqual([0, true, false, THREE.DoubleSide])
+    expect([g.color.getHex(), g.metalness, g.envMapIntensity]).toEqual([0xffffff, 1, 1]) // a perfect mirror: the glass's share of it is returned's alone
+    expect([g.transparent, g.depthWrite, g.side]).toEqual([true, false, THREE.DoubleSide])
     expect([g.blendSrcAlpha, g.blendDstAlpha]).toEqual([THREE.ZeroFactor, THREE.OneFactor])
     expect([g.name, g.userData.glass, g.userData.pane]).toEqual(['windscreen', true, undefined])
   })
 
-  it('reflects from its outer face only, in its own colour, a plain pane white', () => {
+  it('reflects from its outer face only, by the angle and in its own colour, a plain pane white', () => {
     const read = (m: THREE.Material) => {
-      const shader = { fragmentShader: 'a\n#include <opaque_fragment>\nb', uniforms: {} as Record<string, { value: THREE.Vector3 }> }
+      const shader = { fragmentShader: 'a\n#include <opaque_fragment>\nb', uniforms: {} as Record<string, { value: THREE.Vector3 | number }> }
       m.onBeforeCompile.call(m, shader as never, null as never)
-      return { text: shader.fragmentShader, colour: shader.uniforms.reflection.value.toArray().map((v) => +v.toFixed(3)) }
+      return { text: shader.fragmentShader, colour: (shader.uniforms.reflection.value as THREE.Vector3).toArray().map((v) => +v.toFixed(3)), index: shader.uniforms.index.value }
     }
     const coated = read(glaze(windscreen()))
-    expect(coated.text).toBe('uniform vec3 reflection;\na\noutgoingLight *= reflection * float( gl_FrontFacing );\n#include <opaque_fragment>\nb')
-    expect(coated.colour).toEqual([1, 0.79, 0.38])
+    expect(coated.text).toBe('uniform vec3 reflection;\nuniform float index;\n' + RETURNED + 'a\noutgoingLight *= returned( dot( normal, normalize( vViewPosition ) ), index, reflection ) * float( gl_FrontFacing );\n#include <opaque_fragment>\nb')
+    expect([coated.colour, coated.index]).toEqual([[1, 0.79, 0.38], 1.4905])
+    expect(read(glaze(material('glass'))).index).toBe(1.5) // a plain material's
     expect(read(glaze(material('glass'))).colour).toEqual([1, 1, 1])
     const g = glaze(windscreen())
     const copy = g.clone()

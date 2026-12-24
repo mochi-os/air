@@ -5,7 +5,8 @@
 // The public world-server list on the join page (#14), players-first. A server
 // whose flight version differs from this client's wasm is greyed with the
 // mismatch spelled out, not hidden. Private servers are joined by address from
-// the control beside this list.
+// the control below this list.
+import type { ReactNode } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useFormat } from '@mochi/web'
 import { Users } from 'lucide-react'
@@ -17,6 +18,40 @@ import {
 } from '../game/servers'
 
 export type { Server }
+
+// Row is a server in the list: plain text, lit under the pointer, with no box
+// of its own.
+export function Row({
+  disabled,
+  onClick,
+  detail,
+  children,
+}: {
+  disabled?: boolean
+  onClick: () => void
+  detail?: ReactNode // at the row's end
+  children: ReactNode
+}) {
+  return (
+    <button
+      type='button'
+      disabled={disabled}
+      onClick={onClick}
+      className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-start text-sm transition-colors ${
+        disabled
+          ? 'text-muted-foreground/60 cursor-not-allowed'
+          : 'hover:bg-hover'
+      }`}
+    >
+      <span className='min-w-0 flex-1 truncate'>{children}</span>
+      {detail && (
+        <span className='text-muted-foreground ms-2 flex shrink-0 items-center gap-1 text-xs'>
+          {detail}
+        </span>
+      )}
+    </button>
+  )
+}
 
 // ServerRow renders one listed server: name, live player count, and the two
 // disabled states — offline (quiet past two refresh floors) and version
@@ -35,21 +70,12 @@ export function ServerRow({
   const { formatNumber } = useFormat()
   const offline = server_offline(server, Date.now() / 1000)
   const mismatch = server_mismatch(server, version)
-  const disabled = offline || mismatch
   return (
-    <button
-      type='button'
-      disabled={disabled}
+    <Row
+      disabled={offline || mismatch}
       onClick={() => onPick(server.address)}
-      className={`flex w-full items-center justify-between rounded-md border px-3 py-2 text-left text-sm transition-colors ${
-        disabled
-          ? 'border-input text-muted-foreground/60 cursor-not-allowed'
-          : 'border-input hover:bg-muted'
-      }`}
-    >
-      <span className='min-w-0 flex-1 truncate'>{server.name}</span>
-      <span className='text-muted-foreground ml-2 flex shrink-0 items-center gap-1 text-xs'>
-        {offline ? (
+      detail={
+        offline ? (
           <Trans>offline</Trans>
         ) : mismatch ? (
           <span>{t`server runs v${server.version}, you have v${version}`}</span>
@@ -58,9 +84,11 @@ export function ServerRow({
             <Users className='size-3' />
             {formatNumber(server.players)}
           </>
-        )}
-      </span>
-    </button>
+        )
+      }
+    >
+      {server.name}
+    </Row>
   )
 }
 
@@ -76,7 +104,7 @@ export function ServerList({
   const sorted = server_order(servers, Date.now() / 1000)
 
   return (
-    <div className='space-y-1'>
+    <div>
       {sorted.map((s) => (
         <ServerRow key={s.world} server={s} version={version} onPick={onPick} />
       ))}

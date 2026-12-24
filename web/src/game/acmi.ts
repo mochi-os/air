@@ -275,7 +275,7 @@ interface Flight {
   // (2026-09-26). The state channels are written when they change; radio and
   // notice are events, written on the sample they happened on.
   pedal?: number // rudder pedal input
-  surfaces?: number[] // radians, as the core reports them: left and right stabilator, left and right flaperon, rudder, leading-edge flaps
+  surfaces?: number[] // radians, as the core reports them: left and right stabilator, left and right aileron, rudder, leading-edge flaps, left and right trailing-edge flap, toe-in, left and right canard
   master?: string // the weapon selected: gun / 9m / 120c / nav
   declutter?: number // the HUD reject switch: 0 NORM, 1 REJ 1, 2 REJ 2
   stores?: string // the loadout as JSON: it changes when stores are jettisoned
@@ -302,7 +302,7 @@ interface Flight {
   canopy?: number // 0 closed .. 1 open
   fold?: number // 0 spread .. 1 folded
   probe?: number // refuelling probe, 0 stowed .. 1 out
-  damage?: number[] // the core's per-element losses, then the three gear struts and the eight jammed channels, 0..1
+  damage?: number[] // the core's per-element losses, then the three gear struts the eight jammed channels and the two canards' jams, 0..1
   eject?: boolean // this life ended in the seat
   radio?: string[] // radio and chat lines raised on this sample, each "#colour text" or text alone
   notice?: string[] // centre banners raised on this sample

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { KEY_DEFAULTS } from '../game/keys'
-import { FUEL, PRESETS, matches, normalize } from '../game/stores'
+import { FUEL, PRESETS, granted, matches, normalize } from '../game/stores'
 import {
   type MissionConfig,
   DEFAULT_CONFIG,
@@ -36,6 +36,8 @@ import {
   succeed,
   unreachable,
   seedStart,
+  engaged,
+  weapons_of,
 } from './config'
 
 describe('seedStart', () => {
@@ -575,7 +577,7 @@ describe('settle', () => {
   it('is laid on every config the engine takes, a visitor\'s cache included, as well as on a load', () => {
     const engine = readFileSync(fileURLToPath(new URL('../game/engine.ts', import.meta.url)), 'utf8')
     const sanitize = engine.slice(engine.indexOf('function sanitize_cfg(){'), engine.indexOf('\nlet dev_cursor'))
-    expect(engine).toContain("import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS, CHATTER as PAD_CHATTER, PHANTOM as PAD_PHANTOM } from '../lib/config'") // earth.ts has a settle of its own
+    expect(engine).toContain("import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS, CHATTER as PAD_CHATTER, PHANTOM as PAD_PHANTOM, weapons_of } from '../lib/config'") // earth.ts has a settle of its own
     expect(sanitize).toContain('\n\tif(cfg.keys&&typeof cfg.keys==="object") cfg.keys=keys_settle(cfg.keys);')
     expect(sanitize).toContain('\n\tif(cfg.sticks&&typeof cfg.sticks==="object") cfg.sticks=sticks_succeed(cfg.sticks); }')
     expect(sanitize).toContain('\n\tdelete cfg.vantage;') // the weapon view's camera choice, retired with its key (#315)
@@ -688,13 +690,25 @@ describe('rebind', () => {
 describe('the loadout each start keeps', () => {
   it('starts a new player in free flight on the gun-only preset, with the dogfight on Fox 2 and BVR on Fox 3 to come', () => {
     expect([DEFAULT_CONFIG.task, DEFAULT_CONFIG.armed, matches(DEFAULT_CONFIG.stores), DEFAULT_CONFIG.fuel]).toEqual(['free', 'free', 'gun', FUEL.gun])
-    expect(FRESH).toEqual({ free: 'gun', merge: 'fox2', bvr: 'fox3' })
+    expect(FRESH).toEqual({ free: 'gun', guns: 'gun', merge: 'fox2', bvr: 'fox3' })
   })
   it('names the start single player and a match arm for', () => {
-    expect([start_of({ task: 'free', duel: 'bvr' }), start_of({ task: 'joust', duel: 'merge' }), start_of({ task: 'joust', duel: 'bvr' })]).toEqual(['free', 'merge', 'bvr'])
-    expect(fight_of({ mode: 'joust', parameters: { start: 'bvr' } })).toBe('bvr')
-    expect([fight_of({ mode: 'joust', parameters: {} }), fight_of({ mode: 'furball', parameters: { start: 'bvr' } })]).toEqual(['merge', 'merge']) // a BVR joust's, any other the dogfight's
-    expect([fight_of({ mode: 'teams', parameters: { spaced: true } }), fight_of({ mode: 'teams', parameters: { spaced: false } })]).toEqual(['bvr', 'merge']) // anchored teams start beyond visual range, as the engine's joust_duel has it
+    expect([start_of({ task: 'free', duel: 'bvr' }), start_of({ task: 'joust', duel: 'guns' }), start_of({ task: 'joust', duel: 'merge' }), start_of({ task: 'joust', duel: 'bvr' })]).toEqual(['free', 'guns', 'merge', 'bvr'])
+    // a match's engagement is read back from what its creator's choice set (#359), whatever its type
+    for (const mode of ['furball', 'joust', 'teams']) for (const duel of ['guns', 'merge', 'bvr'] as const) expect(fight_of({ mode, parameters: engaged(mode, duel) }), `${mode} ${duel}`).toBe(duel)
+    expect(engaged('joust', 'bvr')).toEqual({ weapons: 'open', missiles: true, start: 'bvr' })
+    expect(engaged('teams', 'merge')).toEqual({ weapons: 'fox2', missiles: true, spaced: false })
+    expect(engaged('furball', 'guns')).toEqual({ weapons: 'guns', missiles: false })
+    // one made before them: every weapon from a merge is the missile dogfight, and no rule is guns alone, as the server has it
+    expect([fight_of({ mode: 'joust', parameters: { weapons: 'open' } }), fight_of({ mode: 'teams', parameters: { missiles: true } }), fight_of({ mode: 'furball', parameters: {} })]).toEqual(['merge', 'merge', 'guns'])
+  })
+  it('sets a joust\u2019s weapons by its engagement, and free flight\u2019s by none (#358)', () => {
+    for (const [duel, weapons] of [['guns', 'guns'], ['merge', 'fox2'], ['bvr', 'open']] as const) {
+      expect(weapons_of({ task: 'joust', duel }), duel).toBe(weapons)
+      expect(weapons_of({ task: 'free', duel }), duel).toBe('open')
+      expect(matches(granted(PRESETS[FRESH[start_of({ task: 'joust', duel })]], weapons, true)), duel).toBe(FRESH[start_of({ task: 'joust', duel })]) // each starts on a loadout it flies whole
+    }
+    expect(weapons_of({ task: 'joust', duel: 'wvr' as MissionConfig['duel'] })).toBe('fox2') // one it does not know is the dogfight, as start_of reads it
   })
   it('puts a start\u2019s own loadout in hand and keeps the one it held, the presets for starts never armed', () => {
     const mine = { 1: { fixture: 'rail', stores: ['9m'] } } as MissionConfig['stores']

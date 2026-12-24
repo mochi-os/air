@@ -45,7 +45,7 @@ function faces(): { u: Record<string, Face & Record<string, unknown>>; root: THR
     let ifei_dirty=false, ufc_dirty=false; const law_index=200, radalt_inhibited=()=>true, brake_accumulator=2900, LAYER_OWN=1, LAYER_MIRROR=2;
     ${lift('mirror_drawn')}
     const gauge_material=(tex)=>new THREE.MeshStandardMaterial({ map:tex, name:"gauge" }), record=(name)=>(...a)=>{ (drawn[name]??=[]).push(a); };
-    const standby_draw=record("standby"), rwr_draw=record("rwr"), radalt_draw=record("radalt"), brake_draw=record("brake"), cabin_draw=record("cabin"), clock_draw=record("clock"), pit_mirrors=()=>{}, pit_hud=()=>{};
+    const standby_draw=record("standby"), rwr_draw=record("rwr"), radalt_draw=record("radalt"), brake_draw=record("brake"), cabin_draw=record("cabin"), clock_draw=record("clock"), pit_mirrors=()=>{}, pit_hud=()=>{}, pit_station=null;
     ${line('PIT_NEW_DISPLAYS')} ${line('PIT_NEW_WINDOW_SCALE')} ${canvas} ${strip(text)} pit_faces(); return { u, root, drawn };`)(THREE, cockpit, points, drawn, cover, covered)
 }
 // The cockpit's controls tied to the game (#308): pit_wiring() gives each joint the game has a state or an action
@@ -726,7 +726,7 @@ describe('the low-altitude index knob', () => {
     expect(points.joints.radar_altimeter_set).toMatchObject({ parent: 'radar_altimeter_test', smooth: true }) // the knob rides its push
     expect(source).toMatch(/if\(ch===key_of\("index\.up"\)\) pit_press\("index",1\);/)
     expect(source).toMatch(/if\(ch===key_of\("index\.down"\)\) pit_press\("index",-1\);/)
-    expect((source.match(/law_index=/g) ?? []).length).toBe(3) // its declaration, the knob, and the spawn's pre-flight setting
+    expect((source.match(/law_index=/g) ?? []).length).toBe(4) // its declaration, the knob, the spawn's pre-flight setting, and a number typed in a cockpit of its own (station_enter)
   })
 })
 

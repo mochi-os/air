@@ -21,7 +21,7 @@ import { reading as carrier_reading } from './wake'
 import type { Fitment } from './stores'
 
 // Encoded state layout (float64 words).
-export const SIZE = 124 // 57 base + 40 element losses + 8 channel jams + lost mass + 3 gear-leg damages (#78) + pitch-damper washout + PA trim datum + buffet + roll-trim datum + wing and centreline external fuel + the spin recovery latch + the inflight IDLE stop's latch + each engine's rundown below idle + the trailing-edge flaps and the rudder toe-in (each appended LAST so no earlier index moved)
+export const SIZE = 128 // 57 base + 40 element losses + 8 channel jams + lost mass + 3 gear-leg damages (#78) + pitch-damper washout + PA trim datum + buffet + roll-trim datum + wing and centreline external fuel + the spin recovery latch + the inflight IDLE stop's latch + each engine's rundown below idle + the trailing-edge flaps and the rudder toe-in + the canards and their two jams (each appended LAST so no earlier index moved)
 export const STATE = {
   position: 0, // x y z
   velocity: 3,
@@ -63,20 +63,22 @@ export const STATE = {
   rundown: 117, // how far each engine's rotor has run down below ground idle × 4 (#133): 0 lit and at idle or above, 1 stopped
   trailing: 121, // the trailing-edge flaps, left right, rad, + trailing edge down
   toe: 123, // the rudders' toe-in, rad, + both trailing edges inboard
+  canard: 124, // the canards, left right, rad, + trailing edge down: 0 on an airframe without them
+  canard_jam: 126, // their restriction 0..1, left right, as the jams'
   // Instrument tail appended by frame()/get() — starts at flight.Size (encode.go),
   // so it moves whenever the encoded state grows. #78's three gear words pushed
   // Size to 109 and this tail was left at 106, silently reading gear damage as
   // alpha/nz and nz as the throttle spool (#133 found it via a dead CAS box).
-  alpha: 124,
-  beta: 125,
-  nz: 126,
-  mach: 127,
-  cas: 128,
-  power: 129, // achieved spool fraction across the airframe's engines
-  stage: 130, // achieved reheat stage
-  spin: 131, // the spin recovery display's stick direction: -1 STICK LEFT, +1 STICK RIGHT, 0 no display (NATOPS 2.8.2.6.2)
-  center: 132, // x y z: the centre of mass from the datum, body axes (m) - position is the centre, and the airframe is drawn and placed from its datum, position less the attitude's turn of this (#188)
-  rest: 135, // height pitch: how the jet stands at rest on level ground under its weight now, the datum's height (m) and the pitch (rad, nose up) - where a ground spawn is placed (#188)
+  alpha: 128,
+  beta: 129,
+  nz: 130,
+  mach: 131,
+  cas: 132,
+  power: 133, // achieved spool fraction across the airframe's engines
+  stage: 134, // achieved reheat stage
+  spin: 135, // the spin recovery display's stick direction: -1 STICK LEFT, +1 STICK RIGHT, 0 no display (NATOPS 2.8.2.6.2)
+  center: 136, // x y z: the centre of mass from the datum, body axes (m) - position is the centre, and the airframe is drawn and placed from its datum, position less the attitude's turn of this (#188)
+  rest: 139, // height pitch: how the jet stands at rest on level ground under its weight now, the datum's height (m) and the pitch (rad, nose up) - where a ground spawn is placed (#188)
 } as const
 const EXTRA = 13
 
@@ -146,10 +148,10 @@ interface Core {
   wake_state?(): string
   debris_lay?(words: Uint8Array): string
   debris_meet?(output: Uint8Array): number | string
-  bomb_drop?(store: string, station: number, number: number, mechanical: string, electronic: string, drag: string): boolean | string
+  bomb_drop?(entry: string, number: number, mechanical: string, electronic: string, drag: string): boolean | string
   bomb_copy?(words: Uint8Array, store: string): boolean | string
   bomb_fall?(dt: number, output: Uint8Array): number | string
-  bomb_predict?(store: string, station: number, mechanical: string, electronic: string, drag: string, level: number, output: Uint8Array): boolean | string
+  bomb_predict?(entry: string, mechanical: string, electronic: string, drag: string, level: number, output: Uint8Array): boolean | string
   bomb_harm?(input: Uint8Array, output: Uint8Array): number | string
   wind?(input: Uint8Array, output: Uint8Array): string | null
   footing?(input: Uint8Array, output: Uint8Array): string | null
@@ -1391,9 +1393,9 @@ export interface Bomb {
   crater: [number, number] | null // the crater its burst dug in the ground, radius and depth, m
   open: number // how far its retarding tail stands open, 0 to 1
 }
-export function flight_bomb_drop(store: string, station: number, number: number, mechanical: string, electronic: string, drag: string): boolean {
+export function flight_bomb_drop(entry: string, number: number, mechanical: string, electronic: string, drag: string): boolean {
   if (!core?.bomb_drop) return false
-  const done = core.bomb_drop(store, station, number, mechanical, electronic, drag)
+  const done = core.bomb_drop(entry, number, mechanical, electronic, drag)
   if (typeof done === 'string') console.error('flight bomb:', done)
   return done === true
 }
@@ -1504,9 +1506,9 @@ export interface Fall {
   low: boolean
 }
 const predict_out = new Float64Array(7)
-export function flight_bomb_predict(store: string, station: number, mechanical: string, electronic: string, drag: string, level: number): Fall | null {
+export function flight_bomb_predict(entry: string, mechanical: string, electronic: string, drag: string, level: number): Fall | null {
   if (!core?.bomb_predict) return null
-  const done = core.bomb_predict(store, station, mechanical, electronic, drag, level, new Uint8Array(predict_out.buffer))
+  const done = core.bomb_predict(entry, mechanical, electronic, drag, level, new Uint8Array(predict_out.buffer))
   if (typeof done === 'string') console.error('flight bomb:', done)
   if (done !== true) return null
   const o = predict_out

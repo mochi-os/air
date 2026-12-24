@@ -514,6 +514,65 @@ describe("the carrier's ship file", () => {
     expect(waist.catapult_console_bow).toBe(0)
   })
 
+  it("reads a material's surface map, and whether it carries the occlusion too", () => {
+    const image = (n: number) => ({ bytes: new Uint8Array([n]), mime: 'image/png' })
+    const parts = {
+      bin: new Uint8Array([0, 1, 2]),
+      json: {
+        materials: [
+          {
+            name: 'hull',
+            pbrMetallicRoughness: {
+              baseColorTexture: { index: 0 },
+              metallicRoughnessTexture: { index: 1 },
+            },
+            occlusionTexture: { index: 2 },
+          },
+          {
+            name: 'deck',
+            pbrMetallicRoughness: {
+              baseColorTexture: { index: 0 },
+              metallicRoughnessTexture: { index: 1 },
+            },
+            occlusionTexture: { index: 0 },
+          },
+          {
+            name: 'net',
+            pbrMetallicRoughness: { baseColorTexture: { index: 0 } },
+            occlusionTexture: { index: 0 },
+          },
+        ],
+        // two textures naming one image, as the exporter may write them
+        textures: [
+          { source: 0 },
+          { extensions: { KHR_texture_basisu: { source: 1 } } },
+          { source: 1 },
+        ],
+        images: [
+          { bufferView: 0, mimeType: 'image/png' },
+          { bufferView: 1, mimeType: 'image/png' },
+        ],
+        bufferViews: [
+          { byteOffset: 1, byteLength: 1 },
+          { byteOffset: 2, byteLength: 1 },
+        ],
+      },
+    }
+    const images = new Function(
+      'parts',
+      `${lift('glb_image')}${lift('carrier_images')} return carrier_images(parts);`
+    )(parts)
+    expect(images.hull).toEqual({
+      base: image(1),
+      normal: null,
+      surface: image(2),
+      occluded: true,
+    })
+    expect(images.deck.occluded).toBe(false) // an occlusion image of its own
+    expect(images.net.surface).toBeNull()
+    expect(images.net.occluded).toBe(false)
+  })
+
   it("gives each of the model's textured materials its own image, by name", () => {
     const bytes = readFileSync(
       fileURLToPath(new URL('../assets/ford.glb', import.meta.url))

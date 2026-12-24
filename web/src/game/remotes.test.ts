@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
+import * as stores from './stores'
 import { acmi, channels, SPLASH_KIND, WRECK_KIND, type Recorded } from './acmi'
 import { identify, recorded as aircraft_recorded } from './aircraft'
 import { attitude, HOME, placed, point, settle, theatre } from './earth'
@@ -779,7 +780,7 @@ describe('the attack format', () => {
 describe("another jet's jettisoned stores", () => {
   it('leave it at its own velocity', () => {
     const falling: { vel: { x: number; y: number; z: number } }[] = []
-    const node = { visible: true, parent: { updateWorldMatrix: () => {}, matrixWorld: {} }, clone: () => ({ applyMatrix4: () => {}, traverse: () => {} }) }
+    const node = { visible: true, userData: {}, parent: { userData: {}, updateWorldMatrix: () => {}, matrixWorld: {} }, clone: () => ({ applyMatrix4: () => {}, traverse: () => {} }) }
     const st = { racks: { nodes: { tank: node }, parts: {} }, speed: 250, fwd: { x: 1, y: 0, z: 0 }, velx: 0, vely: 0, velz: -250 }
     class Vector3 {
       constructor(public x = 0, public y = 0, public z = 0) {}
@@ -802,6 +803,32 @@ describe("another jet's jettisoned stores", () => {
     expect(falling[0].vel.z).toBeCloseTo(-247.5, 6) // his velocity, not his nose and not a standstill
     expect(falling[0].vel.x).toBeCloseTo(0, 6)
   })
+  it('fall as one with the rack they hang on, and alone when it stays', () => {
+    const drop = (names: string[]) => {
+      const pieces: string[] = []
+      const node = (name: string, parent: unknown) => ({ name, visible: true, userData: {}, parent: Object.assign(parent as object, { userData: {}, updateWorldMatrix: () => {}, matrixWorld: {} }), clone: () => ({ name, applyMatrix4: () => {}, traverse: () => {} }) })
+      const rack = node('rack', {}), store = node('store', rack)
+      new Function('st', 'names', 'scene', 'falling', 'THREE', `${lift('separate_debris')}
+ separate_debris(st, names)`)(
+        { racks: { nodes: { bru332: rack, blu1112c: store }, parts: {} }, speed: 200, fwd: { x: 1, y: 0, z: 0 } }, names, { add: (p: { name: string }) => pieces.push(p.name) }, [],
+        { Vector3: class { y = 0; multiplyScalar() { return this } } })
+      return pieces
+    }
+    expect(drop(['bru332', 'blu1112c'])).toEqual(['rack'])
+    expect(drop(['blu1112c'])).toEqual(['store'])
+  })
+  it('leave the pylon a rack hung on, and nothing the slot keeps', () => {
+    const names = (station: number, slot: unknown, what: string) =>
+      new Function('ownship', 'stores_throws', 'stores_entries', 'stores_jettison', 'stores_hardware', 'station', 'slot', 'what', `${lift('departure_names')}
+ return departure_names(station, slot, what)`)(
+        { aircraft: 'fa18c' }, stores.throws, stores.entries, stores.jettison, stores.hardware, station, slot, what)
+    const pair = { fixture: 'bru33', stores: ['blu111', 'blu111'] }
+    expect(names(2, pair, 'rack')).toEqual(['bru332', 'blu1112c', 'blu1112d'])
+    expect(names(2, pair, 'stores')).toEqual(['blu1112c', 'blu1112d'])
+    expect(names(2, { fixture: 'pylon', stores: ['blu111'] }, 'rack')).toEqual(['pylon2', 'blu1112'])
+    expect(names(3, { fixture: 'pylon', stores: ['9m'] }, 'stores')).toEqual(['9m3a', 'shoulder3b'])
+    expect(names(1, { fixture: 'rail', stores: ['9m'] }, 'rack')).toEqual([])
+  })
 })
 
 // A jet whose pilot is lost flies on as a wreck the server collides the living
@@ -815,7 +842,7 @@ describe('the wrecks', () => {
   // model, the livery, the stores and the pose so that what it was built from shows
   function world() {
     const made: THREE.Group[] = [], removed: unknown[] = [], trails: number[] = [], applied: unknown[][] = [], lit: unknown[][] = []
-    const remote = { aircraft: 'other', group: new THREE.Group(), livery: 'red', gear: 0.2, hook: 1, speedbrake: 0.5, loadout: { theirs: true }, order: { heaters: ['9m1'], amraams: ['cheek'] }, msl: 1, amraam: 0 }
+    const remote = { aircraft: 'other', group: new THREE.Group(), livery: 'red', gear: 0.2, hook: 1, speedbrake: 0.5, loadout: { theirs: true }, order: { heaters: ['9m1'], amraams: ['cheek'] }, msl: 1, amraam: 0, shorn: { left: true, right: false } }
     const ownship = { group: new THREE.Group(), livery: 'blue', gear: 1, loadout: { mine: true }, msl: 2, amraam: 1 }
     const net = { slot: 2, wrecks: [] as Entry[], wrecksTick: 600, at: 10.05, render: () => net.at, teams: new Map([[9, 'blue']]), kinds: new Map([[9, 'third']]), racks: new Map([[9, { granted: true }]]) }
     const run = new Function(
@@ -827,7 +854,7 @@ describe('the wrecks', () => {
        const jet_dress=(g,named,worn)=>{ applied.push(['model',named]); worn(); }, apply_livery=(g,team)=>applied.push(['livery',team]);
        const apply_stores=(w)=>applied.push(['stores',w.loadout,w.order,w.msl]), apply_anim=(w)=>applied.push(['pose',w.gear,w.hook]);
        const owned={ disposed:0, dispose(){ owned.disposed++; } }, jet_owned=()=>[owned];
-       const burn_trail=(pos,fire)=>trails.push(fire);
+       const burn_trail=(pos,fire)=>trails.push(fire), PANELS=[{ side:'left' },{ side:'right' }], panel_show=(w,panel,gone)=>{ if(gone) applied.push(['torn',panel.side]); };
        ${[/\nconst wrecks=[^\n]*\n/, /\nconst _wreck_turn=[^\n]*\n/, /\nconst fallen=[^\n]*\n/, /\nconst WRECK_PLAIN=[^\n]*\n/, /\nconst SPLASH_OBJECT=[^\n]*\n/, /\nconst falls=[^\n]*\n/, /\nconst WRECK_OBJECT=[^\n]*\n/].map(line).join('')}
        ${['jet_named', 'wreck_look', 'wreck_build', 'wreck_clad', 'wreck_end', 'wreck_place', 'wreck_drop', 'wrecks_clear', 'update_wrecks'].map(lift).join('\n')}
        return { wrecks, wreck_ends, fallen, update_wrecks, wrecks_clear, wreck_end, owned, lose:(slot)=>fallen.set(slot,{ why:'eject', told:false, look:wreck_look(slot) }), crash:(t)=>{ crash_t=t; }, eject:(on)=>{ ejected=on; } };`
@@ -873,7 +900,7 @@ describe('the wrecks', () => {
     w.lose(7)
     w.net.wrecks = [record(5, 7)]
     w.update_wrecks(1 / 60)
-    expect(w.applied).toEqual([['model', 'other'], ['livery', 'red'], ['stores', { theirs: true }, { heaters: ['9m1'], amraams: ['cheek'] }, 1], ['pose', 0.2, 1]])
+    expect(w.applied).toEqual([['model', 'other'], ['livery', 'red'], ['stores', { theirs: true }, { heaters: ['9m1'], amraams: ['cheek'] }, 1], ['torn', 'left'], ['pose', 0.2, 1]]) // without the wing he had lost
     expect(w.wrecks[0].order).not.toBe(w.remote.order) // a copy: his next life's order is his own
   })
 
@@ -881,7 +908,8 @@ describe('the wrecks', () => {
     settle(HOME)
     const w = world()
     w.lose(7)
-    Object.assign(w.remote, { livery: 'blue', loadout: { another: true }, gear: 0 }) // the slot's next pilot, before the wreck is told of
+    Object.assign(w.remote, { livery: 'blue', loadout: { another: true }, gear: 0 })
+    w.remote.shorn.left = false // the slot's next pilot, before the wreck is told of
     w.net.wrecks = [record(5, 7)]
     w.update_wrecks(1 / 60)
     w.lose(2)
@@ -889,6 +917,7 @@ describe('the wrecks', () => {
     w.update_wrecks(1 / 60)
     expect(w.made).toHaveLength(2)
     expect(w.applied.filter((a) => a[0] === 'livery')).toEqual([['livery', 'red'], ['livery', 'blue']])
+    expect(w.applied.filter((a) => a[0] === 'torn')).toEqual([['torn', 'left']])
     expect(w.wrecks.map((x) => [x.number, x.loadout, x.gear])).toEqual([[5, { theirs: true }, 0.2], [6, { mine: true }, 1]]) // his own wreck from his own jet
     w.remote.group.visible = false
     w.net.wrecks = [record(5, 2), record(6, 2), record(7, 7)] // a fifth, say, of a slot whose look its own wreck has taken

@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest'
 import { built } from './rockets'
 
 describe('the rockets', () => {
-  it('lists each model built, the rocket and its pod', () => {
-    const files = ['hydra70-new.glb', 'lau61-new.glb'].filter((name) => existsSync(fileURLToPath(new URL(`../assets/${name}`, import.meta.url))))
+  it('lists the rocket where it is built, and leaves the pod to what hangs on the jet', () => {
+    const files = ['hydra70-new.glb'].filter((name) => existsSync(fileURLToPath(new URL(`../assets/${name}`, import.meta.url))))
     expect(Object.keys(built).sort()).toEqual(files)
   })
 

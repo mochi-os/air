@@ -175,20 +175,24 @@ def reached(uvs, island, size):
 		(x0, y0), (x1, y1) = np.maximum(np.ceil(t.min(0) - 0.5), 0).astype(int), np.minimum(np.floor(t.max(0) - 0.5), size - 1).astype(int)
 		if x1 < x0 or y1 < y0:
 			continue
-		x, y = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
-		sides = [(b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0]))]
-		inside = np.logical_and.reduce([s >= 0 for s in sides]) | np.logical_and.reduce([s <= 0 for s in sides])
+		x, y = np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1)[:, None] + 0.5
+		p, q, r = ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])))
+		inside = ((p >= 0) & (q >= 0) & (r >= 0)) | ((p <= 0) & (q <= 0) & (r <= 0))
 		box = held[y0 : y1 + 1, x0 : x1 + 1]
 		crossed += int((inside & (box >= 0) & (box != i)).sum())
 		box[inside] = i
+	# a border of nothing round the atlas, so every texel has eight neighbours
+	wide = np.pad(held, 1, constant_values=-1)
+	empty = np.flatnonzero(np.pad(held == -1, 1))
+	texels = wide.reshape(-1)
+	round_ = np.array([dy * (size + 2) + dx for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy])
 	for _ in range(MARGIN):
-		wide = np.pad(held, 1, constant_values=-1)
-		round_ = [wide[1 + dy : 1 + dy + size, 1 + dx : 1 + dx + size] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy]
-		most = np.maximum.reduce(round_)
-		least = np.minimum.reduce([np.where(r == -1, size * size, r) for r in round_])
-		spread = np.where(least == size * size, -1, np.where((least == -2) | (least != most), -2, most))
-		held = np.where(held == -1, spread, held)
-	return held, crossed
+		near = texels[empty[:, None] + round_]
+		most, least = near.max(1), np.where(near == -1, size * size, near).min(1)
+		found = least < size * size
+		texels[empty[found]] = np.where((least == -2) | (least != most), -2, most)[found]
+		empty = empty[~found]
+	return wide[1:-1, 1:-1], crossed
 
 
 def atlas(sheet, size):

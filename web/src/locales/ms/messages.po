@@ -201,6 +201,11 @@ msgstr "{opponentName} menawarkan seri"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, other {# daripada {limit} bot}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, other {# roket}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Afterburner"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Pemanasan prob data udara"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Udara ke darat"
 msgid "Aircraft"
 msgstr "Pesawat"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Model pesawat <0>“F/A-18C Hornet”</0> oleh <1>CreadorDeMu</1> (Sketchfab), dilesenkan di bawah <2>CC BY 4.0</2>. Diubah suai: diorientasikan semula dan diskala semula, data tekstur yang tidak digunakan dibuang, muatan gantungan luar dipisahkan ke dalam fail berasingan, satu mesh selubung dicerminkan."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Pesawat yang dibenarkan"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Semua komen"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Sepanjang hari"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Kecerahan semua paparan"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Ralat berlaku"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Ralat yang tidak dijangka berlaku"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Pihak berlabuh"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Pengguna disahkan"
 msgid "Authenticator code"
 msgstr "Kod authenticator"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Lepaskan autopilot dan stereng roda hidung"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Matikan autopilot"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Autopilot: kekalkan altitud"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Autopilot: kekalkan atitud pesawat"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Autopilot: kekalkan altitud rendah"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Unit kuasa bantu"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Pintasan papan kekunci yang tersedia"
@@ -628,6 +662,10 @@ msgstr "Undur 5 saat"
 msgid "Back to home"
 msgstr "Kembali ke laman utama"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Kawalan penerbangan sandaran"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Pesawat musuh"
@@ -648,6 +686,10 @@ msgstr "Sepanduk dialih keluar"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Sepanduk dikemas kini"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Bateri"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Luncuran terbaik (enjin mati)"
 msgid "Best sustained turn speed"
 msgstr "Kelajuan pusingan berterusan terbaik"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Di luar jarak penglihatan"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Pertempuran di luar jarak penglihatan"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Pertempuran di luar jarak penglihatan, senjata tersedia serta-merta"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Butang {i} ditahan"
 msgid "Button mappings"
 msgstr "Pemetaan butang"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — senjata bebas dari mula"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Tekanan kabin"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Suhu kabin"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Kamera tidak tersedia"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Batal"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Batal komen"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Batalkan nombor atau set semula amaran utama"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Dibatalkan"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Kanopi"
 
@@ -964,8 +1019,7 @@ msgstr "Sembang dengan semua"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Cheat"
 
@@ -998,6 +1052,15 @@ msgstr "Pilih masa"
 msgid "Choose language"
 msgstr "Pilih bahasa"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Pilih halaman"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Pilih titik laluan mengikut nombor"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Kelas"
 msgid "Clear"
 msgstr "Kosongkan"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Cerah"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Kosongkan carian"
@@ -1038,6 +1096,10 @@ msgstr "Kosongkan carian"
 msgid "Close"
 msgstr "Tutup"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Pertempuran udara jarak dekat"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Tutup panel / batal"
 msgid "Close search"
 msgstr "Tutup carian"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Awan"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Fon paparan kokpit <0>“Hornet Display”</0> oleh <1>Mørkvitnir</1>, © 2022, dilesenkan di bawah <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Fon paparan kokpit <0>“Noto Sans CJK SC”</0> oleh <1>Adobe</1>, © 2014-2021, dilesenkan di bawah <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Kokpit dalam bahasa Inggeris"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Menyambung…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Sambungan gagal"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Lampu konsol sisi"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Cipta"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Cipta dan terbang"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Cipta perlawanan"
@@ -1349,8 +1423,7 @@ msgstr "{field} dicipta"
 msgid "Credits"
 msgstr "Kredit"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Kumulus"
@@ -1387,11 +1460,14 @@ msgstr "Konflik data"
 msgid "Date"
 msgstr "Tarikh"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Siang"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Lampu siang atau malam"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Padam permainan?"
 msgid "Delete item"
 msgstr "Padam item"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Padam digit terakhir"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Padam nombor"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Padam pilihan"
@@ -1488,6 +1572,10 @@ msgstr "Dipadamkan"
 msgid "Deleted {field}"
 msgstr "{field} dipadamkan"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Buka payung terjun brek"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Menurun"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Penerangan"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Tetapkan"
 
@@ -1613,6 +1702,12 @@ msgstr "Pelepas"
 msgid "Dispenser off"
 msgstr "Pelepas dimatikan"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Kecerahan paparan"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Pandangan paparan"
@@ -1628,10 +1723,6 @@ msgstr "Memaparkan bar sisi mudah alih."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Tidak sepadan dengan corak yang diperlukan"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Pertempuran udara jarak dekat, senjata dinyahaktifkan hingga merge"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Perincian kesan"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Lontar keluar"
 
@@ -1750,6 +1842,10 @@ msgstr "E-mel"
 msgid "Email code"
 msgstr "Kod e-mel"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Pemanjangan kecemasan prob bahan api"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Penurunan kecemasan roda pendaratan"
@@ -1761,6 +1857,10 @@ msgstr "Buangan kecemasan"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Pembuangan kecemasan (tahan)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Oksigen kecemasan"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Tamat sebelum bermula"
 msgid "Engaged"
 msgstr "Menyerang"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Pertempuran"
 
@@ -1803,6 +1903,10 @@ msgstr "Enjin"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Masukkan teks sepanduk (markdown disokong)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Masukkan nombor"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Selesaikan pemindahan akaun anda"
 msgid "Finished"
 msgstr "Selesai"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Lampu amaran kebakaran"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Tembakkan senjata"
 
@@ -2102,6 +2211,10 @@ msgstr "Log penerbangan"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Penerbangan"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Lampu limpah kokpit"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Daripada"
 msgid "From theme"
 msgstr "Daripada tema"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Kecerahan panel hadapan"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "BAHAN API"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Buang bahan api"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "BAHAN API RENDAH"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Prob bahan api"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Lampu prob bahan api"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Pam bahan api"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Tangki bahan api"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Injap pemindahan bahan api"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Lampu amaran bahan api"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Fungsi"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Badan pesawat"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Sut anti-G"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "GEAR"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Umum"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Lampu amaran penjana"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Pemanasan cermin"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "MERIAM"
 msgid "Gun only"
 msgstr "Meriam sahaja"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Meriam sahaja"
+msgid "Gun only dogfight"
+msgstr "Pertempuran udara jarak dekat dengan meriam sahaja"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Pertempuran udara jarak dekat dengan meriam sahaja, senjata dinyahaktifkan hingga merge"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Pecutan grafik perkakasan dimatikan — semak tetapan pelayar atau pemacu grafik."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Kunci abah-abah"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Penjejakan kepala gagal"
 msgid "Head tracking failed: {error}"
 msgstr "Penjejakan kepala gagal: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Kecerahan paparan aras mata (HUD)"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Tetapkan haluan ke kiri"
@@ -2336,6 +2498,12 @@ msgstr "Tetapkan haluan ke kiri"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Tetapkan haluan ke kanan"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Pemanasan"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Tinggi"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Ketangkasan tinggi"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "seretan tinggi"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Lampu tinggi atau rendah"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Stratus tinggi"
@@ -2410,6 +2586,14 @@ msgstr "Pandangan HUD"
 msgid "HUD view options"
 msgstr "Pilihan pandangan HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Sistem hidraulik"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Lampu amaran hidraulik"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Termasuk pengguna tanpa nama"
 msgid "Increase radar range"
 msgstr "Tambah julat radar"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Penderia inframerah"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Avatar inisial"
@@ -2472,9 +2660,18 @@ msgstr "Avatar inisial untuk {name}"
 msgid "Input hardware"
 msgstr "Perkakasan input"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Lampu panel instrumen"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Instrumen"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Pemintasan"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Bahan api dalaman"
 msgid "Invalid date"
 msgstr "Tarikh tidak sah"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Kebal"
@@ -2506,8 +2703,7 @@ msgstr "Kebal"
 msgid "INVULNERABLE"
 msgstr "KEBAL"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Kebal (pemain manusia sahaja)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Butiran item"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Pengacau isyarat"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Buang kanopi"
 
@@ -2621,9 +2819,18 @@ msgstr "ENJIN KIRI DIMATIKAN"
 msgid "L GEAR"
 msgstr "GEAR KIRI"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Lampu pendaratan dan teksi"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Roda pendaratan"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Atasi kunci roda pendaratan"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "keluar"
 msgid "Left"
 msgstr "Keluar"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Penjana kiri"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Ruang senjata kiri"
@@ -2689,6 +2900,10 @@ msgstr "Huruf, nombor, sempang dan garis bawah sahaja"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Huruf, nombor, ruang, sengkang dan garis miring sahaja"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "KIPAS ANGKAT"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Memuatkan..."
 msgid "Loadout"
 msgstr "Persenjataan"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Kunci rakan atau musuh"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Log"
@@ -2813,9 +3032,22 @@ msgstr "Berjaya log keluar"
 msgid "Logging out…"
 msgstr "Sedang log keluar…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Pertempuran udara jarak jauh"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Serangan darat jarak jauh"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Pandang"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Lihat sekeliling"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Rendah"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Stratus rendah"
@@ -2880,6 +3111,10 @@ msgstr "Urus kategori"
 msgid "Manual"
 msgstr "Manual"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Panduan manual"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Peta"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, radial {radial}, jarak {range}, {angels} ribu, bahan api {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Suis senjata utama"
 
@@ -2949,10 +3185,6 @@ msgstr "Ahli"
 msgid "Menu"
 msgstr "Menu"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Merge — pertempuran bermula ketika bersilang"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Metrik"
 msgid "Microphone permission denied"
 msgstr "Kebenaran mikrofon ditolak"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Stratus sederhana"
@@ -3004,9 +3235,14 @@ msgstr "Panjang minimum"
 msgid "Missile"
 msgstr "Misil"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Model peluru berpandu <0>“AIM-120C AMRAAM”</0> oleh <1>Pippa</1> (Sketchfab), dilesenkan di bawah <2>CC BY 4.0</2>. Diubah suai: diskala semula, diorientasi semula dan dipusatkan untuk penempatan."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Pertempuran udara jarak dekat dengan misil"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Pertempuran udara jarak dekat dengan misil, senjata dinyahaktifkan hingga merge"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Lebih banyak tindakan"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Lagi pilihan"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Gerakkan kursor radar"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Nama diperlukan"
 msgid "Name must be 1000 characters or less"
 msgstr "Nama mestilah 1000 aksara atau kurang"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Navigasi"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "HT"
@@ -3133,16 +3377,23 @@ msgstr "Permainan baharu"
 msgid "Next image"
 msgstr "Imej seterusnya"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Mod seterusnya"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Bulan hadapan"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Sasaran seterusnya"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Tahun hadapan"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Tiada pelayan dunia."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Nombor"
 msgctxt "item number"
 msgid "Number"
 msgstr "Nombor"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Kekunci nombor"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Pendaratan dibatalkan atas keputusan sendiri"
 msgid "Owner"
 msgstr "Pemilik"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Campuran oksigen"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Bekalan oksigen"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Fungsi halaman"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Jeda main semula"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Dijeda"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Kedudukan pedal"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Sila tunggu sebentar dan cuba lagi."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Kedudukan"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Lampu kedudukan"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Mod radar (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Radar senyap"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Pemancar radar"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Radio"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Kelantangan radio 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Kelantangan radio 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Rujukan"
 msgid "Refresh"
 msgstr "Muat semula"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Nombor pendaftaran"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Kembali ke formasi"
@@ -3831,7 +4124,16 @@ msgstr "Relatif (5m, 3j, 2h)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Relatif dalam 24 jam, jika tidak mutlak"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Lepaskan payung terjun brek"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Lepaskan langkah balas"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Lepaskan senjata"
 
@@ -4008,6 +4310,10 @@ msgstr "Tarik balik akses"
 msgid "Revoke RSS access?"
 msgstr "Tarik balik akses RSS?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Penjana kanan"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Ruang senjata kanan"
@@ -4063,6 +4369,10 @@ msgstr "Landasan {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "SKAT"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Penutup keselamatan"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Pilih kad sebelumnya"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Pilih senjata"
 
@@ -4213,6 +4525,10 @@ msgstr "Hantar e-mel"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Hantar mesej"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Kawalan penderia"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Sesi telah tamat. Sila log masuk semula."
 msgid "Set"
 msgstr "Tetapkan"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Tetapkan altitud autopilot"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Tetapkan asal dan destinasi"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Tetapkan frekuensi radio"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Bayang"
 msgid "Share"
 msgstr "Kongsi"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Serangan darat jarak dekat"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Ditembak jatuh"
@@ -4333,6 +4663,14 @@ msgstr "Tunjukkan bantuan ini"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Memaparkan {totalShown} daripada {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Matikan enjin kiri dan padamkan api"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Matikan enjin kanan dan padamkan api"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "B.LAJ"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Brek laju"
 
@@ -4445,9 +4784,13 @@ msgstr "Renti, bersih (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Renti, konfigurasi pendaratan (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Mula"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Hidupkan enjin kiri"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Hidupkan enjin kanan"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Pendakian paling curam (Vx, 100% tujahan)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Pendakian paling curam (Vx, afterburner)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Hentikan pengacauan isyarat"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Sistem"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Ujian sistem"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Sistem"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Pembuangan taktikal senjata"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Sementara"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Terma dan syarat"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Uji lampu"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Kelajuan pusingan berterusan paling ketat"
 msgid "Time"
 msgstr "Masa"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Waktu hari"
 
@@ -4755,6 +5114,25 @@ msgstr "Aras atas"
 msgid "Tracers"
 msgstr "Peluru penjejak"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Kod transponder"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Balasan kod transponder"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Pengenalan transponder"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Mod transponder"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Sedang dalam perjalanan"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Topi trim"
 
@@ -4863,27 +5242,21 @@ msgstr "Amerika Syarikat"
 msgid "Unknown"
 msgstr "Tidak diketahui"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Tanpa had"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Peluru tanpa had"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Peluru tanpa had (semua pemain)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Bahan api tanpa had"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Bahan api tanpa had (semua pemain)"
 
@@ -4974,6 +5347,10 @@ msgstr "Sangat perlahan"
 msgid "Victory"
 msgstr "Kemenangan"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Kecerahan video"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Imej kecil video"
@@ -5017,6 +5394,10 @@ msgstr "Kelantangan"
 msgid "Waiting for opponent"
 msgstr "Menunggu lawan"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Kecerahan lampu amaran"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Diarah membatalkan pendaratan: dek tidak kosong"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Kami menghantar kod pengesahan ke <0>{0}</0>. Masukkan kod di bawah untuk mengesahkan alamat e-mel anda."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Fius senjata"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Topi pilih senjata"
@@ -5053,15 +5438,10 @@ msgstr "Topi pilih senjata"
 msgid "Weapon view"
 msgstr "Pandangan senjata"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Senjata"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Cuaca"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

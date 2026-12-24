@@ -1,0 +1,23 @@
+// Copyright © 2026 Mochisoft OÜ
+// SPDX-License-Identifier: AGPL-3.0-only
+// This file is part of Mochi, licensed under the GNU AGPL v3 with the
+// Mochi Application Interface Exception - see license.txt and license-exception.md.
+
+// The Type 055 destroyer, second batch: Zhuhai (183), and Anqing (110) with
+// other markings (claude/plans/air-type055.md).
+
+// built is each model tools/type055 has built, by its file's name, to its url.
+// A build sits beside the game as <name>-new.glb until it ships, kept out of
+// git, so a clone without one lists none.
+const files = import.meta.glob<string>(['../assets/type055-new.glb', '../assets/type055-far-new.glb'], {
+  query: '?url',
+  import: 'default',
+  eager: true,
+})
+export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
+
+// marks is what another ship of her class wears instead, by its file's name, to
+// its url: the picture of the model's marks sheet, which carries the number on
+// her bows and flight deck (burke.ts wear). The model wears Zhuhai's own.
+const sheets = import.meta.glob<string>('../assets/type055-*-new.jpg', { query: '?url', import: 'default', eager: true })
+export const marks: Record<string, string> = Object.fromEntries(Object.entries(sheets).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))

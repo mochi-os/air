@@ -7,6 +7,8 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { PRESETS, amraams, bots, normalize, rounds } from './stores'
+import { CATALOGUE } from './aircraft'
+import { weapons_of } from '../lib/config'
 import { MENACE_STRIDE } from './menace'
 
 // engine.ts cannot be imported (WebGL at module scope): bandit_seed is cut out
@@ -58,44 +60,54 @@ describe('the single-player bandit is seeded per mission', () => {
 // server's bots_loadout of the class bandit_init names. The BVR bandit flew the
 // AMRAAMs and was drawn with six heaters on twin rails.
 describe('the single-player bandit carries the fit its brain flies', () => {
-  function fit(duel: string, missiles: boolean, fox2 = false) {
+  function fit(duel: string, fox2 = false, opponent = 'fa18c') {
     return new Function(
       'cfg',
-      'missiles_on',
+      'weapons_of',
       'stores_bots',
       'bandit_fox2',
       `${lift('bandit_class')}\n${lift('bandit_fit')}\nreturn bandit_fit()`
     )(
-      { duel, opponent: 'fa18c' },
-      () => missiles,
+      { task: 'joust', duel, opponent },
+      weapons_of,
       bots,
       fox2
     )
   }
 
   it('flies the Fox 3 preset beyond visual range, ten AMRAAMs and no tank (#234)', () => {
-    expect(fit('bvr', true)).toEqual(normalize(PRESETS.fox3))
-    expect(fit('bvr', false)).toEqual(normalize(PRESETS.fox3))
-    expect(amraams(fit('bvr', true))).toHaveLength(10)
+    expect(fit('bvr')).toEqual(normalize(PRESETS.fox3))
+    expect(amraams(fit('bvr'))).toHaveLength(10)
   })
 
-  it('flies the twin-rail heaters or the gun within visual range', () => {
-    expect(rounds(fit('wvr', true))).toHaveLength(6)
-    expect(amraams(fit('wvr', true))).toHaveLength(0)
-    expect(rounds(fit('wvr', false))).toHaveLength(0)
+  // The engagement arms the bandit, not the player's loadout (#358): it brought
+  // heaters to any dogfight the player had loaded a missile for, and none else.
+  it('flies the twin-rail heaters in a missile dogfight and the gun alone in a gun only one', () => {
+    expect(rounds(fit('merge'))).toHaveLength(6)
+    expect(amraams(fit('merge'))).toHaveLength(0)
+    expect(rounds(fit('guns'))).toHaveLength(0)
+    expect(amraams(fit('guns'))).toHaveLength(0)
+    expect(lift('bandit_class')).not.toContain('missiles_on')
+  })
+
+  it("flies each aircraft's own fit for the engagement", () => {
+    for (const { kind } of CATALOGUE)
+      for (const [duel, weapons] of [['guns', 'guns'], ['merge', 'fox2'], ['bvr', 'open']]) expect(fit(duel, false, kind), `${kind} ${duel}`).toEqual(bots(weapons, kind))
   })
 
   // burstcheck.py meets the bandit's heaters head-on at full closure, which only
   // the BVR start allows with the missiles free from spawn, and there the open
   // class's AMRAAM killed the pilot before any heater merge.
   it('flies the Fox 2 fit beyond visual range when a probe asks for it (&fit=fox2)', () => {
-    expect(rounds(fit('bvr', true, true))).toHaveLength(6)
-    expect(amraams(fit('bvr', true, true))).toHaveLength(0)
+    expect(rounds(fit('bvr', true))).toHaveLength(6)
+    expect(amraams(fit('bvr', true))).toHaveLength(0)
     expect(source).toMatch(/\n\tbandit_fox2=devq\.get\("fit"\)==="fox2";/) // read with the other developer options, afresh each mission
   })
 
   it('names the class the same way bandit_init does', () => {
     expect(source).toMatch(/weapons: bandit_class\(\), hold: weapons_hold/)
+    // whether the fight has missiles is what lets the brain launch its own, so it follows the class too
+    expect(source).toMatch(/night: cfg\.tod==="night", missiles: bandit_class\(\)!=="guns",\n/)
     expect(source).toMatch(
       /function bandit_fit\(\)\{ return stores_bots\(bandit_class\(\),cfg\.opponent\); \}/
     )

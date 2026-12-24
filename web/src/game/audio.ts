@@ -143,6 +143,9 @@ const RECORDINGS: Record<Message, string> = {
   BINGO: bingo,
 }
 const voices = new Map<Message, AudioBuffer>()
+// An aircraft's own recordings, by the names its cockpit calls them (station.ts).
+let brought: Readonly<Record<string, string>> = {}
+const sounds = new Map<string, AudioBuffer>()
 let ecs: { gain: GainNode } | null = null
 let ecsOn = false
 let gunFiring = false
@@ -606,6 +609,32 @@ async function listen(): Promise<void> {
       }
     })
   )
+  await fetch_sounds()
+}
+
+async function fetch_sounds(): Promise<void> {
+  const c = context as AudioContext
+  const set = brought
+  await Promise.all(
+    Object.entries(set).map(async ([name, url]) => {
+      try {
+        const buffer = await c.decodeAudioData(
+          (await carried(url)) ?? (await (await fetch(url)).arrayBuffer())
+        )
+        if (set === brought) sounds.set(name, buffer)
+      } catch {
+        // stays silent
+      }
+    })
+  )
+}
+
+// audio_sounds takes an aircraft's own recordings, each name's address, in place
+// of the last one's. They load at once, or with the sound when it is started.
+export function audio_sounds(set: Readonly<Record<string, string>> = {}): void {
+  brought = set
+  sounds.clear()
+  if (context) void fetch_sounds()
 }
 
 // The MASTER CAUTION tone, NATOPS 2.17.2.1: 0.8 s in all - a 0.25 s sound, a
@@ -1265,7 +1294,10 @@ export function audio_voiced(message: Message): boolean {
 export function audio_voice(message: Message): number {
   const log = (globalThis as any).dev_sounds
   if (log) log.push(`voice:${message}`)
-  const buffer = voices.get(message)
+  return speak(voices.get(message))
+}
+
+function speak(buffer: AudioBuffer | undefined): number {
   if (!buffer) return 0
   if (context && context.state === 'running') {
     const source = context.createBufferSource()
@@ -1276,6 +1308,26 @@ export function audio_voice(message: Message): number {
     source.start()
   }
   return buffer.duration
+}
+
+// audio_say plays one of the aircraft's own recordings, or a voice alert by its
+// message, on the alerts bus, as loud as the voice alerts.
+export function audio_say(name: string): void {
+  if (!sounds.has(name)) {
+    audio_voice(name as Message)
+    return
+  }
+  const log = (globalThis as any).dev_sounds
+  if (log) log.push(`voice:${name}`)
+  speak(sounds.get(name))
+}
+
+// audio_ring sounds a tone by its name: the aircraft's own recording of it, or
+// the game's caution or altitude warning.
+export function audio_ring(name: string): void {
+  if (sounds.has(name)) audio_say(name)
+  else if (name === 'caution') audio_caution()
+  else if (name === 'altitude') audio_law()
 }
 
 // audio_departure drives the departure/AoA warning each frame (NATOPS

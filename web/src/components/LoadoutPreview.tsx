@@ -19,64 +19,115 @@ import aim9m_points from '../assets/aim9m.json'
 import aim9m_model_url from '../assets/aim9m.glb?url'
 import { STANDARD } from '../game/airframes'
 import { available } from '../game/ground'
-import { built, outfit, type Fittings, type Kind, type Seat } from '../game/hang'
+import { built, outfit, rounds, type Carriage, type Fittings, type Hardpoint, type Kind } from '../game/hang'
+import { pose, rig, type Joint } from '../game/joints'
 import { model } from '../game/library'
-import { normalize, ORDNANCE } from '../game/stores'
+import { rows as lightnings } from '../game/lightning'
+import { row as raptor } from '../game/raptor'
+import { copy } from '../game/skins'
+import { normalize, ORDNANCE, setup } from '../game/stores'
+import { row as felon } from '../game/su57'
 import type { StationSlot } from '../lib/config'
 
-// Our own jet, missiles and, where air-to-ground is open, the bombs built
-// (hang.ts built), with their points files: the store parts the jet carries
-// and where each round hangs.
-const JET = fa18c_points as unknown as { points: { stores: string[]; hardpoints: Record<string, { rounds: Record<string, Seat> }> } }
+// Each round's own mount (its points file's), where its model is built.
 const MOUNTS: Fittings['mounts'] = {
   aim9m: (aim9m_points as unknown as { points: { mount: number[] } }).points.mount,
   aim120c: (aim120c_points as unknown as { points: { mount: number[] } }).points.mount,
   ...Object.fromEntries(Object.entries(built).map(([kind, made]) => [kind, made.points.points.mount])),
 }
-const FITTINGS: Fittings = { ...JET.points, mounts: MOUNTS }
+const ROUNDS: Partial<Record<Kind, string>> = { aim9m: aim9m_model_url, aim120c: aim120c_model_url, ...Object.fromEntries(Object.entries(built).map(([kind, made]) => [kind, made.url])) }
 
-let airframe: THREE.Group | null = null
-let missiles: Partial<Record<Kind, THREE.Group>> | null = null
-let loading: Promise<void> | null = null
-const bombing: Partial<Record<Kind, Promise<void>>> = {}
+// FULLEST is the F/A-18C's maximal carriage envelope. The camera is framed once
+// against it and then fixed, so the airframe never shifts or rescales as
+// stations change. The panel aspect makes this fit width-limited.
+const FULLEST = normalize({
+  1: { fixture: 'rail', stores: ['9m'] },
+  2: { fixture: 'twin', stores: ['120c', '120c'] },
+  3: { fixture: 'twin', stores: ['120c', '120c'] },
+  4: { fixture: 'rail', stores: ['120c'] },
+  5: { fixture: 'pylon', stores: ['tank'] },
+  6: { fixture: 'rail', stores: ['120c'] },
+  7: { fixture: 'twin', stores: ['120c', '120c'] },
+  8: { fixture: 'twin', stores: ['120c', '120c'] },
+  9: { fixture: 'rail', stores: ['9m'] },
+})
 
-function fetch_models(renderer: THREE.WebGLRenderer): Promise<void> {
-  loading ??= (async () => {
-    const [jet, nine, amraam] = await Promise.all([
-      model(fa18c_model_url, renderer),
-      model(aim9m_model_url, renderer),
-      model(aim120c_model_url, renderer),
-    ])
-    airframe = jet.scene.clone(true)
-    missiles = { aim9m: nine.scene.clone(true), aim120c: amraam.scene.clone(true) }
-  })().catch((error) => {
-    // A failed download must not be kept. preload.ts already drops its own
-    // entry so the next open refetches; holding the rejected promise here
-    // would defeat that for the rest of the session.
-    loading = null
-    throw error
-  })
-  return loading
+// Drawn is an aircraft that has a model here: its url, the store parts it
+// carries and where each round hangs (its points file's), the loadout the camera
+// is framed against, and its joints where its weapon bays stand open to show
+// what they hold.
+interface Drawn {
+  url: string
+  fittings: Fittings
+  fullest: Record<string, StationSlot>
+  joints?: Record<string, Joint>
 }
 
-// fetch_bombs fetches the built model of each bomb the loadout carries and
-// has none yet, where air-to-ground is open, as the flight fetches a store on
-// its first need: true when one was added. A failed one is asked again next
-// time.
-async function fetch_bombs(stores: Record<string, StationSlot>, renderer: THREE.WebGLRenderer): Promise<boolean> {
-  if (!available() || !missiles) return false
-  const carried = new Set(Object.values(normalize(stores)).flatMap((slot) => slot.stores))
-  const wanted = (Object.keys(built) as Kind[]).filter((kind) => carried.has(kind) && kind in ORDNANCE && !missiles![kind])
-  if (wanted.length === 0) return false
-  await Promise.all(
-    wanted.map((kind) =>
-      (bombing[kind] ??= model(built[kind]!.url, renderer).then(
-        (gltf) => void (missiles![kind] = gltf.scene.clone(true)),
-        () => void delete bombing[kind]
-      ))
-    )
-  )
-  return wanted.some((kind) => missiles![kind])
+// bayed is an aircraft that carries its missiles inside, from its entry in the
+// engine's table: null where its model is not built.
+function bayed(kind: string, row: { exterior: { url: string; points: unknown } } | null | undefined): [string, Drawn][] {
+  if (!row) return []
+  const { points, joints } = row.exterior.points as { points: { stores: string[]; hardpoints: Record<string, Hardpoint>; carriage: Carriage['parts'] }; joints: Record<string, Joint> }
+  const fittings = { stores: points.stores, hardpoints: points.hardpoints, mounts: MOUNTS, carriage: { aircraft: kind, parts: points.carriage } }
+  return [[kind, { url: row.exterior.url, fittings, joints, fullest: setup(kind).presets.fox3 }]]
+}
+
+const DRAWN: Record<string, Drawn> = {
+  [STANDARD]: { url: fa18c_model_url, fittings: { ...(fa18c_points as unknown as { points: Omit<Fittings, 'mounts'> }).points, mounts: MOUNTS }, fullest: FULLEST },
+  ...Object.fromEntries([...Object.entries(lightnings).flatMap(([kind, row]) => bayed(kind, row)), ...bayed('f22', raptor), ...bayed('su57', felon)]),
+}
+
+const airframes: Record<string, THREE.Group> = {}
+const missiles: Partial<Record<Kind, THREE.Group>> = {}
+const loading: Record<string, Promise<void>> = {}
+
+// fetched gives a url's model to `keep`, once: a failed download must not be
+// kept. preload.ts already drops its own entry so the next open refetches;
+// holding the rejected promise here would defeat that for the rest of the
+// session.
+function fetched(url: string, renderer: THREE.WebGLRenderer, keep: (scene: THREE.Group) => void): Promise<void> {
+  return (loading[url] ??= model(url, renderer).then(
+    (gltf) => keep(copy(gltf.scene) as THREE.Group),
+    (error) => {
+      delete loading[url]
+      throw error
+    }
+  ))
+}
+
+const fetch_round = (kind: Kind, renderer: THREE.WebGLRenderer) => fetched(ROUNDS[kind]!, renderer, (scene) => void (missiles[kind] = scene))
+
+// carried is the kinds of round a loadout hangs that have a model.
+function carried(stores: Record<string, StationSlot>, { fittings }: Drawn): Kind[] {
+  const loadout = normalize(stores, fittings.carriage?.aircraft)
+  const kinds = Object.entries(loadout).flatMap(([station, slot]) => rounds(Number(station), slot, fittings.carriage).map((round) => round.kind))
+  return [...new Set(kinds)].filter((kind) => ROUNDS[kind])
+}
+
+// fetch_models fetches the jet and the missiles of its fullest loadout.
+async function fetch_models(aircraft: string, renderer: THREE.WebGLRenderer): Promise<void> {
+  const drawn = DRAWN[aircraft]
+  await Promise.all([fetched(drawn.url, renderer, (scene) => void (airframes[aircraft] = dressed(scene, drawn))), ...carried(drawn.fullest, drawn).map((kind) => fetch_round(kind, renderer))])
+}
+
+// dressed is a jet as it stands here: its weapon bays open, and without the
+// radar reflectors it wears only where it need not hide.
+function dressed(scene: THREE.Group, drawn: Drawn): THREE.Group {
+  if (!drawn.joints) return scene
+  pose(rig(scene, drawn.joints), (drive) => (drive.startsWith('bay.') ? 1 : undefined))
+  const reflectors = scene.getObjectByName('reflectors')
+  if (reflectors) reflectors.visible = false
+  return scene
+}
+
+// fetch_rest fetches the model of each round the loadout carries and that has
+// none yet, a bomb's only where air-to-ground is open, as the flight fetches a
+// store on its first need: true when one was added. A failed one is asked again
+// next time.
+async function fetch_rest(stores: Record<string, StationSlot>, drawn: Drawn, renderer: THREE.WebGLRenderer): Promise<boolean> {
+  const wanted = carried(stores, drawn).filter((kind) => !missiles[kind] && (available() || !(kind in ORDNANCE)))
+  await Promise.allSettled(wanted.map((kind) => fetch_round(kind, renderer)))
+  return wanted.some((kind) => missiles[kind])
 }
 
 // extent projects the visible meshes' vertices through the camera and reports
@@ -122,25 +173,10 @@ function extent(
   }
 }
 
-// FULLEST is the maximal carriage envelope. The camera is framed once against
-// it and then fixed, so the airframe never shifts or rescales as stations
-// change. The panel aspect makes this fit width-limited.
-const FULLEST = normalize({
-  1: { fixture: 'rail', stores: ['9m'] },
-  2: { fixture: 'twin', stores: ['120c', '120c'] },
-  3: { fixture: 'twin', stores: ['120c', '120c'] },
-  4: { fixture: 'rail', stores: ['120c'] },
-  5: { fixture: 'pylon', stores: ['tank'] },
-  6: { fixture: 'rail', stores: ['120c'] },
-  7: { fixture: 'twin', stores: ['120c', '120c'] },
-  8: { fixture: 'twin', stores: ['120c', '120c'] },
-  9: { fixture: 'rail', stores: ['9m'] },
-})
-
-// framed keeps where frame put the camera for each panel shape, for the
-// session: it frames the same jet in the same fullest loadout every time, so
+// framed keeps where frame put the camera for each aircraft and panel shape, for
+// the session: it frames the same jet in the same fullest loadout every time, so
 // a later opening takes the camera from here without the passes.
-const framed = new Map<number, { position: THREE.Vector3; target: THREE.Vector3 }>()
+const framed = new Map<string, { position: THREE.Vector3; target: THREE.Vector3 }>()
 
 // frame zooms the head-on camera so the dressed jet fills the panel: a
 // bounding-box fit seeds the distance, then projected-geometry passes settle
@@ -150,9 +186,10 @@ const framed = new Map<number, { position: THREE.Vector3; target: THREE.Vector3 
 function frame(
   camera: THREE.PerspectiveCamera,
   wrap: THREE.Group,
-  aspect: number
+  aspect: number,
+  aircraft: string
 ): void {
-  const shape = Math.round(aspect * 100) // to the hundredth: the box's pixels round
+  const shape = `${aircraft} ${Math.round(aspect * 100)}` // to the hundredth: the box's pixels round
   const kept = framed.get(shape)
   if (kept) {
     camera.position.copy(kept.position)
@@ -191,15 +228,17 @@ function frame(
 // LoadoutPreview draws an aircraft that has a model here, and leaves the box
 // empty for one that has none yet.
 export function LoadoutPreview({ stores, aircraft = STANDARD }: { stores: Record<string, StationSlot>; aircraft?: string }) {
-  return DRAWN.has(aircraft) ? <Preview stores={stores} /> : <div className='aspect-[29/10] w-full' />
+  return DRAWN[aircraft] ? <Preview key={aircraft} stores={stores} aircraft={aircraft} /> : <div className='aspect-[29/10] w-full' />
 }
-const DRAWN = new Set([STANDARD])
 
 function Preview({
   stores,
+  aircraft,
 }: {
   stores: Record<string, StationSlot>
+  aircraft: string
 }) {
+  const drawn = DRAWN[aircraft]
   const mount = useRef<HTMLDivElement>(null)
   const state = useRef<{
     renderer: THREE.WebGLRenderer
@@ -210,7 +249,7 @@ function Preview({
   } | null>(null)
   const wanted = useRef(stores)
   wanted.current = stores
-  const shape = JSON.stringify(normalize(stores))
+  const shape = JSON.stringify(normalize(stores, aircraft))
   const [ready, setReady] = useState(false) // the first render is in, or the models failed and the box stays blank as before
 
   useEffect(() => {
@@ -239,7 +278,7 @@ function Preview({
     renderer.domElement.dataset.preview = 'loadout'
     host.appendChild(renderer.domElement)
     let settled = false
-    void fetch_models(renderer)
+    void fetch_models(aircraft, renderer)
       // A failed download still has to hand the context back: an unhandled
       // rejection would skip the body below, leave settled false, and the
       // cleanup would then keep the context live for the rest of the session.
@@ -251,17 +290,21 @@ function Preview({
         // to leave the context alone, so release it here instead. dispose() does
         // not touch the extension registry, so this still reaches it.
         if (gone) return void renderer.forceContextLoss()
-        // All three, not the airframe alone: a run that parsed the jet and
+        // Every one, not the airframe alone: a run that parsed the jet and
         // then failed on a missile would otherwise draw a bare jet and frame
         // the camera against it, which reads as an empty loadout rather than a
         // preview that could not be built.
-        if (!airframe || !missiles) return
+        const airframe = airframes[aircraft]
+        if (!airframe || carried(drawn.fullest, drawn).some((kind) => !missiles[kind])) return
         const scene = new THREE.Scene()
         scene.add(new THREE.HemisphereLight(0xdfe8f2, 0x54595e, 2.4))
         const sun = new THREE.DirectionalLight(0xffffff, 2.2)
         sun.position.set(3, 4, 2)
         scene.add(sun)
-        const jet = airframe.clone(true)
+        const jet = copy(airframe) as THREE.Group
+        jet.traverse((node) => {
+          if (node instanceof THREE.SkinnedMesh) node.computeBoundingBox() // as it stands here, without copy's room for what moves
+        })
         // Normalize head-on: centre the model, its nose along +x toward the
         // camera as it is built.
         const box = new THREE.Box3().setFromObject(jet)
@@ -274,14 +317,14 @@ function Preview({
         scene.add(wrap)
         const camera = new THREE.PerspectiveCamera(18, width / height, 0.1, 100)
         state.current = { renderer, scene, camera, jet, wrap }
-        outfit(jet, FULLEST, missiles, FITTINGS)
-        frame(camera, wrap, width / height)
-        outfit(jet, wanted.current, missiles, FITTINGS, available())
+        outfit(jet, drawn.fullest, missiles, drawn.fittings)
+        frame(camera, wrap, width / height, aircraft)
+        outfit(jet, wanted.current, missiles, drawn.fittings, available())
         renderer.render(scene, camera)
-        const drawn = state.current
-        void fetch_bombs(wanted.current, renderer).then((added) => {
-          if (!added || gone || state.current !== drawn) return
-          outfit(jet, wanted.current, missiles, FITTINGS, available())
+        const shown = state.current
+        void fetch_rest(wanted.current, drawn, renderer).then((added) => {
+          if (!added || gone || state.current !== shown) return
+          outfit(jet, wanted.current, missiles, drawn.fittings, available())
           renderer.render(scene, camera)
         })
       })
@@ -296,20 +339,20 @@ function Preview({
       renderer.dispose()
       renderer.domElement.remove()
     }
-  }, [])
+  }, [aircraft, drawn])
 
   useEffect(() => {
     const s = state.current
     if (!s) return
-    outfit(s.jet, wanted.current, missiles, FITTINGS, available())
-    s.renderer.render(s.scene, s.camera) // the camera stays where FULLEST framed it — the jet never moves
-    // a bomb newly carried hangs once its model lands, drawn then
-    void fetch_bombs(wanted.current, s.renderer).then((added) => {
+    outfit(s.jet, wanted.current, missiles, drawn.fittings, available())
+    s.renderer.render(s.scene, s.camera) // the camera stays where the fullest loadout framed it — the jet never moves
+    // a round newly carried hangs once its model lands, drawn then
+    void fetch_rest(wanted.current, drawn, s.renderer).then((added) => {
       if (!added || state.current !== s) return
-      outfit(s.jet, wanted.current, missiles, FITTINGS, available())
+      outfit(s.jet, wanted.current, missiles, drawn.fittings, available())
       s.renderer.render(s.scene, s.camera)
     })
-  }, [shape])
+  }, [shape, drawn])
 
   return (
     <div className='relative w-full'>

@@ -136,6 +136,7 @@ export const row =
         stages: document.stages,
         length: 20.1,
         exterior: { url: built['su57-new.glb'], points: document },
+        cockpit: () => import('./su57-station').then((module) => module.cockpit), // its own (station.ts), loaded with its model
         nose: CONTACTS.nose.attach[0],
         stance: 2.05, // where the core stands it with full internal fuel
         flames: true,

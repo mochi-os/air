@@ -41,9 +41,9 @@ import { journal_notes } from './journal'
 import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FLYING, SORTIE as CHECKPOINT_SORTIE } from './checkpoint'
 import { SEEKERS, seeker_sight, seeker_break, seeker_steer } from './seeker'
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
-import { laden as stores_laden, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, jettison as stores_jettison, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, masked as stores_masked, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
+import { laden as stores_laden, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, jettison as stores_jettison, shear as stores_shear, emptied as stores_emptied, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, masked as stores_masked, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
 import { burn, dress, holder, motor } from './weapons'
-import { split as model_split, repack as model_repack, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, casting as model_casting, cover as model_cover, covered as model_covered, hold as model_hold } from './model'
+import { split as model_split, repack as model_repack, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, casting as model_casting, cover as model_cover, covered as model_covered, hold as model_hold, surfaced as model_surfaced } from './model'
 import { rig as plume_rig, drive as plume_drive, shared as plume_shared, mach as plume_mach, PLUME } from './plume'
 import { GLAZING, shared as glazing_shared, material as glazing_material, seat as glazing_seat, interior as glazing_interior, spread as glazing_spread, due as glazing_due, stale as glazing_stale, capture as glazing_face, repaint as glazing_repaint, dispose as glazing_dispose, type Interior as GlazingInterior } from './glazing'
 import { shared as halo_shared, display as halo_display, lamp as halo_lamp, legend as halo_legend } from './halo'
@@ -57,7 +57,7 @@ import { diagnose } from '../lib/graphics'
 import { oleo, flatten, REACH, PACE } from './oleo'
 import { rig as joints_rig, pose as joints_pose, bays as joints_bays, stow as joints_stow, roll as wheel_roll, schedule as joints_schedule } from './joints'
 import { advance as gear_advance, settled as gear_settled, type Timeline as GearTimeline } from './gear'
-import { rounds as hang_rounds, parts as hang_parts, braced as hang_braced, place as hang_place, seat as hang_seat, built as hang_built, KINDS as round_kinds, flown as round_flown, pose as hang_pose } from './hang'
+import { rounds as hang_rounds, parts as hang_parts, braced as hang_braced, place as hang_place, seat as hang_seat, within as hang_within, grip as hang_grip, RACKS as hang_racks, built as hang_built, KINDS as round_kinds, flown as round_flown, pose as hang_pose } from './hang'
 // #57 parked: import { start as head_start, shape as head_shape, Euro as HeadEuro } from './head'
 import { Radar, Picture as RadarPicture, COLUMNS as MAP_COLUMNS, ROWS as MAP_ROWS, LEVELS as MAP_LEVELS, EXPANDS as MAP_EXPANDS, boresight, ranging as radar_range, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, FRAME as RADAR_FRAME } from './radar'
 import { Rwr, threats, arrived as rwr_arrived, band as rwr_band } from './rwr'
@@ -75,17 +75,17 @@ import { Wake, WAKE, POINTS as WAKE_POINTS, GROUPS as WAKE_GROUPS, HULL as WAKE_
 import { slopes as spectrum_slopes, CASCADES } from './spectrum'
 import { tables as atmosphere_tables, radiance as sky_radiance, haze as aerosol_haze, baking as atmosphere_baking, ATMOSPHERE, FOG as AIR_FOG, SKY as SKY_SIZE, TRANSMITTANCE, SCATTERING, SKY_VIEW_VERTEX, SKY_VIEW_FRAGMENT } from './atmosphere'
 import { shellStorage } from '@mochi/web'
-import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS, CHATTER as PAD_CHATTER, PHANTOM as PAD_PHANTOM } from '../lib/config'
+import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS, CHATTER as PAD_CHATTER, PHANTOM as PAD_PHANTOM, weapons_of } from '../lib/config'
 import { CREDIT, credit, demise, opponent, recent, report, told } from './fate'
 import { available } from './ground'
-import { STANDARD, choose, identify, recorded as aircraft_recorded, symbol as aircraft_symbol } from './aircraft'
-import { airframe, opens } from './airframes'
+import { STANDARD, choose, suited, identify, recorded as aircraft_recorded, symbol as aircraft_symbol } from './aircraft'
+import { airframe, CLASS, opens } from './airframes'
 import { read as lift_read, follow as lift_follow, spin as lift_spin, single as engine_single, rest as engine_rest, stowed as lift_stowed } from './lift'   // the F-35B's powered lift (claude/plans/air-f35.md), and the readings of a jet with one engine
 import * as delivery from './delivery'
 import * as jdam from './jdam'
 import * as aiming_lib from './aiming'
 import { geometry_canonical, geometry_hash } from './geometry'
-import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_pickle, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
+import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_ring, audio_say, audio_sounds, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_pickle, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 // Model binaries are content-hashed bundle assets (assets/ford-<hash>.glb):
@@ -128,7 +128,12 @@ import * as helmet from './helmet'
 import { density as air_density, humidity, vapour as vapour_show } from './vapour'
 import { rows as lightning_rows } from './lightning'   // the F-35s' entries there, those whose models are built (claude/plans/air-f35.md)
 import { row as su57_row } from './su57'   // the Su-57's entry there, where its model is built (claude/plans/air-su57.md)
+import { row as j15t_row } from './j15t'   // the J-15T's, in the same way (claude/plans/air-j15t.md)
+import { row as rafale_row } from './rafale'   // the Rafale EH's, in the same way (claude/plans/air-rafale.md)
+import { row as j35_row } from './j35'   // the J-35's entry in AIRCRAFT_MODELS, where its model is built (claude/plans/air-j35.md)
 import { row as raptor_row } from './raptor'   // the F-22A's entry in AIRCRAFT_MODELS, where its model is built (claude/plans/air-f22.md)
+import { spoken } from './station'
+import { blank as seat_blank, cautioned as seat_cautioned, feel as seat_feel, fitted as seat_fitted, lay as seat_lay, lifted as seat_lifted, lit as seat_lit, motion as seat_motion, moved as seat_moved, reach as seat_reach, show as seat_show, strip as seat_strip, touched as seat_touched, worn as seat_worn, write as seat_write } from './seat'
 import { decode as sky_decode, direction as sky_direction, light as sky_light, moon as sky_moon, planet as sky_planet, seen as sky_seen, sidereal as sky_sidereal, tint as sky_tint } from './sky'
 import { STAR_COUNT, STAR_DATA } from './stars'
 import { bank as proximity_bank, escape as proximity_escape, PROXIMITY, warns as proximity_warns } from './proximity'
@@ -257,7 +262,7 @@ function sanitize_cfg(){   // runs after every config merge (the server-backed s
 	delete cfg.invert;   // the retired Invert pitch switch — the per-axis "-" reverse flag replaced it (a flyer who used it re-reverses pitch with the axis row's swap button; keyboard users swap their key bindings)
 	delete cfg.vantage;   // the weapon view's retired camera choice: its camera has one place (#315)
 	if(cfg.clouds!=="none"&&!["cumulus","high_stratus","mid_stratus","low_stratus"].includes(cfg.clouds)) cfg.clouds="cumulus";   // a saved cloud type that no longer exists falls back to the default. EVERY new preset must be listed here: an omission silently rewrites the mission to cumulus, which would have turned every Case II approach into a clear-sky one
-	cfg.stores=stores_normalize(cfg.stores&&Object.keys(cfg.stores).length?cfg.stores:stores_migrate(cfg.missiles!==false),join?undefined:choose(cfg.aircraft));   // #17: legacy configs carry the retired missiles boolean — map it to its preset; any stores map is normalized so a stale shape cannot reach the loadout paths
+	cfg.stores=stores_normalize(cfg.stores&&Object.keys(cfg.stores).length?cfg.stores:stores_migrate(cfg.missiles!==false),join?undefined:suited(cfg.aircraft,weapons_of(cfg)));   // #17: legacy configs carry the retired missiles boolean — map it to its preset; any stores map is normalized so a stale shape cannot reach the loadout paths
 	delete cfg.missiles;
 	if(cfg.keys&&typeof cfg.keys==="object") cfg.keys=keys_settle(cfg.keys);   // a layout saved before a control retired or a default moved: every path a config reaches the engine by, a visitor's cache included
 	if(cfg.sticks&&typeof cfg.sticks==="object") cfg.sticks=sticks_succeed(cfg.sticks); }
@@ -297,9 +302,9 @@ cfg.view="hud";   // start in HUD (view 2); 1-5 select views, V swaps cockpit/HU
 let running=false, has_enemy=true;
 const MULTIPLAYER=!!join;            // in a live match the map/P must never freeze the world
 let net=null;                        // the match's connection, made once the engine is up: declared here, since what the jet carries at the start asks which aircraft the server spawned
-let weapons_rule=MULTIPLAYER?"guns":"open";      // the match's weapons CLASS (#32): single-player has no rule (the loadout decides); multiplayer starts at the strictest until the welcome's parameters arrive. The rule clamps the FLOWN loadout via loadout() — cfg.stores is never written back, so one guns-only match cannot disarm the persisted choice. The class, not the old missiles boolean, because that boolean is true for BOTH fox2 and open and so left a Fox 2 match flying AMRAAMs the server had stripped (#221)
+let weapons_rule=MULTIPLAYER?"guns":"open";      // the match's weapons CLASS (#32): single player's is its joust's engagement (weapons_class, #358); multiplayer starts at the strictest until the welcome's parameters arrive. The rule clamps the FLOWN loadout via loadout() — cfg.stores is never written back, so one guns-only match cannot disarm the persisted choice. The class, not the old missiles boolean, because that boolean is true for BOTH fox2 and open and so left a Fox 2 match flying AMRAAMs the server had stripped (#221)
 const requested=MULTIPLAYER&&join.stores&&Object.keys(join.stores).length?join.stores:null;   // the loadout a match's join asked for, a developer's &stores fit included (stores.ts developer): the server grants every spawn from it, so loadout() flies it, never the menu's own (#599)
-cfg.aircraft=choose(MULTIPLAYER?join.aircraft:cfg.aircraft); cfg.opponent=choose(cfg.opponent);   // the saved choice, or the standard aircraft on a page that is not offered it (aircraft.ts)
+cfg.aircraft=MULTIPLAYER?choose(join.aircraft):suited(cfg.aircraft,weapons_of(cfg)); cfg.opponent=MULTIPLAYER?choose(cfg.opponent):suited(cfg.opponent,weapons_of(cfg));   // the saved choice, or the standard aircraft on a page that is not offered it, or where it has no gun for a joust of guns alone (aircraft.ts)
 if(MULTIPLAYER){ cfg.task="joust"; cfg.cheats={}; }   // multiplayer: air start, no local AI; the match rules from the welcome set the missiles rule and the match cheats (the menu's own cheats never leak into a match)
 const cheat=(name)=>!!(cfg.cheats&&cfg.cheats[name]);   // mission cheats: invulnerable (humans only — the server enforces it in multiplayer), ammunition, fuel
 const DEV_MODE=(new URLSearchParams(location.search).get("developer")||"").replace(/"/g,"")==="1";   // tolerant of BOTH ?developer=1 and the ?developer="1" the router writes when it round-trips the flag through a navigation (search values are JSON-encoded)   // &developer=1: landing/trap test autopilot (Shift+1..0), deck align (0), stab cycle (Shift+E), cloud A/B (Shift+X), position copy (Shift+P), and ALL query hooks (?fly/clouds/tod/harm/view/start/sweep/shot/cat/glassdebug) — outside developer mode none of the scaffolding parses (#105)
@@ -1684,7 +1689,7 @@ function sharp_stand(){ const root=pit_new.root; if(!root) return 0;
 function sharp_pass(){
 	const began=performance.now(); let calls=0;
 	renderer.setRenderTarget(null); sharp_copy.uniforms.u_frame.value=frame_target.texture; renderer.render(sharp.copy,glare_view); calls+=renderer.info.render.calls;   // autoClear: the canvas's colour, depth and stencil cleared first
-	if(sharp_stand()){
+	if(ownship.group.visible&&sharp_stand()){
 		const g=ownship.group, x=g.userData.exterior?.object, shown=x?x.visible:false, list=sharp.materials;
 		renderer.autoClear=false; renderer.render(sharp.mask,cockpit_cam); calls+=renderer.info.render.calls;
 		if(x) x.visible=false;
@@ -1829,17 +1834,19 @@ function render_frame(){
 		renderer.autoClear=false; renderer.render(comp_scene,fs_cam); renderer.autoClear=true;   // blend the cloud layer over it
 		prevVP.copy(curVP); hist_valid=true; hist_write=hr;   // this frame's accumulation is next frame's history
 	} else { renderer.setRenderTarget(frame_target); renderer.render(scene,camera); }
+	const through=pit&&!!pit_station?.through?.();   // the helmet's own view out through the jet: none of it drawn, and the eye's adaptation held
 	mirror_frame();   // before the near pass, which draws the mirrors' faces
 	if(pit){   // the near pass: ownship only, depth cleared, drawn OVER the composited world+clouds — clouds can never bleed onto the panel, and the world shows through the glass
 		cockpit_cam.position.copy(camera.position); cockpit_cam.quaternion.copy(camera.quaternion);
 		const shaded=pit_new_light();   // the detailed cockpit's own sun, where it has one
 		if(eye.cut&&sharp.wanted) eye_cut();   // the view just entered: the eye already adapted to it
 		const began=performance.now();
+		const shown=ownship.group.visible; if(through) ownship.group.visible=false;
 		renderer.autoClear=false; renderer.clearDepth(); renderer.render(scene,cockpit_cam); renderer.autoClear=true;
 		if(pit_new.fitted){ const ms=performance.now()-began, was=pit_new.info; pit_new.info={ calls:renderer.info.render.calls, triangles:renderer.info.render.triangles, ms:was&&was.ms!==undefined?was.ms+0.02*(ms-was.ms):ms }; }   // the cockpit pass's cost, its shadow map's included (#302): its calls, and the time its render call takes to submit them, smoothed over about 50 frames
-		if(sharp.wanted) eye_meter();   // the cockpit metered for the eye's adaptation whenever it is in view, at every render scale: frame_target stands only while the frame is coarser than the screen
+		if(sharp.wanted&&!through) eye_meter();   // the cockpit metered for the eye's adaptation whenever it is in view, at every render scale: frame_target stands only while the frame is coarser than the screen
 		if(frame_target) sharp_pass();   // the frame up onto the canvas, the faces drawn again at its pixels, under the same light
-		pit_glazing_frame();   // the seat's glass readied for the next frame, and its cube's next face drawn
+		if(through) ownship.group.visible=shown; else pit_glazing_frame();   // the seat's glass readied for the next frame, and its cube's next face drawn
 		if(shaded){ sun.visible=true; pit_sun.visible=false; }
 	}
 	if(!glare_off) glare_render();
@@ -2051,7 +2058,7 @@ const AIRCRAFT_MODELS={
 		contacts:{ nose:{ attach:[4.47548,-1.81482,0], radius:0.296, travel:0.45, strut:4.5e5, tyre:9.0e5, limit:0.008 },
 			left:{ attach:[-0.9398,-1.91533,-1.58369], radius:0.375, travel:0.5, strut:9e5, tyre:1.17e6, limit:0.048 },
 			right:{ attach:[-0.9398,-1.91533,1.58369], radius:0.377, travel:0.5, strut:9e5, tyre:1.17e6, limit:0.048 } } },
-	...(raptor_row?{ f22:raptor_row }:{}), ...(su57_row?{ su57:su57_row }:{}), ...lightning_rows };   // left out where its model is not built: a jet so named is then drawn as the standard one (jet_kind)
+	...(raptor_row?{ f22:raptor_row }:{}), ...(su57_row?{ su57:su57_row }:{}), ...(j15t_row?{ j15t:j15t_row }:{}), ...(rafale_row?{ rafale:rafale_row }:{}), ...lightning_rows, ...(j35_row?{ j35:j35_row }:{}) };   // left out where its model is not built: a jet so named is then drawn as the standard one (jet_kind)
 // cockpit_fitted reports whether the pilot's aircraft has a cockpit to sit in.
 function cockpit_fitted(){ return !!AIRCRAFT_MODELS[jet_kind(own_aircraft())].cockpit; }
 // The clickable rig entries (#19): each names the action a click on its node fires
@@ -2102,7 +2109,7 @@ function release(drop){ if(!drop) return;
 // single player the threat is the bandit's, armed as the joust arms it.
 function dispenser_programme(){
 	if(MULTIPLAYER){ const rules=(net&&net.welcome&&net.welcome.parameters)||{}, joust=net?.welcome?.spawn?.mode==="joust"; return countermeasures.programme(weapons_rule,joust&&rules.start==="bvr"); }   // the start counts in a joust alone, as the server's beyond (#221)
-	return countermeasures.programme(cfg.duel==="bvr"?"open":(missiles_on()?"fox2":"guns"),cfg.task==="joust"&&cfg.duel==="bvr"); }
+	return countermeasures.programme(cfg.duel==="bvr"?"open":cfg.task==="joust"?weapons_of(cfg):(missiles_on()?"fox2":"guns"),cfg.task==="joust"&&cfg.duel==="bvr"); }
 // The ejection seat (2.15.3, #112): the SAFE/ARMED handle forward on the right armrest pins the
 // sears at SAFE, so the ejection handle cannot fire the seat. A jet spawns ARMED, as it is flown.
 // The harness lock and the manual override handle are not modelled.
@@ -2111,10 +2118,10 @@ let seat_armed=true;
 // second, up with the right button and down with the left, and the eye rides the bucket, the design eye
 // (layout.eye) at the travel's middle. The pilot raises it to see past the HUD's video box to the AOA indexer
 // (#336). The travel is the cockpit build's (seat_bucket's keys); a full stroke in 6 s is a guess, no source
-// giving the motor's speed. A flight starts with the bucket a third of the way up (SEAT_START), the eye 1 in
-// (25 mm) over the design eye: over the nose the glareshield then leaves 12° below the horizon in view, not 8°,
-// and the bow's lower edge stands 7° above it, not 11° (the user's choice, 2026-12-17).
-const SEAT_RATE=1/3, SEAT_RUN=1, SEAT_START=1/3;   // the bucket's travel a second, on its -1 to 1, a click's run, seconds, and where a flight starts it
+// giving the motor's speed. A flight starts with the bucket at its middle (SEAT_START), the eye on the design
+// eye: from 1 in (25 mm) up the glareshield hides FIRE, MASTER CAUTION and the lights over them, while straight
+// ahead the nose, not the glareshield, ends the view outside, 14° down (the user's choice, 2026-12-24).
+const SEAT_RATE=1/3, SEAT_RUN=1, SEAT_START=0;   // the bucket's travel a second, on its -1 to 1, a click's run, seconds, and where a flight starts it
 let seat_lift=SEAT_START, seat_aim=SEAT_START, seat_fit=0, seat_clock=0;   // where the bucket stands and where its motor is taking it, -1 lowest to 1 highest; where the HUD was last fitted from; the glance it last moved at
 // seat_rise: metres the bucket stands above the middle at the top of its travel
 function seat_rise(){ const k=(PIT_NEW_POINTS as any)?.joints?.seat_bucket?.keys; return k?k[k.length-1][1]:0; }
@@ -2270,7 +2277,7 @@ function exterior_pose(st,g,dt){ const x=g.userData.exterior; if(!x) return;
 		const stages=airframe(g.userData.hasModel).lift;
 		if(stages){ st.lifted??=lift_stowed(); if(!(st===ownship&&!playback)&&!(st===bandit&&bandit_words)) lift_follow(st.lifted,(st.hookTarget??0)>0.5,v,dt,stages); lift_spin(st.lifted,dt,stages); }
 		j.lifted=stages?st.lifted:null; j.stages=stages;
-		j.bays=st.bays; j.launchers=st.launchers; j.receptacle=st.receptacle; j.gun=own.door>0?(st.door||0)/own.door:0; x.turned=x.vector?x.vector(j):0; }
+		j.bays=st.bays; j.launchers=st.launchers; j.receptacle=st.receptacle; j.gun=own.door>0?(st.door||0)/own.door:0; j.held=st===ownship&&!playback&&launch_status()>0; x.turned=x.vector?x.vector(j):0; }
 	joints_pose(x.joints,exterior_value); joints_stow(x.bays||[],exterior_value);   // what lies behind shut doors is not drawn, whatever airframe_show showed
 	// Each loaded leg's wheel seated on the surface under it (#203): the strut's load from how deep the flight
 	// model's contact point presses below the surface, the tyre flattened by it, and the oleo lifting the wheel
@@ -2288,12 +2295,13 @@ function exterior_pose(st,g,dt){ const x=g.userData.exterior; if(!x) return;
 				else if(surface>-1e8){ plane=surface; low=0; } }
 			else l.depth=0;
 			l.lift=oleo(_exterior_wheel.y-l.radius,plane,l.lift,dt,l.reach,PACE,low); }
-		joints_pose(x.oleos??=legs.map(l=>l.oleo),exterior_value); } }
+		joints_pose(x.oleos??=legs.map(l=>l.oleo),exterior_value); }
+	if(pit_module&&st===ownship){ Object.assign(own_pose,_pose); Object.assign(own_jet,_jet); } }   // for the drives its own cockpit shows (station_drive)
 // _pose holds what exterior_value reads of the jet exterior_pose is posing: the one record, filled per jet, in
 // place of a closure and two helpers made for every jet every frame.
 const _pose={ st:null, x:null, s:null, legs:[], down:0, toe:0, hook:0, open:0, load:0 };
 // _jet holds what an aircraft's own drives read (raptor.ts Jet), filled for the jet being posed.
-const _jet={ surfaces:null, toe:0, pressure:0, bays:null, launchers:null, gun:0, receptacle:0, lifted:null, stages:null };
+const _jet={ surfaces:null, toe:0, pressure:0, bays:null, launchers:null, gun:0, receptacle:0, lifted:null, stages:null, held:false };
 function exterior_leg(leg){ for(const l of _pose.legs) if(l.leg===leg) return l; return null; }
 function exterior_wheel(leg){ const l=exterior_leg(leg); return wheel_roll((_pose.st.wheelDist??0)/(l?l.radius:0.3)); }
 function exterior_oleo(leg){ const l=exterior_leg(leg); return l?Math.max(0,l.lift)/l.rate:0; }
@@ -2302,13 +2310,18 @@ function exterior_oleo(leg){ const l=exterior_leg(leg); return l?Math.max(0,l.li
 // held to the 30° throw. The airframe is posed with it and the FCS page reads it, so the two cannot differ.
 function rudder_angle(rudder,toe,left){ return THREE.MathUtils.clamp(rudder+(left?-toe:toe),-30*D2R,30*D2R); }
 // exterior_value is each drive's setting, for joints_pose.
+// lowered is a flap's or an aileron's angle as the wings fold: on an aircraft whose points file says so (motion.fold), down by
+// then at least as far as it gives, clear of the parts beside them.
+function lowered(angle){ const line=_pose.x.motion?.fold, folded=_pose.st.fold??0; return line&&folded>0?Math.max(angle,line.lowered*Math.min(folded/line.by,1)):angle; }
 function exterior_value(drive,name){ const { st, s, x, down, toe, hook, open, load }=_pose, clamp=THREE.MathUtils.clamp; switch(drive){
 		case "stabilator.left": return s?s.stabL:0;
 		case "stabilator.right": return s?s.stabR:0;
-		case "aileron.left": return s&&s.aileronL!==undefined?s.aileronL:FLAPS.aileron*down;
-		case "aileron.right": return s&&s.aileronR!==undefined?s.aileronR:FLAPS.aileron*down;
-		case "trailing.left": return s&&s.trailingL!==undefined?s.trailingL:FLAPS.trailing*down;
-		case "trailing.right": return s&&s.trailingR!==undefined?s.trailingR:FLAPS.trailing*down;
+		case "canard.left": return s&&s.canardL||0;
+		case "canard.right": return s&&s.canardR||0;
+		case "aileron.left": return lowered(s&&s.aileronL!==undefined?s.aileronL:FLAPS.aileron*down);
+		case "aileron.right": return lowered(s&&s.aileronR!==undefined?s.aileronR:FLAPS.aileron*down);
+		case "trailing.left": return lowered(s&&s.trailingL!==undefined?s.trailingL:FLAPS.trailing*down);
+		case "trailing.right": return lowered(s&&s.trailingR!==undefined?s.trailingR:FLAPS.trailing*down);
 		case "slat": return s&&s.slat!==undefined?s.slat:SLAT_PA*down;
 		case "rudder": return rudder_angle(s?s.rudder:0,toe,name==="rudder_left");
 		case "speedbrake": return clamp(st.speedbrake??0,0,1);
@@ -2377,7 +2390,11 @@ const stage_cache=new WeakMap();
 function stage_limits(spec,names){ let limits=stage_cache.get(spec); if(!limits) stage_cache.set(spec,limits=[...names.map(name=>spec.stages?.[name]??0),DOT_LIMIT]); return limits; }
 const fleet_exterior={};   // aircraft kind -> our own model hung in the old one's frame (exterior_load), beside fleet's old model
 const fleet_far={};   // aircraft kind -> its distant stages (fa18c-far.glb: airframe, up, down, burner, far and each store part), or "loading"
-const rounds_far={};   // a round's kind (aim9m, aim120c) -> its distant stage (rounds-far.glb), in its own frame, held in a group so a clone placed or turned keeps the packed mesh's own transform
+const rounds_far={};   // a round's kind (aim9m, aim120c) -> its distant stage (rounds-far.glb, or a file of its own), in its own frame, held in a group so a clone placed or turned keeps the packed mesh's own transform
+function round_far(name,scene,paint){ const part=scene.getObjectByName(name); if(!part) return;
+	part.traverse(o=>{ if(o.isMesh){ o.material=paint; o.castShadow=cfg.shadows; o.userData.modelmesh=true; } });
+	const held=new THREE.Group(); held.name=name; held.add(part); rounds_far[name]=held; }
+function far_paint(){ return new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.7, metalness:0.1 }); }   // a stage's colours are baked into its vertices
 // carrier_depth draws the carrier into her own shadow map (ship_shade) pushed back from the sun in proportion to
 // how slanted each face is to it, three texels' worth of its slope and never more than 5e-4 of the map's depth,
 // about 18 cm, so a face slanted to the sun does not shadow itself in stripes. The depth material packs a depth of
@@ -2400,15 +2417,13 @@ function stage_for(size,current,limits){ let i=limits.findIndex(min=>size>=min);
 function far_parse(bytes){ return new Promise((resolve,reject)=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); loader.parse(bytes,"",resolve,reject); }); }
 async function init_far_model(kind){ const spec=AIRCRAFT_MODELS[kind]; if(!spec||!spec.far||fleet_far[kind]) return; fleet_far[kind]="loading";
 	try{ const [gltf,rounds]=await Promise.all([far_parse(await asset_bytes(spec.far)),far_parse(await asset_bytes(rounds_far_url))]);
-		const body=new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.7, metalness:0.1 }), glow=new THREE.MeshBasicMaterial({ vertexColors:true });   // the jet's colours are baked into the stages' vertices; the burner glows unlit, as the full model's nozzles do on another jet
+		const body=far_paint(), glow=new THREE.MeshBasicMaterial({ vertexColors:true });   // the burner glows unlit, as the full model's nozzles do on another jet
 		const albedo=new THREE.Color(0,0,0); let corners=0;
 		gltf.scene.traverse(o=>{ if(!o.isMesh) return; let p=o; while(p&&!["airframe","up","down","burner","far"].includes(p.name)) p=p.parent;
 			o.material=p&&p.name==="burner"?glow:body; o.castShadow=cfg.shadows; o.userData.modelmesh=true;
 			if(p&&p.name==="far"){ const c=o.geometry.attributes.color; for(let i=0;i<c.count;i++){ albedo.r+=c.getX(i); albedo.g+=c.getY(i); albedo.b+=c.getZ(i); corners++; } } });
 		gltf.scene.userData.albedo=corners?albedo.multiplyScalar(1/corners):new THREE.Color(0.27,0.27,0.27);   // the dot's colour: the far silhouette's mean
-		for(const name of ["aim9m","aim9x","aim120c"]){ const part=rounds.scene.getObjectByName(name); if(!part) continue;
-			part.traverse(o=>{ if(o.isMesh){ o.material=body; o.castShadow=cfg.shadows; o.userData.modelmesh=true; } });
-			const held=new THREE.Group(); held.name=name; held.add(part); rounds_far[name]=held; }
+		for(const name of ["aim9m","aim9x","aim120c"]) round_far(name,rounds.scene,body);
 		fleet_far[kind]=gltf.scene;
 		for(const st of jets_other()) if(st.group&&st.group.userData.hasModel===kind){ stages_attach(st.group,kind); stages_loadout(st); } }
 	catch(e){ fleet_far[kind]=null; console.warn("aircraft model: no distant stages for "+kind+" ("+((e&&e.message)||e)+")"); } }   // without them the jet is drawn in full at every range
@@ -2451,7 +2466,8 @@ const _stage_sky=new THREE.Color(), _stage_ambient=new THREE.Color();
 function stage_pass(list,n,pos,col){
 	for(const st of list){ const g=st.group; if(!g||!g.userData.stages) continue;
 		const spec=AIRCRAFT_MODELS[g.userData.hasModel]||AIRCRAFT_MODELS.fa18c, d=_stage_eye.distanceTo(g.position);
-		const was=g.userData.stage, i=stage_for(screen_size(spec.length,d),Math.max(was,0),stage_limits(spec,["medium","far"]));
+		const was=g.userData.stage; let i=stage_for(screen_size(spec.length,d),Math.max(was,0),stage_limits(spec,["medium","far"]));
+		if(i<3&&(st.shorn?.left||st.shorn?.right)) i=0;   // the distant models have both wings
 		stage_show(g,i,st.gear??1);
 		if(i===0&&was>0&&presenting) apply_anim(st,0);   // posed afresh as it comes back into full view
 		if(i!==3||!g.visible||d>=DOT_RANGE||n>=DOT_MAX) continue;
@@ -2595,7 +2611,7 @@ function face_sharpen(f,dpr){ const e=face_extent(f.mesh,dpr), [w,h]=f.pixels;
 function sharp_faces(u){ return [["radalt",u.radalt,f=>{ f.last=0; }],["rwr",u.rwr,f=>{ f.last=0; }],
 	["brake",u.brake,f=>{ f.psi=null; }],["cabin",u.cabin,f=>{ f.feet=null; }],["clock",u.clock,f=>{ f.shown=""; clock_draw(f); }],["hydraulic",u.hydraulic,f=>{ f.one=null; }],["battery",u.battery,f=>{ f.e=null; }],
 	...["asi","alt","vsi","adi"].map(k=>[k,u.standby&&u.standby[k],()=>{ u.standby.last=0; }]),
-	...pit_new.windows.map(w=>["window."+w.name,w,()=>{ if(w.kind==="ifei") ifei_dirty=true; else ufc_dirty=true; }])].filter(([,f])=>f); }
+	...pit_new.windows.map(w=>["window."+w.name,w,()=>{ if(w.kind==="ifei") ifei_dirty=true; else ufc_dirty=true; }]),...pit_laid.map(f=>[f.mesh.name,f,()=>{ f.due=-Infinity; }])].filter(([,f])=>f); }
 function faces_sharpen(dpr){ for(const [,f,redraw] of sharp_faces(ownship.group.userData)) if(face_sharpen(f,dpr)) redraw(f); }
 // faces_shown: what the master arm panel, the station select buttons and the RWR control indicator show now
 // (faces.ts Shown), for the cockpit's lights (lamps_update)
@@ -5078,14 +5094,14 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 	x.fillText((ownship.rounds??0)>0?String(ownship.rounds):"XXX",256,88);   // the gun's rounds at the top of the wingform
 	for(let station=1;station<=9;station++){
 		const slot=lo[String(station)]||{fixture:"",stores:[]}, [sx,sy]=spots[station];
-		const held=stores_carried(station,slot), kind=kinds.find(k=>held.some(e=>e.store===k));
+		const held=stores_carried(station,slot), kind=kinds.find(k=>held.some(e=>e.store===k))||held.map(e=>e.store).find(k=>stores_ordnance[k]?.rockets);   // a rocket pod shows here, though it is no weapon to select (delivery.weapons)
 		x.font="15px monospace"; x.fillStyle="#39e07a";
 		if(!kind||(ownship.failures||[]).includes(station)){ const label=sms_label(station,slot,live,alive); if(label==="—") x.fillStyle="rgba(57,224,122,0.4)"; x.fillText(label,sx,sy+34); continue; }
 		const mnemonic=stores_ordnance[kind].mnemonic, chosen=kind===state.selected;
 		x.fillText(mnemonic,sx,sy+34);
 		if(chosen){ const w=x.measureText(mnemonic).width+8; x.strokeStyle="#39e07a"; x.lineWidth=2; x.strokeRect(sx-w/2,sy+20,w,19); }
 		x.font="13px monospace";
-		x.fillText(String(held.filter(e=>e.store===kind).length),sx,sy+52);
+		x.fillText(String(held.filter(e=>e.store===kind).length*(stores_ordnance[kind].rockets??1)),sx,sy+52);   // a pod's count is its rockets, as the guide's LAU-68 shows
 		x.fillText(jdam.guided(kind)?(chosen&&station===priority&&ready?"RDY":"STBY"):chosen&&station===priority?"SEL":chosen&&ready?"RDY":"STBY",sx,sy+68); }   // a GPS weapon's stations in standby, the priority one RDY once it can go (the DCS guide)
 	x.font="26px monospace"; x.fillStyle="#39e07a"; x.fillText(arm_status(),256,446);   // the master arm status, under the wingform, in the page's own green whatever the last station left (a spent tip's dimmed dash)
 	x.restore(); }
@@ -5201,10 +5217,10 @@ function guided_press(pb,lo){ const kit=sms_guided, state=sms_delivery, priority
 // the priority station's target and AUTO's solution on it, which the range status reads (guided_cue). label: the weapon
 // and its mode as the HUD names them; single: one weapon in the release, when the HUD's heading cue shows.
 function guided_solve(program,kind){ const lo=ownship.loadout||loadout(), station=delivery.priority(sms_delivery,lo), target=station?guided_target(station):null;
-	const solution={ mode:"gps", program, kind, fall:null, level:null, target, auto:null, station, label:stores_ordnance[kind].mnemonic+" "+(jdam.mode(sms_guided,station)==="too"?"TOO":"PP"), single:guided_salvo(lo).length<2 };
+	const next=delivery.next(sms_delivery,lo), solution={ mode:"gps", program, kind, fall:null, level:null, target, auto:null, station, label:stores_ordnance[kind].mnemonic+" "+(jdam.mode(sms_guided,station)==="too"?"TOO":"PP"), single:guided_salvo(lo).length<2 };
 	if(!target) return solution;
 	solution.level={ altitude:target.elevation, source:"" };
-	solution.fall=flight_bomb_predict(kind,station,program.mechanical,program.electronic,program.drag,target.elevation);
+	solution.fall=flight_bomb_predict(next.name,program.mechanical,program.electronic,program.drag,target.elevation);
 	if(solution.fall) solution.auto=aiming_lib.solve(program,ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 },solution.fall.impact,target.point);
 	return solution; }
 // guided_steer: the GPS weapon's heading cue (the guide's MAN HUD): the bearing to the priority station's target on the
@@ -5372,13 +5388,15 @@ function ddi_fcs(x,display){ const o=last_out||[], gz=ownship.gauges||{};
 		x.font="18px monospace"; x.textAlign="left"; x.fillText("L "+a,90,456); x.fillText("R "+a,360,456);
 		const text="AOA "+a, w=x.measureText(text).width; x.textAlign="center"; x.fillText(text,236,456); x.strokeRect(236-w/2-6,456-12,w+12,24); } }
 let bandit_fox2=false;   // &fit=fox2 (developer mode): the BVR start's bandit carries the Fox 2 fit, so a probe meets its heaters head-on with the missiles free from spawn (burstcheck.py), where the open class's AMRAAM would kill first
-function bandit_class(){ return cfg.duel==="bvr"&&!bandit_fox2?"open":missiles_on()?"fox2":"guns"; }   // the weapons class the bandit arms to (bandit_init) and is drawn with (bandit_fit): the BVR joust's open class, else the class the player's loadout makes the fight
+function bandit_class(){ return cfg.task!=="joust"?"guns":bandit_fox2&&cfg.duel==="bvr"?"fox2":weapons_of(cfg); }   // the weapons class the bandit arms to (bandit_init) and is drawn with (bandit_fit): the joust's engagement's, whatever the player loads (#358). Free flight has no bandit, and its bare fit fetches no missiles
+let fitted=false;   // &stores (developer mode): a developer's fit is flown whole, over the joust's class, so a probe can bring AMRAAMs to a merge
+function weapons_class(){ return MULTIPLAYER?weapons_rule:fitted?"open":weapons_of(cfg); }   // the class the player's loadout is held to: the match's rule, or the joust's engagement's
 function bandit_fit(){ return stores_bots(bandit_class(),cfg.opponent); }   // the fit the brain carries, its aircraft's for the class bandit_init names, from the server's own table (airframes.json): the calibrated doctrine flies it however the player's presets are shaped, and fires from it in SMS order. The BVR bandit was drawn with the six heaters while it flew AMRAAMs
 let loadout_rev=0;   // bumped whenever a jet's loadout is (re)assigned — keys the per-frame mask memo
 const stores_books=new Map();   // each aircraft's resolved fitment catalog, read from the core once it boots
 function stores_catalog(st=ownship){ const kind=jet_named(st); if(!stores_books.has(kind)){ const raw=flight_catalog(kind); if(!raw) return null; stores_books.set(kind,stores_resolve(raw,kind)); } return stores_books.get(kind); }
-function loadout(){ const kind=own_aircraft(); return stores_granted(stores_normalize(requested||cfg.stores,kind), weapons_rule, ground_rule, kind); }   // the FLOWN loadout: the match rule clamps the spawn, never the persisted choice — the same clamp the server applies at Join (stores_grant)
-function missiles_on(){ return missiles_loaded(loadout()); }   // the derived flag that replaced cfg.missiles: joust rule (bandit arms when the player does), SHOOT cue, dev probe. Read off the FLOWN loadout, so a class that strips every round reads cold without a second rule
+function loadout(){ const kind=own_aircraft(); return stores_granted(stores_normalize(requested||cfg.stores,kind), weapons_class(), ground_rule, kind); }   // the FLOWN loadout: the match rule clamps the spawn, never the persisted choice — the same clamp the server applies at Join (stores_grant)
+function missiles_on(){ return missiles_loaded(loadout()); }   // the derived flag that replaced cfg.missiles: the master at spawn, the SHOOT cue, dev probe. Read off the FLOWN loadout, so a class that strips every round reads cold without a second rule
 function bandit_remaining(){ return stores_rounds(bandit_fit(),cfg.opponent).length; }   // the heaters the SP bandit spawns with; launch_bandit_heater counts them down from here, and server bots decrement their own masks
 function assign_loadout(st,lo){ st.loadout=lo; loadout_rev++; rearm_order(st); if(stores_amraams(lo,st.aircraft).length) st.amraam=stores_amraams(lo,st.aircraft).length; apply_stores(st); }   // #27: a fresh loadout's AMRAAM count seeds full; apply_stores fetches the missiles it hangs
 // stores_shed hangs a jet's loadout when stores leave it in mid-life (#593): a jettison, a bomb released, a later
@@ -5420,22 +5438,26 @@ function store_position(st,name){ const piece=st.group&&st.racks&&st.racks.nodes
 // parts are kept by the catalog's names too (st.racks.parts: a fixture's hardware, a tank) for the jettison's falling
 // copies. A jet whose loadout is not known yet carries what a join that asks for nothing is granted, the F/A-18C's wingtip pair. A wing pylon's BRU-32 shows under a bomb, and
 // bare where air-to-ground is open to this page or the match, its sway braces closed onto its store (x.braces, by station).
+// A BRU-33 hangs there as a bomb does, and its stores on it: they go with it when it is jettisoned.
 function apply_stores(st){ const x=st.group&&st.group.userData.exterior; if(!x) return;
 	for(const node of Object.values((st.racks&&st.racks.nodes)||{})) if(node.parent) node.parent.remove(node);
-	const lo=st.loadout||stores_standard(st.aircraft), carriage=x.points.carriage&&{ aircraft:st.aircraft, parts:x.points.carriage }, shown=new Set(), nodes={}, parts={}, rounds=[], braces={};
+	const lo=st.loadout||stores_standard(st.aircraft), carriage=x.points.carriage&&{ aircraft:st.aircraft, parts:x.points.carriage }, shown=new Set(), nodes={}, parts={}, rounds=[], braces={}, placed={};
 	for(const station of Object.keys(lo).map(Number)){ const slot=lo[String(station)]; if(!slot) continue;
 		const hung=hang_parts(station,slot,SURFACE||ground_rule,carriage); for(const p of hung) shown.add(p);
 		braces[station]=carriage?0:hang_braced(station,slot);
 		for(const name of stores_entries(station,slot,st.aircraft)){
-			const own=carriage?(carriage.parts[name]||{}).parts||[]:name.startsWith("tank")?hung.filter(p=>p.startsWith("tank")):stores_hardware(name,st.aircraft)?hung.filter(p=>!p.startsWith("tank")):[];
+			const own=carriage?(carriage.parts[name]||{}).parts||[]:name.startsWith("tank")?hung.filter(p=>p.startsWith("tank")):stores_hardware(name,st.aircraft)&&!hang_racks.has(name.slice(0,-1))?hung.filter(p=>!p.startsWith("tank")):[];   // a BRU-33 is a round's model of its own, not a part of the jet
 			if(own.length) parts[name]=own.map(p=>x.object.getObjectByName(p)).filter(Boolean); }
 		const hardpoint=(x.points.hardpoints||{})[String(station)];
 		for(const r of hang_rounds(station,slot,carriage)){ const proto=missile_protos[r.kind], seat=hang_seat(hardpoint,r), part=x.object.getObjectByName(r.part);
 			if(!proto){ void init_missile_model(r.kind); continue; }   // hung when it lands
 			if(!seat||!part||!part.parent) continue;
-			const host=carriage?part:part.parent;   // on another aircraft's launcher itself, which runs out with its round
-			const piece=proto.clone(true), at=hang_place(seat,MISSILE_POINTS[r.kind].points.mount), origin=exterior_origin(x,host);
-			piece.position.copy(at.position).sub(origin); piece.quaternion.copy(at.quaternion); piece.name=`round_${r.name}`;
+			const rack=r.rack&&nodes[r.rack.name], host=rack||(carriage?part:part.parent);   // on another aircraft's launcher itself, which runs out with its round
+			const piece=proto.clone(true), at=hang_place(seat,MISSILE_POINTS[r.kind].points.mount);
+			if(rack){ const local=hang_within(at,placed[r.rack.name]); piece.position.copy(local.position); piece.quaternion.copy(local.quaternion); }
+			else { piece.position.copy(at.position).sub(exterior_origin(x,host)); piece.quaternion.copy(at.quaternion); }
+			piece.name=`round_${r.name}`; placed[r.name]=at;
+			if(hang_racks.has(r.kind)) hang_grip(piece,station,slot);
 			rounds.push({ name:r.name, kind:r.kind, position:at.position.clone(), quaternion:at.quaternion.clone() });   // where the distant stages lay it, in the model's own frame
 			piece.traverse(o=>{ if(o.isMesh){ o.castShadow=cfg.shadows; o.userData.modelmesh=true; } });
 			host.add(piece); nodes[r.name]=piece; } }
@@ -5494,9 +5516,11 @@ function external_fill(b){ const c=external_capacity(); b[STATE.wing]=c.wing; b[
 // per-frame flight_stores sync; departing pieces become debris; multiplayer
 // learns through the jettison wire event.
 const falling=[];   // free-falling jettisoned pieces: {piece, vel, spin, age}
-function separate_debris(st, names){
+function separate_debris(st, names, more=[]){   // more: parts of the airframe itself (a wing, panel_fall)
 	const nodes=(st.racks&&st.racks.nodes)||{}, parts=(st.racks&&st.racks.parts)||{};
-	for(const node of names.flatMap(name=>nodes[name]?[nodes[name]]:parts[name]||[])){ if(!node.visible||!node.parent) continue;   // a round, or the parts its catalog name drops (a fixture's hardware, a tank): each falls as a copy of itself (claude/plans/air-fa18c.md #9)
+	const went=node=>{ for(let o=node;o;o=o.parent) if(o.userData.shorn) return true; return false; };   // with the wing it hung on (panel_show), which fell with it aboard
+	const leaving=[...names.flatMap(name=>nodes[name]?[nodes[name]]:parts[name]||[]),...more];   // what hangs on a rack that goes too falls in the rack's copy
+	for(const node of leaving){ if(!node.visible||!node.parent||leaving.includes(node.parent)||went(node)) continue;   // a round, or the parts its catalog name drops (a fixture's hardware, a tank): each falls as a copy of itself (claude/plans/air-fa18c.md #9)
 		const piece=node.clone(true);
 		node.parent.updateWorldMatrix(true,false);
 		piece.applyMatrix4(node.parent.matrixWorld);   // keep the world pose after reparenting to the scene
@@ -5520,49 +5544,52 @@ function falling_update(dt){
 // server's word. bomb_ends keeps those done since the recorder's last sample; bomb_owed is a match's release the next
 // sample carries; bomb_numbers counts single player's.
 const bombs=new Map(), bomb_ends=[], BOMB_LANDED=10;   // a landed copy waits this long, s, for the server's burst
-const bomb_asked=new Map(), BOMB_ASKED=2;   // a match's stations asked to release and not yet answered, each with the clock it was asked at (#592); an ask unanswered this long, s, is taken as lost
+const bomb_asked=new Map(), BOMB_ASKED=2;   // a match's bombs asked to go and not yet answered, by their entries, each with its station and the clock it was asked at (#592); an ask unanswered this long, s, is taken as lost
 let bomb_numbers=0, bomb_owed=null;
-// bomb_release lets the bombs on the stations given go (#36), with the fuzing of the selected weapon's program in use: in
+// bomb_release lets a bomb go from each of the stations given (#36), the first its rack holds, with the fuzing of the selected weapon's program in use: in
 // a mission open to air-to-ground, in A/G master mode with the ARM conditions met and the weapon delivery computer
 // working, the jet flying and a joust past its merge, from each station holding the selected weapon, under a program
 // that can release. Single player releases each in the core, and they come off the loadout here at once. A match asks
 // the server on the next sample, which releases them at its tick by the same rules: as for every other weapon, the
 // server's word is the release, so a bomb comes off the loadout when its bomb event says it went (bomb_away), and a
-// release the server never took leaves it aboard. A station asked is not asked again while its answer is awaited
-// (bomb_asking). Returns the stations released, or asked. The weapon release button calls it with the stations its
+// release the server never took leaves it aboard. A bomb asked for is not asked for again while its answer is awaited
+// (bomb_asking): its station gives the next, or none. Returns the stations released, or asked, one named again for each. The weapon release button calls it with the stations its
 // program's QTY, MULT and INT choose (release_hold), and a developer's probe with any (dev_release).
 function bomb_release(stations){
 	const simulated=armament.simulated(arms,arm_sense());   // SIM (#22, #21): the HUD goes through the release, and nothing leaves the jet
 	const lo=ownship.loadout||loadout();
 	if(!running||!flight_active||!ground_rule||crash_t>0||ownship.grounded||!release_ready(lo)) return [];   // the act's own conditions, then the page's RDY (release_ready)
 	const program=delivery.current(sms_delivery), kind=sms_delivery.selected; if(!stores_ordnance[kind]) return [];
-	const next=stores_normalize(lo,ownship.aircraft), gone=[];
-	if(simulated){ const held=[...new Set(stations)].filter(station=>{ const slot=next[String(station)]; return slot&&slot.stores[0]===kind; });   // each station once, as the release below finds a station named again empty
-		if(held.length) aim_released(); return held; }
-	for(const station of stations){ const key=String(station), slot=next[key];
-		if(!slot||slot.stores[0]!==kind||bomb_asking(station)) continue;   // a station named again holds none by then
-		if(!MULTIPLAYER){ const number=++bomb_numbers;
-			if(!flight_bomb_drop(kind,station,number,program.mechanical,program.electronic,program.drag)) continue;
-			bomb_add(number,kind,ownship,bomb_piece(ownship,kind+key),ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 }); }
-		slot.stores=slot.stores.map(()=>"");
-		gone.push(station); }
-	if(!gone.length) return [];
+	if(bomb_owed&&bomb_owed.store!==kind) return [];   // another weapon's release waits for its sample, which names one weapon
+	const gone=[]; let next=bomb_aboard();
+	for(const station of stations){ const slot=next[String(station)], bomb=slot&&stores_carried(station,slot,ownship.aircraft).find(e=>e.store===kind); if(!bomb) continue;
+		if(!simulated&&!MULTIPLAYER){ const number=++bomb_numbers;
+			if(!flight_bomb_drop(bomb.name,number,program.mechanical,program.electronic,program.drag)) continue;
+			bomb_add(number,kind,ownship,bomb_piece(ownship,bomb.name),ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 }); }
+		next=stores_emptied(next,station,bomb.name,ownship.aircraft);
+		gone.push({ station, name:bomb.name }); }
+	const left=gone.map(b=>b.station);
+	if(!left.length) return [];
 	aim_released();
-	if(MULTIPLAYER){ bomb_owed={ stations:[...new Set([...(bomb_owed?bomb_owed.stations:[]),...gone])], mechanical:program.mechanical, electronic:program.electronic, drag:program.drag };   // two releases before a sample goes ride it together
-		for(const station of gone) bomb_asked.set(station,sim_time);
-		return gone; }
+	if(simulated) return left;
+	for(const station of left) delivery.released(sms_delivery,station);
+	if(MULTIPLAYER){ bomb_owed={ store:kind, stations:[...(bomb_owed?bomb_owed.stations:[]),...left], mechanical:program.mechanical, electronic:program.electronic, drag:program.drag };   // two releases before a sample goes ride it together
+		for(const { station, name } of gone) bomb_asked.set(name,{ station, at:sim_time });
+		return left; }
 	stores_shed(ownship,next);
-	return gone; }
-// bomb_asking: whether a match's station is asked to release and its answer still awaited. bomb_aboard is the loadout
-// the release order picks from: the jet's, less those stations, so a train's next release takes the next one.
-function bomb_asking(station){ const at=bomb_asked.get(station); return at!==undefined&&sim_time-at<BOMB_ASKED; }
-function bomb_aboard(){ const lo=ownship.loadout||loadout(); if(!bomb_asked.size) return lo;
-	const next=stores_normalize(lo,ownship.aircraft); for(const station of bomb_asked.keys()){ const slot=next[String(station)]; if(slot&&bomb_asking(station)) slot.stores=slot.stores.map(()=>""); }
+	return left; }
+// bomb_asking: whether a match's bomb is asked to go and its answer still awaited. bomb_aboard is the loadout the
+// release order picks from: the jet's, less those bombs, so a train's next release takes the next one.
+function bomb_asking(name){ const asked=bomb_asked.get(name); return asked!==undefined&&sim_time-asked.at<BOMB_ASKED; }
+function bomb_aboard(){ let next=ownship.loadout||loadout();
+	for(const [name,asked] of bomb_asked) if(bomb_asking(name)) next=stores_emptied(next,asked.station,name,ownship.aircraft);
 	return next; }
-// bomb_away takes our own bomb off its station when the server's bomb event says it went (#592).
-function bomb_away(station,store){ bomb_asked.delete(station);
-	const lo=ownship.loadout, slot=lo&&lo[String(station)]; if(!slot||slot.stores[0]!==store) return;
-	const next=stores_normalize(lo,ownship.aircraft); next[String(station)].stores=next[String(station)].stores.map(()=>""); stores_shed(ownship,next); }
+// bomb_away takes a bomb off its place when the server's bomb event says it went (#592): off our own jet, whose asking
+// it answers, and off another's, before the roster that follows shows it gone, which reads as a jettison and drops a
+// second copy of it (remote_racks).
+function bomb_away(st,station,name){ if(st===ownship) bomb_asked.delete(name);
+	const lo=st.loadout, slot=lo&&lo[String(station)]; if(!slot||!stores_carried(station,slot,st.aircraft).some(e=>e.name===name)) return;
+	stores_shed(st,stores_emptied(lo,station,name,st.aircraft)); }
 // The weapon release button (#22, the DCS F/A-18C guide's A/G bombing): held, it lets the selected weapon's program go as
 // a train, QTY bombs, MULT at a time from the stations next in the release order (delivery.salvo), INT apart -
 // milliseconds in MAN, and in CCIP and AUTO feet between the impacts, which the ground speed makes a time. The button is
@@ -5619,9 +5646,9 @@ function aim_solve(){
 	if(jdam.guided(kind)) return guided_solve(program,kind);
 	const mode=aim_mode(program), solution={ mode, program, kind, fall:null, level:null, target:null, auto:null };
 	if(mode==="manual") return solution;
-	const station=delivery.priority(sms_delivery,ownship.loadout||loadout()), target=mode==="auto"?aim_target():null;
+	const bomb=delivery.next(sms_delivery,ownship.loadout||loadout()), target=mode==="auto"?aim_target():null;
 	solution.target=target; solution.level=target?{ altitude:target.elevation, source:"" }:aim_level();
-	solution.fall=station?flight_bomb_predict(kind,station,program.mechanical,program.electronic,program.drag,solution.level.altitude):null;
+	solution.fall=bomb?flight_bomb_predict(bomb.name,program.mechanical,program.electronic,program.drag,solution.level.altitude):null;
 	if(target&&solution.fall) solution.auto=aiming_lib.solve(program,ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 },solution.fall.impact,target.point);
 	return solution; }
 // aim_target: the designated target as the suite places it, its offset from the position the INS keeps laid from the
@@ -5767,10 +5794,11 @@ function bomb_copied(e,slot){ if(!net||!flight_active||!Array.isArray(e.position
 	if(number<0||!store||bombs.has(number)) return;
 	let falling=0; for(const b of bombs.values()) if(b.landed===null) falling++;
 	const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }), v=earth_vector(theatre.inward,{ x:+e.velocity[0], y:+e.velocity[1], z:+e.velocity[2] });
-	const owner=slot===net.slot?ownship:remotes.get(slot)||null;
+	const owner=slot===net.slot?ownship:remotes.get(slot)||null, hung=owner&&owner.loadout&&owner.loadout[String(station)];
+	const bomb=hung?stores_carried(station,hung,owner.aircraft).find(c=>c.name===e.entry&&c.store===store):undefined;   // the one the server names, where the jet as we know it carries it
 	if(falling<BOMBS_TOLD&&[p.x,p.y,p.z,v.x,v.y,v.z].every(Number.isFinite)&&flight_bomb_copy(number,p,v,Number.isFinite(+e.clock)?+e.clock:0,slot,store,e.retarded===true))
-		bomb_add(number,store,owner,Number.isInteger(station)?bomb_piece(owner,store+station):null,p,v);
-	if(owner===ownship) bomb_away(station,store); }   // our own release, the server's word (#592): off our racks, after its copy has taken its piece from them
+		bomb_add(number,store,owner,bomb?bomb_piece(owner,bomb.name):null,p,v);
+	if(owner) bomb_away(owner,station,String(e.entry)); }   // the server's word (#592): off the jet's racks, after its copy has taken its piece from them
 // bomb_burst is the server's word that a bomb's fuze went off (#36), or that it fell dead.
 function bomb_burst(e,slot){ const number=bomb_number(e); if(!net||number<0||!Array.isArray(e.position)) return;
 	const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }); if(![p.x,p.y,p.z].every(Number.isFinite)) return;
@@ -5785,14 +5813,12 @@ function bomb_wet(at){ _sunk.x=at.x; _sunk.y=at.y; _sunk.z=at.z; return theatre.
 if(DEV_MODE) (dev_global as any).dev_release=(stations:number[])=>({ released:bomb_release(stations), falling:[...bombs].map(([number,b])=>({ number, store:b.store, position:b.position.toArray(), velocity:b.velocity.toArray() })) });   // dev: a release of any stations, and the bombs falling
 function bombs_clear(){ for(const b of bombs.values()) if(b.piece) scene.remove(b.piece); bombs.clear(); bomb_ends.length=0; bomb_owed=null; bomb_asked.clear(); release_train=null; }
 // departure_names lists the catalog entries a jettison removes from a slot —
-// the debris to spawn. 'stores' keeps the fixture hardware on the jet.
-function departure_names(station, slot, what){
-	const out=[];
-	if(!stores_throws(station,ownship.aircraft)) return out;   // the F/A-18C's wingtips never jettison
-	for(const name of stores_entries(station,slot,ownship.aircraft)){
-		if(what==="stores"&&stores_hardware(name,ownship.aircraft)) continue;
-		out.push(name); }
-	return out; }
+// the debris to spawn. 'stores' keeps the fixture hardware on the jet, and
+// 'rack' the pylon a rack hung on.
+function departure_names(station, slot, what){ const kind=ownship.aircraft, key=String(station);
+	if(!stores_throws(station,kind)) return [];   // the F/A-18C's wingtips never jettison
+	const kept=new Set(stores_entries(station,stores_jettison({ [key]:slot },station,what,kind)[key],kind));
+	return stores_entries(station,slot,kind).filter(name=>!kept.has(name)&&!(what==="stores"&&stores_hardware(name,kind))); }
 // jettison_stations applies a departure to the ownship and tells the server.
 // what: 'stores' drops the mounts, 'rack' the fixture and all on it.
 function jettison_stations(stations, what){
@@ -5873,15 +5899,16 @@ const glb_split=model_split, glb_repack=model_repack;
 // pilot draws round it; its controls ringed and worked by their grips, its knobs turned by the wheel, its legends
 // vector text lit by the interior lights knobs, and its sun's shadows its own (pit_sun).
 const PIT_NEW=true;
-const PIT_NEW_URL=fa18c_cockpit_url;
-const PIT_NEW_POINTS=fa18c_cockpit_points;
+let PIT_NEW_URL=fa18c_cockpit_url;   // and its points file: the F/A-18C's, or the pilot's aircraft's own (init_external_model)
+let PIT_NEW_POINTS=fa18c_cockpit_points;
 let pit_new_stock=null;   // the cockpit's model, loaded with the player's aircraft before the loading gate opens (init_external_model)
 const pit_new={ fitted:null, root:null, inks:new Map(), glows:new Map(), cover:null as THREE.MeshStandardMaterial|null, dark:null as THREE.MeshStandardMaterial|null, info:null, faces:false, windows:[], pose:0, warm:false, linking:[] };   // warm: the jet to be readied for the cockpit view, linking: the programs that readied it, still to be used once (pit_ready)
 const pit_values={};   // the drives pit_new_light flies the cockpit to, refilled each frame
 const PIT_LAMPS={ red:0xff2a18, amber:0xffa21a, green:0x42ff5a, white:0xfff4dc };   // the colours the cockpit's warning, caution and advisory lights light in (cockpit.py LAMPS)
 const pit_clear=o=>o.name.startsWith("lamp_")||[o.material].flat().some(m=>m&&m.userData.glass);   // a mesh that casts no shadow: glass, which lets the sun through, and a lamp's glow
 function pit_new_attach(g){ const x=g.userData.exterior, stock=pit_new_stock; if(!PIT_NEW||!PIT_NEW_URL||!PIT_NEW_POINTS||!x||!stock||!cockpit_fitted()) return;
-	const root=skinned_clone(stock.scene);
+	if(pit_module&&!pit_station) station_begin();
+	const root=skinned_clone(stock.scene), points=pit_station?seat_worn(PIT_NEW_POINTS,pit_station,station_tongue):PIT_NEW_POINTS;
 	if(pit_new.root) pit_new.root.removeFromParent();
 	pit_new.faces=false; pit_new.windows=[];
 	const armature=root.getObjectByName("cockpit"); if(armature) armature.name="cockpit_bones";   // the exterior's simple cockpit is "cockpit"
@@ -5891,7 +5918,7 @@ function pit_new_attach(g){ const x=g.userData.exterior, stock=pit_new_stock; if
 	const glow=(colour,lamp)=>{ const indexer=lamp.startsWith("indexer_"), key=(indexer?"indexer:":"")+colour;   // a lit lens: its colour, unshaded; the approach indexer's apart, which its own knob dims (2.13.4.8.7)
 		if(!pit_new.glows.has(key)){ const m=new THREE.MeshBasicMaterial({ color:PIT_LAMPS[colour], toneMapped:false }); m.userData.colour=colour; m.userData.indexer=indexer; pit_new.glows.set(key,m); }
 		return pit_new.glows.get(key); };
-	pit_new.fitted=pit_fit(root,PIT_NEW_POINTS,ink,glow); pit_new.root=root;
+	pit_new.fitted=pit_fit(root,points,ink,glow); pit_new.root=root; if(pit_station) seat_strip(pit_new.fitted,pit_station);
 	root.traverse(o=>{ if(o.isMesh){ const lit=o.name.startsWith("lamp_"); o.castShadow=!lit; o.receiveShadow=!lit; o.userData.modelmesh=true; } });   // a lamp's glow neither casts nor takes a shadow
 	root.traverse(o=>{ if(!o.isMesh) return; for(const m of [o.material].flat()) if(m&&m.aoMap&&!mirror_mats.includes(m)){ model_sky(m); m.envMap=mirror_env&&mirror_env.texture; m.needsUpdate=true; mirror_mats.push(m); } });   // the panels lit by the sky and reflecting it, from the map the glass and mirrors reflect, each finish by its own roughness and metalness, shadowed by the occlusion its surface map carries (model.ts sky)
 	for(const n of ["cockpit","cockpit_canopy","pilot"]) x.object.getObjectByName(n)?.traverse(c=>{ c.userData.simple=true; });   // the simple cockpit (its mirrors and chart light ride the canopy) and pilot, which first person hides
@@ -5935,7 +5962,9 @@ function pit_glazing_attach(g){ const x=g.userData.exterior, f=pit_new.fitted, r
 		halo.layers.set(LAYER_OWN); w.mesh.add(halo); u.halos.push(halo); }   // the UFC's and the IFEI's windows, each laid on its own pose (pit_faces), under its knob
 	const rwr=g.userData.rwr; if(rwr){ const r=rwr.mesh.geometry.parameters.radius, halo=halo_display({ width:2*r, height:2*r },{ map:rwr.tex, brightness:rwr.mesh.material.color, base:new THREE.Color(BACKGROUND.rwr) },u.halo);
 		halo.layers.set(LAYER_OWN); rwr.mesh.add(halo); u.halos.push(halo); }   // the RWR's azimuth indicator, its picture the disc's square
-	for(const entry of PIT_NEW_POINTS.cockpit?.legends||[]){ const lit=entry.lamp&&f.lit.get(entry.lamp); if(!lit) continue;
+	for(const q of pit_laid){ if(q.face.reflective) continue; const p=q.mesh.geometry.parameters, halo=halo_display({ width:p.width??2*p.radius, height:p.height??2*p.radius },{ map:q.tex, brightness:q.mesh.material.color, base:new THREE.Color(0) },u.halo);
+		halo.layers.set(LAYER_OWN); q.mesh.add(halo); u.halos.push(halo); }   // an aircraft's own displays
+	for(const entry of (pit_station?f.points:PIT_NEW_POINTS).cockpit?.legends||[]){ const lit=entry.lamp&&f.lit.get(entry.lamp); if(!lit) continue;
 		const halo=halo_legend(lit,entry,u.halo); halo.layers.set(LAYER_OWN); lit.add(halo); u.halos.push(halo); } }   // a push light's lit legends, shown while it is lit, each riding its bone
 // pit_glazing_key is what the cockpit shows that its reflections are drawn for: the time of day, the interior lights,
 // which lamps and legends are lit, and the sun's direction in the jet's frame, to a step a change shows past.
@@ -5947,7 +5976,7 @@ function pit_glazing_key(g){ const f=pit_new.fitted, u=pit_glazing; let lamps=""
 // pit_glazing_faces are the faces the engine draws pictures on, the displays, the UFC's and IFEI's windows and the RWR's
 // azimuth indicator, and pit_glazing_pictures what they show: their levels and, while any is lit, their pictures' age
 // (to GLAZING.displays).
-function pit_glazing_faces(g){ return [...(g.userData.screens||[]).map(s=>s.mesh),...pit_new.windows.map(w=>w.mesh),...(g.userData.rwr?[g.userData.rwr.mesh]:[])]; }
+function pit_glazing_faces(g){ return [...(g.userData.screens||[]).map(s=>s.mesh),...pit_new.windows.map(w=>w.mesh),...(g.userData.rwr?[g.userData.rwr.mesh]:[]),...pit_laid.filter(f=>!f.face.reflective).map(f=>f.mesh)]; }
 function pit_glazing_pictures(g){ const faces=pit_glazing_faces(g);
 	return [faces.map(m=>Math.round(m.material.color.r*100)).join(),faces.some(m=>m.material.color.r>0)?Math.floor(performance.now()/1000/GLAZING.displays):-1].join("|"); }
 // pit_glazing_shape is where the cockpit lies from the eye that the cube's distances are drawn for: the eye's place in
@@ -6065,6 +6094,7 @@ const PIT_NEW_WINDOW_SCALE=3600;   // canvas pixels per metre of an IFEI or UFC 
 function pit_faces(){ const u=ownship.group.userData, P=(PIT_NEW_POINTS as any).cockpit, glass=P.screens||{}, dials=P.dials||{}, root=pit_new.root; if(!root) return;
 	if(!pit_new.cover){ pit_new.cover=model_cover(mirror_env&&mirror_env.texture); mirror_mats.push(pit_new.cover); }   // one glass for every face, reflecting the sky as the panels do
 	const lay=(mesh,name)=>{ mesh.name=name; mesh.layers.set(LAYER_OWN); if(mirror_drawn(mesh)) mesh.layers.enable(LAYER_MIRROR); root.add(mesh); model_covered(mesh,pit_new.cover); return mesh; };   // as layer_own_group lays the cockpit round it: the cockpit pass's, and the mirrors'; under its glass (model.ts cover)
+	if(pit_station){ station_lay(); pit_mirrors(); pit_hud(); pit_new.faces=true; return; }   // an aircraft's own displays (station.ts)
 	const screens=[];
 	for(const [name,display] of PIT_NEW_DISPLAYS){ const q=glass[name]; if(!q) continue;
 		const canvas=document.createElement("canvas"); canvas.width=canvas.height=512;
@@ -6192,10 +6222,220 @@ function pit_new_light(){ if(!pit_new.fitted||!ownship.group.userData.pitnew) re
 		if(seat_move(ownship.group,Math.min(0.1,Math.max(0,glance-seat_clock)))){ seat_fit=seat_lift; pit_hud(); } seat_clock=glance;   // the seat's motor, and the HUD's window fitted afresh from where it stopped
 		if(pit_fly(pit_new.fitted,pit_new_wire(pit_new.fitted,v))) pit_new.pose++; } }   // and every wired control to what the game holds (#308); a pose that moved is counted, for the pointer's ring
 	for(const [group,m] of pit_new.inks) m.emissiveIntensity=0.6*(group==="placard"?0:group==="caution"?(unpowered?0:knob_level("warn")):group==="console"?lighting.consoles:lighting.instrument);   // each lighting group by its interior lights knob, all of them dark with the generators (2.6.2.8); a placard's and a stencil's lettering painted on, lit by no lamp (details.py)
-	{ const f=pit_new.fitted; pit_shine(f,(name,lamp)=>buses.essential&&(lamps_testing||!!pit_lamps[name]||(!!lamp&&pit_wired(f,lamp))));   // a light its own switch lights (the SPN RCVY light at RCVY, #324), or every light under the lights test, on the essential bus as every warning light is (#116)
+	if(pit_station){ if(performance.now()-screens_last>=120){ screens_last=performance.now(); faces_sharpen(Math.min(devicePixelRatio||1,2)); } seat_show(pit_laid,flight_now,glance); }   // an aircraft's own displays, each sized to the screen and drawn as it is due
+	{ const f=pit_new.fitted; if(pit_station) pit_shine(f,station_shine); else pit_shine(f,(name,lamp)=>buses.essential&&(lamps_testing||!!pit_lamps[name]||(!!lamp&&pit_wired(f,lamp))));   // a light its own switch lights (the SPN RCVY light at RCVY, #324), or every light under the lights test, on the essential bus as every warning light is (#116)
 		for(const m of pit_new.glows.values()) m.color.setHex(PIT_LAMPS[m.userData.colour]).multiplyScalar(m.userData.indexer?knob_level("indexer"):lighting.warn); }   // WARN/CAUT and the NITE mode dim every warning, caution and advisory light (2.6.2.1, 2.17.2.2); the indexer its own knob
 	pit_sun.color.copy(sun.color); pit_sun.intensity=sun.intensity; pit_shade(pit_sun,cockpit_cam.position,sun_dir);
 	sun.visible=false; pit_sun.visible=true; renderer.shadowMap.needsUpdate=true; return true; }
+// ---- an aircraft's own cockpit (station.ts, seat.ts) ----
+// An aircraft that brings a cockpit of its own names its module in its row (AIRCRAFT_MODELS cockpit), loaded with its
+// model: the model and points file it is fitted from, and the station it starts for each flight, whose displays,
+// lamps, symbols and wires stand where the F/A-18C's, which this file draws, would. pit_station is null in the
+// F/A-18C and nothing below runs. station_fill refills flight_now, all a station is told of the jet, once a frame.
+let pit_module=null, pit_station=null, pit_laid=[], pit_hand=null, station_tongue="", station_page=0;   // pit_hand: the hand on a display or a held button while its mouse button is down; station_page: which display the displays view shows
+const flight_now=seat_blank(), station_lamps=new Set(), station_motion=seat_motion(), station_names=new Map();
+const own_pose={}, own_jet={};   // the pilot's jet as exterior_pose last posed it, for station_drive
+const STATION_FONT="'Hornet Display', monospace", STATION_SCOPE=1524;   // m: the most a radar altimeter reads
+function station_language(){ return pit_module?spoken(pit_module.languages,!!cfg.english):"english"; }
+function station_begin(){ pit_wires=null; const wires=pit_wiring(); flight_now.most=flight_now.least=1;
+	pit_station=pit_module.start({ type:ownship.aircraft||own_aircraft(), wires, act:station_act, enter:station_enter, clear:()=>{ peak_g=1; flight_now.most=flight_now.least=ownship.gload??1; }, hold:station_hold,
+		choose:name=>{ const id=station_names.get(name); if(id!==undefined&&!radar_designate(id)) designated=id; }, select:station_select,
+		steer:number=>{ if(!nav.waypoints[number]) return; nav.current=number; nav.steer="wypt"; }, ground:station_ground, language:station_language,
+		say:audio_say, ring:audio_ring });
+	pit_wires=pit_station.wires; pit_hand=null; station_page=0; station_tongue=station_language(); }
+// station_restart sits the pilot down afresh. For a new flight the cockpit stays as it is fitted, with new wires and
+// displays; in another language it is fitted again, its legends with it.
+function station_restart(whole){ station_begin(); const f=pit_new.fitted; if(!f) return; if(whole){ pit_new_attach(ownship.group); return; }
+	pit_answers.delete(f); pit_wire_lists.delete(f); station_lay(); pit_glazing_attach(ownship.group); }
+// station_lay puts the station's displays on the glass of the cockpit just fitted (pit_faces), letting the last go.
+function station_lay(){ const root=pit_new.root; for(const f of pit_laid){ f.mesh.removeFromParent(); f.mesh.geometry.dispose(); f.mesh.material.dispose(); f.tex.dispose(); const k=instrument_mats.indexOf(f.mesh.material); if(k>=0) instrument_mats.splice(k,1); }
+	pit_laid=seat_lay(pit_station.faces,PIT_NEW_POINTS,face_canvas,(tex,face)=>face.reflective?gauge_material(tex):new THREE.MeshBasicMaterial({ map:tex, toneMapped:false }));
+	for(const { mesh } of pit_laid){ mesh.layers.set(LAYER_OWN); if(mirror_drawn(mesh)) mesh.layers.enable(LAYER_MIRROR); root.add(mesh); model_covered(mesh,pit_new.cover); } }   // as pit_faces lays the F/A-18C's
+// station_frame, once a frame before anything is drawn: the record filled, and the station stepped unless it flies the
+// jet, when fly_player steps it with the world. The setting's language taken up as it changes, and a hand whose view has
+// gone let go.
+function station_frame(seconds){ if(station_tongue!==station_language()) station_restart(true);
+	if(pit_hand&&(map_on||(cfg.view!=="cockpit"&&cfg.view!=="ddi"))) station_up();
+	station_fill(seconds); if(playback||!pit_station.hands) pit_station.step?.(flight_now,seconds);
+	seat_lit(station_lamps,pit_station,flight_now); }
+function station_shine(name,lamp){ return station_lamps.has(name)||(!!lamp&&pit_wired(pit_new.fitted,lamp)); }
+// station_drive is any moving part's setting, as the airframe was last posed (exterior_value, which reads the one record
+// of the jet being posed).
+function station_drive(name){ if(!own_pose.st||!own_pose.st.mechanisms) return 0;
+	const pose={ ..._pose }, jet={ ..._jet }; Object.assign(_pose,own_pose); Object.assign(_jet,own_jet);
+	const value=exterior_value(name,name); Object.assign(_pose,pose); Object.assign(_jet,jet); return Number.isFinite(value)?value:0; }
+function station_line(into,forward,right,up){ for(const [to,from] of [[into.forward,forward],[into.right,right],[into.up,up]]){ to.x=from.x; to.y=from.y; to.z=from.z; } }
+const _station_forward=new THREE.Vector3(), _station_right=new THREE.Vector3(), _station_up=new THREE.Vector3(), _station_toward=new THREE.Vector3(), _station_at=[0,0];
+function station_fill(seconds){ const f=flight_now, out=last_out, g=ownship.gauges||{}, p=ownship.pos, own=airframe(ownship.aircraft), clamp=THREE.MathUtils.clamp;
+	const vx=ownship.velx??ownship.vel_dir.x*ownship.speed, vy=ownship.vely??ownship.vel_dir.y*ownship.speed, vz=ownship.velz??ownship.vel_dir.z*ownship.speed, speed=Math.hypot(vx,vy,vz), over=Math.hypot(vx,vz);
+	const now=mission_clock().getTime()/1000, height=ownship.altitude??p.y;
+	f.time=sim_time; f.day=Math.floor(now/86400); f.clock=now-f.day*86400;
+	f.power.battery=!!buses.essential; f.power.main=!!buses.ac;
+	f.lights.instrument=knob_level("instrument"); f.lights.console=knob_level("consoles"); f.lights.warning=knob_level("warn"); f.lights.night=lighting.mode==="nite"; f.lights.test=!!lamps_testing;
+	station_line(f.body,ownship.fwd,ownship.right,ownship.up);
+	if(cfg.view==="cockpit"||cfg.view==="hud"){ camera.updateMatrixWorld(); camera.matrixWorld.extractBasis(_station_right,_station_up,_station_forward); station_line(f.head,_station_forward.negate(),_station_right,_station_up); }
+	else station_line(f.head,ownship.fwd,ownship.right,ownship.up);
+	if(speed<1) f.path=null; else{ f.path??={ x:0, y:0, z:0 }; f.path.x=vx/speed; f.path.y=vy/speed; f.path.z=vz/speed; }
+	f.heading=Math.atan2(ownship.fwd.x,-ownship.fwd.z); f.variation=nav.variation||0; f.track=over<1?f.heading:Math.atan2(vx,-vz);
+	f.pitch=Math.asin(clamp(ownship.fwd.y,-1,1)); f.roll=-Math.atan2(ownship.right.y,ownship.up.y);
+	f.alpha=(ownship.aoa??0)*D2R; f.slip=out?out[STATE.beta]||0:0;
+	{ const a=seat_feel(station_motion,sim_time,vx,vy,vz), r=ownship.right;
+		f.acceleration=f.path?(a.x*f.path.x+a.y*f.path.y+a.z*f.path.z)/9.81:0; f.side=-(a.x*r.x+(a.y+9.81)*r.y+a.z*r.z)/9.81; }   // what pushes the pilot to starboard is what the seat does not
+	{ const at=navigate.coordinates(p); f.position.latitude=at.latitude; f.position.longitude=at.longitude; f.position.altitude=height; }
+	f.grounded=!!ownship.grounded; f.airspeed=ownship.cas??speed; f.groundspeed=over; f.mach=out?out[STATE.mach]||0:0; f.climb=vy;
+	{ const w=out?airflow(ownship):null; f.true=w?w.speed:speed; f.wind.speed=w?Math.hypot(w.wind.x,w.wind.z):0; f.wind.from=f.wind.speed>0?Math.atan2(-w.wind.x,w.wind.z):0; }
+	f.load=ownship.gload??1; if(seconds>0){ f.most=Math.max(f.most,f.load); f.least=Math.min(f.least,f.load); }
+	f.altitude=height+baro_error()*0.3048; f.pressure=baro_set*0.338639; f.sea=1013.25; f.outside=contrail_air(height);
+	{ const under=ground_height(p.x,p.z), sea=p.y-height, above=p.y-(under>-1e8?Math.max(under,sea):sea); f.radar=radalt_inhibited()||above>STATION_SCOPE?null:Math.max(0,above); }
+	f.floor=law_index*0.3048; f.weight=gross_mass();
+	const count=own.engines??2; f.engines.length=f.throttles.length=count;
+	for(let e=0;e<count;e++){ const s=e?"R":"L", r=f.engines[e]??={}, turning=(g["rpm"+s]??0)/100, dry=g["spool"+s]??0, wet=g["reheat"+s]??0;
+		r.speed=turning; r.fan=turning>=0.6?0.3+0.7*dry:turning*0.5; r.heat=g["egt"+s]??f.outside; r.nozzle=(g["noz"+s]??0)/100; r.oil=(g["oil"+s]??0)*6.89476; r.flow=(g["flow"+s]??0)/2.2046/3600; r.thrust=dry+0.58*wet; r.reheat=wet>0.02;
+		f.throttles[e]=secured[e]?THROTTLE_OFF:(ownship.burner??0)>0?1+ownship.burner:clamp(ownship.throttle??0,0,1); }
+	{ const u=f.fuel; u.inside=Math.max(0,ownship.fuel??0); u.capacity=own.fuel; u.outside=Math.max(0,ownship.external??0); u.flow=flow_state.pph/2.2046/3600; u.bingo=BINGO; u.joker=BINGO*1.25; u.dump=!!fuel_dump; }
+	f.hydraulics.length=2; f.hydraulics[0]=clamp((g.hyd1??0)/2.83,0,1); f.hydraulics[1]=clamp((g.hyd2??0)/2.83,0,1);
+	f.auxiliary=starter.speed; f.cabin=(cabin_feet??0)*0.3048;
+	f.stick.right=g.stickRoll||0; f.stick.aft=g.stickPitch||0; f.stick.yaw=hotas.pedals||0;
+	f.trim.pitch=clamp((out?out[STATE.datum]||0:0)/(4*D2R),-1,1); f.trim.roll=clamp(out?out[STATE.bank]||0:0,-1,1); f.trim.yaw=rudder_trim;
+	f.steering=steering>=0&&f.grounded; f.gear=clamp(1-(ownship.gear??0),0,1); f.drive=station_drive;
+	{ const a=f.autopilot, m=hold.modes; a.on=!!hold.engaged; a.throttle=!!atc_on; a.altitude=m.barometric||m.radar?hold.altitude:null;
+		a.heading=m.select?nav.heading:a.on&&!m.coupled&&!m.attitude&&hold.lateral==="heading"?hold.heading*D2R:null; a.speed=atc_on&&atc_speed!=null?atc_speed/1.944*(f.true>1?f.airspeed/f.true:1):null; }   // the cruise hold keeps a true airspeed
+	if(hold.modes.coupled){ f.director??={ pitch:0, roll:0 }; f.director.pitch=0; f.director.roll=hold.command*D2R-f.roll; } else f.director=null;
+	f.mode=master==="nav"?"navigation":master==="gun"?"gun":master==="ag"?"ground":"missile"; f.armed=!!arms.arm;
+	station_stores(f); station_contacts(f); station_route(f);
+	{ const c=f.countermeasures; c.chaff=ownship.chaff|0; c.flares=ownship.flares|0; c.jamming=!!jammer_loud(); }
+	seat_cautioned(f.cautions,station_cautions()); f.caution=!!caution_lamp;
+	f.alarm=gpws.call?"terrain":rwr_alarm().missile?"missile":wheels_warning()||gpws.gear?"gear":!f.grounded&&f.airspeed<60&&f.alpha>0.4?"stall":"";
+	f.own=out||null; }
+// station_cautions: the game's own rows (cautions_update), each by its words and how grave it is.
+const _station_rows=[];
+function station_cautions(){ const rows=_station_rows; rows.length=0;
+	if(!buses.ac) rows.push(["DUAL GEN","warning"]);
+	for(const [key,,red] of caution_list) if(red) rows.push([key,"warning"]);
+	for(const [key,,red] of caution_list) if(!red) rows.push([key,"caution"]);
+	for(const key of caption_list) rows.push([key,"caution"]);
+	for(const [key] of advisory_rows) rows.push([key,"advisory"]);
+	if(airframe(ownship.aircraft).lift) for(const row of rows) if(row[0]==="R ENG") row[0]="LIFT FAN";   // the second engine of a jet with one is its lift fan
+	return rows; }
+// station_stores fills what the jet carries, what is chosen of it and what is in the air.
+let station_loads="";
+function station_stores(f){ const kind=ownship.aircraft, held=ownship.loadout||loadout(), order=sequence(ownship), heaters=order.heaters.slice(departed(order.heaters,ownship.msl)), radars=order.amraams.slice(departed(order.amraams,ownship.amraam)), endless=cheat("ammunition");
+	const key=kind+"|"+stores_mask_key(held)+"|"+heaters.join()+"|"+radars.join();
+	if(key!==station_loads){ station_loads=key; const left=new Set([...heaters,...radars]), fired=new Set([...order.heaters,...order.amraams]); f.loads=[];
+		airframe(kind).stores.stations.forEach((_,k)=>{ const station=k+1, slot=held[station]||held[String(station)]; if(!slot) return;
+			const on=stores_carried(station,slot,kind).filter(c=>!fired.has(c.name)||left.has(c.name)), name=on[0]?.store??""; if(slot.fixture||name) f.loads.push({ station, fixture:slot.fixture, name, count:on.length }); }); }
+	f.gun=ownship.rounds|0; f.weapon=null; f.zone=null; f.shots.length=0;
+	const where=name=>{ const load=name&&f.loads.find(l=>stores_carried(l.station,held[l.station]||held[String(l.station)],kind).some(c=>c.name===name)); return load?{ station:load.station, name:load.name }:{ station:0, name:"" }; };
+	const zoned=z=>z&&z.max>0?{ least:z.minimum, sure:z.escape, most:z.max }:null, cued=cue=>cue==="steady"||cue==="flash";
+	if(master==="gun"){ const boxed=hud_target(), r=boxed?ranging():null, aim=boxed?station_gun(boxed):null;
+		f.weapon={ name:"gun", station:0, count:f.gun, ready:!!aim&&!!r&&r.range<900&&aim.miss<12&&!breakaway_due(boxed,r.range,r.closure)&&!weapons_hold&&(f.gun>0||endless), toward:aim?aim.toward:null, time:aim?aim.time:null };
+		station_shots(f); }
+	else if(master==="9m"){ const z=heat_zone(), look=seeker_now.line, at=where(heaters[0]), range=track_range();
+		f.weapon={ ...at, count:heaters.length, ready:!!seeker_now.lockon&&cued(heat_cue(z)), toward:look?{ x:look.x, y:look.y, z:look.z }:null, time:range===null?null:range/(Math.max(ownship.speed,150)+500) }; f.zone=zoned(z); }
+	else if(master==="120c"){ const z=launch_zone(), at=where(radars[0]);
+		f.weapon={ ...at, count:radars.length, ready:cued(shoot_cue(z)), toward:null, time:z&&z.range>0?z.range/(Math.max(ownship.speed,150)+650):null }; f.zone=zoned(z); }
+	else if(master==="ag"&&sms_delivery.selected) f.weapon={ name:sms_delivery.selected, station:delivery.priority(sms_delivery,held), count:delivery.count(held,sms_delivery.selected), ready:false, toward:null, time:null };
+	const flown=Object.values(held).flatMap(slot=>slot?.stores||[]).find(name=>CLASS[name]==="radar")??"";
+	f.rounds=hud_rounds().map(r=>({ name:flown, time:r.stale&&!r.reach?null:r.reach/r.speed, own:r.phase>=2 })).sort((a,b)=>(a.time??Infinity)-(b.time??Infinity)); }
+function stores_mask_key(held){ return Object.keys(held).map(k=>k+":"+held[k].fixture+":"+held[k].stores.join("/")).join(); }
+// station_gun is where a burst fired now would pass the target's range, a direction from the eye, how long it flies and
+// how far it would miss him by.
+function station_gun(boxed){ const port=muzzle_at(ownship), from=body_offset(ownship,port.x,port.y,port.z), w=flight_wind(from.x,from.y,from.z);
+	const s=pipper_impact(from,ownship.fwd,{ x:(ownship.velx??0)-w.x, y:(ownship.vely??0)-w.y, z:(ownship.velz??0)-w.z },{ x:boxed.pos.x, y:boxed.pos.y, z:boxed.pos.z },
+		{ x:(boxed.velx??boxed.fwd.x*boxed.speed)-w.x, y:(boxed.vely??boxed.fwd.y*boxed.speed)-w.y, z:(boxed.velz??boxed.fwd.z*boxed.speed)-w.z },ownship.pos.y);
+	if(!s||!s.point) return null; const to=_station_toward.set(s.point.x-ownship.pos.x,s.point.y-ownship.pos.y,s.point.z-ownship.pos.z), long=to.length()||1;
+	return { toward:{ x:to.x/long, y:to.y/long, z:to.z/long }, time:s.seconds, miss:Math.hypot(s.point.x-boxed.pos.x,s.point.y-boxed.pos.y,s.point.z-boxed.pos.z) }; }
+function station_shots(f){ const own=cannon(ownship); if(!own.muzzle) return; const length=round_length(ownship.pos.y,own.drag);
+	for(let range=250;range<=1400;range+=230){ const t=(length/own.muzzle)*Math.expm1(range/length), to=_station_toward.copy(ownship.fwd).multiplyScalar(own.muzzle*t).addScaledVector(ownship.vel_dir,ownship.speed*t); to.y-=0.5*9.8*t*t;
+		const long=to.length()||1; f.shots.push({ toward:{ x:to.x/long, y:to.y/long, z:to.z/long }, range }); } }
+// station_contacts fills what the radar and the link hold, and what the warning receiver hears.
+function station_contacts(f){ const all=contacts(), mine=own_team(), picture=link_picture16(), p=ownship.pos, high=(ownship.altitude??p.y)-p.y, chosen=RADAR.stt??RADAR.ls??(designated===-1?null:designated);
+	f.contacts.length=0; f.target=null; f.threats.length=0; station_names.clear();
+	for(const c of all){ const track=RADAR.tracks.find(t=>t.id===c.id), paint=track?null:RADAR.bricks.find(b=>b.id===c.id), friend=known_friend(picture,c), linked=friend||picture.donated.includes(c.id);
+		if(!track&&!paint&&!linked) continue;
+		const age=track?RADAR.time-track.at:0, from=track||c, x=(paint&&!linked?paint.x:from.x)+from.vx*age, y=from.y+from.vy*age, z=(paint&&!linked?paint.z:from.z)+from.vz*age;
+		const dx=x-p.x, dy=y-p.y, dz=z-p.z, range=Math.hypot(dx,dy,dz)||1, team=friend||(track||paint)&&identified(c,mine)?c.team:"", name=String(c.id);
+		const speed=Math.hypot(from.vx,from.vy,from.vz), closure=((ownship.velx??0)-from.vx)*dx/range+((ownship.vely??0)-from.vy)*dy/range+((ownship.velz??0)-from.vz)*dz/range;
+		const contact={ name, type:friend||track?c.aircraft||"":"", toward:{ x:dx/range, y:dy/range, z:dz/range }, north:-dz, east:dx, altitude:y+high, heading:speed>1?Math.atan2(from.vx,-from.vz):0, speed, range, closure,
+			kind:friend||(team&&team===mine)?"friend":team?"hostile":"unknown", source:track||paint?"radar":"link", chosen:c.id===chosen };
+		station_names.set(name,c.id); f.contacts.push(contact); if(contact.chosen) f.target=contact; }
+	if(!own_radar()) f.scan=f.cursor=null;
+	else{ const s=f.scan??={}, c=f.cursor??={}; s.on=!RADAR.silent(); s.mode=RADAR.surface?"ground":RADAR.auto?"close":RADAR.stt!=null?"single":RADAR.mode==="tws"?"track":"search"; s.half=RADAR.half(); s.middle=RADAR.centre.azimuth; s.elevation=RADAR.centre.elevation; s.bars=RADAR.count(); s.sweep=RADAR.sweep; s.tilt=RADAR.beam(); s.range=RADAR.scale*NM;
+		c.bearing=radar_cursor.azimuth; c.range=radar_cursor.range; }
+	if(suite.receiver.power&&buses.ac) for(const c of RWR.contacts){ const live=RWR.live(c), held=f.contacts.find(k=>station_names.get(k.name)===c.id);
+		f.threats.push({ name:String(c.id), letters:c.missile?"M":rwr_sign(c), bearing:navigate.turn(f.heading,c.bearing), level:c.missile||(c.engaged&&live)?"launch":c.locked&&live?"lock":"search", airborne:true, place:held&&!c.missile?{ north:held.north, east:held.east }:null }); } }
+function own_radar(){ return (airframe(ownship.aircraft).radar?.range??0)>0; }
+// station_route fills where the jet is going: its waypoints, the steering, the beacon, the landing beam and the radios.
+function station_route(f){ const p=ownship.pos; f.route.length=0;
+	nav.waypoints.forEach((w,number)=>{ if(w) f.route.push({ number, name:w.name||navigate.label(number), north:p.z-w.z, east:w.x-p.x, altitude:w.elevation??null }); });
+	const s=hud_steer(), over=Math.max(0,f.groundspeed);
+	f.steer=s?{ number:nav.steer==="wypt"?nav.current:0, name:nav.waypoints[nav.current]?.name&&nav.steer==="wypt"?nav.waypoints[nav.current].name:s.label, bearing:s.bearing, range:s.range, time:over>1?s.range/over:null, off:s.course==null?0:navigate.across({ bearing:s.bearing, range:s.range },s.course), altitude:s.goal?s.goal.elevation:null }:null;
+	f.selected.heading=nav.heading; f.selected.course=nav.course;
+	const b=tacan(), l=approach_deviation(); f.beacon=b?{ bearing:b.bearing, range:b.slant }:null; f.landing=l?{ across:-l.az, up:l.gs }:null;   // the needles point at the beam: a jet left of it has it to its right
+	f.radios.length=2; f.radios[0]=communication.scratch(uhf.one).trim(); f.radios[1]=communication.scratch(uhf.two).trim(); f.code=squawk.transponder.codes.three; }
+// ---- what a station does to the game ----
+// station_act works an action: a cockpit control's (pit_press), else whatever its key does, bound or not.
+function station_act(action,way=0){ if(action==="radar.width"){ rdr_press(7); ddi_dirty=true; return; }
+	if(pit_press(action,way)!==false||!(action in KEYS)) return;
+	const bound=cfg.keys; cfg.keys={ ...bound, [action]:"Station" }; try{ for(const type of ["keydown","keyup"]) window.dispatchEvent(new KeyboardEvent(type,{ code:"Station", bubbles:true })); } finally{ cfg.keys=bound; } }
+function station_enter(what,value){ if(!Number.isFinite(value)) return false; const degrees=v=>((v%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+	switch(what){
+	case "radio_one": case "radio_two": return communication.enter(what==="radio_one"?uhf.one:uhf.two,String(Math.round(value*1000)).padStart(6,"0"));
+	case "code": { const words=String(Math.round(value)).padStart(4,"0"); if(!/^[0-7]{4}$/.test(words)) return false; squawk.transponder.codes.three=words; return true; }
+	case "beacon": case "landing": { const most=what==="beacon"?126:20, channel=Math.round(value); if(channel<1||channel>most) return false; radios[what==="beacon"?"tacan":"ils"].channel=channel; return true; }
+	case "timer": { const s=Math.round(value); if(s<0||s>3599) return false; timer_run("cd",false); timer.cd.seconds=s; return true; }
+	case "floor": { const feet=value/0.3048; if(feet<0||feet>5000) return false; law_index=feet; return true; }
+	case "bingo": if(value<0||value*2.2046>20000) return false; bingo_set(value*2.2046); return true;
+	case "pressure": { const set=Math.round(value/0.338639); if(set<2810||set>3100) return false; baro_set=set; return true; }
+	case "heading": nav.heading=degrees(value); return true;
+	case "course": nav.course=nav.kept=degrees(value); return true;
+	case "altitude": if(!hold.modes.barometric&&!hold.modes.radar||value<0) return false; hold.altitude=value; return true;
+	case "speed": if(!atc_on||atc_speed===null||value<=0) return false; atc_speed=value*1.944*(flight_now.airspeed>1?flight_now.true/flight_now.airspeed:1); return true; }
+	return false; }
+function station_hold(mode){ if(mode===""){ autopilot.paddle(hold); return; }
+	const s=autopilot_sense(couple_now()); if(hold.modes[mode]) return; if(mode==="attitude"&&!hold.engaged) autopilot.engage(hold,s);
+	if(mode==="coupled"){ const now=couple_now(); if(now) coupled=now.label; } autopilot.select(hold,mode,s); }
+function station_select(weapon){ if(weapon==="gun"){ set_master("gun"); return; }
+	const sort=CLASS[weapon]; if(sort==="heater") set_master("9m"); else if(sort==="radar") set_master("120c"); else if(sort==="ground"&&SURFACE){ set_master("ag"); if(sms_delivery.selected!==weapon) delivery.select(sms_delivery,ownship.loadout||loadout(),weapon); } }
+function station_ground(latitude,longitude){ const at=navigate.world(latitude,longitude), under=ground_height(at.x,at.z), sea=HOME.sea(at.x,at.z).point.y; return Number.isFinite(under)&&under>-1e8?Math.max(0,under-sea):0; }
+// ---- the hand on a station's displays ----
+function station_screens(){ return pit_laid.filter(f=>!f.face.reflective); }
+function station_scale(f,next){ if(next===f.scale) return; const canvas=document.createElement("canvas"); canvas.width=Math.round(f.pixels[0]*next); canvas.height=Math.round(f.pixels[1]*next);
+	f.canvas=canvas; f.scale=next; f.tex.dispose(); f.tex.image=canvas; f.tex.needsUpdate=true; }   // as face_sharpen steps one in the cockpit; whoever calls it draws the picture again
+// station_view is the displays view: the display chosen, as large as the window lets it.
+function station_view(){ ddi_view_rect=null; hctx.save(); hctx.shadowBlur=0; hctx.fillStyle="#101214"; hctx.fillRect(0,0,HW,HH);
+	const list=station_screens(), f=list[station_page%Math.max(1,list.length)];
+	if(f){ const at=seat_fitted(f.face,HW,HH), dpr=Math.min(devicePixelRatio||1,2); station_scale(f,face_step(f.scale,at.width*dpr/f.pixels[0],FACE_LIMIT/Math.max(...f.pixels))); f.due=-Infinity;
+		seat_show([f],flight_now,glance);
+		if(f.level!==0){ hctx.globalAlpha=f.level; hctx.drawImage(f.canvas,at.x,at.y,at.width,at.height); hctx.globalAlpha=1; } hctx.strokeStyle="#2a2f33"; hctx.lineWidth=2; hctx.strokeRect(at.x-1,at.y-1,at.width+2,at.height+2); }
+	hctx.restore(); }
+// station_at is the display a place on the window shows, and where on it, in its dots.
+function station_at(x,y){ if(cfg.view==="ddi"){ const list=station_screens(), f=list[station_page%Math.max(1,list.length)]; if(!f||!f.face.touch||f.level===0) return null;
+		const at=seat_fitted(f.face,HW,HH), u=(x-at.x)/at.width, v=(y-at.y)/at.height; return u<0||u>1||v<0||v>1?null:{ laid:f, x:u*f.face.width, y:v*f.face.height }; }
+	_click_ray.setFromCamera(_click_at.set((x/HW)*2-1,-(y/HH)*2+1),cockpit_cam); return seat_touched(pit_laid,_click_ray); }
+function station_ready(){ return !!pit_station&&running&&!game_paused&&!playback&&!map_on&&(cfg.view==="ddi"||(cfg.view==="cockpit"&&!!pit_new.fitted)); }
+// station_down puts the hand on what the button was pressed over: a control that has something to do as it comes up, or a
+// display that takes a touch. false leaves the press to the cockpit's other controls and the head's drag.
+function station_down(e){ if(!station_ready()||(e.button!==0&&e.button!==2)) return false; if(pit_hand) return true; const way=e.button===2?1:-1, f=pit_new.fitted;
+	const r=cfg.view==="cockpit"?pit_pick(f,e.clientX,e.clientY):null;
+	if(r){ const name=pit_answering(f).get(r.name)?.turn??r.name, w=pit_wires[name]; if(!w?.release) return false;
+		pit_work(f,{ ...r, name },way); w.press?.(); pit_hand={ face:null, release:()=>{ w.release(); if(f.held) pit_let(f); }, way, x:0, y:0 }; }
+	else{ const at=station_at(e.clientX,e.clientY); if(!at) return false; pit_hand=seat_reach(at,way); }
+	try{ stage.setPointerCapture(e.pointerId); }catch(_){ /* pointer capture optional */ } return true; }
+function station_move(e){ seat_moved(pit_hand,station_at(e.clientX,e.clientY)); }
+function station_up(){ const hand=pit_hand; pit_hand=null; if(hand) seat_lifted(hand); }
+function station_wheel(x,y,way){ if(!station_ready()||!way||(cfg.view==="cockpit"&&pit_pick(pit_new.fitted,x,y))) return false; const at=station_at(x,y); if(!at) return false; at.laid.face.touch(at.x,at.y,"wheel",way); return true; }
+// ---- a station's symbols ----
+function station_land(toward){ const p=proj_dir(_station_toward.set(toward.x,toward.y,toward.z),_station_at); return p?[p[0],p[1]]:null; }
+function station_symbols(glass,boresight){ const { symbols, visor }=pit_station, inside=cfg.view==="cockpit"; if(!inside&&!overlay_shows(overlay,"symbology")) return;
+	if(symbols&&(inside?glass:boresight<0.44)){ if(glass){ hctx.save(); glass_clip(glass); } seat_write(hctx,symbols,flight_now,false,station_land,GR,STATION_FONT); if(glass) hctx.restore(); }
+	if(visor) seat_write(hctx,visor,flight_now,true,station_land,GR,STATION_FONT); }
+// station_hands lays a station's own flying over the pilot's controls, for this step of the world.
+let station_work=null;
+function station_hands(dt){ station_fill(dt); pit_station.step?.(flight_now,dt); const h=station_work=pit_station.hands(); if(!h) return; const clamp=THREE.MathUtils.clamp;
+	for(const axis of ["pitch","roll","yaw"]) input[axis]=clamp((h.whole?0:input[axis]||0)+h[axis],-1,1);
+	if(h.lever!==null){ ownship.throttle=clamp(h.lever,0,1); ownship.burner=clamp(h.lever-1,0,1); }
+	if(h.flap!==null) flap_select=Math.round(clamp(h.flap,0,1)*2); if(h.brake!==null&&h.brake>0) input.brake=true; }
 if(DEV_MODE) (dev_global as any).dev_pitsun=(hex)=>{ if(hex!==undefined&&pit_new.root) pit_new.root.traverse(o=>{ if(o.isMesh&&!o.name.startsWith("legends")) o.material.color?.setHex(hex); });   // dev (#302): the prototype repainted (a light grey shows its shadows), and the cockpit sun's state
 	return { shadows:cfg.shadows, enabled:renderer.shadowMap.enabled, map:!!pit_sun.shadow.map, size:pit_sun.shadow.map?pit_sun.shadow.map.width:0, cast:(()=>{ let n=0; ownship.group.traverse(o=>{ if(o.isMesh&&o.castShadow&&o.layers.test(cockpit_cam.layers)) n++; }); return n; })(), receive:(()=>{ let n=0; pit_new.root?.traverse(o=>{ if(o.isMesh&&o.receiveShadow) n++; }); return n; })() }; };
 if(DEV_MODE) (dev_global as any).dev_pitwhat=(x,y)=>{ const ray=new THREE.Raycaster(); ray.layers.set(LAYER_OWN); ray.setFromCamera(new THREE.Vector2((x/HW)*2-1,-(y/HH)*2+1),cockpit_cam);   // dev (#302): what part of the ownship a css pixel in the cockpit view shows, and its ancestors
@@ -6230,6 +6470,8 @@ async function init_external_model(kind){
 	let finish, url=spec.exterior.url; fleet_loading[kind]=new Promise(r=>{ finish=r; });
 	try{
 		fleet_exterior[kind]=await exterior_load(spec);   // before the loading gate opens
+		if(typeof spec.cockpit==="function"&&kind===jet_kind(own_aircraft())&&!pit_module){ pit_module=await spec.cockpit();   // an aircraft with a cockpit of its own (station.ts); one whose cockpit is not built is flown from its HUD
+			if(pit_module){ PIT_NEW_URL=pit_module.model; PIT_NEW_POINTS=pit_module.points; audio_sounds(pit_module.sounds); } else spec.cockpit=undefined; }
 		if(spec.cockpit&&kind===jet_kind(own_aircraft())&&PIT_NEW&&PIT_NEW_URL&&!pit_new_stock){ url=PIT_NEW_URL; pit_new_stock=await model_stock(url, renderer); }   // and the player's cockpit with it, the gate's own load as the aircraft it replaced part of was (#572): a failed download stops at LOADING FAILED, never a mission with a dead cockpit
 		fleet[kind]={ profile:exterior_profile(fleet_exterior[kind]) };
 		void init_far_model(kind);   // the distant stages follow; until they arrive every jet is drawn in full
@@ -6252,16 +6494,19 @@ async function load_split(url){ return (await model_stock(url, renderer)).scene.
 function init_missile_model(kind){
 	if(missile_protos[kind]||missile_pending[kind]||!MISSILE_URLS[kind]) return missile_pending[kind];   // a kind with no model yet hangs nothing
 	missile_pending[kind]=(async()=>{ try{
+		const own=hang_built[kind]?.far, far=own?asset_bytes(own).then(far_parse).catch(()=>null):null;   // its distant stage, where that is not in rounds-far.glb; without one it keeps its full model
 		missile_protos[kind]=await load_split(MISSILE_URLS[kind]);
+		const stage=await far; if(stage) round_far(kind,stage.scene,far_paint());
 		apply_stores(ownship); apply_stores(bandit);
 		for(const st of remotes.values()) apply_stores(st);
-		for(const m of missiles) if(m.active&&m.kind) dress_round(m.mesh,m.kind,m.launcher);   // a round fired before its model landed
+		for(const m of missiles) if(m.active&&m.kind) dress_round(m.mesh,m.kind,m.launcher,m.entry);   // a round fired before its model landed
 	}catch(e){ console.warn(`[${kind}] model failed`,e&&e.message||e); missile_pending[kind]=null; } })();
 	return missile_pending[kind]; }
 // dress_round draws a flying round (a holder from the in-flight pools) as its own model, in the model's frame: x along
 // the flight, the origin at its centre of gravity. Until the model has landed the round flies as the dart, and the
-// model is fetched. launcher: the jet that fired it, where one is known, whose stations say which model it hung as.
-function dress_round(group,kind,launcher){ const stations=launcher&&launcher.group&&launcher.group.userData.exterior&&launcher.group.userData.exterior.points.carriage, model=stations?round_flown(kind,stations):round_kinds[kind];
+// model is fetched. launcher: the jet that fired it, where one is known, whose stations say which model it hung as, and
+// entry which of them it left, where the launch knows: a jet may hang two kinds of radar missile.
+function dress_round(group,kind,launcher,entry){ const stations=launcher&&launcher.group&&launcher.group.userData.exterior&&launcher.group.userData.exterior.points.carriage, model=stations?round_flown(kind,stations,entry):round_kinds[kind];
 	if(!dress(group,model,missile_protos,model=>model.traverse(o=>{ if(o.isMesh) o.castShadow=cfg.shadows; }))) void init_missile_model(model); }
 // round_stage draws a flying round at its distance's stage (#49): its full model down to its own far size (its data
 // file's stages), its distant stage (rounds-far.glb, one draw call) down to DOT_LIMIT, and past that nothing but its
@@ -6281,8 +6526,9 @@ let carrier_model=null; const _ray=new THREE.Raycaster();
 // carrier_images: each textured material's images, by its name (the contract's: the deck's paint and the lettering), so
 // each material wears its own
 function carrier_images(p){ const named={};
-	for(const m of p.json.materials||[]){ const base=m.pbrMetallicRoughness?.baseColorTexture, normal=m.normalTexture;
-		if(m.name&&(base||normal)) named[m.name]={ base:glb_image(p,base?.index), normal:glb_image(p,normal?.index) }; }
+	const source=t=>{ const e=t&&p.json.textures?.[t.index]; return e?e.source??e.extensions?.KHR_texture_basisu?.source:undefined; };
+	for(const m of p.json.materials||[]){ const base=m.pbrMetallicRoughness?.baseColorTexture, normal=m.normalTexture, surface=m.pbrMetallicRoughness?.metallicRoughnessTexture;
+		if(m.name&&(base||normal)) named[m.name]={ base:glb_image(p,base?.index), normal:glb_image(p,normal?.index), surface:glb_image(p,surface?.index), occluded:!!surface&&source(m.occlusionTexture)===source(surface) }; }
 	return named; }
 function glb_image(p,ti){ if(ti==null||!p.bin||!p.json.textures) return null; const t=p.json.textures[ti]; if(!t) return null;
 	const si=t.source!=null?t.source:(t.extensions&&t.extensions.KHR_texture_basisu?t.extensions.KHR_texture_basisu.source:null);   // KTX2 textures (#200) carry their image in the basisu extension
@@ -6403,11 +6649,14 @@ async function init_carrier_model(){
 			grp.updateMatrixWorld(true);
 			with_charted(()=>build_deck_grid(grp, SHIP.deck));   // one triangle pass replaces every startup deck raycast
 			const maps={};
-			if(typeof createImageBitmap==="function") for(const [name,src] of Object.entries(named)){ const t=maps[name]={ base:null, normal:null };
+			if(typeof createImageBitmap==="function") for(const [name,src] of Object.entries(named)){ const t=maps[name]={ base:null, normal:null, surface:null, occluded:src.occluded };
 				if(src.base){ try{ t.base=await make_tex(src.base,true); }catch{ /* texture optional */ } }
-				if(src.normal){ try{ t.normal=await make_tex(src.normal,false); }catch{ /* texture optional */ } } }
+				if(src.normal){ try{ t.normal=await make_tex(src.normal,false); }catch{ /* texture optional */ } }
+				if(src.surface){ try{ t.surface=await make_tex(src.surface,false); }catch{ /* texture optional */ } } }
 			grp.traverse(o=>{ if(o.isMesh&&o.material){ const mm=o.material; const hasuv=!!(o.geometry&&o.geometry.attributes&&o.geometry.attributes.uv), t=maps[mm.name];
-				if(t?.base&&hasuv)mm.map=t.base; if(t?.normal&&hasuv){ mm.normalMap=t.normal; if(!o.geometry.attributes.tangent) mm.normalScale.y=-Math.abs(mm.normalScale.y); } mm.metalness=0.0; mm.roughness=0.9; ship_shade_receive(cloud_shadow_receive(mm)); ship_cast(o); mm.needsUpdate=true; o.receiveShadow=true; o.customDepthMaterial=carrier_shadow(mm); } });   // each material wears its own images, and only where UVs exist (a map without UVs renders garbage)
+				if(t?.base&&hasuv)mm.map=t.base; if(t?.normal&&hasuv){ mm.normalMap=t.normal; if(!o.geometry.attributes.tangent) mm.normalScale.y=-Math.abs(mm.normalScale.y); }
+				if(t?.surface&&hasuv){ model_surfaced(mm,t.surface,t.occluded); mm.metalness=1; mm.roughness=1; } else { mm.metalness=0.0; mm.roughness=0.9; }   // the surface map's occlusion shades the sky's light alone; a paint without one is plain and matte
+				ship_shade_receive(cloud_shadow_receive(mm)); ship_cast(o); mm.needsUpdate=true; o.receiveShadow=true; o.customDepthMaterial=carrier_shadow(mm); } });   // each material wears its own images, and only where UVs exist (a map without UVs renders garbage)
 			{ const inverse=new THREE.Matrix4().copy(grp.matrixWorld).invert(), box=new THREE.Box3(), part=new THREE.Box3(), m=new THREE.Matrix4();
 				grp.traverse(o=>{ if(!o.isMesh) return; if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union(part.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inverse,o.matrixWorld))); });
 				ship_bound=box.getBoundingSphere(new THREE.Sphere()); }   // in her own frame, so her heading never swells it
@@ -7266,7 +7515,7 @@ function launch_amraam(st,target,track){ const m=missiles.find(x=>!x.active); if
 	m.active=true; m.mesh.visible=true; m.px=sp.x;m.py=sp.y;m.pz=sp.z;
 	launch_puff(sp.x,sp.y,sp.z);
 	m.vx=velocity.x; m.vy=velocity.y; m.vz=velocity.z;
-	m.kind="120c"; dress_round(m.mesh,m.kind,st); m.target=target; m.track=track??null; m.enemy=false; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=st; m.supported=undefined; m.motor=true; m.life=Infinity; m.why=""; m.rate=undefined;   // life: its core's battery, read back from its first step (lethal); a 9M's spent life left in the pool slot would end it at once
+	m.kind="120c"; dress_round(m.mesh,m.kind,st,name); m.entry=name; m.target=target; m.track=track??null; m.enemy=false; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=st; m.supported=undefined; m.motor=true; m.life=Infinity; m.why=""; m.rate=undefined;   // life: its core's battery, read back from its first step (lethal); a 9M's spent life left in the pool slot would end it at once
 	m.slot=missiles.indexOf(m);
 	const file=filed(track)??sighted(target,track), estimate=file?{ position:file.position, velocity:file.velocity }:null;   // the round is handed what the radar holds of him, not where he is
 	m.hunting=!target&&!estimate;   // a VISUAL shot after nothing (#307): it hunts the circle about its boresight until its seeker takes a jet
@@ -7633,7 +7882,7 @@ function blast_fire(b){ const turn=Math.PI/6, c=Math.cos(turn), s=Math.sin(turn)
 	explosion_at(ownship.pos.x+dx*b.distance,ownship.pos.y+dy*b.distance,ownship.pos.z+dz*b.distance);
 	if(b.death) explosion_at(ownship.pos.x,ownship.pos.y,ownship.pos.z,"own"); }
 function apply_harm(kind){ const words=flight_get(); if(!words) return;
-	if(kind==="wing"){ for(let i=4;i<8;i++) words[STATE.element+i]=1; }   // left wing outboard: the asymmetry rolls the jet
+	if(kind==="wing"){ const [first,count]=ownship.group.userData?.exterior?.points?.strips?.left??[4,4]; for(let i=first;i<first+count;i++) words[STATE.element+i]=1; }   // left wing outboard, by the jet's own strips (panel_gone): the asymmetry rolls the jet
 	if(kind==="engine"){ words[STATE.engine_harm]=0.8; }
 	if(kind==="leak"){ words[STATE.leak]=2.0; }
 	if(kind==="jam"){ words[STATE.jam+4]=1; }   // rudder frozen
@@ -8913,10 +9162,10 @@ const keys=new Set();
 let cam_az=0, cam_el=0.22, cam_dist=24, cam_psi=0;
 const CHASE_NEAR=14, CHASE_FAR=5000;   // the chase camera's distance: no nearer than clears the airframe (#116), and as far as shows a whole ship and her wake
 let buffet_env=0;   // low-passed buffet intensity (#234): the seat cue's shared envelope — the camera writes it each frame, draw_hud reads it
-const PIT_REST=-8*D2R;   // the cockpit view's resting head pitch: from the design eye the waterline runs through the upper HUD; a pilot's head rests a few degrees down, looking through the HUD's glass, so the helmet blanks there. head_el is the look relative to it
+const PIT_REST=-7*D2R;   // the cockpit view's resting head pitch: from the design eye the waterline runs through the upper HUD; a pilot's head rests a few degrees down, looking through the HUD's glass, so the helmet blanks there. head_el is the look relative to it
 // The eyes glance PIT_GLANCE below the head at 1x, so the cockpit view's 58° frames the HUD whole above and both
-// DDIs whole, their bottom pushbuttons too, below, from the eye the seat starts at (SEAT_START, 1 in over the
-// design eye, which lowers the DDIs 2° from it), while the head and the helmet stay on the HUD. Zooming in looks
+// DDIs whole, their bottom pushbuttons too, below, from the eye the seat starts at (SEAT_START), while the head
+// and the helmet stay on the HUD. Zooming in looks
 // where the head looks: the glance has gone by PIT_FOCUS, so the HUD is never zoomed off the top. gaze eases the
 // glance away while the padlock holds, so the eyes and the helmet are both on its point.
 const PIT_GLANCE=-11*D2R, PIT_FOCUS=1.5;
@@ -9265,18 +9514,21 @@ addEventListener("pagehide",()=>{ exit_match(); },{ signal });   // closing/navi
 // the sandboxed shell iframe can block. Zoom stays on -/= (not the wheel), so no wheel handler.
 let dragging=false, drag_x=0, drag_y=0, press_moved=0, press_at=0, right_press=null;
 stage.addEventListener("contextmenu",e=>e.preventDefault(),{ signal });   // the right button works the pit's switches the other way (#19)
-stage.addEventListener("pointerdown",e=>{ if(cfg.view==="ddi"){ if(e.button===0&&running&&!map_on) ddi_view_click(e); e.preventDefault(); return; }   // full-screen bezel presses, immediate on the down edge (no drag semantics head-down)
+stage.addEventListener("pointerdown",e=>{ if(station_down(e)){ e.preventDefault(); return; }   // an aircraft's own displays, and its controls that do something as they come up
+	if(cfg.view==="ddi"){ if(e.button===0&&running&&!map_on) ddi_view_click(e); e.preventDefault(); return; }   // full-screen bezel presses, immediate on the down edge (no drag semantics head-down)
 	if(e.button===2||e.button===1){ right_press=(cfg.view==="cockpit"&&running&&!map_on)?{ x:e.clientX, y:e.clientY }:null; e.preventDefault(); return; }   // a right or middle press is a switch press only: no head drag, no DDI bezel
 	if(e.button!==0 || (cfg.view!=="chase"&&cfg.view!=="cockpit")) return;
 	dragging=true; head_drag=(cfg.view==="cockpit"); drag_x=e.clientX; drag_y=e.clientY; press_moved=0; press_at=performance.now(); ifei_hold_begin(e); try{ stage.setPointerCapture(e.pointerId); }catch(_){ /* pointer capture optional */ } e.preventDefault(); }, { signal });
-stage.addEventListener("pointermove",e=>{ if(!dragging) return;
+stage.addEventListener("pointermove",e=>{ if(pit_hand){ station_move(e); return; }
+	if(!dragging) return;
 	const dx=e.clientX-drag_x, dy=e.clientY-drag_y; drag_x=e.clientX; drag_y=e.clientY; press_moved+=Math.abs(dx)+Math.abs(dy);
 	const f=head_drag?2*Math.tan(cockpit_cam.fov*D2R/2)/HH:0.005;   // radians per pixel: in the cockpit the angle one pixel spans at the middle of the view, so what the pointer grabbed stays under it at any zoom (#116); the chase orbit's 0.005 (the sensitivity slider is gone: one constant fits, and the setting only ever scaled THIS — players kept reading it as a flight-control gain)
 	if(head_drag){ if(press_moved>=6) latch(false,"mouse");   // a drag, not a click on a switch, takes the head back from the padlock
 		head_az=THREE.MathUtils.clamp(head_az+dx*f/Math.max(Math.cos(head_el+PIT_REST+pit_glance()),0.25),-2.618,2.618); head_el=THREE.MathUtils.clamp(head_el+dy*f,-1.047,1.396); return; }   // the head turns about the jet's vertical, which carries the middle of a view looking up or down across by the elevation's cosine: the turn is that much larger, so the grabbed point keeps up   // cockpit head look (#99): ±150° az, −60/+80° el. The drag carries the cockpit with the pointer, as the chase orbit's does: drag right and the head turns left, drag down and it looks up
 	cam_az-=dx*f; cam_el=THREE.MathUtils.clamp(cam_el+dy*f,-1.2,1.45); }, { signal });   // both axes reversed (grab-the-world feel): drag right = orbit left, drag up = camera lowers
 function end_drag(e){ if(!dragging) return; dragging=false; head_drag=false; try{ stage.releasePointerCapture(e.pointerId); }catch(_){ /* release optional */ } }
-stage.addEventListener("pointerup",e=>{ if(e.button===2||e.button===1){ const r=right_press; right_press=null; if(r&&Math.abs(e.clientX-r.x)+Math.abs(e.clientY-r.y)<6) pit_click(e); return; }   // a stationary right press: the switch under it, the other way
+stage.addEventListener("pointerup",e=>{ if(pit_hand){ station_up(); return; }
+	if(e.button===2||e.button===1){ const r=right_press; right_press=null; if(r&&Math.abs(e.clientX-r.x)+Math.abs(e.clientY-r.y)<6) pit_click(e); return; }   // a stationary right press: the switch under it, the other way
 	const pressed=dragging&&head_drag&&press_moved<6, scrolled=ifei_hold_end(); end_drag(e); if(pressed&&!scrolled) pit_click(e); },{ signal });   // an arrow that scrolled while held has already stepped: no extra step on release
 stage.addEventListener("pointermove",e=>{ if(cfg.view!=="ddi"||!running||map_on||!ddi_view_rect) return;   // the TDC follows the mouse over the full-screen attack format (#30) — position only; the click designates
 	const st=ddi_state[ddi_focus()]; if(!st||st.menu||st.page!=="rdr") return;
@@ -9337,7 +9589,11 @@ function pointer_draw(){ pointer.screen=null;
 	const r=pointer.mark; if(!r) return;
 	const dpr=Math.min(devicePixelRatio||1,2), radius=Math.max(r.radius,MARK_SMALLEST);
 	hctx.save(); hctx.setTransform(dpr,0,0,dpr,0,0); hctx.shadowColor="rgba(0,0,0,0.85)"; hctx.shadowBlur=3;
-	hctx.strokeStyle="#ffffff"; hctx.lineWidth=1.5; hctx.beginPath(); hctx.arc(r.x,r.y,radius,0,Math.PI*2); hctx.stroke(); hctx.restore();
+	hctx.strokeStyle="#ffffff"; hctx.lineWidth=1.5; hctx.beginPath(); hctx.arc(r.x,r.y,radius,0,Math.PI*2); hctx.stroke();
+	const named=pit_module?.names?.(r.grip||r.name);   // what an aircraft's own cockpit calls the control, in the player's language, under its ring and inside the picture
+	if(named){ const words=translate(named); hctx.font="15px system-ui, sans-serif"; hctx.textAlign="center"; hctx.textBaseline="top"; hctx.fillStyle="#ffffff"; const half=hctx.measureText(words).width/2+6;
+		hctx.fillText(words,Math.max(half,Math.min(HW-half,r.x)),r.y+radius+30>HH?r.y-radius-24:r.y+radius+8); }
+	hctx.restore();
 	pointer.screen=[r.x,r.y,radius]; }
 if(DEV_MODE) (dev_global as any).dev_pointer=()=>({ shown:pointer_shown(), cursor:stage.style.cursor, mark:pointer.screen });   // dev (#105): the cockpit pointer, its cursor and where its ring is drawn [x, y, radius]
 if(DEV_MODE) (dev_global as any).dev_pages=()=>Object.fromEntries(DDI_ORDER.map(d=>[d,{ ...ddi_state[d] }]));   // dev (#105): each display's page and open menu
@@ -9736,7 +9992,7 @@ function chase_zoom(factor,source){
 // player set up earlier, and the zoom is persisted per view anyway (#209).
 function view_reset(source){ look_home=false; latch(false,source);
 	if(map_on){ map_range=MAP_RANGE_DEFAULT; return; }
-	if(cfg.view==="ddi"){ const p=DDI_PAGES[ddi_state[ddi_focus()].page];
+	if(cfg.view==="ddi"){ if(pit_station) return; const p=DDI_PAGES[ddi_state[ddi_focus()].page];
 		if(p&&p.reset){ p.reset(); ddi_dirty=true; ddi_view_last=0; } return; }   // 0 head-down: the focused page's transients back to defaults
 	view_note("reset",cfg.view,source); zoom_to(1,"reset");
 	// #57 parked: if(head_track&&head_pose){ head_datum={ yaw:head_pose.raw.yaw, pitch:head_pose.raw.pitch }; head_yaw.reset(); head_pitch.reset(); }   // #57: capture the physical pose as the new neutral FIRST — zeroing alone would snap the view straight back off
@@ -9746,7 +10002,7 @@ function view_reset(source){ look_home=false; latch(false,source);
 // ddi_range: wheel and −/= notches head-down go to the focused page's range
 // scale when it declares one; pages without a range concept stay inert.
 let ddi_wheel=0, ddi_stepped=0;   // wheel accumulator + last-step beat: discrete steps from a continuous device
-function ddi_range(direction){ if(!running) return;
+function ddi_range(direction){ if(!running||pit_station) return;
 	const p=DDI_PAGES[ddi_state[ddi_focus()].page];
 	if(p&&p.range){ p.range(direction); ddi_dirty=true; ddi_view_last=0; } }
 // scan_zoom: the trim-wheel notch buttons, edge-detected. Called from read_input
@@ -9761,6 +10017,7 @@ function scan_zoom(pad,bind){
 			if(down!==was){ pad_buttons[action+"/"+b]=down; if(down) zoom_step(action==="zoom.in"?1:-1,"stick"); } } } }
 stage.addEventListener("wheel",e=>{ e.preventDefault();   // scroll = zoom (any mouse wheel; the VelocityOne trim wheel in DIGITAL mode arrives as button pulses instead — see zoom.in/zoom.out)
 	if(!running||game_paused) return;
+	if(station_wheel(e.clientX,e.clientY,-Math.sign(e.deltaY))) return;   // an aircraft's own display under the pointer takes it
 	if(pit_new.fitted&&cfg.view==="cockpit"&&!map_on&&!playback&&pit_new_wheel(pit_new.fitted,pit_reach(pit_new.fitted,e.clientX,e.clientY),-Math.sign(e.deltaY))) return;   // the detailed cockpit's prototype (#302): the wheel turns the knob under the pointer, clockwise away from the pilot
 	const notch=-e.deltaY/(e.deltaMode===1?3:100);   // deltaMode 1 = lines (Firefox), else pixels; scroll up = zoom in
 	if(map_on){ map_range=THREE.MathUtils.clamp(map_range*Math.pow(1.30,-notch),MAP_RANGE_MIN,MAP_RANGE_MAX); return; }
@@ -9772,6 +10029,7 @@ stage.addEventListener("wheel",e=>{ e.preventDefault();   // scroll = zoom (any 
 	if(cfg.view==="chase") chase_zoom(Math.pow(1.5,notch),"wheel"); else zoom_to(zoom_target*Math.pow(1.5,notch),"wheel");
 },{ signal, passive:false });
 stage.addEventListener("pointercancel",end_drag,{ signal });
+stage.addEventListener("pointercancel",station_up,{ signal });
 // Remappable input actions (#74): defaults in ./keys (one table, shared with
 // the menu's Keys tab - keys.test.ts fails if they disagree), user overrides in
 // cfg.keys. Joystick buttons bind to actions and replay the action's current
@@ -10220,11 +10478,13 @@ let record_started=null;
 function bandit_notes(){ if(!bandit_brain) return {};
 	const drained=bandit_journal(); return drained?journal_notes(drained):{}; }
 // damage_words is a core state's damage in the order the recording carries it:
-// the forty per-element losses, the three gear struts, the eight jammed channels.
+// the forty per-element losses, the three gear struts, the eight jammed channels,
+// the two canards' jams.
 function damage_words(words){ const out=[];
 	for(let e=0;e<40;e++) out.push(words[STATE.element+e]||0);
 	for(let leg=0;leg<3;leg++) out.push(words[STATE.gear_harm+leg]||0);
 	for(let j=0;j<8;j++) out.push(words[STATE.jam+j]||0);
+	out.push(words[STATE.canard_jam]||0,words[STATE.canard_jam+1]||0);
 	return out; }
 function recording_sample(){
 	if(!running||!cfg.record||game_paused) return;
@@ -10304,7 +10564,7 @@ function recording_sample(){
 		// switch, the stores, the catapult and the wire, the lights and the deck
 		// states, the achieved spool, the airframe's damage, the seat, and what
 		// the pilot was told - radio and banners.
-		surfaces:[out[STATE.stabilator]||0,out[STATE.stabilator+1]||0,out[STATE.aileron]||0,out[STATE.aileron+1]||0,out[STATE.rudder]||0,out[STATE.slat]||0,out[STATE.trailing]||0,out[STATE.trailing+1]||0,out[STATE.toe]||0],
+		surfaces:[out[STATE.stabilator]||0,out[STATE.stabilator+1]||0,out[STATE.aileron]||0,out[STATE.aileron+1]||0,out[STATE.rudder]||0,out[STATE.slat]||0,out[STATE.trailing]||0,out[STATE.trailing+1]||0,out[STATE.toe]||0,out[STATE.canard]||0,out[STATE.canard+1]||0],
 		master, declutter, stores:JSON.stringify(ownship.loadout||{}), heaters:ownship.msl|0, amraams:Math.max(0,ownship.amraam|0),
 		catapult:core_catapult, stroke:core_stroke, wire:ownship.trapped?(ownship.wire|0):0, waving:!!ownship.waving,
 		lights:!!ownship.lights, bar:bar_switch==="extend", canopy:ownship.canopy??0, fold:ownship.fold??0, probe:ownship.probe??0, spool:ownship.spool??0,
@@ -10327,7 +10587,7 @@ function recording_sample(){
 					ias:bandit_words[STATE.cas]||0, mach:bandit_words[STATE.mach]||0, fuel:bandit_words[STATE.fuel]||0, pylon:bandit_words[STATE.wing]||0, centre:bandit_words[STATE.centre]||0,
 					spool:Math.max(bandit_words[STATE.engine]||0,bandit_words[STATE.engine+2]||0), burner:bandit.reheat||0,   // Afterburner, the name TacView plots — the bandit used to write a Mochi-only Reheat, invisible to every other tool and a silent empty read for anything looking on the standard channel
 					stabilator:(bandit_words[STATE.stabilator]||0)/D2R,
-					surfaces:[bandit_words[STATE.stabilator]||0,bandit_words[STATE.stabilator+1]||0,bandit_words[STATE.aileron]||0,bandit_words[STATE.aileron+1]||0,bandit_words[STATE.rudder]||0,bandit_words[STATE.slat]||0,bandit_words[STATE.trailing]||0,bandit_words[STATE.trailing+1]||0,bandit_words[STATE.toe]||0],
+					surfaces:[bandit_words[STATE.stabilator]||0,bandit_words[STATE.stabilator+1]||0,bandit_words[STATE.aileron]||0,bandit_words[STATE.aileron+1]||0,bandit_words[STATE.rudder]||0,bandit_words[STATE.slat]||0,bandit_words[STATE.trailing]||0,bandit_words[STATE.trailing+1]||0,bandit_words[STATE.toe]||0,bandit_words[STATE.canard]||0,bandit_words[STATE.canard+1]||0],
 					damage:damage_words(bandit_words) }:{}),
 				...(due?bandit_notes():{}) },   // the decision journal (journal.ts), left out of the player's own download: what the arbiter weighed, how wrong its forecasts were, the reflexes that pre-empted it, and the g it asked for on the way to the stick
 			cfg.task==="joust"?(cfg.bandit||"expert"):undefined);   // the tier flown against, on the bandit's own object (shipped): the debrief's context for judging every play it chose. Keyed on the CONFIG, not on bandit_brain — the brain arms lazily on the first core-ready frame, and the first recorded sample must not read as an untiered bandit   // the bandit's gun, on the same channel as mine: without it a debrief cannot tell a bandit that shot and missed from one that never fired (both look identical from the ownship)   // the wasm exports come through flight.ts, never as globals — reading globalThis here left the channel silently empty
@@ -10432,7 +10692,7 @@ function recording_file(){
 	// the facts, and in multiplayer they come from the WELCOME rather than
 	// cfg (#171: cfg says "joust" for every match and names the last bot the
 	// player flew against in single player).
-	const armed=missiles_on()?((ownship.amraam|0)>0||stores_amraams(ownship.loadout||loadout(),ownship.aircraft).length>0?"open":"fox2"):"guns";
+	const armed=!MULTIPLAYER&&cfg.task==="joust"?weapons_of(cfg):missiles_on()?((ownship.amraam|0)>0||stores_amraams(ownship.loadout||loadout(),ownship.aircraft).length>0?"open":"fox2"):"guns";
 	const {kind,match}=stamp({ multiplayer:MULTIPLAYER,
 		mode:MULTIPLAYER?welcome_mode():(cfg.task||""),
 		duel:cfg.duel||"", bandit:cfg.bandit||"", weapons:armed,
@@ -10767,7 +11027,7 @@ if(DEV_MODE) (dev_global as any).dev_playback=()=>{ if(!playback) return null;
 		jet:{ x:+ownship.pos.x.toFixed(1), y:+ownship.pos.y.toFixed(1), z:+ownship.pos.z.toFixed(1), yaw:+((Math.atan2(ownship.fwd.x,-ownship.fwd.z)*180/Math.PI+360)%360).toFixed(1), gear:+(ownship.gear??1).toFixed(2), speed:+(ownship.speed||0).toFixed(1), handle:ownship.gearTarget??1, brake:+(ownship.speedbrake??0).toFixed(2) }, darts:playback_darts, view:cfg.view, held:playback_held, braked:!!playback.tracks.get(playback.own)?.frames.some(f=>playback_number(f.properties,"SpeedBrake",0)>0.5),   // i18n-format-ok: developer telemetry, never shown to a user
 		recorded:at?{ surfaces:at.properties.Surfaces??null, master:at.properties.Master??null, stores:at.properties.Stores??null, heaters:at.properties.Heaters??null, lights:at.properties.Lights??null, canopy:at.properties.Canopy??null, catapult:at.properties.Catapult??null, wire:at.properties.Wire??null, spool:at.properties.Spool??null, stick:at.properties.Stick??null, radar:at.properties.Radar??null, lock:at.properties.Lock??null, target:at.properties.Target??null, damage:at.properties.Damage??null, beta:at.properties.Beta??null, yawrate:at.properties.YawRate??null }:null, messages:(playback.tracks.get(playback.own)?.frames||[]).filter(f=>f.properties.Radio!==undefined||f.properties.Notice!==undefined).length,
 		effects:{ sparks:_spark_count, bursts:spawn_report.burst, flares:flares.activeList.length }, expect:(playback_expect??=playback_expected()),
-		drawn:{ surfaces:ownship.surfaces?[ownship.surfaces.stabL,ownship.surfaces.stabR,ownship.surfaces.aileronL,ownship.surfaces.aileronR,ownship.surfaces.rudder,ownship.surfaces.slat,ownship.surfaces.trailingL,ownship.surfaces.trailingR,ownship.surfaces.toe].map(r=>Math.round(r/D2R)).join("|"):null, master, declutter, stores:JSON.stringify(ownship.loadout||{}), heaters:ownship.msl|0, lights:!!ownship.lights, canopy:+(ownship.canopy??0).toFixed(2), catapult:core_catapult, launching:!!ownship.launching, wire:ownship.trapped?ownship.wire:0, spool:+(ownship.spool??0).toFixed(2), stick:last_controls?+last_controls.pitch.toFixed(3):null, comms:comms.map(c=>c.text), banner:net_notice_t>0?net_notice:"", fate:ownship.fate??null, crashed:crash_t>0, heard:playback_heard, damage:last_out?damage_words(last_out).join("|"):null, beta:last_out?(last_out[STATE.beta]||0)/D2R:null, yawrate:last_out?-(last_out[STATE.omega+1]||0)/D2R:null, radar:RADAR.silent()?"sil":(RADAR.stt!=null?"stt":RADAR.mode), lock:RADAR.stt, target:hud_target()?designated:null } }; };   // i18n-format-ok: developer telemetry, never shown to a user. dev: the replay's clock, where the recording has the jet and where it is drawn
+		drawn:{ surfaces:ownship.surfaces?[ownship.surfaces.stabL,ownship.surfaces.stabR,ownship.surfaces.aileronL,ownship.surfaces.aileronR,ownship.surfaces.rudder,ownship.surfaces.slat,ownship.surfaces.trailingL,ownship.surfaces.trailingR,ownship.surfaces.toe,ownship.surfaces.canardL,ownship.surfaces.canardR].map(r=>Math.round(r/D2R)).join("|"):null, master, declutter, stores:JSON.stringify(ownship.loadout||{}), heaters:ownship.msl|0, lights:!!ownship.lights, canopy:+(ownship.canopy??0).toFixed(2), catapult:core_catapult, launching:!!ownship.launching, wire:ownship.trapped?ownship.wire:0, spool:+(ownship.spool??0).toFixed(2), stick:last_controls?+last_controls.pitch.toFixed(3):null, comms:comms.map(c=>c.text), banner:net_notice_t>0?net_notice:"", fate:ownship.fate??null, crashed:crash_t>0, heard:playback_heard, damage:last_out?damage_words(last_out).join("|"):null, beta:last_out?(last_out[STATE.beta]||0)/D2R:null, yawrate:last_out?-(last_out[STATE.omega+1]||0)/D2R:null, radar:RADAR.silent()?"sil":(RADAR.stt!=null?"stt":RADAR.mode), lock:RADAR.stt, target:hud_target()?designated:null } }; };   // i18n-format-ok: developer telemetry, never shown to a user. dev: the replay's clock, where the recording has the jet and where it is drawn
 // playback_expected counts, for the developer hook, what a recording should
 // make a replay draw: the hits taken, the flares dispensed, the missiles that
 // fused, and how the pilot's own jet ended.
@@ -10927,7 +11187,7 @@ if(DEV_MODE) (dev_global as any).dev_blast=function(hulk,distance,trials,klass,w
 	return { hulk:own?"ownship":"bandit", distance:d, trials:n, kills, wounds, fragments, judged:+judged.toFixed(2) };   // i18n-format-ok: developer probe
 };
 if(DEV_MODE) (dev_global as any).dev_panels=()=>{ const read=(st)=>{ if(!st||!st.group) return null; const out={}; for(const p of PANELS){ const n=st.group.getObjectByName(st.group.userData.exterior?.points?.sheds?.[p.side]??p.node); out[p.side]=n?n.visible:null; } return out; };
-	const words=last_out, gone={}; if(words) for(const p of PANELS){ let g=true; for(let e=p.first;e<p.first+4;e++) if((words[STATE.element+e]??0)<0.99) g=false; gone[p.side]=g; }
+	const words=last_out, gone={}; if(words) for(const p of PANELS) gone[p.side]=panel_gone(ownship,words,p);
 	return { ownship:read(ownship), bandit:has_enemy?read(bandit):null, ownshipShed:gone }; };   // dev (#wing loss): panel visibility and the element verdict behind it
 if(DEV_MODE) (dev_global as any).dev_bandit_state=()=>has_enemy&&bandit.harm?{ thrust:+(bandit.harm.thrust||0).toFixed(2), leak:+(bandit.harm.leak||0).toFixed(2), fire:(bandit.harm.fire||[0,0]).map(v=>+v.toFixed(2)), burning:!!bandit.harm.burning, wing:+(bandit.harm.wing||0).toFixed(2), killed:!!bandit.harm.killed, stores:burning_stores(bandit), heaters:bandit.msl??null, smoke:smoke.activeList.length, flying:!(bandit.harm.killed||bandit.harm.wing>0.5)&&bandit.group.visible, speed:Math.round(bandit.speed||0) }:null;   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 if(DEV_MODE) (dev_global as any).dev_dispense=()=>{ if(!has_enemy||!bandit.group.visible) return false; dispense_flare(bandit); dispense_chaff(bandit); bandit.flared_at=sim_time; return true; };   // dev (#29): the bandit's mixed-program dispense on demand — the chaff harness owns the timing the brain otherwise decides
@@ -11712,17 +11972,19 @@ function playback_change(pose,channel){ const now=playback_number(pose.propertie
 // playback_surfaces reads the recorded control surfaces (degrees) into the
 // rig's shape, radians; null for a recording without them. Recordings before
 // the flaps and ailerons were told apart carry six, one angle for both
-// surfaces of a side and no toe-in.
+// surfaces of a side and no toe-in; those before the canards carry nine.
 function playback_surfaces(p){ const v=(p.Surfaces||"").split("|").map(Number);
-	if(!(v.length===6||v.length===9)||!v.every(Number.isFinite)) return null;
-	const r=v.map(d=>d*D2R), split=v.length===9;
-	return { stabL:r[0], stabR:r[1], aileronL:r[2], aileronR:r[3], rudder:r[4], slat:r[5], trailingL:split?r[6]:r[2], trailingR:split?r[7]:r[3], toe:split?r[8]:undefined }; }
+	if(!(v.length===6||v.length===9||v.length===11)||!v.every(Number.isFinite)) return null;
+	const r=v.map(d=>d*D2R), split=v.length>=9;
+	return { stabL:r[0], stabR:r[1], aileronL:r[2], aileronR:r[3], rudder:r[4], slat:r[5], trailingL:split?r[6]:r[2], trailingR:split?r[7]:r[3], toe:split?r[8]:undefined, canardL:r[9]??0, canardR:r[10]??0 }; }
 // playback_damage writes the recorded damage into core words: the element
-// losses the shed panels read, the gear struts and the jammed channels.
-function playback_damage(p,words){ const v=(p.Damage||"").split("|").map(Number); if(v.length!==51||!v.every(Number.isFinite)) return false;
+// losses the shed panels read, the gear struts and the jammed channels, the
+// canards' last (recordings before them carry 51).
+function playback_damage(p,words){ const v=(p.Damage||"").split("|").map(Number); if(!(v.length===51||v.length===53)||!v.every(Number.isFinite)) return false;
 	for(let e=0;e<40;e++) words[STATE.element+e]=v[e];
 	for(let leg=0;leg<3;leg++) words[STATE.gear_harm+leg]=v[40+leg];
 	for(let j=0;j<8;j++) words[STATE.jam+j]=v[43+j];
+	for(let side=0;side<2;side++) words[STATE.canard_jam+side]=v[51+side]??0;
 	return true; }
 // playback_effects draws what a recording carries but nothing flies: fire,
 // fuel mist and engine smoke, flares and chaff as they were dispensed, and the
@@ -11813,7 +12075,7 @@ function playback_own(pose,dt){
 	o[STATE.extension]=1-n("Gear",1);   // Gear is the retraction fraction, 0 down
 	o[STATE.speedbrake]=n("SpeedBrake",0);   // the board, where the recording has it (recordings before it was written show it stowed)
 	const surfaces=playback_surfaces(p);
-	if(surfaces){ o[STATE.stabilator]=surfaces.stabL; o[STATE.stabilator+1]=surfaces.stabR; o[STATE.aileron]=surfaces.aileronL; o[STATE.aileron+1]=surfaces.aileronR; o[STATE.trailing]=surfaces.trailingL; o[STATE.trailing+1]=surfaces.trailingR; o[STATE.toe]=surfaces.toe??0; o[STATE.rudder]=surfaces.rudder; o[STATE.slat]=surfaces.slat; }
+	if(surfaces){ o[STATE.stabilator]=surfaces.stabL; o[STATE.stabilator+1]=surfaces.stabR; o[STATE.aileron]=surfaces.aileronL; o[STATE.aileron+1]=surfaces.aileronR; o[STATE.trailing]=surfaces.trailingL; o[STATE.trailing+1]=surfaces.trailingR; o[STATE.toe]=surfaces.toe??0; o[STATE.rudder]=surfaces.rudder; o[STATE.slat]=surfaces.slat; o[STATE.canard]=surfaces.canardL; o[STATE.canard+1]=surfaces.canardR; }
 	playback_damage(p,o);
 	o[STATE.catapult]=n("Catapult",-1); o[STATE.stroke]=n("Stroke",-1); o[STATE.wire]=-1; o[STATE.contact]=-1;   // the shot through the core's own words, so the shuttle runs; the wire below, not through sync_core's trap
 	const ground=ground_height(pose.x,pose.z); o[STATE.wow]=(ground>-1e9&&pose.y-ground<3)?1:0;   // on its wheels: the CG rides about 2.6 m over them
@@ -11835,7 +12097,7 @@ function playback_own(pose,dt){
 	own_burning=n("Burning",0)>0; own_leak=n("Leak",0);
 	ownship.throttle=lever; ownship.burner=heat; flap_select=n("Flaps",flap_select)|0; ownship.hookTarget=n("Hook",0); ownship.rounds=n("Rounds",ownship.rounds??0);
 	last_controls={ pitch:n("Stick",0), roll:n("Lateral",0), yaw:n("Pedal",0), override:n("Override",0)>0 }; input.yaw=last_controls.yaw; hotas.pedals=input.yaw; hotas.paddle=last_controls.override; hotas.stick.shown.pitch=last_controls.pitch; hotas.stick.shown.roll=last_controls.roll;   // the hands: the cockpit's stick draws them, and the pedal steers the nosewheel
-	playback_loadout(p);
+	wings_torn(ownship,o,!playback_snap,false); playback_loadout(p);
 	ownship.group.quaternion.copy(ownship.q); ownship.group.position.copy(datum(ownship));
 	shed_panels(ownship,o);
 	const firing=playback_burst(pose);
@@ -11858,7 +12120,7 @@ function playback_jet(pose,dt){ const p=pose.properties, n=(key,fallback)=>playb
 	st.aoa=n("AOA",NaN); st.gload=n("G",NaN); st.mach=n("Mach",NaN);   // what its vapour is drawn for; a recording without them leaves the jet's motion to tell
 	const surfaces=playback_surfaces(p); if(surfaces) st.surfaces=surfaces;
 	{ let words=playback_words.get(pose.id); if(!words){ words=new Float64Array(STATE.stage+1); playback_words.set(pose.id,words); }
-		if(playback_damage(p,words)) shed_panels(st,words); }
+		if(playback_damage(p,words)){ wings_torn(st,words,!playback_snap,false); shed_panels(st,words); } }
 	st.name=p.Pilot||""; st.group.visible=true;
 	if(playback.information.Match_multiplayer==="1"&&model_active){ const team=p.Color==="Red"?"red":(p.Color==="Blue"?"blue":"");
 		if(st.livery!==team){ apply_livery(st.group,team); st.livery=team; } }
@@ -12074,7 +12336,7 @@ function one_engine(st,state,words){ const sheet=airframe(st.aircraft); if(sheet
 	if(sheet.lift&&state) st.lifted=lift_read(state,STATE,st.lifted);
 	engine_single(words,STATE); }
 // The ownship's per-engine and per-surface readings, written in place every step rather than made afresh.
-const own_reheats=[0,0], own_spools=[0,0], own_surfaces={ stabL:0, stabR:0, aileronL:0, aileronR:0, trailingL:0, trailingR:0, rudder:0, toe:0, slat:0 };
+const own_reheats=[0,0], own_spools=[0,0], own_surfaces={ stabL:0, stabR:0, aileronL:0, aileronR:0, trailingL:0, trailingR:0, rudder:0, toe:0, slat:0, canardL:0, canardR:0 };
 function sync_core(out){   // core state -> the ownship object every consumer reads (HUD, cameras, weapons, LSO)
 	one_engine(ownship,playback?null:out,out);
 	ownship.pos.set(out[STATE.position],out[STATE.position+1],out[STATE.position+2]);
@@ -12098,7 +12360,7 @@ function sync_core(out){   // core state -> the ownship object every consumer re
 	ownship.reheat=Math.max(out[STATE.engine+1],out[STATE.engine+3]);   // the plume as the engines make it, the one the bandit's brain reads through its mirror to decide a heater shot: the lever leaves burner at once, the flame takes a second to die, and the light zones round the lever up
 	ownship.spools=own_spools; own_spools[0]=out[STATE.engine]*(1-Math.min(1,out[STATE.engine_harm]||0)); own_spools[1]=out[STATE.engine+2]*(1-Math.min(1,out[STATE.engine_harm+1]||0));   // per-engine achieved power, health-weighted: a contrail follows a running engine
 	ownship.gear=1-out[STATE.extension]; ownship.speedbrake=out[STATE.speedbrake];
-	{ const f=own_surfaces; f.stabL=out[STATE.stabilator]; f.stabR=out[STATE.stabilator+1]; f.aileronL=out[STATE.aileron]; f.aileronR=out[STATE.aileron+1]; f.trailingL=out[STATE.trailing]; f.trailingR=out[STATE.trailing+1]; f.rudder=out[STATE.rudder]; f.toe=out[STATE.toe]; f.slat=out[STATE.slat]; ownship.surfaces=f; }   // live FCS deflections, rad — the rig scrubs surfaces from these
+	{ const f=own_surfaces; f.stabL=out[STATE.stabilator]; f.stabR=out[STATE.stabilator+1]; f.aileronL=out[STATE.aileron]; f.aileronR=out[STATE.aileron+1]; f.trailingL=out[STATE.trailing]; f.trailingR=out[STATE.trailing+1]; f.rudder=out[STATE.rudder]; f.toe=out[STATE.toe]; f.slat=out[STATE.slat]; f.canardL=out[STATE.canard]; f.canardR=out[STATE.canard+1]; ownship.surfaces=f; }   // live FCS deflections, rad — the rig scrubs surfaces from these
 	if(presenting) update_gauges(out);   // cockpit instruments (#99): drawn, so once a frame; its panel systems step over the core's elapsed time
 	recording_sample();
 	if(presenting) screens_update();   // the displays are drawn once a frame: the radar page redrew and re-uploaded on every call
@@ -12205,6 +12467,7 @@ function flight_push(){   // deliver the ownship pose to the core: trimmed level
 	// respawn.
 	for(let i=STATE.engine_harm;i<=STATE.stress;i++) b[i]=0;   // engine harm ×4, leak, drag, shift ×3, stress
 	for(let i=STATE.element;i<=STATE.gear_harm+2;i++) b[i]=0;   // element losses ×40, jams ×8, shed mass, gear struts ×3
+	b[STATE.canard_jam]=0; b[STATE.canard_jam+1]=0;
 	if(ownship.speed<1){ const g=ground_height(ownship.pos.x,ownship.pos.z);   // ground spawns: rest the wheels ON the surface — legacy spawn heights assume the old glue, and an interpenetrated spawn fires the bottomed-out struts like a mortar
 		if(g>-1e8) ownship.pos.y=Math.max(ownship.pos.y,g+stance_of()); }
 	b[STATE.position]=ownship.pos.x; b[STATE.position+1]=ownship.pos.y; b[STATE.position+2]=ownship.pos.z;
@@ -12217,6 +12480,7 @@ function flight_push(){   // deliver the ownship pose to the core: trimmed level
 	{ const spool=cold_start?0:IDLE+(1-IDLE)*(ownship.throttle??0); b[STATE.engine]=spool; b[STATE.engine+1]=0; b[STATE.engine+2]=spool; b[STATE.engine+3]=0;
 		for(let e=0;e<4;e++) b[STATE.rundown+e]=cold_start?1:0; if(airframe(ownship.aircraft).engines===1) engine_rest(b,STATE); }   // a cold and dark jet's engines stopped (#133)   // the engines running at the lever's power: handed the lever itself, a jet at IDLE began with its engines stopped, and its generators off the line for the second they took to spool up
 	for(let i=STATE.stabilator;i<=STATE.normal;i++) b[i]=0;   // surfaces + controller memories
+	b[STATE.canard]=0; b[STATE.canard+1]=0;
 	b[STATE.demand]=1; b[STATE.normal]=1;
 	b[STATE.extension]=handle_down(ownship)?1:0;
 	b[STATE.catapult]=-1; b[STATE.stroke]=-1; b[STATE.wire]=-1;
@@ -12295,7 +12559,7 @@ function fly_player(dt){
 			geometry_hash(geometry_canonical(scenery())).then(hash=>{ if(hash!==chart.hash) console.warn("map geometry differs from the server's:",chart.name,hash.slice(0,12),"vs",String(chart.hash).slice(0,12)); }); }   // i18n-format-ok: developer console output, never shown to a user
 	}
 	if(test_active) test_drive();   // scripted test approach: prescribes attitude + velocity into the core each frame
-	autopilot_frame(dt);   // the autopilot's stick for the axes it holds (2.9, #100)
+	if(pit_station?.hands) station_hands(dt); else autopilot_frame(dt);   // the autopilot's stick for the axes it holds (2.9, #100)
 	release(countermeasures.due(suite,sim_time,(ownship.squish??0)>=0.1));   // the dispenser programme's releases as they fall due (#107), after any press this frame
 	if(fuel_dump&&(bingo_low()||fuel_low())) fuel_dump=false;   // NATOPS 2.2.7: the DUMP switch returns to OFF when the BINGO caution comes on, and dumping ends with a feed tank at the FUEL LO level
 	const controls={ pitch:THREE.MathUtils.clamp(input.pitch,-1,1), roll:THREE.MathUtils.clamp(input.roll,-1,1), yaw:THREE.MathUtils.clamp(input.yaw,-1,1),   // RAW stick. cfg.sens used to scale these: the removed Sensitivity slider genuinely was a flight-control gain, and a saved sens!=1 silently rescaled the whole stick. The multiplayer sample and the nosewheel pedal kept scaling by it until 2026-08-17; sanitize_cfg now deletes the key outright
@@ -12304,7 +12568,7 @@ function fly_player(dt){
 		bypass:!guarded(), emergency:gear_emergency, mechanical:!MULTIPLAYER&&mechanical(), spin:spin_switch==="rcvy", transfer:[transfer.wing,transfer.centre], gear:handle_down(ownship), hook:(ownship.hookTarget??0)>0.5, probe:(ownship.probeTarget??0)>0.5,   // a match's server models no electrical or mission-computer failure and takes neither from a client (#30), so the prediction flies without them too
 		trim:input.trim||0, lean:input.lean||0, reset:reset_flag, onspeed:onspeed_flag, reverted:!MULTIPLAYER&&!mc().one, held:wing_kept(), flap:flap_select, unlocked:fold_handle!=="lock",
 		launch:launch_flag, retract:bar_switch==="retract", override:keys.has(key_of("override"))&&!(DEV_MODE&&on_ground()),
-		dump:fuel_dump, port:secured[0], starboard:secured[1], crank:cranking(), fire:trigger_own(), steering, sequence:++control_sequence };   // the core kicks back while rounds leave
+		dump:fuel_dump, port:secured[0]||!!station_work?.stop, starboard:secured[1]||!!station_work?.stop, crank:cranking()||(station_work?.crank?"port":undefined), mixture:station_work?.mixture??undefined, fire:trigger_own(), steering, sequence:++control_sequence };   // the core kicks back while rounds leave
 	flight_stores(own_mask(),own_fitting());   // the flown loadout follows the magazine every frame (idempotent): firing sheds each round's mass and carriage drag in the core in the SMS order; respawns re-arm through the same line, and a tank bit's off-to-on transition fills it (#17)
 	const out=flight_frame(controls,dt);
 	if(flight_steps.value>0){ launch_flag=false; reset_flag=false; onspeed_flag=false; }   // the edges were consumed by the core
@@ -12312,6 +12576,7 @@ function fly_player(dt){
 	sync_core(out); last_out=out;
 	if(!MULTIPLAYER) flight_steer(); carrier_pose(out[STATE.time]);   // the ship where the jet's clock has it: the deck drawn is the deck flown
 	nav_ready();   // a fresh flight's suite, from the pose the core just gave and before this frame's cautions
+	wings_torn(ownship,out); shed_panels(ownship,out);   // our own wing too: in any external view a lost panel is the loudest damage cue there is
 	emergency_update(dt/world_rate(), keys.has(key_of("jettison.emergency"))||glance-emergency_clicked<EMERGENCY_HOLD);   // the pairs go 0.3 s apart of the pilot's time for as long as the button is held: time compression does not turn a press into a full jettison   // #18: the held striped button — pairs release while held
 	carriage_update(dt); falling_update(dt); bombs_update(dt);
 	if(!MULTIPLAYER){   // SP damage cascade: fires, fuses, sheds — judged by the same Go as the server
@@ -12340,7 +12605,6 @@ function fly_player(dt){
 			if(has_enemy) bandit_harm(battle);
 			if(battle[4]&BATTLE.explode) exploded=true;   // the fuel fire's fuse ran out
 			if(battle[3]>0) downed=true; }
-		shed_panels(ownship,last_out);   // our own wing too: in any external view a lost panel is the loudest damage cue there is
 		if(has_enemy) bandit_racks();   // keep the hulk's rails in step before the next tick judges hits on them
 		if(has_enemy&&bandit.group.visible){ const rdx=bandit.pos.x-ownship.pos.x, rdy=bandit.pos.y-ownship.pos.y, rdz=bandit.pos.z-ownship.pos.z;
 			const range=Math.hypot(rdx,rdy,rdz)||1, reheat=(bandit.reheat??0)>0.3;
@@ -12447,7 +12711,7 @@ function fly_player(dt){
 	if(out[STATE.touch]>0.5){ const crashed=verdict(out); flight_clear(); if(crashed) return; }
 	if(sim_time<test_idle && out[STATE.wow]<0.5 && out[STATE.velocity+1]>1){ test_idle=0; _test_power=0; }   // climbing away (a bolter): end the rollout grace — the pilot needs the throttle back
 	// bolter: hook down, touched the deck this pass, airborne again without a wire; none for a jet its pilot has left, who flies no pass
-	if(!abandoned()&&prev_wow&&!ownship.grounded&&!ownship.trapped&&(ownship.hookTarget??0)>0.5&&ownship.touch&&ownship.touch.deck&&(sim_time-ownship.touch.t)<8&&ownship.speed>30){ pass_end("bolter"); notice(translate("BOLTER"), 6); }   // the bolter pattern is the recovery case's: 1,200' for Case III, the 600' visual pattern otherwise
+	if(!abandoned()&&prev_wow&&!ownship.grounded&&!ownship.trapped&&!ownship.lifted&&(ownship.hookTarget??0)>0.5&&ownship.touch&&ownship.touch.deck&&(sim_time-ownship.touch.t)<8&&ownship.speed>30){ pass_end("bolter"); notice(translate("BOLTER"), 6); }   // the bolter pattern is the recovery case's: 1,200' for Case III, the 600' visual pattern otherwise
 	prev_wow=ownship.grounded;
 	ownship.group.quaternion.copy(ownship.q); ownship.group.position.copy(datum(ownship));
 	if(MULTIPLAYER && render_offset.lengthSq()>1e-8){ render_offset.multiplyScalar(Math.max(0,1-dt*7)); ownship.group.position.add(render_offset); }   // the correction shows as a ~150 ms visual decay, never a physics change
@@ -12494,8 +12758,8 @@ function fly_bandit(dt){
 	}
 	if(!bandit_brain&&cfg.task==="joust"&&flight_ready()&&sim_time>=bandit_retry){   // lazy: the core loads async and start_mission races it — arm the brain when the core is ready. RETRIABLE (#67 harness finding): the old one-shot flag turned any single failed attempt into a silent pacifist bandit for the whole mission — the kill-chain harness caught one cruising in formation with its target for 240 s
 		bandit_retry=sim_time+1; bandit_seeded=bandit_seed();
-		bandit_brain=bandit_init({ player: own_aircraft(), aircraft: cfg.opponent, level: cfg.bandit||"expert", seed: bandit_seeded, sky: cfg.clouds||"", night: cfg.tod==="night", missiles: missiles_on(),
-			weapons: bandit_class(), hold: weapons_hold, air: weather() });   // air: the bandit flew in still air while the player drifted 62 kt downwind of it at 15,000 ft   // hold: the brain keeps the joust's rule itself - its arena had none, so it fired heaters head-on through a merge nobody had reached   // no fuel: the bandit carries the load its own fit fights best on (bots_fuel), not the player's slider, which may be the wrong choice (2026-10-12)   // the bandit arms to the match's rules, exactly as server bots do (#33): the BVR joust is an open-class fight and the bandit shoots back   // missiles: what the PLAYER can fire (the joust rule: loading any missile arms the fight) — the bandit's defensive doctrine reacts to it (#211 flare gate)
+		bandit_brain=bandit_init({ player: own_aircraft(), aircraft: cfg.opponent, level: cfg.bandit||"expert", seed: bandit_seeded, sky: cfg.clouds||"", night: cfg.tod==="night", missiles: bandit_class()!=="guns",
+			weapons: bandit_class(), hold: weapons_hold, air: weather() });   // air: the bandit flew in still air while the player drifted 62 kt downwind of it at 15,000 ft   // hold: the brain keeps the joust's rule itself - its arena had none, so it fired heaters head-on through a merge nobody had reached   // no fuel: the bandit carries the load its own fit fights best on (bots_fuel), not the player's slider, which may be the wrong choice (2026-10-12)   // the bandit arms to the match's rules, exactly as server bots do (#33): the BVR joust is an open-class fight and the bandit shoots back   // missiles: whether the fight has any, the bandit's own launches and its defensive doctrine alike (#211 flare gate); from the engagement, as a match's from its rule (#358)
 		if(bandit_brain) bandit_spawn(bandit.pos, {x:bandit.fwd.x*bandit.speed, y:0, z:bandit.fwd.z*bandit.speed});
 		else console.error("bandit brain arming failed; retrying");   // never silent: a pacifist bandit reads exactly like a fight the doctrine chose not to have
 	}
@@ -12578,19 +12842,44 @@ function fly_bandit_stricken(dt){
 // fin (3) port-first, so the shed halves are elements 4-7 port and 20-23
 // starboard. Hiding the GLB's fold subtree takes the aileron, flaperon, outer
 // slat, covers and tip Sidewinder with it; battle/battle_test.go pins the
-// ranges. A model whose points file names what comes away (`sheds`) hides that.
-const PANELS=[{ side:"left", node:"Left_Wing_Outer_81", first:4 }, { side:"right", node:"Right_wing_outer_317", first:20 }];
+// ranges. The model's points file names what comes away (`sheds`), and one
+// laid out otherwise its torn strips too (`strips`: the first, how many).
+const PANELS=[{ side:"left", first:4 }, { side:"right", first:20 }];
+function panel_node(st,panel){ const name=st.group.userData?.exterior?.points?.sheds?.[panel.side]; return name?st.group.getObjectByName(name):undefined; }
+// panel_gone: whether a jet's core state has the outer half of a wing torn off, every strip of it
+function panel_gone(st,words,panel){ const [first,count]=st.group.userData?.exterior?.points?.strips?.[panel.side]??[panel.first,4];
+	for(let e=first;e<first+count;e++) if((words[STATE.element+e]??0)<0.99) return false;
+	return true; }
+function panel_show(st,panel,gone){ const node=panel_node(st,panel); if(node&&node.visible===gone){ node.visible=!gone; node.userData.shorn=gone; } }
+// panel_fall lets a wing torn off a jet fall away, with all that still hangs on it.
+function panel_fall(st,panel){ const node=panel_node(st,panel); if(node) separate_debris(st,[],[node]); panel_show(st,panel,true); }
+// wings_torn acts once on each wing the battle model tears off a jet, by its core state: the wing falls, and what
+// hung on it leaves the loadout and the magazines with it, unfired, as the server's strip has it. Called every
+// world step, so the core never flies nor fires a round that has gone. A recording's jets lose the wing alone, as
+// their stores are recorded, and without a fall when the clock has been moved.
+function wings_torn(st,words,falls=true,stripped=true){ if(!st||!st.group||!words) return;
+	for(const panel of PANELS){ const gone=panel_gone(st,words,panel); if(gone===!!st.shorn?.[panel.side]) continue;
+		(st.shorn??={})[panel.side]=gone; if(!gone) continue;
+		if(falls) panel_fall(st,panel);
+		if(!stripped) continue;
+		const kind=st.aircraft, stations=airframe(kind).breaks?.[panel.side]?.stations??[];
+		const held=stores_normalize(st.loadout||(st===ownship?loadout():stores_standard(kind)),kind), next=stores_shear(held,stations,kind);
+		if(JSON.stringify(next)===JSON.stringify(held)) continue;
+		if(falls) separate_debris(st,stations.flatMap(n=>stores_entries(n,held[String(n)]||{fixture:"",stores:[]},kind)));   // those hung clear of the drawn wing fall by themselves
+		stores_shed(st,next); } }
+// remote_panels draws another player's jet without the wings its poses say are torn off (loss: a bit a surface).
+// The server's word of a tear comes ahead of the poses, which are drawn late, and holds until they have it too.
+function remote_panels(st,loss){ const breaks=airframe(st.aircraft).breaks;
+	for(const panel of PANELS){ const surface=breaks?.[panel.side]?.surface; if(surface===undefined) continue;
+		const gone=!!(loss>>surface&1)||glance-(st.shed?.[panel.side]??-Infinity)<1;
+		(st.shorn??={})[panel.side]=gone; panel_show(st,panel,gone); } }
 // Drawn, so once a frame, on its last world step: each look-up walks the whole jet's tree, and at 64x a
 // frame flies sixteen steps.
 function shed_panels(st,words){ if(!presenting||!st||!st.group||!words) return;
-	for(const panel of PANELS){
-		let gone=true;
-		for(let e=panel.first;e<panel.first+4;e++) if((words[STATE.element+e]??0)<0.99){ gone=false; break; }
-		const node=st.group.getObjectByName(st.group.userData?.exterior?.points?.sheds?.[panel.side]??panel.node);
-		if(node&&node.visible===gone) node.visible=!gone; } }
+	for(const panel of PANELS) panel_show(st,panel,panel_gone(st,words,panel)); }
 
 function bandit_wounds(dt){ const harm=bandit.harm; if(!harm) return;
-	shed_panels(bandit,bandit_words);   // a wing the battle model tore off stops being drawn
+	wings_torn(bandit,bandit_words); shed_panels(bandit,bandit_words);   // a wing the battle model tore off stops being drawn
 	burn_trail(bandit.pos,Math.max(harm.fire?harm.fire[0]:0,harm.fire?harm.fire[1]:0,harm.burning?0.7:0,(harm.wing||0)*0.9),bandit.velx,bandit.vely,bandit.velz,dt);
 	store_fires(bandit,dt);
 	if((harm.thrust||0)>0.06) engine_smoke(bandit.pos,harm.thrust,bandit.velx,bandit.vely,bandit.velz,dt);
@@ -12730,7 +13019,7 @@ function step_world(dt){ sim_time+=dt;
 		const fired=fire_gun(ownship,MULTIPLAYER?null:bandit,"own",dt,pull);   // weapons safe unless the gear is fully up (a weight-on-wheels-style interlock) or before the joust merge; in multiplayer the tracers are local, the damage is the server's
 		if(fired>0&&!MULTIPLAYER){ battle_volley(0,battle_pose(ownship),fired,battle_tick,STRIKE); } }
 	visuals(dt);
-	if(carrier_ols && !ownship.trapped && !abandoned() && ((ownship.hook??0)>0.5 || (ownship.gear??1)<0.5)){   // LSO watch: accumulate glideslope/lineup deviation through the in-close portion of a pass, and call the waveoff — the LSO waves off ANY unlandable pass, not just a low one. Not for a jet its pilot has left in a match, which flies no pass: no book, no call, no grade
+	if(carrier_ols && !ownship.trapped && !abandoned() && !ownship.lifted && ((ownship.hook??0)>0.5 || (ownship.gear??1)<0.5)){   // LSO watch: accumulate glideslope/lineup deviation through the in-close portion of a pass, and call the waveoff — the LSO waves off ANY unlandable pass, not just a low one. Not for a jet its pilot has left in a match, which flies no pass: no book, no call, no grade
 		const s=ols_dev(ownship.pos,carrier_ols), calling=ownship.waving;   // calling: the call standing at the last step, which the onset is judged against
 		ownship.waving=false;   // current waveoff call (drives the flashing banner); waved is sticky for the pass grade
 		if(s.along>2500 || s.along<-70){ if(s.along<-70&&ownship.groove&&!ownship.ended&&!ownship.grounded) pass_end("own");   // flown past the touchdown, never down and never waved off: the pilot's own wave-off
@@ -12783,6 +13072,7 @@ function reset_ownship(){
 	if(st==="case1"||st==="case2"||st==="case3"||st==="groove"||st==="final") ddi_sets.nav.right="adi";   // spawned on approach: the pilot set up for instrument work before we hand over (#15)
 	ddi_recall();   // a fresh pit shows the spawn master mode's display set
 	ddi_fresh=true; if(cfg.view==="ddi") ddi_open();   // and its first 3 opens the radar
+	if(pit_station) station_restart(false);   // an aircraft's own cockpit starts afresh with it
 	marshal=null;   // a fresh spawn ends any recovery (a recovery start's branch begins its own)
 	law_halfleg=false; law_wheels=-Infinity; law_fast=false; trim_manual=false;   // a fresh core starts with no takeoff-leg latch, no wheel timer and below the AUTO handover
 	handle_lit=-1; tone_silenced=false;   // a fresh spawn has no handle light history and no silenced tone (#22)
@@ -13722,20 +14012,20 @@ function ddi_focus(){ return DDI_ORDER.includes(cfg.ddi)?cfg.ddi:"left"; }
 // to the display last shown, and a re-press steps on in the family's order. The
 // display is kept for the flight only: each flight's first 3 picks it again.
 let ddi_fresh=true;
-function ddi_open(){ if(!ddi_fresh) return; ddi_fresh=false; cfg.ddi=ddi_next(""); }
+function ddi_open(){ if(!ddi_fresh||pit_station) return; ddi_fresh=false; cfg.ddi=ddi_next(""); }
 function ddi_next(shown){ const order=display_order(); return order[(order.indexOf(shown)+1)%order.length]; }   // the display after `shown`, the first for none
 // page_press (#260): Shift+3 in the DDI view puts the display shown on its next page, the TAC menu's then the SUPT
 // menu's in their order, as a pick from its menu does (ddi_press): only the pages its mission computers still offer,
 // and none on the dedicated caution display, which has no options. The helmet's format (HMD) is left out, as its
 // pick starts the helmet's setup, and GPS too, which is the HSI's data display, not a page of its own.
-function page_press(){ const d=ddi_focus(), st=ddi_state[d], m=mc(); if(!st||avionics.standby(m)||d===caution_page()) return;
+function page_press(){ if(pit_station) return; const d=ddi_focus(), st=ddi_state[d], m=mc(); if(!st||avionics.standby(m)||d===caution_page()) return;
 	const order=[]; for(const menu of ["tac","supt"]) for(const [,,page] of DDI_MENUS[menu]) if(page!=="hmd"&&page!=="gps"&&avionics.offered(menu,page,m)&&!order.includes(page)) order.push(page);
 	const next=ring(order,st.page); if(!next) return;
 	if(!st.menu&&st.page==="hmd"){ helmet.exit(hmd); hmd.setup=false; }   // leaving the helmet's format leaves its setup, as MENU does
 	ddi_show(d,next); ddi_view_last=0; }   // drawn this frame, as a display step is
 const ddi_face=document.createElement("canvas");
 let ddi_view_last=0, ddi_view_rect=null;
-function draw_ddi_view(){
+function draw_ddi_view(){ if(pit_station){ station_view(); return; }
 	const d=ddi_focus(), dpr=Math.min(devicePixelRatio||1,2);
 	const size=Math.min(HW,HH)*0.86, px=Math.round(size*dpr);   // margins hold the physical pushbuttons
 	hctx.save(); hctx.shadowBlur=0;
@@ -13900,7 +14190,7 @@ function draw_hud(){
 	// HUD's field of view. Cockpit view gets this from the glass rectangle.
 	const boresight=Math.hypot(head_az,head_el);
 	const sym=symbology();   // SYM BRT (#11): the symbology's brightness, none at OFF or without ac power (#116)
-	const flight_symbols=sym>0&&((cfg.view==="cockpit")?!!glass:(cfg.view!=="hud"||(boresight<0.44&&overlay_shows(overlay,"symbology"))));   // the HUD view's bare overlay (#260) draws none
+	const flight_symbols=sym>0&&((cfg.view==="cockpit")?!!glass:(cfg.view!=="hud"||(boresight<0.44&&overlay_shows(overlay,"symbology"))))&&!pit_station;   // the HUD view's bare overlay (#260) draws none
 	if(crash_t>0){ const end=demise(told(ownship.fate,own_killer),own_killer,ejected);   // the cause the engine already recorded, not a guess: CRASHED was shown for every death including being shot down
 		hctx.textAlign="center"; hctx.fillStyle="#ff5040"; hctx.font="bold 36px monospace";
 		hctx.fillText(translate(end.text,end.callsign?{callsign:end.callsign}:undefined),cx,cy-60); return; }
@@ -13956,7 +14246,7 @@ function draw_hud(){
 	const pa=hud_landing();                       // landing symbology gate
 	let fpm=null;
 	const bore=proj_dir(ownship.fwd,_hud_bore)||(_hud_bore[0]=cx,_hud_bore[1]=cy,_hud_bore);   // boresight on screen: the NOSE, in both first-person views. The HUD view used the screen centre, which is where the HEAD looks, and the head holds where the arrows or a drag left it - so a look 12° up put the limit ring, the cage and the gun cross on the head, and a level flight path 13° under it was clamped to the ring and flashed (#35). Shared by the conformal block AND the A/A weapon block below (was const inside the former: the 9M seeker threw and killed the frame loop)
-	if(glass){ hctx.save(); glass_clip(glass); }
+	if(flight_symbols&&glass){ hctx.save(); glass_clip(glass); }
 	if(flight_symbols){ hctx.globalAlpha=sym;
 	// ---- velocity vector, limited to an 8° circle about the HUD optical centre
 	// and flashing when limited (NATOPS 2.13.4.8.11 item 10). The optical centre
@@ -14147,7 +14437,8 @@ function draw_hud(){
 	{ const rows=[];   // bottom of the stack first
 		if(furnished){   // hud-view furniture: the real HUD carries no configuration legend (#133), and the cockpit has the gear and HOOK lights
 			{ const ai=rwr_ai(); if(ai) rows.push([AM,ai===1||rwr_flash()?"AI":""]); }   // the glareshield's AI light, which this view has no glareshield to show (#241): steady for a lock, flashing for a threat engaging us, its row kept through a dark flash so the stack does not jump
-			if((ownship.hook??0)>0.01) rows.push([(ownship.hook??0)>0.98?GR:AM,translate("HOOK")]);
+			if(ownship.lifted){ const over=ownship.lifted.converted; if(over>0.01) rows.push([over>0.98?GR:AM,translate("LIFT FAN")]); }   // its lever is the hook's (lift.ts)
+			else if((ownship.hook??0)>0.01) rows.push([(ownship.hook??0)>0.98?GR:AM,translate("HOOK")]);
 			if(ownship.gear<0.99) rows.push([ownship.gear<0.02?GR:AM,translate("GEAR")]);   // a gear-up trap is a game-ender, and the HUD view has no panel
 			if((ownship.speedbrake??0)>0.02) rows.push([AM,translate("SPD BK")]);
 			// Wing fold and the parking brake follow their handles, not the panels or the brakes
@@ -14195,7 +14486,8 @@ function draw_hud(){
 			else if((glance*4)%2<1){ const toward=_hud_toward.copy(line).addScaledVector(ownship.fwd,-line.dot(ownship.fwd)).normalize(), p=proj_dir(_hud_edge_line.copy(ownship.fwd).multiplyScalar(Math.cos(limit)).addScaledVector(toward,Math.sin(limit)),_hud_cross);
 				if(p) hud_plus(p[0],p[1],0.7*ppd); } }
 		hctx.globalAlpha=1; if(glass) hctx.restore(); }
-	if(cfg.view==="cockpit"||(cfg.view==="hud"&&overlay_shows(overlay,"symbology"))) draw_hmd(glass,pa,boxed,vc,ranged?rng:null,heat_shown,framed);   // the helmet's symbology is symbology too: the HUD view's bare overlay (#260) draws none
+	if(pit_station) station_symbols(glass,boresight);   // an aircraft's own symbols, on its glass and its helmet
+	else if(cfg.view==="cockpit"||(cfg.view==="hud"&&overlay_shows(overlay,"symbology"))) draw_hmd(glass,pa,boxed,vc,ranged?rng:null,heat_shown,framed);   // the helmet's symbology is symbology too: the HUD view's bare overlay (#260) draws none
 	// ---- caution panel (#78): red for fires and the pilot, amber for degraded systems ----
 	// Read straight from the core's damage words, so it works identically in SP and MP.
 	// Annunciator text stays English by policy — real Hornet cockpits do worldwide.
@@ -14371,6 +14663,7 @@ if(BENCH_PARAMS&&BENCH_PARAMS.get("bench")){
 function set_view(v,source){
 	if(v==="cockpit"&&!cockpit_fitted()) v="hud";   // an aircraft with no cockpit yet is flown from its HUD
 	peek=null;   // a view chosen, by the pilot or the engine, ends a glance at the displays: its release returns nowhere (#332)
+	if(v==="ddi" && cfg.view==="ddi"&&pit_station){ station_page++; return; }   // the next of the aircraft's own displays
 	if(v==="ddi" && cfg.view==="ddi"){ const d=ddi_next(ddi_focus());   // re-press steps through the displays in the master mode family's order (#236), kept for the flight only
 		cfg.ddi=d; ddi_view_last=0; view_note("display",d,source); return; }
 	if(v==="ddi"){ ddi_open(); ddi_view_last=0; }   // entering: draw the display's face this frame
@@ -15519,7 +15812,7 @@ function apply_livery(group, team){
 // one's - his rails, his stores and their launch order, the hits he took, the rounds he spent, his gear's travel,
 // and the single-player belt (rounds): a remote's tracers follow his trigger with no count, as fire_gun draws a
 // jet whose rounds are undefined, since the server scores the real rounds. downed: killed, until he respawns.
-const OCCUPANT=["msl","amraam","loadout","order","struck","spent","cooking","burning","burn","mechanisms","rounds","downed"];
+const OCCUPANT=["msl","amraam","loadout","order","struck","spent","cooking","burning","burn","mechanisms","rounds","downed","shorn","shed"];
 // remote_magazine: the rounds a remote jet carries on its own loadout, the roster's grant, or failing one the
 // player's own count until it arrives.
 function remote_magazine(st){ return st.loadout?stores_rounds(st.loadout,st.aircraft).length:magazine(); }
@@ -15620,9 +15913,11 @@ function net_event(e){ const slot=Number(e.slot);
 			regrant(); ownship.rounds=belt(ownship); ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout(),ownship.aircraft).length;   // a fresh jet, its granted stores and full magazines, as the server rearms it: before flight_push, which trims the jet for the stores aboard
 			apply_own_state(arrival(e.state)); flight_push(); crash_t=0; ownship.group.visible=true; net_waiting=false; latch(false,"auto");
 			rearm_order(ownship); dispenser_fill(ownship); update_rails(ownship, ownship.msl); systems_fresh(true); Object.assign(hmd,helmet.fresh(true,hmd.error,hmd.direction)); }   // in a joust the match-starting double-respawn releases the waiting room
-		else { const st=remotes.get(slot); if(st){ remote_racks(st,slot); st.msl=remote_magazine(st); rearm_order(st); update_rails(st,st.msl); st.downed=false; } }   // a fresh jet comes with fresh rails: his own loadout's, not the player's, and the loadout the roster just regranted him before its count, or a jettison's short rack would carry into the new life
+		else { const st=remotes.get(slot); if(st){ remote_racks(st,slot); st.msl=remote_magazine(st); rearm_order(st); update_rails(st,st.msl); st.downed=false; st.shed=undefined; } }   // a fresh jet comes with fresh rails: his own loadout's, not the player's, and the loadout the roster just regranted him before its count, or a jettison's short rack would carry into the new life
 		break;
 	case "store": { const st=(net&&slot===net.slot)?ownship:remotes.get(slot); if(st&&e.name) ignite(st,String(e.name)); break; }   // a round's motor caught fire on that jet's rail: it goes first in the launch order, and its fire is drawn until it leaves
+	case "shed": { const st=remotes.get(slot), panel=st&&PANELS.find(p=>airframe(st.aircraft).breaks?.[p.side]?.surface===Number(e.surface));   // a wing torn off another jet; the pilot's own falls by his core's state (wings_torn)
+		if(panel&&!st.shorn?.[panel.side]){ (st.shed??={})[panel.side]=glance; (st.shorn??={})[panel.side]=true; panel_fall(st,panel); } break; }
 	case "bomb": bomb_copied(e,slot); break;   // a jet let a bomb go (#36): its copy falls here as the server's does
 	case "burst": bomb_burst(e,slot); break;   // its fuze went off, or it fell dead (#36)
 	case "missile":
@@ -15713,7 +16008,7 @@ function net_frame(dt){
 		throttle:ownship.throttle, speedbrake:ownship.speedbrakeTarget??0,
 		reheat:ownship.burner??0, brake:input.brake, bypass:!guarded(), emergency:gear_emergency, mechanical:c?c.mechanical:false, spin:spin_switch==="rcvy", uncooled:uncooled(), wing:transfer.wing, centre:transfer.centre, trim:input.trim||0, lean:input.lean||0, reset:reset_owed, onspeed:onspeed_owed, reverted:c?c.reverted:false, held:c?c.held:wing_kept(), flap:flap_select,
 		gear:handle_down(ownship), hook:(ownship.hookTarget??0)>0.5, probe:(ownship.probeTarget??0)>0.5,   // wire gear/hook: true = down/deployed
-		override:c?c.override:false, retract:bar_switch==="retract"&&!!ownship.grounded, unlocked:fold_handle!=="lock", dump:fuel_dump, port:secured[0], starboard:secured[1], steering,
+		override:c?c.override:false, retract:bar_switch==="retract"&&!!ownship.grounded, unlocked:fold_handle!=="lock", dump:fuel_dump, port:secured[0]||!!station_work?.stop, starboard:secured[1]||!!station_work?.stop, steering,
 		fire:input.guns&&!ownship.launching&&(ownship.gear??0)>0.98, flare:flare_flag, chaff:chaff_flag, missile:missile_flag, radar:fox3_flag, visual:fox3_flag&&fox3_visual, track:fox3_flag?fox3_track:-1, jammer:jammer_armed(), eject:eject_flag, solo:solo_flag, extinguish:extinguish_flag, status:status_own(), seeker:seeker_now.line?seeker_wire(seeker_now.line):null, watched:watched_dart(), release:bomb_owed??undefined };
 	// The step count rides the sample (#176): the server applies it for exactly
 	// the ticks the core integrated, so the acknowledged state and the marked
@@ -15784,6 +16079,7 @@ function net_frame(dt){
 		// MP debrief reads his damage and his expenditure as ground truth
 		// rather than inferring them from his flight path.
 		st.spent=pose.spent||0; st.leak=pose.leak||0; st.thrust=pose.thrust||0;
+		remote_panels(st,pose.loss||0);
 		if(pose.alive) wakes.push({ slot, position:pose.position, attitude:pose.attitude, velocity:[st.velx,st.vely,st.velz], g:pose.g||1 });   // his wake, laid in the pilot's core as the server lays it, so prediction flies through it too
 		st.aoa=pose.aoa||0; st.beta=pose.beta||0; st.gload=pose.g||0;   // #164: his alpha, sideslip and g off the wire — what a recording cannot derive (#44)
 		st.burn=pose.burn; st.burning=!!pose.burning; st.reheat=pose.reheat||0;
@@ -15889,11 +16185,11 @@ const WRECK_PLAIN={ kind:STANDARD, team:"", loadout:undefined, order:undefined, 
 function wreck_look(slot){ const own=slot===net.slot, st=own?ownship:remotes.get(slot), racks=net.racks&&net.racks.get(slot), kind=st?jet_named(st):net.kinds.get(slot)||STANDARD, loadout=(st&&st.loadout)||(racks?stores_normalize(racks,kind):undefined);
 	return { kind, team:(st&&st.livery)??net.teams.get(slot)??"", loadout,
 		order:st&&st.order?{ heaters:[...st.order.heaters], amraams:[...st.order.amraams] }:undefined, msl:st?.msl??(loadout?stores_rounds(loadout,kind).length:0), amraam:st?.amraam,
-		gear:st?.gear??1, hook:st?.hook??0, speedbrake:st?.speedbrake??0, probe:st?.probe??0, canopy:st?.canopy??0 }; }
+		gear:st?.gear??1, hook:st?.hook??0, speedbrake:st?.speedbrake??0, probe:st?.probe??0, canopy:st?.canopy??0, shorn:{ ...st?.shorn } }; }
 // wreck_build gives a wreck the airframe of that look.
 function wreck_build(w,look){ const g=make_jet(); scene.add(g);
 	Object.assign(w,look,{ aircraft:look.kind, group:g, pos:g.position, reheat:0, racks:null });
-	if(model_active) jet_dress(g,look.kind,()=>{ apply_livery(g,look.team); apply_stores(w); }); }
+	if(model_active) jet_dress(g,look.kind,()=>{ apply_livery(g,look.team); apply_stores(w); for(const panel of PANELS) panel_show(w,panel,!!w.shorn?.[panel.side]); }); }
 // wreck_clad builds a new wreck's airframe once it is known whose it was. The snapshot can outrun the event that says
 // so: until it comes his own jet is still drawn, and the wreck waits for it, half a second at most. The pilot's own
 // waits for it too once his life has ended here, since only the word says this wreck is his jet as he left it, and
@@ -15989,7 +16285,7 @@ function start_mission(){
 	const cloudq=devq.get("clouds"); if(cloudq!==null) cfg.clouds=cloudq;
 	const taskq=devq.get("task"); if(taskq==="joust"||taskq==="free") cfg.task=taskq;   // &task=joust — headless SP joust boot (#32)
 	const cheatq=devq.get("cheat"); if(cheatq){ const on=cheatq==="none"?{}:{...(cfg.cheats as Record<string,boolean>)}; for(const c of cheatq.split(",")) if(c==="invulnerable"||c==="ammunition"||c==="fuel") on[c]=true; cfg.cheats=on; }   // &cheat=invulnerable,... — harness survival without teaching the rig to fly BFM; &cheat=none clears the account's saved cheats, for a probe that judges what one freezes (the tank, BINGO)
-	const duelq=devq.get("duel"); if(duelq==="bvr"||duelq==="merge") cfg.duel=duelq;   // &duel=bvr — the BVR start
+	const duelq=devq.get("duel"); if(duelq==="guns"||duelq==="merge"||duelq==="bvr") cfg.duel=duelq;   // &duel=guns|merge|bvr — the joust's engagement
 	bandit_fox2=devq.get("fit")==="fox2";   // &fit=fox2 — the BVR start's bandit on the Fox 2 fit
 	const banditq=devq.get("bandit"); if(banditq==="novice"||banditq==="intermediate"||banditq==="expert"||banditq==="superhuman") cfg.bandit=banditq;   // &bandit=novice — the joust's tier, over the account's saved one
 	const todq=devq.get("tod"); if(todq!==null) cfg.tod=todq;
@@ -16002,7 +16298,7 @@ function start_mission(){
 	const viewq=devq.get("view"); if(viewq) set_view(viewq,"start");   // ?view=cockpit|hud|chase — headless capture hook (#105)
 	{ const pounds=parseFloat(devq.get("fuel")||""); if(pounds>0) cfg.fuel=pounds; }   // &fuel=<lb> — headless fuel pin: ?fly=1 mounts with the saved config or the defaults, whichever arrives first, and the catapult shot flown at 2,100 lb and at 10,800 lb are different shots
 	{ const pick=MULTIPLAYER?null:stores_developer(undefined,own_aircraft());   // &stores=gun|fox2|fox3|tanks|right|spam|heat|strike — headless loadout hook (#17): the presets and stores.ts FITS. Single player's alone: a match's join carries the fit, the page resolving it there, and the engine flies the join's request (#599)
-		if(pick){ cfg.stores=pick; assign_loadout(ownship, loadout()); ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||{},ownship.aircraft).length; update_rails(ownship, ownship.msl); } }
+		fitted=!!pick; if(pick){ cfg.stores=pick; assign_loadout(ownship, loadout()); ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||{},ownship.aircraft).length; update_rails(ownship, ownship.msl); } }
 	dev_fps=parseFloat(devq.get("fps")||"0")||0; dev_jitter=devq.get("jitter")==="1";   // ?fps=N + ?jitter=1: forced frame dt with optional stutter spikes
 	const scq=devq.get("scenario"); if(scq!==null&&scaffolding()){ const n=parseInt(scq)||0; const arm=setInterval(()=>{ if(TESTS[n]&&TESTS[n].carrier?carrier_ols:airports.length){ clearInterval(arm); start_test(n); } }, 500); on_stop(()=>clearInterval(arm)); }   // &scenario=N: fire a landing test once ITS surface data exists (carrier scenarios need the OLS survey, not just the airfield list) — a fixed 3 s timer lost the race to the map load and the hook silently never ran
 	const startq=devq.get("start"); if(startq){ cfg.start=startq; cfg.task="free"; }
@@ -16124,6 +16420,7 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 		if(!game_paused){ glance+=dt; ifei_hold_step();   // frozen world stops advancing (the radar and RWR freeze with it), and a held IFEI arrow with it
 			if(playback){ const rate=world_rate(); framed=playback_held?0:dt*rate; audio_pace(rate); sea_advance(framed); playback_step(framed); }   // held - paused, or at the end - the sea, the vapour, the gun gas and the deflectors hold with the jets   // a replay runs in real time, or at the pilot's own time compression when the viewer follows it
 			else { simulate(dt); smooth_poses(); if(hit_flash>0) hit_flash=Math.max(0,hit_flash-dt*2.2); } }   // the flash of a hit fades as the eye sees it, on wall time
+		if(pit_station&&!game_paused) station_frame(framed);
 		if(!game_paused) forecast_frame();
 		update_camera(dt);
 	} else { sea_advance(dt); menu_backdrop(); }

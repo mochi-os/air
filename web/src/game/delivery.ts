@@ -118,31 +118,36 @@ export function tone(state: Delivery): void {
   state.tone = TONES[(TONES.indexOf(state.tone) + 1) % TONES.length]
 }
 
-// weapons lists the air-to-ground stores aboard, one option each, in the order
-// their first station comes from port: at most five, the page's top row.
+// weapons lists the air-to-ground stores aboard that can be released, one option
+// each, in the order their first station comes from port: at most five, the
+// page's top row. A rocket pod is none: its rockets do not fire yet.
 export function weapons(loadout: Loadout): string[] {
   const out: string[] = []
   for (const station of Object.keys(loadout).map(Number).sort((a, b) => a - b))
     for (const id of loadout[String(station)]?.stores ?? [])
-      if (id in ORDNANCE && !out.includes(id)) out.push(id)
+      if (id in ORDNANCE && !ORDNANCE[id].rockets && !out.includes(id)) out.push(id)
   return out.slice(0, 5)
 }
 
-// RINGS: the stations in release order, outboard pair first, each pair port
-// first, so a run of single releases keeps the wings in balance (NATOPS 4.1.5
-// limits the asymmetry; it gives the SMS's own sequence no further).
-const RINGS = [2, 8, 3, 7, 4, 6, 5]
+// RINGS: the stations in release order, outboard pair first, so a run of single
+// releases keeps the wings in balance (NATOPS 4.1.5 limits the asymmetry; it
+// gives the SMS's own sequence no further).
+const RINGS = [[2, 8], [3, 7], [4, 6], [5]]
 
 // order lists the entries carrying a weapon, in the order the stations release
-// them: each station's entries as entries() names them, a twin's outer first.
+// them: ring by ring, each time from the ring's station with the most left, the
+// port one of two alike, so a pair of twin racks lets go side by side; and from
+// a station as entries() names its places, a rack's outer first.
 // Each is told by the store it carries (carried), so no weapon, and no empty
 // kind, takes another's entries by a prefix of their names.
 export function order(loadout: Loadout, kind: string): { station: number; name: string }[] {
   const out: { station: number; name: string }[] = []
-  for (const station of RINGS) {
-    const slot = loadout[String(station)]
-    if (!slot) continue
-    for (const e of carried(station, slot)) if (e.store === kind) out.push({ station, name: e.name })
+  for (const ring of RINGS) {
+    const left = ring.map((station) => {
+      const slot = loadout[String(station)]
+      return slot ? carried(station, slot).flatMap((e) => (e.store === kind ? [{ station, name: e.name }] : [])) : []
+    })
+    while (left.some((entries) => entries.length)) out.push(left.reduce((most, entries) => (entries.length > most.length ? entries : most)).shift()!)
   }
   return out
 }
@@ -152,14 +157,24 @@ export function count(loadout: Loadout, kind: string): number {
   return order(loadout, kind).length
 }
 
-// priority is the station that releases the selected weapon next: the one a
-// STEP chose while it still carries the weapon, else the order's first; 0 with
-// nothing selected or none left.
-export function priority(state: Delivery, loadout: Loadout): number {
-  if (!state.selected) return 0
+// next is the entry the selected weapon releases next, and its station: the
+// first of the station a STEP chose while it still carries the weapon, else the
+// order's first; null with nothing selected or none left.
+export function next(state: Delivery, loadout: Loadout): { station: number; name: string } | null {
+  if (!state.selected) return null
   const list = order(loadout, state.selected)
-  if (!list.length) return 0
-  return list.some((e) => e.station === state.station) ? state.station : list[0].station
+  return list.find((e) => e.station === state.station) ?? list[0] ?? null
+}
+
+// priority is the station that releases next, 0 with none.
+export function priority(state: Delivery, loadout: Loadout): number {
+  return next(state, loadout)?.station ?? 0
+}
+
+// released tells the page a station let one go. A STEP chose the station of one
+// release: the next goes by the order, which keeps the wings in balance.
+export function released(state: Delivery, station: number): void {
+  if (state.station === station) state.station = 0
 }
 
 // stations lists the stations carrying a weapon, in release order.
@@ -169,7 +184,8 @@ export function stations(loadout: Loadout, kind: string): number[] {
 
 // salvo lists the stations one release takes (#22): the next count of those
 // carrying the selected weapon, from the one releasing next round the release
-// order, so MULT 2 from the default order lets a pair go, port and starboard.
+// order, so MULT 2 from the default order lets a pair go, port and starboard. A
+// station lets one go at a time, a twin rack's two on two releases.
 export function salvo(state: Delivery, loadout: Loadout, count: number): number[] {
   const list = stations(loadout, state.selected), first = list.indexOf(priority(state, loadout))
   if (first < 0) return []

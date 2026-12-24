@@ -10,21 +10,26 @@
 import * as THREE from 'three'
 import { entries, normalize, ORDNANCE, type Slot } from './stores'
 
-export type Kind = 'aim9m' | 'aim9x' | 'aim120c' | 'blu111' | 'blu110' | 'blu117' | 'bsu86' | 'gbu38' | 'gbu32' | 'gbu31' | 'gbu12' | 'gbu16' | 'gbu10' | 'gbu54' | 'r77m' | 'r74m2'
+export type Kind = 'aim9m' | 'aim9x' | 'aim120c' | 'pl10' | 'pl15' | 'pl15e' | 'yj83k' | 'blu111' | 'blu110' | 'blu117' | 'bsu86' | 'gbu38' | 'gbu32' | 'gbu31' | 'gbu12' | 'gbu16' | 'gbu10' | 'gbu54' | 'lau61' | 'bru33' | 'r77m' | 'r74m2' | 'mica-infrared' | 'mica-radar' | 'meteor'
 
 export interface Round {
   name: string // the round as stores.ts names it: 9m1, 9m2a, 120c4, blu1112, blu1103, bsu868, gbu383
   part: string // the part it rides: rail_1, rail_2a, launcher_2b, rack_3, ejector_4, ejector_2
   kind: Kind
+  rack?: { name: string; side: Side } // the rack hung on that part which holds it, and on which of its sides
 }
+export type Side = 'left' | 'right'
 
 // BOMBS are the kinds a wing pylon's BRU-32 hangs by their lugs, seated by the
-// hardpoint's store rather than by a rail's seat. bsu86 is the BLU-111 on its
+// hardpoint's store rather than by a rail's seat, or by the rack hung there.
+// bsu86 is the BLU-111 on its
 // BSU-86/B retarding fin; gbu38, gbu32 and gbu31 the BLU-111, BLU-110 and
 // BLU-117 with the JDAM kit; gbu12, gbu16 and gbu10 the BLU-111, BLU-110 and
 // BLU-117 with the Paveway II kit, whose wings unfold on its `open` drive;
-// gbu54 the GBU-38 with the laser JDAM's seeker.
-const BOMBS = new Set<Kind>(['blu111', 'blu110', 'blu117', 'bsu86', 'gbu38', 'gbu32', 'gbu31', 'gbu12', 'gbu16', 'gbu10', 'gbu54'])
+// gbu54 the GBU-38 with the laser JDAM's seeker; lau61 the rocket pod; and
+// bru33 the BRU-33 rack, which holds two stores in its turn (RACKS).
+const BOMBS = new Set<Kind>(['blu111', 'blu110', 'blu117', 'bsu86', 'gbu38', 'gbu32', 'gbu31', 'gbu12', 'gbu16', 'gbu10', 'gbu54', 'lau61', 'bru33'])
+export const RACKS = new Set<Kind>(['bru33'])
 
 // A round's points file, as tools/missiles and tools/bombs write it: in its own
 // frame, metres, x forward, y up toward its lugs, the origin at its centre of
@@ -41,23 +46,24 @@ export interface Joint {
   keys: number[][]
 }
 export interface Points {
-  points: { length: number; mount: number[] }
+  points: { length: number; mount: number[]; seats?: Record<Side, { top: number[]; forward: number[]; up: number[] }> } // seats, a rack's: where the top of the store each side holds comes
   joints?: Record<string, Joint>
 }
 
-// built is each bomb's model as tools/bombs builds it, with its points file. A
+// built is each bomb's model as tools/bombs builds it, the pod's as tools/rockets
+// does and the rack's as tools/racks does, with its points file. A
 // build sits beside the game as <kind>-new.glb until it ships, kept out of git,
 // so a clone without one hangs no bombs.
-const files = import.meta.glob<string>(['../assets/blu111-new.glb', '../assets/blu110-new.glb', '../assets/blu117-new.glb', '../assets/bsu86-new.glb', '../assets/gbu38-new.glb', '../assets/gbu32-new.glb', '../assets/gbu31-new.glb', '../assets/gbu12-new.glb', '../assets/gbu16-new.glb', '../assets/gbu10-new.glb', '../assets/gbu54-new.glb'], {
+const files = import.meta.glob<string>(['../assets/blu111-new.glb', '../assets/blu110-new.glb', '../assets/blu117-new.glb', '../assets/bsu86-new.glb', '../assets/gbu38-new.glb', '../assets/gbu32-new.glb', '../assets/gbu31-new.glb', '../assets/gbu12-new.glb', '../assets/gbu16-new.glb', '../assets/gbu10-new.glb', '../assets/gbu54-new.glb', '../assets/lau61-new.glb', '../assets/bru33-new.glb'], {
   query: '?url',
   import: 'default',
   eager: true,
 })
-const documents = import.meta.glob<Points>(['../assets/blu111-new.json', '../assets/blu110-new.json', '../assets/blu117-new.json', '../assets/bsu86-new.json', '../assets/gbu38-new.json', '../assets/gbu32-new.json', '../assets/gbu31-new.json', '../assets/gbu12-new.json', '../assets/gbu16-new.json', '../assets/gbu10-new.json', '../assets/gbu54-new.json'], {
+const documents = import.meta.glob<Points>(['../assets/blu111-new.json', '../assets/blu110-new.json', '../assets/blu117-new.json', '../assets/bsu86-new.json', '../assets/gbu38-new.json', '../assets/gbu32-new.json', '../assets/gbu31-new.json', '../assets/gbu12-new.json', '../assets/gbu16-new.json', '../assets/gbu10-new.json', '../assets/gbu54-new.json', '../assets/lau61-new.json', '../assets/bru33-new.json'], {
   import: 'default',
   eager: true,
 })
-export const built: Partial<Record<Kind, { url: string; points: Points }>> = {}
+export const built: Partial<Record<Kind, { url: string; points: Points; far?: string }>> = {}
 for (const kind of BOMBS) {
   const url = files[`../assets/${kind}-new.glb`]
   const points = documents[`../assets/${kind}-new.json`]
@@ -70,6 +76,17 @@ const sidewinder = {
   points: Object.values(import.meta.glob<Points>('../assets/aim9x.json', { import: 'default', eager: true }))[0],
 }
 if (sidewinder.url && sidewinder.points) built.aim9x = sidewinder
+// The Chinese navy jets' missiles (tools/j15t/missiles), and pl15e, the PL-15
+// whose tail fins fold for the J-35's bays (tools/j35 round.py), in the same way.
+const chinese = {
+  urls: import.meta.glob<string>(['../assets/pl10-new.glb', '../assets/pl15-new.glb', '../assets/pl15e-new.glb', '../assets/yj83k-new.glb'], { query: '?url', import: 'default', eager: true }),
+  points: import.meta.glob<Points>(['../assets/pl10-new.json', '../assets/pl15-new.json', '../assets/pl15e-new.json', '../assets/yj83k-new.json'], { import: 'default', eager: true }),
+}
+for (const kind of ['pl10', 'pl15', 'pl15e', 'yj83k'] as const) {
+  const url = chinese.urls[`../assets/${kind}-new.glb`]
+  const points = chinese.points[`../assets/${kind}-new.json`]
+  if (url && points) built[kind] = { url, points }
+}
 // The Su-57's missiles (su57.ts), in the same way.
 const arms = import.meta.glob<string>(['../assets/r77m-new.glb', '../assets/r74m2-new.glb'], { query: '?url', import: 'default', eager: true })
 const sheets = import.meta.glob<Points>(['../assets/r77m-new.json', '../assets/r74m2-new.json'], { import: 'default', eager: true })
@@ -78,6 +95,22 @@ for (const kind of ['r77m', 'r74m2'] as const) {
   const points = sheets[`../assets/${kind}-new.json`]
   if (url && points) built[kind] = { url, points }
 }
+// The Rafale's missiles (rafale.ts), in the same way; the Meteor is the Typhoon's too.
+const european = {
+  urls: import.meta.glob<string>(['../assets/mica-infrared-new.glb', '../assets/mica-radar-new.glb', '../assets/meteor-new.glb'], { query: '?url', import: 'default', eager: true }),
+  points: import.meta.glob<Points>(['../assets/mica-infrared-new.json', '../assets/mica-radar-new.json', '../assets/meteor-new.json'], { import: 'default', eager: true }),
+}
+for (const kind of ['mica-infrared', 'mica-radar', 'meteor'] as const) {
+  const url = european.urls[`../assets/${kind}-new.glb`]
+  const points = european.points[`../assets/${kind}-new.json`]
+  if (url && points) built[kind] = { url, points }
+}
+
+// Each one's distant stage, in a file of its own until it ships in
+// rounds-far.glb, holding one part named as its kind (tools/fa18c stages.py
+// rounds): the engine fetches it with the model.
+const distant = import.meta.glob<string>('../assets/*-far-new.glb', { query: '?url', import: 'default', eager: true })
+for (const [kind, one] of Object.entries(built)) one.far = distant[`../assets/${kind}-far-new.glb`]
 
 // A hardpoint's round on its part, at rest in the aircraft's frame: where the
 // missile's own mount sits, where its nose points, and the side its lugs face.
@@ -90,15 +123,19 @@ export interface Seat {
 
 // KINDS names each round's model by the store code the loadout and the sim
 // use for it.
-export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54', r77m: 'r77m', r74m2: 'r74m2' }
+export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', pl10: 'pl10', pl15: 'pl15', yj83k: 'yj83k', 'mica-infrared': 'mica-infrared', 'mica-radar': 'mica-radar', meteor: 'meteor', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54', lau61: 'lau61', bru33: 'bru33', r77m: 'r77m', r74m2: 'r74m2' }
 
 // flown is the model a round of a store code flies as: the kind's own, but from a
 // jet whose stations (its carriage) hang another of its class, that one: an
-// AIM-9X, or a missile of the Su-57's.
-const FLOWN: Record<string, Kind[]> = { aim9m: ['aim9x', 'r74m2'], aim120c: ['r77m'] }
-export function flown(store: string, stations?: Carriage['parts']): string {
+// AIM-9X, or a missile of the Su-57's, the Chinese navy jets' or the Rafale's. A
+// jet may hang two kinds of one class, so the entry it left from says which
+// where that is known, and where it is not it is the first of them named here.
+const FLOWN: Record<string, Kind[]> = { aim9m: ['aim9x', 'r74m2', 'pl10', 'mica-infrared'], aim120c: ['r77m', 'pl15', 'meteor', 'mica-radar'] }
+export function flown(store: string, stations: Carriage['parts'] = {}, entry = ''): string {
   const own = KINDS[store] ?? store
-  return Object.values(stations ?? {}).find((entry) => entry.round && FLOWN[own]?.includes(entry.round.kind))?.round?.kind ?? own
+  const hung = new Set(Object.values(stations).map((each) => each.round?.kind))
+  const left = stations[entry]?.round?.kind
+  return (left && FLOWN[own]?.includes(left) ? left : FLOWN[own]?.find((kind) => hung.has(kind))) ?? own
 }
 
 // Carriage is how another aircraft's own model carries its stores, from its
@@ -113,7 +150,8 @@ export interface Carriage {
 // twin's side carries its round on the rail that suits it (a LAU-7 for an
 // AIM-9, a LAU-127 for an AIM-120); a single AIM-9 rides the outboard LAU-7, a
 // single AIM-120 the LAU-115's own rail (both decided 2026-11-08); the cheek's
-// on its LAU-116; a bomb on its wing pylon's BRU-32.
+// on its LAU-116; a bomb on its wing pylon's BRU-32, and so a BRU-33, listed
+// before the stores it holds, the outboard one first.
 export function rounds(station: number, slot: Slot, carriage?: Carriage): Round[] {
   if (carriage)
     return entries(station, slot, carriage.aircraft).flatMap((name) => {
@@ -122,14 +160,20 @@ export function rounds(station: number, slot: Slot, carriage?: Carriage): Round[
     })
   const out: Round[] = []
   for (const name of entries(station, slot)) {
-    const m = /^(9m|120c|blu111|blu110|blu117|bsu86|gbu38|gbu32|gbu31|gbu12|gbu16|gbu10|gbu54)(\d)([ab]?)$/.exec(name)
+    const m = /^(9m|120c|blu111|blu110|blu117|bsu86|gbu38|gbu32|gbu31|gbu12|gbu16|gbu10|gbu54|lau61|bru33)(\d)([a-d]?)$/.exec(name)
     if (!m) continue
     const kind = KINDS[m[1]]
     const point = m[3]
     let part: string
     if (BOMBS.has(kind)) {
-      if (point || !braced(station, slot)) continue // only a wing pylon's own BRU-32 hangs a bomb
+      const holder = (RACKS as Set<string>).has(slot.fixture)
+      if (!braced(station, slot) || !!point !== (holder && !RACKS.has(kind))) continue // only a wing pylon's own BRU-32 hangs a bomb, or the rack on it
       part = `ejector_${station}`
+      if (point) {
+        const side: Side = (point === 'c') === station < 5 ? 'left' : 'right' // c the outboard place: to port on the port wing
+        out.push({ name, part, kind, rack: { name: `${slot.fixture}${station}`, side } })
+        continue
+      }
     } else if (station === 1 || station === 9) part = `rail_${station}`
     else if (station === 4 || station === 6) part = `ejector_${station}`
     else if (point)
@@ -147,7 +191,7 @@ export function rounds(station: number, slot: Slot, carriage?: Carriage): Round[
 // round needs, a LAU-7 when both are empty. A single AIM-9 is a twin with its
 // inboard side empty: the LAU-115C/A carries its side launchers in pairs
 // (NAVEDTRA 14313 fig 15-20), so the inboard LAU-7 stays. A wing pylon's own
-// BRU-32 bomb rack (its ejector) shows below it under an air-to-ground store,
+// BRU-32 bomb rack (its ejector) shows below it under an air-to-ground store or a BRU-33,
 // and on a bare wing pylon where `ground` opens air-to-ground to this page; a
 // LAU-115 or a tank covers it. The centreline's is not built.
 export function parts(station: number, slot: Slot, ground = false, carriage?: Carriage): string[] {
@@ -176,10 +220,23 @@ export function parts(station: number, slot: Slot, ground = false, carriage?: Ca
 
 // braced is the diameter in metres of the store a wing pylon's BRU-32 hangs,
 // which its sway brace pads close down onto (the points file's braces.<station>
-// drive), or 0 where the station's rack holds no air-to-ground store.
+// drive), or 0 where the station's rack holds no air-to-ground store. A BRU-33's
+// flat top takes the pads as the widest store they are keyed for does, sunk
+// 0.11 in (2.8 mm) into it.
 export function braced(station: number, slot: Slot): number {
-  if (slot.fixture !== 'pylon' || ![2, 3, 7, 8].includes(station)) return 0
-  return ORDNANCE[slot.stores[0]]?.diameter ?? 0
+  if (![2, 3, 7, 8].includes(station)) return 0
+  if ((RACKS as Set<string>).has(slot.fixture)) return FLAT
+  return slot.fixture === 'pylon' ? (ORDNANCE[slot.stores[0]]?.diameter ?? 0) : 0
+}
+const FLAT = 0.762
+
+// grip closes a rack's own sway braces onto the stores a slot hangs on it, each
+// side's pads by its store's diameter, or stands them open where it is empty.
+export function grip(rack: THREE.Object3D, station: number, slot: Slot): void {
+  const points = built[slot.fixture as Kind]?.points
+  if (!points) return
+  const held = Object.fromEntries(rounds(station, slot).flatMap((r) => (r.rack ? [[r.rack.side, ORDNANCE[r.kind]?.diameter ?? 0]] : [])))
+  for (const side of ['left', 'right']) pose(rack, points, `braces.${side}`, held[side] ?? 0)
 }
 
 const _f = new THREE.Vector3()
@@ -218,11 +275,27 @@ export interface Hardpoint {
 
 // seat is where a round sits on its hardpoint: a missile on its rail's or
 // rack's seat, a bomb with its own mount (the top of its body between its
-// lugs) at the top of the store its BRU-32 hangs.
+// lugs) at the top of the store its BRU-32 hangs, and one a BRU-33 holds at the
+// top of the store on that side of it, the rack itself hung as a bomb is.
 export function seat(hardpoint: Hardpoint | undefined, round: Round): Seat | undefined {
   if (!BOMBS.has(round.kind)) return hardpoint?.rounds[round.part]
   const store = hardpoint?.store
-  return store && { kind: round.kind, mount: store.top, forward: store.forward, up: store.up }
+  if (!store) return undefined
+  const own = { kind: round.kind, mount: store.top, forward: store.forward, up: store.up }
+  if (!round.rack) return own
+  const points = built[round.rack.name.slice(0, -1) as Kind]?.points.points
+  const held = points?.seats?.[round.rack.side]
+  if (!points || !held) return undefined
+  const at = place(own, points.mount)
+  const turned = (v: number[]) => new THREE.Vector3().fromArray(v).applyQuaternion(at.quaternion)
+  return { kind: round.kind, mount: turned(held.top).add(at.position).toArray(), forward: turned(held.forward).toArray(), up: turned(held.up).toArray() }
+}
+
+// within is a round's place in the frame of the rack holding it, from both
+// their places in the aircraft's frame: it hangs on the rack, and goes with it.
+export function within(at: ReturnType<typeof place>, rack: ReturnType<typeof place>): ReturnType<typeof place> {
+  const turn = rack.quaternion.clone().invert()
+  return { position: at.position.clone().sub(rack.position).applyQuaternion(turn), quaternion: turn.multiply(at.quaternion) }
 }
 
 // The points outfit reads: the jet's store parts and its hardpoints
@@ -245,7 +318,8 @@ function origin(node: THREE.Object3D, root: THREE.Object3D): THREE.Vector3 {
 
 // outfit hangs a loadout on a jet as the flight does: the store parts its
 // stations show, the rest hidden, and each round, a clone of its kind's model,
-// laid on its seat beside its part. The rounds of the loadout it wore before
+// laid on its seat beside its part, or on the rack that holds it, that rack's
+// braces closed onto its stores. The rounds of the loadout it wore before
 // are taken away first. A round whose model or mount has not loaded yet is
 // left off, and with none loaded it shows the parts alone.
 // `ground` is parts' own: whether air-to-ground is open to the page.
@@ -265,6 +339,7 @@ export function outfit(
     const slot = loadout[String(station)]
     for (const part of parts(station, slot, ground, fittings.carriage)) shown.add(part)
     const hardpoint = fittings.hardpoints[String(station)]
+    const racks = new Map<string, { piece: THREE.Object3D; at: ReturnType<typeof place> }>()
     for (const r of rounds(station, slot, fittings.carriage)) {
       const part = jet.getObjectByName(r.part)
       const where = seat(hardpoint, r)
@@ -273,9 +348,15 @@ export function outfit(
       if (!part?.parent || !where || !model || !mount) continue
       const piece = model.clone(true)
       const at = place(where, mount)
-      piece.position.copy(at.position).sub(origin(part.parent, jet))
-      piece.quaternion.copy(at.quaternion)
-      part.parent.add(piece)
+      const rack = r.rack && racks.get(r.rack.name)
+      const local = rack ? within(at, rack.at) : { position: at.position.clone().sub(origin(part.parent, jet)), quaternion: at.quaternion }
+      piece.position.copy(local.position)
+      piece.quaternion.copy(local.quaternion)
+      ;(rack?.piece ?? part.parent).add(piece)
+      if (RACKS.has(r.kind)) {
+        grip(piece, station, slot)
+        racks.set(r.name, { piece, at })
+      }
       hung.push(piece)
     }
   }

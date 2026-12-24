@@ -245,6 +245,19 @@ describe('what doors shut away', () => {
   it('finds nothing where a model has none of it', () => {
     expect(bays(scene(), rig(scene(), joints)).flatMap((b) => b.parts)).toEqual([])
   })
+  it("finds the bays a model's points file names, and leaves out what they hold while their doors are shut", () => {
+    const root = new THREE.Group(), wall = new THREE.Group(), held = new THREE.Group(), launcher = new THREE.Group()
+    wall.name = 'bay_left_well'
+    held.name = 'stowed_inner_left'
+    launcher.visible = false   // nothing hung on it
+    held.add(launcher)
+    root.add(wall, held)
+    const list = bays(root, [], { 'bay.left': { drives: [], doors: [], parts: ['bay_left_well', 'stowed_inner_left'] } })
+    stow(list, () => 0)
+    expect([wall.visible, held.visible]).toEqual([false, false])
+    stow(list, (drive) => (drive === 'bay.left' ? 0.01 : 0))
+    expect([wall.visible, held.visible, launcher.visible]).toEqual([true, true, false])
+  })
 })
 
 // The points file is the build's (tools/fa18c/build.py), copied beside the
@@ -336,7 +349,7 @@ describe('the bays as the engine poses a jet', () => {
     const g = { userData: { player: true, exterior: x } }
     const run = new Function('THREE', 'airframe_show', 'joints_pose', 'joints_stow', 'gear_settled', 'gear_advance', 'ground_height',
       `const D2R=Math.PI/180, MOTION={ toe:0, gear:{} }, HOOK_DECK_CAP=1, GEAR_RATE=0.2, PACE=1, ownship={}, burners=()=>[0], exterior_load_factor=()=>0, oleo=()=>0, flatten=()=>0;
-      const _pose={}, _exterior_wheel=null, _exterior_contact=null;
+      const _pose={}, _exterior_wheel=null, _exterior_contact=null, pit_module=null;
       const exterior_value=(drive)=>drive==="gear.doors"?_pose.st.mechanisms.doors:drive==="speedbrake"?_pose.st.speedbrake:undefined;
       ${lift('exterior_pose')}
       return exterior_pose;`)(THREE, (jet: typeof g) => { for (const b of jet.userData.exterior.bays) for (const p of b.parts) p.visible = true }, () => {}, stow,

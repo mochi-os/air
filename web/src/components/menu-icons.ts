@@ -3,8 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 // One picture per setting value, for the two places that offer the same
-// choices: the create flight dialog and the Create match form on the server
-// page. Kept out of menu-parts.tsx so that file stays components-only.
+// choices: the joust's page and the page a match is created on. Kept out of menu-parts.tsx so that file stays components-only.
 import {
   Cloud,
   CloudFog,
@@ -13,12 +12,10 @@ import {
   Cloudy,
   Crosshair,
   Flag,
-  Infinity as InfinityIcon,
   Moon,
   Radar,
   Rocket,
   Sun,
-  Swords,
   Target,
   Users,
   type LucideIcon,
@@ -37,9 +34,10 @@ export const CLOUD_ICONS: Record<string, LucideIcon> = {
   low_stratus: CloudFog,
 }
 
-// The joust start: a merge is a pass down the throat, BVR opens on the radar.
-export const START_ICONS: Record<string, LucideIcon> = {
-  merge: Swords,
+// The engagements (#358): a gunsight, a heater, and the radar.
+export const DUEL_ICONS: Record<string, LucideIcon> = {
+  guns: Target,
+  merge: Rocket,
   bvr: Radar,
 }
 
@@ -47,10 +45,4 @@ export const MODE_ICONS: Record<string, LucideIcon> = {
   furball: Users,
   joust: Crosshair,
   teams: Flag,
-}
-
-export const WEAPON_ICONS: Record<string, LucideIcon> = {
-  guns: Target,
-  fox2: Rocket,
-  open: InfinityIcon,
 }

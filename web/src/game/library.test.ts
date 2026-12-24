@@ -211,12 +211,17 @@ describe('the wiring', () => {
   })
 
   it('is where the loadout preview takes its models from, cloning before posing, with a loading line until the first render', () => {
+    // every model, the jets and the rounds, comes through the one fetch, which
+    // hands on a copy
+    expect(preview.match(/\bmodel\(/g)).toHaveLength(1)
     expect(preview).toMatch(
-      /model\(fa18c_model_url, renderer\),\n\s+model\(aim9m_model_url, renderer\),\n\s+model\(aim120c_model_url, renderer\),/
+      /\(loading\[url\] \?\?= model\(url, renderer\)\.then\(\n\s+\(gltf\) => keep\(copy\(gltf\.scene\) as THREE\.Group\),/
     )
-    expect(preview).toMatch(/airframe = jet\.scene\.clone\(true\)/)
     expect(preview).toMatch(
-      /missiles = \{ aim9m: nine\.scene\.clone\(true\), aim120c: amraam\.scene\.clone\(true\) \}/
+      /fetched\(drawn\.url, renderer, \(scene\) => void \(airframes\[aircraft\] = dressed\(scene, drawn\)\)\)/
+    )
+    expect(preview).toMatch(
+      /fetched\(ROUNDS\[kind\]!, renderer, \(scene\) => void \(missiles\[kind\] = scene\)\)/
     )
     expect(preview).toMatch(/\{!ready && \(/)
     expect(preview).toMatch(/<Trans>Loading aircraft<\/Trans>/)

@@ -13,27 +13,20 @@ import {
   type ReactNode,
 } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { plural } from '@lingui/core/macro'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
   cn,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
   LazyBoundary,
+  naturalCompare,
   useFormat,
   useShellStorage,
 } from '@mochi/web'
 import { Button } from '@mochi/web/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mochi/web/components/ui/card'
 import { Input } from '@mochi/web/components/ui/input'
 import { Label } from '@mochi/web/components/ui/label'
 import {
@@ -59,12 +52,12 @@ import {
   TooltipTrigger,
 } from '@mochi/web/components/ui/tooltip'
 import {
-  ChevronRight,
   CircleDot,
   CloudRain,
   Crosshair,
   History,
   Info,
+  Loader2,
   LogIn,
   MessageSquare,
   Moon,
@@ -111,6 +104,8 @@ import {
   FAMILIES,
   type FUEL,
   missiles_loaded,
+  permitted,
+  granted,
   normalize,
   ORDNANCE,
   outcome,
@@ -124,22 +119,25 @@ import {
 import { available } from '../game/ground'
 import * as fleet from '../game/aircraft'
 import { airframe } from '../game/airframes'
+import { registered } from '../game/registration'
 import { useServers } from '../hooks/use-servers'
-import { type Launch, type MissionConfig, type Start, type StationSlot, answered, fight_of, launch_of, rearm, seedStart, start_of } from '../lib/config'
+import { type Launch, type MissionConfig, type Start, type StationSlot, type Weapons, answered, fight_of, launch_of, rearm, seedStart, start_of, weapons_of } from '../lib/config'
 import { useIdentityName } from '../lib/config-store'
 import { diagnose } from '../lib/graphics'
 import { LobbyFailure, Multiplayer } from './Multiplayer'
-import { ServerList, ServerRow } from './ServerList'
+import { Row, ServerList, ServerRow } from './ServerList'
 import { SettingsDialog } from './SettingsDialog'
-import { CLOUD_ICONS, START_ICONS, TOD_ICONS } from './menu-icons'
 import {
+  Cheats,
   type Choice,
+  Conditions,
+  Engagement,
   MenuDialog,
   MenuPage,
+  Picker,
   Segmented,
   SliderRow,
   SplitRow,
-  SwitchRow,
 } from './menu-parts'
 import { FeedbackDialog } from './Feedback'
 
@@ -197,34 +195,8 @@ function Tile({
   )
 }
 
-function Picker<T extends string>({
-  value,
-  onChange,
-  options,
-}: {
-  value: T
-  onChange: (value: T) => void
-  options: Choice<T>[]
-}) {
-  return (
-    <Select value={value} onValueChange={(v) => onChange(v as T)}>
-      <SelectTrigger className='w-full'>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map(({ value: v, label, icon: Icon }) => (
-          <SelectItem key={v} value={v}>
-            {Icon && <Icon />}
-            {label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
-}
-
-// AircraftChoice is a jet's aircraft (game/aircraft.ts), shown only where there
-// is more than one to choose from.
+// AircraftChoice is a jet's aircraft (game/aircraft.ts), listed by name, shown
+// only where there is more than one to choose from.
 function AircraftChoice({
   label,
   value,
@@ -243,7 +215,9 @@ function AircraftChoice({
       <Picker
         value={offered.some((a) => a.kind === value) ? value : offered[0].kind}
         onChange={onChange}
-        options={offered.map((a) => ({ value: a.kind, label: a.name }))}
+        options={offered
+          .map((a) => ({ value: a.kind, label: a.name }))
+          .sort((a, b) => naturalCompare(a.label, b.label))}
       />
     </div>
   )
@@ -332,17 +306,19 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
 // The dispenser programme of the fight a loadout is armed for (#221), which
 // decides the split a preset leaves to it and whether chaff is carried at all,
 // read as the engine's dispenser_programme reads the fight: single player's
-// BVR duel is the radar programme's, a joust or free flight inside it is
-// heaters or guns by the loadout; a match is its weapons class and, in a
+// BVR duel is the radar programme's, a dogfight's its engagement's and free
+// flight's heaters or guns by the loadout; a match is its weapons class and, in a
 // joust, its start, the class derived from the missiles boolean for an old
 // server's match as the world server's Create derives it.
 function solo(config: MissionConfig): countermeasures.Programme {
   const rule =
     config.duel === 'bvr'
       ? 'open'
-      : missiles_loaded(normalize(config.stores, fleet.choose(config.aircraft)))
-        ? 'fox2'
-        : 'guns'
+      : config.task === 'joust'
+        ? weapons_of(config)
+        : missiles_loaded(normalize(config.stores, fleet.choose(config.aircraft)))
+          ? 'fox2'
+          : 'guns'
   return countermeasures.programme(
     rule,
     config.task === 'joust' && config.duel === 'bvr'
@@ -352,18 +328,9 @@ function rival(fight: {
   parameters: Record<string, unknown>
   mode: string
 }): countermeasures.Programme {
-  const rules = fight.parameters
-  const weapons =
-    rules.weapons === 'guns' ||
-    rules.weapons === 'fox2' ||
-    rules.weapons === 'open'
-      ? rules.weapons
-      : rules.missiles === true
-        ? 'open'
-        : 'guns'
   return countermeasures.programme(
-    weapons,
-    fight.mode === 'joust' && rules.start === 'bvr'
+    fleet.ruled(fight.parameters),
+    fight.mode === 'joust' && fight.parameters.start === 'bvr'
   )
 }
 
@@ -401,14 +368,16 @@ function grid(kind: string, loadout: Loadout, arms: Map<number, number>): number
 }
 
 // BAYS are the stations inside an aircraft's weapon bays.
-const BAYS: Record<string, number[]> = { f22: [1, 2, 3, 4, 5, 6, 7, 8], su57: [1, 2, 3, 4, 5, 6], f35a: [4, 5, 7, 8], f35c: [4, 5, 7, 8], f35b: [4, 5, 7, 8] }
+const BAYS: Record<string, number[]> = { f22: [1, 2, 3, 4, 5, 6, 7, 8], su57: [1, 2, 3, 4, 5, 6], f35a: [4, 5, 7, 8], f35c: [4, 5, 7, 8], f35b: [4, 5, 7, 8], j35: [4, 5, 6, 7, 8, 9] }
 
 function Armament({
   aircraft,
+  choice,
   stores,
   fuel,
   chaff,
   fight,
+  weapons,
   launch,
   onChange,
   onFuel,
@@ -416,10 +385,12 @@ function Armament({
   onPreset,
 }: {
   aircraft: string // whose loadout it is
+  choice: ReactNode // the choice of aircraft, under its picture
   stores: Record<string, StationSlot>
   fuel: number
   chaff?: number | null // the dispenser's chaff bundles the pilot set, the rest of its cartridges flares (#233); null or none for the fight's own
   fight: countermeasures.Programme // the programme of the fight the loadout is armed for (#221): the slider shows what the jet loads in it
+  weapons: Weapons // the class the loadout is held to (#358): the editor shows and offers no other store
   launch: Launch
   onChange: (stores: Record<string, StationSlot>) => void
   onFuel: (fuel: number) => void
@@ -441,7 +412,7 @@ function Armament({
   }, [book, aircraft])
   const { presets, fuel: loads, full } = setup(aircraft)
   const { cartridges } = airframe(aircraft)
-  const loadout = normalize(stores, aircraft)
+  const loadout = granted(normalize(stores, aircraft), weapons, true, aircraft)
   const arms = new Map<number, number>() // each station's distance off the centreline, port negative, from the entry furthest out
   for (const entry of book?.stores ?? [])
     if (Math.abs(entry.lateral) >= Math.abs(arms.get(entry.station) ?? 0)) arms.set(entry.station, entry.lateral)
@@ -495,10 +466,23 @@ function Armament({
         return 'R-74M2 · Archer'
       case 'r77m':
         return 'R-77M · Adder'
-      case 'tank': {
+      case 'pl10':
+        return 'PL-10'
+      case 'pl15':
+        return 'PL-15'
+      case 'yj83k':
+        return 'YJ-83K'
+      case 'mica-infrared':
+        return 'MICA IR'
+      case 'mica-radar':
+        return 'MICA RF'
+      case 'meteor':
+        return 'Meteor'
+      case 'tank':
+      case 'tank-small': {
         // its description a full tank's fuel, in pounds as the jet's fuel
         // readouts give it, once the catalogue has loaded
-        const fuel = book?.stores.find((entry) => entry.fuel > 0)?.fuel ?? 0
+        const fuel = book?.stores.find((entry) => entry.fuel > 0 && entry.name.replace(/\d+$/, '') === id)?.fuel ?? 0
         const pounds = `${Math.round((fuel * 2.2046) / 10) * 10}lb`
         return fuel ? `${t`Fuel tank`} · ${pounds}` : t`Fuel tank`
       }
@@ -521,12 +505,15 @@ function Armament({
           // as a store is named, GBU-31 · 2000lb GPS: a dot between the name
           // and its description, the weight ungrouped and run into its unit
           const guidance = store.guidance === 'gps' ? t({ message: 'GPS', context: 'bomb guidance' }) : store.guidance === 'laser' ? t({ message: 'laser', context: 'bomb guidance' }) : store.guidance === 'dual' ? t({ message: 'laser and GPS', context: 'bomb guidance' }) : ''
+          const rockets = store.rockets ?? 0
           const description = [
             store.retard
               ? t({ message: 'high drag', context: 'bomb tail' })
               : '',
-            `${store.pounds}lb`,
+            store.pounds ? `${store.pounds}lb` : '',
             guidance,
+            // a pod is known by what it holds, its rockets' calibre in inches
+            rockets ? `${t({ message: plural(rockets, { one: '# rocket', other: '# rockets' }), context: 'rocket pod' })} 2.75in` : '',
           ]
             .filter(Boolean)
             .join(' ')
@@ -557,7 +544,7 @@ function Armament({
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end'>
-          {PRESET_MENU.map((preset) => (
+          {PRESET_MENU.filter((preset) => permitted(presets[preset.name], weapons, aircraft)).map((preset) => (
             <DropdownMenuItem
               key={preset.name}
               onClick={() => onPreset(structuredClone(presets[preset.name]), loads[preset.name], null)}
@@ -579,10 +566,12 @@ function Armament({
         </LazyBoundary>
       </div>
 
+      {choice}
+
       {(() => {
         const cell = (station: number) => {
           const slot = loadout[String(station)]
-          const open = outcomes(station, available(), aircraft)
+          const open = outcomes(station, available(), aircraft).filter((o) => permitted({ ...loadout, [String(station)]: o.slot }, weapons, aircraft))
           const current = outcome(station, slot, aircraft)
           const usable = open.filter((o) => !o.hidden || o.id === current)
           // the choices by kind, in FAMILIES' order, each kind set off by a
@@ -767,19 +756,23 @@ export function Weight({
 // kept loadouts and all.
 function Armed({
   aircraft,
+  choice,
   config,
   settled,
   onChange,
   start,
   fight,
+  weapons,
   launch,
 }: {
   aircraft: string // the one the jet will be: offered to this page, and allowed in the match
+  choice: ReactNode
   config: MissionConfig
   settled: boolean
   onChange: (config: MissionConfig) => void
   start: Start
   fight: countermeasures.Programme
+  weapons: Weapons // the class the fight is flown with, which the loadout is held to
   launch: Launch
 }) {
   useEffect(() => {
@@ -789,10 +782,12 @@ function Armed({
   return (
     <Armament
       aircraft={aircraft}
+      choice={choice}
       stores={config.stores}
       fuel={Number(config.fuel) || setup(aircraft).full}
       chaff={config.chaff}
       fight={fight}
+      weapons={weapons}
       launch={launch}
       onChange={(stores) => onChange({ ...config, stores })}
       onFuel={(fuel) => onChange({ ...config, fuel })}
@@ -823,59 +818,6 @@ function CreditsDialog() {
           </ResponsiveDialogTitle>
         </ResponsiveDialogHeader>
         <div className='text-muted-foreground space-y-3 text-sm'>
-          <p className='leading-relaxed'>
-            <Trans>
-              Aircraft model <b>“F/A-18C Hornet”</b> by <b>CreadorDeMu</b>{' '}
-              (Sketchfab), licensed under <b>CC BY 4.0</b>. Modified: reoriented
-              and rescaled, unused texture payload removed, external stores
-              split into a separate file, one shroud mesh mirrored.
-            </Trans>{' '}
-            <a
-              className='text-primary hover:underline'
-              href='https://sketchfab.com/3d-models/fa-18c-hornet-1cc5824033d84185b9bf8b222d9bb068'
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              {/* jsx-text-ok: brand name */}
-              Sketchfab
-            </a>{' '}
-            ·{' '}
-            <a
-              className='text-primary hover:underline'
-              href='https://creativecommons.org/licenses/by/4.0/'
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              {/* jsx-text-ok: licence name */}
-              CC BY 4.0
-            </a>
-          </p>
-          <p className='leading-relaxed'>
-            <Trans>
-              Missile model <b>“AIM-120C AMRAAM”</b> by <b>Pippa</b>{' '}
-              (Sketchfab), licensed under <b>CC BY 4.0</b>. Modified: rescaled,
-              reoriented, and centred for placement.
-            </Trans>{' '}
-            <a
-              className='text-primary hover:underline'
-              href='https://sketchfab.com/3d-models/aim-120c-amraam-62b79b0f76e44684ad43adcc2ae3cdb9'
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              {/* jsx-text-ok: brand name */}
-              Sketchfab
-            </a>{' '}
-            ·{' '}
-            <a
-              className='text-primary hover:underline'
-              href='https://creativecommons.org/licenses/by/4.0/'
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              {/* jsx-text-ok: licence name */}
-              CC BY 4.0
-            </a>
-          </p>
           <p className='leading-relaxed'>
             <Trans>
               Explosion animation <b>“Explosion02HD”</b> by{' '}
@@ -1050,6 +992,32 @@ function CreditsDialog() {
             >
               {/* jsx-text-ok: licence name */}
               MIT
+            </a>
+          </p>
+          <p className='leading-relaxed'>
+            <Trans>
+              Cockpit display font <b>“Noto Sans CJK SC”</b> by{' '}
+              <b>Adobe</b>, © 2014-2021, licensed under{' '}
+              <b>SIL OFL 1.1</b>.
+            </Trans>{' '}
+            <a
+              className='text-primary hover:underline'
+              href='https://github.com/notofonts/noto-cjk'
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              {/* jsx-text-ok: brand name */}
+              GitHub
+            </a>{' '}
+            ·{' '}
+            <a
+              className='text-primary hover:underline'
+              href='https://openfontlicense.org'
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              {/* jsx-text-ok: licence name */}
+              SIL OFL 1.1
             </a>
           </p>
           <p className='leading-relaxed'>
@@ -1298,7 +1266,6 @@ function ServerFlow({
     })
   const { servers, version } = useServers()
   const { t } = useLingui()
-  const [private_, setPrivate] = useState(false)
   const [world, setWorld] = useState('')
   const lobby = normalize_server(here || default_server())
   // The heading is the server's name from the page's one shared poll, as the
@@ -1381,124 +1348,75 @@ function ServerFlow({
           (r) => normalize_server(r) === normalize_server(s.address)
         )
     )
-    // servers is null until the first response lands. Without a state of its
-    // own that showed the private-server card alone, which reads as "there are
-    // no public servers" — the answer this dialog does not have yet.
-    const listing = servers === null
-    const bare =
-      servers !== null && publics.length === 0 && recents.length === 0
-    const entry = private_ || bare
     return (
       <MenuDialog open onClose={onClose} title={<Trans>Join server</Trans>}>
         <div className='space-y-4'>
-          {recents.length > 0 && (
-            <Card>
-              <CardHeader className='pb-2'>
-                <CardTitle className='text-sm font-semibold'>
-                  <Trans>Recent</Trans>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className='flex flex-col gap-1.5'>
-                {recents.map((r) => {
-                  const s = matched(r)
-                  return (
-                    <div key={r} className='flex items-center gap-1.5'>
-                      <div className='min-w-0 flex-1'>
-                        {s ? (
-                          <ServerRow
-                            server={s}
-                            version={version}
-                            onPick={(a) => enter(a)}
-                          />
-                        ) : (
-                          <Button
-                            type='button'
-                            variant='outline'
-                            className='w-full justify-start font-mono text-sm'
-                            onClick={() => enter(r)}
-                          >
-                            {r}
-                          </Button>
-                        )}
-                      </div>
-                      {/* Beside the row, not inside it: the row is itself a
-                          button, and a button cannot hold another. */}
-                      <Button
-                        type='button'
-                        variant='ghost'
-                        size='icon'
-                        aria-label={t`Remove ${r}`}
-                        onClick={() => forget(r)}
-                      >
-                        <X className='size-4' />
-                      </Button>
-                    </div>
-                  )
-                })}
-              </CardContent>
-            </Card>
-          )}
-          {listing && (
-            <Card>
-              <CardHeader className='pb-2'>
-                <CardTitle className='text-sm font-semibold'>
-                  <Trans>Public servers</Trans>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className='space-y-1' aria-busy='true'>
-                {[0, 1, 2].map((i) => (
-                  <div
-                    key={i}
-                    className='bg-muted h-9 animate-pulse rounded-md'
-                    style={{ animationDelay: `${i * 60}ms` }}
-                  />
-                ))}
-              </CardContent>
-            </Card>
-          )}
-          {publics.length > 0 && (
-            <Card>
-              <CardHeader className='pb-2'>
-                <CardTitle className='text-sm font-semibold'>
-                  <Trans>Public servers</Trans>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ServerList
-                  servers={publics}
-                  version={version}
-                  onPick={(a) => enter(a)}
-                />
-              </CardContent>
-            </Card>
-          )}
+          {/* One plain list: the servers joined before, each with its remove
+              button, then the public ones. */}
           <div>
-            <button
-              type='button'
-              onClick={() => setPrivate(!private_)}
-              className='text-muted-foreground hover:text-foreground mt-4 mb-2 flex items-center gap-1.5 text-xs font-semibold transition-colors'
-            >
-              <ChevronRight
-                className={`size-4 transition-transform ${entry ? 'rotate-90' : ''}`}
-              />
-              <Trans>Connect to private server</Trans>
-            </button>
-            {entry && (
-              <div className='space-y-2'>
-                <Input
-                  value={address}
-                  placeholder={default_server()}
-                  onChange={(e) => setAddress(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && enter(address)}
-                />
-                <div className='flex justify-end'>
-                  <Button onClick={() => enter(address)} className='gap-2'>
-                    <LogIn className='size-4' />
-                    <Trans>Connect</Trans>
+            {recents.map((r) => {
+              const s = matched(r)
+              return (
+                <div key={r} className='flex items-center gap-1'>
+                  <div className='min-w-0 flex-1'>
+                    {s ? (
+                      <ServerRow
+                        server={s}
+                        version={version}
+                        onPick={(a) => enter(a)}
+                      />
+                    ) : (
+                      <Row onClick={() => enter(r)}>{r}</Row>
+                    )}
+                  </div>
+                  {/* Beside the row, not inside it: the row is itself a
+                      button, and a button cannot hold another. */}
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    aria-label={t`Remove ${r}`}
+                    onClick={() => forget(r)}
+                  >
+                    <X className='size-4' />
                   </Button>
                 </div>
-              </div>
+              )
+            })}
+            <ServerList
+              servers={publics}
+              version={version}
+              onPick={(a) => enter(a)}
+            />
+            {/* null until the first answer lands: without a sign of its own the
+                address below alone read as "there are no public servers". */}
+            {servers === null && (
+              <Loader2
+                className='text-muted-foreground mx-3 my-2 size-4 animate-spin'
+                aria-busy='true'
+              />
             )}
+          </div>
+          <div className='space-y-1'>
+            <Label
+              htmlFor='server-address'
+              className='text-muted-foreground text-xs font-medium'
+            >
+              <Trans>Connect to private server</Trans>
+            </Label>
+            <div className='flex items-center gap-2'>
+              <Input
+                id='server-address'
+                value={address}
+                placeholder={default_server()}
+                onChange={(e) => setAddress(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && enter(address)}
+              />
+              <Button variant='outline' onClick={() => enter(address)}>
+                <LogIn className='size-4' />
+                <Trans>Connect</Trans>
+              </Button>
+            </div>
           </div>
         </div>
       </MenuDialog>
@@ -1527,32 +1445,33 @@ function ServerFlow({
             /* The same editor the mission panel uses, so a match is armed and
                fuelled exactly as single player is (2026-09-15). Every join
                carries it — the creator's as much as anyone else's — and the
-               match's weapons class clamps the result at the server. Every
+               match's weapons class holds it here and at the server. Every
                spawn is airborne on the merge ring, so its jet is judged in
                flight. */
             aircraft={aircraft}
             loadout={(fight) => (
-              <div className='space-y-4'>
-                <AircraftChoice
-                  label={<Trans>Aircraft</Trans>}
-                  value={config.aircraft}
-                  onChange={(v) => set('aircraft', v)}
-                  offered={fleet.allowed(fight.parameters)}
-                />
-                <Armed
-                  aircraft={fleet.asked(aircraft, fight.parameters)}
-                  config={config}
-                  settled={settled}
-                  onChange={onChange}
-                  start={fight_of(fight)}
-                  fight={rival(fight)}
-                  launch='air'
-                />
-              </div>
+              <Armed
+                aircraft={fleet.asked(aircraft, fight.parameters)}
+                choice={
+                  <AircraftChoice
+                    label={<Trans>Aircraft</Trans>}
+                    value={config.aircraft}
+                    onChange={(v) => set('aircraft', v)}
+                    offered={fleet.allowed(fight.parameters)}
+                  />
+                }
+                config={config}
+                settled={settled}
+                onChange={onChange}
+                start={fight_of(fight)}
+                fight={rival(fight)}
+                weapons={fleet.ruled(fight.parameters)}
+                launch='air'
+              />
             )}
-            /* The recordings question rides the dialog every join and create
-               passes through, until it is answered, as single player's Fly
-               asks it (#106). */
+            /* The recordings question rides the dialog every join passes
+               through, and the page a match is created on, until it is
+               answered, as single player's Fly asks it (#106). */
             sharing={
               <SharingSwitch
                 sharing={config.sharing}
@@ -1570,6 +1489,7 @@ function ServerFlow({
             pilot={pilot}
             server={here}
             callsign={config.callsign}
+            registration={registered(config.registration)}
             onServer={(v) => set('world', v)}
             onCallsign={(v) => set('callsign', v)}
             onJoin={onJoin}
@@ -1638,42 +1558,46 @@ function MissionPanel({
   setCheat: (name: string, value: boolean) => void
   onChange: (config: MissionConfig) => void
 }) {
-  const anyCheat = Object.values(config.cheats ?? {}).some(Boolean)
-  const [cheatsOpen, setCheatsOpen] = useState(anyCheat)
-  useEffect(() => {
-    if (anyCheat) setCheatsOpen(true)
-  }, [anyCheat])
+  // An engagement of guns alone is flown by aircraft that have one, on either
+  // side, as a match of guns alone is.
+  const weapons = weapons_of(config)
+  const offered = fleet.offered().filter((a) => weapons !== 'guns' || fleet.armed(a.kind))
 
-  // Where the flight starts and its conditions on the left, the aircraft's
-  // loadout on the right, the wider column.
+  // The player's own aircraft and its loadout on the left, the wider column;
+  // where the flight starts, or the bandit, and the conditions on the right.
   return (
-    <div className='space-y-6 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-x-10 lg:space-y-0'>
+    <div className='space-y-6 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-10 lg:space-y-0'>
+      <section>
+        <Armed
+          aircraft={fleet.suited(config.aircraft, weapons)}
+          choice={
+            <AircraftChoice
+              label={<Trans>Aircraft</Trans>}
+              value={config.aircraft}
+              onChange={(v) => set('aircraft', v)}
+              offered={offered}
+            />
+          }
+          config={config}
+          settled={settled}
+          onChange={onChange}
+          start={start_of(config)}
+          fight={solo(config)}
+          weapons={weapons}
+          launch={launch_of(config)}
+        />
+      </section>
+
       <div className='space-y-4'>
         <section>
           <div className='space-y-3'>
             {config.task === 'joust' && (
               <div className='space-y-2'>
-                <div className='space-y-1'>
-                  <Label className='text-muted-foreground text-xs font-medium'>
-                    <Trans>Engagement</Trans>
-                  </Label>
-                  <Picker
-                    value={config.duel === 'bvr' ? 'bvr' : 'merge'}
-                    onChange={(v) => set('duel', v as 'merge' | 'bvr')}
-                    options={[
-                      {
-                        value: 'merge',
-                        label: <Trans>Dogfight, weapons disabled until the merge</Trans>,
-                        icon: START_ICONS.merge,
-                      },
-                      {
-                        value: 'bvr',
-                        label: <Trans>Beyond visual range</Trans>,
-                        icon: START_ICONS.bvr,
-                      },
-                    ]}
-                  />
-                </div>
+                <Engagement
+                  value={config.duel}
+                  onChange={(v) => set('duel', v)}
+                  joust
+                />
                 <div className='space-y-1'>
                   <Label className='text-muted-foreground text-xs font-medium'>
                     <Trans>Bandit</Trans>
@@ -1712,7 +1636,7 @@ function MissionPanel({
                   label={<Trans>Bandit aircraft</Trans>}
                   value={config.opponent}
                   onChange={(v) => set('opponent', v)}
-                  offered={fleet.offered()}
+                  offered={offered}
                 />
               </div>
             )}
@@ -1724,135 +1648,20 @@ function MissionPanel({
         </section>
 
         <section>
-          <div className='grid grid-cols-2 gap-2.5'>
-            <div className='space-y-1'>
-              <Label className='text-muted-foreground text-xs font-medium'>
-                <Trans>Time of day</Trans>
-              </Label>
-              <Picker
-                value={config.tod}
-                onChange={(v) => set('tod', v)}
-                options={[
-                  {
-                    value: 'day',
-                    label: <Trans context='daytime'>Day</Trans>,
-                    icon: TOD_ICONS.day,
-                  },
-                  {
-                    value: 'night',
-                    label: <Trans context='daytime'>Night</Trans>,
-                    icon: TOD_ICONS.night,
-                  },
-                ]}
-              />
-            </div>
-            <div className='space-y-1'>
-              <Label className='text-muted-foreground text-xs font-medium'>
-                <Trans>Clouds</Trans>
-              </Label>
-              <Picker
-                value={config.clouds}
-                onChange={(v) => set('clouds', v)}
-                options={[
-                  {
-                    value: 'none',
-                    label: <Trans>None</Trans>,
-                    icon: CLOUD_ICONS.none,
-                  },
-                  {
-                    value: 'cumulus',
-                    label: <Trans>Cumulus</Trans>,
-                    icon: CLOUD_ICONS.cumulus,
-                  },
-                  {
-                    value: 'high_stratus',
-                    label: <Trans>High stratus</Trans>,
-                    icon: CLOUD_ICONS.high_stratus,
-                  },
-                  {
-                    value: 'mid_stratus',
-                    label: <Trans>Mid stratus</Trans>,
-                    icon: CLOUD_ICONS.mid_stratus,
-                  },
-                  {
-                    value: 'low_stratus',
-                    label: <Trans>Low stratus</Trans>,
-                    icon: CLOUD_ICONS.low_stratus,
-                  },
-                ]}
-              />
-            </div>
-          </div>
+          <Conditions
+            tod={config.tod}
+            onTod={(v) => set('tod', v)}
+            clouds={config.clouds}
+            onClouds={(v) => set('clouds', v)}
+          />
         </section>
 
-        <Collapsible open={cheatsOpen} onOpenChange={setCheatsOpen}>
-          <CollapsibleTrigger className='text-muted-foreground hover:text-foreground mt-4 mb-2 flex w-full items-center gap-1.5 text-xs font-medium'>
-            <ChevronRight
-              className={`size-4 transition-transform ${cheatsOpen ? 'rotate-90' : ''}`}
-            />
-            <Trans>Cheats</Trans>
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <SwitchRow
-              id='cheat-invulnerable'
-              tight
-              label={
-                config.task === 'free' ? (
-                  <Trans>Invulnerable</Trans>
-                ) : (
-                  <Trans>Invulnerable (human players only)</Trans>
-                )
-              }
-              checked={!!(config.cheats ?? {}).invulnerable}
-              onChange={(v) => setCheat('invulnerable', v)}
-            />
-            <SwitchRow
-              id='cheat-ammunition'
-              tight
-              label={
-                config.task === 'free' ? (
-                  <Trans>Unlimited ammunition</Trans>
-                ) : (
-                  <Trans>Unlimited ammunition (all players)</Trans>
-                )
-              }
-              checked={!!(config.cheats ?? {}).ammunition}
-              onChange={(v) => setCheat('ammunition', v)}
-            />
-            <SwitchRow
-              id='cheat-fuel'
-              tight
-              label={
-                config.task === 'free' ? (
-                  <Trans>Unlimited fuel</Trans>
-                ) : (
-                  <Trans>Unlimited fuel (all players)</Trans>
-                )
-              }
-              checked={!!(config.cheats ?? {}).fuel}
-              onChange={(v) => setCheat('fuel', v)}
-            />
-          </CollapsibleContent>
-        </Collapsible>
+        <Cheats
+          cheats={config.cheats ?? {}}
+          onChange={setCheat}
+          alone={config.task === 'free'}
+        />
       </div>
-
-      <section className='space-y-4'>
-        <AircraftChoice
-          label={<Trans>Aircraft</Trans>}
-          value={config.aircraft}
-          onChange={(v) => set('aircraft', v)}
-          offered={fleet.offered()}
-        />
-        <Armed
-          aircraft={fleet.choose(config.aircraft)}
-          config={config}
-          settled={settled}
-          onChange={onChange}
-          start={start_of(config)}
-          fight={solo(config)}
-          launch={launch_of(config)}
-        />
-      </section>
     </div>
   )
 }

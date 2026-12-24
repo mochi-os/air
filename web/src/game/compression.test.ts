@@ -413,11 +413,22 @@ describe('the world step\'s own work', () => {
   })
   it('looks the shed panels up in the jet\'s tree once a frame, on its last step', () => {
     const walks = new Function('flown', `let presenting=true, walked=0; const STATE={ element:0 }, words=new Array(32).fill(1);
-      const st={ group:{ getObjectByName:()=>{ walked++; return { visible:true }; } } };
-      ${/\nconst PANELS=[^\n]*\n/.exec(source)?.[0] ?? ''}${lift('shed_panels')}
+      const st={ group:{ getObjectByName:()=>{ walked++; return { visible:true, userData:{} }; }, userData:{ exterior:{ points:{ sheds:{ left:'port', right:'starboard' } } } } } };
+      ${/\nconst PANELS=[^\n]*\n/.exec(source)?.[0] ?? ''}${['panel_node','panel_gone','panel_show','shed_panels'].map(lift).join('\n')}
       flown(64, 1, (last)=>{ presenting=last; shed_panels(st,words); });
       return walked;`)(flown) as number
     expect(walks).toBe(60 * 2) // a second at 64x: sixty frames, each panel once
+  })
+  it('takes a torn wing by the strips its points file names', () => {
+    const drawn = (gone: number[]) => new Function('gone', `const presenting=true, STATE={ element:0 }, words=new Array(40).fill(0), nodes={ port:{ visible:true, userData:{} }, starboard:{ visible:true, userData:{} } };
+      for(const e of gone) words[e]=1;
+      const st={ group:{ getObjectByName:(name)=>nodes[name], userData:{ exterior:{ points:{ sheds:{ left:'port', right:'starboard' }, strips:{ left:[6,3], right:[25,3] } } } } } };
+      ${/\nconst PANELS=[^\n]*\n/.exec(source)?.[0] ?? ''}${['panel_node','panel_gone','panel_show','shed_panels'].map(lift).join('\n')}
+      shed_panels(st,words);
+      return [nodes.port.visible,nodes.starboard.visible];`)(gone) as boolean[]
+    expect(drawn([6, 7, 8])).toEqual([false, true])
+    expect(drawn([25, 26, 27])).toEqual([true, false])
+    expect(drawn([4, 5, 6, 7, 20, 21, 22, 23])).toEqual([true, true])
   })
 })
 

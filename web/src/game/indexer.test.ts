@@ -888,7 +888,7 @@ describe('the cockpit pointer', () => {
       const drawn: number[][] = []
       const hctx = { save() {}, restore() {}, setTransform() {}, beginPath() {}, stroke() {}, arc: (...a: number[]) => drawn.push(a) }
       const pointer = { x: 400, y: 300, screen: null as number[] | null, seen: [NaN, NaN, NaN, NaN, NaN, NaN], mark: null }
-      new Function('hctx', 'pointer', 'found', 'view', `const running=true, game_paused=false, playback=null, devicePixelRatio=1, HW=1280, HH=760, cfg={ view }, pit_new={ fitted:{}, pose:0 }, head_az=0, head_el=0, view_zoom=1;
+      new Function('hctx', 'pointer', 'found', 'view', `const running=true, game_paused=false, playback=null, pit_module=null, devicePixelRatio=1, HW=1280, HH=760, cfg={ view }, pit_new={ fitted:{}, pose:0 }, head_az=0, head_el=0, view_zoom=1;
         const pointer_shown=()=>true, pit_pick=(f,x,y)=>f===pit_new.fitted&&x===pointer.x&&y===pointer.y?found:null;
         ${decl('const MARK_SMALLEST=')}${top('pointer_draw')} pointer_draw();`)(hctx, pointer, found, view)
       return { drawn: drawn.map((a) => a.slice(0, 3)), screen: pointer.screen }
@@ -900,7 +900,7 @@ describe('the cockpit pointer', () => {
  
     // the sight lines are cast once for a pointer, head and zoom, and again when any of them moves; a move of the
     // cockpit's pose alone (the stick, a lever) carries the marked ring with its grip, casting none (#23)
-    const picks = (found: Record<string, unknown> | null, follows: boolean | boolean[]) => new Function('found', 'follows', `const running=true, game_paused=false, playback=null, devicePixelRatio=1, HW=1280, HH=760, cfg={ view:"cockpit" }, pit_new={ fitted:{}, pose:0 }, cockpit_cam={}, hctx={ save(){}, restore(){}, setTransform(){}, beginPath(){}, stroke(){}, arc(){} };
+    const picks = (found: Record<string, unknown> | null, follows: boolean | boolean[]) => new Function('found', 'follows', `const running=true, game_paused=false, playback=null, pit_module=null, devicePixelRatio=1, HW=1280, HH=760, cfg={ view:"cockpit" }, pit_new={ fitted:{}, pose:0 }, cockpit_cam={}, hctx={ save(){}, restore(){}, setTransform(){}, beginPath(){}, stroke(){}, arc(){} };
       let head_az=0, head_el=0, view_zoom=1, n=0; const followed=[], pointer={ x:400, y:300, screen:null, seen:[NaN,NaN,NaN,NaN,NaN,NaN], mark:null }, pointer_shown=()=>true;
       const pit_pick=()=>{ n++; return found&&{ ...found }; }, pit_follow=(f,camera,width,height,grip)=>{ followed.push([f===pit_new.fitted, camera===cockpit_cam, width, height, grip]); return (Array.isArray(follows)?follows[followed.length-1]:follows)?{ x:3, y:4, radius:7, name:grip }:null; };
       ${decl('const MARK_SMALLEST=')}${top('pointer_draw')}
@@ -961,7 +961,7 @@ describe('the cockpit pointer', () => {
   })
 
   it('drags the cockpit with the pointer on both axes, what it grabbed staying under it at any zoom', () => {
-    const handler = /stage\.addEventListener\("pointermove",e=>\{ if\(!dragging\) return;[\s\S]*?\}, \{ signal \}\);/.exec(source)?.[0] ?? ''
+    const handler = /stage\.addEventListener\("pointermove",e=>\{ if\(pit_hand\)\{ station_move\(e\); return; \}\n\tif\(!dragging\) return;[\s\S]*?\}, \{ signal \}\);/.exec(source)?.[0].replace('if(pit_hand){ station_move(e); return; }', '') ?? ''
     const compose = /camera\.quaternion\.copy\(ownship\.q\)\.multiply\(_headq\.setFromAxisAngle\(_yaxis,head_az\)\)\.multiply\(_pitq\.setFromAxisAngle\(_zaxis,head_el\+PIT_REST\+pit_glance\(\)\)\)\.multiply\(CAMFIX\);/.exec(source)?.[0] ?? ''
     expect(handler, 'the drag handler').not.toBe('')
     expect(compose, 'the cockpit camera').not.toBe('')
@@ -1193,19 +1193,19 @@ describe('the seat\'s height', () => {
     expect(source.match(/seat_lift=seat_aim=SEAT_START;/g)?.length).toBe(2) // a new life starts with the bucket where a flight does
   })
 
-  // A flight starts with the bucket a third of the way up its travel, the eye 1 in (25 mm) over the design eye,
-  // where the glareshield leaves more of the view over the nose (the user's choice, 2026-12-17), and the HUD is
-  // fitted from there on its first frame.
-  it('starts a flight with the bucket a third of the way up, the eye 1 in over the design eye', () => {
+  // A flight starts with the bucket at the middle of its travel, the eye on the design eye, from where the
+  // glareshield leaves the FIRE and MASTER CAUTION lights in sight (the user's choice, 2026-12-24). The HUD is
+  // fitted from there as the cockpit loads (pit_faces), so the seat asks for no other fitting.
+  it('starts a flight with the bucket at its middle, the eye on the design eye', () => {
     const text = ts.transpileModule(seat, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
     const start = new Function('PIT_NEW_POINTS', `${text}
       const g={ userData:{ design:{ x:5, y:1.25 }, eye:{ x:5, y:1.25 } } }, stopped=seat_move(g,0);
       return { lift:seat_lift, aim:seat_aim, eye:g.userData.eye.y, design:g.userData.design.y, stopped, rise:seat_rise() };`)(points) as Record<string, number | boolean>
-    expect(start.lift).toBeCloseTo(1 / 3)
+    expect(start.lift).toBe(0)
     expect(start.aim).toBe(start.lift) // at rest
-    expect(((start.eye as number) - 1.25) / 0.0254).toBeCloseTo(1, 1) // 1 in over the design eye
+    expect(start.eye).toBe(1.25) // the design eye
     expect(start.design).toBe(1.25)
-    expect(start.stopped).toBe(true) // where the HUD was not yet fitted from
+    expect(start.stopped).toBe(false) // where the HUD was fitted from
   })
 
   // The cockpit pass runs the seat's motor after the camera is placed, so the camera stands the eye on the seat
@@ -1213,7 +1213,7 @@ describe('the seat\'s height', () => {
   it('places the cockpit camera from the eye standing on the seat where it is, before the cockpit pass first runs it', () => {
     const text = ts.transpileModule(seat, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
     const stood = new Function('PIT_NEW_POINTS', `${text}
-      const g={ userData:{ design:{ x:5, y:1.25 }, eye:{ x:5, y:1.25 } } }; seat_stand(g);
+      const g={ userData:{ design:{ x:5, y:1.25 }, eye:{ x:5, y:1.25 } } }; seat_lift=1/3; seat_stand(g);
       return { eye:g.userData.eye.y, rise:seat_rise(), lift:seat_lift };`)(points) as Record<string, number>
     expect(stood.eye).toBeCloseTo(1.25 + stood.lift * stood.rise)
     expect(stood.eye).toBeGreaterThan(1.25 + 0.02)

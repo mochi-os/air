@@ -201,6 +201,11 @@ msgstr "{opponentName} ने ड्रॉ की पेशकश की"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {{limit} में से # बॉट} other {{limit} में से # बॉट}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# रॉकेट} other {# रॉकेट}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "आफ्टरबर्नर"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "एयर डेटा प्रोब हीटिंग"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "हवा से ज़मीन"
 msgid "Aircraft"
 msgstr "विमान"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "विमान मॉडल <0>“F/A-18C Hornet”</0>, <1>CreadorDeMu</1> द्वारा (Sketchfab), <2>CC BY 4.0</2> के अंतर्गत लाइसेंस प्राप्त. संशोधित: पुनः दिशांकित और पुनः मापित, अप्रयुक्त टेक्सचर डेटा हटाया गया, बाहरी भार अलग फ़ाइल में अलग किया गया, और एक श्राउड मेश को दर्पण-प्रतिबिंबित किया गया."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "अनुमत विमान"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "सभी टिप्पणियाँ"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "पूरे दिन"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "सभी डिस्प्ले की चमक"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "एक त्रुटि हुई"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "एक अप्रत्याशित त्रुटि हुई"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "स्थिर पक्ष"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "प्रमाणित उपयोगकर्ता"
 msgid "Authenticator code"
 msgstr "ऑथेंटिकेटर कोड"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "ऑटोपायलट और नोज़व्हील स्टीयरिंग छोड़ें"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "ऑटोपायलट बंद करें"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "ऑटोपायलट: ऊँचाई बनाए रखें"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "ऑटोपायलट: विमान का झुकाव बनाए रखें"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "ऑटोपायलट: कम ऊँचाई बनाए रखें"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "सहायक पावर यूनिट"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "उपलब्ध कीबोर्ड शॉर्टकट"
@@ -628,6 +662,10 @@ msgstr "5 सेकंड पीछे"
 msgid "Back to home"
 msgstr "होम पर वापस जाएँ"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "बैकअप उड़ान नियंत्रण"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "शत्रु विमान"
@@ -648,6 +686,10 @@ msgstr "बैनर हटाया गया"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "बैनर अपडेट किया गया"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "बैटरी"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "सर्वोत्तम सर्पण (इंजन बंद)"
 msgid "Best sustained turn speed"
 msgstr "सर्वोत्तम सतत मोड़ गति"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "दृश्य सीमा से परे"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "दृश्य सीमा से परे की लड़ाई"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "दृश्य सीमा से परे की लड़ाई, हथियार तुरंत उपलब्ध"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "बटन {i} दबाए रखें"
 msgid "Button mappings"
 msgstr "बटन मैपिंग"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — शुरुआत से ही हथियार मुक्त"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "केबिन का दबाव"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "केबिन का तापमान"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "कैमरा उपलब्ध नहीं"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "रद्द करें"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "टिप्पणी रद्द करें"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "संख्या रद्द करें या मुख्य चेतावनी रीसेट करें"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "रद्द"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "कैनोपी"
 
@@ -964,8 +1019,7 @@ msgstr "सभी से चैट"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "चीट्स"
 
@@ -998,6 +1052,15 @@ msgstr "समय चुनें"
 msgid "Choose language"
 msgstr "भाषा चुनें"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "पृष्ठ चुनें"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "संख्या से वेपॉइंट चुनें"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "वर्ग"
 msgid "Clear"
 msgstr "साफ़ करें"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "साफ़ आसमान"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "खोज साफ़ करें"
@@ -1038,6 +1096,10 @@ msgstr "खोज साफ़ करें"
 msgid "Close"
 msgstr "बंद करें"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "निकट हवाई युद्ध"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "पैनल बंद करें / रद्द करें"
 msgid "Close search"
 msgstr "खोज बंद करें"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "बादल"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "कॉकपिट डिस्प्ले फ़ॉन्ट <0>“Hornet Display”</0>, <1>Mørkvitnir</1> द्वारा, © 2022, <2>MIT</2> के तहत लाइसेंस प्राप्त।"
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "कॉकपिट डिस्प्ले फ़ॉन्ट <0>“Noto Sans CJK SC”</0>, <1>Adobe</1> द्वारा, © 2014-2021, <2>SIL OFL 1.1</2> के तहत लाइसेंस प्राप्त।"
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "कॉकपिट अंग्रेज़ी में"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "कनेक्ट हो रहा है…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "कनेक्शन विफल"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "कंसोल की रोशनी"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "बनाएँ"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "बनाएँ और उड़ान भरें"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "मैच बनाएँ"
@@ -1349,8 +1423,7 @@ msgstr "{field} बनाया गया"
 msgid "Credits"
 msgstr "श्रेय"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "क्यूम्यलस"
@@ -1387,11 +1460,14 @@ msgstr "डेटा विरोध"
 msgid "Date"
 msgstr "दिनांक"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "दिन"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "दिन या रात की रोशनी"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "गेम हटाएँ?"
 msgid "Delete item"
 msgstr "आइटम हटाएँ"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "आख़िरी अंक मिटाएँ"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "संख्या मिटाएँ"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "विकल्प हटाएँ"
@@ -1488,6 +1572,10 @@ msgstr "हटाया गया"
 msgid "Deleted {field}"
 msgstr "{field} हटाया गया"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "ब्रेक पैराशूट खोलें"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "अवरोही"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "विवरण"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "निर्दिष्ट करें"
 
@@ -1613,6 +1702,12 @@ msgstr "डिस्पेंसर"
 msgid "Dispenser off"
 msgstr "डिस्पेंसर बंद"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "डिस्प्ले की चमक"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "डिस्प्ले दृश्य"
@@ -1628,10 +1723,6 @@ msgstr "मोबाइल साइडबार प्रदर्शित क
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "आवश्यक पैटर्न से मेल नहीं खाता"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "डॉगफाइट, मर्ज तक हथियार निष्क्रिय"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "इफ़ेक्ट विवरण"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "इजेक्ट"
 
@@ -1750,6 +1842,10 @@ msgstr "ईमेल"
 msgid "Email code"
 msgstr "ईमेल कोड"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "आपातकाल में ईंधन प्रोब बाहर निकालें"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "लैंडिंग गियर का आपातकालीन विस्तार"
@@ -1761,6 +1857,10 @@ msgstr "आपात गिराना"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "आपातकालीन गिराना (दबाए रखें)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "आपातकालीन ऑक्सीजन"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "शुरू होने से पहले समाप्त हो 
 msgid "Engaged"
 msgstr "भिड़ गया हूँ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "मुठभेड़"
 
@@ -1803,6 +1903,10 @@ msgstr "इंजन"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "बैनर टेक्स्ट दर्ज करें (मार्कडाउन समर्थित)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "संख्या दर्ज करें"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "अपना खाता स्थानांतरित करना
 msgid "Finished"
 msgstr "समाप्त"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "आग चेतावनी लाइट"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "हथियार फ़ायर करें"
 
@@ -2102,6 +2211,10 @@ msgstr "उड़ान लॉग"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "उड़ानें"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "पूरे कॉकपिट की रोशनी"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "से"
 msgid "From theme"
 msgstr "थीम से"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "सामने के पैनल की चमक"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "ईंधन"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "ईंधन निकासी"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "ईंधन कम"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "ईंधन प्रोब"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "ईंधन प्रोब लाइट"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "ईंधन पंप"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "ईंधन टैंक"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "ईंधन ट्रांसफ़र वाल्व"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "ईंधन चेतावनी लाइट"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "कार्य"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "धड़"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "जी-सूट"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "चक्र"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "सामान्य"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "जनरेटर चेतावनी लाइट"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "काँच की हीटिंग"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "तोप"
 msgid "Gun only"
 msgstr "केवल तोपें"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "केवल तोपें"
+msgid "Gun only dogfight"
+msgstr "केवल तोप वाली डॉगफाइट"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "केवल तोप वाली डॉगफाइट, मर्ज तक हथियार निष्क्रिय"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "हार्डवेयर ग्राफ़िक्स त्वरण बंद है — ब्राउज़र सेटिंग्स या ग्राफ़िक्स ड्राइवर देखें।"
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "सीट बेल्ट लॉक"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "हेड ट्रैकिंग विफल"
 msgid "Head tracking failed: {error}"
 msgstr "हेड ट्रैकिंग विफल: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "हेड-अप डिस्प्ले की चमक"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "हेडिंग सेट बाएँ"
@@ -2336,6 +2498,12 @@ msgstr "हेडिंग सेट बाएँ"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "हेडिंग सेट दाएँ"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "हीटिंग"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "ऊँचा"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "उच्च फुर्ती"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "उच्च कर्षण"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "हाई या लो बीम लाइट"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "उच्च स्ट्रेटस"
@@ -2410,6 +2586,14 @@ msgstr "HUD दृश्य"
 msgid "HUD view options"
 msgstr "HUD दृश्य विकल्प"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "हाइड्रोलिक सिस्टम"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "हाइड्रोलिक चेतावनी लाइट"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "अनाम उपयोगकर्ताओं सहित"
 msgid "Increase radar range"
 msgstr "रडार की रेंज बढ़ाएँ"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "इन्फ़्रारेड सेंसर"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "आद्याक्षर अवतार"
@@ -2472,9 +2660,18 @@ msgstr "{name} के लिए आद्याक्षर अवतार"
 msgid "Input hardware"
 msgstr "इनपुट हार्डवेयर"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "इंस्ट्रूमेंट पैनल की रोशनी"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "उपकरण"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "अवरोधन"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "आंतरिक ईंधन"
 msgid "Invalid date"
 msgstr "अमान्य तारीख"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "अभेद्य"
@@ -2506,8 +2703,7 @@ msgstr "अभेद्य"
 msgid "INVULNERABLE"
 msgstr "अजेय"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "अजेय (केवल मानव खिलाड़ी)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "आइटम विवरण"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "जैमर"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "कैनोपी गिराएँ"
 
@@ -2621,9 +2819,18 @@ msgstr "बायाँ इंजन बंद"
 msgid "L GEAR"
 msgstr "बायाँ गियर"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "लैंडिंग और टैक्सी लाइट"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "लैंडिंग गियर"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "लैंडिंग गियर लॉक ओवरराइड"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "चले गए"
 msgid "Left"
 msgstr "छोड़ा"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "बायाँ जनरेटर"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "बायाँ हथियार कक्ष"
@@ -2689,6 +2900,10 @@ msgstr "केवल अक्षर, संख्याएँ, हाइफ़�
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "केवल अक्षर, अंक, रिक्त स्थान, हाइफ़न और स्लैश"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "लिफ़्ट फ़ैन"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "लोड हो रहा है..."
 msgid "Loadout"
 msgstr "आयुध सज्जा"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "मित्र या शत्रु लॉक करें"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "लॉग"
@@ -2813,9 +3032,22 @@ msgstr "सफलतापूर्वक लॉग आउट हो गए"
 msgid "Logging out…"
 msgstr "लॉग आउट हो रहे हैं…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "लंबी दूरी का हवाई युद्ध"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "लंबी दूरी का ज़मीनी हमला"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "देखें"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "चारों ओर देखें"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "नीचा"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "निम्न स्ट्रेटस"
@@ -2880,6 +3111,10 @@ msgstr "श्रेणियाँ प्रबंधित करें"
 msgid "Manual"
 msgstr "मैन्युअल"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "मैनुअल मार्गदर्शन"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "मानचित्र"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, रेडियल {radial} पर {range} मील दूर, {angels} हज़ार, ईंधन {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "मास्टर आर्म"
 
@@ -2949,10 +3185,6 @@ msgstr "सदस्य"
 msgid "Menu"
 msgstr "मेन्यू"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "मर्ज — आमने-सामने गुज़रते ही लड़ाई शुरू"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "मीट्रिक"
 msgid "Microphone permission denied"
 msgstr "माइक्रोफ़ोन अनुमति अस्वीकृत"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "मध्यम स्ट्रेटस"
@@ -3004,9 +3235,14 @@ msgstr "न्यूनतम लंबाई"
 msgid "Missile"
 msgstr "मिसाइल"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "मिसाइल मॉडल <0>“AIM-120C AMRAAM”</0>, <1>Pippa</1> द्वारा (Sketchfab), <2>CC BY 4.0</2> के तहत लाइसेंस प्राप्त। संशोधित: पुनः स्केल, पुनः उन्मुख और स्थापन हेतु केंद्रित।"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "मिसाइल डॉगफाइट"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "मिसाइल डॉगफाइट, मर्ज तक हथियार निष्क्रिय"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "और क्रियाएँ"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "अधिक विकल्प"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "रडार कर्सर खिसकाएँ"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "नाम आवश्यक है"
 msgid "Name must be 1000 characters or less"
 msgstr "नाम 1000 अक्षर या उससे कम होना चाहिए"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "नेविगेशन"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "नीचे"
@@ -3133,16 +3377,23 @@ msgstr "नया गेम"
 msgid "Next image"
 msgstr "अगली इमेज"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "अगला मोड"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "अगला महीना"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "अगला टार्गेट"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "अगला वर्ष"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "कोई वर्ल्ड सर्वर नहीं।"
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "संख्या"
 msgctxt "item number"
 msgid "Number"
 msgstr "क्रमांक"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "अंक कुंजी"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "अपने निर्णय से लैंडिंग रद्�
 msgid "Owner"
 msgstr "स्वामी"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "ऑक्सीजन मिश्रण"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "ऑक्सीजन आपूर्ति"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "पृष्ठ का फ़ंक्शन"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "रीप्ले रोकें"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "रुका हुआ"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "पैडल की स्थिति"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "कृपया कुछ देर प्रतीक्षा कर�
 msgctxt "flight start"
 msgid "Position"
 msgstr "स्थान"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "पोज़ीशन लाइट"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "रडार मोड (RWS/TWS)"
 msgid "Radar silent"
 msgstr "रडार मौन"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "रडार ट्रांसमीटर"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "रेडियो"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "रेडियो 1 की आवाज़"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "रेडियो 2 की आवाज़"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "संदर्भ"
 msgid "Refresh"
 msgstr "रिफ़्रेश"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "पंजीकरण संख्या"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "वापस जुड़ रहा हूँ"
@@ -3831,7 +4124,16 @@ msgstr "सापेक्ष (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "24 घंटे के भीतर सापेक्ष, अन्यथा निरपेक्ष"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "ब्रेक पैराशूट गिराएँ"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "प्रतिउपाय छोड़ें"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "हथियार छोड़ें"
 
@@ -4008,6 +4310,10 @@ msgstr "पहुँच वापस लें"
 msgid "Revoke RSS access?"
 msgstr "RSS पहुँच वापस लें?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "दायाँ जनरेटर"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "दायाँ हथियार कक्ष"
@@ -4063,6 +4369,10 @@ msgstr "रनवे {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "दाएँ"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "सुरक्षा ढक्कन"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "पिछला कार्ड चुनें"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "हथियार चुनें"
 
@@ -4213,6 +4525,10 @@ msgstr "ईमेल भेजें"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "मैसेज भेजें"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "सेंसर नियंत्रण"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "सत्र समाप्त हो गया है। कृपय�
 msgid "Set"
 msgstr "सेट करें"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "ऑटोपायलट की ऊँचाई सेट करें"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "स्रोत और गंतव्य सेट करें"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "रेडियो फ़्रीक्वेंसी सेट करें"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "छायाएँ"
 msgid "Share"
 msgstr "साझा करें"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "कम दूरी का ज़मीनी हमला"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "मार गिराया गया"
@@ -4333,6 +4663,14 @@ msgstr "यह सहायता दिखाएँ"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "{total} में से {totalShown} दिखाए जा रहे हैं"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "बायाँ इंजन बंद करें और आग बुझाएँ"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "दायाँ इंजन बंद करें और आग बुझाएँ"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "वा.ब्र"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "वायु ब्रेक"
 
@@ -4445,9 +4784,13 @@ msgstr "स्टॉल, स्वच्छ विन्यास (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "स्टॉल, लैंडिंग विन्यास (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "आरंभ"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "बायाँ इंजन चालू करें"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "दायाँ इंजन चालू करें"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "सर्वाधिक तीव्र आरोहण (Vx, 100% प�
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "सर्वाधिक तीव्र आरोहण (Vx, आफ्टरबर्नर)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "जैमिंग बंद करें"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "सिस्टम"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "सिस्टम जाँच"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "सिस्टम"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "सामरिक भार गिराएँ"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "अस्थायी"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "नियम और शर्तें"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "लाइटें जाँचें"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "सबसे तंग सतत मोड़ गति"
 msgid "Time"
 msgstr "समय"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "दिन का समय"
 
@@ -4755,6 +5114,25 @@ msgstr "टॉप लेवल"
 msgid "Tracers"
 msgstr "ट्रेसर"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "ट्रांसपोंडर कोड"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "ट्रांसपोंडर कोड उत्तर"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "ट्रांसपोंडर पहचान"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "ट्रांसपोंडर मोड"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "यात्रा कर रहे हैं"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "ट्रिम {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "ट्रिम टोपी"
 
@@ -4863,27 +5242,21 @@ msgstr "संयुक्त राज्य अमेरिका"
 msgid "Unknown"
 msgstr "अज्ञात"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "असीमित"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "असीमित गोला-बारूद"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "असीमित गोला-बारूद (सभी खिलाड़ी)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "असीमित ईंधन"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "असीमित ईंधन (सभी खिलाड़ी)"
 
@@ -4974,6 +5347,10 @@ msgstr "बहुत धीमा"
 msgid "Victory"
 msgstr "जीत"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "वीडियो की चमक"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "वीडियो थंबनेल"
@@ -5017,6 +5394,10 @@ msgstr "वॉल्यूम"
 msgid "Waiting for opponent"
 msgstr "प्रतिद्वंद्वी की प्रतीक्षा"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "चेतावनी लाइट की चमक"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "डेक खाली न होने से लैंडिंग र
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "हमने <0>{0}</0> पर एक सत्यापन कोड भेजा है। अपना ईमेल पता सत्यापित करने के लिए नीचे कोड दर्ज करें।"
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "हथियार फ़्यूज़"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "हथियार चयन हैट"
@@ -5053,15 +5438,10 @@ msgstr "हथियार चयन हैट"
 msgid "Weapon view"
 msgstr "हथियार दृश्य"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "हथियार"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "मौसम"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

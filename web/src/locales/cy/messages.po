@@ -201,6 +201,11 @@ msgstr "Cynigiodd {opponentName} gêm gyfartal"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, zero {# o {limit} bot} one {# o {limit} bot} two {# o {limit} bot} few {# o {limit} bot} many {# o {limit} bot} other {# o {limit} bot}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, zero {# roced} one {# roced} two {# roced} few {# roced} many {# roced} other {# roced}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Ôl-losgydd"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Gwresogi'r chwiliedydd data aer"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Awyr i'r ddaear"
 msgid "Aircraft"
 msgstr "Awyren"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Model awyren <0>“F/A-18C Hornet”</0> gan <1>CreadorDeMu</1> (Sketchfab), wedi'i drwyddedu o dan <2>CC BY 4.0</2>. Addaswyd: ailgyfeiriwyd ac ail-raddiwyd, tynnwyd data gwead nas defnyddir, gwahanwyd y llwythi allanol i ffeil ar wahân, adlewyrchwyd un rhwyll orchudd."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Awyrennau a ganiateir"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Yr holl sylwadau"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Trwy'r dydd"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Disgleirdeb yr holl sgriniau"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Digwyddodd gwall"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Digwyddodd gwall annisgwyl"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Ochrau angori"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Defnyddwyr dilysedig"
 msgid "Authenticator code"
 msgstr "Cod dilyswr"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Rhyddhau'r awtobeilot a llyw'r olwyn flaen"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Diffodd yr awtobeilot"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Awtobeilot: dal yr uchder"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Awtobeilot: dal yr osgo"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Awtobeilot: dal uchder isel"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Uned bŵer ategol"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Llwybrau bysellfwrdd ar gael"
@@ -628,6 +662,10 @@ msgstr "5 eiliad yn ôl"
 msgid "Back to home"
 msgstr "Yn ôl i’r cartref"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Rheolyddion hedfan wrth gefn"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Gelyn"
@@ -648,6 +686,10 @@ msgstr "Baner wedi'i thynnu"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Baner wedi'i diweddaru"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Batri"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Gleidio gorau (peiriannau wedi diffodd)"
 msgid "Best sustained turn speed"
 msgstr "Cyflymder tro parhaus gorau"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Y tu hwnt i'r golwg"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Ymladd y tu hwnt i'r golwg"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Ymladd y tu hwnt i'r golwg, arfau ar gael ar unwaith"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Botwm {i} wedi'i ddal"
 msgid "Button mappings"
 msgstr "Mapio botymau"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — arfau'n rhydd o'r dechrau"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Pwysedd y caban"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Tymheredd y caban"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Camera ddim ar gael"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Canslo"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Canslo sylw"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Canslo'r rhif neu ailosod y prif rybudd"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Wedi'i ganslo"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Canopi"
 
@@ -964,8 +1019,7 @@ msgstr "Sgwrs â phawb"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Twyllau"
 
@@ -998,6 +1052,15 @@ msgstr "Dewiswch amser"
 msgid "Choose language"
 msgstr "Dewiswch iaith"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Dewis tudalen"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Dewis cyfeirbwynt yn ôl rhif"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Dosbarth"
 msgid "Clear"
 msgstr "Clirio"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Clir"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Clirio chwiliad"
@@ -1038,6 +1096,10 @@ msgstr "Clirio chwiliad"
 msgid "Close"
 msgstr "Cau"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Brwydro agos yn yr awyr"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Cau panel / canslo"
 msgid "Close search"
 msgstr "Cau chwiliad"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Cymylau"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Ffont arddangosiadau'r talwrn <0>“Hornet Display”</0> gan <1>Mørkvitnir</1>, © 2022, trwyddedwyd o dan <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Ffont arddangosiadau'r talwrn <0>“Noto Sans CJK SC”</0> gan <1>Adobe</1>, © 2014-2021, trwyddedwyd o dan <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Talwrn yn Saesneg"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Wrthi'n cysylltu…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Methodd y cysylltiad"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Goleuadau'r consolau"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Creu"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Creu a hedfan"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Creu gêm"
@@ -1349,8 +1423,7 @@ msgstr "Crëwyd {field}"
 msgid "Credits"
 msgstr "Diolchiadau"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Cwmwlws"
@@ -1387,11 +1460,14 @@ msgstr "Gwrthdaro data"
 msgid "Date"
 msgstr "Dyddiad"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Dydd"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Goleuadau dydd neu nos"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Dileu'r gêm?"
 msgid "Delete item"
 msgstr "Dileu eitem"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Dileu'r digid olaf"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Dileu'r rhif"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Dileu opsiwn"
@@ -1488,6 +1572,10 @@ msgstr "Dilëwyd"
 msgid "Deleted {field}"
 msgstr "Dilëwyd {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Agor y parasiwt brecio"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Disgynnol"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Disgrifiad"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Dynodi"
 
@@ -1613,6 +1702,12 @@ msgstr "Gollyngydd"
 msgid "Dispenser off"
 msgstr "Gollyngydd wedi'i ddiffodd"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Disgleirdeb y sgrin"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Golwg sgrin"
@@ -1628,10 +1723,6 @@ msgstr "Yn dangos y bar ochr symudol."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Nid yw'n cyfateb i'r patrwm gofynnol"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Ymladd awyr agos, arfau wedi'u hanalluogi tan y cyfarfod"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Manylder effeithiau"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Allfwrw"
 
@@ -1750,6 +1842,10 @@ msgstr "E-bost"
 msgid "Email code"
 msgstr "Cod e-bost"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Estyn y chwiliedydd tanwydd mewn argyfwng"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Estyn gêr glanio mewn argyfwng"
@@ -1761,6 +1857,10 @@ msgstr "Gollwng brys"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Gollwng brys (dal)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Ocsigen argyfwng"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Yn gorffen cyn iddo ddechrau"
 msgid "Engaged"
 msgstr "Dwi'n ymosod"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Ymladdfa"
 
@@ -1803,6 +1903,10 @@ msgstr "Injan"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Rhowch destun y faner (cefnogir markdown)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Mewnbynnu'r rhif"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Gorffennwch symud eich cyfrif"
 msgid "Finished"
 msgstr "Gorffennwyd"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Golau rhybudd tân"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Tanio arf"
 
@@ -2102,6 +2211,10 @@ msgstr "Log hedfan"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Hediadau"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Llifoleuadau'r talwrn"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "O"
 msgid "From theme"
 msgstr "O'r thema"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Disgleirdeb y panel blaen"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "TANWYDD"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Gollwng tanwydd"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "TANWYDD ISEL"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Chwiliedydd tanwydd"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Golau'r chwiliedydd tanwydd"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Pwmp tanwydd"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Tanc tanwydd"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Falfiau trosglwyddo tanwydd"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Golau rhybudd tanwydd"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Swyddogaeth"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Corff yr awyren"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Siwt wrth-G"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "GÊR"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Cyffredinol"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Golau rhybudd generadur"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Gwresogi'r gwydr"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "GWN"
 msgid "Gun only"
 msgstr "Gynnau'n unig"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Gynnau'n unig"
+msgid "Gun only dogfight"
+msgstr "Ymladd awyr agos â gwn yn unig"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Ymladd awyr agos â gwn yn unig, arfau wedi'u hanalluogi tan y cyfarfod"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Mae cyflymu graffeg caledwedd wedi'i ddiffodd — gwiriwch osodiadau'r porwr neu yrwyr graffeg."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Clo'r harnais"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Methodd tracio pen"
 msgid "Head tracking failed: {error}"
 msgstr "Methodd tracio pen: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Disgleirdeb yr arddangosfa pen i fyny"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Gosod cyfeiriad i'r chwith"
@@ -2336,6 +2498,12 @@ msgstr "Gosod cyfeiriad i'r chwith"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Gosod cyfeiriad i'r dde"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Gwresogi"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Uchel"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Ystwythder uchel"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "llusg uchel"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Pelydr golau uchel neu isel"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Stratws uchel"
@@ -2410,6 +2586,14 @@ msgstr "Golwg HUD"
 msgid "HUD view options"
 msgstr "Dewisiadau golwg HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "System hydrolig"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Golau rhybudd hydroleg"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Gan gynnwys defnyddwyr dienw"
 msgid "Increase radar range"
 msgstr "Cynyddu ystod y radar"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Synhwyrydd isgoch"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Afatar llythrennau blaen"
@@ -2472,9 +2660,18 @@ msgstr "Afatar llythrennau blaen ar gyfer {name}"
 msgid "Input hardware"
 msgstr "Caledwedd mewnbwn"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Goleuadau'r panel offer"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Offerynnau"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Rhyng-gipio"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Tanwydd mewnol"
 msgid "Invalid date"
 msgstr "Dyddiad annilys"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Anorchfygol"
@@ -2506,8 +2703,7 @@ msgstr "Anorchfygol"
 msgid "INVULNERABLE"
 msgstr "ANARCHOLLADWY"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Anarcholladwy (chwaraewyr dynol yn unig)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Manylion yr eitem"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Jamiwr"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Taflu'r canopi"
 
@@ -2621,9 +2819,18 @@ msgstr "PEIRIANT CHWITH WEDI'I DDIFFODD"
 msgid "L GEAR"
 msgstr "OLWYN CHWITH"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Goleuadau glanio a thacsïo"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Gêr glanio"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Diystyru clo'r gêr glanio"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "wedi gadael"
 msgid "Left"
 msgstr "Gadawodd"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Generadur chwith"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Cilfach arfau chwith"
@@ -2689,6 +2900,10 @@ msgstr "Llythrennau, rhifau, cysylltnodau a thanlinellau yn unig"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Llythrennau, rhifau, bylchau, cysylltnodau a slaesau yn unig"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "FFAN GODI"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Yn llwytho..."
 msgid "Loadout"
 msgstr "Arfogaeth"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Cloi ar gyfaill neu elyn"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Cofnod"
@@ -2813,9 +3032,22 @@ msgstr "Allgofnodwyd yn llwyddiannus"
 msgid "Logging out…"
 msgstr "Yn allgofnodi…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Brwydro pellter hir yn yr awyr"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Ymosod pellter hir ar y ddaear"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Edrych"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Edrych o gwmpas"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Isel"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Stratws isel"
@@ -2880,6 +3111,10 @@ msgstr "Rheoli categorïau"
 msgid "Manual"
 msgstr "Â llaw"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Cyfeirio â llaw"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Map"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, reiddiol {radial}, {range} milltir i ffwrdd, {angels} mil, tanwydd {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Prif arfogi"
 
@@ -2949,10 +3185,6 @@ msgstr "Aelodau"
 msgid "Menu"
 msgstr "Dewislen"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Cyfarfod — ymladd yn dechrau wrth basio"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Metrig"
 msgid "Microphone permission denied"
 msgstr "Gwrthodwyd caniatâd y meicroffon"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Stratws canolig"
@@ -3004,9 +3235,14 @@ msgstr "Hyd lleiaf"
 msgid "Missile"
 msgstr "Taflegryn"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Model taflegryn <0>“AIM-120C AMRAAM”</0> gan <1>Pippa</1> (Sketchfab), trwyddedwyd o dan <2>CC BY 4.0</2>. Addaswyd: ailraddio, ailgyfeirio a chanoli ar gyfer gosod."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Ymladd awyr agos â thaflegrau"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Ymladd awyr agos â thaflegrau, arfau wedi'u hanalluogi tan y cyfarfod"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Mwy o weithrediadau"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Rhagor o opsiynau"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Symud cyrchwr y radar"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Mae angen enw"
 msgid "Name must be 1000 characters or less"
 msgstr "Rhaid i'r enw fod yn 1000 o nodau neu lai"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Llywio"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "LAWR"
@@ -3133,16 +3377,23 @@ msgstr "Gêm newydd"
 msgid "Next image"
 msgstr "Delwedd nesaf"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Modd nesaf"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Mis nesaf"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Targed nesaf"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Blwyddyn nesaf"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Dim gweinydd byd."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Rhif"
 msgctxt "item number"
 msgid "Number"
 msgstr "Rhif"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Bysell rhif"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Rhoi'r gorau i lanio o wirfodd"
 msgid "Owner"
 msgstr "Perchennog"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Cymysgedd ocsigen"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Cyflenwad ocsigen"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Swyddogaeth y dudalen"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Oedi'r ailchwarae"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Wedi'i seibio"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Safle'r pedalau"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Arhoswch funud a rhowch gynnig arall arni."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Safle"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Goleuadau safle"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Modd y radar (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Radar tawel"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Trosglwyddydd radar"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Radio"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Lefel sain radio 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Lefel sain radio 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Cyfeirnod"
 msgid "Refresh"
 msgstr "Adnewyddu"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Rhif cofrestru"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Yn ailymuno"
@@ -3831,7 +4124,16 @@ msgstr "Cymharol (5m, 3a, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Cymharol o fewn 24 awr, fel arall yn absoliwt"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Rhyddhau'r parasiwt brecio"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Rhyddhau gwrthfesurau"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Rhyddhau arf"
 
@@ -4008,6 +4310,10 @@ msgstr "Dirymu mynediad"
 msgid "Revoke RSS access?"
 msgstr "Dirymu mynediad RSS?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Generadur de"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Cilfach arfau dde"
@@ -4063,6 +4369,10 @@ msgstr "Rhedfa {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "DDE"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Gorchudd diogelwch"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Dewis y cerdyn blaenorol"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Dewis arf"
 
@@ -4213,6 +4525,10 @@ msgstr "Anfon e-bost"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Anfon neges"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Rheoli'r synhwyrydd"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Mae'r sesiwn wedi dod i ben. Mewngofnodwch eto."
 msgid "Set"
 msgstr "Gosod"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Gosod uchder yr awtobeilot"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Gosod tarddiad a chyrchfan"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Gosod amledd y radio"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Cysgodion"
 msgid "Share"
 msgstr "Rhannu"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Ymosod pellter byr ar y ddaear"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Saethwyd i lawr"
@@ -4333,6 +4663,14 @@ msgstr "Dangos y cymorth hwn"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Yn dangos {totalShown} o {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Stopio'r injan chwith a diffodd y tân"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Stopio'r injan dde a diffodd y tân"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "BR.AER"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Brêc aer"
 
@@ -4445,9 +4784,13 @@ msgstr "Stôl, glân (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Stôl, cyfluniad glanio (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Dechrau"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Cychwyn yr injan chwith"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Cychwyn yr injan dde"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Dringo serthaf (Vx, 100% gwthiad)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Dringo serthaf (Vx, ôl-losgydd)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Stopio jamio"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "System"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Prawf system"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Systemau"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Gollwng arfau'n dactegol"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Dros dro"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Telerau ac amodau"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Profi'r goleuadau"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Cyflymder tro parhaus tynnaf"
 msgid "Time"
 msgstr "Amser"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Amser y dydd"
 
@@ -4755,6 +5114,25 @@ msgstr "Lefel uchaf"
 msgid "Tracers"
 msgstr "Bwledi olrhain"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Cod y trawsatebydd"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Ateb cod y trawsatebydd"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Adnabod y trawsatebydd"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Modd y trawsatebydd"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Yn teithio"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Het trim"
 
@@ -4863,27 +5242,21 @@ msgstr "Yr Unol Daleithiau"
 msgid "Unknown"
 msgstr "Anhysbys"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Diderfyn"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Bwledi diderfyn"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Bwledi diderfyn (pob chwaraewr)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Tanwydd diderfyn"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Tanwydd diderfyn (pob chwaraewr)"
 
@@ -4974,6 +5347,10 @@ msgstr "Araf iawn"
 msgid "Victory"
 msgstr "Buddugoliaeth"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Disgleirdeb y fideo"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Bawd fideo"
@@ -5017,6 +5394,10 @@ msgstr "Lefelau sain"
 msgid "Waiting for opponent"
 msgstr "Yn aros am wrthwynebydd"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Disgleirdeb y goleuadau rhybudd"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Gorchymyn i roi'r gorau i lanio: dec heb ei glirio"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Rydym wedi anfon cod dilysu i <0>{0}</0>. Rhowch y cod isod i ddilysu eich cyfeiriad e-bost."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Ffiws yr arf"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Het dewis arf"
@@ -5053,15 +5438,10 @@ msgstr "Het dewis arf"
 msgid "Weapon view"
 msgstr "Golwg arf"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Arfau"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Tywydd"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

@@ -185,9 +185,10 @@ function shuts(part: THREE.Object3D): boolean {
 }
 
 // bays finds each bay's parts in a scene its joints were rigged in: a stowed
-// joint with all it carries, from the first of a chain.
-export function bays(scene: THREE.Object3D, posed: Posed[]): Bay[] {
-  return Object.entries(BAYS).map(([drive, bay]) => {
+// joint with all it carries, from the first of a chain. A model's points file
+// may name bays of its own (`bays`: a weapon bay's walls and launchers).
+export function bays(scene: THREE.Object3D, posed: Posed[], own: typeof BAYS = {}): Bay[] {
+  return Object.entries({ ...BAYS, ...own }).map(([drive, bay]) => {
     const stowed = new Set(posed.filter((p) => p.joint.drive && bay.drives.includes(p.joint.drive) && !bay.doors.includes(p.name) && !shuts(p.object)).map((p) => p.object))
     const first = [...stowed].filter((o) => {
       for (let above = o.parent; above; above = above.parent) if (stowed.has(above)) return false

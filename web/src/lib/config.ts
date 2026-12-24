@@ -3,7 +3,9 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { KEY_DEFAULTS } from '../game/keys'
+import { ruled } from '../game/aircraft'
 import { known, STANDARD } from '../game/airframes'
+import { REGISTRATION } from '../game/registration'
 import { FUEL, PRESETS, matches, setup } from '../game/stores'
 
 // One joystick's bindings: which pad axis drives each aircraft axis ('' = none),
@@ -602,6 +604,7 @@ export interface MissionConfig {
   fuel: number
   chaff?: number | null // the dispenser's chaff bundles of its 60 cartridges, the rest flares (#233), as the pilot set them on the loadout's slider; null or none for the fight's own split, which a preset leaves it to (#221). A preset stores null, not undefined: a save sends JSON, which drops an undefined key, and config/save keeps the stored number it never hears replaced
   record: boolean // record flights for replay download
+  english: boolean // letter in English a cockpit whose own language is another (game/station.ts spoken)
   sharing?: boolean // whether the developers may read this player's flight recordings: unset reads as allowed, and only false leaves the player out (claude/scripts/recordings.py reads it the same way)
   bandit: 'novice' | 'intermediate' | 'expert' | 'superhuman'
   aircraft: string // the aircraft the player last chose (game/aircraft.ts); a page flies choose() of it, since this one may not be offered it
@@ -631,10 +634,11 @@ export interface MissionConfig {
   framerate: boolean
   world: string
   callsign: string
+  registration: string // the marks on the player's aircraft (game/registration.ts)
   // #57 parked: head: Record<string, number> // webcam head tracking (#57): on 0|1, gain (view amplification, ~5)
   cheats: Record<string, boolean> // invulnerable (humans only), ammunition, fuel — mission cheats; a multiplayer match takes its own set from the creator
-  rules: Record<string, unknown> // the creator's persisted match rules (#17/#32): the weapons class and spacing, with missiles derived for old servers
-  duel: 'merge' | 'bvr' // the joust's start (#32): today's merge, or head-on across the derived BVR separation, weapons free
+  rules: Record<string, unknown> // the match creator's last choices: the engagement, or the weapons class a save from before #359 holds
+  duel: 'guns' | 'merge' | 'bvr' // the joust's engagement (#358): a dogfight on guns alone or on heat-seekers, held until the merge, or a start beyond visual range (#32), weapons free
   loadouts: Partial<Record<string, Kept>> // the loadout each aircraft's start was last armed with (#293), by its tag; stores, fuel and chaff above are the one in hand
   armed?: string // the tag stores, fuel and chaff belong to; unset on a save from before #293, whose loadout is its task's
   [key: string]:
@@ -652,16 +656,17 @@ export interface MissionConfig {
 }
 
 // The starts a loadout is remembered for (#293): free flight, the dogfight joust
-// and the BVR joust, single player's and a match's alike, each keeping the
-// stores, fuel and dispenser split the pilot last armed it with.
-export type Start = 'free' | 'merge' | 'bvr'
+// and the BVR joust, single player's and a match's alike, and single player's
+// gun only dogfight (#358), each keeping the stores, fuel and dispenser split
+// the pilot last armed it with.
+export type Start = 'free' | 'guns' | 'merge' | 'bvr'
 interface Kept {
   stores: Record<string, StationSlot>
   fuel: number
   chaff: number | null
 }
 // FRESH is the preset a start takes before the pilot has armed it.
-export const FRESH: Record<Start, 'gun' | 'fox2' | 'fox3'> = { free: 'gun', merge: 'fox2', bvr: 'fox3' }
+export const FRESH: Record<Start, 'gun' | 'fox2' | 'fox3'> = { free: 'gun', guns: 'gun', merge: 'fox2', bvr: 'fox3' }
 
 // tag names one aircraft's loadout for one start: the start alone for the
 // standard aircraft, as saves from before there was another name it, else
@@ -680,7 +685,16 @@ export function untag(value: unknown): { kind: string; start: Start } | null {
 
 // start_of is the start single player's setup is armed for.
 export function start_of(config: Pick<MissionConfig, 'task' | 'duel'>): Start {
-  return config.task !== 'joust' ? 'free' : config.duel === 'bvr' ? 'bvr' : 'merge'
+  return config.task !== 'joust' ? 'free' : config.duel === 'guns' || config.duel === 'bvr' ? config.duel : 'merge'
+}
+
+// weapons_of is single player's weapons class, as a match's rule names one: a
+// joust's engagement sets it for both jets, whatever either loads (#358), and
+// free flight has none. It reads the dogfight for an engagement it does not know.
+export type Weapons = 'guns' | 'fox2' | 'open'
+export function weapons_of(config: Pick<MissionConfig, 'task' | 'duel'>): Weapons {
+  if (config.task !== 'joust') return 'open'
+  return config.duel === 'guns' ? 'guns' : config.duel === 'bvr' ? 'open' : 'fox2'
 }
 
 // Launch is how a start's jet leaves: off a catapult, down Midway's runway,
@@ -694,10 +708,29 @@ export function launch_of(config: Pick<MissionConfig, 'task' | 'start'>): Launch
   return 'air'
 }
 
-// fight_of is a match's: a BVR joust's, else the dogfight's.
-export function fight_of(fight: { mode: string; parameters: Record<string, unknown> }): Start {
+// engaged is what a match's parameters carry for the engagement its creator
+// chose (#359): its weapons class, with missiles derived from it for an old
+// server, a joust's start, and whether a teams match's sides are anchored a
+// radar shot apart. An open match places every arrival clear of the fight
+// already, so its engagement is its weapons alone.
+export function engaged(mode: string, duel: MissionConfig['duel']): Record<string, unknown> {
+  const weapons = weapons_of({ task: 'joust', duel })
+  const beyond = duel === 'bvr'
+  return {
+    weapons,
+    missiles: weapons !== 'guns',
+    ...(mode === 'joust' ? { start: beyond ? 'bvr' : 'merge' } : {}),
+    ...(mode === 'teams' ? { spaced: beyond } : {}),
+  }
+}
+// fight_of reads a match's engagement back: a match of guns or heaters is that
+// dogfight, and one of every weapon is fought beyond visual range unless its
+// start is the merge's.
+export function fight_of(fight: { mode: string; parameters: Record<string, unknown> }): Exclude<Start, 'free'> {
   const { mode, parameters } = fight
-  return (mode === 'joust' && parameters.start === 'bvr') || (mode === 'teams' && parameters.spaced === true) ? 'bvr' : 'merge' // as the engine's joust_duel: anchored teams start beyond visual range
+  const weapons = ruled(parameters)
+  if (weapons !== 'open') return weapons === 'guns' ? 'guns' : 'merge'
+  return (mode === 'joust' && parameters.start !== 'bvr') || (mode === 'teams' && parameters.spaced !== true) ? 'merge' : 'bvr'
 }
 
 // arm puts the loadout remembered for an aircraft's start in hand - the config's
@@ -772,7 +805,7 @@ export function seedStart(
 // stored row keeps its old value while the switch shows the opposite (#116).
 // config.test.ts pins the invariant.
 export const TAB_FIELDS: Record<string, string[]> = {
-  general: ['callsign', 'record'],
+  general: ['callsign', 'registration', 'record', 'english'],
   controls: ['joystick', 'sticks'],
   keys: ['keys'],
   sound: ['sound', 'volume'],
@@ -793,6 +826,7 @@ export const DEFAULT_CONFIG: MissionConfig = {
   task: 'free', // a first-time player starts in free flight, on the carrier's catapult 2; a returning player's saved task and start stand
   bandit: 'expert',
   fuel: FUEL.gun, // the load of the gun-only preset free flight starts on (#293)
+  english: false,
   record: true, // flight recorder (#212): always running, saved from the log
   aircraft: 'fa18c',
   opponent: 'fa18c',
@@ -833,6 +867,7 @@ export const DEFAULT_CONFIG: MissionConfig = {
   framerate: false,
   world: '',
   callsign: '',
+  registration: REGISTRATION,
   // #57 parked: head: { on: 0, gain: 5 },
   cheats: {},
   rules: {},

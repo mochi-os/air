@@ -12,7 +12,7 @@ import type { Join, WorldSession, WorldStatus } from '../game/net'
 
 vi.mock('@mochi/web', () => ({ createAppClient: () => ({}) }))
 const net = await import('../game/net')
-const { fight_of } = await import('../lib/config')
+const { CATALOGUE } = await import('../game/aircraft')
 const { developer } = await import('../game/stores')
 const { LobbyError } = net
 
@@ -84,16 +84,15 @@ describe('creating a match', () => {
   const after = (...events: Parameters<typeof step>[1][]) => events.reduce(step, net.LOBBY_CREATING)
   const error = new LobbyError('refused', 400, 'full')
 
-  // The form may be closed once its create is back, so the failure is kept
+  // The page may be left once its create is back, so the failure is kept
   // beside the bottom row's Create match; only the next attempt clears it.
-  it('shows a failure beside Create match, until the next attempt', () => {
+  it('keeps a failure for the page and Create match to show, until the next attempt', () => {
     expect(net.LOBBY_CREATING).toEqual({ making: false, busy: false, fault: null })
-    const failed = after({ kind: 'toggle' }, { kind: 'attempt' }, { kind: 'failed', error })
+    const failed = after({ kind: 'open' }, { kind: 'attempt' }, { kind: 'failed', error })
     expect(failed).toEqual({ making: true, busy: false, fault: error })
-    const shut = step(failed, { kind: 'close' }) // the form's own Cancel
+    const shut = step(failed, { kind: 'close' }) // the page's way back
     expect(shut).toEqual({ making: false, busy: false, fault: error })
-    expect(step(failed, { kind: 'toggle' })).toEqual({ making: false, busy: false, fault: error }) // or Create match, closing it
-    expect(step(shut, { kind: 'toggle' })).toEqual({ making: true, busy: false, fault: error }) // and opening it again
+    expect(step(shut, { kind: 'open' })).toEqual({ making: true, busy: false, fault: error }) // and Create match again
     const again = step(shut, { kind: 'attempt' })
     expect(again).toEqual({ making: false, busy: true, fault: null })
     expect(step(again, { kind: 'made' })).toEqual({ making: false, busy: false, fault: null })
@@ -103,22 +102,22 @@ describe('creating a match', () => {
     expect(after({ kind: 'attempt' }, { kind: 'failed', error: undefined }).fault).not.toBeNull()
   })
 
-  // A create in flight keeps the form from closing (#569).
-  it('keeps the form as it is while its create is out', () => {
-    const out = after({ kind: 'toggle' }, { kind: 'attempt' })
+  // A create in flight keeps the page from closing (#569).
+  it('keeps the page as it is while its create is out', () => {
+    const out = after({ kind: 'open' }, { kind: 'attempt' })
     expect(out).toEqual({ making: true, busy: true, fault: null })
-    expect(step(out, { kind: 'toggle' })).toBe(out)
+    expect(step(out, { kind: 'open' })).toBe(out)
     expect(step(out, { kind: 'close' })).toBe(out)
     expect(step(step(out, { kind: 'made' }), { kind: 'close' })).toEqual({ making: false, busy: false, fault: null })
   })
 
-  it('carries the rules the form chose: the class, a joust’s start, a teams match’s sides', () => {
+  it('carries the rules the creator chose: what the engagement sets, and a teams match’s bots by side', () => {
     const bots = { drone: 1, novice: 0, intermediate: 0, expert: 2, superhuman: 0 }
     const blue = { drone: 0, novice: 3, intermediate: 0, expert: 0, superhuman: 0 }
-    const form = { mode: 'furball', tod: 'night', clouds: 'cumulus', weapons: 'open', start: 'bvr', spaced: true, cheats: { fuel: true }, ground: false, bots, blue } as const
+    const form = { mode: 'furball', tod: 'night', clouds: 'cumulus', duel: 'bvr', cheats: { fuel: true }, ground: false, bots, blue } as const
     expect(net.lobby_rules(form, players)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'open', missiles: true, bots, cheats: { fuel: true } }) // an open match has no start rule
-    expect(net.lobby_rules({ ...form, mode: 'joust', weapons: 'guns' }, players)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'guns', missiles: false, start: 'bvr', bots, cheats: { fuel: true } })
-    expect(net.lobby_rules({ ...form, mode: 'teams', weapons: 'fox2' }, players)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'fox2', missiles: true, spaced: true, bots: { red: bots, blue }, cheats: { fuel: true } })
+    expect(net.lobby_rules({ ...form, mode: 'joust', duel: 'guns' }, players)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'guns', missiles: false, start: 'merge', bots, cheats: { fuel: true } })
+    expect(net.lobby_rules({ ...form, mode: 'teams' }, players)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'open', missiles: true, spaced: true, bots: { red: bots, blue }, cheats: { fuel: true } })
   })
 })
 
@@ -126,14 +125,19 @@ describe('creating a match', () => {
 // (game/aircraft.ts): opening air-to-ground opens none of them.
 describe('the aircraft a match allows', () => {
   const counts = { drone: 0, novice: 0, intermediate: 0, expert: 0, superhuman: 0 }
-  const form = { mode: 'furball', tod: 'day', clouds: 'none', weapons: 'open', start: 'merge', spaced: false, cheats: {}, ground: false, aircraft: ['j20'], bots: counts, blue: counts } as const
-  const made = { ...form, aircraft: [...form.aircraft] }
+  const form = { mode: 'furball', tod: 'day', clouds: 'none', duel: 'bvr', cheats: {}, ground: false, bots: counts, blue: counts } as const
+  const listed = (aircraft: string[] | undefined, open = developers, duel: 'guns' | 'merge' | 'bvr' = 'bvr') => net.lobby_rules({ ...form, duel, aircraft }, open).aircraft
 
-  it('are listed in a match only by a developer who chose them', () => {
-    expect(net.lobby_rules(made, developers)).toMatchObject({ aircraft: ['j20'] })
-    expect(net.lobby_rules(made, players)).not.toHaveProperty('aircraft')
-    expect(net.lobby_rules(made, { ground: true, aircraft: false })).not.toHaveProperty('aircraft')
-    expect(net.lobby_rules({ ...made, aircraft: [] }, developers)).not.toHaveProperty('aircraft')
+  it('are listed where they are not every released one, one not released for a developer alone (#359)', () => {
+    const released = CATALOGUE.filter((a) => a.released).map((a) => a.kind)
+    expect(listed(released)).toBeUndefined() // what a match without a list allows
+    expect([listed(undefined), listed([])]).toEqual([undefined, undefined])
+    expect(listed(['f22'])).toEqual(['f22'])
+    expect(listed(['f22', ...released])).toEqual([...released, 'f22']) // in the catalogue's order
+    expect(listed(['f22'], players)).toBeUndefined()
+    expect(listed(['f22'], { ground: true, aircraft: false })).toBeUndefined()
+    // guns alone: one without a gun is left out, and none left is the released ones, as the server reads the list
+    expect([listed(['f22', 'j35'], developers, 'guns'), listed(['j35'], developers, 'guns')]).toEqual([['f22'], undefined])
   })
 
   it('hide a match with one not released from players, whatever else is open to them', () => {
@@ -143,10 +147,6 @@ describe('the aircraft a match allows', () => {
     expect(net.lobby_listed(sessions, { ground: true, aircraft: false }).map((s) => s.session)).toEqual(['a', 'f', 'g'])
     expect(net.lobby_listed(sessions, { ground: false, aircraft: true }).map((s) => s.session)).toEqual(['a', 'j', 'f'])
   })
-
-  it('reach the loadout dialog of a match being made', () => {
-    expect(net.lobby_fight({ kind: 'create' }, made).parameters).toEqual({ weapons: 'open', aircraft: ['j20'] })
-  })
 })
 
 // Air-to-ground is for developers until it is opened to every player
@@ -155,7 +155,7 @@ describe('the aircraft a match allows', () => {
 describe('air-to-ground', () => {
   it('is sent and listed to developers alone', () => {
     const counts = { drone: 0, novice: 0, intermediate: 0, expert: 0, superhuman: 0 }
-    const form = { mode: 'furball', tod: 'day', clouds: 'none', weapons: 'open', start: 'merge', spaced: false, cheats: {}, ground: true, bots: counts, blue: counts } as const
+    const form = { mode: 'furball', tod: 'day', clouds: 'none', duel: 'bvr', cheats: {}, ground: true, bots: counts, blue: counts } as const
     expect(net.lobby_rules(form, developers)).toMatchObject({ ground: true })
     expect(net.lobby_rules(form, players)).not.toHaveProperty('ground') // a form that is not a developer's sends none, whatever it holds
     expect(net.lobby_rules({ ...form, ground: false }, developers)).not.toHaveProperty('ground')
@@ -260,24 +260,23 @@ describe('entering a server', () => {
     // Waiting: no join, every row closed, nothing created, and the status line says so.
     expect(net.lobby_join({ ...page, pilot: undefined }, 'theirs')).toBeNull()
     expect(net.lobby_row(sessions[0], undefined).closed).toBe(true)
-    expect(net.lobby_gates(status, undefined, false)).toEqual({ waiting: true, create: false, confirm: false, toggle: false })
+    expect(net.lobby_gates(status, undefined, false)).toEqual({ waiting: true, create: false, confirm: false })
     // No token to be had is an answer, and waits for nothing.
     for (const known of ['token', null]) {
       expect(net.lobby_join({ ...page, pilot: known }, 'theirs')).not.toBeNull()
       expect(net.lobby_row(sessions[0], known).closed).toBe(false)
-      expect(net.lobby_gates(status, known, false)).toEqual({ waiting: false, create: true, confirm: true, toggle: true })
+      expect(net.lobby_gates(status, known, false)).toEqual({ waiting: false, create: true, confirm: true })
     }
     // Nor before the server has answered, nor a second create while one is out.
     expect(net.lobby_join({ ...page, status: null, pilot: 'token' }, 'theirs')).toBeNull()
-    expect(net.lobby_gates(null, 'token', false)).toEqual({ waiting: false, create: false, confirm: true, toggle: false })
-    expect(net.lobby_gates(status, 'token', true)).toEqual({ waiting: false, create: true, confirm: false, toggle: false }) // Create and fly spins while busy
+    expect(net.lobby_gates(null, 'token', false)).toEqual({ waiting: false, create: false, confirm: true })
+    expect(net.lobby_gates(status, 'token', true)).toEqual({ waiting: false, create: false, confirm: false }) // one create at a time
   })
 
   it('joins a listed match with what it carries, retiring your own offer for somebody else’s match alone', () => {
     const sessions = [match({ session: 'mine', mine: true, mode: 'joust', parameters: { start: 'bvr' } }), match({ session: 'theirs', mode: 'teams', parameters: { spaced: true } })]
     const page = { status, sessions, server: 'https://w.example:4433', name: 'Ann', pilot: 'token' }
     expect(net.lobby_join(page, 'theirs', 'red')).toEqual({
-      kind: 'join',
       params: { server: 'https://w.example:4433', title: 'World', address: status.address, certificate: status.certificate, session: 'theirs', name: 'Ann', team: 'red' },
       withdraw: 'token',
       parameters: { spaced: true },
@@ -412,26 +411,19 @@ describe('the lobby chat', () => {
 
 describe('the loadout', () => {
   const params: Join = { server: 'https://w.example:4433', title: 'World', address: status.address, session: 'theirs', name: 'Ann' }
-  const form = { mode: 'teams', weapons: 'fox2', start: 'merge', spaced: true } as const
 
   // The dialog's content stays mounted for its exit animation: read from
-  // pending, now null, a join's editor re-rendered as the create form's fight
-  // and armed that fight's loadout under the join already sent.
-  it('keeps the fight the loadout dialog was opened for while it closes, and arms anchored teams as BVR', () => {
-    const join = { kind: 'join', params, withdraw: null, parameters: { start: 'bvr' }, mode: 'joust' } as const
-    const create = { kind: 'create' } as const
+  // pending, now null, its editor re-rendered as another fight and armed that
+  // fight's loadout under the join already sent.
+  it('keeps the fight the loadout dialog was opened for while it closes', () => {
+    const join = { params, withdraw: null, parameters: { weapons: 'open', start: 'bvr' }, mode: 'joust' }
+    const other = { ...join, mode: 'teams' }
     expect(net.lobby_shown(join, null)).toBe(join)
     expect(net.lobby_shown(null, join)).toBe(join) // closing: still the join it was opened for
-    expect(net.lobby_shown(create, join)).toBe(create) // opened again, for the create form's match
+    expect(net.lobby_shown(other, join)).toBe(other) // opened again, for another match
     expect(net.lobby_shown(null, null)).toBeNull()
-    expect(net.lobby_fight(net.lobby_shown(null, join), form)).toEqual({ parameters: { start: 'bvr' }, mode: 'joust' })
-    expect(net.lobby_fight({ kind: 'join', params, withdraw: null }, form)).toEqual({ parameters: {}, mode: '' }) // a match the list no longer holds
-    // The create form's fight: its class, a joust's start, a teams match's anchored sides.
-    expect(net.lobby_fight(create, form)).toEqual({ parameters: { weapons: 'fox2', spaced: true }, mode: 'teams' })
-    expect(fight_of(net.lobby_fight(create, form))).toBe('bvr')
-    expect(fight_of(net.lobby_fight(create, { ...form, spaced: false }))).toBe('merge')
-    expect(net.lobby_fight(create, { ...form, mode: 'joust', start: 'bvr' })).toEqual({ parameters: { weapons: 'fox2', start: 'bvr' }, mode: 'joust' })
-    expect(net.lobby_fight(null, { ...form, mode: 'furball' })).toEqual({ parameters: { weapons: 'fox2' }, mode: 'furball' })
+    expect(net.lobby_fight(net.lobby_shown(null, join))).toEqual({ parameters: { weapons: 'open', start: 'bvr' }, mode: 'joust' })
+    expect(net.lobby_fight({ params, withdraw: null })).toEqual({ parameters: {}, mode: '' }) // a match the list no longer holds
   })
 
   // A developer's &stores fit is asked for in the join, which the engine
@@ -445,5 +437,6 @@ describe('the loadout', () => {
     expect(net.lobby_request(params, fit, load)).toEqual({ ...params, stores: fit, fuel: 9000, chaff: 12 })
     expect(net.lobby_request(params, developer('?developer=1&stores=nothing'), load).stores).toBe(mine) // a name that is no fit
     expect(net.lobby_request(params, null, { stores: mine, chaff: null })).toEqual({ ...params, stores: mine, chaff: null }) // a preset's split: the match's own
+    expect(net.lobby_request(params, null, { ...load, registration: 'M-OCHI' }).registration).toBe('M-OCHI')
   })
 })

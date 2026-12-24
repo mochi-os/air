@@ -85,7 +85,10 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // retard it and its guidance after the weight of a guided one, `GBU-38 ·
 // 500lb GPS`, `GBU-12 · 500lb laser`, `GBU-54 ·
 // 500lb laser and GPS` (MissionSetup.tsx label).
-export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge: number; diameter: number; name: string; pounds: number; guidance?: 'gps' | 'laser' | 'dual' }> = {
+// lau61 is the LAU-61C/A pod of nineteen 2.75 in rockets, which has no charge or
+// weight class of its own: its label counts its rockets, `LAU-61 · 19 rockets
+// 2.75in`. The guide's page writes the seven-round LAU-68 68S, so this is 61S.
+export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge?: number; diameter: number; name: string; pounds?: number; guidance?: 'gps' | 'laser' | 'dual'; rockets?: number }> = {
   blu111: { mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   bsu86: { mnemonic: '82XT', retard: true, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   gbu38: { mnemonic: 'J-82', retard: false, charge: 89, diameter: 0.273, name: 'GBU-38', pounds: 500, guidance: 'gps' },
@@ -97,6 +100,7 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   blu117: { mnemonic: '84LD', retard: false, charge: 409, diameter: 0.465, name: 'BLU-117', pounds: 2000 },
   gbu31: { mnemonic: 'J-84', retard: false, charge: 409, diameter: 0.465, name: 'GBU-31', pounds: 2000, guidance: 'gps' },
   gbu10: { mnemonic: '84LG', retard: false, charge: 409, diameter: 0.465, name: 'GBU-10', pounds: 2000, guidance: 'laser' },
+  lau61: { mnemonic: '61S', retard: false, diameter: 0.406, name: 'LAU-61', rockets: 19 },
 }
 
 // RANK is every store id in the order the setup lists them: fuel, the missiles,
@@ -110,8 +114,9 @@ const RANK: string[] = (() => {
 // options lists the store ids one place of a station's fixture accepts, always
 // including empty. The F/A-18C's cheeks are radar-missile positions (AIM-120C
 // only), its centreline never carries a missile, and every rail or twin point is
-// a LAU-127 carrying both families. A bomb hangs singly on a wing pylon's
-// BRU-32, stations 2, 3, 7 and 8.
+// a LAU-127 carrying both families. A bomb hangs on a wing pylon's BRU-32,
+// stations 2, 3, 7 and 8, and some of them in a pair on a BRU-33 hung there,
+// which alone carries rocket pods.
 export function options(station: number, fixture: string, kind: string = STANDARD, place = 0): string[] {
   const held = fixture_of(station, fixture, kind)
   return ['', ...RANK.filter((id) => attached(held, place, id))]
@@ -141,8 +146,21 @@ export function entries(station: number, slot: Slot, kind: string = STANDARD): s
   return [...(fixture.hardware ?? []), ...slot.stores.flatMap((id, place) => attached(fixture, place, id) ?? [])]
 }
 
+// emptied is a loadout less the one store an entry names: its place on the
+// station's fixture is empty, and all else as it was. A name nothing there
+// goes by changes nothing.
+export function emptied(loadout: Loadout, station: number, name: string, kind: string = STANDARD): Loadout {
+  const out = normalize(loadout, kind)
+  const slot = out[String(station)]
+  if (!slot) return out
+  const fixture = fixture_of(station, slot.fixture, kind)
+  const place = slot.stores.findIndex((id, at) => attached(fixture, at, id)?.[0] === name)
+  if (place >= 0) slot.stores[place] = ''
+  return out
+}
+
 // hardware reports whether an entry is a station's fixture: the F/A-18C's rail,
-// twin, pylon, the cheeks' ejector or the centreline's pylon.
+// twin, pylon, rack, the cheeks' ejector or the centreline's pylon.
 export function hardware(name: string, kind: string = STANDARD): boolean {
   return airframe(kind).stores.stations.some((station) => station.fixtures.some((fixture) => fixture.hardware?.includes(name)))
 }
@@ -220,7 +238,8 @@ export const SHOWCASE: Loadout = normalize({
 // FITS are a developer's loadouts beyond the presets (#17): three tanks, a
 // starboard-only tank (the port/starboard sign check), the ten-round AMRAAM
 // twin fit, the ten-heater fit (#27), four BLU-111s on the wing pylons, and the
-// JDAMs there, GBU-38s outboard and GBU-32s inboard, both flown only where
+// JDAMs there, GBU-38s outboard and GBU-32s inboard, and pairs on BRU-33 racks,
+// BLU-111s outboard and GBU-12s inboard, all three flown only where
 // air-to-ground is open (#20).
 const FITS: Record<string, Loadout> = {
   tanks: normalize({
@@ -263,6 +282,14 @@ const FITS: Record<string, Loadout> = {
     3: { fixture: 'pylon', stores: ['gbu32'] },
     7: { fixture: 'pylon', stores: ['gbu32'] },
     8: { fixture: 'pylon', stores: ['gbu38'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
+  pairs: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    2: { fixture: 'bru33', stores: ['blu111', 'blu111'] },
+    3: { fixture: 'bru33', stores: ['gbu12', 'gbu12'] },
+    7: { fixture: 'bru33', stores: ['gbu12', 'gbu12'] },
+    8: { fixture: 'bru33', stores: ['blu111', 'blu111'] },
     9: { fixture: 'rail', stores: ['9m'] },
   }),
 }
@@ -369,8 +396,8 @@ export function matches(loadout: Loadout, kind: string = STANDARD): string {
 }
 
 // missiles_loaded: the derived predicate that replaced cfg.missiles — it
-// feeds the trigger gate, the bandit doctrine flag, and the joust rule.
-// Any missile arms the fight: heaters and the AMRAAM alike (#27).
+// feeds the trigger gate and the master at spawn. Heaters and the AMRAAM
+// count alike (#27).
 export function missiles_loaded(loadout: Loadout): boolean {
   return Object.values(loadout).some((slot) => slot?.stores?.some((id) => CLASS[id] === 'heater' || CLASS[id] === 'radar'))
 }
@@ -421,6 +448,13 @@ export function granted(loadout: Loadout, weapons: string, ground: boolean, kind
   return open
 }
 
+// permitted reports whether a fight of these weapons flies a loadout whole,
+// taking nothing from it: what a loadout editor may offer in one (#358).
+export function permitted(loadout: Loadout, weapons: string, kind: string = STANDARD): boolean {
+  const whole = normalize(loadout, kind)
+  return JSON.stringify(normalize(granted(whole, weapons, true, kind), kind)) === JSON.stringify(whole)
+}
+
 // fired lists a loadout's rounds of a class in the order they leave: ring by
 // ring, a round from each of a ring's stations in turn, so a full expenditure
 // stays balanced. Mirrors world/games/air/stores/stores.go Rounds.
@@ -465,7 +499,8 @@ export function throws(station: number, kind: string = STANDARD): boolean {
 // jettison returns a new loadout with a station's departure applied: 'stores'
 // empties the mounts and the fixture stays, 'rack' clears the fixture with
 // everything on it (the real RACK/LCHR position — rail missiles leave only
-// this way, the rail has no ejector).
+// this way, the rail has no ejector), down to the pylon where a rack hangs on
+// one. Mirrors world/games/air/stores/stores.go Jettison.
 export function jettison(
   loadout: Loadout,
   station: number,
@@ -476,8 +511,15 @@ export function jettison(
   if (!throws(station, kind)) return out
   const slot = out[String(station)]
   slot.stores = slot.stores.map(() => '')
-  if (what === 'rack') slot.fixture = ''
+  if (what === 'rack') slot.fixture = fixture_of(station, slot.fixture, kind)?.leaves ?? ''
   return normalize(out, kind) // a cleared fixture exposes zero points — keep the shape legal
+}
+
+// shear returns a loadout less all that some stations carry, fixed ones too, each
+// left bare: what goes with the outer half of a wing that breaks off. Mirrors
+// world/games/air/stores Shear.
+export function shear(loadout: Loadout, numbers: readonly number[], kind: string = STANDARD): Loadout {
+  return normalize(Object.fromEntries(Object.entries(loadout).filter(([key]) => !numbers.includes(Number(key)))), kind)
 }
 
 // LIMITS carries each store's carriage envelope, keyed by catalog entry name,
@@ -532,11 +574,24 @@ export function family(id: string): string {
   return 'missiles'
 }
 
-// bombs are the air-to-ground choices of a wing station's pylon, its BRU-32
-// hanging one (options): hidden but where air-to-ground is open (ground), so
-// a loadout that carries one still reads as its outcome.
-function bombs(ground: boolean): Outcome[] {
-  return Object.keys(ORDNANCE).map((id) => ({ id, slot: { fixture: 'pylon', stores: [id] }, ...(ground ? {} : { hidden: true }) }))
+// bombs are the air-to-ground choices of a wing station: each store alone, on
+// the pylon's own BRU-32 where that hangs it and else on a BRU-33, and then
+// its pair on a BRU-33 where that takes it. They are hidden but where
+// air-to-ground is open (ground), so a loadout that carries one still reads as
+// its outcome, as does every other mix a BRU-33 can be left with, always hidden.
+function bombs(station: number, ground: boolean): Outcome[] {
+  const racked = hung(station, ground, STANDARD).filter((o) => o.slot.fixture === 'bru33')
+  const single = options(station, 'pylon')
+  const offered = Object.keys(ORDNANCE).flatMap((id): Outcome[] => {
+    const alone = racked.filter((o) => !single.includes(id) && o.slot.stores[0] === id && !o.slot.stores[1])
+    const pair = racked.filter((o) => o.slot.stores.every((store) => store === id))
+    return [...(single.includes(id) ? [{ id, slot: { fixture: 'pylon', stores: [id] } }] : alone), ...pair]
+  })
+  const shown = new Set(offered.map((o) => o.id))
+  return [
+    ...offered.map(({ id, slot }) => ({ id, slot, ...(ground ? {} : { hidden: true }) })),
+    ...racked.filter((o) => !shown.has(o.id)).map((o) => ({ ...o, hidden: true })),
+  ]
 }
 
 // hung are the outcomes of a station of an aircraft without its own table
@@ -615,7 +670,7 @@ function hornet(station: number, ground: boolean): Outcome[] {
         id: 'twin0',
         slot: { fixture: 'twin', stores: ['', ''] },
       },
-      ...bombs(ground),
+      ...bombs(station, ground),
     ]
   }
   if (station === 4 || station === 6) {
@@ -667,7 +722,7 @@ function hornet(station: number, ground: boolean): Outcome[] {
         id: 'twin0',
         slot: { fixture: 'twin', stores: ['', ''] },
       },
-      ...bombs(ground),
+      ...bombs(station, ground),
     ]
   }
   if (station === 5) {

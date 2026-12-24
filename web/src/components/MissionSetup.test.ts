@@ -35,7 +35,9 @@ const { DEFAULT_CONFIG, arm } = await import('../lib/config')
 const { launch_of } = (await import(/* @vite-ignore */ process.env.AIR_CONFIG_MODULE ?? '../lib/config')) as typeof import('../lib/config')
 const countermeasures = await import('../game/countermeasures')
 const { FUEL, PRESETS } = await import('../game/stores')
-const { DropdownMenuItem, DropdownMenuTrigger } = await import('@mochi/web')
+const { DropdownMenuItem, DropdownMenuTrigger, LazyBoundary, SelectItem } = await import('@mochi/web')
+const fleet = await import('../game/aircraft')
+const { CATALOGUE, STANDARD } = fleet
 const { MoreHorizontal } = await import('lucide-react')
 type MissionConfig = typeof DEFAULT_CONFIG
 
@@ -143,21 +145,130 @@ describe('the main menu', () => {
     expect(probe(MenuPage, { ...props, open: false })).toEqual([null])
   })
 
-  it('lays the fly page out with the start and the conditions in its first column and the loadout in its second', () => {
+  it("lays the fly page out with the player's own aircraft and its loadout in its first column and the start and the conditions in its second", () => {
     const config = { ...DEFAULT_CONFIG, task: 'free' as const }
     const panel = page(menu(config, own(config)).renders[1]).props.children as Element
     const controls = elements(probe(panel.type, panel.props)[0])
     const at = (found: (e: Element) => boolean) => controls.findIndex(found)
     const loadout = at((e) => named(e, 'Armed'))
     const start = at((e) => named(e, 'StartPosition'))
-    const conditions = at((e) => (e.props.options as { value: string }[] | undefined)?.some((o) => o.value === config.tod) ?? false)
+    const conditions = at((e) => named(e, 'Conditions'))
     expect([loadout, start, conditions].every((k) => k >= 0)).toBe(true)
+    expect(loadout).toBeLessThan(start)
     expect(start).toBeLessThan(conditions)
-    expect(conditions).toBeLessThan(loadout)
-    // the panel's two children are its two columns, the loadout's the second
+    // the panel's two children are its two columns, the loadout's the first
     const columns = probe(panel.type, panel.props)[0].props.children as Element[]
     expect(columns.length).toBe(2)
-    expect(elements(columns[1]).some((e) => named(e, 'Armed'))).toBe(true)
+    expect(columns.map((column) => elements(column).some((e) => named(e, 'Armed')))).toEqual([true, false])
+    expect(String((elements(probe(panel.type, panel.props)[0])[0]).props.className)).toContain('lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]') // the loadout's the wider
+  })
+
+  it("sets the player's own aircraft right under its picture, on the fly page and in a match's dialog alike, its names in order", () => {
+    const config = { ...DEFAULT_CONFIG, task: 'joust' as const }
+    const panel = page(menu(config, own(config)).renders[1]).props.children as Element
+    const server = elements(menu(config, press(2)).renders[1]).find((e) => named(e, 'ServerFlow'))!
+    const lobby = elements(probe(server.type, server.props, '?server=w.example')[0]).find((e) => e.type === Multiplayer)!
+    const match = (lobby.props.loadout as (match: object) => Element)({ parameters: {} })
+    for (const tree of [probe(panel.type, panel.props)[0], match]) {
+      const armed = elements(tree).find((e) => named(e, 'Armed'))!
+      const [armament] = probe(armed.type, armed.props)
+      const parts = (probe(armament.type, armament.props)[0].props.children as unknown[]).filter(element)
+      const picture = parts.findIndex((part) => elements(part).some((e) => e.type === LazyBoundary))
+      expect(picture).toBeGreaterThanOrEqual(0)
+      expect(named(parts[picture + 1], 'AircraftChoice')).toBe(true)
+      expect(parts[picture + 1].props.value).toBe(config.aircraft)
+    }
+    const choice = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'AircraftChoice'))!
+    const listed = (offered: unknown, value: string) => elements(probe(choice.type, { ...choice.props, offered, value })[0]).find((e) => named(e, 'Picker'))!.props as { value: string; options: { value: string; label: string }[] }
+    const every = listed(CATALOGUE, 'su57')
+    expect(every.options.map((o) => o.label)).toEqual(['F-22A Raptor', 'F-35A Lightning II', 'F-35C Lightning II', 'F/A-18C Hornet', 'J-15T Flying Shark', 'J-35', 'Rafale EH', 'Su-57 Felon'])
+    expect(every.value).toBe('su57')
+    expect(listed(CATALOGUE, 'no such jet').value).toBe(STANDARD) // the one flown for it (aircraft.ts asked), not the list's first
+  })
+
+  // The engagement sets both jets' weapons (#358): the player's loadout is shown and offered as it will fly, and
+  // an aircraft with no gun is offered to neither side of a joust of guns alone.
+  it('offers three engagements, each with the stores and the aircraft it flies', () => {
+    const joust = (config: Partial<MissionConfig>) => {
+      const whole = { ...DEFAULT_CONFIG, task: 'joust' as const, ...config }
+      const flown = menu(whole, own(whole))
+      const panel = page(flown.renders[1]).props.children as Element
+      const parts = elements(probe(panel.type, panel.props)[0])
+      const chosen = parts.find((e) => named(e, 'Engagement'))!
+      const engagement = elements(probe(chosen.type, chosen.props)[0]).find((e) => named(e, 'Picker'))!
+      const armed = parts.find((e) => named(e, 'Armed'))!
+      const [armament] = probe(armed.type, armed.props)
+      const editor = probe(armament.type, armament.props)[0]
+      const offered = new Set(elements(editor).filter((e) => e.type === SelectItem).map((e) => String(e.props.value)))
+      return { flown, engagement, armed, offered, choices: [armed.props.choice as Element, parts.find((e) => named(e, 'AircraftChoice') && e.props.value === whole.opponent)!] }
+    }
+    const { flown, engagement } = joust({ duel: 'merge' })
+    expect(engagement.props.value).toBe('merge')
+    expect((engagement.props.options as { value: string; label: ReactNode }[]).map((o) => [o.value, text(o.label)])).toEqual([
+      ['guns', 'Gun only dogfight, weapons disabled until merge'],
+      ['merge', 'Missile dogfight, weapons disabled until merge'],
+      ['bvr', 'Beyond visual range combat, weapons available immediately'],
+    ])
+    ;(engagement.props.onChange as (value: string) => void)('guns')
+    expect(flown.changed.slice(-1)[0].duel).toBe('guns')
+    // a loadout of everything, held to each
+    const missiles = (offered: Set<string>) => [offered.has('9m'), offered.has('120c')]
+    expect((['guns', 'merge', 'bvr'] as const).map((duel) => missiles(joust({ duel, stores: PRESETS.fox3 }).offered))).toEqual([[false, false], [true, false], [true, true]])
+    vi.spyOn(fleet, 'offered').mockReturnValue([...CATALOGUE])
+    try {
+      for (const [duel, gunless] of [['guns', false], ['merge', true], ['bvr', true]] as const)
+        for (const choice of joust({ duel }).choices) expect((choice.props.offered as { kind: string }[]).some((a) => a.kind === 'j35'), duel).toBe(gunless)
+    } finally {
+      vi.restoreAllMocks()
+    }
+  })
+
+  // A match is created on a page laid out as the joust's (#359): the creator's own aircraft and loadout, then the
+  // match, its engagement and a switch for each aircraft, one of which at least stays on.
+  it('creates a match on a page like the joust’s, with a switch for each aircraft', () => {
+    const flown = menu(unset, press(2))
+    const server = elements(flown.renders[1]).find((e) => named(e, 'ServerFlow'))!
+    const lobby = elements(probe(server.type, server.props, '?server=w.example')[0]).find((e) => e.type === Multiplayer)!
+    const rules: Record<string, unknown>[] = []
+    const every = vi.spyOn(fleet, 'offered').mockReturnValue([...CATALOGUE])
+    try {
+      // Create match, the panel's last button (found without drawing it, as fly is)
+      const create = (tree: Element) => (elements(tree).filter((e) => typeof e.props.onClick === 'function').slice(-1)[0].props.onClick as () => void)()
+      const drawn = (...presses: ((tree: Element) => void)[]) => {
+        vi.stubGlobal('WebTransport', class {}) // probe puts every global back
+        const trees = probe(Multiplayer, { ...lobby.props, onRules: (r: Record<string, unknown>) => rules.push(r) }, '?server=w.example&developer=1', create, ...presses)
+        const body = elements(trees[trees.length - 1]).find((e) => e.type === MenuPage)!
+        const parts = elements(body.props.children)
+        const switches = parts.filter((e) => named(e, 'SwitchRow') && String(e.props.id).startsWith('rule-aircraft-'))
+        return { trees, body, parts, switches, on: switches.filter((e) => e.props.checked).map((e) => text(e.props.label)) }
+      }
+      const flip = (label: string) => (tree: Element) => {
+        const row = elements(tree).find((e) => named(e, 'SwitchRow') && e.props.label === label)!
+        ;(row.props.onChange as (on: boolean) => void)(!row.props.checked)
+      }
+      const engage = (duel: string) => (tree: Element) => (elements(tree).find((e) => named(e, 'Engagement'))!.props.onChange as (duel: string) => void)(duel)
+      const page = drawn()
+      expect([page.body.props.open, text(page.body.props.title), text(page.body.props.footer)]).toEqual([true, 'Create match', expect.stringContaining('Create and fly')])
+      const columns = page.body.props.children as Element
+      expect(String(columns.props.className)).toContain('lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]')
+      expect((columns.props.children as Element[]).map((column) => elements(column).some((e) => named(e, 'Armed')))).toEqual([true, false])
+      // each aircraft by name, those released on
+      expect(page.switches.map((e) => e.props.label)).toEqual(['F-22A Raptor', 'F-35A Lightning II', 'F-35C Lightning II', 'F/A-18C Hornet', 'J-15T Flying Shark', 'J-35', 'Rafale EH', 'Su-57 Felon'])
+      expect(page.on).toEqual(CATALOGUE.filter((a) => a.released).map((a) => a.name))
+      expect(page.switches.filter((e) => e.props.disabled).map((e) => e.props.label)).toEqual(['F/A-18C Hornet']) // the last one on stays on
+      const two = drawn(flip('J-35'))
+      expect([two.on, two.switches.some((e) => e.props.disabled)]).toEqual([['F/A-18C Hornet', 'J-35'], false])
+      const one = drawn(flip('J-35'), flip('F/A-18C Hornet'))
+      expect([one.on, one.switches.filter((e) => e.props.disabled).map((e) => e.props.label)]).toEqual([['J-35'], ['J-35']])
+      const own = one.parts.find((e) => named(e, 'Armed'))!
+      expect(own.props.aircraft).toBe('j35') // the creator flies one the match allows
+      // guns alone: none without a gun is offered, and the match falls to the released ones
+      const guns = drawn(flip('J-35'), flip('F/A-18C Hornet'), engage('guns'))
+      expect([guns.on, guns.switches.some((e) => e.props.label === 'J-35'), guns.parts.find((e) => named(e, 'Armed'))!.props.weapons]).toEqual([['F/A-18C Hornet'], false, 'guns'])
+      expect(rules.slice(-1)).toEqual([{ duel: 'guns' }]) // remembered for the next match
+    } finally {
+      every.mockRestore()
+    }
   })
 
   it('never flies from the menu itself: only the fly page starts a flight', () => {
@@ -343,10 +454,12 @@ describe('the loadout presets', () => {
   })
 
   it('loads a copy of each preset with its fuel and the fight’s split, which the start keeps', () => {
-    for (const task of ['free', 'joust'] as const) {
-      const config = { ...DEFAULT_CONFIG, task, armed: task === 'free' ? 'free' as const : 'merge' as const, chaff: 23 }
+    // a joust offers only what its engagement flies (#358)
+    for (const [task, duel, names] of [['free', 'merge', ['gun', 'fox2', 'fox3']], ['joust', 'guns', ['gun']], ['joust', 'merge', ['gun', 'fox2']], ['joust', 'bvr', ['gun', 'fox2', 'fox3']]] as const) {
+      const config = { ...DEFAULT_CONFIG, task, duel, armed: task === 'free' ? 'free' : duel, chaff: 23 }
       const { flown, items } = presets(config)
-      for (const [k, name] of ['gun', 'fox2', 'fox3'].entries()) {
+      expect(items, `${task} ${duel}`).toHaveLength(names.length)
+      for (const [k, name] of names.entries()) {
         ;(items[k].props.onClick as () => void)()
         const picked = flown.changed.slice(-1)[0]
         expect(picked, `${task} ${name}`).toEqual({ ...config, stores: PRESETS[name], fuel: FUEL[name], chaff: null })
@@ -380,10 +493,11 @@ describe('the dispenser split', () => {
   }
 
   it('wires the dispenser split from the fly page to the join and each start’s kept loadout', () => {
-    // the fight each start is armed for: free flight on guns, the dogfight joust on heaters, the BVR joust the radar programme
+    // the fight each start is armed for: free flight on guns, a joust its engagement's, the BVR one the radar programme
     const fights: [Partial<MissionConfig>, Programme][] = [
       [{ task: 'free', stores: PRESETS.gun }, countermeasures.programme('guns', false)],
-      [{ task: 'joust', duel: 'merge', stores: PRESETS.fox2 }, countermeasures.programme('fox2', false)],
+      [{ task: 'joust', duel: 'guns', stores: PRESETS.gun }, countermeasures.programme('guns', false)],
+      [{ task: 'joust', duel: 'merge', stores: PRESETS.gun }, countermeasures.programme('fox2', false)], // the bandit's heaters, whatever the pilot loads (#358)
       [{ task: 'joust', duel: 'bvr', stores: PRESETS.fox3 }, countermeasures.programme('open', true)],
     ]
     for (const [start, fight] of fights)

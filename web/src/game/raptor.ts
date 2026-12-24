@@ -10,7 +10,7 @@ import type { Object3D } from 'three'
 
 import { built as rounds, type Carriage, type Hardpoint, type Kind } from './hang'
 
-const urls = import.meta.glob<string>(['../assets/f22-new.glb', '../assets/f22-far-new.glb'], { query: '?url', import: 'default', eager: true })
+const urls = import.meta.glob<string>(['../assets/f22-new.glb', '../assets/f22-far-new.glb', '../assets/f22-cockpit-new.glb'], { query: '?url', import: 'default', eager: true })
 
 export const built: Record<string, string> = Object.fromEntries(Object.entries(urls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
@@ -127,6 +127,7 @@ if (document) document.points.carriage = carriage(document.points)
 export const row =
   document && built['f22-new.glb']
     ? {
+        ...(built['f22-cockpit-new.glb'] && { cockpit: () => import('./raptor-station').then((m) => m.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
         far: built['f22-far-new.glb'],
         stages: document.stages,
         length: 18.92,

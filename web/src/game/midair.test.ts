@@ -233,11 +233,11 @@ describe('an ejection in a match', () => {
   // landed runs the trap and the bolter detection over a jet that caught a
   // wire, or touched the deck hook down and flew off it, and answers the
   // passes it ended and the notices it raised
-  function landed(o: { multiplayer: boolean; ejected: boolean; wire: boolean }) {
+  function landed(o: { multiplayer: boolean; ejected: boolean; wire: boolean; lifted?: object }) {
     for (const [name, text] of [['abandoned', abandoned], ['the trap', trap], ['the bolter', bolter]]) expect(text, name).not.toBe('')
     return new Function('o', `const MULTIPLAYER=o.multiplayer, ejected=o.ejected, ended=[], notices=[];
       const pass_end=(why)=>ended.push(why), notice=(n)=>notices.push(n), translate=(t)=>t, grade_text=()=>"OK", mission_start=()=>"case1";
-      const ownship={ grounded:false, trapped:false, hookTarget:1, touch:{ deck:true, t:0 }, speed:70 }, sim_time=1, wire=o.wire?2:-1;
+      const ownship={ grounded:false, trapped:false, hookTarget:1, touch:{ deck:true, t:0 }, speed:70, lifted:o.lifted }, sim_time=1, wire=o.wire?2:-1;
       let prev_wire=-1, prev_wow=true;
       ${abandoned}${trap}${bolter}
       return { ended, notices };`)(o) as { ended: string[]; notices: string[] }
@@ -249,6 +249,10 @@ describe('an ejection in a match', () => {
       expect(landed({ multiplayer: true, ejected: true, wire }), ending).toEqual({ ended: [], notices: [] })
       expect(landed({ multiplayer: false, ejected: true, wire }).ended, `single player ${ending}`).toEqual([ending])
     }
+  })
+
+  it('calls no bolter on a jet leaving the deck on its lift fan, whose lever is the hook\'s', () => {
+    expect(landed({ multiplayer: false, ejected: false, wire: false, lifted: {} })).toEqual({ ended: [], notices: [] })
   })
 
   // Nor does the LSO watch him: a jet left on short final and settling low, or

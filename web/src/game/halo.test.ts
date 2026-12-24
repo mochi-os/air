@@ -208,7 +208,7 @@ describe('the glow in the engine', () => {
     const BACKGROUND = new Function(`return ${/\nconst BACKGROUND=(\{[^\n]*\});/.exec(source)![1]}`)() as Record<string, string>   // the engine's own
     const fn = new Function('THREE', 'pit_new', 'pit_glazing', 'ocean_mat', 'atmosphere_uniforms', 'cloud_shadow_uniforms', 'PIT_NEW_POINTS', 'PIT_NEW_DISPLAYS', 'SCREEN_VEIL', 'pit_pane', 'halo_display', 'halo_lamp', 'halo_legend',
       'glazing_seat', 'glazing_material', 'TONE', 'CLOUD_SHADOW_RESOLVE', 'sun_dir', 'LAYER_OWN', 'BACKGROUND', 'glazing_dispose',
-      `${lift('pit_glazing_attach')} return pit_glazing_attach;`)
+      `const pit_station=null, pit_laid=[]; ${lift('pit_glazing_attach')} return pit_glazing_attach;`)
     const canopy = new THREE.Mesh(new THREE.BoxGeometry(2, 0.4, 0.8), new THREE.MeshBasicMaterial()), slide = new THREE.Group(); canopy.material.userData.pane = true
     slide.position.set(4.3, 1.2, 0); slide.add(canopy); xo.add(slide); g.position.set(300, 4000, 20); g.rotation.set(0.3, 1.2, -0.4)   // a pane on its slide, on a jet somewhere, turned
     let gone = 0

@@ -148,6 +148,20 @@ function at(h: Harness, metres: number) {
 const FULL = distance(17.07, jet.medium * MARGIN * 1.2), MEDIUM = distance(17.07, Math.sqrt(jet.medium * jet.far)),
   FAR = distance(17.07, Math.sqrt(jet.far * DOT)), DOTTED = distance(17.07, DOT * 0.75)
 
+describe('a jet with a wing torn off', () => {
+  it('is drawn in full at every range short of a dot, as the distant models have both wings', () => {
+    const h = harness()
+    const hurt = h.jet as unknown as { shorn?: Record<string, boolean> }
+    expect([MEDIUM, FAR, DOTTED].map((range) => at(h, range))).toEqual(['medium', 'far', 'dot'])
+    for (const side of ['left', 'right']) {
+      hurt.shorn = { [side]: true }
+      expect([MEDIUM, FAR, DOTTED].map((range) => at(h, range))).toEqual(['full', 'full', 'dot'])
+    }
+    hurt.shorn = { left: false, right: false }
+    expect(at(h, FAR)).toBe('far')
+  })
+})
+
 describe('distance stages', () => {
   it('measures size on screen in reference pixels, 1/1080 of the view height, at the view the camera has', () => {
     const h = harness()

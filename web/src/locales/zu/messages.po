@@ -201,6 +201,11 @@ msgstr "{opponentName} unikeze idrowu"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {# kwe-{limit} ibhothi} other {# kwe-{limit} amabhothi}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {irokhethi elingu-#} other {amarokhethi angu-#}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "I-afterburner"
 msgid "AI"
 msgstr "I-AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Ukufudumeza iprobhu yedatha yomoya"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Emoyeni kuya emhlabathini"
 msgid "Aircraft"
 msgstr "Indiza"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Imodeli yendiza <0>“F/A-18C Hornet”</0> eyenziwe ngu-<1>CreadorDeMu</1> (Sketchfab), inikezwe ilayisensi ngaphansi kwe-<2>CC BY 4.0</2>. Kushintshiwe: kwaqondiswa kabusha futhi kwashintshwa usayizi, kwasuswa idatha yethekhisha engasetshenzisiwe, imithwalo yangaphandle yahlukaniswa yafakwa efayeleni elihlukile, kanti imeshi eyodwa yesembozo yenziwa yaba umfanekiso wesibuko."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Izindiza ezivunyelwe"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Yonke imibono"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Usuku lonke"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Ukukhanya kwazo zonke izikrini"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Kwenzeke iphutha"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Kwenzeke iphutha elingalindelekile"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Izinhlangothi ezimisiwe"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Abasebenzisi abaqinisekisiwe"
 msgid "Authenticator code"
 msgstr "Ikhodi yesiqinisekisi"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Khulula umshayeli ozenzakalelayo nokuqondisa isondo langaphambili"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Cisha umshayeli ozenzakalelayo"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Umshayeli ozenzakalelayo: gcina ukuphakama"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Umshayeli ozenzakalelayo: gcina ukutsheka kwendiza"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Umshayeli ozenzakalelayo: gcina ukuphakama okuphansi"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Iyunithi yamandla esizayo"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Izindlela ezimfishane zekhibhodi ezitholakalayo"
@@ -628,6 +662,10 @@ msgstr "Buyela emuva imizuzwana engu-5"
 msgid "Back to home"
 msgstr "Buyela ekhaya"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Izilawuli zokundiza eziyisipele"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Isitha"
@@ -648,6 +686,10 @@ msgstr "Ibhena isusiwe"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Ibhena ibuyekeziwe"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Ibhethri"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Ukuntweza okungcono kakhulu (izinjini zicimile)"
 msgid "Best sustained turn speed"
 msgstr "Isivinini esingcono sokujika okuqhubekayo"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Ngale kwebanga lokubona"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Ukulwa ngale kwebanga lokubona"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Ukulwa ngale kwebanga lokubona, izikhali zitholakala ngokushesha"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Inkinobho {i} ebanjiwe"
 msgid "Button mappings"
 msgstr "Ukwabiwa kwezinkinobho"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — izikhali zikhululekile kusukela ekuqaleni"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Ingcindezi yekhabhini"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Izinga lokushisa lekhabhini"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Ikhamera ayitholakali"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Khansela"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Khansela umbono"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Khansela inombolo noma cisha isexwayiso esikhulu"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Kukhanselwe"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "I-canopy"
 
@@ -964,8 +1019,7 @@ msgstr "Ingxoxo nabo bonke"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Ukukopela"
 
@@ -998,6 +1052,15 @@ msgstr "Khetha isikhathi"
 msgid "Choose language"
 msgstr "Khetha ulimi"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Khetha ikhasi"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Khetha iphuzu lendlela ngenombolo"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Iklasi"
 msgid "Clear"
 msgstr "Sula"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Akunamafu"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Sula usesho"
@@ -1038,6 +1096,10 @@ msgstr "Sula usesho"
 msgid "Close"
 msgstr "Vala"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Impi yasemoyeni eseduze"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Vala iphaneli / khansela"
 msgid "Close search"
 msgstr "Vala usesho"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Amafu"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Ifonti yezikrini ze-cockpit <0>“Hornet Display”</0> ka-<1>Mørkvitnir</1>, © 2022, enelayisensi ngaphansi kwe-<2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Ifonti yezikrini ze-cockpit <0>“Noto Sans CJK SC”</0> ka-<1>Adobe</1>, © 2014-2021, enelayisensi ngaphansi kwe-<2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "I-cockpit ngesiNgisi"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Iyaxhuma…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Uxhumano luhlulekile"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Ukukhanyisa amaphaneli aseceleni"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Dala"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Dala bese undiza"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Dala umdlalo"
@@ -1349,8 +1423,7 @@ msgstr "Kudalwe {field}"
 msgid "Credits"
 msgstr "Abanikele"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "I-cumulus"
@@ -1387,11 +1460,14 @@ msgstr "Ukungqubuzana kwedatha"
 msgid "Date"
 msgstr "Usuku"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Imini"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Ukukhanyisa kwasemini noma kwasebusuku"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Susa umdlalo?"
 msgid "Delete item"
 msgstr "Susa into"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Susa idijithi yokugcina"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Susa inombolo"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Susa inketho"
@@ -1488,6 +1572,10 @@ msgstr "Kususiwe"
 msgid "Deleted {field}"
 msgstr "Kususiwe {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Vula ipharashuthi yokubhuleka"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Ukwehla"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Incazelo"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Khetha"
 
@@ -1613,6 +1702,12 @@ msgstr "Isikhiphi"
 msgid "Dispenser off"
 msgstr "Isikhiphi sicishiwe"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Ukukhanya kwesikrini"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Umbono wesikrini"
@@ -1628,10 +1723,6 @@ msgstr "Ibonisa ibha eseceleni yefoni."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Ayihambisani nephethini edingekayo"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Ukulwa komoya okusondelene, izikhali zivaliwe kuze kube ukuhlangana"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Imininingwane yemiphumela"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Ukukhishwa"
 
@@ -1750,6 +1842,10 @@ msgstr "I-imeyili"
 msgid "Email code"
 msgstr "Ikhodi ye-imeyili"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Ukukhipha iprobhu kaphethiloli esimweni esiphuthumayo"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Ukwehlisa amasondo okuhlala okuphuthumayo"
@@ -1761,6 +1857,10 @@ msgstr "Ukulahla okuphuthumayo"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Ukulahla okuphuthumayo (bamba)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Umoya-mpilo wesimo esiphuthumayo"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Iphela ingakaqali"
 msgid "Engaged"
 msgstr "Ngiyahlasela"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Impi"
 
@@ -1803,6 +1903,10 @@ msgstr "Injini"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Faka umbhalo webhana (i-markdown isekelwa)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Faka inombolo"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Qeda ukudlulisa i-akhawunti yakho"
 msgid "Finished"
 msgstr "Kuqediwe"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Isibani sesexwayiso somlilo"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Dubula ngesikhali"
 
@@ -2102,6 +2211,10 @@ msgstr "Ilogu yokundiza"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Ukundiza"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Ukukhanyisa igumbi lonke lomshayeli"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Kusukela"
 msgid "From theme"
 msgstr "Kusukela endikimbeni"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Ukukhanya kwephaneli yangaphambili"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "UPHETHILOLI"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Ukukhipha uphethiloli"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "UPHETHILOLI UPHANSI"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Iprobhu kaphethiloli"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Isibani seprobhu kaphethiloli"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Iphampu kaphethiloli"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Ithangi likaphethiloli"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Amavalvu okudlulisa uphethiloli"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Isibani sesexwayiso sikaphethiloli"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Umsebenzi"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Umzimba wendiza"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Isudi evimbela i-G"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "IGIYA"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Okujwayelekile"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Isibani sesexwayiso sejeneretha"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Ukufudumeza ingilazi"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "ISIBHAMU"
 msgid "Gun only"
 msgstr "Izibhamu ezinkulu kuphela"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Izibhamu ezinkulu kuphela"
+msgid "Gun only dogfight"
+msgstr "Ukulwa komoya okusondelene ngesibhamu esikhulu kuphela"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Ukulwa komoya okusondelene ngesibhamu esikhulu kuphela, izikhali zivaliwe kuze kube ukuhlangana"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Ukusheshisa kwemidwebo kwehadiwe kuvaliwe — hlola izilungiselelo zebhrawuza noma abashayeli bemidwebo."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Isikhiyi sebhande lesihlalo"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Ukulandelela ikhanda kuhlulekile"
 msgid "Head tracking failed: {error}"
 msgstr "Ukulandelela ikhanda kuhlulekile: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Ukukhanya kwesikrini esiphambi kwamehlo"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Setha isiqondiso kwesokunxele"
@@ -2336,6 +2498,12 @@ msgstr "Setha isiqondiso kwesokunxele"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Setha isiqondiso kwesokudla"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Ukufudumeza"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Phezulu"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Amandla amakhulu okuphenduka"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "ukumelana okuphezulu"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Isibani esikude noma esiseduze"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "I-stratus ephakeme"
@@ -2410,6 +2586,14 @@ msgstr "Umbono we-HUD"
 msgid "HUD view options"
 msgstr "Izinketho zombono we-HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Isistimu yehayidroliki"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Isibani sesexwayiso sehayidroliki"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Kufaka phakathi abasebenzisi abangaziwa"
 msgid "Increase radar range"
 msgstr "Khuphula ibanga lerada"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Inzwa yokushisa (infrared)"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "I-avatar yezinhlamvu zokuqala"
@@ -2472,9 +2660,18 @@ msgstr "I-avatar yezinhlamvu zokuqala ka-{name}"
 msgid "Input hardware"
 msgstr "Amadivayisi okufaka"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Ukukhanyisa iphaneli yezinkomba"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Izinsimbi"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Ukuhlangabeza isitha"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Uphethiloli wangaphakathi"
 msgid "Invalid date"
 msgstr "Idethi engalungile"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Ongalimali"
@@ -2506,8 +2703,7 @@ msgstr "Ongalimali"
 msgid "INVULNERABLE"
 msgstr "AKALIMALI"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Akalimali (abadlali abangabantu kuphela)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Imininingwane yento"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Isiphazamisi"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Lahla i-canopy"
 
@@ -2621,9 +2819,18 @@ msgstr "INJINI SOBUNXELE ICINYIWE"
 msgid "L GEAR"
 msgstr "IGIYA SOBUNXELE"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Izibani zokuhlala nokuhamba phansi"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Amasondo okuhlala"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Yeqa isikhiyi samasondo okuhlala"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "uphumile"
 msgid "Left"
 msgstr "Uphumile"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Ijeneretha yangakwesokunxele"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Igumbi lezikhali lesobunxele"
@@ -2689,6 +2900,10 @@ msgstr "Izinhlamvu, izinombolo, izihlukanisi namadashi angaphansi kuphela"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Izinhlamvu, izinombolo, izikhala, ohayifeni namaslashi kuphela"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "IFENI YOKUPHAKAMISA"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Kulayishwa..."
 msgid "Loadout"
 msgstr "Ukuhlomisa"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Khiya kumngane noma esitheni"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Ilogi"
@@ -2813,9 +3032,22 @@ msgstr "Uphume ngempumelelo"
 msgid "Logging out…"
 msgstr "Iyaphuma…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Impi yasemoyeni ekude"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Ukuhlasela umhlabathi ukude"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Buka"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Bheka nxazonke"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Phansi"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "I-stratus ephansi"
@@ -2880,6 +3111,10 @@ msgstr "Phatha izigaba"
 msgid "Manual"
 msgstr "Mathupha"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Ukuqondisa ngesandla"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Imephu"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, kuradiyali {radial} ibanga {range}, {angels} amawaka, amafutha {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Iswishi enkulu yezikhali"
 
@@ -2949,10 +3185,6 @@ msgstr "Amalungu"
 msgid "Menu"
 msgstr "Imenyu"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Ukuhlangana — ukulwa kuqala ekudluleni"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Imethrikhi"
 msgid "Microphone permission denied"
 msgstr "Imvume yemakrofoni inqatshiwe"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "I-stratus ephakathi"
@@ -3004,9 +3235,14 @@ msgstr "Ubude obuncane"
 msgid "Missile"
 msgstr "Umcibisholo"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Imodeli yomcibisholo <0>“AIM-120C AMRAAM”</0> ka-<1>Pippa</1> (Sketchfab), onelayisensi ngaphansi kwe-<2>CC BY 4.0</2>. Kulungisiwe: kulinganiswe kabusha, kuqondiswe kabusha futhi kwabekwa phakathi ukuze kufakwe."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Ukulwa komoya okusondelene ngemicibisholo"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Ukulwa komoya okusondelene ngemicibisholo, izikhali zivaliwe kuze kube ukuhlangana"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Izinyathelo ezengeziwe"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Eziningi izinketho"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Hambisa inkomba yerada"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Kudingeka igama"
 msgid "Name must be 1000 characters or less"
 msgstr "Igama kufanele libe nezinhlamvu ezingu-1000 noma ngaphansi"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Ukuzulazula"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "ND"
@@ -3133,16 +3377,23 @@ msgstr "Umdlalo omusha"
 msgid "Next image"
 msgstr "Isithombe esilandelayo"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Imodi elandelayo"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Inyanga ezayo"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Okuqondiwe okulandelayo"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Unyaka ozayo"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Ayikho iseva yomhlaba."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Inombolo"
 msgctxt "item number"
 msgid "Number"
 msgstr "Inombolo"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Inkinobho yenombolo"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Ukwehla kuyekwe ngokuzithandela"
 msgid "Owner"
 msgstr "Umnikazi"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Ingxube yomoya-mpilo"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Ukunikezwa komoya-mpilo"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Umsebenzi wekhasi"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Misa ukudlala kabusha okwesikhashana"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Kumisiwe"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Indawo yamaphedali"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Sicela ulinde isikhashana bese uzama futhi."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Indawo"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Izibani zokubonisa indawo"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Imodi yerada (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Ukuthula kwerada"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Isidluliseli serada"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Iradiyo"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Ivolumu yeradiyo 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Ivolumu yeradiyo 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Inkomba"
 msgid "Refresh"
 msgstr "Vuselela"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Inombolo yokubhalisa"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Ngibuyela eqenjini"
@@ -3831,7 +4124,16 @@ msgstr "Okuhlobene (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Okuhlobene phakathi kwamahora angu-24, ngale kwalokho okuphelele"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Lahla ipharashuthi yokubhuleka"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Khulula izinyathelo zokuvimbela"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Khulula isikhali"
 
@@ -4008,6 +4310,10 @@ msgstr "Buyisela ukufinyelela"
 msgid "Revoke RSS access?"
 msgstr "Hoxisa ukufinyelela kwe-RSS?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Ijeneretha yangakwesokudla"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Igumbi lezikhali lesokudla"
@@ -4063,6 +4369,10 @@ msgstr "Indlela yokundiza {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "RWD"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Isivalo sokuphepha"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Khetha ikhadi langaphambili"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Khetha isikhali"
 
@@ -4213,6 +4525,10 @@ msgstr "Thumela i-imeyili"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Thumela umyalezo"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Isilawuli senzwa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Iseshini iphelelwe yisikhathi. Sicela uphinde ungene ngemvume."
 msgid "Set"
 msgstr "Setha"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Setha ukuphakama komshayeli ozenzakalelayo"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Misa indawo yokuqala neyokuya"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Setha ifrikhwensi yeradiyo"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Imithunzi"
 msgid "Share"
 msgstr "Yabelana"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Ukuhlasela umhlabathi eduze"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Udutshulwe wawa"
@@ -4333,6 +4663,14 @@ msgstr "Bonisa lolu sizo"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Kuboniswa {totalShown} ku-{total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Cisha injini yangakwesokunxele bese ucisha umlilo"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Cisha injini yangakwesokudla bese ucisha umlilo"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "IB.MO"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Ibhuleki yomoya"
 
@@ -4445,9 +4784,13 @@ msgstr "I-stall, kuhlanzekile (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "I-stall, isimo sokwehla (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Qala"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Qalisa injini yangakwesokunxele"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Qalisa injini yangakwesokudla"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Ukukhuphuka okumthambeke kakhulu (Vx, 100% umfutho)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Ukukhuphuka okumthambeke kakhulu (Vx, i-afterburner)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Yeka ukuphazamisa"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Isistimu"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Ukuhlola isistimu"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Amasistimu"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Ukulahla izikhali empini"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Okwesikhashana"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Imibandela nemigomo"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Hlola izibani"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Isivinini sokujika okuqhubekayo okuqinile kakhulu"
 msgid "Time"
 msgstr "Isikhathi"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Isikhathi sosuku"
 
@@ -4755,6 +5114,25 @@ msgstr "Izinga eliphezulu"
 msgid "Tracers"
 msgstr "Izinhlamvu ezikhanyayo"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Ikhodi yethransponda"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Impendulo yekhodi yethransponda"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Ukuhlonza ithransponda"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Imodi yethransponda"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Kuyahanjwa"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Isigqoko se-trim"
 
@@ -4863,27 +5242,21 @@ msgstr "I-United States"
 msgid "Unknown"
 msgstr "Akwaziwa"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Akunamkhawulo"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Izinhlamvu ezingenamkhawulo"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Izinhlamvu ezingenamkhawulo (bonke abadlali)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Amafutha angenamkhawulo"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Amafutha angenamkhawulo (bonke abadlali)"
 
@@ -4974,6 +5347,10 @@ msgstr "Iyanensa kakhulu"
 msgid "Victory"
 msgstr "Ukunqoba"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Ukukhanya kwevidiyo"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Isithombe esincane sevidiyo"
@@ -5017,6 +5394,10 @@ msgstr "Amazinga omsindo"
 msgid "Waiting for opponent"
 msgstr "Kulindelwe imbangi"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Ukukhanya kwezibani zesexwayiso"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Kuyalwe ukuthi kuyekwe ukwehla: idekhi ibingakhululekile"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Sithumele ikhodi yokuqinisekisa ku-<0>{0}</0>. Faka ikhodi ngezansi ukuze uqinisekise ikheli lakho le-imeyili."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Ifiyuzi yesikhali"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Isigqoko sokukhetha isikhali"
@@ -5053,15 +5438,10 @@ msgstr "Isigqoko sokukhetha isikhali"
 msgid "Weapon view"
 msgstr "Umbono wesikhali"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Izikhali"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Isimo sezulu"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

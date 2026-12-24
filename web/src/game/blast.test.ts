@@ -219,7 +219,7 @@ describe("a burst's size by its charge", () => {
     const bombs = world('battle/bomb.go')
     for (const [store, { charge }] of Object.entries(ORDNANCE)) {
       const line = new RegExp(`"${store}": \\{[^\\n]*Charge: ([0-9.]+)`).exec(bombs)
-      expect(charge, store).toBe(Number(line?.[1]))
+      expect(charge, store).toBe(line ? Number(line[1]) : undefined) // a rocket pod is no charge itself
     }
   })
 })

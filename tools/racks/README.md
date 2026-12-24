@@ -1,0 +1,55 @@
+# Racks
+
+Our own store racks for Air (claude/plans/air-ground.md), built as Blender scripts from cited facts and photo
+measurements, each its own file with its own points file. So far `bru33`, the BRU-33A/A canted vertical ejector rack
+(CVER), which hangs two stores of up to 1,000 lb from one pylon of the F/A-18C.
+
+Few photos name a BRU-33, so its shape is taken from the BRU-55 as well, whose specification allows no change of shape
+from it but a connector, a cable channel and cable holders.
+
+## Files
+
+- `references.json`: the sources and photos and their tiers (`trace`, `facts`), fetched by
+  `../fa18c/fetch.py --catalogue references.json` into `references/` (ignored), each checked by its hash.
+- `facts.json`: every cited size (length, width, height, weight, balance, lugs, hooks, the stores it takes, its cant)
+  and `layout`, what the photos and the specification's exploded drawing measure: the strongback and its walls, the
+  fairings' lines, an ejector unit and everything on its plate, the finishes, placards, lettering and wear.
+- `build.py`: the model and its points file. `body` is the strongback, the two ejector units, the nose and tail
+  fairings and all that is fixed to them; `brace_left` and `brace_right` are each unit's four sway brace pads, which
+  slide down onto the store on the `braces.left` and `braces.right` drives, the store's width in metres (0: none
+  hung), as the jet's own pylons' do; `piston_left` and `piston_right` are each unit's two ejector pistons, down as the
+  photos show them with none hung and drawn up to a store's top on the same drives. The faces no view can see go last
+  (`../hidden.py`).
+- `paint.py`: the paint over the atlas's bakes, plain numpy and Pillow: the finishes, the plates' placards, the
+  handle's fan, the nose's lettering, dirt, chips and grain. Occlusion is in the paint, not a map of its own: the
+  engine lights a material with an occlusion map as the cockpit's.
+- `check.py`: the facts check, each cited size measured back off the build, every fact measured or exempt with its
+  reason, a painted build's atlas searched for faces that read another's paint, and `GUESSES`: each facts text that
+  says it guessed, with what was guessed and why no source served.
+
+## Build
+
+    blender -b --factory-startup --python-exit-code 1 -P build.py -- bru33 OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
+    python3 -I check.py bru33 OUT.glb OUT.json
+
+The options are `../rockets/README.md`'s. The painted build takes 2.1 GB.
+
+The frame: x forward, y up toward the rack's lugs, z to its right, metres, origin at the centre of gravity. The points
+file gives `length`, `width`, `nose`, `tail`, `gravity`, `mount` (on the crown between the lugs), `lugs`, and
+`seats`: for `left` and `right`, where a hung store's upper surface comes under the hooks (`top`), and its `forward`
+and `up`, leaned with the ejectors.
+
+In the scripts and facts, inches: x forward and y to port from midway between the rack's lugs, z up from the crown. An
+ejector unit's own places are v, along its outer plate to the right as it is faced, from the unit's middle; d, down
+from the plate's top edge; and p, out from the plate. Both units are the same part turned round, so v runs forward on
+one and aft on the other.
+
+## Tests
+
+    python3 -I test_check.py
+    python3 -I test_paint.py
+    python3 /home/alistair/mochi/claude/scripts/heavy.py 4 -- timeout 1800 python3 -I test_build.py
+
+`test_build.py` builds the rack with Blender and probes its solids by winding number, that every piece is held by
+another, its open holes, the paint through the model's own UVs, that two builds make the same bytes, and what the
+atlas's cache hangs on.

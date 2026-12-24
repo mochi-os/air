@@ -36,6 +36,7 @@ export interface Fixture {
   places?: Record<string, string[]>[] // in the order their stores leave
   ejector?: boolean // throws a radar missile clear, where a rail lets it slide off
   ground?: boolean // carries air-to-ground stores alone
+  leaves?: string // the fixture a jettison of this one leaves on the station: the pylon a rack hangs on
 }
 
 // Station is one hard point, or one bay. The first fixture is its default.
@@ -94,6 +95,7 @@ export interface Airframe {
   engines?: number // given for a jet with one
   lift?: Stages // powered lift, worked by the hook's lever: how long its conversion's stages take
   stores: Stations
+  breaks?: Partial<Record<'left' | 'right', { surface: number; stations: number[] }>> // a wing's outer half when it breaks off: its surface, whose bit a match's poses carry it by, and the stations that go with it
   radar: Radar
   signature: Signature
   echoes: Record<string, number> // m²: what each entry its stations attach adds to the signature, those that add any

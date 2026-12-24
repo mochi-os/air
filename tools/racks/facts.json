@@ -1,0 +1,2087 @@
+{
+	"about": "The BRU-33A/A canted vertical ejector rack (CVER). Inches: x forward and y to port from midway between its own two lugs, z up from the crown they stand on. An ejector unit's own places are v, along its outer plate to the right as it is faced, from the unit's middle; d, down from the plate's top edge; and p, out from the plate. Both units are the same part, turned round.",
+	"bru33": {
+		"length": {
+			"value": 70,
+			"unit": "in",
+			"source": "l3harris-bru55",
+			"where": "specifications: 70 L, for the BRU-55, whose strongback and fairings are this rack's",
+			"also": "usaf-bru55-spec-1998 3.2.3.4.1: no change of shape from the BRU-33A/A but a connector, a cable channel and cable holders; the BRU-57's table gives 69.80"
+		},
+		"width": {
+			"value": 29,
+			"unit": "in",
+			"source": "l3harris-bru55",
+			"where": "specifications: 29 W, which the photos put across the ends of both units' brace arms: 29.3 as solved, the plates 24.6 apart at their tops",
+			"also": "the BRU-57's 29.00 (usaf-bru55-spec-1998 table 3)"
+		},
+		"height": {
+			"value": 8,
+			"unit": "in",
+			"source": "l3harris-bru55",
+			"where": "specifications: 8 H, which the build meets from the lugs' tops to the plates' feet"
+		},
+		"weight": {
+			"value": 193,
+			"unit": "lb",
+			"source": "usaf-bru55-spec-1998",
+			"where": "table 3: the BRU-55/A 193.0 +-10%, its electronics included; none is published for the BRU-33A/A",
+			"also": "l3harris-bru55 230 lb, its catalogue 210 lb; the simulator's BRU-33 works out at 201 lb (91 kg)"
+		},
+		"gravity": {
+			"value": 15.5,
+			"unit": "in",
+			"source": "usaf-bru55-spec-1998",
+			"where": "table 3: 15.5 +-0.5 aft of the forward lug, the BRU-55/A"
+		},
+		"lugs": {
+			"spacing": {
+				"value": 30,
+				"unit": "in",
+				"source": "l3harris-bru55",
+				"where": "features: two mounting lugs with 30-inch spacing"
+			}
+		},
+		"lug": {
+			"about": "the Mk 3 Mod 0 lug of the 2,000 lb class (MIL-STD-8591 fig 4), its outlines as ../bombs builds them",
+			"width": {
+				"value": 2.485,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "fig 4: head 2.50 +.00/-.03 across"
+			},
+			"height": {
+				"value": 2.426,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "fig 4 section C-C"
+			},
+			"eye": {
+				"value": 1.14,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "fig 4: eye opening 1.125 +.030/-.000 wide"
+			},
+			"crossbar": {
+				"value": 1.396,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "fig 4 section C-C: 1.350 min to 1.442 max over the store's upper surface, their mean"
+			},
+			"corner": {
+				"value": 0.77,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "fig 4: R.77 +-.01"
+			},
+			"blade": {
+				"value": 0.685,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "fig 4: the bail's width, as ../bombs reads it"
+			},
+			"draft": {
+				"value": 5,
+				"unit": "deg",
+				"source": "milstd8591",
+				"where": "fig 4, as ../bombs reads it"
+			},
+			"flare": {
+				"value": 58,
+				"unit": "deg",
+				"source": "milstd8591",
+				"where": "fig 4, as ../bombs reads it"
+			}
+		},
+		"hooks": {
+			"spacing": {
+				"value": 14,
+				"unit": "in",
+				"source": "usaf-bru55-spec-1998",
+				"where": "the BRU-46/A and DAC-4010 ejector units hang stores by 14 in lugs"
+			}
+		},
+		"stores": {
+			"smallest": {
+				"value": 10,
+				"unit": "in",
+				"source": "l3harris-bru55",
+				"where": "specifications: store diameter range 10 to 16 in"
+			},
+			"largest": {
+				"value": 16,
+				"unit": "in",
+				"source": "l3harris-bru55",
+				"where": "specifications: store diameter range 10 to 16 in"
+			}
+		},
+		"cant": {
+			"value": 5,
+			"unit": "deg",
+			"source": "fas-bru32-33",
+			"where": "the A/A's ejectors canted 5 degrees outboard"
+		}
+	},
+	"layout": {
+		"bru33": {
+			"atlas": 2048,
+			"ends": {
+				"value": [
+					34.6,
+					-35.4
+				],
+				"unit": "in",
+				"source": "photo match",
+				"where": "the nose's end research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed: 34.6 +-.3 ahead; the tail's what the maker's 70 in leaves, and the maker's picture puts it 35.7 behind",
+				"uncertainty": 0.6
+			},
+			"crown": {
+				"value": [
+					[
+						0,
+						0
+					],
+					[
+						1.66,
+						0
+					],
+					[
+						6.15,
+						-0.8
+					],
+					[
+						8.4,
+						-0.85
+					]
+				],
+				"unit": "in",
+				"source": "photo match",
+				"where": "the BRU-55's exploded drawing (usaf-bru55-spec-1998, figure 1), a parallel projection scaled by its two lugs, 30 in apart (research/axes.py), its widths a tenth too great for the four photos and taken down by that: the crown's folds 1.66 either side at both ends, the shoulders 6.15 out and .8 down; the ground-handling lugs' feet solve to 5.65 out and .74 down, the fairing's bolts to 6.15 and .81 (research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed)",
+				"uncertainty": 0.3
+			},
+			"belly": {
+				"value": -3.4,
+				"unit": "in",
+				"source": "photo match",
+				"where": "research/side.py: dvids6359607's camera (research/solve10.py) and commons20752844's (research/ahead.py), solved on the units' arms: the features level, and one height in both, only where they are put: the underside between the strongback's walls: over -3.3 in the one, -3.5 to -3.7 in the other, which reads .3 low",
+				"uncertainty": 0.3
+			},
+			"strongback": {
+				"value": [
+					13.6,
+					-13.2
+				],
+				"unit": "in",
+				"source": "photo match",
+				"where": "the BRU-55's exploded drawing (usaf-bru55-spec-1998, figure 1), a parallel projection scaled by its two lugs, 30 in apart (research/axes.py), its widths a tenth too great for the four photos and taken down by that: 18 in either way, its ends inside the fairings here; the nose fairing meets it 13.0 ahead in dvids6359607",
+				"uncertainty": 0.5
+			},
+			"unit": {
+				"corner": {
+					"value": [
+						12.28,
+						0.27
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "the plate's top edge, out and up: research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed: 12.28 +-.08, 12.25 from dvids6359607 alone, and .2 to .3 up",
+					"uncertainty": 0.1
+				},
+				"wide": {
+					"value": 3.65,
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed: the inner edge 8.64 +-.1 out",
+					"uncertainty": 0.15
+				},
+				"middle": {
+					"value": 1.7,
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/under.py: dvids6359607 and dvids6359610 resected on the plate's fittings and triangulated with dvids6396380, within .1; its outline drawn over all three (research/cand.py): how far behind the plate the ejector feet and the hooks stand: the feet 1.67, midway between the pads 1.73",
+					"uncertainty": 0.1
+				},
+				"half": {
+					"value": 13.9,
+					"unit": "in",
+					"source": "photo match",
+					"where": "the BRU-55's exploded drawing (usaf-bru55-spec-1998, figure 1), a parallel projection scaled by its two lugs, 30 in apart (research/axes.py), its widths a tenth too great for the four photos and taken down by that: 28.1 and 27.9 in long",
+					"uncertainty": 0.3
+				},
+				"deep": {
+					"value": 4.7,
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py): the plate's edge in its cut-outs",
+					"uncertainty": 0.1
+				},
+				"plate": {
+					"value": [
+						[
+							-13.9,
+							4.85
+						],
+						[
+							-9.25,
+							4.85
+						],
+						[
+							-9.02,
+							4.95
+						],
+						[
+							-8.9,
+							5.2
+						],
+						[
+							-8.87,
+							6.08
+						],
+						[
+							-8.72,
+							6.27
+						],
+						[
+							-8.5,
+							6.32
+						],
+						[
+							-8.12,
+							6.31
+						],
+						[
+							-7.9,
+							6.18
+						],
+						[
+							-7.62,
+							6.0
+						],
+						[
+							-7.45,
+							5.97
+						],
+						[
+							-5.5,
+							5.98
+						],
+						[
+							-5.3,
+							5.88
+						],
+						[
+							-5.18,
+							5.62
+						],
+						[
+							-4.95,
+							4.92
+						],
+						[
+							-4.85,
+							4.77
+						],
+						[
+							-4.65,
+							4.71
+						],
+						[
+							-3.2,
+							4.71
+						],
+						[
+							-3.0,
+							4.82
+						],
+						[
+							-2.88,
+							5.05
+						],
+						[
+							-2.65,
+							5.82
+						],
+						[
+							-2.52,
+							5.97
+						],
+						[
+							-2.32,
+							6.02
+						],
+						[
+							2.25,
+							6.02
+						],
+						[
+							2.4,
+							5.9
+						],
+						[
+							2.42,
+							4.73
+						],
+						[
+							4.6,
+							4.71
+						],
+						[
+							4.8,
+							4.82
+						],
+						[
+							4.92,
+							5.05
+						],
+						[
+							5.08,
+							5.72
+						],
+						[
+							5.2,
+							5.9
+						],
+						[
+							5.4,
+							5.98
+						],
+						[
+							7.55,
+							5.98
+						],
+						[
+							7.75,
+							6.08
+						],
+						[
+							7.92,
+							6.24
+						],
+						[
+							8.12,
+							6.32
+						],
+						[
+							8.5,
+							6.33
+						],
+						[
+							8.68,
+							6.24
+						],
+						[
+							8.77,
+							6.05
+						],
+						[
+							8.8,
+							5.2
+						],
+						[
+							8.92,
+							4.96
+						],
+						[
+							9.15,
+							4.86
+						],
+						[
+							13.9,
+							4.85
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py): the outer plate's lower edge, left to right as faced",
+					"uncertainty": 0.08
+				},
+				"hook": {
+					"value": 0,
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py): the middle of the hooks on the unit's: the arrows over them -.03, the ejector feet .0",
+					"uncertainty": 0.1
+				},
+				"finger": {
+					"value": 0.62,
+					"unit": "in",
+					"source": "photo match",
+					"where": "how far each hook's nose reaches past the middle of the lug it holds: guessed, no photo seen looks up into the units",
+					"uncertainty": 0.3
+				},
+				"heads": {
+					"value": [
+						[
+							-13.1,
+							-0.75
+						],
+						[
+							-13.1,
+							-1.15
+						],
+						[
+							-13.0,
+							-2.2
+						],
+						[
+							-10.8,
+							-0.45
+						],
+						[
+							-10.8,
+							-1.35
+						],
+						[
+							-10.8,
+							-1.8
+						],
+						[
+							13.5,
+							-0.3
+						],
+						[
+							13.5,
+							-2.1
+						],
+						[
+							11.8,
+							-0.7
+						],
+						[
+							9.6,
+							-1.8
+						],
+						[
+							1.4,
+							-1.6
+						],
+						[
+							2.0,
+							-1.1
+						],
+						[
+							3.5,
+							-1.65
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "dvids392447: the screws in a unit's top",
+					"uncertainty": 0.8
+				},
+				"feet": {
+					"value": 10.05,
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/under.py: dvids6359607 and dvids6359610 resected on the plate's fittings and triangulated with dvids6396380, within .1; its outline drawn over all three (research/cand.py): the ejector feet and brace arms either side of the middle, -10.07 and 10.05, under the plugs",
+					"uncertainty": 0.1
+				},
+				"top": {
+					"value": 6.45,
+					"unit": "in",
+					"source": "photo match",
+					"where": "how far down a hung store's upper surface lies: dvids392442: the two near pads touch a 500 lb bomb's skin 7.22 and 7.32 down, .82 under its top there",
+					"uncertainty": 0.2
+				},
+				"cap": {
+					"value": {
+						"reach": [
+							-17.9,
+							4.85
+						],
+						"corners": [
+							1.45,
+							1.3
+						]
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py): the tail fairing's round end over the unit's: how far aft and down, and its corners' radii, top and foot",
+					"uncertainty": 0.2
+				},
+				"flange": {
+					"value": [
+						[
+							-14.5,
+							0.3
+						],
+						[
+							-13.1,
+							0.34
+						],
+						[
+							-12.87,
+							0.48
+						],
+						[
+							-12.75,
+							0.78
+						],
+						[
+							-12.72,
+							1.2
+						],
+						[
+							-12.78,
+							4.0
+						],
+						[
+							-12.9,
+							4.35
+						],
+						[
+							-13.15,
+							4.56
+						],
+						[
+							-14.5,
+							4.62
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py): the tail fairing's lip over the plate, a screw at its top and foot",
+					"uncertainty": 0.1
+				},
+				"lip": {
+					"value": [
+						[
+							-14.5,
+							-0.02
+						],
+						[
+							-12.78,
+							-0.02
+						],
+						[
+							-12.8,
+							4.35
+						],
+						[
+							-13.05,
+							4.55
+						],
+						[
+							-14.5,
+							4.62
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py) and dvids6359607: the nose fairing's, from the plate's top edge down",
+					"uncertainty": 0.1
+				},
+				"screws": {
+					"value": [
+						[
+							-13.5,
+							0.84
+						],
+						[
+							-13.5,
+							4.09
+						],
+						[
+							13.5,
+							0.84
+						],
+						[
+							13.5,
+							4.09
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py)",
+					"uncertainty": 0.08
+				},
+				"bosses": {
+					"value": {
+						"at": [
+							-10.08,
+							10.08
+						],
+						"d": 1.84,
+						"apart": 1.475,
+						"plate": [
+							2.16,
+							0.725
+						],
+						"thick": 0.35,
+						"collar": 0.585,
+						"knob": 0.48,
+						"teeth": 14,
+						"proud": 0.86,
+						"plug": 0.47,
+						"cap": 0.6
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py): knobs either side of a blank plug, on a raised plate",
+					"uncertainty": 0.08
+				},
+				"splines": {
+					"value": {
+						"at": [
+							[
+								-7.86,
+								4.72
+							],
+							[
+								7.79,
+								4.72
+							]
+						],
+						"collar": 0.54,
+						"radius": 0.45,
+						"teeth": 12,
+						"proud": 0.62
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py)",
+					"uncertainty": 0.08
+				},
+				"cartridges": {
+					"value": {
+						"at": [
+							-1.17,
+							1.08
+						],
+						"d": 1.98,
+						"plate": 0.9,
+						"neck": 0.42,
+						"cap": 0.71,
+						"nut": 0.25,
+						"latch": [
+							-0.1,
+							1.64,
+							0.36
+						],
+						"pins": [
+							-2.56,
+							2.5
+						]
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py): the two cartridge caps in their one surround, level across its top",
+					"uncertainty": 0.1
+				},
+				"tabs": {
+					"value": {
+						"at": [
+							-10.08,
+							10.01
+						],
+						"d": 4.5,
+						"size": [
+							1.88,
+							0.66
+						]
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py)",
+					"uncertainty": 0.08
+				},
+				"clips": {
+					"value": {
+						"at": [
+							-12.1,
+							12.1
+						],
+						"d": 4.38,
+						"size": [
+							1.45,
+							0.62
+						],
+						"roller": [
+							0.21,
+							1.95
+						],
+						"drop": 0.8
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py): the hinged clip over each arming unit",
+					"uncertainty": 0.15
+				},
+				"leaves": {
+					"value": {
+						"at": [
+							[
+								-5.52,
+								5.78
+							],
+							[
+								2.2,
+								5.78
+							]
+						],
+						"size": [
+							0.85,
+							0.32
+						]
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py): the small leaf on a pin beside each cut-out, lying level as in dvids6396380",
+					"uncertainty": 0.15
+				},
+				"bolts": {
+					"value": [
+						[
+							-12.37,
+							1.18
+						],
+						[
+							-5.43,
+							1.12
+						],
+						[
+							7.34,
+							0.51
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py)",
+					"uncertainty": 0.08
+				},
+				"rivets": {
+					"value": [
+						[
+							-4.35,
+							2.72
+						],
+						[
+							-3.34,
+							2.72
+						],
+						[
+							-3.35,
+							4.04
+						],
+						[
+							-4.36,
+							4.05
+						],
+						[
+							2.95,
+							2.74
+						],
+						[
+							3.98,
+							2.72
+						],
+						[
+							2.96,
+							4.06
+						],
+						[
+							3.98,
+							4.05
+						],
+						[
+							0.6,
+							3.68
+						],
+						[
+							-1.17,
+							3.67
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py)",
+					"uncertainty": 0.08
+				},
+				"holes": {
+					"value": [
+						[
+							-6.6,
+							2.03
+						],
+						[
+							6.49,
+							2.02
+						],
+						[
+							-0.34,
+							3.38
+						],
+						[
+							0.03,
+							3.37
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py)",
+					"uncertainty": 0.08
+				},
+				"button": {
+					"value": [
+						1.31,
+						3.63
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py)",
+					"uncertainty": 0.08
+				},
+				"release": {
+					"value": [
+						-0.83,
+						4.7
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py): the manual release's socket",
+					"uncertainty": 0.08
+				},
+				"handle": {
+					"value": {
+						"pivot": [
+							0.6,
+							4.66
+						],
+						"end": [
+							2.3,
+							4.8
+						],
+						"wide": [
+							0.4,
+							0.17
+						],
+						"hub": [
+							0.44,
+							0.72
+						],
+						"nut": 1.06
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py): the safety handle, locked, its nut 1.06 proud",
+					"uncertainty": 0.1
+				},
+				"arm": {
+					"value": {
+						"reach": 2.86,
+						"side": [
+							[
+								-3.5,
+								0.4
+							],
+							[
+								-3.15,
+								0.6
+							],
+							[
+								-1.35,
+								0.9
+							],
+							[
+								-0.65,
+								1.5
+							],
+							[
+								1.05,
+								1.5
+							],
+							[
+								1.62,
+								0.95
+							],
+							[
+								3.15,
+								0.6
+							],
+							[
+								3.5,
+								0.42
+							]
+						],
+						"top": [
+							[
+								0,
+								5.62
+							],
+							[
+								1.4,
+								5.68
+							],
+							[
+								2.4,
+								5.82
+							],
+							[
+								3.5,
+								6.1
+							]
+						],
+						"foot": [
+							[
+								0,
+								6.7
+							],
+							[
+								1.3,
+								6.7
+							],
+							[
+								2.0,
+								6.62
+							],
+							[
+								2.4,
+								6.66
+							],
+							[
+								2.6,
+								6.88
+							],
+							[
+								3.5,
+								6.88
+							]
+						],
+						"ring": [
+							1.22,
+							5.65
+						],
+						"boss": [
+							0.8,
+							6.25,
+							0.33,
+							0.3
+						],
+						"hole": 6.49
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/under.py: dvids6359607 and dvids6359610 resected on the plate's fittings and triangulated with dvids6396380, within .1; its outline drawn over all three (research/cand.py): the arm across the unit, arched over a squared hub, drawn from its middle: how wide each way along it, its top and its foot; the ring it turns in; the bolt in the hub. Its far side taken as its near side turned round",
+					"uncertainty": 0.12
+				},
+				"piston": {
+					"value": {
+						"radius": [
+							0.58,
+							0.5
+						],
+						"step": 7.5,
+						"end": 8.25
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/under.py: dvids6359607 and dvids6359610 resected on the plate's fittings and triangulated with dvids6396380, within .1; its outline drawn over all three (research/cand.py): the ejector foot through each arm's hub, as it stands with no store: 8.15 to 8.33",
+					"uncertainty": 0.12
+				},
+				"pads": {
+					"value": {
+						"screw": 0.28,
+						"head": 5.5,
+						"cup": 0.79,
+						"tall": 0.7,
+						"rest": 7.6,
+						"tilt": 25
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/under.py: dvids6359607 and dvids6359610 resected on the plate's fittings and triangulated with dvids6396380, within .1; its outline drawn over all three (research/cand.py): a screw through each arm's end with a swivelling cup, 7.5 to 7.65 down with no store; the tilt guessed, between a 10 in store's 35 degrees and a 16 in one's 21: the photos show the cups swivelled anyhow",
+					"uncertainty": 0.12
+				},
+				"tubes": {
+					"value": {
+						"at": [
+							-7.8,
+							7.8
+						],
+						"d": 4.8,
+						"outer": 0.82,
+						"inner": 0.69,
+						"lobe": 0.9
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/side.py: dvids6359607's camera (research/solve10.py) and commons20752844's (research/ahead.py), solved on the units' arms: the features level, and one height in both, only where they are put: the cross tubes from the strongback's walls out to the units, 15.3 apart, each on the line of a splined knob in the outer plate; their mouths open 1.4 wide",
+					"uncertainty": 0.15
+				},
+				"arming": {
+					"value": {
+						"at": 12.55,
+						"across": [
+							-2.9,
+							-1.2
+						],
+						"d": [
+							4.4,
+							5.5
+						],
+						"long": 1.9
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "dvids6359607 and dvids6359610: the arming units under each end; read by eye",
+					"uncertainty": 0.4
+				},
+				"inner": {
+					"value": [
+						[
+							-8.75,
+							4.3
+						],
+						[
+							-8.7,
+							5.6
+						],
+						[
+							-8.45,
+							5.85
+						],
+						[
+							-5.6,
+							5.9
+						],
+						[
+							-5.3,
+							5.6
+						],
+						[
+							-5.0,
+							4.85
+						],
+						[
+							-3.15,
+							4.85
+						],
+						[
+							-2.95,
+							5.8
+						],
+						[
+							-2.75,
+							6.02
+						],
+						[
+							2.15,
+							6.02
+						],
+						[
+							2.15,
+							4.76
+						],
+						[
+							3.5,
+							4.76
+						],
+						[
+							3.56,
+							5.8
+						],
+						[
+							4.5,
+							5.9
+						],
+						[
+							8.45,
+							5.85
+						],
+						[
+							8.7,
+							5.6
+						],
+						[
+							8.75,
+							4.3
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "the inner plate's lower edge, as faced from outside: research/side.py: dvids6359607's camera (research/solve10.py) and commons20752844's (research/ahead.py), solved on the units' arms: the features level, and one height in both, only where they are put: from 3.15 before the middle to 8 behind it, its notch 2.15 to 3.5; the rest guessed from the outer plate's",
+					"uncertainty": 0.3
+				},
+				"data": {
+					"value": [
+						[
+							-2.6,
+							1.2,
+							1.5,
+							0.55
+						],
+						[
+							-5.4,
+							1.2,
+							2.2,
+							0.7
+						],
+						[
+							-8.0,
+							1.1,
+							1.5,
+							0.8
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "dvids392447: the data plates on a unit's top; read by eye",
+					"uncertainty": 0.5
+				}
+			},
+			"nose": {
+				"half": {
+					"value": [
+						[
+							12.4,
+							12.36
+						],
+						[
+							15.4,
+							12.36
+						],
+						[
+							16.9,
+							12.32
+						],
+						[
+							18.4,
+							11.95
+						],
+						[
+							19.9,
+							10.93
+						],
+						[
+							21.4,
+							9.5
+						],
+						[
+							22.9,
+							8.12
+						],
+						[
+							24.4,
+							7.24
+						],
+						[
+							26.6,
+							6.4
+						],
+						[
+							28.9,
+							5.36
+						],
+						[
+							31.15,
+							4.03
+						],
+						[
+							32.3,
+							3.25
+						],
+						[
+							33.2,
+							2.45
+						],
+						[
+							33.9,
+							1.75
+						],
+						[
+							34.25,
+							1.25
+						],
+						[
+							34.45,
+							0.8
+						],
+						[
+							34.6,
+							0.35
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "the outline seen from above: research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed, within .2 of its edges in all three",
+					"uncertainty": 0.3
+				},
+				"shoulder": {
+					"value": [
+						17.4,
+						20.8
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "the units' height carried over the fairing from the first station, gone by the second: research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed: 17.4 +-.5 and 20.8 +-.8",
+					"uncertainty": 0.7
+				},
+				"drop": {
+					"value": [
+						[
+							17,
+							0
+						],
+						[
+							28,
+							0
+						],
+						[
+							32.5,
+							0
+						],
+						[
+							34.6,
+							-0.05
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed and dvids6375066: the top line runs level to the tip",
+					"uncertainty": 0.2
+				},
+				"rim": {
+					"value": [
+						[
+							12.4,
+							-0.85
+						],
+						[
+							18,
+							-1.6
+						],
+						[
+							21.5,
+							-1.52
+						],
+						[
+							23,
+							-1.32
+						],
+						[
+							25.5,
+							-0.88
+						],
+						[
+							28.5,
+							-0.45
+						],
+						[
+							31.5,
+							-0.28
+						],
+						[
+							34.6,
+							-0.2
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed and dvids6375066: the top's side edge, lowest at the shoulders' feet",
+					"uncertainty": 0.3
+				},
+				"foot": {
+					"value": [
+						[
+							12.4,
+							-4.9
+						],
+						[
+							15,
+							-4.95
+						],
+						[
+							18,
+							-4.75
+						],
+						[
+							20,
+							-4.2
+						],
+						[
+							22,
+							-3.72
+						],
+						[
+							24,
+							-3.54
+						],
+						[
+							26,
+							-3.36
+						],
+						[
+							28.5,
+							-2.92
+						],
+						[
+							31,
+							-2.3
+						],
+						[
+							33,
+							-1.6
+						],
+						[
+							34.6,
+							-0.98
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed: the underside, rising to the tip",
+					"uncertainty": 0.3
+				},
+				"screws": {
+					"value": [
+						[
+							32.1,
+							0
+						],
+						[
+							27.0,
+							1.9
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "dvids6375066 cast on the underside (research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed): one near the middle line .7 off it near the tip and a pair behind it",
+					"uncertainty": 0.5
+				}
+			},
+			"tail": {
+				"half": {
+					"value": [
+						[
+							-12.4,
+							8.8
+						],
+						[
+							-15,
+							8.7
+						],
+						[
+							-17,
+							8.45
+						],
+						[
+							-18.5,
+							8.15
+						],
+						[
+							-20,
+							7.75
+						],
+						[
+							-23,
+							6.9
+						],
+						[
+							-27,
+							5.75
+						],
+						[
+							-30,
+							4.8
+						],
+						[
+							-32.3,
+							3.85
+						],
+						[
+							-33.9,
+							2.8
+						],
+						[
+							-34.9,
+							1.85
+						],
+						[
+							-35.4,
+							0.95
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "its edge in dvids392447 (research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed), a part of an inch under the crown: 8.3 out at 18.1 behind, 7.2 at 22.1, 5.7 at 28.0; the BRU-55's exploded drawing (usaf-bru55-spec-1998, figure 1), a parallel projection scaled by its two lugs, 30 in apart (research/axes.py), its widths a tenth too great for the four photos and taken down by that: 5.4 at 28; its end blunt as the maker's picture and dvids6396380 show",
+					"uncertainty": 0.7
+				},
+				"drop": {
+					"value": [
+						[
+							-35.4,
+							-0.5
+						],
+						[
+							-30,
+							-0.25
+						],
+						[
+							-22,
+							0
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed: the tail's top .5 down at 32.5 behind",
+					"uncertainty": 0.5
+				},
+				"foot": {
+					"value": [
+						[
+							-35.4,
+							-3.5
+						],
+						[
+							-30,
+							-3.85
+						],
+						[
+							-22,
+							-3.95
+						],
+						[
+							-12.4,
+							-3.65
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "dvids392450 and the maker's picture; where it meets the belly, commons20752844 (research/ahead.py)",
+					"uncertainty": 0.5
+				},
+				"screws": {
+					"value": [
+						[
+							-32.3,
+							0
+						],
+						[
+							-26.9,
+							2.05
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "dvids392450: three under the tail as under the nose, their places guessed from the nose's",
+					"uncertainty": 1.0
+				},
+				"umbilical": {
+					"value": {
+						"at": -26.3,
+						"collar": 0.95,
+						"core": 0.6,
+						"tall": 0.9
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "the BRU-55's exploded drawing (usaf-bru55-spec-1998, figure 1), a parallel projection scaled by its two lugs, 30 in apart (research/axes.py), its widths a tenth too great for the four photos and taken down by that and the maker's picture (research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed: 26.4 behind)",
+					"uncertainty": 0.8
+				},
+				"arm": {
+					"value": {
+						"root": [
+							-22.6,
+							5.3
+						],
+						"end": [
+							-24.3,
+							10.1
+						],
+						"top": 1.45,
+						"tall": [
+							1.8,
+							0.75
+						],
+						"thick": [
+							1.1,
+							0.8
+						],
+						"bracket": [
+							-26.6,
+							3.2,
+							0.65
+						],
+						"pin": [
+							1.15,
+							1.6,
+							0.165
+						],
+						"eye": [
+							0.45,
+							0.7
+						],
+						"clamp": -0.45
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed: the arms' ends 10.3 and 9.9 out, 26.3 and 22.3 behind, level on top at 1.0 to 1.8; the bracket's wall from 23.1 behind and 5.3 out, running in and aft to 25.2 and 3.2; the pin through the harness's link; how thick fore and aft guessed",
+					"uncertainty": 0.8
+				},
+				"bolts": {
+					"value": [
+						[
+							-14.4,
+							6.1
+						],
+						[
+							-18.4,
+							4.95
+						],
+						[
+							-26.0,
+							3.7
+						]
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "dvids392447 and the maker's picture cast on the fairing (research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed): two through its front lip each side, one at the arm's bracket",
+					"uncertainty": 0.8
+				},
+				"harness": {
+					"value": {
+						"hose": 0.32,
+						"plug": 0.72
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "the exploded drawing's rocket harness, which only the Navy's racks carry, and dvids392450: a cable to a plug hung on the arm's end; its run guessed",
+					"uncertainty": 1.0
+				}
+			},
+			"handling": {
+				"value": {
+					"at": [
+						0.3,
+						5.65
+					],
+					"wide": 2.2,
+					"thick": 0.55,
+					"tall": 1.5,
+					"crown": 0.42,
+					"hole": 0.27
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed: .3 +-.2 and 5.65 +-.09; dvids392447: an ear each side across the rack, 2.2 in wide at its foot and a hole near its rounded top; how thick guessed",
+				"uncertainty": 0.3
+			},
+			"joints": {
+				"value": [
+					[
+						[
+							14.0,
+							8.5
+						],
+						[
+							14.0,
+							6.7
+						],
+						[
+							14.6,
+							5.7
+						],
+						[
+							16.0,
+							4.7
+						],
+						[
+							17.8,
+							3.6
+						]
+					],
+					[
+						[
+							-12.4,
+							8.5
+						],
+						[
+							-12.1,
+							6.5
+						],
+						[
+							-13.8,
+							5.4
+						],
+						[
+							-15.4,
+							5.2
+						],
+						[
+							-17.4,
+							4.3
+						],
+						[
+							-19.1,
+							3.35
+						]
+					]
+				],
+				"unit": "in",
+				"source": "photo match",
+				"where": "dvids392447 (research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed): where the nose and tail fairings' lips lie over the strongback, each side alike",
+				"uncertainty": 0.8
+			},
+			"bolts": {
+				"value": [
+					[
+						17.7,
+						5.2
+					],
+					[
+						14.8,
+						6.15
+					]
+				],
+				"unit": "in",
+				"source": "photo match",
+				"where": "research/solve10.py: the maker's picture, dvids6375066, dvids392447 and dvids6359607, which sees both units, solved together with the plates' round discs and the nose's outlines, no width assumed: the four bolts through the nose fairing's rear edge, 17.7 and 14.8 ahead +-.3, 5.2 and 6.15 out +-.1",
+				"uncertainty": 0.4
+			},
+			"conduit": {
+				"value": {
+					"at": 3.4,
+					"wide": 1.2,
+					"tall": 0.5,
+					"run": [
+						13.3,
+						-13.0
+					]
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "commons20752844 (research/ahead.py): the port cable channel, 3.35 out and 1.1 wide, its bolts .95 either side; the BRU-55's exploded drawing (usaf-bru55-spec-1998, figure 1), a parallel projection scaled by its two lugs, 30 in apart (research/axes.py), its widths a tenth too great for the four photos and taken down by that: a port channel; the BRU-55 has a second to starboard (usaf-bru55-spec-1998 3.2.3.4.1)",
+				"uncertainty": 0.4
+			},
+			"seam": {
+				"value": {
+					"across": 1.75,
+					"wide": 0.05,
+					"half": 12.4
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "dvids392447: the joint along each unit's top",
+				"uncertainty": 0.3
+			},
+			"wall": {
+				"value": {
+					"at": 6.75,
+					"thick": 0.2,
+					"run": [
+						13.6,
+						-15.0
+					],
+					"foot": -4.87,
+					"step": -4.5,
+					"screws": [
+						12.8,
+						10.7,
+						8.7,
+						4.5,
+						1.8,
+						-0.9,
+						-3.55,
+						-6.25,
+						-10.4
+					],
+					"height": -3.9
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "research/side.py: dvids6359607's camera (research/solve10.py) and commons20752844's (research/ahead.py), solved on the units' arms: the features level, and one height in both, only where they are put: the strongback's side walls: their faces 6.6 to 6.85 out, a thicker band above the step with a row of slotted screws along it, the foot swelling round each cross tube",
+				"uncertainty": 0.2
+			},
+			"hanger": {
+				"value": {
+					"at": 0.0,
+					"half": 0.62,
+					"foot": -5.6,
+					"hole": [
+						-5.15,
+						0.2
+					],
+					"thick": 0.3
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "research/side.py: dvids6359607's camera (research/solve10.py) and commons20752844's (research/ahead.py), solved on the units' arms: the features level, and one height in both, only where they are put: the holed hook under the rack's middle, astride the beam: its foot 5.5 to 5.9 down",
+				"uncertainty": 0.2
+			},
+			"beam": {
+				"value": {
+					"half": 0.31,
+					"foot": -4.6,
+					"front": [
+						17.9,
+						16.4
+					],
+					"aft": -12.6,
+					"bolts": [
+						-3.7,
+						1.26,
+						0.2
+					],
+					"run": [
+						15.6,
+						-11.0
+					]
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "research/side.py: dvids6359607's camera (research/solve10.py) and commons20752844's (research/ahead.py), solved on the units' arms: the features level, and one height in both, only where they are put: the beam along the belly's middle line, its front end sloped, bolts 1.26 apart close under the belly; how far aft guessed, the nearer unit hiding it past 5 behind",
+				"uncertainty": 0.3
+			},
+			"finishes": {
+				"paint": [
+					160,
+					166,
+					169
+				],
+				"metal": [
+					172,
+					172,
+					170
+				],
+				"steel": [
+					138,
+					131,
+					121
+				],
+				"lug": [
+					150,
+					140,
+					122
+				],
+				"dark": [
+					34,
+					34,
+					35
+				],
+				"black": [
+					24,
+					24,
+					25
+				],
+				"placard": [
+					26,
+					26,
+					27
+				],
+				"data": [
+					188,
+					188,
+					184
+				],
+				"sheen": {
+					"metallic": 0.6,
+					"roughness": 0.45,
+					"of": [
+						"metal",
+						"steel",
+						"lug"
+					]
+				},
+				"floors": {
+					"dark": 0.25
+				},
+				"where": "sRGB. the paint FED-STD-595 36375, which the specification gives the BRU-55 to match the F/A-18; the steels, lugs and blacks sampled by eye in dvids6359607, dvids392442 and the maker's picture"
+			},
+			"placards": {
+				"value": [
+					{
+						"name": "release",
+						"outline": [
+							[
+								-2.98,
+								3.88
+							],
+							[
+								-1.55,
+								3.83
+							],
+							[
+								-1.1,
+								3.95
+							],
+							[
+								-1.1,
+								5.34
+							],
+							[
+								-1.55,
+								5.35
+							],
+							[
+								-1.57,
+								4.78
+							],
+							[
+								-1.75,
+								4.63
+							],
+							[
+								-2.98,
+								4.65
+							]
+						],
+						"marks": [
+							{
+								"text": [
+									"MANUAL",
+									"RELEASE"
+								],
+								"box": [
+									-2.9,
+									3.91,
+									-1.88,
+									4.58
+								]
+							},
+							{
+								"turn": {
+									"centre": [
+										-0.83,
+										4.7
+									],
+									"radius": [
+										0.45,
+										0.52
+									],
+									"from": 135,
+									"to": 222
+								}
+							}
+						]
+					},
+					{
+						"name": "locked",
+						"outline": [
+							[
+								2.42,
+								4.32
+							],
+							[
+								3.6,
+								4.32
+							],
+							[
+								3.6,
+								4.68
+							],
+							[
+								2.42,
+								4.68
+							]
+						],
+						"marks": [
+							{
+								"text": [
+									"LOCKED"
+								],
+								"box": [
+									2.5,
+									4.35,
+									3.52,
+									4.65
+								]
+							}
+						]
+					},
+					{
+						"name": "unlocked",
+						"outline": [
+							[
+								-0.85,
+								5.63
+							],
+							[
+								0.66,
+								5.63
+							],
+							[
+								0.66,
+								5.97
+							],
+							[
+								-0.85,
+								5.97
+							]
+						],
+						"marks": [
+							{
+								"text": [
+									"UNLOCKED"
+								],
+								"box": [
+									-0.77,
+									5.66,
+									0.58,
+									5.94
+								]
+							}
+						]
+					},
+					{
+						"name": "arrow_left",
+						"outline": [
+							[
+								-7.28,
+								4.52
+							],
+							[
+								-6.74,
+								4.52
+							],
+							[
+								-6.74,
+								5.9
+							],
+							[
+								-7.28,
+								5.9
+							]
+						],
+						"marks": [
+							{
+								"arrow": [
+									-7.18,
+									4.6,
+									-6.84,
+									5.84
+								]
+							}
+						]
+					},
+					{
+						"name": "arrow_right",
+						"outline": [
+							[
+								6.74,
+								4.53
+							],
+							[
+								7.28,
+								4.53
+							],
+							[
+								7.28,
+								5.92
+							],
+							[
+								6.74,
+								5.92
+							]
+						],
+						"marks": [
+							{
+								"arrow": [
+									6.84,
+									4.61,
+									7.18,
+									5.86
+								]
+							}
+						]
+					},
+					{
+						"name": "key_left",
+						"centre": [
+							-6.36,
+							4.16
+						],
+						"radius": 0.39,
+						"marks": [
+							{
+								"key": [
+									-6.36,
+									4.16
+								]
+							}
+						]
+					},
+					{
+						"name": "key_right",
+						"centre": [
+							6.18,
+							4.15
+						],
+						"radius": 0.39,
+						"marks": [
+							{
+								"key": [
+									6.18,
+									4.15
+								]
+							}
+						]
+					}
+				],
+				"unit": "in",
+				"source": "photo match",
+				"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py): the plate's placards, white on black, and the handle's fan",
+				"uncertainty": 0.15
+			},
+			"fan": {
+				"value": {
+					"centre": [
+						0.6,
+						4.66
+					],
+					"radius": [
+						0.45,
+						0.97
+					],
+					"from": 107,
+					"to": 196,
+					"dark": [
+						[
+							116,
+							128
+						],
+						[
+							173,
+							187
+						]
+					]
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "research/plate.py: dvids392442 and dvids6396380 solved together, scaled by the hooks' 14 in, each fitting's height with its place, within a pixel; outlines and sizes read off both laid flat on it (research/flat.py): white either side of two black bars, one for each way the safety handle points",
+				"uncertainty": 0.1
+			},
+			"lettering": {
+				"value": {
+					"text": [
+						"NO LIFT",
+						"SURFACE"
+					],
+					"x": [
+						27.2,
+						30.6
+					],
+					"y": [
+						-2.4,
+						2.4
+					],
+					"colour": [
+						52,
+						54,
+						56
+					]
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "dvids392447 and the maker's picture: on the nose, read from ahead; seen on a BRU-55 only, so guessed for this rack",
+				"uncertainty": 1.0
+			},
+			"wear": {
+				"mottle": 0.03,
+				"grain": 0.012,
+				"grime": 0.3,
+				"chips": 0.55,
+				"where": "dvids6359607 and dvids6359610: dirt low on the plates and round the fittings, paint chipped to metal along edges; how much guessed, by eye"
+			}
+		}
+	}
+}

@@ -276,7 +276,7 @@ describe("the engine's loading gate", () => {
         'cockpit',
         `const cfg = { opponent: 'fa18c' }, MULTIPLAYER = false, own_aircraft = () => 'fa18c', jet_kind = (kind) => kind, fleet = {}, fleet_loading = {}, fleet_exterior = {}, renderer = {}, PIT_NEW = true, PIT_NEW_URL = 'fa18c-cockpit.glb';
          const AIRCRAFT_MODELS = { fa18c: { cockpit: true, exterior: { url: 'fa18c.glb' } } }, said = [];
-         let model_active = false, pit_new_stock = null;
+         let model_active = false, pit_new_stock = null, pit_module = null;
          const exterior_load = async () => ({}), exterior_profile = () => ({}), init_far_model = async () => {};
          const model_stock = (url) => url === PIT_NEW_URL ? cockpit() : Promise.resolve({});
          const apply_model_all = () => said.push(['applied', model_active, !!pit_new_stock]);
@@ -287,5 +287,25 @@ describe("the engine's loading gate", () => {
     expect(await load(async () => { throw new Error('503') })).toEqual([
       ['failed', false, 'aircraft model: not loaded fa18c-cockpit.glb (503)'],
     ])
+  })
+
+  // An aircraft with a cockpit of its own (station.ts) names its module, which is
+  // loaded first and gives the model; one whose module has none is flown from its HUD.
+  it("loads the cockpit an aircraft's own module names", async () => {
+    const start = engine.indexOf('async function init_external_model(kind){')
+    const body = engine.slice(start, engine.indexOf('\n}\n', start) + 2)
+    const load = (module: () => Promise<unknown>) =>
+      new Function(
+        'module',
+        `const cfg = { opponent: 'fa18c' }, MULTIPLAYER = false, own_aircraft = () => 'j20', jet_kind = (kind) => kind, fleet = { fa18c: {} }, fleet_loading = {}, fleet_exterior = {}, renderer = {}, PIT_NEW = true, loaded = [];
+         const AIRCRAFT_MODELS = { j20: { cockpit: module, exterior: { url: 'j20.glb' } } };
+         let model_active = false, pit_new_stock = null, pit_module = null, PIT_NEW_URL = 'fa18c-cockpit.glb', PIT_NEW_POINTS = 'fa18c points';
+         const exterior_load = async () => ({}), exterior_profile = () => ({}), init_far_model = async () => {}, apply_model_all = () => {}, sounds = [], audio_sounds = (set) => sounds.push(set);
+         const model_stock = async (url) => { loaded.push(url); return {} };
+         ${body}
+         return init_external_model('j20').then(() => ({ loaded, sounds, points: PIT_NEW_POINTS, fitted: !!AIRCRAFT_MODELS.j20.cockpit, active: model_active }));`
+      )(module) as Promise<unknown>
+    expect(await load(async () => ({ model: 'j20-cockpit.glb', points: 'j20 points', sounds: { chime: 'chime.mp3' } }))).toEqual({ loaded: ['j20-cockpit.glb'], sounds: [{ chime: 'chime.mp3' }], points: 'j20 points', fitted: true, active: true })
+    expect(await load(async () => null)).toEqual({ loaded: [], sounds: [], points: 'fa18c points', fitted: false, active: true })
   })
 })

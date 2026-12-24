@@ -146,3 +146,23 @@ describe('the F-35 as the game draws it', () => {
     })
   })
 })
+
+// A wing torn off in a fight takes with it all that hangs outboard of where it
+// parts (engine.ts shed_panels): its lamps, and its outer pylon.
+describe.each(['f35a', 'f35c', 'f35b'])('%s with a wing torn off', (kind) => {
+  const file = fileURLToPath(new URL(`../assets/${kind}-new`, import.meta.url))
+  it.skipIf(!existsSync(`${file}.glb`))('loses what stands outboard of the tear', async () => {
+    const { points } = JSON.parse(readFileSync(`${file}.json`, 'utf8')) as { points: Places & { sheds: Record<string, string>; lights: Record<string, { node: string }> } }
+    const jet = await load(`${file}.glb`)
+    for (const [side, station] of [['left', '1'], ['right', '11']]) {
+      const torn = jet.getObjectByName(points.sheds[side])
+      expect(torn, `${side} panel`).toBeDefined()
+      const gone = new Set<string>()
+      torn?.traverse((node) => gone.add(node.name))
+      expect(gone).toContain(points.lights[`position_wing_${side}`].node)
+      for (const part of points.hardpoints[station].parts) expect(gone, part).toContain(part)
+      const kept = side === 'left' ? 'right' : 'left'
+      expect([...gone].filter((name) => name.endsWith(kept))).toEqual([])
+    }
+  })
+})

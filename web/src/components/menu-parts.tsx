@@ -3,8 +3,14 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useEffect, useId, useState, type ReactNode } from 'react'
-import { useLingui } from '@lingui/react/macro'
-import { isInShell, useFormat } from '@mochi/web'
+import { Trans, useLingui } from '@lingui/react/macro'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  isInShell,
+  useFormat,
+} from '@mochi/web'
 import { Button } from '@mochi/web/components/ui/button'
 import { Input } from '@mochi/web/components/ui/input'
 import { Label } from '@mochi/web/components/ui/label'
@@ -14,10 +20,19 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from '@mochi/web/components/ui/responsive-dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@mochi/web/components/ui/select'
 import { Slider } from '@mochi/web/components/ui/slider'
 import { Switch } from '@mochi/web/components/ui/switch'
 import { Tabs, TabsList, TabsTrigger } from '@mochi/web/components/ui/tabs'
-import { ArrowLeft, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ChevronRight, type LucideIcon } from 'lucide-react'
+import type { MissionConfig } from '../lib/config'
+import { CLOUD_ICONS, DUEL_ICONS, TOD_ICONS } from './menu-icons'
 
 export function SectionLabel({
   id,
@@ -229,12 +244,14 @@ export function SwitchRow({
   label,
   checked,
   tight,
+  disabled,
   onChange,
 }: {
   id: string
   label: ReactNode
   checked: boolean
   tight?: boolean // trim the vertical padding where the row sits in a dense stack
+  disabled?: boolean
   onChange: (value: boolean) => void
 }) {
   return (
@@ -251,7 +268,12 @@ export function SwitchRow({
       >
         {label}
       </Label>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} />
+      <Switch
+        id={id}
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onChange}
+      />
     </div>
   )
 }
@@ -416,5 +438,233 @@ export function Segmented<T extends string>({
         ))}
       </TabsList>
     </Tabs>
+  )
+}
+
+// Picker is a select over a few options, each with its icon. A name too long for
+// the control wraps rather than being cut off.
+export function Picker<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T
+  onChange: (value: T) => void
+  options: Choice<T>[]
+}) {
+  return (
+    <Select value={value} onValueChange={(v) => onChange(v as T)}>
+      <SelectTrigger className='w-full text-start whitespace-normal data-[size=default]:h-auto data-[size=default]:min-h-[var(--control-height-md)] *:data-[slot=select-value]:line-clamp-none *:data-[slot=select-value]:flex'>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map(({ value: v, label, icon: Icon }) => (
+          <SelectItem key={v} value={v}>
+            {Icon && <Icon />}
+            {label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+// Engagement picks a fight's engagement type (#358): the weapons both sides
+// bring, and in a joust when they are free. An unknown one reads as the missile
+// dogfight, as config.ts start_of reads it.
+export function Engagement({
+  value,
+  onChange,
+  joust,
+}: {
+  value: MissionConfig['duel']
+  onChange: (value: MissionConfig['duel']) => void
+  joust: boolean // an open or a teams match holds no weapons for a merge
+}) {
+  return (
+    <div className='space-y-1'>
+      <Label className='text-muted-foreground text-xs font-medium'>
+        <Trans>Engagement</Trans>
+      </Label>
+      <Picker
+        value={value === 'guns' || value === 'bvr' ? value : 'merge'}
+        onChange={onChange}
+        options={[
+          {
+            value: 'guns',
+            label: joust ? (
+              <Trans>Gun only dogfight, weapons disabled until merge</Trans>
+            ) : (
+              <Trans>Gun only dogfight</Trans>
+            ),
+            icon: DUEL_ICONS.guns,
+          },
+          {
+            value: 'merge',
+            label: joust ? (
+              <Trans>Missile dogfight, weapons disabled until merge</Trans>
+            ) : (
+              <Trans>Missile dogfight</Trans>
+            ),
+            icon: DUEL_ICONS.merge,
+          },
+          {
+            value: 'bvr',
+            label: joust ? (
+              <Trans>
+                Beyond visual range combat, weapons available immediately
+              </Trans>
+            ) : (
+              <Trans>Beyond visual range combat</Trans>
+            ),
+            icon: DUEL_ICONS.bvr,
+          },
+        ]}
+      />
+    </div>
+  )
+}
+
+// Conditions is a flight's time of day and clouds.
+export function Conditions({
+  tod,
+  onTod,
+  clouds,
+  onClouds,
+}: {
+  tod: MissionConfig['tod']
+  onTod: (value: MissionConfig['tod']) => void
+  clouds: MissionConfig['clouds']
+  onClouds: (value: MissionConfig['clouds']) => void
+}) {
+  return (
+    <div className='grid grid-cols-2 gap-2.5'>
+      <div className='space-y-1'>
+        <Label className='text-muted-foreground text-xs font-medium'>
+          <Trans>Time of day</Trans>
+        </Label>
+        <Picker
+          value={tod}
+          onChange={onTod}
+          options={[
+            {
+              value: 'day',
+              label: <Trans context='daytime'>Day</Trans>,
+              icon: TOD_ICONS.day,
+            },
+            {
+              value: 'night',
+              label: <Trans context='daytime'>Night</Trans>,
+              icon: TOD_ICONS.night,
+            },
+          ]}
+        />
+      </div>
+      <div className='space-y-1'>
+        <Label className='text-muted-foreground text-xs font-medium'>
+          <Trans>Clouds</Trans>
+        </Label>
+        <Picker
+          value={clouds}
+          onChange={onClouds}
+          options={[
+            {
+              value: 'none',
+              label: <Trans>None</Trans>,
+              icon: CLOUD_ICONS.none,
+            },
+            {
+              value: 'cumulus',
+              label: <Trans>Cumulus</Trans>,
+              icon: CLOUD_ICONS.cumulus,
+            },
+            {
+              value: 'high_stratus',
+              label: <Trans>High stratus</Trans>,
+              icon: CLOUD_ICONS.high_stratus,
+            },
+            {
+              value: 'mid_stratus',
+              label: <Trans>Mid stratus</Trans>,
+              icon: CLOUD_ICONS.mid_stratus,
+            },
+            {
+              value: 'low_stratus',
+              label: <Trans>Low stratus</Trans>,
+              icon: CLOUD_ICONS.low_stratus,
+            },
+          ]}
+        />
+      </div>
+    </div>
+  )
+}
+
+// Cheats is a flight's cheats, folded away until one is on. A flight alone
+// names them without the players they reach.
+export function Cheats({
+  cheats,
+  onChange,
+  alone,
+}: {
+  cheats: Record<string, boolean>
+  onChange: (name: string, value: boolean) => void
+  alone: boolean
+}) {
+  const any = Object.values(cheats).some(Boolean)
+  const [open, setOpen] = useState(any)
+  useEffect(() => {
+    if (any) setOpen(true)
+  }, [any])
+  return (
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <CollapsibleTrigger className='text-muted-foreground hover:text-foreground mt-4 mb-2 flex w-full items-center gap-1.5 text-xs font-medium'>
+        <ChevronRight
+          className={`size-4 transition-transform ${open ? 'rotate-90' : ''}`}
+        />
+        <Trans>Cheats</Trans>
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <SwitchRow
+          id='cheat-invulnerable'
+          tight
+          label={
+            alone ? (
+              <Trans>Invulnerable</Trans>
+            ) : (
+              <Trans>Invulnerable (human players only)</Trans>
+            )
+          }
+          checked={!!cheats.invulnerable}
+          onChange={(v) => onChange('invulnerable', v)}
+        />
+        <SwitchRow
+          id='cheat-ammunition'
+          tight
+          label={
+            alone ? (
+              <Trans>Unlimited ammunition</Trans>
+            ) : (
+              <Trans>Unlimited ammunition (all players)</Trans>
+            )
+          }
+          checked={!!cheats.ammunition}
+          onChange={(v) => onChange('ammunition', v)}
+        />
+        <SwitchRow
+          id='cheat-fuel'
+          tight
+          label={
+            alone ? (
+              <Trans>Unlimited fuel</Trans>
+            ) : (
+              <Trans>Unlimited fuel (all players)</Trans>
+            )
+          }
+          checked={!!cheats.fuel}
+          onChange={(v) => onChange('fuel', v)}
+        />
+      </CollapsibleContent>
+    </Collapsible>
   )
 }

@@ -58,7 +58,7 @@ const cautionCode = /\n\tif\(fold_handle!=="lock"\) push\("WING UNLK"\);[\s\S]*?
 
 const statusCode = /\nfunction radar_status\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''
 
-interface Jet { hook?: number; gear?: number; speedbrake?: number; fold?: number; foldTarget?: number; canopy?: number; canopyTarget?: number; probe?: number; probeTarget?: number; gauges?: { rpmL: number; rpmR: number } }
+interface Jet { hook?: number; lifted?: { converted: number }; gear?: number; speedbrake?: number; fold?: number; foldTarget?: number; canopy?: number; canopyTarget?: number; probe?: number; probeTarget?: number; gauges?: { rpmL: number; rpmR: number } }
 interface World { jet?: Jet; handle?: string; parking?: boolean; gone?: boolean; dump?: boolean; secured?: [boolean, boolean]; sil?: boolean; acm?: string | null; jammer?: 'off' | 'armed' | 'loud'; declutter?: number; authentic?: boolean; ai?: 0 | 1 | 2; lit?: boolean; overlay?: 'full' | 'edge' | 'clean' | 'bare'; master?: string; radar?: (radar: Radar) => void }
 
 // The rows the stack draws for a world, as [colour, text] with GR/AM as names.
@@ -226,6 +226,11 @@ describe('the gear and hook legends', () => {
   const jet = { gear: 0.5, hook: 1 }
   it('show in the HUD view', () => {
     expect(stack({ jet })).toEqual(expect.arrayContaining(['AM:GEAR', 'GR:HOOK']))
+  })
+  // the F-35B has no hook: that lever converts it (lift.ts)
+  it('name the lift fan on a jet that has one, amber until it is converted', () => {
+    const at = (converted: number) => stack({ jet: { gear: 1, hook: 1, lifted: { converted } } })
+    expect([at(0), at(0.5), at(1)]).toEqual([[], ['AM:LIFT FAN'], ['GR:LIFT FAN']])
   })
   it('leave the cockpit view, where the panel lights show the gear and hook', () => {
     const rows = stack({ jet, authentic: true })

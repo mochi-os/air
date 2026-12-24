@@ -201,6 +201,11 @@ msgstr "Nag-alok ng draw si {opponentName}"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {# sa {limit} bot} other {# sa {limit} bot}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# rocket} other {# rocket}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Afterburner"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Pampainit ng mga probe ng hangin"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Himpapawid-sa-lupa"
 msgid "Aircraft"
 msgstr "Eroplano"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Modelo ng eroplano <0>“F/A-18C Hornet”</0> ni <1>CreadorDeMu</1> (Sketchfab), nilisensyahan sa ilalim ng <2>CC BY 4.0</2>. Binago: binago ang oryentasyon at sukat, inalis ang hindi ginagamit na datos ng texture, inihiwalay ang mga panlabas na kargamento sa hiwalay na file, at isinalamin ang isang shroud mesh."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Mga pinapayagang eroplano"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Lahat ng komento"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Buong araw"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Liwanag ng lahat ng display"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "May naganap na error"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "May naganap na hindi inaasahang error"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Nakaangklang panig"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Mga naka-authenticate na user"
 msgid "Authenticator code"
 msgstr "Code ng authenticator"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Bitawan ang autopilot at manibela ng gulong sa unahan"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Patayin ang autopilot"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Autopilot: panatilihin ang taas"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Autopilot: panatilihin ang hilig ng eroplano"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Autopilot: panatilihin ang mababang taas"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Pantulong na yunit ng kuryente"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Mga available na keyboard shortcut"
@@ -628,6 +662,10 @@ msgstr "Bumalik nang 5 segundo"
 msgid "Back to home"
 msgstr "Bumalik sa home"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Reserbang kontrol sa paglipad"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Kaaway"
@@ -648,6 +686,10 @@ msgstr "Tinanggal ang banner"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Na-update ang banner"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Baterya"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Pinakamahusay na pag-glide (patay ang makina)"
 msgid "Best sustained turn speed"
 msgstr "Bilis ng pinakamahusay na tuloy-tuloy na pagliko"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Lampas sa abot ng paningin"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Labanang lampas sa abot ng paningin"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Labanang lampas sa abot ng paningin, magagamit agad ang sandata"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Button {i} (pindutin nang matagal)"
 msgid "Button mappings"
 msgstr "Mga button mapping"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — malayang sandata mula umpisa"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Presyon ng kabina"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Temperatura ng kabina"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Hindi available ang camera"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Kanselahin"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Kanselahin ang komento"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Kanselahin ang numero o i-reset ang pangunahing babala"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Kinansela"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Kanopi"
 
@@ -964,8 +1019,7 @@ msgstr "Chat sa lahat"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Cheats"
 
@@ -998,6 +1052,15 @@ msgstr "Pumili ng oras"
 msgid "Choose language"
 msgstr "Pumili ng wika"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Pumili ng pahina"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Pumili ng punto ng ruta ayon sa numero"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Klase"
 msgid "Clear"
 msgstr "Burahin"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Maaliwalas"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Burahin ang paghahanap"
@@ -1038,6 +1096,10 @@ msgstr "Burahin ang paghahanap"
 msgid "Close"
 msgstr "Isara"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Malapitang labanan sa himpapawid"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Isara ang panel / kanselahin"
 msgid "Close search"
 msgstr "Isara ang paghahanap"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Mga ulap"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Font ng mga display sa cockpit <0>“Hornet Display”</0> ni <1>Mørkvitnir</1>, © 2022, lisensyado sa ilalim ng <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Font ng mga display sa cockpit <0>“Noto Sans CJK SC”</0> ni <1>Adobe</1>, © 2014-2021, lisensyado sa ilalim ng <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Cockpit sa Ingles"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Kumokonekta…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Nabigo ang koneksyon"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Ilaw ng mga panel sa gilid"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Gumawa"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Gumawa at lumipad"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Gumawa ng match"
@@ -1349,8 +1423,7 @@ msgstr "Ginawa ang {field}"
 msgid "Credits"
 msgstr "Mga kredito"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Cumulus"
@@ -1387,11 +1460,14 @@ msgstr "Salungatan sa data"
 msgid "Date"
 msgstr "Petsa"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Araw"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Ilaw sa araw o gabi"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "I-delete ang laro?"
 msgid "Delete item"
 msgstr "I-delete ang item"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Burahin ang huling digit"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Burahin ang numero"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "I-delete ang option"
@@ -1488,6 +1572,10 @@ msgstr "Tinanggal"
 msgid "Deleted {field}"
 msgstr "Tinanggal ang {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Ibuka ang parasyut na pampreno"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Pababa"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Paglalarawan"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Italaga"
 
@@ -1613,6 +1702,12 @@ msgstr "Dispenser"
 msgid "Dispenser off"
 msgstr "Nakapatay ang dispenser"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Liwanag ng display"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Tanaw ng display"
@@ -1628,10 +1723,6 @@ msgstr "Ipinapakita ang mobile sidebar."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Hindi tumutugma sa kinakailangang pattern"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Dogfight, naka-disable ang sandata hanggang sa merge"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Detalye ng mga epekto"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Eject"
 
@@ -1750,6 +1842,10 @@ msgstr "Email"
 msgid "Email code"
 msgstr "Code ng email"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Pang-emergency na paglabas ng probe ng gatong"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Emergency na pagbaba ng gulong sa paglapag"
@@ -1761,6 +1857,10 @@ msgstr "Emergency na pagtatapon"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Emergency na pagtatapon (pindutin nang matagal)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Pang-emergency na oksiheno"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Nagtatapos bago magsimula"
 msgid "Engaged"
 msgstr "Umaatake ako"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Sagupaan"
 
@@ -1803,6 +1903,10 @@ msgstr "Makina"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Maglagay ng banner text (suportado ang markdown)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Ipasok ang numero"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Tapusin ang paglipat ng iyong account"
 msgid "Finished"
 msgstr "Natapos"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Ilaw ng babala sa sunog"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Iputok ang sandata"
 
@@ -2102,6 +2211,10 @@ msgstr "Talaan ng paglipad"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Mga paglipad"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Ilaw sa buong kabina"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Mula sa"
 msgid "From theme"
 msgstr "Mula sa tema"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Liwanag ng panel sa harap"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "GASOLINA"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Pagbuhos ng gasolina"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "MABABA ANG GASOLINA"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Probe ng gatong"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Ilaw ng probe ng gatong"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Pambomba ng gatong"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Tangke ng gasolina"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Mga balbula sa paglipat ng gatong"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Ilaw ng babala sa gatong"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Gamit"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Katawan ng eroplano"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Kasuotang kontra-G"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "GEAR"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Pangkalahatan"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Ilaw ng babala sa generator"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Pampainit ng salamin"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "BARIL"
 msgid "Gun only"
 msgstr "Mga kanyon lamang"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Mga kanyon lamang"
+msgid "Gun only dogfight"
+msgstr "Dogfight na kanyon lamang"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Dogfight na kanyon lamang, naka-disable ang sandata hanggang sa merge"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Naka-off ang hardware graphics acceleration — tingnan ang mga setting ng browser o mga graphics driver."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Kandado ng sinturon sa upuan"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Nabigo ang pagsubaybay sa ulo"
 msgid "Head tracking failed: {error}"
 msgstr "Nabigo ang pagsubaybay sa ulo: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Liwanag ng head-up display"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Itakda ang heading pakaliwa"
@@ -2336,6 +2498,12 @@ msgstr "Itakda ang heading pakaliwa"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Itakda ang heading pakanan"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Pampainit"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Mataas"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Mataas na liksi"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "mataas na resistensiya"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Malayo o malapit na sinag ng ilaw"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Mataas na stratus"
@@ -2410,6 +2586,14 @@ msgstr "Tanaw ng HUD"
 msgid "HUD view options"
 msgstr "Mga opsyon ng tanaw ng HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Sistemang haydroliko"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Ilaw ng babala sa haydroliko"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Kasama ang mga anonymous na user"
 msgid "Increase radar range"
 msgstr "Dagdagan ang abot ng radar"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Sensor na infrared"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Avatar na inisyal"
@@ -2472,9 +2660,18 @@ msgstr "Initials avatar para kay {name}"
 msgid "Input hardware"
 msgstr "Hardware ng input"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Ilaw ng panel ng mga instrumento"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Mga instrumento"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Pagharang"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Panloob na gasolina"
 msgid "Invalid date"
 msgstr "Invalid na petsa"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Hindi nasasaktan"
@@ -2506,8 +2703,7 @@ msgstr "Hindi nasasaktan"
 msgid "INVULNERABLE"
 msgstr "HINDI TINATABLAN"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Hindi tinatablan (mga taong manlalaro lamang)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Detalye ng item"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Pang-abala ng signal"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Itapon ang kanopi"
 
@@ -2621,9 +2819,18 @@ msgstr "KALIWANG MAKINA NAKAPATAY"
 msgid "L GEAR"
 msgstr "KALIWANG GEAR"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Mga ilaw sa paglapag at pagtakbo sa lupa"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Gulong sa paglapag"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Lampasan ang kandado ng gulong sa paglapag"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "umalis"
 msgid "Left"
 msgstr "Umalis"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Kaliwang generator"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Kaliwang silid ng armas"
@@ -2689,6 +2900,10 @@ msgstr "Mga titik, numero, gitling, at underscore lamang"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Mga titik, numero, espasyo, gitling, at slash lamang"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "BENTILADOR NA PANG-ANGAT"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Nilo-load..."
 msgid "Loadout"
 msgstr "Armamento"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "I-lock ang kakampi o kaaway"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Talaan"
@@ -2813,9 +3032,22 @@ msgstr "Matagumpay na nag-log out"
 msgid "Logging out…"
 msgstr "Nagla-log out…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Malayuang labanan sa himpapawid"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Malayuang pag-atake sa lupa"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Tingin"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Tumingin sa paligid"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Mababa"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Mababang stratus"
@@ -2880,6 +3111,10 @@ msgstr "I-manage ang mga category"
 msgid "Manual"
 msgstr "Manwal"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Mano-manong paggabay"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Mapa"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, radial {radial} sa layong {range} milya, {angels} libo, gasolina {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Pangunahing switch ng armas"
 
@@ -2949,10 +3185,6 @@ msgstr "Mga Miyembro"
 msgid "Menu"
 msgstr "Menu"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Merge — magsisimula ang laban sa pagdaan"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Metriko"
 msgid "Microphone permission denied"
 msgstr "Tinanggihan ang pahintulot sa mikropono"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Katamtamang stratus"
@@ -3004,9 +3235,14 @@ msgstr "Pinakamababang haba"
 msgid "Missile"
 msgstr "Misil"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Modelo ng missile <0>“AIM-120C AMRAAM”</0> ni <1>Pippa</1> (Sketchfab), lisensyado sa ilalim ng <2>CC BY 4.0</2>. Binago: muling sinukat, muling inayos ang direksyon, at isinentro para sa paglalagay."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Dogfight na may misil"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Dogfight na may misil, naka-disable ang sandata hanggang sa merge"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Higit pang aksyon"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Iba pang opsyon"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Igalaw ang cursor ng radar"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Kailangan ang pangalan"
 msgid "Name must be 1000 characters or less"
 msgstr "Ang pangalan ay dapat 1000 karakter o mas mababa"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Nabigasyon"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "BABA"
@@ -3133,16 +3377,23 @@ msgstr "Bagong laro"
 msgid "Next image"
 msgstr "Susunod na imahe"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Susunod na mode"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Susunod na buwan"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Susunod na target"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Susunod na taon"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Walang world server."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Numero"
 msgctxt "item number"
 msgid "Number"
 msgstr "Numero"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Pindutan ng numero"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Kusang hindi itinuloy ang paglapag"
 msgid "Owner"
 msgstr "May-ari"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Halo ng oksiheno"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Suplay ng oksiheno"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Gamit ng pahina"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "I-pause ang replay"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Naka-pause"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Posisyon ng pedal"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Mangyaring maghintay sandali at subukang muli."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Posisyon"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Mga ilaw ng posisyon"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Mode ng radar (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Tahimik na radar"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Transmiter ng radar"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Radyo"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Lakas ng tunog ng radyo 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Lakas ng tunog ng radyo 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Sanggunian"
 msgid "Refresh"
 msgstr "I-refresh"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Numero ng rehistro"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Bumabalik sa pormasyon"
@@ -3831,7 +4124,16 @@ msgstr "Relatibo (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Relatibo sa loob ng 24 na oras, kung hindi ay absolute"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Pakawalan ang parasyut na pampreno"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Pakawalan ang kontramedida"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Ibagsak ang sandata"
 
@@ -4008,6 +4310,10 @@ msgstr "Bawiin ang access"
 msgid "Revoke RSS access?"
 msgstr "Bawiin ang access sa RSS?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Kanang generator"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Kanang silid ng armas"
@@ -4063,6 +4369,10 @@ msgstr "Runway {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "KANAN"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Takip na pangkaligtasan"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Piliin ang nakaraang card"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Pumili ng sandata"
 
@@ -4213,6 +4525,10 @@ msgstr "Magpadala ng email"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Ipadala ang mensahe"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Kontrol ng sensor"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Nag-expire na ang session. Mag-log in muli."
 msgid "Set"
 msgstr "I-set"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Itakda ang taas ng autopilot"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Itakda ang origin at destination"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Itakda ang frequency ng radyo"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Mga anino"
 msgid "Share"
 msgstr "Ibahagi"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Malapitang pag-atake sa lupa"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Pinabagsak"
@@ -4333,6 +4663,14 @@ msgstr "Ipakita ang tulong na ito"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Ipinapakita ang {totalShown} sa {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Patayin ang kaliwang makina at ang sunog"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Patayin ang kanang makina at ang sunog"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "PR HGN"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Preno ng hangin"
 
@@ -4445,9 +4784,13 @@ msgstr "Stall, malinis (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Stall, ayos sa pag-landing (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Simulan"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Paandarin ang kaliwang makina"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Paandarin ang kanang makina"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Pinakamatarik na pag-akyat (Vx, 100% lakas)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Pinakamatarik na pag-akyat (Vx, afterburner)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Itigil ang pag-abala ng signal"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Sistema"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Pagsubok ng sistema"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Mga sistema"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Taktikal na pagtapon ng armas"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Pansamantala"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Mga tuntunin at kundisyon"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Subukan ang mga ilaw"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Bilis ng pinakamasikip na tuloy-tuloy na pagliko"
 msgid "Time"
 msgstr "Oras"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Oras ng araw"
 
@@ -4755,6 +5114,25 @@ msgstr "Pinakamataas na antas"
 msgid "Tracers"
 msgstr "Mga tracer"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Code ng transponder"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Tugon ng code ng transponder"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Pagkakakilanlan ng transponder"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Mode ng transponder"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Naglalakbay"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Sombrero ng trim"
 
@@ -4863,27 +5242,21 @@ msgstr "Estados Unidos"
 msgid "Unknown"
 msgstr "Hindi alam"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Walang limitasyon"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Walang limitasyong bala"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Walang limitasyong bala (lahat ng manlalaro)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Walang limitasyong gasolina"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Walang limitasyong gasolina (lahat ng manlalaro)"
 
@@ -4974,6 +5347,10 @@ msgstr "Napakabagal"
 msgid "Victory"
 msgstr "Tagumpay"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Liwanag ng video"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Thumbnail ng video"
@@ -5017,6 +5394,10 @@ msgstr "Mga volume"
 msgid "Waiting for opponent"
 msgstr "Naghihintay ng kalaban"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Liwanag ng mga ilaw ng babala"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Pinatigil ang paglapag: may harang sa kubyerta"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Nagpadala kami ng verification code sa <0>{0}</0>. Ilagay ang code sa ibaba upang i-verify ang iyong email address."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Mitsa ng sandata"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Sombrero ng pagpili ng armas"
@@ -5053,15 +5438,10 @@ msgstr "Sombrero ng pagpili ng armas"
 msgid "Weapon view"
 msgstr "Tanaw ng sandata"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Mga armas"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Panahon"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

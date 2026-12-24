@@ -1,0 +1,329 @@
+// Copyright © 2026 Mochisoft OÜ
+// SPDX-License-Identifier: AGPL-3.0-only
+// This file is part of Mochi, licensed under the GNU AGPL v3 with the
+// Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+
+import type { Points } from './cockpit'
+import { strokes } from './legends'
+import * as hud from './raptor-hud'
+import * as screens from './raptor-screens'
+import * as station from './raptor-station'
+import { blank } from './seat'
+import { CAUTIONS, type Canvas, type Flight, type Game, type Pen, type Wire } from './station'
+
+const D = Math.PI / 180, KNOT = 0.514444, FOOT = 0.3048, MILE = 1852, POUND = 0.45359237
+const file = fileURLToPath(new URL('../assets/f22-cockpit-new.json', import.meta.url))
+const there = existsSync(file)
+interface Built { screens: Record<string, number[][]>; lamps: Record<string, unknown> }
+// PLAIN stands for the points file in a clone without the model: the switches the tests below work, where each rests.
+const PLAIN: Record<string, [number, number]> = { master_arm: [3, 1], light_landing: [3, 1], auxiliary: [3, 1], bleed_air: [3, 2], lighting_night: [3, 1], stores_jettison_guard: [2, 0], pedal_release: [2, 0], engine_left: [2, 0], engine_right: [2, 0] }
+const points = (there ? JSON.parse(readFileSync(file, 'utf8')) : { joints: Object.fromEntries(Object.entries(PLAIN).map(([name, [positions, rest]]) => [name, { positions, rest }])), cockpit: { lamps: {} } }) as Points & { cockpit: Built; joints: Record<string, { at?: number[] }> }
+
+// flying is the jet at 300 knots and 25,000 feet, heading 240 by the compass, with a
+// target 11 miles ahead, its missiles aboard and nothing wrong.
+function flying(more: Partial<Flight> = {}): Flight {
+  const level = { forward: { x: 1, y: 0, z: 0 }, right: { x: 0, y: 0, z: 1 }, up: { x: 0, y: 1, z: 0 } }
+  const target = { name: 'one', type: 'su57', toward: { x: 0.995, y: 0, z: 0.1 }, north: 20000, east: 2000, altitude: 6000, heading: Math.PI, speed: 250, range: 20100, closure: 480, kind: 'hostile', source: 'radar', chosen: true } as const
+  return {
+    ...blank(), time: 100, clock: 43200, power: { battery: true, main: true }, body: level, head: level, path: { x: 1, y: -0.05, z: 0 }, variation: 120 * D, pitch: 3 * D, alpha: 5.2 * D, grounded: false, gear: 0,
+    airspeed: 300 * KNOT, true: 440 * KNOT, groundspeed: 450 * KNOT, mach: 0.74, load: 1.2, most: 7.2, altitude: 25000 * FOOT, radar: 7000, floor: 200, weight: 27000, wind: { from: 1, speed: 5 },
+    engines: [0, 1].map(() => ({ speed: 0.85, fan: 0.8, heat: 600, nozzle: 0.2, oil: 300, flow: 0.3, thrust: 0.6, reheat: false })), throttles: [0.6, 0.6],
+    fuel: { inside: 6000, capacity: 8165, outside: 0, flow: 0.6, joker: 2000, bingo: 1500, dump: false }, hydraulics: [1, 1],
+    mode: 'missile', armed: true, weapon: { name: '120c', station: 2, count: 6, ready: true, toward: { x: 0.995, y: 0, z: 0.1 }, time: 20 }, zone: { least: 2000, sure: 21000, most: 45000 },
+    loads: [1, 2, 3, 4, 5, 6, 7, 8].map((number) => ({ station: number, fixture: '', name: number === 1 || number === 8 ? '9m' : '120c', count: 1 })),
+    rounds: [{ name: '120c', time: 12, own: false }], gun: 480, contacts: [target, { ...target, name: 'two', range: 40000, north: 40000, kind: 'unknown', type: '', chosen: false }, { ...target, name: 'wing', type: 'f22', kind: 'friend', range: 9000, north: -9000, east: 0, chosen: false }], target,
+    scan: { on: true, mode: 'track', half: 60 * D, middle: 0, elevation: 0, bars: 4, sweep: 5 * D, tilt: 1 * D, range: 40 * MILE }, cursor: { bearing: 0.2, range: 30000 },
+    threats: [{ name: 'x', letters: '57', bearing: 0.3, level: 'lock', airborne: true, place: null }, { name: 'y', letters: '6', bearing: -0.3, level: 'search', airborne: false, place: { north: 30000, east: -9000 } }],
+    countermeasures: { chaff: 60, flares: 30, jamming: false }, route: [1, 2, 3].map((number) => ({ number, name: `point ${number}`, north: 30000 * number, east: 0, altitude: null })),
+    steer: { number: 2, name: 'wake', bearing: 0, range: 31 * MILE, time: 326, off: 0, altitude: 5000 }, selected: { heading: 0.5, course: 1 }, beacon: { bearing: 1, range: 60000 }, radios: ['124.000', '243.000'], code: '7077',
+    ...more,
+  }
+}
+const STATES: Record<string, Flight> = {
+  flying: flying(), cold: blank(),
+  parked: flying({ path: null, airspeed: 0, groundspeed: 0, mach: 0, altitude: 0, radar: 0, grounded: true, gear: 1, loads: [], weapon: null, zone: null, contacts: [], target: null, scan: null, cursor: null, threats: [], route: [], steer: null, beacon: null, mode: 'navigation' }),
+  wild: flying({ pitch: Math.PI / 2, roll: Math.PI, alpha: 3, load: 14, altitude: 24000, heading: -7, body: { forward: { x: 0, y: 1, z: 0 }, right: { x: 0, y: 0, z: 1 }, up: { x: -1, y: 0, z: 0 } }, path: { x: 0, y: 1, z: 0 }, zone: { least: 0, sure: 0, most: 0 }, mode: 'gun', shots: [{ toward: { x: 0, y: 1, z: 0 }, range: 0 }, { toward: { x: 0.1, y: 1, z: 0 }, range: 900 }], landing: { across: 1, up: -1 }, director: { pitch: 1, roll: 2 }, gear: 1, alarm: 'terrain', cautions: CAUTIONS.map((name) => ({ name, level: 'warning' })) }),
+}
+const ALL = Object.keys(screens.SIZE) as screens.Screen[], SIDES = ['left', 'right', 'lower'] as const
+
+interface Said { words: string; x: number; y: number; size: number; colour: unknown }
+// sketch is a canvas that keeps what is written on it, after checking that every number
+// handed to it is one and that it is left as it was found.
+function sketch(draw: (on: Canvas) => void): Said[] {
+  const said: Said[] = [], kept: Record<string, unknown> = {}
+  let depth = 0
+  const canvas = new Proxy(kept, {
+    get: (target, name: string) => name in target ? target[name] : (...list: unknown[]) => {
+      if (list.some((v) => typeof v === 'number' && !Number.isFinite(v))) throw new Error(`${name}(${list})`)
+      if (name === 'fillText') said.push({ words: String(list[0]), x: Number(list[1]), y: Number(list[2]), size: parseFloat(String(target.font)), colour: target.fillStyle })
+      depth += name === 'save' ? 1 : name === 'restore' ? -1 : 0
+    },
+    set: (target, name: string, value) => ((target[name] = value), true),
+  })
+  draw(canvas as unknown as Canvas)
+  expect(depth).toBe(0)
+  return said
+}
+const drawn = (own: screens.Own, f: Flight, screen: screens.Screen) => sketch((on) => screens.draw(on, own, f, screen))
+const words = (own: screens.Own, f: Flight, screen: screens.Screen) => drawn(own, f, screen).map((one) => one.words)
+const paging = (page: screens.Page): screens.Own => ({ ...screens.fresh(), page: { left: page, right: page, lower: page } })
+
+describe('the displays', () => {
+  it('draw every page in any state, in letters the display face has', () => {
+    for (const [state, f] of Object.entries(STATES))
+      for (const screen of ALL)
+        for (const page of screens.PAGES)
+          for (const menu of [null, 'left'] as const)
+            for (const one of words({ ...paging(page), menu }, f, screen)) {
+              expect(one, `${state} ${screen} ${page}`).not.toMatch(/NaN|undefined|Infinity|null/)
+              expect(one, `${state} ${screen} ${page}`).toMatch(/^[A-Z0-9 .:,+*/-]*$/)
+            }
+    for (const f of Object.values(STATES)) for (const group of screens.GROUPS) for (const number of [0, 1, 2, 3, 4, null]) for (const one of sketch((on) => screens.line(on, { ...screens.fresh(), group }, f, number))) expect(one.words).toMatch(/^[A-Z0-9 .:,+*/-]*$/)
+  })
+  it('say how the jet stands in the pilot units', () => {
+    expect(words(screens.fresh(), flying(), 'front_right')).toEqual(expect.arrayContaining(['300', '25000', 'M 0.74', '29.92', 'HDG 240', 'G 1.2', `FUEL ${Math.round(6000 / POUND / 100) * 100}`]))
+    expect(words(screens.fresh(), flying(), 'centre')).toEqual(expect.arrayContaining(['240', 'STP 2', '240 31 NM', '5:26', 'GS 450']))
+    expect(words(paging('ENG'), flying(), 'left').filter((one) => one === '85')).toHaveLength(2)
+    expect(words(paging('SMS'), flying(), 'left')).toEqual(expect.arrayContaining(['AIM-120C--READY', 'GUN-480', 'COOL', 'CHAFF', 'FLARE']))
+    expect(words(screens.fresh(), flying(), 'front_left')).toEqual(expect.arrayContaining(['NO CAUTIONS', 'COM1 124.000', 'IFF 7077']))
+  })
+  it('box a legend in white where it is on, and leave it green where it is not', () => {
+    const said = drawn(paging('FCS'), flying(), 'left'), colour = (one: string) => said.find((each) => each.words === one)?.colour
+    expect([colour('ALRN'), colour('NOZL'), colour('FLPN')]).toEqual(['#ffffff', '#ffffff', '#3fe070'])
+  })
+  it('hang a missile in each bay that holds one, and leave the others empty', () => {
+    const bays = (loads: Flight['loads']) => drawn(paging('SMS'), flying({ loads }), 'left').filter((one) => ['C', 'M'].includes(one.words)).map((one) => one.words)
+    expect(bays(flying().loads)).toEqual(['M', 'C', 'C', 'C', 'C', 'C', 'C', 'M'])
+    expect(bays(flying().loads.filter((one) => one.station !== 3 && one.station !== 8))).toEqual(['M', 'C', 'C', 'C', 'C', 'C'])
+  })
+  it('give each surface its own way and angle, and hide one whose key is off', () => {
+    const turns: Record<string, number> = { 'rudder.left': 17, 'rudder.right': -17, 'aileron.left': 12, 'aileron.right': -7, 'trailing.left': 21, 'stabilator.left': 15, 'stabilator.right': 9 }
+    const f = flying({ drive: (name) => (turns[name] ?? 0) * D }), shown = (own: screens.Own) => words(own, f, 'left')
+    expect(shown(paging('FCS'))).toEqual(expect.arrayContaining(['17R', '17L', '12', '7', '15', '9']))
+    expect(shown(paging('FCS'))).not.toContain('21')
+    expect(shown({ ...paging('FCS'), surfaces: { aileron: false, flaperon: true, tailplane: true, nozzle: true, leading: true } })).toContain('21')
+    expect(shown({ ...paging('FCS'), surfaces: { aileron: false, flaperon: true, tailplane: true, nozzle: true, leading: true } })).not.toContain('12')
+  })
+  it('number the wingmen from two', () => {
+    const mate = (name: string) => ({ ...flying().contacts[0], name, type: 'f22', kind: 'friend' as const, chosen: false }), said = drawn(screens.fresh(), flying({ contacts: [mate('b'), mate('a')], target: null, scan: null, cursor: null, route: [], threats: [] }), 'centre')
+    expect(said.filter((one) => one.colour === '#050506').map((one) => one.words).sort()).toEqual(['2', '3'])
+  })
+  it('list twelve cautions at a time, the warnings first, and turn the page to the one picked', () => {
+    const cautions = CAUTIONS.map((name, k) => ({ name, level: k === 20 ? ('warning' as const) : ('caution' as const) })), f = flying({ cautions }), told = new Set(Object.values(screens.CAUTIONS))
+    const seen = (pick: number) => drawn({ ...screens.fresh(), pick }, f, 'front_left').filter((one) => told.has(one.words))
+    expect(seen(0)).toHaveLength(12)
+    expect(seen(0)[0]).toMatchObject({ words: screens.CAUTIONS[CAUTIONS[20]], colour: '#ff3a40' })
+    expect(seen(12)).toHaveLength(12)
+    expect(seen(12).map((one) => one.words)).not.toContain(screens.CAUTIONS[CAUTIONS[20]])
+  })
+  it('has a checklist for every caution, each step short enough for the display', () => {
+    for (const name of CAUTIONS) {
+      expect(screens.STEPS[name].length, name).toBeGreaterThan(0)
+      for (const one of drawn(paging('CHKL'), flying({ cautions: [{ name, level: 'caution' }] }), 'left')) if (/^\d /.test(one.words)) expect(100 + one.words.length * one.size * 0.62, one.words).toBeLessThan(740)
+    }
+  })
+  it('keep the words beside the keys inside the glass and off each other', () => {
+    for (const f of Object.values(STATES))
+      for (const screen of ALL)
+        for (const page of screens.PAGES)
+          for (const menu of [null, ...SIDES]) {
+            const at = Object.keys(screens.legends({ ...paging(page), menu }, f, screen))
+            for (const key of at) expect(screens.PLACE[screen][key.split('_')[0] as screens.Edge][Number(key.split('_')[1]) - 1], `${screen} ${key}`).toBeGreaterThan(0)
+            for (const [key, one] of Object.entries(screens.legends({ ...paging(page), menu }, f, screen))) expect(one!.words.length, `${screen} ${key}`).toBeLessThan(screen === 'centre' ? 7 : 6)
+          }
+  })
+  it('take a hand on each legend and each contact', () => {
+    const own = screens.fresh(), f = flying()
+    for (const screen of ALL)
+      for (const [key, one] of Object.entries(screens.legends(own, f, screen))) {
+        const [edge, number] = key.split('_') as [screens.Edge, string], { width, height } = screens.SIZE[screen], at = screens.PLACE[screen][edge][Number(number) - 1]
+        expect(screens.touch(own, f, screen, edge === 'left' ? 30 : edge === 'right' ? width - 30 : at * width, edge === 'top' ? 20 : edge === 'bottom' ? height - 20 : at * height), `${screen} ${key}`).toBe(one!.ask)
+      }
+    for (const one of f.contacts) {
+      const at = screens.placed(own, f, screens.PLAN.centre, one.north, one.east)
+      expect(screens.touch(own, f, 'centre', at.x, at.y)).toBe(`contact:${one.name}`)
+    }
+    expect(screens.touch(own, f, 'centre', 500, 250)).toBe('')
+  })
+  it('shows the systems on the ground and the stores in the air until a page is chosen', () => {
+    expect(screens.paged(screens.fresh(), STATES.parked, 'lower')).toBe('SYS')
+    expect(screens.paged(screens.fresh(), STATES.flying, 'lower')).toBe('SMS')
+    expect(screens.paged(paging('FUEL'), STATES.parked, 'lower')).toBe('FUEL')
+  })
+})
+
+const glass = (f: Flight, clutter = 0) => {
+  const said: { words: string; x: number; y: number }[] = [], all: number[][] = []
+  const sound = (...list: number[]) => { if (!list.every(Number.isFinite)) throw new Error(String(list)); all.push(list) }
+  const pen: Pen = { line: sound, path: (list) => sound(...list), ring: sound, dot: sound, text: (one, x, y) => { sound(x, y); said.push({ words: one, x: Math.atan(x) / D, y: Math.atan(y) / D }) } }
+  hud.draw(pen, f, clutter)
+  return said
+}
+describe('the head-up display', () => {
+  it('draws in any state, in letters the display face has', () => { for (const f of Object.values(STATES)) for (const clutter of [0, 1, 2]) for (const one of glass(f, clutter)) expect(one.words).toMatch(/^(?!.*(NaN|undefined|Infinity))[A-Z0-9 .:-]+$/i) })
+  it('has the speed at the left, the height at the right and the heading along the top', () => {
+    const said = glass(flying()), at = (one: string) => said.find((each) => each.words === one)!
+    expect(at('300')).toMatchObject({ x: expect.closeTo(-6.2, 1), y: expect.closeTo(-3.1, 1) })
+    expect(at('25000')).toMatchObject({ x: expect.closeTo(6.2, 1), y: expect.closeTo(-3.1, 1) })
+    expect(at('24')).toMatchObject({ x: expect.closeTo(0, 1), y: expect.closeTo(-0.65, 1) })
+    for (const each of ['M 0.74', 'G 1.2', 'AOA 5.2', 'ARM', 'AIM-120C 6', 'SHOOT', 'T 12', '11']) expect(at(each), each).toBeTruthy()
+  })
+  it('lays the ladder on the world and keeps the tens where they are', () => {
+    const tens = glass(flying({ steer: null, target: null, contacts: [] })).filter((one) => one.words === '10')
+    expect(tens.map((one) => Math.round(one.y))).toEqual([-10]) // the ten above is off the glass, and only the port end is numbered
+  })
+  it('takes the clutter off step by step, and never the flight', () => {
+    expect(glass(flying(), 1).some((one) => one.words.startsWith('R '))).toBe(false)
+    const bare = glass(flying(), 2).map((one) => one.words)
+    expect(bare).toEqual(expect.arrayContaining(['300', '25000']))
+    expect(bare).not.toContain('SHOOT')
+  })
+})
+
+// SWITCHES are the game's as engine.ts pit_wiring has them, by their positions at the start.
+const SWITCHES = { master_arm: 0, gear_handle: 0, lights_landing: 1, lights_formation: 0, lights_position: 1, lights_strobe: 0, lights_mode: 1, battery: 0, generator_left: 0, generator_right: 0, auxiliary_power: 1, bleed_air: 2, engine_crank: 1, sensor_radar: 2, jammer_mode: 0, canopy_switch: 1, lights_test: 1, brake_handle: 0, brake_handle_twist: 0, seat_safety: 1, fuel_probe: 1, symbology_reject: 0, symbology_brightness: 1 }
+function seat(f = flying()) {
+  const held: Record<string, number> = { ...SWITCHES }, done: string[] = [], secured: Record<string, number> = { fire_left: 0, fire_right: 0 }, wires: Record<string, Wire> = {}
+  for (const name of Object.keys(SWITCHES)) wires[name] = { read: () => held[name], set: (v) => void (held[name] = v) }
+  for (const name of Object.keys(secured)) wires[name] = { read: () => secured[name], press: () => void (secured[name] = 1 - secured[name]) }
+  for (const name of ['master_caution', 'throttle_automatic', 'upfront_identify', 'extinguisher', 'gear_silence', 'dispenser_remote']) wires[name] = { press: () => void done.push(name) }
+  const note = (what: string) => (...list: unknown[]) => void done.push([what, ...list].join(' ').trim())
+  const game: Game = { type: 'f22', wires, act: note('act'), enter: (what, value) => { done.push(`enter ${what} ${Math.round(value * 1000) / 1000}`); return true }, clear: note('clear'), hold: note('hold'), choose: note('choose'), select: note('select'), steer: note('steer'), ground: () => 0, language: () => 'english', say: note('say'), ring: note('ring') }
+  const own = station.kept(points)
+  return { game, held, secured, done, own, wires: station.wired(game, own, () => f), ask: (...asked: string[]) => asked.forEach((one) => station.perform(game, own, f, one)) }
+}
+
+describe('the controls', () => {
+  it('type a radio, a height, a heading, a setting, fuel and a waypoint in the pilot units', () => {
+    const at = seat(), keys = (...names: string[]) => names.forEach((name) => at.wires[name].press!())
+    const type = (group: string, line: number, digits: string) => keys(group, `line_${line}`, ...[...digits].map((one) => `digit_${one}`), 'enter')
+    type('radio_first', 1, '12450')
+    type('altitude', 1, '500')
+    type('navigation', 3, '0')
+    type('altitude', 3, '2992')
+    type('other', 1, '4000')
+    type('steerpoint', 1, '3')
+    expect(at.done).toEqual(['enter radio_one 124.5', 'enter floor 152.4', `enter heading ${Math.round(120 * D * 1000) / 1000}`, `enter pressure ${Math.round(2992 * 338.639) / 1000}`, `enter bingo ${Math.round(4000 * POUND * 1000) / 1000}`, 'steer 3'])
+    type('steerpoint', 1, '9')
+    expect(at.own.screens.entry?.wrong).toBe(true)
+    keys('clear', 'clear')
+    expect(at.own.screens.entry).toBeNull()
+  })
+  it('turn the modes, the sensors, the arming and the autopilot', () => {
+    const at = seat()
+    at.ask('mode:navigation', 'mode:air', 'radar', 'jammer', 'arm', 'hold:barometric', 'throttle', 'target:1', 'step:1', 'step:-1', 'range:1', 'weapon:9m', 'clutter')
+    expect(at.done).toEqual(['act mode.air', 'hold barometric', 'throttle_automatic', 'choose two', 'steer 3', 'steer 1', 'act range.up', 'select 9m'])
+    expect(at.held).toMatchObject({ sensor_radar: 1, jammer_mode: 4, master_arm: 1, symbology_reject: 1 })
+  })
+  it('do what the words beside each display key say', () => {
+    const at = seat()
+    for (const screen of ALL) for (const key of Object.keys(screens.legends(at.own.screens, flying(), screen))) expect(at.wires[`display_${screen}_${key}`]?.press, `${screen} ${key}`).toBeTruthy()
+    at.wires.display_front_left_bottom_1.press!()
+    expect(at.own.screens.page.left).toBe('CHKL')
+    at.wires.display_right_top_1.press!()
+    expect(at.own.screens.menu).toBe('right')
+    at.wires.display_right_left_5.press!()
+    expect([at.own.screens.menu, at.own.screens.page.right]).toEqual([null, 'ENG'])
+    at.wires.display_right_bottom_5.press!()
+    at.wires.display_right_left_3.press!()
+    expect([at.own.screens.page.right, at.own.screens.surfaces]).toEqual(['FCS', { aileron: true, flaperon: true, tailplane: true, nozzle: true, leading: true }])
+  })
+  it('run each switch the way its legend stands, against the game its own way', () => {
+    const at = seat(), set = (name: string, v: number) => { at.wires[name].set!(v); return at.wires[name].read!() }
+    expect(at.wires.master_arm.read!()).toBe(2)
+    expect([set('master_arm', 0), at.held.master_arm, set('master_arm', 1), at.held.master_arm, set('master_arm', 2), at.held.master_arm]).toEqual([0, 1, 1, 1, 2, 0])
+    expect([at.wires.gear.read!(), set('gear', 0), at.held.gear_handle]).toEqual([1, 0, 1])
+    expect([set('light_landing', 0), at.held.lights_landing, set('light_landing', 1), at.held.lights_landing, set('light_landing', 2)]).toEqual([0, 0, 1, 1, 2])
+    expect([at.wires.battery.read!(), set('battery', 0), at.held.battery]).toEqual([1, 0, 1])
+    expect([set('auxiliary', 2), at.held.auxiliary_power, set('auxiliary', 1), at.held.auxiliary_power]).toEqual([2, 0, 1, 1])
+    expect([set('bleed_air', 1), at.held.bleed_air, set('bleed_air', 2), at.held.bleed_air]).toEqual([1, 0, 2, 2])
+    expect([set('canopy_switch', 2), at.held.canopy_switch, set('canopy_switch', 0), at.held.canopy_switch]).toEqual([2, 0, 0, 2])
+    expect([set('light_strobe', 0), at.held.lights_strobe, set('light_position', 1), at.held.lights_position]).toEqual([0, 1, 1, 0.5])
+    expect([set('refuel_door', 1), at.held.fuel_probe, set('brake_parking', 1), at.held.brake_handle_twist, set('lighting_night', 2), at.held.lights_mode]).toEqual([1, 0, 1, 1, 2, 0])
+  })
+  it('cut an engine off by its guarded switch and let it run again', () => {
+    const at = seat()
+    at.wires.engine_left.set!(1)
+    expect([at.secured.fire_left, at.wires.engine_left.read!()]).toEqual([1, 1])
+    at.wires.engine_left.set!(0)
+    expect([at.secured.fire_left, at.secured.fire_right]).toEqual([0, 0])
+    at.wires.fire_right.press!()
+    at.wires.fire_right.press!() // pressed again it leaves the engine cut off
+    expect([at.secured.fire_right, at.done]).toEqual([1, ['extinguisher', 'extinguisher']])
+  })
+})
+
+describe('the station', () => {
+  const still = { speed: 0, fan: 0, heat: 0, nozzle: 0, oil: 0, flow: 0, thrust: 0, reheat: false }
+  it('starts its engines one after the other, and only with air, fuel and the lever out of cutoff', () => {
+    const starting = (more: Partial<Flight>) => { const at = seat(), f = flying({ auxiliary: 1, engines: [still, still], throttles: [0, 0], ...more }); station.start(at.game, points).step!(f, 0.02); return at.held.engine_crank }
+    expect(starting({})).toBe(0)
+    expect(starting({ engines: [flying().engines[0], still] })).toBe(2)
+    expect(starting({ engines: flying().engines })).toBe(1)
+    expect(starting({ auxiliary: 0.9 })).toBe(1)
+    expect(starting({ throttles: [-0.1, -0.1] })).toBe(1)
+    expect(starting({ fuel: { ...flying().fuel, inside: 0 } })).toBe(1)
+  })
+  it('lights a wheel only once it is locked, and the handle while they move', () => {
+    const all = ['wheel_nose', 'wheel_left', 'wheel_right', 'gear_handle', 'fire_left', 'stores_jettison'], own = station.kept(points), on = (more: Partial<Flight>) => [...station.lit(own, flying(more), all)].sort()
+    expect(on({})).toEqual([])
+    expect(on({ gear: 0.5 })).toEqual(['gear_handle'])
+    expect(on({ gear: 1 })).toEqual(['wheel_left', 'wheel_nose', 'wheel_right'])
+    expect(on({ gear: 1, cautions: [{ name: 'gear_left', level: 'caution' }, { name: 'engine_fire_left', level: 'warning' }] })).toEqual(['fire_left', 'gear_handle', 'wheel_nose', 'wheel_right'])
+    expect(on({ power: { battery: false, main: false }, gear: 1 })).toEqual([])
+    own.switches.stores_jettison_guard = 1
+    expect(on({})).toEqual(['stores_jettison'])
+  })
+  it('keeps the two displays up front on the battery alone', () => {
+    const made = station.start(seat().game, points), lit = made.faces.filter((one) => one.bright!(flying({ power: { battery: true, main: false } })) > 0).map((one) => one.glass)
+    expect(lit).toEqual(['display_front_left', 'display_front_right', ...[1, 2, 3, 4, 5, 'scratch'].map((one) => `controller_${one}`)])
+    expect(made.faces.every((one) => one.bright!(flying()) === 1)).toBe(true)
+    expect(made.faces.some((one) => one.bright!(blank()) > 0)).toBe(false)
+  })
+})
+
+// IDLE are the controls that move and do nothing: what they work is not in the game.
+const IDLE = ['armrest', 'cabin_pressure', 'cabin_temperature', 'chute_manual', 'display_centre_contrast', 'display_front_left_select', 'display_front_right_select', 'display_lower_contrast', 'display_management_lateral', 'display_management_vertical', 'expand', 'gravity_suit', 'head_contrast', 'lock_release', 'mark', 'oxygen', 'oxygen_emergency', 'radio_channel', 'throttle_radio_lateral', 'throttle_radio_vertical', 'throttle_sensor_lateral', 'throttle_sensor_vertical', 'throttle_zoom', 'volume_data', 'volume_intercom', 'volume_landing', 'volume_secure', 'volume_voice', 'volume_warning']
+// OWN are those that work the cockpit alone: its displays' brightness, the guards the engine holds a switch by, and the pedals' reach.
+const OWN = ['controller_brightness', 'display_brightness', 'lighting_displays', ...['centre', 'left', 'right', 'lower', 'front_left', 'front_right'].map((one) => `display_${one}_bright`), 'cabin_pressure_guard', 'engine_left_guard', 'engine_right_guard', 'stores_jettison_guard', 'pedal_adjust', 'pedal_release']
+describe.skipIf(!there)('the model', () => {
+  it('has the glass each display is drawn on, as it is shaped, and every lamp', () => {
+    const made = station.start(seat().game, points)
+    expect(made.faces.map((one) => one.glass).sort()).toEqual(Object.keys(points.cockpit.screens).sort())
+    for (const one of made.faces) {
+      const [a, b, , d] = points.cockpit.screens[one.glass], long = (p: number[], q: number[]) => Math.hypot(...p.map((v, k) => q[k] - v))
+      expect(long(a, b) / long(a, d) / (one.width / one.height), one.glass).toBeCloseTo(1, 1)
+    }
+    expect([...made.lamps!(flying({ lights: { ...flying().lights, test: true } }))].sort()).toEqual(Object.keys(points.cockpit.lamps).sort())
+  })
+  it('is lettered in characters the painted face has', () => {
+    expect(points.cockpit.legends.length).toBeGreaterThan(50)
+    for (const one of points.cockpit.legends) expect(() => strokes(one.text), one.text).not.toThrow()
+  })
+  it('has a key for every legend beside a display, and work for every key', () => {
+    const at = seat()
+    for (const screen of ALL) {
+      const joints = Object.keys(points.joints).filter((name) => new RegExp(`^display_${screen}_(top|right|bottom|left)_\\d$`).test(name))
+      expect(joints.length, screen).toBeGreaterThan(2)
+      for (const name of joints) expect(at.wires[name]?.press, name).toBeTruthy()
+    }
+    for (const f of Object.values(STATES)) for (const screen of ALL) for (const page of screens.PAGES) for (const menu of [null, ...SIDES]) for (const key of Object.keys(screens.legends({ ...paging(page), menu }, f, screen))) expect(points.joints[`display_${screen}_${key}`], `${screen} ${key}`).toBeTruthy()
+  })
+  it('ties every control to the game but those with nothing to work', () => {
+    let touched = 0
+    const wire: Wire = { read: () => (touched++, 0), set: () => void touched++, press: () => void touched++, act: () => void touched++, pull: () => void touched++ }, count = () => void touched++
+    const game: Game = { ...seat().game, wires: new Proxy({}, { get: () => wire }), act: count, clear: count, hold: count, choose: count, select: count, steer: count, enter: () => (touched++, true) }
+    const made = station.wired(game, station.kept(points), () => (touched++, flying())), idle: string[] = []
+    for (const name of Object.keys(points.joints)) {
+      touched = 0
+      const { read, set, press, act, pull } = made[name] ?? {}
+      read?.(), set?.(1), press?.(), act?.(1), pull?.()
+      if (!touched) idle.push(name)
+    }
+    expect(idle.sort()).toEqual([...IDLE, ...OWN].sort())
+    expect(Object.keys(made).filter((name) => !points.joints[name] && !/^display_(left_left|right_right)_1$/.test(name))).toEqual([]) // the two keys the knobs stand in place of
+  })
+})

@@ -2131,7 +2131,7 @@ describe('the radar silence the game reads', () => {
       'if(RADAR.sil) rows.push([GR,"SIL"]);',
       'RADAR.sil=false; RADAR.width=0; RADAR.bars=bvr_start()?1:2; RADAR.stt=null; RADAR.ls=null; RADAR.memory=0; RADAR.auto=false; RADAR.acm="bst";',
     ])
-    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(24) // the twenty-fourth: whether the sensor switch tracks on the A/G format (map_acquire, #49); the twenty-third: whether the HUD's designation can range along its line (hud_ground, #21); the twenty-first and twenty-second: whether a round of ours was fired on a trackfile, and whether that file still feeds the weapon view's box and countdown (fired_on, tracked, #309); the eighteenth to twentieth: whether the ground picture sweeps, can be designated on, and draws its sweep (map_step, map_designate, ddi_surface); the seventeenth: whether air-to-ground ranging measures anything (radar_agr); the sixteenth: whether a lock formed since the radar last stepped hands a round its first fix (#221); the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for a missile by itself (#326); the thirteenth: whether acquire leaves a lock held outside the ACM conditions; the fourteenth: the radar picture a replay draws, for the replay probe; the fifteenth: whether our STT on the single-player bandit reaches its brain as a spike (#246)
+    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(25) // the twenty-fifth: whether a cockpit of its own is told that the radar sweeps (station_contacts); the twenty-fourth: whether the sensor switch tracks on the A/G format (map_acquire, #49); the twenty-third: whether the HUD's designation can range along its line (hud_ground, #21); the twenty-first and twenty-second: whether a round of ours was fired on a trackfile, and whether that file still feeds the weapon view's box and countdown (fired_on, tracked, #309); the eighteenth to twentieth: whether the ground picture sweeps, can be designated on, and draws its sweep (map_step, map_designate, ddi_surface); the seventeenth: whether air-to-ground ranging measures anything (radar_agr); the sixteenth: whether a lock formed since the radar last stepped hands a round its first fix (#221); the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for a missile by itself (#326); the thirteenth: whether acquire leaves a lock held outside the ACM conditions; the fourteenth: the radar picture a replay draws, for the replay probe; the fifteenth: whether our STT on the single-player bandit reaches its brain as a spike (#246)
   })
 })
 
@@ -2209,7 +2209,7 @@ describe('the DDI view', () => {
       const on_config=(c)=>saved.push(c);
       let ddi_view_last=0, cam_psi=0, cam_az=0, cam_el=0, cam_dist=0, flyby_pos=null, hist_valid=true, zoom_target=1, view_zoom=1, zoom_save=0, peek=null;
       const ownship={ fwd:{x:0,z:1} }, zoom_recall=()=>1, cockpit_hidden=()=>{}, cockpit_fitted=()=>true, view_note=()=>{}, looks={};
-      let ddi_fresh=true, head_az=0, head_el=0, look_home=false;
+      let ddi_fresh=true, head_az=0, head_el=0, look_home=false; const pit_station=null;
       ${order}
       ${lift('display_order')}
       ${lift('ddi_focus')}

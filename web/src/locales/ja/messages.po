@@ -201,6 +201,11 @@ msgstr "{opponentName}が引き分けを提案しました"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, other {{limit} 体中 # 体のボット}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, other {ロケット弾 # 発}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "アフターバーナー"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "ピトー管ヒーター"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "空対地"
 msgid "Aircraft"
 msgstr "機体"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "航空機モデル <0>“F/A-18C Hornet”</0>（<1>CreadorDeMu</1> 作、Sketchfab）、<2>CC BY 4.0</2> の下でライセンス。変更点: 再配向と再スケーリング、未使用のテクスチャデータを削除、外部搭載物を別ファイルに分離、シュラウドメッシュ1つをミラー反転。"
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "使用できる機体"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "すべてのコメント"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "終日"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "全ディスプレイの輝度"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "エラーが発生しました"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "予期しないエラーが発生しました"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "固定サイド"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "認証済みユーザー"
 msgid "Authenticator code"
 msgstr "認証コード"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "オートパイロットと前輪操舵の解除"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "オートパイロット解除"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "オートパイロット：高度維持"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "オートパイロット：姿勢維持"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "オートパイロット：低高度維持"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "補助動力装置"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "利用可能なキーボードショートカット"
@@ -628,6 +662,10 @@ msgstr "5秒戻る"
 msgid "Back to home"
 msgstr "ホームに戻る"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "予備飛行制御"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "敵機"
@@ -648,6 +686,10 @@ msgstr "バナーを削除しました"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "バナーを更新しました"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "バッテリー"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "最良滑空 (エンジン停止)"
 msgid "Best sustained turn speed"
 msgstr "最良持続旋回速度"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "視程外"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "視程外戦闘"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "視程外戦闘、兵装は即時使用可能"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "ボタン {i} 長押し"
 msgid "Button mappings"
 msgstr "ボタン割り当て"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — 開始直後から攻撃自由"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "機内与圧"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "機内温度"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "カメラを利用できません"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "キャンセル"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "コメントをキャンセル"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "数値取消またはマスターコーション解除"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "キャンセル済み"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "キャノピー"
 
@@ -964,8 +1019,7 @@ msgstr "全体チャット"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "チート"
 
@@ -998,6 +1052,15 @@ msgstr "時刻を選択"
 msgid "Choose language"
 msgstr "言語を選択"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "ページ選択"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "番号でウェイポイント選択"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "クラス"
 msgid "Clear"
 msgstr "クリア"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "晴れ"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "検索をクリア"
@@ -1038,6 +1096,10 @@ msgstr "検索をクリア"
 msgid "Close"
 msgstr "閉じる"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "近接空中戦"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "パネルを閉じる / キャンセル"
 msgid "Close search"
 msgstr "検索を閉じる"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "雲"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "コックピット表示フォント <0>“Hornet Display”</0>（作者 <1>Mørkvitnir</1>）、© 2022、<2>MIT</2> ライセンス。"
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "コックピット表示フォント <0>“Noto Sans CJK SC”</0>（作者 <1>Adobe</1>）、© 2014-2021、<2>SIL OFL 1.1</2> ライセンス。"
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "コックピットを英語で表示"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "接続中…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "接続失敗"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "コンソール照明"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "作成"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "作成して出撃"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "マッチを作成"
@@ -1349,8 +1423,7 @@ msgstr "{field}を作成しました"
 msgid "Credits"
 msgstr "クレジット"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "積雲"
@@ -1387,11 +1460,14 @@ msgstr "データの競合"
 msgid "Date"
 msgstr "日付"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "昼"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "昼間・夜間照明切替"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "ゲームを削除しますか？"
 msgid "Delete item"
 msgstr "項目を削除"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "末尾の数字を削除"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "数値を削除"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "オプションを削除"
@@ -1488,6 +1572,10 @@ msgstr "削除しました"
 msgid "Deleted {field}"
 msgstr "{field}を削除しました"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "制動傘展開"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "降順"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "説明"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "指定"
 
@@ -1613,6 +1702,12 @@ msgstr "ディスペンサー"
 msgid "Dispenser off"
 msgstr "ディスペンサー オフ"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "ディスプレイの輝度"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "ディスプレイ視点"
@@ -1628,10 +1723,6 @@ msgstr "モバイルサイドバーを表示します。"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "必要なパターンと一致しません"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "ドッグファイト、マージまで兵装無効"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "エフェクトの詳細"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "射出"
 
@@ -1750,6 +1842,10 @@ msgstr "メールアドレス"
 msgid "Email code"
 msgstr "メールコード"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "給油プローブ非常展開"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "着陸装置の緊急展開"
@@ -1761,6 +1857,10 @@ msgstr "緊急投棄"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "緊急投棄（長押し）"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "非常用酸素"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "開始より前に終了"
 msgid "Engaged"
 msgstr "エンゲージ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "交戦"
 
@@ -1803,6 +1903,10 @@ msgstr "エンジン"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "バナーテキストを入力（Markdown対応）"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "数値入力"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "アカウントの移行を完了する"
 msgid "Finished"
 msgstr "終了"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "火災警告灯"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "兵装発射"
 
@@ -2102,6 +2211,10 @@ msgstr "フライトログ"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "フライト数"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "フラッドライト"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "差出元"
 msgid "From theme"
 msgstr "テーマから"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "正面パネルの輝度"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "燃料"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "燃料投棄"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "燃料低下"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "給油プローブ"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "給油プローブ灯"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "燃料ポンプ"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "燃料タンク"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "燃料移送バルブ"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "燃料警告灯"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "機能"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "胴体"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "耐Gスーツ"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "脚"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "一般"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "発電機警告灯"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "風防ヒーター"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "機関砲"
 msgid "Gun only"
 msgstr "機関砲のみ"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "機関砲のみ"
+msgid "Gun only dogfight"
+msgstr "機関砲のみのドッグファイト"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "機関砲のみのドッグファイト、マージまで兵装無効"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "ハードウェアグラフィックスアクセラレーションがオフです — ブラウザ設定またはグラフィックスドライバを確認してください。"
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "ハーネスロック"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "ヘッドトラッキング失敗"
 msgid "Head tracking failed: {error}"
 msgstr "ヘッドトラッキング失敗: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "ヘッドアップディスプレイの輝度"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "ヘディング設定 左"
@@ -2336,6 +2498,12 @@ msgstr "ヘディング設定 左"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "ヘディング設定 右"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "ヒーター"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "高い"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "高機動"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "高抗力"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "ハイビーム・ロービーム切替"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "層雲（高）"
@@ -2410,6 +2586,14 @@ msgstr "HUD視点"
 msgid "HUD view options"
 msgstr "HUD視点のオプション"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "油圧系統"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "油圧警告灯"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "匿名ユーザーを含む"
 msgid "Increase radar range"
 msgstr "レーダーレンジを広げる"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "赤外線センサー"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "イニシャルのアバター"
@@ -2472,9 +2660,18 @@ msgstr "{name} のイニシャルのアバター"
 msgid "Input hardware"
 msgstr "入力ハードウェア"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "計器盤照明"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "計器"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "要撃"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "機内燃料"
 msgid "Invalid date"
 msgstr "無効な日付"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "無敵"
@@ -2506,8 +2703,7 @@ msgstr "無敵"
 msgid "INVULNERABLE"
 msgstr "無敵"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "無敵（人間プレイヤーのみ）"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "項目の詳細"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "ジャマー"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "キャノピー投棄"
 
@@ -2621,9 +2819,18 @@ msgstr "左エンジン停止"
 msgid "L GEAR"
 msgstr "左脚"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "着陸灯とタキシー灯"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "着陸装置"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "着陸装置ロックの強制解除"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "退出"
 msgid "Left"
 msgstr "退出"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "左発電機"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "左ウェポンベイ"
@@ -2689,6 +2900,10 @@ msgstr "文字、数字、ハイフン、アンダースコアのみ"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "使用できるのは文字、数字、スペース、ハイフン、スラッシュのみです"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "リフトファン"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "読み込み中..."
 msgid "Loadout"
 msgstr "兵装"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "敵味方を問わずロックオン"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "ログ"
@@ -2813,9 +3032,22 @@ msgstr "ログアウトしました"
 msgid "Logging out…"
 msgstr "ログアウトしています…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "遠距離空中戦"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "遠距離対地攻撃"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "見る"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "視点移動"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "低い"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "層雲（低）"
@@ -2880,6 +3111,10 @@ msgstr "カテゴリを管理"
 msgid "Manual"
 msgstr "手動"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "手動誘導"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "マップ"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal、ラジアル{radial}、距離{range}、高度{angels}千、燃料{state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "マスターアーム"
 
@@ -2949,10 +3185,6 @@ msgstr "メンバー"
 msgid "Menu"
 msgstr "メニュー"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "マージ — すれ違いで戦闘開始"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "メートル法"
 msgid "Microphone permission denied"
 msgstr "マイクの権限が拒否されました"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "層雲（中）"
@@ -3004,9 +3235,14 @@ msgstr "最小長"
 msgid "Missile"
 msgstr "ミサイル"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "ミサイルモデル <0>“AIM-120C AMRAAM”</0>（作者 <1>Pippa</1>、Sketchfab）、<2>CC BY 4.0</2> ライセンス。 変更点：スケール調整、向きの修正、配置用に中心合わせ。"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "ミサイルでのドッグファイト"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "ミサイルでのドッグファイト、マージまで兵装無効"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "その他の操作"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "その他のオプション"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "レーダーカーソル移動"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "名前が必要です"
 msgid "Name must be 1000 characters or less"
 msgstr "名前は1000文字以下にしてください"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "航法"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "機首下"
@@ -3133,16 +3377,23 @@ msgstr "新しいゲーム"
 msgid "Next image"
 msgstr "次の画像"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "次のモード"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "翌月"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "次のターゲット"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "翌年"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "ワールドサーバーがありません。"
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "数値"
 msgctxt "item number"
 msgid "Number"
 msgstr "番号"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "数字キー"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "自主的な着艦中止"
 msgid "Owner"
 msgstr "オーナー"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "酸素混合"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "酸素供給"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "ページ機能"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "リプレイを一時停止"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "一時停止"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "ペダル位置"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "しばらくしてからもう一度お試しください。"
 msgctxt "flight start"
 msgid "Position"
 msgstr "位置"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "位置灯"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "レーダーモード (RWS/TWS)"
 msgid "Radar silent"
 msgstr "レーダー停波"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "レーダー送信機"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "無線"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "無線1の音量"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "無線2の音量"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "基準"
 msgid "Refresh"
 msgstr "更新"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "機体記号"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "編隊復帰"
@@ -3831,7 +4124,16 @@ msgstr "相対 (5分、3時間、2日)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "24時間以内は相対、それ以外は絶対"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "制動傘切り離し"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "対抗手段放出"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "兵装投下"
 
@@ -4008,6 +4310,10 @@ msgstr "アクセスを取り消す"
 msgid "Revoke RSS access?"
 msgstr "RSS アクセスを取り消しますか？"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "右発電機"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "右ウェポンベイ"
@@ -4063,6 +4369,10 @@ msgstr "滑走路 {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "右翼下"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "安全カバー"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "前のカードを選択"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "武器選択"
 
@@ -4213,6 +4525,10 @@ msgstr "メールを送信"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "メッセージを送信"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "センサー操作"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "セッションの有効期限が切れました。もう一度ログイ
 msgid "Set"
 msgstr "割り当て"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "オートパイロット高度設定"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "出発地と目的地を設定"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "無線周波数設定"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "影"
 msgid "Share"
 msgstr "共有"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "近距離対地攻撃"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "撃墜"
@@ -4333,6 +4663,14 @@ msgstr "このヘルプを表示"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "{total}件中{totalShown}件を表示"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "左エンジン停止と消火"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "右エンジン停止と消火"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "スピブレ"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "スピードブレーキ"
 
@@ -4445,9 +4784,13 @@ msgstr "失速、クリーン (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "失速、着陸形態 (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "スタート"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "左エンジン始動"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "右エンジン始動"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "最急上昇 (Vx, 100%推力)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "最急上昇 (Vx, アフターバーナー)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "ジャミング停止"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "システム"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "システムテスト"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "システム"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "戦術投棄"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "未確定"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "利用規約"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "ランプテスト"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "最小持続旋回速度"
 msgid "Time"
 msgstr "時間"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "時刻"
 
@@ -4755,6 +5114,25 @@ msgstr "最上位"
 msgid "Tracers"
 msgstr "曳光弾"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "トランスポンダーコード"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "トランスポンダーコード応答"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "トランスポンダー識別"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "トランスポンダーモード"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "移動中"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "トリム {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "トリムハット"
 
@@ -4863,27 +5242,21 @@ msgstr "アメリカ合衆国"
 msgid "Unknown"
 msgstr "不明"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "無制限"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "弾薬無限"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "弾薬無限（全プレイヤー）"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "燃料無限"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "燃料無限（全プレイヤー）"
 
@@ -4974,6 +5347,10 @@ msgstr "非常に遅い"
 msgid "Victory"
 msgstr "勝利"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "映像の輝度"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "動画のサムネイル"
@@ -5017,6 +5394,10 @@ msgstr "音量"
 msgid "Waiting for opponent"
 msgstr "対戦相手を待っています"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "警告灯の輝度"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "甲板が空いていないため着艦中止"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "<0>{0}</0> に確認コードを送信しました。メールアドレスを確認するには、下にコードを入力してください。"
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "兵装信管"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "武器選択ハット"
@@ -5053,15 +5438,10 @@ msgstr "武器選択ハット"
 msgid "Weapon view"
 msgstr "兵装視点"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "武装"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "天候"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

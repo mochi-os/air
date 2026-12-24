@@ -11,8 +11,9 @@ import type { Object3D } from 'three'
 import { built as rounds, type Carriage, type Hardpoint, type Kind } from './hang'
 import { stowed, value as lift, type Lifted, type Stages } from './lift'
 import type { Jet } from './raptor'
+import { copy } from './skins'
 
-const files = import.meta.glob<string>(['../assets/f35a-new.glb', '../assets/f35c-new.glb', '../assets/f35b-new.glb', '../assets/f35-cockpit-new.glb'], {
+const files = import.meta.glob<string>(['../assets/f35[abc]-new.glb', '../assets/f35[abc]-far-new.glb', '../assets/f35-cockpit-new.glb'], {
   query: '?url',
   import: 'default',
   eager: true,
@@ -25,7 +26,7 @@ export const built: Record<string, string> = Object.fromEntries(Object.entries(f
 // stand hidden until a load shows them, and so do the radar reflectors, which
 // it wears only where it need not hide.
 export function clean(scene: Object3D): Object3D {
-  const jet = scene.clone(true)
+  const jet = copy(scene)
   jet.traverse((node) => {
     if (/^(pylon_(left|right)|reflectors)$/.test(node.name)) node.visible = false
   })
@@ -133,6 +134,8 @@ function row(kind: string) {
   document.points.carriage = carriage(document.points)
   const { length, stance, weight, area } = SIZES[kind]
   return {
+    ...(built['f35-cockpit-new.glb'] && { cockpit: () => import('./lightning-station').then((m) => m.cockpit) }), // all three jets', loaded for the pilot's own alone (station.ts)
+    far: built[`${kind}-far-new.glb`], // its distant stages, once built
     stages: document.stages,
     length,
     exterior: { url, points: document },

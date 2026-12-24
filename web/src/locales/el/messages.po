@@ -201,6 +201,11 @@ msgstr "Ο/Η {opponentName} πρότεινε ισοπαλία"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {# από {limit} bot} other {# από {limit} bots}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# ρουκέτα} other {# ρουκέτες}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Μετάκαυση"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Θέρμανση αισθητήρα δεδομένων αέρα"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Αέρος-εδάφους"
 msgid "Aircraft"
 msgstr "Αεροσκάφος"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Μοντέλο αεροσκάφους <0>“F/A-18C Hornet”</0> από <1>CreadorDeMu</1> (Sketchfab), με άδεια <2>CC BY 4.0</2>. Τροποποιήθηκε: επαναπροσανατολίστηκε και άλλαξε κλίμακα, αφαιρέθηκαν τα αχρησιμοποίητα δεδομένα υφών, τα εξωτερικά φορτία διαχωρίστηκαν σε ξεχωριστό αρχείο, ένα πλέγμα καλύμματος αντικατοπτρίστηκε."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Επιτρεπόμενα αεροσκάφη"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Όλα τα σχόλια"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Ολοήμερο"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Φωτεινότητα όλων των οθονών"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Παρουσιάστηκε σφάλμα"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Παρουσιάστηκε απροσδόκητο σφάλμα"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Αγκυρωμένες πλευρές"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Πιστοποιημένοι χρήστες"
 msgid "Authenticator code"
 msgstr "Κωδικός ελέγχου ταυτότητας"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Αποσύνδεση αυτόματου πιλότου και διεύθυνσης ριναίου τροχού"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Απενεργοποίηση αυτόματου πιλότου"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Αυτόματος πιλότος: διατήρηση ύψους"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Αυτόματος πιλότος: διατήρηση στάσης"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Αυτόματος πιλότος: διατήρηση χαμηλού ύψους"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Βοηθητική μονάδα ισχύος"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Διαθέσιμες συντομεύσεις πληκτρολογίου"
@@ -628,6 +662,10 @@ msgstr "5 δευτερόλεπτα πίσω"
 msgid "Back to home"
 msgstr "Επιστροφή στην αρχή"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Εφεδρικά χειριστήρια πτήσης"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Εχθρός"
@@ -648,6 +686,10 @@ msgstr "Το μπάνερ αφαιρέθηκε"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Το μπάνερ ενημερώθηκε"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Μπαταρία"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Βέλτιστη ολίσθηση (σβηστοί κινητήρες)"
 msgid "Best sustained turn speed"
 msgstr "Ταχύτητα βέλτιστης διατηρούμενης στροφής"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Πέρα από την οπτική εμβέλεια"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Μάχη πέρα από την οπτική εμβέλεια"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Μάχη πέρα από την οπτική εμβέλεια, όπλα διαθέσιμα αμέσως"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Κουμπί {i} (κράτημα)"
 msgid "Button mappings"
 msgstr "Αντιστοιχίσεις κουμπιών"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — ελεύθερα πυρά από την αρχή"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Πίεση καμπίνας"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Θερμοκρασία καμπίνας"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Η κάμερα δεν είναι διαθέσιμη"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Ακύρωση"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Ακύρωση σχολίου"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Ακύρωση αριθμού ή επαναφορά κύριας προειδοποίησης"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Ακυρώθηκε"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Θόλος πιλοτηρίου"
 
@@ -964,8 +1019,7 @@ msgstr "Συνομιλία με όλους"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Ζαβολιές"
 
@@ -998,6 +1052,15 @@ msgstr "Επιλέξτε ώρα"
 msgid "Choose language"
 msgstr "Επιλογή γλώσσας"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Επιλογή σελίδας"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Επιλογή σημείου πορείας με αριθμό"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Κλάση"
 msgid "Clear"
 msgstr "Εκκαθάριση"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Αίθριος"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Εκκαθάριση αναζήτησης"
@@ -1038,6 +1096,10 @@ msgstr "Εκκαθάριση αναζήτησης"
 msgid "Close"
 msgstr "Κλείσιμο"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Αερομαχία μικρής απόστασης"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Κλείσιμο πίνακα / ακύρωση"
 msgid "Close search"
 msgstr "Κλείσιμο αναζήτησης"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Σύννεφα"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Γραμματοσειρά οθονών πιλοτηρίου <0>“Hornet Display”</0> από <1>Mørkvitnir</1>, © 2022, με άδεια <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Γραμματοσειρά οθονών πιλοτηρίου <0>“Noto Sans CJK SC”</0> από <1>Adobe</1>, © 2014-2021, με άδεια <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Πιλοτήριο στα αγγλικά"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Σύνδεση…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Η σύνδεση απέτυχε"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Φωτισμός πλευρικών κονσολών"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Δημιουργία"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Δημιουργία και πτήση"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Δημιουργία αγώνα"
@@ -1349,8 +1423,7 @@ msgstr "Δημιουργήθηκε {field}"
 msgid "Credits"
 msgstr "Συντελεστές"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Σωρείτης"
@@ -1387,11 +1460,14 @@ msgstr "Διένεξη δεδομένων"
 msgid "Date"
 msgstr "Ημερομηνία"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Ημέρα"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Φωτισμός ημέρας ή νύχτας"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Διαγραφή παιχνιδιού;"
 msgid "Delete item"
 msgstr "Διαγραφή στοιχείου"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Διαγραφή τελευταίου ψηφίου"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Διαγραφή αριθμού"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Διαγραφή επιλογής"
@@ -1488,6 +1572,10 @@ msgstr "Διαγράφηκε"
 msgid "Deleted {field}"
 msgstr "Διαγράφηκε {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Άνοιγμα αλεξίπτωτου πέδησης"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Φθίνουσα"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Περιγραφή"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Ορισμός"
 
@@ -1613,6 +1702,12 @@ msgstr "Εκτοξευτής αντιμέτρων"
 msgid "Dispenser off"
 msgstr "Εκτοξευτής αντιμέτρων εκτός"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Φωτεινότητα οθόνης"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Θέα οθόνης"
@@ -1628,10 +1723,6 @@ msgstr "Εμφανίζει την πλευρική μπάρα κινητού."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Δεν ταιριάζει με το απαιτούμενο μοτίβο"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Αερομαχία, όπλα απενεργοποιημένα μέχρι τη συνάντηση"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Λεπτομέρεια εφέ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Εκτίναξη"
 
@@ -1750,6 +1842,10 @@ msgstr "Email"
 msgid "Email code"
 msgstr "Κωδικός email"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Έκτακτη έκταση ακροφυσίου ανεφοδιασμού"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Έκτακτη έκπτυξη συστήματος προσγείωσης"
@@ -1761,6 +1857,10 @@ msgstr "Απόρριψη ανάγκης"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Απόρριψη έκτακτης ανάγκης (κρατήστε)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Οξυγόνο έκτακτης ανάγκης"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Λήγει πριν αρχίσει"
 msgid "Engaged"
 msgstr "Εμπλέκομαι"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Εμπλοκή"
 
@@ -1803,6 +1903,10 @@ msgstr "Κινητήρας"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Εισαγάγετε κείμενο μπάνερ (υποστηρίζεται markdown)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Εισαγωγή αριθμού"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Ολοκληρώστε τη μεταφορά του λογαριασμο
 msgid "Finished"
 msgstr "Ολοκληρώθηκε"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Προειδοποιητική λυχνία φωτιάς"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Άνοιγμα πυρός"
 
@@ -2102,6 +2211,10 @@ msgstr "Ημερολόγιο πτήσεων"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Πτήσεις"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Γενικός φωτισμός πιλοτηρίου"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Από"
 msgid "From theme"
 msgstr "Από το θέμα"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Φωτεινότητα μπροστινού πίνακα"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "ΚΑΥΣΙΜΟ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Απόρριψη καυσίμου"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "ΧΑΜΗΛΟ ΚΑΥΣΙΜΟ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Ακροφύσιο ανεφοδιασμού"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Φως ακροφυσίου ανεφοδιασμού"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Αντλία καυσίμου"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Δεξαμενή καυσίμου"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Βαλβίδες μεταφοράς καυσίμου"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Προειδοποιητική λυχνία καυσίμου"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Λειτουργία"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Άτρακτος"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Στολή αντι-G"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "ΣΚΕΛΗ"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Γενικά"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Προειδοποιητική λυχνία γεννήτριας"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Θέρμανση υαλοπινάκων"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "ΠΥΡΟΒΟΛΟ"
 msgid "Gun only"
 msgstr "Μόνο πυροβόλα"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Μόνο πυροβόλα"
+msgid "Gun only dogfight"
+msgstr "Αερομαχία μόνο με πυροβόλο"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Αερομαχία μόνο με πυροβόλο, όπλα απενεργοποιημένα μέχρι τη συνάντηση"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Η επιτάχυνση γραφικών υλικού είναι απενεργοποιημένη — ελέγξτε τις ρυθμίσεις του προγράμματος περιήγησης ή τους οδηγούς γραφικών."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Κλείδωμα ζωνών"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Η παρακολούθηση κεφαλιού απέτυχε"
 msgid "Head tracking failed: {error}"
 msgstr "Η παρακολούθηση κεφαλιού απέτυχε: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Φωτεινότητα μετωπικής οθόνης (HUD)"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Ρύθμιση πορείας πλώρης αριστερά"
@@ -2336,6 +2498,12 @@ msgstr "Ρύθμιση πορείας πλώρης αριστερά"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Ρύθμιση πορείας πλώρης δεξιά"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Θέρμανση"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Ψηλά"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Υψηλή ευελιξία"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "υψηλής αντίστασης"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Μεγάλη ή μεσαία σκάλα φώτων"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Υψηλά στρώματα"
@@ -2410,6 +2586,14 @@ msgstr "Θέα HUD"
 msgid "HUD view options"
 msgstr "Επιλογές θέας HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Υδραυλικό σύστημα"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Προειδοποιητική λυχνία υδραυλικών"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Συμπεριλαμβανομένων ανώνυμων χρηστών"
 msgid "Increase radar range"
 msgstr "Αύξηση εμβέλειας ραντάρ"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Αισθητήρας υπερύθρων"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Άβαταρ αρχικών"
@@ -2472,9 +2660,18 @@ msgstr "Άβαταρ αρχικών για {name}"
 msgid "Input hardware"
 msgstr "Υλικό εισόδου"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Φωτισμός πίνακα οργάνων"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Όργανα"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Αναχαίτιση"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Εσωτερικό καύσιμο"
 msgid "Invalid date"
 msgstr "Μη έγκυρη ημερομηνία"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Άτρωτος"
@@ -2506,8 +2703,7 @@ msgstr "Άτρωτος"
 msgid "INVULNERABLE"
 msgstr "ΑΤΡΩΤΟΣ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Άτρωτος (μόνο για ανθρώπινους παίκτες)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Λεπτομέρειες στοιχείου"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Παρεμβολέας"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Απόρριψη θόλου"
 
@@ -2621,9 +2819,18 @@ msgstr "ΑΡ ΚΙΝ ΣΒΗΣΤΟΣ"
 msgid "L GEAR"
 msgstr "ΑΡ ΤΡΟΧΟΣ"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Φώτα προσγείωσης και τροχοδρόμησης"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Σύστημα προσγείωσης"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Παράκαμψη κλειδώματος συστήματος προσγείωσης"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "έφυγε"
 msgid "Left"
 msgstr "Αποχώρησε"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Αριστερή γεννήτρια"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Αριστερός θάλαμος όπλων"
@@ -2689,6 +2900,10 @@ msgstr "Μόνο γράμματα, αριθμοί, παύλες και κάτω 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Μόνο γράμματα, αριθμοί, κενά, παύλες και κάθετοι"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "ΑΝΕΜΙΣΤΗΡΑΣ ΑΝΥΨΩΣΗΣ"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Φόρτωση..."
 msgid "Loadout"
 msgstr "Οπλισμός"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Εγκλωβισμός φίλου ή εχθρού"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Ημερολόγιο"
@@ -2813,9 +3032,22 @@ msgstr "Επιτυχής αποσύνδεση"
 msgid "Logging out…"
 msgstr "Αποσύνδεση…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Αερομαχία μεγάλης απόστασης"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Προσβολή εδάφους μεγάλης απόστασης"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Θέαση"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Περιμετρική θέα"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Χαμηλά"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Χαμηλά στρώματα"
@@ -2880,6 +3111,10 @@ msgstr "Διαχείριση κατηγοριών"
 msgid "Manual"
 msgstr "Χειροκίνητο"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Χειροκίνητη καθοδήγηση"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Χάρτης"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, ακτινική {radial} στα {range} μίλια, {angels} χιλιάδες, καύσιμο {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Κύριος οπλισμός"
 
@@ -2949,10 +3185,6 @@ msgstr "Μέλη"
 msgid "Menu"
 msgstr "Μενού"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Συνάντηση — η μάχη αρχίζει στο πέρασμα"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Μετρικό"
 msgid "Microphone permission denied"
 msgstr "Η άδεια μικροφώνου απορρίφθηκε"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Μεσαία στρώματα"
@@ -3004,9 +3235,14 @@ msgstr "Ελάχιστο μήκος"
 msgid "Missile"
 msgstr "Πύραυλος"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Μοντέλο πυραύλου <0>“AIM-120C AMRAAM”</0> από <1>Pippa</1> (Sketchfab), με άδεια <2>CC BY 4.0</2>. Τροποποιήθηκε: νέα κλίμακα, νέος προσανατολισμός και κεντράρισμα για την τοποθέτηση."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Αερομαχία με πυραύλους"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Αερομαχία με πυραύλους, όπλα απενεργοποιημένα μέχρι τη συνάντηση"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Περισσότερες ενέργειες"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Περισσότερες επιλογές"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Μετακίνηση δρομέα ραντάρ"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Το όνομα είναι υποχρεωτικό"
 msgid "Name must be 1000 characters or less"
 msgstr "Το όνομα πρέπει να είναι 1000 χαρακτήρες ή λιγότεροι"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Ναυτιλία"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "ΚΑΤΩ"
@@ -3133,16 +3377,23 @@ msgstr "Νέο παιχνίδι"
 msgid "Next image"
 msgstr "Επόμενη εικόνα"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Επόμενη λειτουργία"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Επόμενος μήνας"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Επόμενος στόχος"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Επόμενο έτος"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Δεν υπάρχει διακομιστής κόσμου."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Αριθμός"
 msgctxt "item number"
 msgid "Number"
 msgstr "Αριθμός"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Αριθμητικό πλήκτρο"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Ματαίωση προσγείωσης με δική του απόφα�
 msgid "Owner"
 msgstr "Ιδιοκτήτης"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Μείγμα οξυγόνου"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Παροχή οξυγόνου"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Λειτουργία σελίδας"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Παύση επανάληψης"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Σε παύση"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Θέση ποδωστηρίων"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Περιμένετε λίγο και δοκιμάστε ξανά."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Θέση"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Φώτα θέσης"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Λειτουργία ραντάρ (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Σίγαση ραντάρ"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Πομπός ραντάρ"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Ασύρματος"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Ένταση ασυρμάτου 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Ένταση ασυρμάτου 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Αναφορά"
 msgid "Refresh"
 msgstr "Ανανέωση"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Νηολόγιο"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Ανασυντάσσομαι"
@@ -3831,7 +4124,16 @@ msgstr "Σχετικό (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Σχετικό εντός 24 ωρών, αλλιώς απόλυτο"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Απόρριψη αλεξίπτωτου πέδησης"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Απελευθέρωση αντιμέτρων"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Απελευθέρωση όπλου"
 
@@ -4008,6 +4310,10 @@ msgstr "Ανάκληση πρόσβασης"
 msgid "Revoke RSS access?"
 msgstr "Ανάκληση πρόσβασης RSS;"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Δεξιά γεννήτρια"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Δεξιός θάλαμος όπλων"
@@ -4063,6 +4369,10 @@ msgstr "Διάδρομος {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "ΔΕΞ"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Κάλυμμα ασφαλείας"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Επιλογή προηγούμενης κάρτας"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Επιλογή όπλου"
 
@@ -4213,6 +4525,10 @@ msgstr "Αποστολή email"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Αποστολή μηνύματος"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Χειρισμός αισθητήρα"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Η συνεδρία έληξε. Συνδεθείτε ξανά."
 msgid "Set"
 msgstr "Ορισμός"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Ρύθμιση ύψους αυτόματου πιλότου"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Ορίστε αφετηρία και προορισμό"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Ρύθμιση συχνότητας ασυρμάτου"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Σκιές"
 msgid "Share"
 msgstr "Κοινοποίηση"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Προσβολή εδάφους μικρής απόστασης"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Καταρρίφθηκε"
@@ -4333,6 +4663,14 @@ msgstr "Εμφάνιση βοήθειας"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Εμφανίζονται {totalShown} από {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Σβήσιμο αριστερού κινητήρα και κατάσβεση φωτιάς"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Σβήσιμο δεξιού κινητήρα και κατάσβεση φωτιάς"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "ΑΕΡΟΦΡ"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Αεροφρένο"
 
@@ -4445,9 +4784,13 @@ msgstr "Απώλεια στήριξης, καθαρή (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Απώλεια στήριξης, διαμόρφωση προσγείωσης (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Έναρξη"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Εκκίνηση αριστερού κινητήρα"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Εκκίνηση δεξιού κινητήρα"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Πιο απότομη άνοδος (Vx, 100% ώση)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Πιο απότομη άνοδος (Vx, μετάκαυση)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Διακοπή παρεμβολών"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Σύστημα"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Έλεγχος συστήματος"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Συστήματα"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Τακτική απόρριψη φορτίων"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Με επιφύλαξη"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Όροι και προϋποθέσεις"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Δοκιμή λυχνιών"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Ταχύτητα στενότερης διατηρούμενης στρ�
 msgid "Time"
 msgstr "Χρόνος"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Ώρα της ημέρας"
 
@@ -4755,6 +5114,25 @@ msgstr "Ανώτατο επίπεδο"
 msgid "Tracers"
 msgstr "Ιχνηλάτες"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Κωδικός αποκριτή"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Απάντηση με κωδικό αποκριτή"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Αναγνώριση αποκριτή"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Τρόπος λειτουργίας αποκριτή"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Σε ταξίδι"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "ΑΝΤΙΣΤ {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Καπέλο αντιστάθμισης"
 
@@ -4863,27 +5242,21 @@ msgstr "Ηνωμένες Πολιτείες"
 msgid "Unknown"
 msgstr "Άγνωστο"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Απεριόριστο"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Απεριόριστα πυρομαχικά"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Απεριόριστα πυρομαχικά (όλοι οι παίκτες)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Απεριόριστα καύσιμα"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Απεριόριστα καύσιμα (όλοι οι παίκτες)"
 
@@ -4974,6 +5347,10 @@ msgstr "Πολύ αργά"
 msgid "Victory"
 msgstr "Νίκη"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Φωτεινότητα βίντεο"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Μικρογραφία βίντεο"
@@ -5017,6 +5394,10 @@ msgstr "Εντάσεις"
 msgid "Waiting for opponent"
 msgstr "Αναμονή αντιπάλου"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Φωτεινότητα προειδοποιητικών λυχνιών"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Ματαίωση κατ' εντολή: κατάστρωμα μη ελε�
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Στείλαμε έναν κωδικό επαλήθευσης στο <0>{0}</0>. Εισαγάγετε τον κωδικό παρακάτω για να επαληθεύσετε τη διεύθυνση email σας."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Πυροσωλήνας όπλου"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Καπέλο επιλογής όπλου"
@@ -5053,15 +5438,10 @@ msgstr "Καπέλο επιλογής όπλου"
 msgid "Weapon view"
 msgstr "Θέα όπλου"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Όπλα"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Καιρός"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

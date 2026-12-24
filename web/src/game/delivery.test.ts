@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { describe, expect, it } from 'vitest'
 import * as delivery from './delivery'
-import { jettison, normalize } from './stores'
+import { emptied, jettison, normalize } from './stores'
 
 // Air-to-ground stores management (#20): the weapons aboard, the one selected,
 // its five delivery programs, and the order its stations release in.
@@ -89,6 +89,43 @@ describe('the release order', () => {
     expect(delivery.salvo(state, STRIKE, 6)).toEqual([3, 7, 2, 8]) // each station once
     expect(delivery.salvo(state, jettison(jettison(STRIKE, 2, 'stores'), 3, 'stores'), 2)).toEqual([8, 7]) // the stepped-to station gone, from the order's first left
     expect(delivery.salvo(delivery.fresh(), STRIKE, 2)).toEqual([]) // nothing selected
+  })
+})
+
+// Pairs on BRU-33 racks: a release takes one of a pair, and the wings stay within a bomb of each other.
+describe('the release order from twin racks', () => {
+  const PAIRS = normalize({ 2: { fixture: 'bru33', stores: ['blu111', 'blu111'] }, 3: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'bru33', stores: ['blu111', 'blu111'] } })
+  const paired = () => {
+    const state = delivery.fresh()
+    delivery.select(state, PAIRS, 'blu111')
+    return state
+  }
+  it('takes the outboard of each pair, port then starboard, then the inboard', () => {
+    expect(delivery.order(PAIRS, 'blu111').map((e) => e.name)).toEqual(['blu1112c', 'blu1118c', 'blu1112d', 'blu1118d', 'blu1113'])
+    expect(delivery.stations(PAIRS, 'blu111')).toEqual([2, 8, 3])
+    expect(delivery.count(PAIRS, 'blu111')).toBe(5)
+  })
+  it('evens the wings first, from the station with the most left', () => {
+    expect(delivery.order(emptied(PAIRS, 2, 'blu1112c'), 'blu111').map((e) => e.name)).toEqual(['blu1118c', 'blu1112d', 'blu1118d', 'blu1113'])
+  })
+  it('says which entry goes next, and lets a STEP choose the station of one release alone', () => {
+    const state = paired()
+    expect(delivery.next(state, PAIRS)).toEqual({ station: 2, name: 'blu1112c' })
+    delivery.step(state, PAIRS)
+    expect(delivery.next(state, PAIRS)).toEqual({ station: 8, name: 'blu1118c' })
+    delivery.released(state, 2)
+    expect(state.station).toBe(8) // another station's release leaves it
+    delivery.released(state, 8)
+    expect(delivery.next(state, PAIRS)).toEqual({ station: 2, name: 'blu1112c' })
+    expect(delivery.next(delivery.fresh(), PAIRS)).toBeNull()
+  })
+  it('lets a station go once in a salvo', () => {
+    expect(delivery.salvo(paired(), PAIRS, 5)).toEqual([2, 8, 3])
+  })
+  it('leaves out a rocket pod, whose rockets do not fire yet', () => {
+    const pods = normalize({ 2: { fixture: 'bru33', stores: ['lau61', 'lau61'] }, 3: { fixture: 'pylon', stores: ['blu111'] } })
+    expect(delivery.weapons(pods)).toEqual(['blu111'])
+    expect(delivery.select(delivery.fresh(), pods, 'lau61')).toBe(false)
   })
 })
 

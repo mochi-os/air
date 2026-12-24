@@ -50,6 +50,7 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   CHAFF: msg`CHAFF`,
   GEAR: msg`GEAR`,
   HOOK: msg`HOOK`,
+  'LIFT FAN': msg`LIFT FAN`,
   // The rest of the configuration stack, which sat untranslated beside GEAR and
   // HOOK while going through the same translate() call (#109). Settled
   // 2026-09-08: what the pilot SETS is localised; deck code words are not (see
@@ -364,11 +365,16 @@ export function GameCanvas({
   formatRef.current = formatNumber
 
   useEffect(() => {
-    const translate = (text: string, values?: Record<string, unknown>) => {
-      const descriptor = HUD_MESSAGES[text]
+    // A message of the engine's own by its English, or one an aircraft's cockpit
+    // gives by its descriptor (station.ts names)
+    const translate = (
+      text: string | MessageDescriptor,
+      values?: Record<string, unknown>
+    ) => {
+      const descriptor = typeof text === 'string' ? HUD_MESSAGES[text] : text
       return descriptor
         ? i18nRef.current._(values ? { ...descriptor, values } : descriptor)
-        : text
+        : String(text)
     }
     let game: GameHandle
     try {

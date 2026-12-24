@@ -19,7 +19,7 @@ const server = readFileSync(fileURLToPath(new URL('../../../../../world/games/ai
 describe('the snapshot core tail', () => {
   it('expands every word over the range the server sends it in', () => {
     const block = /var wire_tail = func\(\) map\[int\]\[2\]float64 \{([\s\S]*?)\n\}\(\)/.exec(server)?.[1] ?? ''
-    const tail = STATE.loss // 57 + Elements + Channels
+    const tail = STATE.loss // 57 + Elements + Jams
     const flaps = /flaps := \[2\]float64\{([-\d.]+), ([-\d.]+)\}/.exec(block)
     const ranges: Record<number, [number, number]> = {}
     for (const [, offset, least, most, named] of block.matchAll(/tail(?: \+ (\d+))?:\s+(?:\{([-\d.]+), ([-\d.]+)\}|(flaps)),/g)) {
@@ -33,13 +33,13 @@ describe('the snapshot core tail', () => {
     const view = new DataView(bytes.buffer)
     for (let i = 57; i < SIZE; i++) view.setUint16(57 * 8 + (i - 57) * 2, 0, true) // every word at the low end of its range
     const low = wire_expand(bytes)!
-    expect([low[STATE.datum], low[STATE.toe], low[STATE.trailing]]).toEqual([-0.07, -0.27, -0.14])
+    expect([low[STATE.datum], low[STATE.toe], low[STATE.trailing]]).toEqual([-0.07, -0.27, -0.79])
     view.setUint16(57 * 8 + (STATE.loss - 57) * 2, 65535, true)
     expect(wire_expand(bytes)![STATE.loss]).toBe(8000)
     view.setFloat64(0, NaN, true)
     expect(wire_expand(bytes)).toBeNull() // a non-finite base word would poison the prediction
   })
   it('carries the signed words below zero', () => {
-    for (const word of [STATE.datum, STATE.bank, STATE.trailing, STATE.trailing + 1, STATE.toe]) expect(WIRE_TAIL[word][0]).toBeLessThan(0)
+    for (const word of [STATE.datum, STATE.bank, STATE.trailing, STATE.trailing + 1, STATE.toe, STATE.canard, STATE.canard + 1]) expect(WIRE_TAIL[word][0]).toBeLessThan(0)
   })
 })

@@ -201,6 +201,11 @@ msgstr "{opponentName} پیشنهاد مساوی داد"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {# از {limit} ربات} other {# از {limit} ربات}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# راکت} other {# راکت}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "پس‌سوز"
 msgid "AI"
 msgstr "هوش مصنوعی"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "گرم‌کن لوله‌های پیتوت"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "هوا به زمین"
 msgid "Aircraft"
 msgstr "هواپیما"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "مدل هواپیمای <0>“F/A-18C Hornet”</0> ساختهٔ <1>CreadorDeMu</1> (Sketchfab)، تحت مجوز <2>CC BY 4.0</2>. تغییر یافته: جهت‌گیری مجدد و تغییر مقیاس، داده‌های بافتِ استفاده‌نشده حذف شد، تجهیزات خارجی به فایل جداگانه‌ای منتقل شد، و یک مش غلاف آینه‌ای شد."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "هواپیماهای مجاز"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "همه نظرها"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "تمام‌روز"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "روشنایی همهٔ نمایشگرها"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "خطایی رخ داد"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "خطای غیرمنتظره‌ای رخ داد"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "جناح‌های لنگرشده"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "کاربران احراز هویت‌شده"
 msgid "Authenticator code"
 msgstr "کد احراز هویت"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "قطع خلبان خودکار و فرمان چرخ دماغه"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "خاموش کردن خلبان خودکار"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "خلبان خودکار: حفظ ارتفاع"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "خلبان خودکار: حفظ وضعیت پروازی"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "خلبان خودکار: حفظ ارتفاع پایین"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "واحد توان کمکی"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "میان‌برهای صفحه‌کلید موجود"
@@ -628,6 +662,10 @@ msgstr "5 ثانیه عقب"
 msgid "Back to home"
 msgstr "بازگشت به خانه"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "کنترل پرواز پشتیبان"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "هواپیمای دشمن"
@@ -648,6 +686,10 @@ msgstr "بنر حذف شد"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "بنر به‌روزرسانی شد"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "باتری"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "بهترین سُرش (موتورها خاموش)"
 msgid "Best sustained turn speed"
 msgstr "بهترین سرعت گردش پایدار"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "فراتر از برد دید"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "نبرد فراتر از برد دید"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "نبرد فراتر از برد دید، سلاح‌ها بلافاصله در دسترس"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "دکمهٔ {i} (نگه‌داشتن)"
 msgid "Button mappings"
 msgstr "نگاشت دکمه‌ها"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — سلاح آزاد از آغاز"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "فشار کابین"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "دمای کابین"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "دوربین در دسترس نیست"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "لغو"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "لغو نظر"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "لغو عدد یا بازنشانی هشدار اصلی"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "لغوشده"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "پوشش کابین"
 
@@ -964,8 +1019,7 @@ msgstr "چت با همه"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "چیت‌ها"
 
@@ -998,6 +1052,15 @@ msgstr "یک زمان انتخاب کنید"
 msgid "Choose language"
 msgstr "انتخاب زبان"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "انتخاب صفحه"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "انتخاب نقطهٔ مسیر با شماره"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "کلاس"
 msgid "Clear"
 msgstr "پاک کردن"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "صاف"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "پاک کردن جست‌وجو"
@@ -1038,6 +1096,10 @@ msgstr "پاک کردن جست‌وجو"
 msgid "Close"
 msgstr "بستن"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "نبرد هوایی نزدیک"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "بستن پنل / لغو"
 msgid "Close search"
 msgstr "بستن جست‌وجو"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "ابرها"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "قلم نمایشگرهای کابین خلبان <0>“Hornet Display”</0> اثر <1>Mørkvitnir</1>، © 2022، تحت مجوز <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "قلم نمایشگرهای کابین خلبان <0>“Noto Sans CJK SC”</0> اثر <1>Adobe</1>، © 2014-2021، تحت مجوز <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "کابین خلبان به انگلیسی"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "در حال اتصال…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "اتصال ناموفق بود"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "نور کنسول‌ها"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "ساختن"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "ایجاد و پرواز"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "ایجاد مسابقه"
@@ -1349,8 +1423,7 @@ msgstr "{field} ایجاد شد"
 msgid "Credits"
 msgstr "دست‌اندرکاران"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "کومولوس"
@@ -1387,11 +1460,14 @@ msgstr "تعارض داده‌ها"
 msgid "Date"
 msgstr "تاریخ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "روز"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "نور روز یا شب"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "بازی حذف شود؟"
 msgid "Delete item"
 msgstr "حذف مورد"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "حذف رقم آخر"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "حذف عدد"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "حذف گزینه"
@@ -1488,6 +1572,10 @@ msgstr "حذف شد"
 msgid "Deleted {field}"
 msgstr "{field} حذف شد"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "باز کردن چتر ترمز"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "نزولی"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "توضیحات"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "تعیین"
 
@@ -1613,6 +1702,12 @@ msgstr "پرتابگر"
 msgid "Dispenser off"
 msgstr "پرتابگر خاموش"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "روشنایی نمایشگر"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "نمای نمایشگر"
@@ -1628,10 +1723,6 @@ msgstr "نوار کناری موبایل را نمایش می‌دهد."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "با الگوی موردنیاز مطابقت ندارد"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "نبرد هوایی نزدیک، سلاح‌ها تا ادغام غیرفعال"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "جزئیات جلوه‌ها"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "ایجکت"
 
@@ -1750,6 +1842,10 @@ msgstr "ایمیل"
 msgid "Email code"
 msgstr "کد ایمیل"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "بیرون آوردن اضطراری میله سوخت‌گیری"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "باز کردن اضطراری ارابهٔ فرود"
@@ -1761,6 +1857,10 @@ msgstr "رهاسازی اضطراری"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "رهاسازی اضطراری (نگه دارید)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "اکسیژن اضطراری"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "پیش از شروع پایان می‌یابد"
 msgid "Engaged"
 msgstr "درگیر شدم"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "درگیری"
 
@@ -1803,6 +1903,10 @@ msgstr "موتور"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "متن بنر را وارد کنید (markdown پشتیبانی می‌شود)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "وارد کردن عدد"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "انتقال حساب کاربری خود را تکمیل کنید"
 msgid "Finished"
 msgstr "پایان یافت"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "چراغ هشدار آتش"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "شلیک سلاح"
 
@@ -2102,6 +2211,10 @@ msgstr "گزارش پروازها"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "پروازها"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "نور سراسری کابین"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "از"
 msgid "From theme"
 msgstr "از تم"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "روشنایی پنل جلو"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "سوخت"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "تخلیه سوخت"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "سوخت کم"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "میله سوخت‌گیری"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "چراغ میله سوخت‌گیری"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "پمپ سوخت"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "باک سوخت"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "شیرهای انتقال سوخت"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "چراغ هشدار سوخت"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "کارکرد"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "بدنه"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "لباس ضد جی"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "ارابه"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "عمومی"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "چراغ هشدار ژنراتور"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "گرم‌کن شیشه"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "توپ"
 msgid "Gun only"
 msgstr "فقط توپ"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "فقط توپ"
+msgid "Gun only dogfight"
+msgstr "نبرد هوایی نزدیک فقط با توپ"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "نبرد هوایی نزدیک فقط با توپ، سلاح‌ها تا ادغام غیرفعال"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "شتاب‌دهی سخت‌افزاری گرافیک خاموش است — تنظیمات مرورگر یا درایورهای گرافیک را بررسی کنید."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "قفل کمربند"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "ردیابی سر ناموفق بود"
 msgid "Head tracking failed: {error}"
 msgstr "ردیابی سر ناموفق بود: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "روشنایی نمایشگر سربالا"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "تنظیم سمت به چپ"
@@ -2336,6 +2498,12 @@ msgstr "تنظیم سمت به چپ"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "تنظیم سمت به راست"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "گرم‌کن"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "بالا"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "چابکی بالا"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "پسای بالا"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "نور بالا یا پایین"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "استراتوس بالا"
@@ -2410,6 +2586,14 @@ msgstr "نمای HUD"
 msgid "HUD view options"
 msgstr "گزینه‌های نمای HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "سامانهٔ هیدرولیک"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "چراغ هشدار هیدرولیک"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "شامل کاربران ناشناس"
 msgid "Increase radar range"
 msgstr "افزایش برد رادار"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "حسگر فروسرخ"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "آواتار حروف اول"
@@ -2472,9 +2660,18 @@ msgstr "آواتار حروف اول {name}"
 msgid "Input hardware"
 msgstr "سخت‌افزار ورودی"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "نور صفحهٔ آلات دقیق"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "ابزارها"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "رهگیری"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "سوخت داخلی"
 msgid "Invalid date"
 msgstr "تاریخ نامعتبر"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "آسیب‌ناپذیر"
@@ -2506,8 +2703,7 @@ msgstr "آسیب‌ناپذیر"
 msgid "INVULNERABLE"
 msgstr "آسیب‌ناپذیر"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "آسیب‌ناپذیر (فقط بازیکنان انسانی)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "جزئیات مورد"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "جمر"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "پرتاب پوشش کابین"
 
@@ -2621,9 +2819,18 @@ msgstr "موتور چپ خاموش"
 msgid "L GEAR"
 msgstr "ارابه چپ"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "چراغ‌های فرود و تاکسی"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "ارابهٔ فرود"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "لغو قفل ارابهٔ فرود"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "خارج شد"
 msgid "Left"
 msgstr "ترک کرد"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "ژنراتور چپ"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "محفظه سلاح چپ"
@@ -2689,6 +2900,10 @@ msgstr "فقط حروف، اعداد، خط تیره و زیرخط"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "فقط حروف، اعداد، فاصله، خط تیره و اسلش"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "فن بالابر"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "در حال بارگذاری..."
 msgid "Loadout"
 msgstr "تسلیحات"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "قفل روی دوست یا دشمن"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "گزارش"
@@ -2813,9 +3032,22 @@ msgstr "با موفقیت خارج شد"
 msgid "Logging out…"
 msgstr "در حال خروج…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "نبرد هوایی دوربرد"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "حملهٔ زمینی دوربرد"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "نگاه"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "نگاه به اطراف"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "پایین"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "استراتوس پایین"
@@ -2880,6 +3111,10 @@ msgstr "مدیریت دسته‌ها"
 msgid "Manual"
 msgstr "دستی"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "هدایت دستی"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "نقشه"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal، رادیال {radial} در فاصله {range} مایل، {angels} هزار، سوخت {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "مسلح‌سازی اصلی"
 
@@ -2949,10 +3185,6 @@ msgstr "اعضا"
 msgid "Menu"
 msgstr "منو"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "ادغام — نبرد در عبور آغاز می‌شود"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "متریک"
 msgid "Microphone permission denied"
 msgstr "اجازهٔ میکروفون رد شد"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "استراتوس میانی"
@@ -3004,9 +3235,14 @@ msgstr "حداقل طول"
 msgid "Missile"
 msgstr "موشک"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "مدل موشک <0>“AIM-120C AMRAAM”</0> اثر <1>Pippa</1> (Sketchfab)، تحت مجوز <2>CC BY 4.0</2>. تغییرات: مقیاس مجدد، جهت‌گیری مجدد و مرکزچینی برای نصب."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "نبرد هوایی نزدیک با موشک"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "نبرد هوایی نزدیک با موشک، سلاح‌ها تا ادغام غیرفعال"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "اقدامات بیشتر"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "گزینه‌های بیشتر"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "جابه‌جایی نشانگر رادار"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "نام الزامی است"
 msgid "Name must be 1000 characters or less"
 msgstr "نام باید ۱۰۰۰ کاراکتر یا کمتر باشد"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "ناوبری"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "پایین"
@@ -3133,16 +3377,23 @@ msgstr "بازی جدید"
 msgid "Next image"
 msgstr "تصویر بعدی"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "حالت بعدی"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "ماه بعد"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "هدف بعدی"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "سال بعد"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "سرور دنیا وجود ندارد."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "شماره"
 msgctxt "item number"
 msgid "Number"
 msgstr "شماره"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "کلید عدد"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "انصراف از فرود به تصمیم خود"
 msgid "Owner"
 msgstr "مالک"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "مخلوط اکسیژن"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "تأمین اکسیژن"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "عملکرد صفحه"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "توقف بازپخش"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "متوقف شد"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "موقعیت پدال‌ها"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "لطفاً چند لحظه صبر کنید و دوباره امتحان 
 msgctxt "flight start"
 msgid "Position"
 msgstr "موقعیت"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "چراغ‌های موقعیت"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "حالت رادار (RWS/TWS)"
 msgid "Radar silent"
 msgstr "سکوت رادار"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "فرستندهٔ رادار"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "بی‌سیم"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "صدای بی‌سیم 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "صدای بی‌سیم 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "مرجع"
 msgid "Refresh"
 msgstr "تازه‌سازی"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "شماره ثبت"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "به آرایش برمی‌گردم"
@@ -3831,7 +4124,16 @@ msgstr "نسبی (۵د، ۳س، ۲ر)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "در ۲۴ ساعت نسبی، در غیر این صورت مطلق"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "رهاسازی چتر ترمز"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "رهاسازی اقدامات متقابل"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "رهاسازی سلاح"
 
@@ -4008,6 +4310,10 @@ msgstr "ابطال دسترسی"
 msgid "Revoke RSS access?"
 msgstr "دسترسی RSS ابطال شود؟"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "ژنراتور راست"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "محفظه سلاح راست"
@@ -4063,6 +4369,10 @@ msgstr "باند {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "راست"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "درپوش ایمنی"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "انتخاب کارت قبلی"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "انتخاب سلاح"
 
@@ -4213,6 +4525,10 @@ msgstr "ارسال ایمیل"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "ارسال پیام"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "کنترل حسگر"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "نشست منقضی شده است. لطفاً دوباره وارد شو
 msgid "Set"
 msgstr "تنظیم"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "تنظیم ارتفاع خلبان خودکار"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "تنظیم مبدأ و مقصد"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "تنظیم فرکانس بی‌سیم"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "سایه‌ها"
 msgid "Share"
 msgstr "اشتراک‌گذاری"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "حملهٔ زمینی کوتاه‌برد"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "سرنگون شد"
@@ -4333,6 +4663,14 @@ msgstr "نمایش این راهنما"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "نمایش {totalShown} از {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "خاموش کردن موتور چپ و اطفای آتش"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "خاموش کردن موتور راست و اطفای آتش"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "ت.هو"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "ترمز هوایی"
 
@@ -4445,9 +4784,13 @@ msgstr "واماندگی، تمیز (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "واماندگی، پیکربندی فرود (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "شروع"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "روشن کردن موتور چپ"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "روشن کردن موتور راست"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "پرشیب‌ترین صعود (Vx، 100% رانش)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "پرشیب‌ترین صعود (Vx، پس‌سوز)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "توقف اخلال راداری"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "سیستم"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "آزمایش سامانه"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "سامانه‌ها"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "پرتاب تاکتیکی محموله"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "قطعی نشده"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "شرایط و ضوابط"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "آزمایش چراغ‌ها"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "تنگ‌ترین سرعت گردش پایدار"
 msgid "Time"
 msgstr "زمان"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "زمان روز"
 
@@ -4755,6 +5114,25 @@ msgstr "سطح بالا"
 msgid "Tracers"
 msgstr "گلوله‌های رسام"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "کد ترانسپوندر"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "پاسخ کد ترانسپوندر"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "شناسایی ترانسپوندر"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "حالت ترانسپوندر"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "در حال سفر"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "تریم {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "کلاهک تریم"
 
@@ -4863,27 +5242,21 @@ msgstr "ایالات متحده"
 msgid "Unknown"
 msgstr "ناشناخته"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "نامحدود"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "مهمات بی‌نهایت"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "مهمات بی‌نهایت (همه بازیکنان)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "سوخت بی‌نهایت"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "سوخت بی‌نهایت (همه بازیکنان)"
 
@@ -4974,6 +5347,10 @@ msgstr "خیلی کند"
 msgid "Victory"
 msgstr "پیروزی"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "روشنایی ویدئو"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "بندانگشتی ویدیو"
@@ -5017,6 +5394,10 @@ msgstr "میزان‌های صدا"
 msgid "Waiting for opponent"
 msgstr "در انتظار حریف"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "روشنایی چراغ‌های هشدار"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "دستور انصراف به خاطر اشغال عرشه"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "کد تأیید را به <0>{0}</0> ارسال کردیم. برای تأیید نشانی رایانامه خود، کد را در زیر وارد کنید."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "ماسورهٔ سلاح"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "کلاهک انتخاب سلاح"
@@ -5053,15 +5438,10 @@ msgstr "کلاهک انتخاب سلاح"
 msgid "Weapon view"
 msgstr "نمای سلاح"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "سلاح‌ها"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "آب‌وهوا"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

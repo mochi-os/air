@@ -201,6 +201,11 @@ msgstr "{opponentName} đã đề nghị hòa"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, other {# trong {limit} bot}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, other {# quả rốc-két}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Buồng đốt sau"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Sưởi đầu dò dữ liệu khí"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Không đối đất"
 msgid "Aircraft"
 msgstr "Máy bay"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Mô hình máy bay <0>“F/A-18C Hornet”</0> của <1>CreadorDeMu</1> (Sketchfab), được cấp phép theo <2>CC BY 4.0</2>. Đã chỉnh sửa: thay đổi hướng và tỉ lệ, loại bỏ dữ liệu texture không sử dụng, tách các thiết bị treo ngoài thành tệp riêng, lật gương một lưới vỏ chụp."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Máy bay được phép"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Tất cả bình luận"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Cả ngày"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Độ sáng tất cả màn hình"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Đã xảy ra lỗi"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Đã xảy ra lỗi không mong muốn"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Phe neo cố định"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Người dùng đã xác thực"
 msgid "Authenticator code"
 msgstr "Mã xác thực"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Nhả lái tự động và lái bánh mũi"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Tắt lái tự động"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Lái tự động: giữ độ cao"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Lái tự động: giữ tư thế bay"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Lái tự động: giữ độ cao thấp"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Bộ nguồn phụ"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Phím tắt khả dụng"
@@ -628,6 +662,10 @@ msgstr "Lùi 5 giây"
 msgid "Back to home"
 msgstr "Về trang chủ"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Điều khiển bay dự phòng"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Máy bay địch"
@@ -648,6 +686,10 @@ msgstr "Đã xóa banner"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Đã cập nhật banner"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Ắc quy"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Lượn tốt nhất (tắt động cơ)"
 msgid "Best sustained turn speed"
 msgstr "Tốc độ vòng lượn duy trì tốt nhất"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Ngoài tầm nhìn"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Không chiến ngoài tầm nhìn"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Không chiến ngoài tầm nhìn, vũ khí dùng được ngay"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Nút {i} (nhấn giữ)"
 msgid "Button mappings"
 msgstr "Gán nút"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — vũ khí tự do từ đầu"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Áp suất buồng lái"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Nhiệt độ buồng lái"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Camera không khả dụng"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Hủy"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Hủy bình luận"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Hủy số hoặc tắt cảnh báo chính"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Đã hủy"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Nắp buồng lái"
 
@@ -964,8 +1019,7 @@ msgstr "Chat với tất cả"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Cheat"
 
@@ -998,6 +1052,15 @@ msgstr "Chọn giờ"
 msgid "Choose language"
 msgstr "Chọn ngôn ngữ"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Chọn trang"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Chọn điểm lộ trình theo số"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Lớp"
 msgid "Clear"
 msgstr "Xóa"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Trời quang"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Xóa tìm kiếm"
@@ -1038,6 +1096,10 @@ msgstr "Xóa tìm kiếm"
 msgid "Close"
 msgstr "Đóng"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Không chiến tầm gần"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Đóng bảng / hủy"
 msgid "Close search"
 msgstr "Đóng tìm kiếm"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Mây"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Phông chữ màn hình buồng lái <0>“Hornet Display”</0> của <1>Mørkvitnir</1>, © 2022, được cấp phép theo <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Phông chữ màn hình buồng lái <0>“Noto Sans CJK SC”</0> của <1>Adobe</1>, © 2014-2021, được cấp phép theo <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Buồng lái bằng tiếng Anh"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Đang kết nối…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Kết nối thất bại"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Đèn bảng bên"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Tạo"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Tạo và bay ngay"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Tạo trận đấu"
@@ -1349,8 +1423,7 @@ msgstr "Đã tạo {field}"
 msgid "Credits"
 msgstr "Ghi nhận"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Mây tích"
@@ -1387,11 +1460,14 @@ msgstr "Xung đột dữ liệu"
 msgid "Date"
 msgstr "Ngày"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Ban ngày"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Đèn ngày hoặc đêm"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Xóa trận đấu?"
 msgid "Delete item"
 msgstr "Xóa mục"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Xóa chữ số cuối"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Xóa số"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Xóa tùy chọn"
@@ -1488,6 +1572,10 @@ msgstr "Đã xóa"
 msgid "Deleted {field}"
 msgstr "Đã xóa {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Mở dù hãm"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Giảm dần"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Mô tả"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Chỉ định"
 
@@ -1613,6 +1702,12 @@ msgstr "Bộ phóng mồi bẫy"
 msgid "Dispenser off"
 msgstr "Bộ phóng mồi bẫy tắt"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Độ sáng màn hình"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Góc nhìn màn hình"
@@ -1628,10 +1723,6 @@ msgstr "Hiển thị thanh bên di động."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Không khớp với mẫu bắt buộc"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Không chiến quần vòng, vũ khí bị vô hiệu đến khi hợp nhất"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Chi tiết hiệu ứng"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Phóng ghế"
 
@@ -1750,6 +1842,10 @@ msgstr "Email"
 msgid "Email code"
 msgstr "Mã email"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Thò cần tiếp nhiên liệu khẩn cấp"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Hạ càng đáp khẩn cấp"
@@ -1761,6 +1857,10 @@ msgstr "Vứt khẩn cấp"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Vứt khẩn cấp (giữ)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Ôxy khẩn cấp"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Kết thúc trước khi bắt đầu"
 msgid "Engaged"
 msgstr "Vào công kích"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Giao chiến"
 
@@ -1803,6 +1903,10 @@ msgstr "Động cơ"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Nhập nội dung biểu ngữ (hỗ trợ markdown)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Nhập số"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Hoàn tất việc chuyển tài khoản của bạn"
 msgid "Finished"
 msgstr "Đã kết thúc"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Đèn cảnh báo cháy"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Khai hỏa"
 
@@ -2102,6 +2211,10 @@ msgstr "Nhật ký bay"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Chuyến bay"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Đèn chiếu toàn buồng lái"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Từ"
 msgid "From theme"
 msgstr "Từ giao diện"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Độ sáng bảng trước"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "NHIÊN LIỆU"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Xả nhiên liệu"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "NHIÊN LIỆU THẤP"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Cần tiếp nhiên liệu"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Đèn cần tiếp nhiên liệu"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Bơm nhiên liệu"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Thùng nhiên liệu"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Van chuyển nhiên liệu"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Đèn cảnh báo nhiên liệu"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Chức năng"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Thân máy bay"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Quần áo kháng áp"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "CÀNG"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Chung"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Đèn cảnh báo máy phát điện"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Sưởi kính"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "SÚNG"
 msgid "Gun only"
 msgstr "Chỉ pháo"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Chỉ pháo"
+msgid "Gun only dogfight"
+msgstr "Không chiến quần vòng chỉ dùng pháo"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Không chiến quần vòng chỉ dùng pháo, vũ khí bị vô hiệu đến khi hợp nhất"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Tăng tốc đồ họa phần cứng đang tắt — kiểm tra cài đặt trình duyệt hoặc trình điều khiển đồ họa."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Khóa dây đai ghế"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Theo dõi đầu thất bại"
 msgid "Head tracking failed: {error}"
 msgstr "Theo dõi đầu thất bại: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Độ sáng màn hình trước mặt (HUD)"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Đặt hướng mũi sang trái"
@@ -2336,6 +2498,12 @@ msgstr "Đặt hướng mũi sang trái"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Đặt hướng mũi sang phải"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Sưởi"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Cao"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Cơ động cao"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "lực cản cao"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Đèn chiếu xa hoặc gần"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Mây tầng cao"
@@ -2410,6 +2586,14 @@ msgstr "Góc nhìn HUD"
 msgid "HUD view options"
 msgstr "Tùy chọn góc nhìn HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Hệ thống thủy lực"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Đèn cảnh báo thủy lực"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Bao gồm người dùng ẩn danh"
 msgid "Increase radar range"
 msgstr "Tăng tầm ra-đa"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Cảm biến hồng ngoại"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Ảnh đại diện chữ cái đầu"
@@ -2472,9 +2660,18 @@ msgstr "Ảnh đại diện chữ cái đầu của {name}"
 msgid "Input hardware"
 msgstr "Thiết bị đầu vào"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Đèn bảng đồng hồ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Thiết bị đo"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Đánh chặn"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Nhiên liệu trong thân"
 msgid "Invalid date"
 msgstr "Ngày không hợp lệ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Bất tử"
@@ -2506,8 +2703,7 @@ msgstr "Bất tử"
 msgid "INVULNERABLE"
 msgstr "BẤT TỬ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Bất tử (chỉ người chơi thật)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Chi tiết mục"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Máy gây nhiễu"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Phóng bỏ nắp buồng lái"
 
@@ -2621,9 +2819,18 @@ msgstr "ĐC TRÁI TẮT"
 msgid "L GEAR"
 msgstr "CÀNG TRÁI"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Đèn hạ cánh và đèn lăn"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Càng đáp"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Bỏ qua khóa càng đáp"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "đã rời đi"
 msgid "Left"
 msgstr "Đã rời"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Máy phát điện trái"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Khoang vũ khí trái"
@@ -2689,6 +2900,10 @@ msgstr "Chỉ chữ cái, chữ số, dấu gạch nối và dấu gạch dướ
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Chỉ chữ cái, chữ số, dấu cách, dấu gạch nối và dấu gạch chéo"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "QUẠT NÂNG"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Đang tải..."
 msgid "Loadout"
 msgstr "Trang bị vũ khí"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Khóa mục tiêu bạn hoặc thù"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Nhật ký"
@@ -2813,9 +3032,22 @@ msgstr "Đăng xuất thành công"
 msgid "Logging out…"
 msgstr "Đang đăng xuất…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Không chiến tầm xa"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Tấn công mặt đất tầm xa"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Nhìn"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Nhìn xung quanh"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Thấp"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Mây tầng thấp"
@@ -2880,6 +3111,10 @@ msgstr "Quản lý danh mục"
 msgid "Manual"
 msgstr "Thủ công"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Dẫn hướng thủ công"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Bản đồ"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, phương vị {radial} cách {range} hải lý, {angels} nghìn, nhiên liệu {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Công tắc vũ khí chính"
 
@@ -2949,10 +3185,6 @@ msgstr "Thành viên"
 msgid "Menu"
 msgstr "Menu"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Hợp nhất — trận đánh bắt đầu khi lướt qua"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Hệ mét"
 msgid "Microphone permission denied"
 msgstr "Quyền micrô bị từ chối"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Mây tầng trung"
@@ -3004,9 +3235,14 @@ msgstr "Độ dài tối thiểu"
 msgid "Missile"
 msgstr "Tên lửa"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Mô hình tên lửa <0>“AIM-120C AMRAAM”</0> của <1>Pippa</1> (Sketchfab), được cấp phép theo <2>CC BY 4.0</2>. Đã chỉnh sửa: chia lại tỷ lệ, định hướng lại và căn giữa để lắp đặt."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Không chiến quần vòng bằng tên lửa"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Không chiến quần vòng bằng tên lửa, vũ khí bị vô hiệu đến khi hợp nhất"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Hành động khác"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Tùy chọn khác"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Di chuyển con trỏ radar"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Tên là bắt buộc"
 msgid "Name must be 1000 characters or less"
 msgstr "Tên phải có 1000 ký tự trở xuống"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Dẫn đường"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "XUỐNG"
@@ -3133,16 +3377,23 @@ msgstr "Trò chơi mới"
 msgid "Next image"
 msgstr "Hình tiếp theo"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Chế độ tiếp theo"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Tháng sau"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Mục tiêu tiếp theo"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Năm sau"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Không có máy chủ thế giới."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Số"
 msgctxt "item number"
 msgid "Number"
 msgstr "Số"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Phím số"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Tự hủy hạ cánh"
 msgid "Owner"
 msgstr "Chủ sở hữu"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Hỗn hợp ôxy"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Cấp ôxy"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Chức năng trang"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Tạm dừng phát lại"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Đã tạm dừng"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Vị trí bàn đạp"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Vui lòng đợi một lát rồi thử lại."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Vị trí"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Đèn vị trí"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Chế độ ra-đa (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Ra-đa im lặng"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Bộ phát sóng radar"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Vô tuyến"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Âm lượng vô tuyến 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Âm lượng vô tuyến 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Tham chiếu"
 msgid "Refresh"
 msgstr "Làm mới"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Số đăng ký"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Đang về đội hình"
@@ -3831,7 +4124,16 @@ msgstr "Tương đối (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Tương đối trong vòng 24 giờ, ngoài ra dùng tuyệt đối"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Cắt bỏ dù hãm"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Triển khai biện pháp đối phó"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Thả vũ khí"
 
@@ -4008,6 +4310,10 @@ msgstr "Thu hồi quyền truy cập"
 msgid "Revoke RSS access?"
 msgstr "Thu hồi quyền truy cập RSS?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Máy phát điện phải"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Khoang vũ khí phải"
@@ -4063,6 +4369,10 @@ msgstr "Đường băng {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "PHẢI"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Nắp an toàn"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Chọn thẻ trước"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Chọn vũ khí"
 
@@ -4213,6 +4525,10 @@ msgstr "Gửi email"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Gửi tin nhắn"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Điều khiển cảm biến"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Phiên đã hết hạn. Vui lòng đăng nhập lại."
 msgid "Set"
 msgstr "Đặt"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Đặt độ cao lái tự động"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Đặt điểm xuất phát và điểm đến"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Đặt tần số vô tuyến"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Bóng đổ"
 msgid "Share"
 msgstr "Chia sẻ"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Tấn công mặt đất tầm gần"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Bị bắn hạ"
@@ -4333,6 +4663,14 @@ msgstr "Hiển thị trợ giúp này"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Đang hiển thị {totalShown} trên {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Tắt động cơ trái và dập lửa"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Tắt động cơ phải và dập lửa"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "PH.TĐ"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Phanh tốc độ"
 
@@ -4445,9 +4784,13 @@ msgstr "Thất tốc, cấu hình sạch (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Thất tốc, cấu hình hạ cánh (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Bắt đầu"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Khởi động động cơ trái"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Khởi động động cơ phải"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Lấy độ cao dốc nhất (Vx, 100% lực đẩy)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Lấy độ cao dốc nhất (Vx, buồng đốt tăng lực)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Ngừng gây nhiễu"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Hệ thống"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Kiểm tra hệ thống"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Hệ thống"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Vứt bỏ vũ khí theo chiến thuật"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Chưa chắc chắn"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Điều khoản và điều kiện"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Thử đèn"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Tốc độ vòng lượn duy trì gắt nhất"
 msgid "Time"
 msgstr "Thời gian"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Thời điểm trong ngày"
 
@@ -4755,6 +5114,25 @@ msgstr "Cấp cao nhất"
 msgid "Tracers"
 msgstr "Đạn vạch đường"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Mã bộ phát đáp"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Trả lời mã bộ phát đáp"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Nhận dạng bộ phát đáp"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Chế độ bộ phát đáp"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Đang di chuyển"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Mũ trim"
 
@@ -4863,27 +5242,21 @@ msgstr "Hoa Kỳ"
 msgid "Unknown"
 msgstr "Không rõ"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Không giới hạn"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Đạn dược vô hạn"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Đạn dược vô hạn (tất cả người chơi)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Nhiên liệu vô hạn"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Nhiên liệu vô hạn (tất cả người chơi)"
 
@@ -4974,6 +5347,10 @@ msgstr "Rất chậm"
 msgid "Victory"
 msgstr "Chiến thắng"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Độ sáng video"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Hình thu nhỏ video"
@@ -5017,6 +5394,10 @@ msgstr "Âm lượng"
 msgid "Waiting for opponent"
 msgstr "Đang chờ đối thủ"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Độ sáng đèn cảnh báo"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Được lệnh hủy hạ cánh: boong chưa trống"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Chúng tôi đã gửi mã xác minh đến <0>{0}</0>. Nhập mã bên dưới để xác minh địa chỉ email của bạn."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Ngòi nổ vũ khí"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Nút mũ chọn vũ khí"
@@ -5053,15 +5438,10 @@ msgstr "Nút mũ chọn vũ khí"
 msgid "Weapon view"
 msgstr "Góc nhìn vũ khí"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Vũ khí"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Thời tiết"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

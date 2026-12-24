@@ -201,6 +201,11 @@ msgstr "{opponentName}-მა ფრე შემოგთავაზათ"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {# {limit}-დან ბოტი} other {# {limit}-დან ბოტი}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# რაკეტა} other {# რაკეტა}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "ფორსაჟი"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "ჰაერის წნევის მიმღებების გათბობა"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "ჰაერი-მიწა"
 msgid "Aircraft"
 msgstr "თვითმფრინავი"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "თვითმფრინავის მოდელი <0>“F/A-18C Hornet”</0>, ავტორი <1>CreadorDeMu</1> (Sketchfab), ლიცენზირებულია <2>CC BY 4.0</2>-ის ქვეშ. შეცვლილია: ორიენტაცია და მასშტაბი შეცვლილია, წაშლილია გამოუყენებელი ტექსტურის მონაცემები, გარე დაკიდებული აღჭურვილობა გამოტანილია ცალკე ფაილში, ერთი გარსაცმის ბადე სარკისებურად არეკლილია."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "დაშვებული თვითმფრინავები"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "ყველა კომენტარი"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "მთელი დღე"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "ყველა ეკრანის სიკაშკაშე"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "მოხდა შეცდომა"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "მოხდა მოულოდნელი შეცდომა"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "დამაგრებული მხარეები"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "ავთენტიფიცირებული მომხმა�
 msgid "Authenticator code"
 msgstr "ავთენტიფიკატორის კოდი"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "ავტოპილოტისა და ცხვირის თვლის მართვის გათიშვა"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "ავტოპილოტის გამორთვა"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "ავტოპილოტი: სიმაღლის შენარჩუნება"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "ავტოპილოტი: სივრცითი მდებარეობის შენარჩუნება"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "ავტოპილოტი: მცირე სიმაღლის შენარჩუნება"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "დამხმარე ძალური დანადგარი"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "ხელმისაწვდომი კლავიატურის მალსახმობები"
@@ -628,6 +662,10 @@ msgstr "5 წამით უკან"
 msgid "Back to home"
 msgstr "მთავარზე დაბრუნება"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "ფრენის სათადარიგო მართვა"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "მტერი"
@@ -648,6 +686,10 @@ msgstr "ბანერი წაიშალა"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "ბანერი განახლდა"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "აკუმულატორი"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "საუკეთესო პლანირება (ძრავე
 msgid "Best sustained turn speed"
 msgstr "საუკეთესო მდგრადი მოხვევის სიჩქარე"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "ხილვადობის ზღვარს მიღმა"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "ბრძოლა ხილვადობის ზღვარს მიღმა"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "ბრძოლა ხილვადობის ზღვარს მიღმა, იარაღი მაშინვე ხელმისაწვდომია"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "ღილაკი {i} (ხანგრძლივი დაჭერ�
 msgid "Button mappings"
 msgstr "ღილაკების მინიჭება"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — იარაღი თავისუფალია დასაწყისიდან"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "წნევა კაბინაში"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "ტემპერატურა კაბინაში"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "კამერა მიუწვდომელია"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "გაუქმება"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "კომენტარის გაუქმება"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "რიცხვის გაუქმება ან მთავარი გაფრთხილების მოხსნა"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "გაუქმებულია"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "კაბინის ხუფი"
 
@@ -964,8 +1019,7 @@ msgstr "ჩატი ყველასთან"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "ჩითები"
 
@@ -998,6 +1052,15 @@ msgstr "აირჩიეთ დრო"
 msgid "Choose language"
 msgstr "აირჩიეთ ენა"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "გვერდის არჩევა"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "მარშრუტის წერტილის არჩევა ნომრით"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "კლასი"
 msgid "Clear"
 msgstr "გასუფთავება"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "მოწმენდილი"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "ძიების გასუფთავება"
@@ -1038,6 +1096,10 @@ msgstr "ძიების გასუფთავება"
 msgid "Close"
 msgstr "დახურვა"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "ახლო საჰაერო ბრძოლა"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "პანელის დახურვა / გაუქმება"
 msgid "Close search"
 msgstr "ძიების დახურვა"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "ღრუბლები"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "კაბინის ეკრანების შრიფტი <0>“Hornet Display”</0>, ავტორი <1>Mørkvitnir</1>, © 2022, ლიცენზირებულია <2>MIT</2>-ის მიხედვით."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "კაბინის ეკრანების შრიფტი <0>“Noto Sans CJK SC”</0>, ავტორი <1>Adobe</1>, © 2014-2021, ლიცენზირებულია <2>SIL OFL 1.1</2>-ის მიხედვით."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "კაბინა ინგლისურად"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "დაკავშირება…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "კავშირი ვერ შედგა"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "გვერდითი პანელების განათება"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "შექმნა"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "შექმნა და აფრენა"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "მატჩის შექმნა"
@@ -1349,8 +1423,7 @@ msgstr "შეიქმნა {field}"
 msgid "Credits"
 msgstr "ავტორები"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "კუმულუსი"
@@ -1387,11 +1460,14 @@ msgstr "მონაცემთა კონფლიქტი"
 msgid "Date"
 msgstr "თარიღი"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "დღე"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "დღის ან ღამის განათება"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "თამაშის წაშლა?"
 msgid "Delete item"
 msgstr "ერთეულის წაშლა"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "ბოლო ციფრის წაშლა"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "რიცხვის წაშლა"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "ვარიანტის წაშლა"
@@ -1488,6 +1572,10 @@ msgstr "წაიშალა"
 msgid "Deleted {field}"
 msgstr "წაიშალა {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "სამუხრუჭე პარაშუტის გახსნა"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "კლებადობით"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "აღწერა"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "მონიშვნა"
 
@@ -1613,6 +1702,12 @@ msgstr "გამტყორცნი"
 msgid "Dispenser off"
 msgstr "გამტყორცნი გამორთულია"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "ეკრანის სიკაშკაშე"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "ეკრანის ხედი"
@@ -1628,10 +1723,6 @@ msgstr "აჩვენებს მობილურის გვერდი�
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "არ შეესაბამება საჭირო შაბლონს"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "ახლო საჰაერო ბრძოლა, იარაღი გამორთულია შერწყმამდე"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "ეფექტების დეტალიზაცია"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "კატაპულტირება"
 
@@ -1750,6 +1842,10 @@ msgstr "ელფოსტა"
 msgid "Email code"
 msgstr "ელფოსტის კოდი"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "საწვავის ზონდის ავარიული გამოწევა"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "სავალი ნაწილის ავარიული გამოშვება"
@@ -1761,6 +1857,10 @@ msgstr "ავარიული ჩამოგდება"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "ავარიული ჩამოგდება (გეჭიროთ)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "ავარიული ჟანგბადი"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "სრულდება დაწყებამდე"
 msgid "Engaged"
 msgstr "ვუტევ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "შეტაკება"
 
@@ -1803,6 +1903,10 @@ msgstr "ძრავი"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "შეიყვანეთ ბანერის ტექსტი (markdown მხარდაჭერილია)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "რიცხვის შეყვანა"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "დაასრულეთ ანგარიშის გადატ�
 msgid "Finished"
 msgstr "დასრულდა"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "ხანძრის გამაფრთხილებელი ნათურა"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "იარაღიდან სროლა"
 
@@ -2102,6 +2211,10 @@ msgstr "ფრენების ჟურნალი"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "ფრენები"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "კაბინის საერთო განათება"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "ვისგან"
 msgid "From theme"
 msgstr "თემიდან"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "წინა პანელის სიკაშკაშე"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "საწვავი"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "საწვავის ჩაღვრა"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "საწვავი მცირეა"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "საწვავის ზონდი"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "საწვავის ზონდის ფარი"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "საწვავის ტუმბო"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "საწვავის ავზი"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "საწვავის გადატუმბვის სარქველები"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "საწვავის გამაფრთხილებელი ნათურა"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "ფუნქცია"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "ფიუზელაჟი"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "ანტი-G კოსტიუმი"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "შასი"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "ზოგადი"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "გენერატორის გამაფრთხილებელი ნათურა"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "მინების გათბობა"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "ქვემეხი"
 msgid "Gun only"
 msgstr "მხოლოდ ქვემეხები"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "მხოლოდ ქვემეხები"
+msgid "Gun only dogfight"
+msgstr "ახლო საჰაერო ბრძოლა მხოლოდ ქვემეხით"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "ახლო საჰაერო ბრძოლა მხოლოდ ქვემეხით, იარაღი გამორთულია შერწყმამდე"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "აპარატურული გრაფიკის აჩქარება გამორთულია — შეამოწმეთ ბრაუზერის პარამეტრები ან გრაფიკის დრაივერები."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "ღვედების ჩაკეტვა"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "თავის თვალთვალი ვერ შედგა"
 msgid "Head tracking failed: {error}"
 msgstr "თავის თვალთვალი ვერ შედგა: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "საქარე მინის ინდიკატორის სიკაშკაშე"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "კურსის დაყენება მარცხნივ"
@@ -2336,6 +2498,12 @@ msgstr "კურსის დაყენება მარცხნივ"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "კურსის დაყენება მარჯვნივ"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "გათბობა"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "მაღლა"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "მაღალი მანევრულობა"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "მაღალი წინაღობის"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "შორი ან ახლო განათება"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "მაღალი სტრატუსი"
@@ -2410,6 +2586,14 @@ msgstr "HUD ხედი"
 msgid "HUD view options"
 msgstr "HUD ხედის პარამეტრები"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "ჰიდრავლიკური სისტემა"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "ჰიდრავლიკის გამაფრთხილებელი ნათურა"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "ანონიმური მომხმარებლების �
 msgid "Increase radar range"
 msgstr "რადარის დიაპაზონის გაზრდა"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "ინფრაწითელი სენსორი"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "ინიციალების ავატარი"
@@ -2472,9 +2660,18 @@ msgstr "{name}-ის ინიციალების ავატარი"
 msgid "Input hardware"
 msgstr "შეყვანის მოწყობილობები"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "ხელსაწყოთა პანელის განათება"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "ხელსაწყოები"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "გადაჭერა"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "შიდა საწვავი"
 msgid "Invalid date"
 msgstr "არასწორი თარიღი"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "დაუზიანებელი"
@@ -2506,8 +2703,7 @@ msgstr "დაუზიანებელი"
 msgid "INVULNERABLE"
 msgstr "უკვდავი"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "უკვდავი (მხოლოდ ადამიანი მოთამაშეები)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "ელემენტის დეტალები"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "ხელშემშლელი"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "კაბინის ხუფის ჩამოგდება"
 
@@ -2621,9 +2819,18 @@ msgstr "მარცხ ძრავა გამორთული"
 msgid "L GEAR"
 msgstr "მარცხენა შასი"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "დასაფრენი და სამიმოსვლო ფარები"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "სავალი ნაწილი"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "სავალი ნაწილის საკეტის იძულებითი გახსნა"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "გავიდა"
 msgid "Left"
 msgstr "დატოვა"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "მარცხენა გენერატორი"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "იარაღის მარცხენა განყოფილება"
@@ -2689,6 +2900,10 @@ msgstr "მხოლოდ ასოები, ციფრები, დეფ�
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "მხოლოდ ასოები, ციფრები, ჰარეები, დეფისები და დახრილი ხაზები"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "ამწევი ვენტილატორი"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "იტვირთება..."
 msgid "Loadout"
 msgstr "შეიარაღება"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "თავისიანი ან მტრის სამიზნის დაჭერა"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "ჟურნალი"
@@ -2813,9 +3032,22 @@ msgstr "წარმატებით გავიდა"
 msgid "Logging out…"
 msgstr "გასვლა…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "შორეული საჰაერო ბრძოლა"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "მიწაზე დარტყმა შორი მანძილიდან"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "ყურება"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "ირგვლივ მიმოხედვა"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "დაბლა"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "დაბალი სტრატუსი"
@@ -2880,6 +3111,10 @@ msgstr "კატეგორიების მართვა"
 msgid "Manual"
 msgstr "ხელით"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "ხელით დამიზნება"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "რუკა"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, {radial} რადიალზე, {range} მილის მანძილზე, {angels} ათასი, საწვავი {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "იარაღის მთავარი ჩამრთველი"
 
@@ -2949,10 +3185,6 @@ msgstr "წევრები"
 msgid "Menu"
 msgstr "მენიუ"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "შერწყმა — ბრძოლა იწყება გვერდის ავლისას"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "მეტრიკული"
 msgid "Microphone permission denied"
 msgstr "მიკროფონის ნებართვა უარყოფილია"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "საშუალო სტრატუსი"
@@ -3004,9 +3235,14 @@ msgstr "მინიმალური სიგრძე"
 msgid "Missile"
 msgstr "რაკეტა"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "რაკეტის მოდელი <0>“AIM-120C AMRAAM”</0>, ავტორი <1>Pippa</1> (Sketchfab), ლიცენზირებულია <2>CC BY 4.0</2>-ის მიხედვით. შეცვლილია: მასშტაბი შეიცვალა, გადამისამართდა და განთავსებისთვის ცენტრირდა."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "ახლო საჰაერო ბრძოლა რაკეტებით"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "ახლო საჰაერო ბრძოლა რაკეტებით, იარაღი გამორთულია შერწყმამდე"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "მეტი მოქმედება"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "მეტი ვარიანტი"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "რადარის კურსორის გადაადგილება"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "სახელი აუცილებელია"
 msgid "Name must be 1000 characters or less"
 msgstr "სახელი უნდა იყოს 1000 სიმბოლო ან ნაკლები"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "ნავიგაცია"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "ცქ"
@@ -3133,16 +3377,23 @@ msgstr "ახალი თამაში"
 msgid "Next image"
 msgstr "შემდეგი სურათი"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "შემდეგი რეჟიმი"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "შემდეგი თვე"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "შემდეგი სამიზნე"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "შემდეგი წელი"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "სამყაროს სერვერი არ არის."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "ნომერი"
 msgctxt "item number"
 msgid "Number"
 msgstr "ნომერი"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "ციფრის ღილაკი"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "დაფრენის შეწყვეტა საკუთარ�
 msgid "Owner"
 msgstr "მფლობელი"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "ჟანგბადის ნარევი"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "ჟანგბადის მიწოდება"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "გვერდის ფუნქცია"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "გამეორების პაუზა"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "შეჩერებული"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "პედლების მდებარეობა"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "გთხოვთ, ცოტა ხნით მოიცადოთ �
 msgctxt "flight start"
 msgid "Position"
 msgstr "პოზიცია"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "აერონავიგაციური სინათლეები"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "რადარის რეჟიმი (RWS/TWS)"
 msgid "Radar silent"
 msgstr "რადარის სიჩუმე"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "რადარის გადამცემი"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "რადიო"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "რადიო 1-ის ხმა"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "რადიო 2-ის ხმა"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "საცნობარო"
 msgid "Refresh"
 msgstr "განახლება"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "სარეგისტრაციო ნომერი"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "ვბრუნდები მწყობრში"
@@ -3831,7 +4124,16 @@ msgstr "ფარდობითი (5წ, 3ს, 2დ)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "ფარდობითი 24 საათში, წინააღმდეგ შემთხვევაში აბსოლუტური"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "სამუხრუჭე პარაშუტის ჩამოგდება"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "საწინააღმდეგო ზომების გაშვება"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "იარაღის ჩამოშვება"
 
@@ -4008,6 +4310,10 @@ msgstr "წვდომის გაწვევა"
 msgid "Revoke RSS access?"
 msgstr "RSS წვდომის გაწვევა?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "მარჯვენა გენერატორი"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "იარაღის მარჯვენა განყოფილება"
@@ -4063,6 +4369,10 @@ msgstr "ასაფრენი ბილიკი {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "მარჯ"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "დამცავი ხუფი"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "აირჩიეთ წინა ბარათი"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "იარაღის არჩევა"
 
@@ -4213,6 +4525,10 @@ msgstr "ელფოსტის გაგზავნა"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "შეტყობინების გაგზავნა"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "სენსორის მართვა"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "სესიის ვადა ამოიწურა. გთხო�
 msgid "Set"
 msgstr "დაყენება"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "ავტოპილოტის სიმაღლის დაყენება"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "წყაროს და დანიშნულების დაყენება"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "რადიოსიხშირის დაყენება"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "ჩრდილები"
 msgid "Share"
 msgstr "გაზიარება"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "მიწაზე დარტყმა ახლო მანძილიდან"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "ჩამოგდებულია"
@@ -4333,6 +4663,14 @@ msgstr "ამ დახმარების ჩვენება"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "ნაჩვენებია {totalShown} {total}-დან"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "მარცხენა ძრავის გამორთვა და ხანძრის ჩაქრობა"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "მარჯვენა ძრავის გამორთვა და ხანძრის ჩაქრობა"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "სმ"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "სიჩქარის მუხრუჭი"
 
@@ -4445,9 +4784,13 @@ msgstr "ჩავარდნა, სუფთა (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "ჩავარდნა, დაფრენის კონფიგურაცია (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "დაწყება"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "მარცხენა ძრავის გაშვება"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "მარჯვენა ძრავის გაშვება"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "ყველაზე ციცაბო ასვლა (Vx, 100% წ�
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "ყველაზე ციცაბო ასვლა (Vx, ფორსაჟი)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "ხელშეშლის შეწყვეტა"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "სისტემა"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "სისტემის შემოწმება"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "სისტემები"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "ტაქტიკური ჩამოგდება"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "წინასწარი"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "წესები და პირობები"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "ნათურების შემოწმება"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "ყველაზე მჭიდრო მდგრადი მოხ
 msgid "Time"
 msgstr "დრო"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "დღის დრო"
 
@@ -4755,6 +5114,25 @@ msgstr "ზედა დონე"
 msgid "Tracers"
 msgstr "ტრასერები"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "ტრანსპონდერის კოდი"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "ტრანსპონდერის პასუხი კოდით"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "ტრანსპონდერის იდენტიფიკაცია"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "ტრანსპონდერის რეჟიმი"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "მოგზაურობა"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "ტრიმი {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "ტრიმის ქუდი"
 
@@ -4863,27 +5242,21 @@ msgstr "შეერთებული შტატები"
 msgid "Unknown"
 msgstr "უცნობი"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "შეუზღუდავი"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "შეუზღუდავი საბრძოლო მასალა"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "შეუზღუდავი საბრძოლო მასალა (ყველა მოთამაშე)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "შეუზღუდავი საწვავი"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "შეუზღუდავი საწვავი (ყველა მოთამაშე)"
 
@@ -4974,6 +5347,10 @@ msgstr "ძალიან ნელა"
 msgid "Victory"
 msgstr "გამარჯვება"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "ვიდეოს სიკაშკაშე"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "ვიდეოს მინიატურა"
@@ -5017,6 +5394,10 @@ msgstr "ხმის დონეები"
 msgid "Waiting for opponent"
 msgstr "ველოდებით მოწინააღმდეგეს"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "გამაფრთხილებელი ნათურების სიკაშკაშე"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "დაფრენა შეწყდა ბრძანებით: �
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "გავაგზავნეთ დამადასტურებელი კოდი მისამართზე <0>{0}</0>. შეიყვანეთ კოდი ქვემოთ თქვენი ელფოსტის დასადასტურებლად."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "იარაღის ამფეთქებელი"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "იარაღის არჩევის ქუდი"
@@ -5053,15 +5438,10 @@ msgstr "იარაღის არჩევის ქუდი"
 msgid "Weapon view"
 msgstr "იარაღის ხედი"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "იარაღი"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "ამინდი"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

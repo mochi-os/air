@@ -43,7 +43,7 @@ function rig(body: string): Rig {
     let ddi_view_last=0, cam_psi=0, cam_az=0, cam_el=0, cam_dist=0, flyby_pos=null, hist_valid=true;
     let clock=0, crash_t=0, target={}, rewatch=false;
     let look_deck=false; const performance={ now:()=>clock }, look_target=()=>target, look_landing=()=>null;
-    const ownship={ fwd:{x:0,z:1} }, cockpit_hidden=()=>{}, cockpit_fitted=()=>true, ddi_open=()=>{}, ddi_range=()=>{}, DDI_ORDER=["left","right","center"], ddi_focus=()=>cfg.ddi, ddi_next=(d)=>({ left:"right", right:"center", center:"left" })[d], ddi_state={}, DDI_PAGES={};
+    const pit_station=null, ownship={ fwd:{x:0,z:1} }, cockpit_hidden=()=>{}, cockpit_fitted=()=>true, ddi_open=()=>{}, ddi_range=()=>{}, DDI_ORDER=["left","right","center"], ddi_focus=()=>cfg.ddi, ddi_next=(d)=>({ left:"right", right:"center", center:"left" })[d], ddi_state={}, DDI_PAGES={};
     ${line('const looks=')}
     ${line('const zoom_held=')}
     ${line('const CHASE_NEAR=')}
@@ -353,7 +353,7 @@ describe("the views' options", () => {
       new Function('ring', 'page', 'o', `const shown=[], exits=[], m={ one:o.one!==false, two:true }, cfg={ ddi:"right" };
         const ddi_state={ right:{ page, menu:o.menu||"" } }, ddi_focus=()=>cfg.ddi, mc=()=>m, caution_page=()=>o.caution?"right":null;
         const avionics={ standby:()=>false, offered:(menu,p,mc)=>${'(!mc.one&&(menu==="supt"?p!=="hsi":p==="sa"))?false:(mc.two||p!=="sms")'} };
-        const helmet={ exit:()=>exits.push("exit") }, hmd={ setup:true }; let ddi_view_last=5;
+        const helmet={ exit:()=>exits.push("exit") }, hmd={ setup:true }, pit_station=null; let ddi_view_last=5;
         const ddi_show=(d,p)=>{ ddi_state[d]={ page:p, menu:"" }; shown.push(p); };
         ${line('const DDI_MENUS={')}
         ${line('\ttac:[ [5,"STORES","sms"]')}
@@ -402,7 +402,7 @@ describe("the cockpit view's field", () => {
   it('frames the HUD and both DDIs whole, the head resting on the HUD', () => {
     const rest = constant('PIT_REST'), glance = constant('PIT_GLANCE')
     expect(Number.isFinite(start), 'SEAT_START in engine.ts').toBe(true)
-    expect([rest, glance, field]).toEqual([-8, -11, 58])
+    expect([rest, glance, field]).toEqual([-7, -11, 58])
     const centre = rest + glance, top = centre + field / 2, bottom = centre - field / 2
     const glass = pit.combiner.flat().map(angles), displays = ['display_left', 'display_right'].flatMap((d) => pit.screens[d].map(angles))
     const glassTop = Math.max(...glass.map(([, e]) => e)), glassBottom = Math.min(...glass.map(([, e]) => e))

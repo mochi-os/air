@@ -51,7 +51,7 @@ describe('the seat glass (glazing.ts)', () => {
     expect(f).toContain('for(int h=0;h<HALVINGS;h++){ float middle=0.5*(last+s); if(beyond(o+d*middle)) s=middle; else last=middle; }')
     expect(f).toContain('if(seen(o+d*last)-seen(o+d*s)<=JUMP*(s-last)+SLACK) t=s; else behind=true;')
     expect(f).toContain('if(t>0.0) cockpit=textureCube(u_interior,o+d*t).rgb;')
-    expect(f).toContain('light+=(1.0-through(c,u_index))*u_tint*cockpit;')
+    expect(f).toContain('light+=returned(c,u_index,u_tint)*cockpit;')
     expect(f).toContain(`const float FAR=${GLAZING.far.toExponential(6)}, REACH=${GLAZING.reach.toExponential(6)}; const int STEPS=${GLAZING.steps}, HALVINGS=${GLAZING.halvings};`)   // i18n-format-ok: a GLSL literal, never shown to a user
     expect(f).toContain(`const float JUMP=${GLAZING.jump.toExponential(6)}, SLACK=${GLAZING.slack.toExponential(6)}, DROP=${GLAZING.drop.toExponential(6)}, LIP=${GLAZING.lip.toExponential(6)};`)   // i18n-format-ok: a GLSL literal, never shown to a user
   })
@@ -335,7 +335,7 @@ describe('the seat glass in the engine', () => {
     g.userData.screens = [{ mesh: screen }]
     const camera = new THREE.PerspectiveCamera(); camera.position.set(5.2, 1001.26, 0)
     const fn = new Function('THREE', 'GLAZING', 'glazing_interior', 'glazing_spread', 'glazing_due', 'glazing_stale', 'glazing_face', 'glazing_repaint', 'glazing_dispose', 'renderer', 'scene', 'cfg', 'ownship', 'pit_new', 'pit_glazing', 'PIT_ADAPTATION', 'cockpit_cam', 'sun_dir', 'lighting', 'LAYER_OWN', 'mirror', 'performance', 'aircraft_lights',
-      `let canopy_gone=false, unpowered=false;
+      `let canopy_gone=false, unpowered=false; const pit_laid=[];
       ${lift('mirror_worn')}
       ${lift('mirror_wear')}
       ${lift('pit_glazing_key')}

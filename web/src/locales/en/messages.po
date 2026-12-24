@@ -201,6 +201,11 @@ msgstr "{opponentName} offered a draw"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# rocket} other {# rockets}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Afterburner"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Air data probe heating"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Air-to-ground"
 msgid "Aircraft"
 msgstr "Aircraft"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Aircraft allowed"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "All comments"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "All day"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "All displays brightness"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "An error occurred"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Anchored sides"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Authenticated users"
 msgid "Authenticator code"
 msgstr "Authenticator code"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Autopilot and nosewheel steering release"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Autopilot off"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Autopilot: hold altitude"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Autopilot: hold attitude"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Autopilot: hold low altitude"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Auxiliary power unit"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Available keyboard shortcuts"
@@ -628,6 +662,10 @@ msgstr "Back 5 seconds"
 msgid "Back to home"
 msgstr "Back to home"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Backup flight controls"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Bandit"
@@ -648,6 +686,10 @@ msgstr "Banner removed"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Banner updated"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Battery"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Best glide (engines out)"
 msgid "Best sustained turn speed"
 msgstr "Best sustained turn speed"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Beyond visual range"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Beyond visual range combat"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Beyond visual range combat, weapons available immediately"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Button {i} hold"
 msgid "Button mappings"
 msgstr "Button mappings"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — weapons free from spawn"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Cabin pressure"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Cabin temperature"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Camera unavailable"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Cancel"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Cancel comment"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Cancel number or reset master caution"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Cancelled"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Canopy"
 
@@ -964,8 +1019,7 @@ msgstr "Chat to everyone"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Cheats"
 
@@ -998,6 +1052,15 @@ msgstr "Choose a time"
 msgid "Choose language"
 msgstr "Choose language"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Choose page"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Choose waypoint by number"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Class"
 msgid "Clear"
 msgstr "Clear"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Clear"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Clear search"
@@ -1038,6 +1096,10 @@ msgstr "Clear search"
 msgid "Close"
 msgstr "Close"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Close air combat"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Close panel / cancel"
 msgid "Close search"
 msgstr "Close search"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Clouds"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Cockpit in English"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Connecting…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Connection failed"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Console lighting"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Create"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Create and fly"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Create match"
@@ -1349,8 +1423,7 @@ msgstr "Created {field}"
 msgid "Credits"
 msgstr "Credits"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Cumulus"
@@ -1387,11 +1460,14 @@ msgstr "Data conflict"
 msgid "Date"
 msgstr "Date"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Day"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Day or night lighting"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Delete game?"
 msgid "Delete item"
 msgstr "Delete item"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Delete last digit"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Delete number"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Delete option"
@@ -1488,6 +1572,10 @@ msgstr "Deleted"
 msgid "Deleted {field}"
 msgstr "Deleted {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Deploy braking parachute"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Descending"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Description"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Designate"
 
@@ -1613,6 +1702,12 @@ msgstr "Dispenser"
 msgid "Dispenser off"
 msgstr "Dispenser off"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Display brightness"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Display view"
@@ -1628,10 +1723,6 @@ msgstr "Displays the mobile sidebar."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Does not match the required pattern"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Dogfight, weapons disabled until the merge"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Effects detail"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Eject"
 
@@ -1750,6 +1842,10 @@ msgstr "Email"
 msgid "Email code"
 msgstr "Email code"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Emergency fuel probe extension"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Emergency gear extension"
@@ -1761,6 +1857,10 @@ msgstr "Emergency jettison"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Emergency jettison (hold)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Emergency oxygen"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Ends before it starts"
 msgid "Engaged"
 msgstr "Engaged"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Engagement"
 
@@ -1803,6 +1903,10 @@ msgstr "Engine"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Enter banner text (markdown supported)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Enter number"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Finish moving your account"
 msgid "Finished"
 msgstr "Finished"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Fire warning light"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Fire weapon"
 
@@ -2102,6 +2211,10 @@ msgstr "Flight log"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Flights"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Flood lighting"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "From"
 msgid "From theme"
 msgstr "From theme"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Front panel brightness"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "FUEL"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Fuel dump"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "FUEL LO"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Fuel probe"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Fuel probe light"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Fuel pump"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Fuel tank"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Fuel transfer valves"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Fuel warning light"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Function"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Fuselage"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "G-suit"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "GEAR"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "General"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Generator warning light"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Glass heating"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "GUN"
 msgid "Gun only"
 msgstr "Gun only"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Guns only"
+msgid "Gun only dogfight"
+msgstr "Gun only dogfight"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Gun only dogfight, weapons disabled until merge"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Hardware graphics acceleration is off — check browser settings or graphics drivers."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Harness lock"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Head tracking failed"
 msgid "Head tracking failed: {error}"
 msgstr "Head tracking failed: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Head-up display brightness"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Heading set left"
@@ -2336,6 +2498,12 @@ msgstr "Heading set left"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Heading set right"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Heating"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "High"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "High agility"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "high drag"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "High or low light beam"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "High stratus"
@@ -2410,6 +2586,14 @@ msgstr "HUD view"
 msgid "HUD view options"
 msgstr "HUD view options"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Hydraulic system"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Hydraulics warning light"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Including anonymous users"
 msgid "Increase radar range"
 msgstr "Increase radar range"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Infrared sensor"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Initials avatar"
@@ -2472,9 +2660,18 @@ msgstr "Initials avatar for {name}"
 msgid "Input hardware"
 msgstr "Input hardware"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Instrument panel lighting"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Instruments"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Intercept"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Internal fuel"
 msgid "Invalid date"
 msgstr "Invalid date"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Invulnerable"
@@ -2506,8 +2703,7 @@ msgstr "Invulnerable"
 msgid "INVULNERABLE"
 msgstr "INVULNERABLE"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Invulnerable (human players only)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Item details"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Jammer"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Jettison canopy"
 
@@ -2621,9 +2819,18 @@ msgstr "L ENG SECURED"
 msgid "L GEAR"
 msgstr "L GEAR"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Landing and taxi lights"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Landing gear"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Landing gear lock override"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "left"
 msgid "Left"
 msgstr "Left"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Left generator"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Left weapon bay"
@@ -2689,6 +2900,10 @@ msgstr "Letters, numbers, hyphens, and underscores only"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Letters, numbers, spaces, hyphens, and slashes only"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "LIFT FAN"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Loading..."
 msgid "Loadout"
 msgstr "Loadout"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Lock friend or foe"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Log"
@@ -2813,9 +3032,22 @@ msgstr "Logged out successfully"
 msgid "Logging out…"
 msgstr "Logging out…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Long range air combat"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Long range ground attack"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Look"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Look around"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Low"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Low stratus"
@@ -2880,6 +3111,10 @@ msgstr "Manage categories"
 msgid "Manual"
 msgstr "Manual"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Manual guidance"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Map"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, {radial} for {range}, angels {angels}, state {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Master arm"
 
@@ -2949,10 +3185,6 @@ msgstr "Members"
 msgid "Menu"
 msgstr "Menu"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Merge — fight on at the pass"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Metric"
 msgid "Microphone permission denied"
 msgstr "Microphone permission denied"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Mid stratus"
@@ -3004,9 +3235,14 @@ msgstr "Minimum length"
 msgid "Missile"
 msgstr "Missile"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Missile dogfight"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Missile dogfight, weapons disabled until merge"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "More actions"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "More options"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Move radar cursor"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Name is required"
 msgid "Name must be 1000 characters or less"
 msgstr "Name must be 1000 characters or less"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Navigation"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "ND"
@@ -3133,16 +3377,23 @@ msgstr "New game"
 msgid "Next image"
 msgstr "Next image"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Next mode"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Next month"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Next target"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Next year"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "No world server."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Number"
 msgctxt "item number"
 msgid "Number"
 msgstr "Number"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Number key"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Own wave-off"
 msgid "Owner"
 msgstr "Owner"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Oxygen mixture"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Oxygen supply"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Page function"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Pause replay"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Paused"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Pedal position"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Please wait a moment and try again."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Position"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Position lights"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Radar mode (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Radar silent"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Radar transmitter"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Radio"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Radio 1 volume"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Radio 2 volume"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Reference"
 msgid "Refresh"
 msgstr "Refresh"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Registration"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Rejoining"
@@ -3831,7 +4124,16 @@ msgstr "Relative (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Relative within 24 hours, else absolute"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Release braking parachute"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Release countermeasures"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Release weapon"
 
@@ -4008,6 +4310,10 @@ msgstr "Revoke access"
 msgid "Revoke RSS access?"
 msgstr "Revoke RSS access?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Right generator"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Right weapon bay"
@@ -4063,6 +4369,10 @@ msgstr "Runway {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "RWD"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Safety cover"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Select previous card"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Select weapon"
 
@@ -4213,6 +4525,10 @@ msgstr "Send email"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Send message"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Sensor control"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Session expired. Please log in again."
 msgid "Set"
 msgstr "Set"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Set autopilot altitude"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Set origin and destination"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Set radio frequency"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Shadows"
 msgid "Share"
 msgstr "Share"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Short range ground attack"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Shot down"
@@ -4333,6 +4663,14 @@ msgstr "Show this help"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Showing {totalShown} of {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Shut down left engine and put out fire"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Shut down right engine and put out fire"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "SPD BK"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Speed brake"
 
@@ -4445,9 +4784,13 @@ msgstr "Stall, clean (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Stall, landing config (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Start"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Start left engine"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Start right engine"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Steepest climb (Vx, 100% thrust)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Steepest climb (Vx, afterburner)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Stop jamming"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "System"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "System test"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Systems"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Tactical jettison"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Tentative"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Terms and conditions"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Test lights"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Tightest sustained turn speed"
 msgid "Time"
 msgstr "Time"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Time of day"
 
@@ -4755,6 +5114,25 @@ msgstr "Top level"
 msgid "Tracers"
 msgstr "Tracers"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Transponder code"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Transponder code reply"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Transponder identification"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Transponder mode"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Travelling"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Trim hat"
 
@@ -4863,27 +5242,21 @@ msgstr "United States"
 msgid "Unknown"
 msgstr "Unknown"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Unlimited"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Unlimited ammunition"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Unlimited ammunition (all players)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Unlimited fuel"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Unlimited fuel (all players)"
 
@@ -4974,6 +5347,10 @@ msgstr "Very slow"
 msgid "Victory"
 msgstr "Victory"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Video brightness"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Video thumbnail"
@@ -5017,6 +5394,10 @@ msgstr "Volumes"
 msgid "Waiting for opponent"
 msgstr "Waiting for opponent"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Warning light brightness"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Waved off for a foul deck"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Weapon fuze"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Weapon select hat"
@@ -5053,15 +5438,10 @@ msgstr "Weapon select hat"
 msgid "Weapon view"
 msgstr "Weapon view"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Weapons"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Weather"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

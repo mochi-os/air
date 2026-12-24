@@ -201,6 +201,11 @@ msgstr "{opponentName}이(가) 무승부를 제안했습니다"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, other {{limit}개 중 #개 봇}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, other {로켓 #발}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "애프터버너"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "피토관 가열"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "공대지"
 msgid "Aircraft"
 msgstr "기체"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "항공기 모델 <0>“F/A-18C Hornet”</0>, 제작 <1>CreadorDeMu</1> (Sketchfab), <2>CC BY 4.0</2>에 따라 라이선스됨. 수정됨: 방향 재정렬 및 크기 재조정, 사용하지 않는 텍스처 데이터 제거, 외부 장착물을 별도 파일로 분리, 슈라우드 메시 하나를 미러링."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "허용 기체"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "모든 댓글"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "종일"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "전체 디스플레이 밝기"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "오류가 발생했습니다"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "예기치 않은 오류가 발생했습니다"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "고정 진영"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "인증된 사용자"
 msgid "Authenticator code"
 msgstr "인증 코드"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "자동 조종 및 앞바퀴 조향 해제"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "자동 조종 끄기"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "자동 조종: 고도 유지"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "자동 조종: 자세 유지"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "자동 조종: 저고도 유지"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "보조 동력 장치"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "사용 가능한 키보드 단축키"
@@ -628,6 +662,10 @@ msgstr "5초 뒤로"
 msgid "Back to home"
 msgstr "홈으로 돌아가기"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "예비 비행 제어"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "적기"
@@ -648,6 +686,10 @@ msgstr "배너 제거됨"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "배너 업데이트됨"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "배터리"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "최적 활공 (엔진 정지)"
 msgid "Best sustained turn speed"
 msgstr "최적 지속 선회 속도"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "가시거리 밖"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "가시거리 밖 전투"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "가시거리 밖 전투, 무장 즉시 사용 가능"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "버튼 {i} 길게 누름"
 msgid "Button mappings"
 msgstr "버튼 매핑"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — 시작부터 무기 자유"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "조종실 압력"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "조종실 온도"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "카메라를 사용할 수 없음"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "취소"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "댓글 취소"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "숫자 취소 또는 주 경고 해제"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "취소됨"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "캐노피"
 
@@ -964,8 +1019,7 @@ msgstr "전체 채팅"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "치트"
 
@@ -998,6 +1052,15 @@ msgstr "시간 선택"
 msgid "Choose language"
 msgstr "언어 선택"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "페이지 선택"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "번호로 경유점 선택"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "클래스"
 msgid "Clear"
 msgstr "지우기"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "맑음"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "검색 지우기"
@@ -1038,6 +1096,10 @@ msgstr "검색 지우기"
 msgid "Close"
 msgstr "닫기"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "근접 공중전"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "패널 닫기 / 취소"
 msgid "Close search"
 msgstr "검색 닫기"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "구름"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "조종석 디스플레이 글꼴 <0>“Hornet Display”</0>, <1>Mørkvitnir</1> 제작, © 2022, <2>MIT</2>에 따라 라이선스가 부여됨."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "조종석 디스플레이 글꼴 <0>“Noto Sans CJK SC”</0>, <1>Adobe</1> 제작, © 2014-2021, <2>SIL OFL 1.1</2>에 따라 라이선스가 부여됨."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "조종석을 영어로 표시"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "연결 중…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "연결 실패"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "콘솔 조명"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "생성"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "만들고 출격"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "매치 만들기"
@@ -1349,8 +1423,7 @@ msgstr "{field} 생성됨"
 msgid "Credits"
 msgstr "크레딧"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "적운"
@@ -1387,11 +1460,14 @@ msgstr "데이터 충돌"
 msgid "Date"
 msgstr "날짜"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "낮"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "주간 또는 야간 조명"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "게임을 삭제할까요?"
 msgid "Delete item"
 msgstr "항목 삭제"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "마지막 자리 삭제"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "숫자 삭제"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "옵션 삭제"
@@ -1488,6 +1572,10 @@ msgstr "삭제됨"
 msgid "Deleted {field}"
 msgstr "{field} 삭제됨"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "제동 낙하산 전개"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "내림차순"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "설명"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "지정"
 
@@ -1613,6 +1702,12 @@ msgstr "디스펜서"
 msgid "Dispenser off"
 msgstr "디스펜서 꺼짐"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "디스플레이 밝기"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "디스플레이 시점"
@@ -1628,10 +1723,6 @@ msgstr "모바일 사이드바를 표시해요."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "필요한 패턴과 일치하지 않습니다"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "도그파이트, 머지까지 무장 비활성"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "효과 상세"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "사출"
 
@@ -1750,6 +1842,10 @@ msgstr "이메일"
 msgid "Email code"
 msgstr "이메일 코드"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "급유 프로브 비상 전개"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "착륙 장치 비상 전개"
@@ -1761,6 +1857,10 @@ msgstr "비상 투하"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "비상 투하(길게 누름)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "비상 산소"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "시작하기 전에 종료됨"
 msgid "Engaged"
 msgstr "교전 개시"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "교전"
 
@@ -1803,6 +1903,10 @@ msgstr "엔진"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "배너 텍스트를 입력하세요 (마크다운 지원)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "숫자 입력"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "계정 이전 완료"
 msgid "Finished"
 msgstr "종료"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "화재 경고등"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "무기 발사"
 
@@ -2102,6 +2211,10 @@ msgstr "비행 일지"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "비행 수"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "조종실 전체 조명"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "보낸이"
 msgid "From theme"
 msgstr "테마에서"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "전방 패널 밝기"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "연료"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "연료 방출"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "연료 부족"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "급유 프로브"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "급유 프로브 조명"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "연료 펌프"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "연료 탱크"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "연료 이송 밸브"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "연료 경고등"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "기능"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "동체"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "G슈트"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "기어"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "일반"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "발전기 경고등"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "유리 가열"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "기관포"
 msgid "Gun only"
 msgstr "기관포만"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "기관포만"
+msgid "Gun only dogfight"
+msgstr "기관포 전용 도그파이트"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "기관포 전용 도그파이트, 머지까지 무장 비활성"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "하드웨어 그래픽 가속이 꺼져 있습니다 — 브라우저 설정이나 그래픽 드라이버를 확인하세요."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "하네스 잠금"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "헤드 트래킹 실패"
 msgid "Head tracking failed: {error}"
 msgstr "헤드 트래킹 실패: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "헤드업 디스플레이 밝기"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "기수 방위 설정 왼쪽"
@@ -2336,6 +2498,12 @@ msgstr "기수 방위 설정 왼쪽"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "기수 방위 설정 오른쪽"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "가열"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "높음"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "고기동"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "고항력"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "상향등 또는 하향등"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "높은 층운"
@@ -2410,6 +2586,14 @@ msgstr "HUD 시점"
 msgid "HUD view options"
 msgstr "HUD 시점 옵션"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "유압 계통"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "유압 경고등"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "익명 사용자 포함"
 msgid "Increase radar range"
 msgstr "레이더 범위 늘리기"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "적외선 센서"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "이니셜 아바타"
@@ -2472,9 +2660,18 @@ msgstr "{name}의 이니셜 아바타"
 msgid "Input hardware"
 msgstr "입력 장치"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "계기판 조명"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "계기"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "요격"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "내부 연료"
 msgid "Invalid date"
 msgstr "잘못된 날짜"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "무적"
@@ -2506,8 +2703,7 @@ msgstr "무적"
 msgid "INVULNERABLE"
 msgstr "무적"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "무적 (인간 플레이어만)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "항목 세부 정보"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "재머"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "캐노피 투하"
 
@@ -2621,9 +2819,18 @@ msgstr "좌 엔진 정지"
 msgid "L GEAR"
 msgstr "좌 기어"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "착륙등 및 지상 활주등"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "착륙 장치"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "착륙 장치 잠금 강제 해제"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "퇴장"
 msgid "Left"
 msgstr "나감"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "왼쪽 발전기"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "왼쪽 무장창"
@@ -2689,6 +2900,10 @@ msgstr "문자, 숫자, 하이픈, 밑줄만 쓸 수 있어요"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "문자, 숫자, 공백, 하이픈, 슬래시만 사용할 수 있습니다"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "리프트 팬"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "로딩 중..."
 msgid "Loadout"
 msgstr "무장 구성"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "피아 구분 없이 조준 고정"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "일지"
@@ -2813,9 +3032,22 @@ msgstr "성공적으로 로그아웃되었어요"
 msgid "Logging out…"
 msgstr "로그아웃 중…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "장거리 공중전"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "장거리 지상 공격"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "보기"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "둘러보기"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "낮음"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "낮은 층운"
@@ -2880,6 +3111,10 @@ msgstr "카테고리 관리"
 msgid "Manual"
 msgstr "수동"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "수동 유도"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "지도"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, 레이디얼 {radial}, 거리 {range}, {angels}천, 연료 {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "마스터 암"
 
@@ -2949,10 +3185,6 @@ msgstr "멤버"
 msgid "Menu"
 msgstr "메뉴"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "머지 — 교차 시 전투 개시"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "측정 항목"
 msgid "Microphone permission denied"
 msgstr "마이크 권한이 거부되었습니다"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "중간 층운"
@@ -3004,9 +3235,14 @@ msgstr "최소 길이"
 msgid "Missile"
 msgstr "미사일"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "미사일 모델 <0>“AIM-120C AMRAAM”</0>, <1>Pippa</1> 제작 (Sketchfab), <2>CC BY 4.0</2>에 따라 라이선스가 부여됨. 수정: 크기 조정, 방향 조정, 장착을 위한 중심 정렬."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "미사일 도그파이트"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "미사일 도그파이트, 머지까지 무장 비활성"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "더 많은 작업"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "추가 옵션"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "레이더 커서 이동"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "이름은 필수예요"
 msgid "Name must be 1000 characters or less"
 msgstr "이름은 1000자 이하여야 해요"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "항법"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "기수하"
@@ -3133,16 +3377,23 @@ msgstr "새 게임"
 msgid "Next image"
 msgstr "다음 이미지"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "다음 모드"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "다음 달"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "다음 대상"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "다음 연도"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "월드 서버가 없습니다."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "숫자"
 msgctxt "item number"
 msgid "Number"
 msgstr "번호"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "숫자 키"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "자발적 착함 포기"
 msgid "Owner"
 msgstr "소유자"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "산소 혼합"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "산소 공급"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "페이지 기능"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "리플레이 일시 정지"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "일시 정지됨"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "페달 위치"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "잠시 후 다시 시도해 주세요."
 msgctxt "flight start"
 msgid "Position"
 msgstr "위치"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "위치등"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "레이더 모드 (RWS/TWS)"
 msgid "Radar silent"
 msgstr "레이더 침묵"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "레이더 송신기"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "무전"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "무전 1 음량"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "무전 2 음량"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "참조"
 msgid "Refresh"
 msgstr "새로고침"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "등록 기호"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "편대 복귀 중"
@@ -3831,7 +4124,16 @@ msgstr "상대적 (5분, 3시간, 2일)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "24시간 이내는 상대적, 그 외는 절대적"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "제동 낙하산 분리"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "대응 수단 투하"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "무기 투하"
 
@@ -4008,6 +4310,10 @@ msgstr "액세스 철회"
 msgid "Revoke RSS access?"
 msgstr "RSS 액세스를 철회할까요?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "오른쪽 발전기"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "오른쪽 무장창"
@@ -4063,6 +4369,10 @@ msgstr "활주로 {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "우익하"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "안전 덮개"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "이전 카드 선택"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "무기 선택"
 
@@ -4213,6 +4525,10 @@ msgstr "이메일 보내기"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "메시지 보내기"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "센서 조작"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "세션이 만료되었습니다. 다시 로그인해 주세요."
 msgid "Set"
 msgstr "지정"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "자동 조종 고도 설정"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "출발지와 도착지 설정"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "무전 주파수 설정"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "그림자"
 msgid "Share"
 msgstr "공유"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "단거리 지상 공격"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "격추됨"
@@ -4333,6 +4663,14 @@ msgstr "이 도움말 표시"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "{total} 중 {totalShown} 표시 중"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "왼쪽 엔진 정지 및 소화"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "오른쪽 엔진 정지 및 소화"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "감속판"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "감속판"
 
@@ -4445,9 +4784,13 @@ msgstr "실속, 클린 형상 (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "실속, 착륙 형상 (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "시작"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "왼쪽 엔진 시동"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "오른쪽 엔진 시동"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "최대 상승각 (Vx, 100% 추력)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "최대 상승각 (Vx, 애프터버너)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "재밍 중지"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "시스템"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "시스템 점검"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "시스템"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "전술 투하"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "미정"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "이용 약관"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "표시등 점검"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "최소 반경 지속 선회 속도"
 msgid "Time"
 msgstr "시간"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "시간대"
 
@@ -4755,6 +5114,25 @@ msgstr "최상위"
 msgid "Tracers"
 msgstr "예광탄"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "트랜스폰더 코드"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "트랜스폰더 코드 응답"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "트랜스폰더 식별"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "트랜스폰더 모드"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "이동 중"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "트림 {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "트림 해트"
 
@@ -4863,27 +5242,21 @@ msgstr "미국"
 msgid "Unknown"
 msgstr "알 수 없음"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "무제한"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "무한 탄약"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "무한 탄약 (모든 플레이어)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "무한 연료"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "무한 연료 (모든 플레이어)"
 
@@ -4974,6 +5347,10 @@ msgstr "매우 느림"
 msgid "Victory"
 msgstr "승리"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "영상 밝기"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "동영상 미리보기 이미지"
@@ -5017,6 +5394,10 @@ msgstr "음량"
 msgid "Waiting for opponent"
 msgstr "상대를 기다리는 중"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "경고등 밝기"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "갑판이 비지 않아 착함 중단"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "<0>{0}</0>(으)로 인증 코드를 보냈어요. 이메일 주소를 확인하려면 아래에 코드를 입력해 주세요."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "무기 신관"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "무기 선택 햇"
@@ -5053,15 +5438,10 @@ msgstr "무기 선택 햇"
 msgid "Weapon view"
 msgstr "무기 시점"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "무장"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "날씨"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

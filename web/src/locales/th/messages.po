@@ -201,6 +201,11 @@ msgstr "{opponentName} เสนอเสมอ"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, other {# จาก {limit} บอท}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, other {จรวด # ลูก}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "สันดาปท้าย"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "ทำความร้อนท่อปิโตต์"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "อากาศสู่พื้น"
 msgid "Aircraft"
 msgstr "เครื่องบิน"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "โมเดลอากาศยาน <0>“F/A-18C Hornet”</0> โดย <1>CreadorDeMu</1> (Sketchfab) อนุญาตภายใต้ <2>CC BY 4.0</2> แก้ไข: ปรับทิศทางและปรับขนาดใหม่ ลบข้อมูลเท็กซ์เจอร์ที่ไม่ได้ใช้ออก แยกอุปกรณ์ติดตั้งภายนอกออกเป็นไฟล์ต่างหาก และทำเมชฝาครอบหนึ่งชิ้นเป็นภาพสะท้อนกระจก"
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "เครื่องบินที่อนุญาต"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "ความคิดเห็นทั้งหมด"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "ตลอดวัน"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "ความสว่างจอทั้งหมด"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "เกิดข้อผิดพลาด"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "เกิดข้อผิดพลาดที่ไม่คาดคิด"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "ฝ่ายที่ยึดตำแหน่ง"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "ผู้ใช้ที่ยืนยันตัวตนแล้ว
 msgid "Authenticator code"
 msgstr "รหัสยืนยันตัวตน"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "ปลดระบบบินอัตโนมัติและการบังคับเลี้ยวล้อหน้า"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "ปิดระบบบินอัตโนมัติ"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "ระบบบินอัตโนมัติ: รักษาความสูง"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "ระบบบินอัตโนมัติ: รักษาท่าทางการบิน"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "ระบบบินอัตโนมัติ: รักษาความสูงระดับต่ำ"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "หน่วยกำลังเสริม"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "ปุ่มลัดที่ใช้ได้"
@@ -628,6 +662,10 @@ msgstr "ย้อนกลับ 5 วินาที"
 msgid "Back to home"
 msgstr "กลับไปหน้าหลัก"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "ระบบควบคุมการบินสำรอง"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "ข้าศึก"
@@ -648,6 +686,10 @@ msgstr "ลบแบนเนอร์แล้ว"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "อัปเดตแบนเนอร์แล้ว"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "แบตเตอรี่"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "ร่อนดีที่สุด (เครื่องยนต์�
 msgid "Best sustained turn speed"
 msgstr "ความเร็วเลี้ยวต่อเนื่องที่ดีที่สุด"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "นอกระยะสายตา"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "การรบนอกระยะสายตา"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "การรบนอกระยะสายตา ใช้อาวุธได้ทันที"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "ปุ่ม {i} กดค้าง"
 msgid "Button mappings"
 msgstr "การแมปปุ่ม"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — ใช้อาวุธได้อิสระตั้งแต่เริ่ม"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "ความดันห้องนักบิน"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "อุณหภูมิห้องนักบิน"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "กล้องไม่พร้อมใช้งาน"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "ยกเลิก"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "ยกเลิกความคิดเห็น"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "ยกเลิกตัวเลขหรือรีเซ็ตสัญญาณเตือนหลัก"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "ยกเลิกแล้ว"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "ฝาครอบห้องนักบิน"
 
@@ -964,8 +1019,7 @@ msgstr "แชทกับทุกคน"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "สูตรโกง"
 
@@ -998,6 +1052,15 @@ msgstr "เลือกเวลา"
 msgid "Choose language"
 msgstr "เลือกภาษา"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "เลือกหน้า"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "เลือกจุดนำทางด้วยหมายเลข"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "คลาส"
 msgid "Clear"
 msgstr "ล้าง"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "แจ่มใส"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "ล้างการค้นหา"
@@ -1038,6 +1096,10 @@ msgstr "ล้างการค้นหา"
 msgid "Close"
 msgstr "ปิด"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "การรบทางอากาศระยะใกล้"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "ปิดแผง / ยกเลิก"
 msgid "Close search"
 msgstr "ปิดการค้นหา"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "เมฆ"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "ฟอนต์จอแสดงผลในห้องนักบิน <0>“Hornet Display”</0> โดย <1>Mørkvitnir</1> © 2022 อนุญาตภายใต้ <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "ฟอนต์จอแสดงผลในห้องนักบิน <0>“Noto Sans CJK SC”</0> โดย <1>Adobe</1> © 2014-2021 อนุญาตภายใต้ <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "ห้องนักบินเป็นภาษาอังกฤษ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "กำลังเชื่อมต่อ…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "การเชื่อมต่อล้มเหลว"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "ไฟแผงข้าง"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "สร้าง"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "สร้างแล้วบินเลย"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "สร้างแมตช์"
@@ -1349,8 +1423,7 @@ msgstr "สร้าง {field}"
 msgid "Credits"
 msgstr "เครดิต"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "เมฆคิวมูลัส"
@@ -1387,11 +1460,14 @@ msgstr "ข้อมูลขัดแย้งกัน"
 msgid "Date"
 msgstr "วันที่"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "กลางวัน"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "ไฟกลางวันหรือกลางคืน"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "ลบเกม?"
 msgid "Delete item"
 msgstr "ลบรายการ"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "ลบเลขหลักสุดท้าย"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "ลบตัวเลข"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "ลบตัวเลือก"
@@ -1488,6 +1572,10 @@ msgstr "ลบแล้ว"
 msgid "Deleted {field}"
 msgstr "ลบ {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "กางร่มเบรก"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "จากมากไปน้อย"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "คำอธิบาย"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "กำหนด"
 
@@ -1613,6 +1702,12 @@ msgstr "เครื่องปล่อยเป้าลวง"
 msgid "Dispenser off"
 msgstr "เครื่องปล่อยเป้าลวง ปิด"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "ความสว่างจอ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "มุมมองจอแสดงผล"
@@ -1628,10 +1723,6 @@ msgstr "แสดงแถบด้านข้างบนมือถือ"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "ไม่ตรงกับรูปแบบที่กำหนด"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "ด็อกไฟต์ ปิดอาวุธจนกว่าจะเมิร์จ"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "รายละเอียดเอฟเฟกต์"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "ดีดตัว"
 
@@ -1750,6 +1842,10 @@ msgstr "อีเมล"
 msgid "Email code"
 msgstr "รหัสอีเมล"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "ยืดท่อรับเชื้อเพลิงฉุกเฉิน"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "การกางล้อลงจอดฉุกเฉิน"
@@ -1761,6 +1857,10 @@ msgstr "สลัดทิ้งฉุกเฉิน"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "สลัดทิ้งฉุกเฉิน (กดค้าง)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "ออกซิเจนฉุกเฉิน"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "สิ้นสุดก่อนเริ่มต้น"
 msgid "Engaged"
 msgstr "เข้าโจมตี"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "การปะทะ"
 
@@ -1803,6 +1903,10 @@ msgstr "เครื่องยนต์"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "ป้อนข้อความแบนเนอร์ (รองรับ markdown)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "ป้อนตัวเลข"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "เสร็จสิ้นการย้ายบัญชี"
 msgid "Finished"
 msgstr "จบแล้ว"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "ไฟเตือนเพลิงไหม้"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "ยิงอาวุธ"
 
@@ -2102,6 +2211,10 @@ msgstr "สมุดบันทึกการบิน"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "เที่ยวบิน"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "ไฟส่องทั่วห้องนักบิน"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "จาก"
 msgid "From theme"
 msgstr "จากธีม"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "ความสว่างแผงหน้า"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "เชื้อเพลิง"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "ทิ้งเชื้อเพลิง"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "เชื้อเพลิงต่ำ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "ท่อรับเชื้อเพลิง"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "ไฟส่องท่อรับเชื้อเพลิง"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "ปั๊มเชื้อเพลิง"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "ถังเชื้อเพลิง"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "วาล์วถ่ายเชื้อเพลิง"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "ไฟเตือนเชื้อเพลิง"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "ฟังก์ชัน"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "ลำตัวเครื่องบิน"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "ชุดต้านแรงจี"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "ล้อ"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "ทั่วไป"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "ไฟเตือนเครื่องกำเนิดไฟฟ้า"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "ทำความร้อนกระจก"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "ปืนใหญ่"
 msgid "Gun only"
 msgstr "ปืนใหญ่เท่านั้น"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "ปืนใหญ่เท่านั้น"
+msgid "Gun only dogfight"
+msgstr "ด็อกไฟต์ด้วยปืนใหญ่เท่านั้น"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "ด็อกไฟต์ด้วยปืนใหญ่เท่านั้น ปิดอาวุธจนกว่าจะเมิร์จ"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "การเร่งกราฟิกด้วยฮาร์ดแวร์ปิดอยู่ — ตรวจสอบการตั้งค่าเบราว์เซอร์หรือไดรเวอร์กราฟิก"
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "ล็อกสายรัดตัว"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "การติดตามศีรษะล้มเหลว"
 msgid "Head tracking failed: {error}"
 msgstr "การติดตามศีรษะล้มเหลว: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "ความสว่างจอแสดงผลตรงหน้า"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "ตั้งทิศหัวเครื่องไปทางซ้าย"
@@ -2336,6 +2498,12 @@ msgstr "ตั้งทิศหัวเครื่องไปทางซ้
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "ตั้งทิศหัวเครื่องไปทางขวา"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "ทำความร้อน"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "สูงไป"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "ความคล่องตัวสูง"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "แรงต้านสูง"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "ไฟสูงหรือไฟต่ำ"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "สเตรตัสสูง"
@@ -2410,6 +2586,14 @@ msgstr "มุมมอง HUD"
 msgid "HUD view options"
 msgstr "ตัวเลือกมุมมอง HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "ระบบไฮดรอลิก"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "ไฟเตือนไฮดรอลิก"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "รวมถึงผู้ใช้ที่ไม่ระบุตั
 msgid "Increase radar range"
 msgstr "เพิ่มระยะเรดาร์"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "เซนเซอร์อินฟราเรด"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "อวาตาร์ตัวย่อ"
@@ -2472,9 +2660,18 @@ msgstr "อวาตาร์ตัวย่อของ {name}"
 msgid "Input hardware"
 msgstr "ฮาร์ดแวร์อินพุต"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "ไฟแผงหน้าปัด"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "เครื่องวัด"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "การสกัดกั้น"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "เชื้อเพลิงภายใน"
 msgid "Invalid date"
 msgstr "วันที่ไม่ถูกต้อง"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "อมตะ"
@@ -2506,8 +2703,7 @@ msgstr "อมตะ"
 msgid "INVULNERABLE"
 msgstr "อมตะ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "อมตะ (เฉพาะผู้เล่นมนุษย์)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "รายละเอียดรายการ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "เครื่องรบกวนสัญญาณ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "ปลดฝาครอบห้องนักบิน"
 
@@ -2621,9 +2819,18 @@ msgstr "เครื่องยนต์ซ้ายดับ"
 msgid "L GEAR"
 msgstr "ล้อซ้าย"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "ไฟลงจอดและไฟขับเคลื่อนบนพื้น"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "ล้อลงจอด"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "ข้ามการล็อกล้อลงจอด"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "ออกแล้ว"
 msgid "Left"
 msgstr "ออกจากเกม"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "เครื่องกำเนิดไฟฟ้าซ้าย"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "ช่องเก็บอาวุธซ้าย"
@@ -2689,6 +2900,10 @@ msgstr "ตัวอักษร ตัวเลข ขีดกลาง แล
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "ใช้ได้เฉพาะตัวอักษร ตัวเลข ช่องว่าง ยัติภังค์ และเครื่องหมายทับ"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "พัดลมยก"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "กำลังโหลด..."
 msgid "Loadout"
 msgstr "การติดตั้งอาวุธ"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "ล็อกเป้าไม่ว่ามิตรหรือศัตรู"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "บันทึก"
@@ -2813,9 +3032,22 @@ msgstr "ออกจากระบบเรียบร้อยแล้ว"
 msgid "Logging out…"
 msgstr "กำลังออกจากระบบ…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "การรบทางอากาศระยะไกล"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "การโจมตีภาคพื้นระยะไกล"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "มอง"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "มองรอบตัว"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "ต่ำไป"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "สเตรตัสต่ำ"
@@ -2880,6 +3111,10 @@ msgstr "จัดการหมวดหมู่"
 msgid "Manual"
 msgstr "ด้วยตนเอง"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "นำวิถีด้วยมือ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "แผนที่"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, เรเดียล {radial} ระยะ {range} ไมล์, {angels} พัน, เชื้อเพลิง {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "สวิตช์อาวุธหลัก"
 
@@ -2949,10 +3185,6 @@ msgstr "สมาชิก"
 msgid "Menu"
 msgstr "เมนู"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "เมิร์จ — เริ่มสู้เมื่อบินสวนกัน"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "เมตริก"
 msgid "Microphone permission denied"
 msgstr "สิทธิ์ไมโครโฟนถูกปฏิเสธ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "สเตรตัสกลาง"
@@ -3004,9 +3235,14 @@ msgstr "ความยาวขั้นต่ำ"
 msgid "Missile"
 msgstr "ขีปนาวุธ"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "โมเดลขีปนาวุธ <0>“AIM-120C AMRAAM”</0> โดย <1>Pippa</1> (Sketchfab) อนุญาตภายใต้ <2>CC BY 4.0</2>. แก้ไข: ปรับขนาดใหม่ ปรับทิศทางใหม่ และจัดกึ่งกลางสำหรับการติดตั้ง"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "ด็อกไฟต์ด้วยขีปนาวุธ"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "ด็อกไฟต์ด้วยขีปนาวุธ ปิดอาวุธจนกว่าจะเมิร์จ"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "การกระทำเพิ่มเติม"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "ตัวเลือกเพิ่มเติม"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "เลื่อนเคอร์เซอร์เรดาร์"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "ต้องระบุชื่อ"
 msgid "Name must be 1000 characters or less"
 msgstr "ชื่อต้องไม่เกิน 1000 ตัวอักษร"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "การนำทาง"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "ลง"
@@ -3133,16 +3377,23 @@ msgstr "เกมใหม่"
 msgid "Next image"
 msgstr "รูปถัดไป"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "โหมดถัดไป"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "เดือนถัดไป"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "เป้าหมายถัดไป"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "ปีถัดไป"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "ไม่มีเซิร์ฟเวอร์โลก"
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "ตัวเลข"
 msgctxt "item number"
 msgid "Number"
 msgstr "หมายเลข"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "ปุ่มตัวเลข"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "ยกเลิกการลงจอดเอง"
 msgid "Owner"
 msgstr "เจ้าของ"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "ส่วนผสมออกซิเจน"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "การจ่ายออกซิเจน"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "ฟังก์ชันของหน้า"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "หยุดเล่นซ้ำชั่วคราว"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "หยุดชั่วคราวแล้ว"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "ตำแหน่งแป้นเหยียบ"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "โปรดรอสักครู่แล้วลองอีกค
 msgctxt "flight start"
 msgid "Position"
 msgstr "ตำแหน่ง"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "ไฟบอกตำแหน่ง"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "โหมดเรดาร์ (RWS/TWS)"
 msgid "Radar silent"
 msgstr "เรดาร์เงียบ"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "เครื่องส่งเรดาร์"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "วิทยุ"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "ระดับเสียงวิทยุ 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "ระดับเสียงวิทยุ 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "อ้างอิง"
 msgid "Refresh"
 msgstr "รีเฟรช"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "ทะเบียนเครื่องบิน"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "กลับเข้าหมู่บิน"
@@ -3831,7 +4124,16 @@ msgstr "แบบสัมพัทธ์ (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "สัมพัทธ์ภายใน 24 ชั่วโมง นอกนั้นแบบสัมบูรณ์"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "ปลดร่มเบรก"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "ปล่อยมาตรการตอบโต้"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "ปล่อยอาวุธ"
 
@@ -4008,6 +4310,10 @@ msgstr "เพิกถอนการเข้าถึง"
 msgid "Revoke RSS access?"
 msgstr "เพิกถอนการเข้าถึง RSS หรือไม่"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "เครื่องกำเนิดไฟฟ้าขวา"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "ช่องเก็บอาวุธขวา"
@@ -4063,6 +4369,10 @@ msgstr "รันเวย์ {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "ขวา"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "ฝาครอบนิรภัย"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "เลือกการ์ดก่อนหน้า"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "เลือกอาวุธ"
 
@@ -4213,6 +4525,10 @@ msgstr "ส่งอีเมล"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "ส่งข้อความ"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "ควบคุมเซนเซอร์"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "เซสชันหมดอายุ โปรดเข้าสู�
 msgid "Set"
 msgstr "ตั้งค่า"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "ตั้งความสูงระบบบินอัตโนมัติ"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "ตั้งค่าต้นทางและปลายทาง"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "ตั้งความถี่วิทยุ"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "เงา"
 msgid "Share"
 msgstr "แชร์"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "การโจมตีภาคพื้นระยะใกล้"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "ถูกยิงตก"
@@ -4333,6 +4663,14 @@ msgstr "แสดงความช่วยเหลือนี้"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "แสดง {totalShown} จาก {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "ดับเครื่องยนต์ซ้ายและดับไฟ"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "ดับเครื่องยนต์ขวาและดับไฟ"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "เบ.ลม"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "เบรกลม"
 
@@ -4445,9 +4784,13 @@ msgstr "สตอล, สภาพสะอาด (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "สตอล, สภาพลงจอด (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "เริ่ม"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "ติดเครื่องยนต์ซ้าย"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "ติดเครื่องยนต์ขวา"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "ไต่ชันที่สุด (Vx, แรงขับ 100%)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "ไต่ชันที่สุด (Vx, สันดาปท้าย)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "หยุดรบกวนสัญญาณ"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "ระบบ"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "ทดสอบระบบ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "ระบบ"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "ปลดอาวุธทางยุทธวิธี"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "ยังไม่แน่นอน"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "ข้อกำหนดและเงื่อนไข"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "ทดสอบไฟ"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "ความเร็วเลี้ยวต่อเนื่องแ
 msgid "Time"
 msgstr "เวลา"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "ช่วงเวลาของวัน"
 
@@ -4755,6 +5114,25 @@ msgstr "ระดับบนสุด"
 msgid "Tracers"
 msgstr "กระสุนส่องวิถี"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "รหัสทรานสปอนเดอร์"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "ตอบรหัสทรานสปอนเดอร์"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "ระบุตัวทรานสปอนเดอร์"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "โหมดทรานสปอนเดอร์"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "กำลังเดินทาง"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "ทริม {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "หมวกทริม"
 
@@ -4863,27 +5242,21 @@ msgstr "สหรัฐอเมริกา"
 msgid "Unknown"
 msgstr "ไม่ทราบ"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "ไม่จำกัด"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "กระสุนไม่จำกัด"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "กระสุนไม่จำกัด (ผู้เล่นทุกคน)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "เชื้อเพลิงไม่จำกัด"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "เชื้อเพลิงไม่จำกัด (ผู้เล่นทุกคน)"
 
@@ -4974,6 +5347,10 @@ msgstr "ช้าไปมาก"
 msgid "Victory"
 msgstr "ชัยชนะ"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "ความสว่างวิดีโอ"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "ภาพย่อวิดีโอ"
@@ -5017,6 +5394,10 @@ msgstr "ระดับเสียง"
 msgid "Waiting for opponent"
 msgstr "กำลังรอคู่ต่อสู้"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "ความสว่างไฟเตือน"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "ถูกสั่งยกเลิกเพราะดาดฟ้า
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "เราส่งรหัสยืนยันไปที่ <0>{0}</0> แล้ว ป้อนรหัสด้านล่างเพื่อยืนยันที่อยู่อีเมลของคุณ"
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "ชนวนอาวุธ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "ปุ่มหมวกเลือกอาวุธ"
@@ -5053,15 +5438,10 @@ msgstr "ปุ่มหมวกเลือกอาวุธ"
 msgid "Weapon view"
 msgstr "มุมมองอาวุธ"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "อาวุธ"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "สภาพอากาศ"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

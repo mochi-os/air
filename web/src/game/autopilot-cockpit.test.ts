@@ -238,7 +238,7 @@ describe('the frame', () => {
     expect(cockpit('acl_select(); link.test=0; autopilot.engage(hold,autopilot_sense(null)); pictured=0; autopilot_frame(1/60); return pictured;')).toBe(1)
   })
   it('runs in the step once the pilot\'s controls are read', () => {
-    expect(source).toMatch(/\n\tif\(test_active\) test_drive\(\);[^\n]*\n\tautopilot_frame\(dt\);/)
+    expect(source).toMatch(/\n\tif\(test_active\) test_drive\(\);[^\n]*\n\tif\(pit_station\?\.hands\) station_hands\(dt\); else autopilot_frame\(dt\);/)
   })
 })
 

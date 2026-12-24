@@ -201,6 +201,11 @@ msgstr "{opponentName} empateta qorqan"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {{limit} bot-manta #} other {{limit} bot-kunamanta #}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# cohete} other {# cohetekuna}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Postquemador"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Pitot tubota q'uñichiy"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Wayramanta allpaman"
 msgid "Aircraft"
 msgstr "Avión"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Wayra wamp'u modelo <0>“F/A-18C Hornet”</0> <1>CreadorDeMu</1> (Sketchfab) ruwasqan, <2>CC BY 4.0</2> licencianwan. Hukchasqa: muyuynin hukchasqa hinaspa musuqmanta tupuchasqa, mana llamk'achisqa textura willaykuna qichusqa, hawa cargakuna huk archivoman t'aqasqa, huk qatana mesh espejohina tikrasqa."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Saqisqa avionkuna"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Llapan comentariokuna"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Tukuy p'unchaw"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Llapa pantallakunap k'anchaynin"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Huk pantay rikurirqan"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Mana suyasqa pantay rikurirqan"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Watasqa ladokuna"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Autenticasqa apaykachaqkuna"
 msgid "Authenticator code"
 msgstr "Autenticador código"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Piloto automáticota ñawpaq ruedatawan kachariy"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Piloto automáticota wañuchiy"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Piloto automático: alturata hap'iy"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Piloto automático: phaway sayayta hap'iy"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Piloto automático: pisi alturata hap'iy"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Yanapaq motor"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Teclado atajokuna kachkaq"
@@ -628,6 +662,10 @@ msgstr "5 segundo qhipaman"
 msgid "Back to home"
 msgstr "Wasiman kutiy"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Yanapaq phaway kamachiy"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Awqa"
@@ -648,6 +686,10 @@ msgstr "Banner qichusqa"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Banner musuqchasqa"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Batería"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Allin llusk'ay (motorkuna wañusqa)"
 msgid "Best sustained turn speed"
 msgstr "Allin takyasqa muyuy velocidad"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Qhawana karumanta aswan karupi"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Qhawana karumanta aswan karupi maqanakuy"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Qhawana karumanta aswan karupi maqanakuy, maqanakuna chaylla kachkan"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Botón {i} hap'iy"
 msgid "Button mappings"
 msgstr "Botonkuna t'inkiykuna"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — qallariymantapacha maqanakuna kacharisqa"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Kabina presión"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Kabina temperatura"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Cámara mana kanchu"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Mana ruway"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Comentario mana ruway"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Yupayta chinkachiy utaq hatun willakuyta upallachiy"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Chinkachisqa"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Kabina qata"
 
@@ -964,8 +1019,7 @@ msgstr "Llapanwan rimanakuy"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Trampakuna"
 
@@ -998,6 +1052,15 @@ msgstr "Huk horata akllay"
 msgid "Choose language"
 msgstr "Simi akllay"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "P'anqata akllay"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Yupaywan ñan k'itita akllay"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Clase"
 msgid "Clear"
 msgstr "Pichay"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Mana phuyuyuq"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Maskayta pichay"
@@ -1038,6 +1096,10 @@ msgstr "Maskayta pichay"
 msgid "Close"
 msgstr "Wichq'ay"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Kaylla wayra maqanakuy"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Panel wichq'ay / mana ruway"
 msgid "Close search"
 msgstr "Maskayta wichq'ay"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Phuyukuna"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Cabina pantallapa qillqan <0>“Hornet Display”</0>, <1>Mørkvitnir</1> ruwasqan, © 2022, <2>MIT</2> licenciayuq."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Cabina pantallapa qillqan <0>“Noto Sans CJK SC”</0>, <1>Adobe</1> ruwasqan, © 2014-2021, <2>SIL OFL 1.1</2> licenciayuq."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Cabina inglés simipi"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "T'inkichkan…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "T'inkiy mana atikunchu"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Waqta panelpa k'anchan"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Kamariy"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Kamariy hinaspa phaway"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Pukllayta kamariy"
@@ -1349,8 +1423,7 @@ msgstr "{field} kamarisqa"
 msgid "Credits"
 msgstr "Créditos"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Cumulus"
@@ -1387,11 +1460,14 @@ msgstr "Datokuna conflicto"
 msgid "Date"
 msgstr "P'unchaw"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "P'unchaw"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "P'unchaw utaq tuta k'anchay"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "¿Pukllayta wischunki?"
 msgid "Delete item"
 msgstr "Item wischuy"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Qhipa yupayta pichay"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Yupayta pichay"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Akllana wischuy"
@@ -1488,6 +1572,10 @@ msgstr "Wischusqa"
 msgid "Deleted {field}"
 msgstr "{field} wischusqa"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Frena paracaídasta kichariy"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Uraykuspa"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Willariy"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Akllay"
 
@@ -1613,6 +1702,12 @@ msgstr "Wikch'uq"
 msgid "Dispenser off"
 msgstr "Wikch'uq wañusqa"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Pantallap k'anchaynin"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Pantalla qhaway"
@@ -1628,10 +1723,6 @@ msgstr "Celular waqta barrata rikuchin."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Mana mañakusqa patrónwan tupanchu"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Hanaq pacha maqanakuy, maqanakuna wichqasqa tinkuykama"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Efectokunap sut'inchaynin"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Eyectay"
 
@@ -1750,6 +1842,10 @@ msgstr "Email"
 msgid "Email code"
 msgstr "Email código"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Emergenciapi combustible probeta hurquy"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Usqhay tren uraykachiy"
@@ -1761,6 +1857,10 @@ msgstr "Usqhay wikch'uy"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Usqhay wikch'uy (hap'iy)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Emergencia oxígeno"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Manaraq qallarichkaptin tukun"
 msgid "Engaged"
 msgstr "Atakachkani"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Maqanakuy"
 
@@ -1803,6 +1903,10 @@ msgstr "Motor"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Banner qillqata qillqay (markdown atikun)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Yupayta yaykuchiy"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Cuentaykita astayta tukuchiy"
 msgid "Finished"
 msgstr "Tukupun"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Nina willaq k'anchay"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Armata t'uqyachiy"
 
@@ -2102,6 +2211,10 @@ msgstr "Phaway registro"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Phawaykuna"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Tukuy kabina k'anchay"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Maymanta"
 msgid "From theme"
 msgstr "Temamanta"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Ñawpaq panelpa k'anchaynin"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "COMBUSTIBLE"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Combustible wisiy"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "COMBUSTIBLE PISI"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Combustible probe"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Combustible probe k'anchay"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Combustible bomba"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Combustible waqaychana"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Combustible pasachiq válvulakuna"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Combustible willaq k'anchay"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Ruray"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Cuerpo"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Anti-G p'acha"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "TREN"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "General"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Generador willaq k'anchay"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Qispita q'uñichiy"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "ILLAPA"
 msgid "Gun only"
 msgstr "Kañunkunalla"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Kañunkunalla"
+msgid "Gun only dogfight"
+msgstr "Kañunllawan hanaq pacha maqanakuy"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Kañunllawan hanaq pacha maqanakuy, maqanakuna wichqasqa tinkuykama"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Hardware gráficos utqaykachiyqa desactivasqam — navegadorpa wakichiykunanta utaq gráficos controladorkunata qhaway."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Cinturón wichq'ana"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Uma qatipay mana atikunchu"
 msgid "Head tracking failed: {error}"
 msgstr "Uma qatipay mana atikunchu: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Hawa pantallap k'anchaynin"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Rumbo churay lluq'iman"
@@ -2336,6 +2498,12 @@ msgstr "Rumbo churay lluq'iman"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Rumbo churay pañaman"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Q'uñichiy"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Hanaqpi"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Ancha utqay muyuy"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "hatun harkay"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Karu utaq kaylla k'anchay"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Hanaq stratus"
@@ -2410,6 +2586,14 @@ msgstr "HUD qhaway"
 msgid "HUD view options"
 msgstr "HUD qhaway akllanakuna"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Hidráulico sistema"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Hidráulica willaq k'anchay"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Mana sutiyuq apaykachaqkunapas"
 msgid "Increase radar range"
 msgstr "Radarpa chayayninta yapay"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Infrarrojo sensor"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Qallariy letrakuna avatar"
@@ -2472,9 +2660,18 @@ msgstr "{name}-pa qallariy letrakuna avatar"
 msgid "Input hardware"
 msgstr "Yaykuchina aparatokuna"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Instrumento panelpa k'anchan"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Llamk'anakuna"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Avión hark'ay"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Ukhu combustible"
 msgid "Invalid date"
 msgstr "Mana allin p'unchaw"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Mana k'irichana"
@@ -2506,8 +2703,7 @@ msgstr "Mana k'irichana"
 msgid "INVULNERABLE"
 msgstr "MANA K'IRICHINA"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Mana k'irichina (runa pukllaqkunalla)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Item detallekuna"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Ch'aqwa kachaq"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Qatata wikch'uy"
 
@@ -2621,9 +2819,18 @@ msgstr "LLUQ'I MOTOR WAÑUCHISQA"
 msgid "L GEAR"
 msgstr "LLUQ'I TREN"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Uraykuy puriy k'anchaykuna"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Aterrizaje tren"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Aterrizaje tren wichq'anata kichariy"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "lluqsin"
 msgid "Left"
 msgstr "Lluqsipun"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Lluq'i generador"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Lluq'i arma churana"
@@ -2689,6 +2900,10 @@ msgstr "Qillqakuna, yupaykuna, guionkuna, subrayakuna sapalla"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Letrakuna, yupaykuna, ch'usaqkuna, guionkuna hinaspa barrakunalla"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "VENTILADOR DE SUSTENTACIÓN"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Cargachkan..."
 msgid "Loadout"
 msgstr "Armamentu"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Masita utaq awqata hap'iy"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Registro"
@@ -2813,9 +3032,22 @@ msgstr "Allinta lluqsisqa"
 msgid "Logging out…"
 msgstr "Lluqsichkan…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Karu wayra maqanakuy"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Karumanta pampaman atakay"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Qhaway"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Muyuriqta qhaway"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Uraypi"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Uray stratus"
@@ -2880,6 +3111,10 @@ msgstr "Categoríakunata kamachiy"
 msgid "Manual"
 msgstr "Makiwan"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Makiwan pusay"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Mapa"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, {radial} radialpi {range} milla karupi, {angels} waranqa, combustible {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Hatun armana"
 
@@ -2949,10 +3185,6 @@ msgstr "Miembrokuna"
 msgid "Menu"
 msgstr "Menú"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Tinkuy — maqanakuyqa chimpanakuypi qallarin"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Métrico"
 msgid "Microphone permission denied"
 msgstr "Micrófono permiso mana saqisqachu"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Chawpi stratus"
@@ -3004,9 +3235,14 @@ msgstr "Mínimo suni"
 msgid "Missile"
 msgstr "Misil"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Misil modelo <0>“AIM-120C AMRAAM”</0>, <1>Pippa</1> (Sketchfab) ruwasqan, <2>CC BY 4.0</2> licenciayuq. Hukchasqa: musuq tupu, musuq chiqanchay, churanapaq chawpichasqa."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Misilwan hanaq pacha maqanakuy"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Misilwan hanaq pacha maqanakuy, maqanakuna wichqasqa tinkuykama"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Aswan ruwaykuna"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Aswan akllanakuna"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Radar cursorta kuyuchiy"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Suti necesitakun"
 msgid "Name must be 1000 characters or less"
 msgstr "Sutiqa 1000 sananchakuna utaq pisilla kanan"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Navegación"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "URA"
@@ -3133,16 +3377,23 @@ msgstr "Musuq pukllay"
 msgid "Next image"
 msgstr "Qatiqnin imagen"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Qatiq modo"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Qatiq killa"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Qatiq objetivo"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Qatiq wata"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Mana mundo servidor kanchu."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Yupay"
 msgctxt "item number"
 msgid "Number"
 msgstr "Yupay"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Yupay tecla"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Kikillanmanta uraykuyta saqesqa"
 msgid "Owner"
 msgstr "Apuq"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Chaqrusqa oxígeno"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Oxígeno quy"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "P'anqap ruraynin"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Kutichiyta sayachiy"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Sayachisqa"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Pedalpa k'itin"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Ama hina kaspa, huk ratulla suyaykuy, hinaspa watiqmanta ruwaykuy."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Lugar"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Posición k'anchaykuna"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Radarpa modon (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Radar ch'in"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Radar kachaq"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Radyu"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Radyu 1 volumen"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Radyu 2 volumen"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Referencia"
 msgid "Refresh"
 msgstr "Musuqchay"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Qillqasqa yupay"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Kutimanta yaykuchkan"
@@ -3831,7 +4124,16 @@ msgstr "Relativo (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "24 hora ukhupi relativo, mana chayqa absoluto"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Frena paracaídasta wikch'uy"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Amachana ruraykunata kachariy"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Armata kachariy"
 
@@ -4008,6 +4310,10 @@ msgstr "Yaykuyta qichuy"
 msgid "Revoke RSS access?"
 msgstr "¿RSS yaykuyta qichunkichu?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Paña generador"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Paña arma churana"
@@ -4063,6 +4369,10 @@ msgstr "Pista {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "PAÑA"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Amachana tapa"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Ñawpaq tarjetata akllay"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Armata akllay"
 
@@ -4213,6 +4525,10 @@ msgstr "Email apachiy"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Willakuyta apachiy"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Sensor kamachiy"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Sesionqa tukurqunña. Kutimanta yaykuy."
 msgid "Set"
 msgstr "Churay"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Piloto automático alturata churay"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Origenta destinotawan churay"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Radyu frecuenciata churay"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Llanthukuna"
 msgid "Share"
 msgstr "Rakiy"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Kayllamanta pampaman atakay"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Urmachisqa"
@@ -4333,6 +4663,14 @@ msgstr "Kay yanapayta rikuchiy"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "{total}manta {totalShown} rikuchichkan"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Lluq'i motorta wañuchiy, ninatapas thasnuy"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Paña motorta wañuchiy, ninatapas thasnuy"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "W.FR"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Wayra frena"
 
@@ -4445,9 +4784,13 @@ msgstr "Pérdida, ch'uya (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Pérdida, aterrizaje wakichay (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Qallariy"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Lluq'i motorta qallarichiy"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Paña motorta qallarichiy"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Aswan sayaq wichay (Vx, 100% kallpa)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Aswan sayaq wichay (Vx, afterburner)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Ch'aqwayta sayachiy"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Sistema"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Sistemata malliy"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Sistemakuna"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Maqanakuypi armakunata wikch'uy"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Manaraq takyachisqa"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Términokuna hinaspa condicionkuna"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "K'anchaykunata malliy"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Aswan k'iski takyasqa muyuy velocidad"
 msgid "Time"
 msgstr "Pacha"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "P'unchawpa pachan"
 
@@ -4755,6 +5114,25 @@ msgstr "Hanaq nivel"
 msgid "Tracers"
 msgstr "Trazadorkuna"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Transpondedor código"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Transpondedor código kutichiy"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Transpondedor riqsichiy"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Transpondedor modo"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Puriykachachkan"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Trim chuku"
 
@@ -4863,27 +5242,21 @@ msgstr "Hukllachasqa Suyukuna"
 msgid "Unknown"
 msgstr "Mana riqsisqa"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Mana límiteyuq"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Mana tukukuq balakuna"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Mana tukukuq balakuna (llapan pukllaqkuna)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Mana tukukuq combustible"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Mana tukukuq combustible (llapan pukllaqkuna)"
 
@@ -4974,6 +5347,10 @@ msgstr "Ancha allillamanta"
 msgid "Victory"
 msgstr "Atipay"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Videop k'anchaynin"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Video huch'uy imagen"
@@ -5017,6 +5394,10 @@ msgstr "Volumenkuna"
 msgid "Waiting for opponent"
 msgstr "Awqata suyachkan"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Willaq k'anchaykunap k'anchaynin"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Wamp'up patan mana ch'usaq kaptin kutichisqa"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "<0>{0}</0>-man huk takyachiy códigota apachirqayku. Email direccionniykita takyachinaykipaq códigota uraypi qillqay."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Armap espoletan"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Arma akllay chuku"
@@ -5053,15 +5438,10 @@ msgstr "Arma akllay chuku"
 msgid "Weapon view"
 msgstr "Arma qhaway"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Armakuna"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Clima"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

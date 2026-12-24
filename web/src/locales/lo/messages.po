@@ -201,6 +201,11 @@ msgstr "{opponentName} ສະເໜີສະເໝີ"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, other {# ຈາກ {limit} ບອດ}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, other {ຈະຫຼວດ # ລູກ}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "ການເຜົາໄໝ້ທ້າຍ"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "ອຸ່ນທໍ່ປີໂຕ"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "ອາກາດສູ່ພື້ນດິນ"
 msgid "Aircraft"
 msgstr "ເຮືອບິນ"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "ໂມເດລເຮືອບິນ <0>“F/A-18C Hornet”</0> ໂດຍ <1>CreadorDeMu</1> (Sketchfab), ໄດ້ຮັບອະນຸຍາດພາຍໃຕ້ <2>CC BY 4.0</2>. ດັດແກ້ແລ້ວ: ປັບທິດທາງ ແລະ ປັບຂະໜາດຄືນໃໝ່, ລຶບຂໍ້ມູນເທັກສະເຈີທີ່ບໍ່ໄດ້ໃຊ້ອອກ, ແຍກອຸປະກອນຕິດຕັ້ງພາຍນອກອອກເປັນໄຟລ໌ຕ່າງຫາກ, ແລະ ສະທ້ອນເມສຝາຄອບ ອັນໜຶ່ງແບບກະຈົກ."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "ເຮືອບິນທີ່ອະນຸຍາດ"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "ຄຳເຫັນທັງໝົດ"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "ຕະຫຼອດມື້"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "ຄວາມສະຫວ່າງຈໍທັງໝົດ"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "ເກີດຂໍ້ຜິດພາດ"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "ເກີດຂໍ້ຜິດພາດທີ່ບໍ່ຄາດຄິດ"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "ຝ່າຍທີ່ຢຶດໄວ້"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "ຜູ້ໃຊ້ທີ່ຢືນຢັນແລ້ວ"
 msgid "Authenticator code"
 msgstr "ລະຫັດຢືນຢັນຕົວຕົນ"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "ປົດລະບົບບິນອັດຕະໂນມັດ ແລະ ການລ້ຽວລໍ້ໜ້າ"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "ປິດລະບົບບິນອັດຕະໂນມັດ"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "ລະບົບບິນອັດຕະໂນມັດ: ຮັກສາຄວາມສູງ"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "ລະບົບບິນອັດຕະໂນມັດ: ຮັກສາທ່າບິນ"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "ລະບົບບິນອັດຕະໂນມັດ: ຮັກສາຄວາມສູງລະດັບຕ່ຳ"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "ໜ່ວຍພະລັງງານຊ່ວຍ"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "ປຸ່ມລັດແປ້ນພິມທີ່ມີຢູ່"
@@ -628,6 +662,10 @@ msgstr "ຖອຍຫຼັງ 5 ວິນາທີ"
 msgid "Back to home"
 msgstr "ກັບໄປໜ້າຫຼັກ"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "ລະບົບຄວບຄຸມການບິນສຳຮອງ"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "ເຮືອບິນສັດຕູ"
@@ -648,6 +686,10 @@ msgstr "ລົບປ້າຍແລ້ວ"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "ອັບເດດປ້າຍແລ້ວ"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "ໝໍ້ໄຟ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "ຮ່ອນດີສຸດ (ເຄື່ອງຈັກດັບ)"
 msgid "Best sustained turn speed"
 msgstr "ຄວາມໄວການລ້ຽວຕໍ່ເນື່ອງທີ່ດີສຸດ"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "ເກີນໄລຍະສາຍຕາ"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "ການສູ້ຮົບເກີນໄລຍະສາຍຕາ"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "ການສູ້ຮົບເກີນໄລຍະສາຍຕາ, ໃຊ້ອາວຸດໄດ້ທັນທີ"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "ປຸ່ມ {i} ກົດຄ້າງ"
 msgid "Button mappings"
 msgstr "ການກຳນົດປຸ່ມ"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — ອາວຸດເສລີແຕ່ຕົ້ນ"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "ຄວາມດັນໃນຫ້ອງນັກບິນ"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "ອຸນຫະພູມໃນຫ້ອງນັກບິນ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "ບໍ່ມີກ້ອງຖ່າຍຮູບ"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "ຍົກເລີກ"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "ຍົກເລີກຄຳເຫັນ"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "ຍົກເລີກຕົວເລກ ຫຼື ລ້າງການເຕືອນຫຼັກ"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "ຍົກເລີກແລ້ວ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "ຝາຄອບຫ້ອງນັກບິນ"
 
@@ -964,8 +1019,7 @@ msgstr "ແຊັດຫາທຸກຄົນ"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "ສູດໂກງ"
 
@@ -998,6 +1052,15 @@ msgstr "ເລືອກເວລາ"
 msgid "Choose language"
 msgstr "ເລືອກພາສາ"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "ເລືອກໜ້າ"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "ເລືອກຈຸດເສັ້ນທາງດ້ວຍໝາຍເລກ"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "ຄລາສ"
 msgid "Clear"
 msgstr "ລ້າງ"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "ແຈ່ມໃສ"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "ລ້າງການຄົ້ນຫາ"
@@ -1038,6 +1096,10 @@ msgstr "ລ້າງການຄົ້ນຫາ"
 msgid "Close"
 msgstr "ປິດ"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "ການຮົບທາງອາກາດໄລຍະໃກ້"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "ປິດແຜງ / ຍົກເລີກ"
 msgid "Close search"
 msgstr "ປິດການຄົ້ນຫາ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "ເມກ"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "ຟອນໜ້າຈໍຫ້ອງນັກບິນ <0>“Hornet Display”</0> ໂດຍ <1>Mørkvitnir</1>, © 2022 ອະນຸຍາດພາຍໃຕ້ <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "ຟອນໜ້າຈໍຫ້ອງນັກບິນ <0>“Noto Sans CJK SC”</0> ໂດຍ <1>Adobe</1>, © 2014-2021 ອະນຸຍາດພາຍໃຕ້ <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "ຫ້ອງນັກບິນເປັນພາສາອັງກິດ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "ກຳລັງເຊື່ອມຕໍ່…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "ການເຊື່ອມຕໍ່ລົ້ມເຫຼວ"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "ໄຟແຜງຂ້າງ"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "ສ້າງ"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "ສ້າງແລ້ວບິນ"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "ສ້າງແມັດ"
@@ -1349,8 +1423,7 @@ msgstr "ສ້າງ {field} ແລ້ວ"
 msgid "Credits"
 msgstr "ຜູ້ມີສ່ວນຮ່ວມ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "ເມກກ້ອນ"
@@ -1387,11 +1460,14 @@ msgstr "ຂໍ້ມູນຂັດແຍ່ງກັນ"
 msgid "Date"
 msgstr "ວັນທີ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "ກາງເວັນ"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "ໄຟກາງເວັນ ຫຼື ກາງຄືນ"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "ລົບເກມ?"
 msgid "Delete item"
 msgstr "ລົບລາຍການ"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "ລຶບຕົວເລກຫຼັກສຸດທ້າຍ"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "ລຶບຕົວເລກ"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "ລົບຕົວເລືອກ"
@@ -1488,6 +1572,10 @@ msgstr "ລຶບແລ້ວ"
 msgid "Deleted {field}"
 msgstr "ລຶບ {field} ແລ້ວ"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "ກາງຮົ່ມເບຣກ"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "ຈາກຫຼາຍຫາໜ້ອຍ"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "ລາຍລະອຽດ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "ກຳນົດ"
 
@@ -1613,6 +1702,12 @@ msgstr "ເຄື່ອງປ່ອຍ"
 msgid "Dispenser off"
 msgstr "ເຄື່ອງປ່ອຍ ປິດ"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "ຄວາມສະຫວ່າງຈໍ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "ມຸມມອງໜ້າຈໍ"
@@ -1628,10 +1723,6 @@ msgstr "ສະແດງແຖບຂ້າງມືຖື."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "ບໍ່ກົງກັບຮູບແບບທີ່ຕ້ອງການ"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "ການສູ້ຮົບທາງອາກາດໃກ້ຊິດ, ປິດອາວຸດຈົນກວ່າຈະພົບກັນ"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "ລາຍລະອຽດເອັບເຟັກ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "ດີດຕົວອອກ"
 
@@ -1750,6 +1842,10 @@ msgstr "ອີເມວ"
 msgid "Email code"
 msgstr "ລະຫັດອີເມວ"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "ຢືດຫົວສູບນ້ຳມັນສຸກເສີນ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "ການປ່ອຍລໍ້ລົງຈອດສຸກເສີນ"
@@ -1761,6 +1857,10 @@ msgstr "ຖິ້ມສຸກເສີນ"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "ຖິ້ມສຸກເສີນ (ກົດຄ້າງ)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "ອົກຊີເຈນສຸກເສີນ"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "ສິ້ນສຸດກ່ອນເລີ່ມຕົ້ນ"
 msgid "Engaged"
 msgstr "ກຳລັງໂຈມຕີ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "ການສູ້ຮົບ"
 
@@ -1803,6 +1903,10 @@ msgstr "ເຄື່ອງຈັກ"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "ປ້ອນຂໍ້ຄວາມແບນເນີ (ຮອງຮັບ markdown)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "ປ້ອນຕົວເລກ"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "ສຳເລັດການຍ້າຍບັນຊີ"
 msgid "Finished"
 msgstr "ຈົບແລ້ວ"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "ໄຟເຕືອນໄຟໄໝ້"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "ຍິງອາວຸດ"
 
@@ -2102,6 +2211,10 @@ msgstr "ບັນທຶກການບິນ"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "ຖ້ຽວບິນ"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "ໄຟສ່ອງທົ່ວຫ້ອງນັກບິນ"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "ຈາກ"
 msgid "From theme"
 msgstr "ຈາກຮູບແບບ"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "ຄວາມສະຫວ່າງແຜງໜ້າ"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "ນ້ຳມັນເຊື້ອໄຟ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "ປ່ອຍນ້ຳມັນເຊື້ອໄຟ"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "ນ້ຳມັນໜ້ອຍ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "ຫົວສູບນໍ້າມັນ"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "ໄຟຫົວສູບນ້ຳມັນ"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "ປ້ຳນ້ຳມັນ"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "ຖັງນໍ້າມັນ"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "ວາວຖ່າຍນ້ຳມັນ"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "ໄຟເຕືອນນ້ຳມັນ"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "ໜ້າທີ່"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "ລຳຕົວເຮືອບິນ"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "ຊຸດຕ້ານແຮງ G"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "ລໍ້"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "ທົ່ວໄປ"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "ໄຟເຕືອນເຄື່ອງປັ່ນໄຟ"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "ອຸ່ນກະຈົກ"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "ປືນ"
 msgid "Gun only"
 msgstr "ປືນໃຫຍ່ເທົ່ານັ້ນ"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "ປືນໃຫຍ່ເທົ່ານັ້ນ"
+msgid "Gun only dogfight"
+msgstr "ການສູ້ຮົບທາງອາກາດໃກ້ຊິດດ້ວຍປືນໃຫຍ່ເທົ່ານັ້ນ"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "ການສູ້ຮົບທາງອາກາດໃກ້ຊິດດ້ວຍປືນໃຫຍ່ເທົ່ານັ້ນ, ປິດອາວຸດຈົນກວ່າຈະພົບກັນ"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "ການເລັ່ງກຣາຟິກຮາດແວຖືກປິດ — ກວດເບິ່ງການຕັ້ງຄ່າຕົວທ່ອງເວັບ ຫຼືໄດຣເວີກຣາຟິກ."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "ລັອກສາຍຮັດ"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "ການຕິດຕາມຫົວລົ້ມເຫຼວ"
 msgid "Head tracking failed: {error}"
 msgstr "ການຕິດຕາມຫົວລົ້ມເຫຼວ: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "ຄວາມສະຫວ່າງຈໍລະດັບສາຍຕາ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "ຕັ້ງທິດຫົວຍົນໄປຊ້າຍ"
@@ -2336,6 +2498,12 @@ msgstr "ຕັ້ງທິດຫົວຍົນໄປຊ້າຍ"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "ຕັ້ງທິດຫົວຍົນໄປຂວາ"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "ເຄື່ອງອຸ່ນ"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "ສູງ"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "ຄວາມຄ່ອງຕົວສູງ"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "ແຮງຕ້ານສູງ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "ໄຟສູງ ຫຼື ໄຟຕ່ຳ"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "ເມກຊັ້ນສູງ"
@@ -2410,6 +2586,14 @@ msgstr "ມຸມມອງ HUD"
 msgid "HUD view options"
 msgstr "ຕົວເລືອກມຸມມອງ HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "ລະບົບໄຮໂດຣລິກ"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "ໄຟເຕືອນໄຮໂດຣລິກ"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "ລວມທັງຜູ້ໃຊ້ນິລະນາມ"
 msgid "Increase radar range"
 msgstr "ເພີ່ມໄລຍະເຣດາ"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "ເຊັນເຊີອິນຟາເຣດ"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "ອະວາຕາຕົວອັກສອນຫຍໍ້"
@@ -2472,9 +2660,18 @@ msgstr "ອະວາຕາຕົວອັກສອນຫຍໍ້ສຳລັບ
 msgid "Input hardware"
 msgstr "ອຸປະກອນປ້ອນຂໍ້ມູນ"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "ໄຟແຜງເຄື່ອງວັດ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "ເຄື່ອງວັດ"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "ການສະກັດກັ້ນ"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "ນໍ້າມັນພາຍໃນ"
 msgid "Invalid date"
 msgstr "ວັນທີ່ບໍ່ຖືກຕ້ອງ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "ບໍ່ບາດເຈັບ"
@@ -2506,8 +2703,7 @@ msgstr "ບໍ່ບາດເຈັບ"
 msgid "INVULNERABLE"
 msgstr "ອະມະຕະ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "ອະມະຕະ (ສະເພາະຜູ້ຫຼິ້ນມະນຸດ)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "ລາຍລະອຽດລາຍການ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "ເຄື່ອງລົບກວນ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "ປ່ອຍຝາຄອບຫ້ອງນັກບິນ"
 
@@ -2621,9 +2819,18 @@ msgstr "ເຄື່ອງຈັກຊ້າຍປິດ"
 msgid "L GEAR"
 msgstr "ລໍ້ຊ້າຍ"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "ໄຟລົງຈອດ ແລະ ໄຟແທັກຊີ"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "ລໍ້ລົງຈອດ"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "ຂ້າມການລັອກລໍ້ລົງຈອດ"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "ອອກແລ້ວ"
 msgid "Left"
 msgstr "ອອກ"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "ເຄື່ອງປັ່ນໄຟຊ້າຍ"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "ຫ້ອງອາວຸດຊ້າຍ"
@@ -2689,6 +2900,10 @@ msgstr "ຕົວອັກສອນ, ຕົວເລກ, ຂີດເຊື່�
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "ໃຊ້ໄດ້ສະເພາະຕົວອັກສອນ ຕົວເລກ ຍະຫວ່າງ ຂີດກາງ ແລະ ຂີດຂວາງ"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "ພັດລົມຍົກ"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "ກຳລັງໂຫຼດ..."
 msgid "Loadout"
 msgstr "ການຕິດຕັ້ງອາວຸດ"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "ລັອກເປົ້າມິດ ຫຼື ສັດຕູ"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "ບັນທຶກ"
@@ -2813,9 +3032,22 @@ msgstr "ອອກຈາກລະບົບສຳເລັດແລ້ວ"
 msgid "Logging out…"
 msgstr "ກຳລັງອອກຈາກລະບົບ…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "ການຮົບທາງອາກາດໄລຍະໄກ"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "ໂຈມຕີພື້ນດິນໄລຍະໄກ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "ເບິ່ງ"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "ເບິ່ງອ້ອມຂ້າງ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "ຕ່ຳ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "ເມກຊັ້ນຕ່ຳ"
@@ -2880,6 +3111,10 @@ msgstr "ຈັດການໝວດໝູ່"
 msgid "Manual"
 msgstr "ດ້ວຍຕົນເອງ"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "ນຳວິຖີດ້ວຍມື"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "ແຜນທີ່"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, ລັດສະໝີ {radial}, ໄລຍະທາງ {range}, {angels} ພັນ, ນ້ຳມັນ {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "ສະວິດອາວຸດຫຼັກ"
 
@@ -2949,10 +3185,6 @@ msgstr "ສະມາຊິກ"
 msgid "Menu"
 msgstr "ເມນູ"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "ພົບກັນ — ການສູ້ຮົບເລີ່ມເມື່ອຜ່ານກັນ"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "ແມັດຕຣິກ"
 msgid "Microphone permission denied"
 msgstr "ສິດໄມໂຄຣໂຟນຖືກປະຕິເສດ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "ເມກຊັ້ນກາງ"
@@ -3004,9 +3235,14 @@ msgstr "ຄວາມຍາວຕ່ຳສຸດ"
 msgid "Missile"
 msgstr "ລູກສອນໄຟ"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "ໂມເດວລູກສອນໄຟ <0>“AIM-120C AMRAAM”</0> ໂດຍ <1>Pippa</1> (Sketchfab) ອະນຸຍາດພາຍໃຕ້ <2>CC BY 4.0</2>. ແກ້ໄຂແລ້ວ: ປັບຂະໜາດໃໝ່ ປັບທິດທາງໃໝ່ ແລະຈັດກາງເພື່ອຕິດຕັ້ງ."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "ການສູ້ຮົບທາງອາກາດໃກ້ຊິດດ້ວຍລູກສອນໄຟ"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "ການສູ້ຮົບທາງອາກາດໃກ້ຊິດດ້ວຍລູກສອນໄຟ, ປິດອາວຸດຈົນກວ່າຈະພົບກັນ"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "ການກະທຳເພີ່ມເຕີມ"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "ຕົວເລືອກເພີ່ມເຕີມ"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "ຍ້າຍຕົວຊີ້ເຣດາ"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "ຕ້ອງການຊື່"
 msgid "Name must be 1000 characters or less"
 msgstr "ຊື່ຕ້ອງມີ 1000 ຕົວອັກສອນຫຼືໜ້ອຍກວ່າ"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "ການນຳທາງ"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "ລົງ"
@@ -3133,16 +3377,23 @@ msgstr "ເກມໃໝ່"
 msgid "Next image"
 msgstr "ຮູບຕໍ່ໄປ"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "ໂໝດຕໍ່ໄປ"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "ເດືອນໜ້າ"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "ເປົ້າໝາຍຕໍ່ໄປ"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "ປີໜ້າ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "ບໍ່ມີເຊີບເວີໂລກ."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "ຕົວເລກ"
 msgctxt "item number"
 msgid "Number"
 msgstr "ໝາຍເລກ"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "ປຸ່ມຕົວເລກ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "ຍົກເລີກການລົງຈອດດ້ວຍຕົນເ
 msgid "Owner"
 msgstr "ເຈົ້າຂອງ"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "ສ່ວນປະສົມອົກຊີເຈນ"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "ການສະໜອງອົກຊີເຈນ"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "ຟັງຊັນຂອງໜ້າ"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "ຢຸດການຫຼິ້ນຄືນຊົ່ວຄາວ"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "ຢຸດຊົ່ວຄາວ"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "ຕຳແໜ່ງແປ້ນຕີນ"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "ກະລຸນາລໍຖ້າຈັກໜ້ອຍ ແລ້ວລ�
 msgctxt "flight start"
 msgid "Position"
 msgstr "ຕຳແໜ່ງ"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "ໄຟບອກຕຳແໜ່ງ"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "ໂໝດເຣດາ (RWS/TWS)"
 msgid "Radar silent"
 msgstr "ເຣດາມິດງຽບ"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "ເຄື່ອງສົ່ງເຣດາ"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "ວິທະຍຸ"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "ລະດັບສຽງວິທະຍຸ 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "ລະດັບສຽງວິທະຍຸ 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "ຄ່າອ້າງອີງ"
 msgid "Refresh"
 msgstr "ໂຫຼດໃໝ່"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "ເລກທະບຽນ"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "ກັບຄືນຂະບວນ"
@@ -3831,7 +4124,16 @@ msgstr "ສຳພັດ (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "ສຳພັດພາຍໃນ 24 ຊົ່ວໂມງ, ຖ້າບໍ່ດັ່ງນັ້ນສົມບູນ"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "ປົດຮົ່ມເບຣກ"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "ປ່ອຍມາດຕະການຕອບໂຕ້"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "ປ່ອຍອາວຸດ"
 
@@ -4008,6 +4310,10 @@ msgstr "ຖອນການເຂົ້າເຖິງ"
 msgid "Revoke RSS access?"
 msgstr "ຖອນສິດເຂົ້າເຖິງ RSS ບໍ?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "ເຄື່ອງປັ່ນໄຟຂວາ"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "ຫ້ອງອາວຸດຂວາ"
@@ -4063,6 +4369,10 @@ msgstr "ທາງແລ່ນ {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "ຂວາ"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "ຝາປິດນິລະໄພ"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "ເລືອກບັດກ່ອນໜ້າ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "ເລືອກອາວຸດ"
 
@@ -4213,6 +4525,10 @@ msgstr "ສົ່ງອີເມວ"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "ສົ່ງຂໍ້ຄວາມ"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "ຄວບຄຸມເຊັນເຊີ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "ເຊສຊັນໝົດອາຍຸແລ້ວ. ກະລຸນາ�
 msgid "Set"
 msgstr "ຕັ້ງ"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "ຕັ້ງຄວາມສູງລະບົບບິນອັດຕະໂນມັດ"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "ຕັ້ງຕົ້ນທາງແລະປາຍທາງ"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "ຕັ້ງຄວາມຖີ່ວິທະຍຸ"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "ເງົາ"
 msgid "Share"
 msgstr "ແບ່ງປັນ"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "ໂຈມຕີພື້ນດິນໄລຍະໃກ້"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "ຖືກຍິງຕົກ"
@@ -4333,6 +4663,14 @@ msgstr "ສະແດງວິທີໃຊ້ນີ້"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "ກຳລັງສະແດງ {totalShown} ຈາກ {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "ປິດເຄື່ອງຈັກຊ້າຍ ແລະ ດັບໄຟ"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "ປິດເຄື່ອງຈັກຂວາ ແລະ ດັບໄຟ"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "ບ.ອກ"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "ເບຣກອາກາດ"
 
@@ -4445,9 +4784,13 @@ msgstr "ຊະງັກ, ຮູບແບບສະອາດ (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "ຊະງັກ, ຮູບແບບລົງຈອດ (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "ເລີ່ມ"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "ຕິດເຄື່ອງຈັກຊ້າຍ"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "ຕິດເຄື່ອງຈັກຂວາ"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "ໄຕ່ລະດັບຊັນສຸດ (Vx, ແຮງຂັບ 100%)
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "ໄຕ່ລະດັບຊັນສຸດ (Vx, ການເຜົາໄໝ້ເສີມ)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "ຢຸດລົບກວນສັນຍານ"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "ລະບົບ"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "ທົດສອບລະບົບ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "ລະບົບ"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "ປົດອາວຸດທາງຍຸດທະວິທີ"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "ຊົ່ວຄາວ"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "ຂໍ້ກຳນົດແລະເງື່ອນໄຂ"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "ທົດສອບໄຟ"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "ຄວາມໄວການລ້ຽວຕໍ່ເນື່ອງແຄ
 msgid "Time"
 msgstr "ເວລາ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "ເວລາຂອງມື້"
 
@@ -4755,6 +5114,25 @@ msgstr "ລະດັບເທິງສຸດ"
 msgid "Tracers"
 msgstr "ກະສຸນສ່ອງແສງ"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "ລະຫັດທຣານສປອນເດີ"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "ຕອບລະຫັດທຣານສປອນເດີ"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "ລະບຸຕົວທຣານສປອນເດີ"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "ໂໝດທຣານສປອນເດີ"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "ການເດີນທາງ"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "ທຣິມ {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "ໝວກທຣິມ"
 
@@ -4863,27 +5242,21 @@ msgstr "ສະຫະລັດອາເມລິກາ"
 msgid "Unknown"
 msgstr "ບໍ່ຮູ້ຈັກ"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "ບໍ່ຈຳກັດ"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "ກະສຸນບໍ່ຈຳກັດ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "ກະສຸນບໍ່ຈຳກັດ (ຜູ້ຫຼິ້ນທັງໝົດ)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "ນ້ຳມັນບໍ່ຈຳກັດ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "ນ້ຳມັນບໍ່ຈຳກັດ (ຜູ້ຫຼິ້ນທັງໝົດ)"
 
@@ -4974,6 +5347,10 @@ msgstr "ຊ້າຫຼາຍ"
 msgid "Victory"
 msgstr "ຊະນະ"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "ຄວາມສະຫວ່າງວິດີໂອ"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "ຮູບຫຍໍ້ວິດີໂອ"
@@ -5017,6 +5394,10 @@ msgstr "ລະດັບສຽງ"
 msgid "Waiting for opponent"
 msgstr "ກຳລັງລໍຖ້າຄູ່ຕໍ່ສູ້"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "ຄວາມສະຫວ່າງໄຟເຕືອນ"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "ຖືກສັ່ງຍົກເລີກ ເພາະດາດຟ້�
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "ພວກເຮົາໄດ້ສົ່ງລະຫັດຢືນຢັນໄປທີ່ <0>{0}</0>. ປ້ອນລະຫັດຂ້າງລຸ່ມນີ້ເພື່ອຢືນຢັນທີ່ຢູ່ອີເມວຂອງທ່ານ."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "ຊະນວນອາວຸດ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "ໝວກເລືອກອາວຸດ"
@@ -5053,15 +5438,10 @@ msgstr "ໝວກເລືອກອາວຸດ"
 msgid "Weapon view"
 msgstr "ມຸມມອງອາວຸດ"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "ອາວຸດ"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "ສະພາບອາກາດ"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

@@ -5,8 +5,9 @@
 
 // The aircraft Air flies (claude/plans/air-j20.md, Groundwork). Each opens to
 // players on its own: one not yet released is offered only in developer mode,
-// ?developer=1. A match carries the aircraft it allows, which the server holds
-// everyone to; only a developer's create form lists one not released.
+// ?developer=1. A match carries the aircraft it allows where its creator left
+// any out, and the server holds everyone to them; only a developer's create
+// page offers one not released.
 
 import { airframe, STANDARD } from './airframes'
 
@@ -16,31 +17,41 @@ export { STANDARD }
 // saved config and in the server's catalogue (world aircraft.go).
 export interface Aircraft {
   kind: string
-  name: string // the designation, the same in every language
+  name: string // the designation, and the common name of one that has one, the same in every language
   recorded: string // its name in a recording, as Tacview knows it
   released: boolean
   symbol: string // what a radar warning receiver draws for its radar
+  lettered?: boolean // its cockpit is lettered in its own language, and in English for a player who asks (station.ts Cockpit.languages)
 }
 
 export const CATALOGUE: readonly Aircraft[] = [
-  { kind: STANDARD, name: 'F/A-18C', recorded: 'FA-18C', released: airframe(STANDARD).released, symbol: '18' },
-  { kind: 'f22', name: 'F-22A', recorded: 'F-22A', released: airframe('f22').released, symbol: '22' },
-  { kind: 'su57', name: 'Su-57', recorded: 'Su-57', released: airframe('su57').released, symbol: '57' },
-  { kind: 'f35a', name: 'F-35A', recorded: 'F-35A', released: airframe('f35a').released, symbol: '35' },
-  { kind: 'f35c', name: 'F-35C', recorded: 'F-35C', released: airframe('f35c').released, symbol: '35' },
+  { kind: STANDARD, name: 'F/A-18C Hornet', recorded: 'FA-18C', released: airframe(STANDARD).released, symbol: '18' },
+  { kind: 'f22', name: 'F-22A Raptor', recorded: 'F-22A', released: airframe('f22').released, symbol: '22' },
+  { kind: 'su57', name: 'Su-57 Felon', recorded: 'Su-57', released: airframe('su57').released, symbol: '57', lettered: true },
+  { kind: 'j15t', name: 'J-15T Flying Shark', recorded: 'J-15T', released: airframe('j15t').released, symbol: '15', lettered: true },
+  { kind: 'f35a', name: 'F-35A Lightning II', recorded: 'F-35A', released: airframe('f35a').released, symbol: '35' },
+  { kind: 'f35c', name: 'F-35C Lightning II', recorded: 'F-35C', released: airframe('f35c').released, symbol: '35' },
+  { kind: 'j35', name: 'J-35', recorded: 'J-35', released: airframe('j35').released, symbol: 'J35', lettered: true },
+  { kind: 'rafale', name: 'Rafale EH', recorded: 'Rafale', released: airframe('rafale').released, symbol: 'RF' },
 ]
 
 // developer reports whether this page may fly the aircraft not yet released:
 // whether it was opened with ?developer=1, or the ?developer="1" the router
 // writes. A gate apart from air-to-ground's (ground.ts) and the tanker's, so
 // that opening one opens nothing of the others.
-export function developer(search: string = window.location.search): boolean {
+export function developer(search: string = globalThis.window?.location.search ?? ''): boolean {
   return (new URLSearchParams(search).get('developer') ?? '').replace(/"/g, '') === '1'
 }
 
 // offered is the aircraft a page may choose from, in the catalogue's order.
 export function offered(open: boolean = developer(), catalogue = CATALOGUE): Aircraft[] {
   return catalogue.filter((a) => open || a.released)
+}
+
+// lettered reports whether a page may fly an aircraft whose cockpit is lettered
+// in its own language.
+export function lettered(open: boolean = developer(), catalogue = CATALOGUE): boolean {
+  return offered(open, catalogue).some((a) => a.lettered)
 }
 
 // choose is the aircraft a page flies for the one asked for: that one where it
@@ -56,12 +67,29 @@ export function armed(kind: string): boolean {
   return airframe(kind).gun !== null
 }
 
+// suited is the aircraft single player flies for the one asked for in a fight of
+// these weapons: the one a page flies (choose), or the standard one where that
+// brings no gun to a fight of guns alone (#358).
+export function suited(kind: unknown, weapons: string, open: boolean = developer(), catalogue = CATALOGUE): string {
+  const chosen = choose(kind, open, catalogue)
+  return weapons === 'guns' && !armed(chosen) ? STANDARD : chosen
+}
+
+// ruled is the weapons class a match's parameters set, as the server's Create
+// reads it: the class they name, else the one the missiles boolean of an old
+// client meant.
+export function ruled(parameters: Record<string, unknown> | undefined): 'guns' | 'fox2' | 'open' {
+  const weapons = parameters?.weapons
+  if (weapons === 'guns' || weapons === 'fox2' || weapons === 'open') return weapons
+  return parameters?.missiles === true ? 'open' : 'guns'
+}
+
 // allowed is the aircraft a match's parameters allow, as the server reads them
 // (aircraft.Allowed): those it lists that this build knows, else every released
 // one, and of either only those with a gun where the match is of guns alone.
 export function allowed(parameters: Record<string, unknown> | undefined, catalogue = CATALOGUE): Aircraft[] {
   const listed = Array.isArray(parameters?.aircraft) ? parameters.aircraft : []
-  const open = parameters?.weapons === 'guns' ? catalogue.filter((a) => armed(a.kind)) : catalogue
+  const open = ruled(parameters) === 'guns' ? catalogue.filter((a) => armed(a.kind)) : catalogue
   const known = open.filter((a) => listed.includes(a.kind))
   return known.length ? known : open.filter((a) => a.released)
 }
@@ -96,7 +124,7 @@ export function identify(name: string | undefined, catalogue = CATALOGUE): strin
   return catalogue.find((a) => a.recorded === name)?.kind ?? STANDARD
 }
 
-// title is an aircraft's designation, or the name it was asked by.
+// title is an aircraft's name, or the kind it was asked by.
 export function title(kind: string, catalogue = CATALOGUE): string {
   return catalogue.find((a) => a.kind === kind)?.name ?? kind
 }

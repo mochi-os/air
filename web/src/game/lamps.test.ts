@@ -594,7 +594,7 @@ function lit_frame(c: { warn?: number; knobs?: Record<string, number>; tod?: str
   return new Function('THREE', 'c', 'shine', `const cfg={ tod:c.tod??"day" }, unpowered=!!c.unpowered, pit_values={}; ${knob} Object.assign(knobs,c.knobs||{}); ${state} ${fn} lighting_set(); if(c.warn!==undefined) lighting.warn=c.warn; ${colours}
     const glass=(k,indexer)=>{ const m=new THREE.MeshBasicMaterial(); m.userData.colour=k; m.userData.indexer=indexer; return m; };   // as pit_new_attach's glow makes them: one a colour, and the approach indexer's apart
     const inks=new Map(["panel","console","caution","placard"].map((g)=>[g,new THREE.MeshStandardMaterial()])), glows=new Map([...Object.keys(PIT_LAMPS).map((k)=>[k,glass(k,false)]),...Object.keys(PIT_LAMPS).map((k)=>["indexer:"+k,glass(k,true)])]);
-    const pit_new={ fitted:{ lamps:new Map(), lit:new Map(), points:{ cockpit:{ lamps:{} } } }, faces:true, inks, glows }, ownship={ group:{ userData:{ pitnew:[{}] } } }, buses={ essential:true }, pit_shine=shine, pit_lamps={}, lamps_testing=false;
+    const pit_new={ fitted:{ lamps:new Map(), lit:new Map(), points:{ cockpit:{ lamps:{} } } }, faces:true, inks, glows }, ownship={ group:{ userData:{ pitnew:[{}] } } }, buses={ essential:true }, pit_shine=shine, pit_lamps={}, lamps_testing=false, pit_station=null;
     const sun=new THREE.DirectionalLight(), pit_sun=new THREE.DirectionalLight(), sun_dir=new THREE.Vector3(0,1,0), cockpit_cam=new THREE.PerspectiveCamera(), renderer={ shadowMap:{ needsUpdate:false } }, pit_shade=()=>{};   // the cockpit's own sun, which shades it in every preset
     ${light} pit_new_light();
     const hex=(indexer)=>Object.fromEntries([...glows].filter(([k])=>k.startsWith("indexer:")===indexer).map(([k,m])=>[k.replace("indexer:",""),m.color.getHex()]));
@@ -745,7 +745,7 @@ describe('the lights test', () => {
       ${test}${stations}${down}${alarm}${disp}${jam}
       const glow=()=>{ const m={ writes:0 }; let shown=false; Object.defineProperty(m,"visible",{ get:()=>shown, set:(v)=>{ shown=v; m.writes++; } }); return m; };
       const f={ points, lamps:new Map(lamps.map((n)=>[n,glow()])), lit:new Map(legends.map((n)=>[n,glow()])), values:{ ...rests } };
-      const pit_new={ fitted:f, faces:true, inks:new Map(), glows:new Map() }, pit_shine=shine, pit_wired=wired, pit_lamps={}, pit_values={};
+      const pit_new={ fitted:f, faces:true, inks:new Map(), glows:new Map() }, pit_shine=shine, pit_wired=wired, pit_lamps={}, pit_values={}, pit_station=null;
       const STATE={extension:0,speedbrake:1,cas:2,jam:3,gear_harm:12}, out=[], own_burn=[0,0], own_burning=false, caution_lamp=!!c.caution, suite=countermeasures.fresh(false), ASPJ_TEST=20, recording=()=>false, accumulator_low=()=>false, electrics={ tie:true }, apu_ready=()=>!!c.ready, ground_power=()=>false;
       const faces_shown=()=>({ air:false, ground:false, ready:false, discharged:false, stations:[], indicator:{ fail:false, offset:false, special:false, limit:false, power:false } });
       const RWR={contacts:[], time:0, locked:()=>false, warned:()=>false, engaging:()=>false}, rwr_ai=()=>0, rwr_flash=()=>true, fuel_low=()=>false, fcs_jammed=()=>false, generators=()=>unpowered?[false,false]:[true,true], EMERGENCY_LIGHT=1, cfg={view:"cockpit",tod:"day"}, RADAR={stt:null}, hud_shoot=false, lighting={ mode:"day", instrument:0.22, warn:1 };

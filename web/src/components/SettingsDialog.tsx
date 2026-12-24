@@ -56,8 +56,10 @@ import {
   Volume2,
   X,
 } from 'lucide-react'
+import { lettered } from '../game/aircraft'
 import { available } from '../game/ground'
 import { KEY_DEFAULTS, pretty } from '../game/keys'
+import { LONGEST, REGISTRATION, tidy } from '../game/registration'
 import {
   DEFAULT_CONFIG,
   GRAPHICS_PRESETS,
@@ -1846,6 +1848,23 @@ function GeneralPanel({
         />
       </div>
 
+      <div className='flex items-center justify-between gap-4 px-3 py-1'>
+        <Label
+          htmlFor='registration'
+          className='text-card-foreground text-sm font-medium'
+        >
+          <Trans context='aircraft'>Registration</Trans>
+        </Label>
+        <Input
+          id='registration'
+          value={config.registration ?? ''}
+          placeholder={REGISTRATION}
+          maxLength={LONGEST}
+          className='max-w-sm font-mono'
+          onChange={(e) => set('registration', tidy(e.target.value))}
+        />
+      </div>
+
       <div>
         <SwitchRow
           id='record'
@@ -1872,6 +1891,18 @@ function GeneralPanel({
           onChange={(v) => set('sharing', v)}
         />
       </div>
+
+      {lettered() && (
+        <div>
+          <SwitchRow
+            id='english'
+            tight
+            label={<Trans>Cockpit in English</Trans>}
+            checked={config.english}
+            onChange={(v) => set('english', v)}
+          />
+        </div>
+      )}
     </div>
   )
 }

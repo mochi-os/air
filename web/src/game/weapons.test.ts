@@ -382,6 +382,7 @@ describe('the engine draws each round in flight as its own model', () => {
       'ownship',
       'bandit',
       'remotes',
+      'hang_built',
       `${lift('dress_round')}\n${lift('init_missile_model')}\nreturn init_missile_model;`
     )(
       THREE,
@@ -396,7 +397,8 @@ describe('the engine draws each round in flight as its own model', () => {
       () => {},
       null,
       null,
-      new Map()
+      new Map(),
+      {}
     )
     expect(round.mesh.userData.round).toBeUndefined()
     await load('aim9m')
@@ -405,8 +407,13 @@ describe('the engine draws each round in flight as its own model', () => {
 
   it('hangs a bomb by the model built for it, and fetches nothing for a kind without one', async () => {
     const fetched: string[] = []
-    const load = (built: Record<string, { url: string; points: unknown }>) =>
+    const load = (built: Record<string, { url: string; points: unknown; far?: string }>, rounds_far: Record<string, THREE.Group> = {}, scene = new THREE.Group()) =>
       new Function(
+        'THREE',
+        'cfg',
+        'rounds_far',
+        'asset_bytes',
+        'far_parse',
         'missile_protos',
         'missile_pending',
         'load_split',
@@ -420,8 +427,19 @@ describe('the engine draws each round in flight as its own model', () => {
         'bandit',
         'remotes',
         'missiles',
-        `${declared('const MISSILE_URLS=')}\n${declared('for(const [kind,built] of Object.entries(hang_built))')}\n${lift('init_missile_model')}\nreturn { init_missile_model, MISSILE_POINTS };`
+        `${declared('const MISSILE_URLS=')}\n${declared('for(const [kind,built] of Object.entries(hang_built))')}\n${lift('round_far')}\n${lift('far_paint')}\n${lift('init_missile_model')}\nreturn { init_missile_model, MISSILE_POINTS };`
       )(
+        THREE,
+        { shadows: true },
+        rounds_far,
+        async (url: string) => {
+          fetched.push(url)
+          return url
+        },
+        async (url: string) => {
+          if (url.startsWith('broken')) throw new Error(url)
+          return { scene }
+        },
         {},
         {},
         async (url: string) => {
@@ -446,6 +464,22 @@ describe('the engine draws each round in flight as its own model', () => {
     await built.init_missile_model('blu111')
     expect(fetched).toEqual(['blu111-new.glb'])
     expect(built.MISSILE_POINTS.blu111).toBe(points)
+    // a distant stage of its own is fetched with it, and one that will not load leaves the full model at every range
+    const scene = new THREE.Group()
+    const part = new THREE.Mesh()
+    part.name = 'pl15'
+    scene.add(part)
+    const stages: Record<string, THREE.Group> = {}
+    fetched.length = 0
+    await load({ pl15: { url: 'pl15-new.glb', points, far: 'pl15-far-new.glb' } }, stages, scene).init_missile_model('pl15')
+    expect(fetched.sort()).toEqual(['pl15-far-new.glb', 'pl15-new.glb'])
+    expect(stages.pl15.children).toEqual([part])
+    expect((part.material as THREE.MeshStandardMaterial).vertexColors).toBe(true)
+    const none: Record<string, THREE.Group> = {}
+    const without = load({ pl15: { url: 'pl15-new.glb', points, far: 'broken.glb' } }, none, scene)
+    await without.init_missile_model('pl15')
+    expect(none).toEqual({})
+    expect(fetched).toContain('broken.glb')
   })
 
   it("dresses our own and the bandit's rounds at launch, by their kind", () => {
@@ -455,7 +489,7 @@ describe('the engine draws each round in flight as its own model', () => {
       'launch_bandit_round',
     ])
       expect(lift(name), name).toMatch(
-        /m\.kind="(9m|120c)"; dress_round\(m\.mesh,m\.kind(,st)?\);/
+        /m\.kind="(9m|120c)"; dress_round\(m\.mesh,m\.kind(,st(,name)?)?\);/
       )
     expect(engine).toMatch(
       /const missiles=\[\]; for\(let i=0;i<MSL_MAX;i\+\+\)\{ const m=holder\(new THREE\.Mesh\(missile_geo,missile_mat\)\);/

@@ -179,7 +179,7 @@ describe('the faces the game draws over the model', () => {
   it('are redrawn by their owners once they step', () => {
     const run = (windows: { name: string; kind: string }[], given = true) => new Function('windows', 'given', `let ufc_dirty=false, ifei_dirty=false, clocked=0; const clock_draw=()=>{ clocked++; }, face_sharpen=()=>true;
       const u=given?{ radalt:{ last:9 }, rwr:{ last:9 }, brake:{ psi:3000 }, cabin:{ feet:8000 }, clock:{ shown:"1|2|3" }, hydraulic:{ one:2.83, two:2.83 }, battery:{ e:28, u:28 },
-        standby:{ asi:{}, alt:{}, vsi:{}, adi:{}, last:9 } }:{}, ownship={ group:{ userData:u } }, pit_new={ windows };
+        standby:{ asi:{}, alt:{}, vsi:{}, adi:{}, last:9 } }:{}, ownship={ group:{ userData:u } }, pit_new={ windows }, pit_laid=[];
       ${lift('sharp_faces')} ${lift('faces_sharpen')}
       const names=sharp_faces(u).map(([name])=>name); faces_sharpen(1);
       return { names, ufc_dirty, ifei_dirty, clocked, shown:u.clock?.shown, radalt:u.radalt?.last, rwr:u.rwr?.last, psi:u.brake?.psi, feet:u.cabin?.feet, one:u.hydraulic?.one, volts:u.battery?.e, standby:u.standby?.last };`)(windows, given)
@@ -315,9 +315,9 @@ describe("the faces at the screen's pixels", () => {
   // frame_target stands only while the frame is coarser than the screen; the eye's meter (adaptation.ts) reads the
   // cockpit whenever it is in view, at every render scale, or at full scale the cockpit keeps the adaptation it last had.
   it('meter the cockpit for the eye whenever it is in view, with or without a frame of its own', () => {
-    const close = /\n\t\tif\(pit_new\.fitted\)\{ const ms=[^\n]*\n([\s\S]*?)\n\t\tpit_glazing_frame\(\);/.exec(source)?.[1]
+    const close = /\n\t\tif\(pit_new\.fitted\)\{ const ms=[^\n]*\n([\s\S]*?)\n\t\tif\(through\) ownship\.group\.visible=shown; else pit_glazing_frame\(\);/.exec(source)?.[1]
     expect(close, "the cockpit pass's close").toBeTruthy()
-    const run = (wanted: boolean, target: boolean) => new Function('sharp', 'frame_target', `const calls=[], eye_meter=()=>calls.push('meter'), sharp_pass=()=>calls.push('sharp');${close}\nreturn calls;`)({ wanted }, target ? {} : null)
+    const run = (wanted: boolean, target: boolean) => new Function('sharp', 'frame_target', `const calls=[], through=false, eye_meter=()=>calls.push('meter'), sharp_pass=()=>calls.push('sharp');${close}\nreturn calls;`)({ wanted }, target ? {} : null)
     expect(run(true, false)).toEqual(['meter']) // full scale: no frame of its own, metered all the same
     expect(run(true, true)).toEqual(['meter', 'sharp'])
     expect(run(false, true)).toEqual(['sharp'])
@@ -375,7 +375,7 @@ describe("the faces at the screen's pixels", () => {
 
   it('cut in the cockpit pass of the frame the view is entered, its camera and sun placed, before the cockpit is drawn', () => {
     expect(source).toMatch(
-      /\n\t\tcockpit_cam\.position\.copy\(camera\.position\); cockpit_cam\.quaternion\.copy\(camera\.quaternion\);\n\t\tconst shaded=pit_new_light\(\);[^\n]*\n\t\tif\(eye\.cut&&sharp\.wanted\) eye_cut\(\);[^\n]*\n\t\tconst began=performance\.now\(\);\n\t\trenderer\.autoClear=false; renderer\.clearDepth\(\); renderer\.render\(scene,cockpit_cam\);/
+      /\n\t\tcockpit_cam\.position\.copy\(camera\.position\); cockpit_cam\.quaternion\.copy\(camera\.quaternion\);\n\t\tconst shaded=pit_new_light\(\);[^\n]*\n\t\tif\(eye\.cut&&sharp\.wanted\) eye_cut\(\);[^\n]*\n\t\tconst began=performance\.now\(\);\n\t\tconst shown=ownship\.group\.visible; if\(through\) ownship\.group\.visible=false;\n\t\trenderer\.autoClear=false; renderer\.clearDepth\(\); renderer\.render\(scene,cockpit_cam\);/
     )
   })
 

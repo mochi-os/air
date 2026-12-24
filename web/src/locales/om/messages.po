@@ -201,6 +201,11 @@ msgstr "{opponentName} qixxee dhiyeesse"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {{limit} keessaa # boot} other {{limit} keessaa # bootota}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {rookeettii #} other {rookeettota #}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Afterburner"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Ho'isaa tuuboo Pitot"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Qilleensa irraa lafatti"
 msgid "Aircraft"
 msgstr "Xiyyaara"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Moodeelii xayyaaraa <0>“F/A-18C Hornet”</0> kan <1>CreadorDeMu</1> (Sketchfab), hayyama <2>CC BY 4.0</2> jalatti. Jijjiirame: kallattiin isaa jijjiiramee irra deebiʼamee safarame, daataan teekstarii hin fayyadamne haqame, feʼumsawwan alaa gara faayilii addaatti addaan baafaman, meshiin golgaa tokko akka daawwitiitti garagalfame."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Xiyyaarota eeyyamaman"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Yaadawwan hunda"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Guyyaa guutuu"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Ifa iskiriinii hundaa"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Dogoggorri uumame"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Dogoggorri hin eegamne uumame"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Gareewwan hidhaman"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Fayyadamtoota mirkanaa'an"
 msgid "Authenticator code"
 msgstr "Koodii mirkaneessaa"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Paayileetii ofumaa fi oofa goommaa fuulduraa gadi lakkisi"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Paayileetii ofumaa dhaamsi"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Paayileetii ofumaa: olka'iinsa eegi"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Paayileetii ofumaa: haala balalii eegi"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Paayileetii ofumaa: olka'iinsa gadaanaa eegi"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Injinii gargaaraa"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Furtuulee qaxxaamuraa jiran"
@@ -628,6 +662,10 @@ msgstr "Sekondii 5 duubatti"
 msgid "Back to home"
 msgstr "Gara mana deebi’uu"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "To'annoo balalii dabalataa"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Xiyyaara diinaa"
@@ -648,6 +686,10 @@ msgstr "Banneriin haqame"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Banneriin haaromfame"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Baatirii"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Gadi-bu'uu gaarii (injinoonni dhaabatan)"
 msgid "Best sustained turn speed"
 msgstr "Saffisa goruu itti-fufaa gaarii"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Daangaa argaa ol"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Lola daangaa argaa ol"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Lola daangaa argaa ol, meeshaaleen battaluma argamu"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Qabduu {i} (qabadhu)"
 msgid "Button mappings"
 msgstr "Ramaddii qabduu"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — meeshaaleen jalqabaa kaasee bilisa"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Dhiibbaa kaabinii"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Ho'a kaabinii"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Kaameraan hin argamu"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Addaan kuti"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Yaada haquu"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Lakkoofsa haqi yookaan akeekkachiisa guddaa dhaamsi"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Haqame"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Uwwisa kaabinii"
 
@@ -964,8 +1019,7 @@ msgstr "Hunda waliin chaatii"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Gowwoomsaa"
 
@@ -998,6 +1052,15 @@ msgstr "Yeroo filadhu"
 msgid "Choose language"
 msgstr "Afaan filadhu"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Fuula filadhu"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Qabxii karaa lakkoofsaan filadhu"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Kilaasii"
 msgid "Clear"
 msgstr "Cilliisi"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Ifaa"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Barbaadii cilliisi"
@@ -1038,6 +1096,10 @@ msgstr "Barbaadii cilliisi"
 msgid "Close"
 msgstr "Cufi"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Lola qilleensaa dhihoo"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Paanelii cufi / haqi"
 msgid "Close search"
 msgstr "Barbaadii cufi"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Duumessoota"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Bifata agarsiisaa kokpiitii <0>“Hornet Display”</0> kan <1>Mørkvitnir</1>, © 2022, <2>MIT</2> jalatti hayyamame."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Bifata agarsiisaa kokpiitii <0>“Noto Sans CJK SC”</0> kan <1>Adobe</1>, © 2014-2021, <2>SIL OFL 1.1</2> jalatti hayyamame."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Kokpiitii Afaan Ingiliziin"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Walqunnamaa jira…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Walqunnamtiin hin milkoofne"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Ibsaa paaneelii cinaa"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Uumi"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Uumiitii balali'i"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Dorgommii uumi"
@@ -1349,8 +1423,7 @@ msgstr "{field} uumameera"
 msgid "Credits"
 msgstr "Galata"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Cumulus"
@@ -1387,11 +1460,14 @@ msgstr "Walitti bu'iinsa deetaa"
 msgid "Date"
 msgstr "Guyyaa"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Guyyaa"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Ibsaa guyyaa yookaan halkanii"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Taphicha haqi?"
 msgid "Delete item"
 msgstr "Wanta haqi"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Dijiitii dhumaa haqi"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Lakkoofsa haqi"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Filannoo haqi"
@@ -1488,6 +1572,10 @@ msgstr "Haqameera"
 msgid "Deleted {field}"
 msgstr "{field} haqameera"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Paaraashuutii bireekii bani"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Gad buʼaa"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Ibsa"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Murteessi"
 
@@ -1613,6 +1702,12 @@ msgstr "Gadhiisaa"
 msgid "Dispenser off"
 msgstr "Gadhiisaan cufameera"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Ifa iskiriinii"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Mul'ata agarsiisaa"
@@ -1628,10 +1723,6 @@ msgstr "Cinaa moobaayilaa mul'isa."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Boca barbaachisu wajjin wal hin simu"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Lola qilleensaa dhihoo, meeshaaleen hanga wal-qunnamtiitti dhaabbataniiru"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Bal'ina taatewwanii"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Keessaa utaali"
 
@@ -1750,6 +1842,10 @@ msgstr "Imeelii"
 msgid "Email code"
 msgstr "Koodii imeelii"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Ulaagaa boba'aa hatattamaan baasi"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Miilla qubannaa hatattamaan buusuu"
@@ -1761,6 +1857,10 @@ msgstr "Gatiinsa hatattamaa"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Gatiinsa hatattamaa (qabadhu)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Oksijiinii hatattamaa"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Osoo hin jalqabin xumurama"
 msgid "Engaged"
 msgstr "Haleelaa jira"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Lola"
 
@@ -1803,6 +1903,10 @@ msgstr "Injinii"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Barreeffama dabballee galchi (markdown deeggarama)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Lakkoofsa galchi"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Akkaawuntii kee jijjiiruu fixadhu"
 msgid "Finished"
 msgstr "Xumurame"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Ibsaa akeekkachiisa ibiddaa"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Meeshaa waraanaa dhukaasi"
 
@@ -2102,6 +2211,10 @@ msgstr "Galmee balali'uu"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Balaliiwwan"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Ibsaa kaabinii guutuu"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Irraa"
 msgid "From theme"
 msgstr "Bifa irraa"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Ifa paaneelii fuulduraa"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "BOBA'AA"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Boba'aa gadi dhiisuu"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "BOBA'AA XIQQAA"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Ulaagaa boba'aa"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Ibsaa ulaagaa boba'aa"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Paampii boba'aa"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Taankii boba'aa"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Vaalvii dabarsa boba'aa"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Ibsaa akeekkachiisa boba'aa"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Hojii"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Qaama xayyaaraa"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Uffata farra G"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "GEENGOO"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Waliigalaa"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Ibsaa akeekkachiisa jeneretaraa"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Ho'isaa fuullee"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "QAWWEE"
 msgid "Gun only"
 msgstr "Qawwee gurguddaa qofa"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Qawwee gurguddaa qofa"
+msgid "Gun only dogfight"
+msgstr "Lola qilleensaa dhihoo qawwee guddaa qofaan"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Lola qilleensaa dhihoo qawwee guddaa qofaan, meeshaaleen hanga wal-qunnamtiitti dhaabbataniiru"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Saffisiisni saxaatoo meeshaalee cufameera — qindaa'ina biraawzarii yookiin ofooftota saxaatoo ilaali."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Furtuu qabattoo teessoo"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Hordoffiin mataa hin milkoofne"
 msgid "Head tracking failed: {error}"
 msgstr "Hordoffiin mataa hin milkoofne: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Ifa iskiriinii ol'aanaa"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Kallattii gara bitaatti sirreessi"
@@ -2336,6 +2498,12 @@ msgstr "Kallattii gara bitaatti sirreessi"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Kallattii gara mirgaatti sirreessi"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Ho'isaa"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Olka'aa"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Dafanii naanna'uu"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "harkisa ol'aanaa"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Ifa fagoo yookaan dhihoo"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Istraatasii ol'aanaa"
@@ -2410,6 +2586,14 @@ msgstr "Mul'ata HUD"
 msgid "HUD view options"
 msgstr "Filannoowwan mul'ata HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Sirna haayidiroolikii"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Ibsaa akeekkachiisa haayidiroolikii"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Fayyadamtoota maqaa hin qabne dabalatee"
 msgid "Increase radar range"
 msgstr "Fageenya raadaarii dabali"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Sensarii infiraareedii"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Fakkii qubee jalqabaa"
@@ -2472,9 +2660,18 @@ msgstr "Fakkii qubee jalqabaa {name}"
 msgid "Input hardware"
 msgstr "Meeshaa galtee"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Ibsaa paaneelii meeshaalee"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Meeshaalee"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Dura qabuu"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Boba'aa keessaa"
 msgid "Invalid date"
 msgstr "Guyyaa sirrii hin taane"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Hin miidhamu"
@@ -2506,8 +2703,7 @@ msgstr "Hin miidhamu"
 msgid "INVULNERABLE"
 msgstr "KAN HIN MIIDHAMNE"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Kan hin miidhamne (taphattoota namaa qofa)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Bal'ina wantichaa"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Danqaa mallattoo"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Uwwisa kaabinii darbadhu"
 
@@ -2621,9 +2819,18 @@ msgstr "INJINII BITAA DHAAMSAMEERA"
 msgid "L GEAR"
 msgstr "GOMMAA BITAA"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Ibsaa qubannaa fi oofuu"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Miilla qubannaa"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Qulfii miilla qubannaa bani"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "ba'eera"
 msgid "Left"
 msgstr "Ba'e"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Jeneretara bitaa"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Kutaa meeshaa waraanaa bitaa"
@@ -2689,6 +2900,10 @@ msgstr "Qubee, lakkoofsa, sararoo fi sarara jalaa qofa"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Qubee, lakkoofsa, iddoo duwwaa, sarara gabaabaa fi sarara dabaa qofa"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "FAANII OL KAASU"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Fe'aa jiraa..."
 msgid "Loadout"
 msgstr "Hidhannoo"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Michuu yookaan diinatti qulfeessi"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Galmee"
@@ -2813,9 +3032,22 @@ msgstr "Milkaa'inaan ba'e"
 msgid "Logging out…"
 msgstr "Ba'aa jiraa…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Lola qilleensaa fagoo"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Haleellaa lafaa fagoo"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Ilaali"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Naannoo ilaali"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Gadi aanaa"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Istraatasii gad'aanaa"
@@ -2880,6 +3111,10 @@ msgstr "Ramaddilee bulchi"
 msgid "Manual"
 msgstr "Harkaan"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Harkaan qajeelchuu"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Kaartaa"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, raadiyaalii {radial}, fageenya {range}, {angels} kuma, boba'aa {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Cufaa meeshaa waraanaa isa guddaa"
 
@@ -2949,10 +3185,6 @@ msgstr "Miseensota"
 msgid "Menu"
 msgstr "Liisticha"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Wal-qunnamtii — lolli yeroo darban jalqaba"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Meetrikii"
 msgid "Microphone permission denied"
 msgstr "Hayyamni maayikirofoonii dhorkameera"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Istraatasii giddu galeessaa"
@@ -3004,9 +3235,14 @@ msgstr "Dheerina xiqqaa"
 msgid "Missile"
 msgstr "Misaa'ela"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Moodela misaayilii <0>“AIM-120C AMRAAM”</0> kan <1>Pippa</1> (Sketchfab), <2>CC BY 4.0</2> jalatti hayyamame. Fooyya'e: madaalliin haaromfame, kallattiin haaromfame, hidhachuuf gidduu galeeffame."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Lola qilleensaa dhihoo misaa'elaan"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Lola qilleensaa dhihoo misaa'elaan, meeshaaleen hanga wal-qunnamtiitti dhaabbataniiru"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Sochiwwan dabalataa"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Filannoo dabalataa"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Qaree raadaarii sochoosi"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Maqaan barbaachisaa dha"
 msgid "Name must be 1000 characters or less"
 msgstr "Maqaan arfiilee 1000 ykn isaa gadi ta'uu qaba"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Navigeeshinii"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "FG"
@@ -3133,16 +3377,23 @@ msgstr "Taphaa haaraa"
 msgid "Next image"
 msgstr "Suuraa itti aanu"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Haalata itti aanu"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Ji'a itti aanu"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Galma itti aanu"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Waggaa itti aanu"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Serveriin addunyaa hin jiru."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Lakkoofsa"
 msgctxt "item number"
 msgid "Number"
 msgstr "Lakkoofsa"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Furtuu lakkoofsaa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Qubachuu ofii isaatiin dhiise"
 msgid "Owner"
 msgstr "Abbaa qabeenyaa"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Makaa oksijiinii"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Dhiyeessii oksijiinii"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Hojii fuulaa"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Irra deebii dhaabi"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Dhaabbate"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Iddoo pedaalii"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Maaloo yeroo xiqqoo eegiitii irra deebi'ii yaali."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Bakka"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Ibsaa qoochoo fi eegee"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Haalata raadaarii (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Cal'isa raadaarii"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Ergituu raadaarii"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Raadiyoo"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Sagalee raadiyoo 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Sagalee raadiyoo 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Wabii"
 msgid "Refresh"
 msgstr "Haaromsi"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Lakkoofsa galmee"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Tarreetti deebi'aa jira"
@@ -3831,7 +4124,16 @@ msgstr "Walqabataa (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Sa'aatii 24 keessatti walqabataa, kanaa alatti guutuu"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Paaraashuutii bireekii darbadhu"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Tarkaanfii faallaa gadi dhiisi"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Meeshaa waraanaa gadi dhiisi"
 
@@ -4008,6 +4310,10 @@ msgstr "Argama deebifadhu"
 msgid "Revoke RSS access?"
 msgstr "Argaa RSS deebifachuu?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Jeneretara mirgaa"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Kutaa meeshaa waraanaa mirgaa"
@@ -4063,6 +4369,10 @@ msgstr "Daandii balalii {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "KMG"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Qadaada nageenyaa"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Kaardii kanaan dura turu filadhu"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Meeshaa filadhu"
 
@@ -4213,6 +4525,10 @@ msgstr "Imeelii ergi"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Ergaa ergi"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "To'annoo sensarii"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Seeshinichi dhumateera. Maaloo irra deebi'ii seeni."
 msgid "Set"
 msgstr "Qindeessi"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Olka'iinsa paayileetii ofumaa qindeessi"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Madda fi galma qindeessi"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Firikuweensii raadiyoo qindeessi"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Gaaddidduuwwan"
 msgid "Share"
 msgstr "Qoodi"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Haleellaa lafaa dhihoo"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Rukutamee kufe"
@@ -4333,6 +4663,14 @@ msgstr "Gargaarsa kana agarsiisi"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Agarsiisaa jira {totalShown} keessaa {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Injinii bitaa dhaabi, ibidda dhaamsi"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Injinii mirgaa dhaabi, ibidda dhaamsi"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "BRK.SF"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Bireekii saffisaa"
 
@@ -4445,9 +4784,13 @@ msgstr "Stall, haala qulqulluu (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Stall, haala qubannaa (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Jalqabi"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Injinii bitaa kaasi"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Injinii mirgaa kaasi"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Ol-ba'uu golee guddaa (Vx, dhiibbaa 100%)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Ol-ba'uu golee guddaa (Vx, afterburner)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Danquu dhaabi"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Sirna"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Qormaata sirnaa"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Sirnoota"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Meeshaa lola keessatti darbadhu"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Hin mirkanoofne"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Haalota fi tarsiimoolee"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Ibsaalee qori"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Saffisa goruu itti-fufaa cimaa"
 msgid "Time"
 msgstr "Yeroo"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Yeroo guyyaa"
 
@@ -4755,6 +5114,25 @@ msgstr "Sadarkaa olaanaa"
 msgid "Tracers"
 msgstr "Rasaasa ibsaa"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Koodii tiraanspoondarii"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Deebii koodii tiraanspoondarii"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Eenyummaa tiraanspoondarii"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Haalata tiraanspoondarii"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Imala"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Gonfoo trim"
 
@@ -4863,27 +5242,21 @@ msgstr "Yunaaytid Isteeths"
 msgid "Unknown"
 msgstr "Hin beekamu"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Daangaa hin qabu"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Rasaasa daangaa hin qabne"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Rasaasa daangaa hin qabne (taphattoota hunda)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Boba'aa daangaa hin qabne"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Boba'aa daangaa hin qabne (taphattoota hunda)"
 
@@ -4974,6 +5347,10 @@ msgstr "Baay'ee suuta"
 msgid "Victory"
 msgstr "Injifannoo"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Ifa viidiyoo"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Suuraa duraa viidiyoo"
@@ -5017,6 +5394,10 @@ msgstr "Sadarkaa sagalee"
 msgid "Waiting for opponent"
 msgstr "Morkataa eegaa jira"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Ifa ibsaa akeekkachiisaa"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Dirreen doonii bilisa hin turreef deebifame"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Koodii mirkaneessaa gara <0>{0}</0> ergineerra. Teessoo imeelii kee mirkaneessuuf koodii armaan gadii galchi."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Fiyuuzii meeshaa waraanaa"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Kofiyyaa filannoo meeshaa waraanaa"
@@ -5053,15 +5438,10 @@ msgstr "Kofiyyaa filannoo meeshaa waraanaa"
 msgid "Weapon view"
 msgstr "Mul'ata meeshaa waraanaa"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Meeshaalee waraanaa"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Haala qilleensaa"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

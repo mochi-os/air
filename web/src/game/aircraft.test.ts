@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 import { describe, expect, it } from 'vitest'
-import { CATALOGUE, STANDARD, allowed, armed, asked, choose, closed, developer, identify, offered, recorded, symbol, title, type Aircraft } from './aircraft'
+import { CATALOGUE, STANDARD, allowed, armed, asked, choose, closed, developer, identify, offered, recorded, suited, symbol, title, type Aircraft } from './aircraft'
 
 // second is a catalogue with an aircraft players do not have yet.
 const second: Aircraft[] = [...CATALOGUE.filter((a) => a.kind === STANDARD), { kind: 'second', name: 'Second', recorded: 'SECOND', released: false, symbol: '2' }]
@@ -41,6 +41,14 @@ describe('the aircraft', () => {
     expect(asked('f35c', { weapons: 'guns', aircraft: ['f35a', 'f35c'] })).toBe('f35a')
   })
 
+  it('flies the standard aircraft for one with no gun in a joust of guns alone (#358)', () => {
+    const gunless = CATALOGUE.filter((a) => !armed(a.kind)).map((a) => a.kind)
+    expect(gunless).toEqual(['f35c', 'j35'])
+    for (const kind of gunless) expect(['guns', 'fox2', 'open'].map((weapons) => suited(kind, weapons, true)), kind).toEqual([STANDARD, kind, kind])
+    expect(suited('f22', 'guns', true)).toBe('f22')
+    expect([suited('f22', 'open', false), suited(undefined, 'guns', false)]).toEqual([choose('f22', false), STANDARD]) // and only what the page is offered
+  })
+
   it('asks a match for the one chosen where it is allowed, else for its first', () => {
     expect(asked('second', { aircraft: ['second', STANDARD] }, second)).toBe('second')
     expect(asked('second', undefined, second)).toBe(STANDARD)
@@ -55,7 +63,7 @@ describe('the aircraft', () => {
 
   it("draws each radar's symbol, and an unknown aircraft's as unknown", () => {
     expect([undefined, '', STANDARD, 'second', 'no such jet'].map((kind) => symbol(kind, second))).toEqual(['18', '18', '18', '2', 'U'])
-    expect([title(STANDARD), title('no such jet')]).toEqual(['F/A-18C', 'no such jet'])
+    expect([title(STANDARD), title('no such jet')]).toEqual(['F/A-18C Hornet', 'no such jet'])
   })
 
   it('names each in a recording and reads it back', () => {

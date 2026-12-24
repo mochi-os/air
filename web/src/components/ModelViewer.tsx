@@ -16,6 +16,7 @@ import {
   SelectValue,
   useFormat,
 } from '@mochi/web'
+import { Loader2 } from 'lucide-react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { clone as skinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -35,29 +36,39 @@ import aim120c_points from '../assets/aim120c.json'
 import fa18c_points from '../assets/fa18c.json'
 import { fit, point, press, release, wheel, type Points as CockpitPoints, type Ring } from '../game/cockpit'
 import * as cycle from '../game/cycle'
-import * as defender from '../game/defender'
+import * as falcon from '../game/falcon'
+import * as fujian from '../game/fujian'
 import * as h125 from '../game/h125'
 import { built, outfit, pose as hang_pose, type Fittings, type Kind, type Seat } from '../game/hang'
 import * as j15t from '../game/j15t'
+import * as j20 from '../game/j20'
 import * as j35 from '../game/j35'
 import { pose, rig, type Joint } from '../game/joints'
 import { model } from '../game/library'
 import * as lightning from '../game/lightning'
+import * as maverick from '../game/maverick'
 import { dome, glazed } from '../game/model'
+import * as rafale from '../game/rafale'
 import * as raptor from '../game/raptor'
+import { letter } from '../game/lettering'
+import { registered } from '../game/registration'
 import * as rockets from '../game/rockets'
 import { deflectors, layout, meatball, raising, stations } from '../game/ship'
 import { normalize, PRESETS, SHOWCASE, type Loadout } from '../game/stores'
 import * as sr22 from '../game/sr22'
+import * as burke from '../game/burke'
 import * as su57 from '../game/su57'
 import * as tanker from '../game/tanker'
 import * as typhoon from '../game/typhoon'
+import * as type45 from '../game/type45'
 import * as wales from '../game/wales'
+import { useMissionConfig } from '../lib/config-store'
+import * as type055 from '../game/type055'
 
 interface Entry {
   name: string // the asset's file name: the bundle serves it under a content-hashed one
   url: string
-  prepare: (gltf: GLTF) => THREE.Object3D // a clone: the library's stock is shared and never changed in place
+  prepare: (gltf: GLTF) => THREE.Object3D | Promise<THREE.Object3D> // a clone: the library's stock is shared and never changed in place
   along?: [number, number, number] // where the camera first looks from, about the model's centre: three-quarters from ahead and above unless given
 }
 
@@ -80,6 +91,9 @@ const LOADOUTS: { name: string; stores: Loadout }[] = [
   { name: 'bare pylons', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [''] }]))) },
   { name: 'strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [station === 3 || station === 7 ? 'blu110' : 'blu111'] }]))) },
   { name: 'heavy strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [station === 3 || station === 7 ? 'blu117' : 'blu110'] }]))) },
+  // pairs on their BRU-33s
+  { name: 'pairs', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: Array(2).fill(station === 3 || station === 7 ? 'gbu12' : 'blu111') }]))) },
+  { name: 'rockets', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: station === 3 || station === 7 ? ['lau61', ''] : ['lau61', 'lau61'] }]))) },
 ]
 
 // The detailed cockpit (tools/fa18c/cockpit.py), the pilot's in first person,
@@ -161,33 +175,122 @@ const MODELS: Entry[] = [
   // Our own missiles as tools/missiles/build.py builds them, at rest.
   { name: 'aim120c.glb', url: amraam_model_url, prepare: (gltf: GLTF) => gltf.scene.clone(true) },
   { name: 'aim9m.glb', url: aim9m_model_url, prepare: (gltf: GLTF) => gltf.scene.clone(true) },
-  // Our own bombs as tools/bombs/build.py builds them, hung, while each sits
-  // beside the game as <kind>-new.glb (hang.ts built).
+  // Our own bombs, rocket pod and bomb rack as tools/bombs, tools/rockets and
+  // tools/racks build them, hung, while each sits beside the game as
+  // <kind>-new.glb (hang.ts built).
   ...Object.entries(built).map(([kind, model]) => ({ name: `${kind}-new.glb`, url: model.url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
-  // Our own Hydra 70 rocket and its pod as tools/rockets builds them.
+  // Our own Hydra 70 rocket as tools/rockets builds it.
   ...Object.entries(rockets.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own Mavericks and their launcher as tools/maverick builds them.
+  ...Object.entries(maverick.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own KC-30A and its drogue as tools/kc30a builds them.
   ...Object.entries(tanker.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
-  // Our own F-35s as tools/f35 builds them.
-  ...Object.entries(lightning.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
-  // Our own F-22A as tools/f22 builds it, nothing hung under its wings.
-  ...Object.entries(raptor.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => raptor.clean(gltf.scene) })),
-  // Our own Su-57 and its missiles as tools/su57 builds them.
-  ...Object.entries(su57.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
-  // Our own J-15T and its missiles as tools/j15t builds them.
-  ...Object.entries(j15t.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
-  // Our own J-35 as tools/j35 builds it, nothing hung under its wings.
-  ...Object.entries(j35.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => j35.clean(gltf.scene) })),
-  // Our own Cirrus SR22 and SR22T as tools/sr22 builds them.
-  ...Object.entries(sr22.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
-  // Our own H125 as tools/h125 builds it.
-  ...Object.entries(h125.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own F-35s as tools/f35 builds them, nothing hung under their wings, and
+  // the cockpit, seen as the pilot sees it.
+  ...Object.entries(lightning.built).map(([name, url]) => {
+    if (!name.includes('cockpit')) return { name, url, prepare: (gltf: GLTF) => lightning.clean(gltf.scene) }
+    const prepare = (gltf: GLTF) => {
+      const pit = skinned(gltf.scene)
+      pit.updateMatrixWorld(true)
+      return pit
+    }
+    return { name, url, prepare, along: [-1, 0.45, 0.15] as [number, number, number] }
+  }),
+  // Our own F-22A as tools/f22 builds it, nothing hung under its wings, and its
+  // cockpit, seen as the pilot sees it.
+  ...Object.entries(raptor.built).map(([name, url]) => {
+    if (!name.includes('cockpit')) return { name, url, prepare: (gltf: GLTF) => raptor.clean(gltf.scene) }
+    const prepare = (gltf: GLTF) => {
+      const pit = skinned(gltf.scene)
+      pit.updateMatrixWorld(true)
+      return pit
+    }
+    return { name, url, prepare, along: [-1, 0.45, 0.15] as [number, number, number] }
+  }),
+  // Our own F-16Cs, their cockpit and their HARM as tools/f16 builds them.
+  ...falcon.views.map(({ prepare, ...view }) => ({ ...view, prepare: (gltf: GLTF) => prepare(gltf.scene) })),
+  // The Rafale being made (game/rafale.ts), and its missiles
+  ...Object.entries(rafale.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own Su-57, its cockpit and its missiles as tools/su57 builds them, the
+  // cockpit seen from above its seat, over the headrest.
+  ...Object.entries(su57.built).map(([name, url]) => ({
+    name,
+    url,
+    prepare: (gltf: GLTF) => {
+      const model = skinned(gltf.scene)
+      model.updateMatrixWorld(true)
+      return model
+    },
+    along: name.includes('cockpit') ? ([-0.6, 0.8, -0.35] as [number, number, number]) : undefined,
+  })),
+  // Our own J-15T and its missiles as tools/j15t builds them, nothing hung under its wings.
+  ...Object.entries(j15t.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => j15t.clean(gltf.scene) })),
+  // Our own J-20 as tools/j20 builds it, nothing hung under its wings, and its
+  // cockpit, seen as the pilot sees it.
+  ...Object.entries(j20.built).map(([name, url]) => {
+    if (!name.includes('cockpit')) return { name, url, prepare: (gltf: GLTF) => j20.clean(gltf.scene) }
+    const prepare = (gltf: GLTF) => {
+      const pit = skinned(gltf.scene)
+      pit.updateMatrixWorld(true)
+      return pit
+    }
+    return { name, url, prepare, along: [-1, 0.45, 0.15] as [number, number, number] }
+  }),
+  // Our own J-35 as tools/j35 builds it, nothing hung under its wings, and its
+  // cockpit, seen over the headrest.
+  ...Object.entries(j35.built).map(([name, url]) => {
+    if (!name.includes('cockpit')) return { name, url, prepare: (gltf: GLTF) => j35.clean(gltf.scene) }
+    const prepare = (gltf: GLTF) => {
+      const pit = skinned(gltf.scene)
+      pit.updateMatrixWorld(true)
+      return pit
+    }
+    return { name, url, prepare, along: [-0.8, 0.6, -0.2] as [number, number, number] }
+  }),
+  // Our own Cirrus SR22 and SR22T as tools/sr22 builds them, their parachute,
+  // and the cockpit both share, with the SR22's own markings.
+  ...Object.entries(sr22.built).map(([name, url]) => {
+    if (!name.includes('cockpit')) return { name, url, prepare: (gltf: GLTF) => sr22.shown(name, gltf.scene) }
+    const prepare = (gltf: GLTF) => {
+      const pit = skinned(gltf.scene)
+      pit.getObjectByName('variant_sr22t')?.scale.setScalar(0)
+      pit.updateMatrixWorld(true)
+      return pit
+    }
+    return { name, url, prepare, along: [-1, 0.45, 0.15] as [number, number, number] }
+  }),
+  // Our own H125 as tools/h125 builds it, and its cockpit, seen from
+  // behind and above, over the seats, toward its panel.
+  ...Object.entries(h125.built).map(([name, url]) => ({
+    name,
+    url,
+    prepare: (gltf: GLTF) => {
+      const model = name.includes('cockpit') ? skinned(gltf.scene) : h125.shown(gltf.scene)
+      model.updateMatrixWorld(true)
+      return model
+    },
+    along: name.includes('cockpit') ? ([-1, 0.45, 0.15] as [number, number, number]) : undefined,
+  })),
   // Our own Typhoon and its missiles as tools/typhoon builds them.
   ...Object.entries(typhoon.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
-  // Our own HMS Defender as tools/defender builds her.
-  ...Object.entries(defender.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own Arleigh Burke as tools/burke builds her, in USS Ted Stevens' marks.
+  ...Object.entries(burke.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // The same model as another ship of her class, by the marks she wears.
+  ...Object.entries(burke.marks)
+    .filter(() => 'burke-new.glb' in burke.built)
+    .map(([name, url]) => ({ name, url: burke.built['burke-new.glb'], prepare: (gltf: GLTF) => burke.wear(gltf.scene.clone(true), url) })),
+  // Our own HMS Defender as tools/type45 builds her.
+  ...Object.entries(type45.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own HMS Prince of Wales as tools/wales builds her.
   ...Object.entries(wales.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own Type 055 destroyer as tools/type055 builds her, in Zhuhai's marks.
+  ...Object.entries(type055.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // The same model as Anqing, by the marks she wears.
+  ...Object.entries(type055.marks)
+    .filter(() => 'type055-new.glb' in type055.built)
+    .map(([name, url]) => ({ name, url: type055.built['type055-new.glb'], prepare: (gltf: GLTF) => burke.wear(gltf.scene.clone(true), url) })),
+  // Our own Fujian as tools/fujian builds her.
+  ...Object.entries(fujian.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own F/A-18C as tools/fa18c/build.py builds it, at rest: gear up, every
   // surface neutral, clean (its stores hidden but the wingtip rails) until its
   // button hangs a loadout.
@@ -365,6 +468,8 @@ function polygons(object: THREE.Object3D): number {
   return count
 }
 
+const LOADING = 'Loading…' // the status while a model downloads and is read
+
 // The light sky blue behind the model, and how much of the screen the model
 // reaches across when it is first shown.
 const BACKGROUND = '#87cefa'
@@ -424,7 +529,7 @@ export function ModelViewer({
   const mount = useRef<HTMLDivElement>(null)
   const view = useRef<View | null>(null)
   const chosen = (MODELS.find((m) => m.name === file) ?? MODELS[0]).name
-  const [status, setStatus] = useState('Loading…') // empty once the model is drawn
+  const [status, setStatus] = useState(LOADING) // empty once the model is drawn
   const [count, setCount] = useState<number | null>(null) // the shown model's polygons
   const [raised, setRaised] = useState(false) // the Ford's blast deflectors asked up
   const [lighting, setLighting] = useState<Lighting>('off') // the Ford's lens lights
@@ -433,6 +538,8 @@ export function ModelViewer({
   const [loaded, setLoaded] = useState<THREE.Object3D | null>(null) // the shown model, once drawn
   const time = useRef(0) // how many seconds into their raise they stand
   const { formatNumber } = useFormat()
+  const [config] = useMissionConfig()
+  const registration = registered(config.registration) // the player's own, on a model that carries one
 
   useEffect(() => {
     const host = mount.current
@@ -525,14 +632,15 @@ export function ModelViewer({
     const entry = MODELS.find((m) => m.name === chosen)
     if (!entry) return
     let wanted = true
-    setStatus('Loading…')
+    setStatus(LOADING)
     setCount(null)
     setLoaded(null)
-    model(entry.url, current.renderer).then(
-      (gltf) => {
-        if (!wanted || view.current !== current) return
+    const abandoned = () => !wanted || view.current !== current
+    model(entry.url, current.renderer).then((gltf) => (abandoned() ? null : entry.prepare(gltf))).then(
+      (shown) => {
+        if (!shown || abandoned()) return
         if (current.shown) current.scene.remove(current.shown)
-        current.shown = entry.prepare(gltf)
+        current.shown = shown
         glazed(current.shown, current.sky)
         time.current = 0 // a fresh model stands at rest
         current.scene.add(current.shown)
@@ -553,6 +661,10 @@ export function ModelViewer({
       wanted = false
     }
   }, [chosen])
+
+  useEffect(() => {
+    if (loaded && letter(loaded, registration)) view.current?.draw()
+  }, [loaded, registration])
 
   // The Ford's blast deflectors move toward up or down in real time, along
   // their measured raise (backwards to lower), redrawn each frame until they
@@ -853,8 +965,11 @@ export function ModelViewer({
         )}
       </div>
       {status && (
-        <div className='pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-sm text-black/80'>
-          {status}
+        <div className='pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-6'>
+          <div role='status' className='bg-background text-foreground flex items-center gap-4 rounded-lg border px-8 py-6 text-2xl font-medium shadow-lg'>
+            {status === LOADING && <Loader2 className='size-8 animate-spin' />}
+            {status}
+          </div>
         </div>
       )}
     </div>

@@ -201,6 +201,11 @@ msgstr "{opponentName} тең ойын ұсынды"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {{limit} боттың #-і} other {{limit} боттың #-і}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# зымыран} other {# зымыран}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Форсаж"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Пито түтіктерін жылыту"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Әуе-жер"
 msgid "Aircraft"
 msgstr "Ұшақ"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Ұшақ моделі <0>“F/A-18C Hornet”</0>, авторы <1>CreadorDeMu</1> (Sketchfab), <2>CC BY 4.0</2> лицензиясымен таратылады. Өзгертілген: бағыты мен масштабы өзгертілген, пайдаланылмайтын текстура деректері алып тасталған, сыртқы аспалы жүктер бөлек файлға шығарылған, бір қаптама торы айналы түрде шағылыстырылған."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Рұқсат етілген ұшақтар"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Барлық пікірлер"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Күні бойы"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Барлық дисплейлердің жарықтығы"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Қате орын алды"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Күтпеген қате орын алды"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Бекітілген жақтар"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Аутентификацияланған пайдаланушылар"
 msgid "Authenticator code"
 msgstr "Аутентификатор коды"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Автопилот пен алдыңғы дөңгелек басқаруын ажырату"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Автопилотты өшіру"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Автопилот: биіктікті ұстау"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Автопилот: кеңістіктегі қалыпты ұстау"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Автопилот: төмен биіктікті ұстау"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Қосалқы күштік қондырғы"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Қолжетімді пернетақта таңбашалары"
@@ -628,6 +662,10 @@ msgstr "5 секунд артқа"
 msgid "Back to home"
 msgstr "Басты бетке оралу"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Резервтік ұшу басқаруы"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Жау ұшағы"
@@ -648,6 +686,10 @@ msgstr "Баннер алып тасталды"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Баннер жаңартылды"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Аккумулятор"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Ең жақсы сырғанау (қозғалтқыштар өшкен)
 msgid "Best sustained turn speed"
 msgstr "Ең жақсы тұрақты бұрылу жылдамдығы"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Көру қашықтығынан тыс"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Көру қашықтығынан тыс шайқас"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Көру қашықтығынан тыс шайқас, қару бірден қолжетімді"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Түйме {i} (ұстап тұру)"
 msgid "Button mappings"
 msgstr "Түймелерді тағайындау"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — басынан бастап ату еркін"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Кабина қысымы"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Кабина температурасы"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Камера қолжетімсіз"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Болдырмау"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Пікірден бас тарту"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Санды болдырмау немесе басты ескертуді өшіру"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Болдырылмады"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Кабина фонары"
 
@@ -964,8 +1019,7 @@ msgstr "Барлығымен чат"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Читтер"
 
@@ -998,6 +1052,15 @@ msgstr "Уақытты таңдаңыз"
 msgid "Choose language"
 msgstr "Тілді таңдау"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Бетті таңдау"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Бағыт нүктесін нөмірімен таңдау"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Сынып"
 msgid "Clear"
 msgstr "Тазалау"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Бұлтсыз"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Іздеуді тазалау"
@@ -1038,6 +1096,10 @@ msgstr "Іздеуді тазалау"
 msgid "Close"
 msgstr "Жабу"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Жақын әуе ұрысы"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Тақтаны жабу / болдырмау"
 msgid "Close search"
 msgstr "Іздеуді жабу"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Бұлттар"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Кабина дисплейлерінің қарпі <0>“Hornet Display”</0>, авторы <1>Mørkvitnir</1>, © 2022, <2>MIT</2> лицензиясы бойынша таратылады."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Кабина дисплейлерінің қарпі <0>“Noto Sans CJK SC”</0>, авторы <1>Adobe</1>, © 2014-2021, <2>SIL OFL 1.1</2> лицензиясы бойынша таратылады."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Кабина ағылшын тілінде"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Қосылуда…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Қосылу сәтсіз аяқталды"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Бүйір пульттердің жарығы"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Құру"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Құру және ұшу"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Матч құру"
@@ -1349,8 +1423,7 @@ msgstr "{field} жасалды"
 msgid "Credits"
 msgstr "Авторлар"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Кумулюс"
@@ -1387,11 +1460,14 @@ msgstr "Деректер қайшылығы"
 msgid "Date"
 msgstr "Күн"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Күндіз"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Күндізгі немесе түнгі жарық"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Ойын жойылсын ба?"
 msgid "Delete item"
 msgstr "Тармақты жою"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Соңғы цифрды жою"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Санды жою"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Опцияны жою"
@@ -1488,6 +1572,10 @@ msgstr "Жойылды"
 msgid "Deleted {field}"
 msgstr "{field} жойылды"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Тежегіш парашютті ашу"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Кему реті"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Сипаттама"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Белгілеу"
 
@@ -1613,6 +1702,12 @@ msgstr "Лақтырғыш"
 msgid "Dispenser off"
 msgstr "Лақтырғыш өшірулі"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Дисплей жарықтығы"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Дисплей көрінісі"
@@ -1628,10 +1723,6 @@ msgstr "Мобильді бүйір тақтаны көрсетеді."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Қажетті үлгіге сәйкес келмейді"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Жақын әуе шайқасы, қару қосылуға дейін өшірулі"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Эффект детализациясы"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Катапульталану"
 
@@ -1750,6 +1842,10 @@ msgstr "Электрондық пошта"
 msgid "Email code"
 msgstr "Электрондық пошта коды"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Отын зондын апаттық шығару"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Шассиді апаттық шығару"
@@ -1761,6 +1857,10 @@ msgstr "Апаттық тастау"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Апаттық тастау (ұстап тұру)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Апаттық оттегі"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Басталмай тұрып аяқталады"
 msgid "Engaged"
 msgstr "Шабуылдаймын"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Шайқас"
 
@@ -1803,6 +1903,10 @@ msgstr "Қозғалтқыш"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Баннер мәтінін енгізіңіз (markdown қолдау көрсетіледі)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Санды енгізу"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Тіркелгіні ауыстыруды аяқтаңыз"
 msgid "Finished"
 msgstr "Аяқталды"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Өрт туралы ескерту шамы"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Қарудан ату"
 
@@ -2102,6 +2211,10 @@ msgstr "Ұшу журналы"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Ұшулар"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Кабинаның жалпы жарығы"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Кімнен"
 msgid "From theme"
 msgstr "Тақырыптан"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Алдыңғы панель жарықтығы"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "ЖАНАРМАЙ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Жанармай төгу"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "ЖАНАРМАЙ АЗ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Отын зонды"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Отын зондының шамы"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Отын сорғысы"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Отын багы"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Отын айдау клапандары"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Отын туралы ескерту шамы"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Функция"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Фюзеляж"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Асқын жүктеме костюмі"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "ШАССИ"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Жалпы"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Генератор туралы ескерту шамы"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Шыныны жылыту"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "ЗЕҢБІРЕК"
 msgid "Gun only"
 msgstr "Тек зеңбіректер"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Тек зеңбіректер"
+msgid "Gun only dogfight"
+msgstr "Тек зеңбірекпен жақын әуе шайқасы"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Тек зеңбірекпен жақын әуе шайқасы, қару қосылуға дейін өшірулі"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Аппараттық графика үдеткіші өшірулі — браузер параметрлерін немесе графика драйверлерін тексеріңіз."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Белдік құлпы"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Басты бақылау сәтсіз аяқталды"
 msgid "Head tracking failed: {error}"
 msgstr "Басты бақылау сәтсіз аяқталды: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Маңдайшадағы индикатор жарықтығы"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Бағытты солға орнату"
@@ -2336,6 +2498,12 @@ msgstr "Бағытты солға орнату"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Бағытты оңға орнату"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Жылыту"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Биік"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Жоғары маневрлік"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "жоғары кедергілі"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Алыс немесе жақын жарық"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Жоғары стратус"
@@ -2410,6 +2586,14 @@ msgstr "HUD көрінісі"
 msgid "HUD view options"
 msgstr "HUD көрінісінің параметрлері"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Гидравликалық жүйе"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Гидравлика туралы ескерту шамы"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Анонимді пайдаланушыларды қоса"
 msgid "Increase radar range"
 msgstr "Радар қашықтығын арттыру"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Инфрақызыл датчик"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Аты-жөні әріптерінің аватары"
@@ -2472,9 +2660,18 @@ msgstr "{name} аты-жөні әріптерінің аватары"
 msgid "Input hardware"
 msgstr "Енгізу құрылғылары"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Аспаптар тақтасының жарығы"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Аспаптар"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Жолын кесу"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Ішкі отын"
 msgid "Invalid date"
 msgstr "Жарамсыз күн"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Жеңілмейтін"
@@ -2506,8 +2703,7 @@ msgstr "Жеңілмейтін"
 msgid "INVULNERABLE"
 msgstr "ӨЛМЕЙТІН"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Өлмейтін (тек адам ойыншылар)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Элемент мәліметтері"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Кедергі таратқыш"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Кабина фонарын тастау"
 
@@ -2621,9 +2819,18 @@ msgstr "СОЛ ҚОЗҒ СӨНДІРІЛГЕН"
 msgid "L GEAR"
 msgstr "СОЛ ШАССИ"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Қону және рульдеу шамдары"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Шасси"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Шасси бұғатын айналып өту"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "шықты"
 msgid "Left"
 msgstr "Кетті"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Сол жақ генератор"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Сол қару бөлігі"
@@ -2689,6 +2900,10 @@ msgstr "Тек әріптер, сандар, дефистер және асты�
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Тек әріптер, сандар, бос орындар, дефистер және қиғаш сызықтар"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "КӨТЕРГІШ ЖЕЛДЕТКІШ"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Жүктелуде..."
 msgid "Loadout"
 msgstr "Қару-жарақ"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Досты не жауды қармау"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Журнал"
@@ -2813,9 +3032,22 @@ msgstr "Жүйеден сәтті шықтыңыз"
 msgid "Logging out…"
 msgstr "Шығу…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Алыс әуе ұрысы"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Жердегі нысанаға алыстан соққы"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Қарау"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Айналаға қарау"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Төмен"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Төмен стратус"
@@ -2880,6 +3111,10 @@ msgstr "Санаттарды басқару"
 msgid "Manual"
 msgstr "Қолмен"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Қолмен бағыттау"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Карта"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, {radial} радиалында, {range} миль қашықтықта, {angels} мың, отын {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Қарудың басты қосқышы"
 
@@ -2949,10 +3185,6 @@ msgstr "Мүшелер"
 msgid "Menu"
 msgstr "Мәзір"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Қосылу — шайқас қатар өткенде басталады"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Метрикалық"
 msgid "Microphone permission denied"
 msgstr "Микрофон рұқсаты берілмеді"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Орташа стратус"
@@ -3004,9 +3235,14 @@ msgstr "Ең аз ұзындық"
 msgid "Missile"
 msgstr "Зымыран"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Зымыран моделі <0>“AIM-120C AMRAAM”</0>, авторы <1>Pippa</1> (Sketchfab), <2>CC BY 4.0</2> лицензиясы бойынша таратылады. Өзгертілді: масштабы, бағыты өзгертіліп, орнату үшін ортаға қойылды."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Зымырандармен жақын әуе шайқасы"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Зымырандармен жақын әуе шайқасы, қару қосылуға дейін өшірулі"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Көбірек әрекеттер"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Қосымша опциялар"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Радар меңзерін жылжыту"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Атау міндетті"
 msgid "Name must be 1000 characters or less"
 msgstr "Аты 1000 таңбадан аспауы керек"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Навигация"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "МТ"
@@ -3133,16 +3377,23 @@ msgstr "Жаңа ойын"
 msgid "Next image"
 msgstr "Келесі сурет"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Келесі режим"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Келесі ай"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Келесі нысана"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Келесі жыл"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Әлем сервері жоқ."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Сан"
 msgctxt "item number"
 msgid "Number"
 msgstr "Нөмір"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Цифр пернесі"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Қонудан өз бетімен бас тарту"
 msgid "Owner"
 msgstr "Иесі"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Оттегі қоспасы"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Оттегі беру"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Бет функциясы"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Қайталауды кідірту"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Кідіртілген"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Педаль орны"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Сәл күтіп, әрекетті қайталаңыз."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Орын"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Аэронавигациялық шамдар"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Радар режимі (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Радар үнсіздігі"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Радар таратқышы"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Радио"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "1-радио дыбысы"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "2-радио дыбысы"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Анықтама"
 msgid "Refresh"
 msgstr "Жаңарту"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Тіркеу нөмірі"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Сапқа ораламын"
@@ -3831,7 +4124,16 @@ msgstr "Қатысты (5м, 3с, 2к)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "24 сағат ішінде салыстырмалы, әйтпесе абсолютті"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Тежегіш парашютті тастау"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Қарсы шараларды шығару"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Қаруды тастау"
 
@@ -4008,6 +4310,10 @@ msgstr "Кіруді қайтарып алу"
 msgid "Revoke RSS access?"
 msgstr "RSS қатынасы қайтарылсын ба?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Оң жақ генератор"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Оң қару бөлігі"
@@ -4063,6 +4369,10 @@ msgstr "Ұшу-қону жолағы {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "ОҚТ"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Сақтандырғыш қақпақ"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Алдыңғы картаны таңдау"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Қаруды таңдау"
 
@@ -4213,6 +4525,10 @@ msgstr "Электрондық пошта жіберу"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Хабар жіберу"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Датчикті басқару"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Сеанс мерзімі аяқталды. Қайта кіріңіз."
 msgid "Set"
 msgstr "Орнату"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Автопилот биіктігін орнату"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Шығу және бару нүктесін орнату"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Радио жиілігін орнату"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Көлеңкелер"
 msgid "Share"
 msgstr "Бөлісу"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Жердегі нысанаға жақыннан соққы"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Атып түсірілді"
@@ -4333,6 +4663,14 @@ msgstr "Осы анықтаманы көрсету"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "{total} ішінен {totalShown} көрсетілуде"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Сол жақ қозғалтқышты тоқтатып, өртті сөндіру"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Оң жақ қозғалтқышты тоқтатып, өртті сөндіру"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "Ж.ТЖ"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Жылдамдық тежегіш"
 
@@ -4445,9 +4784,13 @@ msgstr "Сваливание, таза (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Сваливание, қону конфигурациясы (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Бастау"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Сол жақ қозғалтқышты іске қосу"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Оң жақ қозғалтқышты іске қосу"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Ең тік көтерілу (Vx, 100% тарту)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Ең тік көтерілу (Vx, форсаж)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Кедергі таратуды тоқтату"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Жүйе"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Жүйені тексеру"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Жүйелер"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Тактикалық тастау"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Алдын ала"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Шарттар мен ережелер"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Шамдарды тексеру"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Ең тар тұрақты бұрылу жылдамдығы"
 msgid "Time"
 msgstr "Уақыт"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Тәулік уақыты"
 
@@ -4755,6 +5114,25 @@ msgstr "Үстіңгі деңгей"
 msgid "Tracers"
 msgstr "Трассерлер"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Транспондер коды"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Транспондер кодымен жауап"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Транспондерді тану"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Транспондер режимі"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Сапар"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "ТРИМ {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Тример қалпағы"
 
@@ -4863,27 +5242,21 @@ msgstr "Америка Құрама Штаттары"
 msgid "Unknown"
 msgstr "Белгісіз"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Шектеусіз"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Шексіз оқ-дәрі"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Шексіз оқ-дәрі (барлық ойыншылар)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Шексіз жанармай"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Шексіз жанармай (барлық ойыншылар)"
 
@@ -4974,6 +5347,10 @@ msgstr "Өте баяу"
 msgid "Victory"
 msgstr "Жеңіс"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Бейне жарықтығы"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Бейне нобайы"
@@ -5017,6 +5394,10 @@ msgstr "Дыбыс деңгейлері"
 msgid "Waiting for opponent"
 msgstr "Қарсылас күтілуде"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Ескерту шамдарының жарықтығы"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Палуба бос болмағандықтан қайтарылды"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Біз <0>{0}</0> мекенжайына растау кодын жібердік. Электрондық поштаңызды растау үшін кодты төменде енгізіңіз."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Қару жарғышы"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Қару таңдау қалпағы"
@@ -5053,15 +5438,10 @@ msgstr "Қару таңдау қалпағы"
 msgid "Weapon view"
 msgstr "Қару көрінісі"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Қару"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Ауа райы"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

@@ -93,7 +93,7 @@ describe('the input batch', () => {
     expect(filled([sample({ watched: 0 })])[0].watched).toBe(0) // the round numbered 0 after the count wraps is a round
   })
   it('carries a bomb release on every copy of its sample, and none on a sample without one (#36)', () => {
-    const release = { stations: [2, 8], mechanical: 'off', electronic: 'delay1' }
+    const release = { store: 'blu111', stations: [2, 8], mechanical: 'off', electronic: 'delay1', drag: 'free' }
     const batch = filled([sample(), sample({ release }), sample()])
     expect(batch.map((s) => s.release)).toEqual([undefined, release, undefined]) // the server takes it once, with its own sample, from whichever copy reaches it
     expect('release' in batch[0]).toBe(false)
@@ -105,13 +105,13 @@ describe('the input batch', () => {
     // 1,106-1,115 bytes with named fields, so Chrome's report shed a sample.
     const tracks = Array.from({ length: 16 }, (_, k) => 40 + k)
     const all = Object.fromEntries(SWITCHES.map((name) => [name, true]))
-    const release = { stations: [2, 3, 4, 5, 6, 7, 8], mechanical: 'both', electronic: 'delay2' } // every bomb station at once (#36)
+    const release = { store: 'blu111', stations: [2, 2, 3, 3, 5, 7, 7, 8, 8], mechanical: 'both', electronic: 'delay2', drag: 'retarded' } // every bomb at once, a pair's station named twice (#36)
     const busy = sample({ ...all, held: 526, trim: 1, lean: -1, track: 99, status: { reply: true, challenge: true, link: true, antenna: 'lower', tracks, deaf: true }, seeker: [-17999, -8999], watched: 65535, release })
     const batch = filled([busy, busy, busy], 2 ** 31)
     const size = cbor_encode({ kind: 'input', inputs: batch }).length
     expect(BUDGET).toBe(1024)
     expect(datagram(batch, BUDGET)).toEqual(cbor_encode({ kind: 'input', inputs: batch })) // whole: nothing shed
-    expect(size).toBeLessThanOrEqual(610) // measured 609 with a release of every bomb station on each sample (#36), 429 without: a sample's names were three quarters of it
+    expect(size).toBeLessThanOrEqual(700) // measured 696 with a release of every bomb on each sample (#36), 429 without: a sample's names were three quarters of it
   })
   it('sheds the oldest samples of a datagram past its limit, down to the newest alone (#289)', () => {
     const batch = filled([sample(), sample(), sample()])

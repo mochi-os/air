@@ -201,6 +201,11 @@ msgstr "{opponentName} döntetlent ajánlott"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {# a(z) {limit} botból} other {# a(z) {limit} botból}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# rakéta} other {# rakéta}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Utánégető"
 msgid "AI"
 msgstr "MI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Légadatszonda fűtése"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Levegő-föld"
 msgid "Aircraft"
 msgstr "Repülőgép"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Repülőgépmodell <0>“F/A-18C Hornet”</0>, készítette <1>CreadorDeMu</1> (Sketchfab), <2>CC BY 4.0</2> licenc alatt. Módosítva: újratájolva és átméretezve, a nem használt textúraadatok eltávolítva, a külső függesztmények külön fájlba leválasztva, egy burkolatháló tükrözve."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Engedélyezett repülőgépek"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Összes megjegyzés"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Egész nap"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Összes kijelző fényereje"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Hiba történt"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Váratlan hiba történt"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Rögzített oldalak"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Bejelentkezett felhasználók"
 msgid "Authenticator code"
 msgstr "Hitelesítő kód"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Robotpilóta és orrkerék-kormányzás kioldása"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Robotpilóta kikapcsolása"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Robotpilóta: magasság tartása"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Robotpilóta: térbeli helyzet tartása"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Robotpilóta: kis magasság tartása"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Segédhajtómű"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Elérhető billentyűparancsok"
@@ -628,6 +662,10 @@ msgstr "5 másodperccel vissza"
 msgid "Back to home"
 msgstr "Vissza a kezdőlapra"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Tartalék repülésvezérlés"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Bandita"
@@ -648,6 +686,10 @@ msgstr "Banner eltávolítva"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Banner frissítve"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Akkumulátor"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Legjobb siklás (leállt hajtóművek)"
 msgid "Best sustained turn speed"
 msgstr "Legjobb tartós fordulási sebesség"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Látótávolságon túl"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Látótávolságon túli harc"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Látótávolságon túli harc, fegyverek azonnal elérhetők"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "{i}. gomb nyomva tartása"
 msgid "Button mappings"
 msgstr "Gombhozzárendelések"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — tűzszabadság az indulástól"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Kabinnyomás"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Kabinhőmérséklet"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "A kamera nem érhető el"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Visszavonás"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Megjegyzés elvetése"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Szám elvetése vagy főfigyelmeztetés nyugtázása"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Lemondva"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Kabintető"
 
@@ -964,8 +1019,7 @@ msgstr "Csevegés mindenkivel"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Csalások"
 
@@ -998,6 +1052,15 @@ msgstr "Válasszon időpontot"
 msgid "Choose language"
 msgstr "Nyelv kiválasztása"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Oldal választása"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Útpont választása szám szerint"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Osztály"
 msgid "Clear"
 msgstr "Törlés"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Derült"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Keresés törlése"
@@ -1038,6 +1096,10 @@ msgstr "Keresés törlése"
 msgid "Close"
 msgstr "Bezárás"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Légi harc kis távolságból"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Panel bezárása / mégse"
 msgid "Close search"
 msgstr "Keresés bezárása"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Felhők"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "A pilótafülke kijelzőinek betűtípusa, <0>“Hornet Display”</0>, készítette <1>Mørkvitnir</1>, © 2022, <2>MIT</2> licenc alatt."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "A pilótafülke kijelzőinek betűtípusa, <0>“Noto Sans CJK SC”</0>, készítette <1>Adobe</1>, © 2014-2021, <2>SIL OFL 1.1</2> licenc alatt."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Pilótafülke angolul"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Kapcsolódás…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Sikertelen kapcsolódás"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Oldalpultok világítása"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Létrehozás"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Létrehozás és repülés"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Meccs létrehozása"
@@ -1349,8 +1423,7 @@ msgstr "{field} létrehozva"
 msgid "Credits"
 msgstr "Stáblista"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Gomolyfelhő"
@@ -1387,11 +1460,14 @@ msgstr "Adatütközés"
 msgid "Date"
 msgstr "Dátum"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Nappal"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Nappali vagy éjszakai világítás"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Törli a játékot?"
 msgid "Delete item"
 msgstr "Elem törlése"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Utolsó számjegy törlése"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Szám törlése"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Beállítás törlése"
@@ -1488,6 +1572,10 @@ msgstr "Törölve"
 msgid "Deleted {field}"
 msgstr "{field} törölve"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Fékernyő kinyitása"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Csökkenő"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Leírás"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Kijelölés"
 
@@ -1613,6 +1702,12 @@ msgstr "Kiszóró"
 msgid "Dispenser off"
 msgstr "Kiszóró kikapcsolva"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Kijelző fényereje"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Kijelzőnézet"
@@ -1628,10 +1723,6 @@ msgstr "Megjeleníti a mobil oldalsávot."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Nem felel meg a megadott mintának"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Közelharc a levegőben, fegyverek letiltva az összefutásig"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Effektek részletessége"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Katapultálás"
 
@@ -1750,6 +1842,10 @@ msgstr "E-mail"
 msgid "Email code"
 msgstr "E-mail kód"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Üzemanyag-szonda vészkitolása"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Futómű vészkiengedése"
@@ -1761,6 +1857,10 @@ msgstr "Vészledobás"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Vészledobás (tartsd)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Vészoxigén"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Előbb ér véget, mint elkezdődik"
 msgid "Engaged"
 msgstr "Támadok"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Összecsapás"
 
@@ -1803,6 +1903,10 @@ msgstr "Hajtómű"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Adja meg a banner szövegét (markdown támogatott)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Szám bevitele"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Fejezze be a fiók áthelyezését"
 msgid "Finished"
 msgstr "Befejezve"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Tűzfigyelmeztető lámpa"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Fegyver elsütése"
 
@@ -2102,6 +2211,10 @@ msgstr "Repülési napló"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Repülések"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Fülke általános világítása"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Kezdete"
 msgid "From theme"
 msgstr "Témából"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Elülső panel fényereje"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "ÜZEMANYAG"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Üzemanyag-leeresztés"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "KEVÉS ÜZEMANYAG"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Üzemanyag-szonda"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Üzemanyag-szonda lámpája"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Üzemanyag-szivattyú"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Üzemanyagtartály"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Üzemanyag-átfejtő szelepek"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Üzemanyag-figyelmeztető lámpa"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Funkció"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Törzs"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "G-ruha"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "FUTÓMŰ"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Általános"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Generátorfigyelmeztető lámpa"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Üvegfűtés"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "GÉPÁGYÚ"
 msgid "Gun only"
 msgstr "Csak gépágyú"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Csak gépágyú"
+msgid "Gun only dogfight"
+msgstr "Légi közelharc csak gépágyúval"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Légi közelharc csak gépágyúval, fegyverek letiltva az összefutásig"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "A hardveres grafikus gyorsítás ki van kapcsolva — ellenőrizze a böngésző beállításait vagy a grafikus illesztőprogramokat."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Hevederzár"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Sikertelen fejkövetés"
 msgid "Head tracking failed: {error}"
 msgstr "Sikertelen fejkövetés: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Homloküveg-kijelző fényereje"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Géptengelyirány beállítása balra"
@@ -2336,6 +2498,12 @@ msgstr "Géptengelyirány beállítása balra"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Géptengelyirány beállítása jobbra"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Fűtés"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Magas"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Nagy fordulékonyság"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "nagy légellenállású"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Távolsági vagy tompított fény"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Magas rétegfelhő"
@@ -2410,6 +2586,14 @@ msgstr "HUD-nézet"
 msgid "HUD view options"
 msgstr "HUD-nézet beállításai"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Hidraulikarendszer"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Hidraulikafigyelmeztető lámpa"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Beleértve a névtelen felhasználókat"
 msgid "Increase radar range"
 msgstr "Radar-hatótávolság növelése"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Infravörös érzékelő"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Monogramos profilkép"
@@ -2472,9 +2660,18 @@ msgstr "{name} monogramos profilképe"
 msgid "Input hardware"
 msgstr "Beviteli hardver"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Műszerfal világítása"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Műszerek"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Elfogás"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Belső üzemanyag"
 msgid "Invalid date"
 msgstr "Érvénytelen dátum"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Sebezhetetlen"
@@ -2506,8 +2703,7 @@ msgstr "Sebezhetetlen"
 msgid "INVULNERABLE"
 msgstr "SEBEZHETETLEN"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Sebezhetetlen (csak emberi játékosok)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Elem részletei"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Zavaró adó"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Kabintető ledobása"
 
@@ -2621,9 +2819,18 @@ msgstr "BAL HAJTÓMŰ LEÁLLÍTVA"
 msgid "L GEAR"
 msgstr "BAL FUTÓ"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Leszálló- és gurulófények"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Futómű"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Futóműzár felülbírálása"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "kilépett"
 msgid "Left"
 msgstr "Kilépett"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Bal generátor"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Bal fegyvertér"
@@ -2689,6 +2900,10 @@ msgstr "Csak betűk, számok, kötőjelek és aláhúzásjelek"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Csak betűk, számok, szóközök, kötőjelek és perjelek"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "EMELŐVENTILÁTOR"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Betöltés..."
 msgid "Loadout"
 msgstr "Fegyverzet"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Barát vagy ellenség befogása"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Napló"
@@ -2813,9 +3032,22 @@ msgstr "Sikeres kijelentkezés"
 msgid "Logging out…"
 msgstr "Kijelentkezés…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Légi harc nagy távolságból"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Földi csapás nagy távolságból"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Nézés"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Körülnézés"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Alacsony"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Alacsony rétegfelhő"
@@ -2880,6 +3111,10 @@ msgstr "Kategóriák kezelése"
 msgid "Manual"
 msgstr "Kézi"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Kézi irányítás"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Térkép"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, radiál {radial}, {range} mérföldre, {angels} ezer, üzemanyag {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Fegyverzet főkapcsoló"
 
@@ -2949,10 +3185,6 @@ msgstr "Tagok"
 msgid "Menu"
 msgstr "Menü"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Összefutás — a harc az elhaladáskor indul"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Metrika"
 msgid "Microphone permission denied"
 msgstr "Mikrofonengedély megtagadva"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Közepes rétegfelhő"
@@ -3004,9 +3235,14 @@ msgstr "Minimális hossz"
 msgid "Missile"
 msgstr "Rakéta"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Rakétamodell <0>“AIM-120C AMRAAM”</0> repülőgép-hordozó, készítette <1>Pippa</1> (Sketchfab), a <2>CC BY 4.0</2> licenc alatt. Módosítva: átméretezve, átorientálva és elhelyezéshez középre igazítva."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Légi közelharc rakétákkal"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Légi közelharc rakétákkal, fegyverek letiltva az összefutásig"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "További műveletek"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "További lehetőségek"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Radarkurzor mozgatása"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "A név kötelező"
 msgid "Name must be 1000 characters or less"
 msgstr "A név legfeljebb 1000 karakter lehet"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Navigáció"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "OL"
@@ -3133,16 +3377,23 @@ msgstr "Új játék"
 msgid "Next image"
 msgstr "Következő kép"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Következő üzemmód"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Következő hónap"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Következő cél"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Következő év"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Nincs világszerver."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Szám"
 msgctxt "item number"
 msgid "Number"
 msgstr "Sorszám"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Számbillentyű"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Saját döntésből megszakított leszállás"
 msgid "Owner"
 msgstr "Tulajdonos"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Oxigénkeverék"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Oxigénellátás"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Oldal funkciója"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Visszajátszás szüneteltetése"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Szüneteltetve"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Pedálok helyzete"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Kérjük, várjon egy kicsit, majd próbálja újra."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Pozíció"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Helyzetjelző fények"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Radarüzemmód (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Radarcsend"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Radaradó"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Rádió"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "1. rádió hangereje"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "2. rádió hangereje"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Referencia"
 msgid "Refresh"
 msgstr "Frissítés"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Lajstromjel"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Felzárkózom"
@@ -3831,7 +4124,16 @@ msgstr "Relatív (5p, 3ó, 2n)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "24 órán belül relatív, egyébként abszolút"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Fékernyő ledobása"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Ellenintézkedések indítása"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Fegyver oldása"
 
@@ -4008,6 +4310,10 @@ msgstr "Hozzáférés visszavonása"
 msgid "Revoke RSS access?"
 msgstr "Visszavonja az RSS-hozzáférést?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Jobb generátor"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Jobb fegyvertér"
@@ -4063,6 +4369,10 @@ msgstr "Kifutópálya {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "JSL"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Biztonsági fedél"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Előző kártya kijelölése"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Fegyver választása"
 
@@ -4213,6 +4525,10 @@ msgstr "E-mail küldése"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Üzenet küldése"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Érzékelő vezérlése"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "A munkamenet lejárt. Kérjük, jelentkezzen be újra."
 msgid "Set"
 msgstr "Beállítás"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Robotpilóta magasságának beállítása"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Kiindulási és úti cél beállítása"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Rádiófrekvencia beállítása"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Árnyékok"
 msgid "Share"
 msgstr "Megosztás"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Földi csapás kis távolságból"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Lelőtték"
@@ -4333,6 +4663,14 @@ msgstr "Súgó megjelenítése"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "{totalShown} megjelenítve a következőből: {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Bal hajtómű leállítása és tűz oltása"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Jobb hajtómű leállítása és tűz oltása"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "SEB FK"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Sebességfék"
 
@@ -4445,9 +4784,13 @@ msgstr "Átesés, tiszta (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Átesés, leszálló konfiguráció (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Indítás"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Bal hajtómű indítása"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Jobb hajtómű indítása"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Legmeredekebb emelkedés (Vx, 100% tolóerő)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Legmeredekebb emelkedés (Vx, utánégető)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Zavarás leállítása"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Rendszer"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Rendszerteszt"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Rendszerek"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Fegyverzet harcászati ledobása"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Előzetes"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Általános szerződési feltételek"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Lámpák ellenőrzése"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Legszűkebb tartós fordulási sebesség"
 msgid "Time"
 msgstr "Idő"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Napszak"
 
@@ -4755,6 +5114,25 @@ msgstr "Legfelső szint"
 msgid "Tracers"
 msgstr "Nyomjelzők"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Transzponder kódja"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Transzponder kódválasza"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Transzponder azonosítása"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Transzponder üzemmódja"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Utazás"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIMM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Trimm-kalap"
 
@@ -4863,27 +5242,21 @@ msgstr "Egyesült Államok"
 msgid "Unknown"
 msgstr "Ismeretlen"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Korlátlan"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Végtelen lőszer"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Végtelen lőszer (minden játékos)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Végtelen üzemanyag"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Végtelen üzemanyag (minden játékos)"
 
@@ -4974,6 +5347,10 @@ msgstr "Nagyon lassú"
 msgid "Victory"
 msgstr "Győzelem"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Videó fényereje"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Videó indexképe"
@@ -5017,6 +5394,10 @@ msgstr "Hangerők"
 msgid "Waiting for opponent"
 msgstr "Várakozás az ellenfélre"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Figyelmeztető lámpák fényereje"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Utasításra megszakítva: a fedélzet nem volt szabad"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Küldtünk egy ellenőrző kódot ide: <0>{0}</0>. Adja meg a kódot alább az e-mail-cím megerősítéséhez."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Fegyver gyújtószerkezete"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Fegyverválasztó kalap"
@@ -5053,15 +5438,10 @@ msgstr "Fegyverválasztó kalap"
 msgid "Weapon view"
 msgstr "Fegyvernézet"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Fegyverek"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Időjárás"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

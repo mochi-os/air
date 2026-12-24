@@ -33,7 +33,7 @@
 // sea's, and little over a bright sky, as adding it to the light behind before
 // the tone curve would (blend, increment).
 import * as THREE from 'three'
-import { THROUGH, through } from './model'
+import { RETURNED, returned } from './model'
 
 export const GLAZING = {
   // The cubes of the cockpit: their colours' pixels a face by effects quality
@@ -105,7 +105,7 @@ export const GLAZING = {
 // angle a line of sight meets it (its cosine to the normal), all the light it
 // does not let through: 0.075 face on for acrylic, 0.31 at 72 degrees.
 export function reflectance(cosine: number, index: number): number {
-  return 1 - through(cosine, index)
+  return returned(cosine, index, 1)
 }
 
 // meet is where a line of sight reflected at p along d (a unit vector) meets
@@ -267,7 +267,7 @@ function fragment(tone: string, shadows: string): string {
 	const vec2 RADIUS=vec2(${literal(g.radius[0])},${literal(g.radius[1])});
 	${tone}
 	${shadows}
-	${THROUGH}
+	${RETURNED}
 	${PATTERN}
 	void main(){
 		float px=length(fwidth(v_local));   // the glass a pixel spans, metres: taken before any branch
@@ -293,7 +293,7 @@ function fragment(tone: string, shadows: string): string {
 					vec3 at=p+d*s; float here=height(at);
 					if(here-height(p+d*last)<=JUMP*(s-last)+SLACK||here-at.y<=LIP){ if(s<before) cockpit=texture2D(u_above,placed(at)).rgb; break; }
 					inside=true; } }
-			light+=(1.0-through(c,u_index))*u_tint*cockpit; }
+			light+=returned(c,u_index,u_tint)*cockpit; }
 		vec3 beam=u_beam*u_film*smoothstep(0.0,0.05,-dot(n,u_sun))*(1.0-cloud_shadow_below(cameraPosition))*cloud_shadow_open(cameraPosition);   // the sun beyond the glass, not behind cloud
 		if(dot(beam,vec3(1.0))>0.0){
 			vec3 w=pow(abs(normalize(v_normal)),vec3(8.0)); w/=w.x+w.y+w.z;   // the glass's patterns laid on the planes it faces most

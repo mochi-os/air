@@ -201,6 +201,11 @@ msgstr "Thairg {opponentName} co-ionann"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {# à {limit} bhot} two {# à {limit} bhot} few {# à {limit} botaichean} other {# à {limit} bot}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# rocaid} two {# rocaid} few {# rocaidean} other {# rocaid}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Iar-loisgear"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Teasachadh probha dàta an adhair"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Adhar gu talamh"
 msgid "Aircraft"
 msgstr "Plèana"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Modail itealain <0>“F/A-18C Hornet”</0> le <1>CreadorDeMu</1> (Sketchfab), ceadaichte fo <2>CC BY 4.0</2>. Air atharrachadh: air ath-chomharrachadh agus air ath-sgèileadh, dàta inneach gun chleachdadh air a thoirt air falbh, luchdan taobh a-muigh air an sgaradh gu faidhle fa leth, agus aon mhogal còmhdaich air a sgàthanachadh."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Plèanaichean ceadaichte"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Na beachdan uile"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Fad an latha"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Soilleireachd a h-uile sgrìn"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Thachair mearachd"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Thachair mearachd ris nach robh dùil"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Taobhan air acair"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Cleachdaichean dearbhte"
 msgid "Authenticator code"
 msgstr "Còd dearbhachaidh"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Leig às am fèin-phaidhleat is stiùireadh cuibhle na sròine"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Cuir dheth am fèin-phaidhleat"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Fèin-phaidhleat: cùm an àirde"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Fèin-phaidhleat: cùm an claonadh"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Fèin-phaidhleat: cùm àirde ìosal"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Aonad cumhachd taiceil"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Ath-ghoiridean meur-chlàir ri làimh"
@@ -628,6 +662,10 @@ msgstr "5 diogan air ais"
 msgid "Back to home"
 msgstr "Air ais dhan dachaigh"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Smachd itealaich cùl-taic"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Nàmhaid"
@@ -648,6 +686,10 @@ msgstr "Bratach air a thoirt air falbh"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Bratach air ùrachadh"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Bataraidh"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "An sleamhnachadh as fheàrr (einnseanan dheth)"
 msgid "Best sustained turn speed"
 msgstr "Astar an tionndaidh sheasmhaich as fheàrr"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Taobh thall raon an t-seallaidh"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Sabaid taobh thall raon an t-seallaidh"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Sabaid taobh thall raon an t-seallaidh, airm rim faotainn sa bhad"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Putan {i} air a chumail"
 msgid "Button mappings"
 msgstr "Mapaidhean nam putanan"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — airm shaor bhon toiseach"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Bruthadh a' chabain"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Teòthachd a' chabain"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Chan eil an camara ri fhaighinn"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Sguir dheth"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Sguir den bheachd"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Sguir dhen àireamh no ath-shuidhich am prìomh rabhadh"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Air a chur dheth"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Còmhdach a' chocpit"
 
@@ -964,8 +1019,7 @@ msgstr "Cabadaich ris a h-uile duine"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Cleasan"
 
@@ -998,6 +1052,15 @@ msgstr "Tagh àm"
 msgid "Choose language"
 msgstr "Tagh cànan"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Tagh duilleag"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Tagh puing-slighe le àireamh"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Clas"
 msgid "Clear"
 msgstr "Falamhaich"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Soilleir"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Falamhaich an lorg"
@@ -1038,6 +1096,10 @@ msgstr "Falamhaich an lorg"
 msgid "Close"
 msgstr "Dùin"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Sabaid adhair bho astar goirid"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Dùin a' phanail / sguir"
 msgid "Close search"
 msgstr "Dùin an lorg"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Sgòthan"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Cruth-clò sgàileanan a' chockpit <0>“Hornet Display”</0> le <1>Mørkvitnir</1>, © 2022, fo cheadachas <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Cruth-clò sgàileanan a' chockpit <0>“Noto Sans CJK SC”</0> le <1>Adobe</1>, © 2014-2021, fo cheadachas <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Cockpit sa Bheurla"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "A' ceangal…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Dh'fhàillig an ceangal"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Solais nam panailean-taoibh"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Cruthaich"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Cruthaich agus itealaich"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Cruthaich maids"
@@ -1349,8 +1423,7 @@ msgstr "Chaidh {field} a chruthachadh"
 msgid "Credits"
 msgstr "Creideasan"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Cumulus"
@@ -1387,11 +1460,14 @@ msgstr "Còmhstri dàta"
 msgid "Date"
 msgstr "Ceann-là"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Latha"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Solais latha no oidhche"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "A bheil thu airson an geama a sguabadh às?"
 msgid "Delete item"
 msgstr "Sguab às nì"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Sguab às am figear mu dheireadh"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Sguab às an àireamh"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Sguab às roghainn"
@@ -1488,6 +1572,10 @@ msgstr "Air a sguabadh às"
 msgid "Deleted {field}"
 msgstr "Chaidh {field} a sguabadh às"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Fosgail am paraisiut breicidh"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "A' teàrnadh"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Tuairisgeul"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Sònraich"
 
@@ -1613,6 +1702,12 @@ msgstr "Sgaoileadair"
 msgid "Dispenser off"
 msgstr "Sgaoileadair dheth"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Soilleireachd na sgrìn"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Sealladh sgrìn"
@@ -1628,10 +1723,6 @@ msgstr "Seallaidh am bàr-thaobh fòn-làimhe."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Chan eil e a' freagairt ris a' phàtran riatanach"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Sabaid-adhair dhlùth, airm à comas gus an coinneachadh"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Mion-fhiosrachadh èifeachdan"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Tilg a-mach"
 
@@ -1750,6 +1842,10 @@ msgstr "Post-d"
 msgid "Email code"
 msgstr "Còd puist-d"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Cuir a-mach am probha connaidh ann an èiginn"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Leudachadh èiginn an uidheim-laighe"
@@ -1761,6 +1857,10 @@ msgstr "Leigeil às èiginn"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Leigeil às èiginn (cùm)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Ogsaidean èiginn"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Thig e gu crìch mus tòisich e"
 msgid "Engaged"
 msgstr "A' toirt ionnsaigh"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Còmhrag"
 
@@ -1803,6 +1903,10 @@ msgstr "Einnsean"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Cuir a-steach teacsa na brataich (markdown a' faighinn taic)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Cuir a-steach an àireamh"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Crìochnaich gluasad do chunntas"
 msgid "Finished"
 msgstr "Crìochnaichte"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Solas-rabhaidh teine"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Loisg arm"
 
@@ -2102,6 +2211,10 @@ msgstr "Loga itealaich"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Itealanan"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Solais a' chocpit air fad"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "O"
 msgid "From theme"
 msgstr "On ùrlar"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Soilleireachd a' phanail aghaidh"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "CONNADH"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Sgaoileadh connaidh"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "CONNADH ÌOSAL"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Probha connaidh"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Solas a' phrobha chonnaidh"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Pumpa connaidh"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Tanca connaidh"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Bhalbhaichean gluasad connaidh"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Solas-rabhaidh connaidh"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Gnìomh"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Bodhaig"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Deise an aghaidh G"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "GÈAR"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Coitcheann"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Solas-rabhaidh gineadair"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Teasachadh na glainne"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "GUNNA"
 msgid "Gun only"
 msgstr "Gunnaichean a-mhàin"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Gunnaichean a-mhàin"
+msgid "Gun only dogfight"
+msgstr "Sabaid-adhair dhlùth le gunna a-mhàin"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Sabaid-adhair dhlùth le gunna a-mhàin, airm à comas gus an coinneachadh"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Tha luathachadh grafaigs bathar-chruaidh dheth — thoir sùil air roghainnean a' bhrabhsair no dràibhearan grafaigs."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Glas nan crios-suidheachain"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Dh'fhàillig tracadh a' chinn"
 msgid "Head tracking failed: {error}"
 msgstr "Dh'fhàillig tracadh a' chinn: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Soilleireachd na sgrìn aig àirde nan sùl"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Suidhich cùrsa-stiùiridh gu clì"
@@ -2336,6 +2498,12 @@ msgstr "Suidhich cùrsa-stiùiridh gu clì"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Suidhich cùrsa-stiùiridh gu deas"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Teasachadh"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Àrd"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Sùbailteachd àrd"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "slaodadh àrd"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Solas àrd no ìosal"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Stratus àrd"
@@ -2410,6 +2586,14 @@ msgstr "Sealladh HUD"
 msgid "HUD view options"
 msgstr "Roghainnean sealladh HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Siostam haidreòlach"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Solas-rabhaidh haidreòlach"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "A' gabhail a-steach cleachdaichean gun ainm"
 msgid "Increase radar range"
 msgstr "Meudaich raon an radair"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Mothaichear fo-dhearg"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Avatar litrichean-toisich"
@@ -2472,9 +2660,18 @@ msgstr "Avatar litrichean-toisich airson {name}"
 msgid "Input hardware"
 msgstr "Bathar-cruaidh ion-chuir"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Solais panail nan ionnstramaidean"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Ionnsramaidean"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Eadar-ghlacadh"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Connadh a-staigh"
 msgid "Invalid date"
 msgstr "Ceann-latha mì-dhligheach"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Do-leònte"
@@ -2506,8 +2703,7 @@ msgstr "Do-leònte"
 msgid "INVULNERABLE"
 msgstr "DO-LEÒNTA"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Do-leònta (cluicheadairean daonna a-mhàin)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Mion-fhiosrachadh an nì"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Inneal-bacaidh"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Tilg an còmhdach"
 
@@ -2621,9 +2819,18 @@ msgstr "EINNSEAN CLÌ DÙINTE"
 msgid "L GEAR"
 msgstr "ROTH CLÌ"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Solais airson laighe is gluasad air talamh"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Uidheam-laighe"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Tar-àithn glas na h-uidheim-laighe"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "air falbh"
 msgid "Left"
 msgstr "Dh'fhalbh"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Gineadair clì"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Bàgh armachd clì"
@@ -2689,6 +2900,10 @@ msgstr "Litrichean, àireamhan, tàthanan is fo-loidhnichean a-mhàin"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Litrichean, àireamhan, beàrnan, tàthanan is slaisichean a-mhàin"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "GAOTHRAN TOGAIL"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "A' luchdadh..."
 msgid "Loadout"
 msgstr "Armachd"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Glas air caraid no nàmhaid"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Loga"
@@ -2813,9 +3032,22 @@ msgstr "Chaidh clàradh a-mach gu soirbheachail"
 msgid "Logging out…"
 msgstr "A' clàradh a-mach…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Sabaid adhair bho astar fada"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Ionnsaigh air talamh bho astar fada"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Seall"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Seall mun cuairt"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Ìosal"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Stratus ìosal"
@@ -2880,6 +3111,10 @@ msgstr "Stiùirich roinnean"
 msgid "Manual"
 msgstr "Le làimh"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Stiùireadh le làimh"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Mapa"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, air gath {radial}, air astar {range} mìle-mara, {angels} mìle, connadh {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Prìomh armachadh"
 
@@ -2949,10 +3185,6 @@ msgstr "Buill"
 msgid "Menu"
 msgstr "Clàr-taice"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Coinneachadh — tòisichidh an t-sabaid aig an t-seachnadh"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Meatraigeach"
 msgid "Microphone permission denied"
 msgstr "Chaidh cead a' mhicreofoin a dhiùltadh"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Stratus meadhanach"
@@ -3004,9 +3235,14 @@ msgstr "Faid as lugha"
 msgid "Missile"
 msgstr "Urchair"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Modail urchair <0>“AIM-120C AMRAAM”</0> le <1>Pippa</1> (Sketchfab), fo cheadachas <2>CC BY 4.0</2>. Air atharrachadh: ath-sgèilichte, ath-stiùirichte agus meadhanaichte airson suidheachadh."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Sabaid-adhair dhlùth le urchraichean"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Sabaid-adhair dhlùth le urchraichean, airm à comas gus an coinneachadh"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Barrachd ghnìomhan"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Barrachd roghainnean"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Gluais cùrsair an radair"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Tha ainm a dhìth"
 msgid "Name must be 1000 characters or less"
 msgstr "Feumaidh an t-ainm a bhith 1000 caractaran no nas lugha"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Seòladaireachd"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "SÌOS"
@@ -3133,16 +3377,23 @@ msgstr "Geama ùr"
 msgid "Next image"
 msgstr "An ath dhealbh"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "An ath mhodh"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "An ath-mhìos"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "An ath thargaid"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "An ath-bhliadhna"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Chan eil frithealaiche saoghail ann."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Àireamh"
 msgctxt "item number"
 msgid "Number"
 msgstr "Àireamh"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Iuchair àireimh"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Leigeil seachad le roghainn fhèin"
 msgid "Owner"
 msgstr "Sealbhadair"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Measgachadh ogsaidein"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Solar ogsaidein"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Gnìomh na duilleige"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Cuir an ath-chluich na stad"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Air stad"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Suidheachadh nam peadalan"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Fuirich greiseag is feuch ris a-rithist."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Ionad"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Solais suidheachaidh"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Modh an radair (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Radar sàmhach"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Tar-chuiradair an radair"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Rèidio"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Àirde-fuaim rèidio 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Àirde-fuaim rèidio 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Iomradh"
 msgid "Refresh"
 msgstr "Ath-nuadhaich"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Àireamh clàraidh"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Ag ath-aonadh"
@@ -3831,7 +4124,16 @@ msgstr "Coimeasach (5m, 3u, 2l)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Coimeasach taobh a-staigh 24 uair, no fuirich absoluteach"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Leig às am paraisiut breicidh"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Leig às frith-cheumannan"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Leig às arm"
 
@@ -4008,6 +4310,10 @@ msgstr "Cùl-ghairm inntrigeadh"
 msgid "Revoke RSS access?"
 msgstr "A bheil thu airson inntrigeadh RSS a chùl-ghairm?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Gineadair deas"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Bàgh armachd deas"
@@ -4063,6 +4369,10 @@ msgstr "Raon-laighe {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "DEAS"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Còmhdach sàbhailteachd"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Tagh a' chairt roimhe"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Tagh arm"
 
@@ -4213,6 +4525,10 @@ msgstr "Cuir post-d"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Cuir teachdaireachd"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Smachd a' mhothaicheir"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Dh'fhalbh an ùine air an t-seisean. Log a-steach a-rithist."
 msgid "Set"
 msgstr "Suidhich"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Suidhich àirde an fhèin-phaidhleit"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Suidhich tùs is ceann-uidhe"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Suidhich tricead an rèidio"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Sgàilean"
 msgid "Share"
 msgstr "Co-roinn"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Ionnsaigh air talamh bho astar goirid"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Air a losgadh sìos"
@@ -4333,6 +4663,14 @@ msgstr "Seall a' chobhair seo"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "A' sealltainn {totalShown} de {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Cuir dheth an t-einnsean clì is cuir às an teine"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Cuir dheth an t-einnsean deas is cuir às an teine"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "BRADH"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Brèic adhair"
 
@@ -4445,9 +4784,13 @@ msgstr "Stalladh, glan (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Stalladh, rèiteachadh laighe (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Tòisich"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Tòisich an t-einnsean clì"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Tòisich an t-einnsean deas"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "An dìreadh as caise (Vx, putadh 100%)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "An dìreadh as caise (Vx, iar-losgadh)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Cuir stad air a' bhacadh"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Siostam"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Deuchainn an t-siostaim"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Siostaman"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Tilgeil innleachdach nan arm"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Sealach"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Teirmichean is cùmhnantan"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Dèan deuchainn air na solais"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Astar an tionndaidh sheasmhaich as teinne"
 msgid "Time"
 msgstr "Ùine"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Àm an latha"
 
@@ -4755,6 +5114,25 @@ msgstr "Ìre àrd"
 msgid "Tracers"
 msgstr "Peilearan-lorgaidh"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Còd an fhreagradair-radair"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Freagairt le còd an fhreagradair-radair"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Aithneachadh an fhreagradair-radair"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Modh an fhreagradair-radair"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "A' siubhal"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Ad trim"
 
@@ -4863,27 +5242,21 @@ msgstr "Stàitean Aonaichte"
 msgid "Unknown"
 msgstr "Neo-aithnichte"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Gun chrìoch"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Connadh-làmhaich gun chrìoch"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Connadh-làmhaich gun chrìoch (a h-uile cluicheadair)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Connadh gun chrìoch"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Connadh gun chrìoch (a h-uile cluicheadair)"
 
@@ -4974,6 +5347,10 @@ msgstr "Glè shlaodach"
 msgid "Victory"
 msgstr "Buaidh"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Soilleireachd a' bhidio"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Dealbhag video"
@@ -5017,6 +5394,10 @@ msgstr "Àirdean fuaime"
 msgid "Waiting for opponent"
 msgstr "A' feitheamh ri nàmhaid"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Soilleireachd nan solas-rabhaidh"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Air òrdachadh air falbh: cha robh an deic glan"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Chuir sinn còd dearbhaidh gu <0>{0}</0>. Cuir a-steach an còd gu h-ìosal gus an seòladh puist-d agad a dhearbhadh."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Fiùs an airm"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Ad taghadh airm"
@@ -5053,15 +5438,10 @@ msgstr "Ad taghadh airm"
 msgid "Weapon view"
 msgstr "Sealladh armachd"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Airm"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Sìde"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

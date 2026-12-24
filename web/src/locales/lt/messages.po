@@ -201,6 +201,11 @@ msgstr "{opponentName} pasiūlė lygiąsias"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {# iš {limit} boto} few {# iš {limit} botų} many {# iš {limit} boto} other {# iš {limit} botų}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# raketa} few {# raketos} many {# raketos} other {# raketų}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Papildomas degiklis"
 msgid "AI"
 msgstr "DI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Oro duomenų daviklio šildymas"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Oras-žemė"
 msgid "Aircraft"
 msgstr "Orlaivis"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Orlaivio modelis <0>“F/A-18C Hornet”</0>, sukūrė <1>CreadorDeMu</1> (Sketchfab), licencijuota pagal <2>CC BY 4.0</2>. Pakeista: pakeista orientacija ir mastelis, pašalinti nenaudojami tekstūrų duomenys, išorinė pakabinamoji įranga atskirta į atskirą failą, vienas gaubto tinklelis atspindėtas veidrodiškai."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Leidžiami orlaiviai"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Visi komentarai"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Visą dieną"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Visų ekranų ryškumas"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Įvyko klaida"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Įvyko netikėta klaida"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Įtvirtintos pusės"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Autentifikuoti naudotojai"
 msgid "Authenticator code"
 msgstr "Autentifikatoriaus kodas"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Atjungti autopilotą ir priekinio rato valdymą"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Išjungti autopilotą"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Autopilotas: išlaikyti aukštį"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Autopilotas: išlaikyti erdvinę padėtį"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Autopilotas: išlaikyti mažą aukštį"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Pagalbinė jėgainė"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Prieinami klaviatūros sparčiosios klavišai"
@@ -628,6 +662,10 @@ msgstr "5 sekundės atgal"
 msgid "Back to home"
 msgstr "Atgal į pradžią"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Atsarginis skrydžio valdymas"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Banditas"
@@ -648,6 +686,10 @@ msgstr "Reklamjuostė pašalinta"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Reklamjuostė atnaujinta"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Akumuliatorius"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Geriausias sklendimas (varikliai išjungti)"
 msgid "Best sustained turn speed"
 msgstr "Geriausias išlaikomo posūkio greitis"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Už regimumo ribų"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Kova už regimumo ribų"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Kova už regimumo ribų, ginklai prieinami iš karto"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Mygtukas {i} (laikyti)"
 msgid "Button mappings"
 msgstr "Mygtukų priskyrimai"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — ginklai laisvi nuo pradžios"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Kabinos slėgis"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Kabinos temperatūra"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Kamera nepasiekiama"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Atšaukti"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Atšaukti komentarą"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Atšaukti skaičių arba išjungti pagrindinį įspėjimą"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Atšaukta"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Kabinos gaubtas"
 
@@ -964,8 +1019,7 @@ msgstr "Pokalbis su visais"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Sukčiavimai"
 
@@ -998,6 +1052,15 @@ msgstr "Pasirinkite laiką"
 msgid "Choose language"
 msgstr "Pasirinkite kalbą"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Pasirinkti puslapį"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Pasirinkti maršruto tašką pagal numerį"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Klasė"
 msgid "Clear"
 msgstr "Išvalyti"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Giedra"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Išvalyti paiešką"
@@ -1038,6 +1096,10 @@ msgstr "Išvalyti paiešką"
 msgid "Close"
 msgstr "Uždaryti"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Oro mūšis iš arti"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Uždaryti skydelį / atšaukti"
 msgid "Close search"
 msgstr "Uždaryti paiešką"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Debesys"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Kabinos ekranų šriftas <0>“Hornet Display”</0>, autorius <1>Mørkvitnir</1>, © 2022, licencijuota pagal <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Kabinos ekranų šriftas <0>“Noto Sans CJK SC”</0>, autorius <1>Adobe</1>, © 2014-2021, licencijuota pagal <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Kabina anglų kalba"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Jungiamasi…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Prisijungti nepavyko"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Šoninių pultų apšvietimas"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Sukurti"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Sukurti ir skristi"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Sukurti mačą"
@@ -1349,8 +1423,7 @@ msgstr "{field} sukurta"
 msgid "Credits"
 msgstr "Padėkos"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Kamuoliniai"
@@ -1387,11 +1460,14 @@ msgstr "Duomenų konfliktas"
 msgid "Date"
 msgstr "Data"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Diena"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Dieninis arba naktinis apšvietimas"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Ištrinti žaidimą?"
 msgid "Delete item"
 msgstr "Ištrinti elementą"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Ištrinti paskutinį skaitmenį"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Ištrinti skaičių"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Ištrinti parinktį"
@@ -1488,6 +1572,10 @@ msgstr "Ištrinta"
 msgid "Deleted {field}"
 msgstr "{field} ištrinta"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Išskleisti stabdymo parašiutą"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Mažėjančiai"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Aprašymas"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Žymėti"
 
@@ -1613,6 +1702,12 @@ msgstr "Išmetiklis"
 msgid "Dispenser off"
 msgstr "Išmetiklis išjungtas"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Ekrano ryškumas"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Ekrano vaizdas"
@@ -1628,10 +1723,6 @@ msgstr "Rodo mobiliąją šoninę juostą."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Neatitinka reikalaujamo šablono"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Artimoji oro kova, ginklai išjungti iki suartėjimo"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Efektų detalumas"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Katapultuotis"
 
@@ -1750,6 +1842,10 @@ msgstr "El. paštas"
 msgid "Email code"
 msgstr "El. pašto kodas"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Avarinis degalų zondo išleidimas"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Avarinis važiuoklės išleidimas"
@@ -1761,6 +1857,10 @@ msgstr "Avarinis numetimas"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Avarinis numetimas (laikyti)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Avarinis deguonis"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Baigiasi anksčiau nei prasideda"
 msgid "Engaged"
 msgstr "Atakuoju"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Susirėmimas"
 
@@ -1803,6 +1903,10 @@ msgstr "Variklis"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Įveskite reklamjuostės tekstą (palaikomas markdown)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Įvesti skaičių"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Užbaikite paskyros perkėlimą"
 msgid "Finished"
 msgstr "Baigta"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Gaisro įspėjamoji lemputė"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Šauti iš ginklo"
 
@@ -2102,6 +2211,10 @@ msgstr "Skrydžių žurnalas"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Skrydžiai"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Bendras kabinos apšvietimas"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Nuo"
 msgid "From theme"
 msgstr "Iš temos"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Priekinio skydelio ryškumas"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "DEGALAI"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Degalų išleidimas"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "MAŽAI DEGALŲ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Degalų zondas"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Degalų zondo žibintas"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Degalų siurblys"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Degalų bakas"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Degalų perpumpavimo vožtuvai"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Degalų įspėjamoji lemputė"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Funkcija"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Fiuzeliažas"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Anti-G kostiumas"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "VAŽIUOKLĖ"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Bendra"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Generatoriaus įspėjamoji lemputė"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Stiklų šildymas"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "PATRANKA"
 msgid "Gun only"
 msgstr "Tik pabūklai"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Tik pabūklai"
+msgid "Gun only dogfight"
+msgstr "Artimoji oro kova tik pabūklu"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Artimoji oro kova tik pabūklu, ginklai išjungti iki suartėjimo"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Aparatinis grafikos spartinimas išjungtas — patikrinkite naršyklės nustatymus arba grafikos tvarkykles."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Diržų užraktas"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Galvos sekimas nepavyko"
 msgid "Head tracking failed: {error}"
 msgstr "Galvos sekimas nepavyko: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Projekcinio ekrano ryškumas"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Nustatyti kursą kairėn"
@@ -2336,6 +2498,12 @@ msgstr "Nustatyti kursą kairėn"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Nustatyti kursą dešinėn"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Šildymas"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Aukštai"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Didelis manevringumas"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "didelio pasipriešinimo"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Tolimoji arba artimoji šviesa"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Aukšti sluoksniniai"
@@ -2410,6 +2586,14 @@ msgstr "HUD vaizdas"
 msgid "HUD view options"
 msgstr "HUD vaizdo parinktys"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Hidraulinė sistema"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Hidraulikos įspėjamoji lemputė"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Įskaitant anoniminius naudotojus"
 msgid "Increase radar range"
 msgstr "Padidinti radaro nuotolį"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Infraraudonųjų spindulių jutiklis"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Inicialų avataras"
@@ -2472,9 +2660,18 @@ msgstr "{name} inicialų avataras"
 msgid "Input hardware"
 msgstr "Įvesties įrenginiai"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Prietaisų skydelio apšvietimas"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Prietaisai"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Perėmimas"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Vidiniai degalai"
 msgid "Invalid date"
 msgstr "Netinkama data"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Nepažeidžiamas"
@@ -2506,8 +2703,7 @@ msgstr "Nepažeidžiamas"
 msgid "INVULNERABLE"
 msgstr "NEPAŽEIDŽIAMAS"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Nepažeidžiamas (tik žaidėjai žmonės)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Elemento informacija"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Trukdytuvas"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Numesti gaubtą"
 
@@ -2621,9 +2819,18 @@ msgstr "K VARIKLIS IŠJUNGTAS"
 msgid "L GEAR"
 msgstr "KAIR VAŽIUOKLĖ"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Tūpimo ir riedėjimo žibintai"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Važiuoklė"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Apeiti važiuoklės užraktą"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "išėjo"
 msgid "Left"
 msgstr "Išėjo"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Kairysis generatorius"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Kairysis ginklų skyrius"
@@ -2689,6 +2900,10 @@ msgstr "Tik raidės, skaičiai, brūkšneliai ir pabraukimai"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Tik raidės, skaičiai, tarpai, brūkšneliai ir pasvirieji brūkšniai"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "KELIAMASIS VENTILIATORIUS"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Įkeliama…"
 msgid "Loadout"
 msgstr "Ginkluotė"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Užfiksuoti savą arba priešą"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Žurnalas"
@@ -2813,9 +3032,22 @@ msgstr "Sėkmingai atsijungta"
 msgid "Logging out…"
 msgstr "Atsijungiama…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Oro mūšis iš toli"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Antžeminių taikinių ataka iš toli"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Žiūrėti"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Apsidairyti"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Žemai"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Žemi sluoksniniai"
@@ -2880,6 +3111,10 @@ msgstr "Tvarkyti kategorijas"
 msgid "Manual"
 msgstr "Rankinis"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Rankinis nukreipimas"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Žemėlapis"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, radialas {radial}, atstumas {range}, {angels} tūkstančių, kuras {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Pagrindinis ginklų jungiklis"
 
@@ -2949,10 +3185,6 @@ msgstr "Nariai"
 msgid "Menu"
 msgstr "Meniu"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Suartėjimas — kova prasideda prasilenkiant"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Metrinė"
 msgid "Microphone permission denied"
 msgstr "Mikrofono leidimas uždraustas"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Vidutiniai sluoksniniai"
@@ -3004,9 +3235,14 @@ msgstr "Mažiausias ilgis"
 msgid "Missile"
 msgstr "Raketa"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Raketos modelis <0>“AIM-120C AMRAAM”</0>, autorius <1>Pippa</1> (Sketchfab), licencijuota pagal <2>CC BY 4.0</2>. Pakeista: pakeistas mastelis, perorientuota ir centruota įdėjimui."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Artimoji oro kova raketomis"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Artimoji oro kova raketomis, ginklai išjungti iki suartėjimo"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Daugiau veiksmų"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Daugiau parinkčių"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Perkelti radaro žymeklį"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Pavadinimas yra privalomas"
 msgid "Name must be 1000 characters or less"
 msgstr "Pavadinimas turi būti ne ilgesnis nei 1000 simbolių"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Navigacija"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "NŽ"
@@ -3133,16 +3377,23 @@ msgstr "Naujas game"
 msgid "Next image"
 msgstr "Kitas paveikslėlis"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Kitas režimas"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Kitas mėnuo"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Kitas taikinys"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Kiti metai"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Nėra pasaulio serverio."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Skaičius"
 msgctxt "item number"
 msgid "Number"
 msgstr "Numeris"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Skaitmens klavišas"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Savo iniciatyva nutrauktas tūpimas"
 msgid "Owner"
 msgstr "Savininkas"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Deguonies mišinys"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Deguonies tiekimas"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Puslapio funkcija"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Pristabdyti pakartojimą"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Pristabdyta"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Pedalų padėtis"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Palaukite šiek tiek ir bandykite dar kartą."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Pozicija"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Aeronavigaciniai žiburiai"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Radaro režimas (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Radaro tyla"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Radaro siųstuvas"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Radijas"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "1-ojo radijo garsumas"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "2-ojo radijo garsumas"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Žinynas"
 msgid "Refresh"
 msgstr "Atnaujinti"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Registracijos numeris"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Grįžtu į rikiuotę"
@@ -3831,7 +4124,16 @@ msgstr "Santykinis (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Santykinis per 24 val., kitaip absoliutus"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Numesti stabdymo parašiutą"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Paleisti atsakomąsias priemones"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Paleisti ginklą"
 
@@ -4008,6 +4310,10 @@ msgstr "Panaikinti prieigą"
 msgid "Revoke RSS access?"
 msgstr "Panaikinti RSS prieigą?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Dešinysis generatorius"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Dešinysis ginklų skyrius"
@@ -4063,6 +4369,10 @@ msgstr "Kilimo takas {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "DSŽ"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Apsauginis dangtelis"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Pasirinkite ankstesnę kortelę"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Pasirinkti ginklą"
 
@@ -4213,6 +4525,10 @@ msgstr "Siųsti el. laišką"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Siųsti žinutę"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Jutiklio valdymas"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Seansas baigėsi. Prisijunkite iš naujo."
 msgid "Set"
 msgstr "Nustatyti"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Nustatyti autopiloto aukštį"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Nustatyti pradžią ir paskirties vietą"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Nustatyti radijo dažnį"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Šešėliai"
 msgid "Share"
 msgstr "Bendrinti"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Antžeminių taikinių ataka iš arti"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Numuštas"
@@ -4333,6 +4663,14 @@ msgstr "Rodyti šią pagalbą"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Rodoma {totalShown} iš {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Išjungti kairįjį variklį ir užgesinti gaisrą"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Išjungti dešinįjį variklį ir užgesinti gaisrą"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "OR ST"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Oro stabdys"
 
@@ -4445,9 +4784,13 @@ msgstr "Kritinis greitis, švari konfigūracija (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Kritinis greitis, tūpimo konfigūracija (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Pradėti"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Paleisti kairįjį variklį"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Paleisti dešinįjį variklį"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Stačiausias kilimas (Vx, 100% traukos)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Stačiausias kilimas (Vx, forsažas)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Nutraukti trukdymą"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Sistema"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Sistemos patikra"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Sistemos"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Taktinis ginklų numetimas"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Nepatvirtinta"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Sąlygos ir nuostatos"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Patikrinti lemputes"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Aštriausio išlaikomo posūkio greitis"
 msgid "Time"
 msgstr "Laikas"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Paros laikas"
 
@@ -4755,6 +5114,25 @@ msgstr "Aukščiausias lygis"
 msgid "Tracers"
 msgstr "Trasuojantys šoviniai"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Atsakiklio kodas"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Atsakiklio atsakymas kodu"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Atsakiklio identifikavimas"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Atsakiklio režimas"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Keliauja"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Trimerio kepurėlė"
 
@@ -4863,27 +5242,21 @@ msgstr "Jungtinės Valstijos"
 msgid "Unknown"
 msgstr "Nežinoma"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Neribota"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Neriboti šaudmenys"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Neriboti šaudmenys (visi žaidėjai)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Neriboti degalai"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Neriboti degalai (visi žaidėjai)"
 
@@ -4974,6 +5347,10 @@ msgstr "Labai lėtai"
 msgid "Victory"
 msgstr "Pergalė"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Vaizdo ryškumas"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Vaizdo įrašo miniatiūra"
@@ -5017,6 +5394,10 @@ msgstr "Garsumai"
 msgid "Waiting for opponent"
 msgstr "Laukiama varžovo"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Įspėjamųjų lempučių ryškumas"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Tūpimas nutrauktas pagal komandą: denis nebuvo laisvas"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Išsiuntėme patvirtinimo kodą adresu <0>{0}</0>. Įveskite kodą žemiau, kad patvirtintumėte savo el. pašto adresą."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Ginklo sprogdiklis"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Ginklo pasirinkimo skrybėlė"
@@ -5053,15 +5438,10 @@ msgstr "Ginklo pasirinkimo skrybėlė"
 msgid "Weapon view"
 msgstr "Ginklo vaizdas"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Ginklai"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Oras"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

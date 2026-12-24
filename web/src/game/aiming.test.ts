@@ -164,7 +164,7 @@ const harness = `const HW=800, HH=800, FOV=40, ppd=HH/FOV, FIELD=[{ a:[100,100],
   const theatre={ frame:{ altitude:(p)=>p.y } }, baro_error=()=>baro;
   const RADAR={ surface:true, silent:()=>silent }, radar_own=()=>null, sunk=()=>false, ground_height=()=>0;
   const radar_range=(own,fwd,line)=>line.y<0?ownship.pos.y/-line.y:null;   // flat ground at sea level
-  const predicted=[], flight_bomb_predict=(kind,station,mechanical,electronic,drag,level)=>{ predicted.push([kind,station,mechanical,electronic,drag,level]); return fall; };
+  const predicted=[], flight_bomb_predict=(...asked)=>{ predicted.push(asked); return fall; };
   const body_offset=(st,x,y,z,out)=>out.copy(st.pos);
   const ops=[], hctx={ beginPath(){}, closePath(){}, stroke(){}, fill(){ ops.push(["fill"]); }, setLineDash(d){ ops.push(["dash",...d]); }, moveTo(x,y){ ops.push(["move",x,y]); }, lineTo(x,y){ ops.push(["line",x,y]); },
     arc(x,y,r,a,b){ ops.push(["arc",x,y,r,a,b]); }, lineWidth:1, strokeStyle:"", fillStyle:"" };
@@ -191,7 +191,7 @@ describe('the solution the engine works out', () => {
       return { a:aiming, predicted, station:delivery.priority(sms_delivery,ownship.loadout) };`)
     expect(r.a.mode).toBe('ccip')
     expect(r.a.level).toEqual({ altitude: -100 * FEET, source: 'BARO' })
-    expect(r.predicted).toEqual([['blu111', r.station, 'nose', 'instant', 'free', -100 * FEET]])
+    expect(r.predicted).toEqual([[`blu111${r.station}`, 'nose', 'instant', 'free', -100 * FEET]])
     expect(r.station).toBeGreaterThan(0)
   })
   it('ranges CCIP with AGR along the line to its last impact while the TDC is at the HUD (RDR)', () => {
@@ -230,7 +230,7 @@ describe('the solution the engine works out', () => {
     expect(r.mode).toBe('auto')
     expect(r.target).toEqual({ point: { x: 400, y: 20, z: 5000 }, elevation: 20 })
     expect(r.level).toEqual({ altitude: 20, source: '' })
-    expect(r.predicted[0][5]).toBe(20)
+    expect(r.predicted[0][4]).toBe(20)
     expect(r.auto).toEqual(r.expected)
     expect(run(`select(); fall=${FALL}; nav.designation={ x:500, z:5000, elevation:20, stage:"tgt", sensor:"radar" }; aim_update(); return [aiming.mode, aiming.target];`)).toEqual(['ccip', null])
   })
@@ -314,7 +314,7 @@ describe('the solution for a GPS weapon', () => {
     const r = run<{ a: { mode: string; label: string; single: boolean; station: number; level: unknown; target: { point: aiming.Point; elevation: number }; auto: aiming.Solution }; predicted: unknown[][] }>(
       `${TOO}; fall=${FALL}; aim_update(); return { a:aiming, predicted };`)
     expect([r.a.mode, r.a.label, r.a.single, r.a.station]).toEqual(['gps', 'J-82 TOO', true, 2])
-    expect(r.predicted).toEqual([['gbu38', 2, 'off', 'instant', 'free', 50]])
+    expect(r.predicted).toEqual([['gbu382', 'off', 'instant', 'free', 50]])
     expect(r.a.level).toEqual({ altitude: 50, source: '' })
     near(r.a.target.point, { x: 0, y: 50, z: 6000 })
     expect(r.a.auto.go).toBeCloseTo(10, 9) // 2,000 m short of the target at 200 m/s

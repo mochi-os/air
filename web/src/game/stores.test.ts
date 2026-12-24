@@ -20,6 +20,7 @@ import {
   hardware,
   granted,
   heaters,
+  emptied,
   jettison,
   mask,
   matches,
@@ -27,6 +28,8 @@ import {
   missiles_loaded,
   normalize,
   options,
+  bots,
+  permitted,
   FAMILIES,
   family,
   outcome,
@@ -34,6 +37,7 @@ import {
   places,
   request,
   rounds,
+  shear,
   strip,
   weight,
   order,
@@ -50,9 +54,10 @@ import {
   revised,
   type Catalog,
   type Fitment,
+  type Loadout,
   type Rails,
 } from './stores'
-import { arm, DEFAULT_CONFIG } from '../lib/config'
+import { arm, DEFAULT_CONFIG, weapons_of } from '../lib/config'
 
 // A catalog mirroring the core's fa18c table: the rows a legal loadout names.
 const FITMENTS: Fitment[] = [
@@ -298,6 +303,18 @@ describe('strip', () => {
   })
 })
 
+describe('shear', () => {
+  it('leaves the stations a wing took bare, a fixed one too, and the rest as they were', () => {
+    const lo = shear(PRESETS.fox2, [9, 8])
+    expect(lo['8']).toEqual({ fixture: '', stores: [] })
+    expect(lo['9'].stores.filter(Boolean)).toEqual([])
+    expect(rounds(lo)).toEqual(rounds(PRESETS.fox2).filter(({ station }) => station < 8))
+    expect(rounds(PRESETS.fox2).length - rounds(lo).length).toBe(2)
+    expect([lo['1'], lo['2']]).toEqual([PRESETS.fox2['1'], PRESETS.fox2['2']])
+    expect(shear(lo, [])).toEqual(lo)
+  })
+})
+
 describe('jettison', () => {
   it('stores drop empties the mounts and keeps the fixture', () => {
     const lo = jettison(TANKED, 5, 'stores')
@@ -504,6 +521,19 @@ describe('outcomes', () => {
       expect(outcome(station, { fixture: 'pylon', stores: ['blu111'] })).toBe('blu111')
     }
     for (const station of [1, 4, 5, 6, 9]) expect(outcomes(station, true).some((o) => o.id === 'blu111')).toBe(false)
+  })
+  it('offers a pair on a BRU-33 after its single, for the stores that rack takes, and a rocket pod on it alone', () => {
+    for (const station of [2, 3, 7, 8]) {
+      const shown = outcomes(station, true).filter((o) => !o.hidden).map((o) => o.id)
+      expect(shown.filter((id) => id.startsWith('bru33')), String(station)).toEqual(['blu111', 'bsu86', 'blu110', 'gbu12'].map((id) => `bru33:${id}+${id}`).concat('bru33:lau61@10', 'bru33:lau61+lau61').sort((a, b) => shown.indexOf(a) - shown.indexOf(b)))
+      expect(shown.indexOf('bru33:blu111+blu111')).toBe(shown.indexOf('blu111') + 1)
+      expect(outcomes(station, true).find((o) => o.id === 'bru33:blu111+blu111')?.slot).toEqual({ fixture: 'bru33', stores: ['blu111', 'blu111'] })
+      expect(outcomes(station).filter((o) => o.slot.fixture === 'bru33' && !o.hidden)).toEqual([]) // hidden where air-to-ground is closed
+      expect(outcomes(station).some((o) => o.id === 'bru33:blu111+blu111')).toBe(true) // and still read
+      expect(outcomes(station, true).find((o) => o.id === outcome(station, { fixture: 'bru33', stores: ['blu111', 'gbu12'] }))?.hidden).toBe(true) // a mix is read, not offered
+      expect(new Set(shown).size).toBe(shown.length)
+    }
+    for (const station of [1, 4, 5, 6, 9]) expect(outcomes(station, true).some((o) => o.slot.fixture === 'bru33')).toBe(false)
   })
   it('sorts each choice into its kind, the kinds listed missiles, then bombs, then fuel tanks', () => {
     expect(['', 'pylon', 'twin0', '9m', '120c2', 'mixed', 'tank', 'blu111'].map(family)).toEqual(['', 'other', 'other', 'missiles', 'missiles', 'missiles', 'tanks', 'bombs'])
@@ -825,6 +855,21 @@ describe('air-to-ground stores', () => {
     expect(guns['1'].stores).toEqual(['']) // the class still takes the missiles
   })
 
+  it('jettisons a pair off its BRU-33, or the rack with its pair, down to the pylon', () => {
+    const pairs = normalize({ 2: { fixture: 'bru33', stores: ['blu111', 'blu111'] } })
+    expect(jettison(pairs, 2, 'stores')['2']).toEqual({ fixture: 'bru33', stores: ['', ''] })
+    expect(jettison(pairs, 2, 'rack')['2']).toEqual({ fixture: 'pylon', stores: [''] })
+    expect(entries(2, pairs['2'])).toEqual(['pylon2', 'bru332', 'blu1112c', 'blu1112d'])
+    expect(hardware('bru332')).toBe(true)
+  })
+  it('empties the one place an entry names, and nothing for a name not there', () => {
+    const pairs = normalize({ 2: { fixture: 'bru33', stores: ['blu111', 'blu111'] }, 3: { fixture: 'pylon', stores: ['blu111'] } })
+    expect(emptied(pairs, 2, 'blu1112c')['2']).toEqual({ fixture: 'bru33', stores: ['', 'blu111'] })
+    expect(emptied(pairs, 2, 'blu1112d')['2']).toEqual({ fixture: 'bru33', stores: ['blu111', ''] })
+    expect(emptied(pairs, 3, 'blu1113')['3']).toEqual({ fixture: 'pylon', stores: [''] })
+    for (const [station, name] of [[2, 'blu1112'], [2, 'bru332'], [3, 'blu1112c'], [7, 'blu1117'], [12, 'blu1112c']] as const) expect(emptied(pairs, station, name), name).toEqual(pairs)
+    expect(pairs['2'].stores).toEqual(['blu111', 'blu111']) // a copy, the loadout given left as it was
+  })
   it('jettisons a bomb as a store, and its pylon with RACK/LCHR', () => {
     expect(jettison(STRIKE, 2, 'stores')['2']).toEqual({ fixture: 'pylon', stores: [''] })
     expect(jettison(STRIKE, 8, 'rack')['8']).toEqual({ fixture: '', stores: [] })
@@ -895,8 +940,28 @@ describe('the flown loadout is wired to the class', () => {
   )
 
   it('clamps the flown loadout through granted(), not a local rule', () => {
-    expect(engine).toContain('stores_granted(stores_normalize(requested||cfg.stores,kind), weapons_rule, ground_rule, kind)')
+    expect(engine).toContain('stores_granted(stores_normalize(requested||cfg.stores,kind), weapons_class(), ground_rule, kind)')
     expect(engine).not.toContain('missiles_rule')
+  })
+
+  // Single player's class is its joust's engagement, both jets held to it
+  // (#358): a developer's &stores fit alone is flown whole, and free flight.
+  it("holds the player's loadout to the match's rule or the joust's engagement", () => {
+    const held = (match: boolean, config: object, fitted = false) =>
+      new Function('weapons_of', 'MULTIPLAYER', 'cfg', 'fitted', 'weapons_rule', `${/\nfunction weapons_class\(\)\{[^\n]*/.exec(engine)![0]}\nreturn weapons_class();`)(weapons_of, match, config, fitted, 'rule')
+    expect(['guns', 'merge', 'bvr'].map((duel) => held(false, { task: 'joust', duel }))).toEqual(['guns', 'fox2', 'open'])
+    expect(held(false, { task: 'free', duel: 'guns' })).toBe('open')
+    expect(held(false, { task: 'joust', duel: 'merge' }, true)).toBe('open')
+    expect(held(true, { task: 'joust', duel: 'merge' })).toBe('rule')
+    expect(engine).toMatch(/fitted=!!pick; if\(pick\)\{ cfg\.stores=pick;/) // afresh each mission
+  })
+
+  it('permits an editor the loadouts a fight of its weapons flies whole (#358)', () => {
+    const flown = (lo: Loadout, kind?: string) => ['guns', 'fox2', 'open'].filter((weapons) => permitted(lo, weapons, kind))
+    expect([flown(PRESETS.gun), flown(PRESETS.fox2), flown(PRESETS.fox3)]).toEqual([['guns', 'fox2', 'open'], ['fox2', 'open'], ['open']])
+    expect(flown(TANKED)).toEqual(['open'])
+    for (const kind of ['f22', 'su57', 'j15t', 'f35a', 'rafale'])
+      expect(['guns', 'fox2', 'open'].map((weapons) => flown(bots(weapons, kind), kind)[0]), kind).toEqual(['guns', 'fox2', 'open']) // each engagement's own fit is allowed in it, and in none below it
   })
 
   // A match's server grants every spawn from the join's request, so the
@@ -910,7 +975,7 @@ describe('the flown loadout is wired to the class', () => {
         'join',
         'stores_normalize',
         'stores_granted',
-        `const own_aircraft=()=>'fa18c', MULTIPLAYER=!!join, cfg={ stores:${JSON.stringify(stores)} }, weapons_rule='open', ground_rule=true;
+        `const own_aircraft=()=>'fa18c', MULTIPLAYER=!!join, cfg={ stores:${JSON.stringify(stores)} }, weapons_class=()=>'open', ground_rule=true;
          ${line}
          ${/\nfunction loadout\(\)\{[^\n]*/.exec(engine)![0]}
          return loadout();`

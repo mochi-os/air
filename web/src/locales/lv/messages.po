@@ -201,6 +201,11 @@ msgstr "{opponentName} piedāvāja neizšķirtu"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, zero {# no {limit} botiem} one {# no {limit} bota} other {# no {limit} botiem}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, zero {# raķešu} one {# raķete} other {# raķetes}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Pēcdedzinātājs"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Gaisa spiediena uztvērēju apsilde"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Gaiss-zeme"
 msgid "Aircraft"
 msgstr "Lidmašīna"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Lidmašīnas modelis <0>“F/A-18C Hornet”</0>, autors <1>CreadorDeMu</1> (Sketchfab), licencēts saskaņā ar <2>CC BY 4.0</2>. Pārveidots: mainīta orientācija un mērogs, noņemti neizmantotie tekstūru dati, ārējais piekaramais aprīkojums atdalīts atsevišķā failā, viens apvalka tīkls atspoguļots spoguļveidā."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Atļautās lidmašīnas"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Visi komentāri"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Visu dienu"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Visu displeju spilgtums"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Radās kļūda"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Radās negaidīta kļūda"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Noenkurotas puses"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Autentificēti lietotāji"
 msgid "Authenticator code"
 msgstr "Authenticator kods"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Atslēgt autopilotu un priekšējā riteņa vadību"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Izslēgt autopilotu"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Autopilots: noturēt augstumu"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Autopilots: noturēt telpisko stāvokli"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Autopilots: noturēt mazu augstumu"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Palīgspēka iekārta"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Pieejamie tastatūras īsceļi"
@@ -628,6 +662,10 @@ msgstr "5 sekundes atpakaļ"
 msgid "Back to home"
 msgstr "Atpakaļ uz sākumu"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Rezerves lidojuma vadība"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Bandīts"
@@ -648,6 +686,10 @@ msgstr "Baneris noņemts"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Baneris atjaunināts"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Akumulators"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Labākā planēšana (dzinēji izslēgti)"
 msgid "Best sustained turn speed"
 msgstr "Labākais noturētā pagrieziena ātrums"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Ārpus redzamības attāluma"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Cīņa ārpus redzamības attāluma"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Cīņa ārpus redzamības attāluma, ieroči pieejami uzreiz"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Poga {i} (turēt)"
 msgid "Button mappings"
 msgstr "Pogu piesaistes"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — ieroči brīvi no sākuma"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Kabīnes spiediens"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Kabīnes temperatūra"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Kamera nav pieejama"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Atcelt"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Atcelt komentāru"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Atcelt skaitli vai atiestatīt galveno brīdinājumu"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Atcelts"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Kabīnes kupols"
 
@@ -964,8 +1019,7 @@ msgstr "Čats ar visiem"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Blēdības"
 
@@ -998,6 +1052,15 @@ msgstr "Izvēlieties laiku"
 msgid "Choose language"
 msgstr "Izvēlies valodu"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Izvēlēties lapu"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Izvēlēties maršruta punktu pēc numura"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Klase"
 msgid "Clear"
 msgstr "Notīrīt"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Skaidrs"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Notīrīt meklēšanu"
@@ -1038,6 +1096,10 @@ msgstr "Notīrīt meklēšanu"
 msgid "Close"
 msgstr "Aizvērt"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Tuva gaisa kauja"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Aizvērt paneli / atcelt"
 msgid "Close search"
 msgstr "Aizvērt meklēšanu"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Mākoņi"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Kabīnes displeju fonts <0>“Hornet Display”</0>, autors <1>Mørkvitnir</1>, © 2022, licencēts saskaņā ar <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Kabīnes displeju fonts <0>“Noto Sans CJK SC”</0>, autors <1>Adobe</1>, © 2014-2021, licencēts saskaņā ar <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Kabīne angļu valodā"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Savienojas…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Savienojums neizdevās"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Sānu pulšu apgaismojums"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Izveidot"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Izveidot un lidot"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Izveidot maču"
@@ -1349,8 +1423,7 @@ msgstr "Izveidots {field}"
 msgid "Credits"
 msgstr "Veidotāji"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Gubu mākoņi"
@@ -1387,11 +1460,14 @@ msgstr "Datu konflikts"
 msgid "Date"
 msgstr "Datums"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Diena"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Dienas vai nakts apgaismojums"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Dzēst spēli?"
 msgid "Delete item"
 msgstr "Dzēst vienumu"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Dzēst pēdējo ciparu"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Dzēst skaitli"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Dzēst opciju"
@@ -1488,6 +1572,10 @@ msgstr "Dzēsts"
 msgid "Deleted {field}"
 msgstr "Dzēsts {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Izlaist bremzēšanas izpletni"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Dilstošā secībā"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Apraksts"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Norādīt"
 
@@ -1613,6 +1702,12 @@ msgstr "Izmetējs"
 msgid "Dispenser off"
 msgstr "Izmetējs izslēgts"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Displeja spilgtums"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Displeja skats"
@@ -1628,10 +1723,6 @@ msgstr "Parāda mobilo sānu joslu."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Neatbilst prasītajam šablonam"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Gaisa tuvcīņa, ieroči atslēgti līdz satikšanās brīdim"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Efektu detalizācija"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Katapultēties"
 
@@ -1750,6 +1842,10 @@ msgstr "E-pasts"
 msgid "Email code"
 msgstr "E-pasta kods"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Degvielas zondes avārijas izbīdīšana"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Šasijas avārijas izlaišana"
@@ -1761,6 +1857,10 @@ msgstr "Avārijas nomešana"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Avārijas nomešana (turēt)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Avārijas skābeklis"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Beidzas, pirms sākas"
 msgid "Engaged"
 msgstr "Uzbrūku"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Kauja"
 
@@ -1803,6 +1903,10 @@ msgstr "Dzinējs"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Ievadiet reklāmkaroga tekstu (atbalsta markdown)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Ievadīt skaitli"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Pabeidziet konta pārvietošanu"
 msgid "Finished"
 msgstr "Pabeigta"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Ugunsgrēka brīdinājuma lampiņa"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Šaut ar ieroci"
 
@@ -2102,6 +2211,10 @@ msgstr "Lidojumu žurnāls"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Lidojumi"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Kabīnes vispārējais apgaismojums"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "No"
 msgid "From theme"
 msgstr "No motīva"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Priekšējā paneļa spilgtums"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "DEGVIELA"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Degvielas noplūdināšana"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "MAZ DEGVIELAS"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Degvielas zonde"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Degvielas zondes lukturis"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Degvielas sūknis"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Degvielas tvertne"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Degvielas pārsūknēšanas vārsti"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Degvielas brīdinājuma lampiņa"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Funkcija"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Fizelāža"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Pretpārslodzes tērps"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "ŠASIJA"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Vispārīgi"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Ģeneratora brīdinājuma lampiņa"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Stiklu apsilde"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "LIELGABALS"
 msgid "Gun only"
 msgstr "Tikai lielgabali"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Tikai lielgabali"
+msgid "Gun only dogfight"
+msgstr "Gaisa tuvcīņa tikai ar lielgabalu"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Gaisa tuvcīņa tikai ar lielgabalu, ieroči atslēgti līdz satikšanās brīdim"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Aparatūras grafikas paātrinājums ir izslēgts — pārbaudiet pārlūka iestatījumus vai grafikas draiverus."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Drošības jostu fiksators"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Galvas izsekošana neizdevās"
 msgid "Head tracking failed: {error}"
 msgstr "Galvas izsekošana neizdevās: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Vējstikla displeja spilgtums"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Iestatīt kursu pa kreisi"
@@ -2336,6 +2498,12 @@ msgstr "Iestatīt kursu pa kreisi"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Iestatīt kursu pa labi"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Apsilde"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Augstu"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Augsta manevrētspēja"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "ar lielu pretestību"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Tālā vai tuvā gaisma"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Augsti slāņu mākoņi"
@@ -2410,6 +2586,14 @@ msgstr "HUD skats"
 msgid "HUD view options"
 msgstr "HUD skata iespējas"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Hidrauliskā sistēma"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Hidraulikas brīdinājuma lampiņa"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Ieskaitot anonīmos lietotājus"
 msgid "Increase radar range"
 msgstr "Palielināt radara diapazonu"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Infrasarkanais sensors"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Iniciāļu avatars"
@@ -2472,9 +2660,18 @@ msgstr "{name} iniciāļu avatars"
 msgid "Input hardware"
 msgstr "Ievades aparatūra"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Mēraparātu paneļa apgaismojums"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Instrumenti"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Pārtveršana"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Iekšējā degviela"
 msgid "Invalid date"
 msgstr "Nederīgs datums"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Neievainojams"
@@ -2506,8 +2703,7 @@ msgstr "Neievainojams"
 msgid "INVULNERABLE"
 msgstr "NEIEVAINOJAMS"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Neievainojams (tikai cilvēku spēlētājiem)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Vienuma informācija"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Traucētājs"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Nomest kupolu"
 
@@ -2621,9 +2819,18 @@ msgstr "KR DZINĒJS IZSLĒGTS"
 msgid "L GEAR"
 msgstr "KREISĀ ŠASIJA"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Nosēšanās un manevrēšanas lukturi"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Šasija"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Apiet šasijas bloķēšanu"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "izgāja"
 msgid "Left"
 msgstr "Pameta"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Kreisais ģenerators"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Kreisais ieroču nodalījums"
@@ -2689,6 +2900,10 @@ msgstr "Tikai burti, cipari, defises un pasvītras"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Tikai burti, cipari, atstarpes, defises un slīpsvītras"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "CELTSPĒKA VENTILATORS"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Ielādē..."
 msgid "Loadout"
 msgstr "Bruņojums"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Satvert savējo vai pretinieku"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Žurnāls"
@@ -2813,9 +3032,22 @@ msgstr "Izrakstīšanās veiksmīga"
 msgid "Logging out…"
 msgstr "Izrakstās…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Tāla gaisa kauja"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Tāls trieciens pa zemes mērķiem"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Skatīties"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Paskatīties apkārt"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Zemu"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Zemi slāņu mākoņi"
@@ -2880,6 +3111,10 @@ msgstr "Pārvaldīt kategorijas"
 msgid "Manual"
 msgstr "Manuāls"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Manuāla vadīšana"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Karte"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, radiāls {radial}, attālums {range}, {angels} tūkstoši, degviela {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Galvenais ieroču slēdzis"
 
@@ -2949,10 +3185,6 @@ msgstr "Dalībnieki"
 msgid "Menu"
 msgstr "Izvēlne"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Satikšanās — cīņa sākas samainoties"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Metrisks"
 msgid "Microphone permission denied"
 msgstr "Mikrofona atļauja liegta"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Vidēji slāņu mākoņi"
@@ -3004,9 +3235,14 @@ msgstr "Min. garums"
 msgid "Missile"
 msgstr "Raķete"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Raķetes modelis <0>“AIM-120C AMRAAM”</0>, autors <1>Pippa</1> (Sketchfab), licencēts saskaņā ar <2>CC BY 4.0</2>. Modificēts: mainīts mērogs, mainīta orientācija un centrēts novietošanai."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Gaisa tuvcīņa ar raķetēm"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Gaisa tuvcīņa ar raķetēm, ieroči atslēgti līdz satikšanās brīdim"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Vairāk darbību"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Vairāk opciju"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Pārvietot radara kursoru"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "Nosaukums ir obligāts"
 msgid "Name must be 1000 characters or less"
 msgstr "Nosaukums nedrīkst pārsniegt 1000 rakstzīmes"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Navigācija"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "DL"
@@ -3133,16 +3377,23 @@ msgstr "Jauna spēle"
 msgid "Next image"
 msgstr "Nākamais attēls"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Nākamais režīms"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Nākamais mēnesis"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Nākamais mērķis"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Nākamais gads"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Nav pasaules servera."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Numurs"
 msgctxt "item number"
 msgid "Number"
 msgstr "Numurs"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Ciparu taustiņš"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Nosēšanās pārtraukta pēc paša iniciatīvas"
 msgid "Owner"
 msgstr "Īpašnieks"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Skābekļa maisījums"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Skābekļa padeve"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Lapas funkcija"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Pauzēt atkārtojumu"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Apturēts"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Pedāļu stāvoklis"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Lūdzu, uzgaidiet brīdi un mēģiniet vēlreiz."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Pozīcija"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Aeronavigācijas ugunis"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Radara režīms (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Radara klusums"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Radara raidītājs"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Radio"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "1. radio skaļums"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "2. radio skaļums"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Atsauce"
 msgid "Refresh"
 msgstr "Atsvaidzināt"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Reģistrācijas numurs"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Atgriežos ierindā"
@@ -3831,7 +4124,16 @@ msgstr "Relatīvs (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Relatīvs 24 stundu laikā, citādi absolūts"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Nomest bremzēšanas izpletni"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Izmest pretpasākumus"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Atlaist ieroci"
 
@@ -4008,6 +4310,10 @@ msgstr "Atsaukt piekļuvi"
 msgid "Revoke RSS access?"
 msgstr "Vai atsaukt RSS piekļuvi?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Labais ģenerators"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Labais ieroču nodalījums"
@@ -4063,6 +4369,10 @@ msgstr "Skrejceļš {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "LSL"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Aizsargvāciņš"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Izvēlieties iepriekšējo karti"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Izvēlēties ieroci"
 
@@ -4213,6 +4525,10 @@ msgstr "Sūtīt e-pastu"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Sūtīt ziņu"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Sensora vadība"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Sesija ir beigusies. Lūdzu, piesakieties vēlreiz."
 msgid "Set"
 msgstr "Iestatīt"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Iestatīt autopilota augstumu"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Iestatīt sākuma un galapunktu"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Iestatīt radio frekvenci"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Ēnas"
 msgid "Share"
 msgstr "Kopīgot"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Tuvs trieciens pa zemes mērķiem"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Notriekts"
@@ -4333,6 +4663,14 @@ msgstr "Rādīt šo palīdzību"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Tiek rādīti {totalShown} no {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Apturēt kreiso dzinēju un nodzēst ugunsgrēku"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Apturēt labo dzinēju un nodzēst ugunsgrēku"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "G.BRZ"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Gaisa bremze"
 
@@ -4445,9 +4784,13 @@ msgstr "Noraušanās, tīra konfigurācija (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Noraušanās, nosēšanās konfigurācija (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Sākt"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Iedarbināt kreiso dzinēju"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Iedarbināt labo dzinēju"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Stāvākais kāpums (Vx, 100% vilce)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Stāvākais kāpums (Vx, pēcdedzinātājs)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Pārtraukt traucēšanu"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Sistēma"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Sistēmas pārbaude"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Sistēmas"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Taktiskā nomešana"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Provizorisks"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Lietošanas nosacījumi"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Pārbaudīt lampiņas"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Šaurākais noturētā pagrieziena ātrums"
 msgid "Time"
 msgstr "Laiks"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Diennakts laiks"
 
@@ -4755,6 +5114,25 @@ msgstr "Augšējais līmenis"
 msgid "Tracers"
 msgstr "Trasējošās lodes"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Transpondera kods"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Transpondera atbilde ar kodu"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Transpondera identifikācija"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Transpondera režīms"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Ceļojums"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Trimmera cepure"
 
@@ -4863,27 +5242,21 @@ msgstr "Amerikas Savienotās Valstis"
 msgid "Unknown"
 msgstr "Nezināms"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Neierobežots"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Neierobežota munīcija"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Neierobežota munīcija (visi spēlētāji)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Neierobežota degviela"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Neierobežota degviela (visi spēlētāji)"
 
@@ -4974,6 +5347,10 @@ msgstr "Ļoti lēni"
 msgid "Victory"
 msgstr "Uzvara"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Video spilgtums"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Video sīktēls"
@@ -5017,6 +5394,10 @@ msgstr "Skaļumi"
 msgid "Waiting for opponent"
 msgstr "Gaida pretinieku"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Brīdinājuma lampiņu spilgtums"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Nosēšanās pārtraukta pēc rīkojuma: klājs nav brīvs"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Nosūtījām verifikācijas kodu uz <0>{0}</0>. Ievadiet kodu zemāk, lai apstiprinātu savu e-pasta adresi."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Ieroča deglis"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Ieroča izvēles cepure"
@@ -5053,15 +5438,10 @@ msgstr "Ieroča izvēles cepure"
 msgid "Weapon view"
 msgstr "Ieroča skats"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Ieroči"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Laikapstākļi"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

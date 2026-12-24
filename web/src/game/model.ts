@@ -474,6 +474,33 @@ export const THROUGH = `float through( float ci, float index ) {
 }
 `
 
+// returned is the share of light a coated pane returns at that angle, for a
+// channel its coat returns `coat` times a plain pane's share of face on. A
+// channel the coat takes light from (under 1, the windscreen's gold) stays
+// that part of a plain pane's at every angle. Of one it returns more of, a
+// face's share rises from there to all the light at grazing, as a plain
+// face's does, and the pane's two return 2f/(1+f) between them: never more
+// than all of it, whatever the coat. A plain pane's (coat 1) is 1 - through.
+export function returned(cosine: number, index: number, coat: number): number {
+  const plain = 1 - through(cosine, index)
+  const one = plain / (2 - plain)
+  const bare = ((index - 1) / (index + 1)) ** 2
+  const face = bare * Math.max(coat, 1)
+  const f = face + (1 - face) * Math.max(0, (one - bare) / (1 - bare))
+  return (Math.min(coat, 1) * (2 * f)) / (1 + f)
+}
+export const RETURNED =
+  THROUGH +
+  `vec3 returned( float ci, float index, vec3 coat ) {
+  float plain = 1.0 - through( ci, index );
+  float one = plain / ( 2.0 - plain );
+  float bare = ( index - 1.0 ) / ( index + 1.0 ); bare *= bare;
+  vec3 face = bare * max( coat, 1.0 );
+  vec3 f = face + ( 1.0 - face ) * max( 0.0, ( one - bare ) / ( 1.0 - bare ) );
+  return min( coat, 1.0 ) * 2.0 * f / ( 1.0 + f );
+}
+`
+
 // A glass finish is drawn as the photos show glass, in two passes over the same
 // faces: pane() multiplies what is already drawn by the light the pane lets
 // through, colour by colour and by the angle each line of sight meets it, and
@@ -531,23 +558,23 @@ export function pane(
   return g
 }
 
-// glaze: what a pane returns is all a black, smooth surface returns, its sky
-// (an environment map, when its renderer gives one, glazed() below) and the
-// sun's glint, both by Fresnel's law, added to what is drawn. Only the outer
-// face reflects: from inside, the pane would return the dark cockpit, not the
-// sky the map holds. A coated pane returns its light coloured (the
-// windscreen's gold): the build writes that colour as the material's specular
-// colour (KHR_materials_specular, read into a physical material); a plain
-// pane's is white.
+// glaze: what a pane returns is what a smooth mirror does, its sky (an
+// environment map, when its renderer gives one, glazed() below) and the sun's
+// glint, times the share of it glass returns at each line of sight's angle
+// (returned), added to what is drawn. Only the outer face reflects: from
+// inside, the pane would return the dark cockpit, not the sky the map holds. A
+// coated pane returns its light coloured (the windscreen's gold): the build
+// writes that colour, against a plain pane's share face on, as the material's
+// specular colour (KHR_materials_specular, read into a physical material); a
+// plain pane's is white.
 export function glaze(
   m: THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial
 ): THREE.MeshStandardMaterial {
   const g = new THREE.MeshStandardMaterial({
     name: m.name,
-    color: 0x000000,
-    metalness: 0,
+    color: 0xffffff, // a perfect mirror, which leaves the glass's share to returned
+    metalness: 1,
     roughness: 0.04,
-    envMapIntensity: 2, // a pane's two faces each return their share
   })
   g.transparent = true
   g.depthWrite = false
@@ -562,15 +589,20 @@ export function glaze(
   g.userData.reflection = (m as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial
     ? (m as THREE.MeshPhysicalMaterial).specularColor.toArray()
     : [1, 1, 1]
+  g.userData.index = (m as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial
+    ? (m as THREE.MeshPhysicalMaterial).ior
+    : 1.5
   g.onBeforeCompile = function (this: THREE.Material, shader) {
     shader.uniforms.reflection = {
       value: new THREE.Vector3().fromArray(this.userData.reflection),
     }
+    shader.uniforms.index = { value: this.userData.index }
     shader.fragmentShader =
-      'uniform vec3 reflection;\n' +
+      'uniform vec3 reflection;\nuniform float index;\n' +
+      RETURNED +
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
-        'outgoingLight *= reflection * float( gl_FrontFacing );\n#include <opaque_fragment>'
+        'outgoingLight *= returned( dot( normal, normalize( vViewPosition ) ), index, reflection ) * float( gl_FrontFacing );\n#include <opaque_fragment>'
       )
     faded(shader, 'gl_FragColor.rgb * ( 1.0 - fogFactor )')
   }

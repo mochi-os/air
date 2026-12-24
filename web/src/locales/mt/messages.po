@@ -201,6 +201,11 @@ msgstr "{opponentName} offra draw"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {# minn {limit} bot} two {# minn {limit} bots} few {# minn {limit} bots} many {# minn {limit} bots} other {# minn {limit} bot}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# rokit} two {# rokits} few {# rokits} many {# rokit} other {# rokit}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Postkombustjoni"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Tisħin tas-sondi tad-data tal-arja"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Arja-art"
 msgid "Aircraft"
 msgstr "Ajruplan"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Mudell tal-ajruplan <0>“F/A-18C Hornet”</0> minn <1>CreadorDeMu</1> (Sketchfab), liċenzjat taħt <2>CC BY 4.0</2>. Immodifikat: orjentat mill-ġdid u skalat mill-ġdid, tneħħiet id-data tat-tessituri mhux użata, it-tagħmir imdendel estern infired f'fajl separat, mesh waħda tal-għata ġiet riflessa bħal f'mera."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Ajruplani permessi"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Il-kummenti kollha"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Il-ġurnata kollha"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Luminożità tal-iskrins kollha"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Seħħet żball"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Seħħ żball mhux mistenni"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Naħat ankrati"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Utenti awtentikati"
 msgid "Authenticator code"
 msgstr "Kodiċi tal-awtentikazzjoni"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Itlaq l-awtopilota u l-istering tar-rota ta' quddiem"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Itfi l-awtopilota"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Awtopilota: żomm l-altitudni"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Awtopilota: żomm l-inklinazzjoni"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Awtopilota: żomm altitudni baxxa"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Unità awżiljarja tal-enerġija"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Shortcuts tat-tastiera disponibbli"
@@ -628,6 +662,10 @@ msgstr "5 sekondi lura"
 msgid "Back to home"
 msgstr "Lura għall-paġna ewlenija"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Kontrolli tat-titjir ta' riżerva"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Għadu"
@@ -648,6 +686,10 @@ msgstr "Banner imneħħi"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "Banner aġġornat"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Batterija"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "L-aħjar żliq (bil-magni mitfija)"
 msgid "Best sustained turn speed"
 msgstr "Veloċità tal-aħjar dawra sostnuta"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Lil hinn mill-firxa viżiva"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Ġlieda lil hinn mill-firxa viżiva"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Ġlieda lil hinn mill-firxa viżiva, armi disponibbli minnufih"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Buttuna {i} (żomm)"
 msgid "Button mappings"
 msgstr "Immappjar tal-buttuni"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — armi ħielsa mill-bidu"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Pressjoni tal-kabina"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Temperatura tal-kabina"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Il-kamera mhix disponibbli"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Ikkanċella"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Ikkanċella l-kumment"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Ikkanċella n-numru jew neħħi t-twissija ewlenija"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Ikkanċellat"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Għatu tal-kabina"
 
@@ -964,8 +1019,7 @@ msgstr "Chat ma' kulħadd"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Imbrogli"
 
@@ -998,6 +1052,15 @@ msgstr "Agħżel ħin"
 msgid "Choose language"
 msgstr "Agħżel lingwa"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Agħżel paġna"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Agħżel punt tar-rotta bin-numru"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Klassi"
 msgid "Clear"
 msgstr "Naddaf"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Ċar"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Naddaf it-tiftix"
@@ -1038,6 +1096,10 @@ msgstr "Naddaf it-tiftix"
 msgid "Close"
 msgstr "Agħlaq"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Ġlied fl-ajru mill-qrib"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Agħlaq il-pannell / ikkanċella"
 msgid "Close search"
 msgstr "Agħlaq it-tiftix"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Sħab"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Font tal-iskrins tal-cockpit <0>“Hornet Display”</0> minn <1>Mørkvitnir</1>, © 2022, liċenzjat taħt <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Font tal-iskrins tal-cockpit <0>“Noto Sans CJK SC”</0> minn <1>Adobe</1>, © 2014-2021, liċenzjat taħt <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Cockpit bl-Ingliż"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Qed jikkonnettja…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Il-konnessjoni falliet"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Dawl tal-pannelli tal-ġenb"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Oħloq"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Oħloq u tir"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Oħloq partita"
@@ -1349,8 +1423,7 @@ msgstr "Inħoloq {field}"
 msgid "Credits"
 msgstr "Krediti"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Kumulu"
@@ -1387,11 +1460,14 @@ msgstr "Kunflitt fid-dejta"
 msgid "Date"
 msgstr "Data"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Binhar"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Dawl ta' binhar jew ta' billejl"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Ħassar il-logħba?"
 msgid "Delete item"
 msgstr "Ħassar item"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Ħassar l-aħħar ċifra"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Ħassar in-numru"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Ħassar għażla"
@@ -1488,6 +1572,10 @@ msgstr "Tħassar"
 msgid "Deleted {field}"
 msgstr "Tħassar {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Iftaħ il-paraxut tal-brejk"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Dixxendenti"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Deskrizzjoni"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Iddeżinja"
 
@@ -1613,6 +1702,12 @@ msgstr "Dispenser"
 msgid "Dispenser off"
 msgstr "Dispenser mitfi"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Luminożità tal-iskrin"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Veduta tal-iskrin"
@@ -1628,10 +1723,6 @@ msgstr "Juri l-barra tal-ġenb tal-mobile."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Ma jaqbilx mal-mudell meħtieġ"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Ġlieda mill-qrib fl-ajru, armi diżattivati sal-merge"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Dettall tal-effetti"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Eġezzjoni"
 
@@ -1750,6 +1842,10 @@ msgstr "Email"
 msgid "Email code"
 msgstr "Kodiċi tal-email"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Ħruġ ta' emerġenza tas-sonda tal-fjuwil"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Estensjoni ta' emerġenza tal-karrell tal-inżul"
@@ -1761,6 +1857,10 @@ msgstr "Tfigħ ta' emerġenza"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Tfigħ ta' emerġenza (żomm)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Ossiġnu ta' emerġenza"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Jispiċċa qabel ma jibda"
 msgid "Engaged"
 msgstr "Qed nattakka"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Taqbida"
 
@@ -1803,6 +1903,10 @@ msgstr "Mutur"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Daħħal it-test tal-banner (markdown sapportit)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Daħħal in-numru"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Lesti t-trasferiment tal-kont tiegħek"
 msgid "Finished"
 msgstr "Spiċċat"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Dawl ta' twissija tan-nar"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Spara l-arma"
 
@@ -2102,6 +2211,10 @@ msgstr "Ġurnal tat-titjiriet"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Titjiriet"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Dawl ġenerali tal-kabina"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Minn"
 msgid "From theme"
 msgstr "Mit-tema"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Luminożità tal-pannell ta' quddiem"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "FJUWIL"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Tixrid tal-fjuwil"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "FJUWIL BAXX"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Sonda tal-fjuwil"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Dawl tas-sonda tal-fjuwil"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Pompa tal-fjuwil"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Tank tal-fjuwil"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Valvi tat-trasferiment tal-fjuwil"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Dawl ta' twissija tal-fjuwil"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Funzjoni"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Buq tal-ajruplan"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Libsa kontra l-G"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "GEAR"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Ġenerali"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Dawl ta' twissija tal-ġeneratur"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Tisħin tal-ħġieġ"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "KANUN"
 msgid "Gun only"
 msgstr "Kanuni biss"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Kanuni biss"
+msgid "Gun only dogfight"
+msgstr "Ġlieda mill-qrib fl-ajru bil-kanun biss"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Ġlieda mill-qrib fl-ajru bil-kanun biss, armi diżattivati sal-merge"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "L-aċċelerazzjoni grafika tal-ħardwer hija mitfija — iċċekkja s-settings tal-brawżer jew id-drajvers grafiċi."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Qfil taċ-ċinturini"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "It-traċċar tar-ras falla"
 msgid "Head tracking failed: {error}"
 msgstr "It-traċċar tar-ras falla: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Luminożità tal-iskrin quddiem l-għajnejn"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Issettja r-rotta tal-pruwa lejn ix-xellug"
@@ -2336,6 +2498,12 @@ msgstr "Issettja r-rotta tal-pruwa lejn ix-xellug"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Issettja r-rotta tal-pruwa lejn il-lemin"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Tisħin"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Għoli"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Manuvrabbiltà għolja"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "reżistenza għolja"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Raġġ tad-dawl għoli jew baxx"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Stratus għoli"
@@ -2410,6 +2586,14 @@ msgstr "Veduta HUD"
 msgid "HUD view options"
 msgstr "Għażliet tal-veduta HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Sistema idrawlika"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Dawl ta' twissija tal-idrawlika"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Inklużi utenti anonimi"
 msgid "Increase radar range"
 msgstr "Żid il-firxa tar-radar"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Sensur infraaħmar"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Avatar bl-inizjali"
@@ -2472,9 +2660,18 @@ msgstr "Avatar bl-inizjali għal {name}"
 msgid "Input hardware"
 msgstr "Ħardwer tal-input"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Dawl tal-pannell tal-istrumenti"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Strumenti"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Interċettazzjoni"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Fjuwil intern"
 msgid "Invalid date"
 msgstr "Data invalida"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Invulnerabbli"
@@ -2506,8 +2703,7 @@ msgstr "Invulnerabbli"
 msgid "INVULNERABLE"
 msgstr "INVULNERABBLI"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Invulnerabbli (plejers umani biss)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Dettalji tal-oġġett"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Interferitur"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Armi l-għatu tal-kabina"
 
@@ -2621,9 +2819,18 @@ msgstr "MAGNA XELLUG MITFIJA"
 msgid "L GEAR"
 msgstr "ROTA XELLUG"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Dwal tal-inżul u tas-sewqan mal-art"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Karrell tal-inżul"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Aqbeż il-qfil tal-karrell tal-inżul"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "telaq"
 msgid "Left"
 msgstr "Telaq"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Ġeneratur tax-xellug"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Kompartiment tal-armi tax-xellug"
@@ -2689,6 +2900,10 @@ msgstr "Ittri, numri, lineetti u sottolinji biss"
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Ittri, numri, spazji, sing u sing obliku biss"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "FANN TAL-IRFIGĦ"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Qed jitgħabba..."
 msgid "Loadout"
 msgstr "Armament"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Aqfel fuq ħabib jew għadu"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Reġistru"
@@ -2813,9 +3032,22 @@ msgstr "Ħareġ b'suċċess"
 msgid "Logging out…"
 msgstr "Qed joħroġ…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Ġlied fl-ajru mill-bogħod"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Attakk fuq l-art mill-bogħod"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Ħares"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Ħares madwarek"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Baxx"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Stratus baxx"
@@ -2880,6 +3111,10 @@ msgstr "Immaniġġja l-kategoriji"
 msgid "Manual"
 msgstr "Manwali"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Gwida manwali"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Mappa"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, radjali {radial}, distanza {range}, {angels} elf, fjuwil {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Armar ewlieni"
 
@@ -2949,10 +3185,6 @@ msgstr "Membri"
 msgid "Menu"
 msgstr "Menu"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Merge — il-ġlieda tibda mal-qsim"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Metriku"
 msgid "Microphone permission denied"
 msgstr "Il-permess tal-mikrofonu ġie miċħud"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Stratus medju"
@@ -3004,9 +3235,14 @@ msgstr "Tul minimu"
 msgid "Missile"
 msgstr "Missila"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Mudell ta' missila <0>“AIM-120C AMRAAM”</0> minn <1>Pippa</1> (Sketchfab), liċenzjat taħt <2>CC BY 4.0</2>. Modifikat: skalat mill-ġdid, orjentat mill-ġdid u ċċentrat għat-tqegħid."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Ġlieda mill-qrib fl-ajru bil-missili"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Ġlieda mill-qrib fl-ajru bil-missili, armi diżattivati sal-merge"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Aktar azzjonijiet"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Aktar għażliet"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Mexxi l-marka tar-radar"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "L-isem huwa meħtieġ"
 msgid "Name must be 1000 characters or less"
 msgstr "L-isem irid ikun ta' 1000 karattru jew inqas"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Navigazzjoni"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "ND"
@@ -3133,16 +3377,23 @@ msgstr "Logħba ġdida"
 msgid "Next image"
 msgstr "Stampa li jmiss"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Il-modalità li jmiss"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Ix-xahar li ġej"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Il-mira li jmiss"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Is-sena li ġejja"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "M'hemm l-ebda server tad-dinja."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Numru"
 msgctxt "item number"
 msgid "Number"
 msgstr "Numru"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Buttuna tan-numru"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Inżul imwaqqaf fuq inizjattiva proprja"
 msgid "Owner"
 msgstr "Sid"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Taħlita tal-ossiġnu"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Provvista tal-ossiġnu"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Funzjoni tal-paġna"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Waqqaf ir-replay"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Mwaqqaf"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Pożizzjoni tal-pedali"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Jekk jogħġbok stenna ftit u erġa' pprova."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Pożizzjoni"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Dwal tal-pożizzjoni"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Modalità tar-radar (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Radar sieket"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Trasmettitur tar-radar"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Radju"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Volum tar-radju 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Volum tar-radju 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Referenza"
 msgid "Refresh"
 msgstr "Aġġorna"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Numru tar-reġistrazzjoni"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Lura fil-formazzjoni"
@@ -3831,7 +4124,16 @@ msgstr "Relattiv (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Relattiv fi 24 siegħa, inkella assolut"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Armi l-paraxut tal-brejk"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Itlaq il-kontromiżuri"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Itlaq l-arma"
 
@@ -4008,6 +4310,10 @@ msgstr "Irrevoka l-aċċess"
 msgid "Revoke RSS access?"
 msgstr "Tirrevoka l-aċċess RSS?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Ġeneratur tal-lemin"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Kompartiment tal-armi tal-lemin"
@@ -4063,6 +4369,10 @@ msgstr "Pista {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "RWD"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Għatu tas-sigurtà"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Agħżel il-karta preċedenti"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Agħżel arma"
 
@@ -4213,6 +4525,10 @@ msgstr "Ibgħat email"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Ibgħat messaġġ"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Kontroll tas-sensur"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Is-sessjoni skadiet. Jekk jogħġbok erġa' idħol."
 msgid "Set"
 msgstr "Issettja"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Issettja l-altitudni tal-awtopilota"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Issettja oriġini u destinazzjoni"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Issettja l-frekwenza tar-radju"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Dellijiet"
 msgid "Share"
 msgstr "Aqsam"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Attakk fuq l-art mill-qrib"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Imwaqqa'"
@@ -4333,6 +4663,14 @@ msgstr "Uri din l-għajnuna"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Qed juri {totalShown} minn {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Itfi l-mutur tax-xellug u n-nar"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Itfi l-mutur tal-lemin u n-nar"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "FRN.VL"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Fren tal-veloċità"
 
@@ -4445,9 +4784,13 @@ msgstr "Stall, nadif (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Stall, konfigurazzjoni tal-inżul (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Ibda"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Startja l-mutur tax-xellug"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Startja l-mutur tal-lemin"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "L-aktar tlugħ wieqaf (Vx, 100% spinta)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "L-aktar tlugħ wieqaf (Vx, postkombustjoni)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Waqqaf l-interferenza"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Sistema"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Test tas-sistema"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Sistemi"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Rimi tattiku tal-armi"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Provviżorju"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Termini u kondizzjonijiet"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Ittestja d-dwal"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Veloċità tal-aktar dawra sostnuta stretta"
 msgid "Time"
 msgstr "Ħin"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Ħin tal-jum"
 
@@ -4755,6 +5114,25 @@ msgstr "Livell ta' fuq"
 msgid "Tracers"
 msgstr "Balal traċċanti"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Kodiċi tat-transponder"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Risposta bil-kodiċi tat-transponder"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Identifikazzjoni tat-transponder"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Modalità tat-transponder"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Qed jivvjaġġa"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Kappell tat-trim"
 
@@ -4863,27 +5242,21 @@ msgstr "Stati Uniti"
 msgid "Unknown"
 msgstr "Mhux magħruf"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Mingħajr limitu"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Munizzjon bla limitu"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Munizzjon bla limitu (il-plejers kollha)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Fjuwil bla limitu"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Fjuwil bla limitu (il-plejers kollha)"
 
@@ -4974,6 +5347,10 @@ msgstr "Bil-mod ħafna"
 msgid "Victory"
 msgstr "Rebħa"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Luminożità tal-vidjo"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Thumbnail tal-vidjo"
@@ -5017,6 +5394,10 @@ msgstr "Volumi"
 msgid "Waiting for opponent"
 msgstr "Stennija għall-avversarju"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Luminożità tad-dwal ta' twissija"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Inżul imwaqqaf b'ordni: il-gverta mhix ħielsa"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Bgħatna kodiċi ta' verifika lil <0>{0}</0>. Daħħal il-kodiċi hawn taħt biex tivverifika l-indirizz elettroniku tiegħek."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Spuletta tal-arma"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Kappell tal-għażla tal-arma"
@@ -5053,15 +5438,10 @@ msgstr "Kappell tal-għażla tal-arma"
 msgid "Weapon view"
 msgstr "Veduta tal-arma"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Armi"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Temp"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

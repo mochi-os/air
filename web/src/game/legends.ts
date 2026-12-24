@@ -18,18 +18,27 @@ import type { Legend } from './cockpit'
 // heights up from the baseline and across from its left ink edge; its advance
 // carries the stroke's width of space after its ink (MIL-M-18012B 3.1.2.1.1),
 // the space's a letter's width.
-interface Glyph {
+export interface Glyph {
   advance: number
   width: number
   strokes: number[][][]
+  fill?: number[][] // for one drawn whole and not in strokes, its triangles, [x0, y0, x1, y1, x2, y2] each, anticlockwise
 }
 const FACE = face as unknown as { stroke: number; glyphs: Record<string, Glyph> }
 export const STROKE = FACE.stroke // a stroke's width, of the capitals' height
 
+// adopt adds another script's characters to the face: find gives a character's
+// glyph, or undefined for one it has not (chinese.ts)
+const finders: ((ch: string) => Glyph | undefined)[] = []
+export function adopt(find: (ch: string) => Glyph | undefined): void {
+  finders.push(find)
+}
+
 // glyph is a character's glyph; a character the face lacks throws: a legend
 // drawn short would pass unseen
 export function glyph(ch: string): Glyph {
-  const g = FACE.glyphs[ch.toUpperCase()]
+  let g: Glyph | undefined = FACE.glyphs[ch.toUpperCase()]
+  for (const find of finders) g ??= find(ch)
   if (g === undefined) throw new Error(`legend character ${JSON.stringify(ch)} not in the face`)
   return g
 }
@@ -56,6 +65,19 @@ export function strokes(text: string): number[][] {
   return out
 }
 
+// fills are a legend's triangles in its own plane, as strokes gives its lines:
+// those of the characters drawn whole
+export function fills(text: string): number[][] {
+  const out: number[][] = []
+  let x = -span(text) / 2
+  for (const ch of text) {
+    const g = glyph(ch), across = x
+    for (const t of g.fill ?? []) out.push(t.map((v, i) => (i % 2 ? v - 0.5 : v + across)))
+    x += g.advance
+  }
+  return out
+}
+
 // segments are a mark's polylines ([[x, y], ...] each, in capitals' heights
 // about its middle) cut into their segments, [[x0, y0, x1, y1], ...]: a ring
 // painted round a control, a pointer's outline, drawn as a legend's strokes
@@ -72,8 +94,8 @@ export const LIFT = 0.0002
 // lay builds one lighting group's legends as a skinned mesh bound to the
 // cockpit's skeleton: each stroke a quad STROKE of the height wide, its ends
 // carried half a width past its points so joined strokes close their corners,
-// in the plane of its legend, lifted off it, every vertex following its
-// legend's joint. origin(joint) gives the joint's rest place in the mesh's
+// and each character drawn whole its triangles, in the plane of its legend,
+// lifted off it, every vertex following its legend's joint. origin(joint) gives the joint's rest place in the mesh's
 // frame; bone(joint) its index in the skeleton.
 export function lay(
   legends: Legend[],
@@ -103,6 +125,17 @@ export function lay(
         weights.push(1, 0, 0, 0)
       }
       indices.push(first, first + 2, first + 1, first, first + 3, first + 2) // wound to face along the legend's normal, toward the pilot
+    }
+    for (const t of legend.strokes ? [] : fills(legend.text)) {
+      const first = positions.length / 3
+      for (let i = 0; i < 6; i += 2) {
+        p.copy(base).addScaledVector(right, t[i] * h).addScaledVector(up, t[i + 1] * h)
+        positions.push(p.x, p.y, p.z)
+        normals.push(normal.x, normal.y, normal.z)
+        skins.push(index, 0, 0, 0)
+        weights.push(1, 0, 0, 0)
+      }
+      indices.push(first, first + 1, first + 2)
     }
   }
   return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices, skins: new Uint16Array(skins), weights: new Float32Array(weights) }

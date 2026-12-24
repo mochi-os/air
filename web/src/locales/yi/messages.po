@@ -201,6 +201,11 @@ msgstr "{opponentName} האָט פֿאָרגעלייגט אַ תּיקו"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, one {# פֿון {limit} באָט} other {# פֿון {limit} באָטן}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, one {# ראַקעט} other {# ראַקעטן}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "נאָכברענער"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "הייצונג פֿון די פּיטאָ־רערן"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "לופט-ערד"
 msgid "Aircraft"
 msgstr "עראָפּלאַן"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "עראָפּלאַן מאָדעל <0>“F/A-18C Hornet”</0> פֿון <1>CreadorDeMu</1> (Sketchfab), ליצענצירט אונטער <2>CC BY 4.0</2>. געענדערט: איבערגעדרייט און איבערגעמאָסטן, ניט־גענוצטע טעקסטור־דאַטן אַרויסגענומען, דרויסנדיקע אָנהענג־לאַסטן אָפּגעטיילט אין אַ באַזונדער פֿײַל, איין היל־מעש געביטן מיט אַ שפּיגל־קאָפּיע."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "דערלויבטע עראָפּלאַנען"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "אַלע קאָמענטאַרן"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "אַ גאַנצן טאָג"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "העלקייט פֿון אַלע עקראַנען"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "אַ פֿעלער איז פֿאָרגעקומען"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "אַן אומדערוואַרטעטער פֿעלער איז פֿאָרגעקומען"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "פֿאַראַנקערטע זײַטן"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "אױטענטיפֿיצירטע באַניצער"
 msgid "Authenticator code"
 msgstr "אויטענטיפֿיקאַטאָר־קאָד"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "אָפּלאָזן אויטאָפּילאָט און פֿאָדערראָד־לענקונג"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "אויסלעשן אויטאָפּילאָט"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "אויטאָפּילאָט: האַלטן די הייך"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "אויטאָפּילאָט: האַלטן די פֿלי־לאַגע"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "אויטאָפּילאָט: האַלטן אַ נידעריקע הייך"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "הילפֿס־מאָטאָר"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "פֿאַראַנענע קלאַוויאַטור קורצוועגן"
@@ -628,6 +662,10 @@ msgstr "5 סעקונדעס צוריק"
 msgid "Back to home"
 msgstr "צוריק צום הויז"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "רעזערוו־פֿליקאָנטראָל"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "באַנדיט"
@@ -648,6 +686,10 @@ msgstr "באַנער אַראָפּגענומען"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "באַנער באַנײַט"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "באַטעריע"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "בעסטער גליטש (מאָטאָרן אויס)"
 msgid "Best sustained turn speed"
 msgstr "בעסטע אָנגעהאַלטענע דריי־גיכקײט"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "ווײַטער פֿון דער זע־ווײַטקייט"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "קאַמף ווײַטער פֿון דער זע־ווײַטקייט"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "קאַמף ווײַטער פֿון דער זע־ווײַטקייט, וואָפֿן באַלד צוטריטלעך"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "קנאָפּ {i} האַלטן"
 msgid "Button mappings"
 msgstr "קנעפּל־צוטיילונגען"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — וואָפֿן פֿרײַ פֿון אָנהייב"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "דרוק אין קאַבינע"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "טעמפּעראַטור אין קאַבינע"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "די קאַמערע איז נישט פֿאַראַן"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "אָפּזאָגן"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "אָפּזאָגן קאָמענטאַר"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "אָפּרופֿן נומער אָדער הויפּט־וואָרענונג"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "אָפּגעזאָגט"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "קאַנאָפּי"
 
@@ -964,8 +1019,7 @@ msgstr "שמועס מיט אַלעמען"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "טשיטס"
 
@@ -998,6 +1052,15 @@ msgstr "קלײַבט אַ צײַט"
 msgid "Choose language"
 msgstr "קלײַבט שפּראַך"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "אויסקלײַבן אַ זײַט"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "אויסקלײַבן וועגפּונקט לויטן נומער"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "קלאַס"
 msgid "Clear"
 msgstr "רייניקן"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "קלאָר"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "רייניקן זוכן"
@@ -1038,6 +1096,10 @@ msgstr "רייניקן זוכן"
 msgid "Close"
 msgstr "פֿאַרמאַכן"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "נאָענטער לופֿטקאַמף"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "פֿאַרמאַכן פּאַנעל / אָפּזאָגן"
 msgid "Close search"
 msgstr "פֿאַרמאַכן זוכן"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "וואָלקנס"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "שריפֿט פֿון די קאַבינע־עקראַנען <0>“Hornet Display”</0> פֿון <1>Mørkvitnir</1>, © 2022, ליצענצירט אונטער <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "שריפֿט פֿון די קאַבינע־עקראַנען <0>“Noto Sans CJK SC”</0> פֿון <1>Adobe</1>, © 2014-2021, ליצענצירט אונטער <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "קאַבינע אויף ענגליש"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "פֿאַרבינדט זיך…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "פֿאַרבינדונג דורכגעפֿאַלן"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "באַלײַכטונג פֿון די זײַט־טאַוולען"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "באַשאַפֿן"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "שאַף און פֿלי"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "שאַף אַ מאַטש"
@@ -1349,8 +1423,7 @@ msgstr "באַשאַפֿן {field}"
 msgid "Credits"
 msgstr "קרעדיטן"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "קומולוס"
@@ -1387,11 +1460,14 @@ msgstr "דאַטן־קאָנפֿליקט"
 msgid "Date"
 msgstr "דאַטע"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "טאָג"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "טאָג־ אָדער נאַכט־באַלײַכטונג"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "אויסמעקן דעם שפּיל?"
 msgid "Delete item"
 msgstr "אויסמעקן פּונקט"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "אויסמעקן די לעצטע ציפֿער"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "אויסמעקן דעם נומער"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "אויסמעקן אָפּציע"
@@ -1488,6 +1572,10 @@ msgstr "אויסגעמעקט"
 msgid "Deleted {field}"
 msgstr "אויסגעמעקט {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "עפֿענען דעם ברעמז־פּאַראַשוט"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "אַראָפּגייענדיק"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "באַשרײַבונג"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "באַצייכענען"
 
@@ -1613,6 +1702,12 @@ msgstr "אויסטיילער"
 msgid "Dispenser off"
 msgstr "אויסטיילער אויסגעלאָשן"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "העלקייט פֿון עקראַן"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "עקראַן־בליק"
@@ -1628,10 +1723,6 @@ msgstr "ווײַזט די מאָבילע סײַדבאַר."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "פּאַסט נישט צום פֿאָדערטן מוסטער"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "לופֿט־קאַמף, וואָפֿן אָפּגעשטעלט ביז דעם צונויפֿקום"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "עפעקט פרטים"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "אַרויסשליידערן"
 
@@ -1750,6 +1842,10 @@ msgstr "בליצפּאָסט"
 msgid "Email code"
 msgstr "בליצפּאָסט־קאָד"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "אַרויסשטעלן דעם ברענשטאָף־זאָנד אין נויטפֿאַל"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "נויטפֿאַל־אַראָפּלאָזן פֿון לאַנדונג-געצייג"
@@ -1761,6 +1857,10 @@ msgstr "נויטפֿאַל אַראָפּוואַרף"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "נויטפֿאַל אַראָפּוואַרף (האַלט)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "נויט־זויערשטאָף"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "ענדיקט זיך איידער עס הייבט זיך אָן"
 msgid "Engaged"
 msgstr "איך אַטאַקיר"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "קאַמף"
 
@@ -1803,6 +1903,10 @@ msgstr "מאָטאָר"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "גיט אַרײַן באַנער־טעקסט (markdown געשטיצט)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "אַרײַנגעבן דעם נומער"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "פארטיק מאכן דעם אריבערטראג פון דיין קאנ
 msgid "Finished"
 msgstr "געענדיקט"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "פֿײַער־וואָרנלעמפּל"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "שיסן מיטן וואָפֿן"
 
@@ -2102,6 +2211,10 @@ msgstr "פֿלי־זשורנאַל"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "פֿליען"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "אַלגעמיינע קאַבינע־באַלײַכטונג"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "פֿון"
 msgid "From theme"
 msgstr "פֿון טעמע"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "העלקייט פֿון פֿאָדער־טאַוול"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "ברענשטאָף"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "ברענשטאָף אויסגיסן"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "ווייניק ברענשטאָף"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "ברענשטאָף זאָנד"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "ליכט פֿון ברענשטאָף־זאָנד"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "ברענשטאָף־פּאָמפּע"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "ברענשטאָף טאַנק"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "ווענטילן פֿאַר ברענשטאָף־איבערפּאָמפּען"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "ברענשטאָף־וואָרנלעמפּל"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "פֿונקציע"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "גוף פונעם עראָפּלאַן"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "אַנטי־G־אָנצוג"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "שאַסי"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "אַלגעמיין"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "גענעראַטאָר־וואָרנלעמפּל"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "הייצונג פֿון די שויבן"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "קאַנאָן"
 msgid "Gun only"
 msgstr "בלויז האַרמאַטן"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "בלויז האַרמאַטן"
+msgid "Gun only dogfight"
+msgstr "לופֿט־קאַמף בלויז מיט האַרמאַט"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "לופֿט־קאַמף בלויז מיט האַרמאַט, וואָפֿן אָפּגעשטעלט ביז דעם צונויפֿקום"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "האַרדוואַרע גראַפֿיק פֿאַרגיכערונג איז אויסגעשאַלטן — קוקט די בלעטערער־שטעלונגען אָדער גראַפֿיק־דרײַווערס."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "שלאָס פֿון די גאַרטלען"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "קאָפּ־נאָכשפּירונג דורכגעפֿאַלן"
 msgid "Head tracking failed: {error}"
 msgstr "קאָפּ־נאָכשפּירונג דורכגעפֿאַלן: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "העלקייט פֿון שויב־עקראַן"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "שטעלן ריכטונג לינקס"
@@ -2336,6 +2498,12 @@ msgstr "שטעלן ריכטונג לינקס"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "שטעלן ריכטונג רעכטס"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "הייצונג"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "הויך"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "הויכע פֿלינקייט"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "הויכן ווידערשטאַנד"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "הויך אָדער נידעריק ליכט"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "הויכער סטראַטוס"
@@ -2410,6 +2586,14 @@ msgstr "HUD־בליק"
 msgid "HUD view options"
 msgstr "אָפּציעס פֿון HUD־בליק"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "הידראַולישע סיסטעם"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "הידראַוליק־וואָרנלעמפּל"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "אַרײַנגערעכנט אַנאָנימע באַניצער"
 msgid "Increase radar range"
 msgstr "פֿאַרגרעסערן די ראַדאַר־ווײַטקייט"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "אינפֿראַרויטער סענסאָר"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "ראשי־תיבות אַװאַטאַר"
@@ -2472,9 +2660,18 @@ msgstr "ראשי־תיבות אַװאַטאַר פֿאַר {name}"
 msgid "Input hardware"
 msgstr "אַרײַנגאַבע־האַרדוואַרע"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "באַלײַכטונג פֿון אינסטרומענטן־טאַוול"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "אינסטרומענטן"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "איבערכאַפּן"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "אינערלעכער ברענשטאָף"
 msgid "Invalid date"
 msgstr "ניט גילטיקע דאַטע"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "אומפֿאַרוואונדבאַר"
@@ -2506,8 +2703,7 @@ msgstr "אומפֿאַרוואונדבאַר"
 msgid "INVULNERABLE"
 msgstr "אומפֿאַרלעצלעך"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "אומפֿאַרלעצלעך (נאָר מענטשלעכע שפּילערס)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "פּונקט־דעטאַלן"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "שטערער"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "אַוועקוואַרפֿן דעם קאַנאָפּי"
 
@@ -2621,9 +2819,18 @@ msgstr "ל מאָטאָר אָפּגעשטעלט"
 msgid "L GEAR"
 msgstr "ל שאַסי"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "לאַנדונג־ און ראָל־ליכט"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "לאַנדונג-געצייג"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "איבערגיין דעם שלאָס פֿון לאַנדונג־געצייג"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "איז אַוועק"
 msgid "Left"
 msgstr "פֿאַרלאָזט"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "לינקער גענעראַטאָר"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "לינקער געווער־אָפּטייל"
@@ -2689,6 +2900,10 @@ msgstr "נאָר אותיות, נומערן, מקפֿן און אונטערשט�
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "בלויז אותיות, ציפֿערן, ליידיקע ערטער, בינדשטריכן און שראָגשטריכן"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "הייב־ווענטילאַטאָר"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "לאָדט..."
 msgid "Loadout"
 msgstr "באַוואָפֿענונג"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "פֿאַרכאַפּן פֿרײַנד אָדער שׂונא"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "לאָג"
@@ -2813,9 +3032,22 @@ msgstr "אַרויסגעקומען בהצלחה"
 msgid "Logging out…"
 msgstr "אַרויסקומען…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "ווײַטער לופֿטקאַמף"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "באָדן־אַטאַק פֿון ווײַטן"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "קוק"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "אַרומקוקן זיך"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "נידעריק"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "נידעריקער סטראַטוס"
@@ -2880,6 +3111,10 @@ msgstr "פֿאַרוואַלטן קאַטעגאָריעס"
 msgid "Manual"
 msgstr "מאַנואַל"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "האַנט־לענקונג"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "מאַפּע"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, ראַדיאַל {radial}, {range} מײַל אַוועק, {angels} טויזנט, ברענשטאָף {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "הויפּט־באַוואָפֿענונג"
 
@@ -2949,10 +3185,6 @@ msgstr "מיטגלידער"
 msgid "Menu"
 msgstr "מעניו"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "צונויפֿקום — דער קאַמף הייבט זיך אָן בײַם פֿאַרבײַגיין"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "מעטריש"
 msgid "Microphone permission denied"
 msgstr "מיקראָפֿאָן דערלויבעניש אָפּגעזאָגט"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "מיטלער סטראַטוס"
@@ -3004,9 +3235,14 @@ msgstr "מינימאַלע לענג"
 msgid "Missile"
 msgstr "ראַקעטע"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "ראַקעטע־מאָדעל <0>“AIM-120C AMRAAM”</0> פֿון <1>Pippa</1> (Sketchfab), ליצענצירט אונטער <2>CC BY 4.0</2>. געענדערט: איבערגעמאָסטן, איבערגעדרייט און צענטרירט פֿאַרן אַרײַנשטעלן."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "לופֿט־קאַמף מיט ראַקעטן"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "לופֿט־קאַמף מיט ראַקעטן, וואָפֿן אָפּגעשטעלט ביז דעם צונויפֿקום"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "מער האַנדלונגען"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "מער אָפּציעס"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "רוקן דעם ראַדאַר־קורסאָר"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "נאָמען איז נייטיק"
 msgid "Name must be 1000 characters or less"
 msgstr "נאָמען מוז זײַן 1000 כאַראַקטערן אָדער ווייניקער"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "נאַוויגאַציע"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "אַראָפּ"
@@ -3133,16 +3377,23 @@ msgstr "נײַ שפּיל"
 msgid "Next image"
 msgstr "ווײַטערדיק בילד"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "קומעדיקער מאָדוס"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "קומענדיקער חודש"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "קומעדיקער ציל"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "קומענדיקער יאָר"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "נישטאָ קיין וועלט־סערווער."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "נומער"
 msgctxt "item number"
 msgid "Number"
 msgstr "נומער"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "ציפֿער־קלאַוויש"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "לאַנדונג אָפּגעשטעלט פֿון זיך אַליין"
 msgid "Owner"
 msgstr "אייגנטימער"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "זויערשטאָף־געמיש"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "זויערשטאָף־צושטעל"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "זײַט־פֿונקציע"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "פּויזע די איבערשפּיל"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "אָפּגעשטעלט"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "פּאָזיציע פֿון די פּעדאַלן"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "ביטע וואַרט אַ מאָמענט און פּרוּווט ווי
 msgctxt "flight start"
 msgid "Position"
 msgstr "פּאָזיציע"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "פּאָזיציע־ליכט"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "ראַדאַר־מאָדוס (RWS/TWS)"
 msgid "Radar silent"
 msgstr "ראַדאַר שטיל"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "ראַדאַר־טראַנסמיטער"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "ראַדיאָ"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "קלאַנג פֿון ראַדיאָ 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "קלאַנג פֿון ראַדיאָ 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "רעפֿערענץ"
 msgid "Refresh"
 msgstr "דערפֿריש"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "רעגיסטראַציע־נומער"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "צוריק אין פֿאָרמאַציע"
@@ -3831,7 +4124,16 @@ msgstr "רעלאַטיוו (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "רעלאַטיוו אין 24 שעה, אַנדערש אַבסאָלוט"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "אַוועקוואַרפֿן דעם ברעמז־פּאַראַשוט"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "אַרויסלאָזן קעגן־מיטלען"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "לאָז אַראָפּ וואָפֿן"
 
@@ -4008,6 +4310,10 @@ msgstr "צוריקנעמען צוטריט"
 msgid "Revoke RSS access?"
 msgstr "צוריקנעמען RSS צוטריט?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "רעכטער גענעראַטאָר"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "רעכטער געווער־אָפּטייל"
@@ -4063,6 +4369,10 @@ msgstr "לאַנדבאַן {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "רעכטס"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "זיכערקייט־דעקל"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "קלײַב פֿריִערדיקע קאַרטל"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "קלײַב אויס וואַפֿן"
 
@@ -4213,6 +4525,10 @@ msgstr "שיק בליצפּאָסט"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "שיק אַ מעלדונג"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "סענסאָר־קאָנטראָל"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "די סעסיע איז אויסגעגאַנגען. ביטע לאָגט �
 msgid "Set"
 msgstr "שטעלן"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "אײַנשטעלן די הייך פֿון אויטאָפּילאָט"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "שטעל אָנהייב און ציל"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "אײַנשטעלן די ראַדיאָ־פֿרעקווענץ"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "שאָטנס"
 msgid "Share"
 msgstr "טיילן"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "באָדן־אַטאַק פֿון נאָענט"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "אַראָפּגעשאָסן"
@@ -4333,6 +4663,14 @@ msgstr "ווײַז דעם הילף"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "ווײַזן {totalShown} פֿון {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "אָפּשטעלן דעם לינקן מאָטאָר און לעשן דאָס פֿײַער"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "אָפּשטעלן דעם רעכטן מאָטאָר און לעשן דאָס פֿײַער"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "לופֿ.בר"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "לופֿטברעמז"
 
@@ -4445,9 +4784,13 @@ msgstr "הייב־פֿאַרלוסט, ריין (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "הייב־פֿאַרלוסט, לאַנדונג־סטעלונג (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "אָנהייבן"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "אָנלאָזן דעם לינקן מאָטאָר"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "אָנלאָזן דעם רעכטן מאָטאָר"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "שטײַלסטע שטײַגונג (Vx, 100% שטופּקראַפֿט)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "שטײַלסטע שטײַגונג (Vx, נאָכברענער)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "אויפֿהערן צו שטערן"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "סיסטעם"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "סיסטעם־פּרוּוו"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "סיסטעמען"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "טאַקטיש אַוועקוואַרפֿן"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "פּראָוויזאָריש"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "תּנאָים"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "אויספּרוּוון די לעמפּלעך"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "ענגסטע אָנגעהאַלטענע דריי־גיכקײט"
 msgid "Time"
 msgstr "צײַט"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "צייט פֿון טאָג"
 
@@ -4755,6 +5114,25 @@ msgstr "אויבער־ניוואָ"
 msgid "Tracers"
 msgstr "טרײַסערס"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "טראַנספּאָנדער־קאָד"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "ענטפֿער מיטן טראַנספּאָנדער־קאָד"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "טראַנספּאָנדער־אידענטיפֿיקאַציע"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "טראַנספּאָנדער־מאָדוס"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "רײַזנדיק"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "טרים {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "טרים-הוט"
 
@@ -4863,27 +5242,21 @@ msgstr "פֿאַראייניקטע שטאַטן"
 msgid "Unknown"
 msgstr "אומבאַקאַנט"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "אומבאַגרענעצט"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "אומבאַגרענעצטע אַמוניציע"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "אומבאַגרענעצטע אַמוניציע (אַלע שפּילער)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "אומבאַגרענעצטער ברענשטאָף"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "אומבאַגרענעצטער ברענשטאָף (אַלע שפּילער)"
 
@@ -4974,6 +5347,10 @@ msgstr "זייער פּאַמעלעך"
 msgid "Victory"
 msgstr "נצחון"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "העלקייט פֿון ווידעאָ"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "ווידעאָ־טאַמבניל"
@@ -5017,6 +5394,10 @@ msgstr "קלאַנג-שטאַרקייטן"
 msgid "Waiting for opponent"
 msgstr "וואַרטן אויפֿן קעגנער"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "העלקייט פֿון די וואָרנלעמפּלעך"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "אָפּגעשיקט צוליב אַ פֿאַרנומענעם דעק"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "מיר האָבן געשיקט אַ באַשטעטיקונג־קאָד צו <0>{0}</0>. גיט אײַן דעם קאָד אונטן צו באַשטעטיקן אײַער בליצפּאָסט־אַדרעס."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "צינדער פֿון וואָפֿן"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "וואָפֿן־אויסקלײַב הוט"
@@ -5053,15 +5438,10 @@ msgstr "וואָפֿן־אויסקלײַב הוט"
 msgid "Weapon view"
 msgstr "וואָפֿן־בליק"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "וואָפֿן"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "וועטער"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"

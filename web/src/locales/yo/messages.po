@@ -201,6 +201,11 @@ msgstr "{opponentName} fún ní ìdábọ̀"
 msgid "{placed, plural, one {# of {limit} bot} other {# of {limit} bots}}"
 msgstr "{placed, plural, other {# nínú {limit} bot}}"
 
+#: src/components/MissionSetup.tsx
+msgctxt "rocket pod"
+msgid "{rockets, plural, one {# rocket} other {# rockets}}"
+msgstr "{rockets, plural, other {rọ́kẹ́ẹ̀tì #}}"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "{sentLabel} of {totalLabel}"
@@ -413,6 +418,10 @@ msgstr "Áfítábọ̀nà"
 msgid "AI"
 msgstr "AI"
 
+#: src/game/su57-names.ts
+msgid "Air data probe heating"
+msgstr "Ìmúgbóná ọ̀pá ìwọn afẹ́fẹ́"
+
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Air-to-ground"
@@ -423,9 +432,9 @@ msgstr "Afẹ́fẹ́ sí ilẹ̀"
 msgid "Aircraft"
 msgstr "Ọkọ̀ òfuurufú"
 
-#: src/components/MissionSetup.tsx
-msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
-msgstr "Àwòṣe ọkọ̀ òfurufú <0>“F/A-18C Hornet”</0> láti ọwọ́ <1>CreadorDeMu</1> (Sketchfab), tí a fún ní ìwé àṣẹ lábẹ́ <2>CC BY 4.0</2>. A ṣàtúnṣe: a yí ìdojúkọ rẹ̀ padà a sì tún ìwọ̀n rẹ̀ ṣe, a yọ dátà tẹ́kísítọ̀ tí a kò lò kúrò, a ya àwọn ẹrù ìta sí fáìlì ọ̀tọ̀, a sì fi ẹ̀dà dígí rọ́pò mẹ́ṣì ìbòjú kan."
+#: src/components/Multiplayer.tsx
+msgid "Aircraft allowed"
+msgstr "Àwọn ọkọ̀ òfuurufú tí a gbà láàyè"
 
 #: src/components/GameCanvas.tsx
 msgid "Aircraft not allowed in this match"
@@ -443,6 +452,10 @@ msgstr "Gbogbo àlàyé"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "All day"
 msgstr "Gbogbo ọjọ́"
+
+#: src/game/su57-names.ts
+msgid "All displays brightness"
+msgstr "Ìwọ̀n ìmọ́lẹ̀ gbogbo ojú ìṣàfihàn"
 
 #: src/components/MatchLog.tsx
 msgid "All modes"
@@ -478,11 +491,6 @@ msgstr "Àṣìṣe kan wáyé"
 #: ../../../lib/web/src/lib/error-normalizer.ts
 msgid "An unexpected error occurred"
 msgstr "Àṣìṣe àìròtẹ́lẹ̀ kan wáyé"
-
-#: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Anchored sides"
-msgstr "Ẹ̀gbẹ́ tí a dákọ̀ró"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Android push"
@@ -591,6 +599,32 @@ msgstr "Àwọn olùmúlò tí a fọwọ́sí"
 msgid "Authenticator code"
 msgstr "Kóòdù olùfọwọ́sí"
 
+#: src/game/su57-names.ts
+msgid "Autopilot and nosewheel steering release"
+msgstr "Tú awakọ̀ aládàáṣe àti ìdarí táyà iwájú sílẹ̀"
+
+#: src/game/su57-names.ts
+msgid "Autopilot off"
+msgstr "Pa awakọ̀ aládàáṣe"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold altitude"
+msgstr "Awakọ̀ aládàáṣe: di gíga mú"
+
+#: src/game/su57-names.ts
+msgid "Autopilot: hold attitude"
+msgstr "Awakọ̀ aládàáṣe: di ìdúró ọkọ̀ mú"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Autopilot: hold low altitude"
+msgstr "Awakọ̀ aládàáṣe: di gíga tó lọ sílẹ̀ mú"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Auxiliary power unit"
+msgstr "Ẹ̀rọ agbára olùrànlọ́wọ́"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Available keyboard shortcuts"
 msgstr "Àwọn ọ̀nà kúkúrú keyboard tó wà"
@@ -628,6 +662,10 @@ msgstr "Padà sẹ́yìn ìṣẹ́jú-àáyá 5"
 msgid "Back to home"
 msgstr "Pada si ile"
 
+#: src/game/su57-names.ts
+msgid "Backup flight controls"
+msgstr "Ìdarí ọkọ̀ òfuurufú àfipamọ́"
+
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Ọ̀tá"
@@ -648,6 +686,10 @@ msgstr "A ti yọ banner kúrò"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Banner updated"
 msgstr "A ti ṣe àtúnṣe banner"
+
+#: src/game/su57-names.ts
+msgid "Battery"
+msgstr "Bátìrì"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -670,9 +712,14 @@ msgstr "Fífò-àfẹ́fẹ́ tó dára jù (ẹ́ńjìnnì kú)"
 msgid "Best sustained turn speed"
 msgstr "Ìyára ìyípo tó dúró tó dára jù"
 
-#: src/components/MissionSetup.tsx
-msgid "Beyond visual range"
-msgstr "Kọjá ibi tí ojú lè rí"
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Beyond visual range combat"
+msgstr "Ìjà kọjá ibi tí ojú lè rí"
+
+#: src/components/menu-parts.tsx
+msgid "Beyond visual range combat, weapons available immediately"
+msgstr "Ìjà kọjá ibi tí ojú lè rí, ohun ìjà wà lẹ́sẹ̀kẹsẹ̀"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -793,9 +840,13 @@ msgstr "Bọtìnì {i} dídìmú"
 msgid "Button mappings"
 msgstr "Ìpín àwọn bọ́tìnnì"
 
-#: src/components/Multiplayer.tsx
-msgid "BVR — weapons free from spawn"
-msgstr "BVR — ohun ìjà lómìnira láti ìbẹ̀rẹ̀"
+#: src/game/su57-names.ts
+msgid "Cabin pressure"
+msgstr "Ìfúnpá inú kábíìnì"
+
+#: src/game/su57-names.ts
+msgid "Cabin temperature"
+msgstr "Ìwọ̀n ìgbóná inú kábíìnì"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -835,7 +886,6 @@ msgstr "Kamẹra kò sí"
 #: src/components/Feedback.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
@@ -849,6 +899,10 @@ msgstr "Fagilé"
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel comment"
 msgstr "Fagilé àlàyé"
+
+#: src/game/su57-names.ts
+msgid "Cancel number or reset master caution"
+msgstr "Fagi lé nọ́mbà tàbí pa ìkìlọ̀ àkọ́kọ́"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Cancel reply"
@@ -866,6 +920,7 @@ msgid "Cancelled"
 msgstr "Tí a fagilé"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Canopy"
 msgstr "Ìbojú"
 
@@ -964,8 +1019,7 @@ msgstr "Ìfọ̀rọ̀wérọ̀ pẹ̀lú gbogbo ènìyàn"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Cheats"
 msgstr "Àwọn ẹ̀tàn"
 
@@ -998,6 +1052,15 @@ msgstr "Yan àkókò kan"
 msgid "Choose language"
 msgstr "Yan èdè"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Choose page"
+msgstr "Yan ojú-ìwé"
+
+#: src/game/su57-names.ts
+msgid "Choose waypoint by number"
+msgstr "Yan àmì ọ̀nà pẹ̀lú nọ́mbà"
+
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Class"
@@ -1018,11 +1081,6 @@ msgstr "Kilaasi"
 msgid "Clear"
 msgstr "Pa rẹ́"
 
-#: src/components/Multiplayer.tsx
-msgctxt "weather"
-msgid "Clear"
-msgstr "Ojú ọ̀run mọ́"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "Pa àwárí rẹ́"
@@ -1038,6 +1096,10 @@ msgstr "Pa àwárí rẹ́"
 msgid "Close"
 msgstr "Tì"
 
+#: src/game/su57-names.ts
+msgid "Close air combat"
+msgstr "Ìjà òfuurufú láti ìtòsí"
+
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
@@ -1052,13 +1114,21 @@ msgstr "Tì pánẹ́ẹ̀lì / fagilé"
 msgid "Close search"
 msgstr "Ti àwárí"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Clouds"
 msgstr "Ìkùukùu"
 
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Fọ́ǹtì ojú-ìfihàn àgọ́ awakọ̀ <0>“Hornet Display”</0> láti ọwọ́ <1>Mørkvitnir</1>, © 2022, tí a fún ní ìwé àṣẹ lábẹ́ <2>MIT</2>."
+
+#: src/components/MissionSetup.tsx
+msgid "Cockpit display font <0>“Noto Sans CJK SC”</0> by <1>Adobe</1>, © 2014-2021, licensed under <2>SIL OFL 1.1</2>."
+msgstr "Fọ́ǹtì ojú-ìfihàn àgọ́ awakọ̀ <0>“Noto Sans CJK SC”</0> láti ọwọ́ <1>Adobe</1>, © 2014-2021, tí a fún ní ìwé àṣẹ lábẹ́ <2>SIL OFL 1.1</2>."
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit in English"
+msgstr "Àgọ́ awakọ̀ ní èdè Gẹ̀ẹ́sì"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
@@ -1183,6 +1253,10 @@ msgstr "Ń sopọ̀…"
 #: src/components/GameCanvas.tsx
 msgid "Connection failed"
 msgstr "Ìsopọ̀ kùnà"
+
+#: src/game/su57-names.ts
+msgid "Console lighting"
+msgstr "Iná pánẹ́ẹ̀lì ẹ̀gbẹ́"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1322,10 +1396,10 @@ msgid "Create"
 msgstr "Dá"
 
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Ṣẹ̀dá kí o sì fò"
 
+#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create match"
 msgstr "Ṣẹ̀dá ìdíje"
@@ -1349,8 +1423,7 @@ msgstr "A ṣẹ̀dá {field}"
 msgid "Credits"
 msgstr "Ìdúpẹ́"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cumulus"
 msgstr "Cumulus"
@@ -1387,11 +1460,14 @@ msgstr "Ìtakora dátà"
 msgid "Date"
 msgstr "Ọjọ́"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgctxt "daytime"
 msgid "Day"
 msgstr "Ọ̀sán"
+
+#: src/game/su57-names.ts
+msgid "Day or night lighting"
+msgstr "Iná ọ̀sán tàbí alẹ́"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1462,6 +1538,14 @@ msgstr "Pa eré náà rẹ́?"
 msgid "Delete item"
 msgstr "Pa ohun rẹ́"
 
+#: src/game/su57-names.ts
+msgid "Delete last digit"
+msgstr "Pa díjíìtì tó kẹ́yìn rẹ́"
+
+#: src/game/su57-names.ts
+msgid "Delete number"
+msgstr "Pa nọ́mbà rẹ́"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Pa àṣàyàn rẹ́"
@@ -1488,6 +1572,10 @@ msgstr "A parẹ́"
 msgid "Deleted {field}"
 msgstr "A parẹ́ {field}"
 
+#: src/game/su57-names.ts
+msgid "Deploy braking parachute"
+msgstr "Ṣí párásúùtì bíréèkì"
+
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Descending"
 msgstr "Sọkalẹ̀"
@@ -1497,6 +1585,7 @@ msgid "Description"
 msgstr "Àpèjúwe"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Designate"
 msgstr "Yàn"
 
@@ -1613,6 +1702,12 @@ msgstr "Atúká"
 msgid "Dispenser off"
 msgstr "Atúká ti pa"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Display brightness"
+msgstr "Ìwọ̀n ìmọ́lẹ̀ ojú ìṣàfihàn"
+
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Ìwòran ojú-ìbojú"
@@ -1628,10 +1723,6 @@ msgstr "Ó ń fi ọ̀pá ẹ̀gbẹ́ fóònù hàn."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Kò bá àpẹẹrẹ tí a béèrè mu"
-
-#: src/components/MissionSetup.tsx
-msgid "Dogfight, weapons disabled until the merge"
-msgstr "Ìjà ojú ọ̀run tímọ́tímọ́, a pa ohun ìjà títí di ìpàdé"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1734,6 +1825,7 @@ msgid "Effects detail"
 msgstr "Alaye ipa"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Eject"
 msgstr "Fò jáde"
 
@@ -1750,6 +1842,10 @@ msgstr "Ímẹ́ẹ̀lì"
 msgid "Email code"
 msgstr "Kóòdù ímẹ́ẹ̀lì"
 
+#: src/game/su57-names.ts
+msgid "Emergency fuel probe extension"
+msgstr "Na ọpá epo jáde ní pàjáwìrì"
+
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Ìfàjáde pàjáwìrì ẹsẹ̀ ìbalẹ̀"
@@ -1761,6 +1857,10 @@ msgstr "Jíju pàjáwìrì"
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
 msgstr "Jíju pàjáwìrì (dì mú)"
+
+#: src/game/su57-names.ts
+msgid "Emergency oxygen"
+msgstr "Ọ́síjìn pàjáwìrì"
 
 #: src/components/Multiplayer.tsx
 msgid "empty"
@@ -1792,7 +1892,7 @@ msgstr "Ó parí kí ó tó bẹ̀rẹ̀"
 msgid "Engaged"
 msgstr "Mo ń kọlu"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Engagement"
 msgstr "Ìjà"
 
@@ -1803,6 +1903,10 @@ msgstr "Ẹ́ǹjìnnì"
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
 msgstr "Tẹ ọ̀rọ̀ banner (a gba markdown)"
+
+#: src/game/su57-names.ts
+msgid "Enter number"
+msgstr "Fi nọ́mbà sínú"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -2054,7 +2158,12 @@ msgstr "Pari gbigbe akonti rẹ"
 msgid "Finished"
 msgstr "Ó parí"
 
+#: src/game/su57-names.ts
+msgid "Fire warning light"
+msgstr "Iná ìkìlọ̀ ìjóná"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fire weapon"
 msgstr "Yìnbọn"
 
@@ -2102,6 +2211,10 @@ msgstr "Àkọsílẹ̀ ìfò"
 #: src/components/MatchLog.tsx
 msgid "Flights"
 msgstr "Àwọn ìfò"
+
+#: src/game/su57-names.ts
+msgid "Flood lighting"
+msgstr "Iná gbogbo yàrá awakọ̀"
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
@@ -2179,11 +2292,16 @@ msgstr "Láti"
 msgid "From theme"
 msgstr "Lát'ọ̀dọ̀ Theme"
 
+#: src/game/su57-names.ts
+msgid "Front panel brightness"
+msgstr "Ìwọ̀n ìmọ́lẹ̀ pánẹ́ẹ̀lì iwájú"
+
 #: src/components/GameCanvas.tsx
 msgid "FUEL"
 msgstr "EPO"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel dump"
 msgstr "Ìdànù epo"
 
@@ -2204,13 +2322,33 @@ msgid "FUEL LO"
 msgstr "EPO KÉRÉ"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Fuel probe"
 msgstr "Ọpá epo"
+
+#: src/game/su57-names.ts
+msgid "Fuel probe light"
+msgstr "Iná ọpá epo"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Fuel pump"
+msgstr "Pọ́ǹpù epo"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Tanki epo"
+
+#: src/game/su57-names.ts
+msgid "Fuel transfer valves"
+msgstr "Àwọn fáàfù ìgbé epo kiri"
+
+#: src/game/su57-names.ts
+msgid "Fuel warning light"
+msgstr "Iná ìkìlọ̀ epo"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2222,6 +2360,10 @@ msgstr "Iṣẹ́"
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Ara ọkọ̀"
+
+#: src/game/su57-names.ts
+msgid "G-suit"
+msgstr "Aṣọ ìdènà G"
 
 #: src/lib/parked.ts
 msgid "Gain"
@@ -2238,6 +2380,14 @@ msgstr "GÍYÀ"
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Gbogbogbòò"
+
+#: src/game/su57-names.ts
+msgid "Generator warning light"
+msgstr "Iná ìkìlọ̀ jẹnẹrétọ̀"
+
+#: src/game/su57-names.ts
+msgid "Glass heating"
+msgstr "Ìmúgbóná gíláàsì"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2296,14 +2446,22 @@ msgstr "IBỌN"
 msgid "Gun only"
 msgstr "Ìbọn ńlá nìkan"
 
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-#: src/components/Multiplayer.tsx
-msgid "Guns only"
-msgstr "Ìbọn ńlá nìkan"
+msgid "Gun only dogfight"
+msgstr "Ìjà ojú ọ̀run tímọ́tímọ́ pẹ̀lú ìbọn ńlá nìkan"
+
+#: src/components/menu-parts.tsx
+msgid "Gun only dogfight, weapons disabled until merge"
+msgstr "Ìjà ojú ọ̀run tímọ́tímọ́ pẹ̀lú ìbọn ńlá nìkan, a pa ohun ìjà títí di ìpàdé"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Ìmúyára àwòrán ohun èlò ti wà ní pípa — ṣàyẹ̀wò ètò aṣàwákiri tàbí àwọn awakọ̀ àwòrán."
+
+#: src/game/su57-names.ts
+msgid "Harness lock"
+msgstr "Ìtìpa bẹ́líìtì ìjókòó"
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2329,6 +2487,10 @@ msgstr "Títọpa orí kùnà"
 msgid "Head tracking failed: {error}"
 msgstr "Títọpa orí kùnà: {error}"
 
+#: src/game/su57-names.ts
+msgid "Head-up display brightness"
+msgstr "Ìwọ̀n ìmọ́lẹ̀ ìṣàfihàn iwájú ojú"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Ṣètò ìdojúkọ sí òsì"
@@ -2336,6 +2498,12 @@ msgstr "Ṣètò ìdojúkọ sí òsì"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Ṣètò ìdojúkọ sí ọ̀tún"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Heating"
+msgstr "Ìmúgbóná"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Hex code"
@@ -2350,13 +2518,21 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Ga"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "High agility"
+msgstr "Agbára yíyí gíga"
+
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "ìdènà gíga"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/game/su57-names.ts
+msgid "High or low light beam"
+msgstr "Iná jíjìn tàbí nítòsí"
+
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "High stratus"
 msgstr "Stratus gíga"
@@ -2410,6 +2586,14 @@ msgstr "Ìwòran HUD"
 msgid "HUD view options"
 msgstr "Àwọn àṣàyàn ìwòran HUD"
 
+#: src/game/su57-names.ts
+msgid "Hydraulic system"
+msgstr "Ètò háídírọ́líìkì"
+
+#: src/game/su57-names.ts
+msgid "Hydraulics warning light"
+msgstr "Iná ìkìlọ̀ háídírọ́líìkì"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -2460,6 +2644,10 @@ msgstr "Pẹ̀lú àwọn olùmúlò aláìlórúkọ"
 msgid "Increase radar range"
 msgstr "Mú ìjìnnà rẹ́dà pọ̀ sí i"
 
+#: src/game/su57-names.ts
+msgid "Infrared sensor"
+msgstr "Sẹ́ńsọ̀ infurarẹ́ẹ̀dì"
+
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
 msgstr "Àwòrán lẹ́tà àkọ́kọ́"
@@ -2472,9 +2660,18 @@ msgstr "Àwòrán lẹ́tà àkọ́kọ́ fún {name}"
 msgid "Input hardware"
 msgstr "Ohun èlò ìgbàwọlé"
 
+#: src/game/su57-names.ts
+msgid "Instrument panel lighting"
+msgstr "Iná pánẹ́ẹ̀lì irinṣẹ́"
+
 #: src/components/SettingsDialog.tsx
 msgid "Instruments"
 msgstr "Àwọn ohun èlò"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Intercept"
+msgstr "Dídá ọ̀tá lọ́nà"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Interest {weight}"
@@ -2497,7 +2694,7 @@ msgstr "Epo inú"
 msgid "Invalid date"
 msgstr "Ọjọ́ aláìdára"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
 msgstr "Aláìlèfarapa"
@@ -2506,8 +2703,7 @@ msgstr "Aláìlèfarapa"
 msgid "INVULNERABLE"
 msgstr "KÒ LÈ FARA PA"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 msgid "Invulnerable (human players only)"
 msgstr "Kò lè fara pa (àwọn òṣèré ènìyàn nìkan)"
 
@@ -2520,10 +2716,12 @@ msgid "Item details"
 msgstr "Àwọn àlàyé ohun"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jammer"
 msgstr "Adíwọ̀ ìgbóhùnsáfẹ́fẹ́"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Jettison canopy"
 msgstr "Ju ìbojú dànù"
 
@@ -2621,9 +2819,18 @@ msgstr "ẸNJINNI ÒSÌ TI PA"
 msgid "L GEAR"
 msgstr "GÍYÀ ÒSÌ"
 
+#: src/game/su57-names.ts
+msgid "Landing and taxi lights"
+msgstr "Iná ìbalẹ̀ àti ìrìn lórí ilẹ̀"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Landing gear"
 msgstr "Ẹsẹ̀ ìbalẹ̀"
+
+#: src/game/su57-names.ts
+msgid "Landing gear lock override"
+msgstr "Borí ìtìpa ẹsẹ̀ ìbalẹ̀"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2668,6 +2875,10 @@ msgstr "ti jáde"
 msgid "Left"
 msgstr "Ó kúrò"
 
+#: src/game/su57-names.ts
+msgid "Left generator"
+msgstr "Jẹnẹrétọ̀ òsì"
+
 #: src/components/MissionSetup.tsx
 msgid "Left weapon bay"
 msgstr "Yàrá ohun ìjà apá òsì"
@@ -2689,6 +2900,10 @@ msgstr "Àwọn lẹ́tà, nọ́mbà, àmì-ìsopọ̀ àti ìlà-ìsàlẹ̀ n
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Àwọn lẹ́tà, nọ́mbà, àyè, ìlà-àsopọ̀, àti ìlà-ìtẹ̀gùn nìkan"
+
+#: src/components/GameCanvas.tsx
+msgid "LIFT FAN"
+msgstr "AFẸ́FẸ́ ÌGBÉSÓKÈ"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2792,6 +3007,10 @@ msgstr "Ń ṣí..."
 msgid "Loadout"
 msgstr "Ìhámọ́ra"
 
+#: src/game/su57-names.ts
+msgid "Lock friend or foe"
+msgstr "Tì mọ́ ọ̀rẹ́ tàbí ọ̀tá"
+
 #: src/routes/log.tsx
 msgid "Log"
 msgstr "Àkọsílẹ̀"
@@ -2813,9 +3032,22 @@ msgstr "Ti jáde ní àṣeyọrí"
 msgid "Logging out…"
 msgstr "Ń jáde…"
 
+#: src/game/su57-names.ts
+msgid "Long range air combat"
+msgstr "Ìjà òfuurufú láti ọ̀nà jíjìn"
+
+#: src/game/su57-names.ts
+msgid "Long range ground attack"
+msgstr "Ìkọlù ilẹ̀ láti ọ̀nà jíjìn"
+
 #: src/components/SettingsDialog.tsx
 msgid "Look"
 msgstr "Wo"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Look around"
+msgstr "Wo àyíká"
 
 #: src/components/SettingsDialog.tsx
 msgid "Look at target"
@@ -2846,8 +3078,7 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Rẹlẹ̀"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Low stratus"
 msgstr "Stratus kéré"
@@ -2880,6 +3111,10 @@ msgstr "Ṣàkóso àwọn ẹ̀ka"
 msgid "Manual"
 msgstr "Pẹ̀lú ọwọ́"
 
+#: src/game/su57-names.ts
+msgid "Manual guidance"
+msgstr "Ìtọ́sọ́nà pẹ̀lú ọwọ́"
+
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Máàpù"
@@ -2898,6 +3133,7 @@ msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
 msgstr "Marshal, ìlà {radial} ní ìjìnnà máìlì {range}, {angels} ẹgbẹ̀rún, epo {state}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Master arm"
 msgstr "Yíyípadà ohun ìjà àkọ́kọ́"
 
@@ -2949,10 +3185,6 @@ msgstr "Àwọn ọmọ ẹgbẹ́"
 msgid "Menu"
 msgstr "Ìtòlẹ́sẹẹsẹ"
 
-#: src/components/Multiplayer.tsx
-msgid "Merge — fight on at the pass"
-msgstr "Ìpàdé — ìjà bẹ̀rẹ̀ níbi ìkọjá"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
@@ -2978,8 +3210,7 @@ msgstr "Òṣùwọ̀n"
 msgid "Microphone permission denied"
 msgstr "A kọ̀ ìyọ̀ǹda gbohùngbohùn"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Mid stratus"
 msgstr "Stratus ààrin"
@@ -3004,9 +3235,14 @@ msgstr "Gígùn tí ó kéré jùlọ"
 msgid "Missile"
 msgstr "Mísáìlì"
 
-#: src/components/MissionSetup.tsx
-msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
-msgstr "Àwòkọ́ṣe mísáìlì <0>“AIM-120C AMRAAM”</0> láti ọwọ́ <1>Pippa</1> (Sketchfab), tí a fún ní ìwé àṣẹ lábẹ́ <2>CC BY 4.0</2>. Àtúnṣe: ìwọ̀n tuntun, ìdarí tuntun, àti ìgbékalẹ̀ sí àárín fún ìfibọ̀."
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Missile dogfight"
+msgstr "Ìjà ojú ọ̀run tímọ́tímọ́ pẹ̀lú mísáìlì"
+
+#: src/components/menu-parts.tsx
+msgid "Missile dogfight, weapons disabled until merge"
+msgstr "Ìjà ojú ọ̀run tímọ́tímọ́ pẹ̀lú mísáìlì, a pa ohun ìjà títí di ìpàdé"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3050,6 +3286,10 @@ msgstr "Awọn iṣẹ síwájú síi"
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Àwọn àṣàyàn síwájú sí i"
+
+#: src/game/su57-names.ts
+msgid "Move radar cursor"
+msgstr "Sún atọ́ka rédà"
 
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3101,6 +3341,10 @@ msgstr "A nílò orúkọ"
 msgid "Name must be 1000 characters or less"
 msgstr "Orúkọ gbọ́dọ̀ jẹ́ lẹ́tà 1000 tàbí kéré"
 
+#: src/game/su57-names.ts
+msgid "Navigation"
+msgstr "Ìṣàwárí ọ̀nà"
+
 #: src/components/GameCanvas.tsx
 msgid "ND"
 msgstr "ÌSÀLẸ̀"
@@ -3133,16 +3377,23 @@ msgstr "Eré tuntun"
 msgid "Next image"
 msgstr "Àwòrán tó kàn"
 
+#: src/game/su57-names.ts
+msgid "Next mode"
+msgstr "Ipò tó kàn"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next month"
 msgstr "Oṣù tó ń bọ̀"
+
+#: src/game/su57-names.ts
+msgid "Next target"
+msgstr "Ibi àfojúsùn tó kàn"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Ọdún tó ń bọ̀"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
 msgid "Night"
@@ -3286,7 +3537,7 @@ msgstr "Kò sí olùpín ayé."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -3363,6 +3614,10 @@ msgstr "Nọ́mbà"
 msgctxt "item number"
 msgid "Number"
 msgstr "Nọ́mbà"
+
+#: src/game/su57-names.ts
+msgid "Number key"
+msgstr "Bọ́tìnì nọ́mbà"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ocean detail"
@@ -3469,6 +3724,19 @@ msgstr "Ó fagi lé ìbalẹ̀ fúnra rẹ̀"
 msgid "Owner"
 msgstr "Onílé"
 
+#: src/game/su57-names.ts
+msgid "Oxygen mixture"
+msgstr "Àdàlù ọ́síjìn"
+
+#: src/game/su57-names.ts
+msgid "Oxygen supply"
+msgstr "Ìpèsè ọ́síjìn"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Page function"
+msgstr "Iṣẹ́ ojú-ìwé"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3526,6 +3794,10 @@ msgstr "Dá àtúnwò dúró"
 #: src/components/GameCanvas.tsx
 msgid "Paused"
 msgstr "Ti dúró"
+
+#: src/game/su57-names.ts
+msgid "Pedal position"
+msgstr "Ipò pẹ́dàlì"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -3604,6 +3876,10 @@ msgstr "Jọ̀wọ́ dúró díẹ̀ kí o sì gbìyànjú lẹ́ẹ̀kansí."
 msgctxt "flight start"
 msgid "Position"
 msgstr "Ipò"
+
+#: src/game/su57-names.ts
+msgid "Position lights"
+msgstr "Iná ipò ọkọ̀"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3714,10 +3990,22 @@ msgstr "Ọ̀nà rẹ́dà (RWS/TWS)"
 msgid "Radar silent"
 msgstr "Ìdákẹ́ rẹ́dà"
 
+#: src/game/su57-names.ts
+msgid "Radar transmitter"
+msgstr "Atàgbà rédà"
+
 #: src/components/GameCanvas.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Radio"
 msgstr "Rédíò"
+
+#: src/game/su57-names.ts
+msgid "Radio 1 volume"
+msgstr "Ìwọ̀n ohùn rédíò 1"
+
+#: src/game/su57-names.ts
+msgid "Radio 2 volume"
+msgstr "Ìwọ̀n ohùn rédíò 2"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3814,6 +4102,11 @@ msgstr "Ìtọ́kasí"
 msgid "Refresh"
 msgstr "Tún kí"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "aircraft"
+msgid "Registration"
+msgstr "Nọ́mbà ìforúkọsílẹ̀"
+
 #: src/components/GameCanvas.tsx
 msgid "Rejoining"
 msgstr "Mo ń padà darapọ̀"
@@ -3831,7 +4124,16 @@ msgstr "Pẹ̀lú ìbáṣepọ̀ (5m, 3h, 2d)"
 msgid "Relative within 24 hours, else absolute"
 msgstr "Pẹ̀lú ìbáṣepọ̀ nínú wákàtí 24, bí ó ṣíkù absolute"
 
+#: src/game/su57-names.ts
+msgid "Release braking parachute"
+msgstr "Ju párásúùtì bíréèkì dànù"
+
+#: src/game/su57-names.ts
+msgid "Release countermeasures"
+msgstr "Tú àwọn ìdènà sílẹ̀"
+
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Release weapon"
 msgstr "Tú ohun ìjà sílẹ̀"
 
@@ -4008,6 +4310,10 @@ msgstr "Gba ìwọlé padà"
 msgid "Revoke RSS access?"
 msgstr "Gba àǹfààní RSS padà?"
 
+#: src/game/su57-names.ts
+msgid "Right generator"
+msgstr "Jẹnẹrétọ̀ ọ̀tún"
+
 #: src/components/MissionSetup.tsx
 msgid "Right weapon bay"
 msgstr "Yàrá ohun ìjà apá ọ̀tún"
@@ -4063,6 +4369,10 @@ msgstr "Ojú-pápá ìfò {end}"
 #: src/components/GameCanvas.tsx
 msgid "RWD"
 msgstr "Ọ̀TÚN"
+
+#: src/game/su57-names.ts
+msgid "Safety cover"
+msgstr "Ìdérí ààbò"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -4185,6 +4495,8 @@ msgid "Select previous card"
 msgstr "Yan káàdì tó wà ṣáájú"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
 msgid "Select weapon"
 msgstr "Yan ohun ìjà"
 
@@ -4213,6 +4525,10 @@ msgstr "Fi ímeèlì ránṣẹ́"
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
 msgstr "Fi ìránṣẹ́ ránṣẹ́"
+
+#: src/game/su57-names.ts
+msgid "Sensor control"
+msgstr "Ìdarí sẹ́ńsọ̀"
 
 #: src/components/SettingsDialog.tsx
 msgid "Sensor control aft"
@@ -4275,9 +4591,19 @@ msgstr "Sáà náà ti parí. Jọ̀wọ́ tún wọlé lẹ́ẹ̀kansí."
 msgid "Set"
 msgstr "Ṣètò"
 
+#: src/game/su57-names.ts
+msgid "Set autopilot altitude"
+msgstr "Ṣètò gíga awakọ̀ aládàáṣe"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Set origin and destination"
 msgstr "Ṣètò ibi tí o ti wá àti ibi tí o ń lọ"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Set radio frequency"
+msgstr "Ṣètò fíríkúẹ́ńsì rédíò"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -4314,6 +4640,10 @@ msgstr "Àwọn òjìji"
 msgid "Share"
 msgstr "Pín"
 
+#: src/game/su57-names.ts
+msgid "Short range ground attack"
+msgstr "Ìkọlù ilẹ̀ láti ìtòsí"
+
 #: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Wọ́n yìnbọn lù ú bọ́"
@@ -4333,6 +4663,14 @@ msgstr "Fi ìrànlọ́wọ́ yìí hàn"
 #: ../../../lib/web/src/components/ui/load-more.tsx
 msgid "Showing {totalShown} of {total}"
 msgstr "Ń fi {totalShown} hàn nínú {total}"
+
+#: src/game/su57-names.ts
+msgid "Shut down left engine and put out fire"
+msgstr "Pa ẹ́ǹjìnnì òsì kí o sì paná"
+
+#: src/game/su57-names.ts
+msgid "Shut down right engine and put out fire"
+msgstr "Pa ẹ́ǹjìnnì ọ̀tún kí o sì paná"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -4413,6 +4751,7 @@ msgstr "BR.AF"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Speed brake"
 msgstr "Breki àfẹ́fẹ́"
 
@@ -4445,9 +4784,13 @@ msgstr "Ìṣubú afẹ́fẹ́, mímọ́ (Vs1)"
 msgid "Stall, landing config (Vs0)"
 msgstr "Ìṣubú afẹ́fẹ́, ìṣètò ìbalẹ̀ (Vs0)"
 
-#: src/components/Multiplayer.tsx
-msgid "Start"
-msgstr "Bẹ̀rẹ̀"
+#: src/game/su57-names.ts
+msgid "Start left engine"
+msgstr "Tan ẹ́ǹjìnnì òsì"
+
+#: src/game/su57-names.ts
+msgid "Start right engine"
+msgstr "Tan ẹ́ǹjìnnì ọ̀tún"
 
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
@@ -4460,6 +4803,10 @@ msgstr "Gígòkè tó gẹ̀gẹ̀ jù (Vx, 100% ìtì)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Gígòkè tó gẹ̀gẹ̀ jù (Vx, afterburner)"
+
+#: src/game/su57-names.ts
+msgid "Stop jamming"
+msgstr "Dá ìdíwọ́ rédà dúró"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4519,9 +4866,17 @@ msgctxt "actor"
 msgid "System"
 msgstr "Sístẹ́mù"
 
+#: src/game/su57-names.ts
+msgid "System test"
+msgstr "Ìdánwò ètò"
+
 #: src/components/SettingsDialog.tsx
 msgid "Systems"
 msgstr "Àwọn ètò"
+
+#: src/game/su57-names.ts
+msgid "Tactical jettison"
+msgstr "Jíju ohun ìjà dànù nígbà ogun"
 
 #: src/components/GameCanvas.tsx
 msgid "Tactical map"
@@ -4576,6 +4931,10 @@ msgstr "Fún ìgbà díẹ̀"
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Terms and conditions"
 msgstr "Àwọn ọ̀rọ̀ àti àwọn ipò"
+
+#: src/game/su57-names.ts
+msgid "Test lights"
+msgstr "Dán àwọn iná wò"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Text"
@@ -4699,7 +5058,7 @@ msgstr "Ìyára ìyípo tó dúró tó há jù"
 msgid "Time"
 msgstr "Àkókò"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Time of day"
 msgstr "Àkókò ọjọ́"
 
@@ -4755,6 +5114,25 @@ msgstr "Ipele òkè"
 msgid "Tracers"
 msgstr "Ọta ìtọpa"
 
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder code"
+msgstr "Kóòdù tíránsípọ́ńdà"
+
+#: src/game/su57-names.ts
+msgid "Transponder code reply"
+msgstr "Ìdáhùn kóòdù tíránsípọ́ńdà"
+
+#: src/game/su57-names.ts
+#: src/game/su57-names.ts
+msgid "Transponder identification"
+msgstr "Ìdánimọ̀ tíránsípọ́ńdà"
+
+#: src/game/su57-names.ts
+msgid "Transponder mode"
+msgstr "Ipò tíránsípọ́ńdà"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Ń rìn"
@@ -4764,6 +5142,7 @@ msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
 
 #: src/components/SettingsDialog.tsx
+#: src/game/su57-names.ts
 msgid "Trim hat"
 msgstr "Fìlà trim"
 
@@ -4863,27 +5242,21 @@ msgstr "Orílẹ̀-èdè Amẹ́ríkà"
 msgid "Unknown"
 msgstr "Aláìmọ̀"
 
-#: src/components/Multiplayer.tsx
-msgid "Unlimited"
-msgstr "Aláìlópin"
-
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Ọta ìbọn àìlópin"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Ọta ìbọn àìlópin (gbogbo awọn oṣere)"
 
-#: src/components/MissionSetup.tsx
-#: src/components/Multiplayer.tsx
+#: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Epo àìlópin"
 
-#: src/components/MissionSetup.tsx
+#: src/components/menu-parts.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Epo àìlópin (gbogbo awọn oṣere)"
 
@@ -4974,6 +5347,10 @@ msgstr "Lọ́ra gan-an"
 msgid "Victory"
 msgstr "Ìṣẹ́gun"
 
+#: src/game/su57-names.ts
+msgid "Video brightness"
+msgstr "Ìwọ̀n ìmọ́lẹ̀ fídíò"
+
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
 msgstr "Àwòrán kékeré fídíò"
@@ -5017,6 +5394,10 @@ msgstr "Ìwọ̀n ìró"
 msgid "Waiting for opponent"
 msgstr "Ń dúró de alátako"
 
+#: src/game/su57-names.ts
+msgid "Warning light brightness"
+msgstr "Ìwọ̀n ìmọ́lẹ̀ iná ìkìlọ̀"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
@@ -5045,6 +5426,10 @@ msgstr "Wọ́n ní kó fagi lé ìbalẹ̀: ìpakà ọkọ̀ kò ṣófo"
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "A rán kóòdù ìjẹ́rìísí sí <0>{0}</0>. Tẹ kóòdù náà sí ìsàlẹ̀ láti fọwọ́sí àdírẹ́sì ímeèlì rẹ."
 
+#: src/game/su57-names.ts
+msgid "Weapon fuze"
+msgstr "Fíúsì ohun ìjà"
+
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "Fìlà yíyan ohun ìjà"
@@ -5053,15 +5438,10 @@ msgstr "Fìlà yíyan ohun ìjà"
 msgid "Weapon view"
 msgstr "Ìwòran ohun ìjà"
 
-#: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Weapons"
 msgstr "Àwọn ohun ìjà"
-
-#: src/components/Multiplayer.tsx
-msgid "Weather"
-msgstr "Ojú-ọjọ́"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
