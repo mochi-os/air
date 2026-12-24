@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Õhk-maa"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Lennuk"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Lennuki mudel <0>“F/A-18C Hornet”</0> autor <1>CreadorDeMu</1> (Sketchfab), litsentsitud <2>CC BY 4.0</2> alusel. Muudetud: ümber orienteeritud ja ümber skaleeritud, kasutamata tekstuuriandmed eemaldatud, välised riputised tõstetud eraldi faili, üks katte mesh peegeldatud."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Lennuk pole selles matšis lubatud"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Tagasi avalehele"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Bandiit"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Bandiidi lennuk"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "lahti ühendatud"
 msgid "Disconnected"
 msgstr "Ühendus puudub"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Ühendus katkes: sinu mäng ei vasta"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "tühi"
 msgid "Empty dual pylon"
 msgstr "Tühi topeltpüloon"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Tühi püloon"
@@ -2201,6 +2219,7 @@ msgstr "Funktsioon"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Kere"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "laser"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "laser ja GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "hilja"
@@ -2644,6 +2668,11 @@ msgstr "lahkus"
 msgid "Left"
 msgstr "Lahkus"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Vasak relvaruum"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Inimesi ei leitud"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Kohti ei leitud"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Ei vasta"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Eemalda juurdepääs"
 msgid "Revoke RSS access?"
 msgstr "Kas võtta RSS-i juurdepääs ära?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Parem relvaruum"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

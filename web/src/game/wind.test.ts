@@ -318,7 +318,7 @@ describe('the weapons fly through the air', () => {
       const launch = new Function('THREE', 'missiles', 'local_offset', 'launch_puff', 'wrap_axis', 'airflow', 'dress_round', 'ownship', `${lift('launch_missile')}\nreturn launch_missile;`)(
         THREE, missiles, () => ({ x: 0, y: 3000, z: 0 }), () => {}, (v: number) => v, airflow(wind), (...a: unknown[]) => dressed.push(a), shooter)
       expect(launch(shooter, null)).toBe(true)
-      expect(dressed).toEqual([[missiles[0].mesh, '9m']]) // drawn as the 9M's own model
+      expect(dressed).toEqual([[missiles[0].mesh, '9m', shooter]]) // drawn as the 9M's own model, or as the round his stations carry
       const m = missiles[0] as unknown as { vx: number; vy: number; vz: number }
       expect(m.vx - wind.x).toBeCloseTo(280, 9)
       expect(m.vz - wind.z).toBeCloseTo(0, 9)
@@ -696,7 +696,7 @@ describe('the rounds read the jets at their own time', () => {
      const handed=[], blasts=[], booms=[];
      let distracted=0;
      const round_step=(_slot,_dt,support,truth,beacon)=>{ handed.push({ support, truth, beacon }); return next; };
-     const round_drop=()=>{}, round_distract=()=>{ distracted++; return false; }, post_round=()=>{}, crash_ownship=()=>{}, bandit_destroy=()=>{}, splash=()=>{}, sunk=(x,y,z)=>y<=0;
+     const stores_laden=()=>0, round_drop=()=>{}, round_distract=()=>{ distracted++; return false; }, post_round=()=>{}, crash_ownship=()=>{}, bandit_destroy=()=>{}, splash=()=>{}, sunk=(x,y,z)=>y<=0;
      const explosion_at=(x,y,z)=>booms.push({ x, y, z }), battle_aim=(st)=>({ position:{ ...st.pos } });
      const battle_blast=(target,burst)=>{ blasts.push({ target, burst }); return { judged:0, spot:null, mask:0, kill:false, impacts:[] }; };
      ${lift('drifted')}

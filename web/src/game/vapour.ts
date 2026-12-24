@@ -63,8 +63,13 @@ export interface Vapour {
   edge: number
 }
 
-const WEIGHT = 16000 * 9.81 // N, a Hornet at mid fuel
-const AREA = 37.16 // m², the wing's reference area (400 ft²)
+// Wing is what a jet's lift is judged by: its weight at mid fuel, N, and its
+// wing's reference area, m².
+export interface Wing {
+  weight: number
+  area: number
+}
+const HORNET: Wing = { weight: 16000 * 9.81, area: 37.16 } // 400 ft²
 
 // smooth is the smoothstep of x between low and high.
 function smooth(low: number, high: number, x: number): number {
@@ -73,7 +78,7 @@ function smooth(low: number, high: number, x: number): number {
 }
 
 // density is the standard atmosphere's, kg/m³, at altitude.
-function density(altitude: number): number {
+export function density(altitude: number): number {
   const h = Math.max(0, altitude)
   if (h <= 11000) return 1.225 * Math.pow(1 - (0.0065 * h) / 288.15, 4.2559)
   return 0.3639 * Math.exp(-(h - 11000) / 6341.6)
@@ -88,10 +93,10 @@ export function shows(strength: number, humid: number): number {
 }
 
 // vapour is what a jet shows, in air of the given humidity at its altitude.
-export function vapour(f: Flight, humid: number, altitude: number): Vapour {
+export function vapour(f: Flight, humid: number, altitude: number, wing: Wing = HORNET): Vapour {
   const flowing = smooth(40, 70, f.speed) // parked or taxiing, nothing condenses
   const q = 0.5 * density(altitude) * f.speed * f.speed
-  const lift = q > 1 ? (Math.abs(f.g) * WEIGHT) / (q * AREA) : 0 // the lift coefficient the load factor takes
+  const lift = q > 1 ? (Math.abs(f.g) * wing.weight) / (q * wing.area) : 0 // the lift coefficient the load factor takes
   const lex = smooth(10, 24, f.alpha) * flowing
   const tips = smooth(0.6, 1.4, lift) * flowing
   const flaps =
@@ -104,7 +109,7 @@ export function vapour(f: Flight, humid: number, altitude: number): Vapour {
   const effective = f.mach + 0.04 * Math.max(0, Math.abs(f.g) - 1.5)
   const collar =
     smooth(0.9, 0.97, effective) * (1 - smooth(1.05, 1.2, effective))
-  const wing =
+  const sheet =
     smooth(0.83, 0.92, effective) *
     (1 - smooth(1.0, 1.1, effective)) *
     (0.4 + 0.6 * smooth(1.5, 4, Math.abs(f.g)))
@@ -113,7 +118,7 @@ export function vapour(f: Flight, humid: number, altitude: number): Vapour {
     tips: shows(tips, humid),
     flaps: shows(flaps, humid),
     collar: shows(collar, humid),
-    wing: shows(wing, humid),
+    wing: shows(sheet, humid),
     film: shows(film, humid),
     edge: smooth(0.9, 1.05, f.mach),
   }

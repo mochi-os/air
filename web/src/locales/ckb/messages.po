@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "ئاسمان بۆ زەوی"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "فڕۆکە"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "مۆدێلی فڕۆکە <0>“F/A-18C Hornet”</0> لەلایەن <1>CreadorDeMu</1> (Sketchfab)، بە مۆڵەتی <2>CC BY 4.0</2>. دەستکاریکراو: ئاراستە و قەبارە گۆڕدراوە، داتای تێکسچەری بەکارنەهاتوو لابراوە، بارە دەرەکییەکان بۆ فایلێکی جیا جیاکراونەتەوە، مێشێکی داپۆشەر بە شێوەی ئاوێنەیی هەڵگەڕێنراوەتەوە."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "ئەم فڕۆکەیە لەم یارییەدا ڕێگەپێدراو نییە"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "گەڕانەوە بۆ ماڵەوە"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "فڕۆکەی دوژمن"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "جۆری فڕۆکەی دوژمن"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "پچڕاوە"
 msgid "Disconnected"
 msgstr "پەیوەست نییە"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "پەیوەندی پچڕا: هیچ وەڵامێک لە یارییەکەتەوە نییە"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "بەتاڵ"
 msgid "Empty dual pylon"
 msgstr "پایلۆنی دووانەی بەتاڵ"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "پایلۆنی بەتاڵ"
@@ -2201,6 +2219,7 @@ msgstr "ئەرک"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "لاشەی فڕۆکە"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "لەیزەر"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "لەیزەر و GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "درەنگ"
@@ -2644,6 +2668,11 @@ msgstr "ڕۆیشت"
 msgid "Left"
 msgstr "ڕۆیشت"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "بەشی چەکی چەپ"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "هیچ کەسێک نەدۆزرایەوە"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "هیچ شوێنێک نەدۆزرایەوە"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "وەڵام نییە"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "ڕەتکردنەوەی دەستپێگەیشتن"
 msgid "Revoke RSS access?"
 msgstr "دەستڕاگەیشتنی RSS هەڵبوەشێنرێتەوە؟"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "بەشی چەکی ڕاست"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

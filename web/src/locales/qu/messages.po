@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Wayramanta allpaman"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Avión"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Wayra wamp'u modelo <0>“F/A-18C Hornet”</0> <1>CreadorDeMu</1> (Sketchfab) ruwasqan, <2>CC BY 4.0</2> licencianwan. Hukchasqa: muyuynin hukchasqa hinaspa musuqmanta tupuchasqa, mana llamk'achisqa textura willaykuna qichusqa, hawa cargakuna huk archivoman t'aqasqa, huk qatana mesh espejohina tikrasqa."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Kay avionqa manam kay partidapi saqisqachu"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Wasiman kutiy"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Awqa"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Awqap avionnin"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "mana t'inkisqa"
 msgid "Disconnected"
 msgstr "Mana t'inkisqa"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "T'inkiy p'itikun: pukllayniyki mana kutichinchu"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "ch'usaq"
 msgid "Empty dual pylon"
 msgstr "Ch'usaq iskay pylon"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Ch'usaq pylon"
@@ -2201,6 +2219,7 @@ msgstr "Ruray"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Cuerpo"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "láser"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "láser hinallataq GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "qhipa"
@@ -2644,6 +2668,11 @@ msgstr "lluqsin"
 msgid "Left"
 msgstr "Lluqsipun"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Lluq'i arma churana"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Mana runakuna tarisqachu"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Mana lugarkuna tarisqachu"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Mana kutichiy kanchu"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Yaykuyta qichuy"
 msgid "Revoke RSS access?"
 msgstr "¿RSS yaykuyta qichunkichu?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Paña arma churana"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

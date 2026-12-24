@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Воздух-земля"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Самолёт"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Модель самолёта <0>“F/A-18C Hornet”</0> от <1>CreadorDeMu</1> (Sketchfab), лицензия <2>CC BY 4.0</2>. Изменено: переориентировано и масштабировано, неиспользуемые данные текстур удалены, внешние подвески вынесены в отдельный файл, одна сетка кожуха зеркально отражена."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Этот самолёт не разрешён в этом матче"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "На главную"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Бандит"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Самолёт бандита"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "отключён"
 msgid "Disconnected"
 msgstr "Отключено"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Соединение разорвано: ваша игра не отвечает"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "пусто"
 msgid "Empty dual pylon"
 msgstr "Пустой двойной пилон"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Пустой пилон"
@@ -2201,6 +2219,7 @@ msgstr "Функция"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Фюзеляж"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "лазер"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "лазер и GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "поздно"
@@ -2644,6 +2668,11 @@ msgstr "вышел"
 msgid "Left"
 msgstr "Покинул"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Левый отсек вооружения"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Люди не найдены"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Места не найдены"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Нет ответа"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Отозвать доступ"
 msgid "Revoke RSS access?"
 msgstr "Отозвать доступ по RSS?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Правый отсек вооружения"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

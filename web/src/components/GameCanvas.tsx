@@ -90,6 +90,9 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'FUEL LO': msg`FUEL LO`,
   INVULNERABLE: msg`INVULNERABLE`,
   REARMED: msg`Rearmed`,
+  // The match does not allow the aircraft the pilot chose, so the server gave
+  // another
+  'AIRCRAFT NOT ALLOWED': msg`Aircraft not allowed in this match`,
   FLAMEOUT: msg`FLAMEOUT`,
   'FUEL FIRE': msg`FUEL FIRE`,
   'L ENG FIRE': msg`L ENG FIRE`,
@@ -171,6 +174,8 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'Head tracking failed': msg`Head tracking failed`,
   'Head tracking failed: {error}': msg({ message: 'Head tracking failed: {error}' }),
   'SESSION ENDED': msg`Session ended`,
+  // The match server dropped this player, having heard nothing from the game
+  'NO RESPONSE': msg`Disconnected: no response from your game`,
   'MUTUAL KILL': msg`Mutual kill`,
   KILL: msg`Kill`,
   EJECTED: msg`Ejected`,

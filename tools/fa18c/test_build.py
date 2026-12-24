@@ -19,9 +19,11 @@
 # occlusion's noise smoothed within each island (ShadeTest, likewise), each
 # texel's size on the jet, the bake's margin's included (TexelTest, likewise),
 # each door's seam shaded on every edge texel (CoveringTest, likewise), the
-# V's walls behind the speedbrake (WalledTest, likewise), and each face a
-# cut leaves with a straight corner split from it (StraightTest, a small
-# Blender run).
+# V's walls behind the speedbrake (WalledTest, likewise), each face a cut
+# leaves with a straight corner split from it (StraightTest, a small Blender
+# run), the stores', the pilot's and the simple cockpit's paint on a few boxes,
+# with no JPEG left behind (PaintedTest, likewise), and the simple cockpit
+# held inside the skin (HeldTest, likewise).
 #
 # usage: systemd-run --user --scope --slice=probe.slice -p MemoryMax=6G -p MemorySwapMax=0 python3 -I test_build.py
 import ast, json, math, os, re, signal, struct, subprocess, tempfile, unittest
@@ -332,6 +334,33 @@ class OutlineTest(unittest.TestCase):
 		self.assertEqual(disc(0.5), 1.0)
 		self.assertAlmostEqual(disc(0.25), math.sqrt(0.75))
 		self.assertEqual(disc(1.0), 0.1)
+
+
+class PanelTest(unittest.TestCase):
+	# The pieces a surface's fixed part is built in, cut where its flaps'
+	# ranges end (build.py Surface.panel(), without Blender)
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		surface = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Surface")
+		cls.space = {"SEAM": 0.1, "merge": lambda pieces: pieces}
+		exec(compile(ast.Module(body=[n for n in surface.body if getattr(n, "name", None) == "panel"], type_ignores=[]), "build.py", "exec"), cls.space)
+
+	def pieces(self, spans, cuts):
+		# each piece as its span and chord ranges
+		class Recorded:
+			piece = lambda self, spans, chord, steps: (spans, chord)
+		return self.space["panel"](Recorded(), spans, cuts)
+
+	def test_a_range_ending_a_hair_short_of_the_tip_runs_to_it(self):
+		# the span's figure and the flaps': no slice 0.002 in thick at the full chord
+		cuts = [((162.5, 224.5), 0.2, "front"), ((154.8, 224.5), 0.3, "back")]
+		self.assertEqual(self.pieces((162.5, 224.502), cuts), [((162.5, 224.502), (0.2, 0.7))])
+		cuts = [((10.002, 90), 0.2, "front")]
+		self.assertEqual(self.pieces((10, 90), cuts), [((10, 90), (0.2, 1.0))])
+
+	def test_a_range_within_the_part_cuts_it_where_it_ends(self):
+		self.assertEqual(self.pieces((0, 100), [((20, 60), 0.3, "back")]), [((0, 20), (0.0, 1.0)), ((20, 60), (0.0, 0.7)), ((60, 100), (0.0, 1.0))])
 
 
 class PivotTest(unittest.TestCase):
@@ -1344,6 +1373,306 @@ print("result " + json.dumps({"moved": moved, "corner": at((0, 4)), "edge": at((
 		self.assertEqual(self.result["moved"], 2)
 
 
+# Runs all of build.py inside Blender but its last line, main(), and gives a
+# script boxes to call its functions on; "result" and JSON is what comes back
+LOADED = """
+import ast, json, sys
+__file__, FOLDER = sys.argv[sys.argv.index("--") + 1 :][:2]
+body = ast.parse(open(__file__).read()).body
+if ast.unparse(body[-1]) != "main()":
+	raise SystemExit("build.py does not end by calling main()")
+exec(compile(ast.Module(body=body[:-1], type_ignores=[]), __file__, "exec"))
+SIDES = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+
+def boxes(*places):
+	# boxes each from a low to a high corner, [FS, WL, BL], as one mesh
+	vertices, faces = [], []
+	for corners in places:
+		faces += [tuple(len(vertices) + i for i in side) for side in SIDES]
+		vertices += [at(*(corners[(i >> (2 - k)) & 1][k] for k in range(3))) for i in range(8)]
+	return vertices, faces
+
+def placed(p):
+	# a point's FS, WL and BL
+	return [456 - p[0] / INCH, 105 + p[2] / INCH, -p[1] / INCH]
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+"""
+
+
+def loaded(script, change=None):
+	# What `script` prints as its result after LOADED, the facts changed in
+	# place by `change`
+	with tempfile.TemporaryDirectory() as d:
+		(Path(d) / "script.py").write_text(LOADED + script)
+		(Path(d) / "facts.json").write_text(json.dumps(changed(change or (lambda layout: None))))
+		run = subprocess.run(["blender", "-b", "--factory-startup", "--python-use-system-env", "--python-exit-code", "1", "-P", str(Path(d) / "script.py"), "--",
+			str(HERE / "build.py"), d, "--facts", str(Path(d) / "facts.json")], capture_output=True, text=True, timeout=900)
+	if run.returncode or "Traceback" in run.stdout + run.stderr:
+		raise RuntimeError(run.stdout[-3000:] + run.stderr[-3000:])
+	return json.loads(re.search(r"^result (.*)$", run.stdout, re.M)[1])
+
+
+class PaintedTest(unittest.TestCase):
+	# The atlases laid beside the jet's own (paint_stores(), paint_pilot(),
+	# Simple.paint()) and packed(), which packs each one's image, run on a few
+	# boxes at 128 texels a side: a tank an inch under its pylon, and the
+	# simple cockpit and the pilot as boxes 6 in across, each in a finish of
+	# its own. Each face's texels, read back off the packed JPEG at its own
+	# UVs, hold what the face wears; and no JPEG is left on disk
+	WORN = {"cockpit_panels": ["black", "yellow", "red", "green"], "cockpit_canopy": ["metal", "yellow"], "pilot": ["suit", "helmet", "visor"]}
+	SCRIPT = """
+import tempfile
+WORN = """ + json.dumps(WORN) + """
+folder = Path(tempfile.mkdtemp(dir=FOLDER))
+tempfile.tempdir = str(folder)
+
+# packed() alone: eight rows red at the top, the rest blue
+pixels = np.zeros((32, 16, 3), np.uint8)
+pixels[:8], pixels[8:] = (200, 0, 0), (0, 0, 200)
+image = packed(pixels, "flag")
+back = np.rint(texels(image)[..., :3] * 255).astype(int).tolist()
+flag = {"name": image.name, "size": list(image.size), "held": image.packed_file is not None, "file": Path(bpy.path.abspath(image.filepath)).exists(), "low": back[2][8], "high": back[-3][8]}
+
+node("fuselage", mesh=boxes([[300, 80, -20], [320, 100, 20]]))
+node("pylon_5", mesh=boxes([[400, 60, -4], [420, 70, 4]]), paint="stores")
+node("tank_5", mesh=boxes([[400, 45, -4], [420, 59, 4]]), paint="stores")
+detailed.FACTS = FACTS
+OWN["cockpit"] = detailed.assembled(None, lay=False).material("cockpit")
+OWN["pilot"] = OWN["cockpit"].copy()
+OWN["pilot"].name = "pilot"
+for name, station in (("cockpit_panels", 250), ("cockpit_canopy", 290), ("pilot", 330)):
+	node(name, mesh=boxes(*[[[station, 120 + 12 * k, 0], [station + 6, 126 + 12 * k, 6]] for k in range(len(WORN[name]))]), paint="pilot" if name == "pilot" else "cockpit",
+		uvs=[detailed.swatch(f) for f in WORN[name] for _ in SIDES])
+STITCHES.append(("zip", [at(333, 119, 6), at(333, 127, 6)]))   # up the middle of the suit's starboard face
+STORES = LAYOUT["stores"]   # as stores() has it
+stored, parts = painted_parts()
+paint_stores(stored, store_key(stored, parts))
+paint_pilot(pilot_key())
+Simple.paint(Simple.key())
+
+def read(name):
+	# each face's normal and its texels over its middle half: [FS, WL, BL, red, green, blue]
+	o = NODES[name]
+	tree = o.material_slots[0].material.node_tree
+	image = tree.nodes["Principled BSDF"].inputs["Base Color"].links[0].from_node.image
+	sheet = texels(image)[..., :3] * 255
+	layer = o.data.uv_layers.active.data
+	faces = []
+	for f in o.data.polygons:
+		uvs = [np.array(layer[i].uv) for i in f.loop_indices]
+		corners = [np.array(o.data.vertices[i].co) for i in f.vertices]
+		found = []
+		for u in np.linspace(0.25, 0.75, 9):
+			for v in np.linspace(0.25, 0.75, 9):
+				shares = ((1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v)
+				x, y = sum(s * q for s, q in zip(shares, uvs)) * len(sheet)
+				found.append([round(float(value), 2) for value in [*placed(sum(s * q for s, q in zip(shares, corners))), *sheet[int(y), int(x)]]])
+		faces.append({"normal": [-f.normal.x, f.normal.z, -f.normal.y], "texels": found})
+	return {"image": image.name, "size": list(image.size), "held": image.packed_file is not None, "textures": sum(n.type == "TEX_IMAGE" for n in tree.nodes), "layers": len(o.data.uv_layers),
+		"attributes": [n for n in ("finish", "part") if n in o.data.attributes], "darkest": float(sheet.max(2).min()), "faces": faces}
+
+print("result " + json.dumps({"flag": flag, "left": sorted(str(p.relative_to(folder)) for p in folder.rglob("*")), "parts": {name: read(name) for name in ("pylon_5", "tank_5", *WORN)}}))
+"""
+
+	@classmethod
+	def setUpClass(cls):
+		def small(layout):
+			for paint in (layout["stores"]["paint"], layout["pilot"]["paint"], layout["cockpit"]["paint"]):
+				paint["atlas"] = 128
+			layout["pilot"]["paint"]["surface"] = 64
+			layout["fasteners"] = {}   # their lines are cast on the whole jet's skin
+		cls.result = loaded(cls.SCRIPT, small)
+		cls.parts = cls.result["parts"]
+		cls.finishes = FACTS["layout"]["panel"]["finishes"]["colours"]
+
+	def tone(self, name, facing):
+		# the mean of a store part's texels on the face looking that way ([FS, WL, BL])
+		face = next(f for f in self.parts[name]["faces"] if np.dot(f["normal"], facing) > 0.9)
+		return float(np.mean([t[3:] for t in face["texels"]]))
+
+	def test_an_image_is_packed_upright_and_its_file_goes(self):
+		flag = self.result["flag"]
+		self.assertEqual((flag["name"], flag["size"], flag["held"], flag["file"]), ("flag", [16, 32], True, False))
+		self.assertLess(np.abs(np.subtract(flag["low"], (0, 0, 200))).max(), 6)   # the image's first row is its top, Blender's its bottom
+		self.assertLess(np.abs(np.subtract(flag["high"], (200, 0, 0))).max(), 6)
+
+	def test_no_atlas_leaves_a_file(self):
+		self.assertEqual(self.result["left"], [])
+
+	def test_each_atlas_is_its_parts_one_texture_packed(self):
+		# but the pilot's, which has its surface map (roughness and metalness) beside it
+		for name, image in (("pylon_5", "stores"), ("tank_5", "stores"), ("cockpit_panels", "cockpit"), ("cockpit_canopy", "cockpit"), ("pilot", "pilot")):
+			with self.subTest(name):
+				part = self.parts[name]
+				self.assertEqual((part["image"].split(".")[0], part["size"], part["held"], part["textures"], part["layers"], part["attributes"]), (image, [128, 128], True, 2 if name == "pilot" else 1, 1, []))
+				self.assertGreater(part["darkest"], 10)   # no texel left black between the islands
+
+	def test_the_stores_wear_the_lower_grey(self):
+		grey = np.mean(FACTS["layout"]["paint"]["lower"])
+		for name, facing in (("pylon_5", (0, 0, 1)), ("tank_5", (0, 0, 1)), ("tank_5", (0, -1, 0))):
+			with self.subTest(name, facing=facing):
+				self.assertLess(abs(self.tone(name, facing) / grey - 1), 0.12)
+
+	def test_a_tank_lies_in_its_pylons_shade_and_the_pylon_not_in_the_tanks(self):
+		# a loadout may show the pylon bare
+		self.assertLess(self.tone("tank_5", (0, 1, 0)), 0.75 * self.tone("tank_5", (0, -1, 0)))
+		self.assertGreater(self.tone("pylon_5", (0, -1, 0)), 0.95 * self.tone("pylon_5", (0, 0, 1)))
+
+	def test_each_face_wears_its_finish(self):
+		for name, worn in self.WORN.items():
+			for face in self.parts[name]["faces"]:
+				found = np.array(face["texels"])
+				finish = worn[int((found[:, 1].mean() - 120) // 12)]
+				colour = np.median(found[:, 3:], axis=0)
+				with self.subTest(name, finish=finish, normal=face["normal"]):
+					nearest = min(worn, key=lambda f: np.abs(colour - self.finishes[f]).sum())
+					self.assertEqual(nearest, finish)
+					self.assertLess(np.abs(colour - self.finishes[finish]).max(), 30)
+
+	def test_a_zip_darkens_the_suit_along_its_line(self):
+		face = next(f for f in self.parts["pilot"]["faces"] if f["normal"][2] > 0.9 and f["texels"][0][1] < 126)
+		found = np.array(face["texels"])
+		line = np.abs(found[:, 0] - 333) < 0.05
+		self.assertEqual(int(line.sum()), 9)
+		clear = np.abs(found[:, 0] - 333) > 1.0
+		self.assertLess(found[line, 3:].mean(), 0.75 * found[clear, 3:].mean())
+
+
+class ShadowedTest(unittest.TestCase):
+	# The atlas's texels the bake sampled under a part's glass (build.py
+	# shadowed()), on a metre of paint beside a metre of glass, the part moved
+	# 5 m along: a texel on the paint, one on the glass, one a millimetre past
+	# the edge between them, one off the part, one on the glass the bake never
+	# reached, and one on the paint a millimetre short of the edge
+	SCRIPT = """
+def part(name, *worn):
+	mesh = bpy.data.meshes.new(name)
+	mesh.from_pydata([(x, y, 0) for x in range(len(worn) + 1) for y in (0, 1)], [], [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(len(worn))])
+	for k, material in enumerate(worn):
+		mesh.materials.append(bpy.data.materials.get(material) or bpy.data.materials.new(material))
+		mesh.polygons[k].material_index = k
+	o = bpy.data.objects.new(name, mesh)
+	bpy.context.scene.collection.objects.link(o)
+	o.location = (5, 0, 0)
+	return o
+
+parts = part("pane", "paint", "glass"), part("plain", "paint", "paint")
+bpy.context.view_layer.update()
+where = np.array([[(5.5, 0.5, 0), (6.5, 0.5, 0), (6.001, 0.5, 0), (9, 0.5, 0), (6.5, 0.5, 0), (5.999, 0.5, 0)]], np.float32)
+normal = np.array([[(0.5, 0.5, 1)] * 4 + [(0, 0, 0), (0.5, 0.5, 1)]], np.float32)
+found = [shadowed({"where": where, "normal": normal}, o) for o in parts]
+print("result " + json.dumps([None if f is None else f.tolist() for f in found]))
+"""
+
+	def test_the_texels_sampled_on_the_glass_are_found(self):
+		pane, plain = loaded(self.SCRIPT)
+		self.assertEqual(pane, [[False, True, True, False, False, False]])
+		self.assertIsNone(plain)
+
+
+class HeldTest(unittest.TestCase):
+	# The simple cockpit held inside the skin (build.py cockpit()'s held()),
+	# laid from a few boxes in place of the detailed cockpit's pieces: walls
+	# of skin 20 in either side of the centreline, and above WL 150 a second,
+	# the fuselage's under the canopy's edge, 18 in out. A wide piece is taken
+	# in to the line vertex by vertex, a small one moved in whole; the fixed
+	# ones stay `clear` inside the first skin out, and what the canopy carries
+	# goes as far as the outermost
+	SCRIPT = """
+def walls(low, high, *out):
+	# skin from FS 240 to 300 between two waterlines, at each buttline out and its mirror's
+	vertices, faces = [], []
+	for buttline in [side * b for b in out for side in (-1, 1)]:
+		faces.append(tuple(len(vertices) + k for k in range(4)))
+		vertices += [at(*p, buttline) for p in ((240, low), (300, low), (300, high), (240, high))]
+	return vertices, faces
+
+node("fuselage", mesh=(lambda a, b: (a[0] + b[0], a[1] + [tuple(len(a[0]) + i for i in f) for f in b[1]]))(walls(130, 150, 20), walls(150, 154, 18)))
+node("canopy", mesh=walls(150, 170, 20))
+node("windscreen", mesh=boxes([[200, 150, -1], [202, 152, 1]]))
+fixed = """ + json.dumps({"wide": [[250, 135, 10], [262, 136, 22]], "small": [[250, 140, 19], [251, 141, 20.5]], "port": [[255, 140, -20.5], [256, 141, -19]],
+		"inner": [[250, 145, 5], [251, 146, 6]], "under": [[270, 151, 10], [282, 152, 19]]}) + """
+carried = """ + json.dumps({"frame": [[250, 156, 10], [262, 157, 22]], "edge": [[270, 151, 10], [282, 152, 22]], "mirror": [[250, 160, -21], [251, 161, -19.5]]}) + """
+
+rod, tube = {"rod": [[260, 129, -1], [270, 131, 1]]}, {"tube": [[268, 128, -2], [280, 132, 2]]}
+
+def laid(places):
+	vertices, faces = boxes(*places.values())
+	return {"cockpit": (vertices, faces, ["black"] * len(faces))}
+
+empty = detailed.assembled
+
+def assembled(layout):
+	# no pieces, and the canopy's actuator's two joints as the detailed cockpit keys them
+	c = empty(layout, lay=False)
+	c.joint("actuator_swing", at(260, 130, 0), "rotate", PORT, "cockpit.canopy", [[0, 0], [1, 0.5]], flown=True)
+	c.joint("actuator_slide", at(260, 130, 0), "slide", AFT, "cockpit.canopy", [[0, 0], [1, 0.1]], parent="actuator_swing", flown=True)
+	return c
+
+detailed.assembled = assembled
+detailed.simple = lambda c, smallest: {"fixed": laid(fixed), "canopy": laid(carried), "actuator_swing": laid(rod), "actuator_slide": laid(tube)}
+cockpit()
+
+def spans(name, places):
+	# each box's extent as built, found by its FS and WL
+	out = {}
+	points = np.array([placed(v.co) for v in NODES[name].data.vertices])
+	for key, (low, high) in places.items():
+		own = points[((points[:, :2] > np.array(low[:2]) - 0.01) & (points[:, :2] < np.array(high[:2]) + 0.01)).all(1)]
+		out[key] = {"count": len(own), "out": sorted({round(float(b), 3) for b in own[:, 2]})}
+	return out
+
+actuators = {name: {"parent": NODES[name].parent.name, "hinge": [round(v, 3) for v in placed(HINGES[name])], "joint": JOINTS[name], "faces": len(NODES[name].data.polygons),
+	"out": sorted({round(float(placed(v.co + HINGES[name])[2]), 3) for v in NODES[name].data.vertices})} for name in ACTUATOR}
+print("result " + json.dumps({**spans("cockpit_panels", fixed), **spans("cockpit_canopy", carried), "actuators": actuators, "axes": [exported(PORT), exported(AFT)]}))
+"""
+
+	@classmethod
+	def setUpClass(cls):
+		cls.result = loaded(cls.SCRIPT)
+		cls.clear = FACTS["layout"]["cockpit"]["clear"]
+
+	def held(self, name, *out):
+		self.assertEqual(self.result[name]["count"], 8)
+		self.assertEqual(len(self.result[name]["out"]), len(out), self.result[name])
+		for got, want in zip(self.result[name]["out"], out):
+			self.assertAlmostEqual(got, want, places=2)
+
+	def test_the_canopys_actuator_keeps_its_joints_on_the_canopys_drive(self):
+		rod, tube = (self.result["actuators"][n] for n in ("canopy_actuator", "canopy_actuator_tube"))
+		self.assertEqual([rod["parent"], tube["parent"]], ["cockpit", "canopy_actuator"])
+		for part, motion, axis, keys, out in ((rod, "rotate", self.result["axes"][0], [[0, 0], [1, 0.5]], [-1, 1]), (tube, "slide", self.result["axes"][1], [[0, 0], [1, 0.1]], [-2, 2])):
+			self.assertEqual(part["joint"], {"motion": motion, "axis": axis, "drive": "canopy", "keys": keys})
+			self.assertEqual(part["hinge"], [260, 130, 0])
+			self.assertEqual((part["faces"], part["out"]), (6, out))
+
+	def test_a_wide_piece_is_trimmed_clear_of_the_skin(self):
+		self.held("wide", 10, 20 - self.clear)
+
+	def test_a_small_piece_moves_in_whole(self):
+		self.held("small", 18.5 - self.clear, 20 - self.clear)
+		self.held("port", self.clear - 20, self.clear - 18.5)
+
+	def test_a_piece_inside_stays(self):
+		self.held("inner", 5, 6)
+
+	def test_a_fixed_piece_stops_at_the_first_skin(self):
+		self.held("under", 10, 18 - self.clear)
+
+	def test_what_the_canopy_carries_goes_out_to_its_own_skin(self):
+		self.held("frame", 10, 20)
+		self.held("edge", 10, 20)
+		self.held("mirror", -20, -18.5)
+
+
+def primed(layout):
+	# the rivets over the defog panel wider and in a finish of their own, and a line of the arch's stencil
+	layout["panel"]["finishes"]["colours"]["primer"] = [120, 130, 90]
+	layout["details"]["rivets"]["defog"].update(diameter=0.3, finish="primer")
+	layout["details"]["stencils"]["arch"]["columns"][0]["lines"][1] = "SER NO 0382"
+
+
 class KeyTest(unittest.TestCase):
 	# Each case a draft build writing its keys (build.py --keys): a changed
 	# facts file, or a copy of build.py beside it with its code changed, or
@@ -1374,6 +1703,8 @@ class KeyTest(unittest.TestCase):
 		"baking": (None, ("		mesh.transform(o.matrix_world)\n", "		mesh.transform(o.matrix_world)   # changed\n")),
 		"headrest": (lambda l: l["panel"]["seat"]["headbox"]["headrest"].update(finish="cushion"), None),   # its faces the same, their finish another
 		"visor": (None, ("		finishes += [finish] * len(fs)\n", '		finishes += [("cushion" if finish == "visor" else finish)] * len(fs)\n')),   # a finish none of its neighbours wears, so its seams and faces stay as they were
+		"rivets": (primed, None),   # details.py's fittings too small for the simple cockpit, in a finish of their own, and a stencil's lettering
+		"placard": (lambda l: l["details"]["placards"]["equipment"].update(depth=0.03), None),   # one of its plates the simple cockpit carries
 		"texels": (None, None, ("	out = np.empty(len(image.pixels), np.float32)\n", "	out = np.empty(len(image.pixels), np.float32)   # changed\n")),   # cockpit.py's, which the banded bakes read through
 	}
 
@@ -1526,6 +1857,13 @@ class KeyTest(unittest.TestCase):
 		# the simple cockpit's bakes hold each texel's finish: a part given
 		# another, its faces the same, bakes again
 		self.assertEqual(self.moved("headrest", ("paint", "stores", "pilot", "simple")), {"paint": False, "stores": False, "pilot": False, "simple": True})
+
+	def test_a_fitting_the_simple_cockpit_leaves_out_bakes_nowhere(self):
+		# its finish, new to the swatches, moves every swatch after it, not what the simple cockpit's faces or the pilot's wear
+		self.assertEqual(self.moved("rivets", ("paint", "stores", "pilot", "simple")), {"paint": False, "stores": False, "pilot": False, "simple": False})
+
+	def test_a_fitting_the_simple_cockpit_carries_bakes_it(self):
+		self.assertEqual(self.moved("placard", ("stores", "simple")), {"stores": False, "simple": True})
 
 	def test_the_pilots_finishes_bake_the_pilot_alone(self):
 		self.assertEqual(self.moved("visor", ("paint", "stores", "pilot", "simple")), {"paint": False, "stores": False, "pilot": True, "simple": False})

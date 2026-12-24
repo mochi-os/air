@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "လေမှ မြေပြင်"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "လေယာဉ်"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "လေယာဉ်ပုံစံ <0>“F/A-18C Hornet”</0>၊ ဖန်တီးသူ <1>CreadorDeMu</1> (Sketchfab)၊ <2>CC BY 4.0</2> လိုင်စင်ဖြင့်။ ပြင်ဆင်ထားသည်- ဦးတည်ရာနှင့် အရွယ်အစားကို ပြန်လည်ချိန်ညှိ၍ အသုံးမပြုသော တက်စ်ချာ ဒေတာများကို ဖယ်ရှားကာ ပြင်ပတွဲချိတ်ပစ္စည်းများကို သီးခြားဖိုင်အဖြစ် ခွဲထုတ်ပြီး အဖုံးအကာ မက်ရှ် တစ်ခုကို မှန်ပြောင်းပြန်ပုံစံသို့ ပြောင်းလဲထားသည်။"
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "ဤပွဲစဉ်တွင် ဤလေယာဉ်ကို ခွင့်မပြုပါ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "ပင်မစာမျက်နှာ သို့ပြန်သွ�
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "ရန်သူ့လေယာဉ်"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "ရန်သူ့လေယာဉ် အမျိုးအစား"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "ချိတ်ဆက်မှုပြတ်"
 msgid "Disconnected"
 msgstr "ချိတ်ဆက်မှု ပြတ်တောက်ပြီး"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "ချိတ်ဆက်မှု ပြတ်တောက်ပြီး- သင့်ဂိမ်းမှ တုံ့ပြန်မှု မရှိပါ"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "ဗလာ"
 msgid "Empty dual pylon"
 msgstr "နှစ်ထပ်ပိုင်လွန်အလွတ်"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "ပိုင်လွန်အလွတ်"
@@ -2201,6 +2219,7 @@ msgstr "လုပ်ဆောင်ချက်"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "လေယာဉ်ကိုယ်ထည်"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "လေဆာ"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "လေဆာနှင့် GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "နောက်ကျ"
@@ -2644,6 +2668,11 @@ msgstr "ထွက်သွားသည်"
 msgid "Left"
 msgstr "ထွက်ခွာသည်"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "ဘယ်လက်နက်ခန်း"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "လူများ မတွေ့ပါ"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "နေရာများ မတွေ့ပါ"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "တုံ့ပြန်မှု မရှိပါ"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "အသုံးပြုခွင့် ရုပ်သိမ်းရ�
 msgid "Revoke RSS access?"
 msgstr "RSS ဝင်ရောက်ခွင့် ရုပ်သိမ်းမလား။"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "ညာလက်နက်ခန်း"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

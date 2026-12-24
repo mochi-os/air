@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "אוויר-קרקע"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "מטוס"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "דגם מטוס <0>“F/A-18C Hornet”</0> מאת <1>CreadorDeMu</1> (Sketchfab), ברישיון <2>CC BY 4.0</2>. שונה: כוון מחדש ושונה קנה המידה, נתוני טקסטורה שאינם בשימוש הוסרו, מטענים חיצוניים הופרדו לקובץ נפרד, ורשת מעטפת אחת הוחלפה בתמונת מראה."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "המטוס אינו מותר במשחק הזה"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "חזרה לבית"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "מטוס אויב"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "סוג מטוס האויב"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "מנותק"
 msgid "Disconnected"
 msgstr "מנותק"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "נותקת: אין תגובה מהמשחק שלך"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "ריק"
 msgid "Empty dual pylon"
 msgstr "פילון כפול ריק"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "פילון ריק"
@@ -2201,6 +2219,7 @@ msgstr "פעולה"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "גוף המטוס"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "לייזר"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "לייזר ו-GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "מאוחר"
@@ -2644,6 +2668,11 @@ msgstr "עזב"
 msgid "Left"
 msgstr "עזב"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "תא חימוש שמאלי"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "לא נמצאו אנשים"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "לא נמצאו מקומות"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "אין תגובה"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "שלול גישה"
 msgid "Revoke RSS access?"
 msgstr "לשלול את הגישה ל-RSS?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "תא חימוש ימני"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

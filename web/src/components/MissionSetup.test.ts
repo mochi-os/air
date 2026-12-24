@@ -394,7 +394,7 @@ describe('the dispenser split', () => {
         expect(armament.props.chaff, label).toBe(chaff)
         // the slider shows what the jet loads in this fight: his own split where chaff is carried, the fight's
         // where he set none, and none, unmovable, where nothing radar-guided flies
-        expect([slider.props.value, slider.props.total, slider.props.disabled], label).toEqual([countermeasures.split(chaff ?? undefined, fight).chaff, countermeasures.CARTRIDGES, fight.chaff.count === 0])
+        expect([slider.props.value, slider.props.total, slider.props.disabled], label).toEqual([countermeasures.split(chaff ?? undefined, fight, 60).chaff, 60, fight.chaff.count === 0])
         ;(slider.props.onChange as (value: number) => void)(31)
         expect([flown.asked.slice(-1), flown.changed.slice(-1)], label).toEqual([['change'], [{ ...config, chaff: 31 }]]) // the pilot's split, into the config
       }
@@ -414,7 +414,7 @@ describe('the dispenser split', () => {
       [{ mode: 'furball', parameters: {} }, countermeasures.programme('guns', false)],
     ]
     for (const [match, fight] of matches) {
-      const armed = (lobby.props.loadout as (match: object) => Element)(match)
+      const armed = elements((lobby.props.loadout as (match: object) => Element)(match)).find((e) => named(e, 'Armed'))!
       expect(armed.props.fight, JSON.stringify(match)).toEqual(fight)
       expect(armed.props.config, JSON.stringify(match)).toBe(config) // the same config, its split with it
     }

@@ -205,6 +205,48 @@ export function transcoder(renderer: THREE.WebGLRenderer): KTX2Loader {
   return loader
 }
 
+// hold lends everything loading on one renderer one transcoder between them, let
+// go as the last of them releases it: each transcoder starts workers of its own,
+// and each worker compiles the decoder again.
+const lent = new WeakMap<
+  THREE.WebGLRenderer,
+  { loader: KTX2Loader; loads: number }
+>()
+export function hold(
+  renderer: THREE.WebGLRenderer,
+  make: (renderer: THREE.WebGLRenderer) => KTX2Loader = transcoder
+): { loader: KTX2Loader; release: () => void } {
+  const held = lent.get(renderer) ?? { loader: make(renderer), loads: 0 }
+  lent.set(renderer, held)
+  held.loads++
+  let released = false
+  return {
+    loader: held.loader,
+    release: () => {
+      if (released) return
+      released = true
+      if (--held.loads === 0) {
+        lent.delete(renderer)
+        held.loader.dispose()
+      }
+    },
+  }
+}
+
+// shared holds the renderer's transcoder for one load's length.
+export async function shared<T>(
+  renderer: THREE.WebGLRenderer,
+  work: (loader: KTX2Loader) => Promise<T>,
+  make: (renderer: THREE.WebGLRenderer) => KTX2Loader = transcoder
+): Promise<T> {
+  const { loader, release } = hold(renderer, make)
+  try {
+    return await work(loader)
+  } finally {
+    release()
+  }
+}
+
 async function decode(
   ktx2: KTX2Loader,
   src: Source,
@@ -271,6 +313,15 @@ export function finish(m: THREE.MeshStandardMaterial): void {
   m.roughness = 0.88
 }
 
+// surfaced gives a material its surface map, one image read by three as glTF
+// packs it: roughness from its green, metalness from its blue, and, where the
+// file says so, the occlusion that shadows the light round it from its red.
+export function surfaced(m: THREE.MeshStandardMaterial, surface: THREE.Texture, occluded: boolean): void {
+  m.roughnessMap = surface
+  m.metalnessMap = surface
+  if (occluded) m.aoMap = surface
+}
+
 // sky lights a material by the sky itself, the environment map the engine
 // gives it (the sky dome baked, mirror_bake), in place of the scene's
 // hemisphere light, its rough stand-in: a white face open to the whole sky
@@ -289,7 +340,9 @@ export function finish(m: THREE.MeshStandardMaterial): void {
 // leaves it none, where three's split sum gives a dielectric at that roughness
 // 0.063 of the light round it, twice the black's own colour, and drew the
 // black faces lit grey-blue with the sky (2026-12-19). For the detailed
-// cockpit's panels and their legends, which the engine gives the map. It
+// cockpit's panels and their legends alone, called where the engine gives them
+// the map (pit_new_attach): without one, what the sun does not reach is black.
+// Every other model keeps the hemisphere light, under its own occlusion. It
 // throws if three's chunks no longer read as they did, so an upgrade cannot
 // quietly undo it.
 export const ADAPTATION = { value: new THREE.Vector3(1, 1, 1) }
@@ -623,6 +676,17 @@ export function glazed(
   return [...copies.values()]
 }
 
+// casting has every paint under root drawn on its front alone cast its shadow
+// from both its sides, as one drawn on both does: three casts such a paint's
+// from its back alone, so a fairing whose back rests on the skin, or a plate
+// with none, would lose its shadow or move it a wall's thickness.
+export function casting(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    for (const m of [(o as THREE.Mesh).material ?? []].flat())
+      if (m.side === THREE.FrontSide) m.shadowSide = THREE.DoubleSide
+  })
+}
+
 // load runs the whole pipeline: bytes to a textured scene. The model library
 // (library.ts) runs it once per model for the loadout preview and the flight
 // alike; the flight adds its per-jet extras on a clone.
@@ -634,15 +698,7 @@ export async function load(
   const captured = textures(parts)
   strip(parts.json)
   const gltf = await parse(repack(parts.json, parts.bin))
-  const ktx2 = transcoder(renderer)
   const anisotropy = renderer.capabilities.getMaxAnisotropy()
-  const decoding = once((source: Source) =>
-    decode(ktx2, source, true, anisotropy)
-  )
-  // a normal map and a surface map are data, not colour: decoded apart, linear
-  const data = once((source: Source) =>
-    decode(ktx2, source, false, anisotropy)
-  )
   const decoded: Record<
     string,
     {
@@ -654,41 +710,50 @@ export async function load(
       hadEmissive: boolean
     }
   > = {}
-  await Promise.all(
-    Object.keys(captured).map(async (name) => {
-      try {
-        decoded[name] = {
-          base: captured[name].base
-            ? await decoding(captured[name].base!)
-            : null,
-          emissive: captured[name].emissive
-            ? await decoding(captured[name].emissive!)
-            : null,
-          normal: captured[name].normal
-            ? await data(captured[name].normal!)
-            : null,
-          surface: captured[name].surface
-            ? await data(captured[name].surface!)
-            : null,
-          occluded: captured[name].occluded,
-          hadEmissive: captured[name].hadEmissive,
+  await shared(renderer, async (ktx2) => {
+    const decoding = once((source: Source) =>
+      decode(ktx2, source, true, anisotropy)
+    )
+    // a normal map and a surface map are data, not colour: decoded apart, linear
+    const data = once((source: Source) =>
+      decode(ktx2, source, false, anisotropy)
+    )
+    await Promise.all(
+      Object.keys(captured).map(async (name) => {
+        try {
+          decoded[name] = {
+            base: captured[name].base
+              ? await decoding(captured[name].base!)
+              : null,
+            emissive: captured[name].emissive
+              ? await decoding(captured[name].emissive!)
+              : null,
+            normal: captured[name].normal
+              ? await data(captured[name].normal!)
+              : null,
+            surface: captured[name].surface
+              ? await data(captured[name].surface!)
+              : null,
+            occluded: captured[name].occluded,
+            hadEmissive: captured[name].hadEmissive,
+          }
+        } catch (error) {
+          decoded[name] = {
+            base: null,
+            emissive: null,
+            normal: null,
+            surface: null,
+            occluded: false,
+            hadEmissive: captured[name].hadEmissive,
+          }
+          console.warn(
+            '[model] texture decode failed for ' + name,
+            (error as Error)?.message || error
+          )
         }
-      } catch (error) {
-        decoded[name] = {
-          base: null,
-          emissive: null,
-          normal: null,
-          surface: null,
-          occluded: false,
-          hadEmissive: captured[name].hadEmissive,
-        }
-        console.warn(
-          '[model] texture decode failed for ' + name,
-          (error as Error)?.message || error
-        )
-      }
-    })
-  )
+      })
+    )
+  })
   glass(gltf.scene)
   gltf.scene.traverse((o) => {
     const mesh = o as THREE.Mesh
@@ -707,17 +772,8 @@ export async function load(
         if (!mesh.geometry.attributes.tangent)
           m.normalScale.y = -Math.abs(m.normalScale.y)
       }
-      // one image, read by three as glTF packs it: roughness from its green,
-      // metalness from its blue, and its occlusion from its red where the
-      // file says so, shadowing the sky's light (sky)
-      if (d && d.surface && mesh.geometry.attributes.uv) {
-        m.roughnessMap = d.surface
-        m.metalnessMap = d.surface
-        if (d.occluded) {
-          m.aoMap = d.surface
-          sky(m)
-        }
-      }
+      if (d && d.surface && mesh.geometry.attributes.uv)
+        surfaced(m, d.surface, d.occluded)
       if (d && d.emissive) {
         m.emissiveMap = d.emissive
         m.emissiveIntensity = Math.min(m.emissiveIntensity || 1, 1.1) // cap: a hot emissive blows to white under tone mapping
@@ -729,7 +785,6 @@ export async function load(
       m.needsUpdate = true
     }
   })
-  ktx2.dispose()
   return gltf
 }
 

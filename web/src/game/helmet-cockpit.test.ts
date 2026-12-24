@@ -38,7 +38,7 @@ const world = `const D2R=Math.PI/180, HW=1000, HH=800, GR='g', AM='a';
   const cfg={ view:'cockpit', tod:'day' }, keys=new Set(), key_of=(a)=>a==='uncage'?'KeyU':a==='sensor.forward'?'Forward':'None';
   let buses={ ac:true }, computers={ one:true, two:true }; const mc=()=>computers;
   const knobs={ hmd:1 }, knob_level=(k)=>knobs[k]??1;
-  const RADAR={ auto:false, acm:'bst', stt:null, ls:null }, RADAR_GIMBAL=70*D2R; let hud_shoot=false;
+  const RADAR={ auto:false, acm:'bst', stt:null, ls:null, fitted:{ gimbal:70*D2R } }; let hud_shoot=false;
   const nav=navigate.fresh(1); navigate.ready(nav,{ x:0, z:0 });
   const nav_sense=()=>({ dt:0, x:0, z:0, east:0, south:0, tas:0, heading:0, pitch:0, bank:0, airborne:true, brake:false, power:true, radar:false, deck:false, tacan:null });
   const camera=new THREE.PerspectiveCamera(60,HW/HH,0.1,1e7); camera.updateMatrixWorld();

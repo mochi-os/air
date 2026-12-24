@@ -673,7 +673,7 @@ describe('the armament and defence panels in the cockpit', () => {
   })
   // pit_click: a click in the cockpit view, its ring or the display's picture under the pointer
   const clicked = (o: { ring?: string; playback?: boolean; button?: number; hit?: boolean }) => new Function('o', `let ddi_dirty=false; const map_on=false, running=true, playback=!!o.playback, HW=800, HH=600, cockpit_cam={};
-    const calls=[], pit_new={ fitted:{} }, pit_pick=()=>o.ring?{ name:o.ring }:null, pit_new_click=(f,r,d)=>calls.push([r.name,d]);
+    const calls=[], pit_new={ fitted:{} }, pit_reach=()=>o.ring?{ name:o.ring }:null, pit_new_click=(f,r,d)=>calls.push([r.name,d]);
     const screen={ mesh:{}, display:"left" }, ownship={ group:{ userData:{ screens:[screen] } } };
     const _click_at={ set:()=>_click_at }, _click_ray={ setFromCamera:()=>{}, intersectObjects:(list)=>o.hit?[{ object:list[0], uv:{ x:0.5, y:0.5 } }]:[] };
     const button_of=()=>0, ddi_state={ left:{ menu:"", page:"rdr" } }, rdr_face=()=>true, grid_face=()=>true, screens_update=()=>calls.push(["screen"]);

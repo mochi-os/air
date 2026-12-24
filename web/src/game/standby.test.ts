@@ -158,7 +158,7 @@ function ew_calls(cx: number, cy: number, R: number, contacts: Emitter[], receiv
   const symbol = /\nfunction rwr_symbol\(x,c,px,py,size\)\{[\s\S]*?\n\tx\.globalAlpha=1; \}\n/.exec(source)?.[0] ?? ''
   const flash = /\nfunction rwr_flash\(\)\{[^\n]*/.exec(source)?.[0] ?? ''
   if (!fn || !symbol || !flash) throw new Error('ew_draw, rwr_symbol or rwr_flash not found in engine.ts')
-  const run = new Function('cx', 'cy', 'R', 'contacts', 'countermeasures', 'receiver', 'size', 'glance', 'live', `const D2R=Math.PI/180, RWR={contacts:contacts.map(c=>({ at:10, ...c })), time:10, live(c){ return live(c,this.time); }}, ownship={gauges:{heading:0}};
+  const run = new Function('cx', 'cy', 'R', 'contacts', 'countermeasures', 'receiver', 'size', 'glance', 'live', `const D2R=Math.PI/180, RWR={contacts:contacts.map(c=>({ at:10, ...c })), time:10, live(c){ return live(c,this.time); }}, ownship={gauges:{heading:0}}, rwr_sign=(c)=>c.symbol||"18";
     const suite=countermeasures.fresh(true); Object.assign(suite.receiver,receiver);
     const text=[], arcs=[];
     const x=new Proxy({}, { get:(t,k)=>{ if(k==='fillText') return (s,px,py)=>text.push([s,px,py]); if(k==='arc') return (ax,ay,r)=>arcs.push([ax,ay,r]); return ()=>{}; }, set:()=>true });
@@ -687,7 +687,7 @@ describe('the secondary and barometric low-altitude warnings', () => {
     const baro = (st: string) => new Function('st', `return ${m![1]};`)(st) as number
     for (const st of ['carrier', 'runway', 'case1', 'case2', 'case3']) expect(baro(st), st).toBe(5000)
     for (const st of ['air', 'joust']) expect(baro(st), st).toBe(0)
-    expect(source).toMatch(/ownship\.pos\.set\(rwy\.x\+Math\.sin\(b\)\*15000, 1524, /)   // the air start's 5,000 ft, which a 5,000 ft warning sat on
+    expect(source).toMatch(/const block=opens\(ownship\.aircraft,1524,220\);\s*ownship\.pos\.set\(rwy\.x\+Math\.sin\(b\)\*15000, block\.altitude, /)   // the air start's 5,000 ft, which a 5,000 ft warning sat on
     expect(called([{ baro: 5000 }, { baro: 5100 }, { baro: 4990 }], { radar: 0, baro: baro('air') })).toEqual([false, false, false])   // the dip that called no longer does
     expect(called([{ baro: 5000 }, { baro: 5100 }, { baro: 4990 }], { radar: 0, baro: baro('case3') })).toEqual([false, false, true])   // Case III still calls through its platform
   })

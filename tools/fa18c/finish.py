@@ -433,7 +433,59 @@ def across(triangle, weights, count=5):
 	return near[:, None] * (1 - f) + far[:, None] * f
 
 
-def lent(islands, baked, shaded, reach=0.75, count=5):
+STRAY = 12.0   # texels off a face's own place at which a texel's baked place is another's: past the bake's margin and a texel's own width
+
+
+def stray(baked, rows, columns, places, texel, under=None):
+	# Which texels hold nothing of the places (N, 3) a face puts there: no
+	# unit normal, never baked, or a baked place over STRAY texels (each
+	# `texel` metres) off, a neighbouring island's margin; or one sampled
+	# under the glass beside it (under, (H, W) booleans, build.py shadowed()).
+	# The bake samples a face under a texel wide where the texel's middle
+	# falls, a few texels off it: under the glass, which takes near two
+	# thirds of its light, it drew the face as a dark sliver by the canopy's
+	# glass, a face touching the glass at a corner as well as one along it
+	normal = baked["normal"][rows, columns].astype(np.float64) * 2 - 1
+	where = baked["where"][rows, columns]
+	out = (np.abs(np.linalg.norm(normal, axis=-1) - 1) > 0.1) | (np.linalg.norm(where - places, axis=-1) > STRAY * texel)
+	if under is not None:
+		out |= under[rows, columns]
+	return out
+
+
+def spacing(triangles, places):
+	# The metres a texel covers on each triangle (UVs (K, 3, 2) in the atlas's
+	# pixels, places (K, 3, 3)), along its longest side in the atlas
+	flat = np.linalg.norm(np.roll(triangles, -1, axis=1) - triangles, axis=-1)
+	side = np.linalg.norm(np.roll(places, -1, axis=1) - places, axis=-1)
+	k = (np.arange(len(flat)), flat.argmax(1))
+	return side[k] / np.maximum(flat[k], 1e-9)
+
+
+def tapering(triangles, places, baked, under=None):
+	# Which triangles (UVs (K, 3, 2) in the atlas's pixels, places (K, 3, 3)
+	# on the jet) the bake left part of undrawn: a face narrowing to a point
+	# over many texels holds no texel centre once it is narrower than the
+	# rows or columns are apart, and the bake's margin reaches a few texels
+	# past the last it holds; from there on it drew the fill, a thin line of
+	# the jet's grey down a white strut; and those it sampled under the glass
+	# (under, stray()). Judged each half texel along the sides
+	h, w = baked["shade"].shape[:2]
+	triangles, places = np.asarray(triangles, float), np.asarray(places, float)
+	out, texel = np.zeros(len(triangles), bool), spacing(triangles, places)
+	steps = np.ceil(np.linalg.norm(np.roll(triangles, -1, axis=1) - triangles, axis=-1).max(1) * 2).astype(int) + 1
+	size = 2 ** np.ceil(np.log2(steps)).astype(int)
+	for n in np.unique(size):
+		for pick in np.array_split(np.flatnonzero(size == n), (size == n).sum() * n // 300000 + 1):
+			f = np.linspace(0, 1, n + 1)[None, None, :, None]
+			point, place = (v[pick][:, :, None] * (1 - f) + np.roll(v[pick], -1, axis=1)[:, :, None] * f for v in (triangles, places))
+			columns, rows = (np.clip(point[..., i].astype(int), 0, top - 1) for i, top in ((0, w), (1, h)))
+			off = stray(baked, rows.ravel(), columns.ravel(), place.reshape(-1, 3), np.repeat(texel[pick], 3 * (n + 1)), under)
+			out[pick] = off.reshape(len(pick), -1).any(1)
+	return out
+
+
+def lent(islands, baked, shaded, reach=0.75, count=5, undrawn=None):
 	# Each texel within `reach` texels of a bare island's triangle (islands:
 	# [(UVs (K, 3, 2) in the atlas's pixels, x along a row and y up from the
 	# bottom row as the bakes' rows run, places (K, 3, 3) on the jet, unit
@@ -448,7 +500,10 @@ def lent(islands, baked, shaded, reach=0.75, count=5):
 	# a twentieth of an inch across, read as bright as the door, a light
 	# line round it where the crack is dark. The packing leaves four texels
 	# between islands, so a texel this near a bare island is no other's own;
-	# the bake's margin may have dilated a neighbour into it. Changes baked's
+	# the bake's margin may have dilated a neighbour into it. With `undrawn`
+	# (each island's texels under the glass, or None for a part with none), only the texels
+	# that hold nothing of the triangle (stray()): a tapering face's
+	# (tapering()), whose wide end the bake drew. Changes baked's
 	# arrays in place; returns which texels it filled, (H, W) booleans
 	h, w = baked["shade"].shape[:2]
 	rows, columns, places, normals, owns, which, triangles, spread = [], [], [], [], {}, [], [], []
@@ -459,6 +514,8 @@ def lent(islands, baked, shaded, reach=0.75, count=5):
 			xs, ys = xs.ravel(), ys.ravel()
 			weights, distance = closest(t, np.c_[xs + 0.5, ys + 0.5])
 			pick = distance <= reach
+			if undrawn is not None:
+				pick &= stray(baked, ys, xs, weights @ p, spacing(t[None], p[None])[0], undrawn[i])
 			rows.append(ys[pick])
 			columns.append(xs[pick])
 			places.append(weights[pick] @ p)

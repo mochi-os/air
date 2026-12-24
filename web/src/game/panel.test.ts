@@ -23,7 +23,7 @@ import * as communication from './communication'
 const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 // The core's idle spool, which the client's push hands a running engine: the
 // flight core's own figure, so a change there that the client misses fails here.
-const IDLE = Number(/\n\tidle\s*=\s*([\d.]+)/.exec(readFileSync(fileURLToPath(new URL('../../../../../world/games/air/flight/propulsion.go', import.meta.url)), 'utf8'))?.[1])
+const IDLE = Number(/\.Idle = flight\.Idle\{Ground: ([\d.]+)/.exec(readFileSync(fileURLToPath(new URL('../../../../../world/games/air/aircraft/fa18c/fa18c.go', import.meta.url)), 'utf8'))?.[1])
 function lift(name: string): string {
   const start = ((at: number) => (at >= 0 ? at : source.search(new RegExp(`\\n(?:const|let) ${name}=`)) + 1))(source.indexOf(`function ${name}(`)) // a function, or a scratch record declared on a line of its own
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -173,7 +173,7 @@ describe('the electrical power panel (#21, #116)', () => {
   const pushed = (throttle: number, cold = false, rundown = 0) => new Function(`const STATE={ position:0, velocity:3, attitude:6, omega:10, fuel:13, engine:14, stabilator:22, demand:33, normal:34, extension:35, catapult:36, stroke:37, wire:38, wow:39, contact:40, touch:41, engine_harm:45, stress:54, time:55, element:57, gear_harm:106, rundown:110 };
     let flight_active=true, prev_wire=0, test_active=false, sent=null, cold_start=${cold}; const b=new Float64Array(117); b.fill(${rundown},110,114);
     const ownship={ flown:true, grounded:true, speed:0, throttle:${throttle}, pos:{ x:0, y:10, z:0 }, vel_dir:{ x:1, y:0, z:0 }, q:{ w:1, x:0, y:0, z:0 }, gearTarget:0 };
-    const mission_start=()=>"runway", flight_get=()=>b, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>0, stance_of=()=>2, FUEL=()=>4000, stores_book=null, flight_footing=()=>({ x:0, y:0, z:0 });
+    const airframe=()=>({ engines:2 }), mission_start=()=>"runway", flight_get=()=>b, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>0, stance_of=()=>2, FUEL=()=>4000, stores_catalog=()=>null, flight_footing=()=>({ x:0, y:0, z:0 });
     const flight_stores=()=>{}, own_mask=()=>0, own_fitting=()=>undefined, rested=()=>false, seated=()=>{};   // the loadout and the stance (#188): no centre or rest in this stand-in core
     ${/\nconst IDLE=[^\n]*\n/.exec(source)?.[0] ?? ''} ${lift('handle_down')} ${lift('flight_push')}
 } flight_push(); return [...sent.slice(14,18),...sent.slice(110,114)];`)() as number[] // the lift stops at the function's own closing brace, which stands alone
@@ -1112,16 +1112,17 @@ describe('the pilot and the stick in the cockpit view', () => {
   })
   it('never hides the stick or the figure by where the head looks', () => {
     expect(source).not.toMatch(/pedestalHide|pedestal_step|PEDESTAL_DOWN|PEDESTAL_UP/)
-    expect(source).toMatch(/else if\(cfg\.view==="cockpit"\)\{ const at=ownship\.group\.userData\.eye[^\n]*\n\t\tconst eye=[^\n]*camera\.position\.copy\(eye\);\n/)
+    expect(source).toMatch(/else if\(cfg\.view==="cockpit"\)\{ seat_stand\(ownship\.group\);[^\n]*\n\t\tconst at=ownship\.group\.userData\.eye[^\n]*\n\t\tconst eye=[^\n]*camera\.position\.copy\(eye\);\n/)
   })
   it('throws the stick 3 inches at the grip in pitch and in roll, back and right for the hands\' back and right', () => {
     // the crown: the grip's top as the cockpit's facts place it (tools/fa18c facts.json layout.panel.stick's top, which
     // the jet's photos triangulate over the release button and the trim switch, the grip turned and leaned to put its
     // own on them), from the stick's pivot, its depth below the floor fitting along the shaft's line; each a station,
-    // waterline and buttline, inches, taken into the model's frame (forward, up, starboard), metres
-    const stick = (JSON.parse(readFileSync(fileURLToPath(new URL('../../../tools/fa18c/facts.json', import.meta.url)), 'utf8')) as { layout: { panel: { stick: { base: number[]; neck: number[]; top: number[]; pivot: { depth: number } } } } }).layout.panel.stick
+    // waterline and buttline, inches, in the cockpit photos' frame, taken into the model's (forward, up, starboard), metres,
+    // and turned nose up into the jet's as the build turns it (layout.panel registration)
+    const { stick, registration } = (JSON.parse(readFileSync(fileURLToPath(new URL('../../../tools/fa18c/facts.json', import.meta.url)), 'utf8')) as { layout: { panel: { registration: { pitch: number }; stick: { base: number[]; neck: number[]; top: number[]; pivot: { depth: number } } } } }).layout.panel
     const [base, neck, top] = [stick.base, stick.neck, stick.top].map(([station, waterline, buttline]) => new THREE.Vector3(-station, waterline, buttline).multiplyScalar(0.0254))
-    const crown = top.clone().sub(base.clone().addScaledVector(base.clone().sub(neck).normalize(), stick.pivot.depth * 0.0254))
+    const crown = top.clone().sub(base.clone().addScaledVector(base.clone().sub(neck).normalize(), stick.pivot.depth * 0.0254)).applyAxisAngle(new THREE.Vector3(0, 0, 1), THREE.MathUtils.degToRad(registration.pitch))
     const model = readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.glb', import.meta.url)))
     const nodes = (JSON.parse(model.subarray(20, 20 + model.readUInt32LE(12)).toString('utf8')) as { nodes: { name?: string; translation?: number[] }[] }).nodes
     expect(nodes.find((n) => n.name === 'stick_roll')!.translation ?? [0, 0, 0]).toEqual([0, 0, 0]) // both joints turn about the one pivot

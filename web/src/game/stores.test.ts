@@ -31,7 +31,7 @@ import {
   family,
   outcome,
   outcomes,
-  points,
+  places,
   request,
   rounds,
   strip,
@@ -165,6 +165,7 @@ const TANKED = normalize({
 })
 
 const BOOK: Catalog = {
+  aircraft: 'fa18c',
   stores: FITMENTS,
   points: 24,
   default: ['9m1', '9m9'],
@@ -550,9 +551,10 @@ describe('entries', () => {
     for (const name of ['rail2', 'twin8', 'pylon3', 'ejector4', 'centreline5']) expect(hardware(name), name).toBe(true)
     for (const name of ['9m1', '9m2a', '120c4', 'tank5', 'shoulder3b', 'railing2']) expect(hardware(name), name).toBe(false)
   })
-  it('points and options describe the strip', () => {
-    expect(points('twin')).toBe(2)
-    expect(points('')).toBe(0)
+  it('places and options describe the strip', () => {
+    expect(places(2, 'twin')).toBe(2)
+    expect(places(2, '')).toBe(0)
+    expect(places(1, 'twin')).toBe(0) // a tip takes none
     expect(options(5, 'pylon')).toEqual(['', 'tank'])
     expect(options(1, 'rail')).toEqual(['', '9m'])
   })
@@ -893,7 +895,7 @@ describe('the flown loadout is wired to the class', () => {
   )
 
   it('clamps the flown loadout through granted(), not a local rule', () => {
-    expect(engine).toContain('stores_granted(requested||cfg.stores, weapons_rule, ground_rule)')
+    expect(engine).toContain('stores_granted(stores_normalize(requested||cfg.stores,kind), weapons_rule, ground_rule, kind)')
     expect(engine).not.toContain('missiles_rule')
   })
 
@@ -908,7 +910,7 @@ describe('the flown loadout is wired to the class', () => {
         'join',
         'stores_normalize',
         'stores_granted',
-        `const MULTIPLAYER=!!join, cfg={ stores:${JSON.stringify(stores)} }, weapons_rule='open', ground_rule=true;
+        `const own_aircraft=()=>'fa18c', MULTIPLAYER=!!join, cfg={ stores:${JSON.stringify(stores)} }, weapons_rule='open', ground_rule=true;
          ${line}
          ${/\nfunction loadout\(\)\{[^\n]*/.exec(engine)![0]}
          return loadout();`
@@ -917,7 +919,7 @@ describe('the flown loadout is wired to the class', () => {
     expect(fly({ stores: strike }, PRESETS.fox2)).toEqual(strike)
     expect(fly({ stores: {} }, PRESETS.fox2)).toEqual(PRESETS.fox2) // nothing asked: the menu's, as the join sent it
     expect(fly(null, strike)).toEqual(strike)
-    expect(engine).toMatch(/\{ const pick=MULTIPLAYER\?null:stores_developer\(\);/) // the engine's own hook is single player's alone
+    expect(engine).toMatch(/\{ const pick=MULTIPLAYER\?null:stores_developer\(undefined,own_aircraft\(\)\);/) // the engine's own hook is single player's alone
   })
 
   it('opens the flown loadout to air-to-ground in a developer\'s single player or a match whose welcome opens it (#20)', () => {

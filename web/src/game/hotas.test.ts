@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import ts from 'typescript'
 import { fit, fly, press as work, release, step, type Fitted, type Points } from './cockpit'
+import { airframe } from './airframes'
 import * as countermeasures from './countermeasures'
 import { CHATTER, HOLD, LEVELS, PHANTOM, deviceDefaults, slot } from '../lib/config'
 import { KEY_DEFAULTS } from './keys'
@@ -232,7 +233,7 @@ describe('the grips\' switches', () => {
   // The stick's trim and sensor control hats, its weapon select switch and undesignate button, and the throttle's
   // cage button, each drawn where its key holds it, and the antenna elevation wheel where the gimbal stands (#341)
   it('follow their keys: the hats, weapon select, undesignate and cage, and the elevation wheel the antenna', () => {
-    const keyed = (down: string[], elevation = 0) => cockpit({ glance: 10, held: (action: string) => down.includes(action), RADAR: { elevation }, RADAR_TILT: 1 }).frame()
+    const keyed = (down: string[], elevation = 0) => cockpit({ glance: 10, held: (action: string) => down.includes(action), RADAR: { elevation, fitted: { tilt: 1 } } }).frame()
     const still = keyed([])
     expect(['stick_trim_longitudinal', 'stick_trim_lateral', 'stick_sensor_longitudinal', 'stick_sensor_lateral', 'stick_undesignate', 'throttle_cage'].map((n) => at(still, n))).toEqual([0, 0, 0, 0, 0, 0])
     expect(at(still, 'stick_weapon')).toBe(1) // sprung to its middle
@@ -288,10 +289,10 @@ describe('the dispense switch', () => {
     expect(chosen('const MULTIPLAYER=false, cfg={ task:"free" }, missiles_on=()=>false;')).toEqual(['guns', false])
   })
   it('loads the dispenser with the match\'s default load, the split the server arms the jet with, at every fill', () => {
-    const filled = (body: string) => new Function('countermeasures', `const st={ flares:-1, chaff:-1 }; ${body}
+    const filled = (body: string) => new Function('countermeasures', 'airframe', `const st={ flares:-1, chaff:-1 }; ${body}
       ${lift('dispenser_programme')}
       ${lift('dispenser_fill')}
-      dispenser_fill(st); return st;`)(countermeasures)
+      dispenser_fill(st); return st;`)(countermeasures, airframe)
     expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" }, spawn:{ mode:"joust" } } }, cfg={};')).toEqual({ flares: 15, chaff: 45 })
     expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{} } }, cfg={};')).toEqual({ flares: 36, chaff: 24 })
     expect(filled('const MULTIPLAYER=true, weapons_rule="fox2", net={ welcome:{ parameters:{} } }, cfg={};')).toEqual({ flares: 60, chaff: 0 })
@@ -304,7 +305,7 @@ describe('the dispense switch', () => {
     expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr", chaff:null }, missiles_on=()=>true;')).toEqual({ flares: 15, chaff: 45 }) // a preset's null: the fight's own
     expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr", chaff:0 }, missiles_on=()=>true;')).toEqual({ flares: 60, chaff: 0 })
     expect(lift('reset_ownship')).toMatch(/dispenser_fill\(ownship\);/) // every single-player start and respawn
-    expect(source.match(/ownship\.amraam=stores_amraams\(ownship\.loadout\|\|loadout\(\)\)\.length; dispenser_fill\(ownship\);/g)).toHaveLength(2) // the deck crew's and the strip's service
+    expect(source.match(/ownship\.amraam=stores_amraams\(ownship\.loadout\|\|loadout\(\),ownship\.aircraft\)\.length; dispenser_fill\(ownship\);/g)).toHaveLength(2) // the deck crew's and the strip's service
     expect(source).toMatch(/master=default_master\(\); default_radar\(\); sa_reset\(\); dispenser_fill\(ownship\);/) // a match's welcome: its rule and start set the mix
     expect(source).not.toMatch(/FLARE_LOAD|CHAFF_LOAD/)
   })
@@ -488,7 +489,7 @@ describe('the seat and the canopy\'s emergency controls', () => {
     const after = new Function(`let seat_armed=false, canopy_gone=true, cranked=true, net_waiting=false, own_killer="x", ejected=true, eject_flag=true, crash_t=4, seat_lift=-1, seat_aim=1;
       const SEAT_START=0.25;
       const fallen=new Map(), remotes=new Map(), net={ slot:3 }, ownship={ group:{ visible:false }, msl:2 }, hmd={}, helmet={ fresh:()=>({}) };
-      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=s=>s, flight_push=()=>{}, latch=()=>{}, MAGAZINE=578, magazine=()=>6, stores_amraams=()=>[], loadout=()=>({}), regrant=()=>{}, remote_racks=()=>{}, rearm_order=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0, filled=[], dispenser_fill=(st)=>filled.push(st===ownship);
+      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=s=>s, flight_push=()=>{}, latch=()=>{}, belt=()=>578, magazine=()=>6, stores_amraams=()=>[], loadout=()=>({}), regrant=()=>{}, remote_racks=()=>{}, rearm_order=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0, filled=[], dispenser_fill=(st)=>filled.push(st===ownship);
       const e={ kind:"respawn", slot:3, state:{} }, slot=3;
       switch(e.kind){ ${respawn} }
       return { seat_armed, canopy_gone, cranked, ejected, eject_flag, visible:ownship.group.visible, filled, seat:[seat_lift, seat_aim] };`)()
@@ -496,7 +497,7 @@ describe('the seat and the canopy\'s emergency controls', () => {
   })
 
   it('hides the canopy once it has gone, leaving its slide, and puts it back for a fresh jet', () => {
-    expect(source).toMatch(/g\.userData\.exterior=\{ object:e, [^\n]*, canopy:e\.getObjectByName\("canopy"\) \};/) // our model's canopy, which rides its slide
+    expect(source).toMatch(/g\.userData\.exterior=\{ object:e, [^\n]*, canopy:e\.getObjectByName\("canopy"\),/) // our model's canopy, which rides its slide
     const line = /\n\tif\(st===ownship&&g\.userData\.exterior&&g\.userData\.exterior\.canopy\) g\.userData\.exterior\.canopy\.visible=!canopy_gone;[^\n]*\n/.exec(source)?.[0] ?? ''
     expect(line).not.toBe('')
     const shown = (gone: boolean, own: boolean) => new Function('gone', 'own', `const canopy_gone=gone, ownship={}, canopy={ visible:true }, st=own?ownship:{}, g={ userData:{ exterior:{ canopy } } }; ${line} return canopy.visible;`)(gone, own) as boolean

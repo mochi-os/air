@@ -10,7 +10,7 @@
 import * as THREE from 'three'
 import { entries, normalize, ORDNANCE, type Slot } from './stores'
 
-export type Kind = 'aim9m' | 'aim120c' | 'blu111' | 'blu110' | 'blu117' | 'bsu86' | 'gbu38' | 'gbu32' | 'gbu31' | 'gbu12' | 'gbu16' | 'gbu10' | 'gbu54'
+export type Kind = 'aim9m' | 'aim9x' | 'aim120c' | 'blu111' | 'blu110' | 'blu117' | 'bsu86' | 'gbu38' | 'gbu32' | 'gbu31' | 'gbu12' | 'gbu16' | 'gbu10' | 'gbu54' | 'r77m' | 'r74m2'
 
 export interface Round {
   name: string // the round as stores.ts names it: 9m1, 9m2a, 120c4, blu1112, blu1103, bsu868, gbu383
@@ -63,6 +63,21 @@ for (const kind of BOMBS) {
   const points = documents[`../assets/${kind}-new.json`]
   if (url && points) built[kind] = { url, points }
 }
+// The AIM-9X, which the aircraft of the 2020s carry (raptor.ts), left out by a
+// clone without its model in the same way.
+const sidewinder = {
+  url: Object.values(import.meta.glob<string>('../assets/aim9x.glb', { query: '?url', import: 'default', eager: true }))[0],
+  points: Object.values(import.meta.glob<Points>('../assets/aim9x.json', { import: 'default', eager: true }))[0],
+}
+if (sidewinder.url && sidewinder.points) built.aim9x = sidewinder
+// The Su-57's missiles (su57.ts), in the same way.
+const arms = import.meta.glob<string>(['../assets/r77m-new.glb', '../assets/r74m2-new.glb'], { query: '?url', import: 'default', eager: true })
+const sheets = import.meta.glob<Points>(['../assets/r77m-new.json', '../assets/r74m2-new.json'], { import: 'default', eager: true })
+for (const kind of ['r77m', 'r74m2'] as const) {
+  const url = arms[`../assets/${kind}-new.glb`]
+  const points = sheets[`../assets/${kind}-new.json`]
+  if (url && points) built[kind] = { url, points }
+}
 
 // A hardpoint's round on its part, at rest in the aircraft's frame: where the
 // missile's own mount sits, where its nose points, and the side its lugs face.
@@ -75,14 +90,36 @@ export interface Seat {
 
 // KINDS names each round's model by the store code the loadout and the sim
 // use for it.
-export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54' }
+export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54', r77m: 'r77m', r74m2: 'r74m2' }
+
+// flown is the model a round of a store code flies as: the kind's own, but from a
+// jet whose stations (its carriage) hang another of its class, that one: an
+// AIM-9X, or a missile of the Su-57's.
+const FLOWN: Record<string, Kind[]> = { aim9m: ['aim9x', 'r74m2'], aim120c: ['r77m'] }
+export function flown(store: string, stations?: Carriage['parts']): string {
+  const own = KINDS[store] ?? store
+  return Object.values(stations ?? {}).find((entry) => entry.round && FLOWN[own]?.includes(entry.round.kind))?.round?.kind ?? own
+}
+
+// Carriage is how another aircraft's own model carries its stores, from its
+// points file: for each entry stores.ts names, the parts it shows, and for a
+// round the part it rides and its model. The F/A-18C's is the rules below.
+export interface Carriage {
+  aircraft: string
+  parts: Record<string, { parts?: string[]; round?: { part: string; kind: Kind } }>
+}
 
 // rounds lists each round a station's slot carries and the part it rides. A
 // twin's side carries its round on the rail that suits it (a LAU-7 for an
 // AIM-9, a LAU-127 for an AIM-120); a single AIM-9 rides the outboard LAU-7, a
 // single AIM-120 the LAU-115's own rail (both decided 2026-11-08); the cheek's
 // on its LAU-116; a bomb on its wing pylon's BRU-32.
-export function rounds(station: number, slot: Slot): Round[] {
+export function rounds(station: number, slot: Slot, carriage?: Carriage): Round[] {
+  if (carriage)
+    return entries(station, slot, carriage.aircraft).flatMap((name) => {
+      const round = carriage.parts[name]?.round
+      return round ? [{ name, ...round }] : []
+    })
   const out: Round[] = []
   for (const name of entries(station, slot)) {
     const m = /^(9m|120c|blu111|blu110|blu117|bsu86|gbu38|gbu32|gbu31|gbu12|gbu16|gbu10|gbu54)(\d)([ab]?)$/.exec(name)
@@ -113,7 +150,8 @@ export function rounds(station: number, slot: Slot): Round[] {
 // BRU-32 bomb rack (its ejector) shows below it under an air-to-ground store,
 // and on a bare wing pylon where `ground` opens air-to-ground to this page; a
 // LAU-115 or a tank covers it. The centreline's is not built.
-export function parts(station: number, slot: Slot, ground = false): string[] {
+export function parts(station: number, slot: Slot, ground = false, carriage?: Carriage): string[] {
+  if (carriage) return [...new Set(entries(station, slot, carriage.aircraft).flatMap((name) => carriage.parts[name]?.parts ?? []))]
   if (station === 1 || station === 9 || !slot.fixture) return []
   if (station === 4 || station === 6) return [`ejector_${station}`]
   const shown = new Set<string>([`pylon_${station}`])
@@ -193,6 +231,7 @@ export interface Fittings {
   stores: string[]
   hardpoints: Record<string, Hardpoint>
   mounts: Partial<Record<Kind, number[]>>
+  carriage?: Carriage
 }
 
 // origin is a node's origin at rest in the jet's frame: every part rests
@@ -220,13 +259,13 @@ export function outfit(
   for (const old of (jet.userData.rounds as THREE.Object3D[] | undefined) ?? [])
     old.parent?.remove(old)
   const hung: THREE.Object3D[] = []
-  const loadout = normalize(stores)
+  const loadout = normalize(stores, fittings.carriage?.aircraft)
   const shown = new Set<string>()
-  for (let station = 1; station <= 9; station++) {
+  for (const station of Object.keys(loadout).map(Number)) {
     const slot = loadout[String(station)]
-    for (const part of parts(station, slot, ground)) shown.add(part)
+    for (const part of parts(station, slot, ground, fittings.carriage)) shown.add(part)
     const hardpoint = fittings.hardpoints[String(station)]
-    for (const r of rounds(station, slot)) {
+    for (const r of rounds(station, slot, fittings.carriage)) {
       const part = jet.getObjectByName(r.part)
       const where = seat(hardpoint, r)
       const model = models?.[r.kind]

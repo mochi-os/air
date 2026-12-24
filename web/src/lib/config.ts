@@ -3,7 +3,8 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { KEY_DEFAULTS } from '../game/keys'
-import { FUEL, PRESETS, matches } from '../game/stores'
+import { known, STANDARD } from '../game/airframes'
+import { FUEL, PRESETS, matches, setup } from '../game/stores'
 
 // One joystick's bindings: which pad axis drives each aircraft axis ('' = none),
 // and which pad button provides each action ('' = none). Missing entries fall
@@ -603,7 +604,8 @@ export interface MissionConfig {
   record: boolean // record flights for replay download
   sharing?: boolean // whether the developers may read this player's flight recordings: unset reads as allowed, and only false leaves the player out (claude/scripts/recordings.py reads it the same way)
   bandit: 'novice' | 'intermediate' | 'expert' | 'superhuman'
-  aircraft: 'fa18c' // one shipping aircraft today; the field + catalogue stay so a second type re-adds cleanly (client AIRCRAFT_MODELS, world aircraft.Get, and the menu picker)
+  aircraft: string // the aircraft the player last chose (game/aircraft.ts); a page flies choose() of it, since this one may not be offered it
+  opponent: string // and the bandit's, single player's
   joystick: string // menu-selected stick id ('' = first connected)
   sticks: Record<string, StickBindings> // per-device axis/button maps, keyed by pad id
   keys: Record<string, string> // keyboard remaps: action -> key code (defaults live in the engine's KEYS table)
@@ -633,8 +635,8 @@ export interface MissionConfig {
   cheats: Record<string, boolean> // invulnerable (humans only), ammunition, fuel — mission cheats; a multiplayer match takes its own set from the creator
   rules: Record<string, unknown> // the creator's persisted match rules (#17/#32): the weapons class and spacing, with missiles derived for old servers
   duel: 'merge' | 'bvr' // the joust's start (#32): today's merge, or head-on across the derived BVR separation, weapons free
-  loadouts: Partial<Record<Start, Kept>> // the loadout each start was last armed with (#293); stores, fuel and chaff above are the one in hand
-  armed?: Start // the start stores, fuel and chaff belong to; unset on a save from before #293, whose loadout is its task's
+  loadouts: Partial<Record<string, Kept>> // the loadout each aircraft's start was last armed with (#293), by its tag; stores, fuel and chaff above are the one in hand
+  armed?: string // the tag stores, fuel and chaff belong to; unset on a save from before #293, whose loadout is its task's
   [key: string]:
     | string
     | number
@@ -661,6 +663,21 @@ interface Kept {
 // FRESH is the preset a start takes before the pilot has armed it.
 export const FRESH: Record<Start, 'gun' | 'fox2' | 'fox3'> = { free: 'gun', merge: 'fox2', bvr: 'fox3' }
 
+// tag names one aircraft's loadout for one start: the start alone for the
+// standard aircraft, as saves from before there was another name it, else
+// kind:start. untag reads one back, null for anything else.
+export function tag(kind: string, start: Start): string {
+  return kind === STANDARD ? start : `${kind}:${start}`
+}
+export function untag(value: unknown): { kind: string; start: Start } | null {
+  if (typeof value !== 'string') return null
+  const at = value.indexOf(':')
+  const kind = at < 0 ? STANDARD : value.slice(0, at)
+  const start = value.slice(at + 1)
+  if (!known(kind) || !Object.prototype.hasOwnProperty.call(FRESH, start)) return null
+  return tag(kind, start as Start) === value ? { kind, start: start as Start } : null
+}
+
 // start_of is the start single player's setup is armed for.
 export function start_of(config: Pick<MissionConfig, 'task' | 'duel'>): Start {
   return config.task !== 'joust' ? 'free' : config.duel === 'bvr' ? 'bvr' : 'merge'
@@ -683,15 +700,18 @@ export function fight_of(fight: { mode: string; parameters: Record<string, unkno
   return (mode === 'joust' && parameters.start === 'bvr') || (mode === 'teams' && parameters.spaced === true) ? 'bvr' : 'merge' // as the engine's joust_duel: anchored teams start beyond visual range
 }
 
-// arm puts the loadout remembered for start in hand - the config's own stores,
-// fuel and split, which the engine and a join read - keeping the one they held
-// for the start they were armed for. A start never armed takes its preset.
-export function arm(config: MissionConfig, start: Start): MissionConfig {
+// arm puts the loadout remembered for an aircraft's start in hand - the config's
+// own stores, fuel and split, which the engine and a join read - keeping the one
+// they held for the start they were armed for. A start never armed takes the
+// aircraft's preset.
+export function arm(config: MissionConfig, start: Start, kind: string = STANDARD): MissionConfig {
+  const wanted = tag(kind, start)
   const from = config.armed ?? start_of(config)
-  if (from === start) return config.armed === start ? config : { ...config, armed: start }
+  if (from === wanted) return config.armed === wanted ? config : { ...config, armed: wanted }
   const loadouts = { ...config.loadouts, [from]: { stores: config.stores, fuel: config.fuel, chaff: config.chaff ?? null } }
-  const kept = loadouts[start] ?? { stores: PRESETS[FRESH[start]], fuel: FUEL[FRESH[start]], chaff: null }
-  return { ...config, loadouts, armed: start, stores: structuredClone(kept.stores), fuel: kept.fuel, chaff: kept.chaff }
+  const { presets, fuel } = setup(kind)
+  const kept = loadouts[wanted] ?? { stores: presets[FRESH[start]], fuel: fuel[FRESH[start]], chaff: null }
+  return { ...config, loadouts, armed: wanted, stores: structuredClone(kept.stores), fuel: kept.fuel, chaff: kept.chaff }
 }
 
 // rearm is the edit a loadout editor opened for start makes: that start's
@@ -699,8 +719,8 @@ export function arm(config: MissionConfig, start: Start): MissionConfig {
 // config/load has answered (settled): before that config is the cache or the
 // defaults, and an arm is an edit, which the load lays over the saved config,
 // kept loadouts and all.
-export function rearm(config: MissionConfig, settled: boolean, start: Start): MissionConfig | null {
-  return settled && config.armed !== start ? arm(config, start) : null
+export function rearm(config: MissionConfig, settled: boolean, start: Start, kind: string = STANDARD): MissionConfig | null {
+  return settled && config.armed !== tag(kind, start) ? arm(config, start, kind) : null
 }
 
 // answered is the config once a flight starts with the recordings question
@@ -713,30 +733,32 @@ export function answered(config: MissionConfig): MissionConfig {
 // seedStart applies a start choice with everything it defines: the recovery
 // cases seed their weather and every start seeds matching fuel (NATOPS 4.1.7:
 // full internal exceeds the 33,000 lb carrier landing limit). A launch start
-// seeds the fuel of the preset the stores in hand match (FUEL, as arm gives a
-// start never armed), and full internal (10,800 lb) for any other fit. Seeded
-// values stay overridable; re-picking re-seeds.
+// seeds the fuel of the preset the stores in hand match (as arm gives a start
+// never armed), and full internal for any other fit, each the aircraft's own
+// (stores.ts setup). Seeded values stay overridable; re-picking re-seeds.
 export function seedStart(
   config: MissionConfig,
-  start: MissionConfig['start']
+  start: MissionConfig['start'],
+  kind: string = STANDARD
 ): MissionConfig {
   const seeded = { ...config, start }
+  const { fuel, full, recovery } = setup(kind)
   if (start === 'groove' || start === 'final') {
-    seeded.fuel = 4500 // a recovery's fuel, as the cases seed it
+    seeded.fuel = recovery // a recovery's fuel, as the cases seed it
   } else if (start === 'case1') {
     seeded.tod = 'day'
     seeded.clouds = 'none'
-    seeded.fuel = 4500
+    seeded.fuel = recovery
   } else if (start === 'case2') {
     seeded.tod = 'day'
     seeded.clouds = 'mid_stratus' // the Case II band (1,000-3,000 ft); low_stratus is a Case III ceiling and the two cases shared it until 2026-08-09
-    seeded.fuel = 4500
+    seeded.fuel = recovery
   } else if (start === 'case3') {
     seeded.tod = 'night'
     seeded.clouds = 'low_stratus'
-    seeded.fuel = 4500
+    seeded.fuel = recovery
   } else {
-    seeded.fuel = FUEL[matches(config.stores)] ?? 10800
+    seeded.fuel = fuel[matches(config.stores, kind)] ?? full
   }
   return seeded
 }
@@ -773,6 +795,7 @@ export const DEFAULT_CONFIG: MissionConfig = {
   fuel: FUEL.gun, // the load of the gun-only preset free flight starts on (#293)
   record: true, // flight recorder (#212): always running, saved from the log
   aircraft: 'fa18c',
+  opponent: 'fa18c',
   joystick: '',
   sticks: {},
   keys: {},

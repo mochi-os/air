@@ -154,7 +154,7 @@ const jet = (y: number, extra: Partial<Jet> = {}): Jet => ({ pos: { x: 0, y, z: 
 // body_offset in a level jet flying +x: x forward, y up, z right
 const offset = (st: Jet, x: number, y: number, z: number) => ({ x: st.pos.x + x, y: st.pos.y + y, z: st.pos.z + z })
 const nozzle = { x: -9.3, y: -0.37, z: 0.48 }
-const lay = new Function('body_offset', 'nozzle', `${lift('contrail_lay')}\nreturn contrail_lay;`)(offset, nozzle) as (rig: Rig, st: Jet, time: number, a: number, b: number, life: number) => void
+const lay = new Function('body_offset', 'nozzle_at', `${lift('contrail_lay')}\nreturn contrail_lay;`)(offset, () => nozzle) as (rig: Rig, st: Jet, time: number, a: number, b: number, life: number) => void
 // a row's three vertices: positions, alpha and colour
 const row = (r: Rig, j: number, strip: number) => {
   const p = r.geo.attributes.position.array, c = r.geo.attributes.color.array
@@ -315,8 +315,8 @@ describe('every jet, every frame', () => {
     const body = `let sim_time=0, crash_t=0, presenting=true; const _shape={}; const jets_all=()=>[...new Set([ownship,bandit,...remotes.values()])];
       let frame_target=null; ${lift('frame_height')}\n${lift('contrail_air')}\n${lift('contrail_band')}\n${lift('contrail_shape')}\n${lift('contrail_lay')}\n${lift('contrail_vertices')}\n${lift('_engines')}\n${lift('contrail_engines')}\n${lift('contrail_effects')}
       return { run:contrail_effects, clock:(t)=>{ sim_time=t }, crash:(t)=>{ crash_t=t } };`
-    const w = new Function('ownship', 'bandit', 'remotes', 'scene', 'camera', 'renderer', 'contrails', 'presented', 'body_offset', 'nozzle', 'wrap_axis', 'contrail_rig', body)(
-      own, bandit, remotes, scene, { position: { x: 0, y: 0, z: 0 }, fov: 45 }, { domElement: { height: HEIGHT } }, contrails, (st: Jet) => st.pos, offset, nozzle, (v: number) => v,
+    const w = new Function('ownship', 'bandit', 'remotes', 'scene', 'camera', 'renderer', 'contrails', 'presented', 'body_offset', 'nozzle_at', 'wrap_axis', 'contrail_rig', body)(
+      own, bandit, remotes, scene, { position: { x: 0, y: 0, z: 0 }, fov: 45 }, { domElement: { height: HEIGHT } }, contrails, (st: Jet) => st.pos, offset, () => nozzle, (v: number) => v,
       (st: Jet) => { made.rigs++; const r = rig(st, 700); st.contrail = r; contrails.add(r); return r }) as { run(dt: number): void; clock(t: number): void; crash(t: number): void }
     return { own, bandit, remotes, scene, contrails, run: w.run, clock: w.clock, crash: w.crash, get rigs() { return made.rigs } }
   }

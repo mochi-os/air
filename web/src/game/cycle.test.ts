@@ -219,7 +219,8 @@ describe('the F/A-18C', () => {
   })
   it("moves the gear at the pace the engine draws the gear of a jet the core doesn't fly", () => {
     expect(source).toContain('const GEAR_RATE=0.2;')
-    expect(source).toContain('gear_advance(MOTION.gear,st.mechanisms,lowering,dt,1/GEAR_RATE)')
+    expect(source).toContain('const line=(x.motion||MOTION).gear;')
+    expect(source).toContain('gear_advance(line,st.mechanisms,lowering,dt,1/GEAR_RATE)')
     expect(read('gear.main', 0.2 + 4.8 / 2)).toBeCloseTo(0.5, 2)
   })
   it('times the canopy as the engine does', () => {

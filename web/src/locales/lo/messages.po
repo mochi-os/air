@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "ອາກາດສູ່ພື້ນດິນ"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "ເຮືອບິນ"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "ໂມເດລເຮືອບິນ <0>“F/A-18C Hornet”</0> ໂດຍ <1>CreadorDeMu</1> (Sketchfab), ໄດ້ຮັບອະນຸຍາດພາຍໃຕ້ <2>CC BY 4.0</2>. ດັດແກ້ແລ້ວ: ປັບທິດທາງ ແລະ ປັບຂະໜາດຄືນໃໝ່, ລຶບຂໍ້ມູນເທັກສະເຈີທີ່ບໍ່ໄດ້ໃຊ້ອອກ, ແຍກອຸປະກອນຕິດຕັ້ງພາຍນອກອອກເປັນໄຟລ໌ຕ່າງຫາກ, ແລະ ສະທ້ອນເມສຝາຄອບ ອັນໜຶ່ງແບບກະຈົກ."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "ບໍ່ອະນຸຍາດໃຫ້ໃຊ້ເຮືອບິນນີ້ໃນແມັດນີ້"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "ກັບໄປໜ້າຫຼັກ"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "ເຮືອບິນສັດຕູ"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "ປະເພດເຮືອບິນສັດຕູ"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "ຕັດການເຊື່ອມຕໍ່ແລ້ວ"
 msgid "Disconnected"
 msgstr "ຕັດການເຊື່ອມຕໍ່ແລ້ວ"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "ຕັດການເຊື່ອມຕໍ່ແລ້ວ: ບໍ່ມີການຕອບສະໜອງຈາກເກມຂອງທ່ານ"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "ຫວ່າງ"
 msgid "Empty dual pylon"
 msgstr "ໄພລອນຄູ່ເປົ່າ"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "ໄພລອນເປົ່າ"
@@ -2201,6 +2219,7 @@ msgstr "ໜ້າທີ່"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "ລຳຕົວເຮືອບິນ"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "ເລເຊີ"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "ເລເຊີ ແລະ GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "ຊ້າ"
@@ -2644,6 +2668,11 @@ msgstr "ອອກແລ້ວ"
 msgid "Left"
 msgstr "ອອກ"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "ຫ້ອງອາວຸດຊ້າຍ"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "ບໍ່ພົບຄົນ"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "ບໍ່ພົບສະຖານທີ່"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "ບໍ່ມີການຕອບສະໜອງ"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "ຖອນການເຂົ້າເຖິງ"
 msgid "Revoke RSS access?"
 msgstr "ຖອນສິດເຂົ້າເຖິງ RSS ບໍ?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "ຫ້ອງອາວຸດຂວາ"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

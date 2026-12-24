@@ -1,0 +1,1755 @@
+{
+	"aircraft": {
+		"f22": {
+			"released": false,
+			"fuel": 8165,
+			"gun": {
+				"rounds": 480,
+				"rate": 100,
+				"muzzle": 1050,
+				"drag": 2600,
+				"door": 0.1,
+				"store": ""
+			},
+			"cartridges": 60,
+			"start": {
+				"altitude": 0,
+				"speed": 0
+			},
+			"carrier": false,
+			"hook": false,
+			"refuel": "receptacle",
+			"stores": {
+				"stations": [
+					{
+						"fixtures": [
+							{
+								"name": "rail",
+								"places": [
+									{
+										"9m": [
+											"9m1"
+										]
+									}
+								]
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "ejector",
+								"places": [
+									{
+										"120c": [
+											"120c2"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "ejector",
+								"places": [
+									{
+										"120c": [
+											"120c3"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "ejector",
+								"places": [
+									{
+										"120c": [
+											"120c4"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "ejector",
+								"places": [
+									{
+										"120c": [
+											"120c5"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "ejector",
+								"places": [
+									{
+										"120c": [
+											"120c6"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "ejector",
+								"places": [
+									{
+										"120c": [
+											"120c7"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "rail",
+								"places": [
+									{
+										"9m": [
+											"9m8"
+										]
+									}
+								]
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "pylon",
+								"hardware": [
+									"pylon9"
+								],
+								"places": [
+									{
+										"tank": [
+											"tank9"
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "pylon",
+								"hardware": [
+									"pylon10"
+								],
+								"places": [
+									{
+										"tank": [
+											"tank10"
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"heaters": [
+					[
+						8,
+						1
+					]
+				],
+				"radars": [
+					[
+						3,
+						6
+					],
+					[
+						2,
+						7
+					],
+					[
+						4,
+						5
+					]
+				],
+				"fits": {
+					"fox2": {
+						"1": {
+							"fixture": "rail",
+							"stores": [
+								"9m"
+							]
+						},
+						"8": {
+							"fixture": "rail",
+							"stores": [
+								"9m"
+							]
+						}
+					},
+					"guns": {
+						"1": {
+							"fixture": "rail",
+							"stores": [
+								""
+							]
+						},
+						"8": {
+							"fixture": "rail",
+							"stores": [
+								""
+							]
+						}
+					},
+					"open": {
+						"1": {
+							"fixture": "rail",
+							"stores": [
+								"9m"
+							]
+						},
+						"2": {
+							"fixture": "ejector",
+							"stores": [
+								"120c"
+							]
+						},
+						"3": {
+							"fixture": "ejector",
+							"stores": [
+								"120c"
+							]
+						},
+						"4": {
+							"fixture": "ejector",
+							"stores": [
+								"120c"
+							]
+						},
+						"5": {
+							"fixture": "ejector",
+							"stores": [
+								"120c"
+							]
+						},
+						"6": {
+							"fixture": "ejector",
+							"stores": [
+								"120c"
+							]
+						},
+						"7": {
+							"fixture": "ejector",
+							"stores": [
+								"120c"
+							]
+						},
+						"8": {
+							"fixture": "rail",
+							"stores": [
+								"9m"
+							]
+						}
+					}
+				},
+				"standard": {
+					"1": {
+						"fixture": "rail",
+						"stores": [
+							"9m"
+						]
+					},
+					"8": {
+						"fixture": "rail",
+						"stores": [
+							"9m"
+						]
+					}
+				}
+			},
+			"radar": {
+				"range": 183348,
+				"gimbal": 1.0471975511965979,
+				"tilt": 1.0471975511965979,
+				"beam": 0.05,
+				"sweep": 4
+			},
+			"signature": {
+				"beam": 0.22859523437590398,
+				"nose": 0.6837722339831621,
+				"tail": 0.1591035847462855,
+				"still": 0.156341211126314
+			},
+			"echoes": {
+				"pylon10": 0.2,
+				"pylon9": 0.2,
+				"tank10": 0.5,
+				"tank9": 0.5
+			}
+		},
+		"f35a": {
+			"released": false,
+			"fuel": 8278.0607525,
+			"gun": {
+				"rounds": 181,
+				"rate": 50,
+				"muzzle": 1085,
+				"drag": 2900,
+				"door": 0.2,
+				"store": ""
+			},
+			"cartridges": 60,
+			"start": {
+				"altitude": 0,
+				"speed": 0
+			},
+			"carrier": false,
+			"hook": true,
+			"refuel": "receptacle",
+			"stores": {
+				"stations": [
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "rail",
+								"hardware": [
+									"rail1"
+								],
+								"places": [
+									{
+										"9x": [
+											"9x1"
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": "bay",
+								"places": [
+									{
+										"120c": [
+											"120c4"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "bay",
+								"places": [
+									{
+										"120c": [
+											"120c5"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": "bay",
+								"places": [
+									{
+										"120c": [
+											"120c7"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "bay",
+								"places": [
+									{
+										"120c": [
+											"120c8"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "rail",
+								"hardware": [
+									"rail11"
+								],
+								"places": [
+									{
+										"9x": [
+											"9x11"
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"heaters": [
+					[
+						11,
+						1
+					]
+				],
+				"radars": [
+					[
+						5,
+						7
+					],
+					[
+						4,
+						8
+					]
+				],
+				"fits": {
+					"fox2": {
+						"1": {
+							"fixture": "rail",
+							"stores": [
+								"9x"
+							]
+						},
+						"11": {
+							"fixture": "rail",
+							"stores": [
+								"9x"
+							]
+						}
+					},
+					"guns": {},
+					"open": {
+						"1": {
+							"fixture": "rail",
+							"stores": [
+								"9x"
+							]
+						},
+						"11": {
+							"fixture": "rail",
+							"stores": [
+								"9x"
+							]
+						},
+						"4": {
+							"fixture": "bay",
+							"stores": [
+								"120c"
+							]
+						},
+						"5": {
+							"fixture": "bay",
+							"stores": [
+								"120c"
+							]
+						},
+						"7": {
+							"fixture": "bay",
+							"stores": [
+								"120c"
+							]
+						},
+						"8": {
+							"fixture": "bay",
+							"stores": [
+								"120c"
+							]
+						}
+					}
+				},
+				"standard": {
+					"4": {
+						"fixture": "bay",
+						"stores": [
+							"120c"
+						]
+					},
+					"5": {
+						"fixture": "bay",
+						"stores": [
+							"120c"
+						]
+					},
+					"7": {
+						"fixture": "bay",
+						"stores": [
+							"120c"
+						]
+					},
+					"8": {
+						"fixture": "bay",
+						"stores": [
+							"120c"
+						]
+					}
+				}
+			},
+			"radar": {
+				"range": 162976,
+				"gimbal": 1.0471975511965979,
+				"tilt": 1.0471975511965979,
+				"beam": 0.044,
+				"sweep": 3
+			},
+			"signature": {
+				"beam": 0.34182960511698723,
+				"nose": 0.6500364488419417,
+				"tail": 0.331259695023578,
+				"still": 0.2160410776068474
+			},
+			"echoes": {
+				"120c4": 0.02,
+				"120c5": 0.02,
+				"120c7": 0.02,
+				"120c8": 0.02,
+				"9x1": 0.02,
+				"9x11": 0.02,
+				"rail1": 0.05,
+				"rail11": 0.05
+			}
+		},
+		"f35c": {
+			"released": false,
+			"fuel": 8958.449307500001,
+			"gun": null,
+			"cartridges": 60,
+			"start": {
+				"altitude": 0,
+				"speed": 0
+			},
+			"carrier": true,
+			"hook": true,
+			"refuel": "probe",
+			"stores": {
+				"stations": [
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "rail",
+								"hardware": [
+									"rail1"
+								],
+								"places": [
+									{
+										"9x": [
+											"9x1"
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": "bay",
+								"places": [
+									{
+										"120c": [
+											"120c4"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "bay",
+								"places": [
+									{
+										"120c": [
+											"120c5"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": "bay",
+								"places": [
+									{
+										"120c": [
+											"120c7"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "bay",
+								"places": [
+									{
+										"120c": [
+											"120c8"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "rail",
+								"hardware": [
+									"rail11"
+								],
+								"places": [
+									{
+										"9x": [
+											"9x11"
+										]
+									}
+								]
+							}
+						]
+					}
+				],
+				"heaters": [
+					[
+						11,
+						1
+					]
+				],
+				"radars": [
+					[
+						5,
+						7
+					],
+					[
+						4,
+						8
+					]
+				],
+				"fits": {
+					"fox2": {
+						"1": {
+							"fixture": "rail",
+							"stores": [
+								"9x"
+							]
+						},
+						"11": {
+							"fixture": "rail",
+							"stores": [
+								"9x"
+							]
+						}
+					},
+					"guns": {},
+					"open": {
+						"1": {
+							"fixture": "rail",
+							"stores": [
+								"9x"
+							]
+						},
+						"11": {
+							"fixture": "rail",
+							"stores": [
+								"9x"
+							]
+						},
+						"4": {
+							"fixture": "bay",
+							"stores": [
+								"120c"
+							]
+						},
+						"5": {
+							"fixture": "bay",
+							"stores": [
+								"120c"
+							]
+						},
+						"7": {
+							"fixture": "bay",
+							"stores": [
+								"120c"
+							]
+						},
+						"8": {
+							"fixture": "bay",
+							"stores": [
+								"120c"
+							]
+						}
+					}
+				},
+				"standard": {
+					"4": {
+						"fixture": "bay",
+						"stores": [
+							"120c"
+						]
+					},
+					"5": {
+						"fixture": "bay",
+						"stores": [
+							"120c"
+						]
+					},
+					"7": {
+						"fixture": "bay",
+						"stores": [
+							"120c"
+						]
+					},
+					"8": {
+						"fixture": "bay",
+						"stores": [
+							"120c"
+						]
+					}
+				}
+			},
+			"radar": {
+				"range": 162976,
+				"gimbal": 1.0471975511965979,
+				"tilt": 1.0471975511965979,
+				"beam": 0.044,
+				"sweep": 3
+			},
+			"signature": {
+				"beam": 0.34182960511698723,
+				"nose": 0.6500364488419417,
+				"tail": 0.331259695023578,
+				"still": 0.2160410776068474
+			},
+			"echoes": {
+				"120c4": 0.02,
+				"120c5": 0.02,
+				"120c7": 0.02,
+				"120c8": 0.02,
+				"9x1": 0.02,
+				"9x11": 0.02,
+				"rail1": 0.05,
+				"rail11": 0.05
+			}
+		},
+		"fa18c": {
+			"released": true,
+			"fuel": 4900,
+			"gun": {
+				"rounds": 578,
+				"rate": 100,
+				"muzzle": 1050,
+				"drag": 2600,
+				"door": 0,
+				"store": ""
+			},
+			"cartridges": 60,
+			"start": {
+				"altitude": 0,
+				"speed": 0
+			},
+			"carrier": true,
+			"hook": true,
+			"refuel": "probe",
+			"stores": {
+				"stations": [
+					{
+						"fixtures": [
+							{
+								"name": "rail",
+								"places": [
+									{
+										"9m": [
+											"9m1"
+										]
+									}
+								]
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "rail",
+								"hardware": [
+									"rail2"
+								],
+								"places": [
+									{
+										"120c": [
+											"120c2"
+										],
+										"9m": [
+											"9m2a",
+											"shoulder2b"
+										]
+									}
+								]
+							},
+							{
+								"name": "twin",
+								"hardware": [
+									"twin2"
+								],
+								"places": [
+									{
+										"120c": [
+											"120c2a"
+										],
+										"9m": [
+											"9m2a"
+										]
+									},
+									{
+										"120c": [
+											"120c2b"
+										],
+										"9m": [
+											"9m2b"
+										]
+									}
+								]
+							},
+							{
+								"name": "pylon",
+								"hardware": [
+									"pylon2"
+								],
+								"places": [
+									{
+										"blu110": [
+											"blu1102"
+										],
+										"blu111": [
+											"blu1112"
+										],
+										"blu117": [
+											"blu1172"
+										],
+										"bsu86": [
+											"bsu862"
+										],
+										"gbu10": [
+											"gbu102"
+										],
+										"gbu12": [
+											"gbu122"
+										],
+										"gbu16": [
+											"gbu162"
+										],
+										"gbu31": [
+											"gbu312"
+										],
+										"gbu32": [
+											"gbu322"
+										],
+										"gbu38": [
+											"gbu382"
+										],
+										"gbu54": [
+											"gbu542"
+										]
+									}
+								],
+								"ground": true
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "pylon",
+								"hardware": [
+									"pylon3"
+								],
+								"places": [
+									{
+										"120c": [
+											"120c3"
+										],
+										"9m": [
+											"9m3a",
+											"shoulder3b"
+										],
+										"blu110": [
+											"blu1103"
+										],
+										"blu111": [
+											"blu1113"
+										],
+										"blu117": [
+											"blu1173"
+										],
+										"bsu86": [
+											"bsu863"
+										],
+										"gbu10": [
+											"gbu103"
+										],
+										"gbu12": [
+											"gbu123"
+										],
+										"gbu16": [
+											"gbu163"
+										],
+										"gbu31": [
+											"gbu313"
+										],
+										"gbu32": [
+											"gbu323"
+										],
+										"gbu38": [
+											"gbu383"
+										],
+										"gbu54": [
+											"gbu543"
+										],
+										"tank": [
+											"tank3"
+										]
+									}
+								],
+								"ejector": true
+							},
+							{
+								"name": "twin",
+								"hardware": [
+									"twin3"
+								],
+								"places": [
+									{
+										"120c": [
+											"120c3a"
+										],
+										"9m": [
+											"9m3a"
+										]
+									},
+									{
+										"120c": [
+											"120c3b"
+										],
+										"9m": [
+											"9m3b"
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "rail",
+								"hardware": [
+									"ejector4"
+								],
+								"places": [
+									{
+										"120c": [
+											"120c4"
+										]
+									}
+								],
+								"ejector": true
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "pylon",
+								"hardware": [
+									"centreline5"
+								],
+								"places": [
+									{
+										"tank": [
+											"tank5"
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "rail",
+								"hardware": [
+									"ejector6"
+								],
+								"places": [
+									{
+										"120c": [
+											"120c6"
+										]
+									}
+								],
+								"ejector": true
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "pylon",
+								"hardware": [
+									"pylon7"
+								],
+								"places": [
+									{
+										"120c": [
+											"120c7"
+										],
+										"9m": [
+											"9m7a",
+											"shoulder7b"
+										],
+										"blu110": [
+											"blu1107"
+										],
+										"blu111": [
+											"blu1117"
+										],
+										"blu117": [
+											"blu1177"
+										],
+										"bsu86": [
+											"bsu867"
+										],
+										"gbu10": [
+											"gbu107"
+										],
+										"gbu12": [
+											"gbu127"
+										],
+										"gbu16": [
+											"gbu167"
+										],
+										"gbu31": [
+											"gbu317"
+										],
+										"gbu32": [
+											"gbu327"
+										],
+										"gbu38": [
+											"gbu387"
+										],
+										"gbu54": [
+											"gbu547"
+										],
+										"tank": [
+											"tank7"
+										]
+									}
+								],
+								"ejector": true
+							},
+							{
+								"name": "twin",
+								"hardware": [
+									"twin7"
+								],
+								"places": [
+									{
+										"120c": [
+											"120c7a"
+										],
+										"9m": [
+											"9m7a"
+										]
+									},
+									{
+										"120c": [
+											"120c7b"
+										],
+										"9m": [
+											"9m7b"
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "rail",
+								"hardware": [
+									"rail8"
+								],
+								"places": [
+									{
+										"120c": [
+											"120c8"
+										],
+										"9m": [
+											"9m8a",
+											"shoulder8b"
+										]
+									}
+								]
+							},
+							{
+								"name": "twin",
+								"hardware": [
+									"twin8"
+								],
+								"places": [
+									{
+										"120c": [
+											"120c8a"
+										],
+										"9m": [
+											"9m8a"
+										]
+									},
+									{
+										"120c": [
+											"120c8b"
+										],
+										"9m": [
+											"9m8b"
+										]
+									}
+								]
+							},
+							{
+								"name": "pylon",
+								"hardware": [
+									"pylon8"
+								],
+								"places": [
+									{
+										"blu110": [
+											"blu1108"
+										],
+										"blu111": [
+											"blu1118"
+										],
+										"blu117": [
+											"blu1178"
+										],
+										"bsu86": [
+											"bsu868"
+										],
+										"gbu10": [
+											"gbu108"
+										],
+										"gbu12": [
+											"gbu128"
+										],
+										"gbu16": [
+											"gbu168"
+										],
+										"gbu31": [
+											"gbu318"
+										],
+										"gbu32": [
+											"gbu328"
+										],
+										"gbu38": [
+											"gbu388"
+										],
+										"gbu54": [
+											"gbu548"
+										]
+									}
+								],
+								"ground": true
+							}
+						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": "rail",
+								"places": [
+									{
+										"9m": [
+											"9m9"
+										]
+									}
+								]
+							}
+						],
+						"fixed": true
+					}
+				],
+				"heaters": [
+					[
+						9,
+						1
+					],
+					[
+						8,
+						2
+					],
+					[
+						7,
+						3
+					]
+				],
+				"radars": [
+					[
+						4,
+						6
+					],
+					[
+						2,
+						8
+					],
+					[
+						3,
+						7
+					]
+				],
+				"fits": {
+					"fox2": {
+						"1": {
+							"fixture": "rail",
+							"stores": [
+								"9m"
+							]
+						},
+						"2": {
+							"fixture": "twin",
+							"stores": [
+								"9m",
+								"9m"
+							]
+						},
+						"8": {
+							"fixture": "twin",
+							"stores": [
+								"9m",
+								"9m"
+							]
+						},
+						"9": {
+							"fixture": "rail",
+							"stores": [
+								"9m"
+							]
+						}
+					},
+					"guns": {
+						"1": {
+							"fixture": "rail",
+							"stores": null
+						},
+						"9": {
+							"fixture": "rail",
+							"stores": null
+						}
+					},
+					"open": {
+						"1": {
+							"fixture": "rail",
+							"stores": [
+								"9m"
+							]
+						},
+						"2": {
+							"fixture": "twin",
+							"stores": [
+								"120c",
+								"120c"
+							]
+						},
+						"3": {
+							"fixture": "twin",
+							"stores": [
+								"120c",
+								"120c"
+							]
+						},
+						"4": {
+							"fixture": "rail",
+							"stores": [
+								"120c"
+							]
+						},
+						"6": {
+							"fixture": "rail",
+							"stores": [
+								"120c"
+							]
+						},
+						"7": {
+							"fixture": "twin",
+							"stores": [
+								"120c",
+								"120c"
+							]
+						},
+						"8": {
+							"fixture": "twin",
+							"stores": [
+								"120c",
+								"120c"
+							]
+						},
+						"9": {
+							"fixture": "rail",
+							"stores": [
+								"9m"
+							]
+						}
+					}
+				},
+				"standard": {
+					"1": {
+						"fixture": "rail",
+						"stores": [
+							"9m"
+						]
+					},
+					"9": {
+						"fixture": "rail",
+						"stores": [
+							"9m"
+						]
+					}
+				}
+			},
+			"radar": {
+				"range": 101860,
+				"gimbal": 1.222,
+				"tilt": 1.047,
+				"beam": 0.0576,
+				"sweep": 1.31
+			},
+			"signature": {
+				"beam": 1,
+				"nose": 0.2,
+				"tail": 0.2,
+				"still": 0.85
+			},
+			"echoes": {}
+		},
+		"su57": {
+			"released": false,
+			"fuel": 9700,
+			"gun": {
+				"rounds": 150,
+				"rate": 27.5,
+				"muzzle": 860,
+				"drag": 3700,
+				"door": 0,
+				"store": ""
+			},
+			"cartridges": 60,
+			"start": {
+				"altitude": 0,
+				"speed": 0
+			},
+			"carrier": false,
+			"hook": false,
+			"refuel": "probe",
+			"stores": {
+				"stations": [
+					{
+						"fixtures": [
+							{
+								"name": "rail",
+								"places": [
+									{
+										"r74m2": [
+											"r74m21"
+										]
+									}
+								]
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "ejector",
+								"places": [
+									{
+										"r77m": [
+											"r77m2"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "ejector",
+								"places": [
+									{
+										"r77m": [
+											"r77m3"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "ejector",
+								"places": [
+									{
+										"r77m": [
+											"r77m4"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "ejector",
+								"places": [
+									{
+										"r77m": [
+											"r77m5"
+										]
+									}
+								],
+								"ejector": true
+							}
+						],
+						"fixed": true
+					},
+					{
+						"fixtures": [
+							{
+								"name": "rail",
+								"places": [
+									{
+										"r74m2": [
+											"r74m26"
+										]
+									}
+								]
+							}
+						],
+						"fixed": true
+					}
+				],
+				"heaters": [
+					[
+						6,
+						1
+					]
+				],
+				"radars": [
+					[
+						2,
+						5
+					],
+					[
+						3,
+						4
+					]
+				],
+				"fits": {
+					"fox2": {
+						"1": {
+							"fixture": "rail",
+							"stores": [
+								"r74m2"
+							]
+						},
+						"6": {
+							"fixture": "rail",
+							"stores": [
+								"r74m2"
+							]
+						}
+					},
+					"guns": {
+						"1": {
+							"fixture": "rail",
+							"stores": [
+								""
+							]
+						},
+						"6": {
+							"fixture": "rail",
+							"stores": [
+								""
+							]
+						}
+					},
+					"open": {
+						"1": {
+							"fixture": "rail",
+							"stores": [
+								"r74m2"
+							]
+						},
+						"2": {
+							"fixture": "ejector",
+							"stores": [
+								"r77m"
+							]
+						},
+						"3": {
+							"fixture": "ejector",
+							"stores": [
+								"r77m"
+							]
+						},
+						"4": {
+							"fixture": "ejector",
+							"stores": [
+								"r77m"
+							]
+						},
+						"5": {
+							"fixture": "ejector",
+							"stores": [
+								"r77m"
+							]
+						},
+						"6": {
+							"fixture": "rail",
+							"stores": [
+								"r74m2"
+							]
+						}
+					}
+				},
+				"standard": {
+					"1": {
+						"fixture": "rail",
+						"stores": [
+							"r74m2"
+						]
+					},
+					"6": {
+						"fixture": "rail",
+						"stores": [
+							"r74m2"
+						]
+					}
+				}
+			},
+			"radar": {
+				"range": 183348,
+				"gimbal": 1.0471975511965979,
+				"tilt": 1.0471975511965979,
+				"beam": 0.0436,
+				"sweep": 2.6
+			},
+			"signature": {
+				"beam": 0.8,
+				"nose": 0.49186725184538527,
+				"tail": 0.1591035847462855,
+				"still": 0.6047087490224987
+			},
+			"echoes": {}
+		}
+	},
+	"stores": {
+		"120c": "radar",
+		"9m": "heater",
+		"9x": "heater",
+		"blu110": "ground",
+		"blu111": "ground",
+		"blu117": "ground",
+		"bsu86": "ground",
+		"gbu10": "ground",
+		"gbu12": "ground",
+		"gbu16": "ground",
+		"gbu31": "ground",
+		"gbu32": "ground",
+		"gbu38": "ground",
+		"gbu54": "ground",
+		"r74m2": "heater",
+		"r77m": "radar",
+		"tank": "fuel"
+	}
+}

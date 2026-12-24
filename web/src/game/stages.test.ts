@@ -322,7 +322,7 @@ describe('distance stages in the engine', () => {
     expect(lift('stages_attach')).toMatch(
       /if\(g\.userData\.player\|\|!far\|\|far==="loading"\|\|!g\.userData\.exterior\) return;/
     )
-    expect(source).toMatch(/fa18c:\{ far:fa18c_far_url, stages:fa18c_points\.stages, length:17\.07,/)
+    expect(source).toMatch(/fa18c:\{ cockpit:true, far:fa18c_far_url, stages:fa18c_points\.stages, length:17\.07,/)
     expect(source).not.toMatch(/\n\t\tstages:\{/) // no frame of their own: they are cut from our model in its frame (#49)
   })
 
@@ -434,7 +434,7 @@ describe('distance stages in the engine', () => {
         .map((n: { name?: string }) => n.name)
         .filter(Boolean)
         .sort()
-    ).toEqual(['aim120c', 'aim9m'])
+    ).toEqual(['aim120c', 'aim9m', 'aim9x'])
     for (const mesh of rounds.meshes)
       expect(Object.keys(mesh.primitives[0].attributes)).toContain('COLOR_0')
     // the carrier's deck parts, which a far model would leave out, by the names the engine keeps

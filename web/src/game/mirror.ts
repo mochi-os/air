@@ -68,6 +68,9 @@ export const MIRROR_PIECE = 384
 // of the glass and would fill the view point-blank. Nothing a mirror shows
 // lies this close to it.
 export const MIRROR_CLEAR = 0.2
+// The nearest an airframe pass's view starts to its virtual eye, metres; it
+// starts at its cut where that lies further (mirror_near).
+export const MIRROR_NEAR = 0.05
 // An update older than this (the mirrors were off screen) is not shown: the
 // faces show the sky alone until a fresh one is drawn.
 export const MIRROR_STALE = 0.15
@@ -184,6 +187,24 @@ export function mirror_aim(camera: THREE.PerspectiveCamera, eye: THREE.Vector3, 
   camera.fov = (2 * half * 180) / Math.PI
   camera.updateProjectionMatrix()
   camera.updateMatrixWorld(true)
+  return true
+}
+
+// mirror_near: start an aimed camera's view, no nearer than `least`, where the
+// plane its airframe is cut at first enters it, so three draws no mesh lying
+// wholly before that plane (the panels, the glareshield and the nose, between
+// the virtual eye and the glass): the cut would leave nothing of it. False
+// when no part of the view reaches the plane. The view's depth on the plane is
+// least on the line of sight that meets it soonest, which is at a corner.
+const _corner = new THREE.Vector3()
+export function mirror_near(camera: THREE.PerspectiveCamera, plane: THREE.Plane, least: number): boolean {
+  const high = Math.tan((camera.fov * Math.PI) / 360),
+    short = -plane.distanceToPoint(camera.position)
+  let closing = 0
+  for (const x of [-1, 1]) for (const y of [-1, 1]) closing = Math.max(closing, _corner.set(x * high * camera.aspect, y * high, -1).applyQuaternion(camera.quaternion).dot(plane.normal))
+  if (short > 0 && closing <= 0) return false
+  camera.near = Math.min(Math.max(least, short > 0 ? (0.999 * short) / closing : 0), 0.5 * camera.far)
+  camera.updateProjectionMatrix()
   return true
 }
 

@@ -48,6 +48,10 @@ const flown = [{ name: 'Bo', slot: 0 }]
 // to the offer flag vanished a second after the match appeared. The button
 // stays for the creator's own match while it stands empty, which is what the
 // server's withdraw now honours too.
+// players and developers are what each may use (net.ts LobbyOpen).
+const players = { ground: false, aircraft: false }
+const developers = { ground: true, aircraft: true }
+
 describe('the lobby row', () => {
   const cancel = (session: WorldSession, pilot: string | null | undefined) => net.lobby_row(session, pilot).cancel
   const closed = (session: WorldSession, pilot: string | null | undefined) => net.lobby_row(session, pilot).closed
@@ -112,9 +116,36 @@ describe('creating a match', () => {
     const bots = { drone: 1, novice: 0, intermediate: 0, expert: 2, superhuman: 0 }
     const blue = { drone: 0, novice: 3, intermediate: 0, expert: 0, superhuman: 0 }
     const form = { mode: 'furball', tod: 'night', clouds: 'cumulus', weapons: 'open', start: 'bvr', spaced: true, cheats: { fuel: true }, ground: false, bots, blue } as const
-    expect(net.lobby_rules(form, false)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'open', missiles: true, bots, cheats: { fuel: true } }) // an open match has no start rule
-    expect(net.lobby_rules({ ...form, mode: 'joust', weapons: 'guns' }, false)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'guns', missiles: false, start: 'bvr', bots, cheats: { fuel: true } })
-    expect(net.lobby_rules({ ...form, mode: 'teams', weapons: 'fox2' }, false)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'fox2', missiles: true, spaced: true, bots: { red: bots, blue }, cheats: { fuel: true } })
+    expect(net.lobby_rules(form, players)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'open', missiles: true, bots, cheats: { fuel: true } }) // an open match has no start rule
+    expect(net.lobby_rules({ ...form, mode: 'joust', weapons: 'guns' }, players)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'guns', missiles: false, start: 'bvr', bots, cheats: { fuel: true } })
+    expect(net.lobby_rules({ ...form, mode: 'teams', weapons: 'fox2' }, players)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'fox2', missiles: true, spaced: true, bots: { red: bots, blue }, cheats: { fuel: true } })
+  })
+})
+
+// An aircraft not released is a developer's the same way, by a gate of its own
+// (game/aircraft.ts): opening air-to-ground opens none of them.
+describe('the aircraft a match allows', () => {
+  const counts = { drone: 0, novice: 0, intermediate: 0, expert: 0, superhuman: 0 }
+  const form = { mode: 'furball', tod: 'day', clouds: 'none', weapons: 'open', start: 'merge', spaced: false, cheats: {}, ground: false, aircraft: ['j20'], bots: counts, blue: counts } as const
+  const made = { ...form, aircraft: [...form.aircraft] }
+
+  it('are listed in a match only by a developer who chose them', () => {
+    expect(net.lobby_rules(made, developers)).toMatchObject({ aircraft: ['j20'] })
+    expect(net.lobby_rules(made, players)).not.toHaveProperty('aircraft')
+    expect(net.lobby_rules(made, { ground: true, aircraft: false })).not.toHaveProperty('aircraft')
+    expect(net.lobby_rules({ ...made, aircraft: [] }, developers)).not.toHaveProperty('aircraft')
+  })
+
+  it('hide a match with one not released from players, whatever else is open to them', () => {
+    const sessions = [match({ session: 'a' }), match({ session: 'j', parameters: { aircraft: ['j20'] } }), match({ session: 'f', parameters: { aircraft: ['fa18c'] } }), match({ session: 'g', parameters: { ground: true } })]
+    expect(net.lobby_listed(sessions, developers).map((s) => s.session)).toEqual(['a', 'j', 'f', 'g'])
+    expect(net.lobby_listed(sessions, players).map((s) => s.session)).toEqual(['a', 'f'])
+    expect(net.lobby_listed(sessions, { ground: true, aircraft: false }).map((s) => s.session)).toEqual(['a', 'f', 'g'])
+    expect(net.lobby_listed(sessions, { ground: false, aircraft: true }).map((s) => s.session)).toEqual(['a', 'j', 'f'])
+  })
+
+  it('reach the loadout dialog of a match being made', () => {
+    expect(net.lobby_fight({ kind: 'create' }, made).parameters).toEqual({ weapons: 'open', aircraft: ['j20'] })
   })
 })
 
@@ -125,12 +156,12 @@ describe('air-to-ground', () => {
   it('is sent and listed to developers alone', () => {
     const counts = { drone: 0, novice: 0, intermediate: 0, expert: 0, superhuman: 0 }
     const form = { mode: 'furball', tod: 'day', clouds: 'none', weapons: 'open', start: 'merge', spaced: false, cheats: {}, ground: true, bots: counts, blue: counts } as const
-    expect(net.lobby_rules(form, true)).toMatchObject({ ground: true })
-    expect(net.lobby_rules(form, false)).not.toHaveProperty('ground') // a form that is not a developer's sends none, whatever it holds
-    expect(net.lobby_rules({ ...form, ground: false }, true)).not.toHaveProperty('ground')
+    expect(net.lobby_rules(form, developers)).toMatchObject({ ground: true })
+    expect(net.lobby_rules(form, players)).not.toHaveProperty('ground') // a form that is not a developer's sends none, whatever it holds
+    expect(net.lobby_rules({ ...form, ground: false }, developers)).not.toHaveProperty('ground')
     const sessions = [match({ session: 'a' }), match({ session: 'g', parameters: { ground: true } }), match({ session: 'b', parameters: { ground: false, weapons: 'guns' } })]
-    expect(net.lobby_listed(sessions, true).map((s) => s.session)).toEqual(['a', 'g', 'b'])
-    expect(net.lobby_listed(sessions, false).map((s) => s.session)).toEqual(['a', 'b'])
+    expect(net.lobby_listed(sessions, developers).map((s) => s.session)).toEqual(['a', 'g', 'b'])
+    expect(net.lobby_listed(sessions, players).map((s) => s.session)).toEqual(['a', 'b'])
   })
 })
 

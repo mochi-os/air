@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "空対地"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "機体"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "航空機モデル <0>“F/A-18C Hornet”</0>（<1>CreadorDeMu</1> 作、Sketchfab）、<2>CC BY 4.0</2> の下でライセンス。変更点: 再配向と再スケーリング、未使用のテクスチャデータを削除、外部搭載物を別ファイルに分離、シュラウドメッシュ1つをミラー反転。"
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "このマッチではこの機体を使用できません"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "ホームに戻る"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "敵機"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "敵機の機体"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "切断"
 msgid "Disconnected"
 msgstr "切断済み"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "切断されました: ゲームからの応答がありません"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "無人"
 msgid "Empty dual pylon"
 msgstr "空のダブルパイロン"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "空のパイロン"
@@ -2201,6 +2219,7 @@ msgstr "機能"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "胴体"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "レーザー"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "レーザーとGPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "遅い"
@@ -2644,6 +2668,11 @@ msgstr "退出"
 msgid "Left"
 msgstr "退出"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "左ウェポンベイ"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "人が見つかりません"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "場所が見つかりません"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "応答なし"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "アクセスを取り消す"
 msgid "Revoke RSS access?"
 msgstr "RSS アクセスを取り消しますか？"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "右ウェポンベイ"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

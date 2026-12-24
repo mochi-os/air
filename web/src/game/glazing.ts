@@ -11,7 +11,15 @@
 //    cockpit drawn from the eye (interior, capture), and beside it a cube of
 //    how far the cockpit lies from the eye in each direction, on which the
 //    reflected line of sight is followed to where it meets the cockpit (meet)
-//    and the first cube read there;
+//    and the first cube read there. What the glass reflects and the eye does
+//    not see, the glareshield's top above all, which is all the windscreen
+//    reflects, is read from a plan of the cockpit drawn from straight above in
+//    the same way (fall), wherever the line comes down on it before it meets
+//    what the cube holds: the glareshield's lip, seen edge on from the eye,
+//    passes between the cube's steps, and the line would light on the lamps
+//    behind it. The plan is drawn without what shines (the displays, the lamps
+//    and lit legends): they face the pilot, so the cube holds them, and the
+//    plan sees them edge on, where a texel's light would smear down the glass;
 //  - the sun scattered forward by the film of dust on the glass, its specks
 //    and its fine scratches, lit only while the sun stands beyond the glass
 //    and near the line of sight. A scratch scatters a beam into the cone about
@@ -52,9 +60,18 @@ export const GLAZING = {
   halvings: 5,
   jump: 12,
   slack: 0.005,
-  // Seconds between readings of the displays' pictures for the cube: a page
-  // redrawn every frame (the radar's sweep) need not redraw its reflection,
-  // faint and turned about as it is, and each reading costs a cube.
+  // The plan covers the glass it is read for, as many of the cube's pixels
+  // along the jet and across it as `plan` holds; on it a reflected line is
+  // followed as far as `drop` (metres). A line that meets the side of what
+  // stands on the plan no lower than `lip` below its top (metres) shows that
+  // top: the canopy's rail and the glareshield's edge, whose sides the plan
+  // sees edge on.
+  plan: [2, 0.5] as [number, number],
+  drop: 1.5,
+  lip: 0.02,
+  // Seconds between readings of the displays' pictures: a page redrawn every
+  // frame (the radar's sweep) need not redraw its reflection, faint and turned
+  // about as it is.
   displays: 2,
   // The dust: the film's optical depth, the share of a beam it scatters
   // (acrylic canopies are held under a few per cent of haze), its phase as
@@ -118,6 +135,40 @@ export function meet(p: THREE.Vector3, d: THREE.Vector3, centre: THREE.Vector3, 
     }
     if (seen(last) - seen(t) > GLAZING.jump * (t - last) + GLAZING.slack) return null
     return at.copy(o).addScaledVector(d, t)
+  }
+  return null
+}
+
+// fall is where a line of sight reflected at p along d (a unit vector) comes
+// down on the cockpit as the plan shows it, the cockpit's highest point at
+// (x, z) standing at `height(x, z)`, all in the jet's frame: the first point
+// along the line no higher than the cockpit there, found as meet finds its
+// own. Where it passes in under something further than the lip below its top
+// (the canopy's frame, beside the glass), the plan does not hold what it meets
+// there, and it is followed on from where it comes out. Null where it comes
+// down nowhere within `before` (metres), where it has met what the cube holds.
+export function fall(p: THREE.Vector3, d: THREE.Vector3, height: (x: number, z: number) => number, before = GLAZING.drop, steps = GLAZING.steps, halvings = GLAZING.halvings): THREE.Vector3 | null {
+  const at = new THREE.Vector3()
+  const below = (t: number) => { at.copy(p).addScaledVector(d, t); return height(at.x, at.z) }
+  const under = (t: number) => { const h = below(t); return at.y <= h }
+  const step = (k: number) => (GLAZING.drop * k * k) / (steps * steps)
+  let last = 0, inside = false
+  for (let k = 1; k <= steps && step(k - 1) < before; k++) {
+    let t = step(k)
+    if (!under(t)) {
+      last = t
+      inside = false
+      continue
+    }
+    if (inside) continue
+    for (let h = 0; h < halvings; h++) {
+      const middle = 0.5 * (last + t)
+      if (under(middle)) t = middle
+      else last = middle
+    }
+    const beside = below(last), here = below(t)
+    if (here - beside <= GLAZING.jump * (t - last) + GLAZING.slack || here - at.y <= GLAZING.lip) return t < before ? at : null
+    inside = true
   }
   return null
 }
@@ -199,13 +250,17 @@ const literal = (n: number) => n.toExponential(6)   // i18n-format-ok: a GLSL li
 function fragment(tone: string, shadows: string): string {
   const g = GLAZING
   return `
-	uniform samplerCube u_interior,u_distance; uniform mat4 u_jet; uniform vec3 u_eye,u_sun,u_centre,u_tint,u_beam;
+	uniform samplerCube u_interior,u_distance; uniform sampler2D u_above,u_below; uniform mat4 u_jet; uniform vec3 u_eye,u_sun,u_centre,u_tint,u_beam;
+	uniform vec4 u_plan; uniform float u_top;
 	uniform float u_reflect,u_index,u_exposure,u_film; uniform int u_detail;
 	varying vec3 v_local; varying vec3 v_normal;
 	const float FAR=${literal(g.far)}, REACH=${literal(g.reach)}; const int STEPS=${g.steps}, HALVINGS=${g.halvings};
-	const float JUMP=${literal(g.jump)}, SLACK=${literal(g.slack)};
+	const float JUMP=${literal(g.jump)}, SLACK=${literal(g.slack)}, DROP=${literal(g.drop)}, LIP=${literal(g.lip)};
 	float seen(vec3 q){ return FAR*textureCube(u_distance,q).r; }
 	bool beyond(vec3 q){ return length(q)>=seen(q); }
+	vec2 placed(vec3 q){ return (q.zx-u_plan.xy)*u_plan.zw; }   // on the plan, the jet's nose up
+	float height(vec3 q){ return u_top-FAR*texture2D(u_below,placed(q)).r; }
+	bool under(vec3 q){ return q.y<=height(q); }
 	const float FILM=${literal(g.film)}, SPECK=${literal(g.speck)}, SPECKS=${literal(g.specks)}, SCRATCH=${literal(g.scratch)}, SCRATCHES=${literal(g.scratches)};
 	const float WIDTH=${literal(g.width)}, CONE=${literal(g.cone)}, SHINE=${literal(g.shine)}, GRAZE=${literal(g.graze)};
 	const float FORWARD=${literal(g.forward)}, BROAD=${literal(g.broad)}, SHARE=${literal(g.share)}, GRAIN=${literal(g.grain)};
@@ -221,13 +276,24 @@ function fragment(tone: string, shadows: string): string {
 		if(dot(n,v)>0.0) n=-n;   // the face toward the eye
 		float c=-dot(n,v);
 		vec3 light=vec3(0.0);
-		if(u_reflect>0.5){ vec3 d=reflect(v,n), o=p-u_centre; float last=0.0, t=-1.0;
+		if(u_reflect>0.5){ vec3 d=reflect(v,n), o=p-u_centre; float last=0.0, t=-1.0; bool behind=false;
 			for(int k=1;k<=STEPS;k++){ float s=REACH*float(k*k)/float(STEPS*STEPS);   // meet: the first step past the cockpit
 				if(!beyond(o+d*s)){ last=s; continue; }
 				for(int h=0;h<HALVINGS;h++){ float middle=0.5*(last+s); if(beyond(o+d*middle)) s=middle; else last=middle; }
-				if(seen(o+d*last)-seen(o+d*s)<=JUMP*(s-last)+SLACK) t=s;   // on a surface, not behind an edge
+				if(seen(o+d*last)-seen(o+d*s)<=JUMP*(s-last)+SLACK) t=s; else behind=true;   // on a surface, or behind an edge
 				break; }
-			if(t>0.0) light+=(1.0-through(c,u_index))*u_tint*textureCube(u_interior,o+d*t).rgb; }   // the cockpit where the reflected sight meets it
+			vec3 cockpit=vec3(0.0);
+			if(t>0.0) cockpit=textureCube(u_interior,o+d*t).rgb;   // where the reflected sight meets it
+			if(t>0.0||behind){ float before=behind?DROP:t-SLACK; bool inside=false; last=0.0;
+				for(int k=1;k<=STEPS;k++){ float s=DROP*float(k*k)/float(STEPS*STEPS);   // fall: what it comes down on first, on the plan
+					if(DROP*float((k-1)*(k-1))/float(STEPS*STEPS)>=before) break;
+					if(!under(p+d*s)){ last=s; inside=false; continue; }
+					if(inside) continue;   // not yet out from what it passed in under
+					for(int h=0;h<HALVINGS;h++){ float middle=0.5*(last+s); if(under(p+d*middle)) s=middle; else last=middle; }
+					vec3 at=p+d*s; float here=height(at);
+					if(here-height(p+d*last)<=JUMP*(s-last)+SLACK||here-at.y<=LIP){ if(s<before) cockpit=texture2D(u_above,placed(at)).rgb; break; }
+					inside=true; } }
+			light+=(1.0-through(c,u_index))*u_tint*cockpit; }
 		vec3 beam=u_beam*u_film*smoothstep(0.0,0.05,-dot(n,u_sun))*(1.0-cloud_shadow_below(cameraPosition))*cloud_shadow_open(cameraPosition);   // the sun beyond the glass, not behind cloud
 		if(dot(beam,vec3(1.0))>0.0){
 			vec3 w=pow(abs(normalize(v_normal)),vec3(8.0)); w/=w.x+w.y+w.z;   // the glass's patterns laid on the planes it faces most
@@ -241,13 +307,18 @@ function fragment(tone: string, shadows: string): string {
 }
 
 // shared is the values every pane's glass shares, set each frame the cockpit
-// is drawn: the cockpit's cubes and whether to read them, the eye and the
-// direction to the sun in the jet's frame, the cubes' centre, the dust's scale
-// (0 for none) and the effects quality.
+// is drawn: the cockpit's cubes and whether to read them, its plan (its colours
+// and its depths below u_top, over the least z and x and one over the spans of
+// u_plan), the eye and the direction to the sun in the jet's frame, the cubes'
+// centre, the dust's scale (0 for none) and the effects quality.
 export function shared() {
   return {
     u_interior: { value: null as THREE.Texture | null },
     u_distance: { value: null as THREE.Texture | null },
+    u_above: { value: null as THREE.Texture | null },
+    u_below: { value: null as THREE.Texture | null },
+    u_plan: { value: new THREE.Vector4(0, 0, 1, 1) },
+    u_top: { value: 0 },
     u_reflect: { value: 0 },
     u_eye: { value: new THREE.Vector3() },
     u_sun: { value: new THREE.Vector3(0, 1, 0) },
@@ -317,23 +388,37 @@ export function follow(mesh: THREE.Mesh, material: THREE.ShaderMaterial, jet: TH
   if (material.uniforms?.u_jet) material.uniforms.u_jet.value.multiplyMatrices(_inverse, pane.matrixWorld)
 }
 
-// Interior is the cubes of the cockpit: its colours' target and its
-// distances', their cameras, the faces still to draw since what the cockpit
-// shows last changed (key) and since where it lies from the eye last changed
-// (shape), the frames since the last face, the face drawn next, whether every
-// face has been drawn, and whether the distances' unused face is cleared.
-export type Interior = {
-  target: THREE.WebGLCubeRenderTarget
-  distance: THREE.WebGLCubeRenderTarget
-  cube: THREE.CubeCamera
+// View is the cockpit drawn from one place in the jet's frame (at): its
+// colours' target and its distances', its cameras, carried on a rig as the jet
+// is turned, each drawn into the targets' face of its number (faces, in the
+// order they are drawn), the faces still to draw since what the cockpit shows
+// last changed (key) and since where it lies from the place last changed
+// (shape), and the face drawn next. A face it never draws (blank) holds
+// nothing, once cleared.
+export type View = {
+  target: THREE.WebGLRenderTarget
+  distance: THREE.WebGLRenderTarget
+  rig: THREE.Object3D
+  cameras: THREE.Camera[]
+  faces: readonly number[]
+  blank: number
+  at: THREE.Vector3
   pending: number
   measuring: number
-  frames: number
   next: number
   key: string
   shape: string
-  drawn: boolean
-  cleared: boolean
+}
+
+// Interior is what the glass's reflections are read from: the cubes drawn from
+// the eye and the plan from above, over the box the glass fills (box); the
+// frames since the last face, and the displays' pictures they hold.
+export type Interior = {
+  eye: View
+  plan: View
+  box: THREE.Box3
+  frames: number
+  pictures: string
 }
 
 // FACES are the cube's faces in the order they are drawn, three's +x, -x, -y,
@@ -342,91 +427,197 @@ export type Interior = {
 // black, as the outside is in every face.
 export const FACES = [0, 1, 3, 4, 5]
 
-// interior makes the cubes, the colours' `size` pixels a face, drawn on
+// interior makes the cubes, the colours' `size` pixels a face, and the plan
+// over `box` (what the seat's glass fills, in the jet's frame), drawn on
 // `layer`, in `type` (half floats where the renderer draws into them, keeping
 // the displays' light past white, and the distances to a millimetre).
-export function interior(size: number, layer: number, type: THREE.TextureDataType): Interior {
-  const made = (pixels: number, format: THREE.PixelFormat) => new THREE.WebGLCubeRenderTarget(pixels, { type, format, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })
-  const target = made(size, THREE.RGBAFormat)
+export function interior(size: number, layer: number, type: THREE.TextureDataType, box: THREE.Box3): Interior {
+  const settings = (format: THREE.PixelFormat) => ({ type, format, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })
+  const cubed = (pixels: number, format: THREE.PixelFormat) => new THREE.WebGLCubeRenderTarget(pixels, settings(format))
+  const flat = (pixels: number, format: THREE.PixelFormat) => new THREE.WebGLRenderTarget(pixels * GLAZING.plan[1], pixels * GLAZING.plan[0], settings(format))
+  const fresh = (faces: readonly number[]) => ({ faces, pending: faces.length, measuring: faces.length, next: 0, key: '', shape: '' })
+  const target = cubed(size, THREE.RGBAFormat)
   const cube = new THREE.CubeCamera(GLAZING.near, GLAZING.far, target)
   cube.layers.set(layer)
   cube.coordinateSystem = THREE.WebGLCoordinateSystem
   cube.updateCoordinateSystem()
-  return { target, distance: made(size * GLAZING.fine, THREE.RedFormat), cube, pending: FACES.length, measuring: FACES.length, frames: 0, next: 0, key: '', shape: '', drawn: false, cleared: false }
+  // the plan's camera at the box's top, looking down with the jet's nose up
+  const span = box.getSize(new THREE.Vector3()), middle = box.getCenter(new THREE.Vector3())
+  const above = new THREE.OrthographicCamera(-span.z / 2, span.z / 2, span.x / 2, -span.x / 2, 0, GLAZING.far)
+  above.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)))
+  above.layers.set(layer)
+  const rig = new THREE.Object3D().add(above)
+  return {
+    eye: { target, distance: cubed(size * GLAZING.fine, THREE.RedFormat), rig: cube, cameras: cube.children as THREE.Camera[], blank: 2, at: new THREE.Vector3(), ...fresh(FACES) },
+    plan: { target: flat(size, THREE.RGBAFormat), distance: flat(size * GLAZING.fine, THREE.RedFormat), rig, cameras: [above], blank: -1, at: new THREE.Vector3(middle.x, box.max.y, middle.z), ...fresh([0]) },
+    box, frames: 0, pictures: '',
+  }
 }
 
-// due says whether a face is to be drawn this frame, and counts it drawn:
-// every face again once `key` (what the cockpit shows) changes, and their
-// distances too once `shape` (where the cockpit lies from the eye) does, a
-// face each `every` frames.
-export function due(it: Interior, key: string, shape: string, every: number): boolean {
-  if (shape !== it.shape) {
-    it.shape = shape
-    it.measuring = FACES.length
-    it.key = ''
+// spread is where the plan lies in the jet's frame, for the shader: its least
+// z and x and one over the box's spans.
+export function spread(box: THREE.Box3, out: THREE.Vector4): THREE.Vector4 {
+  return out.set(box.min.z, box.min.x, 1 / (box.max.z - box.min.z), 1 / (box.max.x - box.min.x))
+}
+
+// due answers the view whose next face is to be drawn this frame, counting it
+// drawn, or null: every face again once `key` (what the cockpit shows)
+// changes, a view's distances too once where the cockpit lies from it does,
+// a face each `every` frames. The plan's lies where it is but for the canopy
+// (`canopy`); the cube's from the eye besides (`eye`, in the jet's frame, and
+// `shape`, its place to the step that counts as moved), and the cube is drawn
+// from where the eye was when that last changed.
+export function due(it: Interior, key: string, shape: string, eye: THREE.Vector3, canopy: string, every: number): View | null {
+  for (const [view, lies, at] of [[it.eye, shape + '|' + canopy, eye], [it.plan, canopy, it.plan.at]] as const) {
+    if (lies !== view.shape) {
+      view.shape = lies
+      view.at.copy(at)
+      view.measuring = view.faces.length
+      view.key = ''
+    }
+    if (key !== view.key) {
+      view.key = key
+      view.pending = view.faces.length
+    }
   }
-  if (key !== it.key) {
-    it.key = key
-    it.pending = FACES.length
-  }
-  if (it.pending <= 0 || every <= 0) return false
-  if (++it.frames < every) return false
+  const view = it.plan.pending > 0 ? it.plan : it.eye
+  if (view.pending <= 0 || every <= 0) return null
+  if (++it.frames < every) return null
   it.frames = 0
-  it.pending--
+  view.pending--
+  return view
+}
+
+// stale says whether the pictures the cube holds are to be drawn again, and
+// counts them drawn: once `pictures` (what the displays show) changes, and
+// every face stands.
+export function stale(it: Interior, pictures: string): boolean {
+  if (pictures === it.pictures || it.eye.pending > 0 || it.plan.pending > 0) return false
+  it.pictures = pictures
   return true
 }
 
-// DISTANCE draws how far each point lies from the camera, as a share of the
-// cubes' reach (the cleared colour, white, is beyond it).
-const DISTANCE = new THREE.ShaderMaterial({
-  vertexShader: `
-	varying vec3 v_world;
-	void main(){ vec4 w=modelMatrix*vec4(position,1.0); v_world=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-  fragmentShader: `
-	varying vec3 v_world;
-	void main(){ gl_FragColor=vec4(length(v_world-cameraPosition)/${literal(GLAZING.far)},0.0,0.0,1.0); }`,
-})
-DISTANCE.name = 'glazing.distance'
+// DISTANCE draws how far each point lies from the camera (below it, seen from
+// straight above), as a share of the views' reach (the cleared colour, white,
+// is beyond it), of a mesh as it is posed: by its bones, its shape keys and
+// its instances. One for each side of a mesh a view may draw.
+const distance = (side: THREE.Side) => {
+  const m = new THREE.ShaderMaterial({
+    side,
+    vertexShader: `
+	#include <common>
+	#include <morphtarget_pars_vertex>
+	#include <skinning_pars_vertex>
+	varying vec3 v_seen;
+	void main(){
+		#include <begin_vertex>
+		#include <morphtarget_vertex>
+		#include <skinbase_vertex>
+		#include <skinning_vertex>
+		#include <project_vertex>
+		v_seen=mvPosition.xyz; }`,
+    fragmentShader: `
+	varying vec3 v_seen;
+	void main(){ gl_FragColor=vec4((isOrthographic?-v_seen.z:length(v_seen))/${literal(GLAZING.far)},0.0,0.0,1.0); }`,
+  })
+  m.name = 'glazing.distance'
+  return m
+}
+const DISTANCE = { [THREE.FrontSide]: distance(THREE.FrontSide), [THREE.BackSide]: distance(THREE.BackSide), [THREE.DoubleSide]: distance(THREE.DoubleSide) } as Record<THREE.Side, THREE.ShaderMaterial>
 
-// capture draws the cubes' next face of `scene` from `at` (world) turned as
-// `turn` (the jet's), into the colours' target cleared to black, and into the
-// distances' cleared to white while they are due; the caller keeps the
-// renderer's target, clearing and colour, and hides what the cube leaves out.
-// Whether every face has now been drawn since the cube was made.
-const _black = new THREE.Color(0, 0, 0)
-const _white = new THREE.Color(1, 1, 1)
-export function capture(renderer: THREE.WebGLRenderer, scene: THREE.Scene, it: Interior, at: THREE.Vector3, turn: THREE.Quaternion): boolean {
-  const face = FACES[it.next], camera = it.cube.children[face] as THREE.Camera
-  it.cube.position.copy(at)
-  it.cube.quaternion.copy(turn)
-  it.cube.updateMatrixWorld(true)
-  renderer.setClearColor(_black, 1)
-  renderer.setRenderTarget(it.target, face)
-  renderer.render(scene, camera)
-  if (it.measuring > 0) {
-    const was = scene.overrideMaterial
-    renderer.setClearColor(_white, 1)
-    if (!it.cleared) {
-      renderer.setRenderTarget(it.distance, 2) // the face looking up, never drawn: nothing there
-      renderer.clear()
-      it.cleared = true
-    }
-    scene.overrideMaterial = DISTANCE
-    try {
-      renderer.setRenderTarget(it.distance, face)
-      renderer.render(scene, camera)
-    } finally {
-      scene.overrideMaterial = was
-    }
-    it.measuring--
-  }
-  it.next = (it.next + 1) % FACES.length
-  if (it.next === 0) it.drawn = true
-  return it.drawn
+// solid is what a view's distances draw a finish of `o` in: nothing where it
+// is seen through (the HUD's combiner, a pane, a glow) or is no surface.
+function solid(o: THREE.Object3D, m: THREE.Material): THREE.Material {
+  return (o as THREE.Mesh).isMesh && m.visible && !m.transparent && m.depthWrite ? DISTANCE[m.side] : NONE
 }
 
-// dispose lets the cubes go.
+// drawn is what a camera on `layers` draws of the scene: every object shown,
+// under parents shown, that wears a material.
+function drawn(scene: THREE.Object3D, layers: THREE.Layers): THREE.Mesh[] {
+  const list: THREE.Mesh[] = []
+  scene.traverseVisible((o) => { if ((o as THREE.Mesh).material && o.layers.test(layers)) list.push(o as THREE.Mesh) })
+  return list
+}
+
+// stand puts a view's cameras where the jet has carried them.
+const _turn = new THREE.Quaternion()
+function stand(view: View, jet: THREE.Object3D): void {
+  view.rig.position.copy(view.at).applyMatrix4(jet.matrixWorld)
+  view.rig.quaternion.copy(jet.getWorldQuaternion(_turn))
+  view.rig.updateMatrixWorld(true)
+}
+
+// capture draws a view's next face of `scene`, carried by `jet`, into the
+// colours' target cleared to black, and into the distances' cleared to white
+// while they are due; the caller keeps the renderer's target, clearing and
+// colour, and hides what the reflections leave out.
+const _black = new THREE.Color(0, 0, 0)
+const _white = new THREE.Color(1, 1, 1)
+export function capture(renderer: THREE.WebGLRenderer, scene: THREE.Scene, view: View, jet: THREE.Object3D): void {
+  const face = view.faces[view.next], camera = view.cameras[face]
+  stand(view, jet)
+  renderer.setClearColor(_black, 1)
+  renderer.setRenderTarget(view.target, face)
+  renderer.render(scene, camera)
+  if (view.measuring > 0) {
+    renderer.setClearColor(_white, 1)
+    if (view.blank >= 0) {
+      renderer.setRenderTarget(view.distance, view.blank)
+      renderer.clear()
+      view.blank = -1
+    }
+    const worn = drawn(scene, camera.layers).map((o) => [o, o.material] as const)
+    try {
+      for (const [o, m] of worn) o.material = Array.isArray(m) ? m.map((one) => solid(o, one)) : solid(o, m)
+      renderer.setRenderTarget(view.distance, face)
+      renderer.render(scene, camera)
+    } finally {
+      for (const [o, m] of worn) o.material = m
+    }
+    view.measuring--
+  }
+  view.next = (view.next + 1) % view.faces.length
+}
+
+// repaint draws the displays' faces (`pictures`, with the glass over them)
+// again over the colours a view holds, on the faces they show in, tested
+// against the depths they were drawn at: what stands before a display stays.
+// The rest of the cockpit is not drawn. How many faces it drew.
+const _frustum = new THREE.Frustum()
+const _view = new THREE.Matrix4()
+export function repaint(renderer: THREE.WebGLRenderer, scene: THREE.Scene, view: View, jet: THREE.Object3D, pictures: THREE.Mesh[]): number {
+  const kept = new Set<THREE.Object3D>()
+  for (const p of pictures) p.traverse((o) => kept.add(o))
+  const others = drawn(scene, view.cameras[view.faces[0]].layers).filter((o) => !kept.has(o)).map((o) => [o, o.layers.mask] as const)
+  const finishes = pictures.flatMap((p) => [p.material].flat())
+  const held = finishes.map((m) => [m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits, m.depthWrite] as const)
+  const clear = renderer.autoClear
+  let count = 0
+  try {
+    renderer.autoClear = false
+    for (const [o] of others) o.layers.mask = 0
+    for (const m of finishes) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -1; m.depthWrite = false }   // each lies where it was drawn before, to a rounding
+    stand(view, jet)
+    for (const face of view.faces) {
+      const camera = view.cameras[face]
+      _frustum.setFromProjectionMatrix(_view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+      if (!pictures.some((p) => p.visible && _frustum.intersectsObject(p))) continue
+      renderer.setRenderTarget(view.target, face)
+      renderer.render(scene, camera)
+      count++
+    }
+  } finally {
+    renderer.autoClear = clear
+    for (const [o, mask] of others) o.layers.mask = mask
+    finishes.forEach((m, k) => { [m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits, m.depthWrite] = held[k] })
+  }
+  return count
+}
+
+// dispose lets the views go.
 export function dispose(it: Interior): void {
-  it.target.dispose()
-  it.distance.dispose()
+  for (const view of [it.eye, it.plan]) {
+    view.target.dispose()
+    view.distance.dispose()
+  }
 }

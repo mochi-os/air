@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Havadan karaya"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Uçak"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Uçak modeli <0>“F/A-18C Hornet”</0>, <1>CreadorDeMu</1> (Sketchfab) tarafından, <2>CC BY 4.0</2> lisansı altında. Değiştirildi: yeniden yönlendirildi ve yeniden ölçeklendirildi, kullanılmayan doku verileri kaldırıldı, dış yükler ayrı bir dosyaya ayrıldı, bir muhafaza mesh'i aynalandı."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Bu maçta bu uçağa izin verilmiyor"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Ana sayfaya dön"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Düşman uçağı"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Düşmanın uçak türü"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "bağlantısı kesildi"
 msgid "Disconnected"
 msgstr "Bağlantı kesildi"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Bağlantı kesildi: oyununuzdan yanıt yok"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "boş"
 msgid "Empty dual pylon"
 msgstr "Boş çift pilon"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Boş pilon"
@@ -2201,6 +2219,7 @@ msgstr "İşlev"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Gövde"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "lazer"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "lazer ve GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "geç"
@@ -2644,6 +2668,11 @@ msgstr "ayrıldı"
 msgid "Left"
 msgstr "Ayrıldı"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Sol silah bölmesi"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Kişi bulunamadı"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Yer bulunamadı"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Yanıt yok"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Erişimi kaldır"
 msgid "Revoke RSS access?"
 msgstr "RSS erişimi geçersiz kılınsın mı?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Sağ silah bölmesi"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

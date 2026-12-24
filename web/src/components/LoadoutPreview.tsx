@@ -17,6 +17,7 @@ import aim120c_points from '../assets/aim120c.json'
 import aim120c_model_url from '../assets/aim120c.glb?url'
 import aim9m_points from '../assets/aim9m.json'
 import aim9m_model_url from '../assets/aim9m.glb?url'
+import { STANDARD } from '../game/airframes'
 import { available } from '../game/ground'
 import { built, outfit, type Fittings, type Kind, type Seat } from '../game/hang'
 import { model } from '../game/library'
@@ -187,7 +188,14 @@ function frame(
   })
 }
 
-export function LoadoutPreview({
+// LoadoutPreview draws an aircraft that has a model here, and leaves the box
+// empty for one that has none yet.
+export function LoadoutPreview({ stores, aircraft = STANDARD }: { stores: Record<string, StationSlot>; aircraft?: string }) {
+  return DRAWN.has(aircraft) ? <Preview stores={stores} /> : <div className='aspect-[29/10] w-full' />
+}
+const DRAWN = new Set([STANDARD])
+
+function Preview({
   stores,
 }: {
   stores: Record<string, StationSlot>

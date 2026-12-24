@@ -1100,7 +1100,7 @@ it('records the ECM knob, whether the jammer radiated and the RWR contacts', () 
   expect(rwr_read('90l;270m').map((c) => c.engaged)).toEqual([false, false])
   const sample = lift('recording_sample') // the engine records the knob, the set and the display
   expect(sample).toContain('rwrlock:RWR.locked(), rwrmissile:RWR.warned(), rwrengaged:RWR.engaging(), jammer:suite.jammer, radiating:jammer_loud()')
-  expect(sample).toContain('rwr:RWR.contacts.map(c=>({ bearing:c.bearing, locked:c.locked, missile:!!c.missile, engaged:!!c.engaged, age:RWR.time-c.at }))')
+  expect(sample).toContain('rwr:RWR.contacts.map(c=>({ bearing:c.bearing, locked:c.locked, missile:!!c.missile, engaged:!!c.engaged, age:RWR.time-c.at, ...(!c.missile&&rwr_sign(c)!==aircraft_symbol(STANDARD)?{ symbol:rwr_sign(c) }:{}) }))')
 })
 
 // The set's engagement warning rides the sensor group beside the lock and

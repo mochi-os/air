@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Afẹ́fẹ́ sí ilẹ̀"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Ọkọ̀ òfuurufú"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Àwòṣe ọkọ̀ òfurufú <0>“F/A-18C Hornet”</0> láti ọwọ́ <1>CreadorDeMu</1> (Sketchfab), tí a fún ní ìwé àṣẹ lábẹ́ <2>CC BY 4.0</2>. A ṣàtúnṣe: a yí ìdojúkọ rẹ̀ padà a sì tún ìwọ̀n rẹ̀ ṣe, a yọ dátà tẹ́kísítọ̀ tí a kò lò kúrò, a ya àwọn ẹrù ìta sí fáìlì ọ̀tọ̀, a sì fi ẹ̀dà dígí rọ́pò mẹ́ṣì ìbòjú kan."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "A kò gba ọkọ̀ òfuurufú yìí láàyè nínú ìdíje yìí"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Pada si ile"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Ọ̀tá"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Ọkọ̀ òfuurufú ọ̀tá"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "asopọ̀ ti já"
 msgid "Disconnected"
 msgstr "Ti ge asopọ̀"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Ti ge asopọ̀: kò sí ìdáhùn láti ọ̀dọ̀ eré rẹ"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "òfìfo"
 msgid "Empty dual pylon"
 msgstr "Pylon méjì òfìfo"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Pylon òfìfo"
@@ -2201,6 +2219,7 @@ msgstr "Iṣẹ́"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Ara ọkọ̀"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "lésà"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "lésà àti GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "pẹ́"
@@ -2644,6 +2668,11 @@ msgstr "ti jáde"
 msgid "Left"
 msgstr "Ó kúrò"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Yàrá ohun ìjà apá òsì"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "A kò rí ènìyàn kankan"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "A kò rí ibikíbi"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Kò sí ìdáhùn"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Gba ìwọlé padà"
 msgid "Revoke RSS access?"
 msgstr "Gba àǹfààní RSS padà?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Yàrá ohun ìjà apá ọ̀tún"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

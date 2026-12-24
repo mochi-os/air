@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Ҳаво-замин"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Ҳавопаймо"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Модели ҳавопаймо <0>“F/A-18C Hornet”</0> аз ҷониби <1>CreadorDeMu</1> (Sketchfab), таҳти иҷозатномаи <2>CC BY 4.0</2>. Тағйир дода шуд: самт ва андоза иваз карда шуданд, маълумоти текстураи истифоданашуда нест карда шуд, овезаҳои беруна ба файли алоҳида ҷудо карда шуданд, як меши ғилоф бо нусхаи оинавӣ иваз карда шуд."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Ин ҳавопаймо дар ин матч иҷозат дода нашудааст"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Бозгашт ба саҳифаи асосӣ"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Ҳавопаймои душман"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Навъи ҳавопаймои душман"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "ҷудо шудааст"
 msgid "Disconnected"
 msgstr "Ҷудо шуда"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Пайваст канда шуд: бозии шумо ҷавоб намедиҳад"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "холӣ"
 msgid "Empty dual pylon"
 msgstr "Пилони дугонаи холӣ"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Пилони холӣ"
@@ -2201,6 +2219,7 @@ msgstr "Вазифа"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Фюзеляж"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "лазер"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "лазер ва GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "дер"
@@ -2644,6 +2668,11 @@ msgstr "баромад"
 msgid "Left"
 msgstr "Баромад"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Қисми чапи силоҳ"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Ягон шахс ёфт нашуд"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Ягон ҷой ёфт нашуд"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Ҷавоб нест"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Дастрасиро бозхонд кунед"
 msgid "Revoke RSS access?"
 msgstr "Дастрасии RSS бозхонд карда шавад?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Қисми рости силоҳ"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

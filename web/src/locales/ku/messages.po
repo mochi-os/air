@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Hewa-erd"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Balafir"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Modela balafirê <0>“F/A-18C Hornet”</0> ji aliyê <1>CreadorDeMu</1> ve (Sketchfab), di bin lîsansa <2>CC BY 4.0</2> de. Hatiye guhertin: ji nû ve hat arastekirin û pîvandin, daneyên tekstûrê yên bêkar hatin rakirin, barên derve yên daliqandî bo pelekî cuda hatin veqetandin, yek mesha shroudê bi kopiyeke neynikî hat guhertin."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Di vê maçê de destûr ji vê balafirê re tune"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Vegere ser malê"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Balafira dijmin"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Cureyê balafira dijmin"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "veqetandî"
 msgid "Disconnected"
 msgstr "Veqetandî"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Girêdan qut bû: ji lîstika te bersiv nehat"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "vala"
 msgid "Empty dual pylon"
 msgstr "Pîlona cot a vala"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Pîlona vala"
@@ -2201,6 +2219,7 @@ msgstr "Fonksiyon"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Laşê balafirê"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "lazer"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "lazer û GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "dereng"
@@ -2644,6 +2668,11 @@ msgstr "derket"
 msgid "Left"
 msgstr "Derket"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Beşa çekan a çepê"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Tu kes nehatin dîtin"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Tu cîh nehatin dîtin"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Bersiv tune"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Gihîştinê vekişîne"
 msgid "Revoke RSS access?"
 msgstr "Gihîştina RSS were vekişandin?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Beşa çekan a rastê"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

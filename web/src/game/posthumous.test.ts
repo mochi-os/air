@@ -336,7 +336,7 @@ describe('his AMRAAM after he is shot down', () => {
        const m = { target: bandit, track: 7, slot: 0, mesh: { visible: true } };
        const RADAR = { silent: () => false, stt: 7, time: 5, tracks: [{ id: 7, x: 0, y: 0, z: 0, vx: 200, vy: 0, vz: 0, at: 5 }] };
        const MULTIPLAYER = false, has_enemy = true, remotes = new Map(), radar_stamp = 0, ownship = {}, bandit_acc = 0, flight_debt = () => 0;
-       const stood = () => ({ x: 0, y: 0, z: 0 }), round_distract = () => false, round_drop = () => {}, post_round = () => {};
+       const stood = () => ({ x: 0, y: 0, z: 0 }), round_distract = () => false, round_drop = () => {}, post_round = () => {}, stores_laden = () => 0;
        const sim_time = 0, jammer_loud = () => false;
        const round_step = (slot, dt, support) => { given.push(support); return null; };
        ${lift('ahead')}
@@ -365,7 +365,7 @@ describe("an AMRAAM's loose reason", () => {
       'reason',
       `const crash_t = 0, MULTIPLAYER = false, has_enemy = false, bandit = null, ownship = {}, sim_time = 0;
        const RADAR = { silent: () => true };
-       const stood = () => ({ x: 0, y: 0, z: 0 }), round_distract = () => false, round_drop = () => {}, post_round = () => {};
+       const stood = () => ({ x: 0, y: 0, z: 0 }), round_distract = () => false, round_drop = () => {}, post_round = () => {}, stores_laden = () => 0;
        const round_steer = () => {}, flight_wind = () => ({ x: 0, y: 0, z: 0 }), sunk = () => false, trail_puff = () => true, jammer_loud = () => false;
        const round_step = () => ({ alive: true, phase: 3, x: 0, y: 3000, z: 0, vx: 300, vy: 0, vz: 0, range: 0, stale: 0, time: 30, life: 70, fused: false, mach: 1, least: 0, struck: { x: 0, y: 0, z: 0 }, burning: false, searching: false, reason });
        ${lift('ahead')}
@@ -391,7 +391,7 @@ describe("an AMRAAM's loose reason", () => {
 describe('a mutual kill', () => {
   // ended runs net_end on the results a match's end carries, and says what it
   // put on the glass.
-  const ended = (results: object | null) => {
+  const ended = (results: object | null, reason = 'finished') => {
     const notices: string[] = []
     new Function(
       'notices',
@@ -399,7 +399,7 @@ describe('a mutual kill', () => {
       `let session_over = false, running = false;
        const net_finish = () => {}, notice = (m) => notices.push(m), translate = (m) => m, onExit = null;
        ${lift('net_end')}
-       net_end('finished', results);`
+       net_end('${reason}', results);`
     )(notices, results)
     return notices
   }
@@ -414,6 +414,28 @@ describe('a mutual kill', () => {
       'the winner walked out, and the fallen jet still lost'
     ).toEqual(['SESSION ENDED'])
     expect(ended(null)).toEqual(['SESSION ENDED'])
+  })
+
+  // shown runs net_end and gives how long its banner is up for and how long it
+  // holds the match before it leaves, both in seconds.
+  const shown = (reason: string) =>
+    new Function(
+      `let session_over = false, running = true, banner = 0, held = 0;
+       const net_finish = () => {}, notice = (m, seconds) => { banner = seconds || 3; }, translate = (m) => m, onExit = null, sortie_upload = () => {};
+       const setTimeout = (f, milliseconds) => { held = milliseconds / 1000; };
+       ${lift('net_end')}
+       net_end('${reason}', null);
+       return [banner, held];`
+    )() as [number, number]
+
+  // A computer slow to draw its first frame was dropped as it joined, and told
+  // only that the session had ended.
+  it('says when the server heard nothing from the game, and only then', () => {
+    expect(ended(null, 'silent')).toEqual(['NO RESPONSE'])
+    for (const reason of ['gone', 'idle', 'withdrawn', 'shutdown', 'fault'])
+      expect(ended(null, reason), reason).toEqual(['SESSION ENDED'])
+    expect(shown('silent'), 'a sentence, held long enough to read').toEqual([6, 6])
+    expect(shown('gone')).toEqual([3, 1.8])
   })
 
   // reason is the single-player flight's log row reason for its outcome.

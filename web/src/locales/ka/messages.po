@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "ჰაერი-მიწა"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "თვითმფრინავი"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "თვითმფრინავის მოდელი <0>“F/A-18C Hornet”</0>, ავტორი <1>CreadorDeMu</1> (Sketchfab), ლიცენზირებულია <2>CC BY 4.0</2>-ის ქვეშ. შეცვლილია: ორიენტაცია და მასშტაბი შეცვლილია, წაშლილია გამოუყენებელი ტექსტურის მონაცემები, გარე დაკიდებული აღჭურვილობა გამოტანილია ცალკე ფაილში, ერთი გარსაცმის ბადე სარკისებურად არეკლილია."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "თვითმფრინავი ამ მატჩში დაშვებული არ არის"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "მთავარზე დაბრუნება"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "მტერი"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "მტრის თვითმფრინავი"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "გათიშულია"
 msgid "Disconnected"
 msgstr "გათიშულია"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "კავშირი გაწყდა: თქვენი თამაში არ პასუხობს"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "ცარიელი"
 msgid "Empty dual pylon"
 msgstr "ცარიელი ორმაგი პილონი"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "ცარიელი პილონი"
@@ -2201,6 +2219,7 @@ msgstr "ფუნქცია"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "ფიუზელაჟი"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "ლაზერი"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "ლაზერი და GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "გვიან"
@@ -2644,6 +2668,11 @@ msgstr "გავიდა"
 msgid "Left"
 msgstr "დატოვა"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "იარაღის მარცხენა განყოფილება"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "ხალხი ვერ მოიძებნა"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "ადგილები ვერ მოიძებნა"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "პასუხი არ არის"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "წვდომის გაწვევა"
 msgid "Revoke RSS access?"
 msgstr "RSS წვდომის გაწვევა?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "იარაღის მარჯვენა განყოფილება"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

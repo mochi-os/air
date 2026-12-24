@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Awyr i'r ddaear"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Awyren"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Model awyren <0>“F/A-18C Hornet”</0> gan <1>CreadorDeMu</1> (Sketchfab), wedi'i drwyddedu o dan <2>CC BY 4.0</2>. Addaswyd: ailgyfeiriwyd ac ail-raddiwyd, tynnwyd data gwead nas defnyddir, gwahanwyd y llwythi allanol i ffeil ar wahân, adlewyrchwyd un rhwyll orchudd."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Ni chaniateir yr awyren yn y gêm hon"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Yn ôl i’r cartref"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Gelyn"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Awyren y gelyn"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "wedi datgysylltu"
 msgid "Disconnected"
 msgstr "Wedi datgysylltu"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Wedi datgysylltu: dim ymateb gan eich gêm"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "gwag"
 msgid "Empty dual pylon"
 msgstr "Peilon dwbl gwag"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Peilon gwag"
@@ -2201,6 +2219,7 @@ msgstr "Swyddogaeth"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Corff yr awyren"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "laser"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "laser a GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "hwyr"
@@ -2644,6 +2668,11 @@ msgstr "wedi gadael"
 msgid "Left"
 msgstr "Gadawodd"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Cilfach arfau chwith"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Heb ddod o hyd i bobl"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Heb ddod o hyd i leoedd"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Dim ymateb"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Dirymu mynediad"
 msgid "Revoke RSS access?"
 msgstr "Dirymu mynediad RSS?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Cilfach arfau dde"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

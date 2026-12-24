@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Aer-sol"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Aeronavă"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Model de aeronavă <0>“F/A-18C Hornet”</0> de <1>CreadorDeMu</1> (Sketchfab), licențiat sub <2>CC BY 4.0</2>. Modificat: reorientat și rescalat, datele de textură nefolosite eliminate, încărcăturile externe separate într-un fișier distinct, un mesh de carenaj oglindit."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Aeronava nu este permisă în acest meci"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Înapoi la pornire"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Bandit"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Aeronava banditului"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "deconectat"
 msgid "Disconnected"
 msgstr "Deconectat"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Deconectat: jocul tău nu răspunde"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "goală"
 msgid "Empty dual pylon"
 msgstr "Pilon dublu gol"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Pilon gol"
@@ -2201,6 +2219,7 @@ msgstr "Funcție"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Fuselaj"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "laser"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "laser și GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "târziu"
@@ -2644,6 +2668,11 @@ msgstr "a plecat"
 msgid "Left"
 msgstr "Părăsit"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Compartimentul de armament stâng"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Nu s-au găsit persoane"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Nu s-au găsit locuri"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Niciun răspuns"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Revocă accesul"
 msgid "Revoke RSS access?"
 msgstr "Revocați accesul RSS?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Compartimentul de armament drept"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

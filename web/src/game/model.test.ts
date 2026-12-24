@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { ADAPTATION, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, lined, once, pane, SHEEN, sky, textures, through, transcoder, type Source } from './model'
+import { ADAPTATION, casting, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, hold, lined, once, pane, shared as lend, SHEEN, sky, surfaced, textures, through, transcoder, type Source } from './model'
 
 function material(name: string): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0.5, roughness: 0.4 })
@@ -326,6 +327,17 @@ function shared() {
   }
 }
 
+describe('casting', () => {
+  it('casts the shadow of both sides of a paint drawn on its front alone, and leaves the others', () => {
+    const front = new THREE.MeshStandardMaterial(), both = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide })
+    const root = new THREE.Group().add(new THREE.Mesh(undefined, front), new THREE.Mesh(undefined, [both, front]), new THREE.Group())
+    casting(root)
+    expect([front.shadowSide, front.side, both.shadowSide]).toEqual([THREE.DoubleSide, THREE.FrontSide, null])
+    const source = readFileSync(new URL('./engine.ts', import.meta.url), 'utf8')
+    expect(/async function exterior_load\([^]*?\n\treturn/.exec(source)![0]).toContain('model_casting(proto);')
+  })
+})
+
 describe('textures', () => {
   it('gives materials sharing an image the one source', () => {
     const captured = textures(shared())
@@ -364,6 +376,39 @@ describe('textures', () => {
     own(2).occlusionTexture = { index: 2 } // an occlusion without a surface map
     const captured = textures(parts)
     expect([captured.paint.occluded, captured.metal.occluded, captured.glass.occluded]).toEqual([true, false, false])
+  })
+})
+
+// A model with an occlusion map is lit by the scene's own sky light under that map. Only the detailed cockpit takes
+// sky(), with the map of the sky it needs: given to every such model, it drew the jets' shaded sides black.
+describe('a surface map', () => {
+  it("shadows the light round a model by the file's occlusion, and leaves its shader three's own", () => {
+    const plain = new THREE.MeshStandardMaterial(), image = new THREE.Texture()
+    for (const occluded of [true, false]) {
+      const m = new THREE.MeshStandardMaterial()
+      surfaced(m, image, occluded)
+      expect([m.roughnessMap, m.metalnessMap, m.aoMap]).toEqual([image, image, occluded ? image : null])
+      expect(m.onBeforeCompile).toBe(plain.onBeforeCompile)
+      expect(m.customProgramCacheKey()).toBe(plain.customProgramCacheKey())
+    }
+    const loading = /\nexport async function load\([^]*?\n\}\n/.exec(readFileSync(new URL('./model.ts', import.meta.url), 'utf8'))![0]
+    expect(loading).toContain('surfaced(m, d.surface, d.occluded)')
+    expect(loading).not.toMatch(/\bsky\(/)
+  })
+  it("gives the detailed cockpit's materials the sky's light and its map together, once each", () => {
+    const engine = readFileSync(new URL('./engine.ts', import.meta.url), 'utf8')
+    const line = /\n\t(root\.traverse\([^\n]*m\.aoMap[^\n]*)/.exec(/\nfunction pit_new_attach\([^]*?\n(?=\S)/.exec(engine)![0])![1]
+    const root = new THREE.Group(), map = new THREE.Texture(), box = new THREE.BoxGeometry()
+    const panel = new THREE.MeshStandardMaterial(), bare = new THREE.MeshStandardMaterial()
+    surfaced(panel, new THREE.Texture(), true)
+    root.add(new THREE.Mesh(box, panel), new THREE.Mesh(box, [bare, panel]))
+    const mirrors: THREE.Material[] = []
+    const attach = new Function('root', 'mirror_mats', 'mirror_env', 'model_sky', line) as (r: THREE.Object3D, list: THREE.Material[], env: { texture: THREE.Texture }, light: typeof sky) => void
+    attach(root, mirrors, { texture: map }, sky)
+    attach(root, mirrors, { texture: map }, sky)   // the jet's model applied again: the cockpit's materials are the same ones
+    expect(mirrors).toEqual([panel])
+    expect([panel.envMap, panel.customProgramCacheKey()]).toEqual([map, 'sky'])
+    expect([bare.envMap, bare.customProgramCacheKey() === 'sky']).toEqual([null, false])
   })
 })
 
@@ -512,5 +557,35 @@ describe('transcoder', () => {
   it('leaves ASTC and ETC to a GPU without BC7', () => {
     const c = config(ALL.filter((name) => name !== 'EXT_texture_compression_bptc'))
     expect([c.bptcSupported, c.astcSupported, c.etc2Supported]).toEqual([false, true, true])
+  })
+
+  it('serves the loads under way on one renderer with one, let go as the last of them ends', async () => {
+    const here = renderer(ALL), there = renderer(ALL), made: { on: THREE.WebGLRenderer; gone: number }[] = []
+    const make = (on: THREE.WebGLRenderer) => {
+      const one = { on, gone: 0, dispose: () => { one.gone++ } }
+      made.push(one)
+      return one as unknown as ReturnType<typeof transcoder>
+    }
+    const end: (() => void)[] = [], used: unknown[] = []
+    const begin = (on: THREE.WebGLRenderer) => lend(on, (loader) => { used.push(loader); return new Promise<void>((resolve) => { end.push(resolve) }) }, make)
+    const first = begin(here), second = begin(here), other = begin(there)
+    expect(made.map((m) => m.on)).toEqual([here, there]) // another renderer's own, which may take other formats
+    expect(used[1]).toBe(used[0])
+    end[0]()
+    await first
+    expect(made.map((m) => m.gone)).toEqual([0, 0]) // the second load still decoding with it
+    end[1]()
+    await second
+    expect(made.map((m) => m.gone)).toEqual([1, 0])
+    end[2]()
+    await other
+    await expect(lend(here, () => Promise.reject(new Error('lost')), make)).rejects.toThrow('lost') // a failed load lets its own go
+    expect(made.map((m) => m.gone)).toEqual([1, 1, 1])
+    const kept = hold(here, make), again = hold(here, make)
+    kept.release()
+    kept.release() // a second release is not another's
+    expect(made.map((m) => m.gone)).toEqual([1, 1, 1, 0])
+    again.release()
+    expect(made.map((m) => m.gone)).toEqual([1, 1, 1, 1])
   })
 })

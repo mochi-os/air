@@ -192,7 +192,7 @@ interface Wire { read?: () => number; set?: (v: number) => void; press?: () => v
 type Fitted = ReturnType<typeof fitted>
 type Ring = ReturnType<typeof ring>
 interface Answer { ring: string; turn: string; pull: string | null }
-interface Wiring { wires: Record<string, Wire>; click: (f: Fitted, r: Ring, d: number) => boolean; wheel: (f: Fitted, r: Ring, n: number) => boolean; wire: (f: Fitted, values: Record<string, number>) => Record<string, number>; answering: (f: Fitted) => Map<string, Answer>; pick: (f: Fitted, x: number, y: number) => Ring | null }
+interface Wiring { wires: Record<string, Wire>; click: (f: Fitted, r: Ring, d: number) => boolean; wheel: (f: Fitted, r: Ring, n: number) => boolean; wire: (f: Fitted, values: Record<string, number>) => Record<string, number>; answering: (f: Fitted) => Map<string, Answer>; pick: (f: Fitted, x: number, y: number) => Ring | null; reach: (f: Fitted, x: number, y: number) => Ring | null }
 // the wiring's slice of engine.ts, transpiled once for the file: every click builds its own scope over it
 let wiring: string | undefined
 function pit(scope: Record<string, unknown>): Wiring {
@@ -204,14 +204,14 @@ function pit(scope: Record<string, unknown>): Wiring {
     wiring = ts.transpileModule(source.slice(start, end), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
   }
   const text = wiring
-  const given = { pit_step: cockpit.step, pit_turn: cockpit.turn, pit_work: cockpit.press, pit_let: cockpit.release, pit_roll: cockpit.wheel, setTimeout: (f: () => void) => f() }   // a click's spring lets go at once
+  const given = { pit_step: cockpit.step, pit_turn: cockpit.turn, pit_work: cockpit.press, pit_let: cockpit.release, pit_roll: cockpit.wheel, setTimeout: (f: () => void) => f(), pointer: { worked: null } }   // a click's spring lets go at once
   for (const [k, v] of Object.entries(given)) if (!(k in scope)) scope[k] = v
   const world = new Proxy(scope as Record<string | symbol, unknown>, {
     has: (t, k) => k in t || !(k in globalThis),   // every free name the functions reach is the scope's
     get: (t, k) => (k in t ? t[k] : k === Symbol.unscopables ? undefined : loose),   // with() asks for unscopables first: none
     set: (t, k, v) => { t[k] = v; return true },
   })
-  return new Function('world', `with(world){ ${text}\n return { wires:pit_wiring(), click:pit_new_click, wheel:pit_new_wheel, wire:pit_new_wire, answering:pit_answering, pick:pit_pick }; }`)(world) as Wiring
+  return new Function('world', `with(world){ ${text}\n return { wires:pit_wiring(), click:pit_new_click, wheel:pit_new_wheel, wire:pit_new_wire, answering:pit_answering, pick:pit_pick, reach:pit_reach }; }`)(world) as Wiring
 }
 // a fitted cockpit with no meshes: the points file's joints, each drive at its rest, and the senses given
 function fitted(values: Record<string, number> = {}, sense: Record<string, number> = {}) {
@@ -435,7 +435,7 @@ function pit_click(e: { button: number; clientX?: number; clientY?: number }, fo
   const text = /\nfunction pit_click\(e\)\{[\s\S]*?screens_update\(\); \} \}\n/.exec(source)?.[0] ?? ''
   expect(text, 'pit_click in engine.ts').not.toBe('')
   return new Function('e', 'found', 'playback', `const map_on=false, running=true, HW=1280, HH=760, cockpit_cam={}, f={}, pit_new={ fitted:f }, worked=[]; let cast=0;
-    const pit_pick=(fitted,x,y)=>found&&fitted===f&&x===e.clientX&&y===e.clientY?{ name:"ring" }:null;
+    const pit_reach=(fitted,x,y)=>found&&fitted===f&&x===e.clientX&&y===e.clientY?{ name:"ring" }:null;
     const pit_new_click=(fitted,r,d)=>{ worked.push([fitted===f,r.name,d]); return true; };
     const _click_at={ set:()=>({}) }, _click_ray={ setFromCamera:()=>{ cast++; }, intersectObjects:()=>[] }, ownship={ group:{ userData:{ screens:[{ mesh:{} }] } } };
     ${text} pit_click(e); return { worked, cast };`)(e, found, playback) as { worked: unknown[][]; cast: number }
@@ -926,6 +926,40 @@ describe('the cockpit pointer', () => {
     expect(picks(null, true).followed).toEqual([]) // no ring, nothing to follow
   })
 
+  // A two-position switch throws its lever past its own ring, so the pointer that clicked it holds no ring after.
+  it('answers a second click from the same place after a switch has thrown out of its ring', () => {
+    const f = fitted()
+    const hand = (grip = 'fuel_dump') => {
+      const scope: Record<string, unknown> = { cockpit_cam: {}, HW: 1280, HH: 760, head_az: 0, head_el: 0, view_zoom: 1 }
+      scope.found = { ...ring(grip), x: 400, y: 300 }
+      scope.pit_point = () => scope.found
+      scope.pit_follow = (_f: unknown, _camera: unknown, _width: number, _height: number, name: string) => ({ ...ring(name), x: name === 'gear_handle' ? 900 : 412, y: 300 })
+      const p = pit(scope)
+      const first = p.reach(f, 400, 300)
+      scope.found = null // thrown: its ring no longer holds the pointer
+      return { scope, p, first }
+    }
+    const { p, first } = hand()
+    expect(first).toMatchObject({ name: 'fuel_dump', x: 400 })
+    for (let k = 0; k < 3; k++) expect(p.reach(f, 400, 300)).toMatchObject({ name: 'fuel_dump', x: 412 }) // and a third, each noted in turn; its ring is where the lever went
+    expect(p.pick(f, 402, 301)).toMatchObject({ name: 'fuel_dump', x: 412 }) // a hand strays a little, and the ring drawn agrees
+    expect(p.pick(f, 404, 300)).toBeNull() // the pointer moved on
+    for (const [name, value] of [['head_az', 0.1], ['head_el', 0.1], ['view_zoom', 2]] as const) {
+      const moved = hand()
+      moved.scope[name] = value
+      expect(moved.p.pick(f, 400, 300), name).toBeNull()
+    }
+    const guard = hand('spin_recovery_guard')
+    guard.scope.found = { ...ring('spin_recovery'), x: 401, y: 300 } // lifted off the switch under it, whose ring holds the pointer
+    expect(guard.p.reach(f, 400, 300)).toMatchObject({ name: 'spin_recovery', x: 401 })
+    const handle = hand('gear_handle_pull') // a family's member: followed by its own grip, worked as the family
+    expect(handle.p.reach(f, 400, 300)).toMatchObject({ name: 'gear_handle', grip: 'gear_handle_pull', x: 412 })
+    const looked = hand()
+    looked.scope.pointer = { worked: null } // a control the pointer only rested on
+    expect(looked.p.pick(f, 400, 300)).toBeNull()
+    expect(source).toMatch(/pit_new_wheel\(pit_new\.fitted,pit_reach\(pit_new\.fitted,e\.clientX,e\.clientY\)/) // the wheel throws a switch too
+  })
+
   it('drags the cockpit with the pointer on both axes, what it grabbed staying under it at any zoom', () => {
     const handler = /stage\.addEventListener\("pointermove",e=>\{ if\(!dragging\) return;[\s\S]*?\}, \{ signal \}\);/.exec(source)?.[0] ?? ''
     const compose = /camera\.quaternion\.copy\(ownship\.q\)\.multiply\(_headq\.setFromAxisAngle\(_yaxis,head_az\)\)\.multiply\(_pitq\.setFromAxisAngle\(_zaxis,head_el\+PIT_REST\+pit_glance\(\)\)\)\.multiply\(CAMFIX\);/.exec(source)?.[0] ?? ''
@@ -955,7 +989,7 @@ describe('the cockpit pointer', () => {
 
   it('looks for the target as a click does, and a click reaches a display\'s picture only past the rings', () => {
     expect(top('pointer_draw')).toMatch(/const m=pit_pick\(pit_new\.fitted,pointer\.x,pointer\.y\); pointer\.mark=m; pointer\.held=m&&\{ name:m\.name, grip:m\.grip \}; \}\n\telse if\(s\[5\]!==pit_new\.pose\)\{[^\n]*\n[^\n]*\n\tconst r=pointer\.mark; if\(!r\) return;/)
-    expect(top('pit_click')).toMatch(/const r=pit_pick\(f,e\.clientX,e\.clientY\);/) // f: pit_new.fitted
+    expect(top('pit_click')).toMatch(/const r=pit_reach\(f,e\.clientX,e\.clientY\);/) // f: pit_new.fitted
     expect(pit_click({ button: 0, clientX: 300, clientY: 200 }, true)).toEqual({ worked: [[true, 'ring', -1]], cast: 0 }) // the ring's control, and no picture under it
     expect(pit_click({ button: 0, clientX: 300, clientY: 200 }, false)).toEqual({ worked: [], cast: 1 }) // the TDC on the attack format and the grid (#30)
     expect(pit_click({ button: 2, clientX: 300, clientY: 200 }, false)).toEqual({ worked: [], cast: 0 }) // which the left button alone works
@@ -1389,7 +1423,12 @@ describe('the seat\'s height', () => {
     expect(floor(half)).toBeCloseTo((a.floor + b.floor) / 2, 6) // read between the rows
     expect(side(half)).toBeCloseTo((a.side + b.side) / 2, 6)
     expect(floor(fit(rows[0].rise - 0.05))).toBeCloseTo(rows[0].floor, 6) // and held past the travel's ends
-    expect(floor(fit(rows[0].rise))).toBeGreaterThan(floor(middle) + 0.03) // from lower down the housing hides more of the glass
+    expect(side(fit(rows[0].rise - 0.05))).toBeCloseTo(rows[0].side, 6)
+    expect(side(fit(rows[0].rise))).toBeLessThan(side(middle) - 0.003) // from lower down the frame cuts more of the glass's sides
+    const housed = JSON.parse(JSON.stringify(points)) // the glass shows to its foot from every height: a housing that hid more of it from lower down
+    housed.cockpit.window.forEach((r: { floor: number }, k: number) => { r.floor += 0.01 * Math.max(0, at - k) })
+    expect(floor(fit(rows[0].rise, housed))).toBeCloseTo(rows[0].floor + 0.01 * at, 6)
+    expect(floor(fit((a.rise + b.rise) / 2, housed))).toBeCloseTo((a.floor + b.floor) / 2 + 0.005, 6)
     for (const lift of [rows[0].rise, rows[at + 2].rise, rows[rows.length - 1].rise])
       for (const k of ['top', 'floor', 'side'] as const) {
         expect(middle.glass.field[k]).toBeGreaterThan(0)
@@ -1624,7 +1663,7 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
     const run = new Function('onLoading', `let load_failure=null; ${lift('load_failed')}; ${lift('load_report')}; load_failed("carrier", new Error("404 carrier.glb")); load_failed("aircraft", "lost"); load_report({ failure:load_failure }); load_report({ failure:load_failure }); load_report(null); return load_failure;`)
     expect(run((state: unknown) => told.push(state))).toEqual({ part: 'carrier', detail: '404 carrier.glb' })
     expect(told).toEqual([{ failure: { part: 'carrier', detail: '404 carrier.glb' } }, null])
-    expect(source).toContain('init_external_model(cfg.aircraft||"fa18c").catch(e=>load_failed("aircraft",e));')
+    expect(source).toContain('for(const kind of new Set([jet_kind(own_aircraft()), ...(MULTIPLAYER?[]:[jet_kind(cfg.opponent)])])) init_external_model(kind).catch(e=>load_failed("aircraft",e));')
     expect(source).toContain('init_carrier_model().catch(e=>load_failed("carrier",e));')
     // the frame's gate: the flight core's own failure, or every download stalled, and nothing flies behind the page
     expect(source).toContain('const failure=load_failure||(flight_failure()?{ part:"core", detail:flight_failure() }:null);')

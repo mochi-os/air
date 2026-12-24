@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "공대지"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "기체"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "항공기 모델 <0>“F/A-18C Hornet”</0>, 제작 <1>CreadorDeMu</1> (Sketchfab), <2>CC BY 4.0</2>에 따라 라이선스됨. 수정됨: 방향 재정렬 및 크기 재조정, 사용하지 않는 텍스처 데이터 제거, 외부 장착물을 별도 파일로 분리, 슈라우드 메시 하나를 미러링."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "이 매치에서는 사용할 수 없는 기체입니다"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "홈으로 돌아가기"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "적기"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "적기 기종"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "연결 끊김"
 msgid "Disconnected"
 msgstr "연결 끊김"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "연결 끊김: 게임에서 응답이 없습니다"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "비어 있음"
 msgid "Empty dual pylon"
 msgstr "빈 이중 파일런"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "빈 파일런"
@@ -2201,6 +2219,7 @@ msgstr "기능"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "동체"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "레이저"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "레이저 및 GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "늦음"
@@ -2644,6 +2668,11 @@ msgstr "퇴장"
 msgid "Left"
 msgstr "나감"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "왼쪽 무장창"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "사람을 찾을 수 없어요"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "장소를 찾을 수 없어요"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "응답 없음"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "액세스 철회"
 msgid "Revoke RSS access?"
 msgstr "RSS 액세스를 철회할까요?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "오른쪽 무장창"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

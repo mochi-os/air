@@ -100,16 +100,16 @@ describe('the engine', () => {
   const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
   const start = engine.indexOf('\tconst travel=down-(st.mechanismsAt??down);')
   const end = engine.indexOf('\tst.mechanismsAt=down;', start) + '\tst.mechanismsAt=down;'.length
-  const block = new Function('st', 'down', 'dt', 'GEAR_RATE', 'MOTION', 'gear_settled', 'gear_advance', engine.slice(start, end)) as (
+  const block = new Function('st', 'down', 'dt', 'GEAR_RATE', 'line', 'gear_settled', 'gear_advance', engine.slice(start, end)) as (
     st: { mechanisms?: Mechanisms },
     down: number,
     dt: number,
     rate: number,
-    motion: { gear: Timeline },
+    line: Timeline,
     s: typeof settled,
     a: typeof advance
   ) => void
-  const frame = (st: { mechanisms?: Mechanisms }, down: number) => block(st, down, FRAME, 1 / STROKE, { gear: LINE }, settled, advance)
+  const frame = (st: { mechanisms?: Mechanisms }, down: number) => block(st, down, FRAME, 1 / STROKE, LINE, settled, advance)
   it('is found in exterior_pose', () => {
     expect(start).toBeGreaterThan(engine.indexOf('function exterior_pose('))
     expect(end).toBeLessThan(engine.indexOf('\n// _pose holds what exterior_value reads'))

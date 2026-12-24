@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { hold, shared, transcoder } from './model'
 import { number } from './playback'
 
 // What the engine releases when it stops, and what it makes once rather than
@@ -64,7 +65,7 @@ describe('an engine that stops', () => {
     expect(vars.teardown).toEqual([])
   })
 
-  it('disposes the texture transcoder, whose workers outlive it otherwise', () => {
+  it("shares its texture transcoder with the models loading on its renderer, and lets it go as it stops: the workers outlive it otherwise", async () => {
     let made = 0, disposed = 0
     class KTX2Loader {
       constructor() {
@@ -80,9 +81,13 @@ describe('an engine that stops', () => {
         disposed++
       }
     }
-    const vars = { teardown: [] as (() => void)[], ktx2: null, model_transcoder: () => new KTX2Loader().setTranscoderPath().detectSupport(), renderer: {} }
+    const renderer = {} as Parameters<typeof transcoder>[0]
+    const make = () => new KTX2Loader().setTranscoderPath().detectSupport() as unknown as ReturnType<typeof transcoder>
+    const vars = { teardown: [] as (() => void)[], ktx2: null as unknown, model_hold: (on: typeof renderer) => hold(on, make), renderer }
     sandbox(`const on_stop = (f) => teardown.push(f); ${lift('ktx2_loader')}
  ktx2_loader(); ktx2_loader()`, vars)
+    expect(await shared(renderer, async (loader) => loader === vars.ktx2, make)).toBe(true)
+    expect([made, disposed]).toEqual([1, 0]) // the model is in; the engine still has it
     for (const release of vars.teardown) release()
     expect([made, disposed]).toEqual([1, 1])
   })

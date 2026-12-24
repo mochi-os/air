@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Օդ-ցամաք"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Ինքնաթիռ"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Օդանավի մոդել <0>“F/A-18C Hornet”</0>, հեղինակ՝ <1>CreadorDeMu</1> (Sketchfab), լիցենզավորված <2>CC BY 4.0</2>-ի ներքո: Փոփոխված է. վերակողմնորոշված և վերասանդղակավորված, չօգտագործվող տեքստուրային տվյալները հեռացվել են, արտաքին կախովի բեռներն առանձնացվել են առանձին ֆայլում, և պատյանի մեկ ցանց հայելային է դարձվել:"
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Ինքնաթիռը թույլատրված չէ այս խաղում"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Վերադառնալ տուն"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Թշնամի"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Թշնամու ինքնաթիռը"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "անջատված"
 msgid "Disconnected"
 msgstr "Անջատված"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Անջատված է. ձեր խաղը չի արձագանքում"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "դատարկ"
 msgid "Empty dual pylon"
 msgstr "Դատարկ կրկնակի պիլոն"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Դատարկ պիլոն"
@@ -2201,6 +2219,7 @@ msgstr "Գործառույթ"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Ֆյուզելաժ"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "լազեր"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "լազեր և GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "ուշ"
@@ -2644,6 +2668,11 @@ msgstr "հեռացավ"
 msgid "Left"
 msgstr "Լքեց"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Ձախ սպառազինության խցիկ"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Մարդիկ չեն գտնվել"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Վայրեր չեն գտնվել"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Պատասխան չկա"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Հետ վերցնել մուտքը"
 msgid "Revoke RSS access?"
 msgstr "Հետ վերցնե՞լ RSS մուտքը"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Աջ սպառազինության խցիկ"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

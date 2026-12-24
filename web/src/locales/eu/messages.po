@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Airea-lurra"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Hegazkina"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Hegazkin-eredua <0>“F/A-18C Hornet”</0>, <1>CreadorDeMu</1>-k egina (Sketchfab), <2>CC BY 4.0</2> lizentziapean. Aldatua: berbideratua eta birreskalatua, erabili gabeko testura-datuak kenduta, kanpoko kargak fitxategi bereizi batera bereizita, eta estalki-sare bat ispilatuta."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Hegazkina ez dago baimenduta partida honetan"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Itzuli hasierara"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Etsaia"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Etsaiaren hegazkina"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "deskonektatuta"
 msgid "Disconnected"
 msgstr "Deskonektatuta"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Deskonektatuta: zure jokoak ez du erantzuten"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "hutsik"
 msgid "Empty dual pylon"
 msgstr "Piloi bikoitz hutsa"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Piloi hutsa"
@@ -2201,6 +2219,7 @@ msgstr "Funtzioa"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Fuselajea"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "laser"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "laser eta GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "berandu"
@@ -2644,6 +2668,11 @@ msgstr "alde egin du"
 msgid "Left"
 msgstr "Irten da"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Ezkerreko arma-konpartimentua"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Ez da pertsonarik aurkitu"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Ez da lekurik aurkitu"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Erantzunik ez"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Ezeztatu sarbidea"
 msgid "Revoke RSS access?"
 msgstr "RSS sarbidea baliogabetu?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Eskuineko arma-konpartimentua"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

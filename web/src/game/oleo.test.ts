@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
+import points from '../assets/fa18c.json'
 import { flatten, oleo, REACH } from './oleo'
 
 // settle runs the correction to convergence and returns where the tyre bottom
@@ -68,14 +69,14 @@ describe('oleo', () => {
     expect(lift).toBeLessThanOrEqual(0.25)
   })
 
-  // The nose leg rests at its length in flight, 16 in (0.406 m) beyond its
+  // The nose leg rests at its length in flight, its static stroke beyond its
   // length on the ground, so a loaded nose wheel stands that far plus a little
-  // through the surface. Given its stroke to fully in (the points file's full,
-  // 17 in) it comes all the way up; the default alone strands it a stroke
-  // short; and a wheel deeper than the stroke stops at it, the oleo fully in.
+  // through the surface. Given its stroke to fully in (the points file's full)
+  // it comes all the way up; the default alone strands it a stroke short; and
+  // a wheel deeper than the stroke stops at it, the oleo fully in.
   it('seats a leg standing out by its static stroke when given its full stroke', () => {
-    const full = 0.4318
-    const below = -(0.4064 + 0.02)
+    const { full, static: standing } = points.points.gear.nose
+    const below = -(standing + 0.02)
     let lift = 0
     for (let i = 0; i < 600; i++) lift = oleo(below + lift, 0, lift, 1 / 60, full)
     expect(lift).toBeCloseTo(-below, 6)
@@ -83,7 +84,7 @@ describe('oleo', () => {
     for (let i = 0; i < 600; i++) short = oleo(below + short, 0, short, 1 / 60)
     expect(short).toBeCloseTo(REACH, 6)
     let deep = 0
-    for (let i = 0; i < 600; i++) deep = oleo(-0.5 + deep, 0, deep, 1 / 60, full)
+    for (let i = 0; i < 600; i++) deep = oleo(-(full + 0.07) + deep, 0, deep, 1 / 60, full)
     expect(deep).toBeCloseTo(full, 6)
   })
 

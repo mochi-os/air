@@ -1,0 +1,46 @@
+// Copyright © 2026 Mochisoft OÜ
+// SPDX-License-Identifier: AGPL-3.0-only
+// This file is part of Mochi, licensed under the GNU AGPL v3 with the
+// Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { describe, expect, it, vi } from 'vitest'
+import { SIZE, STATE } from './flight'
+import { follow, read, rest, single, spin, stowed, value } from './lift'
+
+vi.mock('@mochi/web', () => ({ getErrorMessage: (_error: unknown, fallback: string) => fallback }))
+vi.mock('./preload', () => ({ asset: async () => new Uint8Array() }))
+vi.mock('../assets/flight.wasm?url', () => ({ default: 'flight.wasm' }))
+vi.mock('../assets/wasm_exec.js?url', () => ({ default: 'wasm_exec.js' }))
+
+const STAGES = { doors: 3, clutch: 9, nozzle: 2.5 }
+
+describe('powered lift', () => {
+  it('is read from the engine slots a one-engined jet leaves idle', () => {
+    const words = Array.from({ length: SIZE }, (_, i) => i / 1000)
+    const lifted = read(words, STATE)
+    // the core's slots 1 and 3 (world flight/lift.go keep): converted, vane, nozzle; roll, swing, speed
+    expect(lifted).toMatchObject({ converted: 0.016, vane: 0.017, nozzle: 0.118, swing: 0.021, fan: 0 })
+    single(words, STATE)
+    expect([words[16], words[17], words[46], words[118]]).toEqual([words[14], words[15], words[45], words[117]])
+    rest(words, STATE)
+    expect([16, 17, 18, 19, 20, 21, 118, 119, 120].every((i) => words[i] === 0)).toBe(true)
+    expect(words[STATE.engine]).toBe(0.014)
+  })
+
+  it('follows a jet known by its record through a conversion and back', () => {
+    const lifted = stowed(), seen: number[][] = []
+    for (let t = 0; t < 40; t += 0.1) {
+      follow(lifted, t < 20, 30, 0.1, STAGES)
+      spin(lifted, 0.1, STAGES)
+      seen.push(['doors', 'vane', 'nozzle', 'fan'].map((part) => value(part, lifted, STAGES)!))
+    }
+    const [doors, , nozzle] = seen[28]
+    expect(doors).toBeGreaterThan(0.95) // the doors first
+    expect(nozzle).toBe(0)
+    expect(seen[115][2]).toBe(0) // the nozzle stays while the clutch closes
+    expect(seen[190][0]).toBe(1)
+    expect(seen[190][2]).toBeCloseTo(85, 5) // slow: nearly straight down
+    expect(Math.min(...seen.map((s) => s[1]))).toBeGreaterThanOrEqual(41.7499)
+    expect(Math.max(...seen.map((s) => Math.abs(s[3])))).toBeLessThanOrEqual(Math.PI + 1e-9)
+    expect(seen[390].slice(0, 3).map((v) => +v.toFixed(6))).toEqual([0, 41.75, 0])
+  })
+})

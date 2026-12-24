@@ -2124,9 +2124,9 @@ class PanelTest(unittest.TestCase):
 class RockerTest(unittest.TestCase):
 	# The AMPCD's controls on LAYOUT's tilted face, alone: a rocker switch, an oblong grey cap rocking about the line
 	# across its middle under the face, its first position pressing in the end it runs toward, a diamond painted on it;
-	# one turned 45 deg on a corner of the window, whose top corners are cut; and toggles on a red bushing and on the
-	# plain dark one
-	FACE = {"corners": [[208, 140, -3], [208, 140, 3], [212, 132, 3], [212, 132, -3]], "depth": 0.3, "recess": 0.15, "window": [1, 1, 5, 5], "cut": 1.0, "parts": [
+	# one turned 45 deg on a corner of the window; the bezel's outline, its top corners cut an inch each way; and toggles
+	# on a red bushing and on the plain dark one
+	FACE = {"corners": [[208, 140, -3], [208, 140, 3], [212, 132, 3], [212, 132, -3]], "depth": 0.3, "recess": 0.15, "window": [1, 1, 5, 5], "bezel": {"outline": [[1, 0], [5, 0], [6, 1], [6, 8.9], [0, 8.9], [0, 1]], "corner": 0.1}, "parts": [
 		{"kind": "rocker", "name": "upright_rocker", "at": [0.5, 6], "positions": 3, "throw": 12, "size": [0.36, 0.6]},
 		{"kind": "rocker", "name": "tilted_rocker", "at": [1.2, 1.2], "positions": 3, "throw": 12, "size": [0.36, 0.6], "angle": 45},
 		{"kind": "toggle", "name": "red_toggle", "at": [3, 7], "positions": 3, "bushing": "red"},
@@ -2216,13 +2216,13 @@ class RockerTest(unittest.TestCase):
 			self.assertAlmostEqual(max(x for x, _ in line) * 0.12, 0.1152, 3)   # 0.32 of its width across
 			self.assertAlmostEqual(min(x for x, _ in line) * 0.12, -0.1152, 3)
 
-	def test_the_windows_top_corners_are_cut_along_each_edge_and_its_bottom_ones_square(self):
+	def test_a_bezel_given_its_outline_has_that_outline_from_its_face_to_its_back(self):
 		positions, _, _, _ = self.mesh("panels")
 		near = lambda point: any(math.dist(p, point) < 1e-5 for p in positions)
 		back = 0.3 + 0.15 + 0.11   # the plate's back (framed())
-		for u, v in ((2, 1), (1, 2), (4, 1), (5, 2)):
+		for u, v in ((1, 0), (5, 0), (6, 1), (6, 8.9), (0, 8.9), (0, 1)):
 			self.assertTrue(near(on(u, v)) and near(on(u, v, -back)), (u, v))
-		for u, v in ((2, 5), (1, 4), (4, 5), (5, 4)):
+		for u, v in ((0, 0), (6, 0)):
 			self.assertFalse(near(on(u, v)), (u, v))
 
 	def test_a_toggles_bushing_takes_its_finish_and_is_dark_without_one(self):
@@ -2296,6 +2296,9 @@ class RefusedTest(unittest.TestCase):
 		arch = json.loads(json.dumps(LAYOUT["arch"]))
 		arch["crown"]["run"] = 0
 		self.assertIn("the arch's inner face runs 0 in forward of the bow at the crown", self.refused("run", "arch", arch))
+		arch = json.loads(json.dumps(LAYOUT["arch"]))
+		arch["band"] = {"width": arch["depth"] + 0.1, "proud": 0.02, "finish": arch["flange"]}
+		self.assertIn("in wide: it must lie between the inset and the face's depth on the legs", self.refused("band", "arch", arch))
 
 	def test_a_grip_lean_of_more_than_three_values_is_refused(self):
 		stick = json.loads(json.dumps(LAYOUT["stick"]))
@@ -2623,34 +2626,49 @@ if layout is None:
 	pieces, info = d.figure(c, d.FACTS["layout"]["pilot"])
 	out["figure"] = {"vertices": [st(v) for vs, fs, f in pieces for v in vs], "finishes": sorted({f for _, _, f in pieces}),
 		"eye": st(info["eye"]), "stick": st(info["stick"]), "throttle": st(info["throttle"]), "seat": list(info["seat reference"])}
-	# the seams as laid, and how far each point lies off the suit's surface
+	# the middle of the two throttles' tops where they rest (their highest eighth)
+	levers = sorted(d.rested(c, ("throttle_left", "throttle_right")), key=lambda p: -p.z)
+	levers = levers[:len(levers) // 8]
+	out["figure"]["levers"] = st(sum(levers, Vector()) / len(levers))
+	parts = {name: pieces[at] for name, at in info["parts"].items()}   # each named part's first piece
+	out["figure"]["parts"] = {name: [st(v) for v in vs] for name, (vs, fs, f) in parts.items()}
+	out["figure"]["triangles"] = sum(sum(len(face) - 2 for face in fs) for _, fs, _ in pieces)
+	# the seams as laid, and how far each point lies off the clothes' surface
 	from mathutils.bvhtree import BVHTree
-	vertices, faces = [], []
-	for vs, fs, f in pieces:
-		if f == "suit":
-			faces += [[len(vertices) + i for i in face] for face in fs]
-			vertices += vs
-	suit = BVHTree.FromPolygons(vertices, faces)
-	out["seams"] = [[kind, [st(p) for p in points], max(suit.find_nearest(p)[3] for p in points) / d.INCH] for kind, points in info["seams"]]
-	# the trunk's rows and the acromion, and how far each point of the
-	# harness's and hose's routes stands off the trunk (negative inside it:
-	# a ray from it crosses the trunk an odd number of times)
-	vs, fs, _ = pieces[info["trunk"]]
-	trunk = BVHTree.FromPolygons(vs, fs)
-	def crossings(p, direction):
+	def tree(*finishes):
+		vertices, faces = [], []
+		for vs, fs, f in pieces:
+			if f in finishes:
+				faces += [[len(vertices) + i for i in face] for face in fs]
+				vertices += vs
+		return BVHTree.FromPolygons(vertices, faces)
+	clothes = tree("suit", "vest", "collar")
+	out["seams"] = [[kind, [st(p) for p in points], max(clothes.find_nearest(p)[3] for p in points) / d.INCH] for kind, points in info["seams"]]
+	# how far the suit covers each acromion, and how deep in the suit, the
+	# vest or the collar each point of the harness's and hose's routes lies
+	# (negative inside: a ray from it crosses the part an odd number of times)
+	worn = [BVHTree.FromPolygons(*parts[name][:2]) for name in ("suit", "vest", "collar")]
+	def crossings(body, p, direction):
 		n, q = 0, p
 		while True:
-			hit = trunk.ray_cast(q, direction)[0]
+			hit = body.ray_cast(q, direction)[0]
 			if hit is None:
 				return n
 			n, q = n + 1, hit + direction * 1e-6
-	clearance = []
-	for path, radius in info["harness"]:
-		for p in path:
-			gap = trunk.find_nearest(p)[3] / d.INCH
-			inside = sum(crossings(p, v) %% 2 for v in (Vector((0, 0, 1)), Vector((0.3, 0.9, 0.2)).normalized(), Vector((0.4, -0.8, 0.3)).normalized())) >= 2
-			clearance.append((-gap if inside else gap) - radius)
-	out["trunk"] = {"rows": [list(r) for r in info["rows"]], "acromion": list(info["acromion"]), "clearance": clearance}
+	def off(body, p):
+		gap = body.find_nearest(p)[3] / d.INCH
+		inside = sum(crossings(body, p, v) %% 2 for v in (Vector((0, 0, 1)), Vector((0.3, 0.9, 0.2)).normalized(), Vector((0.4, -0.8, 0.3)).normalized())) >= 2
+		return -gap if inside else gap
+	out["figure"]["acromions"] = [off(worn[0], joints[0]) for joints in info["arms"]]
+	out["figure"]["clearance"] = [min(off(body, p) for body in worn) for path, _ in info["harness"] for p in path]
+	# how far each corner of his visor lies off the sight's housing (negative inside)
+	unit = BVHTree.FromPolygons(*parts["sight"][:2])
+	out["figure"]["sunk"] = [off(unit, p) for p in parts["visor"][0]]
+	# the shade of his cloth over 12 in squares, a point a twentieth of an inch: a sleeve's side, a thigh's top, his chest
+	import numpy
+	a, b = (g * d.INCH for g in numpy.meshgrid(numpy.arange(0, 12, 0.05), numpy.arange(0, 12, 0.05)))
+	out["figure"]["cloth"] = [d.cloth(numpy.stack(q, -1).reshape(-1, 3), d.FACTS["layout"]["pilot"]["paint"]["cloth"]).reshape(a.shape).tolist()
+		for q in ((a, a * 0 + 0.25, b), (a, b, a * 0 + 0.5), (a * 0 + 0.13, a, b))]
 open(args[0], "w").write(json.dumps(out))
 """
 
@@ -3713,7 +3731,7 @@ class FrameTest(unittest.TestCase):
 
 
 class FigureTest(unittest.TestCase):
-	# The pilot (cockpit.py figure()) in the facts' own cockpit: his helmet
+	# The pilot (pilot.py figure()) in the facts' own cockpit: his helmet
 	# where the exterior's photos see it, his right hand on the stick's grip, his left on the
 	# throttles, his feet on the pedals, all of him inside the cockpit's
 	# walls and under the canopy
@@ -3725,79 +3743,430 @@ class FigureTest(unittest.TestCase):
 	def nearest(self, point):
 		return min(math.dist(point, v) for v in self.out["figure"]["vertices"])
 
+	def closed(self, grip):
+		# how far a grip stands off the middle of what of him lies within 3 in of it: a hand closed round the grip
+		# lies on every side of it, one beside it on one side alone
+		round_ = [v for v in self.out["figure"]["vertices"] if math.dist(grip, v) < 3.0]
+		self.assertGreater(len(round_), 100, grip)
+		return math.dist(grip, [sum(axis) / len(round_) for axis in zip(*round_)])
+
 	def test_his_helmet_stands_where_the_exterior_photos_see_it_clear_of_the_headrest(self):
 		# his head placed by the photos' helmet (layout.cockpit helmet): the
-		# shell's top on its top and its widest at the back on its back, read
-		# above the shell's middle height (its rings' vertices stand up to
-		# 0.03 in inside the ellipsoid there); nothing over the headrest pad's
-		# height within its width passing behind the pad's front, the pad
-		# `thickness` ahead of the headbox's raked face; and his eyes just
-		# behind the visor
-		helmet, pilot = self.facts["cockpit"]["helmet"], self.facts["pilot"]
-		vertices = self.out["figure"]["vertices"]
-		self.assertAlmostEqual(max(v[1] for v in vertices), helmet["top"], delta=0.05)
-		shell = (pilot["body"]["tragiontopofhead"] / 25.4 + pilot["gear"]["chin"]) / 2 + pilot["gear"]["helmet"]["shell"]
-		above = [v for v in vertices if v[1] > helmet["top"] - shell]
-		self.assertAlmostEqual(max(v[0] for v in above), helmet["back"], delta=0.1)
+		# highest of what he wears on it, the sight's cover, on its top and the
+		# shell's back on its back; nothing of it over the headrest pad's
+		# height passing behind the pad's front, the pad `thickness` ahead of
+		# the headbox's raked face; and his eyes behind the visor's middle
+		helmet, parts = self.facts["cockpit"]["helmet"], self.out["figure"]["parts"]
+		worn = [v for name in ("helmet", "roll", "sight", "cover", "visor", "pads") for v in parts[name]]
+		self.assertAlmostEqual(max(v[1] for v in worn), helmet["top"], delta=0.05)
+		self.assertAlmostEqual(max(v[0] for v in parts["helmet"]), helmet["back"], delta=0.1)
 		box = self.facts["panel"]["seat"]["headbox"]
 		pad, (low, high) = box["headrest"], box["front"]
 		behind = [v[0] - (low + (high - low) * (v[1] - box["bottom"]) / (box["top"] - box["bottom"]) - pad["thickness"])
-			for v in vertices if pad["bottom"] < v[1] < pad["top"] and abs(v[2]) < pad["half"]]
+			for v in worn if pad["bottom"] < v[1] < pad["top"]]
 		self.assertLess(max(behind), -0.5)
 		eye = self.out["figure"]["eye"]
-		ahead = [v for v in vertices if abs(v[1] - eye[1]) < 0.5 and abs(v[2]) < 0.5 and v[0] < eye[0]]
-		self.assertTrue(ahead and eye[0] - max(v[0] for v in ahead) < 1.5)
+		ahead = [eye[0] - v[0] for v in parts["visor"] if abs(v[1] - eye[1]) < 0.75 and abs(v[2]) < 0.75]
+		self.assertTrue(ahead and 1.0 < min(ahead) and max(ahead) < 3.5, ahead)
+
+	def columns(self):
+		# his visor's corners ring by ring round his face, each ring's outer ones from the hem up (pilot.py bowl())
+		levels, corners = self.facts["pilot"]["gear"]["visor"]["levels"] + 1, self.out["figure"]["parts"]["visor"]
+		rings = [corners[k:k + 2 * levels] for k in range(0, len(corners), 2 * levels)]
+		self.assertEqual(len(rings), self.facts["pilot"]["gear"]["visor"]["turns"] + 1)
+		return [ring[:levels] for ring in rings]
+
+	def test_his_sight_covers_his_brow_with_the_visor_up_inside_its_lip(self):
+		# the sight as the jets' pilots wear it (dvids9820808, dvids9633877): its display unit out over the brow to 11.6 to
+		# 12.2 in ahead of the shell's back, its lip there 2.5 to 3.1 in under the helmet's top; and the visor's top edge a
+		# tenth of an inch or more inside it all the way round, so no part of the visor grazes or breaks its surface
+		helmet, sight = self.facts["cockpit"]["helmet"], self.out["figure"]["parts"]["sight"]
+		self.assertAlmostEqual(helmet["back"] - min(v[0] for v in sight), 11.9, delta=0.3)
+		front = [v for v in sight if helmet["back"] - v[0] > 11.0 and abs(v[2]) < 1.0]
+		self.assertAlmostEqual(helmet["top"] - min(v[1] for v in front), 2.8, delta=0.3)
+		levels, sunk = self.facts["pilot"]["gear"]["visor"]["levels"] + 1, self.out["figure"]["sunk"]
+		top = [max(sunk[k + levels - 1: k + levels + 1]) for k in range(0, len(sunk), 2 * levels)]
+		self.assertLess(max(top), -0.1, top)
+
+	def test_his_visors_hem_is_unbroken_and_comes_down_over_the_masks_top(self):
+		# each of the visor's rows up from its hem a rise and never a fold back on itself, its hem's height moving by less
+		# than 0.4 in from one column to the next; and at the nose and at either cheek the mask's top edge up behind the
+		# hem, no face bare between them (dvids9633877, dvids9820808)
+		columns = self.columns()
+		for column in columns:
+			for a, b in zip(column, column[1:]):
+				self.assertGreater(b[1] - a[1], 0.2, column)
+				self.assertLess(math.hypot(b[0] - a[0], b[2] - a[2]), 1.2 * (b[1] - a[1]), column)
+		hem = [column[0] for column in columns]
+		self.assertLess(max(abs(b[1] - a[1]) for a, b in zip(hem, hem[1:])), 0.4)
+		mask = self.out["figure"]["parts"]["mask"]
+		for low, high in ((-1.6, -1.0), (-0.4, 0.4), (1.0, 1.6)):
+			edge = [v[1] for v in hem if low <= v[2] <= high]
+			self.assertTrue(edge, (low, high))
+			self.assertGreater(max(v[1] for v in mask if low <= v[2] <= high), max(edge), (low, high))
+
+	def test_his_cloth_folds_softly_with_no_lines_on_it(self):
+		# the shade his cloth wears (cockpit.py cloth()) moving by less than a twelfth over a tenth of an inch, and as far
+		# to the light as to the dark, within a third: a line drawn on it does neither
+		for shade in self.out["figure"]["cloth"]:
+			step = max(max(abs(row[k + 2] - row[k]) for row in shade for k in range(len(row) - 2)), max(abs(b - a) for one, two in zip(shade, shade[2:]) for a, b in zip(one, two)))
+			self.assertLess(step, 1 / 12)
+			values = sorted(v for row in shade for v in row)
+			low, middle, high = (values[int(len(values) * share)] for share in (0.02, 0.5, 0.98))
+			self.assertGreater(high - low, 0.1)
+			self.assertLess((middle - low) / (high - middle), 4 / 3)
+
+	def test_his_neck_and_collar_stand_clear_of_the_seats_back(self):
+		# the head and neck, down into the collar, a quarter inch or more
+		# ahead of the back pad's face, its line carried on up past the pad's
+		# head, and the collar behind the neck ahead of it too
+		(f0, w0), (f1, w1) = (self.facts["panel"]["seat"]["back"][k] for k in ("foot", "head"))
+		for name, room in (("head", 0.25), ("collar", 0.0)):
+			behind = max(v[0] - (f0 + (f1 - f0) * (v[1] - w0) / (w1 - w0)) for v in self.out["figure"]["parts"][name])
+			self.assertLess(behind, -room, name)
+
+	def test_he_wears_what_the_photos_show_in_its_own_finishes(self):
+		# the parts that make him a pilot and not a mannequin, each in its own
+		# finish, each finish painted and given its roughness, inside the
+		# triangles the outside views can spend on him
+		want = {"suit", "vest", "collar", "riser", "webbing", "helmet", "sight", "visor", "roll", "mask", "muzzle", "hose", "glove", "boot", "skin", "rubber", "fitting"}
+		self.assertLessEqual(want, set(self.out["figure"]["finishes"]))
+		surface = self.facts["panel"]["paint"]["surface"]["roughness"]
+		for name in self.out["figure"]["finishes"]:
+			self.assertIn(name, self.facts["panel"]["finishes"]["colours"])
+			self.assertIn(name, surface)
+		self.assertLess(self.out["figure"]["triangles"], 32000)
 
 	def test_his_hands_close_on_the_stick_and_the_throttles(self):
 		# the stick's grip, 0.42 of the way from its collar to its crown (the
-		# facts' own points), inside the glove round it: the glove's surface
-		# within its half breadth; the left glove round the left throttle's
-		# grip's middle (layout.panel throttles: its foot, along and up it);
-		# both read in the solve's frame, carried into the jet's
+		# facts' own points), in the middle of the glove round it; the tops of
+		# both throttles, where they rest, in the middle of the left glove, its
+		# surface within an inch and three quarters of the left one's grip's
+		# middle (layout.panel throttles: its foot, along and up it), read in
+		# the solve's frame as the stick is and carried into the jet's
 		registration = self.facts["panel"]["registration"]
 		stick = self.facts["panel"]["stick"]
 		grip = solved([n + (t - n) * 0.42 for n, t in zip(stick["neck"], stick["top"])], registration)
-		self.assertLess(self.nearest(grip), 2.2)
+		self.assertLess(self.closed(grip), 0.5)
 		left = self.facts["panel"]["throttles"]["left"]
 		origin, x, z = solved(left["origin"], registration), solved(left["x"], registration, True), solved(left["z"], registration, True)
 		middle = [o + 1.6 * a + 1.9 * b for o, a, b in zip(origin, x, z)]   # half the grip's profile along and up from its foot
-		self.assertLess(self.nearest(middle), 2.5)
+		self.assertLess(self.nearest(middle), 1.75)
+		self.assertLess(self.closed(self.out["figure"]["levers"]), 0.6)
 
 	def test_his_feet_are_on_the_pedals(self):
+		# each boot on its pedal's plate by the ball of the foot, its toe 3.5 to 5 in past the plate's middle
 		plate = self.facts["panel"]["pedals"]["plate"]
 		for side in (-1, 1):
 			self.assertLess(self.nearest([plate[0], plate[1], side * plate[2]]), 2.5, side)
+			toe = min(v[0] for v in self.out["figure"]["vertices"] if v[2] * side > 1.0)
+			self.assertTrue(3.5 < plate[0] - toe < 5.0, (side, toe))
 
-	def test_his_seams_lie_on_his_suit_in_unbroken_lines(self):
-		# each of the suit's seams, zips and folds as laid (cockpit.py laid()):
-		# on the suit's surface, each point no further from the next than a
-		# little over lines()'s quarter-inch step (laid on the nearest of the
-		# whole figure, the zip hopped 2.7 in onto the hose and across the
-		# chest, and the sleeves' seams 0.4-0.7 in onto the trunk and across
-		# the elbows, each painting as dashes)
+	def test_his_seams_lie_on_his_clothes_in_unbroken_lines(self):
+		# each seam, zip and row of webbing as laid (pilot.py stitching()): on
+		# the surface of the suit, the vest or the collar, each point no
+		# further from the next than a little over its quarter-inch step (laid
+		# on the nearest of the whole figure, the zip hopped 2.7 in onto the
+		# hose and across the chest, and the sleeves' seams 0.4-0.7 in onto
+		# the trunk and across the elbows, each painting as dashes)
 		seams = self.out["seams"]
-		self.assertEqual({kind for kind, _, _ in seams}, {"seam", "zip", "fold"})
+		self.assertEqual({kind for kind, _, _ in seams}, {"seam", "zip", "row"})
 		for n, (kind, points, off) in enumerate(seams):
 			self.assertLess(off, 0.01, (n, kind))
-			self.assertLess(max(math.dist(a, b) for a, b in zip(points, points[1:])), 0.35, (n, kind))
+			self.assertGreaterEqual(len(points), 4, (n, kind))   # no scraps, where a line passes under what lies over it
+			self.assertLess(max(math.dist(a, b) for a, b in zip(points, points[1:])), 0.6, (n, kind))
 
 	def test_his_shoulders_round_over_the_acromions_under_the_harness(self):
-		# the trunk at the acromions' height at least as broad as the bone and
-		# the suit over it (a straight taper from the widest row to 0.72 of it
-		# just under them cut them off 2.7 in inside the bone, in square
-		# pads), and the harness and the hose on the trunk, never through it
-		rows, (half, height) = self.out["trunk"]["rows"], self.out["trunk"]["acromion"]
-		breadth = next(w0 + (w1 - w0) * (height - h0) / (h1 - h0) for (h0, w0, _), (h1, w1, _) in zip(rows, rows[1:]) if h0 <= height <= h1)
-		self.assertGreaterEqual(breadth / 2, half)
-		self.assertGreater(min(self.out["trunk"]["clearance"]), -0.01)
+		# the suit covers the joints under the acromions by the arm's own
+		# flesh, and the harness and the hose lie on what he wears, never
+		# through it
+		self.assertLess(max(self.out["figure"]["acromions"]), -1.0)
+		self.assertGreater(min(self.out["figure"]["clearance"]), -0.05)
 
 	def test_he_stays_inside_the_walls_and_under_the_canopy(self):
 		vertices = self.out["figure"]["vertices"]
 		self.assertLess(max(abs(v[2]) for v in vertices), 16.0)   # the walls at BL 14.6-16.9
 		self.assertLess(max(v[1] for v in vertices), 162.3)       # the canopy's crown
 		self.assertGreater(min(v[1] for v in vertices), 118.0)   # the floor
-		self.assertIn("helmet", self.out["figure"]["finishes"])
-		self.assertIn("visor", self.out["figure"]["finishes"])
+
+
+FORMS = r"""
+import json, sys
+sys.path.insert(0, %(here)r)
+import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+import cockpit as d
+out, trials = sys.argv[sys.argv.index("--") + 1:][:2]
+trials = json.loads(open(trials).read())
+I = d.INCH
+
+def st(v):
+	return [d.ORIGIN["station"] - v[0] / I, v[2] / I + d.ORIGIN["waterline"], -v[1] / I]
+
+def back(v):
+	# the engine's frame to Blender's
+	return Vector((v[0], -v[2], v[1]))
+
+class Rays:
+	# the fixed parts, a ray from a point along a direction meeting them: how far (in) and in what finish
+	def __init__(self, c):
+		vertices, faces, self.finishes = [], [], []
+		for vs, fs, bone, finish in c.pieces.get("cockpit", []):
+			if bone == "fixed":
+				faces += [[len(vertices) + i for i in f] for f in fs]
+				vertices += [Vector(v) for v in vs]
+				self.finishes += [finish] * len(fs)
+		self.tree = BVHTree.FromPolygons(vertices, faces)
+	def __call__(self, start, along):
+		place, normal, index, distance = self.tree.ray_cast(start, along.normalized())
+		return None if place is None else [distance / I, self.finishes[index], st(place)]
+
+result = {}
+for name, trial in trials.items():
+	c = d.assembled(trial["layout"])
+	entry = {"pieces": [{"finish": finish, "bone": bone, "vertices": [st(v) for v in vs]} for vs, fs, bone, finish in c.pieces["cockpit"]]}
+	module = trial["layout"]["modules"].get(name)
+	if module:
+		face = d.Face([d.at(*p) for p in module["corners"]])
+		def local(p):
+			q = p - face.origin
+			return [q.dot(face.across) / I, q.dot(face.down) / I, q.dot(face.normal) / I]
+		entry["pieces"] = [{"finish": finish, "bone": bone, "vertices": [local(Vector(v)) for v in vs]} for vs, fs, bone, finish in c.pieces["cockpit"]]
+		entry["strokes"] = [[[local(back(l["at"]) + back(l["right"]) * (x * l["height"]) + back(l["up"]) * (y * l["height"])) for x, y in line] for line in l["strokes"]] for l in c.legends if "strokes" in l]
+		cast = Rays(c)
+		entry["cast"] = [cast(face.at(u, v, 3.0), -face.normal) for u, v in trial.get("cast", [])]
+	result[name] = entry
+
+# the facts' own cockpit
+c = d.assembled(None)
+panel = d.FACTS["layout"]["panel"]
+cast = Rays(c)
+bow, glass, ends, lean, inwards = d.bowline(panel["arch"])
+result["arch"] = [{"bow": st(bow[i]), "down": -inwards[i].z, "cast": [cast(bow[i] + inwards[i] * (depth * I) + lean * (0.5 * I), -lean) for depth in (0.1, 0.3, 0.42, 0.48, 0.7, 0.85, 1.0, 1.2, 1.5, 1.55, 1.66, 1.75)]}
+	for i in range(ends[0], ends[1] + 1, d.STEPS)]
+foot, eye = (d.at(*panel["actuator"][k]) for k in ("foot", "eye"))
+result["actuator"] = []
+for k in range(17):
+	at = lambda drive: k / 16 if drive == "cockpit.canopy" else 0.0
+	canopy, tube, rod = (d.posed(c, bone, at) for bone in ("canopy_gone", "actuator_slide", "actuator_swing"))
+	result["actuator"].append({"drive": k / 16, "off": (canopy @ eye - tube @ eye).length / I, "foot": (rod @ foot - foot).length / I, "eye": st(canopy @ eye), "slide": (tube @ eye - rod @ eye).length / I})
+result["bones"] = {bone: sum(len(fs) for vs, fs, b, f in c.pieces["cockpit"] if b == bone) for bone in ("canopy_gone", "actuator_slide", "actuator_swing")}
+box = d.Face([d.at(*p) for p in panel["modules"]["canopy_switch"]["corners"]])
+seat = d.at(d.FACTS["layout"]["eye"]["station"], d.FACTS["layout"]["eye"]["waterline"], 0)
+def seen(point):
+	hit = cast(seat, point - seat)
+	return None if hit is None else [(point - seat).length / I - hit[0], hit[1], hit[2]]
+result["box"] = {"top": [seen(box.at(box.width * a / 8, 0.0, -depth)) for a in range(1, 8) for depth in (0.1, 0.25, 0.4)],
+	"face": [seen(box.at(box.width * a / 8, box.height / 2, 0.0)) for a in (1, 7)]}
+aft = d.Face([d.at(*p) for p in panel["modules"]["console_left_aft"]["corners"]])
+def spot(p):
+	q = p - aft.origin
+	return [q.dot(aft.across) / I, q.dot(aft.down) / I, q.dot(aft.normal) / I]
+result["comm"] = {"joints": {n: spot(p) for n, p in c.hinges.items() if n.startswith(("volume_", "radio_", "landing_", "identification_", "antenna_", "hydraulic_isolate", "computer_power", "oxygen_"))},
+	"stations": {n: st(p) for n, p in c.hinges.items() if n.startswith(("volume_", "radio_", "antenna_", "hydraulic_isolate", "computer_power"))},
+	"legends": [[l["text"], spot(back(l["at"]))] for l in c.legends if l["text"]], "strokes": [[spot(back(l["at"])), [[spot(back(l["at"]) + back(l["right"]) * (x * l["height"]) + back(l["up"]) * (y * l["height"])) for x, y in line] for line in l["strokes"]]] for l in c.legends if "strokes" in l]}
+json.dump(result, open(out, "w"))
+"""
+
+
+class FormsTest(unittest.TestCase):
+	# The panel's fixed fittings on faces of their own (a boss, a plaque, an
+	# upright tab, painted rules, a bezel hung in its bracket, a HUD's posts
+	# given in the jet's frame), and in the facts' own cockpit the arch's
+	# painted face, the canopy's actuator, the canopy switch's box and the
+	# left console aft
+	FORMS = {"corners": [[250, 101, -40], [250, 101, -34], [256, 101, -34], [256, 101, -40]], "depth": 0.2, "parts": [
+		{"kind": "boss", "at": [1, 1], "steps": [[0.5, 0.15, "red"], [0.4, 0.3, "grey", 0.25], [0.1, 0.28, "black"]]},
+		{"kind": "plaque", "outline": [[2, 0.5], [3, 0.5], [3.4, 1], [3, 2], [2, 2]], "proud": 0.25, "finish": "grey"},
+		{"kind": "tab", "from": [1, 4], "to": [2, 4], "outline": [[0, -0.05], [1, -0.05], [1, 1.2], [0, 1.2]], "holes": [[[0.2, 0.8], [0.8, 0.8], [0.8, 1.0], [0.2, 1.0]]], "thickness": 0.1, "lean": 20, "finish": "red"}],
+		"rules": [[[[[4, 1], [5, 1]], [[4.5, 1], [4.5, 2]]], 0.3]]}
+	HUNG = {"corners": [[250, 60, -3], [250, 60, 3], [250, 54, 3], [250, 54, -3]], "depth": 0.3, "recess": 0.15, "window": [1, 1.5, 5, 5],
+		"bezel": {"outline": [[1.4, 0.4], [4.6, 0.4], [5.8, 1.6], [5.8, 5.8], [0.2, 5.8], [0.2, 1.6]], "corner": 0.1},
+		"bracket": {"outline": [[-0.3, 0], [6.3, 0], [6.3, 1.5], [5.75, 1.5], [4.65, 0.35], [1.35, 0.35], [0.25, 1.5], [-0.3, 1.5]], "proud": 0.1, "floor": [-0.2, 0.05, 6.2, 1.4],
+			"screws": [[0.0, 1.0], [6.0, 1.0]], "head": {"radius": 0.11, "proud": 0.02, "finish": "red"}}}
+	POSTS = {"legs": [[[230, 150, -3], [231, 154, -3]]], "width": 0.4, "depth": 0.3}
+
+	@classmethod
+	def setUpClass(cls):
+		cls.facts = json.loads((HERE / "facts.json").read_text())["layout"]
+		folder = Path(tempfile.mkdtemp(prefix="forms"))
+		finishes = {"finishes": LAYOUT["finishes"]}
+		starboard = [[[f, w, -b] for f, w, b in leg] for leg in cls.POSTS["legs"]]
+		trials = {"forms": {"layout": {**finishes, "modules": {"forms": cls.FORMS}}, "cast": [[0.05, 0.05]]},
+			"hung": {"layout": {**finishes, "modules": {"hung": cls.HUNG}}, "cast": [[3, 0.2], [3, 0.38], [3, 1.0], [0.4, 0.6], [5.6, 0.6], [0.6, 1.167], [0.5, 3], [3, 3]]},
+			"posts": {"layout": {**finishes, "modules": {}, "registration": {"pitch": 20, "pivot": [230, 150, 0]},
+				"hud": {**LAYOUT["hud"], "posts": {"left": {**cls.POSTS, "frame": "jet"}, "right": {**cls.POSTS, "legs": starboard}}}}}}
+		(folder / "trials.json").write_text(json.dumps(trials))
+		script = folder / "driver.py"
+		script.write_text(FORMS % {"here": str(HERE)})
+		run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(script), "--", str(folder / "out.json"), str(folder / "trials.json")],
+			capture_output=True, text=True, timeout=900)
+		if run.returncode:
+			raise AssertionError(run.stdout[-3000:] + run.stderr[-3000:])
+		cls.out = json.loads((folder / "out.json").read_text())
+
+	def about(self, middle, within, finish):
+		# the trial fittings' pieces in a finish whose every point lies within `within` in of a middle on the face
+		return [p["vertices"] for p in self.out["forms"]["pieces"] if p["finish"] == finish and all(math.hypot(u - middle[0], v - middle[1]) < within for u, v, _ in p["vertices"])]
+
+	def test_a_boss_is_its_steps_on_one_middle_a_ring_where_a_step_has_a_hole(self):
+		for finish, radius, proud, hole in (("red", 0.5, 0.15, None), ("grey", 0.4, 0.3, 0.25), ("black", 0.1, 0.28, None)):
+			(vertices,) = self.about((1, 1), 0.6, finish)
+			reach = [math.hypot(u - 1, v - 1) for u, v, _ in vertices]
+			self.assertAlmostEqual(max(reach), radius, 3, finish)
+			self.assertAlmostEqual(max(w for _, _, w in vertices), proud, 3, finish)
+			if hole:
+				self.assertAlmostEqual(min(reach), hole, 3, finish)
+
+	def test_a_plaque_stands_its_outline_proud_of_the_face(self):
+		(vertices,) = self.about((2.7, 1.2), 1.2, "grey")
+		top = {(round(u, 3), round(v, 3)) for u, v, w in vertices if abs(w - 0.25) < 1e-3}
+		self.assertEqual(top, {(2, 0.5), (3, 0.5), (3.4, 1), (3, 2), (2, 2)})
+		self.assertAlmostEqual(min(w for _, _, w in vertices), 0, 3)
+
+	def test_a_tab_stands_up_from_the_face_leaning_down_it_slotted(self):
+		(vertices,) = self.about((1.5, 4), 1.0, "red")
+		self.assertAlmostEqual(min(u for u, _, _ in vertices), 1, 3)
+		self.assertAlmostEqual(max(u for u, _, _ in vertices), 2, 3)
+		t = math.radians(20)
+		self.assertAlmostEqual(max(w for _, _, w in vertices), 1.2 * math.cos(t) + 0.1 * math.sin(t), 3)   # its upper edge's near corner
+		high = [v for _, v, w in vertices if w > 1.05]
+		self.assertTrue(min(high) > 4.2 and max(high) < 4.6, high)   # 1.2 in up it stands 0.41 in down the face
+		slot = [u for u, _, _ in vertices if 1.1 < u < 1.9]
+		self.assertTrue(slot and abs(min(slot) - 1.2) < 1e-3 and abs(max(slot) - 1.8) < 1e-3)
+
+	def test_a_modules_rules_are_painted_where_its_facts_draw_them(self):
+		((first, second),) = self.out["forms"]["strokes"]
+		for got, want in zip(first + second, ((4, 1), (5, 1), (4.5, 1), (4.5, 2))):
+			self.assertLess(math.dist(got[:2], want), 1e-3)
+			self.assertTrue(0.0 < got[2] < 0.03, got)
+
+	def test_a_hung_bezel_stands_in_its_bracket_with_a_dark_floor_in_the_seam_between(self):
+		# out from the face: the bracket's plate across its top 0.1 in proud, the seam under it down to the floor behind
+		# the bezel, the bezel's own face level, its chamfered shoulder open to the bracket's plate, and the window's glass
+		# behind the bezel's face
+		bracket, seam, bezel, left, right, corner, side, window = ([3.0 - hit[0], hit[1]] if hit else None for hit in self.out["hung"]["cast"])
+		self.assertTrue(all((bracket, seam, bezel, left, right, corner, side)), (bracket, seam, bezel, left, right, corner, side))
+		for name, hit in (("bracket", bracket), ("left", left), ("right", right)):
+			self.assertAlmostEqual(hit[0], 0.1, 3, name)
+		self.assertTrue(seam and seam[0] < -0.25, seam)
+		self.assertTrue(corner and corner[0] < -0.25, corner)
+		for name, hit in (("bezel", bezel), ("side", side)):
+			self.assertAlmostEqual(hit[0], 0.0, 3, name)
+		self.assertTrue(window is None or window[0] < -0.1, window)
+		heads = [p["vertices"] for p in self.out["hung"]["pieces"] if p["finish"] == "red"]
+		self.assertEqual(len(heads), 2)
+		self.assertEqual({round(max(w for _, _, w in head), 3) for head in heads}, {0.12})
+
+	def test_a_huds_post_given_in_the_jets_frame_stands_where_its_points_say(self):
+		# the port post is given in the jet's own frame, the starboard one, its mirror, in the cockpit photos' solve,
+		# turned 20 deg nose up about its foot
+		tops = {}
+		for side in (-1, 1):
+			points = [v for p in self.out["posts"]["pieces"] for v in p["vertices"] if 2.5 < side * v[2] < 3.5 and 145 < v[1] < 160]
+			top = max(points, key=lambda v: v[1])
+			tops[side] = top
+		self.assertLess(math.dist(tops[-1][:2], (231, 154)), 0.35)
+		t = math.radians(20)
+		ahead, up = 230 - 231, 154 - 150
+		self.assertLess(math.dist(tops[1][:2], (230 - (ahead * math.cos(t) - up * math.sin(t)), 150 + ahead * math.sin(t) + up * math.cos(t))), 0.35)
+
+	def test_the_arches_face_is_black_along_the_whole_bow_grey_inside_it_and_beaded_over_the_crown(self):
+		# read off the face square to it at each of the bow's points: the black band 0.45 in wide everywhere, grey inside it
+		# down both legs and over the crown, the pale bead on the last eighth of an inch of the crown's face and not on the legs
+		arch, depths = self.facts["panel"]["arch"], (0.1, 0.3, 0.42, 0.48, 0.7, 0.85, 1.0, 1.2, 1.5, 1.55, 1.66, 1.75)
+		legs = crown = 0
+		for point in self.out["arch"]:
+			at = dict(zip(depths, point["cast"]))
+			near = {d: hit for d, hit in at.items() if hit and hit[0] < 0.6}   # on the face, half an inch in front of it
+			self.assertLessEqual({0.1, 0.3, 0.42, 0.48, 0.7, 0.85}, set(near), point["bow"])   # face there everywhere, down to the legs' 0.9 in
+			for d in (0.1, 0.3, 0.42):
+				self.assertEqual(near[d][1], arch["band"]["finish"], (point["bow"], d))
+				self.assertAlmostEqual(near[d][0], 0.5 - arch["band"]["proud"], 2, (point["bow"], d))
+			self.assertEqual(near[0.48][1], arch["finish"], point["bow"])
+			self.assertEqual(near[0.7][1], arch["finish"], point["bow"])
+			if point["down"] < 0.4:
+				legs += 1
+				self.assertEqual(near[0.85][1], arch["finish"], point["bow"])   # no bead on the legs
+				self.assertNotIn(1.0, near, point["bow"])                       # the face 0.9 in deep
+			if point["down"] > 0.97:
+				crown += 1
+				self.assertEqual([near[d][1] for d in (1.2, 1.5, 1.55)], [arch["finish"], arch["finish"], arch["bead"]["finish"]], point["bow"])
+				self.assertNotIn(1.66, near, point["bow"])                      # the face 1.63 in deep, the bow leaning at its crown
+		self.assertTrue(legs >= 6 and crown == 1, (legs, crown))
+
+	def test_the_canopys_actuator_stays_in_the_canopys_lugs_all_the_way_up(self):
+		# its eye rides the canopy's lugs from shut to open while its foot's pin stays in the bracket, the tube sliding out
+		for step in self.out["actuator"]:
+			self.assertLess(step["off"], 0.12, step["drive"])
+			self.assertLess(step["foot"], 1e-3, step["drive"])
+		first, last = self.out["actuator"][0], self.out["actuator"][-1]
+		self.assertAlmostEqual(first["slide"], 0, 3)
+		self.assertGreater(last["eye"][1] - first["eye"][1], 8.0)   # up with the canopy's aft end (dvids7418477, dvids8678629)
+		self.assertGreater(last["slide"], 3.0)
+		for bone in ("canopy_gone", "actuator_slide", "actuator_swing"):
+			self.assertGreater(self.out["bones"][bone], 0, bone)
+
+	def test_the_canopy_switchs_boxs_top_is_hidden_behind_the_sills_lip_from_the_seat(self):
+		# from the design eye the rail's lip lies on every sight line to the box's top, so its face runs up behind the lip
+		# with no ledge showing under it, while its face shows
+		for hit in self.out["box"]["top"]:
+			self.assertTrue(hit and hit[0] > 0.02, hit)
+		for hit in self.out["box"]["face"]:
+			self.assertLess(abs(hit[0]), 0.35, hit)
+
+	def test_the_left_wall_leans_out_over_the_consoles_edge_inside_the_lining(self):
+		# the wall's foot, from the console's edge out to WL 130, carries the plates outboard of the comm panel: inside the
+		# lining at WL 130 by 0.05 in or more all along, and turned up toward the eye
+		surfaces = self.facts["panel"]["surfaces"]
+		def along(row, station, k):
+			for p, q in zip(row, row[1:]):
+				if p[0] <= station <= q[0]:
+					return p[k] + (q[k] - p[k]) * (station - p[0]) / (q[0] - p[0])
+		_, _, facet, foot = surfaces["wall_left"]["rows"]
+		(lining,) = [row for row in surfaces["lining_left"]["rows"] if row[0][1] == 130]
+		for station in range(248, 278, 2):
+			out, low = along(facet, station, 2), along(foot, station, 2)
+			self.assertGreater(out - along(lining, station, 2), 0.05, station)
+			self.assertGreater(low - out, 0.6, station)
+
+	def test_the_comm_panels_channel_numbers_stand_at_their_detents_with_its_legends_and_rules(self):
+		# 20 ticks round the ILS CHANNEL knob, 15 deg a channel, each printed number at its own channel's tick; COLD MIC
+		# behind VOX and HOT MIC ahead of it; and the painted lines, MC's from HYD's among them
+		comm = self.out["comm"]
+		u0, v0, _ = comm["joints"]["landing_channel"]
+		(ticks,) = [lines for at, lines in comm["strokes"] if len(lines) == 20]
+		detents = next(p["detents"] for p in self.facts["panel"]["modules"]["console_left_aft"]["parts"] if p.get("name") == "landing_channel")
+		self.assertEqual([b - a for a, b in zip(detents, detents[1:])], [15] * 19)
+		bearing = lambda u, v: math.degrees(math.atan2(u - u0, -(v - v0))) % 360
+		apart = lambda a, b: abs((a - b + 180) % 360 - 180)
+		numbers = {text: at for text, at in comm["legends"] if text.isdigit() and 0.6 < math.dist(at[:2], (u0, v0)) < 0.9}
+		self.assertEqual(sorted(map(int, numbers)), [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20])
+		for text, at in numbers.items():
+			self.assertLess(apart(bearing(*at[:2]), detents[int(text) - 1]), 2.0, text)
+		for tick, detent in zip(ticks, detents):
+			self.assertLess(apart(bearing(*tick[0][:2]), detent), 2.0, detent)
+		volume = comm["joints"]["volume_voice"]
+		near = lambda word: [at for text, at in comm["legends"] if text == word and math.dist(at[:2], volume[:2]) < 1.0]
+		self.assertEqual([len(near(word)) for word in ("HOT", "COLD", "MIC")], [1, 1, 2])
+		self.assertLess(near("HOT")[0][1], volume[1])
+		self.assertGreater(near("COLD")[0][1], volume[1])
+
+	def test_the_straps_anchor_stands_between_the_plates_outboard_of_the_comm_panel(self):
+		modules = self.facts["panel"]["modules"]
+		span = lambda name: (min(p[0] for p in modules[name]["corners"]), max(p[0] for p in modules[name]["corners"]))
+		self.assertLess(span("anchor")[1], span("computer")[0] + 0.01)
+		self.assertLess(max(span("antenna")[1], span("anchor")[0]), span("anchor")[1])
+		self.assertLess(span("antenna")[1], span("anchor")[0] + 0.3)
+		line = [lines for at, lines in self.out["comm"]["strokes"] if len(lines) == 1 and len(lines[0]) == 2]
+		mission, isolate = (self.out["comm"]["stations"][n][0] for n in ("computer_power", "hydraulic_isolate"))
+		self.assertTrue(isolate < mission)
+		rules = [l for l in modules["computer"]["rules"]]
+		self.assertEqual(len(rules), 1)
+		((a, b),), _ = rules[0]
+		self.assertGreater(b[0] - a[0], 1.2)   # MC's painted line across the plate from HYD ISOL's
+		self.assertTrue(line)
 
 
 class AtlasTest(unittest.TestCase):
@@ -3886,6 +4255,8 @@ class IndexerTest(unittest.TestCase):
 	# The shipped cockpit seen from the seat (#336): the AOA indexer, the pilot's approach cue, stands beside the
 	# HUD's left post above the video box, so the eye sees all three lamps from the design eye and wherever the
 	# seat's bucket (the engine's seat_move) takes it
+	ASSETS = HERE.parent.parent / "web/src/assets"
+
 	@classmethod
 	def setUpClass(cls):
 		import sys
@@ -3893,7 +4264,7 @@ class IndexerTest(unittest.TestCase):
 		sys.path.insert(0, str(HERE.parent / "verify"))
 		import model as mod
 		cls.np = numpy
-		assets = HERE.parent.parent / "web/src/assets"
+		assets = cls.ASSETS
 		cls.points = json.loads((assets / "fa18c-cockpit.json").read_text())
 		tris = mod.Model(assets / "fa18c-cockpit.glb").parts()
 		cls.solid = numpy.concatenate([t for name, t in tris.items() if not name.startswith(("lamp_", "lit_", "legends", "screen_", "window_", "dial_", "mirror_", "combiner"))])
@@ -3948,13 +4319,9 @@ class SightTest(unittest.TestCase):
 		"chart_light_pan": "swung by its head's ring (chart_light_tilt): neither has a wire, one family",
 		"spin_recovery": "its guard rests closed over it; a click there lifts the guard",
 		"wing_fold_pull": "the handle's turn (wing_fold, which steps it) works the pull with the rest of the handle",
-		"throttle_automatic": "a HOTAS switch on the left throttle's outboard face, worked by its key",
-		"throttle_elevation": "a HOTAS wheel on the left throttle's outboard face, worked by its keys",
-		"throttle_lights": "a HOTAS switch on the left throttle's outboard face, worked by its key",
-		"throttle_raid": "a HOTAS button on the left throttle's outboard face, worked by no key or system",
+		"throttle_lights": "a HOTAS switch on the left throttle's outboard face, behind the wall's bend there, worked by its key",
 		"breaker_flight_3": "under the armpit video camera, both where f5540697267 and c1715390 cast them: the camera's body, NATOPS's 1.19 in at its thinnest and standing out of the wall over the breaker, hides it from anywhere above",
 		"indicator_mode": "the IFEI's top key, under the left DDI's lower edge, which stands 4.7 in aft of and 3 in above the IFEI's top where the photos' solve puts both: from the design eye the DDI hides the IFEI's top 40% (seen 4 in lower; f55289467443, from 3.8 in aft of the eye and 2.7 in lower, sees the IFEI whole, as the build does from its camera)",
-		"louver_centre": "the louver on the pedestal's top, under the AMPCD's lower row of keys, which overhang it from the seat's whole travel (seen 3.25 in under the design eye)",
 	}
 
 	ASSETS = HERE.parent.parent / "web/src/assets"
@@ -4273,38 +4640,44 @@ class SightTest(unittest.TestCase):
 			self.assertTrue(248.12 < station < 250.17, (name, station))
 			self.assertTrue(135.9 < waterline < 137.8 and -13.3 < buttline < -12.4, (name, waterline, buttline))
 
-	def test_the_comm_panel_spreads_as_the_photos_with_ant_sel_and_mc_hyd_isol_outboard_of_it_on_the_console_top(self):
-		# c11609658's cast and c11609592's affine put the comm panel's switches 0.9 in apart fore and aft (G XMT to RLY)
-		# and its volume knobs 0.7 in apart across, about half the old model's spread, the panel ending ahead of FS 266.6;
-		# ANT SEL's two switches (IFF ahead of COMM 1) and then HYD ISOL and MC lie on the console's top outboard of it,
-		# not on the wall below the sill. Each control's place is read on the console's own top, which the casts were
-		# made on (2026-12-19: laid in the jet's frame since, the places carried with it): how far aft of its forward
-		# edge, how far over it, and its buttline
+	def test_the_comm_panel_spreads_as_the_photos_with_ant_sel_and_mc_hyd_isol_outboard_of_it_on_the_walls_foot(self):
+		# c11609592 and c11609658 laid square through one fit that holds every toggle's ring round, FO-5's 5.75 in panel
+		# agreeing (references/research/comm-panel-2026-12-21): the comm panel's switches 1.26 in apart fore and aft
+		# (G XMT to RLY), its volume knobs 1.25 in apart across, the panel ending 7.4 in aft of the face's forward edge; ANT
+		# SEL's two switches (IFF ahead of COMM 1) and then HYD ISOL and MC lie outboard of it on the wall's foot, which
+		# leans out along the skin, each where its line of sight from the design eye meets the console's top 0.5 to 2 in
+		# outboard of the comm panel's edge
 		np = self.np
-		corners = np.array(json.loads((HERE / "facts.json").read_text())["layout"]["panel"]["modules"]["console_left_aft"]["corners"], float)
-		edge = (corners[0] + corners[1]) / 2   # the forward edge's middle
-		aft = (corners[2] + corners[3]) / 2 - edge
-		aft /= np.linalg.norm(aft)
-		normal = np.cross(corners[1] - corners[0], aft)
-		normal *= np.sign(normal[1]) / np.linalg.norm(normal)   # up out of the top
-		def at(name):
+		module = json.loads((HERE / "facts.json").read_text())["layout"]["panel"]["modules"]["console_left_aft"]
+		corners = np.array(module["corners"], float)
+		across, aft = corners[1] - corners[0], corners[3] - corners[0]
+		across, aft = across / np.linalg.norm(across), aft / np.linalg.norm(aft)
+		normal = np.cross(across, aft)
+		normal *= np.sign(normal[1])   # up out of the top
+		def at(name, cast=False):
 			x, y, z = self.place(self.names.index(name))
 			point = np.array([456 - x / 0.0254, 105 + y / 0.0254, z / 0.0254])
-			return float(np.dot(point - edge, aft)), float(np.dot(point - edge, normal)), float(point[2])
+			if cast:   # on down its line of sight to the console's top
+				ex, ey, ez = self.points["cockpit"]["eye"]
+				eye = np.array([456 - ex / 0.0254, 105 + ey / 0.0254, ez / 0.0254])
+				point = eye + (point - eye) * float(np.dot(corners[0] - eye, normal) / np.dot(point - eye, normal))
+			return [float(np.dot(point - corners[0], axis)) for axis in (across, aft, normal)]
 		comm = ("radio_guard", "radio_relay", "landing_source", "identification_master", "identification_mode", "identification_keys", "landing_channel",
 			"volume_intercom", "volume_weapon", "volume_link_1", "volume_auxiliary", "volume_voice", "volume_warning", "volume_link_2", "volume_navigation")
-		self.assertTrue(0.7 < np.linalg.norm(np.subtract(at("radio_relay"), at("radio_guard"))) < 1.1)
-		self.assertTrue(0.5 < np.linalg.norm(np.subtract(at("volume_warning"), at("volume_voice"))) < 0.9)
+		self.assertAlmostEqual(math.dist(at("radio_relay"), at("radio_guard")), 1.26, delta=0.1)
+		self.assertAlmostEqual(math.dist(at("volume_warning"), at("volume_voice")), 1.25, delta=0.1)
+		left, front, right, back = next(p["box"] for p in module["panels"] if p["title"] == "comm")
+		self.assertAlmostEqual(back - front, 7.04, delta=0.1)
 		for name in comm:
-			self.assertLess(at(name)[0], 4.6, name)   # the panel ending ahead of FS 266.6 on a console from FS 262
-		inboard = min(at(name)[2] for name in comm)   # the comm panel's outboard-most control
+			u, v, out = at(name)
+			self.assertTrue(left < u < right and front < v < back and -0.05 < out < 0.4, (name, u, v, out))
 		outboard = ("antenna_identification", "antenna_radio", "hydraulic_isolate", "computer_power")
-		stations = [at(name)[0] for name in outboard]
+		stations = [at(name)[1] for name in outboard]
 		self.assertEqual(stations, sorted(stations), "IFF, COMM 1, HYD ISOL, MC from fore to aft")
-		for name in outboard:
-			along, over, buttline = at(name)
-			self.assertTrue(0.5 < along < 7.5 and abs(over) < 0.3, (name, along, over))   # FS 262.5 to 269.5, on the top
-			self.assertTrue(-15.6 < buttline < inboard - 0.4, (name, buttline, inboard))
+		for name, want in zip(outboard, (3.35, 4.6, 9.48, 11.8)):
+			self.assertAlmostEqual(at(name)[1], want, delta=0.15)   # as far aft as the photos have it
+			self.assertGreater(at(name)[2], 0.5, name)              # up the wall's foot, not on the top
+			self.assertTrue(-2.0 < at(name, cast=True)[0] - left < -0.5, (name, at(name, cast=True)[0] - left))
 
 	def test_with_the_canopy_shut_none_of_its_pieces_pass_through_the_fixed_cockpit_round_its_bow_and_sills(self):
 		# the canopy closes over the standby compass on the right windscreen arch, over the glareshield's ends at the

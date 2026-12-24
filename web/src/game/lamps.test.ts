@@ -714,7 +714,7 @@ describe('the FIRE lights as pushbuttons', () => {
       expect(pressed, name).toEqual([side])
       expect(points.cockpit.lamps[name]).toMatchObject({ joint: name, colour: 'red' }) // the light is the button
     }
-    expect(source).toMatch(/if\(!playback\)\{ const r=pit_pick\(f,e\.clientX,e\.clientY\);/) // a replay's controls are the recording's
+    expect(source).toMatch(/if\(!playback\)\{ const r=pit_reach\(f,e\.clientX,e\.clientY\);/) // a replay's controls are the recording's
   })
 })
 

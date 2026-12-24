@@ -641,6 +641,32 @@ function decay(i: number, rate: number, t: number): number {
   return Math.exp(-i / (rate * t))
 }
 
+// ROTARY is the rate, rounds a second, from which a gun is one with turning
+// barrels: its shots run into one roar, and it winds down on release.
+const ROTARY = 50
+
+// burst_shape fills a loop with a slower gun's shots, each heard on its own
+// and felt through the airframe: a crack, the breech's knock and a rumble
+// that has not died when the next goes. The loop holds whole shots
+// (burst_length), so it repeats without a stumble.
+export function burst_shape(d: Float32Array, r: number, rate: number): void {
+  const every = d.length / Math.max(1, Math.round((d.length / r) * rate))
+  let low = 0
+  for (let i = 0; i < d.length; i++) {
+    const since = i % every
+    const white = Math.random() * 2 - 1
+    low = (low + 0.06 * white) / 1.06
+    d[i] =
+      white * 0.45 * decay(since, r, 0.003) +
+      Math.sin((since / r) * 2 * Math.PI * 75) * 0.36 * decay(since, r, 0.012) +
+      low * 1.8 * (0.25 + 0.75 * decay(since, r, 0.018))
+  }
+}
+
+export function burst_length(rate: number): number {
+  return Math.max(1, Math.round(0.5 * rate)) / rate
+}
+
 function bake(): void {
   const c = context as AudioContext
   // render fills one shot's samples in place: the live context's buffer is the
@@ -1038,18 +1064,36 @@ export function audio_view(
   }
 }
 
-export function audio_gun(firing: boolean): void {
+// burst is a slower gun's loop, made the first time a gun of its rate fires.
+function burst(c: AudioContext, rate: number): AudioBuffer {
+  const name = `gun ${rate}`
+  if (!shots[name]) {
+    const buffer = c.createBuffer(
+      1,
+      Math.round(c.sampleRate * burst_length(rate)),
+      c.sampleRate
+    )
+    burst_shape(buffer.getChannelData(0), c.sampleRate, rate)
+    shots[name] = buffer
+  }
+  return shots[name]
+}
+
+// audio_gun sounds the gun while it fires; rate is its rounds a second, the
+// M61's for a caller that knows no other.
+export function audio_gun(firing: boolean, rate = 100): void {
+  const rotary = rate >= ROTARY
   if (firing !== gunFiring) {
     gunFiring = firing
     if (firing) {
       const log = (globalThis as any).dev_sounds
       if (log) log.push('gunloop')
-    } else play('gunspin', 0.5) // the cluster winds down on release
+    } else if (rotary) play('gunspin', 0.5) // the cluster winds down on release
   }
   if (!context || context.state !== 'running') return
   if (firing && !gunLoop && shots.gun) {
     gunLoop = context.createBufferSource()
-    gunLoop.buffer = shots.gun
+    gunLoop.buffer = rotary ? shots.gun : burst(context, rate)
     gunLoop.loop = true
     const gain = context.createGain()
     gain.gain.value = 1.0 // the M61 dominates: it measured quieter than a caution beep (#88 mix audit)

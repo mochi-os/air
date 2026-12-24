@@ -77,6 +77,17 @@ beforeEach(() => {
   for (const name of Object.keys(calls)) delete calls[name]
 })
 
+describe('a round\'s target', () => {
+  it('goes to the core as his aircraft and what he carries outside, which his seeker sees him by', () => {
+    fill.round_step = [1, 2]
+    const before = sent('round_step').length
+    round_step(0, 0.02, null, { ...aimed, aircraft: 'j20', laden: 1.5 })
+    round_step(0, 0.02, null, null)
+    const [first, second] = sent('round_step').slice(before) as unknown[][]
+    expect([first[2], second[2]]).toEqual(['j20', ''])
+  })
+})
+
 describe('a call the core failed', () => {
   it('is logged once a call, not once a frame', () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {})

@@ -372,7 +372,7 @@ describe('spotting on the catapult under way', () => {
   const pushed = (speed: number) => new Function(`const STATE={ position:0, velocity:3, attitude:6, omega:10, fuel:13, engine:14, stabilator:22, demand:33, normal:34, extension:35, catapult:36, stroke:37, wire:38, wow:39, contact:40, touch:41, engine_harm:45, stress:54, time:55, element:57, gear_harm:106 };
     let flight_active=true, prev_wire=0, test_active=false, sent=null, asked=null, cold_start=false; const b=new Float64Array(117);
     const ownship={ flown:true, grounded:true, speed:${speed}, throttle:0, pos:{ x:-18457, y:22.4, z:7484 }, vel_dir:{ x:1, y:0, z:0 }, q:{ w:1, x:0, y:0, z:0 }, gearTarget:0 };
-    const mission_start=()=>"carrier", flight_get=()=>b, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>19.94, stance_of=()=>2.46, FUEL=()=>4000, stores_book=null;
+    const airframe=()=>({ engines:2 }), mission_start=()=>"carrier", flight_get=()=>b, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>19.94, stance_of=()=>2.46, FUEL=()=>4000, stores_catalog=()=>null;
     const flight_footing=(x,y,z)=>{ asked=[x,y,z]; return { x:2.44, y:0, z:-0.89 }; };   // the deck's own velocity where the jet sits
     const flight_stores=()=>{}, own_mask=()=>0, own_fitting=()=>undefined, rested=()=>false, seated=()=>{};   // the loadout and the stance (#188): no centre or rest in this stand-in core
     ${/\nconst IDLE=[^\n]*\n/.exec(source)?.[0] ?? ''} ${lift('handle_down')} ${lift('flight_push')}
@@ -839,7 +839,7 @@ describe('the deck service after a trap on a ship under way', () => {
   const footing = /\nfunction footing_speed\(\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
   // Each frame: the wire held (-1 none) and the jet's speed over her deck along her bow; she steams at `way`.
   const fly = (way: number, frames: [number, number][]) => new Function('way', 'frames', `
-    const STATE={ wire:0, fuel:1 }, MULTIPLAYER=false, MAGAZINE=578, notices=[], log=[];
+    const STATE={ wire:0, fuel:1 }, MULTIPLAYER=false, belt=()=>578, notices=[], log=[];
     const ownship={ pos:{ x:5, y:22, z:-7 }, rounds:0, msl:0, loadout:{} };
     const flight_footing=(x,y,z)=>x===5&&y===22&&z===-7?{ x:way*0.8, y:0, z:-way*0.6 }:{ x:0, y:0, z:0 };   // her deck's velocity where the jet stands
     const abandoned=()=>false, pass_end=(how)=>log.push(how), grade_text=()=>"CUT", translate=(t)=>t, notice=(t)=>notices.push(t);

@@ -177,12 +177,12 @@ interface Core {
   blast(input: Uint8Array, output: Uint8Array): number | string
   progress(input: Uint8Array, output: Uint8Array): string | null
   round_launch(input: Uint8Array): string | null
-  round_step(input: Uint8Array, output: Uint8Array): string | null
+  round_step(input: Uint8Array, output: Uint8Array, aircraft: string): string | null
   round_ladder(input: Uint8Array, output: Uint8Array): string | null
   round_predict?(input: Uint8Array, output: Uint8Array): string | null
   heater_ladder?(input: Uint8Array, output: Uint8Array): string | null
   joust_opening?(input: Uint8Array, output: Uint8Array): string | null
-  round_distract(input: Uint8Array): boolean | string
+  round_distract(input: Uint8Array, aircraft: string): boolean | string
   round_drop(input: Uint8Array): string | null
   bandit_init?(config: string): string
   bandit_place?(spawn: string): string
@@ -558,7 +558,7 @@ export interface Aim {
 // The SP joust opponent: the same brain the server flies for multiplayer
 // bots, on a second flight core inside the same wasm module.
 
-const mirror = new Float64Array(SIZE + 1)
+const mirror = new Float64Array(SIZE + 2)
 const mirror_bytes = new Uint8Array(mirror.buffer)
 const bandit_out = new Float64Array(SIZE + EXTRA) // state plus the core's whole tail at the ownship's own indices: the instruments (#33 debrief) and the centre of mass the airframe is drawn from (#188). A shorter view drops what lies past it, as the copy fills only what the view holds
 const bandit_bytes = new Uint8Array(bandit_out.buffer)
@@ -568,6 +568,8 @@ const menace = new Float64Array(MENACE_MOST)
 const menace_bytes = new Uint8Array(menace.buffer)
 
 export function bandit_init(config: {
+  player: string // the aircraft the player flies, which the brain fights
+  aircraft: string // and the bandit's own (aircraft.ts)
   level: string
   seed: number
   sky: string
@@ -603,7 +605,8 @@ export function bandit_mirror(
   alive: boolean,
   radiating = false, // the player's jammer, armed and painted: the bandit's radar starves on it
   locked = false, // the player's STT holds the bandit, fed or on memory: its warning receiver's spike, which its own jammer answers (#246)
-  searching = false // the player's radar radiates: with no lock on the bandit, the search whose track-while-scan shot gives no warning (#338)
+  searching = false, // the player's radar radiates: with no lock on the bandit, the search whose track-while-scan shot gives no warning (#338)
+  laden = 0 // m²: what the player carries outside adds to his radar signature
 ): void {
   if (!core?.bandit_mirror) return
   mirror.set(state.subarray(0, SIZE))
@@ -613,6 +616,7 @@ export function bandit_mirror(
     (radiating ? 4 : 0) |
     (locked ? 8 : 0) |
     (searching ? 16 : 0)
+  mirror[SIZE + 1] = laden
   core.bandit_mirror(mirror_bytes)
 }
 
@@ -978,7 +982,7 @@ export function battle_progress(
 // server flies, stepped per launched round through slot handles. Word layouts
 // mirror wasm/round.go.
 
-const round_input = new Float64Array(17)
+const round_input = new Float64Array(18)
 const round_input_bytes = new Uint8Array(round_input.buffer)
 const round_output = new Float64Array(21)
 const round_output_bytes = new Uint8Array(round_output.buffer)
@@ -986,6 +990,8 @@ const round_output_bytes = new Uint8Array(round_output.buffer)
 export interface Aimed {
   position: { x: number; y: number; z: number }
   velocity: { x: number; y: number; z: number }
+  aircraft?: string // what a seeker sees him as: his aircraft, by its catalogue name, and what he carries outside adds, m²
+  laden?: number
 }
 
 export interface RoundState {
@@ -1071,7 +1077,8 @@ export function round_step(
     r[15] = truth.velocity.z
   }
   r[16] = beacon ? 1 : 0
-  if (core.round_step(round_input_bytes, round_output_bytes) != null)
+  r[17] = truth?.laden ?? 0
+  if (core.round_step(round_input_bytes, round_output_bytes, truth?.aircraft ?? '') != null)
     return null
   const o = round_output
   return {
@@ -1241,7 +1248,8 @@ export function round_distract(
   r[7] = truth.velocity.x
   r[8] = truth.velocity.y
   r[9] = truth.velocity.z
-  return core.round_distract(round_input_bytes) === true
+  r[10] = truth.laden ?? 0
+  return core.round_distract(round_input_bytes, truth.aircraft ?? '') === true
 }
 
 export function round_drop(slot: number): void {

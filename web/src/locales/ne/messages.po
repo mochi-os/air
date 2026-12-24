@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "हवाबाट जमिन"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "विमान"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "विमान मोडेल <0>“F/A-18C Hornet”</0>, <1>CreadorDeMu</1> (Sketchfab) द्वारा, <2>CC BY 4.0</2> अन्तर्गत इजाजतपत्र प्राप्त। परिमार्जित: दिशा परिवर्तन गरी आकार पुनः मिलाइयो, प्रयोग नभएको टेक्सचर डेटा हटाइयो, बाह्य झुण्ड्याइने सामग्री छुट्टै फाइलमा अलग गरियो, एउटा श्राउड मेस ऐनामा जस्तै प्रतिबिम्बित गरियो।"
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "यो म्याचमा यो विमानलाई अनुमति छैन"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "गृहमा फर्कनुहोस्"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "शत्रु विमान"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "शत्रुको विमान"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "विच्छेद भयो"
 msgid "Disconnected"
 msgstr "जडान विच्छेद"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "जडान विच्छेद: तपाईंको खेलबाट कुनै प्रतिक्रिया आएन"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "खाली"
 msgid "Empty dual pylon"
 msgstr "खाली दोहोरो पाइलन"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "खाली पाइलन"
@@ -2201,6 +2219,7 @@ msgstr "कार्य"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "धड़"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "लेजर"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "लेजर र GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "ढिलो"
@@ -2644,6 +2668,11 @@ msgstr "बाहिरियो"
 msgid "Left"
 msgstr "छोड्यो"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "बायाँ हतियार कक्ष"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "कुनै व्यक्ति भेटिएन"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "कुनै स्थान भेटिएन"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "प्रतिक्रिया छैन"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "पहुँच फिर्ता लिनुहोस्"
 msgid "Revoke RSS access?"
 msgstr "RSS पहुँच फिर्ता लिने?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "दायाँ हतियार कक्ष"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

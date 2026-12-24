@@ -284,6 +284,110 @@ class LentTest(unittest.TestCase):
 		self.assertTrue((baked["finish"][changed] == 5).all())
 		self.assertTrue(baked["nozzle"][changed].all())
 
+	# A face 1.8 texels tall at column 2 and narrowing to a point 36 texels on,
+	# a metre a texel, under an atlas 8 by 40 whose bake drew its first 14
+	# columns, the face's own places in them
+	taper = np.array([[[2.0, 3.1], [2.0, 4.9], [38.0, 3.1]]])
+
+	def tapered(self):
+		rows, columns = np.mgrid[0:8, 0:40]
+		where = np.stack([columns + 0.5, rows + 0.5, np.zeros((8, 40))], -1)
+		normal = np.full((8, 40, 3), 0.5)
+		normal[:, :14, 2] = 1.0
+		return {"normal": normal, "where": np.where(columns[..., None] < 14, where, 0.0), "shade": np.full((8, 40), 0.5), "nozzle": np.zeros((8, 40), bool), "finish": np.zeros((8, 40), np.int8)}
+
+	def flat(self, triangles):
+		# the places the atlas's points lie at, a metre a texel
+		return np.concatenate([triangles, np.zeros(triangles.shape[:2] + (1,))], -1)
+
+	def test_a_face_narrowing_past_the_bakes_reach_is_tapering(self):
+		stub = np.array([[[2.0, 3.1], [2.0, 4.9], [13.0, 3.1]]])   # its point where the bake drew
+		both = np.concatenate([self.taper, stub])
+		self.assertEqual(finish.tapering(both, self.flat(both), self.tapered()).tolist(), [True, False])
+
+	def test_a_face_undrawn_between_its_ends_is_tapering(self):
+		# the bake's margin under its point again, its own places in it
+		baked = self.tapered()
+		baked["normal"][:, 32:, 2] = 1.0
+		baked["where"][:, 32:, 0], baked["where"][:, 32:, 1] = np.arange(32, 40) + 0.5, np.arange(8)[:, None] + 0.5
+		self.assertTrue(finish.tapering(self.taper, self.flat(self.taper), baked)[0])
+
+	def test_a_texel_never_baked_is_none_at_the_frames_origin_either(self):
+		# an unbaked texel's place reads as the origin: a face whose point lies
+		# there, 8 m from where the bake stopped, still lacks it
+		baked = self.tapered()
+		baked["normal"][:, :30, 2] = 1.0
+		origin = np.array([38.0, 3.1, 0.0])
+		rows, columns = np.mgrid[0:8, 0:30]
+		baked["where"][:, :30] = np.stack([columns + 0.5, rows + 0.5, np.zeros((8, 30))], -1) - origin
+		self.assertTrue(finish.tapering(self.taper, self.flat(self.taper) - origin, baked)[0])
+
+	def test_a_neighbours_margin_under_a_faces_point_is_not_its_own(self):
+		baked = self.tapered()
+		baked["normal"][:, 14:, 2] = 1.0
+		baked["where"][:, 14:] = [500.0, 0.0, 0.0]
+		self.assertTrue(finish.tapering(self.taper, self.flat(self.taper), baked)[0])
+		filled = finish.lent([(self.taper, self.flat(self.taper), self.normals, {"finish": np.array([2]), "nozzle": np.array([0])})], baked, self.shaded, undrawn=[None])
+		self.assertTrue(filled[3, 14:38].all())
+		self.assertTrue((baked["finish"][3, 14:38] == 2).all())
+
+	# A rail of two faces under a texel tall, all of it drawn from row 3, over
+	# an atlas whose bake reached every texel, each its own place but row 3's
+	# from column 10 on, sampled a fifth of a texel below the rail
+	rail = np.array([[[2.0, 3.3], [20.0, 3.3], [20.0, 3.9]], [[2.0, 3.3], [20.0, 3.9], [2.0, 3.9]]])
+
+	def sampled(self):
+		rows, columns = np.mgrid[0:8, 0:40]
+		where = np.stack([columns + 0.5, rows + 0.5, np.zeros((8, 40))], -1)
+		where[3, 10:, 1] = 3.1
+		normal = np.full((8, 40, 3), 0.5)
+		normal[..., 2] = 1.0
+		return {"normal": normal, "where": where, "shade": np.where(where[..., 1] == 3.1, 0.36, 1.0), "nozzle": np.zeros((8, 40), bool), "finish": np.zeros((8, 40), np.int8)}
+
+	def under(self, *spots):
+		# the atlas's texels under the glass (build.py shadowed())
+		out = np.zeros((8, 40), bool)
+		for spot in spots:
+			out[spot] = True
+		return out
+
+	def test_a_sample_under_the_glass_is_the_glasss(self):
+		# whatever of the face lies along the glass: a side, a corner or none
+		places = self.flat(self.rail)
+		glass = self.under((3, slice(10, 40)))
+		self.assertEqual(finish.tapering(self.rail, places, self.sampled(), glass).tolist(), [True, True])
+		baked = self.sampled()
+		filled = finish.lent([(self.rail[:1], places[:1], self.normals, {"finish": np.array([2]), "nozzle": np.array([0])})], baked, self.shaded, undrawn=[glass])
+		self.assertTrue(filled[3, 10:20].all())
+		self.assertFalse(filled[3, :10].any())
+		self.assertTrue((baked["shade"][3, 10:20] != 0.36).all())
+		np.testing.assert_allclose(baked["where"][3, 10:20, 1], 3.5, atol=0.05)
+
+	def test_a_sample_on_more_paint_is_left(self):
+		# off the glass the same sample lies on the next face's paint
+		places = self.flat(self.rail)
+		self.assertEqual(finish.tapering(self.rail, places, self.sampled()).tolist(), [False, False])
+		self.assertEqual(finish.tapering(self.rail, places, self.sampled(), self.under((5, 12))).tolist(), [False, False])
+
+	def test_only_the_face_drawing_the_texel_under_the_glass_is_taken(self):
+		two = np.concatenate([self.rail[:1], self.rail[:1] + [18.0, 0.0]])
+		baked = self.sampled()
+		self.assertEqual(finish.tapering(two, self.flat(two), baked, self.under((3, 30))).tolist(), [False, True])
+		self.assertEqual(finish.tapering(two, self.flat(two), baked, self.under((3, 10))).tolist(), [True, False])
+
+	def test_a_tapering_face_is_lent_only_what_the_bake_did_not_draw(self):
+		baked = self.tapered()
+		before = {k: v.copy() for k, v in baked.items()}
+		filled = finish.lent([(self.taper, self.flat(self.taper), self.normals, {"finish": np.array([2]), "nozzle": np.array([0])})], baked, self.shaded, undrawn=[None])
+		self.assertFalse(filled[:, :14].any())
+		for k, v in before.items():
+			np.testing.assert_array_equal(baked[k][:, :14], v[:, :14])
+		# its row to the end of it, each texel at its own place on the face
+		self.assertTrue(filled[3, 14:38].all())
+		np.testing.assert_allclose(baked["where"][3, 14:30, 0], np.arange(14, 30) + 0.5, atol=0.05)
+		self.assertTrue((baked["finish"][3, 14:38] == 2).all())
+		self.assertFalse(finish.tapering(self.taper, self.flat(self.taper), baked)[0])
+
 	def test_each_texel_is_shaded_on_its_own_island_and_triangle(self):
 		# a second island of two triangles, a strip at the atlas's top, its
 		# second triangle over the right part, too far from the first for a

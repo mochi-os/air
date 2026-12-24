@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Adhar gu talamh"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Plèana"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Modail itealain <0>“F/A-18C Hornet”</0> le <1>CreadorDeMu</1> (Sketchfab), ceadaichte fo <2>CC BY 4.0</2>. Air atharrachadh: air ath-chomharrachadh agus air ath-sgèileadh, dàta inneach gun chleachdadh air a thoirt air falbh, luchdan taobh a-muigh air an sgaradh gu faidhle fa leth, agus aon mhogal còmhdaich air a sgàthanachadh."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Chan eil am plèana ceadaichte sa mhaids seo"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Air ais dhan dachaigh"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Nàmhaid"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Plèana an nàmhaid"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "dì-cheangailte"
 msgid "Disconnected"
 msgstr "Gun cheangal"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Air a dhì-cheangal: chan eil freagairt on gheama agad"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "falamh"
 msgid "Empty dual pylon"
 msgstr "Pìolon dùbailte falamh"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Pìolon falamh"
@@ -2201,6 +2219,7 @@ msgstr "Gnìomh"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Bodhaig"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "leusair"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "leusair agus GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "fadalach"
@@ -2644,6 +2668,11 @@ msgstr "air falbh"
 msgid "Left"
 msgstr "Dh'fhalbh"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Bàgh armachd clì"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Cha deach daoine a lorg"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Cha deach àitichean a lorg"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Gun fhreagairt"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Cùl-ghairm inntrigeadh"
 msgid "Revoke RSS access?"
 msgstr "A bheil thu airson inntrigeadh RSS a chùl-ghairm?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Bàgh armachd deas"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

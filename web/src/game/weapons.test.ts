@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { KINDS } from './hang'
+import { flown, KINDS } from './hang'
 import { burn, dress, holder, motor, MOTOR_SEEN } from './weapons'
 
 // A model as the missile builds lay one out: a body along x, named.
@@ -176,6 +176,7 @@ describe('the engine draws each round in flight as its own model', () => {
       'cfg',
       'init_missile_model',
       'round_kinds',
+      'round_flown',
       'scene',
       'darts_pool',
       'fox3_pool',
@@ -201,6 +202,7 @@ describe('the engine draws each round in flight as its own model', () => {
       { shadows: true },
       (kind: string) => fetched.push(kind),
       KINDS,
+      flown,
       scene,
       darts_pool,
       fox3_pool,
@@ -242,6 +244,18 @@ describe('the engine draws each round in flight as its own model', () => {
         if ((o as THREE.Mesh).isMesh) expect(o.castShadow).toBe(true)
       })
     }
+  })
+
+  it('draws a Sidewinder as the AIM-9X its jet hung, and as an AIM-9M from a jet not known', () => {
+    const { draw, darts_pool, fetched } = engine_draw({ ...PROTOTYPES, aim9x: PROTOTYPES.aim9m })
+    const seat = { mount: [0, 0, 0], forward: [1, 0, 0], up: [0, 1, 0] }
+    const jet = (kind: 'aim9x' | 'aim9m') => ({
+      group: { userData: { exterior: { points: { carriage: { '9x1': { parts: ['pylon_left'], round: { part: 'pylon_left', kind, seat } } } } } } },
+    })
+    const heater = { ...darts[1], radar: false }
+    draw([{ ...heater, launcher: jet('aim9x') }, { ...heater, launcher: jet('aim9m') }, heater] as never, 0, 0)
+    expect(darts_pool.slice(0, 3).map((p) => p.mesh.userData.round)).toEqual(['aim9x', 'aim9m', 'aim9m'])
+    expect(fetched).toEqual([])
   })
 
   // A round flying west, away from the x axis its model lies along, its path wobbling a little up and down and a
@@ -441,7 +455,7 @@ describe('the engine draws each round in flight as its own model', () => {
       'launch_bandit_round',
     ])
       expect(lift(name), name).toMatch(
-        /m\.kind="(9m|120c)"; dress_round\(m\.mesh,m\.kind\);/
+        /m\.kind="(9m|120c)"; dress_round\(m\.mesh,m\.kind(,st)?\);/
       )
     expect(engine).toMatch(
       /const missiles=\[\]; for\(let i=0;i<MSL_MAX;i\+\+\)\{ const m=holder\(new THREE\.Mesh\(missile_geo,missile_mat\)\);/

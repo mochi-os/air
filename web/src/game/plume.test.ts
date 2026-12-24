@@ -235,6 +235,15 @@ describe('the flames in the engine', () => {
     expect(turned.position.x).toBeGreaterThan(10 + 6.5)
   })
 
+  it('draws one flame for a jet with one engine, as wide as that engine is', () => {
+    const own = jet([1, 0]), bandit = { group: new THREE.Group(), speed: 0 }
+    own.group.userData.exterior = { flame: 1.5, points: { nozzles: { left: { exit: [-5, 0, 0] }, right: { exit: [-5, 0, 0] } } } }
+    run({ afterburner: true, effects_quality: 2 }, { own, bandit, remotes: [] })
+    const r = own.group.userData.plume
+    expect(r.flames).toHaveLength(1)
+    expect(r.flames[0].scale.x).toBeCloseTo(1.5 * 2 * radius(1), 6)
+  })
+
   it('draws nothing with the afterburner setting off, and no meshes at the lowest effects setting', () => {
     const own = jet([1, 1]), bandit = { group: new THREE.Group(), speed: 0 }
     const off = run({ afterburner: false, effects_quality: 2 }, { own, bandit, remotes: [] })

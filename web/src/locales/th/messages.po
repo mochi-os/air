@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "อากาศสู่พื้น"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "เครื่องบิน"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "โมเดลอากาศยาน <0>“F/A-18C Hornet”</0> โดย <1>CreadorDeMu</1> (Sketchfab) อนุญาตภายใต้ <2>CC BY 4.0</2> แก้ไข: ปรับทิศทางและปรับขนาดใหม่ ลบข้อมูลเท็กซ์เจอร์ที่ไม่ได้ใช้ออก แยกอุปกรณ์ติดตั้งภายนอกออกเป็นไฟล์ต่างหาก และทำเมชฝาครอบหนึ่งชิ้นเป็นภาพสะท้อนกระจก"
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "ไม่อนุญาตให้ใช้เครื่องบินนี้ในแมตช์นี้"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "กลับไปหน้าหลัก"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "ข้าศึก"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "เครื่องบินของข้าศึก"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "ตัดการเชื่อมต่อแล้ว"
 msgid "Disconnected"
 msgstr "ตัดการเชื่อมต่อแล้ว"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "ตัดการเชื่อมต่อแล้ว: ไม่มีการตอบสนองจากเกมของคุณ"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "ว่าง"
 msgid "Empty dual pylon"
 msgstr "ไพลอนคู่ว่าง"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "ไพลอนว่าง"
@@ -2201,6 +2219,7 @@ msgstr "ฟังก์ชัน"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "ลำตัวเครื่องบิน"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "เลเซอร์"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "เลเซอร์และ GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "ช้า"
@@ -2644,6 +2668,11 @@ msgstr "ออกแล้ว"
 msgid "Left"
 msgstr "ออกจากเกม"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "ช่องเก็บอาวุธซ้าย"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "ไม่พบผู้คน"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "ไม่พบสถานที่"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "ไม่มีการตอบสนอง"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "เพิกถอนการเข้าถึง"
 msgid "Revoke RSS access?"
 msgstr "เพิกถอนการเข้าถึง RSS หรือไม่"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "ช่องเก็บอาวุธขวา"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

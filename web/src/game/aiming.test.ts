@@ -155,7 +155,7 @@ const harness = `const HW=800, HH=800, FOV=40, ppd=HH/FOV, FIELD=[{ a:[100,100],
   const _agr_line=new THREE.Vector3(), _aim_muzzle=new THREE.Vector3(), _aim_reticle=new THREE.Vector3();
   const _aim_edge={ at:[0,0], limited:false }, _aim_point=new THREE.Vector3(), _aim_dir=new THREE.Vector3(), _aim_at=[0,0], _aim_to=[0,0], _aim_end=[0,0];
   let aim_framed=false, aim_caged=false, SURFACE=true, master="ag", sim_time=100, ddi_dirty=false, glance=0, agr=null, baro=0, silent=false, fall=null;
-  const D2R=Math.PI/180, MUZZLE={ x:0, y:0, z:0 };
+  const D2R=Math.PI/180, muzzle_at=()=>({ x:0, y:0, z:0 });
   const ownship={ pos:new THREE.Vector3(0,1000,0), fwd:new THREE.Vector3(0,0,1), up:new THREE.Vector3(0,1,0), velx:0, vely:0, velz:200, grounded:false, loadout:stores.normalize(STRIKE) };
   const loadout=()=>ownship.loadout, surfaced=()=>SURFACE&&master==="ag";
   const nav={ designation:null, auto:false }, error={ x:0, z:0 };

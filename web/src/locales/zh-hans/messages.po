@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "空对地"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "飞机"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "飞机模型 <0>“F/A-18C Hornet”</0>，由 <1>CreadorDeMu</1>（Sketchfab）制作，依据 <2>CC BY 4.0</2> 许可。已修改：重新定向并重新缩放，移除了未使用的纹理数据，外挂物拆分至单独文件，一个护罩网格做了镜像处理。"
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "本对局不允许使用此飞机"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "返回首页"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "敌机"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "敌机机型"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "已断开"
 msgid "Disconnected"
 msgstr "已断开"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "已断开：您的游戏没有响应"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "空"
 msgid "Empty dual pylon"
 msgstr "空双联挂架"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "空挂架"
@@ -2201,6 +2219,7 @@ msgstr "功能"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "机身"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "激光"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "激光和 GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "延迟"
@@ -2644,6 +2668,11 @@ msgstr "已离开"
 msgid "Left"
 msgstr "已离开"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "左弹舱"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "未找到任何人"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "未找到地点"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "无响应"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "撤销访问权限"
 msgid "Revoke RSS access?"
 msgstr "撤销 RSS 访问权限吗？"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "右弹舱"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

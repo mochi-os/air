@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { readFileSync } from 'node:fs'
+import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 
 import points from '../assets/fa18c.json'
-import { type Joint, pose, rig, roll, schedule } from './joints'
+import { type Timeline, advance, settled } from './gear'
+import { type Joint, bays, pose, rig, roll, schedule, stow } from './joints'
 
 const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 6)
 
@@ -147,6 +148,105 @@ describe('rig and pose', () => {
   })
 })
 
+// A bay's parts are drawn only while its doors stand open (bays, stow).
+describe('what doors shut away', () => {
+  const all = (points as unknown as { joints: Record<string, Joint> }).joints
+  const folder = fileURLToPath(new URL('../assets/', import.meta.url))
+  // a jet's own nodes, from the model the game draws: names and places in the tree, no meshes
+  const jet = (name = 'fa18c') => {
+    const file = openSync(`${folder}${name}.glb`, 'r'), head = Buffer.alloc(20)
+    readSync(file, head, 0, 20, 0)
+    const text = Buffer.alloc(head.readUInt32LE(12))
+    readSync(file, text, 0, text.length, 20)
+    closeSync(file)
+    const { nodes } = JSON.parse(text.toString('utf8')) as { nodes: { name: string; mesh?: number; children?: number[] }[] }
+    const made = nodes.map((n) => { const o = new THREE.Object3D(); o.name = n.name; o.userData.drawn = n.mesh !== undefined; return o })
+    const root = new THREE.Group()
+    nodes.forEach((n, i) => { for (const c of n.children || []) made[i].add(made[c]) })
+    for (const o of made) if (!o.parent) root.add(o)
+    return root
+  }
+  // the parts drawn: those with a mesh whose every ancestor shows
+  const drawn = (root: THREE.Object3D) => { const out: string[] = []; root.traverseVisible((o) => { if (o.userData.drawn) out.push(o.name) }); return out }
+  it('leaves the stowed gear and its wells undrawn while the doors are shut, and the doors and everything else drawn', () => {
+    const root = jet(), posed = rig(root, all), list = bays(root, posed)
+    const whole = drawn(root)
+    stow(list, () => 0)
+    const shut = drawn(root), gone = whole.filter((n) => !shut.includes(n))
+    expect(gone.length).toBeGreaterThan(30)
+    for (const n of gone) expect(n).toMatch(/^(gear_(left|right|nose)_|well|launch_bar|lamp_gear_nose|lamp_approach_|speedbrake_(actuator|hose))/)
+    expect(gone.filter((n) => /door/.test(n))).toEqual([])   // the drag brace's own, the strip that closes the nose well's front, among those drawn
+    if (whole.includes('gear_nose_door_brace')) expect(shut).toContain('gear_nose_door_brace')
+    expect(shut).toContain('gear_nose_brace')   // which holds it, and draws it in the packed file
+    if (whole.includes('well_probe')) expect(shut).toContain('well_probe')   // the packed file draws it with the airframe
+    for (const n of shut) expect(n).not.toMatch(/^(gear_(left|right)_|gear_nose_(strut|wheel|oleo|brace_rod)|well_(nose|main|speedbrake))/)
+    stow(list, () => 1)
+    expect(drawn(root)).toEqual(whole)
+  })
+  it('shows a bay as soon as its doors stir, by their own drive, and holds it where the drive has no value', () => {
+    const root = jet(), list = bays(root, rig(root, all)), strut = root.getObjectByName('gear_left_strut')!, lamp = root.getObjectByName('speedbrake_actuator')!
+    stow(list, () => 0)
+    expect([strut.visible, lamp.visible]).toEqual([false, false])
+    stow(list, (drive) => (drive === 'gear.doors' ? 0.001 : drive === 'speedbrake' ? 0 : undefined))
+    expect([strut.visible, lamp.visible]).toEqual([true, false])
+    stow(list, () => undefined)
+    expect([strut.visible, lamp.visible]).toEqual([true, false])
+  })
+  it('hides a chain of joints from its first, once', () => {
+    const root = jet(), gear = bays(root, rig(root, all)).find((b) => b.drive === 'gear.doors')!
+    for (const part of gear.parts) for (let above = part.parent; above; above = above.parent) expect(gear.parts, part.name).not.toContain(above)
+    expect(gear.parts.some((p) => p.name.startsWith('well'))).toBe(true)
+  })
+  // every jet with a model and a points file here whose gear stows, in the game yet or not
+  type Points = { joints?: Record<string, Joint>; motion?: { gear?: { up: Timeline['up']; down: Timeline['down'] } } }
+  const jets = readdirSync(folder).filter((f) => f.endsWith('.json') && existsSync(`${folder}${f.slice(0, -5)}.glb`))
+    .map((f) => ({ name: f.slice(0, -5), points: JSON.parse(readFileSync(folder + f, 'utf8')) as Points }))
+    .filter(({ points }) => Object.values(points.joints ?? {}).some((j) => j.drive === 'gear.main'))
+  it("draws every jet's doors with its gear up, whichever drive swings them, and not its legs", () => {
+    expect(jets.map((j) => j.name)).toContain('fa18c')
+    for (const { name, points } of jets) {
+      const root = jet(name), list = bays(root, rig(root, points.joints!)), whole = drawn(root)
+      stow(list, () => 0)
+      const shut = drawn(root), gone = whole.filter((n) => !shut.includes(n))
+      expect(gone.filter((n) => /door/.test(n)), name).toEqual([])
+      expect(gone.length, name).toBeGreaterThan(0)
+    }
+  })
+  it("draws every jet's gear until its doors are shut and its legs home, whichever is last, and the F/A-18C's just as long as its doors stand open", () => {
+    for (const { name, points } of jets) {
+      const line = points.motion?.gear as Timeline | undefined
+      if (!line) continue
+      const root = jet(name), gear = bays(root, rig(root, points.joints!)).find((b) => b.drive === 'gear.doors')!
+      const state = settled(line, 1), value = (drive: string) => (drive.startsWith('gear.') ? state[drive.slice(5)] : undefined)
+      const seen = new Set<boolean>()
+      // up, down, and both ways turned back part way
+      for (const [down, steps] of [[false, 120], [true, 120], [false, 40], [true, 30], [false, 120], [true, 25], [false, 120]] as const)
+        for (let i = 0; i < steps; i++) {
+          advance(line, state, down, 0.01, 1)
+          stow([gear], value)
+          const home = state.doors === 0 && state.nose === 0 && state.main === 0
+          expect(gear.parts.map((p) => p.visible).every((v) => v === !home), `${name} ${JSON.stringify(state)}`).toBe(true)
+          if (name === 'fa18c') expect(gear.parts[0].visible).toBe(state.doors > 0)
+          seen.add(home)
+        }
+      expect(seen.size, name).toBe(2)
+    }
+  })
+  it("leaves drawn a door on a leg's drive, and a leg that carries one", () => {
+    const root = new THREE.Group()
+    const part = (name: string, above: THREE.Object3D = root) => { const o = new THREE.Group(); o.name = name; above.add(o); return o }
+    const strut = part('gear_left_strut'), door = part('gear_left_door_outer'), carrier = part('gear_right_strut'), wheel = part('gear_right_wheel', carrier), indoor = part('gear_right_indoor')
+    part('leg_door', carrier)
+    const turn: Joint = { motion: 'rotate', axis: [1, 0, 0], drive: 'gear.main', keys: [[0, 0], [1, 1]] } as unknown as Joint
+    const joints = Object.fromEntries([strut, door, carrier, wheel, indoor].map((o) => [o.name, turn]))
+    stow(bays(root, rig(root, joints)), () => 0)
+    expect([strut, door, carrier, wheel, indoor].map((o) => o.visible)).toEqual([false, true, true, false, false])
+  })
+  it('finds nothing where a model has none of it', () => {
+    expect(bays(scene(), rig(scene(), joints)).flatMap((b) => b.parts)).toEqual([])
+  })
+})
+
 // The points file is the build's (tools/fa18c/build.py), copied beside the
 // model: every joint it names must be posable as the contract says.
 describe('fa18c.json', () => {
@@ -222,6 +322,36 @@ describe('the airframe each view draws', () => {
     g.userData.exterior.object.visible = false   // a distant stage has it hidden
     g.userData.exterior.airframe[3].visible = true
     expect(run(g, 'cockpit', true)).toEqual({ ours: false, frame: [true, true, true, true], pit: false })
+  })
+})
+
+// exterior_pose poses the joints and then leaves each shut bay undrawn, after
+// airframe_show, which shows every part of the pilot's airframe as his view
+// crosses into or out of the cockpit.
+describe('the bays as the engine poses a jet', () => {
+  const part = () => ({ visible: true })
+  const posing = () => {
+    const gear = part(), brake = part()
+    const x = { joints: [], legs: [], bays: [{ drive: 'gear.doors', drives: ['gear.nose', 'gear.main'], parts: [gear] }, { drive: 'speedbrake', drives: [], parts: [brake] }] }
+    const g = { userData: { player: true, exterior: x } }
+    const run = new Function('THREE', 'airframe_show', 'joints_pose', 'joints_stow', 'gear_settled', 'gear_advance', 'ground_height',
+      `const D2R=Math.PI/180, MOTION={ toe:0, gear:{} }, HOOK_DECK_CAP=1, GEAR_RATE=0.2, PACE=1, ownship={}, burners=()=>[0], exterior_load_factor=()=>0, oleo=()=>0, flatten=()=>0;
+      const _pose={}, _exterior_wheel=null, _exterior_contact=null;
+      const exterior_value=(drive)=>drive==="gear.doors"?_pose.st.mechanisms.doors:drive==="speedbrake"?_pose.st.speedbrake:undefined;
+      ${lift('exterior_pose')}
+      return exterior_pose;`)(THREE, (jet: typeof g) => { for (const b of jet.userData.exterior.bays) for (const p of b.parts) p.visible = true }, () => {}, stow,
+      (_line: unknown, down: number) => ({ doors: down, nose: down, main: down }), () => {}, () => -1e9) as (st: object, g: object, dt: number) => void
+    return { gear, brake, run: (st: object) => { run({ pos: new THREE.Vector3(), ...st }, g, 1 / 60); return [gear.visible, brake.visible] } }
+  }
+  it('draws the gear while it is down, the speedbrake\'s well while it is out, and neither shut away', () => {
+    const { run } = posing()
+    expect(run({ gear: 1, speedbrake: 0 })).toEqual([false, false])   // the engine's gear value: 1 up
+    expect(run({ gear: 0, speedbrake: 0 })).toEqual([true, false])
+    expect(run({ gear: 1, speedbrake: 0.2 })).toEqual([false, true])
+  })
+  it("finds them in each jet's own exterior, as it is hung", () => {
+    const hung = lift('apply_model_to'), found = hung.indexOf('g.userData.exterior.bays=joints_bays(e,g.userData.exterior.joints);')
+    expect(found).toBeGreaterThan(hung.indexOf('joints:joints_rig(e,x.joints)'))   // once its joints are rigged
   })
 })
 

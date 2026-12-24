@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { opens } from './airframes'
 
 // The gun's signature: a strobing tongue of flame at the port on frames a
 // round leaves, a warm light on the nose, a gas streak riding the skin back
@@ -228,7 +229,8 @@ describe('the trail behind the jet', () => {
 describe('the port', () => {
   const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c.json', import.meta.url)), 'utf8'))
   const station = (fleet: object, st: object) =>
-    new Function('fleet', 'fa18c_points', `${lift('MUZZLE')}\n${lift('gun_station')}\nreturn gun_station;`)(fleet, points)(st) as { x: number; y: number; z: number }
+    new Function('fleet', 'fa18c_points', 'fleet_exterior', `const jet_kind=(kind)=>kind||'fa18c';\n${lift('point_of')}\n${lift('MUZZLE')}\n${lift('muzzle_at')}\n${lift('gun_station')}\nreturn gun_station;`)(fleet, points, EXTERIOR)(st) as { x: number; y: number; z: number }
+  const EXTERIOR = { other: { muzzle: { x: 3, y: 0.5, z: 1.2 } }, unarmed: { muzzle: null } } // another aircraft's points file loaded, and one's without a gun
 
   // The model is hung in its true frame, so the points file's muzzle is where the port is drawn, the server's
   // rounds leave and the HUD's gun cross is laid from, before the mesh is measured and on a jet without it.
@@ -239,6 +241,8 @@ describe('the port', () => {
     expect(station(fleet, { group: { userData: { hasModel: 'fa18c' } } })).toBe(measured)
     expect(station(fleet, { group: { userData: { hasModel: 'bare' } } })).toEqual({ x, y, z })
     expect(station(fleet, { group: null })).toEqual({ x, y, z })
+    expect(station(fleet, { aircraft: 'other', group: { userData: { hasModel: 'bare' } } }), 'its own').toBe(EXTERIOR.other.muzzle)
+    expect(station(fleet, { aircraft: 'unarmed', group: null })).toEqual({ x, y, z })
     expect(x).toBeGreaterThan(8)   // the gun's port, ahead of the windscreen: not the old frame's 6.53 m
   })
 
@@ -252,7 +256,7 @@ describe('the port', () => {
   // Single player flies the rounds in the wasm's battle from this pose; the server fires from the airframe's gun
   // position, the points file's muzzle, so the HUD's funnel and the tracers show where the rounds go.
   it('is where the single-player rounds leave, the points file\'s muzzle in the body frame', () => {
-    const pose = new Function('THREE', 'fa18c_points', 'world_up', `const _body_right=new THREE.Vector3();\n${lift('MUZZLE')}\n${lift('battle_pose')}\nreturn battle_pose;`)(THREE, points, new THREE.Vector3(0, 1, 0)) as (st: object) => { position: { x: number; y: number; z: number } }
+    const pose = new Function('THREE', 'fa18c_points', 'world_up', `const _body_right=new THREE.Vector3(), fleet_exterior={}, jet_kind=()=>'fa18c';\n${lift('point_of')}\n${lift('MUZZLE')}\n${lift('muzzle_at')}\n${lift('battle_pose')}\nreturn battle_pose;`)(THREE, points, new THREE.Vector3(0, 1, 0)) as (st: object) => { position: { x: number; y: number; z: number } }
     const [x, y, z] = points.points.gun.muzzle
     const level = pose({ pos: { x: 10, y: 1000, z: -5 }, fwd: new THREE.Vector3(1, 0, 0), speed: 200 }).position
     expect(level.x).toBeCloseTo(10 + x, 9)
@@ -314,7 +318,7 @@ describe('the BVR joust start', () => {
   // world server's spawn.
   type Opening = { altitude: [number, number]; speed: [number, number]; flank: [number, number]; apart: number; bearing?: number; pending?: boolean }
   type Vec = { x: number; y: number; z: number }
-  type Jet = { pos: Vec; fwd: Vec; speed: number }
+  type Jet = { pos: Vec; fwd: Vec; speed: number; aircraft?: string }
   type Joust = {
     asked: [number, number][]
     bvr_opening(): Opening
@@ -328,11 +332,12 @@ describe('the BVR joust start', () => {
     ownship: Jet
     bandit: Jet
   }
-  function start(search: string, drawn: Opening | null, multiplayer = false) {
+  function start(search: string, drawn: Opening | null, multiplayer = false, block: typeof opens = opens) {
     return new Function(
       'THREE',
       'drawn',
       'MULTIPLAYER',
+      'opens',
       `const DEV_MODE=true, NM=1852, location={ search:${JSON.stringify(search)} }, world_up=new THREE.Vector3(0,1,0), CHART={ x:-18500, z:7500 };
        const asked=[]; const joust_opening=(seed)=>{ asked.push(seed); return drawn; };
        let separation=111000; const bvr_separation=()=>separation; let joust_start=null, joust_side=1;
@@ -341,7 +346,7 @@ describe('the BVR joust start', () => {
        ${lift('bvr_opening')} ${lift('joust_end')} ${lift('joust_heading')} ${lift('joust_place')} ${lift('joust_drawn')}
        return { asked, bvr_opening, joust_heading, joust_place, joust_drawn, ownship, bandit,
          set:(o,side=1)=>{ joust_start=o; joust_side=side; }, draw:(o)=>{ drawn=o; }, derive:(n)=>{ separation=n; }, start:()=>joust_start };`
-    )(THREE, drawn, multiplayer) as Joust
+    )(THREE, drawn, multiplayer, block) as Joust
   }
   const drawn: Opening = { altitude: [9000, 5000], speed: [250, 270], flank: [Math.PI / 6, -Math.PI / 12], apart: 120000 }
   const head: Opening = { altitude: [6096, 6096], speed: [272, 272], flank: [0, 0], apart: 111000, bearing: 0 }
@@ -397,6 +402,17 @@ describe('the BVR joust start', () => {
     s.set(null)
     s.joust_place() // the merge ring: 1.5 nm either side at 15,000 ft
     expect([s.ownship.pos.x, s.ownship.pos.y, s.bandit.pos.x, s.bandit.pos.y, s.ownship.speed]).toEqual([-2778, 4572, 2778, 4572, 220])
+  })
+  it('starts each jet no higher and no faster than its own aircraft opens', () => {
+    const slow = (kind: string | undefined, altitude: number, speed: number) => (kind === 'slow' ? { altitude: Math.min(altitude, 3000), speed: Math.min(speed, 60) } : { altitude, speed })
+    const s = start('', drawn, false, slow)
+    s.bandit.aircraft = 'slow'
+    s.set(drawn)
+    s.joust_place()
+    expect([s.ownship.pos.y, s.ownship.speed, s.bandit.pos.y, s.bandit.speed]).toEqual([9000, 250, 3000, 60])
+    s.set(null)
+    s.joust_place()
+    expect([s.ownship.pos.y, s.ownship.speed, s.bandit.pos.y, s.bandit.speed]).toEqual([4572, 220, 3000, 60])
   })
   // The pilot's end of a single-player BVR joust is the one nearer his
   // carrier (#250): the bandit started 11-16 nm from the boat in two of three

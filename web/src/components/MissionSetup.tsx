@@ -3,9 +3,11 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import {
+  Fragment,
   lazy,
   Suspense,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -107,18 +109,21 @@ import {
   asymmetry,
   family,
   FAMILIES,
-  FUEL,
+  type FUEL,
   missiles_loaded,
   normalize,
   ORDNANCE,
   outcome,
   outcomes,
-  PRESETS,
+  setup,
   weight,
   resolve,
   type Catalog,
+  type Loadout,
 } from '../game/stores'
 import { available } from '../game/ground'
+import * as fleet from '../game/aircraft'
+import { airframe } from '../game/airframes'
 import { useServers } from '../hooks/use-servers'
 import { type Launch, type MissionConfig, type Start, type StationSlot, answered, fight_of, launch_of, rearm, seedStart, start_of } from '../lib/config'
 import { useIdentityName } from '../lib/config-store'
@@ -218,6 +223,32 @@ function Picker<T extends string>({
   )
 }
 
+// AircraftChoice is a jet's aircraft (game/aircraft.ts), shown only where there
+// is more than one to choose from.
+function AircraftChoice({
+  label,
+  value,
+  onChange,
+  offered,
+}: {
+  label: React.ReactNode
+  value: string
+  onChange: (value: string) => void
+  offered: fleet.Aircraft[]
+}) {
+  if (offered.length < 2) return null
+  return (
+    <div className='space-y-1'>
+      <Label className='text-muted-foreground text-xs font-medium'>{label}</Label>
+      <Picker
+        value={offered.some((a) => a.kind === value) ? value : offered[0].kind}
+        onChange={onChange}
+        options={offered.map((a) => ({ value: a.kind, label: a.name }))}
+      />
+    </div>
+  )
+}
+
 // The free flight's Position (#167): the place it starts - Midway Island or
 // aboard the carrier - then the starting point there: a runway end, a
 // catapult, parking, an approach, or in the air over Midway.
@@ -240,9 +271,10 @@ const Catapult = ({ number }: { number: number }) => <Trans>Catapult {number}</T
 
 function StartPosition({ config, onChange }: { config: MissionConfig; onChange: (config: MissionConfig) => void }) {
   const place = PLACE[config.start] ?? 'field'
+  const aircraft = fleet.choose(config.aircraft)
   const choose = (value: string) => {
     const [start, detail] = value.split(':') as [MissionConfig['start'], string | undefined]
-    const seeded = seedStart(config, start)
+    const seeded = seedStart(config, start, aircraft)
     if (start === 'runway' || start === 'final') seeded.end = detail === '24' ? '24' : '06'
     if (start === 'carrier' && detail) seeded.cat = parseInt(detail, 10)
     onChange(seeded)
@@ -297,10 +329,6 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
   )
 }
 
-// Full internal fuel, in pounds: the slider's ceiling, and the load of a
-// config that has none.
-const FULL_FUEL = 10800
-
 // The dispenser programme of the fight a loadout is armed for (#221), which
 // decides the split a preset leaves to it and whether chaff is carried at all,
 // read as the engine's dispenser_programme reads the fight: single player's
@@ -312,7 +340,7 @@ function solo(config: MissionConfig): countermeasures.Programme {
   const rule =
     config.duel === 'bvr'
       ? 'open'
-      : missiles_loaded(normalize(config.stores))
+      : missiles_loaded(normalize(config.stores, fleet.choose(config.aircraft)))
         ? 'fox2'
         : 'guns'
   return countermeasures.programme(
@@ -339,15 +367,44 @@ function rival(fight: {
   )
 }
 
-// The loadout presets the editor's ⋯ menu offers, in its order: each a fit
-// (PRESETS) and its fuel (FUEL), loaded with the fight's own dispenser split.
+// The loadout presets the editor's ⋯ menu offers, in its order: each a fit of the
+// aircraft and its fuel (stores.ts setup), loaded with the fight's own dispenser
+// split.
 const PRESET_MENU: { name: keyof typeof FUEL; title: ReactNode }[] = [
   { name: 'gun', title: <Trans>Gun only</Trans> },
   { name: 'fox2', title: 'Fox 2' },
   { name: 'fox3', title: 'Fox 3' },
 ]
 
+// catalogue is an aircraft's resolved fitment catalogue, null until the flight
+// core has loaded.
+function catalogue(kind: string): Catalog | null {
+  const raw = flight_catalog(kind)
+  return raw ? resolve(raw, kind) : null
+}
+
+// GRID is how the editor lays out an aircraft's stations, seen head on: its
+// starboard ones, those in the middle and its port ones, each from the top down.
+// An aircraft not written out is laid out by where the core's catalogue hangs
+// its stores, those stations left out that carry none.
+const GRID: Record<string, number[][]> = { [fleet.STANDARD]: [[9, 8, 7, 6], [5], [1, 2, 3, 4]] }
+function grid(kind: string, loadout: Loadout, arms: Map<number, number>): number[][] {
+  if (GRID[kind]) return GRID[kind]
+  const arm = (station: number) => arms.get(station) ?? 0
+  const { stations } = airframe(kind).stores
+  const all = Object.keys(loadout).map(Number).filter((s) => stations[s - 1]?.fixtures.some((fixture) => fixture.places?.length))
+  return [
+    all.filter((s) => arm(s) > 0).sort((a, b) => arm(b) - arm(a)),
+    all.filter((s) => arm(s) === 0),
+    all.filter((s) => arm(s) < 0).sort((a, b) => arm(a) - arm(b)),
+  ]
+}
+
+// BAYS are the stations inside an aircraft's weapon bays.
+const BAYS: Record<string, number[]> = { f22: [1, 2, 3, 4, 5, 6, 7, 8], su57: [1, 2, 3, 4, 5, 6], f35a: [4, 5, 7, 8], f35c: [4, 5, 7, 8], f35b: [4, 5, 7, 8] }
+
 function Armament({
+  aircraft,
   stores,
   fuel,
   chaff,
@@ -358,6 +415,7 @@ function Armament({
   onChaff,
   onPreset,
 }: {
+  aircraft: string // whose loadout it is
   stores: Record<string, StationSlot>
   fuel: number
   chaff?: number | null // the dispenser's chaff bundles the pilot set, the rest of its cartridges flares (#233); null or none for the fight's own
@@ -369,22 +427,24 @@ function Armament({
   onPreset: (stores: Record<string, StationSlot>, fuel: number, chaff: null) => void
 }) {
   const { t } = useLingui()
-  const read = () => {
-    const raw = flight_catalog('fa18c')
-    return raw ? resolve(raw) : null
-  }
-  const [book, setBook] = useState<Catalog | null>(read)
+  const [kept, setKept] = useState(() => ({ aircraft, book: catalogue(aircraft) }))
+  const book = useMemo(() => (kept.aircraft === aircraft ? kept.book : catalogue(aircraft)), [kept, aircraft])
   useEffect(() => {
     if (book) return
     let gone = false
     void flight_load().then(() => {
-      if (!gone) setBook(read())
+      if (!gone) setKept({ aircraft, book: catalogue(aircraft) })
     })
     return () => {
       gone = true
     }
-  }, [book])
-  const loadout = normalize(stores)
+  }, [book, aircraft])
+  const { presets, fuel: loads, full } = setup(aircraft)
+  const { cartridges } = airframe(aircraft)
+  const loadout = normalize(stores, aircraft)
+  const arms = new Map<number, number>() // each station's distance off the centreline, port negative, from the entry furthest out
+  for (const entry of book?.stores ?? [])
+    if (Math.abs(entry.lateral) >= Math.abs(arms.get(entry.station) ?? 0)) arms.set(entry.station, entry.lateral)
   const positions: Record<number, ReactNode> = {
     1: <Trans>Left wingtip</Trans>,
     2: <Trans>Left wing</Trans>,
@@ -396,7 +456,28 @@ function Armament({
     8: <Trans>Right wing</Trans>,
     9: <Trans>Right wingtip</Trans>,
   }
+  // side names a station of an aircraft without its own names by where it hangs
+  const side = (station: number): ReactNode => {
+    const arm = arms.get(station) ?? 0
+    if (BAYS[aircraft]?.includes(station)) return arm > 0 ? <Trans>Right weapon bay</Trans> : <Trans>Left weapon bay</Trans>
+    return arm > 0 ? <Trans>Right wing</Trans> : arm < 0 ? <Trans>Left wing</Trans> : <Trans>Fuselage</Trans>
+  }
   const label = (id: string): ReactNode => {
+    if (id.includes(':')) {
+      // stores.ts hung: a fixture and the stores it holds, each kind once with its count
+      const held = id.slice(id.indexOf(':') + 1).split('@')[0].split('+').filter(Boolean)
+      if (held.length === 0) return <Trans>Empty pylon</Trans>
+      return [...new Set(held)].map((store, at) => {
+        const count = held.filter((other) => other === store).length
+        return (
+          <Fragment key={store}>
+            {at > 0 && ' + '}
+            {count > 1 && `${count}× `}
+            {label(store)}
+          </Fragment>
+        )
+      })
+    }
     // A missile is named as a bomb is, its description its name: AIM-9M ·
     // Sidewinder.
     switch (id) {
@@ -404,19 +485,20 @@ function Armament({
         return 'AIM-9M · Sidewinder'
       case '9m2':
         return '2× AIM-9M · Sidewinder'
+      case '9x':
+        return 'AIM-9X · Sidewinder'
       case '120c':
         return 'AIM-120C · AMRAAM'
       case '120c2':
         return '2× AIM-120C · AMRAAM'
+      case 'r74m2':
+        return 'R-74M2 · Archer'
+      case 'r77m':
+        return 'R-77M · Adder'
       case 'tank': {
         // its description a full tank's fuel, in pounds as the jet's fuel
         // readouts give it, once the catalogue has loaded
-        const fuel = book
-          ? weight(
-              normalize({ 5: { fixture: 'pylon', stores: ['tank'] } }),
-              book
-            ).fuel
-          : 0
+        const fuel = book?.stores.find((entry) => entry.fuel > 0)?.fuel ?? 0
         const pounds = `${Math.round((fuel * 2.2046) / 10) * 10}lb`
         return fuel ? `${t`Fuel tank`} · ${pounds}` : t`Fuel tank`
       }
@@ -438,7 +520,7 @@ function Armament({
         if (store) {
           // as a store is named, GBU-31 · 2000lb GPS: a dot between the name
           // and its description, the weight ungrouped and run into its unit
-          const guidance = store.guidance === 'gps' ? t({ message: 'GPS', context: 'bomb guidance' }) : store.guidance === 'laser' ? t({ message: 'laser', context: 'bomb guidance' }) : ''
+          const guidance = store.guidance === 'gps' ? t({ message: 'GPS', context: 'bomb guidance' }) : store.guidance === 'laser' ? t({ message: 'laser', context: 'bomb guidance' }) : store.guidance === 'dual' ? t({ message: 'laser and GPS', context: 'bomb guidance' }) : ''
           const description = [
             store.retard
               ? t({ message: 'high drag', context: 'bomb tail' })
@@ -478,7 +560,7 @@ function Armament({
           {PRESET_MENU.map((preset) => (
             <DropdownMenuItem
               key={preset.name}
-              onClick={() => onPreset(structuredClone(PRESETS[preset.name]), FUEL[preset.name], null)}
+              onClick={() => onPreset(structuredClone(presets[preset.name]), loads[preset.name], null)}
             >
               {preset.title}
             </DropdownMenuItem>
@@ -492,7 +574,7 @@ function Armament({
             nothing below it jumps. */}
         <LazyBoundary fallback={<div className='aspect-[29/10] w-full' />}>
           <Suspense fallback={<div className='aspect-[29/10] w-full' />}>
-            <LoadoutPreview stores={loadout} />
+            <LoadoutPreview stores={loadout} aircraft={aircraft} />
           </Suspense>
         </LazyBoundary>
       </div>
@@ -500,8 +582,8 @@ function Armament({
       {(() => {
         const cell = (station: number) => {
           const slot = loadout[String(station)]
-          const open = outcomes(station, available())
-          const current = outcome(station, slot)
+          const open = outcomes(station, available(), aircraft)
+          const current = outcome(station, slot, aircraft)
           const usable = open.filter((o) => !o.hidden || o.id === current)
           // the choices by kind, in FAMILIES' order, each kind set off by a
           // rule where the station mixes kinds
@@ -514,7 +596,7 @@ function Armament({
           return (
             <div key={station} className='space-y-1'>
               <div className='text-muted-foreground text-xs'>
-                {positions[station]}{' '}
+                {(aircraft in GRID ? positions[station] : null) ?? side(station)}{' '}
                 <span className='opacity-60'>{station}</span>
               </div>
               {dead ? (
@@ -555,13 +637,14 @@ function Armament({
             </div>
           )
         }
+        const [right, middle, left] = grid(aircraft, loadout, arms)
         return (
           // the wing columns wider than the centreline's: their choices' names are longer
           <div className='grid grid-cols-[1fr_0.75fr_1fr] gap-2'>
-            <div className='space-y-1.5'>{[9, 8, 7, 6].map(cell)}</div>
+            <div className='space-y-1.5'>{right.map(cell)}</div>
             {/* the centreline at the foot of the middle column, level with the fuselage stations */}
-            <div className='flex flex-col justify-end'>{[5].map(cell)}</div>
-            <div className='space-y-1.5'>{[1, 2, 3, 4].map(cell)}</div>
+            <div className='flex flex-col justify-end'>{middle.map(cell)}</div>
+            <div className='space-y-1.5'>{left.map(cell)}</div>
           </div>
         )
       })()}
@@ -570,7 +653,7 @@ function Armament({
         label={<Trans>Internal fuel</Trans>}
         value={fuel}
         min={1500}
-        max={FULL_FUEL}
+        max={full}
         step={100}
         decimals={0}
         suffix=' lb'
@@ -584,26 +667,39 @@ function Armament({
       <SplitRow
         left={<Trans>Chaff</Trans>}
         right={<Trans>Flares</Trans>}
-        value={countermeasures.split(chaff ?? undefined, fight).chaff}
-        total={countermeasures.CARTRIDGES}
+        value={countermeasures.split(chaff ?? undefined, fight, cartridges).chaff}
+        total={cartridges}
         tight
         disabled={fight.chaff.count === 0}
         onChange={onChaff}
       />
 
-      {book && <Weight gross={gross} moment={moment} launch={launch} />}
+      {book && <Weight aircraft={aircraft} gross={gross} moment={moment} launch={launch} />}
     </div>
   )
+}
+
+// LIMITS are the weights and asymmetries an aircraft's own manual limits, in
+// pounds and foot-pounds; one whose are not known is warned of none.
+const LIMITS: Record<string, { weight: number; asymmetry: (gross: number) => Record<Launch, number> }> = {
+  // NATOPS 4.1.7: the most the jet may weigh for a field takeoff or a catapult
+  // launch, 51,900 lb for both. NATOPS 4.1.5: a catapult launch allows 6,000
+  // ft·lb of asymmetry on a weight board of 36,000 lb or less and 22,000 ft·lb
+  // from 37,000 lb, the board being the gross weight rounded up to the next
+  // thousand; a field takeoff 22,000 ft·lb, and flight 26,000 ft·lb.
+  [fleet.STANDARD]: { weight: 51900, asymmetry: (gross) => ({ catapult: gross > 36000 ? 22000 : 6000, runway: 22000, air: 26000 }) },
 }
 
 // Weight is the loadout's gross weight line, in pounds: the weight and its
 // asymmetry in brackets, then how far each is past its limit, the asymmetry's
 // for how the jet leaves.
 export function Weight({
+  aircraft = fleet.STANDARD,
   gross,
   moment,
   launch,
 }: {
+  aircraft?: string
   gross: number
   moment: number // ft·lb
   launch: Launch
@@ -611,18 +707,8 @@ export function Weight({
   // Through the app's formatter, not the browser's: the flight log and the
   // server list group their numbers on the account's locale.
   const { formatNumber } = useFormat()
-  // NATOPS 4.1.7: the most the jet may weigh for a field takeoff or a
-  // catapult launch, 51,900 lb for both.
-  const MAXIMUM = 51900
-  // NATOPS 4.1.5: a catapult launch allows 6,000 ft·lb of asymmetry on a
-  // weight board of 36,000 lb or less and 22,000 ft·lb from 37,000 lb, the
-  // board being the gross weight rounded up to the next thousand; a field
-  // takeoff 22,000 ft·lb, and flight 26,000 ft·lb.
-  const LIMIT = {
-    catapult: gross > 36000 ? 22000 : 6000,
-    runway: 22000,
-    air: 26000,
-  }[launch]
+  const MAXIMUM = LIMITS[aircraft]?.weight ?? Infinity
+  const LIMIT = LIMITS[aircraft]?.asymmetry(gross)[launch] ?? Infinity
   return (
     <div className='px-3 text-xs'>
       {/* px-3 matches SliderRow's p-3, so this line's left edge sits under
@@ -672,7 +758,7 @@ export function Weight({
   )
 }
 
-// Armed is the loadout editor for one start (#293): each start remembers the
+// Armed is the loadout editor for one aircraft's start (#293): each remembers the
 // loadout it was last armed with, so the editor first puts that start's in hand
 // (arm), keeping the one it held for the start it was armed for. The free
 // flight, dogfight and BVR starts each start on their preset. It arms only once
@@ -680,6 +766,7 @@ export function Weight({
 // defaults, and an arm is an edit, which the load lays over the saved config,
 // kept loadouts and all.
 function Armed({
+  aircraft,
   config,
   settled,
   onChange,
@@ -687,6 +774,7 @@ function Armed({
   fight,
   launch,
 }: {
+  aircraft: string // the one the jet will be: offered to this page, and allowed in the match
   config: MissionConfig
   settled: boolean
   onChange: (config: MissionConfig) => void
@@ -695,13 +783,14 @@ function Armed({
   launch: Launch
 }) {
   useEffect(() => {
-    const next = rearm(config, settled, start)
+    const next = rearm(config, settled, start, aircraft)
     if (next) onChange(next)
-  }, [config, settled, onChange, start])
+  }, [config, settled, onChange, start, aircraft])
   return (
     <Armament
+      aircraft={aircraft}
       stores={config.stores}
-      fuel={Number(config.fuel) || FULL_FUEL}
+      fuel={Number(config.fuel) || setup(aircraft).full}
       chaff={config.chaff}
       fight={fight}
       launch={launch}
@@ -1183,6 +1272,7 @@ function ServerFlow({
   // mount kept naming a server the player had since left, and reopening the
   // dialog walked straight back into it instead of offering the list.
   const initial = bookmarked(window.location.search)
+  const aircraft = fleet.choose(config.aircraft)
   const [entered, setEntered] = useState(!!initial)
   // A server entered before config/load answered - a bookmark, as the page
   // opens - is shown at once and written to the config once it has: written
@@ -1432,7 +1522,7 @@ function ServerFlow({
             rules={config.rules}
             onRules={(rules) => set('rules', rules)}
             stores={config.stores}
-            fuel={Number(config.fuel) || FULL_FUEL}
+            fuel={Number(config.fuel) || setup(aircraft).full}
             chaff={config.chaff}
             /* The same editor the mission panel uses, so a match is armed and
                fuelled exactly as single player is (2026-09-15). Every join
@@ -1440,15 +1530,25 @@ function ServerFlow({
                match's weapons class clamps the result at the server. Every
                spawn is airborne on the merge ring, so its jet is judged in
                flight. */
+            aircraft={aircraft}
             loadout={(fight) => (
-              <Armed
-                config={config}
-                settled={settled}
-                onChange={onChange}
-                start={fight_of(fight)}
-                fight={rival(fight)}
-                launch='air'
-              />
+              <div className='space-y-4'>
+                <AircraftChoice
+                  label={<Trans>Aircraft</Trans>}
+                  value={config.aircraft}
+                  onChange={(v) => set('aircraft', v)}
+                  offered={fleet.allowed(fight.parameters)}
+                />
+                <Armed
+                  aircraft={fleet.asked(aircraft, fight.parameters)}
+                  config={config}
+                  settled={settled}
+                  onChange={onChange}
+                  start={fight_of(fight)}
+                  fight={rival(fight)}
+                  launch='air'
+                />
+              </div>
             )}
             /* The recordings question rides the dialog every join and create
                passes through, until it is answered, as single player's Fly
@@ -1608,6 +1708,12 @@ function MissionPanel({
                     ]}
                   />
                 </div>
+                <AircraftChoice
+                  label={<Trans>Bandit aircraft</Trans>}
+                  value={config.opponent}
+                  onChange={(v) => set('opponent', v)}
+                  offered={fleet.offered()}
+                />
               </div>
             )}
 
@@ -1730,8 +1836,15 @@ function MissionPanel({
         </Collapsible>
       </div>
 
-      <section>
+      <section className='space-y-4'>
+        <AircraftChoice
+          label={<Trans>Aircraft</Trans>}
+          value={config.aircraft}
+          onChange={(v) => set('aircraft', v)}
+          offered={fleet.offered()}
+        />
         <Armed
+          aircraft={fleet.choose(config.aircraft)}
           config={config}
           settled={settled}
           onChange={onChange}

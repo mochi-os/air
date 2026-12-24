@@ -122,7 +122,7 @@ export function tone(state: Delivery): void {
 // their first station comes from port: at most five, the page's top row.
 export function weapons(loadout: Loadout): string[] {
   const out: string[] = []
-  for (let station = 1; station <= 9; station++)
+  for (const station of Object.keys(loadout).map(Number).sort((a, b) => a - b))
     for (const id of loadout[String(station)]?.stores ?? [])
       if (id in ORDNANCE && !out.includes(id)) out.push(id)
   return out.slice(0, 5)

@@ -4,13 +4,15 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   Radar,
   NM,
   boresight,
   geometry,
-  aspect_factor,
+  share,
+  burnthrough,
+  fixes,
   clutter,
   notched,
   detect_range,
@@ -37,12 +39,15 @@ import {
   EXPANDS,
   SAR,
   PATCH,
-  GIMBAL,
   type Ground,
   type Hold,
   type Reflector,
   type RadarTarget,
 } from './radar'
+import data from './airframes.json'
+import { airframe, REFLECTOR, STANDARD, type Airframe } from './airframes'
+
+const GIMBAL = airframe().radar.gimbal // ±70°
 
 // curved is a target's height in the jet's frame for an altitude, z metres out
 // along it: the engine's frame is level under the jet and the earth falls
@@ -90,7 +95,7 @@ describe('detection', () => {
     expect(detect_range(own, beam)).toBeGreaterThan(
       detect_range(own, nose)
     )
-    expect(aspect_factor(own, nose)).toBeCloseTo(0.8, 2)
+    expect(share(own, nose)).toBeCloseTo(0.8, 2)
   })
   it('paints half its looks at the published range: 44 nm nose-on, 55 nm beam-on', () => {
     // At 20,000 ft, the same height, the sky behind each (the earth's curve
@@ -227,7 +232,7 @@ describe('bars', () => {
     one.bars = 0
     const four = new Radar()
     expect(BARS[four.bars]).toBe(4) // the default
-    expect(four.frame()).toBeCloseTo((4 * 2 * WIDTHS[0]) / 1.31, 6)
+    expect(four.frame()).toBeCloseTo((4 * 2 * GIMBAL) / 1.31, 6)
     expect(looks(one, beam, 60)).toBe(32) // a crossing every sweep, two a frame
     expect(looks(four, beam, 60)).toBe(8) // one a frame
   })
@@ -327,7 +332,7 @@ describe('TWS', () => {
     radar.tracks.push({ ...wide, vy: 0, at: 0, hits: 1 })
     radar.designate(7)
     swept(radar, [wide], 0.1)
-    expect(radar.centre.azimuth).toBeCloseTo(WIDTHS[0] - WIDTHS[1], 6)
+    expect(radar.centre.azimuth).toBeCloseTo(GIMBAL - WIDTHS[1], 6)
     radar.mode = 'rws'
     swept(radar, [wide], 0.1)
     expect(radar.centre).toEqual({ azimuth: 0, elevation: 0 })
@@ -415,7 +420,7 @@ describe('latent TWS', () => {
     radar.bars = 3
     swept(radar, [beam, off], radar.frame() + 1)
     expect(radar.latent.map((t) => t.id).sort()).toEqual([7, 8])
-    expect([radar.half(), radar.count(), radar.frame()]).toEqual([WIDTHS[0], 6, (6 * 2 * WIDTHS[0]) / 1.31])
+    expect([radar.half(), radar.count(), radar.frame()]).toEqual([GIMBAL, 6, (6 * 2 * GIMBAL) / 1.31])
     expect(radar.centre).toEqual({ azimuth: 0, elevation: 0 })
   })
   it('climbs no ladder on them: an RWS designation locks straight away, and TWS builds none', () => {
@@ -437,6 +442,56 @@ describe('latent TWS', () => {
     radar.surface = true
     swept(radar, [beam], 0.1)
     expect(radar.latent).toEqual([])
+  })
+})
+
+// Another aircraft's radar and signature: `small` stands at 0.05 m² nose on, 5
+// abeam and 20 tail on, and its radar reaches half as far again as the
+// standard one, turning 40° off its nose.
+describe('an aircraft with its own radar and signature', () => {
+  const sheets = (data as unknown as { aircraft: Record<string, Airframe> }).aircraft
+  const root = (area: number) => (area / REFLECTOR) ** 0.25
+  beforeAll(() => {
+    const standard = sheets[STANDARD]
+    const signature = { beam: root(5), nose: 1 - (0.05 / 5) ** 0.25, tail: 1 - (20 / 5) ** 0.25, still: 0.4 }
+    sheets.small = { ...standard, signature, radar: { ...standard.radar, range: standard.radar.range * 1.5, gimbal: (40 * Math.PI) / 180 } }
+  })
+  afterAll(() => {
+    delete sheets.small
+  })
+  const nose = (span: number, aircraft?: string, laden = 0): RadarTarget => ({ id: 7, x: 0, y: 3000, z: -span, vx: 0, vy: 0, vz: 250, aircraft, laden })
+
+  it('is seen at the fourth root of what it returns, and what it carries outside adds to that', () => {
+    const standard = detect_range(own, nose(20000))
+    const seen = (t: RadarTarget) => detect_range(own, t) / standard
+    expect(seen(nose(20000, 'fa18c'))).toBe(1)
+    expect(seen(nose(20000, 'small'))).toBeCloseTo((0.05 / 3) ** 0.25, 9)
+    expect(seen(nose(20000, 'small', 1))).toBeCloseTo((1.05 / 3) ** 0.25, 9)
+    expect(share(own, { ...nose(20000, 'small'), vx: 250, vz: 0 })).toBeCloseTo(root(5), 9)
+    expect(share(own, { ...nose(20000, 'small'), vz: -250 })).toBeCloseTo(root(20), 9)
+    expect(share(own, { ...nose(20000, 'small'), vz: 0 })).toBe(0.4)
+  })
+  it('sees as far as its own radar reaches', () => {
+    expect(detect_range({ ...own, aircraft: 'small' }, nose(20000)) / detect_range(own, nose(20000))).toBeCloseTo(1.5, 9)
+  })
+  it('hides behind its jammer to the square of the range it is seen at', () => {
+    expect(burnthrough(own, nose(20000))).toBe(9000)
+    expect(burnthrough(own, nose(20000, 'small'))).toBeCloseTo(9000 * Math.sqrt(0.05 / 3), 6)
+    expect(burnthrough({ ...own, aircraft: 'small' }, nose(20000))).toBeCloseTo(9000 * 2.25, 6)
+    const jamming = (span: number) => fixes(own, { ...nose(span, 'small'), jamming: true })
+    const edge = 9000 * Math.sqrt(0.05 / 3)
+    expect([jamming(edge * 0.99), jamming(edge * 1.01)]).toEqual([true, false])
+  })
+  it('turns its beam no further than its own gimbal, and scans no wider', () => {
+    const flown = { ...own, aircraft: 'small' }
+    const at = (degrees: number): RadarTarget => ({ ...nose(0), x: 10000 * Math.sin((degrees * Math.PI) / 180), z: -10000 * Math.cos((degrees * Math.PI) / 180) })
+    expect([fixes(own, at(45)), fixes(flown, at(45)), fixes(flown, at(35))]).toEqual([true, false, true])
+    const radar = new Radar()
+    radar.step(1 / 60, flown, [])
+    expect(radar.half()).toBeCloseTo((40 * Math.PI) / 180, 9)
+    radar.lock(7)
+    radar.step(1 / 60, flown, [at(45)])
+    expect([radar.stt, radar.breakReason]).toEqual([null, 'gimbal'])
   })
 })
 
@@ -501,14 +556,15 @@ describe("the detection edge the server's bots hold", () => {
   })
 
   const hunt = fileURLToPath(new URL('../../../../../world/games/air/hunt.go', import.meta.url))
-  it.skipIf(!existsSync(hunt))("matches the formula hunt.go flies", () => {
-    const text = readFileSync(hunt, 'utf8')
+  it.skipIf(!existsSync(hunt))("matches the formula the server flies", () => {
+    const text = readFileSync(hunt, 'utf8') + readFileSync(fileURLToPath(new URL('../../../../../world/games/air/flight/radar.go', import.meta.url)), 'utf8')
     for (const line of [
-      'radar_base    = 55 * 1852.0',
+      'const Baseline = 55 * 1852.0',
       'radar_clutter = 0.35',
       'const radar_half = 0.55 + 0.45*(0.97-0.5)/(0.97-0.15)',
-      'return radar_base * aspect(line, velocity) * (1 - radar_clutter*sea) / radar_half',
-      'return 1 - 0.2*math.Abs(velocity.Dot(line))/speed',
+      'return radar.Range * share * (1 - radar_clutter*sea) / radar_half',
+      'var Standard = Signature{Beam: 1, Nose: 0.2, Tail: 0.2, Still: 0.85}',
+      'share = s.Beam * (1 - loss*math.Abs(along)/speed)',
       'if span < 0.55*detection {\n\t\treturn 0.97',
       'return 0.97 - (0.97-0.15)*(span-0.55*detection)/(0.45*detection)',
     ])
@@ -724,11 +780,11 @@ describe('pick', () => {
       { id: 1, azimuth: 0.1, range: 20 * NM },
       { id: 2, azimuth: -0.4, range: 30 * NM },
     ]
-    expect(pick(candidates, 0.12, 21 * NM, WIDTHS[0], 40 * NM)).toBe(1)
+    expect(pick(candidates, 0.12, 21 * NM, GIMBAL, 40 * NM)).toBe(1)
   })
   it('captures nothing in empty space', () => {
     const candidates = [{ id: 1, azimuth: 0.9, range: 35 * NM }]
-    expect(pick(candidates, -0.9, 5 * NM, WIDTHS[0], 40 * NM)).toBe(null)
+    expect(pick(candidates, -0.9, 5 * NM, GIMBAL, 40 * NM)).toBe(null)
   })
 })
 

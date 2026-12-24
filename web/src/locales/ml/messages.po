@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "വായുവിൽ നിന്ന് കരയിലേക്ക്"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "വിമാനം"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "വിമാന മാതൃക <0>“F/A-18C Hornet”</0>, നിർമ്മിച്ചത് <1>CreadorDeMu</1> (Sketchfab), <2>CC BY 4.0</2> പ്രകാരം ലൈസൻസ് ചെയ്തിരിക്കുന്നു. പരിഷ്കരിച്ചു: ദിശ മാറ്റി വലുപ്പം പുനഃക്രമീകരിച്ചു, ഉപയോഗിക്കാത്ത ടെക്സ്ചർ ഡാറ്റ നീക്കം ചെയ്തു, ബാഹ്യമായി ഘടിപ്പിച്ച ഉപകരണങ്ങൾ പ്രത്യേക ഫയലിലേക്ക് വേർതിരിച്ചു, ഒരു ഷ്രൗഡ് മെഷ് കണ്ണാടിപ്രതിബിംബമാക്കി."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "ഈ മത്സരത്തിൽ ഈ വിമാനം അനുവദനീയമല്ല"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "ഹോമിലേക്ക് മടങ്ങുക"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "ശത്രുവിമാനം"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "ശത്രുവിന്റെ വിമാനം"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "വിച്ഛേദിച്ചു"
 msgid "Disconnected"
 msgstr "വിച്ഛേദിച്ചു"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "വിച്ഛേദിച്ചു: നിങ്ങളുടെ ഗെയിമിൽ നിന്ന് പ്രതികരണമില്ല"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "ശൂന്യം"
 msgid "Empty dual pylon"
 msgstr "ഒഴിഞ്ഞ ഇരട്ട പൈലൺ"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "ഒഴിഞ്ഞ പൈലൺ"
@@ -2201,6 +2219,7 @@ msgstr "പ്രവർത്തനം"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "ഫ്യൂസ്‌ലേജ്"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "ലേസർ"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "ലേസർ, GPS എന്നിവ"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "വൈകി"
@@ -2644,6 +2668,11 @@ msgstr "വിട്ടുപോയി"
 msgid "Left"
 msgstr "വിട്ടു"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "ഇടത് ആയുധ അറ"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "ആളുകളെ കണ്ടെത്തിയില്ല"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "സ്ഥലങ്ങളൊന്നും കണ്ടെത്തിയില്ല"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "പ്രതികരണമില്ല"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "ആക്‌സസ് പിൻവലിക്കുക"
 msgid "Revoke RSS access?"
 msgstr "RSS ആക്‌സസ് പിൻവലിക്കണോ?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "വലത് ആയുധ അറ"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

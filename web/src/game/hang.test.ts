@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 
 import points from '../assets/fa18c.json'
 import { braced, outfit, parts, place, pose, rounds, seat, type Fittings, type Hardpoint, type Points } from './hang'
-import { departed, entries, fitting, hardware, mask, masked, normalize, ORDNANCE, order, PRESETS, resolve, sequence, SHOWCASE, type Fitment } from './stores'
+import { departed, entries, fitting, hardware, mask, masked, normalize, ORDNANCE, order, PRESETS, resolve, sequence, SHOWCASE, standard, throws, type Fitment } from './stores'
 
 const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 6)
 
@@ -311,10 +311,9 @@ describe('the engine hangs the loadout on our model', () => {
     group.userData = { exterior: x, player: false }
     return { group, x, msl: 1, amraam: 1, loadout: null as unknown, order: undefined as unknown }
   }
-  const run = new Function('THREE', 'hang_parts', 'hang_braced', 'hang_rounds', 'hang_place', 'hang_seat', 'stores_entries', 'stores_normalize', 'sequence', 'departed', 'stores_hardware', `
+  const run = new Function('THREE', 'hang_parts', 'hang_braced', 'hang_rounds', 'hang_place', 'hang_seat', 'stores_entries', 'stores_standard', 'stores_order', 'sequence', 'departed', 'stores_hardware', `
     const cfg={ shadows:false }, layer_own_group=()=>{}, init_missile_model=()=>{}, _v=new THREE.Vector3();
     let SURFACE=false, ground_rule=false, _pose={};
-    const TIP_PAIR=["9m9","9m1"], TIPS_ONLY=stores_normalize({ 1:{fixture:"rail",stores:["9m"]}, 9:{fixture:"rail",stores:["9m"]} });
     const missile_protos={ aim9m:new THREE.Group(), aim120c:new THREE.Group(), blu111:new THREE.Group() };
     const MISSILE_POINTS={ aim9m:{ points:{ mount:[-0.2,0.0635,0] } }, aim120c:{ points:{ mount:[-0.8,0.0889,0] } }, blu111:{ points:{ mount:[0.1,0.1365,0] } } };
     const LAYER_MIRROR=3, held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; };
@@ -324,11 +323,12 @@ describe('the engine hangs the loadout on our model', () => {
     ${lift('stages_stores')}
     ${lift('stages_loadout')}
     ${lift('rails_stages')}
+    ${lift('rounds_standard')}
     ${lift('update_rails')}
     ${lift('apply_stores')}
     ${lift('exterior_value')}
     const ground=(on)=>{ ground_rule=on; }, value=(x,drive,name)=>{ _pose={ x }; return exterior_value(drive,name); };
-    return { apply_stores, store_position, stages_stores, update_rails, rounds_far, ground, value };`)(THREE, parts, braced, rounds, place, seat, entries, normalize, sequence, departed, hardware) as {
+    return { apply_stores, store_position, stages_stores, update_rails, rounds_far, ground, value };`)(THREE, parts, braced, rounds, place, seat, entries, standard, order, sequence, departed, hardware) as {
     ground: (on: boolean) => void
     value: (x: unknown, drive: string, name: string) => number | undefined
     apply_stores: (st: ReturnType<typeof jet>) => void
@@ -492,7 +492,7 @@ describe('the engine hands the cores what each jet carries', () => {
   const wing = normalize({ 1: { fixture: 'rail', stores: ['9m'] }, 2: { fixture: 'rail', stores: ['9m'] }, 9: { fixture: 'rail', stores: ['9m'] } })
 
   it('drops a station\'s stores, or its rack with them, and never a wingtip', () => {
-    const names = new Function('stores_entries', 'stores_hardware', `${lift('departure_names')} return departure_names;`)(entries, hardware) as
+    const names = new Function('stores_entries', 'stores_hardware', 'stores_throws', `const ownship={}; ${lift('departure_names')} return departure_names;`)(entries, hardware, throws) as
       (station: number, slot: unknown, what: string) => string[]
     expect(names(4, { fixture: 'rail', stores: ['120c'] }, 'stores')).toEqual(['120c4'])
     expect(names(4, { fixture: 'rail', stores: ['120c'] }, 'rack')).toEqual(['ejector4', '120c4'])
@@ -547,8 +547,8 @@ describe('the engine hands the cores what each jet carries', () => {
 
   it('names the rounds the battle core says burn on a jet, by what its loadout hangs there', () => {
     const adopted: string[][] = []
-    const cooked = new Function('stores_masked', 'book', 'TIPS_ONLY', 'adopt', `const stores_catalog=()=>book; ${lift('cooked')} return cooked;`)(
-      masked, book, tips, (_st: unknown, names: string[]) => adopted.push(names)) as (st: object, mask: number) => void
+    const cooked = new Function('stores_masked', 'book', 'stores_standard', 'adopt', `const stores_catalog=()=>book; ${lift('cooked')} return cooked;`)(
+      masked, book, standard, (_st: unknown, names: string[]) => adopted.push(names)) as (st: object, mask: number) => void
     cooked({ loadout: wing }, 2 ** 4 + 2 ** 1)
     expect(adopted[adopted.length - 1].sort()).toEqual(['9m2a', '9m9'])
     cooked({}, 2 ** 0)

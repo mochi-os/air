@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest'
 import {
   MIRROR_HEIGHT,
   MIRROR_MARGIN,
+  MIRROR_NEAR,
   MIRROR_PIECES,
   MIRROR_RATE,
   MIRROR_WIDTH,
@@ -20,6 +21,7 @@ import {
   mirror_live,
   mirror_lookup,
   mirror_material,
+  mirror_near,
   mirror_normal,
   mirror_pieces,
   mirror_plane_from,
@@ -194,6 +196,36 @@ describe('the rear view is aimed over the rays the faces reflect', () => {
     expect(mirror_aim(camera, eye, [], up, MIRROR_MARGIN)).toBe(false)
     // one ray dead behind the rest: its tangents read small, but it cannot be seen
     expect(mirror_aim(camera, eye, [...rays, aft.clone().negate()], up, MIRROR_MARGIN)).toBe(false)
+  })
+  it('starts an airframe pass where the plane it is cut at first enters its view, so nothing wholly ahead of the glass is drawn and nothing past it is lost', () => {
+    // a side mirror's: the glass 0.7 m aft of its virtual eye, turned 26 degrees out and 10 up
+    for (const normal of [bearing(aft, right, up, 26, 10), bearing(aft, right, up, -26, -10), aft.clone()]) {
+      const camera = new THREE.PerspectiveCamera(30, 1, MIRROR_NEAR, 60)
+      const glass = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, eye.clone().addScaledVector(aft, 0.7))
+      mirror_aim(camera, eye, rays, up, MIRROR_MARGIN)
+      expect(mirror_near(camera, glass, MIRROR_NEAR)).toBe(true)
+      camera.updateMatrixWorld(true)
+      const inverse = camera.projectionMatrixInverse, view = camera.matrixWorldInverse
+      let least = Infinity
+      for (let i = 0; i <= 40; i++) for (let j = 0; j <= 40; j++) {
+        const far = new THREE.Vector3(i / 20 - 1, j / 20 - 1, 1).applyMatrix4(inverse).applyMatrix4(camera.matrixWorld)
+        const met = glass.intersectLine(new THREE.Line3(eye, far), new THREE.Vector3())   // where this line of sight reaches the drawn side
+        if (met) least = Math.min(least, -met.applyMatrix4(view).z)
+      }
+      expect(camera.near).toBeGreaterThan(MIRROR_NEAR)
+      expect(least).toBeGreaterThanOrEqual(camera.near)   // all it draws lies past where it starts
+      expect(least).toBeLessThan(camera.near * 1.01)   // and it starts no sooner than it must
+      const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, view))
+      expect(frustum.intersectsSphere(new THREE.Sphere(eye.clone().addScaledVector(aft, 0.2), 0.1))).toBe(false)   // the panels, before the glass: not drawn
+      expect(frustum.intersectsSphere(new THREE.Sphere(eye.clone().addScaledVector(aft, 1.5), 0.1))).toBe(true)   // the headrest, behind it
+    }
+    const camera = new THREE.PerspectiveCamera(30, 1, 5, 60)
+    mirror_aim(camera, eye, rays, up, MIRROR_MARGIN)
+    expect(mirror_near(camera, new THREE.Plane().setFromNormalAndCoplanarPoint(aft, eye.clone().addScaledVector(aft, 0.01)), MIRROR_NEAR)).toBe(true)
+    expect(camera.near).toBe(MIRROR_NEAR)   // a glass at the eye: no nearer than the least
+    expect(mirror_near(camera, new THREE.Plane().setFromNormalAndCoplanarPoint(aft, eye.clone().addScaledVector(aft, -1)), MIRROR_NEAR)).toBe(true)
+    expect(camera.near).toBe(MIRROR_NEAR)   // an eye already past the plane
+    expect(mirror_near(camera, new THREE.Plane().setFromNormalAndCoplanarPoint(aft.clone().negate(), eye.clone().addScaledVector(aft, -1)), MIRROR_NEAR)).toBe(false)   // a plane it looks away from: nothing to draw
   })
 })
 
@@ -600,6 +632,7 @@ describe('the engine draws the mirrors', () => {
     expect(scene).toContain('renderer.clippingPlanes=[planes[k]]; renderer.render(scene,piece_cam); renderer.clippingPlanes=[];')
     expect(scene).toContain('planes.push(plane.clone().translate(plane.normal.clone().multiplyScalar(MIRROR_CLEAR)));') // cut short of the glass, toward the eye
     expect(scene).toContain('mirror_aim(piece_cam,at,')
+    expect(scene).toContain('||!mirror_near(piece_cam,planes[k],MIRROR_NEAR)){ renderer.clear(true,false,false); continue; }') // and its view starts there
     // the jet's own airframe and cockpit (layer_own_group puts them on LAYER_MIRROR), once the exterior is there
     expect(scene).toContain('const jet=!!g.userData.exterior,')
     expect(scene).toContain('piece_cam.layers.set(LAYER_MIRROR);')

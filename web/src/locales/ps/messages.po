@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "هوا تر ځمکې"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "الوتکه"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "د الوتکې ماډل <0>“F/A-18C Hornet”</0> د <1>CreadorDeMu</1> (Sketchfab) لخوا، د <2>CC BY 4.0</2> لاندې جواز لري. بدلون: لوری یې بدل شو او بیا اندازه شو، ناکارېدلي د تیکسچر معلومات لرې شول، بهرني ځوړند تجهیزات په جلا فایل کې بېل شول، د پوښ یو مېش په هېندارهیز ډول واړول شو."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "دا الوتکه په دې سيالۍ کې اجازه نه لري"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "کور ته بېرته"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "د دښمن الوتکه"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "د دښمن د الوتکې ډول"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "بېل شوی"
 msgid "Disconnected"
 msgstr "پرېکړل شوی"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "اړیکه پرې شوه: ستاسو له لوبې ځواب نشته"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "تش"
 msgid "Empty dual pylon"
 msgstr "خالي دوه ګونی پایلون"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "خالي پایلون"
@@ -2201,6 +2219,7 @@ msgstr "دنده"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "د الوتکې تنه"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "لېزر"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "لېزر او GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "ناوخته"
@@ -2644,6 +2668,11 @@ msgstr "ووت"
 msgid "Left"
 msgstr "ووت"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "د وسلو کیڼه خونه"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "هیڅ خلک ونه موندل شول"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "هیڅ ځایونه ونه موندل شول"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "ځواب نشته"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "لاسرسی بیرته واخلئ"
 msgid "Revoke RSS access?"
 msgstr "د RSS لاسرسی بیرته واخیستل شي؟"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "د وسلو ښۍ خونه"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

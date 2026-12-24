@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { PRESETS, amraams, normalize, rounds } from './stores'
+import { PRESETS, amraams, bots, normalize, rounds } from './stores'
 import { MENACE_STRIDE } from './menace'
 
 // engine.ts cannot be imported (WebGL at module scope): bandit_seed is cut out
@@ -58,26 +58,17 @@ describe('the single-player bandit is seeded per mission', () => {
 // server's bots_loadout of the class bandit_init names. The BVR bandit flew the
 // AMRAAMs and was drawn with six heaters on twin rails.
 describe('the single-player bandit carries the fit its brain flies', () => {
-  const fits = new Function(
-    'stores_normalize',
-    'stores_presets',
-    `${source.slice(source.indexOf('const BOT_ARMED='), source.indexOf('let loadout_rev'))}\nreturn { BOT_ARMED, BOT_CLEAN, BOT_OPEN }`
-  )(normalize, PRESETS)
   function fit(duel: string, missiles: boolean, fox2 = false) {
     return new Function(
       'cfg',
       'missiles_on',
-      'BOT_ARMED',
-      'BOT_CLEAN',
-      'BOT_OPEN',
+      'stores_bots',
       'bandit_fox2',
       `${lift('bandit_class')}\n${lift('bandit_fit')}\nreturn bandit_fit()`
     )(
-      { duel },
+      { duel, opponent: 'fa18c' },
       () => missiles,
-      fits.BOT_ARMED,
-      fits.BOT_CLEAN,
-      fits.BOT_OPEN,
+      bots,
       fox2
     )
   }
@@ -106,7 +97,7 @@ describe('the single-player bandit carries the fit its brain flies', () => {
   it('names the class the same way bandit_init does', () => {
     expect(source).toMatch(/weapons: bandit_class\(\), hold: weapons_hold/)
     expect(source).toMatch(
-      /function bandit_fit\(\)\{ const c=bandit_class\(\);/
+      /function bandit_fit\(\)\{ return stores_bots\(bandit_class\(\),cfg\.opponent\); \}/
     )
     expect(source).toMatch(/assign_loadout\(bandit, bandit_fit\(\)\)/)
   })
@@ -159,7 +150,7 @@ describe.skipIf(!built)("the bandit's state", () => {
       core.bandit_place(JSON.stringify({ position: [20000, 6000, 0], velocity: [-240, 0, 0] }))
       const state = new Float64Array(SIZE + EXTRA)
       core.bandit_step(new Uint8Array(state.buffer), 0) // a state of its own to mirror the player from, moved to where he flies
-      const mirror = new Float64Array(SIZE + 1)
+      const mirror = new Float64Array(SIZE + 2)
       mirror.set(state.subarray(0, SIZE))
       mirror[0] = 0; mirror[3] = 240
       mirror[SIZE] = 2 | (locked ? 8 : 0) // alive, and the lock

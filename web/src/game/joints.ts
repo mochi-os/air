@@ -156,3 +156,55 @@ export function pose(
     }
   }
 }
+
+// A bay is what doors shut away: the parts behind them, which nothing outside
+// sees until the doors' drive, or the drive of a part stowed there, leaves its
+// rest: a jet's legs may still be moving when its doors have shut.
+export interface Bay {
+  drive: string
+  drives: string[]
+  parts: THREE.Object3D[]
+}
+
+// BAYS are the jet's, by the drive that opens each: the drives whose joints
+// stow behind its doors, but for those that are or carry a door by name, which
+// close the well, and those whose door the packed file draws with them (`doors`:
+// the nose gear's drag brace, whose strip closes the well's front); and the parts fixed
+// in it (tools/fa18c build.py's wells, and `wells`, the gear's three as
+// pack.py draws them). The probe's well shows through the slits round its
+// doors, so it is always drawn.
+const BAYS: Record<string, { drives: string[]; doors: string[]; parts: string[] }> = {
+  'gear.doors': { drives: ['gear.nose', 'gear.main'], doors: ['gear_nose_brace'], parts: ['wells', 'well_nose', 'well_main_left', 'well_main_right'] },
+  speedbrake: { drives: [], doors: [], parts: ['speedbrake_actuator', 'well_speedbrake'] },
+}
+const DOOR = /(^|_)doors?(_|$)/
+
+// shuts is whether a part is a door or carries one.
+function shuts(part: THREE.Object3D): boolean {
+  return DOOR.test(part.name) || part.children.some(shuts)
+}
+
+// bays finds each bay's parts in a scene its joints were rigged in: a stowed
+// joint with all it carries, from the first of a chain.
+export function bays(scene: THREE.Object3D, posed: Posed[]): Bay[] {
+  return Object.entries(BAYS).map(([drive, bay]) => {
+    const stowed = new Set(posed.filter((p) => p.joint.drive && bay.drives.includes(p.joint.drive) && !bay.doors.includes(p.name) && !shuts(p.object)).map((p) => p.object))
+    const first = [...stowed].filter((o) => {
+      for (let above = o.parent; above; above = above.parent) if (stowed.has(above)) return false
+      return true
+    })
+    const fixed = bay.parts.map((name) => scene.getObjectByName(name)).filter((o) => o !== undefined)
+    return { drive, drives: bay.drives, parts: [...first, ...fixed] }
+  })
+}
+
+// stow draws each bay's parts only while its doors stand open by any amount or
+// one of the parts is off its stowed place.
+export function stow(list: Bay[], value: (drive: string) => number | undefined): void {
+  for (const bay of list) {
+    const open = value(bay.drive)
+    if (open === undefined) continue
+    const shown = open > 0 || bay.drives.some((drive) => (value(drive) ?? 0) > 0)
+    for (const part of bay.parts) part.visible = shown
+  }
+}

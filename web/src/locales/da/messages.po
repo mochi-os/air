@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Luft-til-jord"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Fly"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Flymodel <0>“F/A-18C Hornet”</0> af <1>CreadorDeMu</1> (Sketchfab), licenseret under <2>CC BY 4.0</2>. Ændret: omorienteret og skaleret om, ubrugte teksturdata fjernet, eksterne laster udskilt i en separat fil, ét kappe-mesh spejlvendt."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Flyet er ikke tilladt i denne match"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Tilbage til start"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Bandit"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Banditens fly"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "frakoblet"
 msgid "Disconnected"
 msgstr "Afbrudt"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Forbindelsen blev afbrudt: intet svar fra dit spil"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "tom"
 msgid "Empty dual pylon"
 msgstr "Tom dobbeltpylon"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Tom pylon"
@@ -2201,6 +2219,7 @@ msgstr "Funktion"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Flykrop"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "laser"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "laser og GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "sen"
@@ -2644,6 +2668,11 @@ msgstr "forlod spillet"
 msgid "Left"
 msgstr "Forlod"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Venstre våbenrum"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Ingen personer fundet"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Ingen steder fundet"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Intet svar"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Tilbagekald adgang"
 msgid "Revoke RSS access?"
 msgstr "Tilbagekald RSS-adgang?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Højre våbenrum"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

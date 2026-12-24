@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Loft-til-jarðar"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Flugvél"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Flugvélalíkan <0>“F/A-18C Hornet”</0> eftir <1>CreadorDeMu</1> (Sketchfab), með leyfinu <2>CC BY 4.0</2>. Breytt: stefnu breytt og kvarða breytt, ónotuð áferðargögn fjarlægð, ytri farmur aðskilinn í sérstaka skrá, eitt hlífarnet speglað."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Flugvélin er ekki leyfð í þessum leik"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Til baka á forsíðu"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Óvinur"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Flugvél óvinarins"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "aftengdur"
 msgid "Disconnected"
 msgstr "Aftengt"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Aftengt: ekkert svar frá leiknum þínum"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "tóm"
 msgid "Empty dual pylon"
 msgstr "Tómur tvöfaldur pýlon"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Tómur pýlon"
@@ -2201,6 +2219,7 @@ msgstr "Virkni"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Skrokkur"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "leysir"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "leysir og GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "seint"
@@ -2644,6 +2668,11 @@ msgstr "fór"
 msgid "Left"
 msgstr "Fór"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Vinstra vopnahólf"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Engir notendur fundust"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Engir staðir fundust"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Ekkert svar"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Afturkalla aðgang"
 msgid "Revoke RSS access?"
 msgstr "Afturkalla RSS-aðgang?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Hægra vopnahólf"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

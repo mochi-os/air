@@ -207,16 +207,21 @@ describe('the glow in the engine', () => {
     const made: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] = []
     const BACKGROUND = new Function(`return ${/\nconst BACKGROUND=(\{[^\n]*\});/.exec(source)![1]}`)() as Record<string, string>   // the engine's own
     const fn = new Function('THREE', 'pit_new', 'pit_glazing', 'ocean_mat', 'atmosphere_uniforms', 'cloud_shadow_uniforms', 'PIT_NEW_POINTS', 'PIT_NEW_DISPLAYS', 'SCREEN_VEIL', 'pit_pane', 'halo_display', 'halo_lamp', 'halo_legend',
-      'glazing_seat', 'glazing_material', 'TONE', 'CLOUD_SHADOW_RESOLVE', 'sun_dir', 'LAYER_OWN', 'BACKGROUND',
+      'glazing_seat', 'glazing_material', 'TONE', 'CLOUD_SHADOW_RESOLVE', 'sun_dir', 'LAYER_OWN', 'BACKGROUND', 'glazing_dispose',
       `${lift('pit_glazing_attach')} return pit_glazing_attach;`)
-    const u = { seats: [] as THREE.Mesh[], halos: [] as THREE.Mesh[], halo: shared({ value: 0.1 }), frame: {} }
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(2, 0.4, 0.8), new THREE.MeshBasicMaterial()), slide = new THREE.Group(); canopy.material.userData.pane = true
+    slide.position.set(4.3, 1.2, 0); slide.add(canopy); xo.add(slide); g.position.set(300, 4000, 20); g.rotation.set(0.3, 1.2, -0.4)   // a pane on its slide, on a jet somewhere, turned
+    let gone = 0
+    const u = { seats: [] as THREE.Mesh[], halos: [] as THREE.Mesh[], halo: shared({ value: 0.1 }), frame: {}, inverse: new THREE.Matrix4(), box: new THREE.Box3(), interior: {} as object | null }
     const pit = { fitted: { lamps: new Map([['master', lens]]), lit: new Map([['threat_on', lit]]) }, root, windows }
     const corners = [[0, 1, 0], [1, 1, 0], [1, 0, 0], [0, 0, 0]]
     const attach = fn(THREE, pit, u, { uniforms: { u_beam: { value: new THREE.Color() } } }, { u_exposure: { value: 1 } }, {}, { cockpit: { screens: { display_centre: corners }, legends: entries } },
       [['display_centre', 'center']], { ddi: 0x39e07a, ampcd: 0x9a9a9a, level: 0.35 }, () => pose(),
       (...a: Parameters<typeof display>) => { const m = display(...a) as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; made.push(m); return m }, lamp, legend,
-      () => new THREE.Mesh(), () => new THREE.ShaderMaterial(), '', '', new THREE.Vector3(0, 1, 0), 1, BACKGROUND) as (g: THREE.Group) => void
+      () => new THREE.Mesh(), () => new THREE.ShaderMaterial(), '', '', new THREE.Vector3(0, 1, 0), 1, BACKGROUND, () => { gone++ }) as (g: THREE.Group) => void
     attach(g)
+    expect([gone, u.interior]).toEqual([1, null])   // the last cockpit's reflections let go
+    expect(u.box.min.distanceTo(new THREE.Vector3(3.3, 1, -0.4)) + u.box.max.distanceTo(new THREE.Vector3(5.3, 1.4, 0.4))).toBeLessThan(1e-6)   // what the glass fills, in the jet's own frame
     expect(u.halos.length).toBe(7)   // the display, the lamp, two windows, the azimuth indicator, two lit legends
     expect(lens.children).toHaveLength(1); expect(screen.children).toEqual([made[0]])
     expect((lens.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>).material.uniforms.u_colour.value).toBe(lens.material.color)

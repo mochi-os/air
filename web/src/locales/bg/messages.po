@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Въздух-земя"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Самолет"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Модел на самолет <0>“F/A-18C Hornet”</0> от <1>CreadorDeMu</1> (Sketchfab), лицензиран под <2>CC BY 4.0</2>. Променен: преориентиран и преоразмерен, премахнати са неизползваните текстурни данни, външните товари са изнесени в отделен файл, един меш на кожуха е огледално обърнат."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Самолетът не е разрешен в този мач"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Назад към началото"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Бандит"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Самолет на бандита"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "изключен"
 msgid "Disconnected"
 msgstr "Несвързано"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Връзката е прекъсната: играта ви не отговаря"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "празна"
 msgid "Empty dual pylon"
 msgstr "Празен двоен пилон"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Празен пилон"
@@ -2201,6 +2219,7 @@ msgstr "Функция"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Фюзелаж"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "лазер"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "лазер и GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "късно"
@@ -2644,6 +2668,11 @@ msgstr "напусна"
 msgid "Left"
 msgstr "Напусна"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Ляв отсек за въоръжение"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Не са намерени хора"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Не са намерени места"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Няма отговор"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Отмяна на достъпа"
 msgid "Revoke RSS access?"
 msgstr "Да се отмени ли достъпът до RSS?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Десен отсек за въоръжение"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

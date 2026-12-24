@@ -2208,7 +2208,7 @@ describe('the DDI view', () => {
       const ddi_state={ left:{page:"chklst",menu:""}, right:{page:"fuel",menu:""}, center:{page:"hsi",menu:""} };
       const on_config=(c)=>saved.push(c);
       let ddi_view_last=0, cam_psi=0, cam_az=0, cam_el=0, cam_dist=0, flyby_pos=null, hist_valid=true, zoom_target=1, view_zoom=1, zoom_save=0, peek=null;
-      const ownship={ fwd:{x:0,z:1} }, zoom_recall=()=>1, cockpit_hidden=()=>{}, view_note=()=>{}, looks={};
+      const ownship={ fwd:{x:0,z:1} }, zoom_recall=()=>1, cockpit_hidden=()=>{}, cockpit_fitted=()=>true, view_note=()=>{}, looks={};
       let ddi_fresh=true, head_az=0, head_el=0, look_home=false;
       ${order}
       ${lift('display_order')}

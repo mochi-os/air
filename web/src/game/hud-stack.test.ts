@@ -117,8 +117,8 @@ describe('the per-frame draws', () => {
     }
     const hud = top('draw_hud')
     expect(hud.match(/new THREE\.Vector3\(/g)).toEqual(['new THREE.Vector3(']) // the developer's deck probe's alone
-    expect(hud).not.toMatch(/const limit=|const heat_shown=\{|round_length\(ownship\.pos\.y\); const t=|muz\.clone\(\)|hud_field\(glass\)\)/)
-    expect(hud).toMatch(/const l=round_length\(ownship\.pos\.y\), muz=body_offset\(ownship,MUZZLE\.x,MUZZLE\.y,MUZZLE\.z,_hud_muzzle\);/) // the points file's muzzle, where the server's rounds leave; once, not on each of the funnel's eleven passes
+    expect(hud).not.toMatch(/const limit=|const heat_shown=\{|round_length\(ownship\.pos\.y[^)]*\); const t=|muz\.clone\(\)|hud_field\(glass\)\)/)
+    expect(hud).toMatch(/const own=cannon\(ownship\), muzzle=own\.muzzle, l=round_length\(ownship\.pos\.y,own\.drag\), port=muzzle_at\(ownship\), muz=body_offset\(ownship,port\.x,port\.y,port\.z,_hud_muzzle\);/) // the points file's muzzle, where the server's rounds leave; once, not on each of the funnel's eleven passes
   })
 
   // #201: the projections, the DDI's repeat of the HUD, the pitch ladder, the helmet's marks, the

@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { Radar, Picture, SCALES, BARS, WIDTHS, GIMBAL, FRAME, TILT, boresight, geometry, pick, notched, fixes, type Track } from './radar'
+import { Radar, Picture, SCALES, BARS, WIDTHS, FRAME, boresight, geometry, pick, notched, fixes, type Track } from './radar'
+import { airframe } from './airframes'
 import * as identification from './identification'
 import * as mids from './mids'
 import * as countermeasures from './countermeasures'
@@ -16,6 +17,8 @@ import * as helmet from './helmet'
 import { KEY_DEFAULTS } from './keys'
 import { shown } from './navigation'
 import { amraams as stores_amraams, eject as stores_eject, sequence, departed } from './stores'
+
+const TILT = airframe().radar.tilt // ±60°
 
 // A pilot's account of a fight ("I couldn't get a lock") could not be checked
 // against the recording (#33 debrief): Enter and Backspace either land on the
@@ -130,7 +133,7 @@ function rig(contacts: { id: string; x: number; y: number; z: number; vx?: numbe
     `const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(Math.max(v,a),b)}};
      const NM=1852;
      const RADAR=new Radar();
-     const hmd=helmet.fresh(false,{ azimuth:0, elevation:0, roll:0 },0), mc=()=>({ one:true, two:true }), RADAR_GIMBAL=${GIMBAL};   // the helmet off unless a test turns it on
+     const hmd=helmet.fresh(false,{ azimuth:0, elevation:0, roll:0 },0), mc=()=>({ one:true, two:true });   // the helmet off unless a test turns it on
      let line={ x:0, y:0, z:-1 }; const hmd_line=()=>line;   // where the helmet reports it looks
      const wrap_axis=(v)=>v;
      const MULTIPLAYER=false; let designated=-1;
@@ -759,7 +762,7 @@ describe('the RDR page draws the scan volume', () => {
       'cue',
       'attitude',
       `const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(Math.max(v,a),b)}};
-       const NM=1852, D2R=Math.PI/180, wrap_axis=(v)=>v, sim_time=0, RADAR_TILT=${TILT};
+       const NM=1852, D2R=Math.PI/180, wrap_axis=(v)=>v, sim_time=0;
        const RADAR=new Radar();
        const radar_cursor={ azimuth:0, range:20*NM };
        const ownship={ pos:{x:0,y:6096,z:0}, gauges:{heading:0}, speed:250, fwd:attitude.fwd, up:attitude.up };
@@ -1751,6 +1754,7 @@ describe('the known picture: what the SA page and the map draw', () => {
       const arcs=[], spans=[], frames=[], text=[], shifts=[], turns=[], strokes=[], boxes=[], style={};
       ${/\nconst SA_REACH=[^\n]*\n/.exec(source)?.[0] ?? ''}
       const x=new Proxy(style, { get:(t,k)=>k==="fillRect"?(bx,by)=>boxes.push([Math.round(bx),Math.round(by),style.fillStyle]):k==="arc"?(ax,ay,r,a0,a1)=>{ arcs.push([Math.round(ax),Math.round(ay),r]); spans.push([r,a0,a1]); }:k==="strokeRect"?(bx,by,bw,bh)=>frames.push([bx,by,bw,bh]):k==="fillText"?(w,px,py)=>text.push([String(w),px,py,style.font]):k==="translate"?(px,py)=>shifts.push([Math.round(px)+0,Math.round(py)+0]):k==="rotate"?(a)=>turns.push(a):k==="moveTo"?(px,py)=>strokes.push([px,py]):()=>{}, set:(t,k,v)=>{ style[k]=v; return true; } });
+      const rwr_sign=(c)=>c.symbol||"18";
       ${lift('rwr_symbol')}
       ${lift('rwr_flash')}
       ${lift('rdr_star')}
@@ -2071,6 +2075,7 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
        const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{};
        const radar_own=()=>({ x:0, y:3000, z:0, heading:Math.PI/2 }); // the nose east, toward him
        ${lift('filed')}
+       const stores_laden=()=>0;
        ${lift('sighted')}
        ${lift('launch_amraam')}
        launch_amraam({}, { pos:{ x:9000, y:3000, z:600 }, velx:0, vely:0, velz:250, ...${JSON.stringify(jet)} }, 7);`
@@ -2098,6 +2103,7 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
        const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{}, round_launch=()=>{}, radar_fixes=()=>null;
        const radar_own=()=>({ x:0, y:3000, z:0, heading:Math.PI/2 });
        ${lift('filed')}
+       const stores_laden=()=>0;
        ${lift('sighted')}
        ${lift('launch_amraam')}
        launch_amraam({}, { pos:{ x:9000, y:3000, z:600 }, velx:0, vely:0, velz:250 }, 7);`

@@ -59,6 +59,7 @@ import {
   crossHost,
 } from '../game/net'
 import { available } from '../game/ground'
+import * as fleet from '../game/aircraft'
 import { developer } from '../game/stores'
 import { useIdentityName } from '../lib/config-store'
 import {
@@ -111,6 +112,7 @@ function deviations(parameters: Record<string, unknown> | undefined): string[] {
     out.push('guns')
   if (parameters.weapons === 'fox2') out.push('fox2')
   if (parameters.ground === true) out.push('ground')
+  if (Array.isArray(parameters.aircraft)) out.push('aircraft')
   if (parameters.start === 'bvr') out.push('bvr')
   if (parameters.spaced === true) out.push('spaced') // teams: anchored sides
   if (parameters.tod === 'night') out.push('night')
@@ -125,6 +127,12 @@ function deviations(parameters: Record<string, unknown> | undefined): string[] {
   for (const key of ['invulnerable', 'ammunition', 'fuel'])
     if (cheats[key] === true) out.push('cheat.' + key)
   return out
+}
+
+// allowed is the aircraft a match's own list allows, by their designations,
+// the same in every language.
+function allowed(parameters: Record<string, unknown> | undefined): string {
+  return fleet.allowed(parameters).map((a) => a.name).join(', ')
 }
 
 // The most bots one match can fly.
@@ -192,6 +200,7 @@ export function Multiplayer({
   stores,
   fuel,
   chaff,
+  aircraft,
   loadout,
   sharing,
   onFly,
@@ -209,6 +218,7 @@ export function Multiplayer({
   stores?: Record<string, { fixture: string; stores: string[] }> // the player's persisted loadout, sent as the join request (#17)
   fuel?: number // the player's own spawn fuel in pounds (#221), sent with the loadout; the server bounds it by the tank and nothing else
   chaff?: number | null // the player's own dispenser split (#233), chaff bundles of the 60 cartridges, sent with the loadout; null or none for the match's own
+  aircraft?: string // the aircraft the player chose (game/aircraft.ts), asked for in the join; the server gives the match's own where it is not allowed there
   loadout?: (fight: { parameters: Record<string, unknown>; mode: string }) => React.ReactNode // the loadout editor, rendered in this panel's own dialog for the match it opens on (its parameters and mode: the weapons class, and a joust's start, decide the dispenser split a preset leaves to the fight, #221) — the page below owns it, and passing a render function avoids importing the mission setup back into here
   sharing?: React.ReactNode // the recordings question, shown in the same dialog until the player has answered it: every join and every create passes through there
   onFly?: () => void // that dialog's Join or Create and fly was pressed: flying with the question shown answers it as shown, as the single-player Fly does
@@ -271,6 +281,7 @@ export function Multiplayer({
   const [spaced, setSpaced] = useState(false) // open/teams (#32): spaced re-entries / anchored walls
   const [cheats, setCheats] = useState<Record<string, boolean>>({}) // invulnerable (humans only), ammunition, fuel
   const [ground, setGround] = useState(false) // air-to-ground open: offered to developers only, until it is opened to every player (game/ground.ts)
+  const [kinds, setKinds] = useState<string[]>([]) // the aircraft the match allows, none for every released one: offered to developers only while there is one not released (game/aircraft.ts)
   const [bots, setBots] = useState<Record<string, number>>({
     drone: 0,
     novice: 0,
@@ -297,7 +308,7 @@ export function Multiplayer({
     const handle = lobby_watch(address, 'air', pilot ?? undefined, (view) => {
       setStatus(view.status)
       // A match with air-to-ground open is listed to developers alone.
-      setSessions(lobby_listed(view.sessions, available()))
+      setSessions(lobby_listed(view.sessions, { ground: available(), aircraft: fleet.developer() }))
       setFailure(view.failure ?? null)
     })
     watch.current = handle
@@ -316,7 +327,7 @@ export function Multiplayer({
   // Every join carries the persisted loadout as the request (#17); the server
   // clamps it against the match rules and spawns the granted result.
   const dispatch = useCallback(
-    (params: Join) => {
+    (params: Join, parameters?: Record<string, unknown>) => {
       // Fuel rides in the SAME map as the loadout (#221): the world server
       // passes Stores through verbatim and its normalizer walks stations 1..9
       // only, so the extra key needs no protocol change to carry. Both are read
@@ -328,12 +339,13 @@ export function Multiplayer({
         stores,
         fuel,
         chaff,
+        aircraft: fleet.asked(aircraft, parameters), // one the match allows, as the dialog shows it
       })
       const other = crossHost(params.address, address)
       if (other) setRedirect({ host: other, proceed: () => onJoin(request) })
       else onJoin(request)
     },
-    [address, onJoin, stores, fuel, chaff]
+    [address, onJoin, stores, fuel, chaff, aircraft]
   )
 
   const join = useCallback(
@@ -352,7 +364,7 @@ export function Multiplayer({
         return
       }
       if (entry.withdraw) void world_withdraw(address, entry.withdraw)
-      dispatch(entry.params)
+      dispatch(entry.params, entry.parameters)
     },
     [address, name, status, dispatch, sessions, pilot, loadout]
   )
@@ -360,6 +372,25 @@ export function Multiplayer({
   const create = async () => {
     step({ kind: 'attempt' })
     try {
+      // The match's rules (net.ts lobby_rules): the class, the start, the
+      // bots per level and per side, the cheats, and for a developer who
+      // turned them on, air-to-ground and the aircraft allowed.
+      const parameters = lobby_rules(
+        {
+          mode,
+          tod,
+          clouds,
+          weapons,
+          start,
+          spaced,
+          cheats,
+          ground,
+          aircraft: kinds,
+          bots,
+          blue: blueBots,
+        },
+        { ground: available(), aircraft: fleet.developer() }
+      )
       const made = await world_create(address, {
         pilot: pilot ?? undefined,
         game: 'air',
@@ -367,24 +398,7 @@ export function Multiplayer({
         label: t`${name}'s match`,
         name,
         capacity: mode === 'joust' ? 2 : 0,
-        // The match's rules (net.ts lobby_rules): the class, the start, the
-        // bots per level and per side, the cheats, and for a developer who
-        // turned it on, air-to-ground.
-        parameters: lobby_rules(
-          {
-            mode,
-            tod,
-            clouds,
-            weapons,
-            start,
-            spaced,
-            cheats,
-            ground,
-            bots,
-            blue: blueBots,
-          },
-          available()
-        ),
+        parameters,
       })
       dispatch({
         server: address,
@@ -393,7 +407,7 @@ export function Multiplayer({
         certificate: made.certificate ?? status?.certificate,
         session: made.session,
         name,
-      })
+      }, parameters)
       step({ kind: 'made' })
     } catch (e) {
       step({ kind: 'failed', error: e })
@@ -413,7 +427,7 @@ export function Multiplayer({
       return
     }
     if (now.withdraw) void world_withdraw(address, now.withdraw)
-    dispatch(now.params)
+    dispatch(now.params, now.parameters)
   }
 
   if (!supported()) {
@@ -485,7 +499,7 @@ export function Multiplayer({
                 <Trans>Loadout</Trans>
               </ResponsiveDialogTitle>
             </ResponsiveDialogHeader>
-            {loadout(lobby_fight(shown, { mode, weapons, start, spaced }))}
+            {loadout(lobby_fight(shown, { mode, weapons, start, spaced, aircraft: kinds }))}
             {sharing}
             <ResponsiveDialogFooter>
               <Button variant='outline' onClick={() => setPending(null)}>
@@ -653,7 +667,7 @@ export function Multiplayer({
                       {deviations(s.parameters).map((key, i) => (
                         <span key={key}>
                           {i > 0 && ', '}
-                          {DEVIATIONS[key]}
+                          {key === 'aircraft' ? allowed(s.parameters) : DEVIATIONS[key]}
                         </span>
                       ))}
                     </div>
@@ -864,6 +878,30 @@ export function Multiplayer({
                   </Label>
                 </div>
               )}
+              {fleet.developer() &&
+                fleet.offered().length > 1 &&
+                fleet
+                  .offered()
+                  .filter((a) => weapons !== 'guns' || fleet.armed(a.kind))
+                  .map(({ kind, name }) => (
+                    <div key={kind} className='flex items-center gap-2'>
+                      <Switch
+                        id={'rule-aircraft-' + kind}
+                        checked={kinds.includes(kind)}
+                        onCheckedChange={(on) =>
+                          setKinds((held) =>
+                            on ? [...held, kind] : held.filter((k) => k !== kind)
+                          )
+                        }
+                      />
+                      <Label
+                        htmlFor={'rule-aircraft-' + kind}
+                        className='font-normal'
+                      >
+                        {name}
+                      </Label>
+                    </div>
+                  ))}
             </div>
 
             {/* An open match has no start rule to choose: arrivals are placed

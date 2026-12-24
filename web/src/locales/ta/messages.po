@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "வான்-தரை"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "விமானம்"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "விமான மாதிரி <0>“F/A-18C Hornet”</0>, <1>CreadorDeMu</1> (Sketchfab) உருவாக்கியது, <2>CC BY 4.0</2> உரிமத்தின் கீழ். மாற்றப்பட்டது: திசை மாற்றப்பட்டது மற்றும் அளவு மாற்றப்பட்டது, பயன்படுத்தப்படாத டெக்ஸ்சர் தரவு நீக்கப்பட்டது, வெளிப்புற இணைப்புச் சுமைகள் தனி கோப்பாகப் பிரிக்கப்பட்டன, ஒரு உறை மெஷ் கண்ணாடிப் பிரதிபலிப்பாக மாற்றப்பட்டது."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "இந்தப் போட்டியில் இந்த விமானத்திற்கு அனுமதி இல்லை"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "முகப்புக்குத் திரும்பு"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "எதிரி விமானம்"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "எதிரியின் விமானம்"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "துண்டிக்கப்பட்டது"
 msgid "Disconnected"
 msgstr "துண்டிக்கப்பட்டது"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "துண்டிக்கப்பட்டது: உங்கள் விளையாட்டிலிருந்து பதில் இல்லை"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "காலி"
 msgid "Empty dual pylon"
 msgstr "காலியான இரட்டைப் பைலான்"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "காலியான பைலான்"
@@ -2201,6 +2219,7 @@ msgstr "செயல்பாடு"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "விமான உடல்"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "லேசர்"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "லேசர் மற்றும் GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "தாமதம்"
@@ -2644,6 +2668,11 @@ msgstr "வெளியேறினார்"
 msgid "Left"
 msgstr "வெளியேறினார்"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "இடது ஆயுத அறை"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "நபர்கள் எதுவும் கிடைக்கவி�
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "இடங்கள் எதுவும் கிடைக்கவில்லை"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "பதில் இல்லை"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "அணுகலை நீக்கு"
 msgid "Revoke RSS access?"
 msgstr "RSS அணுகலை திரும்பப் பெறவா?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "வலது ஆயுத அறை"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "గాలి నుండి నేలకు"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "విమానం"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "విమానం మోడల్ <0>“F/A-18C Hornet”</0>, <1>CreadorDeMu</1> (Sketchfab) రూపొందించారు, <2>CC BY 4.0</2> కింద లైసెన్స్ పొందింది. మార్చబడింది: దిశ మరియు పరిమాణం మార్చబడ్డాయి, ఉపయోగించని టెక్స్చర్ డేటా తొలగించబడింది, బాహ్యంగా అమర్చిన సామగ్రి వేరే ఫైల్‌లోకి వేరు చేయబడింది, ఒక ష్రౌడ్ మెష్ అద్దపు ప్రతిబింబంగా మార్చబడింది."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "ఈ మ్యాచ్‌లో ఈ విమానానికి అనుమతి లేదు"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "హోమ్‌కు తిరిగి వెళ్ళండి"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "శత్రు విమానం"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "శత్రువు విమానం"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "డిస్‌కనెక్ట్ అయింది"
 msgid "Disconnected"
 msgstr "డిస్‌కనెక్ట్ అయింది"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "డిస్‌కనెక్ట్ అయింది: మీ గేమ్ నుండి స్పందన లేదు"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "ఖాళీ"
 msgid "Empty dual pylon"
 msgstr "ఖాళీ జంట పైలాన్"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "ఖాళీ పైలాన్"
@@ -2201,6 +2219,7 @@ msgstr "పని"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "విమాన శరీరం"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "లేజర్"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "లేజర్ మరియు GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "ఆలస్యం"
@@ -2644,6 +2668,11 @@ msgstr "వెళ్లిపోయారు"
 msgid "Left"
 msgstr "నిష్క్రమించారు"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "ఎడమ ఆయుధ గది"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "ఎవరూ కనుగొనబడలేదు"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "ప్రాంతాలు ఏవీ కనుగొనబడలేదు"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "స్పందన లేదు"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "యాక్సెస్ ఉపసంహరించు"
 msgid "Revoke RSS access?"
 msgstr "RSS యాక్సెస్‌ను ఉపసంహరించాలా?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "కుడి ఆయుధ గది"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

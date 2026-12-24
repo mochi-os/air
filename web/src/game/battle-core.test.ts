@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { PRESETS, entries, fitting, fixtures, mask, masked, normalize, options, outcomes, points, resolve, type Fitment } from './stores'
+import { PRESETS, entries, fitting, fixtures, mask, masked, normalize, options, outcomes, places, resolve, type Fitment } from './stores'
 
 // A store fire as single player meets it: gun rounds into the bandit's battle
 // hulk through the built wasm under node, the battle output's word 63 naming
@@ -350,8 +350,8 @@ describe.skipIf(!built)('a store fire in the battle core', () => {
     for (let station = 1; station <= 9; station++)
       for (const fixture of fixtures(station)) {
         let slots: string[][] = [[]]
-        for (let point = 0; point < points(fixture); point++)
-          slots = slots.flatMap((held) => options(station, fixture).map((store) => [...held, store]))
+        for (let point = 0; point < places(station, fixture); point++)
+          slots = slots.flatMap((held) => options(station, fixture, undefined, point).map((store) => [...held, store]))
         for (const stores of slots)
           for (const name of entries(station, { fixture, stores })) {
             const row = book.index.get(name)

@@ -206,6 +206,7 @@ export function MatchLog({
     const labels: Record<string, string> = {
       left: t`Left`,
       gone: t`Disconnected`,
+      silent: t`No response`, // the server heard nothing from the game for too long
       finished: t`Finished`,
       flown: t`Flown`,
       victory: t`Victory`,

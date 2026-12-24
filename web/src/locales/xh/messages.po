@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Umoya ukuya emhlabeni"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Inqwelomoya"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Imodeli yenqwelomoya <0>“F/A-18C Hornet”</0> eyenziwe ngu-<1>CreadorDeMu</1> (Sketchfab), inikwe ilayisensi phantsi kwe-<2>CC BY 4.0</2>. Iguqulwe: kutshintshwe ukujonga nobungakanani, kususwe idatha yetekstura engasetyenziswanga, izixhobo zangaphandle zahlulwa zafakwa kwifayile eyahlukileyo, kwaye enye imeshi yesigqubuthelo yenziwe njengomfanekiso wesipili."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Le nqwelomoya ayivumelekanga kulo mdlalo"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Buyela ekhaya"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Utshaba"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Inqwelomoya yotshaba"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "ayiqhagamshelwanga"
 msgid "Disconnected"
 msgstr "Iqhawukile"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Iqhawukile: akukho mpendulo evela kumdlalo wakho"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "ayinamntu"
 msgid "Empty dual pylon"
 msgstr "Ipylon ephindiweyo engenanto"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Ipylon engenanto"
@@ -2201,6 +2219,7 @@ msgstr "Umsebenzi"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Umzimba wenqwelo"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "ileza"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "ileza ne-GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "emva kwexesha"
@@ -2644,6 +2668,11 @@ msgstr "uphumile"
 msgid "Left"
 msgstr "Uphumile"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Igumbi lezixhobo lasekhohlo"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Akukho bantu bafumanekileyo"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Akukho ndawo zifumanekileyo"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Akukho mpendulo"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Susa ufikelelo"
 msgid "Revoke RSS access?"
 msgstr "Susa ufikelelo lwe-RSS?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Igumbi lezixhobo lasekunene"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

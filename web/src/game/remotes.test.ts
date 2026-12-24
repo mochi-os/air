@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { acmi, channels, SPLASH_KIND, WRECK_KIND, type Recorded } from './acmi'
+import { identify, recorded as aircraft_recorded } from './aircraft'
 import { attitude, HOME, placed, point, settle, theatre } from './earth'
 import { deaths, items, number, parse, scene } from './playback'
 import * as views from './views'
@@ -89,7 +90,8 @@ describe("a remote jet's rails", () => {
        const bandit = { group: { visible: false }, msl: 1, amraam: 0, loadout: { rounds: [1, 2, 3, 4, 5, 6, 7, 8] }, order: ['9m'], struck: 40, spent: 300, mechanisms: { nose: 1 }, rounds: 0 }
        const make_state = () => ({}), make_jet = () => ({ visible: false, traverse: () => {}, userData: {} }), scene = { add: () => {}, remove: () => {} }, model_active = false, apply_model_to = () => {}
        const THREE = { Vector3: class {} }, ownship = { own: true }, audio_remote_drop = () => {}, jet_owned = () => []
-       ${OCCUPANT}${JETS}${lift('jets_refresh')}${lift('jets_all')}${lift('jets_other')}${lift('remote_magazine')}${lift('remote_for')}${lift('remote_drop')}
+       const STANDARD = 'fa18c', net = { kinds: new Map([[5, 'other']]) }, jet_dress = (g, named) => { g.userData.named = named }
+       ${OCCUPANT}${JETS}${lift('remote_dress')}${lift('jets_refresh')}${lift('jets_all')}${lift('jets_other')}${lift('remote_magazine')}${lift('remote_for')}${lift('remote_drop')}
        ${body}`
     )() as Record<string, unknown>
 
@@ -113,6 +115,7 @@ describe("a remote jet's rails", () => {
     expect(st.loadout).toEqual({ rounds: [1, 2] }) // the roster's grant, and no jettison from the last loadout
     expect(st.msl).toBe(2)
     expect([st.struck, st.spent, st.order, st.mechanisms]).toEqual([undefined, undefined, undefined, undefined])
+    expect([st.aircraft, world(`return remote_for(6)`).aircraft]).toEqual(['other', 'fa18c']) // the roster's, and the standard one where it names none
   })
 
   // The bandit's single-player belt ran dry after 5.8 s of trigger, and the
@@ -614,7 +617,7 @@ describe("the pilot's own darts", () => {
     const seen = new Function(
       'drawn',
       `const net={ slot:3, dartsAt:0, darts:[{ shooter:3, radar:true, number:1, position:[0,0,0], velocity:[0,0,0] }, { shooter:3, radar:false, number:2, position:[0,0,0], velocity:[0,0,0] }, { shooter:4, radar:false, number:3, position:[0,0,0], velocity:[0,0,0] }] }
-       const theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v, performance={ now:()=>0 }
+       const theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v, performance={ now:()=>0 }, remotes=new Map()
        const draw_darts=(list)=>{ for(const d of list) drawn.push(d.number); }, dart_seen=new Map(), dart_fired=new Map(), sim_time=12
        ${lift('dart_key')}
        ${lift('dart_note')}
@@ -812,22 +815,21 @@ describe('the wrecks', () => {
   // model, the livery, the stores and the pose so that what it was built from shows
   function world() {
     const made: THREE.Group[] = [], removed: unknown[] = [], trails: number[] = [], applied: unknown[][] = [], lit: unknown[][] = []
-    const remote = { group: new THREE.Group(), livery: 'red', gear: 0.2, hook: 1, speedbrake: 0.5, loadout: { theirs: true }, order: { heaters: ['9m1'], amraams: ['cheek'] }, msl: 1, amraam: 0 }
-    remote.group.userData.hasModel = 'fa18c'
+    const remote = { aircraft: 'other', group: new THREE.Group(), livery: 'red', gear: 0.2, hook: 1, speedbrake: 0.5, loadout: { theirs: true }, order: { heaters: ['9m1'], amraams: ['cheek'] }, msl: 1, amraam: 0 }
     const ownship = { group: new THREE.Group(), livery: 'blue', gear: 1, loadout: { mine: true }, msl: 2, amraam: 1 }
-    const net = { slot: 2, wrecks: [] as Entry[], wrecksTick: 600, at: 10.05, render: () => net.at, teams: new Map([[9, 'blue']]), racks: new Map([[9, { granted: true }]]) }
+    const net = { slot: 2, wrecks: [] as Entry[], wrecksTick: 600, at: 10.05, render: () => net.at, teams: new Map([[9, 'blue']]), kinds: new Map([[9, 'third']]), racks: new Map([[9, { granted: true }]]) }
     const run = new Function(
       'THREE', 'theatre', 'earth_placed', 'net', 'remotes', 'ownship', 'made', 'removed', 'trails', 'applied', 'lit',
       `const model_active=true, scene={ add:(g)=>made.push(g), remove:(g)=>removed.push(g) };
        let crash_t=0, ejected=false;
        const stores_normalize=(r)=>({ ...r, normal:true }), stores_rounds=()=>[1,2,3], lenses_update=(g,own)=>lit.push([g,own]), worldward=(p)=>({ x:p.x+1, y:p.y, z:p.z });
-       const make_jet=()=>new THREE.Group(), own_aircraft=()=>'fa18c';
-       const apply_model_to=(g,kind)=>applied.push(['model',kind]), apply_livery=(g,team)=>applied.push(['livery',team]);
+       const STANDARD='fa18c', make_jet=()=>new THREE.Group(), own_aircraft=()=>'fa18c';
+       const jet_dress=(g,named,worn)=>{ applied.push(['model',named]); worn(); }, apply_livery=(g,team)=>applied.push(['livery',team]);
        const apply_stores=(w)=>applied.push(['stores',w.loadout,w.order,w.msl]), apply_anim=(w)=>applied.push(['pose',w.gear,w.hook]);
        const owned={ disposed:0, dispose(){ owned.disposed++; } }, jet_owned=()=>[owned];
        const burn_trail=(pos,fire)=>trails.push(fire);
        ${[/\nconst wrecks=[^\n]*\n/, /\nconst _wreck_turn=[^\n]*\n/, /\nconst fallen=[^\n]*\n/, /\nconst WRECK_PLAIN=[^\n]*\n/, /\nconst SPLASH_OBJECT=[^\n]*\n/, /\nconst falls=[^\n]*\n/, /\nconst WRECK_OBJECT=[^\n]*\n/].map(line).join('')}
-       ${['wreck_look', 'wreck_build', 'wreck_clad', 'wreck_end', 'wreck_place', 'wreck_drop', 'wrecks_clear', 'update_wrecks'].map(lift).join('\n')}
+       ${['jet_named', 'wreck_look', 'wreck_build', 'wreck_clad', 'wreck_end', 'wreck_place', 'wreck_drop', 'wrecks_clear', 'update_wrecks'].map(lift).join('\n')}
        return { wrecks, wreck_ends, fallen, update_wrecks, wrecks_clear, wreck_end, owned, lose:(slot)=>fallen.set(slot,{ why:'eject', told:false, look:wreck_look(slot) }), crash:(t)=>{ crash_t=t; }, eject:(on)=>{ ejected=on; } };`
     )(THREE, theatre, placed, net, new Map([[7, remote]]), ownship, made, removed, trails, applied, lit) as {
       wrecks: Wreck[]
@@ -871,7 +873,7 @@ describe('the wrecks', () => {
     w.lose(7)
     w.net.wrecks = [record(5, 7)]
     w.update_wrecks(1 / 60)
-    expect(w.applied).toEqual([['model', 'fa18c'], ['livery', 'red'], ['stores', { theirs: true }, { heaters: ['9m1'], amraams: ['cheek'] }, 1], ['pose', 0.2, 1]])
+    expect(w.applied).toEqual([['model', 'other'], ['livery', 'red'], ['stores', { theirs: true }, { heaters: ['9m1'], amraams: ['cheek'] }, 1], ['pose', 0.2, 1]])
     expect(w.wrecks[0].order).not.toBe(w.remote.order) // a copy: his next life's order is his own
   })
 
@@ -900,7 +902,7 @@ describe('the wrecks', () => {
     w.lose(9)
     w.net.wrecks = [record(5, 9)]
     w.update_wrecks(1 / 60)
-    expect(w.applied.slice(0, 3)).toEqual([['model', 'fa18c'], ['livery', 'blue'], ['stores', { granted: true, normal: true }, undefined, 3]])
+    expect(w.applied.slice(0, 3)).toEqual([['model', 'third'], ['livery', 'blue'], ['stores', { granted: true, normal: true }, undefined, 3]])
   })
 
   // The snapshot can outrun the event that says whose it was: until it comes
@@ -1176,7 +1178,7 @@ describe('a kill by a wreck', () => {
        const crash_ownship=(...a)=>seen.crashed.push(a), feed=(...a)=>seen.fed.push(a), notice=()=>{}, translate=(s)=>s;
        const theatre_point=(p)=>p, explosion_at=()=>seen.blasts++, fall_note=()=>{};
        const remote_racks=(st)=>{ if(seen.regranted) st.loadout=seen.regranted; }, remote_magazine=(st)=>st.loadout==null?2:st.loadout.length, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{};
-       const MAGAZINE=578, magazine=()=>6, stores_amraams=()=>[1,2,3,4], loadout=()=>seen.granted, stores_normalize=(lo)=>lo, assign_loadout=(st,lo)=>{ st.loadout=lo; };
+       const belt=()=>578, magazine=()=>6, stores_amraams=()=>[1,2,3,4], loadout=()=>seen.granted, stores_normalize=(lo)=>lo, assign_loadout=(st,lo)=>{ st.loadout=lo; };
        ${lift('regrant')}
        ${lift('net_event')}
        for(const e of events) net_event(e);
@@ -1191,7 +1193,7 @@ describe('a kill by a wreck', () => {
     const seen = heard([{ kind: 'respawn', slot: 2, state: {} }])
     expect([seen.own.rounds, seen.own.msl, seen.own.amraam]).toEqual([578, 6, 4])
     expect((seen.pushed as unknown[]).slice(0, 2)).toEqual([6, 4]) // the core is trimmed for the full rails, not the last life's empty ones
-    expect(lift('reset_ownship')).toContain('regrant(); ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length;')
+    expect(lift('reset_ownship')).toContain('regrant(); ownship.rounds=belt(ownship); ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout(),ownship.aircraft).length;')
   })
 
   // A jettison sheds stores for the life it was made in: the server gives the
@@ -1284,11 +1286,11 @@ describe('a wreck in the recording', () => {
   // sampled is each list the recorder's wreck code builds over the given samples
   const sampled = (samples: { wrecks: unknown[]; ends?: unknown[] }[]) =>
     new Function(
-      'THREE', 'WRECK_KIND', 'samples',
+      'THREE', 'WRECK_KIND', 'aircraft_recorded', 'samples',
       `const degrees=(v)=>v*180/Math.PI, attitude=${attitudes}; let wrecks=[]; const wreck_ends=[];
        ${/\nconst WRECK_OBJECT=[^\n]*\n/.exec(engine)?.[0] ?? ''}${['basis', 'wreck_object', 'wrecks_record', 'wreck_ends_record'].map(lift).join('\n')}
        return samples.map(s=>{ wrecks=s.wrecks; wreck_ends.push(...(s.ends||[])); const list=[]; wrecks_record(list,attitude); wreck_ends_record(list,attitude); return list; });`
-    )(THREE, WRECK_KIND, samples) as Recorded[][]
+    )(THREE, WRECK_KIND, aircraft_recorded, samples) as Recorded[][]
   const earth = point(theatre.outward, { x: 0, y: 0, z: 0 })
   const hulk = (x: number, burning = true) => ({ number: 5, recorded: 4200, team: 'red', burning, group: { position: new THREE.Vector3(x, 0, 0), quaternion: turn } })
   const recorded = () => sampled([{ wrecks: [hulk(0), { number: 6, recorded: 4201, group: null }] }, { wrecks: [hulk(10)] }, { wrecks: [hulk(20)], ends: [{ number: 5, recorded: 4200, team: 'red', x: 25, y: 1, z: 2, turn }] }, { wrecks: [] }])
@@ -1320,12 +1322,12 @@ describe('a wreck in the recording', () => {
     const drawn = { made: 0, dropped: 0, blasts: [] as number[][], trails: 0, looks: [] as unknown[] }
     const wrecks: { number: number; group: THREE.Group }[] = []
     const step = new Function(
-      'THREE', 'WRECK_KIND', 'drawn', 'wrecks', 'playback',
+      'THREE', 'WRECK_KIND', 'drawn', 'wrecks', 'playback', 'identify',
       `const playback_gone=new Set(), playback_number=(p,k,f)=>p[k]===undefined?f:+p[k], WRECK_PLAIN={ kind:'fa18c', team:'' };
        const wreck_build=(w,look)=>{ drawn.made++; drawn.looks.push(look); w.group=new THREE.Group(); }, apply_anim=()=>{}, lenses_update=()=>{}, burn_trail=()=>drawn.trails++, playback_attitude=(pose,q)=>q, explosion_at=(...a)=>drawn.blasts.push(a);
        ${lift('playback_wreck')}
        return (pose)=>playback_wreck(pose,0.1);`
-    )(THREE, WRECK_KIND, drawn, wrecks, { information: { Match_multiplayer: '1' } }) as (pose: unknown) => void
+    )(THREE, WRECK_KIND, drawn, wrecks, { information: { Match_multiplayer: '1' } }, identify) as (pose: unknown) => void
     for (const t of [0, 0.1, 0.2, 0.2]) for (const pose of scene(playback, t)) step(pose)
     expect([drawn.made, wrecks.length, wrecks[0].number]).toEqual([1, 1, 4200])
     expect(drawn.looks).toEqual([{ kind: 'fa18c', team: 'red' }])
@@ -1675,11 +1677,11 @@ describe('the deaths in a replay', () => {
   type Step = { events?: Record<string, unknown>[]; visible?: boolean; end?: boolean }
   function recorded(steps: Step[], record = true) {
     const attitudes = /\n\tconst attitude=(\(st\)=>\(\{[\s\S]*?\}\));/.exec(engine)?.[1] ?? ''
-    const st = { group: { visible: true, quaternion: new THREE.Quaternion() }, pos: { x: 100, y: 3000, z: -50 }, name: 'VIPER', struck: 4, spent: 60, speed: 250, downed: false }
+    const st = { group: { visible: true, quaternion: new THREE.Quaternion(), userData: {} }, pos: { x: 100, y: 3000, z: -50 }, name: 'VIPER', struck: 4, spent: 60, speed: 250, downed: false }
     const loop = /\n\tif\(MULTIPLAYER&&net\)\{ for\(const \[slot,st\] of remotes\.entries\(\)\)[\s\S]*?\n(?=\tif\(MULTIPLAYER\) wrecks_record)/.exec(engine)?.[0] ?? ''
     const lists = new Function(
-      'THREE', 'channels', 'WRECK_KIND', 'SPLASH_KIND', 'st', 'steps', 'record',
-      `const degrees=(v)=>v*180/Math.PI, attitude=${attitudes}, MULTIPLAYER=true, cfg={ record }, fallen=new Map(), remotes=new Map([[7,st]]);
+      'THREE', 'channels', 'WRECK_KIND', 'SPLASH_KIND', 'aircraft_recorded', 'st', 'steps', 'record',
+      `const ownship={}, own_aircraft=()=>'fa18c', STANDARD='fa18c', degrees=(v)=>v*180/Math.PI, attitude=${attitudes}, MULTIPLAYER=true, cfg={ record }, fallen=new Map(), remotes=new Map([[7,st]]);
        let net={ slot:2, names:new Map([[7,'VIPER'],[4,'HORNET']]), teams:new Map([[7,'red']]), emitters:new Map(), leave:()=>{} };
        let own_deaths=0, own_kills=0, list=[], session_over=false, eject_flag=false, match_mode='furball';
        const match_started=0, lounge_stop=()=>{}, net_record=()=>{}, scene={ remove:()=>{} }, jet_owned=()=>[];
@@ -1687,9 +1689,9 @@ describe('the deaths in a replay', () => {
        const add=(s,id,label,colour,mode,data)=>list.push({ id, label, colour, x:s.pos.x+1000, y:s.pos.y, z:s.pos.z, name:'FA-18C', kind:'Air+FixedWing', data });
        ${/\nconst SPLASH_OBJECT=[^\n]*\n/.exec(engine)?.[0] ?? ''}${/\nconst falls=[^\n]*\n/.exec(engine)?.[0] ?? ''}${/\nconst wrecks=[^\n]*\n/.exec(engine)?.[0] ?? ''}
        wrecks.push({ number:5, recorded:4200, team:'red', group:{ quaternion:new THREE.Quaternion() } });
-       ${['remote_identity', 'remote_data', 'fall_note', 'falls_record', 'basis', 'wreck_object', 'wreck_end', 'wreck_ends_record', 'splash_note', 'splashes_record', 'wreck_drop', 'wrecks_clear', 'welcome_mode', 'net_finish', 'net_event'].map(lift).join('\n')}
+       ${['jet_named', 'remote_identity', 'remote_data', 'fall_note', 'falls_record', 'basis', 'wreck_object', 'wreck_end', 'wreck_ends_record', 'splash_note', 'splashes_record', 'wreck_drop', 'wrecks_clear', 'welcome_mode', 'net_finish', 'net_event'].map(lift).join('\n')}
        return steps.map((s)=>{ for(const e of s.events||[]) net_event(e); if(s.end) net_finish('over'); if(s.visible!==undefined) st.group.visible=s.visible; list=[]; ${loop} wreck_ends_record(list,attitude); splashes_record(list); falls_record(list,attitude); return list; });`
-    )(THREE, channels, WRECK_KIND, SPLASH_KIND, st, steps, record) as Recorded[][]
+    )(THREE, channels, WRECK_KIND, SPLASH_KIND, aircraft_recorded, st, steps, record) as Recorded[][]
     return { lists, loop }
   }
   const kill = (more: Record<string, unknown> = {}) => ({ kind: 'kill', slot: 7, by: 4, position: [140, 2990, -60], ...more })

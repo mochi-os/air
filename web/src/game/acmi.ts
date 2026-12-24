@@ -31,6 +31,7 @@ export interface Heard {
   missile: boolean
   engaged?: boolean
   age: number
+  symbol?: string // the radar's symbol where it is not the standard aircraft's (aircraft.ts)
 }
 
 export interface Sample {
@@ -374,10 +375,12 @@ const round = (v: number, places: number) => {
 const field = (v: string) => v.replace(/\\/g, '\\\\').replace(/[,\n\r]/g, ' ')
 
 // rwr_text writes the RWR's contacts as the Rwr channel carries them:
-// "bearing[l][m][e][@age];...", the bearing in whole degrees over the ground, l
+// "bearing[l][m][e][@age][#symbol];...", the bearing in whole degrees over the ground, l
 // for a lock, m for a missile's seeker, e for a threat engaging us (#241), and
 // the age in whole seconds when a contact has gone a second or more without a
-// paint. rwr_read reads it back; a recording older than e reads none engaged.
+// paint. The symbol is written only for a radar other than the standard
+// aircraft's. rwr_read reads it back; a recording older than e reads none
+// engaged.
 export function rwr_text(contacts: readonly Heard[]): string {
   return contacts
     .map((c) => {
@@ -385,14 +388,14 @@ export function rwr_text(contacts: readonly Heard[]): string {
       const age = Math.round(c.age)
       const flags =
         (c.locked ? 'l' : '') + (c.missile ? 'm' : '') + (c.engaged ? 'e' : '')
-      return `${degrees}${flags}${age >= 1 ? `@${age}` : ''}`
+      return `${degrees}${flags}${age >= 1 ? `@${age}` : ''}${c.symbol ? `#${c.symbol}` : ''}`
     })
     .join(';')
 }
 export function rwr_read(text: string): Heard[] {
   const out: Heard[] = []
   for (const item of text.split(';')) {
-    const m = /^(\d+)(l?)(m?)(e?)(?:@(\d+))?$/.exec(item.trim())
+    const m = /^(\d+)(l?)(m?)(e?)(?:@(\d+))?(?:#(\w{1,3}))?$/.exec(item.trim())
     if (!m) continue
     out.push({
       bearing: (Number(m[1]) * Math.PI) / 180,
@@ -400,6 +403,7 @@ export function rwr_read(text: string): Heard[] {
       missile: m[3] === 'm',
       engaged: m[4] === 'e',
       age: m[5] ? Number(m[5]) : 0,
+      ...(m[6] ? { symbol: m[6] } : {}),
     })
   }
   return out
@@ -569,6 +573,7 @@ export function stamp(fight: {
   axes: number
   buttons: number
   unreachable: string // bound actions the device does not report, comma-separated
+  aircraft?: string // the aircraft flown (aircraft.ts), '' or absent for the standard one
   passes?: string // the sortie's passes as the LSO wrote them up, '' or absent when none was flown
   wind?: string // the day's surface wind as from/knots, e.g. 070/25
 }): { kind: string; match: Match } {
@@ -614,6 +619,7 @@ export function stamp(fight: {
       // The landings, last of all: "OK (H) X 3 wire | BOLTER LO IC | ...".
       passes: fight.passes ?? '',
       wind: fight.wind ?? '',
+      aircraft: fight.aircraft ?? '',
     },
   }
 }

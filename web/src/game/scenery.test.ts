@@ -91,7 +91,7 @@ describe('the scenery', () => {
   })
 
   it('is what single player flies, and what the developer export writes', () => {
-    expect(source).toMatch(/return \{ aircraft:cfg\.aircraft\|\|"fa18c", environment:weather\(\), world:scenery\(\) \};/)
+    expect(source).toMatch(/return \{ aircraft:own_aircraft\(\), environment:weather\(\), world:scenery\(\) \};/)
     expect(source).toMatch(/dev_geometry=\(\)=>\(airports\.length&&carrier_model\)\?geometry_canonical\(scenery\(\)\):null/)
   })
 

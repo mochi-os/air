@@ -144,7 +144,7 @@ describe('the engine saves a flight as it flies', () => {
     let exits=0; onExit=()=>{ exits++; };`
   const finals = (saves: Saved[]) => saves.filter(([row]) => row === null)
   it('uploads the recording when a match ends under the pilot, its ending included', () => {
-    for (const reason of ['finished', 'gone']) {
+    for (const reason of ['finished', 'gone', 'silent']) {
       const { saves, rows, exits } = engine(`${match}
         fly(70); deferred=true; net_end('${reason}', null); fly(1.8); settle();
         exit_match(); settle(); return { saves, rows, exits };`) as ReturnType<typeof engine> & { exits: number }

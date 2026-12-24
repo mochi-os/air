@@ -9,6 +9,8 @@
 // thing a victim's RWR hears). Angles radians, ranges metres, azimuths relative
 // to own heading.
 
+import { airframe, REFLECTOR, STANDARD, type Radar as Fitted } from './airframes'
+
 export const NM = 1852
 
 export type RadarTarget = {
@@ -20,8 +22,10 @@ export type RadarTarget = {
   vy: number
   vz: number
   jamming?: boolean
+  aircraft?: string // what it is, for its radar signature; none: the standard aircraft
+  laden?: number // m²: what it carries outside adds to that
 }
-export type RadarOwn = { x: number; y: number; z: number; heading: number }
+export type RadarOwn = { x: number; y: number; z: number; heading: number; aircraft?: string } // aircraft: whose radar it is
 export type Brick = {
   id: number | string
   azimuth: number
@@ -44,24 +48,19 @@ export type Track = {
   hits: number
 }
 
-const SWEEP = 1.31 // antenna sweep rate, rad/s (~75°/s)
-const BEAM = 0.0576 // one bar's height, rad (3.3°): the APG-65/73's beam
-export const TILT = 1.047 // antenna elevation gimbal, rad (±60°)
 export const FRAME = 2.5 // s: the longest frame TWS scans, so each trackfile is looked at least this often
 // The EW pieces (#31): a jammer outside burnthrough or a target inside the
 // clutter notch (notched: against the sea, too slow along the line of sight)
 // starves the tracker, so the STT goes to MEMORY and breaks if the condition
 // outlasts the window.
-const BURNTHROUGH = 9000 // m — inside this the skin echo beats the jammer
+const BURNTHROUGH = 9000 // m — inside this the skin echo beats the jammer: the standard fighter's, to its own radar (burnthrough)
 const NOTCH = 60 // m/s — radial speed under this sits in the clutter gate
 const MEMORY = 4 // s — how long a track survives on memory before the lock drops
-const BASE = 55 * NM // beam-aspect range at which half the looks paint the game's one fighter, 44 nm nose-on: the APG-65/73's published 40-50 nm against a fighter
 const BRICK_AGE = 12 // seconds an RWS paint stays on the format
 const TRACK_AGE = 8 // seconds a TWS trackfile survives without a fresh paint
-export const GIMBAL = 1.222 // STT gimbal limit off the nose, rad (±70°)
 const HOLD = 1.15 // STT holds a lock out to this multiple of detection range
 
-export const WIDTHS = [1.222, 0.785, 0.349] // selectable azimuth half-widths: ±70°, ±45°, ±20°
+export const WIDTHS = [Infinity, 0.785, 0.349] // selectable azimuth half-widths: the radar's whole gimbal, ±45°, ±20°
 export const BARS = [1, 2, 4, 6] // selectable bar counts, each bar one beam high
 export const SCALES = [5, 10, 20, 40, 80, 160] // display range scales, nmi: the F/A-18C's APG-65/73 air-to-air scales, the HSI's too
 
@@ -106,7 +105,7 @@ export function ranging(
   reach: number = REACH
 ): number | null {
   const off = Math.acos(Math.max(-1, Math.min(1, nose.x * line.x + nose.y * line.y + nose.z * line.z)))
-  if (off > GIMBAL) return null
+  if (off > airframe(own.aircraft).radar.gimbal) return null
   const under = (t: number) => below(own.x + line.x * t, own.y + line.y * t, own.z + line.z * t)
   if (under(0)) return null
   let near = 0
@@ -279,6 +278,7 @@ export class Picture {
   private draft = new Uint8Array(COLUMNS * ROWS)
   private next: Window | null = null
   bricks: Brick[] = [] // SEA's ships, GMT's movers
+  private fitted: Fitted = airframe().radar // the jet's own radar, taken up each step
   track: Hold | null = null
   time = 0
 
@@ -378,6 +378,7 @@ export class Picture {
   // sea; ground is the earth under it.
   step(dt: number, own: RadarOwn, ground: Ground, reflectors: Reflector[], random: () => number = Math.random): void {
     this.time += dt
+    this.fitted = airframe(own.aircraft).radar
     this.bricks = this.bricks.filter((b) => this.time - b.at < BRICK_AGE)
     if (this.expanded && this.patch) this.form(dt, own, ground, reflectors, random)
     else if (!this.expanded || !this.window) this.scan(dt, own, ground, reflectors, random)
@@ -399,7 +400,7 @@ export class Picture {
     const half = this.half()
     const reach = this.scale * NM
     const from = Math.max(-half, Math.min(half, this.sweep)) // a narrower sector chosen brings the antenna inside it
-    let to = from + this.direction * SWEEP * dt
+    let to = from + this.direction * this.fitted.sweep * dt
     if (to > half) {
       to = half
       this.direction = -1
@@ -456,7 +457,7 @@ export class Picture {
         if (seen) peak = tangent
         if (s === (SUB - 1) / 2 && seen) {
           const depression = Math.atan2(origin.y - h + drop, r)
-          if (depression <= TILT) {
+          if (depression <= this.fitted.tilt) {
             if (paint === 'ta') level = rising(h - drop, origin.y)
             else {
               const grazing = Math.max(0, Math.min(Math.PI / 2, depression + Math.atan2(Number.isNaN(last) ? 0 : h - last, fine)))
@@ -492,10 +493,10 @@ export class Picture {
     const e = EXPANDS[level]
     const bearing = Math.atan2(dx, -dz)
     const off = Math.abs(turned(bearing - own.heading))
-    if (range > e.reach || off > GIMBAL) return
+    if (range > e.reach || off > this.fitted.gimbal) return
     if (!this.next) this.next = { x: own.x, z: own.z, bearing, half: e.half, near: range * (1 - Math.tan(e.half)), far: range * (1 + Math.tan(e.half)) }
     if (!this.formed) this.window = this.next
-    const time = Math.min(FRAMES.most, Math.max(FRAMES.least, (FRAMES.least * GIMBAL) / Math.max(off, 1e-3))) / (this.fast ? 3 : 1)
+    const time = Math.min(FRAMES.most, Math.max(FRAMES.least, (FRAMES.least * this.fitted.gimbal) / Math.max(off, 1e-3))) / (this.fast ? 3 : 1)
     const from = Math.floor(this.progress * COLUMNS)
     this.progress = Math.min(1, this.progress + dt / time)
     const to = this.progress >= 1 ? COLUMNS : Math.floor(this.progress * COLUMNS)
@@ -512,7 +513,7 @@ export class Picture {
   // column paints an expanded frame's column from where the frame began: the
   // bearings it resolves are its own, or where the Doppler cell is coarser,
   // the cell its bearing falls in - the cells are even in the cosine of the
-  // angle off the jet's track, BEAM over the sharpening apart, so they widen
+  // angle off the jet's track, the beam over the sharpening apart, so they widen
   // toward the nose - and nearer the nose than that, the beam's own width.
   // The ground along the middle of those bearings, each reflector among them
   // and each cell inside a footprint bright over it.
@@ -520,13 +521,13 @@ export class Picture {
     const span = (2 * w.half) / COLUMNS
     const exact = w.bearing - w.half + (c + 0.5) * span
     const off = turned(exact - own.heading)
-    const cell = BEAM / sharpen
+    const cell = this.fitted.beam / sharpen
     const n = Math.floor(Math.cos(off) / cell)
     const nearer = Math.acos(Math.min(1, (n + 1) * cell)) // the Doppler cell's edges, off the track either side
     const further = Math.acos(Math.max(-1, n * cell))
     let line = exact
     let width = span / 2
-    if (further - nearer > BEAM) width = BEAM / 2
+    if (further - nearer > this.fitted.beam) width = this.fitted.beam / 2
     else if (further - nearer > span) {
       line = own.heading + (Math.sign(off) || 1) * (nearer + further) / 2
       width = (further - nearer) / 2
@@ -545,7 +546,7 @@ export class Picture {
       if (r.outline) for (const [x, z] of r.outline) size = Math.max(size, Math.hypot(x - r.x, z - r.z))
       if (off > width + (range > size ? Math.asin(size / range) : Math.PI) || range + size < w.near || range - size >= w.far) continue
       const grazing = Math.atan2(origin.y - r.y, range)
-      if (grazing > TILT || !visible(origin, r.x, r.y, r.z, ground)) continue
+      if (grazing > this.fitted.tilt || !visible(origin, r.x, r.y, r.z, ground)) continue
       const level = echo(r.kind, grazing, 'map')
       if (range >= w.near && range < w.far && off <= width) {
         const cell = c * ROWS + Math.floor((range - w.near) / depth)
@@ -566,7 +567,7 @@ export class Picture {
   // and the ground between.
   private sees(own: RadarOwn, r: Reflector, reach: number, limit: number, ground: Ground): boolean {
     const range = Math.hypot(r.x - own.x, r.z - own.z)
-    if (range >= reach || Math.atan2(own.y - r.y, range) > TILT) return false
+    if (range >= reach || Math.atan2(own.y - r.y, range) > this.fitted.tilt) return false
     return Math.abs(geometry(own, r).azimuth) <= limit && visible(own, r.x, r.y, r.z, ground)
   }
 
@@ -624,12 +625,12 @@ export class Picture {
     if (!t) return
     if (t.kind === 'ftt') {
       const point: Reflector = { id: '', x: t.x, y: ground.height(t.x, t.z) + 1, z: t.z, kind: 'post' }
-      if (!this.sees(own, point, Infinity, GIMBAL, ground)) this.track = null
+      if (!this.sees(own, point, Infinity, this.fitted.gimbal, ground)) this.track = null
       else t.at = this.time
       return
     }
     const r = reflectors.find((q) => q.id === t.id)
-    if (!r || !this.sees(own, r, t.kind === 'gmtt' ? GMTT : SEA * NM, GIMBAL, ground) || (t.kind === 'gmtt' && !this.moving(own, r))) {
+    if (!r || !this.sees(own, r, t.kind === 'gmtt' ? GMTT : SEA * NM, this.fitted.gimbal, ground) || (t.kind === 'gmtt' && !this.moving(own, r))) {
       this.track = null
       return
     }
@@ -637,23 +638,40 @@ export class Picture {
   }
 }
 
-// aspect_factor scales detection by the target's aspect: a beam-on fighter is
-// the biggest reflector (1.0), nose/tail the smallest (0.8). A near-stationary
-// target has no meaningful aspect — middle value.
-export function aspect_factor(
+// share is how far a radar sees the target, as a share of the range at which it
+// sees the standard fighter abeam: its aircraft's signature at the aspect it
+// flies, and what it carries outside. The standard fighter is largest abeam (1)
+// and smallest nose or tail on (0.8); one near a standstill has no aspect to
+// read, and takes a middle value. The server's flight.Signature Share.
+export function share(
   own: RadarOwn,
-  target: RadarTarget
+  target: RadarTarget,
+  signature = airframe(target.aircraft).signature,
+  laden = target.laden ?? 0
 ): number {
+  const seen = aspect(own, target, signature)
+  return laden > 0 ? (seen ** 4 + laden / REFLECTOR) ** 0.25 : seen
+}
+
+function aspect(own: RadarOwn, target: RadarTarget, signature: { beam: number; nose: number; tail: number; still: number }): number {
   const speed = Math.hypot(target.vx, target.vy, target.vz)
-  if (speed < 20) return 0.85
+  if (speed < 20) return signature.still
   const dx = (target.x - own.x)
   const dy = target.y - own.y
   const dz = (target.z - own.z)
   const d = Math.hypot(dx, dy, dz) || 1
-  const along = Math.abs(
-    (target.vx * dx + target.vy * dy + target.vz * dz) / (speed * d)
-  )
-  return 1 - 0.2 * along
+  const along = (target.vx * dx + target.vy * dy + target.vz * dz) / (speed * d)
+  return signature.beam * (1 - (along < 0 ? signature.nose : signature.tail) * Math.abs(along))
+}
+
+// burnthrough is the range inside which the radar sees the target past its own
+// jammer: BURNTHROUGH for the standard fighter and its radar. The jamming comes
+// one way and the echo there and back, so it goes with the square of the range
+// the target is seen at. The server's burnthrough (hunt.go).
+export function burnthrough(own: RadarOwn, target: RadarTarget): number {
+  const standard = airframe(STANDARD)
+  const seen = (airframe(own.aircraft).radar.range / standard.radar.range) * (share(own, target) / share(own, target, standard.signature, 0))
+  return BURNTHROUGH * seen * seen
 }
 
 const EARTH = 6371000 // m, the earth's radius
@@ -697,10 +715,10 @@ export function notched(
   )
 }
 
-// jammed: his jammer drowns his echo, which it does beyond BURNTHROUGH. With
+// jammed: his jammer drowns his echo, which it does beyond burnthrough. With
 // notched, what starves a tracker of its fix.
 function jammed(own: RadarOwn, target: RadarTarget): boolean {
-  return !!target.jamming && geometry(own, target).range > BURNTHROUGH
+  return !!target.jamming && geometry(own, target).range > burnthrough(own, target)
 }
 
 // fixes: whether a lock on the target takes a fix this step - inside the
@@ -708,19 +726,19 @@ function jammed(own: RadarOwn, target: RadarTarget): boolean {
 // notch: the conditions step() breaks or starves a lock on.
 export function fixes(own: RadarOwn, target: RadarTarget): boolean {
   const g = geometry(own, target)
-  if (Math.abs(g.azimuth) > GIMBAL || g.range > HOLD * detect_range(own, target)) return false
+  if (Math.abs(g.azimuth) > airframe(own.aircraft).radar.gimbal || g.range > HOLD * detect_range(own, target)) return false
   return !jammed(own, target) && !notched(own, target)
 }
 
 // detect_range: how far this target paints at all, this look - the edge past
-// which no look paints, where BASE, scaled the same way, is the range at
-// which half of them do.
+// which no look paints, where the radar's own range, scaled the same way, is
+// where half of them do.
 export function detect_range(
   own: RadarOwn,
   target: RadarTarget
 ): number {
   const look = 1 - CLUTTER * clutter(own, target) // look-down: sea clutter behind a target below the horizon
-  return (BASE * aspect_factor(own, target) * look) / HALF
+  return (airframe(own.aircraft).radar.range * share(own, target) * look) / HALF
 }
 
 // HALF is where paint_probability gives even odds, as a fraction of the
@@ -787,17 +805,18 @@ export class Radar {
   memory = 0 // seconds the STT has coasted without real data (0 = tracking); MEM shows past zero
   strobes: number[] = [] // azimuths of jamming emitters this step (#31): bearing-only spokes, range unknown
   time = 0
+  fitted: Fitted = airframe().radar // the jet's own radar, taken up each step
   // breakReason: why the STT dropped THIS step - 'lost' (target gone), 'gimbal'
-  // (past ±70° off the nose), 'range' (past HOLD), 'jam' or 'notch' (starved
+  // (past its gimbal off the nose), 'range' (past HOLD), 'jam' or 'notch' (starved
   // past MEMORY). null on every other step, including a SIL break: a debrief
   // can already see SIL directly on the Radar channel, so this vocabulary
   // stays scoped to breaks a pilot could not otherwise explain.
   breakReason: string | null = null
 
   // half: the effective azimuth half-width — TWS trades volume for trackfiles
-  // and never scans the full ±70°.
+  // and never scans the whole gimbal.
   half(): number {
-    const w = WIDTHS[this.width]
+    const w = Math.min(WIDTHS[this.width], this.fitted.gimbal)
     return this.mode === 'tws' ? Math.min(w, WIDTHS[1]) : w
   }
 
@@ -806,7 +825,7 @@ export class Radar {
   count(): number {
     const asked = BARS[this.bars]
     if (this.mode !== 'tws') return asked
-    const sweep = (2 * this.half()) / SWEEP
+    const sweep = (2 * this.half()) / this.fitted.sweep
     let n = 1
     for (const b of BARS) if (b <= asked && b * sweep <= FRAME) n = b
     return n
@@ -815,13 +834,13 @@ export class Radar {
   // frame: seconds to scan the volume once, each bar swept once — how often
   // any one target can be looked at.
   frame(): number {
-    return (this.count() * 2 * this.half()) / SWEEP
+    return (this.count() * 2 * this.half()) / this.fitted.sweep
   }
 
   // coverage: the scan's half-height, rad — the bars stacked a beam apart
   // either side of the centre.
   coverage(): number {
-    return (this.count() * BEAM) / 2
+    return (this.count() * this.fitted.beam) / 2
   }
 
   // beam: the elevation the antenna points at in search, rad: the bar it is
@@ -830,7 +849,7 @@ export class Radar {
   beam(): number {
     const count = this.count()
     const bar = this.bar < count ? this.bar : 0 // a bar past a narrowed count is the top one, as step() takes it
-    return this.centre.elevation + ((count - 1) / 2 - bar) * BEAM
+    return this.centre.elevation + ((count - 1) / 2 - bar) * this.fitted.beam
   }
 
   // aim points the scan: TWS centres it on the L&S trackfile, carried on from
@@ -853,10 +872,10 @@ export class Radar {
         y: track.y + track.vy * age,
         z: track.z + track.vz * age,
       })
-    const reach = GIMBAL - this.half() // the scan's edge stays inside the gimbal
+    const reach = this.fitted.gimbal - this.half() // the scan's edge stays inside the gimbal
     this.centre = {
       azimuth: Math.max(-reach, Math.min(reach, g.azimuth)),
-      elevation: Math.max(-TILT, Math.min(TILT, g.elevation)),
+      elevation: Math.max(-this.fitted.tilt, Math.min(this.fitted.tilt, g.elevation)),
     }
   }
 
@@ -879,6 +898,7 @@ export class Radar {
     random: () => number = Math.random
   ): void {
     this.time += dt
+    this.fitted = airframe(own.aircraft).radar
     this.breakReason = null // this step's cause, if a hard lock breaks below; cleared every step like memory
     this.bricks = this.bricks.filter((b) => this.time - b.at < BRICK_AGE)
     this.tracks = this.tracks.filter(
@@ -930,7 +950,7 @@ export class Radar {
         this.breakReason = 'lost'
         return
       }
-      if (Math.abs(g.azimuth) > GIMBAL) {
+      if (Math.abs(g.azimuth) > this.fitted.gimbal) {
         this.stt = null
         this.memory = 0
         this.breakReason = 'gimbal'
@@ -966,7 +986,7 @@ export class Radar {
     // Each sweep scans one bar, top to bottom, and the antenna steps a bar at
     // every turn: one frame sweeps every bar once.
     const level = this.beam()
-    let az = this.sweep + this.direction * SWEEP * dt
+    let az = this.sweep + this.direction * this.fitted.sweep * dt
     let turned = false
     if (az > this.centre.azimuth + half) {
       az = this.centre.azimuth + half
@@ -981,7 +1001,7 @@ export class Radar {
     for (const target of targets) {
       const g = geometry(own, target)
       const off = g.elevation - level
-      if (off <= -BEAM / 2 || off > BEAM / 2) continue // this bar's slice, half-open so a target on a seam is in one bar
+      if (off <= -this.fitted.beam / 2 || off > this.fitted.beam / 2) continue // this bar's slice, half-open so a target on a seam is in one bar
       if (Math.abs(g.azimuth - this.centre.azimuth) > half) continue
       // Half-open interval (previous, current]: consecutive frames partition
       // the sweep exactly, so one crossing is one detection roll and never a
@@ -1081,12 +1101,12 @@ export class Radar {
   }
 
   // slew moves the antenna's elevation by steps of 5°, held inside the
-  // ±60° antenna gimbal.
+  // antenna's own gimbal.
   slew(direction: number): void {
     this.elevation = Math.max(
-      -TILT,
+      -this.fitted.tilt,
       Math.min(
-        TILT,
+        this.fitted.tilt,
         this.elevation + Math.sign(direction) * ((5 * Math.PI) / 180)
       )
     )

@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Udara ka darat"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Pesawat"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Modél pesawat <0>“F/A-18C Hornet”</0> ku <1>CreadorDeMu</1> (Sketchfab), dilisénsian dina <2>CC BY 4.0</2>. Dirobah: diarahkeun deui jeung diskalakeun deui, data tékstur nu teu dipaké dipiceun, muatan luar dipisahkeun kana file nu misah, hiji mesh panutup dieunteungkeun."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Pesawat teu diidinan dina patandingan ieu"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Balik ka imah"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Pesawat musuh"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Jinis pesawat musuh"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "teu nyambung"
 msgid "Disconnected"
 msgstr "Pegat"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Pegat: teu aya réspon ti kaulinan anjeun"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "kosong"
 msgid "Empty dual pylon"
 msgstr "Pilon ganda kosong"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Pilon kosong"
@@ -2201,6 +2219,7 @@ msgstr "Fungsi"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Awak pesawat"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "laser"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "laser jeung GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "telat"
@@ -2644,6 +2668,11 @@ msgstr "kaluar"
 msgid "Left"
 msgstr "Kaluar"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Rohangan pakarang kénca"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Teu manggih jalma"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Teu manggih tempat"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Teu aya réspon"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Cabut aksés"
 msgid "Revoke RSS access?"
 msgstr "Cabut aksés RSS?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Rohangan pakarang katuhu"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

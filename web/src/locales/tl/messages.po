@@ -419,8 +419,17 @@ msgid "Air-to-ground"
 msgstr "Himpapawid-sa-lupa"
 
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
+msgid "Aircraft"
+msgstr "Eroplano"
+
+#: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Modelo ng eroplano <0>“F/A-18C Hornet”</0> ni <1>CreadorDeMu</1> (Sketchfab), nilisensyahan sa ilalim ng <2>CC BY 4.0</2>. Binago: binago ang oryentasyon at sukat, inalis ang hindi ginagamit na datos ng texture, inihiwalay ang mga panlabas na kargamento sa hiwalay na file, at isinalamin ang isang shroud mesh."
+
+#: src/components/GameCanvas.tsx
+msgid "Aircraft not allowed in this match"
+msgstr "Hindi pinapayagan ang eroplanong ito sa match na ito"
 
 #: src/components/SettingsDialog.tsx
 msgid "Alerts"
@@ -622,6 +631,10 @@ msgstr "Bumalik sa home"
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Kaaway"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit aircraft"
+msgstr "Eroplano ng kaaway"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -1581,6 +1594,10 @@ msgstr "nadiskonekta"
 msgid "Disconnected"
 msgstr "Nadiskonekta"
 
+#: src/components/GameCanvas.tsx
+msgid "Disconnected: no response from your game"
+msgstr "Nadiskonekta: walang tugon mula sa iyong laro"
+
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: src/components/MissionSetup.tsx
@@ -1753,6 +1770,7 @@ msgstr "walang laman"
 msgid "Empty dual pylon"
 msgstr "Walang lamang dobleng pylon"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Walang lamang pylon"
@@ -2201,6 +2219,7 @@ msgstr "Gamit"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
+#: src/components/MissionSetup.tsx
 msgid "Fuselage"
 msgstr "Katawan ng eroplano"
 
@@ -2616,6 +2635,11 @@ msgctxt "bomb guidance"
 msgid "laser"
 msgstr "laser"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser and GPS"
+msgstr "laser at GPS"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "huli"
@@ -2644,6 +2668,11 @@ msgstr "umalis"
 msgid "Left"
 msgstr "Umalis"
 
+#: src/components/MissionSetup.tsx
+msgid "Left weapon bay"
+msgstr "Kaliwang silid ng armas"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
@@ -3192,6 +3221,10 @@ msgstr "Walang nakitang tao"
 #: ../../../lib/web/src/components/place-picker.tsx
 msgid "No places found"
 msgstr "Walang nakitang lugar"
+
+#: src/components/MatchLog.tsx
+msgid "No response"
+msgstr "Walang tugon"
 
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
@@ -3975,6 +4008,11 @@ msgstr "Bawiin ang access"
 msgid "Revoke RSS access?"
 msgstr "Bawiin ang access sa RSS?"
 
+#: src/components/MissionSetup.tsx
+msgid "Right weapon bay"
+msgstr "Kanang silid ng armas"
+
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"

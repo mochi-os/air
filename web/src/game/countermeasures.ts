@@ -66,7 +66,7 @@ export interface Release {
 export interface Programme {
   flare: Release
   chaff: Release
-  bundles: number // the chaff bundles of the 60 cartridges a fight on this programme loads where the pilot chose none (load)
+  bundles: number // of every 60 cartridges, the chaff bundles a fight on this programme loads where the pilot chose none (load)
 }
 export const PROGRAMMES: Record<'heat' | 'mixed' | 'radar', Programme> = {
   heat: { flare: { count: 4, interval: 1 }, chaff: { count: 0, interval: 0 }, bundles: 0 }, // heat missiles alone: chaff draws none
@@ -86,29 +86,28 @@ export function programme(rule: string, apart: boolean): Programme {
 export function bingo(p: Programme): { chaff: number; flare: number } {
   return { chaff: 2 * p.chaff.count, flare: 2 * p.flare.count }
 }
-// CARTRIDGES: the legacy Hornet's two ALE-47 buckets hold 60 between them.
-export const CARTRIDGES = 60
-// load: the flares and chaff a jet carries where the pilot chose no split, its
-// default programme's bundles of chaff and the rest of the cartridges flares.
-// The mixed programme loads 36 flares and 24 chaff, the ratio it releases them
-// in, so the two run dry on the same press. The radar programme, a fight that
+// load: the flares and chaff a jet carries where the pilot chose no split, of
+// the cartridges its dispensers hold (airframes.ts): its default programme's
+// share of chaff and the rest flares. The mixed programme loads 36 flares and
+// 24 chaff of the F/A-18C's 60, the ratio it releases them in, so the two run dry on the same press. The radar programme, a fight that
 // opens beyond visual range, loads 15 flares and 45 chaff, more chaff than its
 // ratio's 36: the radar round is the long fight's threat. The heat programme
-// loads all 60 as flares, since chaff decoys only a radar round. The world
+// loads flares alone, since chaff decoys only a radar round. The world
 // server arms every jet of a match with the same split.
-export function load(p: Programme): { flare: number; chaff: number } {
-  return { flare: CARTRIDGES - p.bundles, chaff: p.bundles }
+export function load(p: Programme, cartridges: number): { flare: number; chaff: number } {
+  const bundles = Math.floor((cartridges * p.bundles) / 60)
+  return { flare: cartridges - bundles, chaff: bundles }
 }
 // split: the load the pilot chose for the flight (#233) - that many chaff
-// bundles of the 60 cartridges, the rest flares - or, where none was chosen,
+// bundles of its cartridges, the rest flares - or, where none was chosen,
 // the programme's own ratio (load). A choice is whole cartridges inside the
 // dispenser. A fight where nothing radar-guided flies (the heat programme)
 // loads flares alone whatever was chosen, as the world server arms such a
 // match and clamps its stores to the class (#221).
-export function split(chaff: number | undefined, p: Programme): { flare: number; chaff: number } {
-  if (typeof chaff !== 'number' || !Number.isFinite(chaff) || p.chaff.count === 0) return load(p)
-  const bundles = Math.min(CARTRIDGES, Math.max(0, Math.round(chaff)))
-  return { flare: CARTRIDGES - bundles, chaff: bundles }
+export function split(chaff: number | undefined, p: Programme, cartridges: number): { flare: number; chaff: number } {
+  if (typeof chaff !== 'number' || !Number.isFinite(chaff) || p.chaff.count === 0) return load(p, cartridges)
+  const bundles = Math.min(cartridges, Math.max(0, Math.round(chaff)))
+  return { flare: cartridges - bundles, chaff: bundles }
 }
 // A programme under way: what it is, when it started, and what of each
 // category it has released.

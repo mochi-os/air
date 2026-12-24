@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
+import { adapt, asked, balance, ease } from './adaptation'
 
 // The cockpit's text when the view is zoomed in (#121). The faces the game draws over the model follow their size
 // on screen, as the DDIs do. engine.ts cannot be imported (WebGL at module scope), so its functions are lifted as
@@ -321,6 +322,107 @@ describe("the faces at the screen's pixels", () => {
     expect(run(true, true)).toEqual(['meter', 'sharp'])
     expect(run(false, true)).toEqual(['sharp'])
     expect(run(false, false)).toEqual([])
+  })
+
+  // Entering the cockpit view is a cut: the pilot's eye was adapted to the cockpit all along, so the frame it comes
+  // into view meters it at once and takes its gain and light outright, where easing in from what they last were
+  // showed it dark for seconds on the first entry. What changes while the view stays eases.
+  it('cut to the eye adapted to the cockpit on entering its view, and ease only while the view stays', () => {
+    const kit = new Function('adapt', 'asked', 'ease', 'balance', 'THREE', `
+      const tod_preset={ exp:1.05 }, TOD={ day:tod_preset, night:{} }, EYE_OFF=false, EYE_HIGHEST=32, EYE_OPENING=1.5;
+      const eye_adapt=adapt, eye_asked=asked, eye_ease=ease, eye_balance=balance, PIT_ADAPTATION={ value:new THREE.Vector3(1,1,1) };
+      const state={ able:true, read:null, draws:[], deleted:[] };
+      const eye={ gain:1, light:[1,1], measured:null, clock:0, started:0, seen:false, cut:false, sync:null, floats:new Float32Array(4) };
+      const gl={ deleteSync:(s)=>state.deleted.push(s) }, eye_gl=()=>state.able?gl:null, eye_draw=(context,now)=>state.draws.push(context===gl&&now), eye_decode=()=>state.read;
+      ${lift('eye_step')} ${lift('eye_cut')}
+      return { eye, state, PIT_ADAPTATION, eye_step, eye_cut, tod_preset, TOD };`)(adapt, asked, ease, balance, THREE)
+    const { eye, state, PIT_ADAPTATION, eye_step, eye_cut } = kit
+    const shade = { luminance: 0.00139, light: [0.65, 1.55] }, gain = asked(shade.luminance, 1.05, 32)
+    eye_step(false)
+    expect(eye.cut).toBe(false)
+    eye_step(true)
+    expect(eye.cut).toBe(true) // the frame the view comes in
+    state.read = shade
+    eye.sync = 'in flight'
+    eye_cut()
+    expect(state.draws).toEqual([true]) // metered at once, not queued
+    expect(state.deleted).toEqual(['in flight']) // a read from before the view left is stale
+    expect(eye.sync).toBe(null)
+    expect(eye.cut).toBe(false)
+    expect(eye.gain).toBeCloseTo(gain, 9)
+    expect(eye.light).toEqual(shade.light)
+    const [r, g, b] = balance(shade.light as [number, number])
+    expect(PIT_ADAPTATION.value.toArray().map((v: number) => v / gain)).toEqual([r, g, b].map((v) => expect.closeTo(v, 9)))
+    // staying in view marks no cut: the next read eases toward a brighter view as the eye closes, not outright
+    eye_step(true)
+    expect(eye.cut).toBe(false)
+    eye.clock = performance.now() / 1000 - 0.05
+    eye.measured = { luminance: 0.004, light: [0.85, 1.1] }
+    eye_step(true)
+    expect(eye.gain).toBeLessThan(gain)
+    expect(eye.gain).toBeGreaterThan(asked(0.004, 1.05, 32))
+    // leaving and coming back is another cut
+    eye_step(false)
+    expect(eye.cut).toBe(false)
+    eye_step(true)
+    expect(eye.cut).toBe(true)
+    // a renderer that cannot meter leaves the eye as it was, the cut spent
+    state.able = false
+    const held = eye.gain
+    eye_cut()
+    expect([eye.cut, eye.gain, state.draws.length]).toEqual([false, held, 1])
+  })
+
+  it('cut in the cockpit pass of the frame the view is entered, its camera and sun placed, before the cockpit is drawn', () => {
+    expect(source).toMatch(
+      /\n\t\tcockpit_cam\.position\.copy\(camera\.position\); cockpit_cam\.quaternion\.copy\(camera\.quaternion\);\n\t\tconst shaded=pit_new_light\(\);[^\n]*\n\t\tif\(eye\.cut&&sharp\.wanted\) eye_cut\(\);[^\n]*\n\t\tconst began=performance\.now\(\);\n\t\trenderer\.autoClear=false; renderer\.clearDepth\(\); renderer\.render\(scene,cockpit_cam\);/
+    )
+  })
+
+  // The meter hides the airframe to see the cockpit alone, but the airframe shades the panel: a shadow map still to
+  // draw, as it is when the cut meters ahead of the cockpit pass, is drawn with the airframe in it first.
+  it("draw the cockpit sun's map with the airframe in it before metering the cockpit alone", () => {
+    const run = (needed: boolean, now: boolean) => new Function('THREE', `
+      const calls=[], exterior={ visible:true }, EYE_CELLS=[16,9], PIT_ADAPTATION={ value:new THREE.Vector3(5,4,3) };
+      const ownship={ group:{ userData:{ exterior:{ object:exterior } } } }, scene={}, cockpit_cam={}, glare_view={}, meter={};
+      const eye={ camera:meter, target:null, buffer:null, sync:null, floats:new Float32Array(EYE_CELLS[0]*2*EYE_CELLS[1]*4), clear:new THREE.Color(), held:new THREE.Vector3(), view:{ texture:'view' }, scene:'cells', material:{ uniforms:{ u_view:{ value:null } } } };
+      const eye_view=()=>eye.view, eye_place=()=>calls.push(['place']);
+      const gl={ PIXEL_PACK_BUFFER:1, RGBA:2, FLOAT:3, SYNC_GPU_COMMANDS_COMPLETE:4, createBuffer:()=>'buffer', bindBuffer:()=>{}, bufferData:()=>{},
+        readPixels:(...a)=>calls.push(['read', a[6]===eye.floats?'floats':a[6]]), fenceSync:()=>'fence' };
+      const renderer={ shadowMap:{ enabled:true, needsUpdate:${needed} }, getRenderTarget:()=>'canvas', getClearAlpha:()=>1, getClearColor:()=>{}, setClearColor:()=>{}, clear:()=>{},
+        setRenderTarget:()=>{}, render:(what,camera)=>{ calls.push(['render', what===scene?(exterior.visible?'with airframe':'alone'):what, what===scene?(camera===meter?'meter':camera===cockpit_cam?'head':'?'):'-', renderer.shadowMap.needsUpdate, PIT_ADAPTATION.value.x]); renderer.shadowMap.needsUpdate=false; } };
+      ${lift('eye_draw')}
+      eye_draw(gl,${now});
+      return { calls, exterior:exterior.visible, held:PIT_ADAPTATION.value.toArray(), sync:eye.sync };`)(THREE)
+    const cut = run(true, true)
+    expect(cut.calls).toEqual([['place'], ['render', 'with airframe', 'meter', true, 1], ['render', 'alone', 'meter', false, 1], ['render', 'cells', '-', false, 1], ['read', 'floats']])
+    expect([cut.exterior, cut.held, cut.sync]).toEqual([true, [5, 4, 3], null])
+    const metered = run(false, false)
+    expect(metered.calls).toEqual([['place'], ['render', 'alone', 'meter', false, 1], ['render', 'cells', '-', false, 1], ['read', 0]])
+    expect([metered.exterior, metered.held, metered.sync]).toEqual([true, [5, 4, 3], 'fence'])
+  })
+
+  // The meter sees the cockpit whole from the eye, fixed to the airframe: where the head looks never moves the
+  // adaptation, only the light on the cockpit does.
+  it('meter the cockpit through a wide view fixed to the airframe, whatever the head looks at', () => {
+    const run = (q: THREE.Quaternion) => new Function('THREE', 'q', `
+      const EYE_VIEW=[160,90], D2R=Math.PI/180, head_az=0.9, head_el=-0.6, gaze=1, view_zoom=1;
+      const EYE_FIELD=${/const EYE_FIELD=([^,]+),/.exec(source)?.[1]}, EYE_PITCH=${/EYE_PITCH=([^;]+);/.exec(source)?.[1]};
+      const _zaxis=new THREE.Vector3(0,0,1), CAMFIX=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-Math.PI/2), DESIGN_EYE={ x:5, y:1.2 };
+      const cockpit_cam={ layers:{ mask:6 } }, eye={ camera:new THREE.PerspectiveCamera(EYE_FIELD,EYE_VIEW[0]/EYE_VIEW[1],0.05,60), pitch:new THREE.Quaternion() };
+      const ownship={ q, group:{ userData:{ eye:{ x:5.2, y:1.25 } } } }, body_offset=(st,x,y,z,out)=>out.set(x,y,z);
+      ${lift('eye_place')}
+      eye_place(); return eye.camera;`)(THREE, q) as THREE.PerspectiveCamera
+    const level = run(new THREE.Quaternion())
+    const ahead = new THREE.Vector3(0, 0, -1).applyQuaternion(level.quaternion)
+    expect(ahead.x).toBeCloseTo(Math.cos(25 * Math.PI / 180), 6) // along the nose, 25 degrees below its level, not where the head looks
+    expect(ahead.y).toBeCloseTo(-Math.sin(25 * Math.PI / 180), 6)
+    expect(ahead.z).toBeCloseTo(0, 6)
+    expect(level.position.toArray()).toEqual([5.2, 1.25, 0]) // at the eye on the seat
+    expect([level.fov, level.aspect, level.layers.mask]).toEqual([120, 16 / 9, 6])
+    const roll = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.7), banked = run(roll) // it turns with the airframe
+    expect(banked.quaternion.angleTo(roll.clone().multiply(level.quaternion))).toBeCloseTo(0, 6)
+    expect(lift('eye_place')).not.toMatch(/head_|glance|gaze|zoom|cockpit_cam\.(position|quaternion)/)
   })
 
   it('mark every face of the detailed cockpit and nothing else, where each is, afresh when the cockpit is fitted again', () => {

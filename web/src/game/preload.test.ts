@@ -250,8 +250,9 @@ describe("the engine's loading gate", () => {
   )
 
   it('hears the carrier and the aircraft fail', () => {
-    expect(engine).toMatch(
-      /\ninit_external_model\(cfg\.aircraft\|\|"fa18c"\)\.catch\(e=>load_failed\("aircraft",e\)\);/
+    // the pilot's own and, alone, the bandit's; another player's loads when it is first met
+    expect(engine).toContain(
+      '\nfor(const kind of new Set([jet_kind(own_aircraft()), ...(MULTIPLAYER?[]:[jet_kind(cfg.opponent)])])) init_external_model(kind).catch(e=>load_failed("aircraft",e));'
     )
     expect(engine).toMatch(/\ninit_carrier_model\(\)\.catch\(e=>load_failed\("carrier",e\)\);/)
   })
@@ -273,8 +274,8 @@ describe("the engine's loading gate", () => {
     const load = (cockpit: () => Promise<unknown>) =>
       new Function(
         'cockpit',
-        `const cfg = {}, fleet = {}, fleet_loading = {}, fleet_exterior = {}, renderer = {}, PIT_NEW = true, PIT_NEW_URL = 'fa18c-cockpit.glb';
-         const AIRCRAFT_MODELS = { fa18c: { exterior: { url: 'fa18c.glb' } } }, said = [];
+        `const cfg = { opponent: 'fa18c' }, MULTIPLAYER = false, own_aircraft = () => 'fa18c', jet_kind = (kind) => kind, fleet = {}, fleet_loading = {}, fleet_exterior = {}, renderer = {}, PIT_NEW = true, PIT_NEW_URL = 'fa18c-cockpit.glb';
+         const AIRCRAFT_MODELS = { fa18c: { cockpit: true, exterior: { url: 'fa18c.glb' } } }, said = [];
          let model_active = false, pit_new_stock = null;
          const exterior_load = async () => ({}), exterior_profile = () => ({}), init_far_model = async () => {};
          const model_stock = (url) => url === PIT_NEW_URL ? cockpit() : Promise.resolve({});

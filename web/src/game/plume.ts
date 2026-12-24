@@ -349,14 +349,15 @@ export type Rig = {
   flames: THREE.Mesh[]
   point: THREE.Points
   exits: THREE.Vector3[]
+  wide: number
   light: [number, number, number]
   centre: THREE.Vector3
 }
 
-// rig builds a jet's two flames and their distant point under one group, the flames starting at
-// `exits` (the nozzles' exit centres in the jet's frame, from its points file) and running aft
-// along -x, on `layer`.
-export function rig(frame: Shared, tone: string, exits: THREE.Vector3[], layer: number): Rig {
+// rig builds a jet's flames, one an engine, and their distant point under one group, the flames
+// starting at `exits` (the nozzles' exit centres in the jet's frame, from its points file) and
+// running aft along -x, on `layer`, each `wide` times the F/A-18C's exhaust.
+export function rig(frame: Shared, tone: string, exits: THREE.Vector3[], layer: number, wide = 1): Rig {
   GEOMETRY ??= geometry()
   const root = new THREE.Group(); root.name = 'plume'
   const flames = exits.map((e, i) => {
@@ -371,14 +372,14 @@ export function rig(frame: Shared, tone: string, exits: THREE.Vector3[], layer: 
   const point = new THREE.Points(g, point_material(frame, tone))
   point.frustumCulled = false; point.visible = false; point.renderOrder = 2; point.layers.set(layer); root.add(point)
   root.userData.plume = true
-  return { root, flames, point, exits: exits.map(e => e.clone()), light: [0, 0, 0], centre: new THREE.Vector3() }
+  return { root, flames, point, exits: exits.map(e => e.clone()), wide, light: [0, 0, 0], centre: new THREE.Vector3() }
 }
 
 // drive sets a rig's flames from each engine's achieved reheat stage (0 for out), the jet's
 // flight Mach, whether flames are drawn as meshes at all (the effects setting), and the screen's
 // pixels for a metre at the jet's distance. The mesh hands its light over to the point as the
 // flame shrinks on screen (PLUME.handover, the point's shader taking the rest). It leaves in
-// rig.light the two flames' whole light and in rig.centre where it centres, in the jet's frame,
+// rig.light the flames' whole light and in rig.centre where it centres, in the jet's frame,
 // for a light thrown on what is round them.
 export function handover(pixels: number): number { return smooth(PLUME.handover[0], PLUME.handover[1], pixels) }
 export function drive(r: Rig, stages: number[], flight: number, meshes: boolean, pixels: number): void {
@@ -388,7 +389,7 @@ export function drive(r: Rig, stages: number[], flight: number, meshes: boolean,
   let lit = false, weight = 0; r.light = [0, 0, 0]; r.centre.set(0, 0, 0)
   r.flames.forEach((m, i) => {
     const stage = stages[i] ?? 0, on = stage > 0.02, e = r.exits[i]
-    const diameter = 2 * radius(stage), share = handover(SHAPE.length * diameter * pixels)
+    const diameter = 2 * radius(stage) * r.wide, share = handover(SHAPE.length * diameter * pixels)
     m.visible = on && meshes && share > 0
     if (on) {
       const u = m.material as THREE.ShaderMaterial

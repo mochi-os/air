@@ -8,6 +8,7 @@
 // is self-asserted.
 import { createAppClient } from '@mochi/web'
 import { authenticated } from '../lib/config-store'
+import { closed } from './aircraft'
 import { cbor_encode, cbor_decode } from './cbor'
 import { parseDarts, type Dart } from './darts'
 import { SIZE, STATE } from './flight'
@@ -372,7 +373,7 @@ function text(value: unknown, most = LOBBY_TEXT): string {
 // zero-width joiner would reorder or hide what follows), cut to the server's
 // limit in characters. A hostile server's name is otherwise kept whole, up to
 // a frame's 64 KiB, and recorded with every banner that names it.
-const SPOKEN = { name: 32, team: 16, chat: 200, reason: 32 }
+const SPOKEN = { name: 32, team: 16, chat: 200, reason: 32, aircraft: 32 }
 function spoken(value: unknown, most: number): string {
   if (typeof value !== 'string') return ''
   return Array.from(value.replace(/[\p{Cc}\p{Cf}]/gu, '').trim()).slice(0, most).join('')
@@ -726,6 +727,7 @@ export interface Join {
   session: string
   name: string
   team?: string // teams mode side choice ('red'/'blue'); absent = the server assigns the smaller side
+  aircraft?: string // the aircraft asked for (aircraft.ts); the server flies the match's first where it is not allowed there, and says so in the welcome (refused). Absent takes the match's first
   stores?: Record<string, { fixture: string; stores: string[] }> // the requested loadout (#17); the server validates against the catalog and the match rules and spawns the granted result
   fuel?: number // the requested spawn fuel in POUNDS (#221), like the IFEI; the server bounds it by the airframe's tank. Absent takes the match's own default
   chaff?: number | null // the requested dispenser split (#233): chaff bundles of the 60 cartridges, the rest flares; the server clamps it. Absent takes the match's own load
@@ -762,10 +764,19 @@ export function lobby_wording(error: unknown): LobbyWording {
   return { kind: 'status', status: error.status }
 }
 
-// lobby_listed is the matches the page lists: one with air-to-ground open is
-// listed to developers alone (ground.ts).
-export function lobby_listed(sessions: WorldSession[], developer: boolean): WorldSession[] {
-  return developer ? sessions : sessions.filter((s) => s.parameters?.ground !== true)
+// LobbyOpen is what this page may use that players in general may not yet:
+// air-to-ground (ground.ts) and the aircraft not released (aircraft.ts), each
+// by a gate of its own.
+export interface LobbyOpen {
+  ground: boolean
+  aircraft: boolean
+}
+
+// lobby_listed is the matches the page lists: one with air-to-ground open, or
+// one that lists an aircraft not released, is listed only to a page that may
+// use it.
+export function lobby_listed(sessions: WorldSession[], open: LobbyOpen): WorldSession[] {
+  return sessions.filter((s) => (open.ground || s.parameters?.ground !== true) && (open.aircraft || !closed(s.parameters)))
 }
 
 // lobby_row is one listed match's gates. closed is the one gate, shared by
@@ -866,9 +877,9 @@ export function lobby_join(
 export function lobby_request(
   params: Join,
   fit: Join['stores'] | null,
-  load: Pick<Join, 'stores' | 'fuel' | 'chaff'>
+  load: Pick<Join, 'stores' | 'fuel' | 'chaff' | 'aircraft'>
 ): Join {
-  return { ...params, stores: fit ?? load.stores, fuel: load.fuel, chaff: load.chaff }
+  return { ...params, ...(load.aircraft ? { aircraft: load.aircraft } : {}), stores: fit ?? load.stores, fuel: load.fuel, chaff: load.chaff }
 }
 
 // lobby_shown is the way in the loadout dialog shows: the one pending, and
@@ -890,6 +901,7 @@ interface LobbyMatch {
   spaced: boolean // a teams match's anchored sides (#32)
   cheats: Record<string, boolean> // invulnerable (humans only), ammunition, fuel
   ground: boolean // air-to-ground open (ground.ts)
+  aircraft?: string[] // the aircraft allowed (aircraft.ts), or none for every released one
   bots: Record<string, number> // server-flown aircraft per skill level; a teams match's red side
   blue: Record<string, number> // a teams match's blue side
 }
@@ -901,12 +913,12 @@ interface LobbyMatch {
 // leaves to the fight (#221).
 export function lobby_fight(
   shown: LobbyPending | null,
-  match: Pick<LobbyMatch, 'mode' | 'weapons' | 'start' | 'spaced'>
+  match: Pick<LobbyMatch, 'mode' | 'weapons' | 'start' | 'spaced' | 'aircraft'>
 ): { parameters: Record<string, unknown>; mode: string } {
   if (shown?.kind === 'join') return { parameters: shown.parameters ?? {}, mode: shown.mode ?? '' }
-  const { mode, weapons, start, spaced } = match
+  const { mode, weapons, start, spaced, aircraft } = match
   return {
-    parameters: { weapons, ...(mode === 'joust' ? { start } : {}), ...(mode === 'teams' ? { spaced } : {}) },
+    parameters: { weapons, ...(mode === 'joust' ? { start } : {}), ...(mode === 'teams' ? { spaced } : {}), ...(aircraft?.length ? { aircraft } : {}) },
     mode,
   }
 }
@@ -918,9 +930,11 @@ export function lobby_fight(
 // bots per side. No fuel (#221): every player, the creator included, brings
 // their own load in the join request, and the parameter survives on the
 // server as the default for bots and for clients that send none. The match
-// carries the air-to-ground rule only when a developer turned it on.
-export function lobby_rules(match: LobbyMatch, developer: boolean): Record<string, unknown> {
-  const { mode, tod, clouds, weapons, start, spaced, cheats, ground, bots, blue } = match
+// carries the air-to-ground rule only when a developer turned it on, and a
+// list of aircraft only when a developer chose one: without it every released
+// aircraft is allowed.
+export function lobby_rules(match: LobbyMatch, open: LobbyOpen): Record<string, unknown> {
+  const { mode, tod, clouds, weapons, start, spaced, cheats, ground, aircraft, bots, blue } = match
   return {
     tod,
     clouds,
@@ -930,7 +944,8 @@ export function lobby_rules(match: LobbyMatch, developer: boolean): Record<strin
     ...(mode === 'teams' ? { spaced } : {}),
     bots: mode === 'teams' ? { red: bots, blue } : bots,
     cheats,
-    ...(ground && developer ? { ground: true } : {}),
+    ...(ground && open.ground ? { ground: true } : {}),
+    ...(aircraft?.length && open.aircraft ? { aircraft } : {}),
   }
 }
 
@@ -1125,7 +1140,8 @@ export interface Welcome {
   spawn: {
     state?: SpawnState
     model?: number
-    aircraft?: string
+    aircraft?: string // what the server gave us to fly
+    refused?: string // the aircraft asked for, where the match does not allow it
     waiting?: boolean
     mode?: string
     team?: string
@@ -1133,7 +1149,7 @@ export interface Welcome {
     map?: { name: string; hash: string } // the match's map, served at <lobby>/maps/<name> (#28)
     ship?: { into: number; track: number[][] } // the carrier's track: the heading into the wind, and each leg as [start, x, z, heading, speed, turn, change]
     wind?: [number, number, number] // the match's wind at the 10 m reference, the way the air moves (x east, z south); a server that predates it flies still air
-    roster?: { slot: number; name: string; team: string; stores: Record<string, { fixture: string; stores: string[] }> | null }[] // every aircraft flying as we joined (Net.roster); later ones arrive as roster events
+    roster?: { slot: number; name: string; team: string; aircraft?: string; stores: Record<string, { fixture: string; stores: string[] }> | null }[] // every aircraft flying as we joined (Net.roster); later ones arrive as roster events
   }
   players: { slot: number; name: string; identity: string }[]
 }
@@ -1180,6 +1196,7 @@ export class Net {
   >() // per-slot discontinuity smoothing: raw stream memory + decaying offset
   names = new Map<number, string>() // slot -> callsign (welcome + roster events)
   teams = new Map<number, string>() // slot -> side ('red'/'blue'; teams mode roster events)
+  kinds = new Map<number, string>() // slot -> the aircraft it flies (aircraft.ts), as the roster names it
   statuses = new Map<number, Status>() // slot -> its IFF and Link 16 status (status events); a slot with none is taken as STANDING
   racks = new Map<
     number,
@@ -1384,8 +1401,8 @@ export class Net {
     this.send(this.writer, frame(cbor_encode({ kind: 'chat', text, scope })))
   }
 
-  // roster takes one aircraft's entry: its callsign, its side and its granted
-  // loadout. The welcome carries every aircraft flying when we joined; after
+  // roster takes one aircraft's entry: its callsign, its side, its type and its
+  // granted loadout. The welcome carries every aircraft flying when we joined; after
   // it, a roster event tells of one at a time, a newcomer or a regrant.
   roster(entry: Record<string, unknown>) {
     if (!validSlot(entry.slot)) return
@@ -1393,6 +1410,11 @@ export class Net {
     this.names.set(slot, spoken(entry.name, SPOKEN.name)) // names arrive out of the hot path (#81)
     const team = spoken(entry.team, SPOKEN.team)
     if (team) this.teams.set(slot, team)
+    const kind = spoken(entry.aircraft, SPOKEN.aircraft)
+    if (kind && kind !== this.kinds.get(slot)) {
+      this.kinds.set(slot, kind)
+      this.racksRevision++ // a jet already drawn is drawn again as what it is
+    }
     if (entry.stores && typeof entry.stores === 'object') {
       this.racks.set(
         slot,
@@ -1413,6 +1435,7 @@ export class Net {
     this.emitters.delete(slot)
     this.statuses.delete(slot)
     this.teams.delete(slot)
+    this.kinds.delete(slot)
     this.names.delete(slot)
     this.racks.delete(slot)
     this.tallies.delete(slot)
@@ -1844,6 +1867,7 @@ export async function connect(join: Join, handlers: Handlers, signal?: AbortSign
             session: join.session,
             name: join.name,
             team: join.team ?? '',
+            aircraft: join.aircraft ?? '',
             stores: request(join.stores, join.fuel, join.chaff), // the fuel and the dispenser split ride in the stores map (stores.ts request)
             protocol: PROTOCOL,
           })

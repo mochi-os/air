@@ -57,26 +57,29 @@ describe('the programmes', () => {
     expect(C.bingo(radar)).toEqual({ flare: 4, chaff: 6 })
   })
   it('loads the 60 cartridges: the mixed programme in the ratio it releases them, so flares and chaff run dry on the same press, and a BVR fight 45 chaff', () => {
-    expect(C.load(radar)).toEqual({ flare: 15, chaff: 45 })
-    expect(C.load(mixed)).toEqual({ flare: 36, chaff: 24 })
-    expect(C.load(heat)).toEqual({ flare: 60, chaff: 0 })
-    for (const p of [heat, mixed, radar]) expect(C.load(p).flare + C.load(p).chaff).toBe(C.CARTRIDGES)
-    expect(C.load(mixed).flare / mixed.flare.count).toBe(C.load(mixed).chaff / mixed.chaff.count)
+    expect(C.load(radar, 60)).toEqual({ flare: 15, chaff: 45 })
+    expect(C.load(mixed, 60)).toEqual({ flare: 36, chaff: 24 })
+    expect(C.load(heat, 60)).toEqual({ flare: 60, chaff: 0 })
+    for (const p of [heat, mixed, radar]) expect(C.load(p, 60).flare + C.load(p, 60).chaff).toBe(60)
+    for (const p of [heat, mixed, radar]) expect(C.load(p, 0)).toEqual({ flare: 0, chaff: 0 }) // an aircraft that carries none
+    expect([C.load(radar, 38), C.load(mixed, 38), C.load(heat, 38)]).toEqual([{ flare: 10, chaff: 28 }, { flare: 23, chaff: 15 }, { flare: 38, chaff: 0 }]) // as the world server's load
+    expect(C.split(50, radar, 38)).toEqual({ flare: 0, chaff: 38 })
+    expect(C.load(mixed, 60).flare / mixed.flare.count).toBe(C.load(mixed, 60).chaff / mixed.chaff.count)
   })
   it("loads the pilot's chosen split, whole cartridges inside the dispenser, and the programme's ratio where none was chosen (#233)", () => {
-    expect(C.split(50, radar)).toEqual({ flare: 10, chaff: 50 })
-    expect(C.split(0, radar)).toEqual({ flare: 60, chaff: 0 }) // all flares is a choice
-    expect(C.split(60, heat)).toEqual(C.load(heat)) // where nothing radar-guided flies, flares alone whatever was chosen (#221)
-    expect(C.split(12.6, mixed)).toEqual({ flare: 47, chaff: 13 })
-    expect(C.split(-4, mixed)).toEqual({ flare: 60, chaff: 0 })
-    expect(C.split(99, mixed)).toEqual({ flare: 0, chaff: 60 })
-    expect(C.split(undefined, radar)).toEqual(C.load(radar))
-    expect(C.split(Number.NaN, mixed)).toEqual(C.load(mixed))
+    expect(C.split(50, radar, 60)).toEqual({ flare: 10, chaff: 50 })
+    expect(C.split(0, radar, 60)).toEqual({ flare: 60, chaff: 0 }) // all flares is a choice
+    expect(C.split(60, heat, 60)).toEqual(C.load(heat, 60)) // where nothing radar-guided flies, flares alone whatever was chosen (#221)
+    expect(C.split(12.6, mixed, 60)).toEqual({ flare: 47, chaff: 13 })
+    expect(C.split(-4, mixed, 60)).toEqual({ flare: 60, chaff: 0 })
+    expect(C.split(99, mixed, 60)).toEqual({ flare: 0, chaff: 60 })
+    expect(C.split(undefined, radar, 60)).toEqual(C.load(radar, 60))
+    expect(C.split(Number.NaN, mixed, 60)).toEqual(C.load(mixed, 60))
     // The fight's own split, which a preset leaves the dispenser to (#221).
-    expect(C.split(undefined, C.programme('open', true)).chaff).toBe(45)
-    expect(C.split(undefined, C.programme('open', false)).chaff).toBe(24)
-    expect(C.split(undefined, C.programme('fox2', true)).chaff).toBe(0)
-    expect(C.split(undefined, C.programme('guns', false)).chaff).toBe(0)
+    expect(C.split(undefined, C.programme('open', true), 60).chaff).toBe(45)
+    expect(C.split(undefined, C.programme('open', false), 60).chaff).toBe(24)
+    expect(C.split(undefined, C.programme('fox2', true), 60).chaff).toBe(0)
+    expect(C.split(undefined, C.programme('guns', false), 60).chaff).toBe(0)
   })
 })
 

@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@mochi/web', () => ({ createAppClient: () => ({}) }))
 const { connect } = await import('./net')
-const { cbor_encode } = await import('./cbor')
+const { cbor_decode, cbor_encode } = await import('./cbor')
 const { frame } = await import('./framing')
 
 // Transport is a stand-in WebTransport: ready when told, a stream whose
@@ -232,7 +232,7 @@ describe('the roster a match tells', () => {
         return Promise.resolve({ value, done: false })
       }
       return Promise.resolve({
-        writable: { getWriter: () => ({ write: () => Promise.resolve() }) },
+        writable: { getWriter: () => ({ write: (_chunk: Uint8Array) => Promise.resolve() }) },
         readable: { getReader: () => ({ read, releaseLock: () => {}, cancel: () => Promise.resolve() }) },
       })
     }
@@ -257,6 +257,30 @@ describe('the roster a match tells', () => {
     expect(net.racks.get(99)).toEqual(pylon)
     expect(net.racks.get(2)).toEqual(rail)
     expect(net.racksRevision).toBe(3)
+    net.leave()
+  })
+
+  it('asks for the aircraft chosen, and learns from the roster what each jet is', async () => {
+    const written: Uint8Array[] = []
+    class Told extends Live {
+      createBidirectionalStream() {
+        return super.createBidirectionalStream().then((stream) => ({ ...stream, writable: { getWriter: () => ({ write: (chunk: Uint8Array) => (written.push(chunk), Promise.resolve()) }) } }))
+      }
+    }
+    const roster = [{ slot: 1, name: 'me', team: '', aircraft: 'j20', stores: {} }, { slot: 3, name: 'old', team: '', stores: {} }, { slot: 4, name: 'odd', team: '', aircraft: 7, stores: {} }]
+    const welcome = frame(cbor_encode({ kind: 'welcome', slot: 1, players: [], spawn: { aircraft: 'j20', roster } }))
+    const newcomer = frame(cbor_encode({ kind: 'event', tick: 2, event: { kind: 'roster', slot: 2, name: 'late', team: '', aircraft: 'x'.repeat(500), stores: null } }))
+    Live.frames = new Uint8Array([...welcome, ...newcomer])
+    vi.stubGlobal('WebTransport', Told)
+    const net = await connect({ ...join, aircraft: 'j20' }, handlers)
+    await vi.waitFor(() => expect(net.names.get(2)).toBe('late'))
+    expect(cbor_decode(written[0].slice(4))).toMatchObject({ kind: 'join', aircraft: 'j20' })
+    expect([...net.kinds]).toEqual([[1, 'j20'], [2, 'x'.repeat(32)]]) // a slot whose type nobody named, or named as no text, has none
+    const before = net.racksRevision
+    net.roster({ slot: 3, name: 'old', team: '', aircraft: 'j20' })
+    expect(net.racksRevision).toBe(before + 1) // a jet already drawn is drawn again, though its stores did not change
+    net.roster({ slot: 3, name: 'old', team: '', aircraft: 'j20' })
+    expect(net.racksRevision).toBe(before + 1)
     net.leave()
   })
 
