@@ -228,10 +228,17 @@ export class PendingConfig {
   // save was out read as spent, though a later save had carried the change.
   private stamps: Record<string, number> = {}
   private clock = 0
+  // The config the page was last drawn with, which its controls make their
+  // edits on.
+  private drawn: MissionConfig
+  // What a load put in place that the page has not been drawn with yet: null
+  // once it has.
+  private undrawn: MissionConfig | null = null
   dirty = false
 
   constructor(initial: MissionConfig) {
     this.value = initial
+    this.drawn = initial
   }
 
   // edit records a user change; current() reflects it immediately, before the
@@ -243,22 +250,33 @@ export class PendingConfig {
   // save from a page armed for another start than the last one saved cannot
   // leave its loadout filed, on the next load, under the other page's start -
   // nor that page's stores under this start, beside a fuel edited alone.
-  edit(next: MissionConfig): void {
+  //
+  // Until the page is drawn with what a load answered, its controls still
+  // edit the config from before it (#370): a key as that config had it is the
+  // page's old copy, not the player's change. Taken as one, a change made as
+  // the load answered saved the defaults over the callsign, the keys, the
+  // sticks and every other setting. Answers the config to show, which then is
+  // the loaded one under the change.
+  edit(next: MissionConfig): MissionConfig {
     let held = false
+    const changed: Record<string, unknown> = {}
     for (const key of Object.keys(next) as (keyof MissionConfig)[]) {
-      if (next[key] !== this.value[key]) {
-        ;(this.edits as Record<string, unknown>)[key] = next[key]
-        this.stamps[key] = ++this.clock
-        held ||= HAND.includes(key)
-      }
+      if (next[key] === this.value[key]) continue
+      if (this.undrawn && next[key] === this.drawn[key]) continue
+      changed[key] = next[key]
+      this.stamps[key] = ++this.clock
+      held ||= HAND.includes(key)
     }
     if (held && next.armed !== undefined) {
       const hand = { stores: next.stores, fuel: next.fuel, chaff: next.chaff ?? null, armed: next.armed } // a preset's split as null, which a save carries where it drops an undefined key
-      Object.assign(this.edits, hand)
+      Object.assign(changed, hand)
       for (const key of Object.keys(hand)) this.stamps[key] = ++this.clock
     }
+    Object.assign(this.edits, changed)
     this.dirty = true
-    this.value = next
+    if (this.undrawn) this.undrawn = this.value = { ...this.value, ...changed } as MissionConfig
+    else this.value = next
+    return this.value
   }
 
   // partial is what the edits not yet saved changed.
@@ -301,6 +319,7 @@ export class PendingConfig {
   adopt(kept: Partial<MissionConfig>): void {
     for (const key of Object.keys(kept)) delete (this.edits as Record<string, unknown>)[key]
     this.value = { ...this.value, ...kept } as MissionConfig
+    if (this.undrawn) this.undrawn = this.value
   }
 
   // owe records keys the server is to be sent that no edit of the player's
@@ -310,16 +329,24 @@ export class PendingConfig {
     for (const key of Object.keys(partial)) this.stamps[key] = ++this.clock
   }
 
-  // settle adopts the config a load answered with, the edits merged in: the
-  // next sync may follow renders again. The edits stay until a save spends them.
+  // settle adopts the config a load answered with, the edits merged in: sync
+  // may follow renders again from the one that draws it. The edits stay until
+  // a save spends them.
   settle(value: MissionConfig): void {
     this.value = value
+    this.undrawn = value === this.drawn ? null : value
     this.dirty = false
   }
 
   // sync mirrors external/component state (a render). Once the user has edited,
-  // their pending value is authoritative, so a later render can't clobber it.
+  // their pending value is authoritative, so a later render can't clobber it;
+  // nor can a render of what a load has replaced.
   sync(value: MissionConfig): void {
+    this.drawn = value
+    if (this.undrawn) {
+      if (value !== this.undrawn) return
+      this.undrawn = null
+    }
     if (!this.dirty) this.value = value
   }
 
@@ -433,14 +460,16 @@ export class Saver {
     this.shown = shown
   }
 
-  // edit records a change, and saves once the edits pause.
-  edit(next: MissionConfig): void {
-    this.pending.edit(next) // records the edit AND the value synchronously
+  // edit records a change, and saves once the edits pause. Answers the config
+  // to show.
+  edit(next: MissionConfig): MissionConfig {
+    const shown = this.pending.edit(next) // records the edit AND the value synchronously
     this.cancel()
     this.timer = setTimeout(() => {
       this.timer = undefined
       void this.save()
     }, this.delay)
+    return shown
   }
 
   // save sends the edits not yet saved, in turn, and spends them once the

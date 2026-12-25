@@ -48,6 +48,11 @@ msgstr "(تاسو)"
 msgid "[not set]"
 msgstr "[نه دی ټاکل شوی]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# لوبغاړی} other {{present}/# لوبغاړي}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {# ګولۍ ولګېده} other {# ګولۍ ولګېدې
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# ټاکل شوی} other {# ټاکل شوي}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} لوبغاړی} other {#/{2} لوبغاړي}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "د الوتنې احتیاطي کنټرول"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "د دښمن الوتکه"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "د دښمن د الوتکې ډول"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "د دښمن مهارت"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "د څنډې رنګ"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "د بوټونو الوتکه"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "بوټان"
 
@@ -884,7 +886,6 @@ msgstr "کامره شتون نلري"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "د ویب براوزر څخه ومومئ"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "د پراختیا کوونکي حالت"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "د پراختیا ځانګړنې"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "ډله: {0}"
 msgid "GUN"
 msgstr "توپ"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "د توپ نږدې هوايي جګړه"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "د توپ نږدې هوايي جګړه، وسلې تر یوځای کېدو پورې غیرفعالې"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "یوازې توپونه"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "یوازې د توپ نږدې هوايي جګړه"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "یوازې د توپ نږدې هوايي جګړه، وسلې تر یوځای کېدو پورې غیرفعالې"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "د توغندیو نږدې هوايي جګړه، وسلې تر یوځا�
 msgid "Mission over"
 msgstr "ماموریت پای ته ورسېد"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "ګډ"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "د Mochi Air په اړه نظر"
@@ -3260,6 +3267,10 @@ msgstr "Mochi وېب"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "حالت"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "د ماډلونو کتونکی"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "پرامپټ خوندي شو"
 msgid "Properties"
 msgstr "ځانګړتیاوې"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "عامه سرورونه"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "د پوش خبرتیا"
@@ -4039,10 +4045,6 @@ msgstr "چمتو"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "بیا وسلوال شو"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "وروستي"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

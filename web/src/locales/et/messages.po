@@ -48,6 +48,11 @@ msgstr "(sina)"
 msgid "[not set]"
 msgstr "[määramata]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# mängija} other {{present}/# mängijat}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {# tabamus} other {# tabamust}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# valitud} other {# valitud}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} mängija} other {#/{2} mängijat}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "Lennujuhtimise varusüsteem"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "Bandiit"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "Bandiidi lennuk"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "Bandiidi oskused"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "Äärise värv"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "Botide lennuk"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "Botid"
 
@@ -884,7 +886,6 @@ msgstr "Kaamera pole saadaval"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "Tuvasta veebibrauserist"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "Arendajarežiim"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "Arendusfunktsioonid"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "Rühm: {0}"
 msgid "GUN"
 msgstr "KAHUR"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "Õhulähivõitlus kahuriga"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "Õhulähivõitlus kahuriga, relvad välja lülitatud kuni kohtumiseni"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Ainult kahurid"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "Õhulähivõitlus ainult kahuriga"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "Õhulähivõitlus ainult kahuriga, relvad välja lülitatud kuni kohtumiseni"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "Õhulähivõitlus rakettidega, relvad välja lülitatud kuni kohtumiseni
 msgid "Mission over"
 msgstr "Missioon läbi"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "Segamini"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Mochi Air tagasiside"
@@ -3260,6 +3267,10 @@ msgstr "Mochi veeb"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "Režiim"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "Mudelivaatur"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "Viip salvestatud"
 msgid "Properties"
 msgstr "Atribuudid"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "Avalikud serverid"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Tõuketeatis"
@@ -4039,10 +4045,6 @@ msgstr "Valmis"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "Taasrelvastatud"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "Hiljutised"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

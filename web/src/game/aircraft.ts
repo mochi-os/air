@@ -4,11 +4,12 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 // The aircraft Air flies (claude/plans/air-j20.md, Groundwork). Each opens to
-// players on its own: one not yet released is offered only in developer mode,
-// ?developer=1. A match carries the aircraft it allows where its creator left
+// players on its own: one not yet released is offered only with Development
+// features on (lib/developer.ts). A match carries the aircraft it allows where its creator left
 // any out, and the server holds everyone to them; only a developer's create
 // page offers one not released.
 
+import { developing } from '../lib/developer'
 import { airframe, STANDARD } from './airframes'
 
 export { STANDARD }
@@ -36,16 +37,39 @@ export const CATALOGUE: readonly Aircraft[] = [
 ]
 
 // developer reports whether this page may fly the aircraft not yet released:
-// whether it was opened with ?developer=1, or the ?developer="1" the router
-// writes. A gate apart from air-to-ground's (ground.ts) and the tanker's, so
-// that opening one opens nothing of the others.
-export function developer(search: string = globalThis.window?.location.search ?? ''): boolean {
-  return (new URLSearchParams(search).get('developer') ?? '').replace(/"/g, '') === '1'
+// whether Development features is on. A gate apart from air-to-ground's
+// (ground.ts) and the tanker's, so that opening one opens nothing of the others.
+export function developer(): boolean {
+  return developing()
 }
 
 // offered is the aircraft a page may choose from, in the catalogue's order.
 export function offered(open: boolean = developer(), catalogue = CATALOGUE): Aircraft[] {
   return catalogue.filter((a) => open || a.released)
+}
+
+// Planned is an aircraft being made for players to fly, which this build cannot
+// fly yet.
+export interface Planned {
+  kind: string // the name its entry in the catalogue will have
+  name: string
+  gun: boolean
+}
+
+const PLANNED: readonly Planned[] = [
+  { kind: 'a10c', name: 'A-10C Thunderbolt II', gun: true },
+  { kind: 'f16c52', name: 'KF-16C Block 52 Fighting Falcon', gun: true },
+  { kind: 'f16c52plus', name: 'F-16C Block 52+ Fighting Falcon', gun: true },
+  { kind: 'h125', name: 'H125', gun: false },
+  { kind: 'sr22', name: 'SR22', gun: false },
+  { kind: 'sr22t', name: 'SR22T', gun: false },
+  { kind: 'typhoon', name: 'Typhoon FGR4', gun: true },
+]
+
+// planned is those a page lists, greyed, beside the ones it offers (#369): with
+// Development features on, each until its entry in the catalogue takes its place.
+export function planned(open: boolean = developer(), catalogue = CATALOGUE): Planned[] {
+  return open ? PLANNED.filter((p) => !catalogue.some((a) => a.kind === p.kind)) : []
 }
 
 // lettered reports whether a page may fly an aircraft whose cockpit is lettered
@@ -56,7 +80,7 @@ export function lettered(open: boolean = developer(), catalogue = CATALOGUE): bo
 
 // choose is the aircraft a page flies for the one asked for: that one where it
 // is offered, else the standard one. The saved choice is left as it was, so a
-// page without developer mode does not lose it.
+// page without Development features does not lose it.
 export function choose(kind: unknown, open: boolean = developer(), catalogue = CATALOGUE): string {
   return offered(open, catalogue).find((a) => a.kind === kind)?.kind ?? STANDARD
 }

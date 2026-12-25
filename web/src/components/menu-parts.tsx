@@ -402,7 +402,9 @@ export function MenuPage({
 export interface Choice<T extends string> {
   value: T
   label: ReactNode
+  chosen?: ReactNode // a Picker's closed control shows this in the label's place
   icon?: LucideIcon
+  disabled?: boolean // a Picker lists it, greyed
 }
 
 // Segmented picks one of a few options, every one in view: full width unless
@@ -452,14 +454,22 @@ export function Picker<T extends string>({
   onChange: (value: T) => void
   options: Choice<T>[]
 }) {
+  const { chosen, icon: Icon } = options.find((o) => o.value === value) ?? {}
   return (
     <Select value={value} onValueChange={(v) => onChange(v as T)}>
-      <SelectTrigger className='w-full text-start whitespace-normal data-[size=default]:h-auto data-[size=default]:min-h-[var(--control-height-md)] *:data-[slot=select-value]:line-clamp-none *:data-[slot=select-value]:flex'>
-        <SelectValue />
+      <SelectTrigger className='w-full py-1.5 text-start whitespace-normal data-[size=default]:h-auto data-[size=default]:min-h-[var(--control-height-md)] *:data-[slot=select-value]:line-clamp-none *:data-[slot=select-value]:flex'>
+        <SelectValue>
+          {chosen ? (
+            <>
+              {Icon && <Icon />}
+              {chosen}
+            </>
+          ) : undefined}
+        </SelectValue>
       </SelectTrigger>
-      <SelectContent>
-        {options.map(({ value: v, label, icon: Icon }) => (
-          <SelectItem key={v} value={v}>
+      <SelectContent className='max-w-(--radix-select-content-available-width)'>
+        {options.map(({ value: v, label, icon: Icon, disabled }) => (
+          <SelectItem key={v} value={v} disabled={disabled}>
             {Icon && <Icon />}
             {label}
           </SelectItem>
@@ -470,8 +480,9 @@ export function Picker<T extends string>({
 }
 
 // Engagement picks a fight's engagement type (#358): the weapons both sides
-// bring, and in a joust when they are free. An unknown one reads as the missile
-// dogfight, as config.ts start_of reads it.
+// bring, and in a joust when they are free, which its list says and its closed
+// control leaves out. An unknown one reads as the missile dogfight, as config.ts
+// start_of reads it.
 export function Engagement({
   value,
   onChange,
@@ -481,6 +492,11 @@ export function Engagement({
   onChange: (value: MissionConfig['duel']) => void
   joust: boolean // an open or a teams match holds no weapons for a merge
 }) {
+  const names = {
+    guns: <Trans>Gun dogfight</Trans>,
+    merge: <Trans>Missile dogfight</Trans>,
+    bvr: <Trans>Beyond visual range combat</Trans>,
+  }
   return (
     <div className='space-y-1'>
       <Label className='text-muted-foreground text-xs font-medium'>
@@ -493,10 +509,11 @@ export function Engagement({
           {
             value: 'guns',
             label: joust ? (
-              <Trans>Gun only dogfight, weapons disabled until merge</Trans>
+              <Trans>Gun dogfight, weapons disabled until merge</Trans>
             ) : (
-              <Trans>Gun only dogfight</Trans>
+              names.guns
             ),
+            chosen: names.guns,
             icon: DUEL_ICONS.guns,
           },
           {
@@ -504,8 +521,9 @@ export function Engagement({
             label: joust ? (
               <Trans>Missile dogfight, weapons disabled until merge</Trans>
             ) : (
-              <Trans>Missile dogfight</Trans>
+              names.merge
             ),
+            chosen: names.merge,
             icon: DUEL_ICONS.merge,
           },
           {
@@ -515,8 +533,9 @@ export function Engagement({
                 Beyond visual range combat, weapons available immediately
               </Trans>
             ) : (
-              <Trans>Beyond visual range combat</Trans>
+              names.bvr
             ),
+            chosen: names.bvr,
             icon: DUEL_ICONS.bvr,
           },
         ]}

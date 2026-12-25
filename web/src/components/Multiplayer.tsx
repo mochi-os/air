@@ -40,7 +40,6 @@ import {
   lobby_request,
   lobby_row,
   lobby_rules,
-  lobby_shown,
   lobby_watch,
   lobby_wording,
   LOBBY_CREATING,
@@ -106,7 +105,7 @@ function allowed(parameters: Record<string, unknown> | undefined): string {
 const BOTS = 99
 
 const DESCRIPTIONS: Record<string, React.ReactNode> = {
-  guns: <Trans>Gun only dogfight</Trans>,
+  guns: <Trans>Gun dogfight</Trans>,
   merge: <Trans>Missile dogfight</Trans>,
   bvr: <Trans>Beyond visual range combat</Trans>,
   ground: <Trans>Air-to-ground</Trans>,
@@ -187,7 +186,7 @@ export function Multiplayer({
   chaff?: number | null // the player's own dispenser split (#233), chaff bundles of the 60 cartridges, sent with the loadout; null or none for the match's own
   aircraft?: string // the aircraft the player chose (game/aircraft.ts), asked for in the join; the server gives the match's own where it is not allowed there
   registration?: string // the player's registration (game/registration.ts), which the join carries for the others to see
-  loadout: (fight: { parameters: Record<string, unknown>; mode: string }) => React.ReactNode // the loadout editor, rendered in this panel's join dialog and on the page a match is created on, for the match it is armed for (its parameters and mode: the aircraft, the weapons class, and the dispenser split a preset leaves to the fight, #221) — the page below owns it, and passing a render function avoids importing the mission setup back into here
+  loadout: (fight: { parameters: Record<string, unknown>; mode: string }, wide?: boolean) => React.ReactNode // the loadout editor, rendered on the page a match is joined from, its picture wide, and on the one a match is created on, for the match it is armed for (its parameters and mode: the aircraft, the weapons class, and the dispenser split a preset leaves to the fight, #221) — the page below owns it, and passing a render function avoids importing the mission setup back into here
   sharing?: React.ReactNode // the recordings question, shown in both until the player has answered it: every join and every create passes through one
   onFly?: () => void // Join or Create and fly was pressed: flying with the question shown answers it as shown, as the single-player Fly does
 }) {
@@ -218,13 +217,6 @@ export function Multiplayer({
   // through the editor, because a loadout is a decision about THIS fight and a
   // button you have to remember to press beforehand is one nobody presses.
   const [pending, setPending] = useState<LobbyPending | null>(null)
-  // shown is the fight the loadout dialog was opened for, kept while it closes:
-  // its content stays mounted for the exit animation, and read from pending,
-  // now null, its editor re-rendered as another fight and armed that fight's
-  // loadout under the join already sent.
-  const opened = useRef(pending)
-  if (pending) opened.current = pending
-  const shown = lobby_shown(pending, opened.current)
   const [mode, setMode] = useState<'furball' | 'joust' | 'teams'>('furball')
   const [tod, setTod] = useState<'day' | 'night'>('day')
   const [clouds, setClouds] = useState<MissionConfig['clouds']>('none')
@@ -259,6 +251,7 @@ export function Multiplayer({
     expert: 0,
     superhuman: 0,
   }) // teams mode: the blue side's bots (the row above places red's)
+  const [flies, setFlies] = useState({ red: 'mixed', blue: 'mixed' }) // the aircraft each side's bots fly (#364), or a mix of those the match allows
   const address = normalize_server(server || default_server())
   const name = (callsign || identity || t`pilot`).slice(0, 32)
 
@@ -294,7 +287,7 @@ export function Multiplayer({
       // Fuel rides in the SAME map as the loadout (#221): the world server
       // passes Stores through verbatim and its normalizer walks stations 1..9
       // only, so the extra key needs no protocol change to carry. Both are read
-      // HERE rather than captured when the dialog opened, so the jet that flies
+      // HERE rather than captured when the page opened, so the jet that flies
       // is the one the pilot just finished arming. A developer's &stores fit
       // takes the loadout's place, so the server grants the jet the engine
       // flies, which is the join's request (#599).
@@ -302,7 +295,7 @@ export function Multiplayer({
         stores,
         fuel,
         chaff,
-        aircraft: fleet.asked(aircraft, parameters), // one the match allows, as the dialog shows it
+        aircraft: fleet.asked(aircraft, parameters), // one the match allows, as the page shows it
         registration,
       })
       const other = crossHost(params.address, address)
@@ -315,7 +308,7 @@ export function Multiplayer({
   const join = useCallback(
     (session: string, team?: string) => {
       // What the join carries, and whose offer it retires, is decided here
-      // (net.ts lobby_join) and SPENT on confirm - withdrawing when the dialog
+      // (net.ts lobby_join) and SPENT on confirm - withdrawing when the page
       // merely opens would retire the offer of someone who then cancels.
       const entry = lobby_join(
         { status, sessions, server: address, name, pilot },
@@ -331,7 +324,7 @@ export function Multiplayer({
   // aircraft allowed where not every released one is, the bots per level and
   // per side, the cheats, and air-to-ground for a developer who turned it on.
   const parameters = lobby_rules(
-    { mode, tod, clouds, duel, cheats, ground, aircraft: kinds, bots, blue: blueBots },
+    { mode, tod, clouds, duel, cheats, ground, aircraft: kinds, bots, blue: blueBots, flies },
     { ground: available(), aircraft: fleet.developer() }
   )
 
@@ -361,7 +354,7 @@ export function Multiplayer({
     }
   }
 
-  // The dialog's Join spends the withdraw decision taken when the tile was
+  // The loadout page's Join spends the withdraw decision taken when the tile was
   // clicked, then joins.
   const fly = () => {
     const now = pending
@@ -453,29 +446,30 @@ export function Multiplayer({
           </ResponsiveDialogFooter>
         </ResponsiveDialogContent>
       </ResponsiveDialog>
-      <ResponsiveDialog
+      <MenuPage
         open={!!pending}
-        onOpenChange={(open) => !open && setPending(null)}
-      >
-        <ResponsiveDialogContent className='max-h-[85vh] overflow-y-auto sm:max-w-md'>
-          <ResponsiveDialogHeader>
-            <ResponsiveDialogTitle>
-              <Trans>Loadout</Trans>
-            </ResponsiveDialogTitle>
-          </ResponsiveDialogHeader>
-          {shown && loadout(lobby_fight(shown))}
-          {sharing}
-          <ResponsiveDialogFooter>
-            <Button variant='outline' onClick={() => setPending(null)}>
-              <Trans>Cancel</Trans>
-            </Button>
-            <Button onClick={fly} disabled={!gates.confirm}>
+        onClose={() => setPending(null)}
+        title={<Trans>Loadout</Trans>}
+        footer={
+          <div className='flex items-center gap-4'>
+            {sharing}
+            <Button
+              className='ms-auto min-w-36 shrink-0 gap-2 font-semibold shadow-sm'
+              onClick={fly}
+              disabled={!gates.confirm}
+            >
               <LogIn className='size-4' />
               <Trans>Join</Trans>
             </Button>
-          </ResponsiveDialogFooter>
-        </ResponsiveDialogContent>
-      </ResponsiveDialog>
+          </div>
+        }
+      >
+        {pending && (
+          <section className='mx-auto grid w-full max-w-2xl grid-cols-1 gap-y-6'>
+            {loadout(lobby_fight(pending), true)}
+          </section>
+        )}
+      </MenuPage>
       <MenuPage
         open={making}
         onClose={() => step({ kind: 'close' })}
@@ -578,6 +572,7 @@ export function Multiplayer({
                 ? (['red', 'blue'] as const)
                 : (['all'] as const)
               ).map((side) => {
+                const colour = side === 'blue' ? 'blue' : 'red'
                 const counts = side === 'blue' ? blueBots : bots
                 const update = side === 'blue' ? setBlueBots : setBots
                 // The cap used to be enforced by REFUSING the edit that broke
@@ -627,6 +622,34 @@ export function Multiplayer({
                         </div>
                       ))}
                     </div>
+                    {flown.length > 1 && (
+                      <div className='space-y-1 pt-1'>
+                        <Label className='text-muted-foreground text-xs font-normal'>
+                          <Trans>Bot aircraft</Trans>
+                        </Label>
+                        <Picker
+                          value={
+                            flown.includes(flies[colour])
+                              ? flies[colour]
+                              : 'mixed'
+                          }
+                          onChange={(kind) =>
+                            setFlies((held) => ({ ...held, [colour]: kind }))
+                          }
+                          options={[
+                            {
+                              value: 'mixed',
+                              label: (
+                                <Trans context='bot aircraft'>Mixed</Trans>
+                              ),
+                            },
+                            ...offered
+                              .filter((a) => flown.includes(a.kind))
+                              .map((a) => ({ value: a.kind, label: a.name })),
+                          ]}
+                        />
+                      </div>
+                    )}
                   </div>
                 )
               })}
@@ -725,6 +748,7 @@ export function Multiplayer({
             // its Cancel withdraws the match with, where the row offers one
             // (net.ts lobby_row).
             const { closed, cancel } = lobby_row(s, pilot)
+            const present = (s.players ?? []).length
             // The whole row joins, not just the button on the end - a match is
             // the thing being picked, and the button is a small target for it.
             // A click that landed on one of the row's own controls (withdraw,
@@ -780,9 +804,9 @@ export function Multiplayer({
                     )}{' '}
                     ·{' '}
                     <Plural
-                      value={(s.players ?? []).length}
-                      one={`#/${s.capacity} player`}
-                      other={`#/${s.capacity} players`}
+                      value={s.capacity}
+                      one={`${present}/# player`}
+                      other={`${present}/# players`}
                     />
                   </div>
                   <div className='text-muted-foreground truncate text-xs'>

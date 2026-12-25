@@ -48,6 +48,11 @@ msgstr "(þú)"
 msgid "[not set]"
 msgstr "[ekki stillt]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# leikmaður} other {{present}/# leikmenn}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {Varð fyrir # skoti} other {Varð fyrir # skotum}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# valið} other {# valin}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} leikmaður} other {#/{2} leikmenn}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "Varakerfi flugstýringar"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "Óvinur"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "Flugvél óvinarins"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "Færni óvinarins"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "Litur ramma"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "Flugvél botta"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "Vélmenni"
 
@@ -884,7 +886,6 @@ msgstr "Myndavél ekki tiltæk"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "Greina út frá vafra"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "Þróunarhamur"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "Þróunareiginleikar"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "Hópur: {0}"
 msgid "GUN"
 msgstr "BYSSA"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "Návígi í lofti með fallbyssu"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "Návígi í lofti með fallbyssu, vopn óvirk fram að mótinu"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Aðeins fallbyssur"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "Návígi í lofti með fallbyssu eingöngu"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "Návígi í lofti með fallbyssu eingöngu, vopn óvirk fram að mótinu"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "Návígi í lofti með flugskeytum, vopn óvirk fram að mótinu"
 msgid "Mission over"
 msgstr "Verkefni lokið"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "Blandað"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Endurgjöf um Mochi Air"
@@ -3260,6 +3267,10 @@ msgstr "Mochi-vefur"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "Hamur"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "Líkanaskoðari"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "Hvati vistaður"
 msgid "Properties"
 msgstr "Eiginleikar"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "Opinberir netþjónar"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Ýtitilkynning"
@@ -4039,10 +4045,6 @@ msgstr "Tilbúin"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "Endurvopnuð"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "Nýlegt"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

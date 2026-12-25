@@ -818,11 +818,11 @@ export function lobby_gates(
   return {
     waiting, // the token is still on its way, and the status line says so
     create: !!status && !busy && !waiting, // Create match, and its page's Create and fly
-    confirm: !busy && !waiting, // the loadout dialog's Join
+    confirm: !busy && !waiting, // the loadout page's Join
   }
 }
 
-// LobbyPending is a listed match's join waiting on the loadout dialog, and
+// LobbyPending is a listed match's join waiting on the loadout page, and
 // what it carries.
 export interface LobbyPending {
   params: Join
@@ -836,7 +836,7 @@ export interface LobbyPending {
 // known (#568). Flying somebody else's match retires your own offer. Joining
 // your OWN offer must not withdraw it: the withdraw wins the race against the
 // game dial and kills a just-made match before its creator arrives. It is
-// decided here and SPENT on confirm - withdrawing when the dialog merely
+// decided here and SPENT on confirm - withdrawing when the page merely
 // opens would retire the offer of someone who then cancels.
 export function lobby_join(
   page: {
@@ -883,15 +883,6 @@ export function lobby_request(
   return { ...params, ...(load.aircraft ? { aircraft: load.aircraft } : {}), ...(load.registration ? { registration: load.registration } : {}), stores: fit ?? load.stores, fuel: load.fuel, chaff: load.chaff }
 }
 
-// lobby_shown is the join the loadout dialog shows: the one pending, and
-// while the dialog closes the one it was opened for. Its content stays
-// mounted for the exit animation, and read from pending, now null, its editor
-// re-rendered as another fight and armed that fight's loadout under the join
-// already sent.
-export function lobby_shown(pending: LobbyPending | null, opened: LobbyPending | null): LobbyPending | null {
-  return pending ?? opened
-}
-
 // LobbyMatch is the create page's choices.
 interface LobbyMatch {
   mode: 'furball' | 'joust' | 'teams'
@@ -903,33 +894,35 @@ interface LobbyMatch {
   aircraft?: string[] // the aircraft switched on (aircraft.ts), or none for every released one
   bots: Record<string, number> // server-flown aircraft per skill level; a teams match's red side
   blue: Record<string, number> // a teams match's blue side
+  flies?: { red: string; blue: string } // the aircraft each side's bots fly (#364), red's an open match's; one the match does not allow, or none, is a mix of those it does
 }
 
-// lobby_fight is the fight the loadout dialog arms for: the match's own
+// lobby_fight is the fight a join's loadout page arms for: the match's own
 // parameters and mode, whose engagement decides the loadout it keeps
 // (config.ts fight_of) and the dispenser split a preset leaves to it (#221).
-export function lobby_fight(shown: LobbyPending | null): { parameters: Record<string, unknown>; mode: string } {
-  return { parameters: shown?.parameters ?? {}, mode: shown?.mode ?? '' }
+export function lobby_fight(pending: LobbyPending): { parameters: Record<string, unknown>; mode: string } {
+  return { parameters: pending.parameters ?? {}, mode: pending.mode ?? '' }
 }
 
 // lobby_rules is the parameters a created match carries: what its engagement
 // sets (config.ts engaged) and its creator's other choices, a teams match's
-// bots by side. No fuel (#221): every player, the creator included, brings
+// bots by side, each with the aircraft it flies where one is chosen. No fuel (#221): every player, the creator included, brings
 // their own load in the join request, and the parameter survives on the
 // server as the default for bots and for clients that send none. The match
 // carries the air-to-ground rule only when a developer turned it on. It lists
 // its aircraft only where they are not every released one, which is what a
 // match without a list allows, and one not released only for a developer.
 export function lobby_rules(match: LobbyMatch, open: LobbyOpen): Record<string, unknown> {
-  const { mode, tod, clouds, duel, cheats, ground, bots, blue } = match
+  const { mode, tod, clouds, duel, cheats, ground, bots, blue, flies } = match
   const rules = engaged(mode, duel)
   const names = (aircraft?: string[]) => allowed({ ...rules, aircraft }).map((a) => a.kind)
   const aircraft = names(match.aircraft?.filter((kind) => open.aircraft || !closed({ aircraft: [kind] })))
+  const side = (counts: Record<string, number>, kind?: string) => (kind && aircraft.includes(kind) ? { ...counts, aircraft: kind } : counts)
   return {
     tod,
     clouds,
     ...rules,
-    bots: mode === 'teams' ? { red: bots, blue } : bots,
+    bots: mode === 'teams' ? { red: side(bots, flies?.red), blue: side(blue, flies?.blue) } : side(bots, flies?.red),
     cheats,
     ...(ground && open.ground ? { ground: true } : {}),
     ...(String(aircraft) !== String(names()) ? { aircraft } : {}),

@@ -48,6 +48,11 @@ msgstr "(сиз)"
 msgid "[not set]"
 msgstr "[орнотулган эмес]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# оюнчу} other {{present}/# оюнчу}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {# ок тийди} other {# ок тийди}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# тандалган} other {# тандалган}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} оюнчу} other {#/{2} оюнчу}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "Учууну камдык башкаруу"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "Душман учагы"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "Душмандын учагынын түрү"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "Душмандын чеберчилиги"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "Чек ара түсү"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "Боттордун учагы"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "Боттор"
 
@@ -884,7 +886,6 @@ msgstr "Камера жеткиликсиз"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "Веб-браузерден аныктоо"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "Иштеп чыгуучу режими"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "Иштеп чыгуу функциялары"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "Топ: {0}"
 msgid "GUN"
 msgstr "ЗАМБИРЕК"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "Замбирек менен жакын аба салгылашы"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "Замбирек менен жакын аба салгылашы, курал кошулууга чейин өчүрүлгөн"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Замбиректер гана"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "Замбирек менен гана жакын аба салгылашы"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "Замбирек менен гана жакын аба салгылашы, курал кошулууга чейин өчүрүлгөн"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "Ракеталар менен жакын аба салгылашы, ку
 msgid "Mission over"
 msgstr "Тапшырма аяктады"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "Аралаш"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Mochi Air жөнүндө пикир"
@@ -3260,6 +3267,10 @@ msgstr "Mochi веб"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "Режим"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "Моделдерди көрүү"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "Промпт сакталды"
 msgid "Properties"
 msgstr "Касиеттер"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "Ачык серверлер"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Пуш билдирүүсү"
@@ -4039,10 +4045,6 @@ msgstr "Даяр"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "Кайра куралданды"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "Акыркы"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

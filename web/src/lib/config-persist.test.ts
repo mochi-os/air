@@ -186,8 +186,29 @@ describe('the partial a flush applies', () => {
     const sent = pending.partial()
     pending.spend(sent, pending.stamp(Object.keys(sent)))
     expect(pending.partial()).toEqual({})
-    pending.sync(DEFAULT_CONFIG) // settled: renders may sync again
+    pending.sync(whole)
+    pending.sync(DEFAULT_CONFIG) // drawn with what it settled on: renders may sync again
     expect(pending.current()).toBe(DEFAULT_CONFIG)
+  })
+
+  // The page redraws a moment after the load answers, and a long one while
+  // the aircraft models load: a control used in it still spreads the config
+  // from before the load, its defaults and all (#370).
+  it('takes a change made on the page as it was before the load as that change alone', () => {
+    const pending = new PendingConfig(DEFAULT_CONFIG)
+    pending.sync(DEFAULT_CONFIG)
+    const whole = merged({ ...saved, developer: true, record: !DEFAULT_CONFIG.record }, {})
+    pending.settle(whole)
+    pending.sync(DEFAULT_CONFIG) // another render before the loaded config's
+    expect(pending.current()).toBe(whole)
+    const shown = pending.edit({ ...DEFAULT_CONFIG, view: 'chase' })
+    expect(pending.partial()).toEqual({ view: 'chase' })
+    expect(shown).toEqual({ ...whole, view: 'chase' })
+    expect(pending.current()).toBe(shown)
+    expect(pending.edit({ ...DEFAULT_CONFIG, hints: !DEFAULT_CONFIG.hints })).toEqual({ ...whole, view: 'chase', hints: !DEFAULT_CONFIG.hints }) // nor does a second undo the first
+    pending.sync(pending.current()) // drawn: from here a key put back to its default is the player's
+    pending.edit({ ...pending.current(), tod: DEFAULT_CONFIG.tod, callsign: '' })
+    expect(pending.partial()).toEqual({ view: 'chase', hints: !DEFAULT_CONFIG.hints, tod: DEFAULT_CONFIG.tod, callsign: '' })
   })
 
   it('keeps a key owed after a save went, though the save carried that key', () => {
@@ -285,25 +306,25 @@ describe('the answer on sharing', () => {
 // A first-time player has nothing saved: the menu shows DEFAULT_CONFIG, and the
 // first load seeds the account with it. A returning player's saved task stands.
 describe('a first-time player', () => {
-  it("starts in free flight, on the carrier's catapult 2", () => {
+  it('starts in free flight, in the air over Midway (#368)', () => {
     expect(DEFAULT_CONFIG.task).toBe('free')
-    expect([DEFAULT_CONFIG.start, DEFAULT_CONFIG.cat]).toEqual(['carrier', 2])
+    expect(DEFAULT_CONFIG.start).toBe('air')
     expect(loadOutcome(false, null)).toBe('seed')
     expect(seeded(DEFAULT_CONFIG).task).toBe('free')
-    expect([seeded(DEFAULT_CONFIG).start, seeded(DEFAULT_CONFIG).cat]).toEqual(['carrier', 2])
+    expect(seeded(DEFAULT_CONFIG).start).toBe('air')
   })
 
   it('keeps free flight when an edit lands before the first load', () => {
     expect(merged(null, { callsign: 'x' }).task).toBe('free')
-    expect(merged(null, { callsign: 'x' }).start).toBe('carrier')
+    expect(merged(null, { callsign: 'x' }).start).toBe('air')
   })
 
   it('leaves a returning player on the task and start they saved', () => {
     expect(absorb({ task: 'joust' }).task).toBe('joust')
-    expect(absorb({ start: 'air' }).start).toBe('air') // the old default, saved before the carrier became it
+    expect(absorb({ start: 'carrier' }).start).toBe('carrier') // the old default
     expect(absorb({ start: 'runway' }).start).toBe('runway')
     expect(merged({ task: 'joust' }, { callsign: 'x' }).task).toBe('joust')
-    expect(merged({ start: 'air' }, { callsign: 'x' }).start).toBe('air')
+    expect(merged({ start: 'carrier' }, { callsign: 'x' }).start).toBe('carrier')
   })
 
   it("matches the engine's own fallback", () => {
@@ -402,6 +423,7 @@ describe('the saves', () => {
     // A save that lands after the player changed a key again spends only what it carried.
     const late = saving()
     late.saver.load(settled)
+    late.pending.sync(late.pending.current()) // the page draws it
     late.saver.edit({ ...late.pending.current(), tod: 'night' })
     const out = late.saver.save()
     late.saver.edit({ ...late.pending.current(), tod: 'day' })
@@ -586,6 +608,7 @@ describe('the saves in turn', () => {
       if (!(key in store.values)) (store.values as Record<string, unknown>)[key] = value
     }
     if (loaded) saver.load(loaded)
+    pending.sync(pending.current()) // the page draws it
     return { posts, labels, fills, pending, saver, server: store.values, store, take, answer, refuse }
   }
 
@@ -1260,6 +1283,8 @@ describe('the config hook', () => {
     expect(hook).toMatch(/catch \(problem\) \{\s*const status = isHttpError\(problem\) \? problem\.response\?\.status : undefined\s*return anonymous\(status, useAuthStore\.getState\(\)\.token, isInShell\(\)\)\s*\? \{ signed: false, saved: null \}\s*: null/) // only an anonymous failure answers
     expect(hook).toMatch(/return \(\) => \{\s*stopped = true\s*detach\(\)/)
     expect(hook).toMatch(/return \[config, setConfig, settled\]/)
+    expect(hook).toMatch(/pending\.sync\(config\)/)
+    expect(hook).toMatch(/setStored\(saver\.edit\(next\)\)/) // shown as the saver has it, over a load the page is yet to draw (#370)
   })
 
   it('flushes when the page hides or goes away and when it unmounts (#105)', () => {
@@ -1375,6 +1400,7 @@ describe('the label on a save and its answer', () => {
     vi.useFakeTimers()
     const { posts, pending, saver } = labelled({ identity: 'alice' })
     saver.load({ signed: true, saved: { callsign: 'Goose' } })
+    pending.sync(pending.current()) // the page draws it
     const page = new EventTarget()
     saver.attach(page, Object.assign(new EventTarget(), { visibilityState: 'visible' }))
     saver.edit({ ...pending.current(), tod: 'night', clouds: 'cumulus' })

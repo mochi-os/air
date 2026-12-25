@@ -48,6 +48,11 @@ msgstr "(คุณ)"
 msgid "[not set]"
 msgstr "[ไม่ได้ตั้ง]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, other {{present}/# ผู้เล่น}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, other {โดนยิง # นัด}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {เลือกแล้ว #} other {เลือกแล้ว #}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, other {#/{2} ผู้เล่น}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "ระบบควบคุมการบินสำรอง"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "ข้าศึก"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "เครื่องบินของข้าศึก"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "ทักษะของข้าศึก"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "สีขอบ"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "เครื่องบินของบอท"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "บอท"
 
@@ -884,7 +886,6 @@ msgstr "กล้องไม่พร้อมใช้งาน"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "ตรวจจับจากเว็บเบราว์เซอร
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "โหมดนักพัฒนา"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "ฟีเจอร์สำหรับการพัฒนา"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "กลุ่ม: {0}"
 msgid "GUN"
 msgstr "ปืนใหญ่"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "ด็อกไฟต์ด้วยปืนใหญ่"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "ด็อกไฟต์ด้วยปืนใหญ่ ปิดอาวุธจนกว่าจะเมิร์จ"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "ปืนใหญ่เท่านั้น"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "ด็อกไฟต์ด้วยปืนใหญ่เท่านั้น"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "ด็อกไฟต์ด้วยปืนใหญ่เท่านั้น ปิดอาวุธจนกว่าจะเมิร์จ"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "ด็อกไฟต์ด้วยขีปนาวุธ ปิด�
 msgid "Mission over"
 msgstr "ภารกิจสิ้นสุด"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "คละแบบ"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "ความคิดเห็นเกี่ยวกับ Mochi Air"
@@ -3260,6 +3267,10 @@ msgstr "Mochi เว็บ"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "โหมด"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "ตัวแสดงโมเดล"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "บันทึกพรอมต์แล้ว"
 msgid "Properties"
 msgstr "คุณสมบัติ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "เซิร์ฟเวอร์สาธารณะ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "การแจ้งเตือนแบบพุช"
@@ -4039,10 +4045,6 @@ msgstr "พร้อม"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "ติดอาวุธใหม่แล้ว"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "ล่าสุด"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

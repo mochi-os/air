@@ -48,6 +48,11 @@ msgstr "(вие)"
 msgid "[not set]"
 msgstr "[не е зададено]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# играч} other {{present}/# играчи}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {# попадение} other {# попадения}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# избран} other {# избрани}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} играч} other {#/{2} играчи}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "Резервно управление на полета"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "Бандит"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "Самолет на бандита"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "Умения на бандита"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "Цвят на рамката"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "Самолет на ботовете"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "Ботове"
 
@@ -884,7 +886,6 @@ msgstr "Камерата не е достъпна"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "Засечи от уеб браузъра"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "Режим за разработчици"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "Функции за разработка"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "Група: {0}"
 msgid "GUN"
 msgstr "ОРЪДИЕ"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "Близък въздушен бой с оръдие"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "Близък въздушен бой с оръдие, оръжията са изключени до сближаването"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Само оръдия"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "Близък въздушен бой само с оръдие"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "Близък въздушен бой само с оръдие, оръжията са изключени до сближаването"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "Близък въздушен бой с ракети, оръжията �
 msgid "Mission over"
 msgstr "Мисията приключи"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "Смесени"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Отзив за Mochi Air"
@@ -3260,6 +3267,10 @@ msgstr "Mochi уеб"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "Режим"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "Преглед на модели"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "Промптът е запазен"
 msgid "Properties"
 msgstr "Свойства"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "Публични сървъри"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Пуш известие"
@@ -4039,10 +4045,6 @@ msgstr "Готов"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "Превъоръжен"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "Скорошни"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

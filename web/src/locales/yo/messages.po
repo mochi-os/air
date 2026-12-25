@@ -48,6 +48,11 @@ msgstr "(ìwọ)"
 msgid "[not set]"
 msgstr "[kò sí]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, other {{present}/# olùṣeré}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, other {Ó gba ọta ìbọn #}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# yan} other {# yan}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, other {#/{2} olùṣeré}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "Ìdarí ọkọ̀ òfuurufú àfipamọ́"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "Ọ̀tá"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "Ọkọ̀ òfuurufú ọ̀tá"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "Ìmọ̀ọ́ṣe ọ̀tá"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "Àwọ̀ ààlà"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "Ọkọ̀ òfuurufú àwọn bot"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "Àwọn bọ́ọ̀tì"
 
@@ -884,7 +886,6 @@ msgstr "Kamẹra kò sí"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "Ṣàwárí láti web browser"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "Ipò olùgbéejáde"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "Àwọn ẹ̀yà ìdàgbàsókè"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "Ẹgbẹ́: {0}"
 msgid "GUN"
 msgstr "IBỌN"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "Ìjà ojú ọ̀run tímọ́tímọ́ pẹ̀lú ìbọn ńlá"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "Ìjà ojú ọ̀run tímọ́tímọ́ pẹ̀lú ìbọn ńlá, a pa ohun ìjà títí di ìpàdé"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Ìbọn ńlá nìkan"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "Ìjà ojú ọ̀run tímọ́tímọ́ pẹ̀lú ìbọn ńlá nìkan"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "Ìjà ojú ọ̀run tímọ́tímọ́ pẹ̀lú ìbọn ńlá nìkan, a pa ohun ìjà títí di ìpàdé"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "Ìjà ojú ọ̀run tímọ́tímọ́ pẹ̀lú mísáìlì, a pa ohun 
 msgid "Mission over"
 msgstr "Iṣẹ́ apinfunni parí"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "Àdàpọ̀"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Èsì nípa Mochi Air"
@@ -3260,6 +3267,10 @@ msgstr "Web Mochi"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "Ọ̀nà"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "Olùwo àwòṣe"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "A ti tọ́jú prompt"
 msgid "Properties"
 msgstr "Àwọn àmì"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "Awọn olupin gbangba"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Ìfitónilétí push"
@@ -4039,10 +4045,6 @@ msgstr "Ṣetán"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "Tún di ìhàmóra"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "Àìpẹ́"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

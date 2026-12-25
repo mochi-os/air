@@ -94,13 +94,8 @@ function Index() {
   const { t } = useLingui()
   const [config, setConfig, settled] = useMissionConfig()
   const [join, setJoin] = useState<NetJoin | null>(null)
-  const developer =
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('developer') === '1'
-  const fly =
-    developer && new URLSearchParams(window.location.search).has('fly') // dev/screenshot hook: ?developer=1&fly=1 skips the menu straight into a mission with saved config (#105: all hooks live behind developer mode)
-  const [started, setStarted] = useState(fly)
-  const [menuOpen, setMenuOpen] = useState(!fly)
+  const [started, setStarted] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(true)
   const [gameKey, setGameKey] = useState(0)
 
   const [tab, setTab] = useState<SetupTab>('general')
@@ -126,6 +121,21 @@ function Index() {
   }
 
   const inFlight = started && !menuOpen
+
+  // With Development features on, ?fly=1 goes straight into a mission with the
+  // saved config, for a probe or a screenshot: once, when the saved settings
+  // have answered, since they say whether it may.
+  const [arrived, setArrived] = useState(false)
+  if (settled && !arrived) {
+    setArrived(true)
+    if (
+      config.developer &&
+      new URLSearchParams(window.location.search).has('fly')
+    ) {
+      setStarted(true)
+      setMenuOpen(false)
+    }
+  }
 
   // Hide the shell chrome while in flight; the hook's heartbeat lets the shell
   // restore it automatically if air crashes or is closed.
@@ -247,8 +257,8 @@ function Index() {
 export const Route = createFileRoute('/_game')({
   component: Index,
   // Pass search through UNCHANGED: validateSearch strips anything it does not
-  // return, and the engine reads ?developer / ?fly / ?start / ?view straight
-  // off location.search. The log is its own route, so a legacy ?tab= or
+  // return, and the engine reads ?start / ?view and the rest straight off
+  // location.search. The log is its own route, so a legacy ?tab= or
   // ?page=history is accepted and ignored.
   validateSearch: (search: Record<string, unknown>) => search,
 })

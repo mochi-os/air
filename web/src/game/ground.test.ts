@@ -5,26 +5,32 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CREDIT, credit } from './fate'
+import { develop } from '../lib/developer'
 import { available } from './ground'
 import { ranging, geometry, pick, Picture, Radar, COLUMNS, ROWS, LEVELS, NM, EXPANDS } from './radar'
 
 describe('available', () => {
-  it('opens air-to-ground in developer mode', () => {
-    expect(available('?developer=1')).toBe(true)
-    expect(available('?task=free&developer=1')).toBe(true)
+  afterEach(() => {
+    develop(false)
+    vi.unstubAllGlobals()
   })
 
-  it('reads the flag the router writes as JSON', () => {
-    expect(available('?developer=%221%22')).toBe(true)
+  it('opens air-to-ground with Development features on alone', () => {
+    expect(available()).toBe(false)
+    develop(true)
+    expect(available()).toBe(true)
+    develop(false)
+    expect(available()).toBe(false)
   })
 
-  it('keeps air-to-ground closed to everyone else', () => {
-    expect(available('')).toBe(false)
-    expect(available('?developer=0')).toBe(false)
-    expect(available('?developer=true')).toBe(false)
-    expect(available('?task=free')).toBe(false)
+  it('takes nothing but true for the setting, and nothing from the address', () => {
+    vi.stubGlobal('window', { location: { search: '?developer=1' } })
+    for (const setting of [undefined, null, 0, 1, '1', 'true', {}]) {
+      develop(setting)
+      expect(available(), String(setting)).toBe(false)
+    }
   })
 })
 

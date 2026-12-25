@@ -48,6 +48,11 @@ msgstr "(vy)"
 msgid "[not set]"
 msgstr "[neuvedeno]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# hráč} few {{present}/# hráči} many {{present}/# hráče} other {{present}/# hráčů}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {# zásah} few {# zásahy} many {# zásahu} other {# zá
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# vybráno} few {# vybráno} other {# vybráno}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} hráč} few {#/{2} hráči} many {#/{2} hráče} other {#/{2} hráčů}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "Záložní řízení letu"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "Bandita"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "Letadlo bandity"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "Dovednosti bandity"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "Barva okraje"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "Letadlo botů"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "Boti"
 
@@ -884,7 +886,6 @@ msgstr "Kamera není k dispozici"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "Detekovat z webového prohlížeče"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "Vývojářský režim"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "Vývojové funkce"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "Skupina: {0}"
 msgid "GUN"
 msgstr "KANÓN"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "Vzdušný souboj s kanónem"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "Vzdušný souboj s kanónem, zbraně vypnuté až do sblížení"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Jen kanóny"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "Vzdušný souboj jen s kanónem"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "Vzdušný souboj jen s kanónem, zbraně vypnuté až do sblížení"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "Vzdušný souboj s raketami, zbraně vypnuté až do sblížení"
 msgid "Mission over"
 msgstr "Mise skončila"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "Různá"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Zpětná vazba k Mochi Air"
@@ -3260,6 +3267,10 @@ msgstr "Mochi web"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "Režim"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "Prohlížeč modelů"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "Prompt uložen"
 msgid "Properties"
 msgstr "Vlastnosti"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "Veřejné servery"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push oznámení"
@@ -4039,10 +4045,6 @@ msgstr "Připraveno"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "Přezbrojen"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "Nedávné"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

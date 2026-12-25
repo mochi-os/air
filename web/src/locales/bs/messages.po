@@ -48,6 +48,11 @@ msgstr "(vi)"
 msgid "[not set]"
 msgstr "[nije postavljeno]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# igrač} few {{present}/# igrača} other {{present}/# igrača}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {# pogodak} few {# pogotka} other {# pogodaka}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# odabrano} few {# odabrana} other {# odabranih}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} igrač} few {#/{2} igrača} other {#/{2} igrača}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "Rezervne komande leta"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "Bandit"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "Banditov avion"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "Vještina bandita"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "Boja okvira"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "Avion botova"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "Botovi"
 
@@ -884,7 +886,6 @@ msgstr "Kamera nije dostupna"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "Detektuj iz web browsera"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "Način za programere"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "Razvojne funkcije"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "Grupa: {0}"
 msgid "GUN"
 msgstr "TOP"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "Bliska zračna borba topom"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "Bliska zračna borba topom, oružje isključeno do spajanja"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Samo topovi"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "Bliska zračna borba samo topom"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "Bliska zračna borba samo topom, oružje isključeno do spajanja"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "Bliska zračna borba raketama, oružje isključeno do spajanja"
 msgid "Mission over"
 msgstr "Misija završena"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "Miješano"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Povratne informacije o Mochi Air"
@@ -3260,6 +3267,10 @@ msgstr "Mochi web"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "Način"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "Preglednik modela"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "Prompt sačuvan"
 msgid "Properties"
 msgstr "Svojstva"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "Javni serveri"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push obavijest"
@@ -4039,10 +4045,6 @@ msgstr "Spreman"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "Ponovo naoružan"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "Nedavno"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

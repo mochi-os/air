@@ -5,13 +5,15 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { develop } from '../lib/developer'
 import { available } from './tanker'
 
 describe('the tanker', () => {
   it('is for developers only', () => {
-    expect(available('?developer=1')).toBe(true)
-    expect(available('?file=kc30a-new.glb&developer=%221%22')).toBe(true)
-    for (const search of ['', '?developer=0', '?developer=true', '?file=kc30a-new.glb']) expect(available(search)).toBe(false)
+    expect(available()).toBe(false)
+    develop(true)
+    expect(available()).toBe(true)
+    develop(false)
   })
 
   it('is listed by the model viewer for everyone who opens it', () => {

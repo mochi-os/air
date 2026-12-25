@@ -359,11 +359,11 @@ describe('the BVR joust start', () => {
     expect(s.asked[0]).not.toBe(s.asked[1])
   })
   it('pins the classic head-on start with &opening=head, and falls back to it pending before the core boots', () => {
-    expect(start('?developer=1&opening=head', drawn).bvr_opening()).toEqual(head)
+    expect(start('?opening=head', drawn).bvr_opening()).toEqual(head)
     expect(start('', null).bvr_opening()).toEqual({ ...head, pending: true })
   })
   it('draws the pinned head-on start again once the core derives its separation, never flying the stand-in figure', () => {
-    const s = start('?developer=1&opening=head', drawn)
+    const s = start('?opening=head', drawn)
     s.derive(0) // the core has not booted: no separation yet
     s.set(s.bvr_opening())
     expect(s.start()).toEqual({ ...head, apart: 91700, pending: true })
@@ -474,7 +474,7 @@ describe('the BVR joust start', () => {
     const asked = s.asked.length
     s.joust_drawn() // drawn once: a start the core drew stands
     expect(s.asked.length).toBe(asked)
-    const pinned = start('?developer=1&opening=head', drawn)
+    const pinned = start('?opening=head', drawn)
     pinned.set(pinned.bvr_opening())
     pinned.joust_drawn()
     expect(pinned.start()).toEqual(head)

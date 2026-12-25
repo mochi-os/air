@@ -4,7 +4,8 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { develop } from '../lib/developer'
 import {
   LIMITS,
   RELEASE,
@@ -58,6 +59,8 @@ import {
   type Rails,
 } from './stores'
 import { arm, DEFAULT_CONFIG, weapons_of } from '../lib/config'
+
+afterEach(() => develop(false))
 
 // A catalog mirroring the core's fa18c table: the rows a legal loadout names.
 const FITMENTS: Fitment[] = [
@@ -980,7 +983,8 @@ describe('the flown loadout is wired to the class', () => {
          ${/\nfunction loadout\(\)\{[^\n]*/.exec(engine)![0]}
          return loadout();`
       )(join, normalize, granted)
-    const strike = developer('?developer=1&stores=strike')!
+    develop(true)
+    const strike = developer('?stores=strike')!
     expect(fly({ stores: strike }, PRESETS.fox2)).toEqual(strike)
     expect(fly({ stores: {} }, PRESETS.fox2)).toEqual(PRESETS.fox2) // nothing asked: the menu's, as the join sent it
     expect(fly(null, strike)).toEqual(strike)
@@ -993,23 +997,26 @@ describe('the flown loadout is wired to the class', () => {
   })
 
   it('hangs four BLU-111s on the wing pylons for a developer\'s &stores=strike, every one legal', () => {
-    const strike = developer('?developer=1&stores=strike')!
+    develop(true)
+    const strike = developer('?stores=strike')!
     for (const station of ['2', '3', '7', '8']) expect(strike[station]).toEqual({ fixture: 'pylon', stores: ['blu111'] })
     expect(strike['1'].stores).toEqual(['9m'])
   })
 
   it('hangs the JDAMs on the wing pylons for a developer\'s &stores=guided, GBU-38s outboard and GBU-32s inboard', () => {
-    const guided = developer('?developer=1&stores=guided')!
+    develop(true)
+    const guided = developer('?stores=guided')!
     expect(['2', '3', '7', '8'].map((station) => guided[station])).toEqual(['gbu38', 'gbu32', 'gbu32', 'gbu38'].map((store) => ({ fixture: 'pylon', stores: [store] })))
-    expect(developer('?stores=guided')).toBeNull()
   })
 
-  it("names a developer's fit only in developer mode, a preset or one of the fits, and nothing else", () => {
-    expect(developer('?developer=1&stores=fox3')).toEqual(PRESETS.fox3)
-    expect(developer('?developer=%221%22&stores=right')!['7'].stores).toEqual(['tank'])
+  it("names a developer's fit only with Development features on, a preset or one of the fits, and nothing else", () => {
     expect(developer('?stores=strike')).toBeNull()
-    expect(developer('?developer=1&stores=constructor')).toBeNull()
-    expect(developer('?developer=1')).toBeNull()
+    expect(developer('?developer=1&stores=strike')).toBeNull()
+    develop(true)
+    expect(developer('?stores=fox3')).toEqual(PRESETS.fox3)
+    expect(developer('?stores=right')!['7'].stores).toEqual(['tank'])
+    expect(developer('?stores=constructor')).toBeNull()
+    expect(developer('')).toBeNull()
   })
 
   it('reads the class from the welcome, with the old boolean as a fallback', () => {

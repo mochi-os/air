@@ -48,6 +48,11 @@ msgstr "(juma)"
 msgid "[not set]"
 msgstr "[jan uskuta]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# anatiri} other {{present}/# anatirinaka}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {# balamp nuwat'atawa} other {# balamp nuwat'atawa}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# ajllita} other {# ajllita}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} anatiri} other {#/{2} anatirinaka}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "Yanapir vuelo apnaqaña"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "Awqa"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "Awqan avionapa"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "Awqan yatiñapa"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "Thiya sami"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "Botan avionapa"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "Botanaka"
 
@@ -884,7 +886,6 @@ msgstr "Cámara jan utjkiti"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "Web navegadorat jikxataña"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "Lurayiri tuqi"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "Lurayañ uñacht'ayawinaka"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "Tama: {0}"
 msgid "GUN"
 msgstr "ILLAPA"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "Kañunampi alaxpach nuwasiña"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "Kañunampi alaxpach nuwasiña, jikthaptkama nuwasiña yänaka jark'ata"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Kañunanakaki"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "Kañunampiki alaxpach nuwasiña"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "Kañunampiki alaxpach nuwasiña, jikthaptkama nuwasiña yänaka jark'ata"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "Misilampi alaxpach nuwasiña, jikthaptkama nuwasiña yänaka jark'ata"
 msgid "Mission over"
 msgstr "Luräwix tukuyawa"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "Chʼalljtʼata"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Mochi Air tuqit amuyt'awi"
@@ -3260,6 +3267,10 @@ msgstr "Mochi web"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "Tuqi"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "Modelo uñjiri"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "Prompt imatawa"
 msgid "Properties"
 msgstr "Propiedadanaka"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "Público servidoranaka"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push yatiyawi"
@@ -4039,10 +4045,6 @@ msgstr "Wakicht'ata"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "Wasitat armt'ata"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "Jichhapacha"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

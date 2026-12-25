@@ -21,7 +21,8 @@
 //
 // Air game engine: the Three.js render loop, flight model and 2D-canvas HUD,
 // mounted by the React <GameCanvas> via startGame().
-import { bench_register } from './bench'   // FIRST: the #148 sampler must survive an engine-init failure
+import { bench_begin, bench_register } from './bench'
+import { developing } from '../lib/developer'
 import { atc_step, cruise_step } from './atc'
 import { pass_grade, pass_ramp, pass_sample, pass_start, pass_wire, tally } from './lso'
 import { deaths as playback_deaths, items as playback_items, number as playback_number, parse as playback_parse, scene as playback_scene } from './playback'
@@ -229,11 +230,14 @@ export function startGame({
   // which would no-op the gesture on a refly.
   if (config.sound !== false) { audio_enable(true); audio_gesture() }
 
+const DEV_MODE=developing();   // Development features (lib/developer.ts), as the setting stood when the flight began: the landing/trap test autopilot (Ctrl+Shift+1..0), cloud A/B (Shift+X), position copy (Ctrl+C), the deck cursor, the probes' hooks and ALL the address's parameters (?fly/clouds/tod/harm/view/start/sweep/shot/cat/glassdebug): with it off none of the scaffolding parses (#105)
+if(DEV_MODE) bench_begin();   // FIRST: the #148 sampler must survive an engine-init failure
+
 // ============================================================================ config
 const cfg = { record:true, render_scale:1.0, dyn_res:true, ocean_segments:256, exterior_detail:3,   // dyn_res defaults ON (#148): slow machines self-tune render_scale down to 0.45 instead of stuttering
 	tracers:true, effects_quality:2, stores:stores_migrate(true), flares:true, shadows:false, clouds:"none", afterburner:true,   // effects_quality 0..3 scales expensive translucent work; stores (#17): the per-station loadout
 	view:"hud", framerate:false,   // no sens: the Sensitivity slider was removed because it was a flight-control gain, and the last two reads of it went with it (see sanitize_cfg)
-	task:"free", start:"carrier", tod:"day" };   // task and start as the menu's DEFAULT_CONFIG has them: a first-time player starts in free flight, on the carrier's catapult 2
+	task:"free", start:"air", tod:"day" };   // task and start as the menu's DEFAULT_CONFIG has them: a first-time player starts in free flight, in the air over Midway
 // CARRIER_MODELS: per-ship data; a second carrier is one more entry (#100). Its
 // deck layout - catapults and their blast deflectors, the landing line and wires,
 // the lens, the elevators, the lights, the deck texture's extent and the deck
@@ -262,7 +266,7 @@ function sanitize_cfg(){   // runs after every config merge (the server-backed s
 	delete cfg.invert;   // the retired Invert pitch switch — the per-axis "-" reverse flag replaced it (a flyer who used it re-reverses pitch with the axis row's swap button; keyboard users swap their key bindings)
 	delete cfg.vantage;   // the weapon view's retired camera choice: its camera has one place (#315)
 	if(cfg.clouds!=="none"&&!["cumulus","high_stratus","mid_stratus","low_stratus"].includes(cfg.clouds)) cfg.clouds="cumulus";   // a saved cloud type that no longer exists falls back to the default. EVERY new preset must be listed here: an omission silently rewrites the mission to cumulus, which would have turned every Case II approach into a clear-sky one
-	cfg.stores=stores_normalize(cfg.stores&&Object.keys(cfg.stores).length?cfg.stores:stores_migrate(cfg.missiles!==false),join?undefined:suited(cfg.aircraft,weapons_of(cfg)));   // #17: legacy configs carry the retired missiles boolean — map it to its preset; any stores map is normalized so a stale shape cannot reach the loadout paths
+	cfg.stores=stores_normalize(cfg.stores&&Object.keys(cfg.stores).length?cfg.stores:stores_migrate(cfg.missiles!==false),join?undefined:suited(cfg.aircraft,weapons_of(cfg),DEV_MODE));   // #17: legacy configs carry the retired missiles boolean — map it to its preset; any stores map is normalized so a stale shape cannot reach the loadout paths
 	delete cfg.missiles;
 	if(cfg.keys&&typeof cfg.keys==="object") cfg.keys=keys_settle(cfg.keys);   // a layout saved before a control retired or a default moved: every path a config reaches the engine by, a visitor's cache included
 	if(cfg.sticks&&typeof cfg.sticks==="object") cfg.sticks=sticks_succeed(cfg.sticks); }
@@ -304,10 +308,9 @@ const MULTIPLAYER=!!join;            // in a live match the map/P must never fre
 let net=null;                        // the match's connection, made once the engine is up: declared here, since what the jet carries at the start asks which aircraft the server spawned
 let weapons_rule=MULTIPLAYER?"guns":"open";      // the match's weapons CLASS (#32): single player's is its joust's engagement (weapons_class, #358); multiplayer starts at the strictest until the welcome's parameters arrive. The rule clamps the FLOWN loadout via loadout() — cfg.stores is never written back, so one guns-only match cannot disarm the persisted choice. The class, not the old missiles boolean, because that boolean is true for BOTH fox2 and open and so left a Fox 2 match flying AMRAAMs the server had stripped (#221)
 const requested=MULTIPLAYER&&join.stores&&Object.keys(join.stores).length?join.stores:null;   // the loadout a match's join asked for, a developer's &stores fit included (stores.ts developer): the server grants every spawn from it, so loadout() flies it, never the menu's own (#599)
-cfg.aircraft=MULTIPLAYER?choose(join.aircraft):suited(cfg.aircraft,weapons_of(cfg)); cfg.opponent=MULTIPLAYER?choose(cfg.opponent):suited(cfg.opponent,weapons_of(cfg));   // the saved choice, or the standard aircraft on a page that is not offered it, or where it has no gun for a joust of guns alone (aircraft.ts)
+cfg.aircraft=MULTIPLAYER?choose(join.aircraft,DEV_MODE):suited(cfg.aircraft,weapons_of(cfg),DEV_MODE); cfg.opponent=MULTIPLAYER?choose(cfg.opponent,DEV_MODE):suited(cfg.opponent,weapons_of(cfg),DEV_MODE);   // the saved choice, or the standard aircraft on a page that is not offered it, or where it has no gun for a joust of guns alone (aircraft.ts)
 if(MULTIPLAYER){ cfg.task="joust"; cfg.cheats={}; }   // multiplayer: air start, no local AI; the match rules from the welcome set the missiles rule and the match cheats (the menu's own cheats never leak into a match)
 const cheat=(name)=>!!(cfg.cheats&&cfg.cheats[name]);   // mission cheats: invulnerable (humans only — the server enforces it in multiplayer), ammunition, fuel
-const DEV_MODE=(new URLSearchParams(location.search).get("developer")||"").replace(/"/g,"")==="1";   // tolerant of BOTH ?developer=1 and the ?developer="1" the router writes when it round-trips the flag through a navigation (search values are JSON-encoded)   // &developer=1: landing/trap test autopilot (Shift+1..0), deck align (0), stab cycle (Shift+E), cloud A/B (Shift+X), position copy (Shift+P), and ALL query hooks (?fly/clouds/tod/harm/view/start/sweep/shot/cat/glassdebug) — outside developer mode none of the scaffolding parses (#105)
 const STRIKE=!MULTIPLAYER&&available();   // a single-player mission open to air-to-ground (game/ground.ts): a jet's own rounds and missile bursts can strike it, and a burst reaches every jet near it, as the server's rules do in a match created with them
 let ground_rule=STRIKE;   // whether the flown loadout may carry air-to-ground stores: a developer's single-player mission, or a match whose welcome names it open to them (the server's grant, stores.go)
 const SURFACE=available();   // the air-to-ground sensors for developers (game/ground.ts), in single player and in a match alike: what the radar does in A/G is the pilot's own picture, no rule of the match
@@ -8142,9 +8145,9 @@ function ribbon(points, width, y){   // asphalt strip of `width` (m) along a wor
 		const dx=b[0]-a[0], dz=b[1]-a[1]; const l=Math.hypot(dx,dz)||1; return [-dz/l*hw, dx/l*hw]; });   // perpendicular (left) offset
 	for(let i=0;i<points.length-1;i++){ const p=points[i], q=points[i+1], u=off[i], v=off[i+1];
 		const pl=[p[0]+u[0],p[1]+u[1]], pr=[p[0]-u[0],p[1]-u[1]], ql=[q[0]+v[0],q[1]+v[1]], qr=[q[0]-v[0],q[1]-v[1]];
-		const ny=(pr[1]-pl[1])*(qr[0]-pl[0])-(pr[0]-pl[0])*(qr[1]-pl[1]);   // wind the top face upward regardless of strip direction (else it back-faces and shades black)
-		const quad=ny>=0?[pl,pr,qr,pl,qr,ql]:[pl,qr,pr,pl,ql,qr];
-		for(const w of quad){ pos.push(w[0],y,w[1]); uvs.push(w[0]/ASPHALT_TILE, w[1]/ASPHALT_TILE); } }
+		for(const [m,n] of [[pr,qr],[qr,ql]]){   // each triangle wound to face up on its own, or it back-faces and shades black: at a sharp bend the edges cross and one of the pair turns over (#361)
+			const up=(m[1]-pl[1])*(n[0]-pl[0])-(m[0]-pl[0])*(n[1]-pl[1])>=0;
+			for(const w of up?[pl,m,n]:[pl,n,m]){ pos.push(w[0],y,w[1]); uvs.push(w[0]/ASPHALT_TILE, w[1]/ASPHALT_TILE); } } }
 	const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(pos),3));
 	const n=new Float32Array(pos.length); for(let i=1;i<n.length;i+=3) n[i]=1; g.setAttribute("normal",new THREE.BufferAttribute(n,3));
 	g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(uvs),2)); return g;
@@ -8167,8 +8170,9 @@ function build_airfield(af){
 	obstacles.aprons=(af.aprons||[]).map(a=>a.points);   // apron polygons double as a landing surface at apron height
 	const tex=asphalt_texture();
 	const asphalt=cloud_shadow_receive(new THREE.MeshStandardMaterial({map:tex,roughness:0.96,metalness:0.0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
-	// all ground surfaces (aprons + taxiways + stopways) merged into ONE mesh at ONE height. Floats ~1.5 m above the
-	// island: read fine for the runway/taxiways; the apron area keeps some z-fighting we accept (buildings cover it, #49).
+	// all ground surfaces (aprons + taxiways + stopways) merged into ONE mesh at ONE height, floating ~1.5 m above the
+	// island. Where a taxiway crosses an apron the two lie in one plane, and either may be drawn: they take one texture
+	// from the world position and face up alike, so it does not show.
 	const gy=ISLAND_H+AIRFIELD_FLOAT;
 	// Physics capsules for the flight core: taxiways/stopways per segment, aprons as a
 	// major-axis approximation — drawn geometry and contact geometry come from the same data.
@@ -11154,7 +11158,7 @@ if(DEV_MODE) (dev_global as any).dev_pools=()=>{   // dev (#13): pool invariants
 	return report; };
 if(DEV_MODE) (dev_global as any).dev_acmi=()=>{ const r=recording_file(); return r?r.text:null; };   // the live recording's text, for headless verification of the recorder's channels (#33 debrief)
 if(DEV_MODE) (dev_global as any).dev_bandit=(vx,vy,vz)=>{ bandit.velx=+vx||0; bandit.vely=+vy||0; bandit.velz=+vz||0; if(bandit_brain) bandit_spawn(bandit.pos,{x:bandit.velx,y:bandit.vely,z:bandit.velz}); return [bandit.velx,bandit.vely,bandit.velz]; };   // dev (#pipper): give the boxed target a chosen world velocity for deflection-solution checks
-if(DEV_MODE) (dev_global as any).dev_close=(m,az,el,heading)=>{ const d=+m||200;   // dev (?developer=1 only): park the bandit at d metres — dead ahead by default, or at az/el degrees off the nose (padlock and JHMCS checks need a target at a chosen aspect; module scope hides every placement primitive from page script, so the hook carries the geometry). heading: the BANDIT'S course in degrees off ownship heading (default 0 = co-heading; 90 = crossing left-to-right — the beam geometry the chaff checks need)
+if(DEV_MODE) (dev_global as any).dev_close=(m,az,el,heading)=>{ const d=+m||200;   // dev: park the bandit at d metres — dead ahead by default, or at az/el degrees off the nose (padlock and JHMCS checks need a target at a chosen aspect; module scope hides every placement primitive from page script, so the hook carries the geometry). heading: the BANDIT'S course in degrees off ownship heading (default 0 = co-heading; 90 = crossing left-to-right — the beam geometry the chaff checks need)
 	const a=(+az||0)*D2R, e=(+el||0)*D2R, h=(+heading||0)*D2R;
 	_look_d.copy(ownship.fwd).multiplyScalar(Math.cos(a)).addScaledVector(ownship.right,Math.sin(a)).normalize();
 	bandit.pos.copy(ownship.pos).addScaledVector(_look_d,d*Math.cos(e)); bandit.pos.y+=d*Math.sin(e);

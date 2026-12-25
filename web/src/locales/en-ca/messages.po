@@ -48,6 +48,11 @@ msgstr ""
 msgid "[not set]"
 msgstr ""
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr ""
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -87,13 +92,6 @@ msgstr ""
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
-msgstr ""
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
 msgstr ""
 
 #. placeholder {0}: countDeepChildren(object.id)
@@ -667,11 +665,11 @@ msgid "Backup flight controls"
 msgstr ""
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
+msgid "Bandit aircraft"
 msgstr ""
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit aircraft"
+msgid "Bandit skill"
 msgstr ""
 
 #: ../../../lib/web/src/components/banner-section.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr ""
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr ""
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr ""
 
@@ -884,7 +886,6 @@ msgstr ""
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,7 +1653,8 @@ msgstr ""
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
 msgstr ""
 
 #: src/components/Multiplayer.tsx
@@ -2442,17 +2444,17 @@ msgstr ""
 msgid "GUN"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
-msgid "Gun only"
-msgstr ""
-
 #: src/components/menu-parts.tsx
 #: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
+msgid "Gun dogfight"
 msgstr ""
 
 #: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr ""
+
+#: src/components/MissionSetup.tsx
+msgid "Gun only"
 msgstr ""
 
 #: src/components/MissionSetup.tsx
@@ -3248,6 +3250,11 @@ msgstr ""
 msgid "Mission over"
 msgstr ""
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr ""
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr ""
@@ -3259,6 +3266,10 @@ msgstr ""
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
 msgid "Mode"
+msgstr ""
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
 msgstr ""
 
 #: ../../../lib/web/src/components/options-menu.tsx
@@ -3953,11 +3964,6 @@ msgstr ""
 msgid "Properties"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr ""
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr ""
@@ -4038,10 +4044,6 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
-msgstr ""
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
 msgstr ""
 
 #: ../../../lib/web/src/components/search-entity-page.tsx

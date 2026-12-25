@@ -48,6 +48,11 @@ msgstr "(እርስዎ)"
 msgid "[not set]"
 msgstr "[አልተዘጋጀም]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# ተጫዋች} other {{present}/# ተጫዋቾች}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {በ# ጥይት ተመታ} other {በ# ጥይት ተመ�
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# ተመርጧል} other {# ተመርጠዋል}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} ተጫዋች} other {#/{2} ተጫዋቾች}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "ተጠባባቂ የበረራ መቆጣጠሪያ"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "ጠላት"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "የጠላት አውሮፕላን"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "የጠላት ችሎታ"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "የጠርዝ ቀለም"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "የቦት አውሮፕላን"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "ቦቶች"
 
@@ -884,7 +886,6 @@ msgstr "ካሜራ አይገኝም"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "ከድር አሳሽ አውቅ"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "የገንቢ ሁነታ"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "የልማት ባህሪያት"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "ቡድን፦ {0}"
 msgid "GUN"
 msgstr "መትረየስ"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "በመድፍ የቅርብ አየር ውጊያ"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "በመድፍ የቅርብ አየር ውጊያ፣ እስከ መገናኘት ድረስ የጦር መሣሪያዎች ተሰናክለዋል"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "መድፎች ብቻ"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "በመድፍ ብቻ የቅርብ አየር ውጊያ"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "በመድፍ ብቻ የቅርብ አየር ውጊያ፣ እስከ መገናኘት ድረስ የጦር መሣሪያዎች ተሰናክለዋል"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "በሚሳኤል የቅርብ አየር ውጊያ፣ እስከ መገና�
 msgid "Mission over"
 msgstr "ተልእኮ አልቋል"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "ድብልቅ"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "የMochi Air አስተያየት"
@@ -3260,6 +3267,10 @@ msgstr "Mochi ድር"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "ሁነታ"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "የሞዴል መመልከቻ"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "ጥያቄ ተቀምጧል"
 msgid "Properties"
 msgstr "ባህሪያት"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "የሕዝብ አገልጋዮች"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "የግፋ ማሳወቂያ"
@@ -4039,10 +4045,6 @@ msgstr "ዝግጁ"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "እንደገና ታጥቋል"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "የቅርብ ጊዜ"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

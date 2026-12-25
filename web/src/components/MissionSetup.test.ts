@@ -6,7 +6,8 @@ import { createElement, useState, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { develop } from '../lib/developer'
 import type { Programme } from '../game/countermeasures'
 
 // The main menu (MissionSetup.tsx) and the loadout editor its pages open,
@@ -19,7 +20,7 @@ vi.mock('../lib/config-store', async (original) => ({ ...(await original<object>
 vi.mock('@tanstack/react-router', async (original) => ({
   ...(await original<object>()),
   Link: ({ to, search, className, children }: { to: string; search: (previous: Record<string, unknown>) => Record<string, unknown>; className: string; children: ReactNode }) =>
-    createElement('a', { href: to, className, 'data-search': JSON.stringify(search({ developer: '1' })) }, children),
+    createElement('a', { href: to, className, 'data-search': JSON.stringify(search({ view: 'hud' })) }, children),
   useNavigate: () => () => {},
 }))
 vi.mock('../lib/graphics', async (original) => ({ ...(await original<object>()), diagnose: () => null }))
@@ -34,12 +35,15 @@ const { Multiplayer } = await import('./Multiplayer')
 const { DEFAULT_CONFIG, arm } = await import('../lib/config')
 const { launch_of } = (await import(/* @vite-ignore */ process.env.AIR_CONFIG_MODULE ?? '../lib/config')) as typeof import('../lib/config')
 const countermeasures = await import('../game/countermeasures')
-const { FUEL, PRESETS } = await import('../game/stores')
-const { DropdownMenuItem, DropdownMenuTrigger, LazyBoundary, SelectItem } = await import('@mochi/web')
+const { bots, FUEL, PRESETS } = await import('../game/stores')
+const { DropdownMenuItem, DropdownMenuTrigger, SelectItem } = await import('@mochi/web')
 const fleet = await import('../game/aircraft')
 const { CATALOGUE, STANDARD } = fleet
 const { MoreHorizontal } = await import('lucide-react')
 type MissionConfig = typeof DEFAULT_CONFIG
+
+// Development features as config has it, which the page's settings hook hands on (lib/config-store.ts)
+afterEach(() => develop(false))
 
 // A component run as React runs it, under a probe that draws none of it: each
 // render is the tree of elements it returns, its buttons' handlers there to
@@ -163,7 +167,7 @@ describe('the main menu', () => {
     expect(String((elements(probe(panel.type, panel.props)[0])[0]).props.className)).toContain('lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]') // the loadout's the wider
   })
 
-  it("sets the player's own aircraft right under its picture, on the fly page and in a match's dialog alike, its names in order", () => {
+  it("sets the player's own aircraft right under its picture, on the fly page and a match's loadout page alike, its names in order", () => {
     const config = { ...DEFAULT_CONFIG, task: 'joust' as const }
     const panel = page(menu(config, own(config)).renders[1]).props.children as Element
     const server = elements(menu(config, press(2)).renders[1]).find((e) => named(e, 'ServerFlow'))!
@@ -172,11 +176,12 @@ describe('the main menu', () => {
     for (const tree of [probe(panel.type, panel.props)[0], match]) {
       const armed = elements(tree).find((e) => named(e, 'Armed'))!
       const [armament] = probe(armed.type, armed.props)
-      const parts = (probe(armament.type, armament.props)[0].props.children as unknown[]).filter(element)
-      const picture = parts.findIndex((part) => elements(part).some((e) => e.type === LazyBoundary))
+      const parts = elements(probe(armament.type, armament.props)[0])
+      const picture = parts.findIndex((e) => named(e, 'Portrait'))
       expect(picture).toBeGreaterThanOrEqual(0)
-      expect(named(parts[picture + 1], 'AircraftChoice')).toBe(true)
-      expect(parts[picture + 1].props.value).toBe(config.aircraft)
+      const under = parts.slice(picture + 1).find((e) => typeof e.type !== 'string')!
+      expect(named(under, 'AircraftChoice')).toBe(true)
+      expect(under.props.value).toBe(config.aircraft)
     }
     const choice = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'AircraftChoice'))!
     const listed = (offered: unknown, value: string) => elements(probe(choice.type, { ...choice.props, offered, value })[0]).find((e) => named(e, 'Picker'))!.props as { value: string; options: { value: string; label: string }[] }
@@ -190,6 +195,7 @@ describe('the main menu', () => {
   // an aircraft with no gun is offered to neither side of a joust of guns alone.
   it('offers three engagements, each with the stores and the aircraft it flies', () => {
     const joust = (config: Partial<MissionConfig>) => {
+      develop(config.developer)
       const whole = { ...DEFAULT_CONFIG, task: 'joust' as const, ...config }
       const flown = menu(whole, own(whole))
       const panel = page(flown.renders[1]).props.children as Element
@@ -200,27 +206,60 @@ describe('the main menu', () => {
       const [armament] = probe(armed.type, armed.props)
       const editor = probe(armament.type, armament.props)[0]
       const offered = new Set(elements(editor).filter((e) => e.type === SelectItem).map((e) => String(e.props.value)))
-      return { flown, engagement, armed, offered, choices: [armed.props.choice as Element, parts.find((e) => named(e, 'AircraftChoice') && e.props.value === whole.opponent)!] }
+      return { flown, parts, engagement, armed, offered, choices: [armed.props.choice as Element, parts.find((e) => named(e, 'AircraftChoice') && e.props.value === whole.opponent)!] }
     }
     const { flown, engagement } = joust({ duel: 'merge' })
     expect(engagement.props.value).toBe('merge')
     expect((engagement.props.options as { value: string; label: ReactNode }[]).map((o) => [o.value, text(o.label)])).toEqual([
-      ['guns', 'Gun only dogfight, weapons disabled until merge'],
+      ['guns', 'Gun dogfight, weapons disabled until merge'],
       ['merge', 'Missile dogfight, weapons disabled until merge'],
       ['bvr', 'Beyond visual range combat, weapons available immediately'],
     ])
+    // the closed control has room for the name alone
+    expect((engagement.props.options as { chosen: ReactNode }[]).map((o) => text(o.chosen))).toEqual(['Gun dogfight', 'Missile dogfight', 'Beyond visual range combat'])
+    expect(text(elements(probe(engagement.type, engagement.props)[0]).find((e) => named(e, 'SelectValue'))!.props.children)).toBe('Missile dogfight')
     ;(engagement.props.onChange as (value: string) => void)('guns')
     expect(flown.changed.slice(-1)[0].duel).toBe('guns')
     // a loadout of everything, held to each
     const missiles = (offered: Set<string>) => [offered.has('9m'), offered.has('120c')]
     expect((['guns', 'merge', 'bvr'] as const).map((duel) => missiles(joust({ duel, stores: PRESETS.fox3 }).offered))).toEqual([[false, false], [true, false], [true, true]])
+    // guns alone: no bomb and no empty pylon, but one aboard reads as it is, to be changed
+    const offered = (duel: 'guns' | 'merge', stores: MissionConfig['stores']) => [...joust({ duel, stores, developer: true }).offered].sort()
+    expect(offered('guns', PRESETS.gun)).toEqual(['none', 'tank'])
+    expect(offered('guns', { ...PRESETS.gun, 2: { fixture: 'rail', stores: [''] } })).toEqual(['none', 'pylon', 'tank'])
+    expect(offered('merge', PRESETS.gun)).toEqual(expect.arrayContaining(['9m', 'blu111', 'none', 'pylon', 'tank', 'twin0']))
     vi.spyOn(fleet, 'offered').mockReturnValue([...CATALOGUE])
     try {
+      // the bandit pictured in the fit its aircraft flies in each, the standard one for one with no gun to bring
+      const bandit = (duel: MissionConfig['duel']) => joust({ duel, opponent: 'j35', developer: true }).parts.filter((e) => named(e, 'Portrait')).map((e) => [e.props.aircraft, e.props.stores])
+      expect((['guns', 'merge', 'bvr'] as const).map(bandit)).toEqual([[[STANDARD, bots('guns')]], [['j35', bots('fox2', 'j35')]], [['j35', bots('open', 'j35')]]])
       for (const [duel, gunless] of [['guns', false], ['merge', true], ['bvr', true]] as const)
         for (const choice of joust({ duel }).choices) expect((choice.props.offered as { kind: string }[]).some((a) => a.kind === 'j35'), duel).toBe(gunless)
     } finally {
       vi.restoreAllMocks()
     }
+  })
+
+  it("changes the bandit's aircraft with the player's while the two are the same, and leaves one chosen apart", () => {
+    expect(DEFAULT_CONFIG.opponent).toBe(DEFAULT_CONFIG.aircraft)
+    const chosen = (config: Partial<MissionConfig>, label: string, kind: string) => {
+      develop(true)
+      const whole = { ...DEFAULT_CONFIG, ...config }
+      const flown = menu(whole, own(whole))
+      const panel = page(flown.renders[1]).props.children as Element
+      const parts = elements(probe(panel.type, panel.props)[0])
+      const choice = parts.find((e) => named(e, 'AircraftChoice') && text(e.props.label) === label)!
+      ;(choice.props.onChange as (kind: string) => void)(kind)
+      const { aircraft, opponent } = flown.changed.slice(-1)[0]
+      return [aircraft, opponent]
+    }
+    for (const task of ['free', 'joust'] as const) {
+      expect(chosen({ task }, 'Aircraft', 'f22'), task).toEqual(['f22', 'f22'])
+      expect(chosen({ task, opponent: 'su57' }, 'Aircraft', 'f22'), task).toEqual(['f22', 'su57'])
+    }
+    expect(chosen({ task: 'joust' }, 'Bandit aircraft', 'su57')).toEqual(['fa18c', 'su57'])
+    // one with no gun is shown, and flown, as the standard one in a fight of guns alone
+    expect(chosen({ task: 'joust', duel: 'guns', aircraft: 'j35' }, 'Aircraft', 'f22')).toEqual(['f22', 'f22'])
   })
 
   // A match is created on a page laid out as the joust's (#359): the creator's own aircraft and loadout, then the
@@ -230,14 +269,15 @@ describe('the main menu', () => {
     const server = elements(flown.renders[1]).find((e) => named(e, 'ServerFlow'))!
     const lobby = elements(probe(server.type, server.props, '?server=w.example')[0]).find((e) => e.type === Multiplayer)!
     const rules: Record<string, unknown>[] = []
+    develop(true)
     const every = vi.spyOn(fleet, 'offered').mockReturnValue([...CATALOGUE])
     try {
       // Create match, the panel's last button (found without drawing it, as fly is)
       const create = (tree: Element) => (elements(tree).filter((e) => typeof e.props.onClick === 'function').slice(-1)[0].props.onClick as () => void)()
       const drawn = (...presses: ((tree: Element) => void)[]) => {
         vi.stubGlobal('WebTransport', class {}) // probe puts every global back
-        const trees = probe(Multiplayer, { ...lobby.props, onRules: (r: Record<string, unknown>) => rules.push(r) }, '?server=w.example&developer=1', create, ...presses)
-        const body = elements(trees[trees.length - 1]).find((e) => e.type === MenuPage)!
+        const trees = probe(Multiplayer, { ...lobby.props, onRules: (r: Record<string, unknown>) => rules.push(r) }, '?server=w.example', create, ...presses)
+        const body = elements(trees[trees.length - 1]).find((e) => e.type === MenuPage && text(e.props.title) === 'Create match')! // beside the page a listed match is joined from
         const parts = elements(body.props.children)
         const switches = parts.filter((e) => named(e, 'SwitchRow') && String(e.props.id).startsWith('rule-aircraft-'))
         return { trees, body, parts, switches, on: switches.filter((e) => e.props.checked).map((e) => text(e.props.label)) }
@@ -313,7 +353,22 @@ describe('the main menu', () => {
     expect(shown.map((tile) => /^<\w+ [^>]*class="[^"]*\bcol-span-2\b/.test(markup(tile)))).toEqual([false, false, false, false, false, false]) // two to every row
     expect(shown.map((tile) => /<svg [^>]*class="lucide lucide-([\w-]+)/.exec(markup(tile))?.[1])).toEqual(['plane', 'crosshair', 'users', 'history', 'settings', 'message-square'])
     expect([2, 4, 5].map((k) => menu(unset, press(k)).renders.map(opened))).toEqual([[[], ['server']], [[], ['settings']], [[], ['feedback']]])
-    expect(markup(shown[3])).toMatch(/^<a href="\/log" [^>]*data-search="\{&quot;developer&quot;:&quot;1&quot;\}"/) // the flight log's page, the address's search kept
+    expect(markup(shown[3])).toMatch(/^<a href="\/log" [^>]*data-search="\{&quot;view&quot;:&quot;hud&quot;\}"/) // the flight log's page, the address's search kept
+  })
+
+  it('keeps Development features off until the settings switch them on, and links the model viewer beside the credits only then', () => {
+    expect(DEFAULT_CONFIG.developer).toBe(false)
+    const shown = (developer: boolean) => {
+      const drawn = menu({ ...DEFAULT_CONFIG, developer })
+      const settings = elements(drawn.renders[0]).find((e) => e.type === SettingsDialog)!
+      const panel = elements(probe(settings.type, settings.props)[0]).find((e) => named(e, 'GeneralPanel'))!
+      return {
+        switched: /<button type="button" role="switch" aria-checked="(\w+)"[^>]*id="developer"/.exec(markup(panel))?.[1],
+        linked: /<a href="\/models"[^>]*>.*?Model viewer/.test(markup(drawn.renders[0])),
+      }
+    }
+    expect(shown(false)).toEqual({ switched: 'false', linked: false })
+    expect(shown(true)).toEqual({ switched: 'true', linked: true })
   })
 
   it("asks about flight recordings with a switch left of the fly page's Fly, middle aligned, until it is set, allowed unless turned off, and never with a pop-up", () => {
@@ -390,6 +445,7 @@ describe('the start position', () => {
   // the fly page's two pickers for a config, as [value, options as value, label and icon], and the
   // config each pick hands the menu
   function position(config: MissionConfig) {
+    develop(config.developer)
     const flown = menu(config, own(config))
     const panel = page(flown.renders[1]).props.children as Element
     const start = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'StartPosition'))!

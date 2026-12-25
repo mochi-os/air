@@ -3,15 +3,15 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// The explosion scenario (&blast=, developer mode only): real bursts at chosen
+// The explosion scenario (&blast=, with Development features on): real bursts at chosen
 // distances from the jet, one at a time and round again, so a pilot can hear a
 // warhead close and far on demand instead of waiting for a fight to produce
 // one. Each burst waits for the last one's report to arrive and die away: a
 // burst 3 km off is heard nine seconds after its flash, and two reports
 // overlapping would make neither one judgeable.
 //
-//   ?developer=1&task=free&blast=1                 the ladder below
-//   ?developer=1&task=free&blast=20,600,death      a list of your own
+//   ?fly=1&task=free&blast=1                 the ladder below
+//   ?fly=1&task=free&blast=20,600,death      a list of your own
 //
 // Entries are metres from the jet, 1 to BLAST_REACH, or `death`: a heater
 // fusing beside the jet with the jet's own muffled fireball over it, which is

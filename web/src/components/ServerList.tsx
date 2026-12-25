@@ -104,7 +104,7 @@ export function ServerList({
   const sorted = server_order(servers, Date.now() / 1000)
 
   return (
-    <div>
+    <div className='col-start-1'>
       {sorted.map((s) => (
         <ServerRow key={s.world} server={s} version={version} onPick={onPick} />
       ))}

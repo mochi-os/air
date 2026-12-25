@@ -48,6 +48,11 @@ msgstr "(আপনি)"
 msgid "[not set]"
 msgstr "[সেট নয়]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# খেলোয়াড়} other {{present}/# খেলোয়াড়}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {#টি গুলি লেগেছে} other {#টি
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# নির্বাচিত} other {# নির্বাচিত}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} খেলোয়াড়} other {#/{2} খেলোয়াড়}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "ব্যাকআপ উড্ডয়ন নিয়ন্ত্রণ"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "শত্রু বিমান"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "শত্রুর বিমান"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "শত্রুর দক্ষতা"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "বর্ডারের রঙ"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "বটের বিমান"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "বট"
 
@@ -884,7 +886,6 @@ msgstr "ক্যামেরা অনুপলব্ধ"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "ওয়েব ব্রাউজার থেকে শনাক্ত
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "ডেভেলপার মোড"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "ডেভেলপমেন্ট ফিচার"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "গোষ্ঠী: {0}"
 msgid "GUN"
 msgstr "কামান"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "কামানের ডগফাইট"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "কামানের ডগফাইট, মার্জ পর্যন্ত অস্ত্র নিষ্ক্রিয়"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "শুধু কামান"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "শুধু কামানের ডগফাইট"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "শুধু কামানের ডগফাইট, মার্জ পর্যন্ত অস্ত্র নিষ্ক্রিয়"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "মিসাইল ডগফাইট, মার্জ পর্যন�
 msgid "Mission over"
 msgstr "মিশন শেষ"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "মিশ্র"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Mochi Air সম্পর্কে মতামত"
@@ -3260,6 +3267,10 @@ msgstr "Mochi ওয়েব"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "মোড"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "মডেল ভিউয়ার"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "প্রম্পট সংরক্ষণ করা হয়েছে
 msgid "Properties"
 msgstr "বৈশিষ্ট্য"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "সর্বজনীন সার্ভার"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "পুশ বিজ্ঞপ্তি"
@@ -4039,10 +4045,6 @@ msgstr "প্রস্তুত"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "পুনরায় অস্ত্রসজ্জিত"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "সাম্প্রতিক"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

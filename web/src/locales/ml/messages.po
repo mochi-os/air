@@ -48,6 +48,11 @@ msgstr "(നിങ്ങൾ)"
 msgid "[not set]"
 msgstr "[സജ്ജമാക്കിയിട്ടില്ല]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# കളിക്കാരൻ} other {{present}/# കളിക്കാർ}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {# വെടിയുണ്ട ഏറ്റു} other {#
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# തിരഞ്ഞെടുത്തു} other {# തിരഞ്ഞെടുത്തു}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} കളിക്കാരൻ} other {#/{2} കളിക്കാർ}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "ബാക്കപ്പ് ഫ്ലൈറ്റ് നിയന്ത്രണങ്ങൾ"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "ശത്രുവിമാനം"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "ശത്രുവിന്റെ വിമാനം"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "ശത്രുവിന്റെ വൈദഗ്ധ്യം"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "ബോർഡർ നിറം"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "ബോട്ടുകളുടെ വിമാനം"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "ബോട്ടുകൾ"
 
@@ -884,7 +886,6 @@ msgstr "ക്യാമറ ലഭ്യമല്ല"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "വെബ് ബ്രൗസറിൽ നിന്ന് കണ്ടെ
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "ഡെവലപ്പർ മോഡ്"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "ഡെവലപ്മെന്റ് ഫീച്ചറുകൾ"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "ഗ്രൂപ്പ്: {0}"
 msgid "GUN"
 msgstr "പീരങ്കി"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "പീരങ്കി ഡോഗ്‌ഫൈറ്റ്"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "പീരങ്കി ഡോഗ്‌ഫൈറ്റ്, മെർജ് വരെ ആയുധങ്ങൾ നിർജ്ജീവം"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "പീരങ്കികൾ മാത്രം"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "പീരങ്കി മാത്രമുള്ള ഡോഗ്‌ഫൈറ്റ്"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "പീരങ്കി മാത്രമുള്ള ഡോഗ്‌ഫൈറ്റ്, മെർജ് വരെ ആയുധങ്ങൾ നിർജ്ജീവം"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "മിസൈൽ ഡോഗ്‌ഫൈറ്റ്, മെർജ് വ�
 msgid "Mission over"
 msgstr "ദൗത്യം അവസാനിച്ചു"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "ഇടകലർന്നത്"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Mochi Air-നെക്കുറിച്ചുള്ള പ്രതികരണം"
@@ -3260,6 +3267,10 @@ msgstr "Mochi വെബ്"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "മോഡ്"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "മോഡൽ വ്യൂവർ"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "പ്രോംപ്റ്റ് സേവ് ചെയ്തു"
 msgid "Properties"
 msgstr "സവിശേഷതകൾ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "പൊതു സെർവറുകൾ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "പുഷ് അറിയിപ്പ്"
@@ -4039,10 +4045,6 @@ msgstr "തയ്യാർ"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "വീണ്ടും ആയുധസജ്ജം"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "സമീപകാലം"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

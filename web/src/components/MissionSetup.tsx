@@ -52,6 +52,7 @@ import {
   TooltipTrigger,
 } from '@mochi/web/components/ui/tooltip'
 import {
+  Box,
   CircleDot,
   CloudRain,
   Crosshair,
@@ -100,6 +101,7 @@ import {
 import * as countermeasures from '../game/countermeasures'
 import {
   asymmetry,
+  bots,
   family,
   FAMILIES,
   type FUEL,
@@ -196,28 +198,32 @@ function Tile({
 }
 
 // AircraftChoice is a jet's aircraft (game/aircraft.ts), listed by name, shown
-// only where there is more than one to choose from.
+// only where the page may fly more than one: a match that allows a single one
+// still names it. Those planned are listed greyed.
 function AircraftChoice({
   label,
   value,
   onChange,
   offered,
+  planned = [],
 }: {
   label: React.ReactNode
   value: string
   onChange: (value: string) => void
   offered: fleet.Aircraft[]
+  planned?: fleet.Planned[]
 }) {
-  if (offered.length < 2) return null
+  if (offered.length < 2 && fleet.offered().length < 2) return null
   return (
     <div className='space-y-1'>
       <Label className='text-muted-foreground text-xs font-medium'>{label}</Label>
       <Picker
         value={offered.some((a) => a.kind === value) ? value : offered[0].kind}
         onChange={onChange}
-        options={offered
-          .map((a) => ({ value: a.kind, label: a.name }))
-          .sort((a, b) => naturalCompare(a.label, b.label))}
+        options={[
+          ...offered.map((a) => ({ value: a.kind, label: a.name })),
+          ...planned.map((a) => ({ value: a.kind, label: a.name, disabled: true })),
+        ].sort((a, b) => naturalCompare(a.label, b.label))}
       />
     </div>
   )
@@ -273,7 +279,7 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
     ],
   }
   return (
-    <div className='space-y-2 pt-1'>
+    <div className='space-y-2'>
       <div className='space-y-1'>
         <Label className='text-muted-foreground text-xs font-medium'>
           <Trans context='flight start'>Position</Trans>
@@ -370,9 +376,48 @@ function grid(kind: string, loadout: Loadout, arms: Map<number, number>): number
 // BAYS are the stations inside an aircraft's weapon bays.
 const BAYS: Record<string, number[]> = { f22: [1, 2, 3, 4, 5, 6, 7, 8], su57: [1, 2, 3, 4, 5, 6], f35a: [4, 5, 7, 8], f35c: [4, 5, 7, 8], f35b: [4, 5, 7, 8], j35: [4, 5, 6, 7, 8, 9] }
 
+// piloted is the config with the player in another aircraft: the bandit's follows
+// while the page shows the two the same, and stays once they differ (#362).
+function piloted(config: MissionConfig, aircraft: string): MissionConfig {
+  const shown = (kind: string) => fleet.suited(kind, weapons_of(config))
+  return { ...config, aircraft, opponent: shown(config.opponent) === shown(config.aircraft) ? aircraft : config.opponent }
+}
+
+// Portrait is an aircraft wearing a loadout. A wide one takes the width it is
+// given, up to what leaves the rest of its page in view on a short screen.
+function Portrait({
+  stores,
+  aircraft,
+  wide,
+}: {
+  stores: Record<string, StationSlot>
+  aircraft: string
+  wide?: boolean
+}) {
+  return (
+    <div
+      className={[
+        'mx-auto w-full',
+        wide ? 'max-w-[max(340px,(100dvh_-_42rem)*2.9)]' : 'max-w-[340px]',
+      ].join(' ')}
+    >
+      {/* The preview is an enhancement, so a chunk that cannot be fetched
+          leaves the page standing without it, exactly as a machine with no
+          WebGL 2 already does. The empty box holds the panel's height so
+          nothing below it jumps. */}
+      <LazyBoundary fallback={<div className='aspect-[29/10] w-full' />}>
+        <Suspense fallback={<div className='aspect-[29/10] w-full' />}>
+          <LoadoutPreview stores={stores} aircraft={aircraft} />
+        </Suspense>
+      </LazyBoundary>
+    </div>
+  )
+}
+
 function Armament({
   aircraft,
   choice,
+  wide,
   stores,
   fuel,
   chaff,
@@ -386,6 +431,7 @@ function Armament({
 }: {
   aircraft: string // whose loadout it is
   choice: ReactNode // the choice of aircraft, under its picture
+  wide?: boolean // the picture spans the grid the editor stands in, the rest of it the grid's first column
   stores: Record<string, StationSlot>
   fuel: number
   chaff?: number | null // the dispenser's chaff bundles the pilot set, the rest of its cartridges flares (#233); null or none for the fight's own
@@ -531,139 +577,135 @@ function Armament({
     ? Math.round((Math.abs(asymmetry(loadout, book)) * 7.233) / 10) * 10
     : 0
   return (
-    <div className='relative space-y-2.5'>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type='button'
-            variant='ghost'
-            size='sm'
-            className='absolute end-0 top-0 z-10'
-            icon={<MoreHorizontal className='size-4' />}
-            aria-label={t`More options`}
-          />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align='end'>
-          {PRESET_MENU.filter((preset) => permitted(presets[preset.name], weapons, aircraft)).map((preset) => (
-            <DropdownMenuItem
-              key={preset.name}
-              onClick={() => onPreset(structuredClone(presets[preset.name]), loads[preset.name], null)}
-            >
-              {preset.title}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <div className='mx-auto w-full max-w-[340px]'>
-        {/* The preview is an enhancement, so a chunk that cannot be fetched
-            leaves the dialog standing without it, exactly as a machine with no
-            WebGL 2 already does. The empty box holds the panel's height so
-            nothing below it jumps. */}
-        <LazyBoundary fallback={<div className='aspect-[29/10] w-full' />}>
-          <Suspense fallback={<div className='aspect-[29/10] w-full' />}>
-            <LoadoutPreview stores={loadout} aircraft={aircraft} />
-          </Suspense>
-        </LazyBoundary>
+    <div className={wide ? 'contents' : 'space-y-2.5'}>
+      <div className={wide ? 'relative -mb-4 lg:col-span-full' : 'relative'}>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type='button'
+              variant='ghost'
+              size='sm'
+              className='absolute end-0 top-0 z-10'
+              icon={<MoreHorizontal className='size-4' />}
+              aria-label={t`More options`}
+            />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align='end'>
+            {PRESET_MENU.filter((preset) => permitted(presets[preset.name], weapons, aircraft)).map((preset) => (
+              <DropdownMenuItem
+                key={preset.name}
+                onClick={() => onPreset(structuredClone(presets[preset.name]), loads[preset.name], null)}
+              >
+                {preset.title}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Portrait stores={loadout} aircraft={aircraft} wide={wide} />
       </div>
 
-      {choice}
+      <div className='space-y-2.5'>
+        {choice}
 
-      {(() => {
-        const cell = (station: number) => {
-          const slot = loadout[String(station)]
-          const open = outcomes(station, available(), aircraft).filter((o) => permitted({ ...loadout, [String(station)]: o.slot }, weapons, aircraft))
-          const current = outcome(station, slot, aircraft)
-          const usable = open.filter((o) => !o.hidden || o.id === current)
-          // the choices by kind, in FAMILIES' order, each kind set off by a
-          // rule where the station mixes kinds
-          const kinds = FAMILIES.map((f) => ({ f, items: usable.filter((o) => family(o.id) === f) })).filter((k) => k.items.length > 0)
-          const mixed = kinds.filter((k) => k.f !== '').length > 1
-          const dead = usable.length <= 1
-          // The dense pre-merge cell: a label line and the dropdown, no card
-          // chrome — nine bordered cells pushed the dialog past its height and
-          // scrolled the Fly button away.
-          return (
-            <div key={station} className='space-y-1'>
-              <div className='text-muted-foreground text-xs'>
-                {(aircraft in GRID ? positions[station] : null) ?? side(station)}{' '}
-                <span className='opacity-60'>{station}</span>
+        {(() => {
+          const cell = (station: number) => {
+            const slot = loadout[String(station)]
+            const open = outcomes(station, available(), aircraft).filter((o) => permitted({ ...loadout, [String(station)]: o.slot }, weapons, aircraft))
+            const current = outcome(station, slot, aircraft)
+            // a fight of guns alone has no use for a bomb or an empty pylon: neither is offered in one (#358)
+            const useless = (id: string) => weapons === 'guns' && ['bombs', 'other'].includes(family(id))
+            const usable = open.filter((o) => o.id === current || (!o.hidden && !useless(o.id)))
+            // the choices by kind, in FAMILIES' order, each kind set off by a
+            // rule where the station mixes kinds
+            const kinds = FAMILIES.map((f) => ({ f, items: usable.filter((o) => family(o.id) === f) })).filter((k) => k.items.length > 0)
+            const mixed = kinds.filter((k) => k.f !== '').length > 1
+            const dead = usable.length <= 1
+            // The dense pre-merge cell: a label line and the dropdown, no card
+            // chrome — nine bordered cells pushed the dialog past its height and
+            // scrolled the Fly button away.
+            return (
+              <div key={station} className='space-y-1'>
+                <div className='text-muted-foreground text-xs'>
+                  {(aircraft in GRID ? positions[station] : null) ?? side(station)}{' '}
+                  <span className='opacity-60'>{station}</span>
+                </div>
+                {dead ? (
+                  <div className='text-muted-foreground/60 py-1 text-xs'>—</div>
+                ) : (
+                  <Select
+                    value={current || 'none'}
+                    onValueChange={(v) => {
+                      const picked = open.find((o) => (o.id || 'none') === v)
+                      if (picked)
+                        onChange({
+                          ...loadout,
+                          [String(station)]: structuredClone(picked.slot),
+                        })
+                    }}
+                  >
+                    <SelectTrigger size='sm' className='h-7 w-full gap-1 px-1.5 text-xs'>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {kinds.map((k, i) => (
+                        <SelectGroup key={k.f || 'none'}>
+                          {mixed && i > 0 && <SelectSeparator />}
+                          {k.items.map((o) => (
+                            <SelectItem
+                              key={o.id || 'none'}
+                              value={o.id || 'none'}
+                              className='text-xs'
+                            >
+                              {label(o.id)}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
               </div>
-              {dead ? (
-                <div className='text-muted-foreground/60 py-1 text-xs'>—</div>
-              ) : (
-                <Select
-                  value={current || 'none'}
-                  onValueChange={(v) => {
-                    const picked = open.find((o) => (o.id || 'none') === v)
-                    if (picked)
-                      onChange({
-                        ...loadout,
-                        [String(station)]: structuredClone(picked.slot),
-                      })
-                  }}
-                >
-                  <SelectTrigger size='sm' className='h-7 w-full gap-1 px-1.5 text-xs'>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {kinds.map((k, i) => (
-                      <SelectGroup key={k.f || 'none'}>
-                        {mixed && i > 0 && <SelectSeparator />}
-                        {k.items.map((o) => (
-                          <SelectItem
-                            key={o.id || 'none'}
-                            value={o.id || 'none'}
-                            className='text-xs'
-                          >
-                            {label(o.id)}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+            )
+          }
+          const [right, middle, left] = grid(aircraft, loadout, arms)
+          return (
+            // the wing columns wider than the centreline's: their choices' names are longer
+            <div className='grid grid-cols-[1fr_0.75fr_1fr] gap-2'>
+              <div className='space-y-1.5'>{right.map(cell)}</div>
+              {/* the centreline at the foot of the middle column, level with the fuselage stations */}
+              <div className='flex flex-col justify-end'>{middle.map(cell)}</div>
+              <div className='space-y-1.5'>{left.map(cell)}</div>
             </div>
           )
-        }
-        const [right, middle, left] = grid(aircraft, loadout, arms)
-        return (
-          // the wing columns wider than the centreline's: their choices' names are longer
-          <div className='grid grid-cols-[1fr_0.75fr_1fr] gap-2'>
-            <div className='space-y-1.5'>{right.map(cell)}</div>
-            {/* the centreline at the foot of the middle column, level with the fuselage stations */}
-            <div className='flex flex-col justify-end'>{middle.map(cell)}</div>
-            <div className='space-y-1.5'>{left.map(cell)}</div>
-          </div>
-        )
-      })()}
+        })()}
 
-      <SliderRow
-        label={<Trans>Internal fuel</Trans>}
-        value={fuel}
-        min={1500}
-        max={full}
-        step={100}
-        decimals={0}
-        suffix=' lb'
-        tight
-        onChange={onFuel}
-      />
+        <SliderRow
+          label={<Trans>Internal fuel</Trans>}
+          value={fuel}
+          min={1500}
+          max={full}
+          step={100}
+          decimals={0}
+          suffix=' lb'
+          tight
+          onChange={onFuel}
+        />
 
-      {/* One slider across the dispenser's cartridges (#233): the track left of
-          the thumb is chaff, the rest flares, so more of one is less of the
-          other. */}
-      <SplitRow
-        left={<Trans>Chaff</Trans>}
-        right={<Trans>Flares</Trans>}
-        value={countermeasures.split(chaff ?? undefined, fight, cartridges).chaff}
-        total={cartridges}
-        tight
-        disabled={fight.chaff.count === 0}
-        onChange={onChaff}
-      />
+        {/* One slider across the dispenser's cartridges (#233): the track left of
+            the thumb is chaff, the rest flares, so more of one is less of the
+            other. */}
+        <SplitRow
+          left={<Trans>Chaff</Trans>}
+          right={<Trans>Flares</Trans>}
+          value={countermeasures.split(chaff ?? undefined, fight, cartridges).chaff}
+          total={cartridges}
+          tight
+          disabled={fight.chaff.count === 0}
+          onChange={onChaff}
+        />
 
-      {book && <Weight aircraft={aircraft} gross={gross} moment={moment} launch={launch} />}
+        {book && <Weight aircraft={aircraft} gross={gross} moment={moment} launch={launch} />}
+      </div>
     </div>
   )
 }
@@ -757,6 +799,7 @@ export function Weight({
 function Armed({
   aircraft,
   choice,
+  wide,
   config,
   settled,
   onChange,
@@ -767,6 +810,7 @@ function Armed({
 }: {
   aircraft: string // the one the jet will be: offered to this page, and allowed in the match
   choice: ReactNode
+  wide?: boolean
   config: MissionConfig
   settled: boolean
   onChange: (config: MissionConfig) => void
@@ -783,6 +827,7 @@ function Armed({
     <Armament
       aircraft={aircraft}
       choice={choice}
+      wide={wide}
       stores={config.stores}
       fuel={Number(config.fuel) || setup(aircraft).full}
       chaff={config.chaff}
@@ -797,6 +842,10 @@ function Armed({
   )
 }
 
+// what the menu's foot holds, beside one another: the credits, and the model viewer
+const FOOTNOTE =
+  'text-muted-foreground hover:text-foreground h-7 gap-1.5 px-2 text-xs'
+
 function CreditsDialog() {
   return (
     <ResponsiveDialog>
@@ -805,7 +854,7 @@ function CreditsDialog() {
           type='button'
           variant='ghost'
           size='sm'
-          className='text-muted-foreground hover:text-foreground h-7 gap-1.5 px-2 text-xs'
+          className={FOOTNOTE}
         >
           <Info className='size-3.5' />
           <Trans>Credits</Trans>
@@ -1352,35 +1401,34 @@ function ServerFlow({
       <MenuDialog open onClose={onClose} title={<Trans>Join server</Trans>}>
         <div className='space-y-4'>
           {/* One plain list: the servers joined before, each with its remove
-              button, then the public ones. */}
-          <div>
+              button, then the public ones, every row the same width. */}
+          <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center'>
             {recents.map((r) => {
               const s = matched(r)
               return (
-                <div key={r} className='flex items-center gap-1'>
-                  <div className='min-w-0 flex-1'>
-                    {s ? (
-                      <ServerRow
-                        server={s}
-                        version={version}
-                        onPick={(a) => enter(a)}
-                      />
-                    ) : (
-                      <Row onClick={() => enter(r)}>{r}</Row>
-                    )}
-                  </div>
+                <Fragment key={r}>
+                  {s ? (
+                    <ServerRow
+                      server={s}
+                      version={version}
+                      onPick={(a) => enter(a)}
+                    />
+                  ) : (
+                    <Row onClick={() => enter(r)}>{r}</Row>
+                  )}
                   {/* Beside the row, not inside it: the row is itself a
                       button, and a button cannot hold another. */}
                   <Button
                     type='button'
                     variant='ghost'
                     size='icon'
+                    className='ms-1'
                     aria-label={t`Remove ${r}`}
                     onClick={() => forget(r)}
                   >
                     <X className='size-4' />
                   </Button>
-                </div>
+                </Fragment>
               )
             })}
             <ServerList
@@ -1392,7 +1440,7 @@ function ServerFlow({
                 address below alone read as "there are no public servers". */}
             {servers === null && (
               <Loader2
-                className='text-muted-foreground mx-3 my-2 size-4 animate-spin'
+                className='text-muted-foreground col-start-1 mx-3 my-2 size-4 animate-spin'
                 aria-busy='true'
               />
             )}
@@ -1449,14 +1497,15 @@ function ServerFlow({
                spawn is airborne on the merge ring, so its jet is judged in
                flight. */
             aircraft={aircraft}
-            loadout={(fight) => (
+            loadout={(fight, wide) => (
               <Armed
+                wide={wide}
                 aircraft={fleet.asked(aircraft, fight.parameters)}
                 choice={
                   <AircraftChoice
                     label={<Trans>Aircraft</Trans>}
                     value={config.aircraft}
-                    onChange={(v) => set('aircraft', v)}
+                    onChange={(v) => onChange(piloted(config, v))}
                     offered={fleet.allowed(fight.parameters)}
                   />
                 }
@@ -1505,7 +1554,7 @@ function ServerFlow({
 }
 
 // Whether the developers may read this player's flight recordings: beside the
-// fly page's Fly button and in a match's loadout dialog until the player has
+// fly page's Fly button and on a match's loadout page until the player has
 // set it, and from then on only in the general settings. Unset reads as
 // allowed. Judged once per opening, as each page and dialog mounts its content
 // afresh, so the switch stays put while it is flipped, and only once the saved
@@ -1562,20 +1611,27 @@ function MissionPanel({
   // side, as a match of guns alone is.
   const weapons = weapons_of(config)
   const offered = fleet.offered().filter((a) => weapons !== 'guns' || fleet.armed(a.kind))
+  const planned = fleet.planned().filter((a) => weapons !== 'guns' || a.gun)
+
+  const opponent = fleet.suited(config.opponent, weapons)
+  const free = config.task === 'free'
 
   // The player's own aircraft and its loadout on the left, the wider column;
   // where the flight starts, or the bandit, and the conditions on the right.
+  // Alone in free flight, the player's aircraft is pictured across both.
   return (
-    <div className='space-y-6 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-10 lg:space-y-0'>
-      <section>
+    <div className='grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-10'>
+      <section className={free ? 'contents' : undefined}>
         <Armed
+          wide={free}
           aircraft={fleet.suited(config.aircraft, weapons)}
           choice={
             <AircraftChoice
               label={<Trans>Aircraft</Trans>}
               value={config.aircraft}
-              onChange={(v) => set('aircraft', v)}
+              onChange={(v) => onChange(piloted(config, v))}
               offered={offered}
+              planned={planned}
             />
           }
           config={config}
@@ -1592,15 +1648,19 @@ function MissionPanel({
         <section>
           <div className='space-y-3'>
             {config.task === 'joust' && (
-              <div className='space-y-2'>
-                <Engagement
-                  value={config.duel}
-                  onChange={(v) => set('duel', v)}
-                  joust
+              <div className='space-y-2.5'>
+                {/* the bandit beside the player's own, in what the engine arms it with (engine.ts bandit_fit) */}
+                <Portrait stores={bots(weapons, opponent)} aircraft={opponent} />
+                <AircraftChoice
+                  label={<Trans>Bandit aircraft</Trans>}
+                  value={config.opponent}
+                  onChange={(v) => set('opponent', v)}
+                  offered={offered}
+                  planned={planned}
                 />
                 <div className='space-y-1'>
                   <Label className='text-muted-foreground text-xs font-medium'>
-                    <Trans>Bandit</Trans>
+                    <Trans>Bandit skill</Trans>
                   </Label>
                   <Picker
                     value={
@@ -1632,16 +1692,15 @@ function MissionPanel({
                     ]}
                   />
                 </div>
-                <AircraftChoice
-                  label={<Trans>Bandit aircraft</Trans>}
-                  value={config.opponent}
-                  onChange={(v) => set('opponent', v)}
-                  offered={offered}
+                <Engagement
+                  value={config.duel}
+                  onChange={(v) => set('duel', v)}
+                  joust
                 />
               </div>
             )}
 
-            {config.task === 'free' && (
+            {free && (
               <StartPosition config={config} onChange={onChange} />
             )}
           </div>
@@ -1811,6 +1870,14 @@ export function MissionSetup({
 
           <div className='text-muted-foreground border-border flex items-center justify-center gap-2 border-t pt-4 text-xs'>
             <CreditsDialog />
+            {config.developer && (
+              <Button asChild variant='ghost' size='sm' className={FOOTNOTE}>
+                <Link to='/models' search={(prev) => prev}>
+                  <Box className='size-3.5' />
+                  <Trans>Model viewer</Trans>
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       </div>

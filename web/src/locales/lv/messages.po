@@ -48,6 +48,11 @@ msgstr "(jūs)"
 msgid "[not set]"
 msgstr "[nav iestatīts]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, zero {{present}/# spēlētāju} one {{present}/# spēlētājs} other {{present}/# spēlētāji}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, zero {Saņemti # trāpījumu} one {Saņemts # trāpījums} o
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, zero {# atlasīti} one {# atlasīts} other {# atlasīti}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, zero {#/{2} spēlētāju} one {#/{1} spēlētājs} other {#/{2} spēlētāji}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "Rezerves lidojuma vadība"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "Bandīts"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "Bandīta lidmašīna"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "Bandīta prasmes"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "Apmales krāsa"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "Botu lidmašīna"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "Boti"
 
@@ -884,7 +886,6 @@ msgstr "Kamera nav pieejama"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "Noteikt no tīmekļa pārlūka"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "Izstrādātāja režīms"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "Izstrādes funkcijas"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "Grupa: {0}"
 msgid "GUN"
 msgstr "LIELGABALS"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "Gaisa tuvcīņa ar lielgabalu"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "Gaisa tuvcīņa ar lielgabalu, ieroči atslēgti līdz satikšanās brīdim"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Tikai lielgabali"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "Gaisa tuvcīņa tikai ar lielgabalu"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "Gaisa tuvcīņa tikai ar lielgabalu, ieroči atslēgti līdz satikšanās brīdim"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "Gaisa tuvcīņa ar raķetēm, ieroči atslēgti līdz satikšanās brīd
 msgid "Mission over"
 msgstr "Misija beigusies"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "Dažādas"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Atsauksmes par Mochi Air"
@@ -3260,6 +3267,10 @@ msgstr "Mochi tīmeklis"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "Režīms"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "Modeļu skatītājs"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "Pamudinājums saglabāts"
 msgid "Properties"
 msgstr "Īpašības"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "Publiskie serveri"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push paziņojums"
@@ -4039,10 +4045,6 @@ msgstr "Gatavs"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "Pārapbruņots"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "Nesenie"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

@@ -3,19 +3,35 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-import { describe, expect, it } from 'vitest'
-import { CATALOGUE, STANDARD, allowed, armed, asked, choose, closed, developer, identify, offered, recorded, suited, symbol, title, type Aircraft } from './aircraft'
+import { afterEach, describe, expect, it } from 'vitest'
+import { develop } from '../lib/developer'
+import { CATALOGUE, STANDARD, allowed, armed, asked, choose, closed, developer, identify, offered, planned, recorded, suited, symbol, title, type Aircraft } from './aircraft'
 
 // second is a catalogue with an aircraft players do not have yet.
 const second: Aircraft[] = [...CATALOGUE.filter((a) => a.kind === STANDARD), { kind: 'second', name: 'Second', recorded: 'SECOND', released: false, symbol: '2' }]
 const kinds = (list: Aircraft[]) => list.map((a) => a.kind)
 
 describe('the aircraft', () => {
-  it('opens the unreleased ones with ?developer=1 alone', () => {
-    expect(['?developer=1', '?developer=%221%22', '?a=b&developer=1'].map((s) => developer(s))).toEqual([true, true, true])
-    expect(['', '?developer=0', '?developer=', '?developer=10', '?aircraft=second'].map((s) => developer(s))).toEqual([false, false, false, false, false])
+  afterEach(() => develop(false))
+
+  it('opens the unreleased ones with Development features alone', () => {
+    const open = [false, true, false].map((setting) => {
+      develop(setting)
+      return [developer(), offered().length === CATALOGUE.length]
+    })
+    expect(open).toEqual([[false, false], [true, true], [false, false]])
     expect(kinds(offered(false, second))).toEqual([STANDARD])
     expect(kinds(offered(true, second))).toEqual([STANDARD, 'second'])
+  })
+
+  it('lists the ones still being made with Development features alone, each until it is in the catalogue (#369)', () => {
+    expect(planned(false)).toEqual([])
+    const listed = planned(true).map((a) => a.kind)
+    expect(listed.length).toBeGreaterThan(0)
+    expect(listed.filter((kind) => CATALOGUE.some((a) => a.kind === kind))).toEqual([])
+    const [first, ...rest] = listed
+    expect(planned(true, [...CATALOGUE, { ...second[1], kind: first }]).map((a) => a.kind)).toEqual(rest)
+    expect(choose(first, true)).toBe(STANDARD) // and none can be flown before then
   })
 
   it('flies a saved choice only where the page is offered it', () => {

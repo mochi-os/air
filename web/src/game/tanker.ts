@@ -6,12 +6,13 @@
 // The KC-30A tanker and its drogue (claude/plans/air-kc30a.md), for developers
 // only until they are opened to every player.
 
-// available reports whether this page may show or use the tanker: whether it
-// was opened in developer mode, ?developer=1, or the ?developer="1" the router
-// writes. Its own gate, apart from air-to-ground's (ground.ts), so opening
-// either opens nothing of the other.
-export function available(search: string = window.location.search): boolean {
-  return (new URLSearchParams(search).get('developer') ?? '').replace(/"/g, '') === '1'
+import { developing } from '../lib/developer'
+
+// available reports whether this page may show or use the tanker: whether
+// Development features is on. Its own gate, apart from air-to-ground's
+// (ground.ts), so opening either opens nothing of the other.
+export function available(): boolean {
+  return developing()
 }
 
 // built is each model tools/kc30a has built, by its file's name, to its url. A

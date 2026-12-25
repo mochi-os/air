@@ -48,6 +48,11 @@ msgstr "(သင်)"
 msgid "[not set]"
 msgstr "[မသတ်မှတ်ရသေး]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, other {{present}/# ကစားသမား}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, other {ကျည် # တောင့် ထိမှန်�
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, other {# ရွေးထား}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, other {#/{2} ကစားသမား}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "အရန် ပျံသန်းမှုထိန်းစနစ်"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "ရန်သူ့လေယာဉ်"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "ရန်သူ့လေယာဉ် အမျိုးအစား"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "ရန်သူ့ ကျွမ်းကျင်မှု"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "ဘောင်အရောင်"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "ဘော့များ၏ လေယာဉ်"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "ဘော့တ်များ"
 
@@ -884,7 +886,6 @@ msgstr "ကင်မရာ မရနိုင်ပါ"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "ဝဘ် ဘရောက်ဇာ မှ ရှာဖွေဖော်
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "ဆော့ဖ်ဝဲရေးသားသူ မုဒ်"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "ဖွံ့ဖြိုးရေးဆဲ လုပ်ဆောင်ချက်များ"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "အုပ်စု- {0}"
 msgid "GUN"
 msgstr "သေနတ်"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "အမြောက်သုံး လေကြောင်းအနီးကပ်တိုက်ပွဲ"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "အမြောက်သုံး လေကြောင်းအနီးကပ်တိုက်ပွဲ၊ မာ့ဂျ်အထိ လက်နက်ပိတ်ထား"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "အမြောက်များသာ"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "အမြောက်သာသုံး လေကြောင်းအနီးကပ်တိုက်ပွဲ"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "အမြောက်သာသုံး လေကြောင်းအနီးကပ်တိုက်ပွဲ၊ မာ့ဂျ်အထိ လက်နက်ပိတ်ထား"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "ဒုံးကျည်သုံး လေကြောင်းအန�
 msgid "Mission over"
 msgstr "တာဝန်ပြီးဆုံး"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "ရောနှော"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Mochi Air အတွက် အကြံပြုချက်"
@@ -3260,6 +3267,10 @@ msgstr "Mochi ဝဘ်"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "မုဒ်"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "မော်ဒယ် ကြည့်ရှုကိရိယာ"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "ညွှန်ကြားချက် သိမ်းပြီးပ�
 msgid "Properties"
 msgstr "ဂုဏ်သတ္တိများ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "အများသုံး ဆာဗာများ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "တွန်းပို့ အကြောင်းကြားချက်"
@@ -4039,10 +4045,6 @@ msgstr "အသင့်"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "လက်နက်ပြန်တပ်ပြီး"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "မကြာသေးမီ"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

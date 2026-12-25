@@ -62,9 +62,9 @@ describe('the flight log labels', () => {
     expect(shown('MatchLog.tsx', 'Furball')).toEqual([])
   })
 
-  it('marks a developer-mode flight as it marks a cheated one', () => {
+  it('marks a flight with Development features on as it marks a cheated one', () => {
     expect(source).toMatch(
-      /\{m\.developer \? \(\s*<span\s+role='img'\s+aria-label=\{t`Developer mode`\}\s+title=\{t`Developer mode`\}/
+      /\{m\.developer \? \(\s*<span\s+role='img'\s+aria-label=\{t`Development features`\}\s+title=\{t`Development features`\}/
     )
   })
 })

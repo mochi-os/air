@@ -4,9 +4,9 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { describe, it, expect } from 'vitest'
 
-// bench.ts reads location at import time, and the suite runs in the node
-// environment, which has no document. `search` is left empty so the sampler
-// stays inactive and only the exported helper is under test.
+// The suite runs in the node environment, which has no document; the sampler
+// starts only when the engine calls bench_begin, so only the exported helper
+// is under test.
 const here = { href: 'https://mochi-os.org/air/', search: '' }
 ;(globalThis as { location?: unknown }).location = here
 

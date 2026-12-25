@@ -1892,6 +1892,16 @@ function GeneralPanel({
         />
       </div>
 
+      <div>
+        <SwitchRow
+          id='developer'
+          tight
+          label={<Trans>Development features</Trans>}
+          checked={config.developer}
+          onChange={(v) => set('developer', v)}
+        />
+      </div>
+
       {lettered() && (
         <div>
           <SwitchRow

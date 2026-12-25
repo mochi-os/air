@@ -48,6 +48,11 @@ msgstr "(나)"
 msgid "[not set]"
 msgstr "[설정 안 됨]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, other {{present}/#명의 플레이어}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, other {#발 피탄}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# 선택됨} other {# 선택됨}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, other {#/{2}명의 플레이어}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "예비 비행 제어"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "적기"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "적기 기종"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "적기 실력"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "테두리 색상"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "봇 기종"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "봇"
 
@@ -884,7 +886,6 @@ msgstr "카메라를 사용할 수 없음"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "웹 브라우저에서 감지"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "개발자 모드"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "개발 기능"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "그룹: {0}"
 msgid "GUN"
 msgstr "기관포"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "기관포 도그파이트"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "기관포 도그파이트, 머지까지 무장 비활성"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "기관포만"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "기관포 전용 도그파이트"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "기관포 전용 도그파이트, 머지까지 무장 비활성"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "미사일 도그파이트, 머지까지 무장 비활성"
 msgid "Mission over"
 msgstr "임무 종료"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "혼합"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Mochi Air 피드백"
@@ -3260,6 +3267,10 @@ msgstr "Mochi 웹"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "모드"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "모델 뷰어"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "프롬프트가 저장되었어요"
 msgid "Properties"
 msgstr "속성"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "공개 서버"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "푸시 알림"
@@ -4039,10 +4045,6 @@ msgstr "준비됨"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "재무장 완료"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "최근"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

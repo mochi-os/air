@@ -48,6 +48,11 @@ msgstr "(vous)"
 msgid "[not set]"
 msgstr "[non défini]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# joueur} other {{present}/# joueurs}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {# impact encaissé} many {# d'impacts encaissés} other
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# sélectionné} other {# sélectionnés}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} joueur} other {#/{2} joueurs}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "Commandes de vol de secours"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "Bandit"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "Avion du bandit"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "Niveau du bandit"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "Couleur de la bordure"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "Avion des bots"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "Bots"
 
@@ -884,7 +886,6 @@ msgstr "Caméra indisponible"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "Détecter depuis le navigateur web"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "Mode développeur"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "Fonctionnalités de développement"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "Groupe : {0}"
 msgid "GUN"
 msgstr "CANON"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "Combat tournoyant au canon"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "Combat tournoyant au canon, armes désactivées jusqu'au merge"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Canons seulement"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "Combat tournoyant au canon seul"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "Combat tournoyant au canon seul, armes désactivées jusqu'au merge"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "Combat tournoyant aux missiles, armes désactivées jusqu'au merge"
 msgid "Mission over"
 msgstr "Mission terminée"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "Mixte"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Commentaires sur Mochi Air"
@@ -3260,6 +3267,10 @@ msgstr "Mochi web"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "Mode"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "Visionneuse de modèles"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "Invite enregistrée"
 msgid "Properties"
 msgstr "Propriétés"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "Serveurs publics"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Notification push"
@@ -4039,10 +4045,6 @@ msgstr "Prêt"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "Réarmé"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "Récents"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

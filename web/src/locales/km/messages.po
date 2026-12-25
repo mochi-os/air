@@ -48,6 +48,11 @@ msgstr "(អ្នក)"
 msgid "[not set]"
 msgstr "[មិនបានកំណត់]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, other {{present}/# អ្នកលេង}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, other {ត្រូវគ្រាប់ # គ្រាប�
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, other {# បានជ្រើសរើស}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, other {#/{2} អ្នកលេង}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "ប្រព័ន្ធបញ្ជាហោះបម្រុង"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "យន្តហោះសត្រូវ"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "ប្រភេទយន្តហោះសត្រូវ"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "ជំនាញរបស់សត្រូវ"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "ពណ៌ស៊ុម"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "យន្តហោះរបស់បូត"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "រូបយន្ត"
 
@@ -884,7 +886,6 @@ msgstr "កាមេរ៉ាមិនអាចប្រើបាន"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "រកឃើញពីកម្មវិធីរុករកគេហទ
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "របៀបអ្នកអភិវឌ្ឍន៍"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "មុខងារអភិវឌ្ឍន៍"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "ក្រុម៖ {0}"
 msgid "GUN"
 msgstr "កាំភ្លើង"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "ការប្រយុទ្ធលើអាកាសជិតៗដោយកាំភ្លើងធំ"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "ការប្រយុទ្ធលើអាកាសជិតៗដោយកាំភ្លើងធំ អាវុធត្រូវបានបិទរហូតដល់ជួបគ្នា"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "កាំភ្លើងធំតែប៉ុណ្ណោះ"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "ការប្រយុទ្ធលើអាកាសជិតៗដោយកាំភ្លើងធំតែប៉ុណ្ណោះ"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "ការប្រយុទ្ធលើអាកាសជិតៗដោយកាំភ្លើងធំតែប៉ុណ្ណោះ អាវុធត្រូវបានបិទរហូតដល់ជួបគ្នា"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "ការប្រយុទ្ធលើអាកាសជិតៗដោ
 msgid "Mission over"
 msgstr "បេសកកម្មបានបញ្ចប់"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "ចម្រុះ"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "មតិកែលម្អអំពី Mochi Air"
@@ -3260,6 +3267,10 @@ msgstr "Mochi វេប"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "របៀប"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "កម្មវិធីមើលម៉ូដែល"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "បានរក្សាទុកការសួរ"
 msgid "Properties"
 msgstr "លក្ខណៈសម្បត្តិ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "ម៉ាស៊ីនមេសាធារណៈ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "ការជូនដំណឹងរុញ"
@@ -4039,10 +4045,6 @@ msgstr "រួចរាល់"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "បំពាក់អាវុធឡើងវិញ"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "ថ្មីៗ"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

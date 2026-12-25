@@ -48,6 +48,11 @@ msgstr "(თქვენ)"
 msgid "[not set]"
 msgstr "[არ არის მითითებული]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# მოთამაშე} other {{present}/# მოთამაშე}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {მოხვდა # ტყვია} other {მოხ�
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# მონიშნული} other {# მონიშნული}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} მოთამაშე} other {#/{2} მოთამაშე}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "ფრენის სათადარიგო მართვა"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "მტერი"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "მტრის თვითმფრინავი"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "მტრის ოსტატობა"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "კონტურის ფერი"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "ბოტების თვითმფრინავი"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "ბოტები"
 
@@ -884,7 +886,6 @@ msgstr "კამერა მიუწვდომელია"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "ვებ ბრაუზერიდან აღმოჩენა"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "დეველოპერის რეჟიმი"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "განვითარების ფუნქციები"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "ჯგუფი: {0}"
 msgid "GUN"
 msgstr "ქვემეხი"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "ახლო საჰაერო ბრძოლა ქვემეხით"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "ახლო საჰაერო ბრძოლა ქვემეხით, იარაღი გამორთულია შერწყმამდე"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "მხოლოდ ქვემეხები"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "ახლო საჰაერო ბრძოლა მხოლოდ ქვემეხით"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "ახლო საჰაერო ბრძოლა მხოლოდ ქვემეხით, იარაღი გამორთულია შერწყმამდე"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "ახლო საჰაერო ბრძოლა რაკეტე
 msgid "Mission over"
 msgstr "მისია დასრულდა"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "შერეული"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "უკუკავშირი Mochi Air-ის შესახებ"
@@ -3260,6 +3267,10 @@ msgstr "Mochi ვები"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "რეჟიმი"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "მოდელების სანახავი"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "მოთხოვნა შენახულია"
 msgid "Properties"
 msgstr "თვისებები"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "საჯარო სერვერები"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "პუშ-შეტყობინება"
@@ -4039,10 +4045,6 @@ msgstr "მზად"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "ხელახლა შეიარაღდა"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "ბოლო"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

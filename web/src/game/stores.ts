@@ -9,6 +9,7 @@
 // catalogue (airframes.ts) and every number from the core's at runtime, so
 // neither can drift. A function that depends on the aircraft takes its kind
 // last, the standard aircraft where none is given.
+import { developing } from '../lib/developer'
 import { airframe, CLASS, known, STANDARD, type Class, type Fixture, type Loadout, type Slot } from './airframes'
 
 export type { Loadout, Slot }
@@ -295,16 +296,15 @@ const FITS: Record<string, Loadout> = {
 }
 
 // developer is the loadout a developer names with &stores=<name>, a preset or
-// one of FITS, or null outside developer mode and for any other name. Single
+// one of FITS, or null with Development features off and for any other name. Single
 // player flies it as its own; a match's join asks for it, and the engine flies
 // the join's request, so the jet flown is the one the server grants (#599).
 export function developer(
   search: string = window.location.search,
   kind: string = STANDARD
 ): Loadout | null {
-  const query = new URLSearchParams(search)
-  if ((query.get('developer') ?? '').replace(/"/g, '') !== '1') return null
-  const name = query.get('stores') ?? ''
+  if (!developing()) return null
+  const name = new URLSearchParams(search).get('stores') ?? ''
   const own = (table: Record<string, Loadout>) =>
     Object.prototype.hasOwnProperty.call(table, name) ? table[name] : null
   const fit = own(setup(kind).presets) ?? own(FITS)

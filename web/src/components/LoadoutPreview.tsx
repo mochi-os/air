@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-// The setup dialog's live jet: a head-on render of the airframe wearing the
-// edited loadout. The models come parsed from the library, shared with the
+// The setup dialog's live jet: a render of the airframe wearing the edited
+// loadout, from the direction its points file's `preview` names. The models come parsed from the library, shared with the
 // flight and warmed by the menu; the posed clones are kept at module scope so
 // reopening the dialog costs one scene assembly; rendering is on demand, one
 // frame per loadout change. Until the first render the box says it is loading.
@@ -22,12 +22,16 @@ import { available } from '../game/ground'
 import { built, outfit, rounds, type Carriage, type Fittings, type Hardpoint, type Kind } from '../game/hang'
 import { pose, rig, type Joint } from '../game/joints'
 import { model } from '../game/library'
+import { row as shark } from '../game/j15t'
+import { row as j35 } from '../game/j35'
 import { rows as lightnings } from '../game/lightning'
+import { row as rafale } from '../game/rafale'
 import { row as raptor } from '../game/raptor'
 import { copy } from '../game/skins'
 import { normalize, ORDNANCE, setup } from '../game/stores'
 import { row as felon } from '../game/su57'
 import type { StationSlot } from '../lib/config'
+import { developing } from '../lib/developer'
 
 // Each round's own mount (its points file's), where its model is built.
 const MOUNTS: Fittings['mounts'] = {
@@ -52,29 +56,54 @@ const FULLEST = normalize({
   9: { fixture: 'rail', stores: ['9m'] },
 })
 
+// View is the direction an aircraft is pictured from: degrees round from its
+// nose towards its right side, and degrees above level.
+interface View {
+  azimuth: number
+  elevation: number
+}
+
 // Drawn is an aircraft that has a model here: its url, the store parts it
 // carries and where each round hangs (its points file's), the loadout the camera
-// is framed against, and its joints where its weapon bays stand open to show
-// what they hold.
+// is framed against, its joints where its weapon bays stand open to show what
+// they hold, and the direction its points file has it pictured from.
 interface Drawn {
   url: string
   fittings: Fittings
   fullest: Record<string, StationSlot>
   joints?: Record<string, Joint>
+  preview?: View
 }
 
-// bayed is an aircraft that carries its missiles inside, from its entry in the
-// engine's table: null where its model is not built.
-function bayed(kind: string, row: { exterior: { url: string; points: unknown } } | null | undefined): [string, Drawn][] {
+// viewed is the direction an aircraft is pictured from: its points file's, or
+// where that names none from ahead and a little below, which keeps the
+// centreline tank in sight, and further below where the bays stand open. With
+// Development features on, &azimuth= and &elevation= try another.
+function viewed({ preview, joints }: Drawn): View {
+  const view = preview ?? { azimuth: 0, elevation: joints ? -15 : -3 }
+  if (!developing()) return view
+  const search = new URLSearchParams(window.location.search)
+  const tried = (name: keyof View) => {
+    const degrees = parseFloat(search.get(name) ?? '')
+    return Number.isFinite(degrees) ? degrees : view[name]
+  }
+  return { azimuth: tried('azimuth'), elevation: tried('elevation') }
+}
+
+// entered is an aircraft from its entry in the engine's table: null where its
+// model is not built. The store parts are those its points file lists, or whose
+// joints the stores show.
+function entered(kind: string, row: { exterior: { url: string; points: unknown } } | null | undefined): [string, Drawn][] {
   if (!row) return []
-  const { points, joints } = row.exterior.points as { points: { stores: string[]; hardpoints: Record<string, Hardpoint>; carriage: Carriage['parts'] }; joints: Record<string, Joint> }
-  const fittings = { stores: points.stores, hardpoints: points.hardpoints, mounts: MOUNTS, carriage: { aircraft: kind, parts: points.carriage } }
-  return [[kind, { url: row.exterior.url, fittings, joints, fullest: setup(kind).presets.fox3 }]]
+  const { points, joints, preview } = row.exterior.points as { points: { stores?: string[]; hardpoints: Record<string, Hardpoint>; carriage: Carriage['parts'] }; joints: Record<string, Joint>; preview?: View }
+  const parts = points.stores ?? Object.keys(joints).filter((name) => joints[name].drive === 'stores')
+  const fittings = { stores: parts, hardpoints: points.hardpoints, mounts: MOUNTS, carriage: { aircraft: kind, parts: points.carriage } }
+  return [[kind, { url: row.exterior.url, fittings, joints, preview, fullest: setup(kind).presets.fox3 }]]
 }
 
 const DRAWN: Record<string, Drawn> = {
-  [STANDARD]: { url: fa18c_model_url, fittings: { ...(fa18c_points as unknown as { points: Omit<Fittings, 'mounts'> }).points, mounts: MOUNTS }, fullest: FULLEST },
-  ...Object.fromEntries([...Object.entries(lightnings).flatMap(([kind, row]) => bayed(kind, row)), ...bayed('f22', raptor), ...bayed('su57', felon)]),
+  [STANDARD]: { url: fa18c_model_url, fittings: { ...(fa18c_points as unknown as { points: Omit<Fittings, 'mounts'> }).points, mounts: MOUNTS }, preview: (fa18c_points as { preview?: View }).preview, fullest: FULLEST },
+  ...Object.fromEntries(Object.entries({ ...lightnings, f22: raptor, j15t: shark, j35, rafale, su57: felon }).flatMap(([kind, row]) => entered(kind, row))),
 }
 
 const airframes: Record<string, THREE.Group> = {}
@@ -131,18 +160,19 @@ async function fetch_rest(stores: Record<string, StationSlot>, drawn: Drawn, ren
 }
 
 // extent projects the visible meshes' vertices through the camera and reports
-// the silhouette's NDC half-width, half-height and vertical midpoint. Uses the
+// the silhouette's NDC half-width, half-height and middle. Uses the
 // INDEX (the split stores models share one vertex buffer across stations).
 // Bounding-box corners overshoot the silhouette and pixel readback fails
 // silently on some machines, so sampled geometry it is.
 function extent(
   wrap: THREE.Group,
   camera: THREE.PerspectiveCamera
-): { width: number; height: number; middle: number } | null {
+): { width: number; height: number; across: number; up: number } | null {
   camera.updateMatrixWorld(true)
   wrap.updateMatrixWorld(true)
   const v = new THREE.Vector3()
-  let widest = -Infinity
+  let left = Infinity
+  let right = -Infinity
   let low = Infinity
   let high = -Infinity
   wrap.traverse((o) => {
@@ -160,17 +190,14 @@ function extent(
     for (let k = 0; k < total; k += stride) {
       v.fromBufferAttribute(pos, idx ? idx.getX(k) : k)
       v.applyMatrix4(world).project(camera)
-      if (Math.abs(v.x) > widest) widest = Math.abs(v.x)
+      if (v.x < left) left = v.x
+      if (v.x > right) right = v.x
       if (v.y < low) low = v.y
       if (v.y > high) high = v.y
     }
   })
-  if (widest < 0) return null
-  return {
-    width: widest,
-    height: Math.max(Math.abs(low), Math.abs(high)),
-    middle: (low + high) / 2,
-  }
+  if (right < left) return null
+  return { width: (right - left) / 2, height: (high - low) / 2, across: (left + right) / 2, up: (low + high) / 2 }
 }
 
 // framed keeps where frame put the camera for each aircraft and panel shape, for
@@ -178,18 +205,18 @@ function extent(
 // a later opening takes the camera from here without the passes.
 const framed = new Map<string, { position: THREE.Vector3; target: THREE.Vector3 }>()
 
-// frame zooms the head-on camera so the dressed jet fills the panel: a
-// bounding-box fit seeds the distance, then projected-geometry passes settle
-// zoom and vertical centring (each correction changes what it corrected, so it
-// loops to convergence). The slight from-below pitch keeps the centerline tank
-// visible.
+// frame sets the camera on the aircraft's view and zooms it so the dressed jet
+// fills the panel: a bounding-box fit seeds the distance, then
+// projected-geometry passes settle zoom and centring (each correction changes
+// what it corrected, so it loops to convergence).
 function frame(
   camera: THREE.PerspectiveCamera,
   wrap: THREE.Group,
   aspect: number,
   aircraft: string
 ): void {
-  const shape = `${aircraft} ${Math.round(aspect * 100)}` // to the hundredth: the box's pixels round
+  const { azimuth, elevation } = viewed(DRAWN[aircraft])
+  const shape = `${aircraft} ${azimuth} ${elevation} ${Math.round(aspect * 100)}` // to the hundredth: the box's pixels round
   const kept = framed.get(shape)
   if (kept) {
     camera.position.copy(kept.position)
@@ -197,32 +224,32 @@ function frame(
     return
   }
   const box = new THREE.Box3().setFromObject(wrap)
-  const centre = box.getCenter(new THREE.Vector3())
+  const target = box.getCenter(new THREE.Vector3())
   const size = box.getSize(new THREE.Vector3())
   const vertical = Math.tan((camera.fov * Math.PI) / 360)
-  const pitch = Math.tan((3 * Math.PI) / 180)
-  let distance =
-    Math.max(size.z / 2 / (vertical * aspect), size.y / 2 / vertical) * 1.06 +
-    size.x / 4
-  let level = centre.y
+  const [round, above] = [azimuth, elevation].map((degrees) => (degrees * Math.PI) / 180)
+  // from the jet to the camera, and the picture's own right and up: the nose is
+  // along +x and the right wing along +z
+  const toward = new THREE.Vector3(Math.cos(above) * Math.cos(round), Math.sin(above), Math.cos(above) * Math.sin(round))
+  const right = new THREE.Vector3(Math.sin(round), 0, -Math.cos(round))
+  const up = new THREE.Vector3().crossVectors(toward, right)
+  const half = (axis: THREE.Vector3) => (Math.abs(axis.x) * size.x + Math.abs(axis.y) * size.y + Math.abs(axis.z) * size.z) / 2
+  let distance = Math.max(half(right) / (vertical * aspect), half(up) / vertical) * 1.06 + half(toward) / 2
   const aim = () => {
-    camera.position.set(centre.x + distance, level - distance * pitch, centre.z)
-    camera.lookAt(centre.x, level, centre.z)
+    camera.position.copy(target).addScaledVector(toward, distance)
+    camera.lookAt(target)
   }
   aim()
-  for (let pass = 0; pass < 4; pass++) {
+  for (let pass = 0; pass < 6; pass++) {
     const seen = extent(wrap, camera)
     if (!seen) break
     const fill = Math.max(seen.width, seen.height)
-    if (Math.abs(fill - 0.93) < 0.015 && Math.abs(seen.middle) < 0.04) break
-    level += seen.middle * distance * vertical
+    if (Math.abs(fill - 0.93) < 0.015 && Math.abs(seen.across) < 0.04 && Math.abs(seen.up) < 0.04) break
+    target.addScaledVector(right, seen.across * distance * vertical * aspect).addScaledVector(up, seen.up * distance * vertical)
     distance *= fill / 0.93
     aim()
   }
-  framed.set(shape, {
-    position: camera.position.clone(),
-    target: new THREE.Vector3(centre.x, level, centre.z),
-  })
+  framed.set(shape, { position: camera.position.clone(), target })
 }
 
 // LoadoutPreview draws an aircraft that has a model here, and leaves the box
@@ -274,9 +301,18 @@ function Preview({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.setSize(width, height)
     renderer.domElement.style.width = '100%'
-    renderer.domElement.style.height = height + 'px'
+    renderer.domElement.style.height = '100%'
     renderer.domElement.dataset.preview = 'loadout'
     host.appendChild(renderer.domElement)
+    // The box keeps its shape at any width, so the camera stands: only the
+    // pixels are drawn again, when the window's size changes the box's.
+    const watch = new ResizeObserver(() => {
+      const s = state.current
+      if (!s || !host.clientWidth || !host.clientHeight) return
+      s.renderer.setSize(host.clientWidth, host.clientHeight, false)
+      s.renderer.render(s.scene, s.camera)
+    })
+    watch.observe(host)
     let settled = false
     void fetch_models(aircraft, renderer)
       // A failed download still has to hand the context back: an unhandled
@@ -305,8 +341,7 @@ function Preview({
         jet.traverse((node) => {
           if (node instanceof THREE.SkinnedMesh) node.computeBoundingBox() // as it stands here, without copy's room for what moves
         })
-        // Normalize head-on: centre the model, its nose along +x toward the
-        // camera as it is built.
+        // Centred, its nose along +x as it is built.
         const box = new THREE.Box3().setFromObject(jet)
         const size = box.getSize(new THREE.Vector3())
         const centre = box.getCenter(new THREE.Vector3())
@@ -331,6 +366,7 @@ function Preview({
     return () => {
       gone = true
       state.current = null
+      watch.disconnect()
       // dispose() does NOT hand the context back, and a page is allowed about
       // sixteen live ones before the browser force-loses the OLDEST, which once
       // the player is flying is the game's. forceContextLoss first, the order

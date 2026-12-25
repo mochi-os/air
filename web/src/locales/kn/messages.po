@@ -48,6 +48,11 @@ msgstr "(ನೀವು)"
 msgid "[not set]"
 msgstr "[ಸಜ್ಜುಗೊಳಿಸಿಲ್ಲ]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# ಆಟಗಾರ} other {{present}/# ಆಟಗಾರರು}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {# ಗುಂಡು ತಗುಲಿತು} other {# ಗ�
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ} other {# ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} ಆಟಗಾರ} other {#/{2} ಆಟಗಾರರು}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "ಮೀಸಲು ಹಾರಾಟ ನಿಯಂತ್ರಣ"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "ಶತ್ರು ವಿಮಾನ"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "ಶತ್ರುವಿನ ವಿಮಾನ"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "ಶತ್ರುವಿನ ಕೌಶಲ್ಯ"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "ಗಡಿ ಬಣ್ಣ"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "ಬಾಟ್ ವಿಮಾನ"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "ಬಾಟ್‌ಗಳು"
 
@@ -884,7 +886,6 @@ msgstr "ಕ್ಯಾಮೆರಾ ಲಭ್ಯವಿಲ್ಲ"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "ವೆಬ್ ಬ್ರೌಸರ್‌ನಿಂದ ಪತ್ತೆ ಮಾ
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "ಡೆವಲಪರ್ ಮೋಡ್"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "ಅಭಿವೃದ್ಧಿ ವೈಶಿಷ್ಟ್ಯಗಳು"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "ಗುಂಪು: {0}"
 msgid "GUN"
 msgstr "ಫಿರಂಗಿ"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "ಫಿರಂಗಿ ಡಾಗ್‌ಫೈಟ್"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "ಫಿರಂಗಿ ಡಾಗ್‌ಫೈಟ್, ಮರ್ಜ್‌ವರೆಗೆ ಶಸ್ತ್ರಗಳು ನಿಷ್ಕ್ರಿಯ"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "ಫಿರಂಗಿಗಳು ಮಾತ್ರ"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "ಫಿರಂಗಿ ಮಾತ್ರದ ಡಾಗ್‌ಫೈಟ್"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "ಫಿರಂಗಿ ಮಾತ್ರದ ಡಾಗ್‌ಫೈಟ್, ಮರ್ಜ್‌ವರೆಗೆ ಶಸ್ತ್ರಗಳು ನಿಷ್ಕ್ರಿಯ"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "ಕ್ಷಿಪಣಿ ಡಾಗ್‌ಫೈಟ್, ಮರ್ಜ್‌ವ
 msgid "Mission over"
 msgstr "ಕಾರ್ಯಾಚರಣೆ ಮುಗಿದಿದೆ"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "ಮಿಶ್ರ"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Mochi Air ಕುರಿತು ಪ್ರತಿಕ್ರಿಯೆ"
@@ -3260,6 +3267,10 @@ msgstr "Mochi ವೆಬ್"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "ಮೋಡ್"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "ಮಾದರಿ ವೀಕ್ಷಕ"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "ಪ್ರಾಂಪ್ಟ್ ಉಳಿಸಲಾಗಿದೆ"
 msgid "Properties"
 msgstr "ಗುಣಲಕ್ಷಣಗಳು"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "ಸಾರ್ವಜನಿಕ ಸರ್ವರ್‌ಗಳು"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "ಪುಶ್ ಅಧಿಸೂಚನೆ"
@@ -4039,10 +4045,6 @@ msgstr "ಸಿದ್ಧ"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "ಮರು ಶಸ್ತ್ರಸಜ್ಜಿತ"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "ಇತ್ತೀಚಿನ"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

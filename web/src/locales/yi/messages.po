@@ -48,6 +48,11 @@ msgstr "(דו)"
 msgid "[not set]"
 msgstr "[נישט געשטעלט]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# שפּילער} other {{present}/# שפּילערס}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {באַקומען # קויל} other {באַקומען # 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# אויסגעקליבן} other {# אויסגעקליבן}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} שפּילער} other {#/{2} שפּילערס}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "רעזערוו־פֿליקאָנטראָל"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "באַנדיט"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "דעם באַנדיטס עראָפּלאַן"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "דעם באַנדיטס געניטשאַפֿט"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "ראַנד פֿאַרב"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "עראָפּלאַן פֿון די באָטס"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "באָטס"
 
@@ -884,7 +886,6 @@ msgstr "די קאַמערע איז נישט פֿאַראַן"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "אויסקלײַבן פֿון וועב בראָוזער"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "אַנטוויקלער־מאָדע"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "אַנטוויקלונג־פֿונקציעס"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "גרופּע: {0}"
 msgid "GUN"
 msgstr "קאַנאָן"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "לופֿט־קאַמף מיט האַרמאַט"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "לופֿט־קאַמף מיט האַרמאַט, וואָפֿן אָפּגעשטעלט ביז דעם צונויפֿקום"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "בלויז האַרמאַטן"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "לופֿט־קאַמף בלויז מיט האַרמאַט"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "לופֿט־קאַמף בלויז מיט האַרמאַט, וואָפֿן אָפּגעשטעלט ביז דעם צונויפֿקום"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "לופֿט־קאַמף מיט ראַקעטן, וואָפֿן אָפּג�
 msgid "Mission over"
 msgstr "מיסיע פַרטיק"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "געמישט"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "באַמערקונגען וועגן Mochi Air"
@@ -3260,6 +3267,10 @@ msgstr "Mochi װעב"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "מאָדוס"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "מאָדעל־באַקוקער"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "פּראָמפּט אויפֿגעהיט"
 msgid "Properties"
 msgstr "אייגנשאַפֿטן"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "עפֿנטלעכע סערווערס"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "פּוש־מעלדונג"
@@ -4039,10 +4045,6 @@ msgstr "גרייט"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "ווידער באַוואָפֿנט"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "לעצטנס"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

@@ -107,7 +107,7 @@ describe('the frame budget', () => {
 
 // A crash returns the world to real time, as a respawn and a new mission do.
 describe('the crash', () => {
-  // crashed runs crash_ownship into the sea, in developer mode or not
+  // crashed runs crash_ownship into the sea, with Development features on or not
   const crashed = (developer: boolean) =>
     new Function('developer', 'told', 'recent', `
       let crash_t=0, own_written=true, compression=64, own_killer='', own_deaths=0, look_home=true, has_enemy=false, own_wreck=0; const MULTIPLAYER=false, own_damaged=-1, BANDIT='Bandit';
@@ -124,7 +124,7 @@ describe('the crash', () => {
   it('returns the world to 1×', () => {
     expect(crashed(false).rate).toBe(1)
   })
-  it('names its cause to the probes in developer mode only', () => {
+  it('names its cause to the probes with Development features on only', () => {
     expect([crashed(true).probe, crashed(false).probe]).toEqual(['sea', undefined])
   })
 })

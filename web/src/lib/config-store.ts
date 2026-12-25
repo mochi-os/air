@@ -11,6 +11,7 @@ import {
   useShellStorage,
 } from '@mochi/web'
 import { DEFAULT_CONFIG, type MissionConfig } from './config'
+import { develop } from './developer'
 import {
   type Answer,
   type Label,
@@ -183,6 +184,7 @@ export function useMissionConfig(): [
     'air.config',
     DEFAULT_CONFIG
   )
+  develop(config.developer)
   // pending carries the latest edited config with its dirty flag, updated
   // synchronously in the edit path (see PendingConfig): an edit made while
   // config/load is in flight is newer than the server's value and must survive
@@ -236,8 +238,7 @@ export function useMissionConfig(): [
 
   const setConfig = useCallback(
     (next: MissionConfig) => {
-      saver.edit(next)
-      setStored(next)
+      setStored(saver.edit(next))
     },
     [setStored, saver] // saver is a stable ref object; listed to satisfy exhaustive-deps
   )

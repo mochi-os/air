@@ -48,6 +48,11 @@ msgstr "(ਤੁਸੀਂ)"
 msgid "[not set]"
 msgstr "[ਸੈੱਟ ਨਹੀਂ]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, one {{present}/# ਖਿਡਾਰੀ} other {{present}/# ਖਿਡਾਰੀ}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, one {# ਗੋਲੀ ਲੱਗੀ} other {# ਗੋਲੀਆ�
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# ਚੁਣੇ ਗਏ} other {# ਚੁਣੇ ਗਏ}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, one {#/{1} ਖਿਡਾਰੀ} other {#/{2} ਖਿਡਾਰੀ}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "ਬੈਕਅੱਪ ਉਡਾਣ ਕੰਟਰੋਲ"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "ਦੁਸ਼ਮਣ ਜਹਾਜ਼"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "ਦੁਸ਼ਮਣ ਦਾ ਜਹਾਜ਼"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "ਦੁਸ਼ਮਣ ਦਾ ਹੁਨਰ"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "ਬਾਰਡਰ ਰੰਗ"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "ਬੋਟ ਦਾ ਜਹਾਜ਼"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "ਬੋਟ"
 
@@ -884,7 +886,6 @@ msgstr "ਕੈਮਰਾ ਉਪਲਬਧ ਨਹੀਂ"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "ਵੈੱਬ ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਪਛਾਣੋ"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "ਡਿਵੈਲਪਰ ਮੋਡ"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "ਡਿਵੈਲਪਮੈਂਟ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "ਸਮੂਹ: {0}"
 msgid "GUN"
 msgstr "ਤੋਪ"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "ਤੋਪ ਵਾਲੀ ਡੌਗਫਾਈਟ"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "ਤੋਪ ਵਾਲੀ ਡੌਗਫਾਈਟ, ਮਰਜ ਤੱਕ ਹਥਿਆਰ ਬੰਦ"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "ਸਿਰਫ਼ ਤੋਪਾਂ"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "ਸਿਰਫ਼ ਤੋਪ ਵਾਲੀ ਡੌਗਫਾਈਟ"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "ਸਿਰਫ਼ ਤੋਪ ਵਾਲੀ ਡੌਗਫਾਈਟ, ਮਰਜ ਤੱਕ ਹਥਿਆਰ ਬੰਦ"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "ਮਿਜ਼ਾਈਲ ਡੌਗਫਾਈਟ, ਮਰਜ ਤੱਕ ਹਥ�
 msgid "Mission over"
 msgstr "ਮਿਸ਼ਨ ਖਤਮ"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "ਰਲੇ-ਮਿਲੇ"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Mochi Air ਬਾਰੇ ਫੀਡਬੈਕ"
@@ -3260,6 +3267,10 @@ msgstr "Mochi ਵੈੱਬ"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "ਮੋਡ"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "ਮਾਡਲ ਵਿਊਅਰ"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "ਪ੍ਰਾਂਪਟ ਸੇਵ ਹੋ ਗਿਆ"
 msgid "Properties"
 msgstr "ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "ਜਨਤਕ ਸਰਵਰ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "ਪੁਸ਼ ਸੂਚਨਾ"
@@ -4039,10 +4045,6 @@ msgstr "ਤਿਆਰ"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "ਮੁੜ ਹਥਿਆਰਬੰਦ"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "ਹਾਲੀਆ"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

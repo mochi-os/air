@@ -14,9 +14,11 @@ vi.mock('@mochi/web', () => ({ createAppClient: () => ({}) }))
 const net = await import('../game/net')
 const { CATALOGUE } = await import('../game/aircraft')
 const { developer } = await import('../game/stores')
+const { develop } = await import('../lib/developer')
 const { LobbyError } = net
 
 afterEach(() => {
+  develop(false)
   vi.unstubAllGlobals()
 })
 
@@ -118,6 +120,27 @@ describe('creating a match', () => {
     expect(net.lobby_rules(form, players)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'open', missiles: true, bots, cheats: { fuel: true } }) // an open match has no start rule
     expect(net.lobby_rules({ ...form, mode: 'joust', duel: 'guns' }, players)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'guns', missiles: false, start: 'merge', bots, cheats: { fuel: true } })
     expect(net.lobby_rules({ ...form, mode: 'teams' }, players)).toEqual({ tod: 'night', clouds: 'cumulus', weapons: 'open', missiles: true, spaced: true, bots: { red: bots, blue }, cheats: { fuel: true } })
+  })
+})
+
+// The aircraft a match's bots fly (#364): the one chosen for each side, sent
+// beside its counts, and nothing where they fly a mix, which is the server's
+// reading of a side that names none.
+describe('the aircraft the bots fly', () => {
+  const counts = { drone: 0, novice: 0, intermediate: 0, expert: 2, superhuman: 0 }
+  const form = { mode: 'furball', tod: 'day', clouds: 'none', duel: 'bvr', cheats: {}, ground: false, aircraft: ['fa18c', 'f22', 'j35'], bots: counts, blue: counts } as const
+  const sent = (more: Partial<Parameters<typeof net.lobby_rules>[0]>) => net.lobby_rules({ ...form, aircraft: [...form.aircraft], ...more }, developers).bots
+
+  it('is sent for each side that has one chosen', () => {
+    expect(sent({ flies: { red: 'f22', blue: 'j35' } })).toEqual({ ...counts, aircraft: 'f22' })
+    expect(sent({ mode: 'teams', flies: { red: 'mixed', blue: 'j35' } })).toEqual({ red: counts, blue: { ...counts, aircraft: 'j35' } })
+  })
+
+  it('is a mix when none is chosen, or one the match does not allow', () => {
+    expect(sent({})).toEqual(counts)
+    expect(sent({ flies: { red: 'mixed', blue: 'mixed' } })).toEqual(counts)
+    expect(sent({ flies: { red: 'su57', blue: 'mixed' } })).toEqual(counts)
+    expect(sent({ duel: 'guns', flies: { red: 'j35', blue: 'mixed' } })).toEqual(counts) // no gun, so no part of a gun dogfight
   })
 })
 
@@ -412,17 +435,8 @@ describe('the lobby chat', () => {
 describe('the loadout', () => {
   const params: Join = { server: 'https://w.example:4433', title: 'World', address: status.address, session: 'theirs', name: 'Ann' }
 
-  // The dialog's content stays mounted for its exit animation: read from
-  // pending, now null, its editor re-rendered as another fight and armed that
-  // fight's loadout under the join already sent.
-  it('keeps the fight the loadout dialog was opened for while it closes', () => {
-    const join = { params, withdraw: null, parameters: { weapons: 'open', start: 'bvr' }, mode: 'joust' }
-    const other = { ...join, mode: 'teams' }
-    expect(net.lobby_shown(join, null)).toBe(join)
-    expect(net.lobby_shown(null, join)).toBe(join) // closing: still the join it was opened for
-    expect(net.lobby_shown(other, join)).toBe(other) // opened again, for another match
-    expect(net.lobby_shown(null, null)).toBeNull()
-    expect(net.lobby_fight(net.lobby_shown(null, join))).toEqual({ parameters: { weapons: 'open', start: 'bvr' }, mode: 'joust' })
+  it('is armed for the match being joined', () => {
+    expect(net.lobby_fight({ params, withdraw: null, parameters: { weapons: 'open', start: 'bvr' }, mode: 'joust' })).toEqual({ parameters: { weapons: 'open', start: 'bvr' }, mode: 'joust' })
     expect(net.lobby_fight({ params, withdraw: null })).toEqual({ parameters: {}, mode: '' }) // a match the list no longer holds
   })
 
@@ -432,10 +446,11 @@ describe('the loadout', () => {
     const mine = { 1: { fixture: 'rail', stores: ['9m'] } }
     const load = { stores: mine, fuel: 9000, chaff: 12 }
     expect(net.lobby_request(params, developer('?stores=fox3'), load)).toEqual({ ...params, stores: mine, fuel: 9000, chaff: 12 }) // not a developer: the loadout as armed
-    const fit = developer('?developer=1&stores=fox3')
+    develop(true)
+    const fit = developer('?stores=fox3')
     expect(fit).not.toBeNull()
     expect(net.lobby_request(params, fit, load)).toEqual({ ...params, stores: fit, fuel: 9000, chaff: 12 })
-    expect(net.lobby_request(params, developer('?developer=1&stores=nothing'), load).stores).toBe(mine) // a name that is no fit
+    expect(net.lobby_request(params, developer('?stores=nothing'), load).stores).toBe(mine) // a name that is no fit
     expect(net.lobby_request(params, null, { stores: mine, chaff: null })).toEqual({ ...params, stores: mine, chaff: null }) // a preset's split: the match's own
     expect(net.lobby_request(params, null, { ...load, registration: 'M-OCHI' }).registration).toBe('M-OCHI')
   })

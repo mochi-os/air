@@ -55,6 +55,7 @@ import {
 } from '../game/net'
 import { server_label } from '../game/servers'
 import { clock } from '../lib/clock'
+import { developing } from '../lib/developer'
 
 // Replay is the in-memory recording the engine still holds for this session's
 // flights - the fallback for a row whose upload has not landed yet.
@@ -75,9 +76,7 @@ async function save(
 ) {
   const name = filename(started, timezone)
   // The player's copy leaves out the bot's hand; a developer's keeps it.
-  const developer =
-    (new URLSearchParams(window.location.search).get('developer') ?? '').replace(/"/g, '') === '1'
-  const text = developer ? replay.text : conceal(replay.text)
+  const text = developing() ? replay.text : conceal(replay.text)
   done(await shellSaveBlob(new Blob([text], { type: 'text/plain' }), name))
 }
 
@@ -634,13 +633,13 @@ export function MatchLog({
                     <ShieldAlert className='size-4' />
                   </span>
                 ) : null}
-                {/* Flown in developer mode, whose scripted approaches and
+                {/* Flown with Development features on, whose scripted approaches and
                     console probes a row cannot tell from honest flying. */}
                 {m.developer ? (
                   <span
                     role='img'
-                    aria-label={t`Developer mode`}
-                    title={t`Developer mode`}
+                    aria-label={t`Development features`}
+                    title={t`Development features`}
                     className='text-muted-foreground me-2 inline-block align-text-bottom'
                   >
                     <Wrench className='size-4' />

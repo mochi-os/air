@@ -48,6 +48,11 @@ msgstr "(chi)"
 msgid "[not set]"
 msgstr "[heb ei osod]"
 
+#. placeholder {0}: s.capacity
+#: src/components/Multiplayer.tsx
+msgid "{0, plural, one {{present}/# player} other {{present}/# players}}"
+msgstr "{0, plural, zero {{present}/# chwaraewr} one {{present}/# chwaraewr} two {{present}/# chwaraewr} few {{present}/# chwaraewr} many {{present}/# chwaraewr} other {{present}/# chwaraewr}}"
+
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -88,13 +93,6 @@ msgstr "{0, plural, zero {Derbyniwyd # ergyd} one {Derbyniwyd # ergyd} two {Derb
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, zero {# wedi'i ddewis} one {# wedi'i ddewis} two {# wedi'u dewis} few {# wedi'u dewis} many {# wedi'u dewis} other {# wedi'u dewis}}"
-
-#. placeholder {0}: (s.players ?? []).length
-#. placeholder {1}: s.capacity
-#. placeholder {2}: s.capacity
-#: src/components/Multiplayer.tsx
-msgid "{0, plural, one {#/{1} player} other {#/{2} players}}"
-msgstr "{0, plural, zero {#/{2} chwaraewr} one {#/{1} chwaraewr} two {#/{2} chwaraewr} few {#/{2} chwaraewr} many {#/{2} chwaraewr} other {#/{2} chwaraewr}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -667,12 +665,12 @@ msgid "Backup flight controls"
 msgstr "Rheolyddion hedfan wrth gefn"
 
 #: src/components/MissionSetup.tsx
-msgid "Bandit"
-msgstr "Gelyn"
-
-#: src/components/MissionSetup.tsx
 msgid "Bandit aircraft"
 msgstr "Awyren y gelyn"
+
+#: src/components/MissionSetup.tsx
+msgid "Bandit skill"
+msgstr "Sgìl y gelyn"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/entity-banner.tsx
@@ -803,6 +801,10 @@ msgid "Border colour"
 msgstr "Lliw ymyl"
 
 #: src/components/Multiplayer.tsx
+msgid "Bot aircraft"
+msgstr "Awyren y botiau"
+
+#: src/components/Multiplayer.tsx
 msgid "Bots"
 msgstr "Botiau"
 
@@ -884,7 +886,6 @@ msgstr "Camera ddim ar gael"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/components/Feedback.tsx
-#: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -1652,8 +1653,9 @@ msgstr "Adnabod o'r porwr gwe"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-msgid "Developer mode"
-msgstr "Modd datblygwr"
+#: src/components/SettingsDialog.tsx
+msgid "Development features"
+msgstr "Nodweddion datblygu"
 
 #: src/components/Multiplayer.tsx
 msgid "Different game host"
@@ -2442,18 +2444,18 @@ msgstr "Grŵp: {0}"
 msgid "GUN"
 msgstr "GWN"
 
+#: src/components/menu-parts.tsx
+#: src/components/Multiplayer.tsx
+msgid "Gun dogfight"
+msgstr "Ymladd awyr agos â gwn"
+
+#: src/components/menu-parts.tsx
+msgid "Gun dogfight, weapons disabled until merge"
+msgstr "Ymladd awyr agos â gwn, arfau wedi'u hanalluogi tan y cyfarfod"
+
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Gynnau'n unig"
-
-#: src/components/menu-parts.tsx
-#: src/components/Multiplayer.tsx
-msgid "Gun only dogfight"
-msgstr "Ymladd awyr agos â gwn yn unig"
-
-#: src/components/menu-parts.tsx
-msgid "Gun only dogfight, weapons disabled until merge"
-msgstr "Ymladd awyr agos â gwn yn unig, arfau wedi'u hanalluogi tan y cyfarfod"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -3248,6 +3250,11 @@ msgstr "Ymladd awyr agos â thaflegrau, arfau wedi'u hanalluogi tan y cyfarfod"
 msgid "Mission over"
 msgstr "Cenhadaeth drosodd"
 
+#: src/components/Multiplayer.tsx
+msgctxt "bot aircraft"
+msgid "Mixed"
+msgstr "Cymysg"
+
 #: src/components/Feedback.tsx
 msgid "Mochi Air feedback"
 msgstr "Adborth am Mochi Air"
@@ -3260,6 +3267,10 @@ msgstr "Gwe Mochi"
 #: src/components/MatchLog.tsx
 msgid "Mode"
 msgstr "Modd"
+
+#: src/components/MissionSetup.tsx
+msgid "Model viewer"
+msgstr "Syllwr modelau"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Moderation"
@@ -3953,11 +3964,6 @@ msgstr "Anogiad wedi'i gadw"
 msgid "Properties"
 msgstr "Priodweddau"
 
-#: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
-msgid "Public servers"
-msgstr "Gweinyddwyr cyhoeddus"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Hysbysiad gwthio"
@@ -4039,10 +4045,6 @@ msgstr "Parod"
 #: src/components/GameCanvas.tsx
 msgid "Rearmed"
 msgstr "Ailarfogwyd"
-
-#: src/components/MissionSetup.tsx
-msgid "Recent"
-msgstr "Diweddar"
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"

@@ -3,14 +3,11 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// Frame-time benchmark sampler (#148, developer mode only): &bench=<sample s>
-// &benchto=<url> [&benchwarm=<s>]. Imported first by engine.ts and free of
-// engine dependencies, so it still reports when engine init fails. Records
-// per-frame deltas after warmup, then beacons the distribution with the
-// engine's resolved quality knobs (bench_state) when available.
-
-const params = new URLSearchParams(location.search)
-const active = params.get('developer') === '1' && !!params.get('bench')
+// Frame-time benchmark sampler (#148, with Development features on alone):
+// &bench=<sample s> &benchto=<url> [&benchwarm=<s>]. The first thing a flight
+// starts, and free of engine dependencies, so it still reports when engine init
+// fails. Records per-frame deltas after warmup, then beacons the distribution
+// with the engine's resolved quality knobs (bench_state) when available.
 
 // The beacon destination this page is allowed to send to (#131). `benchto` is
 // attacker-controllable -- it comes off the query string of whatever link the
@@ -46,7 +43,12 @@ export function bench_register(fn: () => Record<string, unknown>): void {
   bench_state = fn
 }
 
-if (active) {
+// bench_begin starts the page's one sample, where the address asks for one.
+let begun = false
+export function bench_begin(): void {
+  const params = new URLSearchParams(location.search)
+  if (begun || !params.get('bench')) return
+  begun = true
   const to = beacon(params.get('benchto') || '')
   const send = (payload: Record<string, unknown>) => {
     const body = JSON.stringify(payload)
