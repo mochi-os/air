@@ -1511,7 +1511,7 @@ describe('the known picture: what the SA page and the map draw', () => {
   // The identification and link helpers run as they are, on the real modules; statuses is what the session has relayed
   // of each slot, none for an aircraft nobody has reported for. The teammate flies level, 1,000 m below the pilot.
   type Mark = { id: number | string | null; x: number; y: number | null; z: number; fx: number; fz: number; team: string; name: string }
-  type Page = { RADAR: Radar; known(): Mark[]; statuses: Map<number, mids.Status>; squawk: identification.Identification; terminal: mids.Terminal; power(ac: boolean): void; emission(on: boolean): void; challenges(): { challenged: boolean; answered: boolean }; status(): mids.Report; lit(slot: number, visible: boolean): void; suite: countermeasures.Suite; dark(bus: string): void }
+  type Page = { RADAR: Radar; known(): Mark[]; statuses: Map<number, mids.Status>; squawk: identification.Identification; terminal: mids.Terminal; power(ac: boolean): void; emission(on: boolean): void; challenges(): { challenged: boolean; answered: boolean }; status(): mids.Report; lit(slot: number, visible: boolean): void; suite: countermeasures.Suite; dark(bus: string): void; add(slot: number, z: number, drone?: object): void; drone_name(id: number | string): string }
   function page(multiplayer: boolean, night = false, far = 100000) {
     return new Function(
       'Radar', 'identification', 'mids', 'countermeasures',
@@ -1525,7 +1525,8 @@ describe('the known picture: what the SA page and the map draw', () => {
        const contacts=()=>jets, remotes=new Map(jets.map(j=>[j.id,{ pos:{ x:j.x, y:j.y, z:j.z }, up:{ x:0, y:1, z:0 }, group:{ visible:true } }]));
        ${['own_team', 'status_of', 'link_sense', 'LINK_NONE', 'link_picture16', 'overhead', 'identified', 'challenges', 'status_own'].map(lift).join('\n')}
        const SIGHT=12000; ${/\nconst _known=\[\];\nfunction known\(\)\{[\s\S]*?\nfunction known_newer\([^\n]*\n/.exec(source)?.[0] ?? ''}
-       return { RADAR, known, statuses, squawk, terminal, power(ac){ buses={ ac }; }, emission(on){ emcon=on; }, challenges, status:status_own, lit(slot,visible){ remotes.get(slot).group.visible=visible; }, suite, dark(bus){ unfed=bus; } };`
+       ${lift('drone_name')}
+       return { RADAR, known, drone_name, add(id,z,drone){ jets.push({ id, x:0, y:3000, z, fwd:{ x:1, z:0 }, name:'', team:'' }); remotes.set(id,{ drone, name:'F-22A Raptor' }); }, statuses, squawk, terminal, power(ac){ buses={ ac }; }, emission(on){ emcon=on; }, challenges, status:status_own, lit(slot,visible){ remotes.get(slot).group.visible=visible; }, suite, dark(bus){ unfed=bus; } };`
     )(Radar, identification, mids, countermeasures) as Page
   }
   const standing = (over: Partial<mids.Status> = {}): mids.Status => ({ ...mids.STANDING, ...over })
@@ -1538,6 +1539,27 @@ describe('the known picture: what the SA page and the map draw', () => {
   it('shows a hostile close enough to see as it is, unnamed, radar or none', () => {
     expect(page(false, false, 11000).known()).toEqual([{ id: 'bandit', x: 0, y: 0, z: -11000, fx: 0, fz: 1, team: '', name: '' }])
     expect(page(false, false, 13000).known()).toEqual([])
+  })
+  it("shows free flight's drones wherever they are, by day or night, once each and as they are however the radar holds them, and no other jet so (#377)", () => {
+    for (const night of [false, true]) {
+      const p = page(false, night), drone = { id: 200, x: 0, y: 3000, z: -115000, fx: 1, fz: 0, team: '', name: '' }
+      p.add(200, -115000, {})
+      p.add(201, -115000) // the tanker, which flies no drone's pattern
+      expect(p.known()).toEqual([drone])
+      p.RADAR.bricks = [paint(200, -114000, 0)]
+      expect(p.known()).toEqual([drone])
+      p.RADAR.tracks = [track(200, -113000)]
+      expect(p.known()).toEqual([drone])
+      p.add(202, -4000, {}) // near enough to be seen as well
+      expect(p.known().map((m) => m.id)).toEqual([200, 202])
+    }
+  })
+  it('calls a drone by its name on the map, and no other contact', () => {
+    const p = page(false)
+    p.add(200, -115000, {})
+    p.add(201, -5000)
+    expect([200, 201, 'bandit', 9].map((id) => p.drone_name(id))).toEqual(['F-22A Raptor', '', '', ''])
+    expect(lift('draw_map')).toContain(',c.name||drone_name(c.id)); }')
   })
   it("names no hostile in sight in a match: the eyes read no callsign", () => {
     expect(page(true, false, 11000).known().map((m) => m.name)).toEqual(['two', ''])
@@ -1714,7 +1736,7 @@ describe('the known picture: what the SA page and the map draw', () => {
     const block = /\nconst _known=\[\];\nfunction known\(\)\{[\s\S]*?\nfunction known_newer\([^\n]*\n/.exec(source)?.[0] ?? ''
     expect(block).not.toBe('')
     expect(block).not.toMatch(/=>|\.filter\(|\.map\(|\.some\(|\.find\(|\.\.\./) // no closures and no copies, as the map draws it every frame
-    const run = new Function(`const SIGHT=12000, cfg={ tod:"day" }, ownship={ pos:{ x:0, y:0, z:0 } }, own_team=()=>"blue", identified=(c)=>!!c.answered;
+    const run = new Function(`const SIGHT=12000, cfg={ tod:"day" }, remotes=new Map(), ownship={ pos:{ x:0, y:0, z:0 } }, own_team=()=>"blue", identified=(c)=>!!c.answered;
       const jet=(id,x,team,name,answered)=>({ id, x, y:0, z:0, fwd:{ x:1, z:0 }, team, name, answered });
       const all=[jet(1,50000,"blue","WING"), jet(2,5000,"red","BAD"), jet(3,30000,"red","C",true), jet(4,40000,"red","D"), jet(5,60000,"blue","E"), jet(6,70000,"red","F")];
       const contacts=()=>all, link_picture16=()=>({ members:[1], donated:[5,1,99] });

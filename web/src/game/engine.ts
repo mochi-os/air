@@ -4370,7 +4370,8 @@ function ddi_backup(x){ const b=uhf.keypad, r=b.radio?uhf[b.radio]:null;
 	x.fillText(b.entry,256,206); x.fillText(BACKUP_LEGENDS[b.radio],256,246); x.fillText(communication.megahertz(communication.tuned(r,uhf.panel.guard===b.radio)),256,286); }
 // known is the picture the pilot holds, which the SA page and the map draw: a
 // teammate by its datalink position report, a hostile close enough to see as
-// it is, and otherwise a hostile only as the radar holds it - a trackfile at
+// it is, one of free flight's drones wherever it is, so that it can be found
+// (#377), and otherwise a hostile only as the radar holds it - a trackfile at
 // its last fix, carried on by its velocity, or an RWS paint with no heading.
 // No sensor gives a hostile's callsign. The eyes reach SIGHT by day and half
 // that at night, as the world's bots see (bot.go visible).
@@ -4380,7 +4381,7 @@ const SIGHT=12000;   // m
 const _known=[];
 function known(){
 	const all=contacts(), mine=own_team(), reach=cfg.tod==="night"?SIGHT/2:SIGHT, picture=link_picture16(); let n=0;
-	for(let i=0;i<all.length;i++){ const c=all[i]; if(known_friend(picture,c)) n=known_put(n,c.id,c.x,c.y,c.z,c.fwd.x,c.fwd.z,c.team,c.name); }
+	for(let i=0;i<all.length;i++){ const c=all[i]; if(known_given(picture,c)) n=known_put(n,c.id,c.x,c.y,c.z,c.fwd.x,c.fwd.z,c.team,c.name); }
 	for(let i=0;i<all.length;i++){ const c=all[i]; if(known_eyes(picture,c,reach)) n=known_put(n,c.id,c.x,c.y,c.z,c.fwd.x,c.fwd.z,c.team,""); }
 	for(let i=0;i<RADAR.tracks.length;i++){ const t=RADAR.tracks[i]; if(known_held(all,picture,reach,t.id)) continue; const age=RADAR.time-t.at;
 		n=known_put(n,t.id,t.x+t.vx*age,t.y+t.vy*age,t.z+t.vz*age,t.vx,t.vz,known_team(all,mine,t.id),""); }
@@ -4391,9 +4392,10 @@ function known(){
 	_known.length=n; return _known; }
 function known_put(n,id,x,y,z,fx,fz,team,name){ const r=_known[n]||(_known[n]={ id:null, x:0, y:null, z:0, fx:0, fz:0, team:"", name:"" }); r.id=id; r.x=x; r.y=y; r.z=z; r.fx=fx; r.fz=fz; r.team=team; r.name=name; return n+1; }   // y the height the picture holds, null for a paint with none (#236: the SA page prints it)
 function known_friend(picture,c){ return picture.members.includes(c.id); }   // a member of the side on Link 16, by its own report (#99)
-function known_eyes(picture,c,reach){ return !known_friend(picture,c)&&Math.hypot((c.x-ownship.pos.x),c.y-ownship.pos.y,(c.z-ownship.pos.z))<=reach; }
+function known_given(picture,c){ return known_friend(picture,c)||!!remotes.get(c.id)?.drone; }   // what he is told of with neither his eyes nor his radar
+function known_eyes(picture,c,reach){ return !known_given(picture,c)&&Math.hypot((c.x-ownship.pos.x),c.y-ownship.pos.y,(c.z-ownship.pos.z))<=reach; }
 function known_find(all,id){ for(let i=0;i<all.length;i++) if(all[i].id===id) return all[i]; return null; }
-function known_held(all,picture,reach,id){ for(let i=0;i<all.length;i++){ const c=all[i]; if(c.id===id&&(known_friend(picture,c)||known_eyes(picture,c,reach))) return true; } return false; }
+function known_held(all,picture,reach,id){ for(let i=0;i<all.length;i++){ const c=all[i]; if(c.id===id&&(known_given(picture,c)||known_eyes(picture,c,reach))) return true; } return false; }
 function known_team(all,mine,id){ const c=known_find(all,id); return c&&identified(c,mine)?c.team:""; }   // the radar gives a contact no side: only its answer to a mode 4 challenge does (#98)
 function known_tracked(id){ for(let i=0;i<RADAR.tracks.length;i++) if(RADAR.tracks[i].id===id) return true; return false; }
 function known_painted(id){ for(let i=0;i<RADAR.bricks.length;i++) if(RADAR.bricks[i].id===id) return true; return false; }
@@ -12931,6 +12933,7 @@ const DRONE_SLOT=200, DRONE_HEARD=4000;   // the first one's slot, and the m wit
 let drones_up=[], drones_clock=0, drones_fight=null;   // those in the air, the seconds they have flown, and the life they were laid for (battle_rig gives each its own harm)
 let drones_held=false;   // &drones=0: a developer's flight without them, to measure what they cost
 function drones_flown(){ return !MULTIPLAYER&&!playback&&cfg.task==="free"&&!drones_held; }
+function drone_name(id){ const st=remotes.get(id); return st?.drone?st.name:""; }   // what the map calls a contact that is a drone; nothing for any other
 // hulk_of is the body the battle core has for another jet in single player: the bandit's while it fights or a drone's,
 // and null for a jet it has none for. foes are those in sight, which the pilot's weapons can strike, and
 // foe_near the nearest near enough to be seen.
@@ -13637,7 +13640,7 @@ const _hud_box_edge={ at:[0,0], limited:false }, _hud_seeker_edge={ at:[0,0], li
 let GR="#15b85f"; const AM="#ffc14d";   // GR switches to a brighter daytime green in draw_hud (real HUDs have a brightness knob)
 
 // ---- full-screen map (the map key): the islands, the airports, the carrier and the pilot's picture - every
-// contact known() holds, hostiles seen or held by the radar included ----
+// contact known() holds, hostiles seen or held by the radar included, and each of free flight's drones by its name ----
 const map_el=map; const mctx=map_el.getContext("2d"); let map_on=false;
 function map_resize(){ const dpr=Math.min(devicePixelRatio||1,2); map_el.width=innerWidth*dpr; map_el.height=innerHeight*dpr; map_el.style.width=innerWidth+"px"; map_el.style.height=innerHeight+"px"; mctx.setTransform(dpr,0,0,dpr,0,0); }
 const NM=1852;
@@ -13694,7 +13697,7 @@ function draw_map(){ const W=innerWidth,H=innerHeight; mctx.clearRect(0,0,W,H);
 		mctx.fillStyle=colour; mctx.beginPath();
 		mctx.moveTo(x2+jux*9,y2+juz*9); mctx.lineTo(x2-jux*6+jrx*5,y2-juz*6+jrz*5); mctx.lineTo(x2-jux*6-jrx*5,y2-juz*6-jrz*5); mctx.closePath(); mctx.fill();
 		if(label){ mctx.font="9px monospace"; mctx.textAlign="center"; mctx.fillText(label,x2,y2+18); } };
-	for(const c of known()){ const q=engine(theatre.frame.sea(c.x,c.z).point); if(q.seen) jet(q.x,q.y,c.fx,c.fz,c.team==="red"?"#ff5a48":c.team==="blue"?"#5a86ff":"#ffb04a",c.name); }
+	for(const c of known()){ const q=engine(theatre.frame.sea(c.x,c.z).point); if(q.seen) jet(q.x,q.y,c.fx,c.fz,c.team==="red"?"#ff5a48":c.team==="blue"?"#5a86ff":"#ffb04a",c.name||drone_name(c.id)); }
 	if(MULTIPLAYER&&net&&net.welcome&&net.welcome.spawn&&net.welcome.spawn.mode==="teams"){
 		mctx.textAlign="left"; mctx.font="13px monospace";
 		mctx.fillStyle="#ff5a48"; mctx.fillText(score_text("red"),24,70);
