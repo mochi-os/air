@@ -23,27 +23,85 @@ interface Load {
   done: boolean
 }
 
-// Every model and the flight core, by URL, to its size as built.
-const sizes = (() => {
-  const urls = import.meta.glob<string>('../assets/*.{glb,wasm}', {
-    query: '?url',
-    import: 'default',
-    eager: true,
-  })
-  const bytes = import.meta.glob<number>('../assets/*.{glb,wasm}', {
+// Every model and the flight core, by path, to its URL, which keys what the
+// build says of it.
+const urls = import.meta.glob<string>('../assets/*.{glb,wasm}', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+})
+function keyed<T>(built: Record<string, T>): Map<string, T> {
+  return new Map(Object.entries(built).map(([path, value]) => [urls[path], value]))
+}
+
+// Each one's size as built.
+const sizes = keyed(
+  import.meta.glob<number>('../assets/*.{glb,wasm}', {
     query: '?size',
     import: 'default',
     eager: true,
   })
-  const sizes = new Map<string, number>()
-  for (const [path, url] of Object.entries(urls)) {
-    if (typeof bytes[path] === 'number') sizes.set(url, bytes[path])
-  }
-  return sizes
-})()
+)
+
+// The parts of one too large for a browser to keep whole between visits, which
+// the build ships in its place (sizes.ts); none for a file sent whole.
+const parts = keyed(
+  import.meta.glob<string[]>('../assets/*.{glb,wasm}', {
+    query: '?parts',
+    import: 'default',
+    eager: true,
+  })
+)
 
 const loads = new Map<string, Load>()
 let moved = 0 // performance.now() of the last byte progress anywhere
+
+// joined lays chunks end to end in a buffer of their whole length.
+function joined(chunks: Uint8Array[]): ArrayBuffer {
+  const whole = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0))
+  let at = 0
+  for (const chunk of chunks) {
+    whole.set(chunk, at)
+    at += chunk.length
+  }
+  return whole.buffer
+}
+
+// download fetches one file, a whole asset or one part of it, telling heard
+// how many of its bytes are in as they come.
+async function download(url: string, load: Load, heard: (received: number) => void): Promise<ArrayBuffer> {
+  // Through the shell first, whose cache keeps it for the next visit; its
+  // progress keeps the stall clock moving as a direct read's chunks do.
+  const kept = await carried(url, heard)
+  if (kept) {
+    heard(kept.byteLength)
+    return kept
+  }
+  // A carried download that failed part way counted bytes this one will not
+  // hold: its count and the stall clock start again, as for a fresh fetch.
+  heard(0)
+  const response = await fetch(url)
+  if (!response.ok) throw new Error('HTTP ' + response.status)
+  if (!load.total && !response.headers.get('Content-Encoding')) {
+    load.total = Number(response.headers.get('Content-Length')) || 0
+  }
+  if (!response.body) {
+    const buffer = await response.arrayBuffer()
+    heard(buffer.byteLength)
+    return buffer
+  }
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let received = 0
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    chunks.push(value)
+    received += value.length
+    heard(received)
+  }
+  return joined(chunks)
+}
 
 function begin(url: string): Load {
   // A failed download leaves the map, so the next ask fetches it afresh and one
@@ -62,52 +120,20 @@ function begin(url: string): Load {
   }
   load.promise = (async () => {
     try {
-      // Through the shell first, whose cache keeps it for the next visit; its
-      // progress keeps the stall clock moving as a direct read's chunks do.
-      const kept = await carried(url, (received) => {
-        load.received = received
-        moved = performance.now()
-      })
-      if (kept) {
-        load.received = kept.byteLength
-        load.done = true
-        moved = performance.now()
-        return kept
-      }
-      // A carried download that failed part way counted bytes this one will
-      // not hold: the count and the stall clock start again, as for a fresh
-      // fetch.
-      load.received = 0
-      moved = performance.now()
-      const response = await fetch(url)
-      if (!response.ok) throw new Error('HTTP ' + response.status)
-      if (!load.total && !response.headers.get('Content-Encoding')) {
-        load.total = Number(response.headers.get('Content-Length')) || 0
-      }
-      if (!response.body) {
-        const buffer = await response.arrayBuffer()
-        load.received = buffer.byteLength
-        load.done = true
-        moved = performance.now()
-        return buffer
-      }
-      const reader = response.body.getReader()
-      const chunks: Uint8Array[] = []
-      for (;;) {
-        const { value, done } = await reader.read()
-        if (done) break
-        chunks.push(value)
-        load.received += value.length
-        moved = performance.now()
-      }
-      const buffer = new Uint8Array(load.received)
-      let at = 0
-      for (const chunk of chunks) {
-        buffer.set(chunk, at)
-        at += chunk.length
-      }
+      const cut = parts.get(url)
+      const files = cut?.length ? cut : [url]
+      const received = files.map(() => 0)
+      const buffers = await Promise.all(
+        files.map((file, i) =>
+          download(file, load, (bytes) => {
+            received[i] = bytes
+            load.received = received.reduce((sum, part) => sum + part, 0)
+            moved = performance.now()
+          })
+        )
+      )
       load.done = true
-      return buffer.buffer
+      return buffers.length === 1 ? buffers[0] : joined(buffers.map((buffer) => new Uint8Array(buffer)))
     } catch (error) {
       if (loads.get(url) === load) loads.delete(url) // the current waiters still see the rejection
       throw error

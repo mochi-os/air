@@ -6,6 +6,7 @@ import { readFileSync, statSync } from 'fs'
 import { fileURLToPath } from 'url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import aim9m_model_url from '../assets/aim9m.glb?url'
+import rounds_far_url from '../assets/rounds-far.glb?url'
 
 // Outside the shell, as a test runs: an asset is fetched directly.
 vi.mock('@mochi/web', () => ({
@@ -44,7 +45,22 @@ function feed(headers: Record<string, string>) {
   }
 }
 
+// A response of chosen bytes, fed by hand.
+function stream() {
+  let controller: ReadableStreamDefaultController<Uint8Array>
+  const body = new ReadableStream<Uint8Array>({ start: (given) => void (controller = given) })
+  return {
+    response: new Response(body),
+    push: (...bytes: number[]) => controller.enqueue(new Uint8Array(bytes)),
+    end: () => controller.close(),
+  }
+}
+
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+
+// The round's distant stage as a build leaves a model it cut in two (#375),
+// which a test's own run never does. A test says so by asking for that model.
+vi.mock('../assets/rounds-far.glb?parts', () => ({ default: ['/assets/rounds-far-1.glb', '/assets/rounds-far-2.glb'] }))
 
 describe('the loading percentage', () => {
   let preload: typeof import('./preload')
@@ -101,6 +117,79 @@ describe('the loading percentage', () => {
     packed.push(60)
     await settle()
     expect(preload.progress().percent).toBe(Math.floor((160 / 200) * 100))
+  })
+})
+
+describe('a model the build cut into parts', () => {
+  const size = statSync(fileURLToPath(new URL('../assets/rounds-far.glb', import.meta.url))).size
+  let preload: typeof import('./preload')
+  beforeEach(async () => {
+    vi.resetModules()
+    shell.carried = async () => null // outside the shell, without waiting on its library's import for each part
+    preload = await import('./preload')
+  })
+  afterEach(() => {
+    shell.carried = undefined
+    vi.unstubAllGlobals()
+  })
+
+  it('fetches its parts, never the whole, and joins them in order however they land', async () => {
+    const arrivals = new Map<string, ReturnType<typeof stream>>()
+    const fetch = vi.fn(async (url: string) => {
+      const arrival = stream()
+      arrivals.set(url, arrival)
+      return arrival.response
+    })
+    vi.stubGlobal('fetch', fetch)
+
+    const done = preload.asset(rounds_far_url)
+    await settle()
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/assets/rounds-far-1.glb', '/assets/rounds-far-2.glb'])
+
+    // The second part lands first, whole; the bar counts both against the model's own size.
+    arrivals.get('/assets/rounds-far-2.glb')!.push(3, 4, 5)
+    arrivals.get('/assets/rounds-far-2.glb')!.end()
+    await settle()
+    expect(preload.progress()).toMatchObject({ received: 3, total: size })
+    arrivals.get('/assets/rounds-far-1.glb')!.push(1, 2)
+    await settle()
+    expect(preload.progress()).toMatchObject({ received: 5, total: size })
+    arrivals.get('/assets/rounds-far-1.glb')!.end()
+    expect([...new Uint8Array(await done)]).toEqual([1, 2, 3, 4, 5])
+  })
+
+  it('takes each part through the shell, and fetches itself only one the shell will not carry', async () => {
+    shell.carried = async (url, progress) => {
+      progress?.(1)
+      return url === '/assets/rounds-far-1.glb' ? new Uint8Array([1, 2]).buffer : null
+    }
+    const arrival = stream()
+    const fetch = vi.fn(async (_url: string) => arrival.response)
+    vi.stubGlobal('fetch', fetch)
+
+    const done = preload.asset(rounds_far_url)
+    await settle()
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/assets/rounds-far-2.glb'])
+    // The byte the shell counted of the second part is not kept: it is fetched afresh.
+    expect(preload.progress().received).toBe(2)
+    arrival.push(3, 4)
+    arrival.end()
+    expect([...new Uint8Array(await done)]).toEqual([1, 2, 3, 4])
+  })
+
+  it('fails when one part does, and fetches afresh when asked again', async () => {
+    let broken = true
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url === '/assets/rounds-far-1.glb') return new Response(new Uint8Array([1, 2]))
+        return broken ? new Response(null, { status: 503 }) : new Response(new Uint8Array([3]))
+      })
+    )
+
+    await expect(preload.asset(rounds_far_url)).rejects.toThrow('HTTP 503')
+    broken = false
+    expect([...new Uint8Array(await preload.asset(rounds_far_url))]).toEqual([1, 2, 3])
   })
 })
 
