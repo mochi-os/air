@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 
 import points from '../assets/fa18c.json'
 import { type Timeline, advance, settled } from './gear'
-import { type Joint, bays, pose, rig, roll, schedule, stow } from './joints'
+import { type Joint, bays, pose, rig, roll, schedule, stand, stow } from './joints'
 
 const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 6)
 
@@ -136,6 +136,17 @@ describe('rig and pose', () => {
     expect(root.getObjectByName('brace')!.visible).toBe(false)
   })
   // A skinned mesh draws a bone's vertices whatever the bone's visible says (the cockpit's flags and stowed parts, #335)
+  it('scales a joint along the axes its axis marks, and no other', () => {
+    const scene = new THREE.Group()
+    const door = new THREE.Object3D()
+    door.name = 'door'
+    scene.add(door)
+    const posed = rig(scene, { door: { motion: 'scale', axis: [0, 1, 0], drive: 'opened', keys: [[0, 1], [1, 0.06]] } })
+    pose(posed, () => 1)
+    expect(door.scale.toArray()).toEqual([1, 0.06, 1])
+    pose(posed, () => 0)
+    expect(door.scale.toArray()).toEqual([1, 1, 1])
+  })
   it('collapses a shown bone to its head instead, and opens it again', () => {
     const root = new THREE.Group(), bone = new THREE.Bone()
     bone.name = 'flag'
@@ -149,6 +160,38 @@ describe('rig and pose', () => {
 })
 
 // A bay's parts are drawn only while its doors stand open (bays, stow).
+describe('an aircraft standing still', () => {
+  const shown = (drive: string, keys: number[][]) => ({ motion: 'show', drive, keys }) as unknown as Joint
+  it('wears its blades and not their disc, no holdback, and leaves what its stores show and what turns as they were', () => {
+    const parts: Record<string, Joint> = {
+      blades: shown('propeller.speed', [[0, 1], [31.9, 1], [32, 0]]),
+      disc: shown('propeller.speed', [[0, 0], [31.9, 0], [32, 1]]),
+      holdback: shown('holdback', [[0, 0], [1, 1]]),
+      pylon: shown('stores', [[0, 0], [1, 1]]),
+      door: { motion: 'rotate', axis: [1, 0, 0], drive: 'gear', keys: [[0, 1], [1, 0]] } as unknown as Joint,
+    }
+    const root = new THREE.Group()
+    for (const name of Object.keys(parts)) root.add(Object.assign(new THREE.Mesh(), { name }))
+    stand(rig(root, parts))
+    expect(root.children.filter((part) => part.visible).map((part) => part.name)).toEqual(['blades', 'pylon', 'door'])
+    expect(root.getObjectByName('door')!.quaternion.w).toBe(1)
+  })
+  it("leaves off each model's own disc, holdback and reflectors, and keeps its blades and covers", () => {
+    const folder = fileURLToPath(new URL('../assets/', import.meta.url))
+    const off: Record<string, string[]> = { h125: ['rotor_main_disc', 'rotor_tail_disc'], sr22: ['propeller_disc'], sr22t: ['propeller_disc'], j15t: ['holdback'], f35a: ['reflectors'], f35b: ['reflectors'], f35c: ['reflectors'] }
+    const on = /^(rotor_(main|tail)_blades|propeller_blades|parachute_cover|strap_cover_(left|right))$/
+    for (const [kind, hidden] of Object.entries(off)) {
+      if (!existsSync(`${folder}${kind}-new.json`)) continue
+      const { joints: own } = JSON.parse(readFileSync(`${folder}${kind}-new.json`, 'utf8')) as { joints: Record<string, Joint> }
+      const root = new THREE.Group()
+      for (const name of Object.keys(own)) root.add(Object.assign(new THREE.Mesh(), { name }))
+      stand(rig(root, own))
+      expect(root.children.filter((part) => !part.visible).map((part) => part.name).sort(), kind).toEqual(hidden)
+      expect(root.children.filter((part) => on.test(part.name)).every((part) => part.visible), kind).toBe(true)
+    }
+  })
+})
+
 describe('what doors shut away', () => {
   const all = (points as unknown as { joints: Record<string, Joint> }).joints
   const folder = fileURLToPath(new URL('../assets/', import.meta.url))
@@ -363,7 +406,7 @@ describe('the bays as the engine poses a jet', () => {
     expect(run({ gear: 1, speedbrake: 0.2 })).toEqual([false, true])
   })
   it("finds them in each jet's own exterior, as it is hung", () => {
-    const hung = lift('apply_model_to'), found = hung.indexOf('g.userData.exterior.bays=joints_bays(e,g.userData.exterior.joints);')
+    const hung = lift('apply_model_to'), found = hung.indexOf('g.userData.exterior.bays=joints_bays(e,g.userData.exterior.joints,x.points.bays);')
     expect(found).toBeGreaterThan(hung.indexOf('joints:joints_rig(e,x.joints)'))   // once its joints are rigged
   })
 })

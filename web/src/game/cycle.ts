@@ -9,6 +9,7 @@
 // code drives it yet - the pace is an estimate, marked as one where it is set.
 import fa18c_points from '../assets/fa18c.json'
 import { advance, settled, type Timeline } from './gear'
+import { roll, schedule, type Joint } from './joints'
 
 const DEGREE = Math.PI / 180
 
@@ -74,6 +75,14 @@ const HOLD = { down: 1, stowed: 1 }
 const GEAR = 5 // s each way on HYD 2 (flight/events.go)
 const STEP = 1 / 120 // s: the longest step the sequence takes at once
 
+// still holds a drive at its rest
+const still: Mover = {
+  get value() {
+    return 0
+  },
+  step() {},
+}
+
 // flight runs the gear down and up without end, as the engine draws a jet's
 // in the air: the handle down for the stroke and a hold, then up for the
 // stroke and a hold, each mechanism moving in its sequence (gear.ts: the
@@ -84,17 +93,11 @@ const STEP = 1 / 120 // s: the longest step the sequence takes at once
 // (engine.ts exterior_pose, update_anim), which the viewer's jet never has; a
 // touchdown and taxi between the gear's strokes read as the gear going in and
 // out part way.
-export function flight(timeline: Timeline): Record<string, Mover> {
-  const lowered = GEAR + HOLD.down
-  const cycle = lowered + GEAR + HOLD.stowed
+export function flight(timeline: Timeline, stroke = GEAR): Record<string, Mover> {
+  const lowered = stroke + HOLD.down
+  const cycle = lowered + stroke + HOLD.stowed
   let clock = 0
   const state = settled(timeline, 0)
-  const still: Mover = {
-    get value() {
-      return 0
-    },
-    step() {},
-  }
   const out: Record<string, Mover> = Object.fromEntries(GROUND.map((drive) => [drive, still]))
   MECHANISMS.forEach((name, i) => {
     out[`gear.${name}`] = {
@@ -111,7 +114,7 @@ export function flight(timeline: Timeline): Record<string, Mover> {
               while (left > 1e-12) {
                 const at = clock % cycle
                 const chunk = Math.min(left, STEP, at < lowered ? lowered - at : cycle - at)
-                advance(timeline, state, at < lowered, chunk, GEAR)
+                advance(timeline, state, at < lowered, chunk, stroke)
                 clock += chunk
                 left -= chunk
               }
@@ -353,4 +356,152 @@ export function fa18c(points: Points = fa18c_points as unknown as Points): Motio
     load: stroke(-3, 7.5, 5),
     swing: hook.swing,
   })
+}
+
+// spin turns a drive round and round, in radians a second
+export function spin(rate: number): Mover {
+  let angle = 0
+  return {
+    get value() {
+      return angle
+    },
+    step(seconds: number) {
+      angle = roll(angle + rate * seconds)
+    },
+  }
+}
+
+// What an aircraft's motion reads of its points file
+export interface Aircraft {
+  joints: Record<string, Joint>
+  motion?: { gear?: Timeline; seconds?: Record<string, number> }
+}
+
+// How an aircraft moves what neither its own motion nor its points file times:
+// all estimates. A surface's keys only pass its angle on, so they hold no throw.
+const THROW = { angle: 20 * DEGREE, rate: 40 * DEGREE }
+const STROKE = 3 // s from one end of a drive's keys to the other
+const LOAD = 5 // g a second
+
+// aircraft drives the joints of any aircraft of ours by its points file, for
+// its own file in motion/ to build on: the gear in its sequence (flight), the
+// nozzles by the throttle, each drive its file times (motion.seconds) at that
+// time, and any other through its keys. own are the movers that aircraft gives
+// itself, by drive, in place of these: its surfaces' throws and rates, and
+// whatever must wait for something else to move (a bay's launchers for its
+// doors, a wing's fold for its ailerons). The loadout stays as it hangs.
+export function aircraft(points: Aircraft, own: Record<string, Mover> = {}): Motion {
+  const { gear, seconds = {} } = points.motion ?? {}
+  const movers = { ...(gear ? flight(gear, seconds.gear) : {}), ...own }
+  const drives: Record<string, number[][]> = {}
+  for (const { drive, keys, morphs } of Object.values(points.joints))
+    for (const read of [{ drive, keys }, ...Object.values(morphs ?? {})]) if (read.drive && read.keys?.length) drives[read.drive] ??= read.keys
+  for (const [drive, keys] of Object.entries(drives)) {
+    if (movers[drive] || drive === 'stores') continue
+    const [low, high] = [keys[0][0], keys[keys.length - 1][0]]
+    if ((GROUND as readonly string[]).includes(drive)) movers[drive] = still
+    else if (drive === 'nozzle') movers[drive] = engine(6)
+    else if (drive === 'load') movers[drive] = stroke(low, high, LOAD)
+    else if (high - low > 6) movers[drive] = stroke(-THROW.angle, THROW.angle, THROW.rate)
+    else movers[drive] = stroke(low, high, (high - low) / (seconds[drive] ?? STROKE))
+  }
+  return by(movers)
+}
+
+// What a ship's motion reads of her points file (claude/plans/air-defences.md,
+// Points file)
+interface Mount {
+  name: string
+  weapon?: string
+  train: string
+  elevation: string
+  heading: number
+  laid?: number
+  clear?: number[][]
+}
+export interface Ship {
+  joints: Record<string, Joint>
+  mounts?: Mount[]
+  directors?: Mount[]
+  radars?: { turn: string | null; rate: number }[]
+}
+
+// How fast a gun trains and elevates, degrees a second, by its weapon: the
+// 5-inch Mk 45 and the Phalanx as published (tools/burke/facts.json, gun and
+// phalanx), the 4.5-inch Mk 8 at its Mod 0's rate (navweaps.com) and the 30 mm
+// DS30M (weaponsystems.net), the Chinese eleven-barrel 30 mm at the Type 730's
+// rates, the seven-barrel gun before it (Wikipedia, Close-in weapon system,
+// comparison table), the rest an estimate
+const SLEW: Record<string, [number, number]> = { gun_127: [30, 20], gun_114: [42, 38], gun_20: [115, 115], phalanx: [115, 115], cannon_30: [55, 55], gun_30: [100, 100] }
+const ESTIMATE: [number, number] = [30, 20]
+const DOOR = { travel: 10, hold: 2 } // s each way, and at each end: an estimate, long enough to see each pose
+
+// ship moves every joint of a ship by her points file: each gun and director
+// through its whole train and elevation, held above the lowest line clear of
+// her own structure and below the highest it can lay to there without striking
+// it (clear), moving ahead of each at its own pace; each radar
+// round and round at its rate; each part that follows another with it; and
+// every door, lift and the like open and shut together. None is named here.
+export function ship(points: Ship): Motion {
+  const { joints } = points
+  const values: Record<string, () => number> = {}
+  const movers: Mover[] = []
+  const travel = (name: string) => {
+    const keys = joints[name]?.keys ?? [[0, 0]]
+    return [keys[0][0], keys[keys.length - 1][0]]
+  }
+  const moved = (name: string, pace: number) => {
+    const [low, high] = travel(name)
+    const mover = stroke(low, high, pace)
+    movers.push(mover)
+    values[name] = () => mover.value
+    return mover
+  }
+  let clock = 0
+
+  for (const mount of [...(points.mounts ?? []), ...(points.directors ?? [])]) {
+    const [train, elevation] = SLEW[mount.weapon ?? ''] ?? ESTIMATE
+    const across = moved(mount.train, train)
+    const up = moved(mount.elevation, elevation)
+    const high = travel(mount.elevation)[1]
+    values[mount.elevation] = () => {
+      const bearing = mount.heading + across.value
+      let least = -Infinity
+      let most = high
+      for (const [at, lowest, highest = Infinity] of mount.clear ?? []) {
+        // measured every 5 degrees or closer, so each holds that far to either side
+        const off = Math.max(0, Math.abs(((((bearing - at + 180) % 360) + 360) % 360) - 180) - 5)
+        const ahead = (off * elevation) / train
+        least = Math.max(least, lowest - (mount.laid ?? 0) - ahead)
+        most = Math.min(most, highest - (mount.laid ?? 0) + ahead)
+      }
+      return Math.min(most, Math.max(up.value, least))
+    }
+  }
+  for (const { turn, rate } of points.radars ?? [])
+    // the joint's keys say which way it turns, whatever the rate's sign
+    if (turn) values[turn] = () => ((clock * Math.abs(rate)) / 60) % 1
+  for (const [name, joint] of Object.entries(joints)) {
+    if (values[name]) continue
+    const [low, high] = travel(name)
+    const [, leader] = joint.drive?.match(/^follows (\w+)/) ?? []
+    if (leader) values[name] = () => (joints[leader]?.keys ? schedule(joints[leader].keys, values[leader]?.() ?? 0) : 0)
+    else if (joint.drive?.startsWith('degrees')) moved(name, ESTIMATE[0])
+    else
+      values[name] = () => {
+        const { travel: each, hold } = DOOR
+        const t = clock % (2 * (each + hold))
+        const open = t < each + hold ? Math.min(1, t / each) : Math.max(0, 1 - (t - each - hold) / each)
+        return low + (high - low) * open
+      }
+  }
+  return {
+    step(seconds: number) {
+      clock += seconds
+      for (const m of movers) m.step(seconds)
+    },
+    value(_drive: string, name: string) {
+      return values[name]?.()
+    },
+  }
 }

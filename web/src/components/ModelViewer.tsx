@@ -37,16 +37,18 @@ import fa18c_points from '../assets/fa18c.json'
 import { fit, point, press, release, wheel, type Points as CockpitPoints, type Ring } from '../game/cockpit'
 import * as cycle from '../game/cycle'
 import * as falcon from '../game/falcon'
+import * as ford from '../game/ford'
 import * as fujian from '../game/fujian'
 import * as h125 from '../game/h125'
 import { built, outfit, pose as hang_pose, type Fittings, type Kind, type Seat } from '../game/hang'
 import * as j15t from '../game/j15t'
 import * as j20 from '../game/j20'
 import * as j35 from '../game/j35'
-import { pose, rig, type Joint } from '../game/joints'
+import { pose, rig, type Joint, type Posed } from '../game/joints'
 import { model } from '../game/library'
 import * as lightning from '../game/lightning'
 import * as maverick from '../game/maverick'
+import * as warthog from '../game/a10c'
 import { dome, glazed } from '../game/model'
 import * as rafale from '../game/rafale'
 import * as raptor from '../game/raptor'
@@ -181,6 +183,18 @@ const MODELS: Entry[] = [
   ...Object.entries(built).map(([kind, model]) => ({ name: `${kind}-new.glb`, url: model.url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own Hydra 70 rocket as tools/rockets builds it.
   ...Object.entries(rockets.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own A-10C as tools/a10 builds it, and its cockpit, seen as the pilot sees
+  // it.
+  ...Object.entries(warthog.built).map(([name, url]) => ({
+    name,
+    url,
+    prepare: (gltf: GLTF) => {
+      const model = name.includes('cockpit') ? skinned(gltf.scene) : gltf.scene.clone(true)
+      model.updateMatrixWorld(true)
+      return model
+    },
+    along: name.includes('cockpit') ? ([-1, 0.45, 0.15] as [number, number, number]) : undefined,
+  })),
   // Our own Mavericks and their launcher as tools/maverick builds them.
   ...Object.entries(maverick.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own KC-30A and its drogue as tools/kc30a builds them.
@@ -259,8 +273,12 @@ const MODELS: Entry[] = [
     }
     return { name, url, prepare, along: [-1, 0.45, 0.15] as [number, number, number] }
   }),
-  // Our own H125 as tools/h125 builds it, and its cockpit, seen from
-  // behind and above, over the seats, toward its panel.
+  // Our own H125 as tools/h125 builds it, as it comes and with its optional
+  // sling hook, and its cockpit, seen from behind and above, over the seats,
+  // toward its panel.
+  ...Object.entries(h125.built)
+    .filter(([name]) => !name.includes('cockpit'))
+    .map(([name, url]) => ({ name: `${name} (sling hook)`, url, prepare: (gltf: GLTF) => h125.shown(gltf.scene, true) })),
   ...Object.entries(h125.built).map(([name, url]) => ({
     name,
     url,
@@ -279,7 +297,7 @@ const MODELS: Entry[] = [
   ...Object.entries(burke.marks)
     .filter(() => 'burke-new.glb' in burke.built)
     .map(([name, url]) => ({ name, url: burke.built['burke-new.glb'], prepare: (gltf: GLTF) => burke.wear(gltf.scene.clone(true), url) })),
-  // Our own HMS Defender as tools/type45 builds her.
+  // Our own HMS Defender and her missiles as tools/type45 builds them.
   ...Object.entries(type45.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own HMS Prince of Wales as tools/wales builds her.
   ...Object.entries(wales.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
@@ -309,33 +327,37 @@ const MODELS: Entry[] = [
   // Our own Gerald R. Ford, the carrier the game flies from, as
   // tools/ford/build.py builds it, at rest: elevators up, deflectors flush,
   // the port whips upright; but its catapult control stations raised, which
-  // at rest lie hidden under the deck.
-  {
-    name: 'ford.glb',
-    url: ford_model_url,
+  // at rest lie hidden under the deck. The rebuilt one beside it, until it
+  // takes over.
+  ...[{ name: 'ford.glb', url: ford_model_url }, ...Object.entries(ford.built).map(([name, { url }]) => ({ name, url }))].map(({ name, url }) => ({
+    name,
+    url,
     prepare: (gltf: GLTF) => {
       const ship = gltf.scene.clone(true)
-      // the JSON's points are number[], the contract's tuples
-      const { joints } = layout(ford_ship as unknown as Parameters<typeof layout>[0])
-      for (const [name, offset] of Object.entries(stations(joints)))
-        ship.getObjectByName(name)?.position.add(new THREE.Vector3(...offset))
+      for (const [part, offset] of Object.entries(stations(FORDS[name].joints)))
+        ship.getObjectByName(part)?.position.add(new THREE.Vector3(...offset))
       return ship
     },
-  },
+  })),
 ].sort((a, b) => naturalCompare(a.name, b.name))
 
-// The Ford's ship file read, for posing its blast deflectors (the JSON's points
-// are number[], the contract's tuples)
-const FORD = layout(ford_ship as unknown as Parameters<typeof layout>[0])
+// Each Ford's ship file read, by its model's name, for posing its blast
+// deflectors (the JSON's points are number[], the contract's tuples)
+type Ford = ReturnType<typeof layout>
+const FORDS: Record<string, Ford> = Object.fromEntries(
+  Object.entries({ 'ford.glb': ford_ship as unknown, ...Object.fromEntries(Object.entries(ford.built).map(([name, { ship }]) => [name, ship])) }).map(
+    ([name, ship]) => [name, layout(ship as Parameters<typeof layout>[0])]
+  )
+)
 const RESTS = new WeakMap<THREE.Object3D, THREE.Quaternion>()
 
 // lift poses the Ford's blast deflectors a number of seconds into their raise
 // and their struts with them, each joint turned about its axis from where it
 // rests, as the engine turns them.
-function lift(ship: THREE.Object3D, seconds: number): void {
-  for (const [name, value] of Object.entries(deflectors(FORD, seconds))) {
+function lift(ship: THREE.Object3D, ford: Ford, seconds: number): void {
+  for (const [name, value] of Object.entries(deflectors(ford, seconds))) {
     const part = ship.getObjectByName(name)
-    const joint = FORD.joints[name]
+    const joint = ford.joints[name]
     if (!part || !joint) continue
     let rest = RESTS.get(part)
     if (!rest) RESTS.set(part, (rest = part.quaternion.clone()))
@@ -361,6 +383,73 @@ function opening(name: string) {
   return model && Object.values(model.points.joints ?? {}).some((j) => j.drive === 'open') ? model : undefined
 }
 
+// A ship's points file, loaded when her Motion button is first pressed: copied
+// beside her model as <ship>-new.json, whichever ship of her class is shown.
+// The Ford's comes with her, less the parts her own button or the viewer has
+// already moved. A distant model has no moving parts.
+const SHIPS = import.meta.glob<cycle.Ship>('../assets/{burke,fujian,type055,type45,wales}-new.json', { import: 'default' })
+type Moving = { joints: Record<string, Joint>; motion: cycle.Motion }
+function vessel(name: string): (() => Promise<Moving>) | undefined {
+  if (name.includes('-far')) return undefined
+  const moving = (ship: cycle.Ship) => ({ joints: ship.joints, motion: cycle.ship(ship) })
+  if (!(name in FORDS)) {
+    const points = SHIPS[`../assets/${name.split('-')[0]}-new.json`]
+    return points && (() => points().then(moving))
+  }
+  const still = new Set([...Object.keys(stations(FORDS[name].joints)), ...Object.keys(deflectors(FORDS[name], 0))])
+  const ship = (name === 'ford.glb' ? ford_ship : ford.built[name].ship) as unknown as cycle.Ship
+  return () => Promise.resolve(moving({ ...ship, joints: Object.fromEntries(Object.entries(ship.joints).filter(([part]) => !still.has(part))) }))
+}
+
+// An aircraft moves by its points file and a file of its own, by its model's
+// name: game/motion/<name>.ts for <name>-new.glb, exporting motion(points)
+// (cycle.ts aircraft). One without that file has no Motion button yet.
+const AIRCRAFT = import.meta.glob<(points: cycle.Aircraft) => cycle.Motion>(['../game/motion/*.ts', '!../game/motion/*.test.ts'], { import: 'motion' })
+const POINTS = import.meta.glob<cycle.Aircraft>('../assets/*-new.json', { import: 'default' })
+function flying(name: string): (() => Promise<Moving>) | undefined {
+  const model = name.match(/^(.+)-new\.glb/)?.[1]
+  const own = AIRCRAFT[`../game/motion/${model}.ts`]
+  const file = POINTS[`../assets/${model}-new.json`]
+  return own && file && (() => Promise.all([own(), file()]).then(([motion, points]) => ({ joints: points.joints, motion: motion(points) })))
+}
+
+// run moves a shown model's parts, redrawn each frame, until the function it
+// answers stops them and puts each back where it stood.
+function run(shown: THREE.Object3D, joints: Record<string, Joint>, motion: cycle.Motion, draw: () => void): () => void {
+  // a model shown already posed gives its joints as they rest
+  const posed: Posed[] = shown.userData.posed?.() ?? rig(shown, joints)
+  const stood = posed.map((p) => ({
+    position: p.object.position.clone(),
+    quaternion: p.object.quaternion.clone(),
+    scale: p.object.scale.clone(),
+    visible: p.object.visible,
+    influences: p.morphs.map((m) => m.mesh.morphTargetInfluences?.[m.index] ?? 0),
+  }))
+  let frame = 0
+  let last = performance.now()
+  const step = (now: number) => {
+    motion.step(Math.min((now - last) / 1000, 0.1))
+    last = now
+    pose(posed, motion.value)
+    draw()
+    frame = requestAnimationFrame(step)
+  }
+  frame = requestAnimationFrame(step)
+  return () => {
+    cancelAnimationFrame(frame)
+    posed.forEach((p, i) => {
+      p.object.position.copy(stood[i].position)
+      p.object.quaternion.copy(stood[i].quaternion)
+      p.object.scale.copy(stood[i].scale)
+      p.object.visible = stood[i].visible
+      p.morphs.forEach((m, k) => {
+        if (m.mesh.morphTargetInfluences) m.mesh.morphTargetInfluences[m.index] = stood[i].influences[k]
+      })
+    })
+    draw()
+  }
+}
+
 // The Ford's lens lights as the game draws them (engine.ts,
 // build_carrier_deck_aids and update_ols): dots a fixed size on the screen in
 // the game's colours, what they show (ship.ts meatball) for the camera as the
@@ -375,8 +464,8 @@ interface Lens {
   update: (eye: THREE.Vector3, height: number) => void
 }
 
-function lens(): Lens | null {
-  const l = FORD.lens
+function lens(ford: Ford): Lens | null {
+  const l = ford.lens
   if (!l) return null
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 64
@@ -427,7 +516,7 @@ function lens(): Lens | null {
   group.add(datum, waveoff, ball)
   const update = (eye: THREE.Vector3, height: number) => {
     for (const d of dots) d.material.size = (d.size * height) / POINT_HEIGHT
-    const seen = meatball(FORD, [eye.x, eye.y, eye.z])
+    const seen = meatball(ford, [eye.x, eye.y, eye.z])
     datum.visible = seen.lit
     ball.visible = !!seen.ball
     if (!seen.ball) return
@@ -671,9 +760,10 @@ export function ModelViewer({
   // stand there.
   useEffect(() => {
     const current = view.current
-    if (!current?.shown || chosen !== 'ford.glb' || count === null) return
+    const ship = FORDS[chosen]
+    if (!current?.shown || !ship || count === null) return
     const shown = current.shown
-    const up = raising(FORD)
+    const up = raising(ship)
     const target = raised ? up : 0
     let frame = 0
     let last = performance.now()
@@ -681,7 +771,7 @@ export function ModelViewer({
       const dt = Math.min((now - last) / 1000, 0.1)
       last = now
       time.current = THREE.MathUtils.clamp(time.current + THREE.MathUtils.clamp(target - time.current, -dt, dt), 0, up)
-      lift(shown, time.current)
+      lift(shown, ship, time.current)
       current.draw()
       if (time.current !== target) frame = requestAnimationFrame(step)
     }
@@ -693,9 +783,10 @@ export function ModelViewer({
   // the game's rate (lit 200 ms in each 400) while they are asked for.
   useEffect(() => {
     const current = view.current
-    if (!current || !loaded || chosen !== 'ford.glb' || lighting === 'off')
+    const ship = FORDS[chosen]
+    if (!current || !loaded || !ship || lighting === 'off')
       return
-    const shown = lens()
+    const shown = lens(ship)
     if (!shown) return
     current.lens = shown
     current.scene.add(shown.group)
@@ -752,34 +843,27 @@ export function ModelViewer({
   useEffect(() => {
     const current = view.current
     if (!current || !loaded || !moving || chosen !== MOTION.file) return
-    const shown = loaded
-    const posed = rig(shown, MOTION.joints)
-    const stood = posed.map((p) => ({
-      position: p.object.position.clone(),
-      quaternion: p.object.quaternion.clone(),
-      influences: p.morphs.map((m) => m.mesh.morphTargetInfluences?.[m.index] ?? 0),
-    }))
-    const motion = MOTION.motion()
-    let frame = 0
-    let last = performance.now()
-    const step = (now: number) => {
-      motion.step(Math.min((now - last) / 1000, 0.1))
-      last = now
-      pose(posed, motion.value)
-      current.draw()
-      frame = requestAnimationFrame(step)
-    }
-    frame = requestAnimationFrame(step)
+    return run(loaded, MOTION.joints, MOTION.motion(), current.draw)
+  }, [moving, loaded, chosen])
+
+  // The same for a ship or another aircraft, by its points file
+  useEffect(() => {
+    const current = view.current
+    const parts = vessel(chosen) ?? flying(chosen)
+    if (!current || !loaded || !moving || !parts) return
+    let stop = () => {}
+    let left = false
+    parts().then(
+      ({ joints, motion }) => {
+        if (!left) stop = run(loaded, joints, motion, current.draw)
+      },
+      (error) => {
+        if (!left) setStatus(`Could not load its moving parts: ${(error as Error)?.message || error}`)
+      }
+    )
     return () => {
-      cancelAnimationFrame(frame)
-      posed.forEach((p, i) => {
-        p.object.position.copy(stood[i].position)
-        p.object.quaternion.copy(stood[i].quaternion)
-        p.morphs.forEach((m, k) => {
-          if (m.mesh.morphTargetInfluences) m.mesh.morphTargetInfluences[m.index] = stood[i].influences[k]
-        })
-      })
-      current.draw()
+      left = true
+      stop()
     }
   }, [moving, loaded, chosen])
 
@@ -925,19 +1009,19 @@ export function ModelViewer({
             ))}
           </SelectContent>
         </Select>
-        {(chosen === MOTION.file || opening(chosen)) && loaded && (
+        {(chosen === MOTION.file || opening(chosen) || vessel(chosen) || flying(chosen)) && loaded && (
           <Button variant='outline' size='sm' onClick={() => setMoving((m) => !m)}>
             {/* jsx-text-ok: developer page, English only by decision */}
             Motion: {moving ? 'on' : 'off'}
           </Button>
         )}
-        {chosen === 'ford.glb' && count !== null && (
+        {chosen in FORDS && count !== null && (
           <Button variant='outline' size='sm' onClick={() => setRaised((up) => !up)}>
             {/* jsx-text-ok: developer page, English only by decision */}
             {raised ? 'Lower JBDs' : 'Raise JBDs'}
           </Button>
         )}
-        {chosen === 'ford.glb' && count !== null && (
+        {chosen in FORDS && count !== null && (
           <Button
             variant='outline'
             size='sm'

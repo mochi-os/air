@@ -8,14 +8,15 @@
 // origin on its hinge and its axis in the aircraft frame, so a joint's pose
 // is its rest composed with one rotation about the axis, one slide along it,
 // a bend (a turn about the axis, then a slide along its direction), a
-// show or hide, or its shape keys' weights. Each output is the joint's keys
+// show or hide, a scale along the axes its axis marks with 1 (a ship's roller
+// door), or its shape keys' weights. Each output is the joint's keys
 // read piecewise linearly at the drive's value, held at the ends.
 import * as THREE from 'three'
 
 export type Keys = number[][]
 
 export interface Joint {
-  motion: 'rotate' | 'slide' | 'show' | 'bend' | 'morph'
+  motion: 'rotate' | 'slide' | 'show' | 'bend' | 'scale' | 'morph'
   axis?: number[]
   direction?: number[]
   drive?: string
@@ -66,6 +67,7 @@ export interface Posed {
   direction: THREE.Vector3 | null
   position: THREE.Vector3
   quaternion: THREE.Quaternion
+  scale: THREE.Vector3
   morphs: Morph[]
 }
 
@@ -105,6 +107,7 @@ export function rig(scene: THREE.Object3D, joints: Record<string, Joint>): Posed
       direction: joint.direction ? new THREE.Vector3(...joint.direction).normalize() : null,
       position: object.position.clone(),
       quaternion: object.quaternion.clone(),
+      scale: object.scale.clone(),
       morphs,
     })
   }
@@ -147,6 +150,12 @@ export function pose(
             if (p.axis) p.object.quaternion.copy(p.quaternion).multiply(turn.setFromAxisAngle(p.axis, schedule(j.keys, v, 1)))
             if (p.direction) p.object.position.copy(p.position).addScaledVector(p.direction, schedule(j.keys, v, 2))
             break
+          case 'scale': {
+            const by = schedule(j.keys, v)
+            const [x, y, z] = (j.axis ?? [0, 0, 0]).map((a) => (a ? by : 1))
+            p.object.scale.set(p.scale.x * x, p.scale.y * y, p.scale.z * z)
+            break
+          }
         }
       }
     }
@@ -155,6 +164,12 @@ export function pose(
       if (v !== undefined && m.mesh.morphTargetInfluences) m.mesh.morphTargetInfluences[m.index] = schedule(m.keys, v)
     }
   }
+}
+
+// stand poses each part a joint shows or hides as it is on an aircraft standing still: a propeller's blades and not its
+// disc, no holdback and no radar reflectors. The parts its stores show are left to what it is given to carry.
+export function stand(posed: Posed[]): void {
+  pose(posed.filter(({ joint }) => joint.motion === 'show' && joint.drive !== 'stores'), () => 0)
 }
 
 // A bay is what doors shut away: the parts behind them, which nothing outside

@@ -1,0 +1,7588 @@
+{
+	"about": "Every dimension the Ted Stevens build uses, with its source (an id in references.json), where in it, and the text it stands on (quote), which the Ford's sources.py check finds in the fetched copy. Values are in the source's own units; the build converts (1 ft = 0.3048 m). Where sources disagree, every value is recorded, with the one the model uses and why. Positions no source states are measured from the overheads and photos and go in layout, in metres, each saying what it was fitted to, or guessed from, and its uncertainty.",
+	"overall": {
+		"length": {
+			"values": [
+				{
+					"value": 509.5,
+					"unit": "ft",
+					"source": "navy-ddg125-factsheet-2025",
+					"where": "p. 1",
+					"quote": "Length: 509.5 feet (155.3 meters)"
+				},
+				{
+					"value": 509.5,
+					"unit": "ft",
+					"source": "navy-factfile-ddg51",
+					"where": "body",
+					"quote": "Flight IIA and III (DDG 79 AF): 509 1/2 feet (155.29 meters)"
+				},
+				{
+					"value": 511,
+					"unit": "ft",
+					"source": "ddg125org-ship",
+					"where": "body",
+					"quote": "Length: 511 ft.",
+					"note": "her sister's commissioning committee"
+				}
+			],
+			"use": "509.5 ft (155.3 m), the Navy's"
+		},
+		"beam": {
+			"greatest": {
+				"values": [
+					{
+						"value": 66,
+						"unit": "ft",
+						"source": "navy-ddg125-factsheet-2025",
+						"where": "p. 1",
+						"quote": "Beam: 66 feet (20 meters)"
+					},
+					{
+						"value": 66.5,
+						"unit": "ft",
+						"source": "ddg125org-ship",
+						"where": "body",
+						"quote": "Beam: 66.5 ft."
+					}
+				],
+				"use": "measured off the overheads, held to 66-66.5 ft"
+			},
+			"waterline": {
+				"value": 59,
+				"unit": "ft",
+				"source": "navy-factfile-ddg51",
+				"where": "body",
+				"quote": "Beam: 59 feet (18 meters)",
+				"note": "the fact file does not say where; nps-lengthened-ddg51-2010, table 1, gives 59 ft at the waterline and 66 ft at the greatest"
+			}
+		},
+		"draught": {
+			"value": 31,
+			"unit": "ft",
+			"source": "navy-ddg125-factsheet-2025",
+			"where": "p. 1",
+			"quote": "Draft: 31 feet (9.4 meters)",
+			"note": "the point it is measured to is not stated: other sources call 31 ft the navigational draught, to the sonar dome. The model floats at the waterline the photos show."
+		},
+		"displacement": {
+			"value": 9700,
+			"unit": "long ton",
+			"source": "navy-factfile-ddg51",
+			"where": "body",
+			"quote": "Displacement: 8,230 - 9,700 Ltons",
+			"note": "the class from its first ship to its last: the greatest is a Flight III's with her full load aboard"
+		},
+		"height": {
+			"value": 150,
+			"unit": "ft",
+			"source": "ddg125org-ship",
+			"where": "body",
+			"quote": "Height: 150 ft.",
+			"note": "from what level is not stated; the mast is measured from the photos"
+		},
+		"waterline": {
+			"value": 466,
+			"unit": "ft",
+			"source": "nps-lengthened-ddg51-2010",
+			"where": "p. 13, Table 1",
+			"quote": "466 (142)",
+			"note": "Flight I and IIA"
+		}
+	},
+	"stern": {
+		"widened": {
+			"value": 4,
+			"unit": "ft",
+			"source": "gao-16-613",
+			"where": "p. 25",
+			"quote": "plans to widen the ship’s stern by up to 4 feet on each side",
+			"note": "each side, at most, above the waterline, as planned; measured off the overheads"
+		},
+		"built": {
+			"value": "widened",
+			"unit": "",
+			"source": "dote-fy2024-ddg51",
+			"where": "p. 222",
+			"quote": "the fantail was widened"
+		}
+	},
+	"fit": {
+		"boats": {
+			"value": 2,
+			"unit": "",
+			"source": "dote-fy2024-ddg51",
+			"where": "p. 222",
+			"quote": "stacking the ship’s two 7-meter",
+			"note": "7 m boats, stacked; starboard side only in every photo"
+		},
+		"gun": {
+			"value": 1,
+			"unit": "",
+			"source": "ddg125org-ship",
+			"where": "body",
+			"quote": "MK 45 Mod 4 5” Gun Mount",
+			"note": "Mk 45 Mod 4, 5-inch 62 calibre; DDG-125"
+		},
+		"phalanx": {
+			"value": 1,
+			"unit": "",
+			"source": "dote-fy2024-ddg51",
+			"where": "p. 222",
+			"quote": "Close-In Weapon System Block",
+			"note": "the official text gives the version; the count is from the photos"
+		},
+		"cannon": {
+			"value": 2,
+			"unit": "",
+			"source": "ddg125org-ship",
+			"where": "body",
+			"quote": "MK 38 Mod 3 25MM Machine Gun System",
+			"note": "25 mm Mk 38 Mod 3; the count is from the photos"
+		},
+		"cells": {
+			"value": 96,
+			"unit": "",
+			"source": "ddg125org-ship",
+			"where": "body",
+			"quote": "MK 41 Mod 15 Vertical Launch System (96 cells)"
+		},
+		"modules": {
+			"value": 12,
+			"unit": "",
+			"source": "budget-fy2025-li2122-ddg51",
+			"where": "p. 25 of 30",
+			"quote": "twelve modules comprised of eight cells each"
+		},
+		"tubes": {
+			"value": 2,
+			"unit": "",
+			"source": "ddg125org-ship",
+			"where": "body",
+			"quote": "MK 32 Mod 15 SVTT",
+			"note": "triple mounts"
+		},
+		"illuminators": {
+			"value": 3,
+			"unit": "",
+			"source": "ddg125org-ship",
+			"where": "body",
+			"quote": "MK 99 Mod 14 Fire Control System",
+			"note": "the text gives the fire control system; the count is from the photos"
+		},
+		"horizon": {
+			"value": 1,
+			"unit": "",
+			"source": "ddg125org-ship",
+			"where": "body",
+			"quote": "AN/SPQ-9B Air and Surface Search Radar"
+		},
+		"electronic": {
+			"value": 1,
+			"unit": "",
+			"source": "ddg125org-ship",
+			"where": "body",
+			"quote": "SLQ-32 (V)6 Electronic Warfare Suite"
+		}
+	},
+	"radar": {
+		"array": {
+			"value": [
+				14.1,
+				13.6,
+				5
+			],
+			"unit": "ft",
+			"source": "navsea-sna2020-ddg51",
+			"where": "p. 4",
+			"quote": "14.1 ft x 13.6 ft x 5 ft",
+			"note": "the array structure, high, wide and deep; the face seen is measured from the photos"
+		}
+	},
+	"launcher": {
+		"strike": {
+			"value": [
+				343,
+				249,
+				303
+			],
+			"unit": "in",
+			"source": "lm-mk41-strike",
+			"where": "body",
+			"quote": "343 inches",
+			"note": "61 cells in eight modules: long, wide, high. Pitch between modules by subtraction, 80 in fore and aft"
+		},
+		"hatches": {
+			"value": [
+				8,
+				1
+			],
+			"unit": "",
+			"source": "gm-14109-ch7",
+			"where": "p. 7-48 (PDF 48)",
+			"quote": "eight cell hatches and an uptake hatch",
+			"note": "cells and an uptake hatch a module; figures 7-45 and 7-46 show the forward row hinged on its forward edge and the aft row on its aft edge"
+		}
+	},
+	"gun": {
+		"elevation": {
+			"value": [
+				-15,
+				65
+			],
+			"unit": "deg",
+			"source": "nw-mk45",
+			"where": "body",
+			"quote": "-15 / +65 degrees",
+			"rate": 20
+		},
+		"train": {
+			"value": [
+				-170,
+				170
+			],
+			"unit": "deg",
+			"source": "nw-mk45",
+			"where": "body",
+			"quote": "+170 / -170 degrees",
+			"rate": 30
+		}
+	},
+	"phalanx": {
+		"elevation": {
+			"value": [
+				-25,
+				85
+			],
+			"unit": "deg",
+			"source": "nw-phalanx",
+			"where": "body",
+			"quote": "Block 1B: -25 / +85 degrees",
+			"rate": 115
+		},
+		"train": {
+			"value": [
+				-150,
+				150
+			],
+			"unit": "deg",
+			"source": "nw-phalanx",
+			"where": "body",
+			"quote": "about -150 / +150 degrees",
+			"rate": 115
+		},
+		"height": {
+			"value": 4.7,
+			"unit": "m",
+			"source": "seaforces-mk15",
+			"where": "body",
+			"quote": "Height: 4.7 meters (15.5 ft)",
+			"note": "Not the gun over its foot on her, which two photos put at 3.4 m (layout.mounts.cannon): the source does not say what it measures from."
+		}
+	},
+	"cannon": {
+		"elevation": {
+			"value": [
+				-20,
+				40
+			],
+			"unit": "deg",
+			"source": "seaforces-mk38",
+			"where": "body",
+			"quote": "Elevation: -20° to +40°",
+			"note": "for the Mod 2; another site gives +85"
+		}
+	},
+	"illuminator": {
+		"dish": {
+			"value": 7.417,
+			"unit": "ft",
+			"source": "gs-spg62",
+			"where": "body",
+			"quote": "7 ft 5 in (2,286 mm) diameter",
+			"note": "the same line gives 2,286 mm, which is 7 ft 6 in"
+		}
+	},
+	"horizon": {
+		"turn": {
+			"value": 30,
+			"unit": "rpm",
+			"source": "gs-spq9",
+			"where": "body",
+			"quote": "30 Revolutions Per Minute (RPM)"
+		},
+		"antenna": {
+			"value": 2,
+			"unit": "",
+			"source": "navy-ff-spq9b",
+			"where": "body",
+			"quote": "dual planar arrays mounted back-to-back",
+			"note": "faces, back to back"
+		}
+	},
+	"decoys": {
+		"tubes": {
+			"value": [
+				45,
+				45,
+				45,
+				45,
+				60,
+				60
+			],
+			"unit": "deg",
+			"source": "gs-mk36",
+			"where": "body",
+			"quote": "four tubes set at 45 degrees and two tubes set at 60 degrees"
+		}
+	},
+	"propeller": {
+		"diameter": {
+			"value": 17,
+			"unit": "ft",
+			"source": "marinelink-birdjohnson",
+			"where": "body",
+			"quote": "measure 17 feet in diameter",
+			"note": "five blades; wrapped in every photo of DDG-128 ashore"
+		}
+	},
+	"markings": {
+		"tees": {
+			"value": 43,
+			"unit": "ft",
+			"source": "mit-ddg51-helo-conversion",
+			"where": "p. 54, NAVAIR drawing 626995",
+			"note": "forward line of tees from the hangar face, Flight IIA; measured on DDG-128 off the overheads",
+			"method": "read by eye off the drawing: \"43 FT-0\""
+		},
+		"circle": {
+			"value": 60,
+			"unit": "ft",
+			"source": "mit-ddg51-helo-conversion",
+			"where": "p. 54, NAVAIR drawing 626995",
+			"note": "aft line of tees and circles from the hangar face, Flight IIA",
+			"method": "read by eye off the drawing: \"60 FT-0\""
+		},
+		"band": {
+			"value": "black",
+			"unit": "",
+			"source": "navsea-00932-fy25",
+			"where": "p. 41",
+			"quote": "The boottopping is defined as the black area from",
+			"note": "the boot topping, from the least loaded waterline to 12 in above the greatest"
+		}
+	},
+	"layout": {
+		"note": {
+			"source": "photo match",
+			"note": "Metres in the ship's axes: x forward from midway along her length, z to starboard, heights above the top edge of the black band (the build lifts them by waterline.band). Read through the nine cameras solved together in references/research/marking (solved.json), which are held to the 155.3 m length; a point seen by several photos agrees to about 0.05 m, one seen by a single photo is placed on a plane or a height another photo gives. Slack is what the build may move a value by to keep a line fair."
+		},
+		"waterline": {
+			"band": 0.55,
+			"source": "photo match",
+			"note": "How far the water stands below the band's top as commissioned: 0.43 to 0.67 m at three places along her side in each of dvids9982203 (Whittier) and dvids10037756 (Juneau), a little more forward than aft; on light trials 0.85 (hii-6bac3543df). The Navy paints the band 12 in above her greatest load waterline (navsea-00932-fy25), deeper than she is seen to float."
+		},
+		"hull": {
+			"source": "photo match",
+			"slack": 0.3,
+			"stem": [
+				[
+					9.75,
+					77.67
+				],
+				[
+					9.22,
+					77.2
+				],
+				[
+					7.78,
+					75.6
+				],
+				[
+					5.6,
+					73.2
+				],
+				[
+					3.46,
+					70.82
+				],
+				[
+					2.34,
+					69.65
+				],
+				[
+					1.15,
+					68.57
+				],
+				[
+					0.29,
+					67.92
+				],
+				[
+					0.0,
+					67.7
+				],
+				[
+					-0.5,
+					67.27
+				],
+				[
+					-1.1,
+					66.94
+				],
+				[
+					-1.6,
+					66.77
+				],
+				[
+					-2.1,
+					66.66
+				],
+				[
+					-2.8,
+					66.6
+				],
+				[
+					-3.5,
+					66.55
+				]
+			],
+			"line": [
+				[
+					77.6,
+					9.55
+				],
+				[
+					66,
+					8.55
+				],
+				[
+					54,
+					7.52
+				],
+				[
+					42,
+					6.5
+				],
+				[
+					30,
+					5.5
+				],
+				[
+					28.7,
+					5.45
+				],
+				[
+					5.5,
+					5.42
+				],
+				[
+					-5,
+					5.29
+				],
+				[
+					-20,
+					5.27
+				],
+				[
+					-54,
+					5.3
+				],
+				[
+					-54.2,
+					5.02
+				],
+				[
+					-54.6,
+					4.45
+				],
+				[
+					-55.1,
+					3.88
+				],
+				[
+					-55.6,
+					3.47
+				],
+				[
+					-56.2,
+					3.17
+				],
+				[
+					-77.7,
+					3.97
+				]
+			],
+			"flare": 1.9,
+			"edge": [
+				[
+					77.6,
+					0.12
+				],
+				[
+					76,
+					1.08
+				],
+				[
+					74,
+					1.95
+				],
+				[
+					70,
+					3.42
+				],
+				[
+					66,
+					4.83
+				],
+				[
+					60,
+					6.66
+				],
+				[
+					54,
+					8.1
+				],
+				[
+					48,
+					9.18
+				],
+				[
+					42,
+					9.79
+				],
+				[
+					36,
+					10.02
+				],
+				[
+					30,
+					10.06
+				],
+				[
+					20,
+					10.03
+				],
+				[
+					5,
+					10.0
+				],
+				[
+					-20,
+					10.0
+				],
+				[
+					-33,
+					9.88
+				],
+				[
+					-45,
+					9.5
+				],
+				[
+					-54,
+					9.06
+				],
+				[
+					-56,
+					8.74
+				],
+				[
+					-62,
+					8.52
+				],
+				[
+					-70,
+					8.2
+				],
+				[
+					-77.7,
+					7.88
+				]
+			],
+			"band": [
+				[
+					67.7,
+					0.0
+				],
+				[
+					66,
+					0.36
+				],
+				[
+					60,
+					1.75
+				],
+				[
+					55,
+					2.95
+				],
+				[
+					44.4,
+					5.45
+				],
+				[
+					34.2,
+					7.35
+				],
+				[
+					24.5,
+					8.4
+				],
+				[
+					15.7,
+					8.8
+				],
+				[
+					6.8,
+					9.02
+				],
+				[
+					0,
+					9.08
+				],
+				[
+					-12,
+					9.12
+				],
+				[
+					-23,
+					9.1
+				],
+				[
+					-34.4,
+					8.94
+				],
+				[
+					-46.7,
+					8.5
+				],
+				[
+					-53.3,
+					8.1
+				],
+				[
+					-60.3,
+					7.5
+				],
+				[
+					-67.7,
+					6.7
+				],
+				[
+					-72,
+					6.15
+				],
+				[
+					-76.7,
+					5.53
+				]
+			],
+			"boot": -1.1,
+			"bulge": [
+				[
+					-77.7,
+					0.2
+				],
+				[
+					-62,
+					0.12
+				],
+				[
+					-45,
+					0.0
+				]
+			],
+			"transom": [
+				[
+					3.97,
+					-77.86
+				],
+				[
+					3.2,
+					-77.67
+				],
+				[
+					0.0,
+					-76.7
+				],
+				[
+					-1.0,
+					-76.4
+				]
+			],
+			"note": "That the stem's face is an arc lying on both plates (ship.py) is a guess from hii-04e58458fc's shading; stem, sheer and band traced along the photos (trace.py, cast.py); the band's breadths are photo hii-da231667a8's less 0.2, between them and the 59 ft the fact file gives at the waterline; forward of x 42 the edge is the winter overhead's, both sides' mean at the deck's height, which the chocks' ends bear out within 0.05 m (hii-da231667a8 alone, which looks along the deck, had it 0.3 m too wide), and the flare is the power of the height the plating's breadth grows by toward the bow, from the bow number's 13 corners placed by four photos, within 0.1 m; forward of x 20 the bow wave hides it and hii-6bac3543df's shape is used, its own offset taken out"
+		},
+		"below": {
+			"source": "guess",
+			"note": "Below the water, to a metre: the dome's foot is as deep as her own draught figures put it, 33.9 ft below the band's top, which leaves 31.8 ft in the water as she floats, against 31 ft cited; the keel is as deep as the after draught figures put it, ten feet above the dome's foot; the sections' form, the shafts, struts and rudders are set by eye from commons-drydock, seaforces015 and seaforces016, the screws by the cited 17 ft.",
+			"keel": [
+				[
+					66.0,
+					-7.24
+				],
+				[
+					-12,
+					-7.24
+				],
+				[
+					-28,
+					-6.6
+				],
+				[
+					-44,
+					-4.78
+				],
+				[
+					-60,
+					-2.65
+				],
+				[
+					-76.4,
+					-1.0
+				]
+			],
+			"form": [
+				[
+					67,
+					1.0,
+					0.9
+				],
+				[
+					60,
+					1.05,
+					0.92
+				],
+				[
+					50,
+					1.5,
+					1.05
+				],
+				[
+					34,
+					2.2,
+					1.25
+				],
+				[
+					10,
+					3.0,
+					1.65
+				],
+				[
+					-15,
+					3.1,
+					1.75
+				],
+				[
+					-40,
+					2.5,
+					1.8
+				],
+				[
+					-60,
+					2.0,
+					2.0
+				],
+				[
+					-76.4,
+					1.8,
+					2.2
+				]
+			],
+			"keels": {
+				"root": [
+					[
+						18,
+						-4.7
+					],
+					[
+						-17,
+						-4.6
+					]
+				],
+				"depth": 0.85
+			},
+			"shafts": {
+				"z": 3.9,
+				"leaves": [
+					-34,
+					-5.3
+				],
+				"screw": [
+					-61.5,
+					-5.45
+				],
+				"radius": 0.3,
+				"brackets": [
+					-59.2
+				]
+			},
+			"screws": {
+				"radius": 2.59,
+				"hub": 0.75,
+				"blades": 5
+			},
+			"rudders": {
+				"x": -66.5,
+				"z": 3.6,
+				"chord": 3.6,
+				"thickness": 0.55,
+				"foot": -6.5
+			}
+		},
+		"dome": {
+			"source": "photo match",
+			"slack": 0.25,
+			"note": "The sonar dome and the bow over it, off the two launch photos and the dock one (hii-ca44bc31a2, seaforces015, commons-drydock), whose cameras are solved from the bow number, the draught figures a foot apart, the band and the stem (references/research/dome-2026-12-24): one smooth surface fitted to the window's edges, its outlines and the tapes on its foil, which three ways of pairing the tapes from photo to photo give alike within 0.2 m. front carries the stem on down over the dome's nose to its foot [height, along]; half her breadth at its widest [abaft the nose, across]; the levels of the window's upper edge, of the widest line and of the lower edge, and the depth of the foot [along, height]; how far each edge lies inside the widest line [along, across]; seam where the fairing over the dome runs out on the hull; flare how much of the breadth is left on the way up to it. window: the rubber's after end, between its edges. The curve of the underside between the lower edge and the foot is a guess, since no photo looks up at it, and so is how her breadth closes abaft 55.5, in one even curve onto the skeg. The tail, its foot and the lower edge abaft 60 are read off the side photo, and the tail's point off the dock one as well; abaft 56 the three lines keep their shares of the way from seam to foot, and abaft 51 the seam only carries the build's rows on to the keel.",
+			"nose": 67.29,
+			"front": [
+				[
+					-4.2,
+					66.56
+				],
+				[
+					-5.1,
+					66.64
+				],
+				[
+					-5.9,
+					66.75
+				],
+				[
+					-6.6,
+					66.88
+				],
+				[
+					-7.1,
+					67.0
+				],
+				[
+					-7.41,
+					67.08
+				],
+				[
+					-7.8,
+					67.2
+				],
+				[
+					-8.3,
+					67.29
+				],
+				[
+					-8.8,
+					67.27
+				],
+				[
+					-9.3,
+					67.08
+				],
+				[
+					-9.7,
+					66.7
+				],
+				[
+					-9.95,
+					66.1
+				],
+				[
+					-10.12,
+					65.2
+				],
+				[
+					-10.24,
+					64.0
+				]
+			],
+			"half": [
+				[
+					0,
+					0
+				],
+				[
+					0.17,
+					0.945
+				],
+				[
+					0.65,
+					1.79
+				],
+				[
+					1.33,
+					2.475
+				],
+				[
+					2.19,
+					2.925
+				],
+				[
+					3.14,
+					3.1
+				],
+				[
+					4.11,
+					3.1
+				],
+				[
+					5.09,
+					3.0
+				],
+				[
+					6.04,
+					2.84
+				],
+				[
+					6.99,
+					2.63
+				],
+				[
+					7.93,
+					2.4
+				],
+				[
+					8.89,
+					2.19
+				],
+				[
+					9.84,
+					2.04
+				],
+				[
+					10.79,
+					1.9
+				],
+				[
+					11.79,
+					1.72
+				],
+				[
+					13.0,
+					1.4
+				],
+				[
+					14.2,
+					0.9
+				],
+				[
+					15.2,
+					0.45
+				],
+				[
+					16.0,
+					0.2
+				],
+				[
+					16.7,
+					0.12
+				]
+			],
+			"upper": [
+				[
+					67.3,
+					-7.41
+				],
+				[
+					64,
+					-7.41
+				],
+				[
+					60.3,
+					-7.45
+				],
+				[
+					58.4,
+					-7.5
+				],
+				[
+					57.5,
+					-7.6
+				],
+				[
+					56.5,
+					-7.84
+				],
+				[
+					56,
+					-7.97
+				]
+			],
+			"widest": [
+				[
+					67.3,
+					-8.1
+				],
+				[
+					64.7,
+					-8.4
+				],
+				[
+					62,
+					-8.65
+				],
+				[
+					60,
+					-8.7
+				],
+				[
+					58.4,
+					-8.62
+				],
+				[
+					57,
+					-8.45
+				],
+				[
+					56,
+					-8.35
+				]
+			],
+			"lower": [
+				[
+					67.3,
+					-9.9
+				],
+				[
+					65.1,
+					-9.74
+				],
+				[
+					63,
+					-9.71
+				],
+				[
+					61.5,
+					-9.76
+				],
+				[
+					60,
+					-9.7
+				],
+				[
+					59,
+					-9.55
+				],
+				[
+					58,
+					-9.35
+				],
+				[
+					57,
+					-9.08
+				],
+				[
+					56,
+					-8.75
+				]
+			],
+			"foot": [
+				[
+					64,
+					-10.24
+				],
+				[
+					63,
+					-10.2
+				],
+				[
+					61.5,
+					-10.03
+				],
+				[
+					60,
+					-9.86
+				],
+				[
+					59,
+					-9.69
+				],
+				[
+					58,
+					-9.5
+				],
+				[
+					57,
+					-9.25
+				],
+				[
+					56,
+					-8.97
+				],
+				[
+					55,
+					-8.72
+				],
+				[
+					54,
+					-8.6
+				],
+				[
+					52.6,
+					-8.48
+				],
+				[
+					51.8,
+					-8.34
+				],
+				[
+					51.2,
+					-8.06
+				],
+				[
+					50.7,
+					-7.62
+				],
+				[
+					50.2,
+					-7.32
+				],
+				[
+					49.5,
+					-7.24
+				]
+			],
+			"over": [
+				[
+					67.3,
+					0.46
+				],
+				[
+					65.1,
+					0.35
+				],
+				[
+					63.2,
+					0.41
+				],
+				[
+					61.2,
+					0.53
+				],
+				[
+					60.3,
+					0.61
+				],
+				[
+					59.4,
+					0.69
+				],
+				[
+					58.4,
+					0.76
+				],
+				[
+					57.5,
+					0.8
+				],
+				[
+					56,
+					0.8
+				],
+				[
+					54,
+					0.5
+				],
+				[
+					52,
+					0.1
+				]
+			],
+			"under": [
+				[
+					67.3,
+					0.82
+				],
+				[
+					65.1,
+					0.67
+				],
+				[
+					63.2,
+					0.6
+				],
+				[
+					61.2,
+					0.56
+				],
+				[
+					59.4,
+					0.5
+				],
+				[
+					57.5,
+					0.44
+				],
+				[
+					55.5,
+					0.37
+				]
+			],
+			"round": [
+				2.4,
+				1.7
+			],
+			"seam": [
+				[
+					67.1,
+					-6.6
+				],
+				[
+					66.6,
+					-6.05
+				],
+				[
+					66.0,
+					-5.6
+				],
+				[
+					65.2,
+					-5.15
+				],
+				[
+					64,
+					-4.85
+				],
+				[
+					62.5,
+					-4.9
+				],
+				[
+					61.5,
+					-5.17
+				],
+				[
+					60.5,
+					-5.47
+				],
+				[
+					59.4,
+					-5.7
+				],
+				[
+					58.3,
+					-6.03
+				],
+				[
+					57.2,
+					-6.2
+				],
+				[
+					56.1,
+					-6.5
+				],
+				[
+					55.2,
+					-6.88
+				],
+				[
+					54.2,
+					-7.25
+				],
+				[
+					53.1,
+					-7.5
+				],
+				[
+					51.9,
+					-7.74
+				],
+				[
+					51.2,
+					-7.72
+				],
+				[
+					50.7,
+					-7.42
+				],
+				[
+					50.2,
+					-7.14
+				],
+				[
+					49.5,
+					-7.02
+				]
+			],
+			"flare": [
+				[
+					0,
+					1
+				],
+				[
+					0.09,
+					0.87
+				],
+				[
+					0.17,
+					0.756
+				],
+				[
+					0.234,
+					0.64
+				],
+				[
+					0.31,
+					0.476
+				],
+				[
+					0.37,
+					0.343
+				],
+				[
+					0.425,
+					0.24
+				],
+				[
+					0.49,
+					0.173
+				],
+				[
+					0.58,
+					0.12
+				],
+				[
+					0.705,
+					0.07
+				],
+				[
+					0.84,
+					0.03
+				],
+				[
+					1,
+					0
+				]
+			],
+			"window": [
+				[
+					56.05,
+					-8.0
+				],
+				[
+					55.95,
+					-8.4
+				],
+				[
+					56.1,
+					-8.8
+				]
+			],
+			"marks": {
+				"note": "What was read off the photos, which check.py holds the built bow to. stem: the outline in the dock photo, on her middle [along, height]; the side photo has it within 0.05 m. foot: her lowest, the side photo's outline and, at the tail, the dock one's. plan: the widest line's half breadth [along, across], the mean of three pairings of the tapes. skin: points on it [along, height, across]: the two columns of draught figures a foot apart, the skirt's outline from ahead, the window's upper edge and the fore part of its lower.",
+				"stem": [
+					[
+						67.22,
+						-0.48
+					],
+					[
+						66.87,
+						-1.0
+					],
+					[
+						66.72,
+						-1.56
+					],
+					[
+						66.63,
+						-2.13
+					],
+					[
+						66.62,
+						-2.71
+					],
+					[
+						66.56,
+						-3.28
+					],
+					[
+						66.54,
+						-3.86
+					],
+					[
+						66.59,
+						-4.44
+					],
+					[
+						66.66,
+						-5.16
+					],
+					[
+						66.71,
+						-5.59
+					],
+					[
+						66.78,
+						-6.16
+					],
+					[
+						66.89,
+						-6.59
+					],
+					[
+						67.09,
+						-6.92
+					]
+				],
+				"foot": [
+					[
+						46.0,
+						-7.11
+					],
+					[
+						49.2,
+						-7.17
+					],
+					[
+						51.5,
+						-8.02
+					],
+					[
+						51.9,
+						-8.38
+					],
+					[
+						52.1,
+						-8.4
+					],
+					[
+						53.4,
+						-8.51
+					],
+					[
+						54.2,
+						-8.71
+					],
+					[
+						56.2,
+						-9.04
+					],
+					[
+						57.2,
+						-9.31
+					],
+					[
+						57.7,
+						-9.48
+					],
+					[
+						58.5,
+						-9.61
+					],
+					[
+						59.2,
+						-9.71
+					],
+					[
+						59.9,
+						-9.85
+					],
+					[
+						60.8,
+						-9.95
+					]
+				],
+				"plan": [
+					[
+						67.13,
+						0.95
+					],
+					[
+						66.7,
+						1.82
+					],
+					[
+						66.0,
+						2.5
+					],
+					[
+						65.1,
+						2.93
+					],
+					[
+						64.2,
+						3.1
+					],
+					[
+						63.2,
+						3.1
+					],
+					[
+						62.2,
+						3.0
+					],
+					[
+						61.3,
+						2.84
+					],
+					[
+						60.3,
+						2.63
+					],
+					[
+						59.4,
+						2.4
+					],
+					[
+						58.4,
+						2.2
+					],
+					[
+						57.5,
+						2.05
+					],
+					[
+						56.5,
+						1.93
+					],
+					[
+						55.5,
+						1.8
+					]
+				],
+				"skin": [
+					[
+						65.64,
+						-0.2,
+						0.43
+					],
+					[
+						65.64,
+						-0.51,
+						0.38
+					],
+					[
+						65.64,
+						-0.81,
+						0.34
+					],
+					[
+						65.64,
+						-1.12,
+						0.3
+					],
+					[
+						65.64,
+						-1.42,
+						0.27
+					],
+					[
+						65.64,
+						-1.73,
+						0.24
+					],
+					[
+						65.64,
+						-2.03,
+						0.21
+					],
+					[
+						65.64,
+						-2.33,
+						0.2
+					],
+					[
+						65.64,
+						-2.64,
+						0.18
+					],
+					[
+						65.64,
+						-2.94,
+						0.16
+					],
+					[
+						65.64,
+						-3.25,
+						0.14
+					],
+					[
+						64.14,
+						-0.2,
+						0.78
+					],
+					[
+						64.14,
+						-0.51,
+						0.71
+					],
+					[
+						64.14,
+						-0.81,
+						0.65
+					],
+					[
+						64.14,
+						-1.12,
+						0.6
+					],
+					[
+						64.14,
+						-1.42,
+						0.55
+					],
+					[
+						64.14,
+						-1.73,
+						0.5
+					],
+					[
+						64.14,
+						-2.03,
+						0.46
+					],
+					[
+						64.14,
+						-2.33,
+						0.43
+					],
+					[
+						64.14,
+						-2.64,
+						0.4
+					],
+					[
+						64.14,
+						-2.94,
+						0.38
+					],
+					[
+						64.14,
+						-3.25,
+						0.36
+					],
+					[
+						64.5,
+						-5.22,
+						0.28
+					],
+					[
+						64.5,
+						-5.57,
+						0.39
+					],
+					[
+						64.5,
+						-5.9,
+						0.51
+					],
+					[
+						64.5,
+						-6.13,
+						0.64
+					],
+					[
+						64.5,
+						-6.3,
+						0.81
+					],
+					[
+						64.5,
+						-6.44,
+						1.07
+					],
+					[
+						64.5,
+						-6.6,
+						1.41
+					],
+					[
+						64.5,
+						-6.8,
+						1.83
+					],
+					[
+						64.5,
+						-6.96,
+						2.12
+					],
+					[
+						64.5,
+						-7.17,
+						2.41
+					],
+					[
+						64.2,
+						-7.42,
+						2.74
+					],
+					[
+						62.3,
+						-7.44,
+						2.54
+					],
+					[
+						60.3,
+						-7.46,
+						1.98
+					],
+					[
+						58.4,
+						-7.48,
+						1.33
+					],
+					[
+						56.5,
+						-7.84,
+						0.87
+					],
+					[
+						65.0,
+						-9.73,
+						2.35
+					],
+					[
+						63.5,
+						-9.69,
+						2.5
+					],
+					[
+						62.0,
+						-9.72,
+						2.4
+					]
+				]
+			}
+		},
+		"house": {
+			"source": "photo match",
+			"slack": 0.15,
+			"side": [
+				10.02,
+				0.19,
+				5.45
+			],
+			"aft": [
+				5.56,
+				0.49,
+				5.42
+			],
+			"fore": [
+				[
+					5.3,
+					33.4,
+					5.5,
+					28.9
+				],
+				[
+					8.06,
+					33.03,
+					5.25,
+					28.75
+				]
+			],
+			"decks": {
+				"first": 8.06,
+				"second": 10.72,
+				"sill": 15.46,
+				"upper": 17.95,
+				"step": 14.3
+			},
+			"front": [
+				[
+					8.06,
+					28.46,
+					5.46
+				],
+				[
+					15.46,
+					27.32,
+					4.43
+				]
+			],
+			"corner": [
+				[
+					8.06,
+					24.26
+				],
+				[
+					15.46,
+					23.15
+				]
+			],
+			"back": [
+				0.666,
+				0.161,
+				0.639,
+				4.2565
+			],
+			"inner": [
+				3.41,
+				4.35
+			],
+			"upper": {
+				"front": [
+					20.5,
+					6.79,
+					20.21,
+					6.41
+				],
+				"side": [
+					8.71,
+					7.97
+				],
+				"deck": 16.8,
+				"inner": [
+					17.05,
+					3.0
+				]
+			},
+			"bridge": {
+				"sill": [
+					[
+						27.32,
+						4.43
+					],
+					[
+						26.7,
+						5.5
+					],
+					[
+						21.7,
+						5.52
+					],
+					[
+						20.4,
+						5.52
+					]
+				],
+				"eave": [
+					[
+						27.42,
+						4.45
+					],
+					[
+						26.8,
+						5.55
+					],
+					[
+						21.74,
+						5.55
+					],
+					[
+						20.4,
+						5.55
+					]
+				],
+				"roof": [
+					[
+						27.31,
+						3.94
+					],
+					[
+						26.55,
+						4.95
+					],
+					[
+						21.12,
+						5.1
+					],
+					[
+						20.4,
+						5.1
+					]
+				],
+				"heights": [
+					15.46,
+					16.29,
+					16.8
+				]
+			},
+			"masthouse": {
+				"foot": [
+					[
+						27.36,
+						2.02
+					],
+					[
+						27.3,
+						2.06
+					],
+					[
+						18.85,
+						2.06
+					],
+					[
+						18.45,
+						1.66
+					]
+				],
+				"top": [
+					[
+						27.0,
+						0.69
+					],
+					[
+						25.95,
+						1.41
+					],
+					[
+						18.9,
+						1.41
+					],
+					[
+						18.6,
+						1.1
+					]
+				],
+				"heights": [
+					16.8,
+					19.09
+				]
+			},
+			"front_box": {
+				"heights": [
+					5.3,
+					8.26,
+					10.3,
+					11.66,
+					12.55
+				],
+				"front": [
+					[
+						33.4,
+						3.6
+					],
+					[
+						33.0,
+						3.34
+					],
+					[
+						32.78,
+						3.02
+					],
+					[
+						32.75,
+						2.78
+					],
+					[
+						32.61,
+						2.62
+					]
+				],
+				"root": [
+					3.65,
+					3.2,
+					2.8,
+					2.55,
+					2.45
+				],
+				"notch": [
+					1.51,
+					11.66,
+					1.3
+				]
+			},
+			"balcony": {
+				"height": 10.5,
+				"front": 33.83,
+				"side": 3.7,
+				"back": 29.75,
+				"root": 4.0,
+				"starboard": 2.85
+			},
+			"wing": {
+				"foot": [
+					13.98,
+					[
+						23.65,
+						8.55
+					],
+					[
+						22.09,
+						10.02
+					],
+					[
+						19.46,
+						10.02
+					],
+					[
+						18.53,
+						9.03
+					]
+				],
+				"lean": [
+					0.27,
+					0.185,
+					0
+				],
+				"deck": 14.2,
+				"top": [
+					15.21,
+					15.4,
+					15.4
+				],
+				"screen": 15.48,
+				"gusset": [
+					13.34,
+					18.84
+				]
+			},
+			"sponson": {
+				"foot": [
+					10.01,
+					[
+						23.47,
+						9.24
+					],
+					[
+						21.62,
+						11.04
+					],
+					[
+						20.3,
+						11.04
+					],
+					[
+						18.44,
+						9.13
+					]
+				],
+				"lean": [
+					0.15,
+					0.16,
+					0.13
+				],
+				"top": 10.88
+			},
+			"shelf": {
+				"height": 8.5,
+				"slant": [
+					1.3,
+					4.76,
+					0.93
+				],
+				"end": -2.3,
+				"fillet": 0.95,
+				"passage": {
+					"across": [
+						0.9,
+						3.5
+					],
+					"head": 7.43,
+					"foot": 5.42,
+					"deep": 2.6
+				},
+				"wall": [
+					7.55,
+					0.3,
+					8.5
+				]
+			}
+		},
+		"arrays": {
+			"source": "photo match",
+			"slack": 0.05,
+			"proud": 0.12,
+			"forward": {
+				"normal": [
+					0.6645,
+					0.271,
+					0.696
+				],
+				"d": 25.46,
+				"corners": [
+					[
+						27.07,
+						11.26,
+						6.32
+					],
+					[
+						27.68,
+						12.37,
+						5.31
+					],
+					[
+						27.32,
+						14.26,
+						4.94
+					],
+					[
+						26.36,
+						15.35,
+						5.54
+					],
+					[
+						24.71,
+						15.34,
+						6.85
+					],
+					[
+						24.35,
+						14.26,
+						7.86
+					],
+					[
+						24.7,
+						12.33,
+						8.22
+					],
+					[
+						25.74,
+						11.24,
+						7.62
+					]
+				]
+			},
+			"aft": {
+				"normal": [
+					-0.666,
+					0.161,
+					0.728
+				],
+				"d": -3.46,
+				"corners": [
+					[
+						15.35,
+						13.41,
+						6.33
+					],
+					[
+						16.63,
+						13.41,
+						7.66
+					],
+					[
+						17.72,
+						14.5,
+						8.21
+					],
+					[
+						18.06,
+						16.47,
+						7.92
+					],
+					[
+						17.04,
+						17.47,
+						7.22
+					],
+					[
+						15.96,
+						17.48,
+						5.79
+					],
+					[
+						14.77,
+						16.44,
+						5.35
+					],
+					[
+						14.79,
+						14.5,
+						5.34
+					]
+				]
+			}
+		},
+		"stacks": {
+			"source": "photo match",
+			"slack": 0.1,
+			"fore": {
+				"foot": 5.4,
+				"top": 17.31,
+				"front": [
+					10.5,
+					-0.176
+				],
+				"back": [
+					[
+						0.26,
+						0.181,
+						17.31
+					]
+				],
+				"side": [
+					3.22,
+					0.187,
+					0.081,
+					4.9
+				],
+				"pipes": [
+					[
+						7.35,
+						0.95
+					],
+					[
+						3.9,
+						0.95
+					]
+				]
+			},
+			"aft": {
+				"foot": 8.5,
+				"top": 17.29,
+				"front": [
+					-6.96,
+					-0.174
+				],
+				"back": [
+					[
+						-24.09,
+						0.15,
+						13.37
+					],
+					[
+						-20.47,
+						0.159,
+						15.78
+					],
+					[
+						-17.1,
+						0.223,
+						17.29
+					]
+				],
+				"side": [
+					2.86,
+					0.171,
+					0.062,
+					-16.62
+				],
+				"pipes": [
+					[
+						-10.1,
+						0.95
+					],
+					[
+						-13.4,
+						0.95
+					]
+				]
+			},
+			"block": {
+				"top": [
+					[
+						-23.7,
+						11.2
+					],
+					[
+						-25.7,
+						11.1
+					],
+					[
+						-26.3,
+						10.52
+					],
+					[
+						-29.1,
+						10.5
+					]
+				],
+				"back": -29.4,
+				"z": 2.75
+			}
+		},
+		"after": {
+			"source": "photo match",
+			"slack": 0.2,
+			"deck": 8.6,
+			"foot": {
+				"port": [
+					[
+						-5.9,
+						4.9
+					],
+					[
+						-10.5,
+						7.7
+					],
+					[
+						-29.4,
+						7.95
+					],
+					[
+						-33.05,
+						9.7
+					],
+					[
+						-35.9,
+						9.76
+					],
+					[
+						-42.0,
+						9.57
+					],
+					[
+						-48.0,
+						9.31
+					],
+					[
+						-54.186,
+						8.96
+					]
+				],
+				"starboard": [
+					[
+						-5.9,
+						4.9
+					],
+					[
+						-19.0,
+						4.9
+					],
+					[
+						-19.2,
+						9.95
+					],
+					[
+						-30.0,
+						9.88
+					],
+					[
+						-42.0,
+						9.57
+					],
+					[
+						-48.0,
+						9.31
+					],
+					[
+						-54.186,
+						8.96
+					]
+				]
+			},
+			"head": {
+				"port": [
+					[
+						-6.8,
+						4.5
+					],
+					[
+						-10.6,
+						7.41
+					],
+					[
+						-29.4,
+						7.73
+					],
+					[
+						-33.32,
+						9.1
+					],
+					[
+						-36.0,
+						9.2
+					],
+					[
+						-42.0,
+						9.12
+					],
+					[
+						-47.8,
+						8.9
+					],
+					[
+						-53.58,
+						8.65
+					]
+				],
+				"starboard": [
+					[
+						-6.8,
+						4.5
+					],
+					[
+						-19.4,
+						4.5
+					],
+					[
+						-19.6,
+						9.38
+					],
+					[
+						-30.0,
+						9.28
+					],
+					[
+						-42.0,
+						9.12
+					],
+					[
+						-47.8,
+						8.9
+					],
+					[
+						-53.58,
+						8.65
+					]
+				]
+			},
+			"roof": [
+				[
+					-32.7,
+					8.6
+				],
+				[
+					-34.1,
+					8.45
+				],
+				[
+					-35.6,
+					8.28
+				],
+				[
+					-43.6,
+					8.28
+				],
+				[
+					-46.0,
+					8.33
+				],
+				[
+					-48.0,
+					8.41
+				],
+				[
+					-50.0,
+					8.5
+				],
+				[
+					-52.0,
+					8.58
+				],
+				[
+					-53.58,
+					8.6
+				]
+			],
+			"heights": [
+				5.2,
+				8.6
+			],
+			"hangar": [
+				[
+					3.1,
+					-54.56
+				],
+				[
+					8.6,
+					-53.58
+				]
+			],
+			"note": "her deck dips abaft the after stack and rises again to the hangars (roof: edge.py, three photos to port and two to starboard within 0.08 m); the starboard wall behind the boats stands where no solved photo sees it: its half-breadth is guessed from the boats' own room"
+		},
+		"flight": {
+			"source": "photo match",
+			"deck": [
+				[
+					-55.6,
+					3.15
+				],
+				[
+					-77.7,
+					3.97
+				]
+			],
+			"doors": {
+				"z": [
+					2.95,
+					7.34
+				],
+				"sill": 3.2,
+				"head": 7.65
+			},
+			"grille": [
+				-2.0,
+				-0.3,
+				6.0,
+				7.7
+			],
+			"booth": [
+				-0.25,
+				2.05,
+				6.6,
+				8.1
+			]
+		},
+		"fittings": {
+			"source": "photo match",
+			"slack": 0.15,
+			"note": "What stands on the hull and houses, port values unless said, most read through two of hii-6bac3543df, hii-62d82fd1b5, hii-da231667a8, hii-a99319693b (resected on placed points to about 0.1 m), and dvids9982203 to starboard. Guessed: the forecastle's port and starboard bitts as pairs, the boats' lines, the insides of vents, hoods and louvres, the depth of boxes seen face on, and how far each rail's bars stand apart.",
+			"domes": [
+				[
+					25.42,
+					17.9,
+					3.9,
+					1.14,
+					16.8,
+					2
+				],
+				[
+					16.75,
+					19.05,
+					4.35,
+					1.15,
+					17.95,
+					2
+				],
+				[
+					10.33,
+					17.6,
+					-1.78,
+					0.9,
+					16.35,
+					1
+				],
+				[
+					10.39,
+					18.05,
+					1.88,
+					0.92,
+					16.35,
+					1
+				],
+				[
+					28.65,
+					14.21,
+					-3.32,
+					0.76,
+					13.12,
+					1
+				],
+				[
+					-51.2,
+					9.6,
+					-4.66,
+					0.9,
+					8.6,
+					1
+				],
+				[
+					-49.8,
+					9.42,
+					6.28,
+					0.88,
+					8.6,
+					1
+				],
+				[
+					-52.3,
+					10.05,
+					-2.68,
+					0.33,
+					9.78,
+					1
+				]
+			],
+			"windows": {
+				"front": [
+					4.32,
+					3.52,
+					3.3,
+					2.85,
+					2.63,
+					2.17,
+					1.99,
+					1.55,
+					1.38,
+					0.59,
+					0.4,
+					-0.4,
+					-0.59,
+					-1.38,
+					-1.55,
+					-1.99,
+					-2.17,
+					-2.63,
+					-2.85,
+					-3.3,
+					-3.52,
+					-4.32
+				],
+				"side": [
+					26.5,
+					25.65,
+					25.45,
+					25.08,
+					24.8,
+					24.1,
+					23.9,
+					23.5,
+					23.3,
+					23.0
+				],
+				"door": [
+					22.7,
+					21.85
+				],
+				"heights": [
+					15.58,
+					16.15
+				],
+				"round": [
+					2,
+					7
+				]
+			},
+			"louvres": {
+				"house": {
+					"x": [
+						[
+							13.88,
+							12.24
+						],
+						[
+							12.1,
+							10.42
+						],
+						[
+							10.24,
+							8.56
+						]
+					],
+					"y": [
+						8.77,
+						10.62
+					]
+				},
+				"fore": {
+					"x": [
+						[
+							8.05,
+							6.28
+						],
+						[
+							5.93,
+							4.44
+						],
+						[
+							4.1,
+							2.62
+						]
+					],
+					"y": [
+						10.94,
+						13.03
+					]
+				},
+				"aft": {
+					"x": [
+						[
+							-8.17,
+							-10.2
+						],
+						[
+							-10.61,
+							-12.04
+						],
+						[
+							-12.41,
+							-14.48
+						],
+						[
+							-16.95,
+							-18.14
+						],
+						[
+							-18.46,
+							-19.41
+						]
+					],
+					"y": [
+						11.3,
+						13.12
+					]
+				},
+				"low": {
+					"x": [
+						[
+							-17.26,
+							-18.27
+						],
+						[
+							-18.46,
+							-19.43
+						],
+						[
+							-19.62,
+							-20.63
+						],
+						[
+							-20.86,
+							-21.85
+						],
+						[
+							-22.08,
+							-23.4
+						]
+					],
+					"y": [
+						8.84,
+						10.97
+					]
+				}
+			},
+			"grilles": [
+				[
+					-10.81,
+					-11.38,
+					6.84,
+					7.56
+				],
+				[
+					-11.7,
+					-12.12,
+					6.84,
+					7.57
+				]
+			],
+			"rafts": {
+				"port": [
+					[
+						15.98,
+						10.45,
+						-9.65
+					],
+					[
+						16.0,
+						9.2,
+						-9.88
+					],
+					[
+						6.9,
+						8.92,
+						-9.75
+					],
+					[
+						6.9,
+						7.76,
+						-9.95
+					],
+					[
+						-43.45,
+						7.84,
+						-9.72
+					],
+					[
+						-45.05,
+						7.84,
+						-9.68
+					],
+					[
+						-43.45,
+						6.59,
+						-9.95
+					],
+					[
+						-45.05,
+						6.59,
+						-9.92
+					]
+				],
+				"starboard": [
+					[
+						15.98,
+						10.45,
+						9.65
+					],
+					[
+						7.67,
+						8.86,
+						9.98
+					],
+					[
+						6.13,
+						8.86,
+						9.98
+					],
+					[
+						7.6,
+						7.72,
+						10.18
+					],
+					[
+						6.06,
+						7.72,
+						10.18
+					],
+					[
+						-43.4,
+						7.84,
+						9.72
+					],
+					[
+						-45.0,
+						7.84,
+						9.69
+					],
+					[
+						-46.6,
+						7.84,
+						9.65
+					],
+					[
+						-43.4,
+						6.59,
+						9.96
+					]
+				],
+				"deck": [],
+				"length": 1.5,
+				"radius": 0.36
+			},
+			"boxes": {
+				"port": [
+					[
+						-36.33,
+						-37.83,
+						7.6,
+						8.2,
+						0.55
+					],
+					[
+						-38.5,
+						-39.65,
+						7.63,
+						8.22,
+						0.55
+					],
+					[
+						-37.7,
+						-38.62,
+						6.65,
+						7.23,
+						0.5
+					]
+				],
+				"starboard": [
+					[
+						-36.0,
+						-37.6,
+						7.58,
+						8.2,
+						0.55
+					],
+					[
+						-38.0,
+						-40.0,
+						6.27,
+						8.2,
+						0.8
+					],
+					[
+						-36.1,
+						-37.1,
+						5.72,
+						6.3,
+						0.5
+					],
+					[
+						13.95,
+						15.4,
+						8.33,
+						9.12,
+						0.6
+					]
+				]
+			},
+			"hoods": [
+				[
+					-16.1,
+					-17.4,
+					-15.67,
+					-17.4,
+					7.23,
+					8.55,
+					1.0
+				],
+				[
+					-12.25,
+					-12.88,
+					-12.16,
+					-13.0,
+					6.7,
+					7.47,
+					0.4
+				],
+				[
+					-20.87,
+					-21.34,
+					-20.79,
+					-21.38,
+					7.76,
+					8.15,
+					0.35
+				]
+			],
+			"block": {
+				"front": -46.05,
+				"back": [
+					-51.0,
+					-50.3
+				],
+				"z": [
+					3.35,
+					3.08
+				],
+				"heights": [
+					8.6,
+					9.8
+				],
+				"locker": [
+					-52.3,
+					0.5,
+					-2.02,
+					-3.26,
+					-2.32,
+					-3.04
+				],
+				"louvres": [
+					[
+						-48.7,
+						-49.6
+					],
+					[
+						-49.85,
+						-50.7
+					]
+				],
+				"whip": [
+					-48.9,
+					0.0,
+					10.47,
+					-49.43,
+					14.06
+				]
+			},
+			"hangar": {
+				"bars": [
+					-2.25,
+					-1.27,
+					0.94,
+					1.86
+				],
+				"grille": [
+					-1.83,
+					-0.22,
+					5.99,
+					7.74
+				],
+				"floods": [
+					-6.6,
+					-4.43,
+					-2.4,
+					2.28,
+					4.35,
+					5.37,
+					6.54
+				],
+				"bench": [
+					-2.1,
+					2.2,
+					5.1
+				],
+				"booth": {
+					"top": 8.09,
+					"head": 7.49,
+					"sill": 6.52,
+					"foot": 6.2,
+					"wall": [
+						-0.14,
+						2.03
+					],
+					"front": [
+						0.52,
+						1.4
+					],
+					"out": 0.95
+				}
+			},
+			"nets": {
+				"out": 1.35,
+				"drop": 0.45,
+				"frame": 2.4,
+				"from": -56.4
+			},
+			"shelf": {
+				"top": 16.35,
+				"end": 11.75,
+				"half": 2.8,
+				"lip": 16.17,
+				"root": [
+					9.65,
+					15.36
+				],
+				"wrap": [
+					8.97,
+					15.34
+				]
+			},
+			"stand": {
+				"bottom": [
+					13.75,
+					[
+						[
+							13.6,
+							3.35
+						],
+						[
+							12.6,
+							3.35
+						],
+						[
+							12.4,
+							2.65
+						]
+					]
+				],
+				"crease": 14.9,
+				"top": [
+					15.9,
+					[
+						[
+							14.6,
+							3.45
+						],
+						[
+							12.55,
+							3.45
+						],
+						[
+							12.35,
+							2.75
+						]
+					]
+				],
+				"deck": 14.3
+			},
+			"walkway": {
+				"x": [
+					10.2,
+					13.3
+				],
+				"z": 0.8,
+				"height": 12.6,
+				"ladder": [
+					11.46,
+					10.72
+				]
+			},
+			"pipes": [
+				[
+					[
+						-9.9,
+						5.3
+					],
+					[
+						-9.9,
+						7.6
+					],
+					[
+						-10.15,
+						7.95
+					],
+					[
+						-11.35,
+						7.95
+					],
+					[
+						-11.5,
+						7.7
+					]
+				]
+			],
+			"filling": [
+				-29.95,
+				7.5,
+				6.85,
+				-31.28,
+				0.5
+			],
+			"knobs": [
+				[
+					-30.32,
+					-30.6,
+					-30.88,
+					-31.15
+				],
+				6.57
+			],
+			"rungs": [
+				-28.05,
+				5.3,
+				8.55
+			],
+			"kingpost": {
+				"x": [
+					-2.35,
+					-3.24
+				],
+				"head": [
+					11.05,
+					-3.3
+				],
+				"foot": [
+					7.0,
+					-4.1
+				],
+				"winch": 5.4,
+				"fore": [
+					0.45,
+					10.75,
+					-2.55
+				],
+				"aft": [
+					-6.7,
+					8.65,
+					-2.6
+				]
+			},
+			"platform": {
+				"x": [
+					0.85,
+					-1.9
+				],
+				"z": -5.5,
+				"height": 8.6
+			},
+			"stairs": [
+				[
+					[
+						-0.4,
+						8.6,
+						-5.3
+					],
+					[
+						1.5,
+						5.45,
+						-7.2
+					]
+				],
+				[
+					[
+						-8.15,
+						8.6,
+						-6.55
+					],
+					[
+						-8.7,
+						5.4,
+						-8.6
+					]
+				]
+			],
+			"stack_platforms": [
+				{
+					"edge": -6.62,
+					"wall": -7.95,
+					"height": 16.1,
+					"half": [
+						1.4,
+						1.75
+					],
+					"whips": [
+						[
+							[
+								-7.2,
+								16.1,
+								0.05
+							],
+							[
+								-9.05,
+								26.74,
+								0.03
+							]
+						]
+					]
+				},
+				{
+					"edge": -0.35,
+					"wall": 1.27,
+					"height": 15.6,
+					"half": [
+						1.3,
+						1.6
+					],
+					"whips": [
+						[
+							[
+								0.35,
+								15.75,
+								-0.8
+							],
+							[
+								-3.38,
+								19.9,
+								-0.79
+							]
+						],
+						[
+							[
+								0.35,
+								15.75,
+								0.8
+							],
+							[
+								-3.38,
+								19.9,
+								0.79
+							]
+						]
+					]
+				}
+			],
+			"badge": [
+				5.73,
+				15.85,
+				0.75,
+				0.91
+			],
+			"boats": {
+				"lower": [
+					-3.5,
+					-13.7,
+					6.75,
+					8.6,
+					3.0
+				],
+				"upper": [
+					-5.4,
+					-13.2,
+					8.95,
+					8.0,
+					2.7
+				],
+				"deck": 8.35
+			},
+			"crane": [
+				[
+					-14.69,
+					5.18,
+					8.6
+				],
+				[
+					-14.6,
+					9.5,
+					8.45
+				],
+				[
+					-10.76,
+					12.33,
+					8.36
+				]
+			],
+			"brow": [
+				[
+					-13.82,
+					-20.62
+				],
+				[
+					5.82,
+					6.56
+				],
+				-9.59
+			],
+			"davit": [
+				[
+					-12.84,
+					6.4,
+					-10.2
+				],
+				[
+					-13.4,
+					6.4,
+					-10.2
+				],
+				[
+					-13.16,
+					5.06,
+					-10.12
+				],
+				[
+					-13.15,
+					3.74,
+					-9.82
+				]
+			],
+			"boom": [
+				[
+					-16.93,
+					5.07
+				],
+				[
+					-18.55,
+					5.07
+				],
+				[
+					-18.57,
+					4.23
+				]
+			],
+			"bottle": [
+				-16.44,
+				-17.37,
+				5.73,
+				-8.1
+			],
+			"scuppers": {
+				"port": [
+					27.27,
+					20.1,
+					13.07,
+					10.01,
+					5.27,
+					-1.62,
+					-7.39,
+					-11.35,
+					-33.03
+				],
+				"starboard": [
+					27.19,
+					20.01,
+					13.03,
+					7.73,
+					-19.04
+				],
+				"long": 0.5
+			},
+			"drains": {
+				"port": [
+					29.85,
+					14.6,
+					-3.65
+				],
+				"starboard": [
+					29.96,
+					14.75,
+					-3.45,
+					-23.16
+				],
+				"top": 3.66,
+				"low": 1.5,
+				"radius": 0.14
+			},
+			"bow": {
+				"bullnose": {
+					"outer": [
+						[
+							76.97,
+							9.0,
+							77.84,
+							9.79,
+							0.46
+						],
+						[
+							77.09,
+							9.12,
+							77.7,
+							9.79,
+							0.42
+						],
+						[
+							77.25,
+							9.33,
+							77.52,
+							9.84,
+							0.35
+						],
+						[
+							77.4,
+							9.55,
+							77.36,
+							9.92,
+							0.31
+						],
+						[
+							77.44,
+							9.58,
+							77.11,
+							9.84,
+							0.31
+						]
+					],
+					"inner": [
+						[
+							77.06,
+							9.1,
+							77.77,
+							9.73,
+							0.39
+						],
+						[
+							77.18,
+							9.3,
+							77.6,
+							9.74,
+							0.31
+						],
+						[
+							77.36,
+							9.52,
+							77.38,
+							9.85,
+							0.24
+						],
+						[
+							77.41,
+							9.6,
+							77.14,
+							9.81,
+							0.24
+						]
+					],
+					"proud": 0.08
+				},
+				"housing": {
+					"front": [
+						[
+							5.86,
+							75.1
+						],
+						[
+							5.92,
+							75.23
+						],
+						[
+							6.24,
+							75.29
+						],
+						[
+							6.4,
+							75.16
+						],
+						[
+							6.51,
+							75.05
+						],
+						[
+							6.68,
+							75.0
+						],
+						[
+							6.85,
+							75.08
+						],
+						[
+							7.0,
+							75.28
+						],
+						[
+							7.23,
+							75.3
+						]
+					],
+					"half": [
+						[
+							5.86,
+							0.36
+						],
+						[
+							5.95,
+							0.39
+						],
+						[
+							6.24,
+							0.42
+						],
+						[
+							7.23,
+							0.42
+						]
+					],
+					"round": [
+						[
+							5.86,
+							0.1
+						],
+						[
+							7.23,
+							0.05
+						]
+					],
+					"weld": [
+						[
+							5.86,
+							73.43
+						],
+						[
+							6.03,
+							73.43
+						],
+						[
+							6.24,
+							73.46
+						],
+						[
+							6.7,
+							73.57
+						],
+						[
+							7.3,
+							73.85
+						]
+					],
+					"foot": [
+						[
+							73.43,
+							6.0
+						],
+						[
+							73.71,
+							5.95
+						],
+						[
+							74.75,
+							5.81
+						],
+						[
+							75.23,
+							5.86
+						]
+					],
+					"slot": [
+						6.73,
+						0.29,
+						74.66
+					],
+					"brow": [
+						[
+							0,
+							7.68
+						],
+						[
+							0.15,
+							7.695
+						],
+						[
+							0.3,
+							7.75
+						],
+						[
+							0.45,
+							7.84
+						],
+						[
+							0.58,
+							7.94
+						],
+						[
+							0.68,
+							8.0
+						],
+						[
+							0.78,
+							8.02
+						],
+						[
+							0.86,
+							7.99
+						],
+						[
+							0.915,
+							7.91
+						],
+						[
+							0.945,
+							7.79
+						],
+						[
+							0.95,
+							7.64
+						],
+						[
+							0.94,
+							7.48
+						],
+						[
+							0.925,
+							7.33
+						]
+					],
+					"horn": 6
+				},
+				"anchor": [
+					75.7,
+					6.73
+				],
+				"chocks": [
+					[
+						68.75,
+						1.0
+					],
+					[
+						65.1,
+						1.0
+					],
+					[
+						42.0,
+						1.0
+					],
+					[
+						36.7,
+						1.0
+					]
+				],
+				"rollers": [
+					[
+						62.34,
+						60.79
+					],
+					[
+						55.37,
+						53.82
+					]
+				],
+				"bitts": [
+					[
+						72.3,
+						1.5
+					],
+					[
+						61.6,
+						5.4
+					],
+					[
+						67.15,
+						3.9
+					],
+					[
+						67.15,
+						-3.97
+					],
+					[
+						62.45,
+						5.3
+					],
+					[
+						62.45,
+						-5.3
+					],
+					[
+						39.28,
+						8.4
+					],
+					[
+						39.28,
+						-8.4
+					]
+				],
+				"capstan": [
+					65.1,
+					2.66
+				],
+				"post": [
+					67.4,
+					3.74,
+					0.9
+				],
+				"vent": [
+					64.5,
+					0.88,
+					0.25,
+					0.46
+				],
+				"windlass": [
+					62.6,
+					-0.2
+				],
+				"hydrant": [
+					60.36,
+					0.83
+				],
+				"chain": [
+					[
+						72.6,
+						-0.2
+					],
+					[
+						69.5,
+						0.0
+					],
+					[
+						66,
+						0.1
+					],
+					[
+						63.2,
+						-0.15
+					]
+				],
+				"trunk": [
+					[
+						61.85,
+						62.3
+					],
+					[
+						61.9,
+						62.75
+					],
+					[
+						-1.57,
+						-3.55
+					],
+					[
+						-1.2,
+						-3.9
+					],
+					1.24
+				],
+				"goose": [
+					[
+						49.0,
+						4.13
+					]
+				],
+				"hatch": [
+					43.7,
+					45.45,
+					0.95,
+					0.4
+				],
+				"trunks": [
+					[
+						44.0,
+						1.75
+					],
+					[
+						45.15,
+						1.75
+					]
+				],
+				"davit": [
+					35.1,
+					9.42,
+					2.62
+				]
+			},
+			"shoulder": {
+				"cowls": [
+					[
+						4.28,
+						3.0,
+						4.85,
+						2.55,
+						7.92,
+						6.9
+					],
+					[
+						1.35,
+						0.1,
+						1.7,
+						-0.06,
+						7.93,
+						6.73
+					]
+				],
+				"boxes": [
+					[
+						2.1,
+						1.49,
+						7.87,
+						7.56
+					],
+					[
+						-3.48,
+						-4.1,
+						8.0,
+						7.69
+					]
+				],
+				"bell": [
+					-0.76,
+					7.68,
+					1.1
+				],
+				"ring": [
+					7.45,
+					-2.04
+				],
+				"ladder": [
+					[
+						33.0,
+						8.06,
+						-4.68
+					],
+					[
+						33.95,
+						5.8,
+						-4.72
+					],
+					0.9
+				],
+				"canopy": [
+					33.1,
+					31.0,
+					6.93,
+					0.55
+				],
+				"valves": [
+					[
+						32.65,
+						32.45,
+						32.26,
+						32.08
+					],
+					6.52
+				],
+				"taps": [
+					[
+						30.2,
+						29.97,
+						29.4,
+						29.17
+					],
+					7.86
+				],
+				"door": [
+					29.8,
+					6.67,
+					0.74,
+					1.85
+				],
+				"frame": [
+					30.36,
+					6.66
+				],
+				"locker": [
+					30.85,
+					7.72
+				],
+				"lamp": [
+					30.85,
+					6.88
+				],
+				"fillet": 0.45,
+				"wall": {
+					"supply": [
+						26.24,
+						9.28,
+						10.33,
+						0.9,
+						0.45
+					],
+					"boxes": [
+						[
+							27.3,
+							9.63,
+							0.3,
+							0.42,
+							0.28
+						],
+						[
+							27.1,
+							10.72,
+							0.55,
+							0.08,
+							0.3
+						]
+					],
+					"wedge": {
+						"port": [
+							24.75,
+							10.18,
+							0.7,
+							0.32,
+							0.4
+						],
+						"starboard": [
+							25.25,
+							10.74,
+							0.7,
+							0.32,
+							0.4
+						]
+					},
+					"pipe": [
+						28.05,
+						9.05
+					],
+					"rungs": [
+						24.35,
+						[
+							8.45,
+							8.75,
+							9.1,
+							9.43,
+							9.72
+						]
+					],
+					"rail": [
+						23.35,
+						10.86,
+						9.03,
+						9.85
+					]
+				}
+			},
+			"front": {
+				"pad": {
+					"front": [
+						29.6,
+						13.05,
+						12.9,
+						-2.85,
+						-3.95
+					],
+					"wall": [
+						27.5,
+						13.05,
+						12.5,
+						-2.5,
+						-4.35
+					]
+				},
+				"screen": [
+					[
+						29.5,
+						12.55,
+						2.53
+					],
+					[
+						28.0,
+						13.14,
+						2.46
+					]
+				],
+				"hoses": [
+					[
+						32.05,
+						9.86
+					],
+					[
+						32.05,
+						8.87
+					]
+				],
+				"hung": [
+					[
+						9.52,
+						3.68
+					],
+					[
+						8.6,
+						3.71
+					]
+				],
+				"side_door": [
+					31.3,
+					11.57
+				],
+				"side_hatch": [
+					29.95,
+					11.38
+				],
+				"steps": [
+					3.6,
+					8.6,
+					9.4
+				],
+				"pipe": [
+					[
+						28.5,
+						10.85,
+						-3.7
+					],
+					[
+						28.62,
+						10.82,
+						-4.1
+					],
+					[
+						28.66,
+						10.45,
+						-4.72
+					],
+					[
+						28.7,
+						9.65,
+						-5.0
+					],
+					[
+						28.78,
+						8.1,
+						-5.0
+					]
+				],
+				"rungs": [
+					0.7,
+					13.45,
+					15.25
+				],
+				"arm": [
+					18.15,
+					1.75,
+					0.42
+				],
+				"hoods": [
+					[
+						3.6,
+						16.62
+					],
+					[
+						1.3,
+						17.3
+					],
+					[
+						-1.2,
+						17.3
+					],
+					[
+						-3.66,
+						16.62
+					]
+				],
+				"shelf": 8.06
+			},
+			"searchlights": [
+				[
+					22.77,
+					16.04,
+					-7.0
+				],
+				[
+					22.77,
+					16.04,
+					7.0
+				],
+				[
+					19.89,
+					16.31,
+					-7.79
+				],
+				[
+					23.9,
+					17.0,
+					-5.0
+				],
+				[
+					23.2,
+					17.0,
+					-5.0
+				],
+				[
+					23.9,
+					17.0,
+					5.0
+				],
+				[
+					23.2,
+					17.0,
+					5.0
+				]
+			],
+			"rings": [
+				[
+					28.36,
+					9.16,
+					-4.42,
+					"front"
+				],
+				[
+					-18.0,
+					6.88,
+					-7.7,
+					"side"
+				],
+				[
+					-18.2,
+					6.9,
+					7.7,
+					"side"
+				],
+				[
+					29.47,
+					8.91,
+					3.17,
+					"side"
+				]
+			],
+			"ladders": {
+				"stack": [
+					[
+						1,
+						13.45,
+						15.95,
+						1.28
+					],
+					[
+						0,
+						11.25,
+						13.5,
+						1.53
+					]
+				],
+				"house": [
+					[
+						[
+							21.2,
+							15.48,
+							-5.76
+						],
+						[
+							20.6,
+							16.95,
+							-5.76
+						],
+						[
+							1,
+							0.4,
+							0
+						]
+					],
+					[
+						[
+							19.47,
+							16.85,
+							-2.05
+						],
+						[
+							19.47,
+							19.15,
+							-1.4
+						],
+						[
+							0,
+							0.28,
+							-1
+						]
+					]
+				]
+			},
+			"vests": [
+				[
+					20.05,
+					18.2,
+					-1.76
+				],
+				[
+					20.2,
+					17.3,
+					-2.05
+				],
+				[
+					2.96,
+					9.22,
+					-3.3
+				],
+				[
+					-10.78,
+					10.15,
+					-3.32
+				],
+				[
+					-10.81,
+					9.17,
+					-3.48
+				],
+				[
+					-9.95,
+					6.36,
+					-7.36
+				],
+				[
+					-28.32,
+					9.24,
+					-2.87
+				],
+				[
+					12.5,
+					12.47,
+					-3.45
+				],
+				[
+					12.3,
+					11.47,
+					-3.45
+				],
+				[
+					-12.45,
+					10.14,
+					3.21
+				],
+				[
+					-27.92,
+					9.37,
+					2.87
+				]
+			],
+			"locker": [
+				[
+					9.94,
+					8.97
+				],
+				[
+					10.72,
+					12.5
+				],
+				[
+					-3.7,
+					-3.05
+				]
+			],
+			"white": [
+				[
+					-4.6,
+					5.4,
+					-6.4
+				],
+				[
+					-6.4,
+					5.4,
+					8.9
+				],
+				[
+					-5.6,
+					5.4,
+					8.9
+				]
+			]
+		},
+		"launchers": {
+			"source": "photo match",
+			"slack": 0.1,
+			"forward": [
+				38.3,
+				42.57,
+				3.36,
+				6.88
+			],
+			"aft": [
+				-44.78,
+				-36.35,
+				3.24,
+				8.72
+			],
+			"apron": {
+				"forward": [
+					37.45,
+					43.45,
+					3.6,
+					6.82,
+					0.22,
+					47.2
+				]
+			},
+			"ramp": -1.2
+		},
+		"mounts": {
+			"source": "photo match",
+			"slack": 0.1,
+			"cannon": 3.4,
+			"note": "cannon: the close-in gun from its foot to its cover's top as it is laid, 3.40 m in hii-6bac3543df and 3.39 in hii-62d82fd1b5. Each mount's train axis and foot, the bearing it rests on (from the bow, positive to port) and the elevation it is laid at in hii-6bac3543df. The machine guns' places are read from hii-62d82fd1b5 and dvids10037756; the port torpedo tubes' from their front ends in hii-6bac3543df, hii-da231667a8 and hii-62d82fd1b5, 0.1 m further inboard than those put them, to stand inside the deck-edge rail as all three show; the starboard ones are the port ones mirrored, as dvids10037756 shows them under canvas. Travel: cited in gun, phalanx and cannon; the illuminators' is guessed from the room round them. The close-in gun lays no lower than its magazine clears its own base as built: the 25 degrees down cited would take it through.",
+			"list": [
+				{
+					"name": "gun",
+					"kind": "gun",
+					"place": [
+						48.2,
+						7.03,
+						0.0
+					],
+					"heading": 0,
+					"laid": 14
+				},
+				{
+					"name": "cannon_aft",
+					"kind": "cannon",
+					"place": [
+						-27.8,
+						10.72,
+						0.0
+					],
+					"heading": 180,
+					"laid": 9
+				},
+				{
+					"name": "machine_gun_port",
+					"kind": "machine_gun",
+					"place": [
+						12.05,
+						10.74,
+						-7.95
+					],
+					"heading": 90,
+					"laid": 0
+				},
+				{
+					"name": "machine_gun_starboard",
+					"kind": "machine_gun",
+					"place": [
+						12.05,
+						10.74,
+						7.95
+					],
+					"heading": -90,
+					"laid": 0
+				},
+				{
+					"name": "director_forward",
+					"kind": "director",
+					"place": [
+						21.2,
+						19.2,
+						0.0
+					],
+					"heading": 0,
+					"laid": 44
+				},
+				{
+					"name": "director_middle",
+					"kind": "director",
+					"place": [
+						-18.2,
+						15.95,
+						0.0
+					],
+					"heading": 180,
+					"laid": 44
+				},
+				{
+					"name": "director_aft",
+					"kind": "director",
+					"place": [
+						-21.85,
+						13.5,
+						0.0
+					],
+					"heading": 180,
+					"laid": 44
+				},
+				{
+					"name": "torpedo_port",
+					"kind": "torpedo",
+					"place": [
+						-38.0,
+						8.55,
+						-8.5
+					],
+					"heading": 0
+				},
+				{
+					"name": "torpedo_starboard",
+					"kind": "torpedo",
+					"place": [
+						-38.0,
+						8.55,
+						8.5
+					],
+					"heading": 0,
+					"mirrored": true
+				}
+			]
+		},
+		"cells": {
+			"source": "photo match",
+			"note": "The blocks are launchers' (above). Within a module: two rows of four hatches across the ship and the uptake between, from the cited eight cells and one uptake hatch; the hatches' sizes, pitch and thickness are read from dvids10065486 against a seaman's height, to about 0.05 m. How far a lid opens is guessed.",
+			"groups": {
+				"cells_forward": {
+					"block": "forward",
+					"long": 2,
+					"wide": 2
+				},
+				"cells_aft": {
+					"block": "aft",
+					"long": 4,
+					"wide": 2
+				}
+			},
+			"pitch": 0.78,
+			"offset": 0.62,
+			"lid": [
+				0.76,
+				0.73,
+				0.14
+			],
+			"vent": [
+				0.4,
+				2.7,
+				0.12
+			],
+			"open": 100
+		},
+		"decoys": {
+			"source": "photo match",
+			"slack": 0.2,
+			"places": [
+				[
+					6.7,
+					8.13
+				],
+				[
+					5.4,
+					7.12
+				],
+				[
+					4.09,
+					5.79
+				]
+			],
+			"heights": [
+				8.5,
+				11.27
+			],
+			"lean": 0.38,
+			"note": "seen only under canvas (hii-62d82fd1b5, hii-6bac3543df, dvids10037756), so the launcher under it is not modelled"
+		},
+		"jammers": {
+			"source": "photo match",
+			"slack": 0.05,
+			"middle": 20.95,
+			"heights": [
+				11.46,
+				11.57,
+				12.65
+			],
+			"face": [
+				11.28,
+				12.42,
+				0.526
+			],
+			"front": [
+				11.35,
+				11.06
+			],
+			"side": [
+				1.38,
+				1.02
+			],
+			"back": 10.04,
+			"panel": [
+				[
+					1.005,
+					0.23,
+					12.42
+				],
+				[
+					1.195,
+					0.405,
+					11.755
+				]
+			],
+			"pedestal": {
+				"half": [
+					0.49,
+					0.38,
+					0.4
+				],
+				"back": 9.8,
+				"head": 12.6
+			},
+			"note": "every corner placed from three to six of seven photos, to about 0.03 m (references/research/marking/w38.txt): two flat faces at 45 degrees to her length, a narrow one between. face: how far out it stands (x off the middle plus z) at a height, and its lean. The half width of the pedestal's back is, read from one photo"
+		},
+		"travel": {
+			"source": "guess",
+			"note": "How far each mount turns and lays from the horizon, degrees. The gun's elevation, the close-in gun's and the machine guns' highest and the first two's train are cited (facts.json, armament); the machine guns' train and the illuminators' are guessed from the room round each; the machine guns' lowest is what the rail beside them leaves their barrels, not the 20 degrees down cited; the illuminators' lowest is what their dishes clear their stands by, under the horizon to a missile at the waves' tops a kilometre off. The close-in gun's lowest is what its magazine leaves it (mounts), not the 25 degrees down cited. The torpedo tubes do not turn.",
+			"gun": [
+				170,
+				[
+					-15,
+					65
+				]
+			],
+			"cannon": [
+				150,
+				[
+					-5,
+					85
+				]
+			],
+			"machine_gun": [
+				110,
+				[
+					-15,
+					40
+				]
+			],
+			"director": [
+				165,
+				[
+					-5,
+					85
+				]
+			]
+		},
+		"regions": {
+			"source": "guess",
+			"note": "How she is divided for damage and collision. No source gives her arrangement below, so where one compartment ends and the next begins is guessed from what stands over it (the launchers' blocks, the stacks, the hangars). blocks: [x aft, x fore, bottom, top, nodes], the outline read off the built ship at half height; boxes: [x aft, x fore, half her breadth there, bottom, top]; rounds: [x, z, radius, bottom, top]; heights over the band. rate: turns a minute, the horizon radar's cited (gs-spq9), the navigation radar's guessed.",
+			"parts": [
+				{
+					"name": "bow",
+					"holds": [],
+					"blocks": [
+						[
+							55.5,
+							78,
+							-10.25,
+							-9.75
+						],
+						[
+							55.5,
+							78,
+							-9.75,
+							-9.0
+						],
+						[
+							55.5,
+							78,
+							-9.0,
+							-8.2
+						],
+						[
+							55.5,
+							78,
+							-8.2,
+							-7.4
+						],
+						[
+							55.5,
+							78,
+							-7.4,
+							-6.8
+						],
+						[
+							55.5,
+							78,
+							-6.8,
+							-6.0
+						],
+						[
+							55.5,
+							78,
+							-6.0,
+							-4.0
+						],
+						[
+							55.5,
+							78,
+							-4.0,
+							-2.0
+						],
+						[
+							55.5,
+							78,
+							-2.0,
+							0
+						],
+						[
+							55.5,
+							78,
+							0,
+							3
+						],
+						[
+							55.5,
+							78,
+							3,
+							6
+						],
+						[
+							55.5,
+							78,
+							6,
+							8
+						],
+						[
+							55.5,
+							78,
+							8,
+							8.6
+						],
+						[
+							55.5,
+							78,
+							8.6,
+							9.4
+						]
+					]
+				},
+				{
+					"name": "gun",
+					"holds": [
+						"gun"
+					],
+					"blocks": [
+						[
+							49.5,
+							55.5,
+							-8.85,
+							-8.3
+						],
+						[
+							49.5,
+							55.5,
+							-8.3,
+							-7.7
+						],
+						[
+							43.6,
+							55.5,
+							-7.7,
+							-7.0
+						],
+						[
+							43.6,
+							55.5,
+							-7.0,
+							-5.9
+						],
+						[
+							43.6,
+							55.5,
+							-5.9,
+							-4.5
+						],
+						[
+							43.6,
+							55.5,
+							-4.5,
+							-2.5
+						],
+						[
+							43.6,
+							55.5,
+							-2.5,
+							0
+						],
+						[
+							43.6,
+							55.5,
+							0,
+							3
+						],
+						[
+							43.6,
+							55.5,
+							3,
+							6.6
+						],
+						[
+							43.6,
+							55.5,
+							6.6,
+							7.5
+						],
+						[
+							45.8,
+							50.6,
+							7.5,
+							9.0,
+							"gun_train"
+						],
+						[
+							45.8,
+							50.6,
+							9.0,
+							10.6,
+							"gun_train"
+						]
+					]
+				},
+				{
+					"name": "cells_forward",
+					"holds": [
+						"cells_forward"
+					],
+					"blocks": [
+						[
+							36.6,
+							43.6,
+							-7.25,
+							-6.4
+						],
+						[
+							36.6,
+							43.6,
+							-6.4,
+							-5.3
+						],
+						[
+							36.6,
+							43.6,
+							-5.3,
+							-4.5
+						],
+						[
+							36.6,
+							43.6,
+							-4.5,
+							-2.5
+						],
+						[
+							36.6,
+							43.6,
+							-2.5,
+							0
+						],
+						[
+							36.6,
+							43.6,
+							0,
+							3
+						],
+						[
+							36.6,
+							43.6,
+							3,
+							6.1
+						],
+						[
+							36.6,
+							43.6,
+							6.1,
+							6.6
+						]
+					],
+					"boxes": [
+						[
+							37.45,
+							43.45,
+							3.6,
+							6.1,
+							6.95
+						]
+					]
+				},
+				{
+					"name": "operations",
+					"holds": [
+						"operations"
+					],
+					"blocks": [
+						[
+							14.0,
+							36.6,
+							-7.25,
+							-6.4
+						],
+						[
+							14.0,
+							36.6,
+							-6.4,
+							-5.3
+						],
+						[
+							14.0,
+							36.6,
+							-5.3,
+							-4.5
+						],
+						[
+							14.0,
+							36.6,
+							-4.5,
+							-2.5
+						],
+						[
+							14.0,
+							36.6,
+							-2.5,
+							0
+						],
+						[
+							14.0,
+							36.6,
+							0,
+							3
+						],
+						[
+							14.0,
+							36.6,
+							3,
+							6.0
+						],
+						[
+							14.0,
+							36.6,
+							6.0,
+							8.0
+						],
+						[
+							14.0,
+							36.6,
+							8.0,
+							9.4
+						],
+						[
+							14.0,
+							36.6,
+							9.4,
+							10.7
+						],
+						[
+							14.0,
+							36.6,
+							10.7,
+							12.6
+						],
+						[
+							14.0,
+							30.0,
+							12.6,
+							15.46
+						]
+					]
+				},
+				{
+					"name": "bridge",
+					"holds": [
+						"bridge"
+					],
+					"blocks": [
+						[
+							14.0,
+							28.0,
+							15.46,
+							17.0
+						],
+						[
+							14.0,
+							28.0,
+							17.0,
+							18.0
+						],
+						[
+							15.5,
+							28.0,
+							18.0,
+							19.09
+						]
+					]
+				},
+				{
+					"name": "mast",
+					"holds": [
+						"communications"
+					],
+					"blocks": [
+						[
+							12,
+							19.0,
+							19.09,
+							22.0,
+							"mast"
+						],
+						[
+							12,
+							18.6,
+							22.0,
+							26.0,
+							"mast"
+						],
+						[
+							12,
+							17.4,
+							26.0,
+							31.0,
+							"mast"
+						],
+						[
+							12,
+							17.0,
+							31.0,
+							36.0,
+							"mast"
+						]
+					],
+					"rounds": [
+						[
+							14.45,
+							0,
+							1.96,
+							36.0,
+							38.1
+						]
+					]
+				},
+				{
+					"name": "engine_forward",
+					"holds": [
+						"machinery",
+						"machine_gun_port",
+						"machine_gun_starboard",
+						"decoys_port",
+						"decoys_starboard"
+					],
+					"rounds": [
+						[
+							6.7,
+							-8.13,
+							0.45,
+							8.5,
+							11.4
+						],
+						[
+							6.7,
+							8.13,
+							0.45,
+							8.5,
+							11.4
+						],
+						[
+							5.4,
+							-7.12,
+							0.45,
+							8.5,
+							11.4
+						],
+						[
+							5.4,
+							7.12,
+							0.45,
+							8.5,
+							11.4
+						],
+						[
+							4.09,
+							-5.79,
+							0.45,
+							8.5,
+							11.4
+						],
+						[
+							4.09,
+							5.79,
+							0.45,
+							8.5,
+							11.4
+						]
+					],
+					"blocks": [
+						[
+							-6.0,
+							14.0,
+							-7.25,
+							-6.4
+						],
+						[
+							-6.0,
+							14.0,
+							-6.4,
+							-5.3
+						],
+						[
+							-6.0,
+							14.0,
+							-5.3,
+							-4.5
+						],
+						[
+							-6.0,
+							14.0,
+							-4.5,
+							-2.5
+						],
+						[
+							-6.0,
+							14.0,
+							-2.5,
+							0
+						],
+						[
+							-6.0,
+							14.0,
+							0,
+							3
+						],
+						[
+							-6.0,
+							14.0,
+							3,
+							5.4
+						],
+						[
+							-6.0,
+							14.0,
+							5.4,
+							7.6
+						],
+						[
+							-6.0,
+							14.0,
+							7.6,
+							8.5
+						],
+						[
+							-6.0,
+							14.0,
+							8.5,
+							10.85
+						],
+						[
+							0,
+							14.0,
+							10.85,
+							13.0
+						],
+						[
+							0,
+							14.0,
+							13.0,
+							15.3
+						],
+						[
+							0,
+							14.0,
+							15.3,
+							17.31
+						]
+					]
+				},
+				{
+					"name": "engine_after",
+					"holds": [
+						"machinery"
+					],
+					"blocks": [
+						[
+							-35.6,
+							-6.0,
+							-7.25,
+							-6.4
+						],
+						[
+							-35.6,
+							-6.0,
+							-6.4,
+							-5.3
+						],
+						[
+							-35.6,
+							-6.0,
+							-5.3,
+							-4.5
+						],
+						[
+							-35.6,
+							-6.0,
+							-4.5,
+							-2.5
+						],
+						[
+							-35.6,
+							-6.0,
+							-2.5,
+							0
+						],
+						[
+							-35.6,
+							-6.0,
+							0,
+							3
+						],
+						[
+							-35.6,
+							-6.0,
+							3,
+							5.4
+						],
+						[
+							-35.6,
+							-6.0,
+							5.4,
+							8.6
+						],
+						[
+							-25.2,
+							-6.0,
+							8.6,
+							11.0
+						],
+						[
+							-25.2,
+							-6.0,
+							11.0,
+							13.4
+						],
+						[
+							-20.5,
+							-6.0,
+							13.4,
+							15.85
+						],
+						[
+							-16.9,
+							-6.0,
+							15.85,
+							17.29
+						]
+					]
+				},
+				{
+					"name": "cannon",
+					"holds": [
+						"cannon_aft"
+					],
+					"blocks": [
+						[
+							-30.0,
+							-25.2,
+							8.6,
+							10.6
+						],
+						[
+							-30.0,
+							-25.2,
+							10.6,
+							12.6,
+							"cannon_aft_train"
+						],
+						[
+							-30.0,
+							-25.2,
+							12.6,
+							15.4,
+							"cannon_aft_train",
+							"cannon_aft_elevation"
+						]
+					]
+				},
+				{
+					"name": "cells_aft",
+					"holds": [
+						"cells_aft",
+						"torpedo_port",
+						"torpedo_starboard"
+					],
+					"blocks": [
+						[
+							-46.0,
+							-35.6,
+							-6.0,
+							-4.7
+						],
+						[
+							-46.0,
+							-35.6,
+							-4.7,
+							-4.0
+						],
+						[
+							-46.0,
+							-35.6,
+							-4.0,
+							-2.0
+						],
+						[
+							-46.0,
+							-35.6,
+							-2.0,
+							0
+						],
+						[
+							-46.0,
+							-35.6,
+							0,
+							3
+						],
+						[
+							-46.0,
+							-35.6,
+							3,
+							5.4
+						],
+						[
+							-46.0,
+							-35.6,
+							5.4,
+							8.72
+						]
+					],
+					"rounds": [
+						[
+							-39.7,
+							-8.75,
+							0.5,
+							8.72,
+							9.6
+						],
+						[
+							-39.7,
+							8.75,
+							0.5,
+							8.72,
+							9.6
+						],
+						[
+							-38.5,
+							-8.75,
+							0.5,
+							8.72,
+							9.6
+						],
+						[
+							-38.5,
+							8.75,
+							0.5,
+							8.72,
+							9.6
+						],
+						[
+							-37.55,
+							-8.75,
+							0.5,
+							8.72,
+							9.6
+						],
+						[
+							-37.55,
+							8.75,
+							0.5,
+							8.72,
+							9.6
+						],
+						[
+							-36.6,
+							-8.75,
+							0.5,
+							8.72,
+							9.6
+						],
+						[
+							-36.6,
+							8.75,
+							0.5,
+							8.72,
+							9.6
+						]
+					]
+				},
+				{
+					"name": "hangar",
+					"holds": [
+						"hangar"
+					],
+					"blocks": [
+						[
+							-56.4,
+							-46.0,
+							-4.5,
+							-3.4
+						],
+						[
+							-56.4,
+							-46.0,
+							-3.4,
+							-2.5
+						],
+						[
+							-56.4,
+							-46.0,
+							-2.5,
+							0
+						],
+						[
+							-56.4,
+							-46.0,
+							0,
+							3.2
+						],
+						[
+							-55.0,
+							-46.0,
+							3.2,
+							5.4
+						],
+						[
+							-55.0,
+							-46.0,
+							5.4,
+							8.6
+						]
+					]
+				},
+				{
+					"name": "stern",
+					"holds": [
+						"steering"
+					],
+					"blocks": [
+						[
+							-78,
+							-56.4,
+							-3.5,
+							-2.0
+						],
+						[
+							-78,
+							-56.4,
+							-2.0,
+							0
+						],
+						[
+							-78,
+							-56.4,
+							0,
+							2.0
+						],
+						[
+							-78,
+							-56.4,
+							2.0,
+							4.0
+						]
+					]
+				}
+			],
+			"behind": 0.8,
+			"director": 1.35,
+			"rate": {
+				"horizon": -30,
+				"navigation": -24
+			}
+		},
+		"lights": {
+			"source": "guess",
+			"note": "The side lights stand where hii-62d82fd1b5 shows the port one's red; the masthead and stern lights by the rule of the road; the flight deck's edge lights by practice.",
+			"masthead": [
+				[
+					[
+						17.75,
+						28.9,
+						0
+					]
+				],
+				"white"
+			],
+			"side_port": [
+				[
+					[
+						24.23,
+						10.24,
+						-8.95
+					]
+				],
+				"red"
+			],
+			"side_starboard": [
+				[
+					[
+						24.23,
+						10.24,
+						8.95
+					]
+				],
+				"green"
+			],
+			"stern": [
+				[
+					[
+						-53.66,
+						8.45,
+						0
+					]
+				],
+				"white"
+			],
+			"edge": [
+				[
+					-57.5,
+					-61,
+					-64.5,
+					-68,
+					-71.5,
+					-75
+				],
+				"blue"
+			]
+		},
+		"paint": {
+			"source": "photo match",
+			"slack": 0.1,
+			"note": "Colours are linear reflectance. The haze grey is the Ford's own measured one; the others are what seven photos show beside it (references/research/marking/tones.py). Red, white, yellow, steel, bronze, rust, scum, salt and dust are guessed, as is all wear. The bow number is traced from dvids9969446 and placed to port by its 13 corners in four photos (hii-da231667a8, hii-a99319693b, hii-62d82fd1b5, hii-6bac3543df; the sight lines meet within 0.1 m) and to starboard cast with dvids10037756; Lucas's, in dvids8089631 and dvids9434185, stands within 0.15 m of it on both sides, taken from her stem, so both ships share the place; the name and quarter number from dvids10128910, hii-62d82fd1b5 and dvids9982203; the flight deck's lines from dvids9687052 laid on a public-domain overhead (deck.py); the forecastle's from the overhead, hii-a99319693b and hii-da231667a8 (plan.py); the gun's back from beacon-DSC00967 and adn-4MAN; the badge from dvids9998737. The draught marks' stations, the stiffeners' spacing, the hatches in the forecastle and the tie-down cups' grid past what dvids9687052 shows are guessed.",
+			"colours": {
+				"grey": [
+					0.3,
+					0.32,
+					0.33
+				],
+				"deck": [
+					0.097,
+					0.103,
+					0.107
+				],
+				"panel": [
+					0.306,
+					0.355,
+					0.383
+				],
+				"radome": [
+					0.5,
+					0.52,
+					0.51
+				],
+				"boot": [
+					0.02,
+					0.02,
+					0.021
+				],
+				"antifouling": [
+					0.141,
+					0.051,
+					0.041
+				],
+				"lid": [
+					0.42,
+					0.42,
+					0.39
+				],
+				"raft": [
+					0.33,
+					0.345,
+					0.345
+				],
+				"rubber": [
+					0.15,
+					0.155,
+					0.155
+				],
+				"window": [
+					0.018,
+					0.019,
+					0.022
+				],
+				"canvas": [
+					0.2,
+					0.2,
+					0.19
+				],
+				"soot": [
+					0.03,
+					0.03,
+					0.031
+				],
+				"dark": [
+					0.028,
+					0.028,
+					0.03
+				],
+				"steel": [
+					0.13,
+					0.135,
+					0.14
+				],
+				"bronze": [
+					0.4,
+					0.27,
+					0.12
+				],
+				"white": [
+					0.74,
+					0.75,
+					0.735
+				],
+				"ring": [
+					0.62,
+					0.075,
+					0.025
+				],
+				"red": [
+					0.42,
+					0.035,
+					0.03
+				],
+				"badge": [
+					0.7,
+					0.7,
+					0.68
+				],
+				"glass": [
+					0.012,
+					0.016,
+					0.018
+				],
+				"lights": [
+					0.7,
+					0.7,
+					0.6
+				],
+				"net": [
+					0.1,
+					0.1,
+					0.09
+				],
+				"rail": [
+					0.36,
+					0.38,
+					0.39
+				],
+				"line": [
+					0.62,
+					0.62,
+					0.59
+				],
+				"yellow": [
+					0.68,
+					0.44,
+					0.03
+				],
+				"letter": [
+					0.52,
+					0.55,
+					0.57
+				],
+				"shadow": [
+					0.16,
+					0.198,
+					0.228
+				],
+				"flag": [
+					0.01,
+					0.022,
+					0.085
+				],
+				"gold": [
+					0.68,
+					0.4,
+					0.03
+				],
+				"field": [
+					0.12,
+					0.24,
+					0.48
+				],
+				"orange": [
+					0.72,
+					0.26,
+					0.05
+				],
+				"salt": [
+					0.62,
+					0.64,
+					0.64
+				],
+				"scum": [
+					0.055,
+					0.06,
+					0.03
+				],
+				"rust": [
+					0.17,
+					0.065,
+					0.025
+				],
+				"dust": [
+					0.3,
+					0.29,
+					0.26
+				],
+				"crimson": [
+					0.16,
+					0.02,
+					0.035
+				]
+			},
+			"number": {
+				"foot": 5.38,
+				"lean": 0.051,
+				"port": [
+					64.55,
+					-0.11
+				],
+				"starboard": [
+					64.2,
+					-0.2
+				],
+				"shadow": [
+					0.19,
+					-0.18
+				],
+				"slots": [
+					-2.45,
+					-1.3,
+					1.08
+				],
+				"figures": {
+					"1": {
+						"outline": [
+							[
+								0,
+								7.75
+							],
+							[
+								0.4,
+								7.75
+							],
+							[
+								0.4,
+								5.38
+							],
+							[
+								0,
+								5.38
+							]
+						],
+						"holes": []
+					},
+					"2": {
+						"outline": [
+							[
+								0.02,
+								7.38
+							],
+							[
+								0.4,
+								7.76
+							],
+							[
+								1.22,
+								7.76
+							],
+							[
+								1.6,
+								7.38
+							],
+							[
+								1.6,
+								6.79
+							],
+							[
+								1.2,
+								6.39
+							],
+							[
+								0.6,
+								6.39
+							],
+							[
+								0.4,
+								6.19
+							],
+							[
+								0.4,
+								5.78
+							],
+							[
+								1.6,
+								5.78
+							],
+							[
+								1.6,
+								5.38
+							],
+							[
+								0,
+								5.38
+							],
+							[
+								0,
+								6.39
+							],
+							[
+								0.4,
+								6.79
+							],
+							[
+								1.0,
+								6.79
+							],
+							[
+								1.2,
+								6.99
+							],
+							[
+								1.2,
+								7.28
+							],
+							[
+								1.12,
+								7.36
+							],
+							[
+								0.6,
+								7.36
+							],
+							[
+								0.4,
+								7.16
+							],
+							[
+								0.02,
+								7.16
+							]
+						],
+						"holes": []
+					},
+					"5": {
+						"outline": [
+							[
+								-0.04,
+								7.76
+							],
+							[
+								1.5,
+								7.76
+							],
+							[
+								1.5,
+								7.36
+							],
+							[
+								0.36,
+								7.36
+							],
+							[
+								0.36,
+								6.96
+							],
+							[
+								1.2,
+								6.96
+							],
+							[
+								1.6,
+								6.56
+							],
+							[
+								1.6,
+								5.78
+							],
+							[
+								1.2,
+								5.38
+							],
+							[
+								0.36,
+								5.38
+							],
+							[
+								-0.02,
+								5.78
+							],
+							[
+								-0.02,
+								5.94
+							],
+							[
+								0.38,
+								5.94
+							],
+							[
+								0.54,
+								5.78
+							],
+							[
+								0.94,
+								5.78
+							],
+							[
+								1.18,
+								5.98
+							],
+							[
+								1.18,
+								6.36
+							],
+							[
+								0.98,
+								6.56
+							],
+							[
+								-0.04,
+								6.56
+							]
+						],
+						"holes": []
+					},
+					"8": {
+						"outline": [
+							[
+								0,
+								7.38
+							],
+							[
+								0.4,
+								7.76
+							],
+							[
+								1.22,
+								7.76
+							],
+							[
+								1.62,
+								7.38
+							],
+							[
+								1.62,
+								6.79
+							],
+							[
+								1.42,
+								6.59
+							],
+							[
+								1.62,
+								6.39
+							],
+							[
+								1.62,
+								5.78
+							],
+							[
+								1.22,
+								5.38
+							],
+							[
+								0.4,
+								5.38
+							],
+							[
+								0,
+								5.78
+							],
+							[
+								0,
+								6.39
+							],
+							[
+								0.2,
+								6.59
+							],
+							[
+								0,
+								6.79
+							]
+						],
+						"holes": [
+							[
+								[
+									0.6,
+									7.36
+								],
+								[
+									1.02,
+									7.36
+								],
+								[
+									1.22,
+									7.18
+								],
+								[
+									1.22,
+									6.98
+								],
+								[
+									1.02,
+									6.79
+								],
+								[
+									0.6,
+									6.79
+								],
+								[
+									0.4,
+									6.98
+								],
+								[
+									0.4,
+									7.18
+								]
+							],
+							[
+								[
+									0.6,
+									6.39
+								],
+								[
+									1.02,
+									6.39
+								],
+								[
+									1.22,
+									6.2
+								],
+								[
+									1.22,
+									5.98
+								],
+								[
+									1.02,
+									5.78
+								],
+								[
+									0.6,
+									5.78
+								],
+								[
+									0.4,
+									5.98
+								],
+								[
+									0.4,
+									6.2
+								]
+							]
+						]
+					}
+				}
+			},
+			"quarter": {
+				"port": [
+					-74.2,
+					2.34
+				],
+				"starboard": [
+					-75.44,
+					2.24
+				],
+				"high": 0.6,
+				"wide": 0.4,
+				"stroke": 0.105,
+				"left": [
+					0.0,
+					0.27,
+					0.84
+				]
+			},
+			"name": {
+				"high": 0.31,
+				"wide": 0.32,
+				"stroke": 0.075
+			},
+			"marked": {
+				"note": "What identifies a ship lies inside these, on faces with a sheet of their own (atlas.py, marks): along, up from the band, and across.",
+				"number": [
+					[
+						61.2,
+						67.7
+					],
+					[
+						4.95,
+						7.95
+					],
+					[
+						-9,
+						9
+					]
+				],
+				"quarter": [
+					[
+						-75.6,
+						-74.05
+					],
+					[
+						2.1,
+						3.05
+					],
+					[
+						-9,
+						9
+					]
+				],
+				"name": [
+					[
+						-90,
+						-76
+					],
+					[
+						1.2,
+						1.9
+					],
+					[
+						-3.4,
+						3.4
+					]
+				]
+			},
+			"ships": {
+				"note": "One ship's own marks: what she wears on the marks sheet. Lucas's number is read off dvids8089631 through the 1 and the 2 she shares with Stevens (19 mm rms), her name's letters off hii-sailaway-3 against the transom's edges, its red off dvids9434188, her badge off dvids8057786 laid on the plate. That the back of her gun house is plain is guessed: its sides are.",
+				"stevens": {
+					"number": "128",
+					"name": {
+						"text": "TED STEVENS",
+						"left": [
+							-2.36,
+							-1.89,
+							-1.46,
+							-0.85,
+							-0.37,
+							0.07,
+							0.51,
+							0.96,
+							1.41,
+							1.84
+						],
+						"foot": 1.38,
+						"tone": "letter",
+						"share": 1.1
+					},
+					"badge": "stevens",
+					"gunhouse": "alaska"
+				},
+				"lucas": {
+					"number": "125",
+					"name": {
+						"text": "JACK H LUCAS",
+						"left": [
+							-2.58,
+							-2.11,
+							-1.57,
+							-1.04,
+							-0.37,
+							0.34,
+							0.76,
+							1.25,
+							1.75,
+							2.27
+						],
+						"foot": 1.35,
+						"tone": "crimson",
+						"share": 1.0
+					},
+					"badge": "lucas"
+				},
+				"plain": {}
+			},
+			"draught": {
+				"zero": 33.9,
+				"columns": [
+					[
+						65.64,
+						23,
+						33
+					],
+					[
+						64.14,
+						13,
+						23
+					]
+				],
+				"size": [
+					0.095,
+					0.1524
+				],
+				"gap": 0.045,
+				"stroke": 0.028
+			},
+			"plates": {
+				"long": 9.75,
+				"high": 1.95,
+				"foot": 5.5,
+				"bead": 0.012,
+				"frames": [
+					0.75,
+					2.44
+				],
+				"ribs": 0.66,
+				"dish": 0.0035
+			},
+			"flight": {
+				"line": 0.29,
+				"box": {
+					"aft": -77.2,
+					"fore": -61.1,
+					"port": -6.5,
+					"starboard": [
+						[
+							-77.2,
+							6.1
+						],
+						[
+							-70.8,
+							6.1
+						],
+						[
+							-70.8,
+							5.65
+						],
+						[
+							-61.1,
+							5.65
+						]
+					]
+				},
+				"centreline": [
+					-77.2,
+					-55.2
+				],
+				"circle": [
+					-68.97,
+					0.0,
+					3.57,
+					3.24
+				],
+				"spot": [
+					-68.75,
+					0.0,
+					0.5
+				],
+				"discs": [
+					-73.4,
+					0.31,
+					[
+						-5.72,
+						-3.43,
+						-1.14,
+						1.14,
+						3.43,
+						5.72
+					]
+				],
+				"tees": [
+					-73.35,
+					0.45,
+					0.3,
+					[
+						-6.75,
+						-4.57,
+						-2.29,
+						0.0,
+						2.29,
+						4.57,
+						6.75
+					]
+				],
+				"dashes": [
+					-69.15,
+					0.45,
+					0.28,
+					[
+						-5.62,
+						-4.49,
+						-3.36,
+						-2.24,
+						-1.12,
+						1.12,
+						2.24,
+						3.36,
+						4.49,
+						5.62
+					]
+				],
+				"squares": [
+					[
+						-66.7,
+						-1.35,
+						0.32
+					],
+					[
+						-66.7,
+						1.35,
+						0.32
+					]
+				],
+				"ticks": [
+					[
+						-67.2,
+						-8.2,
+						-5.2
+					],
+					[
+						-65.0,
+						-7.9,
+						-5.5
+					],
+					[
+						-67.2,
+						4.6,
+						7.8
+					],
+					[
+						-65.0,
+						4.6,
+						7.4
+					]
+				],
+				"yellow": [
+					[
+						-67.85,
+						-4.2,
+						0.31
+					],
+					[
+						-67.85,
+						4.2,
+						0.31
+					]
+				],
+				"plate": [
+					-76.75,
+					0.95,
+					0.3
+				],
+				"track": {
+					"ends": [
+						[
+							-75.6,
+							0.12
+						],
+						[
+							-54.6,
+							5.4
+						]
+					],
+					"half": 0.52,
+					"slot": 0.07,
+					"bolts": [
+						0.17,
+						[
+							0.22,
+							0.31,
+							0.44
+						]
+					]
+				},
+				"cups": {
+					"at": [
+						-60.1,
+						-1.55
+					],
+					"pitch": [
+						2.0,
+						2.05
+					],
+					"radius": 0.1,
+					"worn": 0.17
+				},
+				"hatches": [
+					[
+						-64.05,
+						-5.3,
+						0.62,
+						0.5
+					],
+					[
+						-68.3,
+						-5.15,
+						0.75,
+						0.5
+					],
+					[
+						-64.1,
+						5.95,
+						0.6,
+						0.5
+					]
+				]
+			},
+			"bow": {
+				"line": 0.29,
+				"box": [
+					51.65,
+					60.5,
+					-4.62,
+					4.62
+				],
+				"across": 56.05,
+				"circle": [
+					48.2,
+					0.0,
+					8.3,
+					0.06
+				],
+				"hatches": [
+					[
+						57.9,
+						1.35,
+						0.62,
+						0.45
+					],
+					[
+						59.1,
+						2.75,
+						0.62,
+						0.45
+					],
+					[
+						56.0,
+						-1.5,
+						0.48,
+						0.48
+					],
+					[
+						52.8,
+						-5.9,
+						0.6,
+						0.45
+					],
+					[
+						62.6,
+						1.9,
+						0.5,
+						0.4
+					]
+				]
+			},
+			"flag": {
+				"knee": [
+					2.46,
+					0.7
+				],
+				"brow": [
+					3.47,
+					0.56
+				],
+				"photo": [
+					[
+						457,
+						85
+					],
+					[
+						679,
+						71
+					],
+					[
+						691,
+						296
+					],
+					[
+						406,
+						307
+					]
+				],
+				"stars": [
+					[
+						463,
+						165
+					],
+					[
+						495,
+						174
+					],
+					[
+						511,
+						191
+					],
+					[
+						527,
+						207
+					],
+					[
+						523,
+						233
+					],
+					[
+						559,
+						242
+					],
+					[
+						574,
+						219
+					]
+				],
+				"star": 0.055,
+				"pole": [
+					[
+						644,
+						110
+					],
+					0.085
+				]
+			},
+			"guns": {
+				"strokes": [
+					[
+						[
+							-0.62,
+							2.1
+						],
+						[
+							0.52,
+							0.92
+						]
+					],
+					[
+						[
+							0.62,
+							2.1
+						],
+						[
+							-0.52,
+							0.92
+						]
+					]
+				],
+				"muzzle": 0.055,
+				"breech": 0.15,
+				"edge": 0.018
+			},
+			"badge": {
+				"rim": 0.035,
+				"border": 0.24,
+				"letters": 0.1
+			},
+			"signs": [
+				[
+					"rust",
+					[
+						74.6,
+						75.4
+					],
+					[
+						5.7,
+						6.42
+					],
+					[
+						-0.31,
+						0.31
+					]
+				],
+				[
+					"red",
+					[
+						41.1,
+						41.45
+					],
+					[
+						6.5,
+						6.8
+					],
+					[
+						-3.8,
+						-3.4
+					]
+				],
+				[
+					"red",
+					[
+						33.3,
+						33.8
+					],
+					[
+						6.88,
+						7.2
+					],
+					[
+						4.25,
+						4.62
+					]
+				],
+				[
+					"red",
+					[
+						33.3,
+						33.9
+					],
+					[
+						6.85,
+						7.12
+					],
+					[
+						0.62,
+						1.12
+					]
+				],
+				[
+					"red",
+					[
+						33.1,
+						33.95
+					],
+					[
+						6.85,
+						7.05
+					],
+					[
+						-4.3,
+						-3.5
+					]
+				],
+				[
+					"red",
+					[
+						2.07,
+						2.41
+					],
+					[
+						9.91,
+						10.25
+					],
+					[
+						-3.4,
+						-2.6
+					]
+				],
+				[
+					"red",
+					[
+						-8.26,
+						-7.92
+					],
+					[
+						9.97,
+						10.31
+					],
+					[
+						-3.77,
+						-2.97
+					]
+				],
+				[
+					"red",
+					[
+						1.37,
+						1.71
+					],
+					[
+						6.86,
+						7.2
+					],
+					[
+						-5.4,
+						-4.6
+					]
+				],
+				[
+					"red",
+					[
+						-27.74,
+						-27.4
+					],
+					[
+						6.84,
+						7.18
+					],
+					[
+						-8.2,
+						-7.4
+					]
+				],
+				[
+					"white",
+					[
+						-14.23,
+						-13.33
+					],
+					[
+						6.8,
+						7.04
+					],
+					[
+						-8,
+						-7.2
+					]
+				],
+				[
+					"white",
+					[
+						-23.81,
+						-23.11
+					],
+					[
+						6.58,
+						7.06
+					],
+					[
+						-8,
+						-7.2
+					]
+				],
+				[
+					"white",
+					[
+						-24.25,
+						-23.89
+					],
+					[
+						6.28,
+						6.55
+					],
+					[
+						-8,
+						-7.2
+					]
+				],
+				[
+					"white",
+					[
+						-24.62,
+						-24.34
+					],
+					[
+						6.78,
+						7.4
+					],
+					[
+						-8,
+						-7.2
+					]
+				],
+				[
+					"white",
+					[
+						-25.72,
+						-25.26
+					],
+					[
+						6.42,
+						6.64
+					],
+					[
+						-8,
+						-7.2
+					]
+				],
+				[
+					"white",
+					[
+						18.28,
+						18.53
+					],
+					[
+						12.26,
+						12.48
+					],
+					[
+						-9,
+						-8.4
+					]
+				],
+				[
+					"white",
+					[
+						18.22,
+						18.48
+					],
+					[
+						12.31,
+						12.53
+					],
+					[
+						8.4,
+						9
+					]
+				]
+			],
+			"holes": {
+				"port": [
+					[
+						36.37,
+						1.33,
+						0.1
+					],
+					[
+						30.95,
+						1.35,
+						0.07
+					],
+					[
+						32.91,
+						0.63,
+						0.06
+					],
+					[
+						34.39,
+						3.07,
+						0.06
+					],
+					[
+						0.1,
+						3.7,
+						0.1
+					],
+					[
+						0.28,
+						2.03,
+						0.14
+					],
+					[
+						-10.73,
+						1.42,
+						0.14
+					],
+					[
+						-24.12,
+						1.48,
+						0.11
+					],
+					[
+						10.75,
+						0.64,
+						0.1
+					],
+					[
+						15.5,
+						0.19,
+						0.1
+					],
+					[
+						-11.34,
+						4.11,
+						0.08
+					],
+					[
+						17.02,
+						3.02,
+						0.07
+					],
+					[
+						9.1,
+						0.54,
+						0.06
+					],
+					[
+						4.69,
+						0.69,
+						0.06
+					],
+					[
+						-1.22,
+						1.54,
+						0.06
+					],
+					[
+						-3.39,
+						1.56,
+						0.06
+					],
+					[
+						-15.15,
+						3.37,
+						0.06
+					],
+					[
+						-24.97,
+						3.5,
+						0.06
+					],
+					[
+						-42.31,
+						2.14,
+						0.12
+					],
+					[
+						-43.11,
+						4.23,
+						0.08
+					]
+				],
+				"starboard": [
+					[
+						-10.62,
+						2.12,
+						0.15
+					],
+					[
+						-12.01,
+						4.14,
+						0.09
+					],
+					[
+						0.29,
+						2.15,
+						0.14
+					]
+				]
+			},
+			"ports": [
+				[
+					-27.73,
+					4.19,
+					0.33,
+					0.04
+				],
+				[
+					-32.29,
+					4.24,
+					0.33,
+					0.26
+				],
+				[
+					-34.71,
+					4.24,
+					0.33,
+					0.2
+				]
+			]
+		},
+		"mast": {
+			"source": "photo match",
+			"slack": 0.15,
+			"note": "The profile is hii-6bac3543df's on the centreline, the widths hii-04e58458fc's; hii-62d82fd1b5 and dvids10128910 show the tower's section to be a lozenge, a ridge ahead and one astern. Fittings' own sizes are in mast.py, read from the same photos. How deep the shoes under its legs are is a guess: the photos fix only their width.",
+			"tower": [
+				[
+					16.8,
+					19.99,
+					17.58,
+					1.02
+				],
+				[
+					17.95,
+					19.69,
+					17.35,
+					1.02
+				],
+				[
+					21.37,
+					18.79,
+					16.63,
+					0.97
+				],
+				[
+					26.7,
+					17.37,
+					15.57,
+					0.92
+				],
+				[
+					29.78,
+					16.57,
+					14.77,
+					0.95
+				],
+				[
+					33.0,
+					15.75,
+					14.07,
+					0.95
+				],
+				[
+					33.5,
+					15.75,
+					13.85,
+					0.95
+				],
+				[
+					35.1,
+					16.0,
+					13.35,
+					1.05
+				],
+				[
+					36.1,
+					16.05,
+					12.9,
+					1.25
+				]
+			],
+			"legs": [
+				[
+					14.3,
+					13.7,
+					3.7
+				],
+				[
+					28.9,
+					16.47,
+					0.88
+				]
+			],
+			"leg": [
+				[
+					14.3,
+					1.02,
+					0.3
+				],
+				[
+					28.9,
+					0.45,
+					0.15
+				]
+			],
+			"shoe": {
+				"heights": [
+					14.52,
+					14.7,
+					15.42
+				],
+				"wide": 1.7,
+				"deep": 0.5
+			},
+			"web": [
+				25.55,
+				28.9
+			],
+			"yards": {
+				"upper": {
+					"x": 15.7,
+					"tip": 8.05,
+					"height": 34.3,
+					"deep": 0.32,
+					"brace": [
+						[
+							15.35,
+							31.55,
+							0.92
+						],
+						[
+							15.7,
+							34.2,
+							5.21
+						]
+					],
+					"node": 3.0,
+					"frame": [
+						2.45,
+						6.76,
+						33.45
+					]
+				},
+				"lower": {
+					"x": 14.5,
+					"tip": 9.73,
+					"height": 29.1,
+					"deep": 0.32,
+					"brace": [
+						[
+							15.7,
+							25.74,
+							1.75
+						],
+						[
+							14.5,
+							29.0,
+							6.84
+						]
+					],
+					"node": 4.28,
+					"frame": [
+						2.5,
+						9.4,
+						28.33
+					]
+				}
+			},
+			"arms": {
+				"radar": {
+					"fore": 20.7,
+					"top": 29.42,
+					"deep": 0.36,
+					"half": 1.08,
+					"foot": [
+						16.9,
+						26.6
+					]
+				},
+				"radome": {
+					"fore": 20.94,
+					"top": 26.4,
+					"deep": 0.33,
+					"half": 0.76,
+					"foot": [
+						18.0,
+						24.69
+					]
+				}
+			},
+			"horizon": {
+				"pivot": [
+					19.85,
+					30.48,
+					0.0
+				],
+				"width": [
+					2.02,
+					1.86
+				],
+				"deep": [
+					0.8,
+					0.6
+				],
+				"tall": 1.86
+			},
+			"navigation": {
+				"pivot": [
+					19.25,
+					24.55,
+					2.25
+				],
+				"bar": 2.3
+			},
+			"foot": {
+				"height": 19.09,
+				"outline": [
+					[
+						23.3,
+						1.4
+					],
+					[
+						22.4,
+						2.25
+					],
+					[
+						18.6,
+						2.25
+					],
+					[
+						18.6,
+						1.4
+					]
+				],
+				"deep": 0.22
+			},
+			"platform": {
+				"height": 23.37,
+				"outline": [
+					[
+						20.55,
+						0.3
+					],
+					[
+						20.55,
+						2.5
+					],
+					[
+						20.0,
+						3.2
+					],
+					[
+						18.7,
+						3.2
+					],
+					[
+						16.7,
+						1.0
+					],
+					[
+						15.9,
+						0.4
+					],
+					[
+						16.5,
+						0.0
+					],
+					[
+						18.2,
+						0.0
+					]
+				],
+				"port": [
+					[
+						17.75,
+						-0.7
+					],
+					[
+						17.6,
+						-3.38
+					],
+					[
+						16.45,
+						-3.38
+					],
+					[
+						15.7,
+						-0.8
+					]
+				],
+				"aft": [
+					[
+						15.6,
+						0.7
+					],
+					[
+						12.8,
+						0.7
+					],
+					[
+						12.8,
+						-0.7
+					],
+					[
+						15.6,
+						-0.7
+					]
+				],
+				"domes": [
+					[
+						17.05,
+						-2.99
+					],
+					[
+						13.12,
+						0.0
+					]
+				]
+			},
+			"ring": {
+				"middle": 14.45,
+				"radius": 1.96,
+				"heights": [
+					36.16,
+					36.67
+				]
+			},
+			"dome": [
+				15.0,
+				0.73,
+				36.67,
+				38.12
+			],
+			"pole": [
+				[
+					12.9,
+					36.6
+				],
+				[
+					12.33,
+					39.75
+				]
+			]
+		},
+		"landmarks": {
+			"source": "photo match",
+			"slack": 0.3,
+			"note": "Corners and tips the joint solve places from two views or more, each within 0.6 m by its own spread; check.py holds the built ship to them. Left out: the domes, whose middles the photos were marked at.",
+			"points": {
+				"bow_tip": [
+					77.667,
+					9.739,
+					-0.056
+				],
+				"break_aft_port": [
+					-33.158,
+					5.289,
+					-9.89
+				],
+				"break_aft_starboard": [
+					-19.249,
+					5.32,
+					9.981
+				],
+				"break_fore_port": [
+					5.576,
+					5.426,
+					-9.967
+				],
+				"chock_aft_aft_end_port": [
+					53.518,
+					7.457,
+					-8.153
+				],
+				"chock_aft_aft_outer_port": [
+					54.079,
+					7.257,
+					-8.28
+				],
+				"chock_aft_fore_end_port": [
+					55.071,
+					7.595,
+					-7.837
+				],
+				"chock_aft_fore_outer_port": [
+					54.58,
+					7.297,
+					-8.186
+				],
+				"chock_fore_aft_end_port": [
+					60.792,
+					8.102,
+					-6.427
+				],
+				"chock_fore_aft_outer_port": [
+					61.37,
+					7.91,
+					-6.49
+				],
+				"chock_fore_fore_end_port": [
+					62.344,
+					8.235,
+					-5.983
+				],
+				"chock_fore_fore_outer_port": [
+					61.896,
+					7.95,
+					-6.387
+				],
+				"forecastle_break_port": [
+					28.836,
+					5.471,
+					-10.082
+				],
+				"forecastle_break_starboard": [
+					28.788,
+					5.427,
+					10.076
+				],
+				"hangar_foot_port": [
+					-53.983,
+					5.332,
+					-8.932
+				],
+				"hangar_foot_starboard": [
+					-54.007,
+					5.284,
+					9.051
+				],
+				"hangar_top_port": [
+					-53.489,
+					8.608,
+					-8.629
+				],
+				"hangar_top_starboard": [
+					-53.412,
+					8.623,
+					8.535
+				],
+				"hole_port_a": [
+					-43.108,
+					4.218,
+					-9.412
+				],
+				"hole_port_b": [
+					7.468,
+					3.474,
+					-9.635
+				],
+				"hole_port_c": [
+					0.114,
+					3.709,
+					-9.673
+				],
+				"hole_port_d": [
+					17.067,
+					3.026,
+					-9.418
+				],
+				"launcher_aft_aft_port": [
+					-44.782,
+					8.37,
+					-3.233
+				],
+				"launcher_aft_aft_starboard": [
+					-44.756,
+					8.366,
+					3.254
+				],
+				"launcher_aft_fore_port": [
+					-36.344,
+					7.956,
+					-3.242
+				],
+				"launcher_aft_fore_starboard": [
+					-36.318,
+					7.952,
+					3.249
+				],
+				"launcher_fore_aft_port": [
+					38.198,
+					6.584,
+					-3.34
+				],
+				"launcher_fore_aft_starboard": [
+					38.212,
+					6.591,
+					3.393
+				],
+				"launcher_fore_fore_port": [
+					42.475,
+					6.74,
+					-3.346
+				],
+				"launcher_fore_fore_starboard": [
+					42.501,
+					6.745,
+					3.369
+				],
+				"louvre_house_port_aft_top": [
+					8.541,
+					10.705,
+					-9.178
+				],
+				"louvre_house_port_fore_bottom": [
+					13.908,
+					8.731,
+					-9.269
+				],
+				"louvre_house_starboard_aft_top": [
+					8.494,
+					10.729,
+					9.204
+				],
+				"louvre_house_starboard_fore_bottom": [
+					13.97,
+					8.678,
+					9.252
+				],
+				"mast_cap": [
+					12.354,
+					42.037,
+					0.036
+				],
+				"radar_aft_port_bottom_inboard": [
+					15.368,
+					13.416,
+					-6.32
+				],
+				"radar_aft_port_bottom_outboard": [
+					16.654,
+					13.416,
+					-7.637
+				],
+				"radar_aft_port_inboard_bottom": [
+					14.8,
+					14.484,
+					-5.321
+				],
+				"radar_aft_port_outboard_bottom": [
+					17.74,
+					14.509,
+					-8.186
+				],
+				"radar_aft_port_outboard_top": [
+					18.068,
+					16.473,
+					-7.89
+				],
+				"radar_forward_port_bottom_inboard": [
+					27.1,
+					11.255,
+					-6.307
+				],
+				"radar_forward_port_bottom_outboard": [
+					25.76,
+					11.229,
+					-7.605
+				],
+				"radar_forward_port_inboard_bottom": [
+					27.705,
+					12.342,
+					-5.29
+				],
+				"radar_forward_port_inboard_top": [
+					27.334,
+					14.239,
+					-4.915
+				],
+				"radar_forward_port_outboard_bottom": [
+					24.713,
+					12.307,
+					-8.212
+				],
+				"radar_forward_port_outboard_top": [
+					24.366,
+					14.251,
+					-7.83
+				],
+				"radar_forward_port_top_inboard": [
+					26.371,
+					15.338,
+					-5.521
+				],
+				"radar_forward_port_top_outboard": [
+					24.717,
+					15.33,
+					-6.821
+				],
+				"radar_forward_starboard_bottom_inboard": [
+					27.083,
+					11.244,
+					6.324
+				],
+				"radar_forward_starboard_bottom_outboard": [
+					25.754,
+					11.227,
+					7.618
+				],
+				"radar_forward_starboard_inboard_bottom": [
+					27.706,
+					12.347,
+					5.321
+				],
+				"radar_forward_starboard_inboard_top": [
+					27.345,
+					14.234,
+					4.943
+				],
+				"radar_forward_starboard_outboard_bottom": [
+					24.72,
+					12.329,
+					8.219
+				],
+				"radar_forward_starboard_outboard_top": [
+					24.369,
+					14.245,
+					7.868
+				],
+				"scupper_port_a": [
+					27.285,
+					5.533,
+					-9.95
+				],
+				"scupper_port_b": [
+					20.112,
+					5.516,
+					-9.984
+				],
+				"scupper_port_c": [
+					13.082,
+					5.499,
+					-10.003
+				],
+				"scupper_starboard_p": [
+					7.727,
+					5.547,
+					9.995
+				],
+				"scupper_starboard_q": [
+					13.032,
+					5.469,
+					10.016
+				],
+				"scupper_starboard_r": [
+					20.013,
+					5.485,
+					10.001
+				],
+				"scupper_starboard_s": [
+					27.189,
+					5.483,
+					9.996
+				],
+				"stack_aft_top_aft_port": [
+					-15.548,
+					17.265,
+					-1.58
+				],
+				"stack_aft_top_aft_starboard": [
+					-15.427,
+					17.268,
+					1.835
+				],
+				"stack_aft_top_fore_port": [
+					-8.266,
+					17.252,
+					-2.104
+				],
+				"stack_aft_top_fore_starboard": [
+					-8.114,
+					17.325,
+					2.193
+				],
+				"stack_fore_top_aft_port": [
+					1.575,
+					17.305,
+					-1.551
+				],
+				"stack_fore_top_aft_starboard": [
+					1.656,
+					17.329,
+					1.767
+				],
+				"stack_fore_top_fore_port": [
+					9.226,
+					17.318,
+					-2.189
+				],
+				"stack_fore_top_fore_starboard": [
+					9.433,
+					17.374,
+					2.286
+				],
+				"stem_band": [
+					67.478,
+					-0.0,
+					0.019
+				],
+				"stern_port": [
+					-77.639,
+					3.163,
+					-7.598
+				],
+				"stern_starboard": [
+					-77.695,
+					3.252,
+					7.67
+				],
+				"transom_band_port": [
+					-76.741,
+					-0.026,
+					-5.566
+				],
+				"transom_band_starboard": [
+					-76.676,
+					0.027,
+					5.51
+				],
+				"yard_lower_tip_port": [
+					14.553,
+					29.27,
+					-9.692
+				],
+				"yard_lower_tip_starboard": [
+					14.459,
+					29.244,
+					9.746
+				],
+				"yard_upper_tip_port": [
+					15.822,
+					34.294,
+					-7.982
+				],
+				"yard_upper_tip_starboard": [
+					15.638,
+					34.272,
+					8.109
+				]
+			},
+			"bow": {
+				"slack": 0.12,
+				"note": "Points on the bow's plating to port: the bow number's corners, each where its sight lines in four photos meet (within 0.1 m), and the ends of the chocks, which lie along the deck's edge. check.py holds the hull to them on both sides.",
+				"points": {
+					"number_1tl": [
+						66.98,
+						7.67,
+						-3.73
+					],
+					"number_1tr": [
+						66.58,
+						7.66,
+						-3.88
+					],
+					"number_1bl": [
+						66.96,
+						5.25,
+						-2.02
+					],
+					"number_1br": [
+						66.57,
+						5.25,
+						-2.18
+					],
+					"number_2tl": [
+						65.34,
+						7.67,
+						-4.37
+					],
+					"number_2tr": [
+						64.54,
+						7.66,
+						-4.67
+					],
+					"number_2bl": [
+						65.85,
+						5.25,
+						-2.41
+					],
+					"number_2br": [
+						64.2,
+						5.24,
+						-2.93
+					],
+					"number_2bar": [
+						64.21,
+						5.66,
+						-3.2
+					],
+					"number_8tl": [
+						62.91,
+						7.66,
+						-5.25
+					],
+					"number_8tr": [
+						62.13,
+						7.66,
+						-5.58
+					],
+					"number_8bl": [
+						63.13,
+						5.27,
+						-3.33
+					],
+					"number_8br": [
+						62.2,
+						5.26,
+						-3.55
+					],
+					"chock_aft_aft_end_port": [
+						53.518,
+						7.457,
+						-8.153
+					],
+					"chock_aft_fore_end_port": [
+						55.071,
+						7.595,
+						-7.837
+					],
+					"chock_fore_aft_end_port": [
+						60.792,
+						8.102,
+						-6.427
+					],
+					"chock_fore_fore_end_port": [
+						62.344,
+						8.235,
+						-5.983
+					]
+				}
+			}
+		}
+	}
+}

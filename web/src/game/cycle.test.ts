@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import fa18c_points from '../assets/fa18c.json'
-import { engine, fa18c, faired, flight, nozzle, stroke } from './cycle'
+import { aircraft, engine, fa18c, faired, flight, nozzle, ship, spin, stroke, type Ship } from './cycle'
 
 const DEGREE = Math.PI / 180
 const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
@@ -152,10 +152,10 @@ describe('engine', () => {
 // 2026-11-13), and for a bomb whose tail opens (the BSU-86's): nothing drives
 // the missiles' or the Ford's parts there
 describe('the viewer', () => {
-  it('offers motion for fa18c.glb and a bomb whose tail opens, and cycles the jet alone', () => {
+  it('offers motion for fa18c.glb, a bomb whose tail opens, a ship and an aircraft with a motion of its own', () => {
     const viewer = readFileSync(fileURLToPath(new URL('../components/ModelViewer.tsx', import.meta.url)), 'utf8')
     expect(viewer).toContain("file: 'fa18c.glb',")
-    expect(viewer).toContain('{(chosen === MOTION.file || opening(chosen)) && loaded && (')
+    expect(viewer).toContain('{(chosen === MOTION.file || opening(chosen) || vessel(chosen) || flying(chosen)) && loaded && (')
     expect(viewer).toContain("if (!current || !loaded || !moving || chosen !== MOTION.file) return")
   })
 })
@@ -322,5 +322,130 @@ describe('faired', () => {
     for (let i = 0; i < 25 * 60; i++) frames.fold.step(1 / 60)
     expect(frames.fold.value).toBeCloseTo(one.fold.value, 6)
     expect(frames.aileron.value).toBeCloseTo(one.aileron.value, 6)
+  })
+})
+
+describe('an aircraft', () => {
+  const points = {
+    joints: {
+      leg: { motion: 'rotate' as const, drive: 'gear.main', keys: [[0, 0], [1, 1.6]] },
+      door: { motion: 'rotate' as const, drive: 'canopy', keys: [[0, 0], [1, 0.7]] },
+      flap: { motion: 'rotate' as const, drive: 'trailing.left', keys: [[-3.142, -3.142], [3.142, 3.142]] },
+      wheel: { motion: 'rotate' as const, drive: 'wheel.left', keys: [[-3.142, -3.142], [3.142, 3.142]] },
+      pylon: { motion: 'show' as const, drive: 'stores', keys: [[0, 0], [1, 1]] },
+      wing: { motion: 'morph' as const, morphs: { bent: { drive: 'load', keys: [[-3, -1], [9, 1]] } } },
+    },
+    motion: {
+      gear: { up: { nose: [0, 0.7], main: [0, 0.8], doors: [0.8, 1] }, down: { doors: [0, 0.2], nose: [0.2, 0.9], main: [0.2, 1] } },
+      seconds: { canopy: 8, gear: 6 },
+    },
+  }
+  it("moves each drive at its file's time, or through its keys, and holds the loadout and what moves only on the ground", () => {
+    const motion = aircraft(points)
+    motion.step(6)
+    expect(motion.value('gear.main', '')).toBeCloseTo(1, 6)
+    expect(motion.value('canopy', '')).toBeCloseTo(6 / 8, 9)
+    expect(motion.value('wheel.left', '')).toBe(0)
+    expect(motion.value('stores', '')).toBeUndefined()
+    let [least, most, bent] = [Infinity, -Infinity, -Infinity]
+    for (let i = 0; i < 600; i++) {
+      motion.step(1 / 60)
+      least = Math.min(least, motion.value('trailing.left', '')!)
+      most = Math.max(most, motion.value('trailing.left', '')!)
+      bent = Math.max(bent, motion.value('load', '')!)
+    }
+    expect(least).toBeCloseTo(-20 * DEGREE, 1)
+    expect(most).toBeCloseTo(20 * DEGREE, 1)
+    expect(bent).toBeCloseTo(9, 0)
+  })
+  it("takes the aircraft's own movers before any of these", () => {
+    const motion = aircraft(points, { 'trailing.left': stroke(0, 1, 1), 'gear.main': stroke(0, 1, 0.1), 'wheel.left': spin(1) })
+    motion.step(0.5)
+    expect(motion.value('trailing.left', '')).toBeCloseTo(0.5, 9)
+    expect(motion.value('gear.main', '')).toBeCloseTo(0.05, 9)
+    expect(motion.value('wheel.left', '')).toBeCloseTo(0.5, 9)
+  })
+})
+
+describe('a ship', () => {
+  const turn = { motion: 'rotate' as const, axis: [0, 1, 0] }
+  const points: Ship = {
+    joints: {
+      gun_train: { ...turn, drive: 'degrees from rest, positive to port', keys: [[-170, -2.967], [170, 2.967]] },
+      gun_elevation: { ...turn, drive: 'degrees from rest, positive up', keys: [[-29, -0.506], [51, 0.89]] },
+      tubes_train: { ...turn, drive: 'degrees from rest, positive to port', keys: [[-100, -1.745], [100, 1.745]] },
+      radar_turn: { ...turn, drive: 'turns made, without end', keys: [[0, 0], [1, -6.283]] },
+      door: { motion: 'scale', axis: [0, 1, 0], drive: 'opened, 0 to 1', keys: [[0, 1], [1, 0.06]] },
+      strut: { ...turn, drive: 'follows door', keys: [[0.06, 2], [1, 0]] },
+    },
+    // facing aft at rest, where a wall 40 degrees high stands from 150 round to -150, and clear everywhere else
+    mounts: [
+      {
+        name: 'gun',
+        weapon: 'gun_127',
+        train: 'gun_train',
+        elevation: 'gun_elevation',
+        heading: 180,
+        laid: 14,
+        clear: Array.from({ length: 73 }, (_, i) => i * 5 - 180).map((b) => [b, Math.abs(b) < 150 ? -15 : 40]),
+      },
+    ],
+    radars: [{ turn: 'radar_turn', rate: -30 }],
+  }
+  const read = (motion: ReturnType<typeof ship>, name: string) => motion.value('', name)!
+
+  it('moves every joint through its whole travel', () => {
+    const motion = ship(points)
+    const seen = Object.fromEntries(Object.keys(points.joints).map((name) => [name, [Infinity, -Infinity]]))
+    for (let i = 0; i < 60 * 60; i++) {
+      motion.step(1 / 60)
+      for (const [name, ends] of Object.entries(seen)) {
+        ends[0] = Math.min(ends[0], read(motion, name))
+        ends[1] = Math.max(ends[1], read(motion, name))
+      }
+    }
+    for (const [name, [low, high]] of Object.entries(seen)) {
+      const keys = points.joints[name].keys!
+      const ends = name === 'strut' ? [0.06, 1] : [keys[0][0], keys[1][0]]
+      const slack = (ends[1] - ends[0]) / 50
+      expect(low, name).toBeLessThan(ends[0] + slack)
+      expect(high, name).toBeGreaterThan(ends[1] - slack)
+    }
+  })
+  it('keeps a gun below what its back would strike, lowering it in time at its own pace', () => {
+    const railed = (b: number) => b >= 50 && b <= 110
+    const mounts = [{ ...points.mounts![0], clear: points.mounts![0].clear!.map(([b, lowest]) => (railed(b) ? [b, lowest, 30] : [b, lowest])) }]
+    const motion = ship({ ...points, mounts })
+    let last = read(motion, 'gun_elevation')
+    let [highest, beside] = [-Infinity, -Infinity]
+    for (let i = 0; i < 60 * 60; i++) {
+      motion.step(1 / 60)
+      const bearing = ((read(motion, 'gun_train') + 180 + 540) % 360) - 180
+      const up = read(motion, 'gun_elevation')
+      if (railed(bearing)) highest = Math.max(highest, up + 14)
+      else beside = Math.max(beside, up + 14)
+      if (i) expect(Math.abs(up - last)).toBeLessThanOrEqual(20 / 60 + 1e-9)
+      last = up
+    }
+    expect(highest).toBeLessThanOrEqual(30 + 1e-9)
+    expect(highest).toBeGreaterThan(29)
+    expect(beside).toBeGreaterThan(60)
+  })
+  it('keeps a gun above what stands in its way, raising it in time at its own pace', () => {
+    const motion = ship(points)
+    let last = read(motion, 'gun_elevation')
+    for (let i = 0; i < 60 * 60; i++) {
+      motion.step(1 / 60)
+      const bearing = ((read(motion, 'gun_train') + 180 + 540) % 360) - 180
+      const up = read(motion, 'gun_elevation')
+      if (Math.abs(bearing) >= 150) expect(up + 14).toBeGreaterThanOrEqual(40 - 1e-9)
+      if (i) expect(Math.abs(up - last)).toBeLessThanOrEqual(20 / 60 + 1e-9)
+      last = up
+    }
+  })
+  it('turns a radar at its rate, whichever way its sign says', () => {
+    const motion = ship(points)
+    motion.step(0.5)
+    expect(read(motion, 'radar_turn')).toBeCloseTo(0.25, 9)
   })
 })
