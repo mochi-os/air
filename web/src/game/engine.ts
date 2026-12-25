@@ -37,7 +37,7 @@ import {
   world_say,
   type Join as NetJoin,
 } from './net'
-import { flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, BOMB_FALLING, BOMB_BURST, BOMBS_TOLD, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, WARHEAD, round_launch, round_step, round_ladder, round_predict, round_distract, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening } from './flight'
+import { battle_targets, battle_wounds, JETS, flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, BOMB_FALLING, BOMB_BURST, BOMBS_TOLD, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, WARHEAD, round_launch, round_step, round_ladder, round_predict, round_distract, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening } from './flight'
 import { journal_notes } from './journal'
 import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FLYING, SORTIE as CHECKPOINT_SORTIE } from './checkpoint'
 import { SEEKERS, seeker_sight, seeker_break, seeker_steer } from './seeker'
@@ -51,7 +51,8 @@ import { shared as halo_shared, display as halo_display, lamp as halo_lamp, lege
 import { adapt as eye_adapt, asked as eye_asked, balance as eye_balance, decode as eye_decode, ease as eye_ease, METER as EYE_METER, HIGHEST as EYE_HIGHEST, OPENING as EYE_OPENING } from './adaptation'
 import { WINDOWS as PIT_WINDOWS, disc as pit_disc, glass as pit_glass, pane as pit_pane, fit as pit_fit, point as pit_point, follow as pit_follow, press as pit_work, release as pit_let, wheel as pit_roll, shade as pit_shade, rings as pit_rings, fly as pit_fly, shine as pit_shine, wired as pit_wired, step as pit_step, turn as pit_turn } from './cockpit'
 import { clone as skinned_clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { model as model_stock } from './library'
+import { drones as drones_listed, falling as drone_falling, LINGER as DRONE_LINGER, need as drone_calls, parted as drone_parted, posed as drone_posed, Route as DroneRoute, standing as drones_standing, UNMEASURED } from './drones'
+import { model as model_stock, release as model_release } from './library'
 import { fresh as ifei_fresh, press as ifei_press, face as ifei_face, test as ifei_test, reset as ifei_reset, settle as ifei_settle, zulu as ifei_zulu } from './ifei'
 import { reconcile as cautions_reconcile, restack as cautions_restack, lines as cautions_lines, host as cautions_host, dedicated as cautions_dedicated } from './cautions'
 import { diagnose } from '../lib/graphics'
@@ -79,7 +80,7 @@ import { shellStorage } from '@mochi/web'
 import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS, CHATTER as PAD_CHATTER, PHANTOM as PAD_PHANTOM, weapons_of } from '../lib/config'
 import { CREDIT, credit, demise, opponent, recent, report, told } from './fate'
 import { available } from './ground'
-import { STANDARD, choose, suited, identify, recorded as aircraft_recorded, symbol as aircraft_symbol } from './aircraft'
+import { CATALOGUE, STANDARD, choose, planned as aircraft_planned, suited, identify, recorded as aircraft_recorded, symbol as aircraft_symbol } from './aircraft'
 import { airframe, CLASS, opens } from './airframes'
 import { read as lift_read, follow as lift_follow, spin as lift_spin, single as engine_single, rest as engine_rest, stowed as lift_stowed } from './lift'   // the F-35B's powered lift (claude/plans/air-f35.md), and the readings of a jet with one engine
 import * as delivery from './delivery'
@@ -2413,7 +2414,7 @@ function carrier_shadow(mm){ if(!(mm.alphaTest>0)) return carrier_depth;
 let carrier_far=null;   // { group: the far model, near: the full model's meshes it replaces, far: drawn }
 let stage_dots=null;
 const _stage_eye=new THREE.Vector3(), _stage_light=new THREE.Color(), _carrier_at=new THREE.Vector3();
-function screen_size(length,distance){ return length*1080/(2*Math.max(distance,1e-3)*Math.tan(camera.fov*D2R/2)); }   // reference pixels
+function screen_size(length,distance,field=camera.fov){ return length*1080/(2*Math.max(distance,1e-3)*Math.tan(field*D2R/2)); }   // reference pixels
 function stage_for(size,current,limits){ let i=limits.findIndex(min=>size>=min); if(i<0) i=limits.length;
 	while(i<current&&size<limits[i]*STAGE_MARGIN) i++;   // a nearer stage only past its margin
 	return i; }
@@ -2432,12 +2433,17 @@ async function init_far_model(kind){ const spec=AIRCRAFT_MODELS[kind]; if(!spec|
 	catch(e){ fleet_far[kind]=null; console.warn("aircraft model: no distant stages for "+kind+" ("+((e&&e.message)||e)+")"); } }   // without them the jet is drawn in full at every range
 // stages_attach hangs a jet's distant stages where its model hangs (exterior_load's frame): they are cut from our model
 // in its own frame (tools/fa18c stages.py), so they need no placing of their own. The store parts go in a group of
-// their own, which shows on the medium stage only, each part as the loadout shows it (stages_loadout).
-function stages_attach(g,kind){ const far=fleet_far[kind];
-	if(g.userData.player||!far||far==="loading"||!g.userData.exterior) return;
+// their own, which shows on the medium stage only, each part as the loadout shows it (stages_loadout). A drone wears
+// them with no full model on (#374): parts, which its first stage shows, is then empty, its stores are hidden, and it
+// changes stage at the size a full model unmeasured is taken to need (UNMEASURED).
+function stages_attach(g,kind){ const far=fleet_far[kind], x=g.userData.exterior;
+	if(g.userData.player||!far||far==="loading"||(!x&&!g.userData.drone)) return;
 	const holder=new THREE.Group(), root=far.clone(true); holder.add(root); g.add(holder);
-	g.userData.stages={ holder, root, parts:[g.userData.exterior.object], albedo:far.userData.albedo, ...stages_stores(root,g.userData.exterior),
+	const spec=AIRCRAFT_MODELS[kind], stores=stages_stores(root,x||{ points:spec.exterior.points.points });
+	g.userData.stages={ holder, root, parts:x?[x.object]:[], albedo:far.userData.albedo, ...stores,
 		airframe:root.getObjectByName("airframe"), up:root.getObjectByName("up"), down:root.getObjectByName("down"), burner:root.getObjectByName("burner"), far:root.getObjectByName("far") };
+	if(g.userData.drone){ for(const o of Object.values(stores.pieces)) o.visible=false;
+		Object.assign(g.userData.stages,{ kind, limits:[spec.stages?.medium||UNMEASURED.medium,spec.stages?.far||UNMEASURED.far,DOT_LIMIT] }); }
 	g.userData.stage=-1; stage_show(g,0,1); }
 // stages_stores gathers a stage's store parts (the points file's stores, each named as its joint) into a group of
 // their own beside the airframe, and the rounds hung on them: { loadout, pieces:{ name:part }, rounds:{ name:round } }
@@ -2468,9 +2474,10 @@ const _stage_sky=new THREE.Color(), _stage_ambient=new THREE.Color();
 // drawn as one, from the nth; it answers how many are laid, or -1 when the dots are wanted before they are built.
 function stage_pass(list,n,pos,col){
 	for(const st of list){ const g=st.group; if(!g||!g.userData.stages) continue;
-		const spec=AIRCRAFT_MODELS[g.userData.hasModel]||AIRCRAFT_MODELS.fa18c, d=_stage_eye.distanceTo(g.position);
-		const was=g.userData.stage; let i=stage_for(screen_size(spec.length,d),Math.max(was,0),stage_limits(spec,["medium","far"]));
-		if(i<3&&(st.shorn?.left||st.shorn?.right)) i=0;   // the distant models have both wings
+		const s=g.userData.stages, spec=AIRCRAFT_MODELS[s.kind||g.userData.hasModel]||AIRCRAFT_MODELS.fa18c, d=_stage_eye.distanceTo(g.position);
+		const was=g.userData.stage; let i=stage_for(screen_size(spec.length,d),Math.max(was,0),s.limits||stage_limits(spec,["medium","far"]));
+		if(i<3&&(st.shorn?.left||st.shorn?.right)) i=s.cut&&i>0?1:0;   // the distant models have both wings, but for a drone's medium one, cut as its wing went (stage_cut)
+		if(i===0&&!s.parts.length) i=1;   // a drone with no full model on
 		stage_show(g,i,st.gear??1);
 		if(i===0&&was>0&&presenting) apply_anim(st,0);   // posed afresh as it comes back into full view
 		if(i!==3||!g.visible||d>=DOT_RANGE||n>=DOT_MAX) continue;
@@ -5484,7 +5491,7 @@ function update_rails(st,count){ if(!st.group) return; const nodes=(st.racks&&st
 	rails_stages(st.group,nodes); }
 // rails_stages shows each round on the distant stages (stages_loadout) as its full model is shown
 function rails_stages(g,nodes){ const s=g.userData.stages; if(s&&s.rounds) for(const [name,o] of Object.entries(s.rounds)){ const full=nodes[name]; if(full) o.visible=full.visible; } }
-function apply_model_all(){ ownship.aircraft=own_aircraft(); jet_dress(ownship.group, own_aircraft(), ()=>jet_worn(ownship)); jet_dress(bandit.group, jet_named(bandit), ()=>jet_worn(bandit)); position_aircraft_lights();
+function apply_model_all(){ ownship.aircraft=own_aircraft(); jet_dress(ownship.group, own_aircraft(), ()=>jet_worn(ownship)); if(MULTIPLAYER||bandit_flown()) jet_dress(bandit.group, jet_named(bandit), ()=>jet_worn(bandit)); position_aircraft_lights();
 	airframe_show(ownship.group,true);
 	assign_loadout(ownship, loadout()); assign_loadout(bandit, bandit_fit());
 	update_rails(ownship, ownship.msl); update_rails(bandit, bandit_remaining()); }   // re-pin the ownship lights to the real airframe; rails reflect the loadout
@@ -6374,7 +6381,7 @@ function station_route(f){ const p=ownship.pos; f.route.length=0;
 	const s=hud_steer(), over=Math.max(0,f.groundspeed);
 	f.steer=s?{ number:nav.steer==="wypt"?nav.current:0, name:nav.waypoints[nav.current]?.name&&nav.steer==="wypt"?nav.waypoints[nav.current].name:s.label, bearing:s.bearing, range:s.range, time:over>1?s.range/over:null, off:s.course==null?0:navigate.across({ bearing:s.bearing, range:s.range },s.course), altitude:s.goal?s.goal.elevation:null }:null;
 	f.selected.heading=nav.heading; f.selected.course=nav.course;
-	const b=tacan(), l=approach_deviation(); f.beacon=b?{ bearing:b.bearing, range:b.slant }:null; f.landing=l?{ across:-l.az, up:l.gs }:null;   // the needles point at the beam: a jet left of it has it to its right
+	const b=tacan(), l=approach_deviation(); f.beacon=b?{ bearing:b.bearing, range:b.slant }:null; f.landing=l?{ across:-l.az*3*D2R, up:l.gs*0.8*D2R }:null;   // the needles point at the beam: a jet left of it has it to its right. They read shares of their full throws, 3 degrees across and 0.8 up (approach_deviation), and a station the angles
 	f.radios.length=2; f.radios[0]=communication.scratch(uhf.one).trim(); f.radios[1]=communication.scratch(uhf.two).trim(); f.code=squawk.transponder.codes.three; }
 // ---- what a station does to the game ----
 // station_act works an action: a cockpit control's (pit_press), else whatever its key does, bound or not.
@@ -6467,6 +6474,9 @@ function nozzle_at(st){ const x=fleet_exterior[jet_kind(st.aircraft)]; return (x
 // one off its centreline, whose rounds leave at its muzzle (gun_station).
 function exterior_profile(x){ if(!x.points.gun||Math.abs(x.points.gun.muzzle[2])>0.3) return null; const box=new THREE.Box3().setFromObject(x.proto), muzzle=x.points.gun.muzzle;
 	return gun_profile(x.proto,{ muzzle:box.max.x-muzzle[0] }); }
+// bandit_flown: whether single player's bandit flies this mission, as it does in a joust alone. A free flight neither
+// waits for its aircraft's model nor dresses it (#374).
+function bandit_flown(){ return !MULTIPLAYER&&cfg.task==="joust"; }
 async function init_external_model(kind){
 	kind=kind||"fa18c"; const spec=AIRCRAFT_MODELS[kind]||AIRCRAFT_MODELS.fa18c;
 	if(fleet[kind]||fleet_loading[kind]) return fleet_loading[kind]; // one load per aircraft
@@ -6478,7 +6488,7 @@ async function init_external_model(kind){
 		if(spec.cockpit&&kind===jet_kind(own_aircraft())&&PIT_NEW&&PIT_NEW_URL&&!pit_new_stock){ url=PIT_NEW_URL; pit_new_stock=await model_stock(url, renderer); }   // and the player's cockpit with it, the gate's own load as the aircraft it replaced part of was (#572): a failed download stops at LOADING FAILED, never a mission with a dead cockpit
 		fleet[kind]={ profile:exterior_profile(fleet_exterior[kind]) };
 		void init_far_model(kind);   // the distant stages follow; until they arrive every jet is drawn in full
-		if(!model_active&&fleet[jet_kind(own_aircraft())]&&(MULTIPLAYER||fleet[jet_kind(cfg.opponent)])){ model_active=true; apply_model_all(); }   // the loading gate waits on the ownship's aircraft, and on the bandit's. A type met later dresses its own jet alone (jet_dress): arming everyone again would hand back rounds already fired
+		if(!model_active&&fleet[jet_kind(own_aircraft())]&&(!bandit_flown()||fleet[jet_kind(cfg.opponent)])){ model_active=true; apply_model_all(); }   // the loading gate waits on the ownship's aircraft, and on the bandit's where it flies. A type met later dresses its own jet alone (jet_dress): arming everyone again would hand back rounds already fired
 		finish();
 	}catch(e){ finish(); throw new Error("aircraft model: not loaded "+url+" ("+((e&&e.message)||e)+")"); }
 }
@@ -6843,7 +6853,7 @@ function plume_geometry(profile){ const path=plume_path(profile); const curve=ne
 	geo.setAttribute("color",new THREE.BufferAttribute(colour,4)); pos.needsUpdate=true; geo.computeVertexNormals(); return geo; }
 function gun_station(st){ const g=st.group, loaded=g&&fleet[g.userData.hasModel]; return (loaded&&loaded.profile&&loaded.profile.port)||muzzle_at(st); }   // before the model is measured: the points file's port
 function gun_port(st){ const p=gun_station(st); return body_offset(st,p.x,p.y,p.z); }
-function gun_rig(st){ const g=st.group; if(!g||!g.userData.hasModel) return null; if(st.gun&&st.gun.model===g.userData.hasModel) return st.gun;
+function gun_rig(st){ const g=st.group; if(!g||!g.userData.hasModel||st.drone) return null; if(st.gun&&st.gun.model===g.userData.hasModel) return st.gun;
 	const loaded=fleet[g.userData.hasModel]; if(!loaded||!loaded.profile) return null;
 	if(st.gun){ g.remove(st.gun.flash,st.gun.plume); if(st.gun.light) g.remove(st.gun.light); }   // aircraft swap: the old jet's rig goes with it
 	const port=loaded.profile.port, flash=new THREE.Group(), bloom=new THREE.Sprite(flash_glow); bloom.position.x=0.2; bloom.scale.set(1.1,1.1,1);
@@ -7167,7 +7177,7 @@ function vapour_volume(canopy=VAPOUR_CANOPY,axis=VAPOUR_AT.axis){ return new THR
 // vapour_rig hangs a jet's vapour on its airframe, once per group: the
 // sprites and the volume, neither ever hit by a ray - the cockpit's clicks,
 // the eye's calibration and the picks all see through them.
-function vapour_rig(st){ const g=st.group; if(!g) return null; const place=g.userData.exterior?.vapour||null; if(st.vapour&&st.vapour.group===g&&st.vapour.place===place) return st.vapour;
+function vapour_rig(st){ const g=st.group; if(!g||st.drone) return null; const place=g.userData.exterior?.vapour||null; if(st.vapour&&st.vapour.group===g&&st.vapour.place===place) return st.vapour;
 	if(st.vapour&&st.vapour.group===g){ const was=st.vapour; g.remove(was.cloud,was.volume,...was.cores); was.material.dispose(); was.haze.dispose(); for(const c of was.cores) c.geometry.dispose(); }   // the jet has become another aircraft
 	const material=vapour_material(), cloud=new THREE.Points(place?place.points:VAPOUR_POINTS,material);
 	cloud.frustumCulled=false; cloud.visible=false; cloud.renderOrder=2;
@@ -7431,7 +7441,7 @@ function seeing(m){ const t=m.target; return !m.loose && m.blind<=0 && !!t && (t
 function lethal(m){ return m.active && !(m.life<=0); }
 // fired_on is the trackfile the radar holds jet st on, its lock or its L&S, when a round of ours goes after him:
 // the jet the fire control knows the round was fired at (#309). null from a silent radar or for anyone else.
-function fired_on(st){ const id=RADAR.stt??RADAR.ls; if(id==null||RADAR.silent()) return null; return (MULTIPLAYER?remotes.get(id):bandit)===st?id:null; }
+function fired_on(st){ const id=RADAR.stt??RADAR.ls; if(id==null||RADAR.silent()) return null; return contact_jet(id)===st?id:null; }
 function launch_missile(st,target){ const m=missiles.find(x=>!x.active); if(!m) return false;
 	let sp=local_offset(st,1,-0.8,0);   // fallback: near the nose
 	if(st.group&&st.msl>0){
@@ -7478,9 +7488,26 @@ function trigger_amraam(){
 		// its own physics says the search paints that jet.
 		fox3_flag=true; fox3_visual=visual; fox3_track=visual||RADAR.stt!=null?-1:track;   // a VISUAL shot says so (#155): the server launches it without a lock, its seeker after what lies in the circle
 		return; }
-	const target=has_enemy&&bandit.group.visible&&(!visual||(seeker_toward(bandit,_seek_to),helmet.within(ownship.fwd,_seek_to,VISUAL)))?bandit:null;   // a VISUAL shot's own radar takes what lies inside the field-of-view circle as it leaves the rail, and nothing outside it
+	const target=amraam_prey(track,visual);
 	if(launch_amraam(ownship,target,visual?null:track)){ if(!cheat("ammunition")) ownship.amraam--; audio_launch(); update_rails(ownship,ownship.msl); }
 }
+// amraam_prey is the jet a single-player AIM-120 leaves after: the one its trackfile holds, or on a VISUAL shot the one
+// nearest the nose of those inside the field-of-view circle, which its own radar takes as it leaves the rail, and
+// nothing outside it (the server's rule: air.go visual).
+function amraam_prey(track,visual){
+	if(!visual){ const st=contact_jet(track); return hulk_of(st)!==null&&st.group.visible?st:null; }
+	let prey=null, best=-2;
+	for(const st of foes()){ seeker_toward(st,_seek_to); if(!helmet.within(ownship.fwd,_seek_to,VISUAL)) continue;
+		const off=ownship.fwd.dot(_seek_to); if(off>best){ best=off; prey=st; } }
+	return prey; }
+// hunted is the jet a hunting AIM-120 is shown on a step (#307), whose seeker decides whether it sees him: the one
+// nearest its path, those it could take now - inside its circle and its reach - before any other, so that a jet too
+// far off for it never hides a nearer one.
+const TERMINAL=9000;   // m within which its seeker can hold a fighter by itself (world round.go Terminal)
+function hunted(m){ const speed=Math.hypot(m.vx,m.vy,m.vz)||1; let prey=null, best=-2;
+	for(const st of foes()){ const x=st.pos.x-m.px, y=st.pos.y-m.py, z=st.pos.z-m.pz, d=Math.hypot(x,y,z)||1, off=(x*m.vx+y*m.vy+z*m.vz)/(d*speed);
+		const rank=off+(off>=Math.cos(VISUAL)&&d<=TERMINAL?2:0); if(rank>best){ best=rank; prey=st; } }
+	return prey; }
 let amraam_visual=false;   // UNCAGE: the boresight/MADDOG launch mode (#27 phase 2)
 // The AIM-120's field-of-view circle (the DCS guide, figure 154; NATOPS has none): the search field of the
 // missile's own radar for a VISUAL shot, about the jet's boresight. VISUAL is its radius, measured on the
@@ -7559,7 +7586,7 @@ function drifted(st,behind=0){ const b=st.bloom, w=flight_wind(b.x,b.y,b.z), age
 // frame's first step, 4 m of a 250 m/s jet against a heater's 12 m fuse. The
 // fuse, the seeker and the radar round's core all read him at the round's
 // time, as the server's rounds do (air.go pursue and fly_radar).
-function ahead(t,behind){ return behind-(t===ownship?flight_debt():t===bandit?bandit_acc:behind); }   // seconds jet t stands ahead of a round's step: the debt the round carries less his own
+function ahead(t,behind){ return behind-(t===ownship?flight_debt():t===bandit?bandit_acc:t.drone?0:behind); }   // seconds jet t stands ahead of a round's step: the debt the round carries less his own. A drone has none: it stands at the frame's end
 function stood(t,behind){ const lead=ahead(t,behind);
 	return { x:t.pos.x-(t.velx??t.fwd.x*t.speed)*lead, y:t.pos.y-(t.vely??t.fwd.y*t.speed)*lead, z:t.pos.z-(t.velz??t.fwd.z*t.speed)*lead }; }
 // sunk: a point of the engine's frame at or under the sea. Its height over the water, which the frame's own y
@@ -7583,14 +7610,14 @@ function round_steer(m,w){ const fresh=m.turned!==m.shot; m.turned=m.shot;
 // package's.
 function step_amraam(m,dt,behind=0){
 	let t=m.target;
-	let truth,support;
+	let truth,support,shown=t;
 	if(m.enemy){   // the bandit's round (#33): it chases US — truth is the ownship, support is the bandit's real STT, and our dispense is the defence
 		truth=crash_t<=0?{ position:stood(ownship,behind),   // the jet at the round's time: the core flies him on from there across the step (round.go Advance)
 			velocity:{x:ownship.velx,y:ownship.vely,z:ownship.velz}, aircraft:ownship.aircraft, laden:stores_laden(ownship) }:null;
 		support=truth&&bandit_fed&&has_enemy?truth:null;   // only a fed lock supports: on memory the bandit's radar paints nothing, and the round flies on its own last estimate
 		if(truth&&ownship.chaffed!==undefined&&sim_time-ownship.chaffed<2.0){ if(round_distract(m.slot,drifted(ownship,behind),truth)) m.took=(m.took||0)+1; } }
 	else{
-	const shown=t||(m.hunting&&has_enemy?bandit:null);   // a VISUAL shot after nothing (#307) is shown the bandit as it hunts: the core takes him only once he comes into the circle about its boresight
+	if(!t&&m.hunting) shown=hunted(m);   // a VISUAL shot after nothing (#307) is shown a jet as it hunts: the core takes him only once he comes into the circle about its boresight
 	truth=(shown&&shown.group&&shown.group.visible)?{ position:stood(shown,behind),
 		velocity:{x:shown.velx??shown.fwd.x*shown.speed,y:shown.vely??shown.fwd.y*shown.speed,z:shown.velz??shown.fwd.z*shown.speed}, aircraft:shown.aircraft, laden:stores_laden(shown) }:null;
 	const file=truth&&crash_t<=0&&!RADAR.silent()&&radar_target(m.track)?filed(m.track):null, gap=file?ahead(t,behind):0;   // the shooter's radar still holds this trackfile, freshly enough to range: the crank works, turning cold drops support, and a pilot shot down supports nothing (the server's datalink needs its shooter alive)
@@ -7599,7 +7626,7 @@ function step_amraam(m,dt,behind=0){
 	m.supported=!!support;   // (#33 debrief): whether THIS step still had midcourse support, so a shot that goes long can be told apart from one whose shooter lost the track first - recorded every step, so the ACMI's own delta-suppression on the missile's combined data catches the transition
 	const state=round_step(m.slot,dt,support,truth,!!truth&&(m.enemy?jammer_loud():!!t?.jamming));   // a radiating target draws the round to home on it, as the server's rounds do: ours on the bandit's round, and the bandit's or a remote's on ours (#246)
 	if(!state){ m.active=false; m.mesh.visible=false; round_drop(m.slot); post_round(m,"lost"); return; }
-	if(m.hunting&&!m.enemy&&!state.searching){ m.hunting=false; m.target=t=bandit; }   // its seeker took the bandit it was shown (#307): the round is his from here, as one launched after him is
+	if(m.hunting&&!m.enemy&&!state.searching){ m.hunting=false; m.target=t=shown; }   // its seeker took the jet it was shown (#307): the round is his from here, as one launched after him is
 	m.px=state.x; m.py=state.y; m.pz=state.z; m.vx=state.vx; m.vy=state.vy; m.vz=state.vz;
 	m.phase=state.phase; m.stale=state.stale; m.flew=state.time; m.mach=state.mach; m.rangeToGo=state.range; m.least=state.least>0?state.least:undefined; m.life=state.life;   // the core's least is 0 until its seeker first sees him (round.go): no distance, so neither the recording nor the log writes one (#305)
 	m.mesh.position.set(m.px,m.py,m.pz);
@@ -7608,7 +7635,7 @@ function step_amraam(m,dt,behind=0){
 	round_steer(m,flight_wind(m.px,m.py,m.pz));
 	if(state.fused&&truth){   // the warhead speaks through battle, exactly like the 9M's
 		m.active=false; m.mesh.visible=false; round_drop(m.slot);
-		if(!m.enemy&&!t){ m.hunting=false; m.target=t=bandit; }   // a hunting round the core fused on the jet it was shown (the truth: the bandit) before its seeker took him: he is the jet its burst is judged against
+		if(!m.enemy&&!t){ m.hunting=false; m.target=t=shown; }   // a hunting round the core fused on the jet it was shown (the truth) before its seeker took him: he is the jet its burst is judged against
 		const prey=m.enemy?ownship:t;
 		const burst={ x:m.px-state.struck.x+prey.pos.x, y:m.py-state.struck.y+prey.pos.y, z:m.pz-state.struck.z+prey.pos.z };   // the warhead reads the burst against the jet where he is now (battle_aim), so it keeps its place from him as he stood as it burst, as the server's does (air.go fly_radar)
 		{ // the burst record (#58): the core's own continuous least, the closing speed, and the miss vector in the target's body frame, from where he stood as it burst
@@ -7619,9 +7646,9 @@ function step_amraam(m,dt,behind=0){
 				m.mask=own.mask; m.killed=own.kill;   // the verdict is the recorded fact (Killed), in every build
 				if(own.kill) crash_ownship("missile",BANDIT); }   // #85: the radar round carried the same asymmetry as the heater — the bandit branch below destroys on the verdict, the ownship branch dropped it   // target -1 is the OWNSHIP (non-negative selects a fleet hulk — passing 1 resolved a hulk that does not exist and silently did nothing, #53): the wound flows through the same battle pipeline the bandit's guns use
 			explosion_at(burst.x,burst.y,burst.z); }
-		else if(!MULTIPLAYER&&has_enemy&&t===bandit){ const verdict=battle_blast(0,burst,battle_aim(bandit),0,battle_tick,WARHEAD.radar,m.closure??0); m.judged=verdict.judged;   // the 22 kg charge reaches ~1.33x the 9M's radii
+		else if(hulk_of(t)!==null){ const verdict=battle_blast(hulk_of(t),burst,battle_aim(t),0,battle_tick,WARHEAD.radar,m.closure??0); m.judged=verdict.judged;   // the 22 kg charge reaches ~1.33x the 9M's radii
 			m.mask=verdict.mask; m.killed=verdict.kill;
-			explosion_at(burst.x,burst.y,burst.z); if(verdict.kill) bandit_destroy("verdict"); }
+			explosion_at(burst.x,burst.y,burst.z); if(verdict.kill) jet_destroy(t,"verdict"); }
 		else explosion_at(burst.x,burst.y,burst.z);
 		splash(burst,WARHEAD.radar,m,m.enemy?1:0,prey);
 		post_round(m,"fuse"); return; }
@@ -7701,17 +7728,16 @@ function step_missiles(dt,behind=0){ for(const m of missiles){ if(!m.active){ co
 					// 2.3-3.9 m the core said kill every time and the jet flew on.
 					if(own.kill) crash_ownship("missile",BANDIT); }
 				explosion_at(bx,by,bz); }
-			else if(!MULTIPLAYER&&has_enemy&&t===bandit){
-				const verdict=battle_blast(0,{x:bx,y:by,z:bz},battle_aim(bandit),0,battle_tick,WARHEAD.heater,m.closure??0);
+			else if(hulk_of(t)!==null){
+				const verdict=battle_blast(hulk_of(t),{x:bx,y:by,z:bz},battle_aim(t),0,battle_tick,WARHEAD.heater,m.closure??0);
 				m.judged=verdict.judged; m.spot=verdict.spot;   // #85
 				m.mask=verdict.mask; m.killed=verdict.kill;
 				explosion_at(bx,by,bz);
 				// The evidence a real pilot reads (#62): fragments CONNECTING with the airframe —
 				// sparks and marks at the traced hit points, carried on the jet. A burst he flies
 				// through unmarked looks exactly like the miss that it is.
-				for(const p of verdict.impacts){ const w=_v.set(p.x,p.y,p.z).applyQuaternion(bandit.group.quaternion).add(bandit.group.position);
-					hit_sparks(w.x,w.y,w.z,bandit.velx??bandit.fwd.x*bandit.speed,bandit.vely??bandit.fwd.y*bandit.speed,bandit.velz??bandit.fwd.z*bandit.speed,bandit,p); }
-				if(verdict.kill) bandit_destroy("verdict"); }
+				for(const p of verdict.impacts) jet_sparks(t,p);
+				if(verdict.kill) jet_destroy(t,"verdict"); }
 			splash({x:bx,y:by,z:bz},WARHEAD.heater,m,m.enemy?1:0,m.enemy?ownship:t);   // the jet the branch above judged: the bandit's round always the pilot's
 			post("fuse");
 			continue; } }
@@ -7931,8 +7957,9 @@ function battle_rig(){ battle_rigged=battle_hulk(0,cfg.opponent);   // battle_ri
 	for(const m of impact_marks.splice(0)) m.parent?.remove(m); }   // a fresh fight starts unscarred — marks otherwise survive the respawn on the persistent bandit group
 // splash is a missile's burst reaching the jets beside the one it fused on, in a
 // single-player mission open to air-to-ground (STRIKE), as the server's splash
-// does in a match: the pilot's jet and the bandit, whichever was not its
-// target, the jet that fired it included, each read with its own closing speed.
+// does in a match: the pilot's jet, the bandit and any drone beside
+// the one it fused on, the jet that fired it included, each read with its own
+// closing speed.
 // identity is the shooter's (0 the pilot, 1 the bandit), whom a wound is
 // credited to: a jet downed by its own missile dies by its own weapon.
 function splash(burst,klass,m,identity,prey){ if(!STRIKE) return;
@@ -7940,10 +7967,11 @@ function splash(burst,klass,m,identity,prey){ if(!STRIKE) return;
 	if(prey!==ownship&&crash_t<=0&&!cheat("invulnerable")){ const own=battle_blast(-1,burst,battle_aim(ownship),identity,battle_tick,klass,closing(ownship));
 		if(own.impacts.length){ hit_flash=Math.min(1,hit_flash+0.2*own.impacts.length); audio_hit(Math.min(own.impacts.length,4)); }
 		if(own.kill) crash_ownship(identity===0?"self":"missile",identity===0?"":BANDIT); }
-	if(prey!==bandit&&has_enemy&&bandit.group.visible){ const hulk=battle_blast(0,burst,battle_aim(bandit),identity,battle_tick,klass,closing(bandit));
-		for(const p of hulk.impacts){ const w=_v.set(p.x,p.y,p.z).applyQuaternion(bandit.group.quaternion).add(bandit.group.position);
-			hit_sparks(w.x,w.y,w.z,bandit.velx??bandit.fwd.x*bandit.speed,bandit.vely??bandit.fwd.y*bandit.speed,bandit.velz??bandit.fwd.z*bandit.speed,bandit,p); }
-		if(hulk.kill) bandit_destroy(identity===0?"verdict":"self"); } }
+	for(const st of foes()){ if(st===prey||(st!==bandit&&Math.hypot(st.pos.x-burst.x,st.pos.y-burst.y,st.pos.z-burst.z)>BESIDE)) continue;
+		const hulk=battle_blast(hulk_of(st),burst,battle_aim(st),identity,battle_tick,klass,closing(st));
+		for(const p of hulk.impacts) jet_sparks(st,p);
+		if(hulk.kill) jet_destroy(st,identity===0?"verdict":"self"); } }
+const BESIDE=150;   // m from a burst past which a drone is not asked about it: beyond any missile's fragments
 // bombs_harm shows what single player's bombs did to the jets on a step (#33, flight_bomb_harm): strikes on the pilot's
 // jet flash and thud as rounds arriving do, and the bandit's spark where they landed; a jet the blast killed goes down.
 // Only the pilot drops bombs in single player, so one that downs his own jet is his own weapon, and the bandit his kill.
@@ -10509,7 +10537,7 @@ function recording_sample(){
 	// trackfile's source the same way. Both are the recorder's own vocabulary
 	// for the Lock and Target channels.
 	const recorded_state=(st)=>st===ownship?1:(st===bandit?2:(()=>{ if(MULTIPLAYER&&net) for(const [slot,r] of remotes.entries()) if(r===st) return 10+slot; return undefined; })());
-	const recorded_track=(id)=>id==="bandit"?2:(typeof id==="number"?10+id:undefined);   // radar contacts are id "bandit" in SP and the remote SLOT in MP
+	const recorded_track=(id)=>id==="bandit"?2:(typeof id==="number"&&!remotes.get(id)?.drone?10+id:undefined);   // radar contacts are id "bandit" in SP and the remote SLOT in MP
 	const add=(st,id,label,colour,mode,data,skill=undefined)=>{ if(!st||!st.pos||!st.fwd) return;   // a half-built state must never take the frame loop down with it
 		const a=attitude(st);
 		const at=presented(st);
@@ -11627,6 +11655,7 @@ function check_collisions(dt){   // ownship vs the sea and the single-player ban
 	if(!MULTIPLAYER && theatre.frame.altitude(p)<SEA && ground_height(p.x,p.z)<-1e8) return crash_ownship("sea");   // the sea — but not the beach skirt, which slopes below this line down to the waterline. A match's sea is the server's to judge: a second figure here killed a jet the server still flew
 	// A midair kills both: bandit_destroy ends the duel, and no kill is credited.
 	if(has_enemy && swept(ownship,bandit,dt)<14){ bandit_destroy("midair"); return crash_ownship("midair",BANDIT); }
+	for(const st of drones_up) if(st.group.visible && swept(ownship,st,dt)<14){ drone_end(st,"midair"); return crash_ownship("midair",st.name); }
 }
 // pass_end closes a pass the way the LSO does (lso.ts): the grade and the
 // write-up from the segment book, the touchdown and the wire; and the pass on
@@ -12592,6 +12621,7 @@ function fly_player(dt){
 		// against where everyone IS this frame, so a break after the trigger is
 		// a real defence. Sparks land where ownship rounds strike the bandit;
 		// the flash and thud are the bandit's rounds arriving on us.
+		drones_aim();
 		{ const flown=battle_fly(Math.min(dt,0.1), !!cheat("invulnerable"), (has_enemy&&bandit.group.visible)?battle_aim(bandit):null, burst_tick, STRIKE);
 			bandit_struck(flown);
 			if(flown.own>0){ hit_flash=Math.min(1,hit_flash+0.25*flown.own); audio_hit(Math.min(flown.own,4)); }
@@ -12610,6 +12640,7 @@ function fly_player(dt){
 			if(battle[4]&BATTLE.explode) exploded=true;   // the fuel fire's fuse ran out
 			if(battle[3]>0) downed=true; }
 		if(has_enemy) bandit_racks();   // keep the hulk's rails in step before the next tick judges hits on them
+		drones_harm();
 		if(has_enemy&&bandit.group.visible){ const rdx=bandit.pos.x-ownship.pos.x, rdy=bandit.pos.y-ownship.pos.y, rdz=bandit.pos.z-ownship.pos.z;
 			const range=Math.hypot(rdx,rdy,rdz)||1, reheat=(bandit.reheat??0)>0.3;
 			const closure=-((bandit.velx-ownship.velx)*rdx+(bandit.vely-ownship.vely)*rdy+(bandit.velz-ownship.velz)*rdz)/range;
@@ -12725,9 +12756,10 @@ function fly_player(dt){
 // against (terrain, buildings, masts, the deck). Returns what it hit, or ""
 // while it still flies, so the fate names the real cause. The geometry lives in
 // impact.ts, where it is tested.
-function bandit_wrecked(){
-	return impact_surface(bandit.pos, ground_height(bandit.pos.x,bandit.pos.z), obstacles.buildings, obstacles.posts,
-		carrier_model?{ x:CARRIER.x, z:CARRIER.z, deck:CARRIER.deckY, height:(x,z)=>deck_y_at(carrier_model,x,z,-1e9) }:undefined, homeward(bandit.pos));   // the buildings and masts are laid in the corld frame
+function bandit_wrecked(st=bandit){
+	const hit=impact_surface(st.pos, ground_height(st.pos.x,st.pos.z), obstacles.buildings, obstacles.posts,
+		carrier_model?{ x:CARRIER.x, z:CARRIER.z, deck:CARRIER.deckY, height:(x,z)=>deck_y_at(carrier_model,x,z,-1e9) }:undefined, homeward(st.pos));   // the buildings and masts are laid in the corld frame
+	return hit==="sea"&&theatre.frame.altitude(st.pos)>SEA?"":hit;   // the sea curves away beneath the pilot's level, 200 m of it at 50 km
 }
 function fly_bandit(dt){
 	// The sea finishes a bandit whichever brain flies it - the flight core has no
@@ -12889,6 +12921,136 @@ function bandit_wounds(dt){ const harm=bandit.harm; if(!harm) return;
 	if((harm.thrust||0)>0.06) engine_smoke(bandit.pos,harm.thrust,bandit.velx,bandit.vely,bandit.velz,dt);
 	if((harm.leak||0)>0.04) leak_trail(bandit.pos,Math.min(1,harm.leak*3),bandit.velx,bandit.vely,bandit.velz,dt);
 }
+// ============================================================================ drones
+// Free flight's drones (#371, drones.ts): one of each aircraft Air has the models of, each flying a pattern of its own
+// where it belongs, to be looked at and shot down. They never react. Each is a jet among the remotes under a slot no
+// player has, so the radar, the missiles and the HUD meet it as they meet any other, with a body of its own in the
+// battle core (hulk), and a fresh life lays them all again. They are drawn with their distant models until
+// their own sizes on the screen call for their full ones, each fetched ahead of then and let go once far off again (#374).
+const DRONE_SLOT=200, DRONE_HEARD=4000;   // the first one's slot, and the m within which its roar is heard
+let drones_up=[], drones_clock=0, drones_fight=null;   // those in the air, the seconds they have flown, and the life they were laid for (battle_rig gives each its own harm)
+let drones_held=false;   // &drones=0: a developer's flight without them, to measure what they cost
+function drones_flown(){ return !MULTIPLAYER&&!playback&&cfg.task==="free"&&!drones_held; }
+// hulk_of is the body the battle core has for another jet in single player: the bandit's while it fights or a drone's,
+// and null for a jet it has none for. foes are those in sight, which the pilot's weapons can strike, and
+// foe_near the nearest near enough to be seen.
+function hulk_of(st){ if(MULTIPLAYER||playback||!st) return null; if(st===bandit) return has_enemy?0:null; return st.hulk??null; }
+function foes(){ return jets_other().filter(st=>hulk_of(st)!==null&&!!st.group&&st.group.visible); }
+function foe_near(){ let best=null, span=DOT_RANGE; for(const st of foes()){ const d=st.pos.distanceTo(ownship.pos); if(d<span){ span=d; best=st; } } return best; }
+// jet_destroy ends one of them for the cause named, and jet_claimed tells of the pilot's kill of one that is not the
+// bandit. jet_sparks shows a round or a fragment striking a jet at a place in its body frame.
+function jet_destroy(st,why){ return st===bandit?bandit_destroy(why):drone_end(st,why); }
+function jet_claimed(st){ feed("battle",cfg.callsign||"701",st.name); notice(translate("KILL")); }
+function jet_sparks(st,p){ const w=_v.set(p.x,p.y,p.z).applyQuaternion(st.group.quaternion).add(st.group.position);
+	hit_sparks(w.x,w.y,w.z,st.velx??st.fwd.x*st.speed,st.vely??st.fwd.y*st.speed,st.velz??st.fwd.z*st.speed,st,p); }
+// drones_aim tells the core where the drones are before its rounds fly a step, and drones_harm acts on
+// what has come to them since.
+function drones_aim(){ if(!MULTIPLAYER) battle_targets(foes().filter(st=>st!==bandit).map(st=>({ hulk:hulk_of(st), aim:battle_aim(st) }))); }
+function drones_harm(){ const list=foes().filter(st=>st!==bandit), told=list.length?battle_wounds():null; if(!told) return;
+	for(const p of told.places){ const st=list.find(o=>hulk_of(o)===p.hulk); if(st) jet_sparks(st,p); }
+	for(const st of list){ const w=told.wound(hulk_of(st)), gone=w.downed||!!(w.mask&BATTLE.explode);
+		st.harm=w; st.struck+=w.hits;
+		if(gone){ drone_end(st,w.downed?"verdict":"fire"); continue; }
+		PANELS.forEach((panel,k)=>{ if(w.wings[k]>0.5&&!st.shorn?.[panel.side]) drone_tear(st,panel); });
+		if(!st.fell&&(w.killed||st.torn||w.thrust>0.9)){ st.fell=st.speed; jet_claimed(st); } } }   // it flies no pattern again: from here it falls (drones.ts falling)
+function drones_step(dt){
+	if(!drones_flown()){ if(drones_up.length) drones_clear(); return; }
+	if(!battle_rigged) return;
+	if(drones_fight!==bandit.harm){ drones_clear(); drones_fight=bandit.harm; drones_clock=0; drones_lay(); }
+	drones_clock+=dt;
+	for(const st of [...drones_up]) drone_fly(st,dt); }
+function drones_clear(){ for(const st of [...drones_up]) drone_drop(st); }
+function drones_lay(){ let hulk=JETS; const named=[...CATALOGUE,...aircraft_planned(true)];
+	drones_standing(drones_listed(CHART),AIRCRAFT_MODELS,kind=>battle_hulk(hulk,kind)&&!!++hulk).forEach((drone,k)=>{
+		const st=make_state(new THREE.Vector3(),new THREE.Vector3(1,0,0),0);
+		Object.assign(st,{ drone, slot:DRONE_SLOT+k, hulk:JETS+k, route:new DroneRoute(drone.corners), aircraft:drone.kind, name:named.find(a=>a.kind===drone.kind)?.name||"",
+			loadout:{}, msl:0, amraam:0, aoa:drone.incidence, struck:0, up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1), group:new THREE.Group() });
+		st.group.visible=false; st.group.userData.drone=true; scene.add(st.group); remotes.set(st.slot,st); drones_up.push(st); void init_far_model(drone.kind); });
+	jets_stale=true; }
+function drone_fly(st,dt){
+	if(st.fell){ const now=drone_falling({ velocity:{ x:st.velx, y:st.vely, z:st.velz }, attitude:st.group.quaternion },theatre.frame.upAt(st.pos),st.torn||0,1-st.harm.thrust,st.fell,dt), v=now.velocity;
+		drone_pose(st,{ x:st.pos.x+v.x*dt, y:st.pos.y+v.y*dt, z:st.pos.z+v.z*dt },v,now.attitude);
+		const hit=bandit_wrecked(st); if(hit) return drone_end(st,hit); }
+	else{ const at=drone_posed(st.drone,st.route,drones_clock), carry=theatre.charted; drone_pose(st,earth_point(carry,at.position),earth_vector(carry,at.velocity),earth_attitude(carry,at.attitude)); }
+	st.group.visible=!!st.shown; if(!st.shown) return;
+	const h=st.harm; if(h){ burn_trail(st.pos,Math.max(h.fire[0],h.fire[1],h.burning?0.7:0,Math.max(...h.wings)*0.9),st.velx,st.vely,st.velz,dt);
+		if(h.thrust>0.06) engine_smoke(st.pos,h.thrust,st.velx,st.vely,st.velz,dt);
+		if(h.leak>0.04) leak_trail(st.pos,Math.min(1,h.leak*3),st.velx,st.vely,st.velz,dt); }
+	if(!st.drone.quiet) drone_heard(st); }
+function drone_pose(st,p,v,q){ st.pos.set(p.x,p.y,p.z); st.group.position.copy(st.pos); st.group.quaternion.set(q.x,q.y,q.z,q.w); st.velx=v.x; st.vely=v.y; st.velz=v.z; st.speed=Math.hypot(v.x,v.y,v.z);
+	st.fwd.set(1,0,0).applyQuaternion(st.group.quaternion); st.up.set(0,1,0).applyQuaternion(st.group.quaternion); st.right.set(0,0,1).applyQuaternion(st.group.quaternion); }
+function drone_heard(st){ const key="r"+st.slot, p=st.pos, rx=p.x-ownship.pos.x, ry=p.y-ownship.pos.y, rz=p.z-ownship.pos.z, range=Math.hypot(rx,ry,rz)||1;
+	if(range>DRONE_HEARD){ if(st.heard){ st.heard=false; audio_remote_drop(key); } return; }
+	st.heard=true; const vx=st.velx-(ownship.velx||0), vy=st.vely-(ownship.vely||0), vz=st.velz-(ownship.velz||0);
+	audio_pass(key,range,Math.hypot(vx,vy,vz),false,p.x,p.y,p.z);
+	if(presenting) audio_remote(key,p.x,p.y,p.z,-(vx*rx+vy*ry+vz*rz)/range,false); }
+// drone_end is a drone's end in the air or on the surface, for the cause named; one that was falling has been told of.
+function drone_end(st,why){ const air=["verdict","self","fire","midair"].includes(why);
+	if(why!=="midair"&&!st.fell) jet_claimed(st);
+	explosion_at(st.pos.x,st.pos.y,st.pos.z,why==="sea"?"water":air?"air":"ground");
+	if(air) flight_debris_lay(st.pos,{ x:st.velx, y:st.vely, z:st.velz });
+	drone_drop(st); }
+function drone_drop(st){ drones_up=drones_up.filter(o=>o!==st); drone_undress(st); for(const own of st.group.userData.stages?.own||[]) own.dispose(); remote_drop(st.slot); }
+// drone_tear takes the outer half of a wing off a drone: off its full model where that has one to shed, and off its
+// medium one by cutting it (stage_cut). One whose full model has no such part keeps to its distant models from then on.
+function drone_tear(st,panel){ const whole=st.dressed&&!!panel_node(st,panel);
+	(st.shorn??={})[panel.side]=true; st.torn??=panel.side==="right"?1:-1;
+	if(whole){ const before=falling.length; panel_fall(st,panel); for(const f of falling.slice(before)) f.kind=st.aircraft; }
+	else{ st.plain=true; if(st.dressed) drone_undress(st); }
+	stage_cut(st,panel.side,!whole); }
+function stage_cut(st,side,falls){ const g=st.group, s=g.userData.stages; if(!s) return; s.cut=true; s.own??=[]; g.updateMatrixWorld(true);
+	const into=new THREE.Matrix4().copy(g.matrixWorld).invert(), frame=new THREE.Matrix4(), at=new THREE.Vector3(), parts=[]; let half=0;
+	s.airframe.traverse(o=>{ if(!o.isMesh) return; const p=o.geometry.attributes.position, across=new Float32Array(p.count); frame.multiplyMatrices(into,o.matrixWorld);
+		for(let i=0;i<p.count;i++){ across[i]=at.fromBufferAttribute(p,i).applyMatrix4(frame).z; half=Math.max(half,Math.abs(across[i])); }
+		parts.push([o,across]); });
+	for(const [o,across] of parts){ const { kept, lost }=drone_parted(across,o.geometry.index?o.geometry.index.array:Array.from(across,(_,i)=>i),side==="right"?1:-1,2*half); if(!lost.length) continue;
+		if(falls&&g.userData.stage===1){ const piece=o.clone(false); piece.geometry=o.geometry.clone(); piece.geometry.setIndex(lost); o.parent.add(piece); separate_debris(st,[],[piece]); piece.removeFromParent(); s.own.push(piece.geometry); }
+		o.geometry=o.geometry.clone(); o.geometry.setIndex(kept); s.own.push(o.geometry); } }
+// The drone its full model is being made ready for (drone_work), and the one being made ready to be seen at all, in its
+// distant models (drone_coming), each a step a frame. One in its full model is dressed. brought are the kinds whose full
+// models were fetched for a drone, each let go once nothing wears it.
+let drone_next=null, drone_work=null, drone_coming=null;
+const brought=new Set();
+on_stop(()=>{ for(const kind of brought) if(kind!==jet_kind(own_aircraft())) model_release(AIRCRAFT_MODELS[kind].exterior.url); });
+function drones_dress(){
+	for(const kind of brought) if(!model_worn(kind)) model_drop(kind);
+	for(const st of drones_up.filter(o=>!o.shown&&fleet_far[o.aircraft]===null)) drone_drop(st);   // its distant models never came
+	if(!drone_coming){ const st=drones_up.find(o=>!o.shown&&fleet_far[o.aircraft]?.isObject3D); if(st) drone_coming=drone_appear(st); }
+	if(drone_coming&&drone_coming.next().done) drone_coming=null;
+	for(const st of drones_up) if(st.shown){ st.need=st.plain?0:drone_need(st); if(st.need>0) st.called=glance; else if(st.dressed&&glance-st.called>DRONE_LINGER) drone_undress(st); }
+	if(!drone_work){ drone_next=drone_pick(); if(drone_next) drone_work=drone_dress(drone_next); }
+	if(drone_work&&drone_work.next().done) drone_work=drone_next=null; }
+// drone_need is how much a drone calls for its full model (need in drones.ts), by the size its own model is drawn from.
+function drone_need(st){ const limit=st.group.userData.stages.limits[0], { length }=AIRCRAFT_MODELS[st.aircraft], away=camera.position.distanceTo(st.pos), at=_v.copy(st.pos).project(camera);
+	const seen=at.z<=1&&Math.abs(at.x)<=1&&Math.abs(at.y)<=1;
+	return drone_calls(screen_size(length,away,view_field())/limit,seen?screen_size(length,away)/limit:0); }
+// drone_pick is the drone to dress next: of those that call for their full models and have none on, the one that does most.
+function drone_pick(){ return drones_up.reduce((most,st)=>st.need>0&&!st.dressed&&!(most?.need>=st.need)?st:most,null); }
+function* drone_appear(st){ stages_attach(st.group,st.aircraft); yield* model_ready(st.group.userData.stages.root); st.shown=true; }
+function* drone_dress(st){ const kind=st.aircraft, g=st.group; let settled=false; brought.add(kind);
+	init_external_model(kind).catch(e=>console.warn(e)).then(()=>{ settled=true; });
+	while(!settled) yield;
+	if(!fleet[kind]){ st.plain=true; delete fleet_loading[kind]; return; }   // it never came: this one keeps to its distant models
+	if(st.plain||remotes.get(st.slot)!==st) return;
+	apply_model_to(g,kind); jet_worn(st); g.userData.flames=undefined;   // no drone lights its burners
+	const x=g.userData.exterior.object, s=g.userData.stages; s.parts=[]; x.visible=false; g.userData.stage=-1;   // hung unseen until it can be drawn at once
+	yield* model_ready(x);
+	if(remotes.get(st.slot)!==st) return;
+	if(st.plain) return drone_undress(st);
+	s.parts=[x]; g.userData.stage=-1; st.dressed=true; }
+function drone_undress(st){ const g=st.group, x=g.userData.exterior, s=g.userData.stages; st.dressed=false; if(!x) return;
+	for(const m of jet_owned(g)) m.dispose(); x.object.traverse(o=>o.skeleton?.dispose()); g.remove(x.object); st.racks=null; if(st.shorn) st.plain=true;   // put on again it would have both wings
+	Object.assign(g.userData,{ exterior:null, hasModel:undefined, glow:null, burner:null, gearLamps:null, lenses:null });
+	if(s){ s.parts=[]; g.userData.stage=-1; } }
+// model_worn: whether anything still draws with a kind's full model, or is about to. model_drop lets the model go: its
+// prototype, its bytes, and the graphics card's copies of it.
+function model_worn(kind){ return jet_kind(own_aircraft())===kind||(!!drone_work&&drone_next?.aircraft===kind)||[...jets_all(),...wrecks].some(st=>st?.group?.userData.hasModel===kind)||falling.some(f=>f.kind===kind); }
+function model_drop(kind){ brought.delete(kind); const x=fleet_exterior[kind]; if(!x) return;
+	for(const m of x.glass){ const k=mirror_mats.indexOf(m); if(k>=0) mirror_mats.splice(k,1); m.dispose(); }
+	delete fleet[kind]; delete fleet_loading[kind]; delete fleet_exterior[kind]; model_release(AIRCRAFT_MODELS[kind].exterior.url); }
+if(DEV_MODE) (dev_global as any).dev_drones=()=>({ clock:drones_clock, full:drones_up.filter(st=>st.dressed).map(st=>st.aircraft), next:drone_next?.aircraft??null, brought:[...brought],
+	list:drones_up.map(st=>({ slot:st.slot, kind:st.aircraft, name:st.name, hulk:st.hulk, shown:!!st.shown, plain:!!st.plain, need:st.need??0, stage:st.shown?STAGES[Math.max(st.group.userData.stage??0,0)]:null, fell:!!st.fell, torn:st.torn??0, struck:st.struck,
+		harm:st.harm??null, at:st.pos.toArray(), velocity:[st.velx,st.vely,st.velz], altitude:theatre.frame.altitude(st.pos), away:st.pos.distanceTo(ownship.pos), marks:st.group.children.length })) });
 function apply_anim(st,dt){ const g=st.group; if(!g||!g.userData.exterior) return;
 	if(st===ownship) emergency_travel=THREE.MathUtils.clamp(emergency_travel+(gear_emergency?2:-2)*dt,0,1);   // the gear handle turned 90° clockwise, then pulled to the detent, over half a second each (2.10.1.6, #128): gear_handle_twist and _pull read it
 	if(st===ownship&&g.userData.exterior&&g.userData.exterior.canopy) g.userData.exterior.canopy.visible=!canopy_gone;   // a jettisoned canopy leaves our own model too
@@ -13011,6 +13173,7 @@ function debris_struck(){ const met=flight_debris_meet(); if(!met||!met.strikes)
 function step_world(dt){ sim_time+=dt;
 	marshal_watch(); picture_watch(); timer_update(); radio_watch();
 	fly_player(dt); if(!MULTIPLAYER&&!playback&&!lost()&&!cheat("invulnerable")) debris_struck(); if(has_enemy) fly_bandit(dt); if(MULTIPLAYER&&net) net_frame(dt);
+	drones_step(dt); if(presenting) drones_dress();
 	nav_frame(dt);
 	avionics_frame(dt);
 	if(presenting){ afterburner(ownship.group,cfg.afterburner&&(ownship.stage??(((ownship.burner??0)>0)?1:0))>0.15);   // ownship: the ACHIEVED reheat stage (the burner takes ~half a second to light and quench); drawn, so once a frame
@@ -13215,7 +13378,7 @@ function reset_ownship(){
 function look_target(){
 	if(carrier_start()) return hud_target()||look_ship();
 	if(playback) return hud_target();
-	if(!MULTIPLAYER) return (has_enemy&&bandit.group&&bandit.group.visible)?bandit:null;
+	if(!MULTIPLAYER) return (has_enemy&&bandit.group&&bandit.group.visible)?bandit:hud_target()||foe_near();
 	if(!net) return null;
 	const mine=net.teams.get(net.slot)||"";
 	let best=null, span=1e12;
@@ -13541,7 +13704,6 @@ function draw_map(){ const W=innerWidth,H=innerHeight; mctx.clearRect(0,0,W,H);
 	const d=aimed(theatre.frame,ownship.fwd.x,ownship.fwd.y,ownship.fwd.z), ux=d.x, uz=d.z, rxv=-uz, rzv=ux;
 	mctx.fillStyle="#ffffff"; mctx.beginPath();
 	mctx.moveTo(px+ux*12,py+uz*12); mctx.lineTo(px-ux*8+rxv*7,py-uz*8+rzv*7); mctx.lineTo(px-ux*8-rxv*7,py-uz*8-rzv*7); mctx.closePath(); mctx.fill();
-	mctx.fillStyle="#ffffff"; mctx.font="10px monospace"; mctx.fillText(translate("YOU"),px,py+24);
 }
 addEventListener("resize",()=>{ if(map_on) map_resize(); },{ signal });
 map_el.addEventListener("wheel",e=>{ e.preventDefault(); map_range=THREE.MathUtils.clamp(map_range*Math.pow(1.2,Math.sign(e.deltaY)),MAP_RANGE_MIN,MAP_RANGE_MAX); },{ signal, passive:false });   // wheel down = zoom out (map only — chase zoom deliberately stays on −/=)
@@ -15335,8 +15497,12 @@ function contact_put(st,id,name,team){ const n=contact_list.length, c=contact_re
 function contact_remote(st,slot){ if(st.group&&st.group.visible) contact_put(st,slot,st.name||net.names.get(slot)||"",net.teams.get(slot)||""); }
 function contacts(){ contact_list.length=0;
 	if(MULTIPLAYER&&net) remotes.forEach(contact_remote);
-	else if(has_enemy&&bandit.group.visible) contact_put(bandit,"bandit","","");
+	else{ if(has_enemy&&bandit.group.visible) contact_put(bandit,"bandit","",""); remotes.forEach(contact_foe); }
 	return contact_list; }
+// contact_foe lists a drone as single player's radar and eyes have it, and contact_jet is the jet a contact
+// is of: the bandit under its own name, every other under its slot.
+function contact_foe(st,slot){ if(st!==bandit&&hulk_of(st)!==null&&st.group&&st.group.visible) contact_put(st,slot,"",""); }
+function contact_jet(id){ return id==="bandit"?bandit:remotes.get(id)||null; }
 function radar_own(){ const gz=ownship.gauges||{}; return { x:ownship.pos.x, y:ownship.pos.y, z:ownship.pos.z, heading:gz.heading||0, aircraft:ownship.aircraft }; }
 // radar_events (#33 debrief): every acquire/undesignate PRESS that actually
 // changed the lock state, and the RWS/TWS key taking the radar out of ACM
@@ -15367,7 +15533,7 @@ function radar_held(){ if(!RADAR.silent()&&designated!==-1&&designated!==RADAR.s
 // hud_target is the jet the HUD boxes: the pilot's designation, while it
 // flies - not whatever is out there. Designate, step and undesignate on the
 // acquire key, like the real ACM flow.
-function hud_target(){ const dst=designated==="bandit"?(has_enemy?bandit:null):((MULTIPLAYER&&net)||playback?remotes.get(designated):null);   // a replay's jets are remotes under their recorded ids
+function hud_target(){ const dst=designated==="bandit"?(has_enemy?bandit:null):remotes.get(designated);   // a replay's jets are remotes under their recorded ids, as single player's drones are under their slots
 	if(dst&&dst.group.visible) return dst;
 	designated=-1; return null; }
 // The 9M's seeker each frame (#73, #103, #143): the line it looks along, the jet whose heat it has, and how
@@ -15389,8 +15555,8 @@ function seeker_reach(st,to){ const tail=st.fwd?Math.max(0,to.dot(st.fwd)):0, fl
 function seeker_wire(line){ return helmet.pack(earth_vector(theatre.outward,line)); }
 // seeker_toward: the unit line from the jet to st, into out, and the distance along it.
 function seeker_toward(st,out){ out.set(st.pos.x-ownship.pos.x,st.pos.y-ownship.pos.y,st.pos.z-ownship.pos.z); const d=out.length()||1; out.multiplyScalar(1/d); return d; }
-// seeker_sees: a jet the seeker can look at - in a match a remote in sight, alone the bandit while it fights.
-function seeker_sees(st){ return jets_other().includes(st)&&(MULTIPLAYER?!!(st.group&&st.group.visible):st===bandit&&has_enemy&&bandit.group.visible); }
+// seeker_sees: a jet the seeker can look at - in a match a remote in sight, alone one the pilot's weapons can strike.
+function seeker_sees(st){ return jets_other().includes(st)&&!!(st.group&&st.group.visible)&&(MULTIPLAYER||hulk_of(st)!==null); }
 // What the seeker reports, held in one record and one line rather than made afresh each frame: its readers
 // take them within the frame.
 const _seek_to=new THREE.Vector3(), _slaved={ x:0, y:0, z:0 }, seeker_line=new THREE.Vector3(), seeker_seen={ line:null, quarry:null, lockon:false, drinking:0 };
@@ -16298,6 +16464,7 @@ function start_mission(){
 	harm_pending=devq.get("harm");
 	blast_list=blast_plan(devq.get("blast")); blasts=null;   // &blast=1 or &blast=20,600,death (blast.ts): explosions on demand, paced afresh on each mission's clock
 	// #57 parked: dev_head=devq.get("head")==="1";   // &head=1: force head tracking on for headless verification (#57)   // ?harm=wing|engine|leak|jam — inject damage into the live core a few seconds in (headless verification of the presentation layer)
+	drones_held=devq.get("drones")==="0";   // &drones=0: free flight without its drones, for a measure of what they cost
 	livery_pending=devq.get("livery");   // ?livery=red|blue — paint ownship that side and the bandit the other (headless livery verification)
 	const viewq=devq.get("view"); if(viewq) set_view(viewq,"start");   // ?view=cockpit|hud|chase — headless capture hook (#105)
 	{ const pounds=parseFloat(devq.get("fuel")||""); if(pounds>0) cfg.fuel=pounds; }   // &fuel=<lb> — headless fuel pin: ?fly=1 mounts with the saved config or the defaults, whichever arrives first, and the catapult shot flown at 2,100 lb and at 10,800 lb are different shots
@@ -16313,7 +16480,7 @@ function start_mission(){
 	build_ocean(cfg.ocean_segments);
 	apply_time_of_day(cfg.tod); apply_effects(); apply_wind();
 	apply_clouds(); if(cloud_active()) size_rt();   // runs even for "none": zeroes the overcast/shadow uniforms on the ocean and sky
-	has_enemy=(cfg.task==="joust")&&!MULTIPLAYER; bandit.group.visible=has_enemy;   // multiplayer: the bandit airframe is a remote player's, posed from snapshots
+	has_enemy=bandit_flown(); bandit.group.visible=has_enemy;   // multiplayer: the bandit airframe is a remote player's, posed from snapshots
 	// The &ddi page hook applies AFTER reset_ownship (#48): the case start's
 	// master-mode recall (#15) otherwise clobbered it, so headless captures
 	// silently got the recalled set instead of the pages they asked for.
@@ -16503,14 +16670,26 @@ function warm_hold(make){ const gl=renderer.getContext() as any, made=new Set(re
 // each pass's planes set by drawing an empty scene first (pit_warm), and the lights gathered from the scene alone.
 function warm_programs(drawn){ const pit=cfg.view==="cockpit"&&!map_on, target=renderer.getRenderTarget(), planes=renderer.clippingPlanes, clear=renderer.autoClear, layers=camera.layers.mask;
 	const shown=view=>({ traverse:f=>scene.traverseVisible(o=>{ if(o.layers.test(view.layers)) f(o); }), traverseVisible:()=>{} }) as unknown as THREE.Object3D;
-	const pass=(object,view,into,lit)=>{ renderer.setRenderTarget(into); renderer.clippingPlanes=[]; renderer.autoClear=false; renderer.render(pit_blank,view);
-		for(const m of renderer.compile(object,view,lit)) drawn.add(m); };
+	const pass=(object,view,into,lit)=>warm_pass(drawn,object,view,into,lit);
 	try{
 		camera.layers.set(0); if(!pit) camera.layers.enable(LAYER_OWN); camera.layers.enable(LAYER_PLUME);
 		pass(shown(camera),camera,frame_target,scene);
 		if(cloud_active()){ size_rt(); pass(fs_scene,fs_cam,rt_march,null); pass(acc_scene,fs_cam,rt_hist[0],null); pass(comp_scene,fs_cam,frame_target,null); }
 		if(pit&&!MIRRORS_OFF&&mirror_live(cfg.view,map_on,cfg.effects_quality??2)&&mirror.pieces.length){ mirror_targets(); mirror.camera.layers.set(0); pass(shown(mirror.camera),mirror.camera,mirror.world,scene); } }
 	finally{ camera.layers.mask=layers; renderer.setRenderTarget(target); renderer.clippingPlanes=planes; renderer.autoClear=clear; } }
+// warm_pass compiles what an object draws with from a view into a target, lit as a scene is, into the drawn set.
+function warm_pass(drawn,object,view,into,lit){ renderer.setRenderTarget(into); renderer.clippingPlanes=[]; renderer.autoClear=false; renderer.render(pit_blank,view);
+	for(const m of renderer.compile(object,view,lit)) drawn.add(m); }
+// model_ready readies an object the flight is about to show, a step a call, so that no frame waits on it: the programs
+// its materials draw with in the world, all begun and then each used once it has linked, and its images.
+function* model_ready(object){ const drawn=new Set(), live=p=>(renderer.info.programs||[]).includes(p);
+	const programs=warm_hold(()=>{ const target=renderer.getRenderTarget(), planes=renderer.clippingPlanes, clear=renderer.autoClear;
+		try{ warm_pass(drawn,object,camera,frame_target,scene); }
+		finally{ renderer.setRenderTarget(target); renderer.clippingPlanes=planes; renderer.autoClear=clear; } });
+	for(const p of programs) if(live(p)){ p.isReady(); yield; }
+	for(const p of programs){ while(live(p)&&!p.isReady()) yield; if(live(p)){ p.getUniforms(); p.getAttributes(); yield; } }
+	const images=new Set(); for(const m of drawn) for(const t of material_images(m)) images.add(t);
+	for(const t of images){ renderer.initTexture(t); yield; } }
 // warm_step spends a loading frame's WARM_BUDGET readying the first frame (warm), and answers whether it is ready:
 // every program used once (its compile and link issued first, warm_hold) but those let go of since or on a lost
 // context, then every image uploaded.
@@ -16550,7 +16729,7 @@ if(replay) playback_arm(replay);   // before the mission: the recording's header
 start_mission();
 if(MULTIPLAYER && !loading) net_connect();   // assets already cached: dial at once; otherwise the loading gate dials on completion
 __raf = requestAnimationFrame(frame);
-for(const kind of new Set([jet_kind(own_aircraft()), ...(MULTIPLAYER?[]:[jet_kind(cfg.opponent)])])) init_external_model(kind).catch(e=>load_failed("aircraft",e));   // the ownship's and the bandit's; a remote's type loads when it is first met (jet_dress)
+for(const kind of new Set([jet_kind(own_aircraft()), ...(bandit_flown()?[jet_kind(cfg.opponent)]:[])])) init_external_model(kind).catch(e=>load_failed("aircraft",e));   // the ownship's, and the bandit's in a joust; a remote's type loads when it is first met (jet_dress)
 init_carrier_model().catch(e=>load_failed("carrier",e));
 void flight_load();   // the wasm flight core loads alongside the GLBs; assets_ready() gates on it
 

@@ -69,7 +69,8 @@ interface Splashed {
 }
 // A missile's burst 5 m from the pilot's jet and 5 m from the bandit's, which
 // flies head on to it 10 m away; verdicts says what the warhead does to each
-// (-1 the pilot's jet, 0 the bandit).
+// (-1 the pilot's jet, 0 the bandit). Free flight's drones, the other jets a
+// burst can reach, are drones-engine.test.ts's.
 function splashing(ground: boolean, verdicts: Record<number, Verdict>) {
   return new Function(
     'THREE',
@@ -80,10 +81,10 @@ function splashing(ground: boolean, verdicts: Record<number, Verdict>) {
      const ownship={ pos:{ x:0, y:3000, z:0 }, velx:250, vely:0, velz:0 };
      const bandit={ pos:{ x:10, y:3000, z:0 }, velx:-250, vely:0, velz:0, group:{ visible:true, quaternion:new THREE.Quaternion(), position:new THREE.Vector3(10, 3000, 0) } };
      const blasts=[], crashes=[], destroyed=[];
-     const cheat=()=>false, audio_hit=()=>{}, hit_sparks=()=>{ sparks++; }, battle_aim=(jet)=>jet;
+     const cheat=()=>false, audio_hit=()=>{}, hit_sparks=()=>{ sparks++; }, battle_aim=(jet)=>jet, MULTIPLAYER=false, playback=null, jets_other=()=>[bandit];
      const battle_blast=(target,burst,aim,identity,tick,klass,closing)=>{ blasts.push({ target, identity, klass, closing }); return verdicts[target]; };
      const crash_ownship=(why,killer)=>crashes.push([why,killer]), bandit_destroy=(why)=>destroyed.push(why);
-     ${lift('splash')}
+     ${['hulk_of', 'foes', 'jet_sparks', 'jet_destroy', 'splash'].map(lift).join('\n')}
      return (prey, identity) => { splash({ x:5, y:3000, z:0 }, 1.4, { vx:600, vy:0, vz:0 }, identity, prey==='pilot'?ownship:prey==='bandit'?bandit:{});
        return { blasts, crashes, destroyed, own_kills, hit_flash, sparks }; };`
   )(THREE, verdicts) as (prey: string, identity: number) => Splashed

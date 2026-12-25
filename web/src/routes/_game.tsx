@@ -20,10 +20,12 @@ import {
 } from '@mochi/web'
 import { Loading } from '../components/Loading'
 import { MissionSetup } from '../components/MissionSetup'
+import { suited } from '../game/aircraft'
 import { audio_gesture } from '../game/audio'
-import { warm } from '../game/library'
+import { wanted, warm } from '../game/library'
 import { type Join as NetJoin } from '../game/net'
 import { preload } from '../game/preload'
+import { type MissionConfig, weapons_of } from '../lib/config'
 import { useMissionConfig } from '../lib/config-store'
 
 // The engine and three.js are by far the largest chunk air ships (1,094 kB
@@ -66,8 +68,8 @@ function useTabTitle() {
     // Start the big asset downloads (models + flight core) while the player is
     // still in the menu: by the time they start a mission the loading screen
     // usually costs nothing, and the engine joins these same in-flight fetches.
+    // The aircraft's own files follow once the settings name it (useAircraft).
     preload()
-    void warm() // and parse them in the background as they land: the loadout dialog and the flight take their models from the library instead of parsing on open
     // The same idea for the engine's own chunk, now that it is lazy: fetched
     // AFTER the menu has painted rather than before, so it costs the first
     // render nothing and is warm by the time Fly is pressed.
@@ -76,6 +78,32 @@ function useTabTitle() {
     // the same failure for the boundary that does act on it.
     void import('../components/GameCanvas').catch(() => {})
   }, [])
+}
+
+// Once the saved settings have named the aircraft, its files too, and the
+// bandit's where one flies, parsed in the background as they land: the loadout
+// preview and the flight take their models from the library. One chosen after
+// that is downloaded ahead, and parsed where it is drawn.
+function useAircraft(config: MissionConfig, settled: boolean) {
+  const weapons = weapons_of(config)
+  const own = suited(config.aircraft, weapons)
+  const bandit =
+    config.task === 'joust' ? suited(config.opponent, weapons) : undefined
+  useEffect(() => {
+    if (!settled) return
+    let stale = false
+    wanted(own, bandit).then(
+      (urls) => {
+        if (stale) return
+        preload(urls)
+        void warm(urls)
+      },
+      () => {} // a dropped chunk: the flight asks for its own files again
+    )
+    return () => {
+      stale = true
+    }
+  }, [own, bandit, settled])
 }
 
 function enterFullscreen() {
@@ -141,6 +169,7 @@ function Index() {
   // restore it automatically if air crashes or is closed.
   useShellImmersive(inFlight)
   useTabTitle()
+  useAircraft(config, settled)
 
   const enterFlight = () => {
     // Arm the audio context HERE, synchronously inside the click dispatch

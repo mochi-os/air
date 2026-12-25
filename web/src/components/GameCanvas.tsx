@@ -83,7 +83,6 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   // is the side's total
   'RED {score}': msg({ message: 'Red {score}' }),
   'BLUE {score}': msg({ message: 'Blue {score}' }),
-  YOU: msg`You`,
   'WAITING FOR OPPONENT': msg`Waiting for opponent`,
   "FIGHT'S ON": msg`Fight's on`,
   FUEL: msg`FUEL`,

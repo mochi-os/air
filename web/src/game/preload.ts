@@ -9,8 +9,6 @@
 // the server compresses these files, and a compressed response carries no
 // length, or the compressed one, while the stream yields decoded bytes.
 import amraam_model_url from '../assets/aim120c.glb?url'
-import fa18c_model_url from '../assets/fa18c.glb?url'
-import fa18c_cockpit_url from '../assets/fa18c-cockpit.glb?url'
 import flight_wasm_url from '../assets/flight.wasm?url'
 import ford_model_url from '../assets/ford.glb?url'
 import aim9m_model_url from '../assets/aim9m.glb?url'
@@ -147,21 +145,29 @@ function begin(url: string): Load {
   return load
 }
 
-// preload starts the big downloads; idempotent, call from the menu on mount.
-export function preload(): void {
+// preload starts the big downloads: what every flight needs, for the menu as it
+// mounts, and the files given, for the aircraft the player will fly once the
+// settings have named it (library.ts wanted). Idempotent.
+export function preload(urls: string[] = []): void {
   moved = performance.now()
   begin(ford_model_url)
-  begin(fa18c_model_url)
-  begin(fa18c_cockpit_url)
   begin(aim9m_model_url)
   begin(amraam_model_url)
   begin(flight_wasm_url)
+  for (const url of urls) begin(url)
 }
 
 // asset returns the bytes for a URL, joining the in-flight download if the
 // menu already started it.
 export function asset(url: string): Promise<ArrayBuffer> {
   return begin(url).promise
+}
+
+// forget lets go of a file's bytes, which are otherwise held for the session: a
+// model the flight has finished with (library.ts release). A download under way
+// still reaches those waiting on it; the next ask fetches the file afresh.
+export function forget(url: string): void {
+  loads.delete(url)
 }
 
 // progress reports the aggregate download state for the loading page: the

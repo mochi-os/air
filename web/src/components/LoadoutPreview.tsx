@@ -20,16 +20,11 @@ import aim9m_model_url from '../assets/aim9m.glb?url'
 import { STANDARD } from '../game/airframes'
 import { available } from '../game/ground'
 import { built, outfit, rounds, type Carriage, type Fittings, type Hardpoint, type Kind } from '../game/hang'
-import { pose, rig, type Joint } from '../game/joints'
+import { pose, rig, stand, type Joint } from '../game/joints'
 import { model } from '../game/library'
-import { row as shark } from '../game/j15t'
-import { row as j35 } from '../game/j35'
-import { rows as lightnings } from '../game/lightning'
-import { row as rafale } from '../game/rafale'
-import { row as raptor } from '../game/raptor'
+import { ROWS, type Row } from '../game/rows'
 import { copy } from '../game/skins'
 import { normalize, ORDNANCE, setup } from '../game/stores'
-import { row as felon } from '../game/su57'
 import type { StationSlot } from '../lib/config'
 import { developing } from '../lib/developer'
 
@@ -93,7 +88,7 @@ function viewed({ preview, joints }: Drawn): View {
 // entered is an aircraft from its entry in the engine's table: null where its
 // model is not built. The store parts are those its points file lists, or whose
 // joints the stores show.
-function entered(kind: string, row: { exterior: { url: string; points: unknown } } | null | undefined): [string, Drawn][] {
+function entered(kind: string, row: Row | null): [string, Drawn][] {
   if (!row) return []
   const { points, joints, preview } = row.exterior.points as { points: { stores?: string[]; hardpoints: Record<string, Hardpoint>; carriage: Carriage['parts'] }; joints: Record<string, Joint>; preview?: View }
   const parts = points.stores ?? Object.keys(joints).filter((name) => joints[name].drive === 'stores')
@@ -103,7 +98,7 @@ function entered(kind: string, row: { exterior: { url: string; points: unknown }
 
 const DRAWN: Record<string, Drawn> = {
   [STANDARD]: { url: fa18c_model_url, fittings: { ...(fa18c_points as unknown as { points: Omit<Fittings, 'mounts'> }).points, mounts: MOUNTS }, preview: (fa18c_points as { preview?: View }).preview, fullest: FULLEST },
-  ...Object.fromEntries(Object.entries({ ...lightnings, f22: raptor, j15t: shark, j35, rafale, su57: felon }).flatMap(([kind, row]) => entered(kind, row))),
+  ...Object.fromEntries(Object.entries(ROWS).flatMap(([kind, row]) => entered(kind, row))),
 }
 
 const airframes: Record<string, THREE.Group> = {}
@@ -139,13 +134,13 @@ async function fetch_models(aircraft: string, renderer: THREE.WebGLRenderer): Pr
   await Promise.all([fetched(drawn.url, renderer, (scene) => void (airframes[aircraft] = dressed(scene, drawn))), ...carried(drawn.fullest, drawn).map((kind) => fetch_round(kind, renderer))])
 }
 
-// dressed is a jet as it stands here: its weapon bays open, and without the
-// radar reflectors it wears only where it need not hide.
+// dressed is a jet as it stands here: what it wears only in flight or on a
+// catapult left off, and its weapon bays open.
 function dressed(scene: THREE.Group, drawn: Drawn): THREE.Group {
   if (!drawn.joints) return scene
-  pose(rig(scene, drawn.joints), (drive) => (drive.startsWith('bay.') ? 1 : undefined))
-  const reflectors = scene.getObjectByName('reflectors')
-  if (reflectors) reflectors.visible = false
+  const posed = rig(scene, drawn.joints)
+  stand(posed)
+  pose(posed, (drive) => (drive.startsWith('bay.') ? 1 : undefined))
   return scene
 }
 

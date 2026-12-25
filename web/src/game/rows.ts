@@ -1,0 +1,22 @@
+// Copyright © 2026 Mochisoft OÜ
+// SPDX-License-Identifier: AGPL-3.0-only
+// This file is part of Mochi, licensed under the GNU AGPL v3 with the
+// Mochi Application Interface Exception - see license.txt and license-exception.md.
+// The aircraft with a model of their own beside the F/A-18C, by kind, each its
+// entry in the engine's table (engine.ts AIRCRAFT_MODELS) or null where this
+// build has no model of it: what the setup pages picture (LoadoutPreview.tsx)
+// and the menu downloads (library.ts wanted).
+import { row as j15t } from './j15t'
+import { row as j35 } from './j35'
+import { rows as lightnings } from './lightning'
+import { row as rafale } from './rafale'
+import { row as f22 } from './raptor'
+import type { Cockpit } from './station'
+import { row as su57 } from './su57'
+
+export interface Row {
+  exterior: { url: string; points: unknown }
+  cockpit?: () => Promise<Cockpit | null> // null where it is not built
+}
+
+export const ROWS: Record<string, Row | null> = { ...lightnings, f22, j15t, j35, rafale, su57 }

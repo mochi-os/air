@@ -14,7 +14,7 @@ vi.mock('../assets/flight.wasm?url', () => ({ default: 'flight.wasm' }))
 vi.mock('../assets/wasm_exec.js?url', () => ({ default: 'wasm_exec.js' }))
 
 import {
-  battle_blast, battle_fly, battle_hulk, battle_progress, battle_racks, flight_footing, flight_frame, flight_get, flight_init, flight_load,
+  battle_blast, battle_fly, battle_hulk, battle_progress, battle_racks, battle_targets, battle_wounds, JETS, flight_footing, flight_frame, flight_get, flight_init, flight_load,
   flight_ready, flight_stores, flight_wind, heater_ladder, joust_opening, round_ladder, round_predict, round_step, steps, SIZE, type Controls,
 } from './flight'
 
@@ -46,6 +46,11 @@ const core = {
   fly: export_('fly', 0),
   blast: export_('blast', 0),
   progress: export_('progress', null),
+  targets: (words: Uint8Array, count: number) => {
+    placed = [...new Float64Array(words.buffer)].slice(0, count * 11)
+    return export_('targets', count)(words, count)
+  },
+  wounds: export_('wounds', null, 0),
   round_step: export_('round_step', null),
   round_ladder: export_('round_ladder', null),
   round_predict: export_('round_predict', null),
@@ -54,6 +59,7 @@ const core = {
   wind: export_('wind', null),
   footing: export_('footing', null),
 }
+let placed: number[] = [] // the words the last targets call laid
 const aimed = { position: { x: 0, y: 0, z: 0 }, velocity: { x: 0, y: 0, z: 0 } }
 const controls = { pitch: 0, roll: 0, yaw: 0, throttle: 0, speedbrake: 0, sequence: 0, reheat: 0, trim: 0, flap: 0, lean: 0, transfer: [0, 0], steering: 0, held: 0 } as unknown as Controls
 const sent = (name: string) => calls[name] ?? []
@@ -75,6 +81,39 @@ beforeEach(() => {
   for (const name of Object.keys(answer)) delete answer[name]
   for (const name of Object.keys(fill)) delete fill[name]
   for (const name of Object.keys(calls)) delete calls[name]
+})
+
+// The layouts are world/wasm/battle.go's: targets reads eleven words a jet
+// (placing), and wounds writes twelve a jet from hulk JETS up (wounded), then
+// the count of places struck and four words a place (wounds_words).
+describe("the jets that are not the bandit", () => {
+  it('are placed each by its hulk, and only as many as the core has', () => {
+    const aim = { position: { x: 1, y: 2, z: 3 }, quaternion: { w: 4, x: 5, y: 6, z: 7 }, velocity: { x: 8, y: 9, z: 10 } }
+    battle_targets([{ hulk: JETS + 2, aim }, { hulk: JETS + 5, aim: { ...aim, velocity: undefined } }])
+    expect(placed).toEqual([8, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2, 3, 4, 5, 6, 7, 0, 0, 0])
+    battle_targets(Array.from({ length: 40 }, (_, n) => ({ hulk: JETS + n, aim })))
+    expect(placed).toHaveLength(24 * 11)
+    battle_targets([])
+    expect(sent('targets').slice(-1)[0]).toEqual(['bytes', 0]) // none: the core stops looking for any
+  })
+
+  it("have their wounds read each from its own words, and where each was struck", () => {
+    const words = new Array<number>(24 * 12 + 1 + 8 * 4).fill(0)
+    words.splice(3 * 12, 12, 0.1, 0.2, 1, 1, 5, 0.3, 0.4, 0.9, 0.5, 6, 7, 1)
+    words.splice(24 * 12, 9, 2, 9, 1, 2, 3, 29, 4, 5, 6)
+    fill.wounds = words
+    const read = battle_wounds()!
+    expect(read.wound(JETS + 3)).toEqual({ fire: [0.1, 0.2], burning: true, killed: true, mask: 5, thrust: 0.3, wings: [0.4, 0.9], leak: 0.5, hits: 6, damaged: 7, downed: true })
+    expect(read.wound(JETS + 2)).toEqual({ fire: [0, 0], burning: false, killed: false, mask: 0, thrust: 0, wings: [0, 0], leak: 0, hits: 0, damaged: 0, downed: false })
+    expect(read.places).toEqual([{ hulk: 9, x: 1, y: 2, z: 3 }, { hulk: 29, x: 4, y: 5, z: 6 }])
+  })
+
+  it('have no wounds to read from a core that failed the call', () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    answer.wounds = PANIC
+    expect(battle_wounds()).toBeNull()
+    logged.mockRestore()
+  })
 })
 
 describe('a round\'s target', () => {

@@ -511,7 +511,7 @@ describe("the heater's step through the air", () => {
     `let blowing={ x:0, y:0, z:0 }, sim_time=10, crash_t=0, bandit_acc=0;
      const flight_wind=()=>blowing, flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } }, bandit={ group:{ visible:true } };
      const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, wrap_axis=(v)=>v, wrap_distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
-     const step_amraam=()=>{}, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
+     const step_amraam=()=>{}, hulk_of=()=>null, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
      const round_steer=()=>{};   // the round's turn is "are drawn pointing into the air they fly through"
      ${lift('ahead')}
      ${lift('stood')}
@@ -644,7 +644,7 @@ describe('the rounds read the jets at their own time', () => {
      const flight_wind=()=>({ x:0, y:0, z:0 }), flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } };
      const bandit={ group:{ visible:true }, fwd:{ x:0, y:0, z:-1 }, speed:250, velx:0, vely:0, velz:-250, pos:{ x:0, y:0, z:0 } };
      const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, WARHEAD={ heater:1, radar:1.4 };
-     const step_amraam=()=>{}, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
+     const step_amraam=()=>{}, hulk_of=()=>null, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
      const round_steer=()=>{};   // the round's turn is "are drawn pointing into the air they fly through"
      ${lift('ahead')}
      ${lift('stood')}
@@ -696,7 +696,8 @@ describe('the rounds read the jets at their own time', () => {
      const handed=[], blasts=[], booms=[];
      let distracted=0;
      const round_step=(_slot,_dt,support,truth,beacon)=>{ handed.push({ support, truth, beacon }); return next; };
-     const stores_laden=()=>0, round_drop=()=>{}, round_distract=()=>{ distracted++; return false; }, post_round=()=>{}, crash_ownship=()=>{}, bandit_destroy=()=>{}, splash=()=>{}, sunk=(x,y,z)=>y<=0;
+     const stores_laden=()=>0, round_drop=()=>{}, round_distract=()=>{ distracted++; return false; }, post_round=()=>{}, crash_ownship=()=>{}, jet_destroy=()=>{}, splash=()=>{}, sunk=(x,y,z)=>y<=0;
+     const playback=null, jets_other=()=>[bandit], VISUAL=7.5*Math.PI/180;
      const explosion_at=(x,y,z)=>booms.push({ x, y, z }), battle_aim=(st)=>({ position:{ ...st.pos } });
      const battle_blast=(target,burst)=>{ blasts.push({ target, burst }); return { judged:0, spot:null, mask:0, kill:false, impacts:[] }; };
      ${lift('drifted')}
@@ -704,11 +705,15 @@ describe('the rounds read the jets at their own time', () => {
      ${lift('stood')}
      ${lift('filed')}
      ${lift('radar_target')}
+     ${lift('TERMINAL')}
+     ${lift('hulk_of')}
+     ${lift('foes')}
+     ${lift('hunted')}
      ${lift('step_amraam')}
      return { ownship, bandit, handed, blasts, booms, RADAR, distracted:()=>distracted, feed:(fed)=>{ bandit_fed=fed; }, enemy:(on)=>{ has_enemy=on; }, fly:(enemy, behind, own, state)=>{ debt=own; next=state;
        const m={ active:true, kind:'120c', enemy, target:enemy?null:bandit, track:7, slot:0, smoke_acc:0, mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() } };
        step_amraam(m, 1/60, behind); return m; },
-       hunt:(m, state)=>{ debt=0; next=state; m=m??{ active:true, kind:'120c', enemy:false, target:null, track:null, hunting:true, slot:0, smoke_acc:0, mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() } };   // a VISUAL shot after nothing (#307)
+       hunt:(m, state)=>{ debt=0; next=state; m=m??{ active:true, kind:'120c', enemy:false, target:null, track:null, hunting:true, slot:0, smoke_acc:0, px:0, py:3000, pz:0, vx:800, vy:0, vz:0, mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() } };   // a VISUAL shot after nothing (#307)
        step_amraam(m, 1/60, 0); return m; } };`
   )
   const flying = {
@@ -941,7 +946,7 @@ describe('a 9M out of time', () => {
      const flight_wind=()=>({ x:0, y:0, z:0 }), flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } }, booms=[];
      const bandit={ group:{ visible:true }, fwd:{ x:-1, y:0, z:0 }, speed:250, velx:-250, vely:0, velz:0, pos:{ x:600, y:3000, z:0 } };
      const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, WARHEAD={ heater:1, radar:1.4 };
-     const step_amraam=()=>{}, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0, explosion_at=(x,y,z)=>booms.push({ x, y, z });
+     const step_amraam=()=>{}, hulk_of=()=>null, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0, explosion_at=(x,y,z)=>booms.push({ x, y, z });
      const round_steer=()=>{};
      ${lift('ahead')}
      ${lift('stood')}

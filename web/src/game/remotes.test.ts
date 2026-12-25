@@ -708,7 +708,7 @@ describe('the sea', () => {
       'height',
       'multiplayer',
       'deaths',
-      `const MULTIPLAYER = multiplayer, crash_t = 0, has_enemy = false, ownship = { pos: {} }
+      `const MULTIPLAYER = multiplayer, crash_t = 0, has_enemy = false, ownship = { pos: {} }, drones_up = []
        const theatre = { frame: { altitude: () => height } }, ground_height = () => -1e9
        const crash_ownship = (why) => deaths.push(why)
        ${/\nconst SEA=[^\n]*\n/.exec(engine)?.[0] ?? ''}${whole('check_collisions')} check_collisions(1 / 60)`
@@ -1131,6 +1131,7 @@ describe('our own radar round', () => {
        const cheat=(n)=>n==="ammunition"&&${cheating}, audio_launch=()=>seen.sounds++, update_rails=()=>seen.rails++, launch_missile=(st,aim)=>{ seen.launched.push(aim&&aim.name); return true; };
        const MULTIPLAYER=true, bandit=null, sim_time=4, RADAR={ stt:radar.stt??null, ls:radar.ls??null, silent:()=>!!radar.silent };
        ${line('const dart_fired=new Map();')}
+       ${lift('contact_jet')}
        ${lift('fired_on')}
        ${lift('dart_key')}
        ${lift('net_event')}
@@ -1159,6 +1160,7 @@ describe('our own radar round', () => {
       new Function('THREE', 'radar', 'shooter', 'before', `const ownship={ fwd:{ x:1, y:0, z:0 }, pos:{ x:0, y:3000, z:0 }, speed:250 }, other={ fwd:{ x:-1, y:0, z:0 }, pos:{ x:5000, y:3000, z:0 }, speed:250 };
          const MULTIPLAYER=shooter==="remote", bandit=MULTIPLAYER?null:other, remotes=new Map([[9,other]]), RADAR={ stt:radar.stt??null, ls:radar.ls??null, silent:()=>false };
          const missiles=[{ active:false, mesh:{ visible:false }, track:before }], local_offset=()=>({ x:0, y:3000, z:0 }), launch_puff=()=>{}, dress_round=()=>{}, airflow=(st)=>({ wind:{ x:0, y:0, z:0 }, speed:st.speed });
+         ${lift('contact_jet')}
          ${lift('fired_on')}
          ${lift('launch_missile')}
          const st=shooter==="own"?ownship:shooter==="bandit"?bandit:{ fwd:{ x:0, y:0, z:1 }, pos:{ x:0, y:3000, z:-5000 }, speed:250 };

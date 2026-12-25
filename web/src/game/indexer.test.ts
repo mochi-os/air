@@ -1565,7 +1565,7 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
       }
       const drawn = new Set<THREE.Material>()
       new Function('renderer', 'scene', 'camera', 'cfg', 'map_on', 'LAYER_OWN', 'LAYER_PLUME', 'pit_blank', 'frame_target', 'cloud_active', 'size_rt', 'fs_scene', 'fs_cam', 'rt_march', 'acc_scene', 'rt_hist', 'comp_scene', 'MIRRORS_OFF', 'mirror_live', 'mirror', 'mirror_targets',
-        `${lift('warm_programs')}; return warm_programs;`)(
+        `${lift('warm_pass')}; ${lift('warm_programs')}; return warm_programs;`)(
         renderer, scene, camera, { view: o.view, effects_quality: 2 }, !!o.map, OWN, PLUME, pit_blank, frame_target, () => !!o.clouds, () => log.push('size'), fs_scene, fs_cam, rt_march, acc_scene, rt_hist, comp_scene, false,
         (view: string, map: boolean) => { log.push(`live ${view} ${map}`); return true }, mirror, () => log.push('targets'))(drawn)
       return { made, log, drawn, camera, renderer, held, planes, frame_target, fs_cam, rt_march, rt_hist, mirror }
@@ -1663,7 +1663,7 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
     const run = new Function('onLoading', `let load_failure=null; ${lift('load_failed')}; ${lift('load_report')}; load_failed("carrier", new Error("404 carrier.glb")); load_failed("aircraft", "lost"); load_report({ failure:load_failure }); load_report({ failure:load_failure }); load_report(null); return load_failure;`)
     expect(run((state: unknown) => told.push(state))).toEqual({ part: 'carrier', detail: '404 carrier.glb' })
     expect(told).toEqual([{ failure: { part: 'carrier', detail: '404 carrier.glb' } }, null])
-    expect(source).toContain('for(const kind of new Set([jet_kind(own_aircraft()), ...(MULTIPLAYER?[]:[jet_kind(cfg.opponent)])])) init_external_model(kind).catch(e=>load_failed("aircraft",e));')
+    expect(source).toContain('for(const kind of new Set([jet_kind(own_aircraft()), ...(bandit_flown()?[jet_kind(cfg.opponent)]:[])])) init_external_model(kind).catch(e=>load_failed("aircraft",e));')
     expect(source).toContain('init_carrier_model().catch(e=>load_failed("carrier",e));')
     // the frame's gate: the flight core's own failure, or every download stalled, and nothing flies behind the page
     expect(source).toContain('const failure=load_failure||(flight_failure()?{ part:"core", detail:flight_failure() }:null);')

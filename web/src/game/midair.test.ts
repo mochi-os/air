@@ -221,7 +221,8 @@ describe('an ejection in a match', () => {
     // the other crashes judged here are single player's: the sea, the bandit's midair and rounds, and the damage cascade
     expect(source).toContain('if(!MULTIPLAYER && theatre.frame.altitude(p)<SEA')
     expect(source).toContain('if(has_enemy && swept(ownship,bandit,dt)<14)')
-    expect(source).toMatch(/has_enemy=\(cfg\.task==="joust"\)&&!MULTIPLAYER;/)
+    expect(source).toContain('has_enemy=bandit_flown();')
+    expect(source).toContain('function bandit_flown(){ return !MULTIPLAYER&&cfg.task==="joust"; }')
     expect(source).toContain('if(!MULTIPLAYER){   // SP damage cascade')
   })
 

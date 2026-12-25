@@ -16,13 +16,15 @@ import amraam_model_url from '../assets/aim120c.glb?url'
 import fa18c_model_url from '../assets/fa18c.glb?url'
 import fa18c_cockpit_url from '../assets/fa18c-cockpit.glb?url'
 import aim9m_model_url from '../assets/aim9m.glb?url'
+import { STANDARD } from './airframes'
 import { load } from './model'
-import { asset } from './preload'
+import { asset, forget } from './preload'
 
 // Tools are the library's dependencies, injectable so the cache can be tested
 // without a download, a GLTF parse or a GPU.
 export interface Tools {
   fetch: (url: string) => Promise<ArrayBuffer>
+  forget: (url: string) => void // lets go of a fetched model's bytes
   parse: (bytes: ArrayBuffer, renderer: THREE.WebGLRenderer) => Promise<GLTF>
   hidden: () => THREE.WebGLRenderer | null // a renderer for the warm-up's format detection; null where WebGL is missing
   idle: (work: () => void) => void // when the browser has a moment
@@ -49,6 +51,7 @@ function later(work: () => void): void {
 
 const TOOLS: Tools = {
   fetch: asset,
+  forget,
   parse: load,
   hidden: offscreen,
   idle: later,
@@ -75,19 +78,53 @@ export function model(
   return parsing
 }
 
-// WARM is what every match needs, in the order the menu parses it: the jet
-// and what hangs on it first, which the loadout preview draws, then the
-// cockpit, far the largest.
-export const WARM = [fa18c_model_url, aim9m_model_url, amraam_model_url, fa18c_cockpit_url]
+// release lets a model go that nothing draws any more (#374): its bytes, its
+// parsed scene and the graphics card's copies of its geometry and images. The
+// next ask downloads and parses it afresh. The clones made of it share all of
+// those, so they leave the scene first; one still drawn would only upload them
+// again.
+export function release(url: string, tools: Tools = TOOLS): void {
+  const held = stock.get(url)
+  stock.delete(url)
+  tools.forget(url)
+  held?.then(
+    ({ scene }) => scene.traverse(unload),
+    () => {}
+  )
+}
+
+function unload(node: THREE.Object3D): void {
+  const { geometry, material } = node as THREE.Mesh
+  geometry?.dispose()
+  for (const one of material ? [material].flat() : []) {
+    for (const [name, value] of Object.entries(one)) {
+      if (name !== 'envMap' && (value as THREE.Texture | null)?.isTexture) (value as THREE.Texture).dispose() // the surroundings are the scene's, not the model's
+    }
+    one.dispose()
+  }
+}
+
+// wanted is the models a flight in an aircraft needs, in the order the menu
+// parses them: the pilot's own aircraft and the missiles first, which the
+// loadout preview draws, then the bandit's where one flies, and last the cockpit
+// the pilot sits in, far the largest. An aircraft this build has no model of is
+// drawn as the standard one, cockpit and all (engine.ts jet_kind); one with no
+// cockpit is flown from its HUD.
+export async function wanted(own: string, bandit?: string): Promise<string[]> {
+  // the other aircraft's points files are left out of the menu's own chunk
+  const rows = [own, bandit ?? STANDARD].every((kind) => kind === STANDARD) ? {} : (await import('./rows')).ROWS
+  const exterior = (kind: string) => rows[kind]?.exterior.url ?? fa18c_model_url
+  const row = rows[own]
+  const cockpit = row ? (await row.cockpit?.())?.model : fa18c_cockpit_url
+  return [...new Set([exterior(own), aim9m_model_url, amraam_model_url, ...(bandit ? [exterior(bandit)] : []), ...(cockpit ? [cockpit] : [])])]
+}
 
 // warm parses the listed models in order, each when the browser is idle, on
-// one hidden renderer released once the last is in. Idempotent: the menu
-// mounts more than once a session. Resolves when the warm-up is over, a
+// one hidden renderer released once the last is in. Only a session's first call
+// parses, as the menu mounts more than once: what an aircraft chosen later needs
+// is parsed by whoever draws it. Resolves when the warm-up is over, a
 // failed parse included - the consumer that needs that model asks again.
-export function warm(
-  urls: string[] = WARM,
-  tools: Tools = TOOLS
-): Promise<void> {
+export function warm(urls: string[], tools: Tools = TOOLS): Promise<void> {
   if (warmed) return Promise.resolve()
   warmed = true
   return new Promise((done) => {

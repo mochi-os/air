@@ -5,7 +5,10 @@
 import { readFileSync, statSync } from 'fs'
 import { fileURLToPath } from 'url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import amraam_model_url from '../assets/aim120c.glb?url'
 import aim9m_model_url from '../assets/aim9m.glb?url'
+import flight_wasm_url from '../assets/flight.wasm?url'
+import ford_model_url from '../assets/ford.glb?url'
 import rounds_far_url from '../assets/rounds-far.glb?url'
 
 // Outside the shell, as a test runs: an asset is fetched directly.
@@ -224,6 +227,62 @@ describe('a failed download', () => {
     expect(fetch).toHaveBeenCalledTimes(2)
   })
 
+  it('lets go of a file it is told to forget, and fetches it afresh when asked again', async () => {
+    const first = feed({ 'Content-Length': '10' }), under = feed({ 'Content-Length': '30' }), again = feed({ 'Content-Length': '10' })
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(first.response)
+      .mockResolvedValueOnce(under.response)
+      .mockResolvedValueOnce(again.response)
+    vi.stubGlobal('fetch', fetch)
+    const done = preload.asset('/elsewhere/spent.bin')
+    await settle()
+    first.push(10)
+    first.end()
+    await done
+    const waiting = preload.asset('/elsewhere/under.bin')
+    await settle()
+    under.push(20)
+    await settle()
+    expect(preload.progress()).toMatchObject({ received: 30, total: 40 })
+    preload.forget('/elsewhere/spent.bin')
+    expect(preload.progress()).toMatchObject({ received: 20, total: 30 }) // it counts no more, in or to come
+
+    const fresh = preload.asset('/elsewhere/spent.bin')
+    expect(fresh).not.toBe(done)
+    await settle()
+    expect(fetch).toHaveBeenCalledTimes(3)
+    again.push(10)
+    again.end()
+    expect((await fresh).byteLength).toBe(10)
+
+    preload.forget('/elsewhere/under.bin') // one still coming reaches whoever waits on it
+    under.push(10)
+    under.end()
+    expect((await waiting).byteLength).toBe(30)
+  })
+
+  it('begins what every flight needs, no aircraft among it, and then the files given, each once', async () => {
+    // Asked of the shell, not of fetch: the stand-in for the web library is
+    // imported by one download at a time, so the rest would never reach fetch.
+    const asked: string[] = []
+    shell.carried = (url) => {
+      asked.push(url)
+      return new Promise(() => {})
+    }
+    const every = [ford_model_url, aim9m_model_url, amraam_model_url, flight_wasm_url]
+    try {
+      preload.preload()
+      await settle()
+      expect([...asked].sort()).toEqual([...every].sort())
+      preload.preload([aim9m_model_url, '/elsewhere/f22.glb', '/elsewhere/f22-cockpit.glb'])
+      await settle()
+      expect(asked.slice(every.length)).toEqual(['/elsewhere/f22.glb', '/elsewhere/f22-cockpit.glb'])
+    } finally {
+      shell.carried = undefined
+    }
+  })
+
   it('leaves no unhandled rejection when nobody waits on a preload', async () => {
     const unhandled: unknown[] = []
     const listen = (reason: unknown) => unhandled.push(reason)
@@ -233,7 +292,7 @@ describe('a failed download', () => {
         throw new TypeError('network down')
       })
       vi.stubGlobal('fetch', fetch)
-      preload.preload() // the menu's start: six downloads, none awaited
+      preload.preload() // the menu's start: four downloads, none awaited
       for (let i = 0; i < 5; i++) await settle()
       expect(fetch).toHaveBeenCalled()
       expect(unhandled).toEqual([])
@@ -339,9 +398,9 @@ describe("the engine's loading gate", () => {
   )
 
   it('hears the carrier and the aircraft fail', () => {
-    // the pilot's own and, alone, the bandit's; another player's loads when it is first met
+    // the pilot's own and, in a joust, the bandit's; another player's loads when it is first met
     expect(engine).toContain(
-      '\nfor(const kind of new Set([jet_kind(own_aircraft()), ...(MULTIPLAYER?[]:[jet_kind(cfg.opponent)])])) init_external_model(kind).catch(e=>load_failed("aircraft",e));'
+      '\nfor(const kind of new Set([jet_kind(own_aircraft()), ...(bandit_flown()?[jet_kind(cfg.opponent)]:[])])) init_external_model(kind).catch(e=>load_failed("aircraft",e));'
     )
     expect(engine).toMatch(/\ninit_carrier_model\(\)\.catch\(e=>load_failed\("carrier",e\)\);/)
   })
@@ -363,7 +422,7 @@ describe("the engine's loading gate", () => {
     const load = (cockpit: () => Promise<unknown>) =>
       new Function(
         'cockpit',
-        `const cfg = { opponent: 'fa18c' }, MULTIPLAYER = false, own_aircraft = () => 'fa18c', jet_kind = (kind) => kind, fleet = {}, fleet_loading = {}, fleet_exterior = {}, renderer = {}, PIT_NEW = true, PIT_NEW_URL = 'fa18c-cockpit.glb';
+        `const cfg = { opponent: 'fa18c' }, bandit_flown = () => true, own_aircraft = () => 'fa18c', jet_kind = (kind) => kind, fleet = {}, fleet_loading = {}, fleet_exterior = {}, renderer = {}, PIT_NEW = true, PIT_NEW_URL = 'fa18c-cockpit.glb';
          const AIRCRAFT_MODELS = { fa18c: { cockpit: true, exterior: { url: 'fa18c.glb' } } }, said = [];
          let model_active = false, pit_new_stock = null, pit_module = null;
          const exterior_load = async () => ({}), exterior_profile = () => ({}), init_far_model = async () => {};
@@ -378,6 +437,29 @@ describe("the engine's loading gate", () => {
     ])
   })
 
+  // The bandit flies in a joust alone (#374): a free flight neither waits for its
+  // aircraft's model nor draws it, and a match draws it as the first remote.
+  it("waits for the bandit's aircraft in a joust alone", async () => {
+    const line = (start: string) => { const at = engine.indexOf(start); return engine.slice(at, engine.indexOf('\n', at)) }
+    const start = engine.indexOf('async function init_external_model(kind){')
+    const body = engine.slice(start, engine.indexOf('\n}\n', start) + 2)
+    const flight = (task: string, match: boolean) =>
+      new Function(
+        `const cfg = { opponent: 'j20', task: '${task}' }, MULTIPLAYER = ${match}, own_aircraft = () => 'fa18c', jet_kind = (kind) => kind, fleet = {}, fleet_loading = {}, fleet_exterior = {}, renderer = {}, PIT_NEW = false;
+         const AIRCRAFT_MODELS = { fa18c: { exterior: { url: 'fa18c.glb' } }, j20: { exterior: { url: 'j20.glb' } } };
+         let model_active = false, pit_new_stock = null, pit_module = null, PIT_NEW_URL = '';
+         const exterior_load = async () => ({}), exterior_profile = () => ({}), init_far_model = async () => {}, model_stock = async () => ({}), dressed = [];
+         const ownship = { group: 'own' }, bandit = { group: 'bandit' }, jet_dress = (group, kind) => dressed.push([group, kind]), jet_named = () => 'j20', jet_worn = () => {}, position_aircraft_lights = () => {}, airframe_show = () => {}, assign_loadout = () => {}, loadout = () => {}, bandit_fit = () => {}, update_rails = () => {}, bandit_remaining = () => 0;
+         ${line('function bandit_flown(')}
+         ${engine.slice(engine.indexOf('function apply_model_all('), engine.indexOf('// own_mask: the core attach'))}
+         ${body}
+         return init_external_model('fa18c').then(() => { const alone = model_active; return init_external_model('j20').then(() => ({ alone, active: model_active, dressed })) });`
+      )() as Promise<unknown>
+    expect(await flight('free', false)).toEqual({ alone: true, active: true, dressed: [['own', 'fa18c']] })
+    expect(await flight('joust', false)).toEqual({ alone: false, active: true, dressed: [['own', 'fa18c'], ['bandit', 'j20']] })
+    expect(await flight('joust', true)).toEqual({ alone: true, active: true, dressed: [['own', 'fa18c'], ['bandit', 'j20']] })
+  })
+
   // An aircraft with a cockpit of its own (station.ts) names its module, which is
   // loaded first and gives the model; one whose module has none is flown from its HUD.
   it("loads the cockpit an aircraft's own module names", async () => {
@@ -386,7 +468,7 @@ describe("the engine's loading gate", () => {
     const load = (module: () => Promise<unknown>) =>
       new Function(
         'module',
-        `const cfg = { opponent: 'fa18c' }, MULTIPLAYER = false, own_aircraft = () => 'j20', jet_kind = (kind) => kind, fleet = { fa18c: {} }, fleet_loading = {}, fleet_exterior = {}, renderer = {}, PIT_NEW = true, loaded = [];
+        `const cfg = { opponent: 'fa18c' }, bandit_flown = () => true, own_aircraft = () => 'j20', jet_kind = (kind) => kind, fleet = { fa18c: {} }, fleet_loading = {}, fleet_exterior = {}, renderer = {}, PIT_NEW = true, loaded = [];
          const AIRCRAFT_MODELS = { j20: { cockpit: module, exterior: { url: 'j20.glb' } } };
          let model_active = false, pit_new_stock = null, pit_module = null, PIT_NEW_URL = 'fa18c-cockpit.glb', PIT_NEW_POINTS = 'fa18c points';
          const exterior_load = async () => ({}), exterior_profile = () => ({}), init_far_model = async () => {}, apply_model_all = () => {}, sounds = [], audio_sounds = (set) => sounds.push(set);

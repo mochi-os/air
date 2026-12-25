@@ -178,6 +178,8 @@ interface Core {
   fly(input: Uint8Array, output: Uint8Array): number | string
   blast(input: Uint8Array, output: Uint8Array): number | string
   progress(input: Uint8Array, output: Uint8Array): string | null
+  targets?(input: Uint8Array, count: number): number | string
+  wounds?(output: Uint8Array): string | null
   round_launch(input: Uint8Array): string | null
   round_step(input: Uint8Array, output: Uint8Array, aircraft: string): string | null
   round_ladder(input: Uint8Array, output: Uint8Array): string | null
@@ -978,6 +980,87 @@ export function battle_progress(
   battle_input[3] = secure // per-engine fuel-off bitmask (1 port, 2 starboard): the fire drill starves a secured engine's fire at any throttle
   faulted('progress', core.progress(battle_input_bytes, progress_output_bytes))
   return progress_output
+}
+
+// ---- Free flight's other jets (#371): the hulks past those battle_progress
+// answers for, from JETS up. The pilot's gun rounds and bombs strike whichever
+// of them battle_targets has just placed; battle_blast takes any by its index.
+export const JETS = 6 // staged in world/wasm/battle.go
+const JETS_MOST = 24 // others
+const PLACING = 11, WOUNDED = 12, SCARS = 8 // placing, wounded and battle.ImpactPoints
+const targets_input = new Float64Array(JETS_MOST * PLACING)
+const targets_input_bytes = new Uint8Array(targets_input.buffer)
+const wounds_output = new Float64Array(JETS_MOST * WOUNDED + 1 + SCARS * 4) // wounds_words
+const wounds_output_bytes = new Uint8Array(wounds_output.buffer)
+
+// battle_targets places the jets that can be struck on the next step, each by
+// its hulk; one left out is not there to be hit.
+export function battle_targets(jets: { hulk: number; aim: Aim }[]): void {
+  if (!core?.targets) return
+  const count = Math.min(jets.length, JETS_MOST), b = targets_input
+  for (let n = 0; n < count; n++) {
+    const { hulk, aim } = jets[n], at = n * PLACING
+    b[at] = hulk
+    b[at + 1] = aim.position.x
+    b[at + 2] = aim.position.y
+    b[at + 3] = aim.position.z
+    b[at + 4] = aim.quaternion.w
+    b[at + 5] = aim.quaternion.x
+    b[at + 6] = aim.quaternion.y
+    b[at + 7] = aim.quaternion.z
+    b[at + 8] = aim.velocity?.x ?? 0
+    b[at + 9] = aim.velocity?.y ?? 0
+    b[at + 10] = aim.velocity?.z ?? 0
+  }
+  faulted('targets', core.targets(targets_input_bytes, count))
+}
+
+// Wound is one jet's damage as it stands: the fire in each engine, whether its
+// fuel burns, whether its pilot is dead, the thrust it has lost, the outer half
+// it has lost of each wing, port first (0 to 1), the fuel it leaks, and the
+// seconds since the pilot last hurt it, -1 where he has not. The rest is what
+// has come to it since the last reading: its events (BATTLE), the rounds that
+// struck it, and whether a bomb's burst killed it outright.
+export interface Wound {
+  fire: [number, number]
+  burning: boolean
+  killed: boolean
+  mask: number
+  thrust: number
+  wings: [number, number]
+  leak: number
+  hits: number
+  damaged: number
+  downed: boolean
+}
+
+// battle_wounds reads them all, and where rounds and fragments have struck
+// since the last reading, each in its jet's body frame; null before the core is
+// up, or on one that has no such jets.
+export function battle_wounds(): { wound: (hulk: number) => Wound; places: { hulk: number; x: number; y: number; z: number }[] } | null {
+  if (!core?.wounds || faulted('wounds', core.wounds(wounds_output_bytes))) return null
+  const w = wounds_output, scars = JETS_MOST * WOUNDED
+  return {
+    wound: (hulk) => {
+      const at = (hulk - JETS) * WOUNDED
+      return {
+        fire: [w[at], w[at + 1]],
+        burning: w[at + 2] > 0,
+        killed: w[at + 3] > 0,
+        mask: w[at + 4],
+        thrust: w[at + 5],
+        wings: [w[at + 6], w[at + 7]],
+        leak: w[at + 8],
+        hits: w[at + 9],
+        damaged: w[at + 10],
+        downed: w[at + 11] > 0,
+      }
+    },
+    places: Array.from({ length: Math.min(w[scars], SCARS) }, (_, n) => {
+      const at = scars + 1 + n * 4
+      return { hulk: w[at], x: w[at + 1], y: w[at + 2], z: w[at + 3] }
+    }),
+  }
 }
 
 // ---- The AIM-120 round (#27 phase 2): the same Go integrator the multiplayer

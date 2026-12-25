@@ -200,7 +200,7 @@ export interface Flight {
   steer: { number: number; name: string; bearing: number; range: number; time: number | null; off: number; altitude: number | null } | null // to the waypoint steered to: m, s, m to starboard of the leg
   selected: { heading: number; course: number | null } // the heading marker, and the course set
   beacon: { bearing: number; range: number | null } | null // the ship's or the field's, where it is tuned and heard
-  landing: { across: number; up: number } | null // how far the jet stands off the landing beam, + right of it and above it
+  landing: { across: number; up: number } | null // how far the jet stands off the landing beam, radians, + right of it and above it
   radios: string[] // as set: a channel or a frequency
   code: string // the transponder's
   cautions: { name: Caution; level: 'warning' | 'caution' | 'advisory' }[]
