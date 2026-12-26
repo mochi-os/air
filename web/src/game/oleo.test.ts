@@ -304,13 +304,13 @@ describe('oleo wiring', () => {
 // turns, a second at 60 frames.
 describe('wheel spin (#148)', () => {
   const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
-  const spotfn = /\nfunction deck_spot\(p\)\{[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
+  const spotfn = /\nfunction deck_spot\(p\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
   const block = /\n\t\{ const rolling=\(st===ownship\)[^\n]*\n[^\n]*\n[^\n]*\n\t\tst\.wheelDist=[^\n]*\n/.exec(source)?.[0] ?? ''
   // roll: how far the wheels turn (metres of tread) with the ship at `way` m/s turning at `turn` rad/s and the jet
   // at `fore(t)` fore-aft, `lat` lateral on its deck; `ashore` rolls it at `way` on a runway far from the ship instead.
   const roll = (o: { way: number; turn?: number; fore?: (t: number) => number; lat?: number; ashore?: boolean; remote?: boolean }): number => {
     if (!spotfn || !block) throw new Error('deck_spot or the wheel spin block not found in engine.ts')
-    return new Function('o', `const wrap_axis=(v)=>v, CARRIER={ x:0, z:0 };
+    return new Function('o', `const wrap_axis=(v)=>v, CARRIER={ x:0, z:0 }, hand={ CARRIER }, ship_under=(x,z)=>Math.abs(x-CARRIER.x)<200&&Math.abs(z-CARRIER.z)<200?hand:null;
       let CARRIER_C=1, CARRIER_S=0, yaw=0;
       ${spotfn}
       const jet={ pos:{ x:0, y:21, z:0 }, squish:1, speed:0, gear:0 }, ownship=o.remote?{}:jet, st=jet, dt=1/60;

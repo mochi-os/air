@@ -420,7 +420,9 @@ interface Mount {
   clear?: number[][]
 }
 export interface Ship {
-  joints: Record<string, Joint>
+  // rate: how fast a propeller turns, turns a minute at her best speed, whose
+  // way round its keys give; pace: how fast a rudder or a fin turns, degrees a second
+  joints: Record<string, Joint & { rate?: number; pace?: number }>
   mounts?: Mount[]
   directors?: Mount[]
   radars?: { turn: string | null; rate: number }[]
@@ -435,6 +437,9 @@ export interface Ship {
 const SLEW: Record<string, [number, number]> = { gun_127: [30, 20], gun_114: [42, 38], gun_20: [115, 115], phalanx: [115, 115], cannon_30: [55, 55], gun_30: [100, 100] }
 const ESTIMATE: [number, number] = [30, 20]
 const DOOR = { travel: 10, hold: 2 } // s each way, and at each end: an estimate, long enough to see each pose
+// The share of her best speed's turns a propeller is shown at: at the whole of
+// them its blades pass too fast for a screen to show which way they go
+const AHEAD = 0.5
 
 // ship moves every joint of a ship by her points file: each gun and director
 // through its whole train and elevation, held above the lowest line clear of
@@ -481,12 +486,14 @@ export function ship(points: Ship): Motion {
   for (const { turn, rate } of points.radars ?? [])
     // the joint's keys say which way it turns, whatever the rate's sign
     if (turn) values[turn] = () => ((clock * Math.abs(rate)) / 60) % 1
+  for (const [name, { drive, rate }] of Object.entries(joints))
+    if (rate && drive?.startsWith('turns made') && !values[name]) values[name] = () => ((clock * Math.abs(rate) * AHEAD) / 60) % 1
   for (const [name, joint] of Object.entries(joints)) {
     if (values[name]) continue
     const [low, high] = travel(name)
     const [, leader] = joint.drive?.match(/^follows (\w+)/) ?? []
     if (leader) values[name] = () => (joints[leader]?.keys ? schedule(joints[leader].keys, values[leader]?.() ?? 0) : 0)
-    else if (joint.drive?.startsWith('degrees')) moved(name, ESTIMATE[0])
+    else if (joint.drive?.startsWith('degrees')) moved(name, joint.pace ?? ESTIMATE[0])
     else
       values[name] = () => {
         const { travel: each, hold } = DOOR

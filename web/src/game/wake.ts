@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// The carrier's bow wave and wake, which the sea's shader draws from where the
+// Each ship's bow wave and wake, which the sea's shader draws from where the
 // ship is and where she has been. Nothing here is a setting or a guess per
 // ship: the shapes come from her waterline (the ship file's, so a new hull
 // brings its own) and her speed through the water, and the sea's own state
@@ -166,7 +166,7 @@ export const BOW = [0.2435, 10.53]
 
 // bow is the bow wave's height coefficient, 2.2 tan a / cos a for her
 // waterline's half entrance angle a (degrees), and the speed her draught
-// (metres) makes a Froude number of one, sqrt(g d), for the shader's u_bow
+// (metres) makes a Froude number of one, sqrt(g d), for the shader's wake_bow
 function bow(entrance: number, draught: number): number[] {
   const a = (entrance * Math.PI) / 180
   return [(2.2 * Math.tan(a)) / Math.cos(a), Math.sqrt(9.81 * draught)]
@@ -403,41 +403,80 @@ export class Wake {
   }
 }
 
-// WAKE is the sea's fragment shader's share: its uniforms, and wake_at, which
-// reads what the ship does to the sea at a point (relative to u_wake_origin,
-// the ship's reference point) for a pixel px metres across - the foam, the
-// churned water's pale green, how far the ripples are smoothed (slick), and
-// the Kelvin waves' slope, as the sea's lean (the minus gradient of height).
+// The ships' wakes reach the shader as two pictures with a row for each ship:
+// her numbers (ROW of four a row: the path's points, their groups, her
+// waterline's stations and what row lays after them) and her trail. A uniform
+// array for each ship would pass what a graphics card must take (224) at two.
+export const SHIPS = 8
+export const ROW = POINTS + GROUPS + HULL + 7
+const STATIONS = POINTS + GROUPS
+export const NUMBERS = STATIONS + HULL
+
+// Drawn is what the shader draws one ship's wake from beside the path and the
+// trail: what path returned, where her reference point lies in the engine's
+// frame and how far its axes turn from the chart's there (radians), and her
+// heading.
+export interface Drawn extends ReturnType<Wake['path']> {
+  origin: [number, number]
+  turn: number
+  heading: number
+}
+
+// row lays a ship's numbers in her row, after the path's points and groups,
+// which path writes in place at its start.
+export function row(out: Float32Array, shape: ReturnType<typeof hull>, drawn: Drawn) {
+  out.set(shape.stations, STATIONS * 4)
+  out.set(
+    [
+      ...[drawn.centre[0], drawn.centre[1], drawn.radius, drawn.reach],
+      ...[drawn.origin[0], drawn.origin[1], Math.cos(drawn.turn), Math.sin(drawn.turn)],
+      ...[0, 0, drawn.heading, drawn.speed],
+      ...shape.span,
+      ...shape.screws,
+      ...[shape.beam, shape.screw, drawn.travelled, drawn.step],
+      ...[drawn.count, shape.bow[0], shape.bow[1], 0],
+    ],
+    NUMBERS * 4
+  )
+}
+
+// WAKE is the sea's fragment shader's share: its uniforms, and wakes_at, which
+// reads what the ships do to the sea at a point of the engine's frame for a
+// pixel px metres across - the foam, the churned water's pale green, how far the
+// ripples are smoothed (slick), and the Kelvin waves' slope, as the sea's lean
+// (the minus gradient of height): the most of any ship's, the slopes together.
+// Only a ship whose wake's circle holds the point has her numbers read, into the
+// names below, and wake_at draws hers, at a point relative to her reference point.
 // It reads the sea's own clock, chart and wind (u_time, u_chart and SEA_CLOCK's
 // u_downwind and sea_drift), so it follows SEA_CLOCK in the sea's shader.
-export const WAKE = `uniform vec4 u_wake[${POINTS}]; uniform sampler2D u_trail; uniform float u_trail_step; uniform vec4 u_wake_group[${GROUPS}]; uniform float u_wake_count; uniform vec2 u_wake_origin; uniform vec4 u_wake_bounds;
-	uniform vec4 u_ship; uniform vec4 u_hull_span; uniform vec4 u_hull[${HULL}]; uniform float u_hull_beam,u_wake_sea,u_wake_travelled; uniform vec4 u_screws; uniform float u_screw; uniform vec2 u_bow;
+export const WAKE = `uniform highp sampler2D u_wakes,u_trail; uniform int u_wake_ships; uniform float u_wake_sea;
+	int wake_row=0; vec2 wake_origin; vec4 wake_bounds,wake_ship,hull_span,wake_screws; float wake_step,wake_count,wake_travelled,hull_beam,wake_screw; vec2 wake_bow;   // the ship being drawn
+	vec4 wake_number(int i){ return texelFetch(u_wakes,ivec2(i,wake_row),0); }
 	vec2 trail_at(float along){   // how long ago her stern passed a place along metres astern on its way, and how fast she went
-		float k=clamp(along/max(u_trail_step,1.0e-4),0.0,${TRAIL - 1}.0), i=min(floor(k),${TRAIL - 2}.0);
-		return mix(texture2D(u_trail,vec2((i+0.5)/${TRAIL}.0,0.5)).rg,texture2D(u_trail,vec2((i+1.5)/${TRAIL}.0,0.5)).rg,k-i); }
-	vec2 hull_station(int j){ vec4 h=u_hull[j/2]; return j-(j/2)*2==0?h.xy:h.zw; }
+		float k=clamp(along/max(wake_step,1.0e-4),0.0,${TRAIL - 1}.0), i=min(floor(k),${TRAIL - 2}.0);
+		return mix(texelFetch(u_trail,ivec2(int(i),wake_row),0).rg,texelFetch(u_trail,ivec2(int(i)+1,wake_row),0).rg,k-i); }
+	vec2 hull_station(int j){ vec4 h=wake_number(${STATIONS}+j/2); return j-(j/2)*2==0?h.xy:h.zw; }
 	bool hull_at(float fore, out vec2 sides){   // the hull's port and starboard z at a fore-aft station, false off its ends
-		float f=(fore-u_hull_span.x)/u_hull_span.z; if(f<0.0||f>u_hull_span.w-1.0) return false;
-		float i=min(floor(f),u_hull_span.w-2.0); sides=mix(hull_station(int(i)),hull_station(int(i)+1),f-i); return true; }
+		float f=(fore-hull_span.x)/hull_span.z; if(f<0.0||f>hull_span.w-1.0) return false;
+		float i=min(floor(f),hull_span.w-2.0); sides=mix(hull_station(int(i)),hull_station(int(i)+1),f-i); return true; }
 	float hull_off(float fore, float across, float middle, out vec2 facing){   // how far a point of her frame lies off her waterline, and which way the hull faces there: ahead of the stem, from the stem, facing forward; astern of the transom, nowhere
-		vec2 sides, aft; float back=u_hull_span.y-fore; facing=vec2(1.0,0.0);
+		vec2 sides, aft; float back=hull_span.y-fore; facing=vec2(1.0,0.0);
 		if(!hull_at(fore,sides)) return back>0.0?1.0e3:length(vec2(back,across-middle));
 		float board=across>0.5*(sides.x+sides.y)?1.0:-1.0; facing=vec2(0.0,board);   // the side, by the transom
 		if(hull_at(fore-4.0,aft)) facing=normalize(board>0.0?vec2(aft.y-sides.y,4.0):vec2(sides.x-aft.x,-4.0));   // the side's outward normal
 		return board>0.0?across-sides.y:sides.x-across; }
 	float bow_height(float back, float lateral, float v){   // the bow wave's surface at a point of her frame, metres (see wake_at)
 		float aft=max(back,0.0), ahead=min(back,0.0), d=(lateral-0.3536*aft)/(1.0+0.15*aft);
-		float peak=u_bow.x*v*v/(9.81*(1.0+v/u_bow.y));   // 2.2 tan a / cos a for her entrance a, and F over her draught (bow())
+		float peak=wake_bow.x*v*v/(9.81*(1.0+v/wake_bow.y));   // 2.2 tan a / cos a for her entrance a, and F over her draught (bow())
 		return peak*exp(-0.25*ahead*ahead-aft/(12.0+0.107*v*v)-d*d); }
 	void wake_at(vec2 p, float px, out float foam, out float air, out float slick, out vec2 lean){
 		foam=0.0; air=0.0; slick=0.0; lean=vec2(0.0);
-		if(u_wake_count<1.0||length(p-u_wake_bounds.xy)>u_wake_bounds.z) return;
-		float waterline=u_hull_span.y-u_hull_span.x, sea=u_wake_sea; vec2 world=p+u_wake_origin+u_chart;   // the foam's pattern is read where it lies on the sea's chart, which she moves through
+				float waterline=hull_span.y-hull_span.x, sea=u_wake_sea; vec2 world=p+wake_origin+u_chart;   // the foam's pattern is read where it lies on the sea's chart, which she moves through
 		// The bow wave and the sea against her, in the ship's own frame.
-		vec2 rel=p-u_ship.xy; float c=cos(u_ship.z), s=sin(u_ship.z), v=u_ship.w;
+		vec2 rel=p-wake_ship.xy; float c=cos(wake_ship.z), s=sin(wake_ship.z), v=wake_ship.w;
 		float fore=rel.x*c-rel.y*s, across=rel.x*s+rel.y*c, breaking=smoothstep(5.0,15.0,sea);
-		if((v>0.5||breaking>0.0)&&fore>u_hull_span.x-4.0&&fore<u_hull_span.y+50.0&&abs(across)<140.0){
-			vec2 stem=hull_station(int(u_hull_span.w)-1); float middle=0.5*(stem.x+stem.y), back=u_hull_span.y-fore;
+		if((v>0.5||breaking>0.0)&&fore>hull_span.x-4.0&&fore<hull_span.y+50.0&&abs(across)<140.0){
+			vec2 stem=hull_station(int(hull_span.w)-1); float middle=0.5*(stem.x+stem.y), back=hull_span.y-fore;
 			vec2 facing; float outside=hull_off(fore,across,middle,facing);
 			// The bow wave is a wave: a ridge of water her stem heaps up and sends off either side along the edge of the
 			// Kelvin wedge, 19.47 degrees off her track (arcsin 1/3) whatever her speed, the edge every wave she makes lies
@@ -467,7 +506,7 @@ export const WAKE = `uniform vec4 u_wake[${POINTS}]; uniform sampler2D u_trail; 
 				float phase=-dot(world,u_downwind)/wavelength+u_time*sea_drift(vec2(pace/wavelength,0.0)).x+texture2D(u_detail,world/170.0).b-0.5;
 				float since=fract(phase)*period;   // how long ago a crest passed this water
 				float then=fore+v*since; vec2 faced; float off=hull_off(then,across,middle,faced);   // where it lay off her then
-				float forward=exp(-max(u_hull_span.y-then,0.0)/(0.1*waterline));   // the bow, whose flare meets a sea from ahead however fine her waterline is there
+				float forward=exp(-max(hull_span.y-then,0.0)/(0.1*waterline));   // the bow, whose flare meets a sea from ahead however fine her waterline is there
 				float exposed=max(sqrt(max(dot(faced,up),0.0)),forward*max(up.x,0.0)), spread=1.5+4.0*breaking*exposed*since;
 				float hard=smoothstep(0.35,0.65,texture2D(u_detail,vec2(floor(phase)*0.137,dot(world,vec2(-u_downwind.y,u_downwind.x))/120.0)).b);
 				float burst=min(2.0*breaking*(0.15+0.85*exposed)*(0.6+0.4*hard)*exp(-since/(1.0+exposed))*smoothstep(0.0,1.5,since),1.0);
@@ -475,27 +514,27 @@ export const WAKE = `uniform vec4 u_wake[${POINTS}]; uniform sampler2D u_trail; 
 				// never a sheet: a sheet whitened full on the crest's straight line, the sea's foam turning even faint white full.
 				float thrown=burst*(1.0-smoothstep(0.5*spread,spread,off+0.8*spread*(texture2D(u_detail,world/29.0).b-0.5)))*step(-0.5,off);
 				foam=max(foam,smoothstep(1.0-2.0*thrown,1.3-2.0*thrown,smoothstep(0.3,0.7,texture2D(u_detail,world/11.0).b))); } }   // the patches about twice as much of the water as the white is strong, faint white a scatter of them
-		if(u_wake_count<2.0) return;
+		if(wake_count<2.0) return;
 		// The stretch of the path the stern swept nearest the point, skipping each group of stretches whose reach the
 		// point lies past. Ahead of the stern the first stretch runs on unclamped, so the hull's own length is
 		// measured along it. A point nearer a skipped group than to anything found lies past everything's reach.
 		float best=1.0e20, skipped=1.0e20, f=0.0; int nearest=-1;
 		for(int k=0;k<${GROUPS};k++){
-			vec4 group=u_wake_group[k]; if(group.z<0.0) break;
+			vec4 group=wake_number(${POINTS}+k); if(group.z<0.0) break;
 			float gap=length(p-group.xy)-group.z;
 			if(gap>group.w){ skipped=min(skipped,gap); continue; }
 			for(int j=0;j<${GROUP};j++){
-				int i=k*${GROUP}+j; if(float(i)+1.0>=u_wake_count) break;
-				vec2 a=u_wake[i].xy, e=u_wake[i+1].xy-a; float l2=dot(e,e); if(l2<1.0e-4) continue;   // a ship standing still sweeps no path
+				int i=k*${GROUP}+j; if(float(i)+1.0>=wake_count) break;
+				vec2 a=wake_number(i).xy, e=wake_number(i+1).xy-a; float l2=dot(e,e); if(l2<1.0e-4) continue;   // a ship standing still sweeps no path
 				float g=dot(p-a,e)/l2; g=i==0?min(g,1.0):clamp(g,0.0,1.0);
 				vec2 d=p-a-e*g; float d2=dot(d,d);
 				if(d2<best){ best=d2; nearest=i; f=g; } } }
 		if(nearest<0||skipped*skipped<best) return;
 		// How far astern along the path, how far to one side, how old the water there is and how fast the ship was going
 		// when she churned it.
-		vec4 a=u_wake[nearest], b=u_wake[nearest+1]; vec2 e=b.xy-a.xy; float l=length(e); vec2 dir=e/l, d=p-a.xy-e*f;
+		vec4 a=wake_number(nearest), b=wake_number(nearest+1); vec2 e=b.xy-a.xy; float l=length(e); vec2 dir=e/l, d=p-a.xy-e*f;
 		float along=a.z+f*l, side=dir.x*d.y-dir.y*d.x, y=abs(side); vec2 trail=trail_at(along); float age=trail.x, speed=trail.y;
-		float oldest=u_wake[int(u_wake_count)-1].w, fade=1.0-smoothstep(0.7*oldest,oldest,age);
+		float oldest=wake_number(int(wake_count)-1).w, fade=1.0-smoothstep(0.7*oldest,oldest,age);
 		// The screws' wash: at full power twice her breadth, as broad as the flight deck above it, within her own
 		// breadth astern of the transom it leaves at half that, and spreading slowly on, about two and a half times
 		// her breadth a kilometre astern; at steerage way it is less than half as broad. Its foam
@@ -506,9 +545,9 @@ export const WAKE = `uniform vec4 u_wake[${POINTS}]; uniform sampler2D u_trail; 
 		// with edges that wander along it, so it is read in the path's own frame, at the place in the water the run
 		// back from the stern reaches: the pattern stays where it was laid. Its greatest half-width is ${BAND}
 		// times its breadth; past that nothing is read.
-		float power=smoothstep(3.0,14.0,speed), spread=u_hull_beam*(2.0+0.5*sqrt(age/60.0))*(0.6+0.4*power)*(0.55+0.45*smoothstep(0.0,80.0,along)), behind=smoothstep(-6.0,6.0,along), core=0.0;
+		float power=smoothstep(3.0,14.0,speed), spread=hull_beam*(2.0+0.5*sqrt(age/60.0))*(0.6+0.4*power)*(0.55+0.45*smoothstep(0.0,80.0,along)), behind=smoothstep(-6.0,6.0,along), core=0.0;
 		if(y<${BAND}*spread&&behind>0.0){
-			float water=u_wake_travelled-along, churn=clamp(0.35*smoothstep(0.3,2.5,speed)+speed*speed/150.0,0.0,1.0), slow=max(speed,0.3);
+			float water=wake_travelled-along, churn=clamp(0.35*smoothstep(0.3,2.5,speed)+speed*speed/150.0,0.0,1.0), slow=max(speed,0.3);
 			float white=max((35.0+3.5*speed)/(1.0+sea/20.0),100.0/slow), green=max((70.0+5.0*speed)/(1.0+sea/20.0),300.0/slow), calm=max(1200.0*(1.0+0.07*speed)/(1.0+sea*sea/25.0),600.0/slow);
 			float streak=textureGrad(u_detail,vec2(water/${STREAK}.0,side/30.0),vec2(px/${STREAK}.0,0.0),vec2(0.0,px/30.0)).b;   // streaks along the track a few metres across
 			float lanes=textureGrad(u_detail,vec2(water/${LANE}.0,side/90.0),vec2(px/${LANE}.0,0.0),vec2(0.0,px/90.0)).b;   // and lanes of them, ten across the wash
@@ -530,9 +569,9 @@ export const WAKE = `uniform vec4 u_wake[${POINTS}]; uniform sampler2D u_trail; 
 			// patch's strength and the share show as they are rather than all white.
 			// Its pale green wells up in boils.
 			float races=0.0;
-			if(u_screw>0.0){
-				float r=0.35*u_screw+0.6*sqrt(age), seen=sqrt(r*r+0.25*px*px);   // a race's half-breadth, and as the pixel sees it
-				for(int i=0;i<4;i++){ float o=u_screws[i]; if(o<0.0) continue;
+			if(wake_screw>0.0){
+				float r=0.35*wake_screw+0.6*sqrt(age), seen=sqrt(r*r+0.25*px*px);   // a race's half-breadth, and as the pixel sees it
+				for(int i=0;i<4;i++){ float o=wake_screws[i]; if(o<0.0) continue;
 					float d=(y-o)/seen; races=1.0-(1.0-races)*(1.0-r/seen*exp(-d*d)); } }
 			float last=white*(0.8+0.4*smoothstep(0.3,0.7,lanes)), edge=y*(0.9+0.2*lanes)/max((0.45+0.15*power)*width,1.0);   // how long its white lasts here; 0 on her track, 1 at the white's edge
 			float rim=(edge-0.78)/0.16, within=(1.0-smoothstep(0.8,1.0,edge))*behind;
@@ -551,9 +590,9 @@ export const WAKE = `uniform vec4 u_wake[${POINTS}]; uniform sampler2D u_trail; 
 		// one side the stationary one leans the other way, tan(theta) = -t, so its phase is k0 (x - y t) q and it
 		// slopes along (1, -t) / q.
 		float froude=speed/sqrt(9.81*waterline), x=along+waterline, steep=0.2*smoothstep(0.06,0.30,froude);
-		if(steep>0.0&&x>0.0&&x<u_wake_bounds.w&&y<0.3536*x){
+		if(steep>0.0&&x>0.0&&x<wake_bounds.w&&y<0.3536*x){
 			float k0=9.81/max(speed*speed,0.25), r=y/x, disc=sqrt(max(1.0-8.0*r*r,0.0));
-			float decay=sqrt(waterline/max(x,0.5*waterline))*(1.0-smoothstep(0.6*u_wake_bounds.w,u_wake_bounds.w,x))*(1.0-0.85*core)*fade*(1.0-smoothstep(0.3536*x-max(0.044*x,6.0),0.3536*x,y))*smoothstep(0.0,0.5*waterline,x);   // dying away into the wedge's edge rather than stopping at it, where the sea's shading and the crests' white ended on a straight line, and growing over her first half length, where the bow wave itself is the wave
+			float decay=sqrt(waterline/max(x,0.5*waterline))*(1.0-smoothstep(0.6*wake_bounds.w,wake_bounds.w,x))*(1.0-0.85*core)*fade*(1.0-smoothstep(0.3536*x-max(0.044*x,6.0),0.3536*x,y))*smoothstep(0.0,0.5*waterline,x);   // dying away into the wedge's edge rather than stopping at it, where the sea's shading and the crests' white ended on a straight line, and growing over her first half length, where the bow wave itself is the wave
 			vec2 off=vec2(-dir.y,dir.x)*(side<0.0?-1.0:1.0);
 			float t=2.0*r/(1.0+disc), q=sqrt(1.0+t*t), phase=k0*(x-y*t)*q;
 			lean+=0.35*steep*decay*(1.0-smoothstep(0.5,1.5,k0*q*q*px))*sin(phase)*(dir-off*t)/q;
@@ -563,4 +602,14 @@ export const WAKE = `uniform vec4 u_wake[${POINTS}]; uniform sampler2D u_trail; 
 			// At speed the divergent waves stand up steepest along the wedge's edges, where they meet the transverse ones,
 			// and their crests break there for a few hull lengths astern: the white V that marks a fast ship from afar.
 			float cusp=smoothstep(0.15,0.30,froude)*smoothstep(0.22,0.33,r)*(1.0-smoothstep(waterline,3.0*waterline,x));
-			if(cusp>0.0) foam=max(foam,cusp*decay*resolved*smoothstep(0.6,0.95,cos(phase))*smoothstep(0.35,0.65,texture2D(u_detail,world/37.0).b)); } }`
+			if(cusp>0.0) foam=max(foam,cusp*decay*resolved*smoothstep(0.6,0.95,cos(phase))*smoothstep(0.35,0.65,texture2D(u_detail,world/37.0).b)); } }
+	void wakes_at(vec2 at, float px, out float foam, out float air, out float slick, out vec2 lean){
+		foam=0.0; air=0.0; slick=0.0; lean=vec2(0.0);
+		for(int k=0;k<${SHIPS};k++){ if(k>=u_wake_ships) break; wake_row=k;
+			wake_bounds=wake_number(${NUMBERS}); vec4 frame=wake_number(${NUMBERS + 1}); vec2 p=at-frame.xy; p=vec2(frame.z*p.x-frame.w*p.y,frame.w*p.x+frame.z*p.y);   // into the axes her track is laid in
+			if(length(p-wake_bounds.xy)>wake_bounds.z) continue;
+			vec4 numbers=wake_number(${NUMBERS + 5}), last=wake_number(${NUMBERS + 6}); wake_origin=frame.xy; wake_ship=wake_number(${NUMBERS + 2}); hull_span=wake_number(${NUMBERS + 3}); wake_screws=wake_number(${NUMBERS + 4});
+			hull_beam=numbers.x; wake_screw=numbers.y; wake_travelled=numbers.z; wake_step=numbers.w; wake_count=last.x; wake_bow=last.yz;
+			if(wake_count<1.0) continue;
+			float own_foam,own_air,own_slick; vec2 own_lean; wake_at(p,px,own_foam,own_air,own_slick,own_lean);
+			foam=max(foam,own_foam); air=max(air,own_air); slick=max(slick,own_slick); lean+=own_lean; } }`

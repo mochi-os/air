@@ -21,7 +21,7 @@ import { reading as carrier_reading } from './wake'
 import type { Fitment } from './stores'
 
 // Encoded state layout (float64 words).
-export const SIZE = 128 // 57 base + 40 element losses + 8 channel jams + lost mass + 3 gear-leg damages (#78) + pitch-damper washout + PA trim datum + buffet + roll-trim datum + wing and centreline external fuel + the spin recovery latch + the inflight IDLE stop's latch + each engine's rundown below idle + the trailing-edge flaps and the rudder toe-in + the canards and their two jams (each appended LAST so no earlier index moved)
+export const SIZE = 129 // 57 base + 40 element losses + 8 channel jams + lost mass + 3 gear-leg damages (#78) + pitch-damper washout + PA trim datum + buffet + roll-trim datum + wing and centreline external fuel + the spin recovery latch + the inflight IDLE stop's latch + each engine's rundown below idle + the trailing-edge flaps and the rudder toe-in + the canards and their two jams + the ship that holds the jet (each appended LAST so no earlier index moved)
 export const STATE = {
   position: 0, // x y z
   velocity: 3,
@@ -65,20 +65,21 @@ export const STATE = {
   toe: 123, // the rudders' toe-in, rad, + both trailing edges inboard
   canard: 124, // the canards, left right, rad, + trailing edge down: 0 on an airframe without them
   canard_jam: 126, // their restriction 0..1, left right, as the jams'
+  ship: 128, // the ship whose catapult or wire holds the jet, by its number in the fleet, -1 on none
   // Instrument tail appended by frame()/get() — starts at flight.Size (encode.go),
   // so it moves whenever the encoded state grows. #78's three gear words pushed
   // Size to 109 and this tail was left at 106, silently reading gear damage as
   // alpha/nz and nz as the throttle spool (#133 found it via a dead CAS box).
-  alpha: 128,
-  beta: 129,
-  nz: 130,
-  mach: 131,
-  cas: 132,
-  power: 133, // achieved spool fraction across the airframe's engines
-  stage: 134, // achieved reheat stage
-  spin: 135, // the spin recovery display's stick direction: -1 STICK LEFT, +1 STICK RIGHT, 0 no display (NATOPS 2.8.2.6.2)
-  center: 136, // x y z: the centre of mass from the datum, body axes (m) - position is the centre, and the airframe is drawn and placed from its datum, position less the attitude's turn of this (#188)
-  rest: 139, // height pitch: how the jet stands at rest on level ground under its weight now, the datum's height (m) and the pitch (rad, nose up) - where a ground spawn is placed (#188)
+  alpha: 129,
+  beta: 130,
+  nz: 131,
+  mach: 132,
+  cas: 133,
+  power: 134, // achieved spool fraction across the airframe's engines
+  stage: 135, // achieved reheat stage
+  spin: 136, // the spin recovery display's stick direction: -1 STICK LEFT, +1 STICK RIGHT, 0 no display (NATOPS 2.8.2.6.2)
+  center: 137, // x y z: the centre of mass from the datum, body axes (m) - position is the centre, and the airframe is drawn and placed from its datum, position less the attitude's turn of this (#188)
+  rest: 140, // height pitch: how the jet stands at rest on level ground under its weight now, the datum's height (m) and the pitch (rad, nose up) - where a ground spawn is placed (#188)
 } as const
 const EXTRA = 13
 
@@ -142,7 +143,7 @@ interface Core {
     speed: number,
     fuel: number
   ): string
-  stores(mask: number, fitting?: string): string
+  stores(mask: number, fitting?: string, spent?: string): string
   catalog(aircraft: string): string
   wake_shed?(count: number, poses: Uint8Array): string
   wake_state?(): string
@@ -151,7 +152,7 @@ interface Core {
   bomb_drop?(entry: string, number: number, mechanical: string, electronic: string, drag: string): boolean | string
   bomb_copy?(words: Uint8Array, store: string): boolean | string
   bomb_fall?(dt: number, output: Uint8Array): number | string
-  bomb_predict?(entry: string, mechanical: string, electronic: string, drag: string, level: number, output: Uint8Array): boolean | string
+  bomb_predict?(entry: string, mechanical: string, electronic: string, drag: string, level: number, output: Uint8Array, slant?: number): boolean | string
   bomb_harm?(input: Uint8Array, output: Uint8Array): number | string
   bomb_pieces?(output: Uint8Array): number | string
   wind?(input: Uint8Array, output: Uint8Array): string | null
@@ -187,7 +188,7 @@ interface Core {
   round_ladder(input: Uint8Array, output: Uint8Array, store: string): string | null
   round_predict?(input: Uint8Array, output: Uint8Array, store: string): string | null
   heater_ladder?(input: Uint8Array, output: Uint8Array, store: string): string | null
-  joust_opening?(input: Uint8Array, output: Uint8Array): string | null
+  joust_opening?(input: Uint8Array, output: Uint8Array, aircraft: string, developer: boolean): string | null
   round_distract(input: Uint8Array, aircraft: string): boolean | string
   round_dazzle(input: Uint8Array): boolean | string
   round_drop(input: Uint8Array): string | null
@@ -203,10 +204,14 @@ interface Core {
   bandit_journal?(): string
   plan?(): string
   steer?(): boolean | string
-  voyage?(ship: string): string
+  condition?(condition: string): string
+  conditions?(): string
+  ram?(): number
+  voyage?(group: string): string
+  vessels?(): string
   speed?(held: number): number | string
-  carrier?(time: number): number[] | null | string
-  deck?(time: number): [number, number, number, number, number, number, number] | null | string
+  carrier?(time: number, ship: number): number[] | null | string
+  deck?(time: number, ship: number): [number, number, number, number, number, number, number] | null | string
   reframe?(latitude: number, longitude: number): string | null
   tanker_lay?(slot: number, pattern: string): string
   tanker_take?(slot: number, payload: string): string
@@ -482,58 +487,120 @@ export function flight_clear(): void {
   core?.clear()
 }
 
-// ---- The carrier under way ----------------------------------------------
-// The core flies the ship's track, a pure function of time (world/wasm/ship.go):
-// single player plans and steers it here, a match takes the server's.
+// ---- The ships under way ------------------------------------------------
+// The core flies each ship's track, a pure function of time (world/wasm/ship.go):
+// single player plans and steers them here, a match takes the server's. A ship
+// is named by her number in the fleet (flight_vessels).
 
-// held is the speed developer code holds single player's ship to, m/s, kept
-// from one mission to the next; 0 leaves her to her plan.
+// Vessel is one ship of the fleet the core sails.
+export interface Vessel {
+  key: string
+  model: string
+  markings: string
+  name: string
+  short: string
+  side: string
+  carrier: string // the key of the carrier a destroyer belongs to, empty for a carrier
+  group: number // the group she sails in, by its number
+}
+
+// Voyage is a group's track as the server sends it: the heading into the wind,
+// and each leg as [start, x, z, heading, speed, turn, change].
+export interface Voyage {
+  group?: number
+  into: number
+  track: number[][]
+}
+
+// flight_vessels is the ships at sea, in the order of their numbers, and the
+// hash of the files the core reads them from. None before the core is up.
+export function flight_vessels(): { hash: string; ships: Vessel[] } {
+  const said = core?.vessels?.()
+  if (typeof said !== 'string' || !said.startsWith('{')) return { hash: '', ships: [] }
+  return JSON.parse(said)
+}
+
+// held is the speed developer code holds single player's ships to, m/s, kept
+// from one mission to the next; 0 leaves them to their plan.
 let held = 0
 
-// flight_plan sets single player's ship under way from the jet's clock, at
+// flight_plan sets single player's ships under way from the jet's clock, at
 // the speed held if one was set.
 export function flight_plan(): void {
   core?.plan?.()
   if (held > 0) core?.speed?.(held)
 }
 
-// flight_speed holds single player's ship to a speed from developer code, so
-// her bow wave and wake can be seen at every speed: given a speed in m/s she
-// holds it on her straight runs. Either way it returns her speed into the
-// wind, m/s, or null when this core does not steer her (a match, a replay).
+// flight_speed holds single player's ships to a speed from developer code, so
+// a bow wave and wake can be seen at every speed: given a speed in m/s they
+// hold it on their straight runs. Either way it returns the first group's speed into
+// the wind, m/s, or null when this core does not steer them (a match, a replay).
 export function flight_speed(speed?: number): number | null {
   if (speed && speed > 0) held = speed
   const now = core?.speed?.(speed ?? 0)
   return typeof now === 'number' && now >= 0 ? now : null
 }
 
-// flight_steer moves single player's ship on: into the wind while the jet
-// needs the deck, across its area while it does not.
+// flight_steer moves single player's ships on: a group into the wind while the jet
+// needs a deck of its, across its area while it does not.
 export function flight_steer(): void {
   core?.steer?.()
 }
 
-// flight_voyage takes a match's track from the server: { into, track } as its
-// welcome and its ship events carry it.
-export function flight_voyage(ship: unknown): void {
-  if (ship && typeof ship === 'object') core?.voyage?.(JSON.stringify(ship))
+// flight_voyage takes a group's track from a match's server, as its ship events
+// carry it.
+export function flight_voyage(voyage: unknown): void {
+  if (voyage && typeof voyage === 'object') faulted('voyage', core?.voyage?.(JSON.stringify(voyage)))
 }
 
-// flight_carrier is the ship at a time on the jet's clock: its reference
+// flight_voyages takes every group's track, as the welcome carries them in the
+// order of the groups' numbers.
+export function flight_voyages(groups: unknown): void {
+  if (Array.isArray(groups)) groups.forEach((voyage, group) => flight_voyage({ ...voyage, group }))
+}
+
+// flight_condition takes what a match's server says has become of a ship (condition.ts),
+// flight_conditions is what has become of single player's since it was last asked, and
+// flight_leans whether this core lays a ship down in the sea by it itself.
+export function flight_condition(condition: unknown): void {
+  if (condition && typeof condition === 'object') faulted('condition', core?.condition?.(JSON.stringify(condition)))
+}
+export function flight_conditions(): unknown[] {
+  const text = core?.conditions?.()
+  if (typeof text !== 'string' || text.length < 3) return []
+  try {
+    const list: unknown = JSON.parse(text)
+    return Array.isArray(list) ? list : []
+  } catch {
+    return []
+  }
+}
+export function flight_leans(): boolean {
+  return typeof core?.condition === 'function'
+}
+
+// flight_ram gives the ship single player's jet flew into the blow of it, and answers
+// her number, or -1 where it hit none.
+export function flight_ram(): number {
+  const ship = core?.ram?.()
+  return typeof ship === 'number' ? ship : -1
+}
+
+// flight_carrier is a ship at a time on the jet's clock: her reference
 // point, heading, whether the deck is closed (turning, or steaming away from
 // the wind), her speed through the water and the earliest time her track
 // covers (-Infinity when she has held her course throughout). Null before the
 // core is up, or from a core without a ship.
-export function flight_carrier(time: number) {
-  return carrier_reading(core?.carrier?.(time))
+export function flight_carrier(time: number, ship = 0) {
+  return carrier_reading(core?.carrier?.(time, ship))
 }
 
-// flight_deck is where the ship floats at a time on the jet's clock, in the
+// flight_deck is where a ship floats at a time on the jet's clock, in the
 // engine's frame: her deck reference point and the attitude of her deck (x to
 // the bow, y up, z to starboard), level on the curved sea. Null before the
 // core is up, or from a core without a ship.
-export function flight_deck(time: number): { position: { x: number; y: number; z: number }; quaternion: { x: number; y: number; z: number; w: number } } | null {
-  const pose = core?.deck?.(time)
+export function flight_deck(time: number, ship = 0): { position: { x: number; y: number; z: number }; quaternion: { x: number; y: number; z: number; w: number } } | null {
+  const pose = core?.deck?.(time, ship)
   if (!Array.isArray(pose) || pose.length < 7 || !pose.every(Number.isFinite)) return null
   return { position: { x: pose[0], y: pose[1], z: pose[2] }, quaternion: { w: pose[3], x: pose[4], y: pose[5], z: pose[6] } }
 }
@@ -541,7 +608,7 @@ export function flight_deck(time: number): { position: { x: number; y: number; z
 // flight_reframe moves everything the core holds into the engine's new frame,
 // the tangent frame anchored at a latitude and longitude in radians: the jet,
 // the rounds in flight, the wreckage and the single-player bandit. The map,
-// the ship's track and the wakes stay in the world frame.
+// the ships' tracks and the wakes stay in the world frame.
 export function flight_reframe(latitude: number, longitude: number): void {
   core?.reframe?.(latitude, longitude)
 }
@@ -1410,10 +1477,14 @@ export function round_predict(
 // joust_opening is a BVR joust's start (#46), drawn from a seed by the same Go
 // the world server draws a match's with: each end's block, speed and flank off
 // the line between them (the first the player's; #319), the separation, and
-// the line's bearing from east toward +z (#295). null before the core has
-// booted.
+// the line's bearing from east toward +z (#295). The player's end is the one
+// nearer the carrier his aircraft flies from, and both are clear of the enemy's
+// destroyers, those not yet opened to everyone too where developer has them at
+// sea. null before the core has booted.
 export function joust_opening(
-  seed: number
+  seed: number,
+  aircraft: string,
+  developer: boolean
 ): {
   altitude: [number, number]
   speed: [number, number]
@@ -1425,7 +1496,7 @@ export function joust_opening(
   round_input[0] = seed
   round_output[5] = 0 // a core built before #295 writes five words: its line is the classic east-west one
   round_output[6] = round_output[7] = NaN // and one built before #319 six: both ends share the first's speed and flank
-  if (faulted('joust_opening', core.joust_opening(round_input_bytes, round_output_bytes))) return null
+  if (faulted('joust_opening', core.joust_opening(round_input_bytes, round_output_bytes, aircraft, developer))) return null
   const o = round_output
   const shared = Number.isNaN(o[6])
   return { altitude: [o[0], o[1]], speed: [o[2], shared ? o[2] : o[6]], flank: [o[3], shared ? o[3] : o[7]], apart: o[4], bearing: o[5] }
@@ -1789,7 +1860,8 @@ export function flight_bomb_harm(
 // recovering from the release clears its fragments as it bursts, m (negative
 // within them), and whether that recovery meets the level first
 // (battle.Escape). Null when the station does not hold the store, the fall
-// meets nothing, or the core has no bombs.
+// meets nothing, or the core has no bombs. slant, for a rocket, is how far from the
+// jet the aiming looks, m: one that meets no level nearer is told where it is then.
 export interface Fall {
   impact: { x: number; y: number; z: number }
   time: number
@@ -1798,9 +1870,9 @@ export interface Fall {
   low: boolean
 }
 const predict_out = new Float64Array(7)
-export function flight_bomb_predict(entry: string, mechanical: string, electronic: string, drag: string, level: number): Fall | null {
+export function flight_bomb_predict(entry: string, mechanical: string, electronic: string, drag: string, level: number, slant?: number): Fall | null {
   if (!core?.bomb_predict) return null
-  const done = core.bomb_predict(entry, mechanical, electronic, drag, level, new Uint8Array(predict_out.buffer))
+  const done = core.bomb_predict(entry, mechanical, electronic, drag, level, new Uint8Array(predict_out.buffer), slant)
   if (typeof done === 'string') console.error('flight bomb:', done)
   if (done !== true) return null
   const o = predict_out
@@ -1835,11 +1907,13 @@ export function flight_wake(): {
 // clears bits as stores depart, dropping their mass and carriage drag in the
 // core. Tanks fill on the off-to-on transition and clamp on departure. The
 // fitting is the text the core reads, and crosses only when it is not the one
-// the model already holds; without one the core keeps its own.
-export function flight_stores(mask: number, fitting?: string): void {
+// the model already holds; without one the core keeps its own. spent is how many of
+// what it holds each point's dispenser has let go (stores.ts spent), as text too, or
+// '' for all of them full.
+export function flight_stores(mask: number, fitting?: string, spent = ''): void {
   if (!core) return
   const fresh = fitting !== undefined && fitting !== stores_mounted
-  const answer = core.stores(mask, fresh ? fitting : undefined)
+  const answer = core.stores(mask, fresh ? fitting : undefined, spent)
   if (fresh && answer === '') stores_mounted = fitting
 }
 

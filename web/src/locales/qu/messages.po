@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# ukhupi} other {+# ukhupi}}"
 msgid "{0} created “{1}”"
 msgstr "{0} “{1}” nisqata ruwarqan"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} mana kikin kay saywamanta astawan"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} aswan hatun llasaqmanta"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} {to} kama"
 msgid "{from} to {to}"
 msgstr "{from} {to} kama"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} aswan hatun llasaqmanta"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} wichq'anapaq"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# kutichiy} other {+# aswan kutichiykuna
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {# huk archivo mana rikuchisqa} other {# huk archivokuna mana rikuchisqa}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} mana kikin kay saywamanta astawan"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Kutiy"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "qhipaman {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 segundo qhipaman"
@@ -813,6 +818,10 @@ msgstr "Lluq'iman muyuy"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Pañaman muyuy"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "utqay karunchakuy, utqay karunchakuy, utqay karunchakuy"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Pichay"
 msgid "Clear search"
 msgstr "Maskayta pichay"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "qhipaman rinaykipaq atikun, pértiga"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "qhipaman rinaykipaq atikun, lluq'i manguera"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "qhipaman rinaykipaq atikun, paña manguera"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "tinkunapaq atikun"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "huñunakunaykipaq atikun"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "ripunaykipaq atikun"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "T'inkiy mana atikunchu"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Waqta panelpa k'anchan"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "tinkusqa"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Wikch'uy"
 msgid "Discard draft?"
 msgstr "¿Borradorta wikch'unkichu?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "t'aqakuy"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "mana t'inkisqa"
@@ -1733,6 +1776,11 @@ msgstr "Mana mañakusqa patrónwan tupanchu"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Tukusqa"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "urayman {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Pacha utqaychayta qatiy"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ñawpaqman {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 segundo ñawpaqman"
@@ -2353,6 +2406,11 @@ msgstr "Combustible pasachiq válvulakuna"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Combustible willaq k'anchay"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Hanaq stratus"
 msgid "History"
 msgstr "Historia"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Hap'iy"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "qhipapi suyay, tanquero muyuchkan"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "lluq'i raphrapi suyay"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Maskasqayki páginaqa <0/>manam kanchu utaq qichusqa karqan."
 msgid "Item details"
 msgstr "Item detallekuna"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "lluqsin"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Lluqsipun"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "lluq'iman {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Radar cursorta kuyuchiy"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Kuyuchiy"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "paña raphraman riy, {fuel} qusqa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "SONDA"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sonda p'akisqa"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "SONDA MANA LLAWIYASQA"
 
@@ -4298,6 +4382,10 @@ msgstr "Flaps yaykuchiy"
 msgid "Retry"
 msgstr "Kutimanta ruway"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "qhipaman kutiy"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Kutichisqa"
@@ -4313,6 +4401,11 @@ msgstr "Yaykuyta qichuy"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "¿RSS yaykuyta qichunkichu?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "pañaman {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Pachata allillamanchay"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "allillamanta achhuykamuy"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "{rate} kama allillamanchasqa"
 
@@ -4799,6 +4896,11 @@ msgstr "Paña motorta qallarichiy"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Ñawpaq comentariota churaspa rimanakuyta qallariy."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "hinallam kachun"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Hatariy hinaspa uraykuy"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Awqata rikuni"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Avión tanquerokuna"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Karu servidorman mana t'inkiy atikunchu"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Yaykunaman mana pusayta atikurqanchu. Kutimanta ruway."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "mana atikunchu, pértiga"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "mana atikunchu, lluq'i manguera"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "mana atikunchu, paña manguera"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Mana kanchu"
@@ -5277,6 +5396,11 @@ msgstr "Suscripcionta qichuy"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Mana sutinchayniyuq"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "wichayman {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Hatunyachiy"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Huch'uyyachiy"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "huñunakunaykipaq atikun"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "lluq'i raphrapi suyay"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "qhipapi suyay, tanquero muyuchkan"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "tinkunapaq atikun"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "paña raphraman riy, {fuel} qusqa"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "ripunaykipaq atikun"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "allillamanta achhuykamuy"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "qhipaman kutiy"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Sonda p'akisqa"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "qhipaman rinaykipaq atikun, lluq'i manguera"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "qhipaman rinaykipaq atikun, paña manguera"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "qhipaman rinaykipaq atikun, pértiga"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "mana atikunchu, lluq'i manguera"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "mana atikunchu, paña manguera"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "mana atikunchu, pértiga"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "utqay karunchakuy, utqay karunchakuy, utqay karunchakuy"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "tinkusqa"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "t'aqakuy"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "hinallam kachun"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "ñawpaqman {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "qhipaman {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "wichayman {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "urayman {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "lluq'iman {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "pañaman {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Avión tanquerokuna"

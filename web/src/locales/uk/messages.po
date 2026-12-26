@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# вкладений} few {+# вкладені} many {
 msgid "{0} created “{1}”"
 msgstr "{0} створив(-ла) «{1}»"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} понад ліміт асиметрії"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} понад максимальну вагу"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, з {from} до {to}"
 msgid "{from} to {to}"
 msgstr "з {from} до {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} понад максимальну вагу"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} щоб закрити"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# відповідь} few {ще +# ві�
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Ще # файл не показано} few {Ще # файли не показано} many {Ще # файлів не показано} other {Ще # файлу не показано}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} понад ліміт асиметрії"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Назад"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "назад {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "Назад на 5 секунд"
@@ -813,6 +818,10 @@ msgstr "Різко ліворуч"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Різко праворуч"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "терміново відійти, терміново відійти, терміново відійти"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Очистити"
 msgid "Clear search"
 msgstr "Очистити пошук"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "дозволено зайняти місце позаду, штанга"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "дозволено зайняти місце позаду, лівий шланг"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "дозволено зайняти місце позаду, правий шланг"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "контакт дозволено"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "приєднання дозволено"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "відхід дозволено"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Збій з'єднання"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Підсвічування бічних пультів"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "є контакт"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Відхилити"
 msgid "Discard draft?"
 msgstr "Відхилити чернетку?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "розчепіться"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "від'єднано"
@@ -1733,6 +1776,11 @@ msgstr "Не відповідає потрібному шаблону"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Готово"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "униз {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Стежити за прискоренням часу"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "уперед {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "Вперед на 5 секунд"
@@ -2353,6 +2406,11 @@ msgstr "Клапани перекачування пального"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Сигнальна лампа пального"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Авіаносець «Фуцзянь»"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Високі шаруваті"
 msgid "History"
 msgstr "Історія"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "Авіаносець «Принс оф Вельс»"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Утримання"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "чекайте позаду, заправник у розвороті"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "чекайте біля лівого крила"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Схоже, сторінка, яку ви шукаєте, <0/>не іс�
 msgid "Item details"
 msgstr "Деталі елемента"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "вийшов"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Покинув"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ліворуч {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Перемістити курсор радара"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Перемістити до"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "перейдіть до правого крила, передано {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ШТАНГА"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Паливоприймач зламано"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ШТАНГА НЕ ЗАФІКСОВАНА"
 
@@ -4298,6 +4382,10 @@ msgstr "Прибрати закрилки"
 msgid "Retry"
 msgstr "Повторити"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "поверніться назад за заправник"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Інвертовано"
@@ -4313,6 +4401,11 @@ msgstr "Відкликати доступ"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Відкликати доступ RSS?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "праворуч {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Сповільнити час"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "уповільніть зближення"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Сповільнено до {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Запустити правий двигун"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Почніть обговорення, додавши перший коментар."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "так тримати"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Зліт і посадка"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Бачу ворога"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Літаки-заправники"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Не вдалося підключитися до віддаленого
 msgid "Unable to redirect to login. Please try again."
 msgstr "Не вдається перенаправити на сторінку входу. Спробуйте ще раз."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "неможливо, штанга"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "неможливо, лівий шланг"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "неможливо, правий шланг"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Недоступно"
@@ -5277,6 +5396,11 @@ msgstr "Відписатися"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Без назви"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "угору {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Наблизити"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Віддалити"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "приєднання дозволено"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "чекайте біля лівого крила"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "чекайте позаду, заправник у розвороті"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "контакт дозволено"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "перейдіть до правого крила, передано {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "відхід дозволено"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "уповільніть зближення"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "поверніться назад за заправник"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Паливоприймач зламано"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "дозволено зайняти місце позаду, лівий шланг"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "дозволено зайняти місце позаду, правий шланг"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "дозволено зайняти місце позаду, штанга"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "неможливо, лівий шланг"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "неможливо, правий шланг"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "неможливо, штанга"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "терміново відійти, терміново відійти, терміново відійти"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "є контакт"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "розчепіться"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "так тримати"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "уперед {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "назад {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "угору {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "униз {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "ліворуч {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "праворуч {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Літаки-заправники"

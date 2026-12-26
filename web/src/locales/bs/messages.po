@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# ugniježđen} few {+# ugniježđena} other {+# ugnij
 msgid "{0} created “{1}”"
 msgstr "{0} je kreirao „{1}“"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} preko granice asimetrije"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} iznad maksimalne težine"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} do {to}"
 msgid "{from} to {to}"
 msgstr "{from} do {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} iznad maksimalne težine"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} za zatvaranje"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# odgovor} few {+# više odgovora} other
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Još # datoteka nije prikazana} few {Još # datoteke nisu prikazane} other {Još # datoteka nije prikazano}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} preko granice asimetrije"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Nazad"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "nazad {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 sekundi nazad"
@@ -813,6 +818,10 @@ msgstr "Oštro lijevo"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Oštro desno"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "udaljite se, udaljite se, udaljite se"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Očisti"
 msgid "Clear search"
 msgstr "Očisti pretragu"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "odobreno zauzimanje mjesta iza, kruta cijev"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "odobreno zauzimanje mjesta iza, lijevo crijevo"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "odobreno zauzimanje mjesta iza, desno crijevo"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "odobren kontakt"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "odobreno pridruživanje"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "odobren odlazak"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Povezivanje neuspješno"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Osvjetljenje bočnih konzola"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontakt"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Odbaci"
 msgid "Discard draft?"
 msgstr "Odbaciti nacrt?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "odvojite se"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "odspojen"
@@ -1733,6 +1776,11 @@ msgstr "Ne odgovara traženom obrascu"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Gotovo"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "dolje {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Prati ubrzanje vremena"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "naprijed {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 sekundi naprijed"
@@ -2353,6 +2406,11 @@ msgstr "Ventili za prebacivanje goriva"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Lampica upozorenja za gorivo"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Visoki stratus"
 msgid "History"
 msgstr "Historija"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Držanje"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "čekajte iza, tanker skreće"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "čekajte kod lijevog krila"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Izgleda da stranica koju tražite <0/>ne postoji ili je uklonjena."
 msgid "Item details"
 msgstr "Detalji stavke"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "je otišao"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Napustio"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "lijevo {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Pomjeri radarski kursor"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Premjesti u"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "pređite kod desnog krila, predato {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "SONDA"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sonda za gorivo je slomljena"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "SONDA OTKLJUČANA"
 
@@ -4298,6 +4382,10 @@ msgstr "Zakrilca unutra"
 msgid "Retry"
 msgstr "Pokušaj ponovo"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "vratite se iza"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Obrnuto"
@@ -4313,6 +4401,11 @@ msgstr "Opozovi pristup"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Opozvati RSS pristup?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "desno {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Uspori vrijeme"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "usporite približavanje"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Usporeno na {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Pokreni desni motor"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Započni diskusiju dodavanjem prvog komentara."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "držite tako"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Polijetanje i slijetanje"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Vidim neprijatelja"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Avioni tankeri"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Nije moguće povezati se s udaljenim serverom"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Nije moguće preusmjeriti na prijavu. Pokušaj ponovo."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "nije moguće, kruta cijev"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "nije moguće, lijevo crijevo"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "nije moguće, desno crijevo"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Nedostupno"
@@ -5277,6 +5396,11 @@ msgstr "Prekini pretplatu"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Bez naslova"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "gore {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Približi"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Udalji"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "odobreno pridruživanje"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "čekajte kod lijevog krila"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "čekajte iza, tanker skreće"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "odobren kontakt"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "pređite kod desnog krila, predato {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "odobren odlazak"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "usporite približavanje"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "vratite se iza"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Sonda za gorivo je slomljena"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "odobreno zauzimanje mjesta iza, lijevo crijevo"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "odobreno zauzimanje mjesta iza, desno crijevo"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "odobreno zauzimanje mjesta iza, kruta cijev"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "nije moguće, lijevo crijevo"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "nije moguće, desno crijevo"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "nije moguće, kruta cijev"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "udaljite se, udaljite se, udaljite se"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "kontakt"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "odvojite se"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "držite tako"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "naprijed {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "nazad {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "gore {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "dolje {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "lijevo {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "desno {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Avioni tankeri"

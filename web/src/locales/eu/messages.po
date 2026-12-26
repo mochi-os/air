@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# habiaratu} other {+# habiaratu}}"
 msgid "{0} created “{1}”"
 msgstr "{0}(e)k «{1}» sortu du"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} asimetria-mugaren gainetik"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} gehienezko pisutik gora"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} - {to}"
 msgid "{from} to {to}"
 msgstr "{from} - {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} gehienezko pisutik gora"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} ixteko"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# erantzun} other {+# erantzun gehiago}}
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Beste # fitxategi ez da erakusten} other {Beste # fitxategi ez dira erakusten}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} asimetria-mugaren gainetik"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Atzera"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "atzera {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 segundo atzera"
@@ -813,6 +818,10 @@ msgstr "Biratu ezkerrera"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Biratu eskuinera"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "aldendu, aldendu, aldendu"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Garbitu"
 msgid "Clear search"
 msgstr "Garbitu bilaketa"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "atzean jartzeko baimena, pertika"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "atzean jartzeko baimena, ezkerreko mahuka"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "atzean jartzeko baimena, eskuineko mahuka"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontaktua egiteko baimena"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "elkartzeko baimena"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "alde egiteko baimena"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Konexioak huts egin du"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Kontsolen argiztapena"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontaktua"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Baztertu"
 msgid "Discard draft?"
 msgstr "Zirriborroa baztertu?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "deskonektatu"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "deskonektatuta"
@@ -1733,6 +1776,11 @@ msgstr "Ez dator bat beharrezko ereduarekin"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Eginda"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "behera {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Jarraitu denbora-konpresioari"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "aurrera {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 segundo aurrera"
@@ -2353,6 +2406,11 @@ msgstr "Erregaia lekualdatzeko balbulak"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Erregaiaren abisu-argia"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Estratu altua"
 msgid "History"
 msgstr "Historia"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Eutsi"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "itxaron atzean, zisterna biratzen ari da"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "itxaron ezkerreko hegalean"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Bilatzen ari zaren orria <0/>ez dela existitzen edo kendu egin dela diru
 msgid "Item details"
 msgstr "Elementuaren xehetasunak"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "alde egin du"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Irten da"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ezkerrera {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Mugitu radarraren kurtsorea"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Eraman hona"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "joan eskuineko hegalera, {fuel} emanda"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ZUNDA"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Zunda hautsita"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ZUNDA DESBLOKEATUTA"
 
@@ -4298,6 +4382,10 @@ msgstr "Flapak bildu"
 msgid "Retry"
 msgstr "Saiatu berriro"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "itzuli atzera"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Alderantzikatua"
@@ -4313,6 +4401,11 @@ msgstr "Ezeztatu sarbidea"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "RSS sarbidea baliogabetu?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "eskuinera {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Moteldu denbora"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "moteldu hurbiltzea"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "{rate}-ra moteldua"
 
@@ -4799,6 +4896,11 @@ msgstr "Abiarazi eskuineko motorra"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Hasi eztabaida lehen iruzkina gehituz."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "eutsi hor"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Aireratzea eta lurreratzea"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Etsaia bistan"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Hegazkin zisternak"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Ezin izan da urruneko zerbitzarira konektatu"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Ezin da saio-hasierara birbideratu. Saiatu berriro."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ezinezkoa, pertika"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ezinezkoa, ezkerreko mahuka"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ezinezkoa, eskuineko mahuka"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Ez dago erabilgarri"
@@ -5277,6 +5396,11 @@ msgstr "Harpidetza kendu"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Izengabea"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "gora {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Zooma handiagotu"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Zooma txikiagotu"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "elkartzeko baimena"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "itxaron ezkerreko hegalean"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "itxaron atzean, zisterna biratzen ari da"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "kontaktua egiteko baimena"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "joan eskuineko hegalera, {fuel} emanda"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "alde egiteko baimena"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "moteldu hurbiltzea"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "itzuli atzera"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Zunda hautsita"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "atzean jartzeko baimena, ezkerreko mahuka"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "atzean jartzeko baimena, eskuineko mahuka"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "atzean jartzeko baimena, pertika"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "ezinezkoa, ezkerreko mahuka"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "ezinezkoa, eskuineko mahuka"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "ezinezkoa, pertika"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "aldendu, aldendu, aldendu"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "kontaktua"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "deskonektatu"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "eutsi hor"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "aurrera {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "atzera {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "gora {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "behera {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "ezkerrera {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "eskuinera {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Hegazkin zisternak"

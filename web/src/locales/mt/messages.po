@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# innestjat} few {+# innestjati} many {+# innestjati} 
 msgid "{0} created “{1}”"
 msgstr "{0} ħoloq “{1}”"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} 'il fuq mil-limitu tal-asimmetrija"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} aktar mill-piż massimu"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, minn {from} sa {to}"
 msgid "{from} to {to}"
 msgstr "minn {from} sa {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} aktar mill-piż massimu"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} biex tagħlaq"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# tweġiba} two {+# tweġibiet aktar} fe
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {# fajl ieħor mhux muri} two {# fajls oħra mhux murija} few {# fajls oħra mhux murija} many {# fajl ieħor mhux murija} other {# fajl ieħor mhux murija}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} 'il fuq mil-limitu tal-asimmetrija"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Lura"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "lura {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 sekondi lura"
@@ -813,6 +818,10 @@ msgstr "Dur xellug"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Dur lemin"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "tbiegħed minnufih, tbiegħed minnufih, tbiegħed minnufih"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Naddaf"
 msgid "Clear search"
 msgstr "Naddaf it-tiftix"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "awtorizzat tmur wara, bum"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "awtorizzat tmur wara, pajp tax-xellug"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "awtorizzat tmur wara, pajp tal-lemin"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kuntatt awtorizzat"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "awtorizzat tingħaqad"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "awtorizzat titlaq"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Il-konnessjoni falliet"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Dawl tal-pannelli tal-ġenb"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kuntatt"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Armi"
 msgid "Discard draft?"
 msgstr "Tarmi l-abbozz?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "aqla'"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "skonnettjat"
@@ -1733,6 +1776,11 @@ msgstr "Ma jaqbilx mal-mudell meħtieġ"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Lest"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "'l isfel {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Segwi l-kompressjoni tal-ħin"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "'il quddiem {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 sekondi 'l quddiem"
@@ -2353,6 +2406,11 @@ msgstr "Valvi tat-trasferiment tal-fjuwil"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Dawl ta' twissija tal-fjuwil"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Stratus għoli"
 msgid "History"
 msgstr "Storja"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Żomm"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "stenna wara, it-tanker qed idur"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "stenna ħdejn il-ġwienaħ tax-xellug"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Jidher li l-paġna li qed tfittex <0/>ma teżistix jew tneħħiet."
 msgid "Item details"
 msgstr "Dettalji tal-oġġett"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "telaq"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Telaq"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "xellug {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Mexxi l-marka tar-radar"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Mexxi lejn"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "mur ħdejn il-ġwienaħ tal-lemin, {fuel} mogħtija"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "SONDA"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Is-sonda tal-fjuwil inkisret"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "SONDA MHUX IMSAKKRA"
 
@@ -4298,6 +4382,10 @@ msgstr "Flaps 'il ġewwa"
 msgid "Retry"
 msgstr "Erġa' pprova"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "erġa' lura wara"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Maqlub"
@@ -4313,6 +4401,11 @@ msgstr "Irrevoka l-aċċess"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Tirrevoka l-aċċess RSS?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "lemin {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Naqqas il-ħin"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "naqqas l-avviċinament"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Imnaqqas għal {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Startja l-mutur tal-lemin"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Ibda d-diskussjoni billi żżid l-ewwel kumment."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "żomm hekk"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Tlugħ u nżul"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Nara l-għadu"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Ajruplani tanker"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Ma jistax jaqbad mas-server remot"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Ma rnexxiex jirridrettja għal-login. Jekk jogħġbok erġa' pprova."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "mhux possibbli, bum"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "mhux possibbli, pajp tax-xellug"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "mhux possibbli, pajp tal-lemin"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Mhux disponibbli"
@@ -5277,6 +5396,11 @@ msgstr "Iddiżabbona"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Bla titlu"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "'il fuq {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Kabbar"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Ċekken"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "awtorizzat tingħaqad"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "stenna ħdejn il-ġwienaħ tax-xellug"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "stenna wara, it-tanker qed idur"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "kuntatt awtorizzat"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "mur ħdejn il-ġwienaħ tal-lemin, {fuel} mogħtija"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "awtorizzat titlaq"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "naqqas l-avviċinament"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "erġa' lura wara"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Is-sonda tal-fjuwil inkisret"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "awtorizzat tmur wara, pajp tax-xellug"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "awtorizzat tmur wara, pajp tal-lemin"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "awtorizzat tmur wara, bum"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "mhux possibbli, pajp tax-xellug"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "mhux possibbli, pajp tal-lemin"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "mhux possibbli, bum"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "tbiegħed minnufih, tbiegħed minnufih, tbiegħed minnufih"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "kuntatt"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "aqla'"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "żomm hekk"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "'il quddiem {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "lura {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "'il fuq {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "'l isfel {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "xellug {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "lemin {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Ajruplani tanker"

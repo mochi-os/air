@@ -193,10 +193,86 @@ describe('the release order from twin racks', () => {
   it('lets a station go once in a salvo', () => {
     expect(delivery.salvo(paired(), PAIRS, 5)).toEqual([2, 8, 3])
   })
-  it('leaves out a rocket pod, whose rockets do not fire yet', () => {
-    const pods = normalize({ 2: { fixture: 'bru33', stores: ['lau61', 'lau61'] }, 3: { fixture: 'pylon', stores: ['blu111'] } })
-    expect(delivery.weapons(pods)).toEqual(['blu111'])
-    expect(delivery.select(delivery.fresh(), pods, 'lau61')).toBe(false)
+})
+
+// Rockets, from the pods that hold them: aimed as the gun is, one a press or two from different pods.
+describe('the rockets', () => {
+  const pair = { fixture: 'bru33', stores: ['lau61', 'lau61'] }
+  const PODS = normalize({ 2: pair, 3: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'bru33', stores: ['lau61', ''] } })
+  const ONE = normalize({ 2: { fixture: 'bru33', stores: ['lau61', ''] }, 3: { fixture: 'pylon', stores: ['blu111'] } })
+  const armed = (load = PODS) => {
+    const state = delivery.fresh()
+    delivery.select(state, load, 'lau61')
+    return state
+  }
+  const less = (load: typeof PODS, station: number, name: string, count: number) => {
+    let out = load
+    for (let k = 0; k < count; k++) out = taken(out, station, name)
+    return out
+  }
+  it('are a weapon while any pod has one, counted one by one', () => {
+    expect(delivery.weapons(PODS)).toEqual(['lau61', 'blu111'])
+    expect([delivery.count(PODS, 'lau61'), delivery.count(less(PODS, 2, 'lau612d', 4), 'lau61')]).toEqual([57, 53])
+    const empty = less(ONE, 2, 'lau612c', 19), state = armed(ONE)
+    expect(delivery.weapons(empty)).toEqual(['blu111'])
+    expect([delivery.sync(state, empty), state.selected]).toEqual([true, ''])
+  })
+  it('come in CCIP, one a press, ready to fire, and take CCIP or MAN and no other option', () => {
+    const state = armed()
+    expect(delivery.current(state)).toEqual({ mode: 'ccip', mechanical: 'nose', electronic: 'off', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 })
+    expect(delivery.valid(delivery.current(state)!, 'lau61')).toBe(true)
+    expect([delivery.offered(state), delivery.open(state, 'mode'), delivery.cycle(state)]).toEqual([[], false, false])
+    expect([delivery.aim(state, 'auto'), delivery.current(state)!.mode]).toEqual([false, 'ccip'])
+    expect([delivery.aim(state, 'manual'), delivery.current(state)!.mode, state.gun.mode]).toEqual([true, 'manual', 'ccip'])
+    const bombs = delivery.fresh()
+    delivery.select(bombs, PODS, 'blu111')
+    expect([delivery.aim(bombs, 'manual'), delivery.current(bombs)!.mode]).toEqual([false, 'ccip']) // a bomb's mode is its program's option
+  })
+  it('take their reticle\'s depression in MAN alone, and no quantity', () => {
+    const state = armed()
+    expect(delivery.enter(state, 'RTCL', 30)).toBe(false)
+    delivery.aim(state, 'manual')
+    expect([delivery.enter(state, 'RTCL', 30), delivery.current(state)!.reticle]).toEqual([true, 30])
+    expect(['QTY', 'MULT', 'INT'].map((field) => delivery.enter(state, field, 2))).toEqual([false, false, false])
+    expect(delivery.current(state)!.quantity).toBe(1)
+  })
+  it('fire one a press on SGL, from wing to wing and a rack\'s two pods in turn, the heavier wing first', () => {
+    const run = (load: typeof PODS) => {
+      const state = armed(load), fired: string[] = []
+      for (let k = 0; k < 6; k++) {
+        const { station, name } = delivery.next(state, load)!
+        expect(delivery.salvo(state, load, 1)).toEqual([station])
+        fired.push(name.slice(5))
+        load = taken(load, station, name)
+      }
+      return fired
+    }
+    expect(run(normalize({ 2: pair, 8: pair }))).toEqual(['2c', '8c', '2d', '8d', '2c', '8c'])
+    expect(run(PODS)).toEqual(['2c', '2d', '2c', '2d', '2c', '2d'])
+  })
+  it('fire two on SAL, from different pods, a rack\'s two among them, and one from the last with any', () => {
+    const state = armed()
+    expect([delivery.firing(state, PODS), delivery.fire(state, PODS, 'salvo'), delivery.firing(state, PODS)]).toEqual(['single', true, 'salvo'])
+    expect(delivery.current(state)).toMatchObject({ quantity: 2, multiple: 2 })
+    expect(delivery.salvo(state, normalize({ 2: pair, 8: pair }), 2)).toEqual([2, 8])
+    expect(delivery.salvo(state, PODS, 2)).toEqual([2, 2]) // one from each pod of the heavier wing's rack
+    const rack = normalize({ 2: pair }), last = less(rack, 2, 'lau612d', 19)
+    expect([delivery.firing(state, rack), delivery.salvo(state, rack, 2)]).toEqual(['salvo', [2, 2]])
+    expect([delivery.firing(state, last), delivery.salvo(state, last, 2)]).toEqual(['', [2]])
+    expect([delivery.fire(state, PODS, 'single'), delivery.current(state)!.quantity, delivery.current(state)!.multiple]).toEqual([true, 1, 1])
+  })
+  it('offer SGL and SAL with more than one pod alone, and STEP on SGL alone', () => {
+    const one = armed(ONE)
+    expect([delivery.firing(one, ONE), delivery.fire(one, ONE, 'salvo'), delivery.current(one)!.quantity]).toEqual(['', false, 1])
+    const state = armed(), first = delivery.next(state, PODS)!.station
+    expect(delivery.fire(state, PODS, 'both')).toBe(false)
+    expect(delivery.step(state, PODS)).toBe(true)
+    expect(delivery.next(state, PODS)!.station).not.toBe(first)
+    delivery.fire(state, PODS, 'salvo')
+    expect([state.station, delivery.step(state, PODS), delivery.next(state, PODS)!.station]).toEqual([0, false, first])
+    const bombs = delivery.fresh()
+    delivery.select(bombs, PODS, 'blu111')
+    expect([delivery.firing(bombs, PODS), delivery.fire(bombs, PODS, 'salvo')]).toEqual(['', false])
   })
 })
 

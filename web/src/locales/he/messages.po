@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# מקונן} two {+# מקוננים} many {+# מקו�
 msgid "{0} created “{1}”"
 msgstr "{0} יצר את “{1}”"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} מעל מגבלת אי-הסימטריה"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} מעל המשקל המרבי"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} עד {to}"
 msgid "{from} to {to}"
 msgstr "{from} עד {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} מעל המשקל המרבי"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} לסגירה"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {תגובה אחת} two {+# תגובות 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {קובץ נוסף אחד לא מוצג} two {שני קבצים נוספים לא מוצגים} many {# קבצים נוספים לא מוצגים} other {# קבצים נוספים לא מוצגים}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} מעל מגבלת אי-הסימטריה"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "חזור"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "אחורה {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 שניות אחורה"
@@ -813,6 +818,10 @@ msgstr "שבור שמאלה"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "שבור ימינה"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "התרחק מיד, התרחק מיד, התרחק מיד"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "נקה"
 msgid "Clear search"
 msgstr "נקה חיפוש"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "מאושר להתמקם מאחור, מוט התדלוק"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "מאושר להתמקם מאחור, צינור שמאלי"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "מאושר להתמקם מאחור, צינור ימני"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "מאושר מגע"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "מאושר להצטרף"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "מאושר לעזוב"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "החיבור נכשל"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "תאורת קונסולות"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "מגע"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "מחיקה"
 msgid "Discard draft?"
 msgstr "למחוק את הטיוטה?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "התנתק"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "מנותק"
@@ -1733,6 +1776,11 @@ msgstr "לא תואם לתבנית הנדרשת"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "בוצע"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "למטה {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "מעקב אחר האצת הזמן"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "קדימה {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 שניות קדימה"
@@ -2353,6 +2406,11 @@ msgstr "שסתומי העברת דלק"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "נורית אזהרת דלק"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "נושאת המטוסים פוג'יין"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "סטרטוס גבוה"
 msgid "History"
 msgstr "היסטוריה"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "נושאת המטוסים פרינס אוף ויילס"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "החזקה"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "המתן מאחור, המתדלק בפנייה"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "המתן בכנף שמאל"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "נראה שהדף שאתה מחפש <0/>אינו קיים או שהוס�
 msgid "Item details"
 msgstr "פרטי פריט"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "עזב"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "עזב"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "שמאלה {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "הזזת סמן המכ״ם"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "העבר אל"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "עבור לכנף ימין, הועברו {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "מוט תדלוק"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "קנה התדלוק נשבר"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "מוט תדלוק לא נעול"
 
@@ -4298,6 +4382,10 @@ msgstr "הכנסת מדפים"
 msgid "Retry"
 msgstr "נסה שוב"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "חזור לאחור"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "הפוך"
@@ -4313,6 +4401,11 @@ msgstr "שלול גישה"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "לשלול את הגישה ל-RSS?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "ימינה {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "האטת זמן"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "האט את ההתקרבות"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "הואט ל־{rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "התנעת מנוע ימני"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "התחל את הדיון על ידי הוספת התגובה הראשונה."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "החזק כך"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "המראה ונחיתה"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "רואה את האויב"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "מטוסי תדלוק"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "לא ניתן להתחבר לשרת המרוחק"
 msgid "Unable to redirect to login. Please try again."
 msgstr "לא ניתן להפנות להתחברות. נסה שוב."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "לא ניתן, מוט התדלוק"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "לא ניתן, צינור שמאלי"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "לא ניתן, צינור ימני"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "לא זמין"
@@ -5277,6 +5396,11 @@ msgstr "בטל הרשמה"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "ללא כותרת"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "למעלה {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "התקרבות"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "התרחקות"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "מאושר להצטרף"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "המתן בכנף שמאל"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "המתן מאחור, המתדלק בפנייה"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "מאושר מגע"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "עבור לכנף ימין, הועברו {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "מאושר לעזוב"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "האט את ההתקרבות"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "חזור לאחור"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "קנה התדלוק נשבר"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "מאושר להתמקם מאחור, צינור שמאלי"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "מאושר להתמקם מאחור, צינור ימני"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "מאושר להתמקם מאחור, מוט התדלוק"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "לא ניתן, צינור שמאלי"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "לא ניתן, צינור ימני"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "לא ניתן, מוט התדלוק"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "התרחק מיד, התרחק מיד, התרחק מיד"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "מגע"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "התנתק"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "החזק כך"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "קדימה {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "אחורה {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "למעלה {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "למטה {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "שמאלה {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "ימינה {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "מטוסי תדלוק"

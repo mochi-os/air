@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# verschachtelt} other {+# verschachtelt}}"
 msgid "{0} created “{1}”"
 msgstr "{0} hat „{1}“ erstellt"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} über der Asymmetriegrenze"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} über dem Höchstgewicht"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} bis {to}"
 msgid "{from} to {to}"
 msgstr "{from} bis {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} über dem Höchstgewicht"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} zum Schließen"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# Antwort} other {+# weitere Antworten}}
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {# weitere Datei nicht angezeigt} other {# weitere Dateien nicht angezeigt}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} über der Asymmetriegrenze"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Zurück"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "zurück {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 Sekunden zurück"
@@ -813,6 +818,10 @@ msgstr "Hart links"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Hart rechts"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "sofort lösen, sofort lösen, sofort lösen"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Leeren"
 msgid "Clear search"
 msgstr "Suche leeren"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "Position dahinter frei, Ausleger"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "Position dahinter frei, linker Schlauch"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "Position dahinter frei, rechter Schlauch"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "Kontakt frei"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "Anschluss frei"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "Abflug frei"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Verbindung fehlgeschlagen"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Konsolenbeleuchtung"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "Kontakt"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Verwerfen"
 msgid "Discard draft?"
 msgstr "Entwurf verwerfen?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "trennen"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "getrennt"
@@ -1733,6 +1776,11 @@ msgstr "Entspricht nicht dem erforderlichen Muster"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Fertig"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "runter {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Zeitraffer folgen"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "vor {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 Sekunden vor"
@@ -2353,6 +2406,11 @@ msgstr "Treibstoff-Umpumpventile"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Treibstoffwarnleuchte"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Hoher Stratus"
 msgid "History"
 msgstr "Verlauf"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Halten"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "dahinter warten, Tanker kurvt"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "an der linken Tragfläche warten"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Die gesuchte Seite <0/>existiert nicht oder wurde entfernt."
 msgid "Item details"
 msgstr "Elementdetails"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "hat das Spiel verlassen"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Verlassen"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "links {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Radarcursor bewegen"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Verschieben nach"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "zur rechten Tragfläche wechseln, {fuel} übergeben"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "SONDE"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Betankungssonde abgebrochen"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "SONDE ENTRIEGELT"
 
@@ -4298,6 +4382,10 @@ msgstr "Klappen einfahren"
 msgid "Retry"
 msgstr "Erneut versuchen"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "zurück hinter den Tanker"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Invertiert"
@@ -4313,6 +4401,11 @@ msgstr "Zugriff widerrufen"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "RSS-Zugriff widerrufen?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "rechts {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Zeit verlangsamen"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "Annäherung verlangsamen"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Verlangsamt auf {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Rechtes Triebwerk starten"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Beginnen Sie die Diskussion mit dem ersten Kommentar."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "so halten"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Start und Landung"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Feind in Sicht"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tankflugzeuge"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Verbindung zum Remote-Server nicht möglich"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Weiterleitung zur Anmeldung nicht möglich. Bitte versuchen Sie es erneut."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "nicht möglich, Ausleger"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "nicht möglich, linker Schlauch"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "nicht möglich, rechter Schlauch"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
@@ -5277,6 +5396,11 @@ msgstr "Abbestellen"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Unbenannt"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "hoch {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Heranzoomen"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Herauszoomen"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "Anschluss frei"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "an der linken Tragfläche warten"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "dahinter warten, Tanker kurvt"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "Kontakt frei"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "zur rechten Tragfläche wechseln, {fuel} übergeben"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "Abflug frei"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "Annäherung verlangsamen"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "zurück hinter den Tanker"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Betankungssonde abgebrochen"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "Position dahinter frei, linker Schlauch"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "Position dahinter frei, rechter Schlauch"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "Position dahinter frei, Ausleger"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "nicht möglich, linker Schlauch"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "nicht möglich, rechter Schlauch"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "nicht möglich, Ausleger"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "sofort lösen, sofort lösen, sofort lösen"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "Kontakt"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "trennen"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "so halten"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "vor {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "zurück {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "hoch {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "runter {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "links {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "rechts {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Tankflugzeuge"

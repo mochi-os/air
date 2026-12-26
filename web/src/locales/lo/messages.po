@@ -105,14 +105,6 @@ msgstr "{0, plural, other {+# ຊັ້ນຍ່ອຍ}}"
 msgid "{0} created “{1}”"
 msgstr "{0} ໄດ້ສ້າງ “{1}”"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} ເກີນຂີດຈຳກັດຄວາມບໍ່ສົມມາດ"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} ເກີນນໍ້າໜັກສູງສຸດ"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day} {from} ຫາ {to}"
 msgid "{from} to {to}"
 msgstr "{from} ຫາ {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} ເກີນນໍ້າໜັກສູງສຸດ"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} ເພື່ອປິດ"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, other {+# ຕອບກັບເພີ່ມ�
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, other {ອີກ # ໄຟລ໌ບໍ່ໄດ້ສະແດງ}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} ເກີນຂີດຈຳກັດຄວາມບໍ່ສົມມາດ"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "ກັບຄືນ"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "ຖອຍຫຼັງ {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "ຖອຍຫຼັງ 5 ວິນາທີ"
@@ -813,6 +818,10 @@ msgstr "ລ້ຽວຊ້າຍທັນທີ"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "ລ້ຽວຂວາທັນທີ"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "ອອກຫ່າງທັນທີ, ອອກຫ່າງທັນທີ, ອອກຫ່າງທັນທີ"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "ລ້າງ"
 msgid "Clear search"
 msgstr "ລ້າງການຄົ້ນຫາ"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "ອະນຸຍາດໃຫ້ໄປດ້ານຫຼັງ, ບູມ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "ອະນຸຍາດໃຫ້ໄປດ້ານຫຼັງ, ທໍ່ຊ້າຍ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "ອະນຸຍາດໃຫ້ໄປດ້ານຫຼັງ, ທໍ່ຂວາ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "ອະນຸຍາດໃຫ້ເຊື່ອມຕໍ່"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "ອະນຸຍາດໃຫ້ເຂົ້າຮ່ວມ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "ອະນຸຍາດໃຫ້ອອກໄປ"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "ການເຊື່ອມຕໍ່ລົ້ມເຫຼວ"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "ໄຟແຜງຂ້າງ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "ເຊື່ອມຕໍ່ແລ້ວ"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "ຖິ້ມ"
 msgid "Discard draft?"
 msgstr "ຖິ້ມສະບັບຮ່າງບໍ?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ປົດອອກ"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "ຕັດການເຊື່ອມຕໍ່ແລ້ວ"
@@ -1733,6 +1776,11 @@ msgstr "ບໍ່ກົງກັບຮູບແບບທີ່ຕ້ອງກາ
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "ສຳເລັດແລ້ວ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "ລົງ {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "ຕິດຕາມການບີບອັດເວລາ"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ໄປໜ້າ {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "ໄປໜ້າ 5 ວິນາທີ"
@@ -2353,6 +2406,11 @@ msgstr "ວາວຖ່າຍນ້ຳມັນ"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "ໄຟເຕືອນນ້ຳມັນ"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "ເຮືອບັນທຸກເຮືອບິນ Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "ເມກຊັ້ນສູງ"
 msgid "History"
 msgstr "ປະຫວັດ"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "ເຮືອບັນທຸກເຮືອບິນ Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "ກົດຄ້າງ"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "ລໍຖ້າດ້ານຫຼັງ, ເຮືອບິນເຕີມນໍ້າມັນກຳລັງລ້ຽວ"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "ລໍຖ້າຢູ່ປີກຊ້າຍ"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "ເບິ່ງຄືວ່າໜ້າທີ່ທ່ານກຳລັ
 msgid "Item details"
 msgstr "ລາຍລະອຽດລາຍການ"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "ອອກແລ້ວ"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "ອອກ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ຊ້າຍ {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "ຍ້າຍຕົວຊີ້ເຣດາ"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "ຍ້າຍໄປ"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "ຍ້າຍໄປປີກຂວາ, ໃຫ້ແລ້ວ {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ທໍ່ຮັບນ້ຳມັນ"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "ທໍ່ຮັບນໍ້າມັນຫັກ"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ທໍ່ຮັບນ້ຳມັນບໍ່ລັອກ"
 
@@ -4298,6 +4382,10 @@ msgstr "ຟລັບເຂົ້າ"
 msgid "Retry"
 msgstr "ລອງໃໝ່"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "ກັບໄປດ້ານຫຼັງ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "ປີ້ນກັບ"
@@ -4313,6 +4401,11 @@ msgstr "ຖອນການເຂົ້າເຖິງ"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "ຖອນສິດເຂົ້າເຖິງ RSS ບໍ?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "ຂວາ {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "ຫຼຸດຄວາມໄວເວລາ"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "ຫຼຸດຄວາມໄວເຂົ້າໃກ້"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "ຊ້າລົງເປັນ {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "ຕິດເຄື່ອງຈັກຂວາ"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "ເລີ່ມການສົນທະນາໂດຍການເພີ່ມຄຳເຫັນທຳອິດ."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "ຮັກສາໄວ້"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "ການບິນຂຶ້ນ ແລະ ລົງຈອດ"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "ເຫັນສັດຕູແລ້ວ"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "ເຮືອບິນເຕີມນໍ້າມັນ"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "ບໍ່ສາມາດເຊື່ອມຕໍ່ກັບເຊີບ
 msgid "Unable to redirect to login. Please try again."
 msgstr "ບໍ່ສາມາດປ່ຽນເສັ້ນທາງໄປຫາການເຂົ້າສູ່ລະບົບ. ກະລຸນາລອງອີກຄັ້ງ."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ບໍ່ສາມາດ, ບູມ"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ບໍ່ສາມາດ, ທໍ່ຊ້າຍ"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ບໍ່ສາມາດ, ທໍ່ຂວາ"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "ບໍ່ມີໃຫ້ບໍລິການ"
@@ -5277,6 +5396,11 @@ msgstr "ເຊົາຕິດຕາມ"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "ບໍ່ມີຊື່"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "ຂຶ້ນ {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "ຊູມເຂົ້າ"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "ຊູມອອກ"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "ອະນຸຍາດໃຫ້ເຂົ້າຮ່ວມ"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "ລໍຖ້າຢູ່ປີກຊ້າຍ"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "ລໍຖ້າດ້ານຫຼັງ, ເຮືອບິນເຕີມນໍ້າມັນກຳລັງລ້ຽວ"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "ອະນຸຍາດໃຫ້ເຊື່ອມຕໍ່"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "ຍ້າຍໄປປີກຂວາ, ໃຫ້ແລ້ວ {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "ອະນຸຍາດໃຫ້ອອກໄປ"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "ຫຼຸດຄວາມໄວເຂົ້າໃກ້"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "ກັບໄປດ້ານຫຼັງ"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "ທໍ່ຮັບນໍ້າມັນຫັກ"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "ອະນຸຍາດໃຫ້ໄປດ້ານຫຼັງ, ທໍ່ຊ້າຍ"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "ອະນຸຍາດໃຫ້ໄປດ້ານຫຼັງ, ທໍ່ຂວາ"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "ອະນຸຍາດໃຫ້ໄປດ້ານຫຼັງ, ບູມ"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "ບໍ່ສາມາດ, ທໍ່ຊ້າຍ"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "ບໍ່ສາມາດ, ທໍ່ຂວາ"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "ບໍ່ສາມາດ, ບູມ"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "ອອກຫ່າງທັນທີ, ອອກຫ່າງທັນທີ, ອອກຫ່າງທັນທີ"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "ເຊື່ອມຕໍ່ແລ້ວ"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "ປົດອອກ"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "ຮັກສາໄວ້"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "ໄປໜ້າ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "ຖອຍຫຼັງ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "ຂຶ້ນ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "ລົງ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "ຊ້າຍ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "ຂວາ {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "ເຮືອບິນເຕີມນໍ້າມັນ"

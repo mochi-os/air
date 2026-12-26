@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# pesastatud} other {+# pesastatud}}"
 msgid "{0} created “{1}”"
 msgstr "{0} lõi „{1}“"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} üle asümmeetria piiri"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} üle maksimaalse kaalu"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} kuni {to}"
 msgid "{from} to {to}"
 msgstr "{from} kuni {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} üle maksimaalse kaalu"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} sulgemiseks"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# vastus} other {+# veel vastust}}"
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Veel # fail on kuvamata} other {Veel # faili on kuvamata}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} üle asümmeetria piiri"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Tagasi"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "tagasi {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 sekundit tagasi"
@@ -813,6 +818,10 @@ msgstr "Järsult vasakule"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Järsult paremale"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "eemalduge kohe, eemalduge kohe, eemalduge kohe"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Tühjenda"
 msgid "Clear search"
 msgstr "Tühjenda otsing"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "lubatud asuda taha, tankimispoom"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "lubatud asuda taha, vasak voolik"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "lubatud asuda taha, parem voolik"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontakt lubatud"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "liitumine lubatud"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "lahkumine lubatud"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Ühendus ebaõnnestus"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Külgpaneelide valgustus"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontakt"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Loobu"
 msgid "Discard draft?"
 msgstr "Kas loobuda mustandist?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "lahti ühendada"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "lahti ühendatud"
@@ -1733,6 +1776,11 @@ msgstr "Ei vasta nõutud mustrile"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Tehtud"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "alla {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Järgi ajakiirendust"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "edasi {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 sekundit edasi"
@@ -2353,6 +2406,11 @@ msgstr "Kütuse ülekandeklapid"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Kütuse hoiatustuli"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Kõrged kihtpilved"
 msgid "History"
 msgstr "Ajalugu"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "All hoitud"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "oodake taga, tankur pöörab"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "oodake vasaku tiiva juures"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Näib, et otsitavat lehte <0/>pole olemas või on see eemaldatud."
 msgid "Item details"
 msgstr "Elemendi üksikasjad"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "lahkus"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Lahkus"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "vasakule {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Liiguta radari kursorit"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Teisalda"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "liikuge parema tiiva juurde, üle antud {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "SOND"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Tankimissond murdunud"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "SOND LUKUST LAHTI"
 
@@ -4298,6 +4382,10 @@ msgstr "Klapid sisse"
 msgid "Retry"
 msgstr "Proovi uuesti"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "pöörduge tagasi taha"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Ümberpööratud"
@@ -4313,6 +4401,11 @@ msgstr "Eemalda juurdepääs"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Kas võtta RSS-i juurdepääs ära?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "paremale {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Aeglusta aega"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "aeglustage lähenemist"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Aeglustunud: {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Käivita parem mootor"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Alusta arutelu, lisades esimese kommentaari."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "hoidke nii"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Õhkutõus ja maandumine"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Näen vaenlast"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tankurlennukid"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Kaugserveriga ei õnnestu ühendust luua"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Sisselogimisele ei õnnestu ümber suunata. Palun proovi uuesti."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "pole võimalik, tankimispoom"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "pole võimalik, vasak voolik"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "pole võimalik, parem voolik"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Pole saadaval"
@@ -5277,6 +5396,11 @@ msgstr "Loobu tellimusest"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Pealkirjata"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "üles {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Suumi sisse"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Suumi välja"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "liitumine lubatud"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "oodake vasaku tiiva juures"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "oodake taga, tankur pöörab"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "kontakt lubatud"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "liikuge parema tiiva juurde, üle antud {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "lahkumine lubatud"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "aeglustage lähenemist"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "pöörduge tagasi taha"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Tankimissond murdunud"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "lubatud asuda taha, vasak voolik"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "lubatud asuda taha, parem voolik"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "lubatud asuda taha, tankimispoom"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "pole võimalik, vasak voolik"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "pole võimalik, parem voolik"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "pole võimalik, tankimispoom"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "eemalduge kohe, eemalduge kohe, eemalduge kohe"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "kontakt"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "lahti ühendada"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "hoidke nii"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "edasi {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "tagasi {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "üles {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "alla {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "vasakule {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "paremale {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Tankurlennukid"

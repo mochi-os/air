@@ -10,6 +10,7 @@ import nine from '../assets/aim9m.json'
 import amraam from '../assets/aim120c.json'
 import points from '../assets/fa18c.json'
 import ship from '../assets/ford.json'
+import { kit } from './kit'
 
 // Distance stages (#3): another aircraft is drawn in full, then as a merged
 // medium model, a far silhouette and a dot as it shrinks on screen, and the
@@ -90,6 +91,7 @@ interface Harness {
   posed: Jet[]
   dots(): THREE.Points | null
   carrier(far: unknown): void
+  sail(x: number): void
 }
 
 const part = () => ({ visible: true })
@@ -133,8 +135,12 @@ function harness(wrecks: Jet[] = []): Harness {
     ${line(/^const _stage_sky=[^\n]*/m)}
     const jets_other=()=>[...new Set([bandit,...remotes.values()])];
     ${lift('stage_pass')}
+    let carrier_model={}; const CARRIER={ x:0, z:0, deckY:0 }, hand={ SHIP, loading:true }, ships_each=(f)=>f(hand), load_failed=()=>{}, init_carrier_model=()=>{ throw new Error('a ship already there loaded again'); };
+    ${line(/^const SHIP_FAR=[^\n]*/m)}
+    ${lift('ship_size')}
+    ${lift('ship_stage')}
     ${lift('update_stages')}
-    return { update_stages, stage_for, screen_size, limits:stage_limits(AIRCRAFT_MODELS.fa18c,["medium","far"]), jet:bandit, posed, dots:()=>stage_dots, carrier:(far)=>{ carrier_far=far; } };`
+    return { update_stages, stage_for, screen_size, limits:stage_limits(AIRCRAFT_MODELS.fa18c,["medium","far"]), jet:bandit, posed, dots:()=>stage_dots, carrier:(far)=>{ carrier_far=far; }, sail:(x)=>{ CARRIER.x=x; } };`
   )(THREE, stages, wrecks, jet, carrier) as Harness
 }
 
@@ -304,12 +310,9 @@ describe('distance stages', () => {
       near,
       far: false,
     }
-    const rig = new THREE.Group() // the carrier's rig, carried 5 km from where the map charts the ship: the stage reads where the far model is in the world
-    rig.position.set(5000, 0, 0)
-    rig.add(far.group)
     h.carrier(far)
     const place = (d: number) => {
-      far.group.position.set(d - 5000, 0, 0)
+      h.sail(d) // the stage reads where the ship is
       h.update_stages()
     }
     const limit = h.screen_size(333, 1) / carrier.far // the distance where the carrier is her far size long
@@ -383,8 +386,8 @@ describe('distance stages in the engine', () => {
   })
 
   it("reads each model's stage sizes from its own data file, as measured", () => {
-    expect(source).toMatch(/\n\t\tfar:ford_far_url, stages:ford_ship\.stages,\n/)
-    expect(lift('update_stages')).toContain('stage_limits(SHIP,["far"])')
+    expect(kit('ford')).toMatchObject({ far: expect.stringContaining('ford-far'), stages: ship.stages })
+    expect(lift('ship_stage')).toContain('stage_limits(SHIP,["far"])')
     expect(lift('stage_pass')).toContain('stage_limits(spec,["medium","far"])')
     expect(lift('round_stage')).toContain('stage_limits(points,["far"])')
     expect(source).toMatch(/MISSILE_POINTS=\{ aim9m:aim9m_points, aim120c:aim120c_points \}/)
@@ -411,19 +414,39 @@ describe('distance stages in the engine', () => {
     )
   })
 
-  it('loads the carrier far model outside carrier_model, placed as the full one on the same rig', () => {
-    expect(source).toMatch(
-      /carrier_model=grp; carrier_rig\.add\(grp\);\n\t+void init_carrier_far\(grp,gscene\);/
-    )
-    const far = lift('init_carrier_far')
-    expect(far).toMatch(
-      /far\.position\.copy\(grp\.position\); far\.rotation\.copy\(grp\.rotation\); far\.scale\.copy\(grp\.scale\);/
-    )
+  it('loads a ship far model outside carrier_model, placed as the full one on the same rig', () => {
+    expect(lift('ship_dress')).toMatch(/carrier_model=grp; carrier_rig\.add\(grp\); ship_paired\(\);/)
+    const far = lift('ship_far')
+    expect(far).toMatch(/^function ship_far\(scene\)\{ const far=ship_group\(ship_copy\(scene\)\);/) // placed by the function that places the full one
     expect(far).toMatch(/carrier_rig\.add\(far\);/)
-    expect(far).not.toMatch(/grp\.add\(/)
-    // the Ford names none yet, and is drawn in full at every range
-    expect(source).toMatch(/\tford:\{ url:ford_model_url, length:/)
-    expect(far).toMatch(/^async function init_carrier_far\(grp,gscene\)\{ if\(!SHIP\.far\) return;/)
+    expect(far).not.toMatch(/carrier_model\.add\(|grp\.add\(/)
+  })
+
+  // The ships at sea: the pilot's own in full at once, the others' far models, and a far ship's full one as he nears her.
+  it("loads the pilot's own ship in full, and another's when she is near enough to be drawn in it", () => {
+    const run = (o: { distance: number; far?: boolean; loaded?: boolean; shown?: boolean }) =>
+      new Function('o', `const asked=[], full={ visible:true };
+        const SHIP={ length:300, far:o.far===false?undefined:"far.glb" }, CARRIER={ x:0, z:0, deckY:0 }, _stage_eye={ distanceTo:()=>o.distance }, _carrier_at={ set(){ return this; } }, running=true;
+        ${/\nconst SHIP_FAR=[^\n]*/.exec(source)![0]}
+        const DOT_LIMIT=2.5, screen_size=(length,d)=>length*2000/d, stage_for=(size,was,limits)=>size<limits[0]?1:0, stage_limits=()=>null;
+        const init_carrier_model=(b)=>{ asked.push("full"); return Promise.resolve(); }, init_carrier_far=(b)=>{ asked.push("far"); }, load_failed=()=>{};
+        const carrier_model=o.loaded?full:null, carrier_far=o.far===false?null:{ far:!!o.shown, group:{ visible:!!o.shown }, near:[full] };
+        const b={ SHIP, loading:!!o.loaded }, home={ SHIP, loading:false }, sailing=[home,b];
+        ${lift('ship_size')}${lift('ship_stage')}${lift('ship_load')}
+        ship_stage(b); const near=asked.splice(0); ship_load(); return { near, asked, far:carrier_far&&carrier_far.group.visible, full:full.visible };`)(o) as {
+        near: string[]; asked: string[]; far: boolean | null; full: boolean
+      }
+    // drawn far while the full one is not there, whatever her range, and it is asked for only as she nears
+    expect(run({ distance: 200000 })).toMatchObject({ near: [], far: true })
+    expect(run({ distance: 20000 })).toMatchObject({ near: ['full'], far: true })
+    // both there: the full one near, the far one far off
+    expect(run({ distance: 20000, loaded: true, shown: true })).toMatchObject({ near: [], far: false, full: true })
+    expect(run({ distance: 200000, loaded: true })).toMatchObject({ near: [], far: true, full: false })
+    // a ship without a far model is loaded in full within reach of her
+    expect(run({ distance: 40000, far: false }).near).toEqual([])
+    expect(run({ distance: 25000, far: false }).near).toEqual(['full'])
+    // and at the start: every far model, and the pilot's own ship in full
+    expect(run({ distance: 200000 }).asked).toEqual(['far', 'far', 'full'])
   })
 
   it('ships the stages the engine names and a carrier far model without the deck parts or images', () => {

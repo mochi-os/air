@@ -152,11 +152,11 @@ describe('a call the core failed', () => {
     fill.heater_ladder = [6, 7, 8, 9, 10]
     expect(heater_ladder(aimed, aimed, { x: 1, y: 0, z: 0 }, 1, 'pl10'), 'CONTROL').toEqual({ aero: 6, max: 7, escape: 8, minimum: 9, active: 10 })
     fill.joust_opening = [1, 2, 3, 4, 5, 6, 7, 8]
-    expect(joust_opening(9), 'CONTROL').toMatchObject({ apart: 5, bearing: 6 })
+    expect(joust_opening(9, 'fa18c', false), 'CONTROL').toMatchObject({ apart: 5, bearing: 6 })
     answer.round_ladder = answer.heater_ladder = answer.joust_opening = PANIC
     expect(round_ladder(aimed, aimed, 'pl15')).toBeNull()
     expect(heater_ladder(aimed, aimed, { x: 1, y: 0, z: 0 }, 1, 'pl10')).toBeNull()
-    expect(joust_opening(9)).toBeNull()
+    expect(joust_opening(9, 'fa18c', false)).toBeNull()
   })
   it('reads still air and a still surface, not the last point asked about', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -228,12 +228,12 @@ describe('a round gone loose', () => {
 describe('the joust opening', () => {
   it('reads the line’s bearing and each end’s speed and flank from the core, as an older core’s classic line and shared draw (#295, #319)', () => {
     fill.joust_opening = [9000, 5000, 250, 1, 120000, 0.5, 300, -1]
-    expect(joust_opening(7)).toEqual({ altitude: [9000, 5000], speed: [250, 300], flank: [1, -1], apart: 120000, bearing: 0.5 })
+    expect(joust_opening(7, 'j15t', true)).toEqual({ altitude: [9000, 5000], speed: [250, 300], flank: [1, -1], apart: 120000, bearing: 0.5 })
     fill.joust_opening = [8000, 6000, 260, -1, 100000, 0.25] // before #319
-    expect(joust_opening(7)).toEqual({ altitude: [8000, 6000], speed: [260, 260], flank: [-1, -1], apart: 100000, bearing: 0.25 })
+    expect(joust_opening(7, 'j15t', true)).toEqual({ altitude: [8000, 6000], speed: [260, 260], flank: [-1, -1], apart: 100000, bearing: 0.25 })
     fill.joust_opening = [7000, 7000, 270, 1, 90000] // before #295
-    expect(joust_opening(7)).toEqual({ altitude: [7000, 7000], speed: [270, 270], flank: [1, 1], apart: 90000, bearing: 0 })
-    expect(sent('joust_opening')).toEqual([['bytes', 'bytes'], ['bytes', 'bytes'], ['bytes', 'bytes']])
+    expect(joust_opening(7, 'j15t', true)).toEqual({ altitude: [7000, 7000], speed: [270, 270], flank: [1, 1], apart: 90000, bearing: 0 })
+    expect(sent('joust_opening')).toEqual(Array(3).fill(['bytes', 'bytes', 'j15t', true]))
   })
 })
 
@@ -242,26 +242,28 @@ describe("a jet's fitting", () => {
   it("crosses to the ownship's model when it changes, the mask every frame", () => {
     flight_init({})
     for (let frame = 0; frame < 3; frame++) flight_stores(0b1100 >> frame, tips)
-    expect(sent('stores')).toEqual([[0b1100, tips], [0b0110, undefined], [0b0011, undefined]])
+    expect(sent('stores')).toEqual([[0b1100, tips, ''], [0b0110, undefined, ''], [0b0011, undefined, '']])
     flight_stores(1, wing)
     flight_stores(1, wing)
-    expect(sent('stores').slice(3)).toEqual([[1, wing], [1, undefined]])
+    expect(sent('stores').slice(3)).toEqual([[1, wing, ''], [1, undefined, '']])
     flight_stores(1, undefined) // before the catalogue is read: the core keeps its own
     flight_stores(1, wing)
-    expect(sent('stores').slice(5)).toEqual([[1, undefined], [1, undefined]])
+    expect(sent('stores').slice(5)).toEqual([[1, undefined, ''], [1, undefined, '']])
+    flight_stores(1, wing, '0,3,0,0') // what the dispensers have let go crosses every frame, the fitting unchanged
+    expect(sent('stores').slice(7)).toEqual([[1, undefined, '0,3,0,0']])
   })
   it('crosses again to a new model, and again after a call the core did not take', () => {
     flight_init({})
     flight_stores(3, tips)
     flight_init({}) // a new mission's model holds no fitting
     flight_stores(3, tips)
-    expect(sent('stores')).toEqual([[3, tips], [3, tips]])
+    expect(sent('stores')).toEqual([[3, tips, ''], [3, tips, '']])
     answer.stores = 'uninitialised'
     flight_stores(3, wing)
     delete answer.stores
     flight_stores(3, wing)
     flight_stores(3, wing)
-    expect(sent('stores').slice(2)).toEqual([[3, wing], [3, wing], [3, undefined]])
+    expect(sent('stores').slice(2)).toEqual([[3, wing, ''], [3, wing, ''], [3, undefined, '']])
   })
   it("crosses to a hulk when it changes, each hulk's its own, and again once the hulk is rigged anew", () => {
     expect(battle_hulk(0, 'fa18c')).toBe(true)

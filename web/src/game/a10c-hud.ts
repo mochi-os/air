@@ -16,7 +16,7 @@
 // under it.
 
 import { place, type Head, type Vector } from './visor'
-import type { Pen } from './station'
+import { tangents, type Attitude, type Pen } from './station'
 
 const D = Math.PI / 180
 const FEET = 1 / 0.3048, KNOTS = 1 / 0.514444, MILES = 1 / 1852
@@ -77,6 +77,12 @@ const digits = (value: number, width: number) => String(value).padStart(width, '
 const turned = (radians: number) => ((radians / D) % 360 + 360) % 360
 const within = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value))
 const inside = (x: number, y: number, margin = 0) => x >= FIELD.left + margin && x <= FIELD.right - margin && y >= FIELD.bottom + margin && y <= FIELD.top - margin
+
+// seen is whether a way through the world, looked along, leads through the glass.
+export function seen(body: Attitude, toward: Vector): boolean {
+  const at = tangents(body, toward)
+  return at.ahead && inside(at.x, at.y)
+}
 
 // clip is a line's part inside the field, or null.
 export function clip(x0: number, y0: number, x1: number, y1: number): [number, number, number, number] | null {

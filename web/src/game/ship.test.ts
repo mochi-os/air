@@ -535,6 +535,7 @@ describe('lit', () => {
     expect(lit(recovery, ship, deck({ closed: true }))).toBeNull()
     expect(lit(recovery, ship, deck({ aboard: at(50, 0) }))).toBe('white') // foul only: lit
     expect(lit(recovery, ship, deck({ dark: false }))).toBeNull()
+    for (const kind of ['recovery', 'outline', 'navigation', 'flood', 'beacon', 'status'] as const) expect(lit(group(kind, 'red'), ship, deck({ dead: true, aboard: [60, 20] })), kind).toBeNull() // no power, no light
   })
 
   it('burns the outline and the navigation lights all night, open or closed', () => {

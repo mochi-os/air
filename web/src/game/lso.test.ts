@@ -362,16 +362,20 @@ describe("the engine's book", () => {
   const line = (pattern: RegExp) => pattern.exec(source)?.[0] ?? ''
 
   it('aims the hook halfway between the wire before the target and the target', () => {
-    const aim = line(/\n\tconst aim=[^\n]*\n\tconst twfa=[^\n]*\n/)
-    expect(aim).not.toBe('')
-    const twfa = (wires: number[], target: number) =>
-      new Function('SHIP', `${aim} return twfa;`)({
-        landing: { wires, target },
-        ols: { x: 0, z: 0 },
-      }) as number
-    expect(twfa([-107, -95, -82], 2)).toBe(-101) // the Ford: between the 1 and 2 wires
-    expect(twfa([-115.6, -103.9, -92.2, -80.5], 0)).toBeCloseTo(-98.05, 6) // a four-wire deck: between the 2 and 3
-    expect(twfa([-107, -95, -82], 1)).toBe(-107) // a target with no wire before it is the aim itself
+    // a deck whose wires cross a landing line laid straight aft at these places
+    const aimed = (at: number[], target: number) =>
+      layout({
+        ...(ford as unknown as Contract),
+        landing: {
+          ...(ford as unknown as Contract).landing,
+          line: [[-150, 0], [0, 0]],
+          target,
+          wires: at.map((x, i) => ({ number: i + 1, ends: [[x, 19, 15], [x, 19, -15]] })),
+        },
+      } as unknown as Contract).landing.touchdown
+    expect(aimed([-107, -95, -82], 2)[0]).toBeCloseTo(-101, 6) // the Ford: between the 1 and 2 wires
+    expect(aimed([-115.6, -103.9, -92.2, -80.5], 3)[0]).toBeCloseTo(-98.05, 6) // a four-wire deck: between the 2 and 3
+    expect(aimed([-107, -95, -82], 1)[0]).toBeCloseTo(-107, 6) // a target with no wire before it is the aim itself
   })
 
   it("reads the ramp's glideslope once, as the hook crosses the round-down", () => {
@@ -460,7 +464,7 @@ describe("the engine's book", () => {
         const out=[0, 1, 4.4, 0, 3, 1], c=Math.cos(${pitch}), s=Math.sin(${pitch});
         const AIRCRAFT_MODELS={ fa18c:{ contacts:{ left:{ attach:[${left}] }, right:{ attach:[${right}] } } } }, own_aircraft=()=>"fa18c";
         const ownship={ pos:{ x:at-(${aft}), y:20, z:0 }, fwd:{ x:c, y:s, z:0 }, up:{ x:-s, y:c, z:0 }, right:{ x:0, y:0, z:1 }, speed:64, group:{ position:{ copy:()=>{} } } };
-        const carrier_fore_aft=(x,z)=>x, sim_time=0, datum=()=>({}), touch_record=()=>{}, abandoned=()=>false, crash_ownship=(why)=>crashes.push(why);
+        const carrier_fore_aft=(x,z)=>x, sim_time=0, datum=()=>({}), touch_record=()=>{}, hand={ SHIP }, ship_under=()=>hand, with_ship=(b,f)=>f(b), abandoned=()=>false, crash_ownship=(why)=>crashes.push(why);
         ${mains}${verdict}
         verdict(out); return { crashes, fa:ownship.touch.fa };`
       )(ship, at) as { crashes: string[]; fa: number }

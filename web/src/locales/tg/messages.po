@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# дохилӣ} other {+# дохилӣ}}"
 msgid "{0} created “{1}”"
 msgstr "{0} «{1}»-ро эҷод кард"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} аз ҳадди носимметрӣ зиёд"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} аз вазни ҳадди аксар зиёд"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, аз {from} то {to}"
 msgid "{from} to {to}"
 msgstr "аз {from} то {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} аз вазни ҳадди аксар зиёд"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} барои пӯшидан"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# ҷавоб} other {+# ҷавоби б�
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Боз # файл нишон дода нашуд} other {Боз # файл нишон дода нашуд}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} аз ҳадди носимметрӣ зиёд"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Бозгашт"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "ба қафо {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 сония ба қафо"
@@ -813,6 +818,10 @@ msgstr "Тез ба чап"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Тез ба рост"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "фавран дур шавед, фавран дур шавед, фавран дур шавед"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Тоза кардан"
 msgid "Clear search"
 msgstr "Тоза кардани ҷустуҷӯ"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "ба қафо гузаштан иҷозат аст, штанга"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "ба қафо гузаштан иҷозат аст, шланги чап"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "ба қафо гузаштан иҷозат аст, шланги рост"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "тамос иҷозат аст"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "пайвастшавӣ иҷозат аст"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "рафтан иҷозат аст"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Пайвастшавӣ ноком шуд"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Равшанидиҳии пултҳои паҳлӯӣ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "тамос"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Партофтан"
 msgid "Discard draft?"
 msgstr "Сиёҳнависро партофта мешавад?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ҷудо шавед"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "ҷудо шудааст"
@@ -1733,6 +1776,11 @@ msgstr "Ба намунаи талабшуда мувофиқат намекун
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Иҷро шуд"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "ба поён {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Пайравӣ аз тезонии вақт"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ба пеш {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 сония ба пеш"
@@ -2353,6 +2406,11 @@ msgstr "Клапанҳои интиқоли сӯзишворӣ"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Чароғи огоҳии сӯзишворӣ"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Ҳавопаймобари «Футсзян»"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Абри қабатии баланд"
 msgid "History"
 msgstr "Таърих"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "Ҳавопаймобари «Принс оф Уэлс»"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Нигоҳ доштан"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "дар қафо интизор шавед, танкер мегардад"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "дар назди боли чап интизор шавед"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Чунин ба назар мерасад, ки саҳифае, ки ш�
 msgid "Item details"
 msgstr "Тафсилоти ашё"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "баромад"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Баромад"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ба чап {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Ҷойивазкунии курсори радар"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Интиқол ба"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "ба назди боли рост гузаред, {fuel} дода шуд"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ШТАНГА"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Қабулкунаки сӯзишворӣ шикаст"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ШТАНГА КУШОДА"
 
@@ -4298,6 +4382,10 @@ msgstr "Флапҳоро ғундоштан"
 msgid "Retry"
 msgstr "Аз нав кӯшиш кунед"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "ба қафо баргардед"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Чаппа"
@@ -4313,6 +4401,11 @@ msgstr "Дастрасиро бозхонд кунед"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Дастрасии RSS бозхонд карда шавад?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "ба рост {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Вақтро суст кардан"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "оҳистатар наздик шавед"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "То {rate} суст шуд"
 
@@ -4799,6 +4896,11 @@ msgstr "Ба кор андохтани муҳаррики рост"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Сӯҳбатро бо илова кардани шарҳи аввал оғоз кунед."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "ҳамин тавр нигоҳ доред"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Парвоз ва фуруд"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Душманро мебинам"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Ҳавопаймоҳои танкер"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Пайвастшавӣ ба сервери дурдаст имконно
 msgid "Unable to redirect to login. Please try again."
 msgstr "Ба воридшавӣ равона кардан имконнопазир аст. Лутфан дубора кӯшиш кунед."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "имкон надорад, штанга"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "имкон надорад, шланги чап"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "имкон надорад, шланги рост"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Дастрас нест"
@@ -5277,6 +5396,11 @@ msgstr "Аз обуна баромадан"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Беном"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "ба боло {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Наздик кардан"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Дур кардан"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "пайвастшавӣ иҷозат аст"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "дар назди боли чап интизор шавед"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "дар қафо интизор шавед, танкер мегардад"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "тамос иҷозат аст"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "ба назди боли рост гузаред, {fuel} дода шуд"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "рафтан иҷозат аст"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "оҳистатар наздик шавед"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "ба қафо баргардед"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Қабулкунаки сӯзишворӣ шикаст"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "ба қафо гузаштан иҷозат аст, шланги чап"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "ба қафо гузаштан иҷозат аст, шланги рост"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "ба қафо гузаштан иҷозат аст, штанга"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "имкон надорад, шланги чап"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "имкон надорад, шланги рост"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "имкон надорад, штанга"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "фавран дур шавед, фавран дур шавед, фавран дур шавед"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "тамос"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "ҷудо шавед"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "ҳамин тавр нигоҳ доред"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "ба пеш {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "ба қафо {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "ба боло {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "ба поён {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "ба чап {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "ба рост {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Ҳавопаймоҳои танкер"

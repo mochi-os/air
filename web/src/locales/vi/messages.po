@@ -105,14 +105,6 @@ msgstr "{0, plural, other {+# lồng nhau}}"
 msgid "{0} created “{1}”"
 msgstr "{0} đã tạo “{1}”"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} vượt giới hạn bất đối xứng"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} vượt trọng lượng tối đa"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} đến {to}"
 msgid "{from} to {to}"
 msgstr "{from} đến {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} vượt trọng lượng tối đa"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} để đóng"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# phản hồi} other {+# phản hồi n
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Còn # tệp nữa không hiển thị} other {Còn # tệp nữa không hiển thị}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} vượt giới hạn bất đối xứng"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Quay lại"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "lùi {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "Lùi 5 giây"
@@ -813,6 +818,10 @@ msgstr "Ngoặt trái gấp"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Ngoặt phải gấp"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "tách ra ngay, tách ra ngay, tách ra ngay"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Xóa"
 msgid "Clear search"
 msgstr "Xóa tìm kiếm"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "được phép vào phía sau, cần tiếp dầu"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "được phép vào phía sau, ống bên trái"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "được phép vào phía sau, ống bên phải"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "được phép tiếp xúc"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "được phép nhập đội"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "được phép rời đi"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Kết nối thất bại"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Đèn bảng bên"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "đã tiếp xúc"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Loại bỏ"
 msgid "Discard draft?"
 msgstr "Loại bỏ bản nháp?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ngắt kết nối"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "đã ngắt kết nối"
@@ -1733,6 +1776,11 @@ msgstr "Không khớp với mẫu bắt buộc"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Xong"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "xuống {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Theo nén thời gian"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "tiến {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "Tới 5 giây"
@@ -2353,6 +2406,11 @@ msgstr "Van chuyển nhiên liệu"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Đèn cảnh báo nhiên liệu"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Phúc Kiến"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Mây tầng cao"
 msgid "History"
 msgstr "Lịch sử"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Nhấn giữ"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "chờ phía sau, máy bay tiếp dầu đang rẽ"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "chờ ở cánh trái"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Có vẻ như trang bạn đang tìm <0/>không tồn tại hoặc đã 
 msgid "Item details"
 msgstr "Chi tiết mục"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "đã rời đi"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Đã rời"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "trái {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Di chuyển con trỏ radar"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Di chuyển đến"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "chuyển sang cánh phải, đã cấp {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "CẦN TIẾP DẦU"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Ống nhận dầu bị gãy"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "CẦN TIẾP DẦU CHƯA KHÓA"
 
@@ -4298,6 +4382,10 @@ msgstr "Thu cánh tà"
 msgid "Retry"
 msgstr "Thử lại"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "quay lại phía sau"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Đảo ngược"
@@ -4313,6 +4401,11 @@ msgstr "Thu hồi quyền truy cập"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Thu hồi quyền truy cập RSS?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "phải {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Làm chậm thời gian"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "giảm tốc độ tiếp cận"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Chậm lại còn {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Khởi động động cơ phải"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Bắt đầu thảo luận bằng cách thêm bình luận đầu tiên."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "giữ nguyên"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Cất cánh và hạ cánh"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Đã thấy địch"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Máy bay tiếp dầu"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Không thể kết nối đến máy chủ từ xa"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Không thể chuyển hướng đến trang đăng nhập. Vui lòng thử lại."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "không thể, cần tiếp dầu"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "không thể, ống bên trái"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "không thể, ống bên phải"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Không khả dụng"
@@ -5277,6 +5396,11 @@ msgstr "Ngừng đăng ký"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Không có tiêu đề"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "lên {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Phóng to"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Thu nhỏ"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "được phép nhập đội"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "chờ ở cánh trái"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "chờ phía sau, máy bay tiếp dầu đang rẽ"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "được phép tiếp xúc"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "chuyển sang cánh phải, đã cấp {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "được phép rời đi"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "giảm tốc độ tiếp cận"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "quay lại phía sau"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Ống nhận dầu bị gãy"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "được phép vào phía sau, ống bên trái"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "được phép vào phía sau, ống bên phải"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "được phép vào phía sau, cần tiếp dầu"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "không thể, ống bên trái"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "không thể, ống bên phải"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "không thể, cần tiếp dầu"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "tách ra ngay, tách ra ngay, tách ra ngay"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "đã tiếp xúc"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "ngắt kết nối"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "giữ nguyên"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "tiến {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "lùi {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "lên {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "xuống {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "trái {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "phải {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Máy bay tiếp dầu"

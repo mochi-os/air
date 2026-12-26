@@ -136,6 +136,17 @@ describe('the A/G gun\'s solution', () => {
   })
 })
 
+describe('a rocket\'s shot', () => {
+  const from = { x: 100, y: 1000, z: 0 }
+  it('stands where the core has it come down, in range to 6 km, and beyond with no ground inside the reticle\'s 23,000 ft', () => {
+    expect(aiming.strike(from, { x: 100, y: 0, z: 3000 }, 9)).toEqual({ point: { x: 100, y: 0, z: 3000 }, time: 9, slant: Math.hypot(1000, 3000), range: true, beyond: false })
+    expect(aiming.strike(from, { x: 100, y: 1000, z: 5999 }, 15)).toMatchObject({ range: true, beyond: false })
+    expect(aiming.strike(from, { x: 100, y: 1000, z: 6001 }, 15)).toMatchObject({ range: false, beyond: false })
+    expect(aiming.strike(from, { x: 100, y: 1000, z: aiming.SLANT.most }, 20)).toMatchObject({ range: false, beyond: true })
+    expect(aiming.strike(from, { x: 100, y: 1000, z: aiming.SLANT.caged }, 3, aiming.SLANT.caged)).toMatchObject({ range: true, beyond: false })
+  })
+})
+
 // The engine's half, lifted.
 const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
@@ -146,7 +157,7 @@ function lift(name: string): string {
   return end ? rest.slice(0, end.index + 1) : rest
 }
 const declarations = source.slice(source.indexOf('\nconst AIM_EVERY='), source.indexOf('\nfunction aim_mode('))
-const NAMES = ['aim_mode', 'aim_update', 'aim_solve', 'aim_target', 'aim_level', 'aim_ranging', 'aim_shot', 'aim_released', 'aim_reticle_line', 'hud_ground', 'hud_designate', 'hud_slew',
+const NAMES = ['aim_mode', 'aim_update', 'aim_solve', 'rocket_solve', 'rocket_range', 'aim_target', 'aim_level', 'aim_ranging', 'aim_shot', 'aim_released', 'aim_reticle_line', 'hud_ground', 'hud_designate', 'hud_slew',
   'hud_aiming', 'hud_reticle', 'hud_pipper', 'hud_bombing', 'aim_breakaway', 'agr_line', 'designation_line', 'proj_point', 'proj_dir', 'hud_room', 'hud_edge', 'guided_solve', 'guided_target', 'guided_salvo', 'guided_cue']
 const STRIKE = { 2: { fixture: 'pylon', stores: ['blu111'] }, 3: { fixture: 'pylon', stores: ['blu111'] }, 7: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: ['blu111'] } }
 // The HUD: 800 px square, a 40° view, its field a square 600 px across round the centre.
@@ -160,7 +171,7 @@ const harness = `const HW=800, HH=800, FOV=40, ppd=HH/FOV, FIELD=[{ a:[100,100],
   const loadout=()=>ownship.loadout, surfaced=()=>SURFACE&&master==="ag";
   const nav={ designation:null, auto:false }, error={ x:0, z:0 };
   const navigate={ place:()=>({ x:ownship.pos.x+error.x, z:ownship.pos.z+error.z }) }, nav_sense=()=>({});
-  const sms_delivery=delivery.fresh(), sms_guided=jdam.fresh(), stores_ordnance=stores.ORDNANCE;
+  const sms_delivery=delivery.fresh(), sms_guided=jdam.fresh(), stores_ordnance=stores.ORDNANCE, stores_rockets=stores.rockets;
   const theatre={ frame:{ altitude:(p)=>p.y } }, baro_error=()=>baro;
   const RADAR={ surface:true, silent:()=>silent }, radar_own=()=>null, sunk=()=>false, ground_height=()=>0;
   const radar_range=(own,fwd,line)=>line.y<0?ownship.pos.y/-line.y:null;   // flat ground at sea level
@@ -174,6 +185,7 @@ const harness = `const HW=800, HH=800, FOV=40, ppd=HH/FOV, FIELD=[{ a:[100,100],
   const draw=()=>{ look(); ops.length=0; const bore=proj_dir(ownship.fwd,[0,0]), fpm=proj_dir(new THREE.Vector3(ownship.velx,ownship.vely,ownship.velz).normalize(),[0,0]);
     hud_aiming(hctx,"g",bore,fpm,FIELD,ppd,1); return { ops:ops.slice(), bore, fpm, framed:aim_framed }; };
   const select=()=>delivery.select(sms_delivery,ownship.loadout,"blu111");
+  const load=(mode="ccip")=>{ ownship.loadout=stores.normalize({ 2:{ fixture:"bru33", stores:["lau61",""] }, 3:{ fixture:"pylon", stores:["blu111"] } }); delivery.select(sms_delivery,ownship.loadout,"lau61"); delivery.aim(sms_delivery,mode); };
   const guide=()=>{ ownship.loadout=stores.normalize({ 2:{ fixture:"pylon", stores:["gbu38"] }, 8:{ fixture:"pylon", stores:["gbu38"] } }); delivery.select(sms_delivery,ownship.loadout,"gbu38"); jdam.power(sms_guided,"gbu38",0); };`
 function run<T>(body: string): T {
   return new Function('THREE', 'delivery', 'aiming_lib', 'stores', 'STRIKE', 'jdam', `${harness} ${declarations} ${NAMES.map(lift).join('\n')} ${body}`)(THREE, delivery, aiming, stores, STRIKE, jdam) as T
@@ -248,6 +260,51 @@ describe('the solution the engine works out', () => {
       return [l.x, l.y, l.z, ...new THREE.Vector3(p.x,p.y-1000,p.z).normalize().toArray()];`)
     for (let k = 0; k < 3; k++) expect(line[k]).toBeCloseTo(line[k + 3], 9)
     expect(run('delivery.gun(sms_delivery); hud_priority=true; aiming={ gun:true, mode:"ccip", shot:{ point:{ x:0, y:0, z:7000 }, beyond:true } }; return agr_line();')).toBeNull()
+  })
+})
+
+describe('the rockets\' aiming', () => {
+  const DOWN = '{ impact:{ x:0, y:0, z:3000 }, time:9, armed:true, clear:500, low:false }'
+  it('works CCIP out from the pod next to fire, over the level the aiming takes, no further than the reticle ranges, or at the cage\'s 5,000 ft', () => {
+    const r = run<{ a: Record<string, unknown>; predicted: unknown[][] }>(`load(); baro=100; fall=${DOWN}; aim_update(); const a=aiming; aim_caged=true; aiming_at=-1e9; aim_update(); return { a, predicted };`)
+    expect(r.a).toMatchObject({ mode: 'ccip', rocket: true, kind: 'lau61', fall: null, auto: null, level: { altitude: -100 * FEET, source: 'BARO' } })
+    expect(r.a.shot).toEqual({ point: { x: 0, y: 0, z: 3000 }, time: 9, slant: Math.hypot(1000, 3000), range: true, beyond: false })
+    expect(r.predicted).toEqual([aiming.SLANT.most, aiming.SLANT.caged].map((slant) => ['lau612c', 'nose', 'off', 'free', -100 * FEET, slant]))
+  })
+  it('asks the core nothing in MAN, and stands on nothing the core has no answer for', () => {
+    expect(run(`load("manual"); fall=${DOWN}; aim_update(); return [aiming.mode, aiming.rocket, aiming.shot, predicted.length];`)).toEqual(['manual', true, null, 0])
+    expect(run('load(); aim_update(); return [aiming.mode, aiming.shot];')).toEqual(['ccip', null])
+  })
+  it('ranges with AGR along the line to the pipper with the TDC at the HUD', () => {
+    expect(run(`load(); hud_priority=true; fall=${DOWN}; aim_update(); const l=agr_line(); return [aim_ranging(), l.z/l.y];`)).toEqual([true, expect.closeTo(-3, 9)])
+    expect(run('load("manual"); hud_priority=true; return aim_ranging();')).toBe(false)
+  })
+  it('designates the pipper\'s point on the ground and stays in CCIP, and nothing caged, or with no ground in reach', () => {
+    const r = run<unknown[]>(`load(); fall={ impact:{ x:0, y:0, z:4000 }, time:9, armed:true, clear:500, low:false }; aim_update(); const framed=draw().framed; hud_designate(); const d=nav.designation; aim_update(); return [framed, d, aiming.mode, aiming.target];`)
+    expect(r).toEqual([true, expect.objectContaining({ x: 0, z: 4000, stage: 'tgt', sensor: 'ccip' }), 'ccip', null])
+    for (const setup of ['aim_caged=true', `fall.impact.z=${aiming.SLANT.most}`])
+      expect(run(`load(); fall={ impact:{ x:0, y:0, z:4000 }, time:9, armed:true, clear:500, low:false }; ${setup}; aim_update(); const framed=draw().framed; hud_designate(); return [framed, nav.designation];`), setup).toEqual([true, null])
+  })
+  it('writes IN RNG over CCIP with the pipper\'s point in range, or SHOOT with a designated target in range, and MAN with its mils', () => {
+    const cue = (far: number, target = 0) => run<{ first: string; second: string }>(`load(); fall={ impact:{ x:0, y:0, z:${far} }, time:9, armed:false, clear:-10, low:true }; ${target ? `nav.designation={ x:0, z:${target}, elevation:0, stage:"tgt", sensor:"radar" };` : ''} aim_update(); return hud_bombing();`)
+    expect([cue(3000), cue(6500)]).toEqual([{ first: 'IN RNG', second: 'CCIP', dud: 0 }, { first: '', second: 'CCIP', dud: 0 }])
+    expect([cue(3000, 5000).first, cue(6500, 5000).first, cue(3000, 7000).first]).toEqual(['SHOOT', 'SHOOT', ''])
+    expect(run(`load("manual"); delivery.enter(sms_delivery,"RTCL",30); nav.designation={ x:0, z:3000, elevation:0, stage:"tgt", sensor:"radar" }; aim_update(); return hud_bombing();`)).toEqual({ first: '', second: 'MAN 30', dud: 0 })
+    expect(run(`load(); fall={ impact:{ x:0, y:0, z:3000 }, time:9, armed:false, clear:-10, low:true }; aim_update(); aim_released(); return [aim_breakaway(), aiming_fallen];`)).toEqual([false, null]) // a bomb's cues, not a rocket's
+  })
+  it('draws the gun\'s reticle on the pipper\'s point with its range bar, and RTCL mils under the boresight in MAN', () => {
+    const r = run<Drawn & { at: number[] }>('load(); fall={ impact:{ x:0, y:0, z:4000 }, time:9, armed:true, clear:500, low:false }; aim_update(); return { ...draw(), at:project(fall.impact) };')
+    const bar = r.ops.find((o) => o[0] === 'arc' && (o[4] as number) === -Math.PI / 2)!
+    expect([bar[1], bar[2]]).toEqual([r.at[0], r.at[1]])
+    expect(bar[5]).toBeCloseTo(-Math.PI / 2 + (Math.hypot(1000, 4000) / FEET / 24000) * 2 * Math.PI, 9)
+    expect(centres(r.ops)).toHaveLength(14)
+    expect(r.ops.some((o) => o[0] === 'line')).toBe(false) // no cross, line to the impact or pull-up cue
+    const manual = run<Drawn & { at: number[] }>('load("manual"); delivery.enter(sms_delivery,"RTCL",30); aim_update(); return { ...draw(), at:toward({ x:0, y:-Math.sin(0.03), z:Math.cos(0.03) }) };')
+    expect(centres(manual.ops)).toHaveLength(13)
+    for (const [x, y] of centres(manual.ops)) expect([x, y]).toEqual([expect.closeTo(manual.at[0], 6), expect.closeTo(manual.at[1], 6)])
+  })
+  it('names RKT with the rockets left, where the gun\'s rounds are', () => {
+    expect(source).toMatch(/if\(surfaced\(\)&&aiming&&aiming\.rocket\)\{ hctx\.fillText\("RKT",cx,ly-0\.75\*ppdv\); hctx\.fillText\(String\(delivery\.count\(ownship\.loadout\|\|loadout\(\),aiming\.kind,ownship\.aircraft\)\),cx,ly\); \}/)
   })
 })
 
@@ -476,12 +533,14 @@ describe('the A/G gun in the engine', () => {
     expect([fires({}), fires({ boxed: true, arm: false }), fires({ boxed: true, surface: false }), fires({ master: 'nav', boxed: true })]).toEqual([false, false, false, false])
   })
   const cage = /\n\t\tif\(ch===key_of\("uncage"\)\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
-  const caged = (setup: string) => new Function('delivery', `const hmd={ mode:false }, key_of=(a)=>a, ch="uncage", master="ag", surfaced=()=>true, sms_delivery=delivery.fresh(); let aim_caged=false, aiming_at=5, caged=false, amraam_visual=false;
-    ${setup}; ${cage} return [aim_caged, aiming_at];`)(delivery) as [boolean, number]
+  const caged = (setup: string) => new Function('delivery', 'stores_rockets', `const hmd={ mode:false }, key_of=(a)=>a, ch="uncage", master="ag", surfaced=()=>true, sms_delivery=delivery.fresh(); let aim_caged=false, aiming_at=5, caged=false, amraam_visual=false;
+    ${setup}; ${cage} return [aim_caged, aiming_at];`)(delivery, stores.rockets) as [boolean, number]
   it('fixes the gun\'s CCIP reticle at 5,000 ft with the cage switch, and frees it again; not in MAN or with a weapon selected', () => {
     expect(caged('delivery.gun(sms_delivery)')).toEqual([true, -1e9])
     expect(caged('delivery.gun(sms_delivery); aim_caged=true')).toEqual([false, -1e9])
     expect(caged('delivery.gun(sms_delivery); delivery.aim(sms_delivery,"manual")')).toEqual([false, 5])
     expect(caged('delivery.gun(sms_delivery); sms_delivery.selected="blu111"')).toEqual([false, 5])
+    expect([caged('sms_delivery.selected="lau61"'), caged('sms_delivery.selected="lau61"; aim_caged=true')]).toEqual([[true, -1e9], [false, -1e9]]) // and the rockets'
+    expect(caged('sms_delivery.selected="lau61"; delivery.aim(sms_delivery,"manual")')).toEqual([false, 5])
   })
 })

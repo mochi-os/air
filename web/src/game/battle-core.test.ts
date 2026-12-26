@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { PRESETS, entries, fitting, fixtures, mask, masked, normalize, options, outcomes, places, resolve, type Fitment } from './stores'
+import { PRESETS, entries, fitting, fixtures, mask, masked, normalize, options, outcomes, places, resolve, spent, type Fitment } from './stores'
 
 // A store fire as single player meets it: gun rounds into the bandit's battle
 // hulk through the built wasm under node, the battle output's word 63 naming
@@ -19,7 +19,7 @@ interface Core {
   init(world: string): string
   level(x: number, y: number, z: number, dx: number, dz: number, speed: number, fuel: number): string
   catalog(aircraft: string): string
-  stores(mask: number, fitting?: string): string
+  stores(mask: number, fitting?: string, spent?: string): string
   cruise(altitude: number, mach: number): [number, number]
   hulk(index: number, aircraft: string, stores: number, fitting?: string): boolean
   racks(index: number, stores: number, fitting?: string): boolean
@@ -391,6 +391,24 @@ describe.skipIf(!built)('a store fire in the battle core', () => {
     const wrong = fitting(tanked, book).map((kind) => (kind < 0 ? kind : 99))
     expect(flow(mask(tanked, 0, book), wrong), 'a fitting naming stores the airframe has not got').toBe(clean)
     expect(flow(mask(tanked, 0, book), [...fitting(tanked, book), -1]), 'a fitting for more points than the airframe has').toBe(clean)
+  })
+
+  it('takes the rockets a pod has fired off the jet\'s weight, and all of them back with a full one', () => {
+    const book = resolve(JSON.parse(core.catalog('fa18c')) as { stores: Fitment[]; points: number; default: string[]; internal: number; empty: number })
+    const pods = (gone: number[]) => normalize({ 2: { fixture: 'bru33', stores: ['lau61', 'lau61'], spent: gone.slice(0, 2) }, 8: { fixture: 'bru33', stores: ['lau61', 'lau61'], spent: gone.slice(2) } })
+    core.init(JSON.stringify({ aircraft: 'fa18c', environment: { seed: 1 }, world: { sea: 3 } }))
+    core.level(0, 6000, 0, 0, -1, 200, 3000)
+    const flow = (gone: number[], named = true) => {
+      const load = pods(gone)
+      core.stores(mask(load, 0, book), fitting(load, book).join(','), named ? spent(load, book).join(',') : undefined)
+      return core.cruise(6000, 0.7)[0]
+    }
+    const full = flow([0, 0, 0, 0]), some = flow([19, 0, 19, 0]), empty = flow([19, 19, 19, 19])
+    expect(empty).toBeGreaterThan(0)
+    expect(some).toBeLessThan(full * 0.998)
+    expect(empty).toBeLessThan(some * 0.998)
+    expect(flow([19, 19, 19, 19], false), 'a call naming none').toBe(full)
+    expect(core.bomb_drop('lau612c', 1, 'nose', 'off', 'free'), 'the client\'s name for the entry').toBe(true)
   })
 
   // A round burns where the fitting hangs one: the bandit's hulk carries the

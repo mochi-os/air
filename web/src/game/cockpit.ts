@@ -45,6 +45,7 @@ export interface Lamp {
   size: number[]
   colour: string
   joint: string
+  round?: boolean // a round lens, size its diameter
   lit?: { drive: string; value: number }
 }
 
@@ -425,7 +426,7 @@ function lens(root: THREE.Object3D, nodes: Map<string, THREE.Object3D>, name: st
   const up = new THREE.Vector3().fromArray(lamp.up).normalize()
   const normal = new THREE.Vector3().crossVectors(right, up).normalize()
   if (normal.dot(new THREE.Vector3().fromArray(lamp.normal)) < 0) normal.negate()
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(lamp.size[0], lamp.size[1]), material)
+  const mesh = new THREE.Mesh(lamp.round ? new THREE.CircleGeometry(lamp.size[0] / 2, 24) : new THREE.PlaneGeometry(lamp.size[0], lamp.size[1]), material)
   mesh.name = `lamp_${name}`
   mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, new THREE.Vector3().crossVectors(normal, right), normal))
   mesh.position.fromArray(lamp.at).addScaledVector(normal, LAMP_LIFT)

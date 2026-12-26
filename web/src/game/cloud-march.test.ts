@@ -16,28 +16,30 @@ import { describe, expect, it } from 'vitest'
 const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 
 const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b)
-const glsl = (expression: string) => new Function('t', 'ign', 'clamp', 'max', `return ${expression}`) as (t: number, ign: number, c: typeof clamp, m: typeof Math.max) => number
+const mix = (a: number, b: number, t: number) => a + (b - a) * t
+const smoothstep = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+const glsl = (expression: string) => new Function('t', 'jitter', 'clamp', 'max', `return ${expression}`) as (t: number, jitter: number, c: typeof clamp, m: typeof Math.max) => number
 
 const stride = source.match(/float dt=(clamp\(t\*[\d.]+,[\d.]+,[\d.]+\));/)
-const first = source.match(/if\(i==0\) dt\*=(max\(ign,[\d.]+\));/)
-const steps = source.match(/for\(int i=0;i<\(was\?(\d+):\d+\);i\+\+\)\{ if\(t>t1\|\|tr<0\.03\) break;/) // the old clouds' steps, the fewer
+const first = source.match(/if\(i==0\) dt\*=(max\(jitter,[\d.]+\));/)
+const steps = source.match(/for\(int i=0;i<(\d+);i\+\+\)\{ if\(t>t1\|\|tr<0\.03\) break;/)
 const far = source.match(/float cfar=([\d.]+);/)
 
 // The stride boundaries of one ray entering the cloud slab at t0, for one frame's jitter.
-function boundaries(t0: number, ign: number): number[] {
+function boundaries(t0: number, jitter: number): number[] {
   const length = glsl(stride![1]), fraction = first ? glsl(first[1]) : () => 1
   const out: number[] = []
   let t = t0
   for (let i = 0; i < Number(steps![1]); i++) {
-    let dt = length(t, ign, clamp, Math.max)
-    if (i === 0) dt *= fraction(t, ign, clamp, Math.max)
+    let dt = length(t, jitter, clamp, Math.max)
+    if (i === 0) dt *= fraction(t, jitter, clamp, Math.max)
     t += dt
     out.push(t)
   }
   return out
 }
 
-const JITTER = Array.from({ length: 10 }, (_, i) => 0.05 + i * 0.1) // the per-frame rotation sweeps ign across [0,1)
+const JITTER = Array.from({ length: 10 }, (_, i) => 0.05 + i * 0.1) // the per-frame rotation sweeps jitter across [0,1)
 
 describe('the cloud march stride schedule', () => {
   it('is found in the shader', () => {
@@ -48,7 +50,7 @@ describe('the cloud march stride schedule', () => {
 
   it('moves every stride boundary across its stride as the jitter rotates', () => {
     for (const t0 of [0, 2500, 12000]) {   // inside the slab, a cloud base above the jet, a distant tower
-      const frames = JITTER.map((ign) => boundaries(t0, ign))
+      const frames = JITTER.map((jitter) => boundaries(t0, jitter))
       for (const k of [3, 15, 40]) {
         const at = frames.map((b) => b[k])
         const local = glsl(stride![1])(Math.min(...at), 0.5, clamp, Math.max)
@@ -58,29 +60,28 @@ describe('the cloud march stride schedule', () => {
   })
 
   it('still reaches the far cutoff from inside the slab at every jitter', () => {
-    for (const ign of JITTER) {
-      const b = boundaries(0, ign)
-      expect(b[b.length - 1], `ign ${ign}`).toBeGreaterThan(Number(far![1]))
+    for (const jitter of JITTER) {
+      const b = boundaries(0, jitter)
+      expect(b[b.length - 1], `jitter ${jitter}`).toBeGreaterThan(Number(far![1]))
     }
   })
 })
 
 describe('the short steps by a cloud', () => {
-  const total = source.match(/for\(int i=0;i<\(was\?\d+:(\d+)\);i\+\+\)/)
-  const spare = source.match(/bool spare=crisp&&float\((\d+)-i\)>long_steps\(t,t1\); if\(spare&&fine>0\.0\) dt=(clamp\(t\*[\d.]+,[\d.]+,dt\*[\d.]+\))/)
+  const spare = source.match(/bool spare=crisp&&float\((\d+)-i\)>long_steps\(t,t1\); if\(spare&&fine>0\.0\) dt=(clamp\(t\*[\d.]+,mix\([\d.]+,[\d.]+,smoothstep\([\d.]+,[\d.]+,t\)\),dt\*[\d.]+\))/)
   const crisp = source.match(/if\(crisp\) dt=(clamp\(t\*[\d.]+,[\d.]+,[\d.]+\));/)
   const long = source.match(/float long_steps\(float t, float end\)\{ return ([^;]+); \}/)
 
   // How far one ray gets when it meets a cloud at every step, the most it can spend: taken again wherever a long
   // step finds one, and short from there on, while there are steps to spare.
   function reached(t0: number, end: number): number {
-    const length = glsl(crisp![1]), short = new Function('t', 'dt', 'clamp', `return ${spare![2]}`) as (t: number, dt: number, c: typeof clamp) => number
+    const length = glsl(crisp![1]), short = new Function('t', 'dt', 'clamp', 'mix', 'smoothstep', `return ${spare![2]}`) as (t: number, dt: number, c: typeof clamp, m: typeof mix, s: typeof smoothstep) => number
     const left = new Function('t', 'end', 'clamp', 'max', 'log', `return ${long![1]}`) as (t: number, end: number, c: typeof clamp, m: typeof Math.max, l: typeof Math.log) => number
     let t = t0, fine = false
-    for (let i = 0; i < Number(total![1]) && t <= end; i++) {
+    for (let i = 0; i < Number(steps![1]) && t <= end; i++) {
       const free = Number(spare![1]) - i > left(t, end, clamp, Math.max, Math.log)
       let dt = length(t, 0.5, clamp, Math.max)
-      if (free && fine) dt = short(t, dt, clamp)
+      if (free && fine) dt = short(t, dt, clamp, mix, smoothstep)
       if (i === 0) dt *= 0.05
       if (free && !fine) { fine = true; continue }
       t += dt
@@ -90,7 +91,7 @@ describe('the short steps by a cloud', () => {
   }
 
   it('leave enough to reach what lies behind it', () => {
-    expect(total && spare && crisp && long, 'the steps, the spare ones and the long ones left').toBeTruthy()
+    expect(steps && spare && crisp && long, 'the steps, the spare ones and the long ones left').toBeTruthy()
     for (const t0 of [0, 300, 1048, 2500, 12000, 40000]) for (const end of [5000, 30000, Number(far![1])]) if (end > t0) expect(reached(t0, end), `from ${t0} m to ${end} m`).toBeGreaterThanOrEqual(end)
   })
 })
@@ -98,9 +99,9 @@ describe('the short steps by a cloud', () => {
 describe('the history a cloud pixel keeps', () => {
   // The accumulation's own line for its opacity, run on numbers: the history left of `hist` where the marches about it answer `cur`, all alike.
   const line = /if\(!alone\)\{ vec4 (off=[^;]*;) (hist=cur\+[^;]*;) \}/.exec(source)!
-  const kept = (hist: number, cur: number, close: number, met = 1) =>
-    new Function('hist', 'cur', 'close', 'met', `const smoothstep=(a,b,x)=>{ const t=Math.min(Math.max((x-a)/(b-a),0),1); return t*t*(3-2*t); }, mix=(a,b,t)=>a+(b-a)*t, max=Math.max, abs=Math.abs, sqrt=Math.sqrt, vec4=(x)=>x, mn=cur, mx=cur;
-      const ${line[1].replace(/hist\.a/g, 'hist')} ${line[2]} return hist`)(hist, cur, close, met) as number
+  const kept = (hist: number, cur: number, close: number, met = 1, lost = 0) =>
+    new Function('hist', 'cur', 'close', 'met', 'lost', `const smoothstep=(a,b,x)=>{ const t=Math.min(Math.max((x-a)/(b-a),0),1); return t*t*(3-2*t); }, mix=(a,b,t)=>a+(b-a)*t, max=Math.max, abs=Math.abs, sqrt=Math.sqrt, vec4=(x)=>x, mn=cur, mx=cur;
+      const ${line[1].replace(/hist\.a/g, 'hist')} ${line[2]} return hist`)(hist, cur, close, met, lost) as number
 
   it('outlasts a frame whose marches all miss a thin wisp far off', () => {
     for (const opacity of [0.1, 0.3, 0.5]) expect((1 - kept(1 - opacity, 1, 4000)) / opacity, `${opacity}`).toBeGreaterThan(0.6)
@@ -116,9 +117,35 @@ describe('the history a cloud pixel keeps', () => {
     }
     expect(source).toMatch(/if\(met<=0\.0&&!alone\)\{[^\n]*\n[^\n]*met\+=1\.0; inverse\+=1\.0\/\(reach\*100000\.0\);/)
   })
+  it('is dropped, thin cloud or not, where fog about the eye has just cleared, for its picture is the fog and not the cloud beyond', () => {
+    for (const opacity of [0.1, 0.3, 0.5]) expect(1 - kept(1 - opacity, 1, 4000, 1, 1), `${opacity}`).toBeLessThan(0.02)
+    const text = /, lost=(smoothstep\([^=]*\)), t=mix/.exec(source)![1], lost = (fog: number, left: number) => new Function('smoothstep', 'max', 'fog', 'left', `return ${text}`)(smoothstep, Math.max, fog, left) as number
+    const solid = (distance: number) => 100 / Math.max(distance, 120)   // what the march answers for thick cloud at a distance (amove)
+    expect([lost(solid(50), solid(4000)), lost(solid(50), solid(100)), lost(solid(4000), solid(4000))], 'cleared, still in it, never in it').toEqual([1, 0, 0])
+    expect(lost(solid(50), solid(400)), 'on to cloud close by').toBe(1)
+    expect(lost(0.05 * solid(50), 0), 'a thin wisp come and gone').toBeLessThan(0.05)
+    expect(source).toMatch(/size_rt\(\); march_turn\(\);/)
+  })
   it('is looked for at one distance, that of the cloud the marches about the pixel met', () => {
-    expect(source).toContain('if(reach.r>0.0){ close=min(close,reach.r*100000.0); float k=agree*exp(-0.6*dot(off,off))*(reach.g+0.001); met+=k; inverse+=k/(reach.r*100000.0); }')
-    expect(source).toContain('float t=met>0.0?met/inverse:30000.0;')
+    expect(source).toContain('if(reach.r>0.0){ close=min(close,100.0/max(reach.b,1.0e-4)); float k=agree*exp(-0.6*dot(off,off))*(reach.g+0.001); met+=k; inverse+=k*reach.a*0.01; }')
+    expect(source).toContain('float t=met>0.0?met/max(inverse,met*1.0e-5):30000.0;')
+  })
+})
+
+describe('the cloud about the eye', () => {
+  const relief = /relief=(mix\(0\.78,[^;]*off\));/.exec(source)![1], off = /off=(smoothstep\([^;]*?\)), relief=/.exec(source)![1]
+  const shade = (ts: number, carve: number, bulge: number) => new Function('smoothstep', 'mix', 'ts', 'carve', 'bulge', `const off=${off}; return ${relief}`)(smoothstep, mix, ts, carve, bulge) as number
+
+  it('takes no light or shade from the hollows between the billows, which the same cloud shows from further off', () => {
+    for (const ts of [0, 30, 80]) expect(shade(ts, 0.9, 0.2)).toBeCloseTo(shade(ts, 0.1, 0.8), 6)
+    expect(shade(900, 0.1, 0.8) / shade(900, 0.9, 0.2)).toBeGreaterThan(3)
+  })
+  it('counts as near, however thin, where thick cloud stands behind it', () => {
+    expect(source).toContain('anear+=tr*a/max(ts,1.0); amove+=tr*a/max(ts,120.0);')
+    expect(source).toContain('oDepth=vec4(clamp(tmean/100000.0,0.0,1.0), clamp(aw,0.0,1.0), aw>1.0e-4?100.0*anear/aw:0.0, aw>1.0e-4?100.0*amove/aw:0.0);')
+    const close = Number(/if\(\(close<(\d+)\.0\|\|gone<900\.0\)&&!alone\)/.exec(source)![1]), wisp = 0.3
+    expect(1 / (wisp / 30 + (1 - wisp) / 2000), 'by the inverse of its distance').toBeLessThan(close / 2)
+    expect(wisp * 30 + (1 - wisp) * 2000, 'by its distance it would not').toBeGreaterThan(close)
   })
 })
 

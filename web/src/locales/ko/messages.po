@@ -105,14 +105,6 @@ msgstr "{0, plural, other {+# 중첩}}"
 msgid "{0} created “{1}”"
 msgstr "{0}님이 “{1}”을(를) 만들었습니다"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "비대칭 한계 {uneven} 초과"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "최대 중량 {heavy} 초과"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day} {from}~{to}"
 msgid "{from} to {to}"
 msgstr "{from}~{to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "최대 중량 {heavy} 초과"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} 닫기"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {답글 #개} other {답글 +#개 더}}"
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {파일 #개 더 표시되지 않음} other {파일 #개 더 표시되지 않음}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "비대칭 한계 {uneven} 초과"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "뒤로"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "뒤로 {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5초 뒤로"
@@ -813,6 +818,10 @@ msgstr "좌측 급선회"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "우측 급선회"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "긴급 이탈, 긴급 이탈, 긴급 이탈"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "지우기"
 msgid "Clear search"
 msgstr "검색 지우기"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "후방 위치 허가, 붐"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "후방 위치 허가, 왼쪽 호스"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "후방 위치 허가, 오른쪽 호스"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "접속 허가"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "합류 허가"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "이탈 허가"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "연결 실패"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "콘솔 조명"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "접속"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "버리기"
 msgid "Discard draft?"
 msgstr "초안을 버릴까요?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "분리하라"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "연결 끊김"
@@ -1733,6 +1776,11 @@ msgstr "필요한 패턴과 일치하지 않습니다"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "완료"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "아래로 {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "시간 압축 따르기"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "앞으로 {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5초 앞으로"
@@ -2353,6 +2406,11 @@ msgstr "연료 이송 밸브"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "연료 경고등"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "푸젠 항공모함"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "높은 층운"
 msgid "History"
 msgstr "기록"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "프린스 오브 웨일스 항공모함"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "길게 누름"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "후방에서 대기, 급유기 선회 중"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "왼쪽 날개 옆에서 대기"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "찾으시는 페이지가 <0/>존재하지 않거나 삭제된 것 같�
 msgid "Item details"
 msgstr "항목 세부 정보"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "퇴장"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "나감"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "왼쪽 {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "레이더 커서 이동"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "이동"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "오른쪽 날개로 이동, {fuel} 급유 완료"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "프로브"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "급유 프로브 파손"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "프로브 잠금 해제"
 
@@ -4298,6 +4382,10 @@ msgstr "플랩 수납"
 msgid "Retry"
 msgstr "다시 시도"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "후방으로 복귀"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "반전"
@@ -4313,6 +4401,11 @@ msgstr "액세스 철회"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "RSS 액세스를 철회할까요?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "오른쪽 {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "시간 감속"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "접근 속도를 줄여라"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "{rate}(으)로 느려짐"
 
@@ -4799,6 +4896,11 @@ msgstr "오른쪽 엔진 시동"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "첫 번째 댓글을 추가하여 토론을 시작해 주세요."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "그대로 유지"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "이착륙"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "적기 확인"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "공중급유기"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "원격 서버에 연결할 수 없습니다"
 msgid "Unable to redirect to login. Please try again."
 msgstr "로그인으로 리디렉션할 수 없어요. 다시 시도해 주세요."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "불가, 붐"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "불가, 왼쪽 호스"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "불가, 오른쪽 호스"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "사용할 수 없음"
@@ -5277,6 +5396,11 @@ msgstr "구독 해지"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "제목 없음"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "위로 {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "확대"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "축소"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "합류 허가"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "왼쪽 날개 옆에서 대기"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "후방에서 대기, 급유기 선회 중"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "접속 허가"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "오른쪽 날개로 이동, {fuel} 급유 완료"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "이탈 허가"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "접근 속도를 줄여라"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "후방으로 복귀"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "급유 프로브 파손"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "후방 위치 허가, 왼쪽 호스"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "후방 위치 허가, 오른쪽 호스"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "후방 위치 허가, 붐"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "불가, 왼쪽 호스"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "불가, 오른쪽 호스"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "불가, 붐"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "긴급 이탈, 긴급 이탈, 긴급 이탈"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "접속"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "분리하라"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "그대로 유지"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "앞으로 {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "뒤로 {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "위로 {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "아래로 {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "왼쪽 {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "오른쪽 {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "공중급유기"

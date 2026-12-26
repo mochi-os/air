@@ -12,6 +12,7 @@
 //
 // Pure: places are the tangents of angles off the jet's own line, x right and y up
 // (station.ts Pen), and the engine cuts them at FIELD's edges.
+import { launch, word } from './j35screens'
 import { tangents, type Field, type Flight, type Pen } from './station'
 
 const D = Math.PI / 180
@@ -147,5 +148,7 @@ export function draw(on: Pen, f: Flight): void {
       line(-2.4, 2.4, 2.4, -2.4)
     }
   }
+  const cue = launch(f)
   if (f.armed && f.weapon.ready && Math.floor(f.time * 4) % 2 === 0) write('SHOOT', 0, -10.6, 'center', SIZE * 1.3)
+  else if (f.armed && !f.weapon.ready && cue) write(word('english', cue), 0, -10.6, 'center', SIZE * 1.3)
 }

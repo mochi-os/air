@@ -227,6 +227,14 @@ describe.skipIf(!there)('the A-10C’s cockpit', () => {
     s.wires.helmet_sight.set?.(0) // on its own battery
     expect(s.visor!.bright!(f)).toBe(1)
   })
+
+  it('hides the helmet’s symbols while the pilot looks through a head-up display that shows its own', () => {
+    const { s, fly } = sat(), at = (pitch: number, heading: number, more: Partial<Flight> = {}) => { const f = flying({ head: pointed(pitch * D, heading * D), ...more }); fly(f); return s.visor!.bright!(f) }
+    expect([at(-7, 0), at(-14, 8), at(0, 0), at(-7, 12), at(-20, 0), at(-7, 180)]).toEqual([0, 0, 1, 1, 1, 1])
+    expect(at(-27, 0, { body: pointed(-20 * D) })).toBe(0) // the glass goes with the jet
+    s.wires.helmet_sight.set?.(0)
+    expect(at(-7, 0, { power: { battery: true, main: false } })).toBe(1) // the glass is dark
+  })
 })
 
 describe.skipIf(!there)('the switches', () => {
@@ -443,6 +451,11 @@ describe.skipIf(!there)('the state behind the displays', () => {
     expect(at(thrown + 1500, 0.1).off).toBeCloseTo(0.1)
   })
 
+  it('calls a store ready once the master arm is on, but never a Maverick, which cannot leave its rail yet', () => {
+    const shown = (armed: boolean) => Object.fromEntries(station.picture(flying({ armed }), own()).stores.filter((one) => one.use).map((one) => [one.station, one.status]))
+    expect(shown(true)).toMatchObject({ 3: '', 4: 'RDY', 8: 'RDY' })
+    expect(Object.values(shown(false)).every((status) => status === '')).toBe(true)
+  })
   it('warms a Maverick for three minutes, or has done before a start in the air', () => {
     const air = own(), ground = own(), f = flying({ grounded: true }), status = (mine: station.Own) => station.picture(f, mine).missile!.status
     station.pass(flying(), air, 0.02)

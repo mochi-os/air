@@ -17,6 +17,9 @@ import {
   LANE,
   POINTS,
   REACH,
+  ROW,
+  row,
+  SHIPS,
   STEP,
   STREAK,
   TRAIL,
@@ -91,7 +94,7 @@ function drawn(wake: Wake, time: number, now: Pose) {
 
 describe("the ship file's waterline", () => {
   it('runs from the stern to the stem in stations, port inside starboard, a fine bow to a point', () => {
-    expect(waterline.stem - waterline.stern).toBeCloseTo(316.81, 1) // the Ford's 316.8 m at the waterline, as measured from the photos (1040 ft, 317.0 m, cited)
+    expect(waterline.stem - waterline.stern).toBeCloseTo(316.11, 1) // the Ford's 316.1 m at the waterline, as measured from the photos (1040 ft, 317.0 m, cited)
     expect(waterline.sides.length).toBeGreaterThan(2)
     expect(waterline.sides.length).toBeLessThanOrEqual(2 * 21)
     for (const [port, starboard] of waterline.sides)
@@ -122,17 +125,21 @@ describe("the ship file's waterline", () => {
     const shape = hull(waterline, ship.screws)
     expect(shape.screws).toEqual([6, 13, -1, -1])
     expect(shape.screw).toBe(6.4)
-    expect(source).toContain(
-      'wake_shape=SHIP.waterline?wake_hull(SHIP.waterline,SHIP.screws):null;'
-    )
-    // and the bow wave's entrance and draught, which the shader reads as u_bow
+    // and the bow wave's entrance and draught, which the shader reads as wake_bow
     expect(shape.bow).toEqual(BOW)
-    expect(source).toContain(
-      'u.u_screws.value.fromArray(wake_shape.screws); u.u_screw.value=wake_shape.screw; u.u_bow.value.fromArray(wake_shape.bow);'
-    )
-    expect(source).toContain(
-      'u_screws:{value:new THREE.Vector4(-1,-1,-1,-1)}, u_screw:{value:0}'
-    )
+  })
+  it('has the bow wave of its own entrance and draught where the ship file measures them, the Ford keeping hers', () => {
+    const shaped = new Function(
+      'wake_hull',
+      `${/^function wake_shaped\([^\n]*/m.exec(source)![0]}\nreturn wake_shaped;`
+    )(hull)
+    const kit = { waterline, screws: ship.screws, entrance: 12, draught: 7 }
+    expect(shaped({ ...kit, key: 'ford' }).bow).toEqual(BOW)
+    const finer = shaped({ ...kit, key: 'burke' }).bow
+    expect(finer).toEqual(hull(waterline, ship.screws, { entrance: 12, draught: 7 }).bow)
+    expect(finer).not.toEqual(BOW)
+    expect(shaped({ ...kit, key: 'burke', draught: undefined }).bow).toEqual(BOW)
+    expect(shaped({ key: 'raft' })).toBeNull() // no waterline: neither bow wave nor wake
   })
 })
 
@@ -289,7 +296,7 @@ describe('the path the stern swept', () => {
       'vec2 trail=trail_at(along); float age=trail.x, speed=trail.y;'
     )
     expect(source).toContain(
-      'u.u_trail.value.needsUpdate=true; u.u_trail_step.value=drawn.step;'
+      'u.u_wakes.value.needsUpdate=u.u_trail.value.needsUpdate=true;'
     )
   })
   it('stands still with a ship that does', () => {
@@ -403,14 +410,13 @@ describe("the wash's pattern, laid in the water", () => {
     expect(drawn(far, 1, ship(1)).travelled).toBeCloseTo(5.4, 6)
   })
   it('is read where it lies in the water: the streaks at the travelled place, the lumps and boils on the sea chart', () => {
-    expect(WAKE).toContain('float water=u_wake_travelled-along,')
+    expect(WAKE).toContain('float water=wake_travelled-along,')
     expect(WAKE).toContain(`vec2(water/${STREAK}.0,side/30.0)`)
     expect(WAKE).toContain(`vec2(water/${LANE}.0,side/90.0)`)
     expect(WAKE).toContain(`vec2(water/${WANDER}.0,0.31)`)
-    expect(WAKE).toContain('vec2 world=p+u_wake_origin+u_chart;')
+    expect(WAKE).toContain('vec2 world=p+wake_origin+u_chart;')
     expect(WAKE).not.toMatch(/along\/\d/) // nothing laid along the run back from her stern now
     expect(WAKE).not.toMatch(/texture2D\(u_detail,p\//) // nor about where she is now
-    expect(source).toContain('u.u_wake_travelled.value=drawn.travelled;')
   })
 })
 
@@ -486,7 +492,7 @@ describe('what the shader draws at steerage way, and the sea breaking on her', (
     const power = expression(between('float power=', ', spread='), 'speed')
     const spread = expression(
       between('power=smoothstep(3.0,14.0,speed), spread=', ', behind='),
-      'u_hull_beam',
+      'hull_beam',
       'age',
       'power',
       'along'
@@ -535,7 +541,7 @@ describe('what the shader draws at steerage way, and the sea breaking on her', (
     )
     // a race behind each of the ship file's screws, spreading as the water ages, and its share where it is narrower than the pixel
     expect(WAKE).toContain(
-      'float r=0.35*u_screw+0.6*sqrt(age), seen=sqrt(r*r+0.25*px*px);'
+      'float r=0.35*wake_screw+0.6*sqrt(age), seen=sqrt(r*r+0.25*px*px);'
     )
     expect(WAKE).toContain(
       'float d=(y-o)/seen; races=1.0-(1.0-races)*(1.0-r/seen*exp(-d*d)); } }'
@@ -586,13 +592,13 @@ describe('what the shader draws at steerage way, and the sea breaking on her', (
       'max',
       'min',
       'exp',
-      'u_bow',
+      'wake_bow',
       'back',
       'lateral',
       'v',
       body
     )
-    const bow = { x: BOW[0], y: BOW[1] } // the shader's u_bow, as the engine hands it the ship's
+    const bow = { x: BOW[0], y: BOW[1] } // the shader's wake_bow, as the engine hands it the ship's
     return (back: number, lateral: number, v: number) =>
       f(Math.max, Math.min, Math.exp, bow, back, lateral, v) as number
   })()
@@ -870,8 +876,7 @@ describe('the Kelvin waves the shader draws', () => {
   })
   it('read as many stretches and groups as the path carries', () => {
     expect(GROUPS * GROUP).toBe(POINTS - 1)
-    expect(WAKE).toContain(`uniform vec4 u_wake[${POINTS}]`)
-    expect(WAKE).toContain(`uniform vec4 u_wake_group[${GROUPS}]`)
+    expect(WAKE).toContain(`vec4 group=wake_number(${POINTS}+k);`)
     expect(WAKE).toContain(`for(int j=0;j<${GROUP};j++)`)
   })
 })
@@ -916,64 +921,109 @@ describe("the engine's wake", () => {
     const ship_known = new Function(
       'flight_carrier',
       'wake_before',
-      `${lift('ship_known')}; return ship_known;`
-    )(core, before)
+      `const hand={ number:2 }; ${lift('ship_known')}; return ship_known;`
+    )((t: number, number: number) => (number === 2 ? core(t) : null), before)
     expect(ship_known(80)).toMatchObject(ship(80))
     const back = ship_known(10)
     expect(back.x).toBeCloseTo(ship(10).x, 6)
     expect(back.z).toBeCloseTo(ship(10).z, 6)
     expect(back.heading).toBe(0.9)
   })
-  it("draws the recording's ship in a replay, her heading from its compass yaw", () => {
-    const lift = (name: string) =>
-      source.slice(
-        source.search(new RegExp(`function ${name}\\(`)),
-        source.indexOf(
-          '\n',
-          source.indexOf(
-            'return s?',
-            source.search(new RegExp(`function ${name}\\(`))
-          )
-        )
-      )
-    const scene = () => [
-      {
-        x: 0,
-        z: 0,
-        yaw: 10,
-        vx: 1,
-        vz: 0,
-        properties: { Type: 'Air+FixedWing' },
-      },
-      {
-        x: 5,
-        z: 6,
-        yaw: 70,
-        vx: -3,
-        vz: 4,
-        properties: { Type: 'Sea+Watercraft+AircraftCarrier' },
-      },
-    ]
-    const recorded = new Function(
-      'playback',
-      'playback_scene',
-      'D2R',
-      `${lift('ship_recorded')}\nreturn ship_recorded;`
-    )({}, scene, Math.PI / 180)
-    const pose = recorded(12)
+  it("draws a recording's ship in a replay, her heading from its compass yaw, steaming on past her last sample", () => {
+    const lift = (name: string) => {
+      const start = source.search(new RegExp(`^function ${name}\\(`, 'm'))
+      let depth = 0
+      for (let i = source.indexOf('{', start); i < source.length; i++) {
+        if (source[i] === '{') depth++
+        else if (source[i] === '}' && --depth === 0)
+          return source.slice(start, i + 1)
+      }
+      throw new Error(name)
+    }
+    const scene = { x: 5, y: 0, z: 6, yaw: 70, vx: -3, vy: 0, vz: 4 }
+    const recorded = (hand: unknown) =>
+      new Function(
+        'playback',
+        'playback_scene',
+        'hand',
+        'D2R',
+        `${lift('ship_scene')}\n${lift('ship_recorded')}\nreturn ship_recorded;`
+      )({}, () => [scene], hand, Math.PI / 180) as (t: number) => Pose | null
+    const sailed = recorded({ recording: { times: [10, 11, 12] } })
+    const pose = sailed(12)!
     expect(pose).toMatchObject({ x: 5, z: 6, speed: 5 })
     expect(pose.heading).toBeCloseTo(Math.PI / 2 - (70 * Math.PI) / 180, 9) // as the replay poses the ship
-    expect(source).toContain('carrier_place(pose,pose.yaw*D2R)')
+    expect(sailed(12.8)!.x).toBeCloseTo(5 - 3 * 0.8, 9) // she is recorded once a second, and the recording ends between two
+    expect(sailed(12.8)!.z).toBeCloseTo(6 + 4 * 0.8, 9)
     expect(source).toMatch(
       /function carrier_place\(at,yaw\)\{[^\n]*heading=Math\.PI\/2-yaw;/
     )
-    const none = new Function(
-      'playback',
-      'playback_scene',
-      'D2R',
-      `${lift('ship_recorded')}\nreturn ship_recorded;`
-    )({}, () => [scene()[0]], Math.PI / 180)
-    expect(none(12)).toBeNull() // a recording made before the ship sailed
+    expect(recorded({ recording: null })(12)).toBeNull() // a recording made before the ship sailed
+  })
+  it("lays every ship's wake in a row of her own, as the shader reads them", () => {
+    const lift = (name: string) => {
+      const start = source.search(new RegExp(`^function ${name}\\(`, 'm'))
+      let depth = 0
+      for (let i = source.indexOf('{', start); i < source.length; i++) {
+        if (source[i] === '{') depth++
+        else if (source[i] === '}' && --depth === 0)
+          return source.slice(start, i + 1)
+      }
+      throw new Error(name)
+    }
+    const shape = hull(waterline, ship.screws)
+    const poses = [steady(0.4, 15.4), steady(-1.2, 2.6)]
+    const u = {
+      u_wakes: { value: { image: { data: new Float32Array(ROW * 4 * 3) }, needsUpdate: false } },
+      u_trail: { value: { image: { data: new Float32Array(TRAIL * 2 * 3) }, needsUpdate: false } },
+      u_wake_ships: { value: 0 },
+      u_wake_sea: { value: 0 },
+    }
+    const engine = (shapes: unknown[]) =>
+      new Function(
+        'ocean_mat', 'shapes', 'poses', 'Wake', 'wake_row', 'waterline',
+        `const WAKE_SHIPS=${SHIPS}, WAKE_ROW=${ROW}, WAKE_TRAIL=${TRAIL}, WAKE_POINTS=${POINTS}, WAKE_GROUPS=${GROUPS}, running=true, playback=null, playback_clock=0, carrier_time=100, weather=()=>({ wind:{ x:3, z:4 } });
+        const HOME={ sea:(x,z)=>({ point:{ x, z } }) }, theatre={ charted:null }, chart_point=(p)=>({ x:p.x+1000, z:p.z-2000 }), earth_vector=(_,v)=>({ x:v.x, z:v.z });
+        const SHIP={ waterline }, ship_recorded=null, hands=shapes.map((shape,i)=>({ row:-1, shape, pose:poses[i], wake:new Wake() }));
+        let hand, wake, wake_shape; const ship_known=(t)=>hand.pose(t), ships_each=(f)=>{ for(const b of hands){ hand=b; wake=b.wake; wake_shape=b.shape; f(b); } };
+        ${lift('wake_frame')}\n${lift('wake_draw')}\nwake_frame(); return hands.map(b=>b.row);`
+      )({ uniforms: u }, shapes, poses, Wake, row, waterline) as number[]
+    expect(engine([shape, shape])).toEqual([0, 1])
+    expect(u.u_wake_ships.value).toBe(2)
+    expect(u.u_wake_sea.value).toBe(5)
+    expect(u.u_wakes.value.needsUpdate && u.u_trail.value.needsUpdate).toBe(true)
+    for (const [k, pose] of poses.entries()) {
+      const read = (i: number) => Array.from(u.u_wakes.value.image.data.subarray((k * ROW + i) * 4, (k * ROW + i) * 4 + 4))
+      const tail = ROW - 7
+      const now = pose(100)
+      // what wakes_at reads, each at the place it reads it from
+      const [, frame, place, span, screws, sizes, last] = [0, 1, 2, 3, 4, 5, 6].map((i) => read(tail + i))
+      expect(frame[0]).toBeCloseTo(now.x + 1000, 2)
+      expect(frame[1]).toBeCloseTo(now.z - 2000, 2)
+      expect(frame.slice(2)).toEqual([expect.closeTo(1, 6), expect.closeTo(0, 6)])
+      expect(place.slice(2)).toEqual([expect.closeTo(now.heading, 5), expect.closeTo(now.speed, 5)])
+      expect(span).toEqual(Array.from(shape.span, Math.fround))
+      expect(screws).toEqual(shape.screws)
+      expect(sizes.slice(0, 2)).toEqual([shape.beam, shape.screw].map(Math.fround))
+      expect(last.slice(0, 3)).toEqual([POINTS, ...shape.bow.map(Math.fround)])
+      for (let i = 0; i < 2 * waterline.sides.length; i++)
+        expect(read(POINTS + GROUPS + (i >> 2))[i & 3]).toBe(Math.fround(shape.stations[i]))
+      expect(read(0).slice(2)).toEqual([0, 0]) // her stern now, no way run
+    }
+    // one that draws no wake leaves no empty row, and past the shader's count none is laid
+    expect(engine([null, shape])).toEqual([-1, 0])
+    expect(u.u_wake_ships.value).toBe(1)
+  })
+  it('reads each number of a row from where it is laid', () => {
+    const at = (name: string) => {
+      const found = new RegExp(`${name}=wake_number\\((\\d+)\\)`).exec(WAKE)
+      expect(found, name).toBeTruthy()
+      return Number(found![1]) - (ROW - 7)
+    }
+    expect(['wake_bounds', 'frame', 'wake_ship', 'hull_span', 'wake_screws', 'numbers', 'last'].map(at)).toEqual([0, 1, 2, 3, 4, 5, 6])
+    expect(WAKE).toContain('hull_beam=numbers.x; wake_screw=numbers.y; wake_travelled=numbers.z; wake_step=numbers.w; wake_count=last.x; wake_bow=last.yz;')
+    expect(WAKE).toContain(`wake_number(${POINTS + GROUPS}+j/2)`)
+    expect(WAKE).toContain(`for(int k=0;k<${SHIPS};k++){ if(k>=u_wake_ships) break; wake_row=k;`)
   })
   it('lays the wake each frame once the camera is placed, and the sea draws it', () => {
     const frame = source.slice(
@@ -997,8 +1047,7 @@ describe("the engine's wake", () => {
     })
     expect(shader.indexOf('[clock]')).toBeGreaterThan(0) // her wake reads the sea's clock and wind
     expect(shader.indexOf('[clock]')).toBeLessThan(shader.indexOf('[wake]'))
-    expect(shader).toContain('wake_off=v_world.xz-u_wake_origin;') // turned into the axes her track is laid in
-    expect(shader).toContain('wake_at(wake_off,')
+    expect(shader).toContain('wakes_at(v_world.xz,')
     // her slick smooths the waves a pixel shows and those it does not, her own lean over them; it carries no
     // whitecaps, her foam lies over the sea's, and the air beneath her pales the water
     expect(shader).toMatch(

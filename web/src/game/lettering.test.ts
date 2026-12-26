@@ -4,8 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import * as THREE from 'three'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { span } from './legends'
-import { fitted, letter } from './lettering'
+import { GLYPHS, HIGH, fitted, letter, long } from './lettering'
 import { LONGEST } from './registration'
 
 describe('a registration on a face', () => {
@@ -17,6 +16,37 @@ describe('a registration on a face', () => {
   })
 })
 
+describe('the letters', () => {
+  it('has every one a registration may hold', () => {
+    for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-') expect(GLYPHS[ch], ch).toBeDefined()
+  })
+
+  it('keeps to the proportions of registration marks', () => {
+    for (const [ch, [wide]] of Object.entries(GLYPHS)) {
+      if (!'I1MW'.includes(ch)) expect(wide / HIGH, ch).toBeCloseTo(2 / 3, 6)
+      expect(wide, ch).toBeLessThanOrEqual(HIGH)
+    }
+    expect(GLYPHS.I[0] / HIGH).toBeCloseTo(1 / 6, 6)
+    expect(long('OC') - 2 * long('O')).toBeCloseTo(long('O') / 4, 6)
+  })
+
+  it('rounds no corner past the middle of what it joins', () => {
+    for (const [ch, [, ...lines]] of Object.entries(GLYPHS)) {
+      for (const line of lines) {
+        const reach = line.map(([x, y, round = 0], i) => {
+          if (!round) return 0
+          const a = Math.atan2(line[i - 1][1] - y, line[i - 1][0] - x), b = Math.atan2(line[i + 1][1] - y, line[i + 1][0] - x)
+          return round / Math.tan(Math.acos(Math.cos(a - b)) / 2)
+        })
+        for (let i = 1; i < line.length; i++) {
+          const run = Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1])
+          expect(reach[i - 1] + reach[i], `${ch} corner ${i}`).toBeLessThanOrEqual(run + 1e-9)
+        }
+      }
+    }
+  })
+})
+
 describe('letter', () => {
   const drawn: { width: number; height: number; lines: number }[] = []
   beforeEach(() => {
@@ -24,7 +54,7 @@ describe('letter', () => {
     vi.stubGlobal('document', {
       createElement: () => {
         const canvas = { width: 0, height: 0, lines: 0, getContext: () => pen }
-        const pen = { fillRect() {}, translate() {}, scale() {}, beginPath() {}, moveTo() {}, stroke() {}, lineTo: () => canvas.lines++ }
+        const pen = { fillRect() {}, translate() {}, scale() {}, save() {}, restore() {}, rect() {}, clip() {}, beginPath() {}, moveTo() {}, stroke() {}, lineTo: () => canvas.lines++, arcTo: () => canvas.lines++ }
         drawn.push(canvas)
         return canvas
       },
@@ -60,8 +90,8 @@ describe('letter', () => {
     map.updateMatrix()
     const at = (x: number, y: number) => new THREE.Vector2(x, y).applyMatrix3(map.matrix).toArray()
     expect(at(0, 0)).toEqual([0.5, 0.5])
-    const [left, foot] = at(-span('M-OCHI') / 2, -0.5), [right, top] = at(span('M-OCHI') / 2, 0.5)
-    expect((right - left) * (drawn[0].width / drawn[0].height)).toBeCloseTo(span('M-OCHI') * (top - foot), 1) // undistorted
+    const [left, foot] = at(-long('M-OCHI') / 2, -0.5), [right, top] = at(long('M-OCHI') / 2, 0.5)
+    expect((right - left) * (drawn[0].width / drawn[0].height)).toBeCloseTo(long('M-OCHI') * (top - foot), 1) // undistorted
     expect(left).toBeGreaterThan(0)
     expect(at(-2.375, 0)[0]).toBeLessThan(0) // the face runs past the picture, whose edge is blank
   })

@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# imbricat} few {+# imbricate} other {+# imbricate}}"
 msgid "{0} created “{1}”"
 msgstr "{0} a creat „{1}”"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} peste limita de asimetrie"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} peste greutatea maximă"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, de la {from} la {to}"
 msgid "{from} to {to}"
 msgstr "de la {from} la {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} peste greutatea maximă"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} pentru închidere"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# răspuns} few {+# răspunsuri în plus
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Încă # fișier neafișat} few {Încă # fișiere neafișate} other {Încă # de fișiere neafișate}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} peste limita de asimetrie"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Înapoi"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "înapoi {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "Înapoi 5 secunde"
@@ -813,6 +818,10 @@ msgstr "Break stânga"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Break dreapta"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "îndepărtați-vă, îndepărtați-vă, îndepărtați-vă"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Golește"
 msgid "Clear search"
 msgstr "Golește căutarea"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "autorizat în spate, brațul rigid"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "autorizat în spate, furtunul stâng"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "autorizat în spate, furtunul drept"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "contact autorizat"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "autorizat să vă alăturați"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "autorizat să plecați"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Conexiune eșuată"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Iluminarea consolelor"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "contact"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Renunță"
 msgid "Discard draft?"
 msgstr "Renunți la ciornă?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "deconectați"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "deconectat"
@@ -1733,6 +1776,11 @@ msgstr "Nu corespunde modelului necesar"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Terminat"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "jos {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Urmează comprimarea timpului"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "înainte {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "Înainte 5 secunde"
@@ -2353,6 +2406,11 @@ msgstr "Supape de transfer combustibil"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Lampă de avertizare combustibil"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Stratus înalt"
 msgid "History"
 msgstr "Istoric"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Ținut apăsat"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "așteptați în spate, avionul-cisternă virează"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "așteptați la aripa stângă"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Se pare că pagina pe care o căutați <0/>nu există sau a fost elimina
 msgid "Item details"
 msgstr "Detalii element"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "a plecat"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Părăsit"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "stânga {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Mutare cursor radar"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Mută în"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "treceți la aripa dreaptă, {fuel} transferate"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "SONDĂ"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sonda de realimentare ruptă"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "SONDĂ DEBLOCATĂ"
 
@@ -4298,6 +4382,10 @@ msgstr "Retragere flapsuri"
 msgid "Retry"
 msgstr "Reîncearcă"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "reveniți în spate"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Inversat"
@@ -4313,6 +4401,11 @@ msgstr "Revocă accesul"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Revocați accesul RSS?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "dreapta {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Încetinește timpul"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "încetiniți apropierea"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Încetinit la {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Pornire motor dreapta"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Începe discuția adăugând primul comentariu."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "mențineți"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Decolare și aterizare"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Văd inamicul"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Avioane-cisternă"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Nu se poate conecta la serverul la distanță"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Nu se poate redirecționa la conectare. Încearcă din nou."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "imposibil, brațul rigid"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "imposibil, furtunul stâng"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "imposibil, furtunul drept"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Indisponibil"
@@ -5277,6 +5396,11 @@ msgstr "Dezabonează-te"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Fără titlu"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "sus {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Mărește"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Micșorează"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "autorizat să vă alăturați"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "așteptați la aripa stângă"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "așteptați în spate, avionul-cisternă virează"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "contact autorizat"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "treceți la aripa dreaptă, {fuel} transferate"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "autorizat să plecați"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "încetiniți apropierea"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "reveniți în spate"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Sonda de realimentare ruptă"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "autorizat în spate, furtunul stâng"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "autorizat în spate, furtunul drept"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "autorizat în spate, brațul rigid"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "imposibil, furtunul stâng"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "imposibil, furtunul drept"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "imposibil, brațul rigid"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "îndepărtați-vă, îndepărtați-vă, îndepărtați-vă"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "contact"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "deconectați"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "mențineți"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "înainte {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "înapoi {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "sus {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "jos {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "stânga {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "dreapta {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Avioane-cisternă"

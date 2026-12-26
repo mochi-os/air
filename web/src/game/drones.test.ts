@@ -2,13 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { CATALOGUE, planned } from './aircraft'
-import { AHEAD, BREAK, drones, falling, FUJIAN, MIDWAY, need, parted, posed, Route, standing, WALES, type Drone, type Fall, type Pose } from './drones'
+import { AHEAD, BREAK, drones, falling, FUJIAN, lamps, MIDWAY, need, parted, posed, Route, shows, standing, WALES, type Drone, type Fall, type Pose } from './drones'
 import { HOME, rotate } from './earth'
+import { place } from './fleet'
 
 const FOOT = 0.3048, KNOT = 1852 / 3600
-const ford = { x: -18500, z: 7500 } // where she sails today (engine.ts CARRIER)
+const ford = place('free', 'ford') // where she sails as the flight begins
 const all = drones(ford)
 const routes = new Map(all.map((d) => [d.kind, new Route(d.corners)]))
 const find = (kind: string): Drone => all.find((d) => d.kind === kind)!
@@ -42,6 +45,7 @@ describe("free flight's drones", () => {
   })
 
   it('fly where they belong', () => {
+    for (const [ship, at] of [['wales', WALES], ['fujian', FUJIAN]] as const) expect(Math.hypot(place('free', ship).x - at.x, place('free', ship).z - at.z), ship).toBeLessThan(10)
     for (const kind of ['f22', 'f35a', 'typhoon', 'f16c52', 'a10c', 'h125', 'sr22', 'sr22t']) expect(within(kind, MIDWAY), kind).toBeLessThan(14000)
     const between = { x: (MIDWAY.x + ford.x) / 2, z: (MIDWAY.z + ford.z) / 2 }
     for (const kind of ['rafale', 'f16c52plus']) expect(within(kind, between), kind).toBeLessThan(100)
@@ -132,8 +136,8 @@ describe("free flight's drones", () => {
   })
 
   it('never come near one another, but for the two that fly together', () => {
-    for (const place of [ford, { x: -34180, z: -19840 }]) {
-      const list = drones(place), ways = list.map((d) => new Route(d.corners))
+    for (const at of [ford, { x: -18500, z: 7500 }]) { // and with her elsewhere
+      const list = drones(at), ways = list.map((d) => new Route(d.corners))
       const least = new Map<string, number>()
       for (let t = 0; t < 3600; t += 2) {
         const poses = list.map((d, i) => posed(d, ways[i], t))
@@ -247,6 +251,44 @@ describe("a distant model's wing", () => {
     expect(parted(across, index, 1, span)).toEqual({ kept: [0, 1, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14], lost: [3, 4, 5] })
     expect(parted([2.4, 2.4, 2.4], [0, 1, 2], 1, span).lost).toEqual([]) // the inner half always stays
     expect(parted(across, index, -1, span)).toEqual({ kept: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], lost: [12, 13, 14] })
+  })
+})
+
+describe("an aircraft's lights at night", () => {
+  // each drone's own, from its points file
+  const own = new Map(all.map(({ kind }) => [kind, lamps(JSON.parse(readFileSync(fileURLToPath(new URL(`../assets/${kind}-new.json`, import.meta.url)), 'utf8')).points.lights)]))
+  const lights = (kind: string) => own.get(kind)!
+  const eye = (bearing: number) => ({ x: Math.cos((bearing * Math.PI) / 180), y: 0, z: Math.sin((bearing * Math.PI) / 180) })
+
+  it('are red on the left, green on the right and white, and a strobe on all but the Rafale', () => {
+    for (const { kind } of all) {
+      const list = lights(kind), steady = list.filter((l) => !l.flash)
+      expect([...new Set(steady.map((l) => l.colour))].sort(), kind).toEqual(['green', 'red', 'white'])
+      for (const l of steady) if (l.colour !== 'white') expect(Math.sign(l.place.z), `${kind} ${l.colour}`).toBe(l.colour === 'red' ? -1 : 1)
+      expect(list.some((l) => l.flash), kind).toBe(kind !== 'rafale')
+      for (const l of list) expect(['red', 'green', 'white'], kind).toContain(l.colour)
+    }
+  })
+  it('show one colour from any side but dead ahead, and white from astern', () => {
+    for (const { kind } of all) {
+      const seen = (bearing: number) => [...new Set(lights(kind).filter((l) => !l.flash && shows(l, eye(bearing), 100).share > 0).map((l) => l.colour))].sort()
+      expect([seen(-90), seen(-20), seen(0), seen(20), seen(90), seen(180), seen(-130)], kind).toEqual([['red'], ['red'], ['green', 'red'], ['green'], ['green'], ['white'], ['white']])
+    }
+  })
+  it('leave no bearing from which none is seen', () => {
+    for (const { kind } of all) {
+      const dark = Array.from({ length: 360 }, (_, k) => k - 180).filter((bearing) => !lights(kind).some((l) => !l.flash && shows(l, eye(bearing), 100).share === 1))
+      expect(dark, kind).toEqual([])
+    }
+  })
+  it('are as bright as a star giving as much light, and are lost where the faintest stars are', () => {
+    const [red] = lights('f22').filter((l) => l.colour === 'red' && !l.flash), [strobe] = lights('f22').filter((l) => l.flash)
+    const at = (lamp: typeof red, miles: number) => shows(lamp, eye(-60), miles * 1852)
+    // 400 candela 3 nm off gives 9.4 millionths of a lux, near Sirius's; 40 candela a tenth of that
+    expect(at(strobe, 3).magnitude).toBeCloseTo(-1.4, 1)
+    expect(at(red, 3).magnitude).toBeCloseTo(1.1, 1)
+    expect(at(red, 1).magnitude - at(red, 0.1).magnitude).toBeCloseTo(5 + 0.9 * 0.114, 2)
+    expect([at(red, 0.1), at(red, 10), at(red, 20), at(strobe, 20), at(strobe, 40)].map((s) => s.share)).toEqual([1, 1, 0, 1, 0])
   })
 })
 

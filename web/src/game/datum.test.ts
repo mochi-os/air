@@ -54,7 +54,7 @@ describe('datum wiring', () => {
     // flight.ts pulls in the UI kit, so its layout is read as text too: the
     // three words follow the spin display's, where wasm/main.go emits them
     const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-    expect(flight).toMatch(/\n {2}spin: 135,[^\n]*\n {2}center: 136,[^\n]*\n {2}rest: 139,/)
+    expect(flight).toMatch(/\n {2}spin: 136,[^\n]*\n {2}center: 137,[^\n]*\n {2}rest: 140,/)
     expect(flight).toMatch(/\nconst EXTRA = 13\n/)
     expect(source).toMatch(/ownship\.center\?\?=new THREE\.Vector3\(\)\)\.set\(out\[STATE\.center\]/)
     expect(source.match(/bandit\.center\?\?=new THREE\.Vector3\(\)\)\.set\(w\[STATE\.center\]/g)?.length).toBe(2)
@@ -69,13 +69,13 @@ describe('datum wiring', () => {
   it('hands the core the fitting with every store mask', () => {
     const syncs = source.match(/flight_stores\([^;]*;/g) ?? []
     expect(syncs.length).toBeGreaterThanOrEqual(4)
-    for (const sync of syncs) expect(sync).toBe('flight_stores(own_mask(),own_fitting());')
+    for (const sync of syncs) expect(sync).toBe('flight_stores(own_mask(),own_fitting(),own_spent());')
   })
 
   it('places a spawn by its datum and hands the core the centre of mass', () => {
     const push = source.slice(source.indexOf('function flight_push()'), source.indexOf('function verdict('))
     // the air starts seat after the loadout goes on, the ground start after the state that weighs the tanks
-    expect(push.match(/flight_stores\(own_mask\(\),own_fitting\(\)\); seated\(\);/g)?.length).toBe(2)
+    expect(push.match(/flight_stores\(own_mask\(\),own_fitting\(\),own_spent\(\)\); seated\(\);/g)?.length).toBe(2)
     // the ground start stands on the core's rest, then seats: the rest's pitch turns the centre too
     expect(push).toMatch(/flight_set\(b\);[^\n]*\n\tif\(ownship\.speed<1&&rested\(\)\)[^\n]*\n\tseated\(\); b\[STATE\.position\]=ownship\.pos\.x;/)
   })

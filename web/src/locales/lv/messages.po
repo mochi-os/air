@@ -105,14 +105,6 @@ msgstr "{0, plural, zero {+# ligzdoti} one {+# ligzdots} other {+# ligzdoti}}"
 msgid "{0} created “{1}”"
 msgstr "{0} izveidoja „{1}“"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} virs asimetrijas robežas"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} virs maksimālā svara"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, no {from} līdz {to}"
 msgid "{from} to {to}"
 msgstr "no {from} līdz {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} virs maksimālā svara"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} aizvēršanai"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, zero {# atbilžu} one {# atbilde} other {+# v
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, zero {Vēl # failu nav parādīti} one {Vēl # fails nav parādīts} other {Vēl # faili nav parādīti}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} virs asimetrijas robežas"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Atpakaļ"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "atpakaļ {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 sekundes atpakaļ"
@@ -813,6 +818,10 @@ msgstr "Strauji pa kreisi"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Strauji pa labi"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "attālinieties, attālinieties, attālinieties"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Notīrīt"
 msgid "Clear search"
 msgstr "Notīrīt meklēšanu"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "atļauts nostāties aizmugurē, uzpildes stienis"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "atļauts nostāties aizmugurē, kreisā šļūtene"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "atļauts nostāties aizmugurē, labā šļūtene"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontakts atļauts"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "pievienoties atļauts"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "atļauts doties prom"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Savienojums neizdevās"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Sānu pulšu apgaismojums"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontakts"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Atmest"
 msgid "Discard draft?"
 msgstr "Atmest melnrakstu?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "atvienojieties"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "atvienota"
@@ -1733,6 +1776,11 @@ msgstr "Neatbilst prasītajam šablonam"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Pabeigts"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "lejup {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Sekot laika paātrinājumam"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "uz priekšu {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 sekundes uz priekšu"
@@ -2353,6 +2406,11 @@ msgstr "Degvielas pārsūknēšanas vārsti"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Degvielas brīdinājuma lampiņa"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Augsti slāņu mākoņi"
 msgid "History"
 msgstr "Vēsture"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Turēt"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "gaidiet aizmugurē, degvielas lidmašīna griežas"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "gaidiet pie kreisā spārna"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Šķiet, ka meklētā lapa <0/>neeksistē vai ir noņemta."
 msgid "Item details"
 msgstr "Vienuma informācija"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "izgāja"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Pameta"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "pa kreisi {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Pārvietot radara kursoru"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Pārvietot uz"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "pārejiet pie labā spārna, nodots {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ZONDE"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Uzpildes zonde nolūzusi"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ZONDE ATBLOĶĒTA"
 
@@ -4298,6 +4382,10 @@ msgstr "Aizspārņus ievilkt"
 msgid "Retry"
 msgstr "Mēģināt vēlreiz"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "atgriezieties aizmugurē"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Apgriezts"
@@ -4313,6 +4401,11 @@ msgstr "Atsaukt piekļuvi"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Vai atsaukt RSS piekļuvi?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "pa labi {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Palēnināt laiku"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "palēniniet tuvošanos"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Palēnināts līdz {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Iedarbināt labo dzinēju"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Sāciet diskusiju, pievienojot pirmo komentāru."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "turiet tā"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Pacelšanās un nolaišanās"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Redzu ienaidnieku"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Degvielas uzpildes lidmašīnas"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Neizdevās izveidot savienojumu ar attālo serveri"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Nevar pāradresēt uz pieteikšanos. Lūdzu, mēģiniet vēlreiz."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "nav iespējams, uzpildes stienis"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "nav iespējams, kreisā šļūtene"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "nav iespējams, labā šļūtene"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Nav pieejams"
@@ -5277,6 +5396,11 @@ msgstr "Atrakstīties"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Bez nosaukuma"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "augšup {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Tuvināt"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Tālināt"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "pievienoties atļauts"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "gaidiet pie kreisā spārna"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "gaidiet aizmugurē, degvielas lidmašīna griežas"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "kontakts atļauts"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "pārejiet pie labā spārna, nodots {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "atļauts doties prom"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "palēniniet tuvošanos"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "atgriezieties aizmugurē"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Uzpildes zonde nolūzusi"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "atļauts nostāties aizmugurē, kreisā šļūtene"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "atļauts nostāties aizmugurē, labā šļūtene"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "atļauts nostāties aizmugurē, uzpildes stienis"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "nav iespējams, kreisā šļūtene"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "nav iespējams, labā šļūtene"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "nav iespējams, uzpildes stienis"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "attālinieties, attālinieties, attālinieties"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "kontakts"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "atvienojieties"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "turiet tā"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "uz priekšu {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "atpakaļ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "augšup {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "lejup {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "pa kreisi {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "pa labi {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Degvielas uzpildes lidmašīnas"

@@ -105,14 +105,6 @@ msgstr "{0, plural, other {+# ที่ซ้อนอยู่}}"
 msgid "{0} created “{1}”"
 msgstr "{0} ได้สร้าง “{1}”"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} เกินขีดจำกัดความไม่สมมาตร"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} เกินน้ำหนักสูงสุด"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day} {from} ถึง {to}"
 msgid "{from} to {to}"
 msgstr "{from} ถึง {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} เกินน้ำหนักสูงสุด"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} เพื่อปิด"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# การตอบกลับ} other 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {ไม่แสดงไฟล์อีก # ไฟล์} other {ไม่แสดงไฟล์อีก # ไฟล์}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} เกินขีดจำกัดความไม่สมมาตร"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "ย้อนกลับ"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "ถอยหลัง {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "ย้อนกลับ 5 วินาที"
@@ -813,6 +818,10 @@ msgstr "หักซ้าย"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "หักขวา"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "ถอยห่างทันที, ถอยห่างทันที, ถอยห่างทันที"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "ล้าง"
 msgid "Clear search"
 msgstr "ล้างการค้นหา"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "อนุญาตให้ไปด้านหลัง, บูม"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "อนุญาตให้ไปด้านหลัง, สายซ้าย"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "อนุญาตให้ไปด้านหลัง, สายขวา"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "อนุญาตให้เชื่อมต่อ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "อนุญาตให้เข้าร่วม"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "อนุญาตให้ออกไป"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "การเชื่อมต่อล้มเหลว"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "ไฟแผงข้าง"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "เชื่อมต่อแล้ว"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "ละทิ้ง"
 msgid "Discard draft?"
 msgstr "ละทิ้งฉบับร่างใช่ไหม?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ปลดออก"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "ตัดการเชื่อมต่อแล้ว"
@@ -1733,6 +1776,11 @@ msgstr "ไม่ตรงกับรูปแบบที่กำหนด"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "เสร็จสิ้น"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "ลง {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "ตามการเร่งเวลา"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ไปหน้า {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "ข้ามไป 5 วินาที"
@@ -2353,6 +2406,11 @@ msgstr "วาล์วถ่ายเชื้อเพลิง"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "ไฟเตือนเชื้อเพลิง"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "ฝูเจี้ยน"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "สเตรตัสสูง"
 msgid "History"
 msgstr "ประวัติ"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "เอชเอ็มเอส พรินซ์ออฟเวลส์"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "กดค้าง"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "รอด้านหลัง เครื่องเติมน้ำมันกำลังเลี้ยว"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "รอที่ปีกซ้าย"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "ดูเหมือนว่าหน้าที่คุณกำล
 msgid "Item details"
 msgstr "รายละเอียดรายการ"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "ออกแล้ว"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "ออกจากเกม"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ซ้าย {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "เลื่อนเคอร์เซอร์เรดาร์"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "ย้ายไปที่"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "ย้ายไปที่ปีกขวา ให้แล้ว {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ท่อรับน้ำมัน"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "ท่อรับน้ำมันหัก"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ท่อรับน้ำมันไม่ล็อก"
 
@@ -4298,6 +4382,10 @@ msgstr "เก็บแฟลป"
 msgid "Retry"
 msgstr "ลองอีกครั้ง"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "กลับไปด้านหลัง"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "กลับด้าน"
@@ -4313,6 +4401,11 @@ msgstr "เพิกถอนการเข้าถึง"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "เพิกถอนการเข้าถึง RSS หรือไม่"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "ขวา {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "ชะลอเวลา"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "เข้าใกล้ให้ช้าลง"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "ช้าลงเหลือ {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "ติดเครื่องยนต์ขวา"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "เริ่มการสนทนาโดยเพิ่มความคิดเห็นแรก"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "รักษาไว้"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "การขึ้นและลงจอด"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "เห็นข้าศึกแล้ว"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "เครื่องบินเติมน้ำมัน"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "ไม่สามารถเชื่อมต่อกับเซิ
 msgid "Unable to redirect to login. Please try again."
 msgstr "ไม่สามารถเปลี่ยนเส้นทางไปยังการเข้าสู่ระบบได้ โปรดลองอีกครั้ง"
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ทำไม่ได้, บูม"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ทำไม่ได้, สายซ้าย"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ทำไม่ได้, สายขวา"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "ไม่พร้อมใช้งาน"
@@ -5277,6 +5396,11 @@ msgstr "เลิกติดตาม"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "ไม่มีชื่อ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "ขึ้น {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "ซูมเข้า"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "ซูมออก"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "อนุญาตให้เข้าร่วม"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "รอที่ปีกซ้าย"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "รอด้านหลัง เครื่องเติมน้ำมันกำลังเลี้ยว"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "อนุญาตให้เชื่อมต่อ"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "ย้ายไปที่ปีกขวา ให้แล้ว {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "อนุญาตให้ออกไป"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "เข้าใกล้ให้ช้าลง"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "กลับไปด้านหลัง"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "ท่อรับน้ำมันหัก"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "อนุญาตให้ไปด้านหลัง, สายซ้าย"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "อนุญาตให้ไปด้านหลัง, สายขวา"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "อนุญาตให้ไปด้านหลัง, บูม"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "ทำไม่ได้, สายซ้าย"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "ทำไม่ได้, สายขวา"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "ทำไม่ได้, บูม"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "ถอยห่างทันที, ถอยห่างทันที, ถอยห่างทันที"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "เชื่อมต่อแล้ว"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "ปลดออก"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "รักษาไว้"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "ไปหน้า {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "ถอยหลัง {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "ขึ้น {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "ลง {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "ซ้าย {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "ขวา {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "เครื่องบินเติมน้ำมัน"

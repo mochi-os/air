@@ -19,7 +19,7 @@ import aim9m_points from '../assets/aim9m.json'
 import aim9m_model_url from '../assets/aim9m.glb?url'
 import { STANDARD } from '../game/airframes'
 import { available } from '../game/ground'
-import { built, outfit, rounds, type Carriage, type Fittings, type Hardpoint, type Kind } from '../game/hang'
+import { built, needed, outfit, rounds, type Carriage, type Fittings, type Hardpoint, type Kind } from '../game/hang'
 import { pose, rig, stand, type Joint } from '../game/joints'
 import { model } from '../game/library'
 import { tinted } from '../game/model'
@@ -122,10 +122,11 @@ function fetched(url: string, renderer: THREE.WebGLRenderer, keep: (scene: THREE
 
 const fetch_round = (kind: Kind, renderer: THREE.WebGLRenderer) => fetched(ROUNDS[kind]!, renderer, (scene) => void (missiles[kind] = scene))
 
-// carried is the kinds of round a loadout hangs that have a model.
+// carried is the kinds of round a loadout hangs that have a model, a pod's rockets
+// with it.
 function carried(stores: Record<string, StationSlot>, { fittings }: Drawn): Kind[] {
   const loadout = normalize(stores, fittings.carriage?.aircraft)
-  const kinds = Object.entries(loadout).flatMap(([station, slot]) => rounds(Number(station), slot, fittings.carriage).map((round) => round.kind))
+  const kinds = Object.entries(loadout).flatMap(([station, slot]) => rounds(Number(station), slot, fittings.carriage).flatMap((round) => needed(round.kind)))
   return [...new Set(kinds)].filter((kind) => ROUNDS[kind])
 }
 

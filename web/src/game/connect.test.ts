@@ -157,7 +157,7 @@ describe("the engine's dial", () => {
       `let net = null, session_over = false, match_started = 0
        const join = {}, net_event = () => {}, net_end = () => {}
        const net_dial = () => pending
-       const lounge_start = () => seen.lounge++
+       const lounge_start = () => seen.lounge++, ships_muster = () => {}
        const notice = (s) => seen.notices.push(s), translate = (s) => s
        const apply_own_state = () => {}, arrival = () => {}, apply_model_all = () => {}, assign_loadout = () => {}, loadout = () => {}, magazine = () => 0, update_rails = () => {}, default_master = () => '', default_radar = () => {}
        const sa_reset = () => seen.situation++, dispenser_fill = () => seen.filled++

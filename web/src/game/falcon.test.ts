@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { fit, fly, point, rings, type Fitted, type Points } from './cockpit'
@@ -36,7 +37,7 @@ async function load(path: string): Promise<THREE.Group> {
   start.writeUInt32LE(head.length, 12)
   start.writeUInt32LE(0x4e4f534a, 16)
   const whole = Buffer.concat([start, head, rest])
-  return (await new GLTFLoader().parseAsync(whole.buffer.slice(whole.byteOffset, whole.byteOffset + whole.length) as ArrayBuffer, '')).scene
+  return (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(whole.buffer.slice(whole.byteOffset, whole.byteOffset + whole.length) as ArrayBuffer, '')).scene
 }
 
 // still is the cockpit's meshes as they stand, in pieces by part and place: a

@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# ipypegua} other {+# ipypegua}}"
 msgid "{0} created “{1}”"
 msgstr "{0} omoheñói “{1}”"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} ndojojoáiva rembe'y ári"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} ohasáva pohýi tuichavéva"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} guive {to} peve"
 msgid "{from} to {to}"
 msgstr "{from} guive {to} peve"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} ohasáva pohýi tuichavéva"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} emboty hag̃ua"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# mbohovái} other {+# mbohovái ambue}}
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {# archivo ambue nojehechaukái} other {# archivo ambue nojehechaukái}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} ndojojoáiva rembe'y ári"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Ejevy"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "tapykue {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 segundo tapykuévo"
@@ -813,6 +818,10 @@ msgstr "Ejere asu gotyo"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Ejere akatúa gotyo"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "ejei pya'e, ejei pya'e, ejei pya'e"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Embopotĩ"
 msgid "Clear search"
 msgstr "Embopotĩ jeheka"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "ikatu reho hapykuévo, pértiga"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "ikatu reho hapykuévo, manguera asu"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "ikatu reho hapykuévo, manguera akatúa"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "ikatu reñembojoaju hese"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "ikatu reñembojoaju"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "ikatu reho"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Joaju ojavy"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Panel yképegua resape"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "oñembojoaju"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Mboyke"
 msgid "Discard draft?"
 msgstr "¿Remboykese borrador?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ejei"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "ndojoajúi"
@@ -1733,6 +1776,11 @@ msgstr "Ndojojái pe patrón ojejeruréva ndive"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Oĩma"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "iguy {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Emoirũ ára pya'e"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "tenonde {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 segundo tenondévo"
@@ -2353,6 +2406,11 @@ msgstr "Combustible válvula mbohasaha"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Tesape combustible momaranduha"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Estrato yvate"
 msgid "History"
 msgstr "Tembiasakue"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Jejoko"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "eha'arõ hapykuévo, tanquero ojere hína"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "eha'arõ ipepo asúpe"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Ha'etévaicha pe kuatiarogue rehekáva <0/>ndaipóri térã oñemboguém
 msgid "Item details"
 msgstr "Artículo detalles"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "osẽ"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Osẽ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "asu {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Emomýi radar cursor"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Mbohasa"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "eho ipepo akatúape, {fuel} oñeme'ẽ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "SONDA"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sonda opẽ"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "SONDA NOÑEMBOTYPYRÉI"
 
@@ -4298,6 +4382,10 @@ msgstr "Flaps ñemboty"
 msgid "Retry"
 msgstr "Eha'ã jey"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "ejevy hapykuévo"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Oñembojevýma"
@@ -4313,6 +4401,11 @@ msgstr "Emboyke jeike"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "¿Emboyke RSS jeike?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "akatúa {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Embombeguevé ára"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "eñemboja mbeguekatu"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Oñembombegueve {rate} peve"
 
@@ -4799,6 +4896,11 @@ msgstr "Emoñepyrũ motor akatúa"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Eñepyrũ ñomongeta rembojuaju comentario peteĩha."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "epyta upéicha"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Ojupi ha oguejy"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Ahecha amotare'ỹ"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Aviõ tanquero"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Ndaikatúi oñembojoaju mohendaha mombyryguápe"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Ndaikatúi ojegueraha jeikepe. Eha'ã jey."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ndikatúi, pértiga"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ndikatúi, manguera asu"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ndikatúi, manguera akatúa"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Ndaipóri"
@@ -5277,6 +5396,11 @@ msgstr "Edesuscribi"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Téra'ỹva"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "yvate {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Mbotuicha"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Momichĩ"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "ikatu reñembojoaju"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "eha'arõ ipepo asúpe"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "eha'arõ hapykuévo, tanquero ojere hína"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "ikatu reñembojoaju hese"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "eho ipepo akatúape, {fuel} oñeme'ẽ"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "ikatu reho"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "eñemboja mbeguekatu"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "ejevy hapykuévo"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Sonda opẽ"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "ikatu reho hapykuévo, manguera asu"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "ikatu reho hapykuévo, manguera akatúa"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "ikatu reho hapykuévo, pértiga"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "ndikatúi, manguera asu"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "ndikatúi, manguera akatúa"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "ndikatúi, pértiga"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "ejei pya'e, ejei pya'e, ejei pya'e"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "oñembojoaju"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "ejei"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "epyta upéicha"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "tenonde {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "tapykue {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "yvate {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "iguy {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "asu {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "akatúa {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Aviõ tanquero"

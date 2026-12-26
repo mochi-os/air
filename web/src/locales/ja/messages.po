@@ -105,14 +105,6 @@ msgstr "{0, plural, other {+# ネスト}}"
 msgid "{0} created “{1}”"
 msgstr "{0}が「{1}」を作成しました"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "非対称制限を {uneven} 超過"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "最大重量を{heavy}超過"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day} {from}～{to}"
 msgid "{from} to {to}"
 msgstr "{from}～{to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "最大重量を{heavy}超過"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} で閉じる"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {#件の返信} other {他に+#件の返�
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {他 # 件のファイルは表示されていません} other {他 # 件のファイルは表示されていません}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "非対称制限を {uneven} 超過"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "戻る"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "後ろへ {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5秒戻る"
@@ -813,6 +818,10 @@ msgstr "左ブレイク"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "右ブレイク"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "緊急離脱、緊急離脱、緊急離脱"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "クリア"
 msgid "Clear search"
 msgstr "検索をクリア"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "後方への移動を許可、ブーム"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "後方への移動を許可、左ホース"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "後方への移動を許可、右ホース"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "接続を許可"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "編隊合流を許可"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "離脱を許可"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "接続失敗"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "コンソール照明"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "接続"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "破棄"
 msgid "Discard draft?"
 msgstr "下書きを破棄しますか？"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "切り離せ"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "切断"
@@ -1733,6 +1776,11 @@ msgstr "必要なパターンと一致しません"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "完了"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "下へ {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "時間圧縮に従う"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "前へ {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5秒進む"
@@ -2353,6 +2406,11 @@ msgstr "燃料移送バルブ"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "燃料警告灯"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "空母福建"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "層雲（高）"
 msgid "History"
 msgstr "履歴"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "空母プリンス・オブ・ウェールズ"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "長押し"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "後方で待機、給油機は旋回中"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "左翼側で待機"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "お探しのページは <0/>存在しないか、削除された可能�
 msgid "Item details"
 msgstr "項目の詳細"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "退出"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "退出"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "左へ {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "レーダーカーソル移動"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "移動先"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "右翼側へ移動、{fuel} 給油済み"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "プローブ"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "給油プローブ破損"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "プローブロック解除"
 
@@ -4298,6 +4382,10 @@ msgstr "フラップ収納"
 msgid "Retry"
 msgstr "再試行"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "後方へ戻れ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "反転"
@@ -4313,6 +4401,11 @@ msgstr "アクセスを取り消す"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "RSS アクセスを取り消しますか？"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "右へ {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "時間を遅くする"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "接近速度を落とせ"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "{rate} に低下"
 
@@ -4799,6 +4896,11 @@ msgstr "右エンジン始動"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "最初のコメントを追加してディスカッションを始めましょう。"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "そのまま維持"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "離着陸"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "敵機視認"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "空中給油機"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "リモートサーバーに接続できません"
 msgid "Unable to redirect to login. Please try again."
 msgstr "ログインページにリダイレクトできません。再試行してください。"
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "不可、ブーム"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "不可、左ホース"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "不可、右ホース"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "利用不可"
@@ -5277,6 +5396,11 @@ msgstr "購読解除"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "無題"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "上へ {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "ズームイン"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "ズームアウト"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "編隊合流を許可"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "左翼側で待機"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "後方で待機、給油機は旋回中"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "接続を許可"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "右翼側へ移動、{fuel} 給油済み"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "離脱を許可"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "接近速度を落とせ"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "後方へ戻れ"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "給油プローブ破損"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "後方への移動を許可、左ホース"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "後方への移動を許可、右ホース"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "後方への移動を許可、ブーム"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "不可、左ホース"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "不可、右ホース"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "不可、ブーム"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "緊急離脱、緊急離脱、緊急離脱"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "接続"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "切り離せ"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "そのまま維持"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "前へ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "後ろへ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "上へ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "下へ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "左へ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "右へ {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "空中給油機"

@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# daxili} other {+# daxili}}"
 msgid "{0} created “{1}”"
 msgstr "{0} «{1}» yaratdı"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "Asimmetriya həddindən {uneven} artıq"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} maksimum çəkidən artıq"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} ilə {to} arası"
 msgid "{from} to {to}"
 msgstr "{from} ilə {to} arası"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} maksimum çəkidən artıq"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "Bağlamaq üçün {key}"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# cavab} other {+# daha çox cavab}}"
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {# əlavə fayl göstərilmir} other {# əlavə fayl göstərilmir}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "Asimmetriya həddindən {uneven} artıq"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Geri"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "geri {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 saniyə geri"
@@ -813,6 +818,10 @@ msgstr "Sola qır"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Sağa qır"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "dərhal uzaqlaşın, dərhal uzaqlaşın, dərhal uzaqlaşın"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Təmizlə"
 msgid "Clear search"
 msgstr "Axtarışı təmizlə"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "arxaya keçməyə icazə verilir, yanacaq ştanqı"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "arxaya keçməyə icazə verilir, sol şlanq"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "arxaya keçməyə icazə verilir, sağ şlanq"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "təmasa icazə verilir"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "qoşulmağa icazə verilir"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "uzaqlaşmağa icazə verilir"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Bağlantı alınmadı"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Yan panellərin işıqlandırılması"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "təmas var"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "At"
 msgid "Discard draft?"
 msgstr "Qaralama atılsın?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ayrılın"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "ayrılıb"
@@ -1733,6 +1776,11 @@ msgstr "Tələb olunan şablona uyğun gəlmir"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Hazırdır"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "aşağı {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Zaman sürətləndirməsini izlə"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "irəli {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 saniyə irəli"
@@ -2353,6 +2406,11 @@ msgstr "Yanacaq ötürmə klapanları"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Yanacaq xəbərdarlığı işığı"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Yüksək stratus"
 msgid "History"
 msgstr "Tarixçə"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Basılı saxlama"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "arxada gözləyin, tanker dönür"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "sol qanadda gözləyin"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Axtardığınız səhifə <0/>mövcud deyil və ya silinib."
 msgid "Item details"
 msgstr "Element təfərrüatları"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "ayrıldı"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Ayrıldı"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "sola {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Radar kursorunu hərəkət etdir"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Köçür"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "sağ qanada keçin, {fuel} verildi"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ZOND"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Yanacaq qəbuledicisi sınıb"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ZOND KİLİDSİZ"
 
@@ -4298,6 +4382,10 @@ msgstr "Flapları yığmaq"
 msgid "Retry"
 msgstr "Yenidən cəhd et"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "arxaya qayıdın"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Tərsinə"
@@ -4313,6 +4401,11 @@ msgstr "Girişi geri çağır"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "RSS girişi geri çağırılsın?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "sağa {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Zamanı yavaşlat"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "yaxınlaşmanı yavaşladın"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "{rate} səviyyəsinə yavaşladı"
 
@@ -4799,6 +4896,11 @@ msgstr "Sağ mühərriki işə sal"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "İlk şərhi əlavə edərək müzakirəyə başlayın."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "belə saxlayın"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Qalxma və enmə"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Düşməni görürəm"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tanker təyyarələri"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Uzaq serverə qoşulmaq mümkün olmadı"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Girişə yönləndirmək mümkün olmadı. Yenidən cəhd edin."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "mümkün deyil, yanacaq ştanqı"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "mümkün deyil, sol şlanq"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "mümkün deyil, sağ şlanq"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Əlçatan deyil"
@@ -5277,6 +5396,11 @@ msgstr "Abunəlikdən çıx"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Başlıqsız"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "yuxarı {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Yaxınlaşdır"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Uzaqlaşdır"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "qoşulmağa icazə verilir"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "sol qanadda gözləyin"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "arxada gözləyin, tanker dönür"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "təmasa icazə verilir"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "sağ qanada keçin, {fuel} verildi"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "uzaqlaşmağa icazə verilir"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "yaxınlaşmanı yavaşladın"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "arxaya qayıdın"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Yanacaq qəbuledicisi sınıb"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "arxaya keçməyə icazə verilir, sol şlanq"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "arxaya keçməyə icazə verilir, sağ şlanq"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "arxaya keçməyə icazə verilir, yanacaq ştanqı"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "mümkün deyil, sol şlanq"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "mümkün deyil, sağ şlanq"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "mümkün deyil, yanacaq ştanqı"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "dərhal uzaqlaşın, dərhal uzaqlaşın, dərhal uzaqlaşın"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "təmas var"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "ayrılın"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "belə saxlayın"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "irəli {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "geri {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "yuxarı {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "aşağı {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "sola {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "sağa {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Tanker təyyarələri"

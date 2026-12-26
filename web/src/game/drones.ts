@@ -359,6 +359,53 @@ export function parted(across: ArrayLike<number>, index: ArrayLike<number>, side
   return { kept, lost }
 }
 
+// Lamp is one of an aircraft's position lights or strobes: its place in the
+// aircraft's own frame, m, its colour, how wide it glows near by, m, and how
+// strongly it shines, candela. A position light shows over its own arc about the
+// aircraft alone, half either side of its middle, in degrees right of the nose; a
+// strobe flashes and shows all round.
+export interface Lamp {
+  place: Vec
+  colour: string
+  glow: number
+  candela: number
+  flash: boolean
+  arc?: { middle: number; half: number }
+}
+
+// ARCS are the position lights' by their colours: red from dead ahead to 110
+// degrees left, green as far right, and white over what is left astern (14 CFR
+// 25.1387). FADE is the degrees past its edge one is lost over.
+const ARCS: Record<string, { middle: number; half: number }> = { red: { middle: -55, half: 55 }, green: { middle: 55, half: 55 }, white: { middle: 180, half: 70 } }
+const FADE = 5
+// CANDELA is the least each must shine: 40 for red and green ahead, 20 for white
+// astern (14 CFR 25.1391) and 400 for a strobe (25.1401).
+const CANDELA = { red: 40, green: 40, white: 20, strobe: 400 }
+// CLEAR is the share of a light a nautical mile of clear night air passes, ZERO the
+// light of a star of magnitude 0, lux, and FAINTEST the magnitude the eye loses,
+// as the stars' own are lost (sky.ts), over the last LOSING of a magnitude.
+const CLEAR = 0.9, ZERO = 2.54e-6, FAINTEST = 6, LOSING = 0.7
+
+// lamps are the lights an aircraft shows at night, from its points file's.
+export function lamps(lights: Record<string, { position: number[]; colour: string }>): Lamp[] {
+  return Object.entries(lights).flatMap(([name, { position, colour }]): Lamp[] => {
+    const flash = /^(strobe|beacon)/.test(name), place = { x: position[0], y: position[1], z: position[2] }
+    if (flash) return [{ place, colour, glow: 1.9, candela: CANDELA.strobe, flash }]
+    if (!name.startsWith('position') || !(colour in ARCS)) return []
+    return [{ place, colour, glow: 1.2, candela: CANDELA[colour as 'red' | 'green' | 'white'], flash, arc: ARCS[colour] }]
+  })
+}
+
+// shows is how a lamp looks to an eye so far away, m, on the way toward it in the
+// aircraft's own frame: as bright as a star of that magnitude, and the share of
+// it seen, 0 to 1, past the edge of its arc or as the eye loses it.
+export function shows(lamp: Lamp, toward: Vec, away: number): { share: number; magnitude: number } {
+  const bearing = Math.atan2(toward.z, toward.x), share = (value: number) => Math.min(1, Math.max(0, value))
+  const past = lamp.arc ? Math.abs(wrapped(bearing - (lamp.arc.middle * Math.PI) / 180)) * (180 / Math.PI) - lamp.arc.half : 0
+  const magnitude = -2.5 * Math.log10((lamp.candela * Math.pow(CLEAR, away / 1852)) / (away * away) / ZERO)
+  return { share: share(1 - past / FADE) * share((FAINTEST - magnitude) / LOSING), magnitude }
+}
+
 // Model is what the engine's table has of an aircraft (AIRCRAFT_MODELS): its
 // exterior, and its distant stages once they are built.
 interface Model {

@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# imbricat} other {+# imbricats}}"
 msgid "{0} created “{1}”"
 msgstr "{0} ha creat «{1}»"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} per sobre del límit d'asimetria"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} per sobre del pes màxim"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, de {from} a {to}"
 msgid "{from} to {to}"
 msgstr "{from} a {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} per sobre del pes màxim"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} per tancar"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# resposta} other {+# respostes més}}"
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {# fitxer més no mostrat} other {# fitxers més no mostrats}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} per sobre del límit d'asimetria"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Enrere"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "enrere {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 segons enrere"
@@ -813,6 +818,10 @@ msgstr "Trenca esquerra"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Trenca dreta"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "allunyeu-vos, allunyeu-vos, allunyeu-vos"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Esborra"
 msgid "Clear search"
 msgstr "Esborra la cerca"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "autoritzat a situar-vos darrere, perxa"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "autoritzat a situar-vos darrere, mànega esquerra"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "autoritzat a situar-vos darrere, mànega dreta"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "contacte autoritzat"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "autoritzat a unir-vos"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "autoritzat a marxar"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Connexió fallida"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Il·luminació de les consoles"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "contacte"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Descarta"
 msgid "Discard draft?"
 msgstr "Vols descartar l'esborrany?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "desconnecteu"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "desconnectat"
@@ -1733,6 +1776,11 @@ msgstr "No coincideix amb el patró requerit"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Fet"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "avall {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Segueix la compressió del temps"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "endavant {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 segons endavant"
@@ -2353,6 +2406,11 @@ msgstr "Vàlvules de transferència de combustible"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Llum d'avís de combustible"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Estrats alts"
 msgid "History"
 msgstr "Historial"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Mantingut"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "espereu darrere, l'avió cisterna està virant"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "espereu a l'ala esquerra"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Sembla que la pàgina que cerqueu <0/>no existeix o s'ha eliminat."
 msgid "Item details"
 msgstr "Detalls de l'element"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "ha marxat"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Ha marxat"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "esquerra {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Mou el cursor del radar"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Mou a"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "passeu a l'ala dreta, {fuel} transferides"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "SONDA"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sonda trencada"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "SONDA DESBLOQUEJADA"
 
@@ -4298,6 +4382,10 @@ msgstr "Recollir flaps"
 msgid "Retry"
 msgstr "Torna-ho a provar"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "torneu darrere"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Invertit"
@@ -4313,6 +4401,11 @@ msgstr "Revoca l'accés"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Voleu revocar l'accés RSS?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "dreta {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Alenteix el temps"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "reduïu l'aproximació"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Alentit a {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Engega el motor dret"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Inicia la discussió afegint el primer comentari."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "manteniu"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Enlairament i aterratge"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Enemic a la vista"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Avions cisterna"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "No s'ha pogut connectar amb el servidor remot"
 msgid "Unable to redirect to login. Please try again."
 msgstr "No s'ha pogut redirigir a l'inici de sessió. Torna-ho a provar."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "no és possible, perxa"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "no és possible, mànega esquerra"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "no és possible, mànega dreta"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "No disponible"
@@ -5277,6 +5396,11 @@ msgstr "Dona't de baixa"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Sense títol"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "amunt {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Apropa"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Allunya"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "autoritzat a unir-vos"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "espereu a l'ala esquerra"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "espereu darrere, l'avió cisterna està virant"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "contacte autoritzat"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "passeu a l'ala dreta, {fuel} transferides"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "autoritzat a marxar"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "reduïu l'aproximació"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "torneu darrere"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Sonda trencada"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "autoritzat a situar-vos darrere, mànega esquerra"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "autoritzat a situar-vos darrere, mànega dreta"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "autoritzat a situar-vos darrere, perxa"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "no és possible, mànega esquerra"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "no és possible, mànega dreta"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "no és possible, perxa"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "allunyeu-vos, allunyeu-vos, allunyeu-vos"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "contacte"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "desconnecteu"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "manteniu"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "endavant {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "enrere {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "amunt {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "avall {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "esquerra {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "dreta {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Avions cisterna"

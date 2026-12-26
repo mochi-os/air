@@ -105,14 +105,6 @@ msgstr "{0, plural, other {+# ခု အတွင်း}}"
 msgid "{0} created “{1}”"
 msgstr "{0} က “{1}” ကို ဖန်တီးခဲ့သည်"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "မညီမျှမှု ကန့်သတ်ချက်ထက် {uneven} ပို"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} အများဆုံးအလေးချိန်ထက် ပိုနေသည်"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day} {from} မှ {to}"
 msgid "{from} to {to}"
 msgstr "{from} မှ {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} အများဆုံးအလေးချိန်ထက် ပိုနေသည်"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "ပိတ်ရန် {key}"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, other {+ ပြန်ဖြေချက် # 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, other {နောက်ထပ်ဖိုင် # ခုကို မပြပါ}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "မညီမျှမှု ကန့်သတ်ချက်ထက် {uneven} ပို"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "နောက်သို့"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "နောက်သို့ {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 စက္ကန့် နောက်ပြန်"
@@ -813,6 +818,10 @@ msgstr "ဘယ်ဘက် အမြန်ကွေ့"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "ညာဘက် အမြန်ကွေ့"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "ချက်ချင်း ခွာပါ၊ ချက်ချင်း ခွာပါ၊ ချက်ချင်း ခွာပါ"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "ရှင်းမည်"
 msgid "Clear search"
 msgstr "ရှာဖွေမှု ရှင်းမည်"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "နောက်သို့ ဝင်ခွင့်ပြုသည်၊ ဆီဖြည့်တံ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "နောက်သို့ ဝင်ခွင့်ပြုသည်၊ ဘယ်ဘက်ပိုက်"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "နောက်သို့ ဝင်ခွင့်ပြုသည်၊ ညာဘက်ပိုက်"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "ချိတ်ဆက်ခွင့်ပြုသည်"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "ပူးပေါင်းခွင့်ပြုသည်"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "ထွက်ခွာခွင့်ပြုသည်"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "ချိတ်ဆက်မှု မအောင်မြင်ပါ"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "ဘေးခုံ မီးများ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "ချိတ်ဆက်မိပြီ"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "ဖျက်ပစ်ရန်"
 msgid "Discard draft?"
 msgstr "မူကြမ်းကို ဖျက်ပစ်မလား။"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ဖြုတ်ပါ"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "ချိတ်ဆက်မှုပြတ်"
@@ -1733,6 +1776,11 @@ msgstr "လိုအပ်သော ပုံစံနှင့် မကို�
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "ပြီးပါပြီ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "အောက်သို့ {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "အချိန်ချုံ့မှုကို လိုက်ရန်"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ရှေ့သို့ {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 စက္ကန့် ရှေ့"
@@ -2353,6 +2406,11 @@ msgstr "လောင်စာလွှဲပြောင်း အဆို့�
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "လောင်စာ သတိပေးမီး"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian လေယာဉ်တင်သင်္ဘော"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "အမြင့် စထရေးတပ်စ်"
 msgid "History"
 msgstr "မှတ်တမ်း"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "Prince of Wales လေယာဉ်တင်သင်္ဘော"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "ဖိထား"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "နောက်တွင် စောင့်ပါ၊ ဆီဖြည့်လေယာဉ် ကွေ့နေသည်"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "ဘယ်ဘက်တောင်ပံနားတွင် စောင့်ပါ"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "သင်ရှာဖွေနေသော စာမျက်နှာ�
 msgid "Item details"
 msgstr "ပစ္စည်း အသေးစိတ်"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "ထွက်သွားသည်"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "ထွက်ခွာသည်"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ဘယ်သို့ {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "ရေဒါ ကာဆာ ရွှေ့ရန်"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "သို့ ရွှေ့ရန်"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "ညာဘက်တောင်ပံသို့ ရွှေ့ပါ၊ {fuel} ပေးပြီး"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ဆီဖြည့်တံ"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "ဆီလက်ခံတံ ကျိုးသွားသည်"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ဆီဖြည့်တံ သော့မခတ်"
 
@@ -4298,6 +4382,10 @@ msgstr "ဖလက်ပ် သိမ်းသွင်း"
 msgid "Retry"
 msgstr "ထပ်စမ်းကြည့်ပါ"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "နောက်သို့ ပြန်သွားပါ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "ပြောင်းပြန်"
@@ -4313,6 +4401,11 @@ msgstr "အသုံးပြုခွင့် ရုပ်သိမ်းရ�
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "RSS ဝင်ရောက်ခွင့် ရုပ်သိမ်းမလား။"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "ညာသို့ {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "အချိန်ကို နှေးစေရန်"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "ဖြည်းဖြည်း ချဉ်းကပ်ပါ"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "{rate} သို့ နှေးသွားသည်"
 
@@ -4799,6 +4896,11 @@ msgstr "ညာဘက်အင်ဂျင် နှိုးရန်"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "ပထမမှတ်ချက် ထည့်၍ ဆွေးနွေးချက် စတင်ပါ။"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "ဒီအတိုင်း ထိန်းပါ"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "ပျံတက်ခြင်းနှင့် ဆင်းသက်�
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "ရန်သူတွေ့ပြီ"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "ဆီဖြည့်လေယာဉ်များ"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "အဝေးထိန်းဆာဗာသို့ ချိတ်ဆ�
 msgid "Unable to redirect to login. Please try again."
 msgstr "ဝင်ရောက်ခြင်း သို့ လမ်းကြောင်းလွှဲ၍ မရပါ။ ထပ်ကြိုးစားပါ။"
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "မဖြစ်နိုင်ပါ၊ ဆီဖြည့်တံ"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "မဖြစ်နိုင်ပါ၊ ဘယ်ဘက်ပိုက်"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "မဖြစ်နိုင်ပါ၊ ညာဘက်ပိုက်"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "မရရှိနိုင်ပါ"
@@ -5277,6 +5396,11 @@ msgstr "Subscribe ဖြုတ်မည်"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "ခေါင်းစဉ်မရှိ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "အပေါ်သို့ {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "ဇူးမ်ချဲ့ရန်"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "ဇူးမ်ချုံ့ရန်"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "ပူးပေါင်းခွင့်ပြုသည်"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "ဘယ်ဘက်တောင်ပံနားတွင် စောင့်ပါ"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "နောက်တွင် စောင့်ပါ၊ ဆီဖြည့်လေယာဉ် ကွေ့နေသည်"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "ချိတ်ဆက်ခွင့်ပြုသည်"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "ညာဘက်တောင်ပံသို့ ရွှေ့ပါ၊ {fuel} ပေးပြီး"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "ထွက်ခွာခွင့်ပြုသည်"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "ဖြည်းဖြည်း ချဉ်းကပ်ပါ"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "နောက်သို့ ပြန်သွားပါ"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "ဆီလက်ခံတံ ကျိုးသွားသည်"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "နောက်သို့ ဝင်ခွင့်ပြုသည်၊ ဘယ်ဘက်ပိုက်"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "နောက်သို့ ဝင်ခွင့်ပြုသည်၊ ညာဘက်ပိုက်"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "နောက်သို့ ဝင်ခွင့်ပြုသည်၊ ဆီဖြည့်တံ"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "မဖြစ်နိုင်ပါ၊ ဘယ်ဘက်ပိုက်"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "မဖြစ်နိုင်ပါ၊ ညာဘက်ပိုက်"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "မဖြစ်နိုင်ပါ၊ ဆီဖြည့်တံ"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "ချက်ချင်း ခွာပါ၊ ချက်ချင်း ခွာပါ၊ ချက်ချင်း ခွာပါ"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "ချိတ်ဆက်မိပြီ"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "ဖြုတ်ပါ"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "ဒီအတိုင်း ထိန်းပါ"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "ရှေ့သို့ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "နောက်သို့ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "အပေါ်သို့ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "အောက်သို့ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "ဘယ်သို့ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "ညာသို့ {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "ဆီဖြည့်လေယာဉ်များ"

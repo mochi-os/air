@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# ներդրված} other {+# ներդրված}}"
 msgid "{0} created “{1}”"
 msgstr "{0}-ը ստեղծել է «{1}»-ը"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} անհամաչափության սահմանից ավելի"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} առավելագույն քաշից ավելի"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from}-ից մինչև {to}"
 msgid "{from} to {to}"
 msgstr "{from}-ից մինչև {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} առավելագույն քաշից ավելի"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key}՝ փակելու համար"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# պատասխան} other {+# ևս պա�
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Եվս # ֆայլ ցուցադրված չէ} other {Եվս # ֆայլ ցուցադրված չեն}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} անհամաչափության սահմանից ավելի"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Հետ"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "հետ {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 վայրկյան հետ"
@@ -813,6 +818,10 @@ msgstr "Կտրուկ ձախ"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Կտրուկ աջ"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "անմիջապես հեռացեք, անմիջապես հեռացեք, անմիջապես հեռացեք"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Մաքրել"
 msgid "Clear search"
 msgstr "Մաքրել որոնումը"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "հետևում կանգնելը թույլատրված է, լցավորման ձող"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "հետևում կանգնելը թույլատրված է, ձախ խողովակ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "հետևում կանգնելը թույլատրված է, աջ խողովակ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "կցումը թույլատրված է"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "միանալը թույլատրված է"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "հեռանալը թույլատրված է"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Միացումը ձախողվեց"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Կողային վահանակների լուսավորություն"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "կցված է"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Հրաժարվել"
 msgid "Discard draft?"
 msgstr "Հրաժարվե՞լ սևագրից։"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "անջատվեք"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "անջատված"
@@ -1733,6 +1776,11 @@ msgstr "Չի համապատասխանում պահանջվող ձևանմուշ�
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Կատարված է"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "ներքև {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Հետևել ժամանակի արագացմանը"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "առաջ {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 վայրկյան առաջ"
@@ -2353,6 +2406,11 @@ msgstr "Վառելիքի տեղափոխման փականներ"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Վառելիքի նախազգուշացման լամպ"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "«Ֆուցզյան» ավիակիր"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Բարձր շերտավոր ամպեր"
 msgid "History"
 msgstr "Պատմություն"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "«Պրինս օֆ Ուելս» ավիակիր"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Պահել"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "սպասեք հետևում, լցավորողը շրջվում է"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "սպասեք ձախ թևի մոտ"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Կարծես թե ձեր փնտրած էջը <0/>գոյություն չ
 msgid "Item details"
 msgstr "Տարրի մանրամասներ"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "հեռացավ"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Լքեց"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ձախ {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Տեղաշարժել ռադարի նշիչը"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Տեղափոխել"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "անցեք աջ թևի մոտ, փոխանցվել է {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ՁՈՂ"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Վառելիքի ընդունիչը կոտրված է"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ՁՈՂԸ ԿՈՂՊՎԱԾ ՉԷ"
 
@@ -4298,6 +4382,10 @@ msgstr "Փեղկերը հավաքել"
 msgid "Retry"
 msgstr "Կրկին փորձել"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "վերադարձեք հետև"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Շրջված"
@@ -4313,6 +4401,11 @@ msgstr "Հետ վերցնել մուտքը"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Հետ վերցնե՞լ RSS մուտքը"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "աջ {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Դանդաղեցնել ժամանակը"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "դանդաղեցրեք մոտեցումը"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Դանդաղեցվել է մինչև {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Գործարկել աջ շարժիչը"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Սկսեք քննարկումը՝ ավելացնելով առաջին մեկնաբանությունը:"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "այդպես պահեք"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Թռիչք և վայրէջք"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Թշնամին տեսադաշտում"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Լցավորող ինքնաթիռներ"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Հնարավոր չէ միանալ հեռավոր սերվերին"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Հնարավոր չէ վերահղել մուտք: Խնդրում ենք կրկին փորձել:"
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "հնարավոր չէ, լցավորման ձող"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "հնարավոր չէ, ձախ խողովակ"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "հնարավոր չէ, աջ խողովակ"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Անհասանելի"
@@ -5277,6 +5396,11 @@ msgstr "Բաժանորդագրությունից հրաժարվել"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Անվերնագիր"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "վերև {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Մոտեցնել"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Փոքրացնել"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "միանալը թույլատրված է"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "սպասեք ձախ թևի մոտ"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "սպասեք հետևում, լցավորողը շրջվում է"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "կցումը թույլատրված է"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "անցեք աջ թևի մոտ, փոխանցվել է {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "հեռանալը թույլատրված է"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "դանդաղեցրեք մոտեցումը"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "վերադարձեք հետև"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Վառելիքի ընդունիչը կոտրված է"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "հետևում կանգնելը թույլատրված է, ձախ խողովակ"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "հետևում կանգնելը թույլատրված է, աջ խողովակ"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "հետևում կանգնելը թույլատրված է, լցավորման ձող"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "հնարավոր չէ, ձախ խողովակ"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "հնարավոր չէ, աջ խողովակ"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "հնարավոր չէ, լցավորման ձող"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "անմիջապես հեռացեք, անմիջապես հեռացեք, անմիջապես հեռացեք"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "կցված է"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "անջատվեք"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "այդպես պահեք"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "առաջ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "հետ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "վերև {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "ներքև {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "ձախ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "աջ {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Լցավորող ինքնաթիռներ"

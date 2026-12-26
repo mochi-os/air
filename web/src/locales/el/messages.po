@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# ένθετο} other {+# ένθετα}}"
 msgid "{0} created “{1}”"
 msgstr "{0} δημιούργησε «{1}»"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} πάνω από το όριο ασυμμετρίας"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} πάνω από το μέγιστο βάρος"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} έως {to}"
 msgid "{from} to {to}"
 msgstr "{from} έως {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} πάνω από το μέγιστο βάρος"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} για κλείσιμο"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# απάντηση} other {+# ακόμα
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {# ακόμη αρχείο δεν εμφανίζεται} other {# ακόμη αρχεία δεν εμφανίζονται}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} πάνω από το όριο ασυμμετρίας"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Πίσω"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "πίσω {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 δευτερόλεπτα πίσω"
@@ -813,6 +818,10 @@ msgstr "Απότομα αριστερά"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Απότομα δεξιά"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "απομακρύνσου, απομακρύνσου, απομακρύνσου"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Εκκαθάριση"
 msgid "Clear search"
 msgstr "Εκκαθάριση αναζήτησης"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "ελεύθερος για θέση πίσω, μπούμα"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "ελεύθερος για θέση πίσω, αριστερός σωλήνας"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "ελεύθερος για θέση πίσω, δεξιός σωλήνας"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "ελεύθερος για επαφή"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "ελεύθερος για ένταξη"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "ελεύθερος για αναχώρηση"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Η σύνδεση απέτυχε"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Φωτισμός πλευρικών κονσολών"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "επαφή"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Απόρριψη"
 msgid "Discard draft?"
 msgstr "Απόρριψη πρόχειρου;"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "αποσύνδεση"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "αποσυνδεδεμένο"
@@ -1733,6 +1776,11 @@ msgstr "Δεν ταιριάζει με το απαιτούμενο μοτίβο"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Ολοκληρώθηκε"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "κάτω {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Ακολούθηση επιτάχυνσης χρόνου"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "εμπρός {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 δευτερόλεπτα μπροστά"
@@ -2353,6 +2406,11 @@ msgstr "Βαλβίδες μεταφοράς καυσίμου"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Προειδοποιητική λυχνία καυσίμου"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Αεροπλανοφόρο «Φουτζιάν»"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Υψηλά στρώματα"
 msgid "History"
 msgstr "Ιστορικό"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "Αεροπλανοφόρο «Πρίγκιπας της Ουαλίας»"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Κράτημα"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "αναμονή πίσω, το τάνκερ στρίβει"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "αναμονή στην αριστερή πτέρυγα"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Φαίνεται ότι η σελίδα που αναζητάτε <0/>δ
 msgid "Item details"
 msgstr "Λεπτομέρειες στοιχείου"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "έφυγε"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Αποχώρησε"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "αριστερά {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Μετακίνηση δρομέα ραντάρ"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Μετακίνηση σε"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "μετακίνηση στη δεξιά πτέρυγα, δόθηκαν {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ΚΑΘΕΤΗΡΑΣ"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Ο ανιχνευτής ανεφοδιασμού έσπασε"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ΚΑΘΕΤΗΡΑΣ ΑΠΑΣΦΑΛΙΣΜΕΝΟΣ"
 
@@ -4298,6 +4382,10 @@ msgstr "Ανάκληση πτερυγίων"
 msgid "Retry"
 msgstr "Δοκιμή ξανά"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "επιστροφή πίσω"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Αντεστραμμένο"
@@ -4313,6 +4401,11 @@ msgstr "Ανάκληση πρόσβασης"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Ανάκληση πρόσβασης RSS;"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "δεξιά {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Επιβράδυνση χρόνου"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "μείωσε την προσέγγιση"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Επιβράδυνση σε {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Εκκίνηση δεξιού κινητήρα"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Ξεκινήστε τη συζήτηση προσθέτοντας το πρώτο σχόλιο."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "κράτα έτσι"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Απογείωση και προσγείωση"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Βλέπω τον εχθρό"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Ιπτάμενα τάνκερ"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Δεν είναι δυνατή η σύνδεση με τον απομα�
 msgid "Unable to redirect to login. Please try again."
 msgstr "Δεν ήταν δυνατή η ανακατεύθυνση στη σύνδεση. Δοκιμάστε ξανά."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "αδύνατο, μπούμα"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "αδύνατο, αριστερός σωλήνας"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "αδύνατο, δεξιός σωλήνας"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Μη διαθέσιμο"
@@ -5277,6 +5396,11 @@ msgstr "Διαγραφή εγγραφής"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Χωρίς τίτλο"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "πάνω {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Μεγέθυνση"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Σμίκρυνση"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "ελεύθερος για ένταξη"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "αναμονή στην αριστερή πτέρυγα"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "αναμονή πίσω, το τάνκερ στρίβει"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "ελεύθερος για επαφή"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "μετακίνηση στη δεξιά πτέρυγα, δόθηκαν {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "ελεύθερος για αναχώρηση"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "μείωσε την προσέγγιση"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "επιστροφή πίσω"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Ο ανιχνευτής ανεφοδιασμού έσπασε"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "ελεύθερος για θέση πίσω, αριστερός σωλήνας"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "ελεύθερος για θέση πίσω, δεξιός σωλήνας"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "ελεύθερος για θέση πίσω, μπούμα"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "αδύνατο, αριστερός σωλήνας"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "αδύνατο, δεξιός σωλήνας"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "αδύνατο, μπούμα"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "απομακρύνσου, απομακρύνσου, απομακρύνσου"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "επαφή"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "αποσύνδεση"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "κράτα έτσι"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "εμπρός {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "πίσω {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "πάνω {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "κάτω {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "αριστερά {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "δεξιά {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Ιπτάμενα τάνκερ"

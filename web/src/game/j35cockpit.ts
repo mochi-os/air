@@ -141,7 +141,7 @@ export function perform(game: Game, f: Flight, ask: string): void {
     const next = after(f.route, f.route.findIndex((one) => one.number === f.steer?.number), by)
     if (next) game.steer(next.number)
   } else if (what === 'target') {
-    const list = f.contacts.filter((one) => one.kind !== 'friend').sort((a, b) => a.range - b.range), next = after(list, list.findIndex((one) => one.chosen))
+    const list = f.contacts.filter((one) => one.kind !== 'friend' && !!one.ship === (f.mode === 'ground')).sort((a, b) => a.range - b.range), next = after(list, list.findIndex((one) => one.chosen))
     if (next) game.choose(next.name)
   }
 }

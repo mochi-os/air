@@ -105,14 +105,6 @@ msgstr "{0, plural, other {+# sarang}}"
 msgid "{0} created “{1}”"
 msgstr "{0} nggawe “{1}”"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} ngluwihi wates asimetri"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} ngluwihi bobot maksimum"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} nganti {to}"
 msgid "{from} to {to}"
 msgstr "{from} nganti {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} ngluwihi bobot maksimum"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} kanggo nutup"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, other {+# balesan liyané}}"
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, other {# berkas liyane ora ditampilake}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} ngluwihi wates asimetri"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Bali"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "mundur {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "Mundur 5 detik"
@@ -813,6 +818,10 @@ msgstr "Menggok ngiwa"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Menggok nengen"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "ngadoh saiki, ngadoh saiki, ngadoh saiki"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Resiki"
 msgid "Clear search"
 msgstr "Resiki panggolékan"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "diidini menyang mburi, boom"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "diidini menyang mburi, selang kiwa"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "diidini menyang mburi, selang tengen"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontak diidini"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "diidini nggabung"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "diidini lunga"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Sambungan gagal"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Lampu panel sisih"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontak"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Buwang"
 msgid "Discard draft?"
 msgstr "Buwang konsep?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "copot"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "pedhot"
@@ -1733,6 +1776,11 @@ msgstr "Ora cocog karo pola sing dibutuhaké"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Rampung"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "mudhun {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Tindakake kompresi wektu"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "maju {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "Maju 5 detik"
@@ -2353,6 +2406,11 @@ msgstr "Katup transfer bahan bakar"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Lampu pepeling bahan bakar"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Stratus dhuwur"
 msgid "History"
 msgstr "Riwayat"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Ditahan"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "ngenteni ing mburi, tanker lagi menggok"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "ngenteni ing swiwi kiwa"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Kayane kaca sing sampeyan golèki <0/>ora ana utawa wis dibusak."
 msgid "Item details"
 msgstr "Detail item"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "metu"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Metu"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "kiwa {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Geser kursor radar"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Pindhah menyang"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "pindhah menyang swiwi tengen, {fuel} diwenehake"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "PROB"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Pipa pangisen putung"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "PROB ORA KAKUNCI"
 
@@ -4298,6 +4382,10 @@ msgstr "Flap mlebu"
 msgid "Retry"
 msgstr "Coba maneh"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "bali menyang mburi"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Kuwalik"
@@ -4313,6 +4401,11 @@ msgstr "Cabut akses"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Cabut akses RSS?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "tengen {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Alonake wektu"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "alon-alon nyedhak"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Alon dadi {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Uripake mesin tengen"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Miwiti diskusi kanthi nambah komentar pisanan."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "tahan"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Mabur lan mendarat"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Mungsuh katon"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Pesawat tanker"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Ora bisa nyambung menyang server adoh"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Ora bisa ngarahaké menyang login. Mangga coba manèh."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ora bisa, boom"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ora bisa, selang kiwa"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ora bisa, selang tengen"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Ora kasedhiya"
@@ -5277,6 +5396,11 @@ msgstr "Mandheg langganan"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Tanpa judul"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "munggah {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Gedhekake"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Cilikake"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "diidini nggabung"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "ngenteni ing swiwi kiwa"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "ngenteni ing mburi, tanker lagi menggok"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "kontak diidini"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "pindhah menyang swiwi tengen, {fuel} diwenehake"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "diidini lunga"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "alon-alon nyedhak"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "bali menyang mburi"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Pipa pangisen putung"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "diidini menyang mburi, selang kiwa"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "diidini menyang mburi, selang tengen"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "diidini menyang mburi, boom"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "ora bisa, selang kiwa"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "ora bisa, selang tengen"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "ora bisa, boom"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "ngadoh saiki, ngadoh saiki, ngadoh saiki"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "kontak"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "copot"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "tahan"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "maju {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "mundur {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "munggah {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "mudhun {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "kiwa {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "tengen {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Pesawat tanker"

@@ -472,7 +472,7 @@ describe('the wiring', () => {
       /vec3 way=-V;\n\t*if\(dist>70000\.0\) col=mix\(col,sea_far\(way,L\)\*hour,smoothstep\(70000\.0,112000\.0,dist\)\);\n\t*gl_FragColor=vec4\(shown\(sea_air\(way,dist\/1000\.0,col,L,u_cloud_flat,u_shadow_hour\),u_exposure\),1\.0\); \}$/
     )
     expect(engine).toMatch(
-      /return mix\(mist,own\*at_between\(AT_GROUND\+u_altitude,d\.y,t\)\+air,before\(\)\?1\.0:at_mist\(AT_GROUND\+u_altitude,d\.y,t\)\); \}/
+      /return mix\(mist,own\*at_between\(AT_GROUND\+u_altitude,d\.y,t\)\+air,at_mist\(AT_GROUND\+u_altitude,d\.y,t\)\); \}/
     )
     expect(engine).toMatch(
       /vec3 col=shown\(sea>0\.0\?sea_air\(d,sea,sea_far\(d,sun\),sun,0\.0,1\.0\):at_sky\(d,sun\)\*u_illuminance\+moon,exposure\);/
@@ -482,7 +482,7 @@ describe('the wiring', () => {
 
   it('hazes the clouds by what the air between the eye and each sample takes, under a sky with sun in it', () => {
     expect(engine).toMatch(
-      /float hz=mix\(1\.0-dot\(at_between\(AT_GROUND\+u_altitude,ray\.y,ts\/1000\.0\),vec3\(0\.2126,0\.7152,0\.0722\)\)\*\(was\?1\.0:at_mist\(AT_GROUND\+u_altitude,ray\.y,ts\/1000\.0\)\),clamp\(1\.0-exp\(-ts\*ts\*1\.5e-9\),0\.0,0\.985\),was\?uFlat:uFlat\*uOvc\);/
+      /float hz=mix\(1\.0-dot\(at_between\(AT_GROUND\+u_altitude,ray\.y,ts\/1000\.0\),vec3\(0\.2126,0\.7152,0\.0722\)\)\*at_mist\(AT_GROUND\+u_altitude,ray\.y,ts\/1000\.0\),clamp\(1\.0-exp\(-ts\*ts\*1\.5e-9\),0\.0,0\.985\),uFlat\*uOvc\);/
     )
   })
 

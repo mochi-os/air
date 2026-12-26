@@ -2,21 +2,111 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { built } from './rockets'
+import { built, KINDS, needed, stock } from './hang'
+import { fill, FRONT, type Tube } from './rockets'
+import { normalize } from './stores'
 
-describe('the rockets', () => {
-  it('lists the rocket where it is built, and leaves the pod to what hangs on the jet', () => {
-    const files = ['hydra70-new.glb'].filter((name) => existsSync(fileURLToPath(new URL(`../assets/${name}`, import.meta.url))))
-    expect(Object.keys(built).sort()).toEqual(files)
+// A rocket: a triangle at its nose, one astride FRONT and one at its tail, and a seal, each of one paint.
+const paint = new THREE.MeshStandardMaterial()
+const part = (name: string, triangles: number[][][]) => {
+  const geometry = new THREE.BufferGeometry(), corners = triangles.flat()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(corners.flat(), 3))
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(corners.flatMap(() => [0, 1, 0]), 3))
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(corners.flatMap((_, at) => [at / 10, 0.5]), 2))
+  geometry.setIndex(corners.map((_, at) => at))
+  const mesh = new THREE.Mesh(geometry, paint)
+  mesh.name = name
+  return mesh
+}
+const across = (x: number, to = x) => [[x, 0.03, 0], [to, 0, 0.03], [x, -0.03, 0]]
+const rocket = () => {
+  const root = new THREE.Group()
+  root.add(part('body', [across(FRONT + 0.1), across(FRONT - 0.1, FRONT + 0.1), across(-0.7)]), part('seal', [across(-0.75)]))
+  return root
+}
+const tubes: Tube[] = [{ number: 1, place: [0.02, 0, 0] }, { number: 2, place: [0.02, 0.1, 0] }, { number: 3, place: [0.02, 0, 0.1] }]
+const drawn = (pod: THREE.Object3D) => {
+  const mesh = pod.getObjectByName('rockets') as THREE.Mesh | undefined
+  if (!mesh) return null
+  const { position } = mesh.geometry.attributes, index = mesh.geometry.index!, { start, count } = mesh.geometry.drawRange
+  const corners = Array.from({ length: count }, (_, at) => new THREE.Vector3().fromBufferAttribute(position, index.getX(start + at)))
+  return { mesh, corners, triangles: count / 3 }
+}
+// where the middles of the noses stand across the pod's face
+const faces = (pod: THREE.Object3D) => {
+  const { corners } = drawn(pod)!, out: string[] = []
+  for (let k = 0; k < corners.length; k += 6) {
+    const [a, , c] = corners.slice(k, k + 3)
+    out.push([(a.y + c.y) / 2, (a.z + c.z) / 2].map((v) => (Math.round(v * 1000) / 1000 + 0).toFixed(1)).join(' '))
+  }
+  return out
+}
+
+describe('the rockets in a pod', () => {
+  it('show in each tube still loaded, the part ahead of its face and the seal behind, and none past the last', () => {
+    const pod = new THREE.Group(), model = rocket()
+    fill(pod, model, tubes, 3)
+    const full = drawn(pod)!
+    expect(full.triangles).toBe(3 * 2) // a nose and a seal each: what the tube hides is left out
+    expect([full.mesh.material, full.mesh.parent]).toEqual([paint, pod])
+    expect([...new Set(full.corners.map((corner) => Math.round(corner.x * 1000) / 1000))].sort()).toEqual([-0.73, FRONT + 0.12])
+    expect(new Set(faces(pod))).toEqual(new Set(['0.0 0.0', '0.1 0.0', '0.0 0.1']))
+    fill(pod, model, tubes, 2)
+    expect(new Set(faces(pod))).toEqual(new Set(['0.1 0.0', '0.0 0.1'])) // the first tube fired first
+    fill(pod, model, tubes, 1)
+    expect(faces(pod)).toEqual(['0.0 0.1'])
+    fill(pod, model, tubes, 0)
+    expect([drawn(pod), pod.children.length]).toEqual([null, 0])
   })
+  it('share one geometry\'s corners among every pod, however many each has left', () => {
+    const model = rocket(), [one, other] = [new THREE.Group(), new THREE.Group()]
+    fill(one, model, tubes, 3)
+    fill(other, model, tubes, 1)
+    const [a, b] = [one, other].map((pod) => drawn(pod)!.mesh.geometry)
+    expect([a.attributes.position === b.attributes.position, a.index === b.index, a === b]).toEqual([true, true, false])
+    fill(new THREE.Group(), model, tubes, 3)
+    const again = new THREE.Group()
+    fill(again, model, tubes, 3)
+    expect(drawn(again)!.mesh.geometry).toBe(a)
+  })
+  it('turn their light with them, each at a roll of its own', () => {
+    const pod = new THREE.Group()
+    fill(pod, rocket(), tubes, 3)
+    const { normal } = drawn(pod)!.mesh.geometry.attributes, first = Array.from({ length: 3 }, (_, at) => new THREE.Vector3().fromBufferAttribute(normal, at * normal.count / 3))
+    for (const light of first) expect(light.length()).toBeCloseTo(1, 5)
+    expect(new Set(first.map((light) => light.y.toFixed(3))).size).toBe(3)
+  })
+  it('leave a pod empty whose rocket has no body to show', () => {
+    const pod = new THREE.Group()
+    fill(pod, new THREE.Group(), tubes, 3)
+    expect(pod.children).toEqual([])
+  })
+})
 
-  it('are listed by the model viewer for everyone who opens it', () => {
-    const viewer = readFileSync(fileURLToPath(new URL('../components/ModelViewer.tsx', import.meta.url)), 'utf8')
-    const listed = viewer.split('\n').filter((line) => line.includes('rockets.built'))
-    expect(listed).toHaveLength(1)
-    expect(listed[0]).toMatch(/^\s*\.\.\.Object\.entries\(rockets\.built\)\.map\(.*\),$/)
+describe('a pod on the jet', () => {
+  it('needs its rockets\' model beside its own, and no other store does', () => {
+    expect([needed('lau61'), needed('blu111'), needed('suu25')]).toEqual([['lau61', 'hydra70'], ['blu111'], ['suu25']])
+  })
+  it.skipIf(!built.lau61)('takes the rockets its own place has left, one of two on a rack told from the other', () => {
+    const load = normalize({ 2: { fixture: 'bru33', stores: ['lau61', 'lau61'], spent: [18, 4] } }), model = rocket()
+    const shown = (name: string, kind: 'lau61' | 'blu111' = 'lau61') => {
+      const pod = new THREE.Group()
+      stock(pod, KINDS[kind], name, 2, load['2'], model)
+      return (drawn(pod)?.triangles ?? 0) / 2
+    }
+    expect([shown('lau612c'), shown('lau612d'), shown('lau612c', 'blu111')]).toEqual([1, 15, 0])
+    const pod = new THREE.Group()
+    stock(pod, 'lau61', 'lau612c', 2, load['2'], undefined) // not landed yet
+    expect(pod.children).toEqual([])
+  })
+  it('is listed with its rocket where they are built', () => {
+    for (const kind of ['lau61', 'hydra70'] as const) {
+      const there = existsSync(fileURLToPath(new URL(`../assets/${kind}-new.glb`, import.meta.url)))
+      expect(!!built[kind], kind).toBe(there)
+    }
   })
 })

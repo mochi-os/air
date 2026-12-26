@@ -65,6 +65,7 @@ export interface Recorded {
   mode?: string // bot doctrine state — developer builds only
   skill?: string // a bot's tier (novice / intermediate / expert / superhuman) — shipped: the context that decides whether a play was reasonable
   data?: Flight // per-sample flight data: TacView graphs these natively
+  condition?: string // a ship's, where it has changed since the last sample that carried it (condition.ts written)
   round?: Round // a missile in flight (#33 debrief): its guidance state and, on its last sample, its fate
 }
 
@@ -981,6 +982,7 @@ function writer(): (sample: Sample, out: string[]) => void {
           line += guide
         }
       }
+      if (o.condition) line += `,Condition=${text(o.condition)}`
       const properties = `${o.name}|${o.label}|${o.colour}|${o.kind}|${o.mode ?? ''}|${o.skill ?? ''}|${r ? `${r.shooter}>${r.target ?? ''}` : ''}`
       if (declared.get(o.id) !== properties) {
         declared.set(o.id, properties)

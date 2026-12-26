@@ -289,11 +289,11 @@ const MAP_WORLD = `const D2R=Math.PI/180, THREE={ MathUtils:{ clamp:(v,a,b)=>Mat
   let _ground_kind="";
   const land_height=(x,z)=>{ if(x>4000&&x<6000&&z>-6000&&z<-4000){ _ground_kind=x<4500?"runway":"ground"; return 5; } return -1e9; };
   const obstacles={ buildings:[{ pts:[[4900,-5100],[5100,-5100],[5100,-4900],[4900,-4900]], minx:4900, maxx:5100, minz:-5100, maxz:-4900, topY:25 }], posts:[{ x:5500, z:-5500, y1:40 }] };
-  const CARRIER={ x:-9000, z:-9000, deckY:20 }, SHIP={ length:332.6 }, map_cursor={ across:0, along:10*NM };
+  const CARRIER={ x:-9000, z:-9000, deckY:20 }, SHIP={ key:"ford", length:332.6, beam:78 }, hand={ was:null, way:{ x:0, z:0 } }, ships_each=(f)=>f(hand), map_cursor={ across:0, along:10*NM };
   let CARRIER_YD=Math.PI/2, sim_time=0, jets=[];   // the ship's bow to the north
   const contacts=()=>jets, ground_height=(x,z)=>land_height(x-1000,z);
   const radar_geometry=geometry, radar_pick=pick, MAP_EXPANDS=${JSON.stringify(EXPANDS)};
-  ${['let _reflectors=', 'const map_terrain=', 'const DECKED=', 'const DECK_BEAM=', 'let _ship_was='].map((line) => new RegExp(`\\n${line}[^\\n]*\\n`).exec(source)![0]).join('')}`
+  ${['let _reflectors=', 'const map_terrain=', 'const DECKED='].map((line) => new RegExp(`\\n${line}[^\\n]*\\n`).exec(source)![0]).join('')}`
 const MAP_FUNCTIONS = ['surfaced', 'agr_commanded', 'map_own', 'map_area', 'map_height', 'map_reflectors', 'map_hull', 'map_way', 'map_fix', 'map_cue', 'map_target', 'map_scale', 'map_step', 'map_state', 'map_expanded', 'map_view', 'map_screen', 'map_ground', 'map_aim', 'map_designate', 'map_acquire', 'map_undesignate', 'map_press', 'map_centre', 'map_slew', 'rdr_point']
 function mapped(body: string): unknown {
   return new Function('Radar', 'geometry', 'pick', 'NM', `${MAP_WORLD}
@@ -436,13 +436,13 @@ describe('the ground picture in A/G', () => {
     expect(r[0].map(({ outline: _, ...rest }) => rest)).toEqual([
       { id: 'building0', x: 5000, y: 25, z: -5000, kind: 'building' },
       { id: 'post0', x: 5500, y: 40, z: -5500, kind: 'post' },
-      { id: 'ship', x: -10000, y: 20, z: -9000, kind: 'ship', vx: 0, vz: 0 },
+      { id: 'ship:ford', x: -10000, y: 20, z: -9000, kind: 'ship', vx: 0, vz: 0 },
     ])
     expect(r[0][0].outline).toEqual([[4900, -5100], [5100, -5100], [5100, -4900], [4900, -4900]])
     expect(r[0][1].outline).toBeUndefined()
     expect(r[0][2].outline!.map(([x, z]) => [Math.round(x), Math.round(z)]), 'her deck, the bow north').toEqual([[-10000, -9166], [-9961, -9106], [-9961, -8834], [-10039, -8834], [-10039, -9106]])
     expect(r.slice(1, 3)).toEqual([true, 4])
-    expect(r[3]).toMatchObject({ id: 'ship', x: -9990, z: -9000, vx: 20, vz: 0 }) // 10 m east in half a second
+    expect(r[3]).toMatchObject({ id: 'ship:ford', x: -9990, z: -9000, vx: 20, vz: 0 }) // 10 m east in half a second
   })
 
   it('sees a jet on the ground or a deck, with its way over the ground, and none in the air or over the sea', () => {
@@ -473,7 +473,7 @@ describe('the ground picture in A/G', () => {
   })
 
   it('sweeps the picture while it maps, carries a tracked ship\'s target with her, and frees her from a target it did not make', () => {
-    const stepped = (extra: string) => mapped(`const p=RADAR.picture; p.mode="sea"; p.track={ id:"ship", kind:"sea", x:-10000, z:-9000, vx:0, vz:0, at:0 };
+    const stepped = (extra: string) => mapped(`const p=RADAR.picture; p.mode="sea"; p.track={ id:"ship:ford", kind:"sea", x:-10000, z:-9000, vx:0, vz:0, at:0 };
       nav.designation={ x:-8700, z:-9000, elevation:0, stage:"tgt", sensor:"radar" }; ${extra}
       CARRIER.x=-8000; map_step(0.1); return [p.time, p.track&&p.track.x, nav.designation, p.scale];`) as [number, number | null, unknown, number]
     expect(stepped(''), 'the scale stepped in to the ship, 6.5 nm off').toEqual([0.1, -9000, { x: -7700, z: -9000, elevation: 0, stage: 'tgt', sensor: 'radar' }, 10])

@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# undirliður} other {+# undirliðir}}"
 msgid "{0} created “{1}”"
 msgstr "{0} bjó til „{1}“"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} yfir ósamhverfumörkum"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} yfir hámarksþyngd"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} til {to}"
 msgid "{from} to {to}"
 msgstr "{from} til {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} yfir hámarksþyngd"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} til að loka"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# svar} other {+# fleiri svör}}"
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {# skrá til viðbótar ekki sýnd} other {# skrár til viðbótar ekki sýndar}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} yfir ósamhverfumörkum"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Til baka"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "aftur {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 sekúndur til baka"
@@ -813,6 +818,10 @@ msgstr "Hart vinstri"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Hart hægri"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "slíttu þig frá strax, slíttu þig frá strax, slíttu þig frá strax"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Hreinsa"
 msgid "Clear search"
 msgstr "Hreinsa leit"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "heimilt að fara aftur fyrir, eldsneytisbóma"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "heimilt að fara aftur fyrir, vinstri slanga"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "heimilt að fara aftur fyrir, hægri slanga"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "tenging heimil"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "heimilt að slást í för"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "heimilt að fara"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Tenging mistókst"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Lýsing hliðarborða"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "tenging"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Henda"
 msgid "Discard draft?"
 msgstr "Henda drögum?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "aftengdu"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "aftengdur"
@@ -1733,6 +1776,11 @@ msgstr "Samsvarar ekki tilskildu mynstri"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Lokið"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "niður {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Fylgja tímaþjöppun"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "áfram {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 sekúndur áfram"
@@ -2353,6 +2406,11 @@ msgstr "Flutningslokar eldsneytis"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Viðvörunarljós fyrir eldsneyti"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Há lagský"
 msgid "History"
 msgstr "Saga"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Halda inni"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "bíddu fyrir aftan, eldsneytisvélin beygir"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "bíddu við vinstri væng"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Svo virðist sem síðan sem þú leitar að <0/>sé ekki til eða hafi 
 msgid "Item details"
 msgstr "Upplýsingar um atriði"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "fór"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Fór"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "vinstri {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Færa ratsjárbendil"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Færa í"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "færðu þig að hægri væng, {fuel} afhent"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ELDSNEYTISSTÖNG"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Áfyllingarrör brotið"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ELDSNEYTISSTÖNG ÓLÆST"
 
@@ -4298,6 +4382,10 @@ msgstr "Vængbörð inn"
 msgid "Retry"
 msgstr "Reyna aftur"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "farðu aftur fyrir"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Öfugt"
@@ -4313,6 +4401,11 @@ msgstr "Afturkalla aðgang"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Afturkalla RSS-aðgang?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "hægri {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Hægja á tíma"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "hægðu á aðkomu"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Hægt á í {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Ræsa hægri hreyfil"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Hefjaðu umræðuna með því að bæta við fyrstu athugasemdinni."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "haltu þér þarna"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Flugtak og lending"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Óvinur í augsýn"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Eldsneytisvélar"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Ekki tókst að tengjast fjarþjóni"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Ekki tókst að endurbeina á innskráningu. Reyndu aftur."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ekki hægt, eldsneytisbóma"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ekki hægt, vinstri slanga"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ekki hægt, hægri slanga"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Ekki tiltækt"
@@ -5277,6 +5396,11 @@ msgstr "Afskrá áskrift"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Án titils"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "upp {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Auka aðdrátt"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Minnka aðdrátt"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "heimilt að slást í för"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "bíddu við vinstri væng"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "bíddu fyrir aftan, eldsneytisvélin beygir"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "tenging heimil"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "færðu þig að hægri væng, {fuel} afhent"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "heimilt að fara"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "hægðu á aðkomu"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "farðu aftur fyrir"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Áfyllingarrör brotið"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "heimilt að fara aftur fyrir, vinstri slanga"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "heimilt að fara aftur fyrir, hægri slanga"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "heimilt að fara aftur fyrir, eldsneytisbóma"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "ekki hægt, vinstri slanga"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "ekki hægt, hægri slanga"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "ekki hægt, eldsneytisbóma"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "slíttu þig frá strax, slíttu þig frá strax, slíttu þig frá strax"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "tenging"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "aftengdu"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "haltu þér þarna"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "áfram {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "aftur {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "upp {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "niður {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "vinstri {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "hægri {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Eldsneytisvélar"

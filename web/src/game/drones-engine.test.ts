@@ -6,8 +6,10 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { AHEAD, drones, falling, LINGER, need, parted, posed, Route, standing, UNMEASURED } from './drones'
+import { AHEAD, drones, falling, lamps, LINGER, need, parted, posed, Route, shows, standing, UNMEASURED } from './drones'
+import { light as sky_light } from './sky'
 import { attitude, between, HOME, point, theatre, vector } from './earth'
+import { place } from './fleet'
 import { surface } from './impact'
 import { within } from './helmet'
 import { angle } from './missiles'
@@ -40,8 +42,8 @@ const line = (pattern: RegExp) => {
   return found
 }
 const LIFTED = ['jets_refresh', 'jets_all', 'jets_other', 'screen_size', 'stage_for', 'stage_limits', 'stages_stores', 'stages_attach', 'stage_show', 'stage_pass', 'separate_debris', 'panel_node', 'panel_show', 'panel_fall',
-  'bandit_wrecked', 'contact_put', 'contact_foe', 'contact_jet', 'contacts', 'hud_target', 'look_target', 'seeker_sees', 'fired_on', 'amraam_prey', 'hunted', 'splash', 'check_collisions', 'swept', 'ahead', 'make_state', 'model_drop'] as const
-const CALLED = ['drones_step', 'drones_dress', 'drones_aim', 'drones_harm', 'drone_pick', 'hulk_of', 'foes', 'jet_destroy', 'model_worn', ...LIFTED] as const
+  'bandit_wrecked', 'contact_put', 'contact_foe', 'contact_jet', 'contacts', 'hud_target', 'look_target', 'seeker_sees', 'fired_on', 'amraam_prey', 'hunted', 'splash', 'check_collisions', 'swept', 'ahead', 'make_state', 'strobing', 'jet_lit', 'model_drop'] as const
+const CALLED = ['drones_step', 'drones_dress', 'drones_aim', 'drones_harm', 'drone_pick', 'hulk_of', 'foes', 'jet_destroy', 'model_worn', 'drones_light', ...LIFTED] as const
 
 interface Jet {
   slot: number
@@ -94,6 +96,13 @@ function whole(): THREE.Group {
 }
 
 const KINDS = ['f22', 'rafale', 'j20'] // those the stand-in build has every piece of
+const LIGHTS = {
+  position_left: { position: [-2, 0, -5], colour: 'red' },
+  position_right: { position: [-2, 0, 5], colour: 'green' },
+  position_tail: { position: [-8, 1, 0], colour: 'white' },
+  formation_left: { position: [2, 0, -1], colour: 'green' },
+}
+const STROBE = { strobe_above: { position: [0, 1, 0], colour: 'red' } }
 function world(options: Record<string, unknown> = {}) {
   const log: unknown[][] = []
   const note = (name: string, answer?: unknown) => (...a: unknown[]) => {
@@ -102,7 +111,7 @@ function world(options: Record<string, unknown> = {}) {
   }
   const sheds = { left: 'wing_left', right: 'wing_right' }
   const models: Record<string, Record<string, unknown>> = Object.fromEntries(
-    KINDS.map((kind) => [kind, { length: 18, far: `${kind}-far`, exterior: { url: `${kind}.glb`, points: { points: { stores: ['pylon'], ...(kind === 'j20' ? {} : { sheds }) } } } }])
+    KINDS.map((kind) => [kind, { length: 18, far: `${kind}-far`, exterior: { url: `${kind}.glb`, points: { points: { stores: ['pylon'], lights: { ...LIGHTS, ...(kind === 'rafale' ? {} : STROBE) }, ...(kind === 'j20' ? {} : { sheds }) } } } }])
   )
   models.su57 = { length: 20, exterior: { url: 'su57.glb', points: { points: {} } } } // no distant model: not laid
   models.f35a = { length: 15.7, far: 'f35a-far', exterior: { url: 'f35a.glb', points: { points: {} } } } // the core has no airframe for it: not laid
@@ -110,13 +119,14 @@ function world(options: Record<string, unknown> = {}) {
   const places: { hulk: number; x: number; y: number; z: number }[] = []
   const loads = new Map<string, () => void>()
   const scope: Record<string, unknown> = {
-    THREE, JETS: 6, glance: 0, view_field: () => 45, DRONE_LINGER: LINGER, drones_listed: drones, drone_falling: falling, drone_calls: need, drone_parted: parted, drone_posed: posed, DroneRoute: Route, drones_standing: standing, UNMEASURED,
+    THREE, JETS: 6, glance: 0, view_field: () => 45, DRONE_LINGER: LINGER, drones_listed: drones, drone_falling: falling, drone_calls: need, drone_parted: parted, drone_posed: posed, drone_lamps: lamps, drone_shows: shows, sky_light, DroneRoute: Route,
+    LAMPS: { red: 0xff0000, green: 0x00ff00, white: 0xffffff }, POINT_HEIGHT: 1620, light_dot: null, screen_point: (m: THREE.PointsMaterial, size: number) => Object.assign(m, { size }), sim_time: 0.5, drones_standing: standing, UNMEASURED,
     CATALOGUE: [{ kind: 'fa18c', name: 'F/A-18C Hornet' }],
     aircraft_planned: (open: boolean) => (open ? [['f22', 'F-22A Raptor'], ['rafale', 'Rafale EH'], ['j20', 'J-20 Mighty Dragon']].map(([kind, name]) => ({ kind, name })) : []),
     earth_point: point, earth_vector: vector, earth_attitude: attitude, theatre, impact_surface: surface,
     MULTIPLAYER: false, playback: null, net: null, has_enemy: false, battle_rigged: true, STRIKE: false, DEV_MODE: false, presenting: true, D2R: Math.PI / 180, SEA: 3,
     cfg: { task: 'free', callsign: 'CHRIS', shadows: false },
-    CHART: { x: -18500, z: 7500 }, CARRIER: { x: 0, z: 0, deckY: 20 }, carrier_model: null, obstacles: { buildings: [], posts: [] }, ground_height: () => -1e9, homeward: (p: unknown) => p,
+    ship_place: place, hand: null, ship_under: () => undefined, ship_stow: () => {}, with_ship: (_ship: unknown, f: () => unknown) => f(), carrier_model: null, obstacles: { buildings: [], posts: [] }, ground_height: () => -1e9, homeward: (p: unknown) => p,
     AIRCRAFT_MODELS: models, LAYER_MIRROR: 3, BATTLE: { explode: 4 }, TANKER_ALONE: 127,
     ownship: { pos: new THREE.Vector3(8360, 3048, 9330), fwd: new THREE.Vector3(1, 0, 0), velx: 200, vely: 0, velz: 0, group: Object.assign(new THREE.Group(), { userData: { hasModel: 'fa18c' } }) },
     bandit: { harm: {}, pos: new THREE.Vector3(), group: Object.assign(new THREE.Group(), { visible: false }) },
@@ -174,7 +184,8 @@ function world(options: Record<string, unknown> = {}) {
       loads.get(kind)!()
       for (let i = 0; i < 4; i++) await Promise.resolve()
     },
-    beside: (st: Jet, metres: number) => { w.camera.position.copy(st.pos).add(new THREE.Vector3(metres, 0, 0)) },
+    // beside looks at one from the west, where no other flies within reach of the view
+    beside: (st: Jet, metres: number) => { w.camera.position.copy(st.pos).add(new THREE.Vector3(-metres, 0, 0)) },
     // zoomed looks from so far off at a drone, or away from it, at a zoom
     zoomed: (st: Jet, metres: number, zoom: number, away = false) => {
       w.beside(st, metres)
@@ -246,7 +257,7 @@ describe('laying the drones', () => {
   })
   it('flies each on its own route, carried from the chart into the frame the engine flies in', () => {
     const w = world().seen()
-    const st = w.jet('f22'), listed = drones(w.scope.CHART as { x: number; z: number }).find((d) => d.kind === 'f22')!
+    const st = w.jet('f22'), listed = drones(place('free', 'ford')).find((d) => d.kind === 'f22')!
     const at = posed(listed, new Route(listed.corners), 21 / 60)
     expect(st.pos.distanceTo(new THREE.Vector3(at.position.x, at.position.y, at.position.z))).toBeLessThan(0.01)
     expect(Math.hypot(st.velx, st.vely, st.velz)).toBeCloseTo(st.speed, 6)
@@ -588,6 +599,86 @@ describe('the models a drone is drawn with', () => {
     w.camera.position.set(0, 3000, 900000)
     w.frames(4)
     expect([st.group.userData.exterior, w.of('release'), [...w.brought]]).toEqual([undefined, [['rafale.glb']], []])
+  })
+})
+
+describe("a drone's lights", () => {
+  // night looks at one from so far off on a bearing right of its nose, degrees,
+  // at a moment, and tells what of its lights are laid: each one's place, its
+  // colour and strength, and its size
+  const night = (w: ReturnType<typeof world>, st: Jet, bearing: number, metres: number, time = 0.5) => {
+    Object.assign(w.scope, { sim_time: time })
+    const cfg = w.scope.cfg as { tod?: string }
+    cfg.tod ??= 'night'
+    const angle = (bearing * Math.PI) / 180
+    w.camera.position.set(Math.cos(angle) * metres, 0, Math.sin(angle) * metres).applyQuaternion(st.group.quaternion).add(st.pos)
+    w.camera.updateMatrixWorld()
+    w.look([])
+    w.drones_light()
+    const points = (w.scope.scene as THREE.Scene).children.find((o): o is THREE.Points => o instanceof THREE.Points)
+    if (!points?.visible) return []
+    const { position, color, span } = points.geometry.attributes
+    const laid = Array.from({ length: points.geometry.drawRange.count }, (_, i) => ({
+      at: new THREE.Vector3(position.getX(i), position.getY(i), position.getZ(i)),
+      hue: [color.getX(i), color.getY(i), color.getZ(i)].join(),
+      level: color.getW(i),
+      span: span.getX(i),
+    }))
+    return laid.filter((l) => l.at.distanceTo(st.pos) < 20 + metres / 500)
+  }
+  const RED = '1,0,0', GREEN = '0,1,0', WHITE = '1,1,1'
+  const late = (st: Jet) => st.group.userData.late as number
+  const flash = (st: Jet) => 5 * 1.1 - late(st) + 0.03 // a moment its strobes are lit
+  const dark = (st: Jet) => flash(st) + 0.5
+
+  it('show the wing the eye is on, both from ahead and the white one from astern, where they stand on it', () => {
+    const w = world().seen(), st = w.jet('f22')
+    const hues = (bearing: number) => night(w, st, bearing, 2000, dark(st)).map((l) => l.hue)
+    expect([hues(-60), hues(60), hues(0), hues(180)]).toEqual([[RED], [GREEN], [RED, GREEN], [WHITE]])
+    const [red] = night(w, st, -60, 2000, dark(st))
+    const place = new THREE.Vector3(-2, 0, -5).applyQuaternion(st.group.quaternion).add(st.pos)
+    expect(red.at.distanceTo(place)).toBeLessThan(2.5)
+    expect(place.distanceTo(w.camera.position) - red.at.distanceTo(w.camera.position), 'clear of its distant model').toBeGreaterThan(1)
+  })
+  it('flash their strobes, each in its own time, seen far beyond the steady ones', () => {
+    const w = world().seen(), st = w.jet('f22'), other = w.jet('j20')
+    expect(late(st)).not.toBe(late(other))
+    expect(night(w, st, 180, 2000, flash(st)).map((l) => l.hue)).toEqual([WHITE, RED])
+    expect(night(w, st, 180, 2000, dark(st)).map((l) => l.hue)).toEqual([WHITE])
+    expect([night(w, other, 180, 2000, flash(other)), night(w, other, 180, 2000, dark(other))].map((all) => all.map((l) => l.hue))).toEqual([[WHITE, RED], [WHITE]])
+    expect(night(w, st, 180, 15000, flash(st)).map((l) => l.hue)).toEqual([WHITE, RED])
+    expect(night(w, st, 180, 30000, flash(st)).map((l) => l.hue)).toEqual([RED])
+    expect(night(w, st, 180, 60000, flash(st))).toEqual([])
+    expect(night(w, w.jet('rafale'), 180, 2000, flash(w.jet('rafale'))).map((l) => l.hue)).toEqual([WHITE])
+  })
+  it('glow as wide as the light near by, and far off look as a star of their brightness does', () => {
+    const w = world().seen(), st = w.jet('f22')
+    const [near] = night(w, st, 180, 60, dark(st)), [far] = night(w, st, 180, 6000, dark(st)), [, bright] = night(w, st, 180, 2000, flash(st))
+    expect(near.span).toBeCloseTo((1.2 * 1620) / (2 * 52 * Math.tan(Math.PI / 8)), 0)
+    expect(near.level).toBe(1)
+    const star = (name: string, metres: number) => sky_light(shows(lamps({ [name]: { position: [0, 0, 0], colour: 'white' } })[0], { x: -1, y: 0, z: 0 }, metres).magnitude)
+    const faint = star('position_tail', 5992), strobe = star('strobe', 2000)
+    expect(faint.brightness).toBeLessThan(0.7)
+    expect([far.level, far.span]).toEqual([expect.closeTo(faint.brightness, 2), expect.closeTo(faint.size * 1.5, 1)])
+    expect(strobe.brightness, 'past white, so wider').toBeGreaterThan(1.5)
+    expect([bright.level, bright.span]).toEqual([1, expect.closeTo(strobe.size * Math.sqrt(strobe.brightness) * 1.5, 1)])
+  })
+  it('are out by day, on one not yet drawn and on one shot down', () => {
+    const w = world().seen(), st = w.jet('f22')
+    ;(w.scope.cfg as { tod: string }).tod = 'day'
+    expect(night(w, st, 180, 2000, flash(st))).toEqual([])
+    ;(w.scope.cfg as { tod: string }).tod = 'night'
+    expect(night(w, st, 180, 2000, flash(st))).toHaveLength(2)
+    st.group.visible = false
+    expect(night(w, st, 180, 2000, flash(st))).toEqual([])
+    st.group.visible = true
+    w.wounds.set(st.hulk, { killed: true })
+    w.drones_harm()
+    expect(st.fell).toBeGreaterThan(0)
+    expect(night(w, st, 180, 2000, flash(st))).toEqual([])
+  })
+  it('are laid after the stage each jet is drawn in is picked, from the same eye', () => {
+    expect(engine).toMatch(/\n\tupdate_stages\(\); drones_light\(\);/)
   })
 })
 

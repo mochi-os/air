@@ -286,7 +286,7 @@ const header = (multiplayer: boolean, mode: string, start: string) =>
     world: multiplayer ? 'midway' : '', callsign: '', cheats: undefined, effects: undefined, version: 1, stick: '', mapping: '', axes: 0, buttons: 0, unreachable: '' }).match)
 function replayed(text: string): { start: string; carrier: boolean } {
   return new Function('playback_parse', 'playback_deaths', 'text', `const STANDARD="fa18c", ownship={}, cfg={ task:"free", start:"case1" };
-    const CHART={ x:0, z:0, yaw:0 }, HOME={ sea:()=>({ point:null }) }, chart_point=(p)=>p, carrier_place=()=>{};
+    const ships_recorded=()=>{};
     let playback=null, playback_rate=0, playback_follow=false, playback_compressed=false, playback_expect=null, playback_clock=0, playback_spool=0, playback_heard=0, playback_stores="", playback_rails=null, playback_ends=null, playback_ended=0, playback_absent=false;
     ${lift('playback_arm')}
     ${lift('mission_start')}

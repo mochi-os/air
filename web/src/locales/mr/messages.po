@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# अंतर्भूत} other {+# अंतर्�
 msgid "{0} created “{1}”"
 msgstr "{0} ने “{1}” तयार केले"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "असमतोल मर्यादेपेक्षा {uneven} जास्त"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} कमाल वजनापेक्षा जास्त"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} ते {to}"
 msgid "{from} to {to}"
 msgstr "{from} ते {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} कमाल वजनापेक्षा जास्त"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "बंद करण्यासाठी {key}"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# प्रतिसाद} other {+# �
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {आणखी # फाइल दाखवली नाही} other {आणखी # फाइल्स दाखवल्या नाहीत}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "असमतोल मर्यादेपेक्षा {uneven} जास्त"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "मागे"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "मागे {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 सेकंद मागे"
@@ -813,6 +818,10 @@ msgstr "डावीकडे वळ"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "उजवीकडे वळ"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "त्वरित दूर व्हा, त्वरित दूर व्हा, त्वरित दूर व्हा"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "साफ करा"
 msgid "Clear search"
 msgstr "शोध साफ करा"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "मागे येण्यास परवानगी, बूम"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "मागे येण्यास परवानगी, डावी नळी"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "मागे येण्यास परवानगी, उजवी नळी"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "संपर्कास परवानगी"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "सामील होण्यास परवानगी"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "जाण्यास परवानगी"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "कनेक्शन अयशस्वी"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "कन्सोल दिवे"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "संपर्क झाला"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "टाकून द्या"
 msgid "Discard draft?"
 msgstr "मसुदा टाकून द्यायचा?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "वेगळे व्हा"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "डिस्कनेक्ट झाले"
@@ -1733,6 +1776,11 @@ msgstr "आवश्यक नमुन्याशी जुळत नाही
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "पूर्ण"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "खाली {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "वेळ संकोचन अनुसरा"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "पुढे {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 सेकंद पुढे"
@@ -2353,6 +2406,11 @@ msgstr "इंधन हस्तांतरण झडपा"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "इंधन इशारा दिवा"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "फुजियान"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "उच्च स्ट्रॅटस"
 msgid "History"
 msgstr "इतिहास"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "एचएमएस प्रिन्स ऑफ वेल्स"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "धरून ठेवा"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "मागे थांबा, टँकर वळत आहे"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "डाव्या पंखापाशी थांबा"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "असे दिसते की तुम्ही शोधत अस�
 msgid "Item details"
 msgstr "आयटम तपशील"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "बाहेर पडले"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "सोडले"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "डावीकडे {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "रडार कर्सर हलवा"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "येथे हलवा"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "उजव्या पंखापाशी जा, {fuel} दिले"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "प्रोब"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "इंधन प्रोब तुटला"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "प्रोब अनलॉक"
 
@@ -4298,6 +4382,10 @@ msgstr "फ्लॅप आत"
 msgid "Retry"
 msgstr "पुन्हा प्रयत्न करा"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "मागे परत जा"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "उलटे"
@@ -4313,6 +4401,11 @@ msgstr "प्रवेश मागे घ्या"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "RSS प्रवेश मागे घ्यायचा?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "उजवीकडे {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "वेळ मंद करा"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "हळू जवळ या"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "{rate} पर्यंत मंदावले"
 
@@ -4799,6 +4896,11 @@ msgstr "उजवे इंजिन सुरू करा"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "पहिली टिप्पणी जोडून चर्चा सुरू करा."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "तसेच राहा"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "उड्डाण आणि लँडिंग"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "शत्रू दिसतोय"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "टँकर विमाने"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "दूरस्थ सर्व्हरशी कनेक्ट हो
 msgid "Unable to redirect to login. Please try again."
 msgstr "लॉगिनवर रीडायरेक्ट करण्यात अक्षम. कृपया पुन्हा प्रयत्न करा."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "शक्य नाही, बूम"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "शक्य नाही, डावी नळी"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "शक्य नाही, उजवी नळी"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "अनुपलब्ध"
@@ -5277,6 +5396,11 @@ msgstr "अनसबस्क्राइब करा"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "शीर्षकविरहित"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "वर {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "झूम इन"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "झूम आउट"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "सामील होण्यास परवानगी"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "डाव्या पंखापाशी थांबा"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "मागे थांबा, टँकर वळत आहे"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "संपर्कास परवानगी"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "उजव्या पंखापाशी जा, {fuel} दिले"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "जाण्यास परवानगी"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "हळू जवळ या"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "मागे परत जा"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "इंधन प्रोब तुटला"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "मागे येण्यास परवानगी, डावी नळी"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "मागे येण्यास परवानगी, उजवी नळी"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "मागे येण्यास परवानगी, बूम"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "शक्य नाही, डावी नळी"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "शक्य नाही, उजवी नळी"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "शक्य नाही, बूम"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "त्वरित दूर व्हा, त्वरित दूर व्हा, त्वरित दूर व्हा"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "संपर्क झाला"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "वेगळे व्हा"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "तसेच राहा"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "पुढे {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "मागे {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "वर {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "खाली {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "डावीकडे {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "उजवीकडे {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "टँकर विमाने"

@@ -37,16 +37,16 @@ import {
   world_say,
   type Join as NetJoin,
 } from './net'
-import { battle_targets, battle_wounds, JETS, flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, flight_bomb_pieces, BOMB_FALLING, BOMB_BURST, BOMBS_TOLD, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_drift, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, round_launch, round_step, round_ladder, round_predict, round_distract, round_dazzle, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening } from './flight'
+import { battle_targets, battle_wounds, JETS, flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, flight_bomb_pieces, BOMB_FALLING, BOMB_BURST, BOMBS_TOLD, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_condition, flight_conditions, flight_leans, flight_ram, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_drift, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, round_launch, round_step, round_ladder, round_predict, round_distract, round_dazzle, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening, flight_voyages, flight_vessels } from './flight'
 import { audio_crew, audio_radio } from './audio'
 import { flight_tanker_behind, flight_tanker_broken, flight_tanker_drop, flight_tanker_kind, flight_tanker_lay, flight_tanker_others, flight_tanker_pilot, flight_tanker_said, flight_tanker_seat, flight_tanker_take, flight_tankers } from './flight'
-import { drones as drones_listed, falling as drone_falling, LINGER as DRONE_LINGER, need as drone_calls, parted as drone_parted, posed as drone_posed, Route as DroneRoute, standing as drones_standing, UNMEASURED } from './drones'
+import { drones as drones_listed, falling as drone_falling, lamps as drone_lamps, shows as drone_shows, LINGER as DRONE_LINGER, need as drone_calls, parted as drone_parted, posed as drone_posed, Route as DroneRoute, standing as drones_standing, UNMEASURED } from './drones'
 import { journal_notes } from './journal'
 import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FLYING, SORTIE as CHECKPOINT_SORTIE } from './checkpoint'
 import { seeker_sight, seeker_break, seeker_steer } from './seeker'
 import { missile as missile_record, reach as missile_reach, angle as missile_angle } from './missiles'
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
-import { laden as stores_outside, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, tanked as stores_tanked, jettison as stores_jettison, jams as stores_jams, shear as stores_shear, taken as stores_taken, stocked as stores_stocked, left as stores_left, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, missile as stores_missile, designation as stores_designation, magazine as stores_magazine, guidance as stores_guidance, identity as stores_identity, masked as stores_masked, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
+import { laden as stores_outside, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, tanked as stores_tanked, jettison as stores_jettison, jams as stores_jams, shear as stores_shear, taken as stores_taken, stocked as stores_stocked, left as stores_left, place_of as stores_place, rockets as stores_rockets, spent as stores_spent, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, missile as stores_missile, designation as stores_designation, magazine as stores_magazine, guidance as stores_guidance, identity as stores_identity, masked as stores_masked, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
 import { burn, dress, holder, motor } from './weapons'
 import { split as model_split, repack as model_repack, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, casting as model_casting, cover as model_cover, covered as model_covered, hold as model_hold, surfaced as model_surfaced } from './model'
 import { rig as plume_rig, drive as plume_drive, shared as plume_shared, mach as plume_mach, PLUME } from './plume'
@@ -63,7 +63,7 @@ import { oleo, flatten, REACH, PACE } from './oleo'
 import { copy as skins_copy } from './skins'
 import { rig as joints_rig, pose as joints_pose, bays as joints_bays, stow as joints_stow, roll as wheel_roll, schedule as joints_schedule } from './joints'
 import { advance as gear_advance, settled as gear_settled, type Timeline as GearTimeline } from './gear'
-import { rounds as hang_rounds, parts as hang_parts, braced as hang_braced, closed as hang_closed, place as hang_place, seat as hang_seat, within as hang_within, grip as hang_grip, RACKS as hang_racks, built as hang_built, KINDS as round_kinds, flown as round_flown, pose as hang_pose } from './hang'
+import { rounds as hang_rounds, parts as hang_parts, braced as hang_braced, closed as hang_closed, place as hang_place, seat as hang_seat, within as hang_within, grip as hang_grip, RACKS as hang_racks, built as hang_built, KINDS as round_kinds, flown as round_flown, pose as hang_pose, stock as hang_stock, needed as hang_needed } from './hang'
 // #57 parked: import { start as head_start, shape as head_shape, Euro as HeadEuro } from './head'
 import { Radar, Picture as RadarPicture, COLUMNS as MAP_COLUMNS, ROWS as MAP_ROWS, LEVELS as MAP_LEVELS, EXPANDS as MAP_EXPANDS, boresight, ranging as radar_range, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, FRAME as RADAR_FRAME } from './radar'
 import { Rwr, threats, arrived as rwr_arrived, band as rwr_band } from './rwr'
@@ -76,9 +76,10 @@ import { impact as pipper_impact } from './pipper'
 import { Hysteresis, Pacing, paid } from './pacing'
 import { overlay_next, overlay_kept, overlay_load, overlay_shows, declutter_load, ring, foremost, newer, watch_on, follow, retake, vantage, anchored, countdown, spent } from './views'
 import { PATTERN_VERTEX as FOAM_VERTEX, PATTERN_FRAGMENT as FOAM_FRAGMENT } from './foam'
+import { scatter } from './scatter'
 import { Waves } from './waves'
 import { VERTEX as OCEAN_VERTEX, FRAGMENT as OCEAN_FRAGMENT, FACETS, FOAM_TILE, GUST, OCTAVES, ROLLING } from './ocean'
-import { Wake, WAKE, POINTS as WAKE_POINTS, GROUPS as WAKE_GROUPS, HULL as WAKE_HULL, TRAIL as WAKE_TRAIL, hull as wake_hull, before as wake_before, point as wake_point } from './wake'
+import { Wake, WAKE, POINTS as WAKE_POINTS, GROUPS as WAKE_GROUPS, ROW as WAKE_ROW, NUMBERS as WAKE_NUMBERS, SHIPS as WAKE_SHIPS, TRAIL as WAKE_TRAIL, hull as wake_hull, row as wake_row, before as wake_before, point as wake_point } from './wake'
 import { rough as spectrum_rough, ROUGH, CASCADES, SIZES as WAVE_SIZES } from './spectrum'
 import { tables as atmosphere_tables, radiance as sky_radiance, haze as aerosol_haze, baking as atmosphere_baking, AIR, ATMOSPHERE, FOG as AIR_FOG, SKY as SKY_SIZE, TRANSMITTANCE, SCATTERING, SKY_VIEW_VERTEX, SKY_VIEW_FRAGMENT } from './atmosphere'
 import { shellStorage } from '@mochi/web'
@@ -99,13 +100,14 @@ import { geometry_canonical, geometry_hash } from './geometry'
 import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_ring, audio_say, audio_sounds, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_pickle, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
-// Model binaries are content-hashed bundle assets (assets/ford-<hash>.glb):
+// Model binaries are content-hashed bundle assets (assets/fa18c-<hash>.glb), a ship's among them (fleet.ts):
 // the URL changes when the bytes do, so there is no version constant to bump on
 // regen. The dev readout shows the hash.
-import ford_model_url from '../assets/ford.glb?url'
-import ford_far_url from '../assets/ford-far.glb?url'
-import ford_ship from '../assets/ford.json'   // its ship file, written beside it by tools/ford/build.py: the deck layout and the points the engine draws
-import { layout as ship_layout, lit as ship_lit, glide as ship_glide, view as ship_view, HOOK as SHIP_HOOK } from './ship'
+import { lit as ship_lit, glide as ship_glide, view as ship_view, HOOK as SHIP_HOOK } from './ship'
+import { read as condition_read, merge as condition_merge, lies as condition_lies, lean as condition_lean, turned as condition_turned, dark as condition_dark, shut as condition_shut, kindle, blown, written as condition_written, changes as condition_changes, changed as condition_changed, DISABLED, SUNK, UNDER } from './condition'
+import { grid as harm_grid, stain, roof, vents, smoke as harm_smoke, flames as harm_flames, spray as harm_spray, worn, WORN } from './damage'
+import { SHIPS as FLEET, sailing as ships_sailing, home as ship_home, place as ship_place, team as ship_team } from './fleet'
+import { kit as ship_kit, takes as ship_takes } from './kit'
 import fa18c_model_url from '../assets/fa18c.glb?url'   // our own F/A-18C (tools/fa18c), drawn on every jet and in every external view
 import fa18c_points from '../assets/fa18c.json'   // its points file, written beside it by tools/fa18c/build.py: the joints and their schedules, and the points the engine draws
 const MOTION=(fa18c_points as any).motion as { seconds:{ canopy:number, probe:number, bar:number, fold:number, hook:number, scoop:number, cabin:number, swing:number }, toe:number, swing:number, canopy:{ unlatch:number, fall:number, lock:number }, gear:GearTimeline };   // the mechanisms' stroke times (the swing's from centre to either stop), the rudders' toe-in, the hook's sideways travel each way, deg, and the gear's mechanisms' timeline each way (tools/fa18c facts layout.motion; gear.ts)
@@ -253,29 +255,21 @@ const cfg = { record:true, render_scale:1.0, dyn_res:true, ocean_segments:256, e
 	tracers:true, effects_quality:2, stores:stores_migrate(true), flares:true, shadows:false, clouds:"none", afterburner:true,   // effects_quality 0..3 scales expensive translucent work; stores (#17): the per-station loadout
 	view:"hud", framerate:false,   // no sens: the Sensitivity slider was removed because it was a flight-control gain, and the last two reads of it went with it (see sanitize_cfg)
 	task:"free", start:"air", tod:"day" };   // task and start as the menu's DEFAULT_CONFIG has them: a first-time player starts in free flight, in the air over Midway
-// CARRIER_MODELS: per-ship data; a second carrier is one more entry (#100). Its
-// deck layout - catapults and their blast deflectors, the landing line and wires,
-// the lens, the elevators, the lights, the deck texture's extent and the deck
-// outline - is the ship file the model's build writes beside it (tools/ford), read
-// by ship.ts, so the deck the jet flies and the deck the model paints are one set
-// of numbers.
-// CARRIER {x,z} is world placement, not ship data. model_stamp: the content hash
-// from an imported asset URL, for the dev readout.
+// model_stamp: the content hash from an imported asset URL, for the dev readout.
 function model_stamp(url){ const m=/-([\w-]+)\.\w+$/.exec(url); return m?m[1]:url; }
-const CARRIER_MODELS={
-	// The model is built in its ship file's frame at true scale, its origin on
-	// the waterline: the loader neither scales, centres nor sinks it. length is
-	// the flight deck's, end to end. far is her distant model (tools/ford/far.py): below her ship file's stages.far
-	// it draws in one call what the full model, its deck aside, draws in some 150.
-	ford:{ url:ford_model_url, length:332.6, yaw:20, bow:0,   // yaw:20 faces the bow to 070° (into the Midway wind): the model's bow is +X. bow = the bow's bearing in the MODEL frame (0 = +X, 90 = +Z): the deck-ops frame is (yaw - bow), so carrier-local fore-aft tracks the drawn bow whatever the modeller's axes
-		ident:"GF",                                       // the ship's TACAN ident (ACP 113), shown beside the HUD's slant range
-		tacan:{ channel:74, band:"X" }, icls:11,          // the ship's TACAN and ICLS channels, which the pre-flight tunes: plausible values, not a real hull's
-		channels:[305000,262500,275800,318500],           // its tower, approach, marshal and landing signal officer frequencies, kHz, the first four comm presets of the mission load: plausible values too
-		far:ford_far_url, stages:ford_ship.stages,
-		...ship_layout(ford_ship as Parameters<typeof ship_layout>[0]) } };
-const SHIP=CARRIER_MODELS.ford;   // the active carrier (a picker arrives with the second ship)
+// The ships at sea (fleet.ts): each one's deck layout - catapults and their blast deflectors, the landing line and wires,
+// the lens, the elevators, the lights, the deck's outline - is the ship file her model's build writes beside it, read by
+// ship.ts, so the deck the jet flies and the deck the model paints are one set of numbers. Each model is built in its ship
+// file's frame at true scale, its origin on the waterline and its bow along +X: the loader neither scales, centres nor
+// sinks it.
+// The engine works on one ship at a time, the ship in hand: SHIP, what she is; CARRIER and CARRIER_YD/C/S, where she is;
+// and what the names ship_fresh lists hold of her. Between frames she is the pilot's: the carrier he starts from, and
+// afterwards the one he is by (ship_near). What every ship needs - her pose, her shadows, her wake - takes each in hand in
+// turn (ships_each), and gives the pilot's back.
+const CHART={ x:-18500, z:7500, yaw:20*Math.PI/180 };   // where every ship is built, with all that hangs on her: ~20 km WSW of Midway (leeward deep water), the bow to 070°, into the wind. Her rig carries her from there to where she is
+let SHIP=ship_kit("ford");
 function sanitize_cfg(){   // runs after every config merge (the server-backed store can hold stale eras too)
-	delete cfg.cats; delete cfg.cat_dy;   // pre-#100 configs carried ship data; CARRIER_MODELS owns it now
+	delete cfg.cats; delete cfg.cat_dy;   // pre-#100 configs carried ship data; the ship files own it now
 	delete cfg.sens;   // the retired Sensitivity slider. Removing the SETTING did not remove the saved VALUE: the config is server-backed, so an account that moved it before the removal still carries it, and the two surviving reads (the multiplayer control sample, the nosewheel pedal) went on scaling by it with no UI left to correct it
 	delete cfg.lod;   // the retired Distance LOD switch: nothing ever read it, and the distance stages and spotting dots are the same for every player, never a setting (#3)
 	delete cfg.invert;   // the retired Invert pitch switch — the per-axis "-" reverse flag replaced it (a flyer who used it re-reverses pitch with the axis row's swap button; keyboard users swap their key bindings)
@@ -300,7 +294,7 @@ function here_text(){   // dev: the deck point under the NOSE WHEEL (plus the nu
 	const o=datum(ownship), nx=o.x+ownship.fwd.x*nose, nz=o.z+ownship.fwd.z*nose;
 	const fa=carrier_fore_aft(nx,nz)+dev_nudge.fa, lat=carrier_lateral(nx,nz)+dev_nudge.lat;
 	const hd=Math.atan2(-(ownship.fwd.x*CARRIER_S+ownship.fwd.z*CARRIER_C), ownship.fwd.x*CARRIER_C-ownship.fwd.z*CARRIER_S)*180/Math.PI+dev_nudge.hd;   // heading in the deck frame (0 = down the bow, + = port), from the forward vector through the inverse frame
-	return "fa="+fa.toFixed(2)+", lat="+lat.toFixed(2)+", heading="+hd.toFixed(1)+", y="+ownship.pos.y.toFixed(2)+" · ford "+model_stamp(ford_model_url);   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
+	return "fa="+fa.toFixed(2)+", lat="+lat.toFixed(2)+", heading="+hd.toFixed(1)+", y="+ownship.pos.y.toFixed(2)+" · "+SHIP.key+" "+model_stamp(SHIP.url);   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 }
 function copy_here(){   // dev (Ctrl+C): the live position line to the clipboard
 	const txt=here_text();
@@ -342,7 +336,7 @@ const MSAA_OFF=BENCH_PARAMS?.get("msaa")==="0";
 const SHARP_OFF=BENCH_PARAMS?.get("sharp")==="0";   // &sharp=0 (dev): the faces left at the frame's pixels (sharp_pass), for comparing
 const CLOUD_SHADOW_OFF=BENCH_PARAMS?.get("cloudshadow")==="0";   // skips the cloud shadow pass and its fetch, the cloud layer itself unchanged
 const TEST_SCENARIOS=DEV_MODE;         // (DEV_MODE must be declared FIRST: initializing these from it a line early was a temporal-dead-zone crash at module load)
-let cat_idx=(()=>{ const u=DEV_MODE?parseInt(new URLSearchParams(location.search).get("cat")||"",10):NaN; const c=u>=1&&u<=4?u:(cfg.cat>=1&&cfg.cat<=4?cfg.cat:2); return c-1; })();   // selected catapult (0-based): &cat=1..4 (developer mode) wins, else the menu's Catapult choice, else #2 port bow
+let cat_idx=(()=>{ const u=DEV_MODE?parseInt(new URLSearchParams(location.search).get("cat")||"",10):NaN; const c=u>=1&&u<=4?u:(cfg.cat>=1&&cfg.cat<=4?cfg.cat:2); return c-1; })();   // selected catapult (0-based): &cat=1..4 (developer mode) wins, else the menu's Catapult choice, else #2 port bow; one the ship has not falls to her last (place_on_cat)
 let menu_hold=false, game_paused=false;   // menu_hold = the Esc popup freeze; the popup is the ONLY pause UI (the old P-pause banner/controls-window plumbing was dead code whose banner drew UNDER the popup)
 let loading=false, loading_t0=0;
 let load_failure=null;   // which of the gate's own model downloads failed first, the carrier or the aircraft, and why (the flight core keeps its own, flight_failure()). A download the menu began and this mission never asks for is not the gate's business
@@ -357,7 +351,7 @@ const sun_dir = new THREE.Vector3(0.45,0.42,-0.32).normalize();
 // foam and the clouds' streets and drift all follow it; one uniform object, shared by every
 // material that reads it, set from the weather by apply_wind.
 const downwind={ value:new THREE.Vector2(-Math.sin(70*Math.PI/180),Math.cos(70*Math.PI/180)) };   // the trades, from 070 toward 250, until apply_wind runs
-const CARRIER={ x:-18500, z:7500, deckY:SHIP.deck, height:SHIP.deck };   // ~20 km WSW of Midway (leeward deep water); heading +X, bow at +x. deckY is where the deck is in the engine's frame, height how far it stands over the water
+let CARRIER={ x:CHART.x, z:CHART.z, deckY:SHIP.deck, height:SHIP.deck };   // where the ship in hand is: deckY is where the deck is in the engine's frame, height how far it stands over the water
 const sky_horizon=new THREE.Color(0xbfd8e8), sky_zenith=new THREE.Color(0x2a5a8c);
 const col_sundisc=new THREE.Color(0xfff3da);
 
@@ -518,9 +512,8 @@ const MOON=`uniform sampler2D u_moon; uniform vec3 u_moon_dir,u_moon_right,u_moo
 		float edge=(1.0-smoothstep(1.0-blur/u_moon_radius,1.0+blur/u_moon_radius,length(p)))*step(0.0,dot(d,u_moon_dir));   // nothing outside the disc, nor at its antipode
 		float lod=log2(max(blur*${MOON_SIZE}.0/(2.0*u_moon_radius),1.0));
 		return textureLod(u_moon,clamp(p*0.5+0.5,0.0,1.0),lod).rgb*u_moon_gain*edge; }`;
-// The clouds, the horizon under a deck and the sea mist as they were, left of u_split (the target's own pixels), and
-// as they are proposed, right of it: &split=1 (developer mode) sets it at the middle of the view, and without it the
-// whole view is as it was. For choosing between them; the loser and the split then go.
+// The split view, for choosing between two ways of drawing something: &split=1 (developer mode) sets u_split at the
+// middle of the view, and before() is true left of it, for whatever is being compared. Nothing is just now.
 const SPLIT=DEV_MODE&&new URLSearchParams(location.search).get("split")==="1"?0.5:2;
 if(SPLIT<1){ const line=document.createElement("div"); line.style.cssText="position:fixed;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.6);pointer-events:none;z-index:5"; document.body.append(line); on_stop(()=>line.remove()); }
 const SKY_SHOWN=`uniform float u_illuminance,u_sun_disc,u_split;
@@ -539,9 +532,9 @@ const SKY_SHOWN=`uniform float u_illuminance,u_sun_disc,u_split;
 	vec3 sea_air(vec3 d, float t, vec3 own, vec3 sun, float overcast, float hour){
 		vec3 air=at_sky(d,sun)*u_illuminance; air=mix(air,vec3(dot(air,vec3(0.333)))*0.52,overcast)*mix(1.0,hour,overcast);   // 0.52: the deck's grey, 0.74 as displayed
 		vec3 mist=at_sky(normalize(vec3(d.x,0.01,d.z)),sun)*u_illuminance; mist=mix(mist,vec3(dot(mist,vec3(0.333)))*0.52,overcast)*mix(1.0,hour,overcast);   // the sea mist before it, lit as the sky just over the horizon is
-		return mix(mist,own*at_between(AT_GROUND+u_altitude,d.y,t)+air,before()?1.0:at_mist(AT_GROUND+u_altitude,d.y,t)); }
+		return mix(mist,own*at_between(AT_GROUND+u_altitude,d.y,t)+air,at_mist(AT_GROUND+u_altitude,d.y,t)); }
 	vec3 sky_dome(vec3 d, vec3 sun, float dip, float ovc, float ovct, float ovcw, vec3 suncol, float exposure, float blur){   // blur: a pixel's angle, taken by the caller outside any branch
-		float t=(d.y+dip)*1.2; if(before()){ if(ovcw>0.2){ ovc=1.0; ovct=1.02; } } else if(ovcw<0.2) ovc=0.0;
+		float t=(d.y+dip)*1.2; if(ovcw<0.2) ovc=0.0;
 		vec3 moon=moon_light(d,blur)*at_transmittance(AT_GROUND+u_altitude,max(d.y,0.0));   // the moon through the air before it, as the sky's own light reaches the eye
 		float r=AT_GROUND+u_altitude, sea=at_sphere(r,d.y,AT_GROUND).x;
 		vec3 col=shown(sea>0.0?sea_air(d,sea,sea_far(d,sun),sun,0.0,1.0):at_sky(d,sun)*u_illuminance+moon,exposure);   // the sky above the horizon; below it, past the sea's disc, the far sea through the air before it, as the sea's own rim is drawn
@@ -800,13 +793,15 @@ const CLOUD_SHADOW_RESOLVE=`uniform sampler2D u_shadow; uniform vec3 u_shadow_su
 		return mix(1.0, texture2D(u_shadow,uv).r, u_shadow_patch.w*ground*rim); }
 	float cloud_shadow_level(float open){ return mix(u_shadow_level.x,u_shadow_level.y,open); }`;   // linear fraction of open-sun illumination
 
+// wake_picture: numbers the sea's shader reads, wide a row by rows, each of size floats
+function wake_picture(wide,rows,size){ return new THREE.DataTexture(new Float32Array(wide*rows*size),wide,rows,size===4?THREE.RGBAFormat:THREE.RGFormat,THREE.FloatType); }
 const flare_colour=new THREE.Color(1,0.86,0.66);   // a parachute flare's light, magnesium's white a little warm
 const ocean_mat = new THREE.ShaderMaterial({ fog:false, side:THREE.DoubleSide,
 	uniforms:{ u_flares:{value:[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,0)]}, u_flare_colour:{value:flare_colour}, ...atmosphere_uniforms, ...cloud_shadow_uniforms, u_time:{value:0}, u_sun:{value:sun_dir}, u_beam:{value:new THREE.Color(1,1,1)}, u_cloud_flat:{value:0.0}, u_downwind:downwind,   // u_cloud_flat greys the reflection and the far sea under a deck; the shadow itself comes from the shared ground map
 		u_water:{value:null}, u_lagoon:{value:null}, u_water_half:{value:12000.0}, u_water_on:{value:0.0}, u_body:{value:0.42}, u_glitter:{value:1.0}, u_lift:{value:new THREE.Vector3()}, u_detail:{value:build_water_detail()}, u_foam:{value:build_foam_pattern()}, u_foam_debug:{value:0.0},   // u_body: the share of its map's colour the water gives back; u_lift: what the open sea gives back besides, by night (sea_hour)
 		u_displacement0:{value:null}, u_displacement1:{value:null}, u_displacement2:{value:null}, u_derivative0:{value:null}, u_derivative1:{value:null}, u_derivative2:{value:null}, u_derivative3:{value:null}, u_breakers:{value:null}, u_rough:{value:null}, u_size:{value:256}, u_facets:{value:2},   // the waves as they stand (waves.ts), set by apply_waves and sea_step
 		u_mesh:{value:new THREE.Vector2()}, u_laid:{value:CASCADES.map(()=>new THREE.Vector2())}, u_foam_laid:{value:new THREE.Vector2()}, u_gust_laid:{value:new THREE.Vector2()}, u_octave_laid:{value:OCTAVES.map(()=>new THREE.Vector4())}, u_wander_laid:{value:new THREE.Vector2()},   // where the disc's middle stands on each pattern (sea_lay)
-		u_wake:{value:new Float32Array(WAKE_POINTS*4)}, u_trail:{value:new THREE.DataTexture(new Float32Array(WAKE_TRAIL*2),WAKE_TRAIL,1,THREE.RGFormat,THREE.FloatType)}, u_trail_step:{value:0}, u_wake_group:{value:new Float32Array(WAKE_GROUPS*4)}, u_wake_count:{value:0}, u_wake_origin:{value:new THREE.Vector2()}, u_wake_bounds:{value:new THREE.Vector4()}, u_ship:{value:new THREE.Vector4()}, u_hull_span:{value:new THREE.Vector4(0,1,1,2)}, u_hull:{value:new Float32Array(WAKE_HULL*4)}, u_hull_beam:{value:0}, u_screws:{value:new THREE.Vector4(-1,-1,-1,-1)}, u_screw:{value:0}, u_bow:{value:new THREE.Vector2(0.2435,10.53)}, u_wake_sea:{value:0}, u_wake_travelled:{value:0}, u_wake_turn:{value:new THREE.Vector2(1,0)},   // the ship's bow wave and wake (wake.ts), set each frame by wake_frame
+		u_wakes:{value:wake_picture(WAKE_ROW,1,4)}, u_trail:{value:wake_picture(WAKE_TRAIL,1,2)}, u_wake_ships:{value:0}, u_wake_sea:{value:0},   // the ships' bow waves and wakes (wake.ts), a row a ship, set each frame by wake_frame
 		u_chart:{value:new THREE.Vector2()}, u_curve:{value:new THREE.Vector2()}, u_home:{value:new THREE.Vector4(1,0,0,1)}, u_home_shift:{value:new THREE.Vector2()} },   // the chart the wake's patterns are laid on; how the sea falls away from the frame's anchor; the chart's plan, where the atoll's imagery is laid (chart_settle)
 	vertexShader:OCEAN_VERTEX, fragmentShader:OCEAN_FRAGMENT({ shadow:CLOUD_SHADOW_RESOLVE, atmosphere:ATMOSPHERE, sky:SKY_SHOWN, clock:SEA_CLOCK, wake:WAKE }) });
 // The sea's waves (waves.ts): the spectrum the weather's wind raises, on a grid sized by the effects setting,
@@ -953,7 +948,7 @@ function cloud_carry(time){ const u=cloud_field_uniforms, w=flight_drift(CLOUDS[
 // scene renders to an offscreen target (with depth); a fullscreen pass marches a
 // cloud slab and composites over it, stopping at the scene surface for occlusion.
 const CLOUD_STRIDE=2, CLOUD_CELLS=[[0,0],[1,1],[1,0],[0,1]];   // the march draws one pixel of each 2x2 cell a frame, each in its turn, at a quarter of the cost; the history (acc_mat) keeps all four at full size, so a silhouette is still decided pixel by pixel
-let rt=null, rt_march=null; const rt_hist=[null,null]; let hist_write=0, hist_valid=false;   // temporal accumulation: the march output is blended into a reprojected history ping-pong
+let rt=null, rt_march=null, rt_was=null; const rt_hist=[null,null]; let hist_write=0, hist_valid=false;   // temporal accumulation: the march output is blended into a reprojected history ping-pong
 const invVP=new THREE.Matrix4(), curVP=new THREE.Matrix4(), prevVP=new THREE.Matrix4(); const _buf=new THREE.Vector2();
 // hist_resize takes the clouds' history to another size, as the governor lowers and raises the scale (dynamic_res):
 // begun again, every cloud showed the march's grain at each step.
@@ -969,26 +964,29 @@ let cloud_frame=0;
 function cloud_cell(frame){ const [x,y]=CLOUD_CELLS[frame%4], w=rt.width, h=rt.height;
 	cloud_mat.uniforms.uJitter.value=(frame*0.61803398875)%1;
 	cloud_mat.uniforms.uAt.value.set(rt_march.width*CLOUD_STRIDE/w,rt_march.height*CLOUD_STRIDE/h,(x-0.5)/w,(y-0.5)/h); acc_mat.uniforms.uCell.value.set(x,y,CLOUD_STRIDE); }
+// march_turn sets the last frame's march aside before the next is drawn, for the history to know where fog stood (acc_mat's lost).
+function march_turn(){ const was=rt_was; rt_was=rt_march; rt_march=was; acc_mat.uniforms.tWas.value=rt_was.texture[1]; }
 function size_rt(){ frame_size(_buf); const w=Math.max(2,_buf.x|0),h=Math.max(2,_buf.y|0);
 	const hw=w, hh=h, mw=Math.ceil(w/CLOUD_STRIDE), mh=Math.ceil(h/CLOUD_STRIDE);
 	if(!rt){ rt=new THREE.WebGLRenderTarget(hw,hh,{depthBuffer:true}); rt.depthTexture=new THREE.DepthTexture(hw,hh);   // depth-source pass only — the scene the player SEES renders directly to the canvas, exactly like the no-clouds path (the full-res RT detour alone cost ~40% frame time and lost MSAA)
-		rt_march=new THREE.WebGLMultipleRenderTargets(mw,mh,2,{depthBuffer:false,type:THREE.HalfFloatType});   // [0] marched cloud light + transmittance, [1] transmittance-weighted mean march distance (reprojection depth)
-		rt_march.texture[1].minFilter=THREE.NearestFilter; rt_march.texture[1].magFilter=THREE.NearestFilter;
+		[rt_march,rt_was]=[0,1].map(()=>new THREE.WebGLMultipleRenderTargets(mw,mh,2,{depthBuffer:false,type:THREE.HalfFloatType}));   // [0] marched cloud light + transmittance, [1] transmittance-weighted mean march distance (reprojection depth)
+		for(const m of [rt_march,rt_was]) m.texture[1].minFilter=m.texture[1].magFilter=THREE.NearestFilter;
 		rt_hist[0]=new THREE.WebGLRenderTarget(hw,hh,{depthBuffer:false,type:THREE.HalfFloatType}); rt_hist[1]=new THREE.WebGLRenderTarget(hw,hh,{depthBuffer:false,type:THREE.HalfFloatType});   // accumulated cloud (ping-pong; the reprojection source must be bilinear). In 256 levels a tenth of a small difference rounds away, so the march's grain never averaged out and stood in the fog like woven cloth
 		rt.texture.minFilter=THREE.LinearFilter; rt.texture.magFilter=THREE.LinearFilter; }
-	else if(rt.width!==hw||rt.height!==hh){ rt.setSize(hw,hh); rt_march.setSize(mw,mh); hist_resize(hw,hh); } }
+	else if(rt.width!==hw||rt.height!==hh){ rt.setSize(hw,hh); rt_march.setSize(mw,mh); rt_was.setSize(mw,mh); hist_resize(hw,hh); } }
 const fs_scene=new THREE.Scene(); const fs_cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 // The cloud density field, shared VERBATIM by the raymarcher and the ground shadow
 // pass (cloud_shadow_mat below): ONE field definition, so the shadow that lands on
 // the sea and the island is cast by the cloud the pilot can actually see. The two
 // materials also share these uniform OBJECTS by reference, so apply_clouds writes
 // each preset exactly once and no copy can drift.
-const CLEAR={ x:-1125+Math.sin(68*Math.PI/180)*15000, y:0, z:2898-Math.cos(68*Math.PI/180)*15000 }, MERGE={ x:0, y:0, z:0 };   // the clearings, in the chart
+const CLEAR={ x:8360, y:0, z:9330, inner:3500, outer:7500 }, MERGE={ x:0, y:0, z:0 };   // the clearings, in the chart: about free flight's start in the air (reset_ownship), ending short of Midway 7.6 km off, and the merge
 const cloud_field_uniforms={ tNoise:{value:null}, tDetail:{value:null}, uTime:{value:0}, uDownwind:downwind, uDrift:{value:new THREE.Vector2()},
 	uBase:{value:600.0}, uTop:{value:2400.0}, uHigh:{value:5000.0}, uCoverage:{value:0.42},
 	uDensity:{value:1.0}, uFlat:{value:0.0}, uDark:{value:0.45}, uGate:{value:new THREE.Vector2(0.22,0.50)},
 	// Air spawns, the only places a jet starts at cloud height. The free-flight start
-	// (5,000 ft) sits INSIDE the 600-2,400 m cumulus slab, so it gets a full clearing.
+	// (10,000 ft, or lower for an aircraft that opens lower) sits among the towers, over or
+	// inside the 600-2,400 m cumulus slab, so it gets a full clearing.
 	// The merge (15,000 ft, single-player joust and the multiplayer ring alike) is two
 	// kilometres above ordinary cumulus and only a tower can reach it, so there only
 	// the towers are capped: fair-weather cumulus still drifts over the atoll below and
@@ -997,14 +995,13 @@ const cloud_field_uniforms={ tNoise:{value:null}, tDetail:{value:null}, uTime:{v
 	// start below the base and need neither. xy world centre, z inner radius², w outer
 	// radius². World CONSTANTS, so the shared multiplayer cloud field stays identical on
 	// every client.
-	uClear:{value:new THREE.Vector4(CLEAR.x, CLEAR.z, 25.0e6, 100.0e6)},   // free-flight air start (same formula as reset_ownship), on the clouds' chart (chart_settle)
+	uClear:{value:new THREE.Vector4(CLEAR.x, CLEAR.z, CLEAR.inner**2, CLEAR.outer**2)},   // free-flight air start, on the clouds' chart (chart_settle)
 	uMerge:{value:new THREE.Vector4(MERGE.x, MERGE.z, 25.0e6, 100.0e6)},
 	uChart:{value:new THREE.Vector2()}, uCurve:{value:new THREE.Vector2()} };   // the chart the field is laid on, and how the earth falls away from the frame's anchor (chart_settle)   // joust merge / multiplayer spawn ring (ring=2778 m about the origin)                                               // joust merge / multiplayer spawn ring (ring=2778 m about the origin)
 const CLOUD_FIELD_UNIFORMS=`uniform highp sampler3D tNoise,tDetail;
 		uniform float uTime,uBase,uTop,uHigh,uCoverage,uDensity,uFlat,uDark;
 		uniform vec2 uGate,uDownwind,uDrift,uChart,uCurve; uniform vec4 uClear,uMerge;`;
 const CLOUD_FIELD=`
-		bool was=true;   // the split screen's old side, which the clouds' own pass sets for each pixel; the shadow pass keeps the old shapes
 		float envelope=0.0, carve=0.0, bulge=0.0;   // what dens last found of a cloud before the fine noise carved it: above nothing, a surface is near; how deep that noise cut there; and how far out of the hollows between the billows it lies
 		float remap(float v,float a,float b,float c,float d){ return c+clamp((v-a)/(b-a),0.0,1.0)*(d-c); }
 		// charted is a point of the engine's frame on the field's chart: across, where
@@ -1031,8 +1028,8 @@ const CLOUD_FIELD=`
 		float dens(vec3 p, float lod){ envelope=0.0;   // lod 0 = near (full erosion detail) … 1 = far (soft stable masses — fine detail undersamples at long range and reads as clouds bubbling in and out). p is the engine's frame
 			p=charted(p);
 			float cm=clearing(p.xz); if(cm<=0.002) return 0.0;   // the air-start clearing: nothing to march inside it
-				vec4 cf=cellfield(p.xz); if(!was&&uFlat<0.5&&(cf.g<uGate.x-0.02||p.y>uHigh*1.12)) return 0.0;   // no cell here, so nothing the rest could shape
-				if(!was&&uFlat<0.5){   // nor above the highest top this cell can have, whatever the noise adds to it below: most of a ray's steps are in the clear air there
+				vec4 cf=cellfield(p.xz); if(uFlat<0.5&&(cf.g<uGate.x-0.02||p.y>uHigh*1.12)) return 0.0;   // no cell here, so nothing the rest could shape
+				if(uFlat<0.5){   // nor above the highest top this cell can have, whatever the noise adds to it below: most of a ray's steps are in the clear air there
 					float rise=clamp((p.y-uBase)/(uHigh-uBase),0.0,1.0), most=mix(uBase,top_at(min(cf.g+0.10+0.17*rise,1.0),p.xz),min(mix(0.55,1.0,smoothstep(0.25,0.75,cf.a))+0.42,1.0));
 					if(p.y>most*(1.0+0.12*smoothstep(uTop,uHigh,most))) return 0.0; }
 				vec3 sp=p-vec3(uDrift.x,uTime*0.8*(1.0-uFlat),uDrift.y);   // the whole field drifts on the wind (cloud_carry), and a cumulus billows upwards through its cell at 0.8 m/s
@@ -1041,10 +1038,10 @@ const CLOUD_FIELD=`
 				float vig=cf.g;
 			vec4 lb=texture(tNoise, sp*9.0e-5+vec3(0.63,0.42,0.11));   // GIANT lobe field, ~2 km features: a few HUGE bulging masses first, billows second, texture last
 			float attach=smoothstep(uGate.x-0.02,uGate.x+0.06,vig);   // perturbations SCULPT existing cells only: unmasked, a strong lobe over near-gate vigour conjures isolated round puffs floating in mid-air with no tower beneath
-			vig=clamp(vig+((lb.g-0.5)*(was?0.05+0.13*hh:0.12+0.26*hh)+(w.r-0.5)*(was?0.04:0.08+0.08*hh))*(1.0-uFlat)*attach,0.0,1.0);   // FLANK TURRETS, two scales: km-class lobes (amplitude growing with height — flat bases, billowing flared heads) + fine 3D scalloping (both TRUE 3D fields — an xz-only field paints vertical cliff striations, found twice)
+			vig=clamp(vig+((lb.g-0.5)*(0.12+0.26*hh)+(w.r-0.5)*(0.08+0.08*hh))*(1.0-uFlat)*attach,0.0,1.0);   // FLANK TURRETS, two scales: km-class lobes (amplitude growing with height — flat bases, billowing flared heads) + fine 3D scalloping (both TRUE 3D fields — an xz-only field paints vertical cliff striations, found twice)
 			float top=top_at(vig,p.xz);
 			float tA=smoothstep(0.25,0.75,cf.b), tB=smoothstep(0.25,0.75,cf.a);   // per-cell character (smooth low-frequency fields, same fetch as vigour): every cell no longer bakes from an identical recipe
-			if(!was&&uFlat<0.5) top=mix(uBase,top,clamp(mix(0.55,1.0,tB)+(lb.b-0.5)*0.6+clamp((w.b-0.5)*0.7+(w.a-0.5)*0.4,-0.12,0.12),0.35,1.0));   // each cloud its own height, and its towers theirs: all of a height, a field reads as blocks. The towers' noise is round, so their tops were domes and balls until a finer one broke them
+			if(uFlat<0.5) top=mix(uBase,top,clamp(mix(0.55,1.0,tB)+(lb.b-0.5)*0.6+clamp((w.b-0.5)*0.7+(w.a-0.5)*0.4,-0.12,0.12),0.35,1.0));   // each cloud its own height, and its towers theirs: all of a height, a field reads as blocks. The towers' noise is round, so their tops were domes and balls until a finer one broke them
 			float tallf=smoothstep(uTop,uHigh,top);   // 0 = modest dome, 1 = vigorous tower
 			if(tallf>0.02){   // the HEAD is a cluster of giant turrets, not one dome. The turret field
 				// must be LOW-PASSED: fine noise makes adjacent columns jump in height — vertical
@@ -1052,7 +1049,7 @@ const CLOUD_FIELD=`
 				float turret=texture(tNoise, vec3((p.xz-uDrift)*0.75e-4, 0.71)).g;
 				top*=1.0+0.12*tallf*(turret*2.0-1.0);
 			}
-			float lbase=uBase+(lb.a-0.5)*mix(64.0,was?110.0:55.0,1.0-uFlat);   // the condensation level is flat, not MACHINE-flat: lobe-scale undulation (lowered shelves, ragged patches) breaks the single shared plane that read as artificial. Stratus gets a gentler +/-32 m — a 500 ft marine-layer ceiling that varies slightly, like the real thing
+			float lbase=uBase+(lb.a-0.5)*mix(64.0,55.0,1.0-uFlat);   // the condensation level is flat, not MACHINE-flat: lobe-scale undulation (lowered shelves, ragged patches) breaks the single shared plane that read as artificial. Stratus gets a gentler +/-32 m — a 500 ft marine-layer ceiling that varies slightly, like the real thing
 				float h=(p.y-lbase)/(top-lbase); if(h>1.0) return 0.0;
 			if(h<0.0){   // sub-base veil: vigorous cells trail translucent virga toward the sea
 				if(uFlat>0.5) return 0.0;
@@ -1062,12 +1059,12 @@ const CLOUD_FIELD=`
 				vec4 nb=texture(tNoise,(p-vec3(uDrift.x,-uTime*2.0,uDrift.y))*1.6667e-4);   // and the rain under it falls
 				return smoothstep(0.55,0.85,nb.r)*shaft*0.045*uDensity*cm;
 			}
-			float prof=mix( (was?smoothstep(0.02,0.12,h):smoothstep(0.0,70.0,p.y-lbase))*smoothstep(1.0,mix(mix(0.40,0.62,tA),0.86,tallf),h),   // cumulus domes, per-cell taper (flat-topped through plump); TOWERS hold near-constant width and only round at the head — early taper renders ice-cream cones
+			float prof=mix( smoothstep(0.0,70.0,p.y-lbase)*smoothstep(1.0,mix(mix(0.40,0.62,tA),0.86,tallf),h),   // cumulus domes, per-cell taper (flat-topped through plump); TOWERS hold near-constant width and only round at the head — early taper renders ice-cream cones
 			                smoothstep(0.0,70.0/max(top-lbase,1.0),h)*smoothstep(1.0,0.7,h), uFlat );   // stratus: thin even slab. The bottom fade is a FIXED 70 m, not a fraction of thickness: at 0.25 of an 824 m Case III deck it was 206 m (676 ft) of mush, so a 300 ft geometric base first became visible near 500 ft and the reported ceiling was a fiction. Real stratus has a sharp base — that is why a ceiling is a definite altitude — and a thickness-proportional fade is cumulus behaviour wearing a stratus hat
-				float cov=(was||uFlat>0.5?1.0:1.08)*uCoverage*mix((0.55+0.95*vig)*smoothstep(uGate.x,uGate.y,vig), 1.0, uFlat);   // per-preset cell gate: how FEW the cells are; uCoverage sets how MASSIVE each survivor builds
-				if(!was&&prof<=1.0-cov*cm) return 0.0;   // the base field below is at most 1, and could not reach
+				float cov=(uFlat>0.5?1.0:1.08)*uCoverage*mix((0.55+0.95*vig)*smoothstep(uGate.x,uGate.y,vig), 1.0, uFlat);   // per-preset cell gate: how FEW the cells are; uCoverage sets how MASSIVE each survivor builds
+				if(prof<=1.0-cov*cm) return 0.0;   // the base field below is at most 1, and could not reach
 			sp+=(w.gba-0.5)*vec3(150.0,80.0,150.0)*(0.75+0.5*tA)*(1.0-uFlat);   // domain warp, gentle, per-cell amplitude: clusters the base blobs into LOBES (height-scaled warp smears the field into vertical curtain folds — tried and reverted)
-			if(!was&&uFlat<0.5) sp+=(texture(tDetail,sp*0.0006+vec3(0.2,0.6,0.4)).rgb-0.5)*vec3(630.0,378.0,630.0);   // torn: the noise's peaks are balls, and so were a cloud's loose pieces
+			if(uFlat<0.5) sp+=(texture(tDetail,sp*0.0006+vec3(0.2,0.6,0.4)).rgb-0.5)*vec3(630.0,378.0,630.0);   // torn: the noise's peaks are balls, and so were a cloud's loose pieces
 			vec3 spn=sp;
 			if(uFlat>0.01){ vec2 sw=vec2(dot(sp.xz,uDownwind), dot(sp.xz,vec2(-uDownwind.y,uDownwind.x))); sw.x*=0.32;   // stratus sheets are WIND-COMBED: stretch the base field ~3x along the wind so the deck shows banded striations instead of a featureless veil
 				spn=mix(sp, vec3(sw.x,sp.y,sw.y), uFlat); }
@@ -1083,7 +1080,7 @@ const CLOUD_FIELD=`
 			// character throughout: the raw field read from below is animated dots.
 			float hb=mix(clamp(h*4.0,0.0,1.0),1.0,uFlat), estr=mix(0.35,0.15,uFlat)*(0.82+0.36*tB)*mix(1.0,0.75,uDark);   // per-cell erosion character: some cells ragged and crisply carved, others fuller and softer; darker presets erode less (full billowing masses, not serrated rock)
 			float coarse=mix(n.b, 1.0-n.b, hb);                               // coarse erosion from the base sample: keeps far cells SEPARATE at zero cost and zero shimmer (fading erosion out entirely merged the horizon into a solid wall)
-			float er=coarse, thin=was||uFlat>0.5?0.0:1.0-smoothstep(0.12,0.45,d); vec3 dp=sp;
+			float er=coarse, thin=uFlat>0.5?0.0:1.0-smoothstep(0.12,0.45,d); vec3 dp=sp;
 				if(thin>0.0){ coarse=er=mix(coarse,n.b,thin); dp.xz-=uDownwind*dot(dp.xz,uDownwind)*0.5; hb*=1.0-thin; }   // where a cumulus is thin the carving leaves what lies between the noise's cells, drawn out along the wind, and not their middles: shreds, not balls
 			if(lod<0.7){
 				vec3 dn=texture(tDetail, dp*8.333e-4).rgb;   // fine erosion detail, ~1.2 km period (near field only — it undersamples and shimmers at range)
@@ -1092,27 +1089,28 @@ const CLOUD_FIELD=`
 					det=mix(det,dn2.r*0.625+dn2.g*0.25+dn2.b*0.125,0.15*(1.0-smoothstep(0.15,0.35,lod))); }
 				er=mix(mix(det, 1.0-det, hb), coarse, smoothstep(0.25,0.7,lod));
 			}
-				if(!was&&uFlat<0.5){ float off=er-0.46; er=clamp(0.46+off*(off>0.0?1.8:mix(1.0,1.8,smoothstep(0.25,0.45,d))),0.0,1.0); }   // the noise keeps within a tenth of its middle, and cut a cumulus so evenly that it stayed as smooth and round as the cells it is made of. Where one is thin it is only cut deeper: spared as well, it hung about in swirls of smoke
+				if(uFlat<0.5){ float off=er-0.46; er=clamp(0.46+off*(off>0.0?1.8:mix(1.0,1.8,smoothstep(0.25,0.45,d))),0.0,1.0); }   // the noise keeps within a tenth of its middle, and cut a cumulus so evenly that it stayed as smooth and round as the cells it is made of. Where one is thin it is only cut deeper: spared as well, it hung about in swirls of smoke
 				carve=er; bulge=n.b;
-				d=remap(d, er*estr*(was?1.0:1.4)*(1.0+mix(0.8,1.1,uFlat)*(1.0-clamp(d*2.2,0.0,1.0))), 1.0, 0.0, 1.0);   // edge-weighted erosion: the rim erodes hardest (fractal raggedness), the core stays solid. Cumulus rims erode less than a deck's (0.8 against 1.1): at 1.1 every top frayed into feathery fringe
-				if(!was&&uFlat<0.5) d=max(smoothstep(0.10,0.50,d),d*0.9*smoothstep(0.01,0.12,d));   // a cumulus's body begins well inside its cell, where the noise and not the cell decides the outline (begun at the cell's rim it filled it, a block with straight sides), with a thin lace of cloud about it
+				d=remap(d, er*estr*1.4*(1.0+mix(0.8,1.1,uFlat)*(1.0-clamp(d*2.2,0.0,1.0))), 1.0, 0.0, 1.0);   // edge-weighted erosion: the rim erodes hardest (fractal raggedness), the core stays solid. Cumulus rims erode less than a deck's (0.8 against 1.1): at 1.1 every top frayed into feathery fringe
+				if(uFlat<0.5) d=max(smoothstep(0.10,0.50,d),d*0.9*smoothstep(0.01,0.12,d));   // a cumulus's body begins well inside its cell, where the noise and not the cell decides the outline (begun at the cell's rim it filled it, a block with straight sides), with a thin lace of cloud about it
 				else d=max(smoothstep(mix(0.06,0.05,uFlat),mix(0.42,0.52,uFlat),d), d*mix(0.18,0.30,uFlat));   // sharpen: defined lobe rims instead of uniform wool — but thin margins SURVIVE the knee as translucent veils (the reference photo mixes dense cores with dissipating wisps you can half-see through; a pure knee makes everything opaque). Cumulus takes a narrower knee and a thinner veil than a deck: at the deck's values its edges read as diffuse wisps
 			return clamp(d,0.0,1.0)*uDensity;
 		}
 `;
 
+const SCATTER=64, scattered=new THREE.DataTexture(scatter(SCATTER),SCATTER,SCATTER,THREE.RedFormat,THREE.FloatType); scattered.needsUpdate=true;   // the march's jitter (scatter.ts), read texel by texel
 const cloud_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false, glslVersion:THREE.GLSL3,   // GLSL3 for MRT: the pass writes colour AND a reprojection-depth attachment (explicit outs replace gl_FragColor)
 	uniforms:{ ...cloud_field_uniforms, tDepth:{value:null}, uCamPos:{value:new THREE.Vector3()}, uInvVP:{value:new THREE.Matrix4()},
-		...atmosphere_uniforms, u_split:{value:1.0e9}, uSun:{value:sun_dir}, uSunCol:{value:col_sundisc}, uSky:{value:sky_horizon}, uZenith:{value:sky_zenith},
-		uSunGain:{value:1.0}, uDip:{value:0.0}, uDebug:{value:0.0}, uJitter:{value:0.0}, uAt:{value:new THREE.Vector4(1,1,0,0)}, uExposure:{value:1.05},   // uAt: from the march's own pixels to the view's (cloud_cell)
+		...atmosphere_uniforms, uSun:{value:sun_dir}, uSunCol:{value:col_sundisc}, uSky:{value:sky_horizon}, uZenith:{value:sky_zenith},
+		uSunGain:{value:1.0}, uDip:{value:0.0}, uDebug:{value:0.0}, uJitter:{value:0.0}, tScatter:{value:scattered}, uAt:{value:new THREE.Vector4(1,1,0,0)}, uExposure:{value:1.05},   // uAt: from the march's own pixels to the view's (cloud_cell)
 		uOvc:{value:0.0}, uOvcT:{value:1.02}, uOvcW:{value:0.28}, uBlackout:{value:1.0} },
 	vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
 	fragmentShader:`varying vec2 vUv;
 		layout(location=0) out vec4 oColor;   // premultiplied cloud light + transmittance
-		layout(location=1) out vec4 oDepth;   // R: transmittance-weighted mean march distance / 45 km, G: accumulated alpha (validity)
+		layout(location=1) out vec4 oDepth;   // R: transmittance-weighted mean march distance / 100 km, G: accumulated alpha (validity), B: 100 m over that distance, its inverse averaged
 		uniform sampler2D tDepth;
 		uniform vec3 uCamPos,uSun,uSunCol,uSky,uZenith; uniform mat4 uInvVP;
-		uniform float uExposure,uDebug,uJitter,uDip,uOvc,uOvcT,uOvcW,uSunGain,uBlackout; uniform vec4 uAt;
+		uniform highp sampler2D tScatter; uniform float uExposure,uDebug,uJitter,uDip,uOvc,uOvcT,uOvcW,uSunGain,uBlackout; uniform vec4 uAt;
 		`+CLOUD_FIELD_UNIFORMS+`
 		float hg(float c,float g){ float g2=g*g; return (1.0-g2)/pow(1.0+g2-2.0*g*c,1.5); }
 		`+CLOUD_FIELD+`
@@ -1142,19 +1140,19 @@ const cloud_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false, gl
 				float tb=max(0.0,(uBase-40.0-uCamPos.y)/beam.y), tau=0.0;   // from below the deck, start at its base
 				for(int i=0;i<14;i++){ vec3 q=uCamPos+beam*(tb+10.0); if(charted(q).y>slab||tau>12.0) break; tau+=dens(q,0.0)*20.0*0.72; tb+=20.0; }   // 280 m of 20 m taps at EIGHT times the view march's extinction: the thin cloud left above the jet clears well before the fog around it, which is seen along paths many times longer, so at the true extinction the fog still glowed for the last 150 ft and at four times for the last 50. Deeper in the deck the beam is long gone either way
 				open=exp(-tau); }
-			vec3 cloudc=vec3(0.0); float ctr=1.0; float aw=0.0, adist=0.0;   // aw/adist: alpha-weighted mean march distance — the accumulation pass reprojects each pixel at this depth
+			vec3 cloudc=vec3(0.0); float ctr=1.0; float aw=0.0, adist=0.0, anear=0.0, amove=0.0;   // aw/adist: alpha-weighted mean march distance — the accumulation pass reprojects each pixel at this depth. anear/aw: the mean of its inverse, by which a thin wisp close by is near whatever stands behind it
 			if(uDebug<0.5){   // uDebug=1: full RT path, zero cloud contribution (A/B against the no-clouds path)
 				float slabTop=mix(uHigh,uTop,uFlat);
 				float ry=qb<0.0?min(qb,-2.0e-3):max(qb,2.0e-3);   // horizontal rays on a flat earth: the exact-level slab intersection degenerates and paints a one-pixel cloudless line across the view (sign() would zero on ray.y==0)
 				vec2 under=crossing(qa,ry,alt0-slabTop), over=crossing(qa,ry,alt0-uBase);   // under the slab's top between under's two; under its base between over's two
-				float cfar=90000.0; if(uFlat>0.5&&!before()) cfar=600000.0;   // a deck runs to the horizon, 480 km off from 60,000 ft: cut short, its end showed. For cumulus, real maritime visibility: a 12.8 km tower is geometrically visible past 100 km — a 60 km cap read as "clouds nearby, empty sky beyond". Far cells arrive as 72%-hazed silhouettes (the aerial perspective saturates by ~46 km), so haze ends visibility, not a wall
+				float cfar=90000.0; if(uFlat>0.5) cfar=600000.0;   // a deck runs to the horizon, 480 km off from 60,000 ft: cut short, its end showed. For cumulus, real maritime visibility: a 12.8 km tower is geometrically visible past 100 km — a 60 km cap read as "clouds nearby, empty sky beyond". Far cells arrive as 72%-hazed silhouettes (the aerial perspective saturates by ~46 km), so haze ends visibility, not a wall
 				float t0=max(under.x,0.0), t1=min(under.y,min(sceneDist,cfar));
 				if(over.x<over.y){ if(t0>=over.x&&t0<over.y) t0=over.y; else if(t0<over.x) t1=min(t1,over.x); }   // below the base: start where the ray rises out of it, or stop where it falls in
 				if(t1>t0){
-					float ign=fract(52.9829189*fract(0.06711056*gl_FragCoord.x+0.00583715*gl_FragCoord.y));   // interleaved gradient noise: structured spatially, any 3x3 of it spread evenly, which is what the accumulation pass averages; moved about from frame to frame it left twice the stripes in thin cloud...
-					ign=fract(ign+uJitter);   // ...and rotated per frame (golden-ratio sequence): the temporal accumulation then averages ~10 differently-jittered marches per pixel — genuine supersampling, not a blur
+					float jitter=texelFetch(tScatter,ivec2(gl_FragCoord.xy)%${SCATTER},0).r;   // spread evenly over neighbouring pixels and with no lattice, whose stripes showed as woven cloth wherever they moved in step with the picture...
+					jitter=fract(jitter+uJitter);   // ...and turned on each frame (golden-ratio sequence): the temporal accumulation then averages ~10 differently-jittered marches per pixel — genuine supersampling, not a blur
 					float t=t0; float tr=1.0; vec3 col=vec3(0.0); float hw=0.0;   // each step samples at a jittered point WITHIN its stride (below) — a start-offset-only jitter is a tiny fraction of the far strides, so the shells stay correlated across frames and accumulate as horizontal washboard on distant towers
-					float cosT=dot(ray,uSun); was=before(); bool crisp=!was&&uFlat<0.5; float fine=0.0, depth=-1.0;   // crisp: the new cumulus; fine: the short steps still to take; depth: the water towards the sun from the last lit sample, below 0 when it is not to be used again
+					float cosT=dot(ray,uSun); bool crisp=uFlat<0.5; float fine=0.0, depth=-1.0;   // crisp: cumulus; fine: the short steps still to take; depth: the water towards the sun from the last lit sample, below 0 when it is not to be used again
 					vec3 beam=mix(uSunCol,vec3(1.0),0.5*min(uSunGain,1.0))*uSunGain*1.3;   // cloud water takes no colour from the light, so by day it is near white; the moon keeps its own
 					vec3 above=(at_sky(vec3(0.0,1.0,0.0),uSun)*0.55+at_sky(normalize(vec3(-uSun.x,0.35,-uSun.z)),uSun)*0.45)*u_illuminance*1.6, dome;   // the sky's light, from overhead and from the side away from the sun
 					above=mix(above,vec3(dot(above,vec3(0.2126,0.7152,0.0722))),0.35)+mix(uZenith,uSky,0.40)*0.09*(1.0-min(uSunGain,1.0));   // greyed by what the clouds and the sea about it send back; at night the sky's own glow, which the air's table has none of
@@ -1167,20 +1165,20 @@ const cloud_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false, gl
 						               mix(hg(cosT,0.30),hg(cosT,-0.11),0.35),
 						               mix(hg(cosT,0.17),hg(cosT,-0.06),0.35) );
 						float sunTop=0.22*(phv.x+0.45*phv.y+phv.z);   // the beam term below at zero optical depth: what a deck's top surface receives
-					for(int i=0;i<(was?68:192);i++){ if(t>t1||tr<0.03) break;
-						float dt=clamp(t*0.105,110.0,2600.0);   // adaptive stride sized so 68 steps reach cfar from INSIDE the slab (t0=0) — an earlier 60..420 m schedule exhausted at ~13 km in flight and big cells popped in. Strides this coarse are only safe because each is sampled stochastically (ts below) and ~10 jittered frames accumulate; the 96->68 step cut bought the frame rate back after dens() grew the lobe/anvil fetches
+					for(int i=0;i<192;i++){ if(t>t1||tr<0.03) break;
+						float dt=clamp(t*0.105,110.0,2600.0);   // a deck's stride, which grows with distance so that the steps reach cfar from INSIDE the slab (t0=0). Strides this coarse are only safe because each is sampled stochastically (ts below) and ~10 jittered frames accumulate
 						if(crisp) dt=clamp(t*0.06,80.0,1400.0);   // a cumulus breaks into pieces that slipped between longer ones, and showed only as the jet came nearer
-						bool spare=crisp&&float(190-i)>long_steps(t,t1); if(spare&&fine>0.0) dt=clamp(t*0.03,28.0,dt*0.5)*(tr<0.4?2.0:1.0);   // short steps by a surface, longer again once most of the light is gone
-						if(i==0) dt*=max(ign,0.05);   // the first stride is a jittered FRACTION of one, which moves every later boundary by that same fraction of its own stride (strides grow with distance, so an absolute start offset would move the far ones by nothing). Jittering only the sample inside a fixed stride leaves the boundaries at fixed distances: each opacity step lands on the same shells every frame, and on a cloud base seen edge-on those shells are horizontal stripes no amount of accumulation removes
-						float ts=t+ign*dt;   // stochastic sample WITHIN the stride
+						bool spare=crisp&&float(190-i)>long_steps(t,t1); if(spare&&fine>0.0) dt=clamp(t*0.03,mix(14.0,28.0,smoothstep(0.0,250.0,t)),dt*0.5)*(tr<0.4?2.0:1.0);   // short steps by a surface, shorter still about the eye, where each one's share of the fog is large and showed as a weave; longer again once most of the light is gone
+						if(i==0) dt*=max(jitter,0.05);   // the first stride is a jittered FRACTION of one, which moves every later boundary by that same fraction of its own stride (strides grow with distance, so an absolute start offset would move the far ones by nothing). Jittering only the sample inside a fixed stride leaves the boundaries at fixed distances: each opacity step lands on the same shells every frame, and on a cloud base seen edge-on those shells are horizontal stripes no amount of accumulation removes
+						float ts=t+jitter*dt;   // stochastic sample WITHIN the stride
 						vec3 pos=uCamPos+ray*ts;
-						float lod=clamp(ts/26000.0,0.0,1.0); float d=dens(pos,lod), relief=mix(1.18,0.62,carve)*mix(0.42,1.07,smoothstep(0.30,0.62,bulge));   // relief: the hollows between a cumulus's billows see less of the sky and the sun than the billows do, and without them its middle is one flat white.
+						float lod=clamp(ts/26000.0,0.0,1.0); float d=dens(pos,lod), off=smoothstep(80.0,700.0,ts), relief=mix(0.78,mix(1.18,0.62,carve)*mix(0.42,1.07,smoothstep(0.30,0.62,bulge)),off);   // relief: the hollows between a cumulus's billows see less of the sky and the sun than the billows do, and without them its middle is one flat white. off: 0 about the eye to 1 from 700 m off. The fog there is lit from all round, so it takes no hollows and dims slowly away from the sun: a hollow flown through darkened the whole view at a stroke
 						// detail persists to range: the LOD fade also fades the SHADOW micro-structure, leaving distant towers uniform white against a detailed near one
 						if(crisp){ if(envelope>0.10){ bool found=spare&&fine<=0.0; fine=3.0; if(found) continue; } else fine-=1.0; }   // a long step that lands by a cloud is taken again in short ones
 						if(d>0.01){
-							float ld=0.0; vec3 lp=pos; float ls=32.0; float slod=was?min(lod,0.5):clamp(lod,0.36,0.5);   // the shadow march keeps mid-range detail at ALL distances — sharing the view lod left far towers uniformly lit (flat white against a modelled near one)
+							float ld=0.0; vec3 lp=pos; float ls=32.0; float slod=clamp(lod,0.36,0.5);   // the shadow march keeps mid-range detail at ALL distances — sharing the view lod left far towers uniformly lit (flat white against a modelled near one)
 							if(crisp&&depth>=0.0){ ld=depth; depth=-1.0; }   // the short steps stand closer than the light changes: every other one takes its neighbour's
-							else { ls*=(0.72+0.56*ign);   // per-pixel tap-distance jitter: decorrelates the shadow shells into floret-scale variance the accumulation smooths
+							else { ls*=mix(1.0,0.72+0.56*jitter,off);   // per-pixel tap-distance jitter: decorrelates the shadow shells into floret-scale variance the accumulation smooths
 							for(int j=0;j<5;j++){ lp+=uSun*ls; ld+=dens(lp,slod)*ls; ls*=1.75; } depth=ld; }   // reach ~640 m: with km-class lobes, a turret must be able to shade the turret below it — the old ~460 m reach lit every lobe identically   // reach ~640 m: with km-class lobes, a turret must be able to shade the turret below it — the old ~460 m reach lit every lobe identically
 								float powder=1.0-exp(-ld*0.028);   // Beer-powder: darkened crinkles on sun-facing billows
 								float sun=(0.22+0.78*powder)*(phv.x*exp(-ld*0.010)+0.45*phv.y*exp(-ld*0.005))
@@ -1195,24 +1193,24 @@ const cloud_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false, gl
 								sun=pow(sun,mix(1.38,1.5,uDark))*(bfloor+(1.0-bfloor)*smoothstep(0.04,0.55,hcur));   // harder mid-tone falloff: brilliant lit tops against genuinely shaded mid-bodies — the reference masses are SCULPTED by light, not just lit
 								float afloor=mix(0.24,0.12,uDark);
 								vec3 ambient=(dome*(afloor+(1.0-afloor)*hcur) + suncol*0.03*(1.0-hcur))*exp(-ld*0.0030)*(1.0-mix(0.50,0.60,uDark)*d)*(1.0+0.45*uFlat);   								vec3 lit=(suncol*sun*mix(1.30,1.42,uDark) + ambient*0.55)*(0.40+0.60*smoothstep(0.03,0.35,d));   // the low-density fringe DIMS into translucency — a bright fringe reads as an airbrushed halo
-							if(!was&&uFlat>0.5){ float below=1.0-smoothstep(0.0,0.7,hcur);   // a deck this deep passes a quarter of the daylight, and its underside shows it as an overcast sky does: three times as bright overhead as at the horizon (the CIE's overcast). At night none of it, as the deck blacks out
+							if(uFlat>0.5){ float below=1.0-smoothstep(0.0,0.7,hcur);   // a deck this deep passes a quarter of the daylight, and its underside shows it as an overcast sky does: three times as bright overhead as at the horizon (the CIE's overcast). At night none of it, as the deck blacks out
 								vec3 white=mix(beam,vec3(dot(beam,vec3(0.2126,0.7152,0.0722))),0.7)*mix(1.0,uBlackout,below);
 								lit=mix(white*(0.25+0.75*exp(-ld*0.010))*mix(1.0,(1.0+2.0*abs(ray.y))*0.43,below),lit,smoothstep(0.3,0.8,hcur)); }
 							if(crisp){ float low=mix(0.35,1.0,smoothstep(0.0,0.45,hcur));   // the bases see the least of the sky
-								float shade=0.45*glow*exp(-ld*0.03)+0.89*even*facing*(0.75*exp(-ld*0.025)+0.25*exp(-ld*0.0070));   // the deeper the water towards the sun, the more of what arrives has been turned many times
+								ld*=mix(0.45,1.0,off); float shade=0.45*glow*exp(-ld*0.03)+0.89*even*facing*(0.75*exp(-ld*0.025)+0.25*exp(-ld*0.0070));   // the deeper the water towards the sun, the more of what arrives has been turned many times
 								lit=(beam*(shade*mix(low,1.0,exp(-ld*0.02))+0.10*low)+above*low)*relief; }
 							float a=(1.0-exp(-d*0.09*dt))*mix(smoothstep(cfar,cfar*0.65,ts),1.0,uFlat)*smoothstep(0.006,0.045,d);   // the ultra-thin fringe barely registers: accumulated over steps it painted a pale glow RING around every cloud against dark water. NO range ALPHA fade for stratus: at grazing angles any range fade compresses into a few pixels and cuts a hard edge (tried 2026-07-06) — the overcast dissolve is done in COLOUR below instead
-							float hz=mix(1.0-dot(at_between(AT_GROUND+u_altitude,ray.y,ts/1000.0),vec3(0.2126,0.7152,0.0722))*(was?1.0:at_mist(AT_GROUND+u_altitude,ray.y,ts/1000.0)),clamp(1.0-exp(-ts*ts*1.5e-9),0.0,0.985),was?uFlat:uFlat*uOvc);   // aerial perspective: under a sky with sun in it the air's own (at_between), what the air between the eye and the sample takes; the hazed share of each sample's alpha is paid out AFTER the march as the scene sky's own display-space colour — mixing a haze colour through this pass's aces/srgb never matches the sky behind and left a flat pale band above the horizon; pure alpha fade saturates over enough steps and turned the far field its raw beige. For stratus the haze COMPLETES (0.98): the far deck converges to exactly the greyed dome backdrop, so the march's 90 km cutoff is invisible by construction and the texture melts into murk with distance — the dissolve a real overcast has. Safe only because u_ovc greys the dome: against a blue backdrop this leaked blue under the deck
-							col+=tr*a*lit*(1.0-hz); hw+=tr*a*hz; aw+=tr*a; adist+=tr*a*ts; tr*=1.0-a; } else depth=-1.0;
+							float hz=mix(1.0-dot(at_between(AT_GROUND+u_altitude,ray.y,ts/1000.0),vec3(0.2126,0.7152,0.0722))*at_mist(AT_GROUND+u_altitude,ray.y,ts/1000.0),clamp(1.0-exp(-ts*ts*1.5e-9),0.0,0.985),uFlat*uOvc);   // aerial perspective: under a sky with sun in it the air's own (at_between), what the air between the eye and the sample takes; the hazed share of each sample's alpha is paid out AFTER the march as the scene sky's own display-space colour — mixing a haze colour through this pass's aces/srgb never matches the sky behind and left a flat pale band above the horizon; pure alpha fade saturates over enough steps and turned the far field its raw beige. For stratus the haze COMPLETES (0.98): the far deck converges to exactly the greyed dome backdrop, so the march's 90 km cutoff is invisible by construction and the texture melts into murk with distance — the dissolve a real overcast has. Safe only because u_ovc greys the dome: against a blue backdrop this leaked blue under the deck
+							col+=tr*a*lit*(1.0-hz); hw+=tr*a*hz; aw+=tr*a; adist+=tr*a*ts; anear+=tr*a/max(ts,1.0); amove+=tr*a/max(ts,120.0); tr*=1.0-a; } else depth=-1.0;
 						t+=dt; }
-					vec3 far=ray; if(!was&&uFlat>0.5) far=normalize(vec3(ray.x,max(ray.y,0.004-uDip),ray.z));   // a deck seen from above fades into the sky over the horizon, not into the sea it hides
+					vec3 far=ray; if(uFlat>0.5) far=normalize(vec3(ray.x,max(ray.y,0.004-uDip),ray.z));   // a deck seen from above fades into the sky over the horizon, not into the sea it hides
 					vec3 skybg=sky_dome(far,uSun,uDip,uOvc,uOvcT,uOvcW,uSunCol,uExposure,blur);   // EXACTLY the dome, so the haze share composites to the true backdrop
-					float own=max(aw-hw,1.0e-4); cloudc=(!was?srgb(aces(col/own))*own:srgb(aces(col)))+skybg*hw; ctr=tr; } }   // display-encoded premultiplied cloud light + transmittance for the blend layer
+					float own=max(aw-hw,1.0e-4); cloudc=srgb(aces(col/own))*own+skybg*hw; ctr=tr; } }   // display-encoded premultiplied cloud light + transmittance for the blend layer
 					// (An analytic under-storm horizon mist lived here 2026-07-06 and was removed by request:
 					// four rounds of geometry/hue fixes never fully hid the sea/sky line to the pilot's eye.)
 			oColor=vec4(cloudc*mix(uBlackout,1.0,open),ctr);   // premultiplied, so the deck darkens without letting the sky behind it through
 			float tmean=aw>1.0e-4?adist/aw:0.0;   // 0 = no cloud on this ray; the accumulation pass reprojects those at a nominal far distance
-			oDepth=vec4(clamp(tmean/100000.0,0.0,1.0), clamp(aw,0.0,1.0), 0.0, 1.0);
+			oDepth=vec4(clamp(tmean/100000.0,0.0,1.0), clamp(aw,0.0,1.0), aw>1.0e-4?100.0*anear/aw:0.0, aw>1.0e-4?100.0*amove/aw:0.0);
 		}` });
 // The march is drawn in 32 pieces, each flushed to the graphics driver as a job of its own. The chip cannot leave a job
 // part way through its pixels, and a driver resets the context of one that holds it too long (640 ms on Intel's under
@@ -1420,10 +1418,10 @@ const comp_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false, tra
 const comp_scene=new THREE.Scene(); comp_scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),comp_mat));
 const depth_override=new THREE.MeshBasicMaterial({colorWrite:false});   // depth-only scene pass for the cloud raymarch
 const acc_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false,
-		uniforms:{ tCur:{value:null}, tAux:{value:null}, tHist:{value:null}, tDepth:{value:null}, uCell:{value:new THREE.Vector3(0,0,1)}, uNear:{value:0.1}, uFar:{value:130000.0},
+		uniforms:{ tCur:{value:null}, tAux:{value:null}, tWas:{value:null}, tHist:{value:null}, tDepth:{value:null}, uCell:{value:new THREE.Vector3(0,0,1)}, uNear:{value:0.1}, uFar:{value:130000.0},
 			uPrevVP:{value:new THREE.Matrix4()}, uInvVP:{value:new THREE.Matrix4()}, uCamPos:{value:new THREE.Vector3()}, uHistValid:{value:0.0}, uHistory:{value:0.90} },
 	vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
-	fragmentShader:`varying vec2 vUv; uniform sampler2D tCur,tAux,tHist,tDepth; uniform vec3 uCell; uniform float uNear,uFar;
+	fragmentShader:`varying vec2 vUv; uniform sampler2D tCur,tAux,tWas,tHist,tDepth; uniform vec3 uCell; uniform float uNear,uFar;
 		uniform mat4 uPrevVP,uInvVP; uniform vec3 uCamPos; uniform float uHistValid,uHistory;
 		float lin(float d){ float z=d*2.0-1.0; return (2.0*uNear*uFar)/(uFar+uNear-z*(uFar-uNear)); }
 		vec4 marched(vec2 b){ return texelFetch(tCur,ivec2(clamp(b,vec2(0.0),vec2(textureSize(tCur,0)-1))),0); }
@@ -1437,7 +1435,7 @@ const acc_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false,
 			vec4 mn=vec4(1.0e9), mx=vec4(-1.0e9), avg=vec4(0.0), cur=vec4(0.0); float count=0.0, sum=0.0, close=1.0e9, met=0.0, inverse=0.0;
 			for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 c=near+vec2(float(x),float(y)), off=c-q;
 				float agree=exp(-20.0*abs(lin(texelFetch(tDepth,clamp(ivec2(c*uCell.z+uCell.xy),ivec2(0),last),0).r)-here)/max(here,1.0)); if(agree<0.1) continue;
-				vec4 reach=texelFetch(tAux,ivec2(clamp(c,vec2(0.0),vec2(textureSize(tAux,0)-1))),0); if(reach.r>0.0){ close=min(close,reach.r*100000.0); float k=agree*exp(-0.6*dot(off,off))*(reach.g+0.001); met+=k; inverse+=k/(reach.r*100000.0); } vec4 cs=marched(c); float w=agree*(uCell.z>1.5?exp(-0.6*dot(off,off)):x==0&&y==0?1.0:0.0); mn=min(mn,cs); mx=max(mx,cs); avg+=cs; count+=1.0; cur+=cs*w; sum+=w; }
+				vec4 reach=texelFetch(tAux,ivec2(clamp(c,vec2(0.0),vec2(textureSize(tAux,0)-1))),0); if(reach.r>0.0){ close=min(close,100.0/max(reach.b,1.0e-4)); float k=agree*exp(-0.6*dot(off,off))*(reach.g+0.001); met+=k; inverse+=k*reach.a*0.01; } vec4 cs=marched(c); float w=agree*(uCell.z>1.5?exp(-0.6*dot(off,off)):x==0&&y==0?1.0:0.0); mn=min(mn,cs); mx=max(mx,cs); avg+=cs; count+=1.0; cur+=cs*w; sum+=w; }
 			bool alone=sum<0.01; if(alone){ cur=avg=marched(near); } else { cur/=sum; avg/=count; }
 			vec4 fp=uInvVP*vec4(vUv*2.0-1.0,1.0,1.0); vec3 ray=normalize(fp.xyz/fp.w-uCamPos);
 			// One distance for the marches about a pixel, that of the cloud they met: in the thin tops of a cloud one march
@@ -1447,21 +1445,27 @@ const acc_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false,
 			// a far wisp they met, which stays (chance, below), or of a cloud gone past, which would leave copies of itself.
 			if(met<=0.0&&!alone){ vec4 far=uPrevVP*vec4(uCamPos+ray*30000.0,1.0); if(texture2D(tHist,far.xy/far.w*0.5+0.5).a<0.99) for(int y=-2;y<=2;y++) for(int x=-2;x<=2;x++){ if(max(abs(x),abs(y))<2) continue;
 				float reach=texelFetch(tAux,ivec2(clamp(near+vec2(float(x),float(y)),vec2(0.0),vec2(textureSize(tAux,0)-1))),0).r; if(reach>0.0){ close=min(close,reach*100000.0); met+=1.0; inverse+=1.0/(reach*100000.0); } } }
-			float t=met>0.0?met/inverse:30000.0;   // cloudless rays reproject at a nominal far distance (rotation-dominant)
+			float t=met>0.0?met/max(inverse,met*1.0e-5):30000.0;   // cloudless rays reproject at a nominal far distance (rotation-dominant)
 			// Cloud about the eye thickens and thins faster than frames can be averaged, and the march's grain stood in it
 			// like woven cloth. It holds no detail that near, so there the marches are averaged more widely, and all take
 			// one distance: in a thin wisp some marches meet it and their neighbours miss it, and each looked for its own
 			// history as far off as it had seen, one 50 m away and the next at 30 km. The distance is the mean of its
-			// inverse, a clear march counting as endlessly far, which is how far the picture there moves between frames.
-			if(close<400.0&&!alone){ vec4 all=vec4(0.0); float share=0.0, away=0.0;
-				for(int y=-2;y<=2;y++) for(int x=-2;x<=2;x++){ vec2 c=near+vec2(float(x),float(y)), off=max(1.0-abs(c-q)/2.5,0.0);
-					float k=off.x*off.y*exp(-20.0*abs(lin(texelFetch(tDepth,clamp(ivec2(c*uCell.z+uCell.xy),ivec2(0),last),0).r)-here)/max(here,1.0)); vec4 far=texelFetch(tAux,ivec2(clamp(c,vec2(0.0),vec2(textureSize(tAux,0)-1))),0); if(far.r>0.0) away+=k*far.g/max(far.r*100000.0,1.0); all+=marched(c)*k; share+=k; }
-				if(share>0.01) t=mix(1.0/max(away/share,1.0/30000.0),t,smoothstep(80.0,400.0,close)), cur=mix(all/share,cur,smoothstep(80.0,400.0,close)); }
+			// inverse, a clear march counting as endlessly far and none as nearer than 120 m (amove): fog on the nose, taken at
+			// its own few metres, sent the thick cloud seen through it to look for its history far across the picture.
+			// Where fog about the eye was a frame ago and is no longer (lost), its picture is no history for the cloud beyond:
+			// kept wherever a march met that cloud and dropped where none did, it stood along the cloud's edge in blocks, and
+			// half dropped it let the march's grain through. The fog then and now are weighed over the same wide average, for
+			// weighed from a few marches they carry that grain themselves.
+			float gone=1.0e9, lost=0.0; if(met>0.0&&!alone){ vec2 most=vec2(textureSize(tWas,0)-1), at=floor(vUv*(most+1.0)); for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec4 was=texelFetch(tWas,ivec2(clamp(at+2.0*vec2(float(x),float(y)),vec2(0.0),most)),0); if(was.r>0.0) gone=min(gone,100.0/max(was.b,1.0e-4)); } }
+			if((close<400.0||gone<900.0)&&!alone){ vec4 all=vec4(0.0); float share=0.0, away=0.0, fog=0.0, left=0.0;
+				for(int y=-2;y<=2;y++) for(int x=-2;x<=2;x++){ vec2 c=near+vec2(float(x),float(y)), off=max(1.0-abs(c-q)/3.0,0.0);
+					float k=off.x*off.y*exp(-20.0*abs(lin(texelFetch(tDepth,clamp(ivec2(c*uCell.z+uCell.xy),ivec2(0),last),0).r)-here)/max(here,1.0)); vec4 far=texelFetch(tAux,ivec2(clamp(c,vec2(0.0),vec2(textureSize(tAux,0)-1))),0); away+=k*far.g*far.a*0.01; if(gone<900.0){ vec4 was=texelFetch(tWas,ivec2(clamp(c,vec2(0.0),vec2(textureSize(tWas,0)-1))),0); fog+=k*was.g*was.a; left+=k*far.g*far.a; } all+=marched(c)*k; share+=k; }
+				if(share>0.01) fog/=share, left/=share, lost=smoothstep(0.30,0.60,1.0-left/max(fog,1.0e-4))*smoothstep(0.04,0.12,fog-left), t=mix(1.0/max(away/share,1.0/30000.0),t,smoothstep(80.0,400.0,close)), cur=mix(all/share,cur,smoothstep(80.0,400.0,close)*(1.0-lost)); }
 			vec4 pc=uPrevVP*vec4(uCamPos+ray*t,1.0);
 			vec2 puv=(pc.xy/pc.w)*0.5+0.5;
 			float w=(alone?1.0:uHistory)*uHistValid;   // the history's share (cloud_history)
 			if(pc.w<=0.0||puv.x<0.0||puv.x>1.0||puv.y<0.0||puv.y>1.0) w=0.0;   // off-screen last frame: no history
-			vec4 hist=texture2D(tHist,puv); if(!alone){ vec4 off=hist-cur, chance=vec4(met>0.0?sqrt(max(hist.a*(1.0-hist.a),0.0))*smoothstep(800.0,2500.0,close):0.0), room=mix(vec4(0.15),max((mx-mn)*0.75+0.01,chance),smoothstep(80.0,400.0,close)); hist=cur+off*room/(room+max(abs(off)-room*0.5,0.0)); }   // stale history is pulled towards what the current frame says is locally possible, the harder the further off it is. Cut off at the neighbours' least and most it took their cells' shape, and inside a cloud, whose light changes from one frame to the next, that showed as a weave: there the room is the same everywhere. chance is how far marches that each meet a wisp or miss it may stray from it together: nine that all missed put a hole in it for some frames. There is none about solid cloud or clear sky, so neither trails
+			vec4 hist=texture2D(tHist,puv); if(!alone){ vec4 off=hist-cur, chance=vec4(met>0.0?sqrt(max(hist.a*(1.0-hist.a),0.0))*smoothstep(800.0,2500.0,close):0.0), room=mix(vec4(0.15),max((mx-mn)*0.75+0.01,chance),smoothstep(80.0,400.0,close))*(1.0-lost)+1.0e-4; hist=cur+off*room/(room+max(abs(off)-room*0.5,0.0)); }   // stale history is pulled towards what the current frame says is locally possible, the harder the further off it is. Cut off at the neighbours' least and most it took their cells' shape, and inside a cloud, whose light changes from one frame to the next, that showed as a weave: there the room is the same everywhere. chance is how far marches that each meet a wisp or miss it may stray from it together: nine that all missed put a hole in it for some frames. There is none about solid cloud or clear sky, so neither trails
 			gl_FragColor=mix(w>0.0?cur:avg,hist,w); }` });   // rejected pixels fall back to the neighbourhood mean — the old blur, exactly where it is still needed
 const acc_scene=new THREE.Scene(); acc_scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),acc_mat));
 // world_rate is the world's seconds to the pilot's: single player's time
@@ -1495,30 +1499,39 @@ function sun_follow(){ const aboard=!!carrier_model&&Math.hypot(ownship.pos.x-CA
 // frame she is in the eye's view or the mirrors' (mirror_scene), and drawn again only when its picture would change
 // (ship_still): her joints moving, the model her range draws her in, her course or the sun.
 const LAYER_SHIP=4;
-const ship_sun=new THREE.DirectionalLight(0xffffff,0); ship_sun.castShadow=true; ship_sun.shadow.mapSize.set(2048,2048); ship_sun.layers.set(LAYER_SHIP);
-ship_sun.userData.framed=ship_sun.target.userData.framed=true; scene.add(ship_sun,ship_sun.target);   // placed afresh each frame, in the engine's frame, as the sun is
+// Each ship has a sun of her own, and is the only one shown while her map is drawn (ship_draw).
+function ship_light(){ const light=new THREE.DirectionalLight(0xffffff,0); light.castShadow=true; light.shadow.mapSize.set(2048,2048); light.layers.set(LAYER_SHIP); light.visible=false;
+	light.userData.framed=light.target.userData.framed=true; scene.add(light,light.target); return light; }   // placed afresh each frame, in the engine's frame, as the sun is
+let ship_sun=ship_light();
 const ship_camera=new THREE.OrthographicCamera(-1e-3,1e-3,1e-3,-1e-3,1e-3,2e-3); ship_camera.layers.set(LAYER_SHIP); ship_camera.position.set(0,-1e7,0); ship_camera.updateMatrixWorld();
 const ship_scratch=new THREE.WebGLRenderTarget(1,1), ship_sphere=new THREE.Sphere(), _ship_frustum=new THREE.Frustum(), _ship_matrix=new THREE.Matrix4();
-let ship_bound=null;   // her bounding sphere, in carrier_model's frame (init_carrier_model)
+let ship_bound=null;   // her bounding sphere, in carrier_model's frame (ship_dress)
 // ship_cast makes a mesh of hers a caster in her own map and in no other. Three draws a caster into the map of every
 // directional light a pass gathers, and the eye's pass sees her, so her meshes cast only while her own pass runs.
 // Beyond a few hundred metres of her the sun's map stands still in the world (sun_follow), and she steamed through
 // its metre-and-a-half texels: the island's shadow it laid across her deck changed shape every frame.
-const ship_casters=[];
+let ship_casters=[];
+function ship_body(){ return carrier_model||carrier_far?.group; }   // what is drawn of the ship in hand, in whose frame her bound and her map lie: her full model, or her far one until that is there
 function ship_cast(o){ o.layers.enable(LAYER_SHIP); o.castShadow=false; ship_casters.push(o); }
-const ship_uniforms={ ship_map:{value:null}, ship_matrix:{value:ship_sun.shadow.matrix}, ship_size:{value:new THREE.Vector2(2048,2048)}, ship_on:{value:0} };
+function ship_shaded(light){ return { ship_map:{value:null}, ship_matrix:{value:light.shadow.matrix}, ship_size:{value:new THREE.Vector2(2048,2048)}, ship_on:{value:0} }; }
+let ship_uniforms=ship_shaded(ship_sun);
 // ship_drawn is what her map was last drawn from, in her own frame (carrier_model's): the sun's direction, each
 // caster's place on her and whether it shows, and the map's camera; map is the map drawn, null when there is none to
 // keep. The picture in her map changes only when one of those does, so in a frame where none has (she steams on a
 // steady course under a sun that barely moves) the map is kept and its camera carried with her (ship_carry), its
 // texels staying where they lie on her. Her pass draws about 200,000 triangles: drawn every frame, it cost as much as
 // drawing her twice.
-const ship_drawn={ map:null, sun:new THREE.Vector3(), poses:new Float64Array(0), now:new Float64Array(0), camera:new THREE.Matrix4() };
+function ship_undrawn(){ return { map:null, sun:new THREE.Vector3(), poses:new Float64Array(0), now:new Float64Array(0), camera:new THREE.Matrix4() }; }
+let ship_drawn=ship_undrawn();
 const _ship_her=new THREE.Matrix4(), _ship_pose=new THREE.Matrix4(), _ship_sun=new THREE.Vector3();
+const _ship_eye=new THREE.Vector3();
+const SHADE_LEAST=24;   // reference pixels: a ship shorter than this on the screen is drawn without her own shadows, which nobody could see
+function ships_shade(view){ let shaded=false; ships_each(()=>{ shaded=ship_shade(view)||shaded; }); return shaded; }
 function ship_shade(view){ const u=ship_uniforms; u.ship_on.value=0;
-	if(!carrier_model||!ship_bound||!cfg.shadows){ ship_drawn.map=null; return false; }   // the Shadows setting: the renderer's map is on in every preset, for the cockpit's sun
-	view.updateMatrixWorld(); ship_sphere.copy(ship_bound).applyMatrix4(carrier_model.matrixWorld);
+	if(!ship_body()||!ship_bound||!cfg.shadows){ ship_drawn.map=null; return false; }   // the Shadows setting: the renderer's map is on in every preset, for the cockpit's sun
+	view.updateMatrixWorld(); ship_sphere.copy(ship_bound).applyMatrix4(ship_body().matrixWorld);
 	if(!_ship_frustum.setFromProjectionMatrix(_ship_matrix.multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse)).intersectsSphere(ship_sphere)) return false;
+	if(SHIP.length*1080/(2*Math.max(_ship_eye.setFromMatrixPosition(view.matrixWorld).distanceTo(ship_sphere.center),1)*Math.tan(view.fov*D2R/2))<SHADE_LEAST) return false;
 	carrier_rig.updateMatrixWorld();   // her own matrices: all her pass reads, and all ship_still compares
 	if(ship_still()) ship_carry(); else ship_draw();
 	if(!ship_sun.shadow.map) return false;
@@ -1529,7 +1542,7 @@ function ship_shade(view){ const u=ship_uniforms; u.ship_on.value=0;
 // shuttle or blast deflector runs, or a wire's legs under a hook, and shows or hides at her full and far models' swap.
 function ship_still(){ const d=ship_drawn, n=ship_casters.length*17;
 	if(d.now.length!==n) d.now=new Float64Array(n);
-	_ship_her.copy(carrier_model.matrixWorld).invert(); _ship_sun.copy(sun_dir).transformDirection(_ship_her);
+	_ship_her.copy(ship_body().matrixWorld).invert(); _ship_sun.copy(sun_dir).transformDirection(_ship_her);
 	let k=0;
 	for(const o of ship_casters){ let shown=1; for(let p=o; p; p=p.parent) if(!p.visible){ shown=0; break; }   // three draws no caster below a hidden parent
 		d.now[k++]=shown; const e=_ship_pose.multiplyMatrices(_ship_her,o.matrixWorld).elements; for(let i=0;i<16;i++) d.now[k++]=e[i]; }
@@ -1541,30 +1554,41 @@ function ship_draw(){ const d=ship_drawn; d.map=null;   // until the pass is don
 	const r=ship_sphere.radius, c=ship_sun.shadow.camera; c.left=c.bottom=-r; c.right=c.top=r; c.near=1; c.far=2*r+2; c.updateProjectionMatrix();
 	ship_sun.target.position.copy(ship_sphere.center); ship_sun.position.copy(ship_sphere.center).addScaledVector(sun_dir,r+1); ship_sun.target.updateMatrixWorld(); ship_sun.updateMatrixWorld();
 	const was=renderer.getRenderTarget(), auto=scene.matrixWorldAutoUpdate; scene.matrixWorldAutoUpdate=false;
-	for(const o of ship_casters) o.castShadow=true;   // for this pass alone (ship_cast)
+	for(const o of ship_casters) o.castShadow=true; ship_sun.visible=true;   // for this pass alone (ship_cast, ship_light)
 	try{ renderer.shadowMap.needsUpdate=true; renderer.setRenderTarget(ship_scratch); renderer.render(scene,ship_camera); }
-	finally{ renderer.setRenderTarget(was); scene.matrixWorldAutoUpdate=auto; for(const o of ship_casters) o.castShadow=false; }
+	finally{ renderer.setRenderTarget(was); scene.matrixWorldAutoUpdate=auto; for(const o of ship_casters) o.castShadow=false; ship_sun.visible=false; }
 	if(!ship_sun.shadow.map) return;
 	d.map=ship_sun.shadow.map; d.sun.copy(_ship_sun); if(d.poses.length!==d.now.length) d.poses=new Float64Array(d.now.length); d.poses.set(d.now);
 	d.camera.multiplyMatrices(_ship_her,c.matrixWorld); }   // the map's camera in her frame
 // ship_carry keeps her map as drawn and carries its camera with her, as three's LightShadow.updateMatrices lays the
 // matrix her materials read it by.
 function ship_carry(){ const c=ship_sun.shadow.camera;
-	c.matrixWorld.multiplyMatrices(carrier_model.matrixWorld,ship_drawn.camera); c.matrixWorldInverse.copy(c.matrixWorld).invert();
+	c.matrixWorld.multiplyMatrices(ship_body().matrixWorld,ship_drawn.camera); c.matrixWorldInverse.copy(c.matrixWorld).invert();
 	ship_sun.shadow.matrix.set(0.5,0,0,0.5, 0,0.5,0,0.5, 0,0,0.5,0.5, 0,0,0,1).multiply(_ship_matrix.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)); }
 // ship_shade_receive has one of her materials take the sun's light through her own map as well, laid on it beside
 // the cloud's beam (cloud_shadow_receive, which it follows): ship_lit is how much of the sun her map lets through.
 const ship_receivers=new WeakSet();
 function ship_shade_receive(material){ if(!material||ship_receivers.has(material)) return material; ship_receivers.add(material);
-	const before=material.onBeforeCompile;
+	const before=material.onBeforeCompile, own=ship_uniforms;   // the map of the ship in hand, whose the material is
 	material.onBeforeCompile=(sh,r)=>{ before.call(material,sh,r);
-		for(const key in ship_uniforms) sh.uniforms[key]=ship_uniforms[key];
+		for(const key in own) sh.uniforms[key]=own[key];
 		sh.vertexShader="uniform mat4 ship_matrix;\nvarying vec4 v_ship;\n"+sh.vertexShader.replace("#include <shadowmap_vertex>","#include <shadowmap_vertex>\n#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\n\tv_ship=ship_matrix*worldPosition;\n#endif");
 		sh.fragmentShader="uniform sampler2D ship_map;\nuniform vec2 ship_size;\nuniform float ship_on;\nvarying vec4 v_ship;\n"+sh.fragmentShader
 			.replace("float shadow_below=","float ship_lit=1.0;\n#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\n\tif(ship_on>0.5) ship_lit=getShadow(ship_map,ship_size,0.0,1.0,v_ship);\n#endif\nfloat shadow_below=")
 			.replace("directLight.color*=shadow_beam;","directLight.color*=shadow_beam*ship_lit;");
 		if(!sh.vertexShader.includes("v_ship=ship_matrix")||!sh.fragmentShader.includes("shadow_beam*ship_lit")) console.warn("ship shadow injection missed a token: three's chunks or the cloud beam changed, and the carrier is NOT taking her own shadows");   // i18n-format-ok: developer console output, never shown to a user
 	};
+	return material; }
+// ship_harm_receive has one of her materials wear her damage (damage.ts HEAD and PAINT): her soot, torn plate, the holes in
+// her decks and what glows in them, read from the picture ship_harm_lay makes of her condition. A whole ship pays a test.
+function ship_harmed(){ return { harm_on:{value:0}, harm_map:{value:null}, harm_matrix:{value:new THREE.Matrix4()}, harm_low:{value:new THREE.Vector3()}, harm_size:{value:new THREE.Vector3(1,1,1)}, harm_eye:{value:new THREE.Vector3()},
+	harm_holes:{value:Array.from({ length:WORN },()=>new THREE.Vector4())}, harm_count:{value:0}, harm_time:{value:0}, harm_deck:{value:0} }; }
+const harm_receivers=new WeakSet();
+function ship_harm_receive(material){ if(!material||harm_receivers.has(material)) return material; harm_receivers.add(material);
+	const before=material.onBeforeCompile, own=hand.wounds??(hand.wounds=ship_harmed());   // the damage of the ship in hand, whose the material is
+	material.onBeforeCompile=(sh,r)=>{ before.call(material,sh,r);
+		for(const key in own) sh.uniforms[key]=own[key];
+		const made=worn(sh.fragmentShader); if(made) sh.fragmentShader=made; else console.warn("ship damage injection missed a token: three's chunks changed, and a damaged ship is drawn whole"); };   // i18n-format-ok: developer console output, never shown to a user
 	return material; }
 const _listen_ahead=new THREE.Vector3(), _listen_up=new THREE.Vector3();   // the listener's forward and up, each frame
 // The faces at the screen's pixels (#18). Where the governor's render scale leaves the frame coarser than the screen
@@ -1700,7 +1724,7 @@ function render_frame(){
 	{ const wanted=cfg.view==="cockpit"&&!map_on&&!!pit_new.fitted&&!!ownship.group.userData.pitnew; if(wanted!==sharp.wanted){ sharp.wanted=wanted; apply_size(); } }   // the detailed cockpit in view: its faces want the screen's pixels (sharp_pass); any other view lets frame_target go, the head-down one too
 	eye_step(sharp.wanted);
 	if(cfg.view==="ddi") return;   // head-down: the opaque 2D panel covers the screen — skip the world passes entirely (the sim and audio run on; set_view marks cloud history stale for the return cut)
-	sun_follow(); ship_shade(camera); renderer.shadowMap.needsUpdate=true;   // the sun placed and her own map drawn, the frame's first pass over the scene draws the sun's; every later pass reuses it
+	sun_follow(); ships_shade(camera); renderer.shadowMap.needsUpdate=true;   // the sun placed and her own map drawn, the frame's first pass over the scene draws the sun's; every later pass reuses it
 	{ const f=_listen_ahead.set(0,0,-1).applyQuaternion(camera.quaternion), u=_listen_up.set(0,1,0).applyQuaternion(camera.quaternion);
 		audio_listener(camera.position.x,camera.position.y,camera.position.z,f.x,f.y,f.z,u.x,u.y,u.z); }
 	// Cockpit split (#99), stateless per frame so nothing can strand a stale mask:
@@ -1728,14 +1752,14 @@ function render_frame(){
 		const under=deck&&deck.flat>0.5?1-THREE.MathUtils.smoothstep(camera.position.y,deck.base,deck.top):0, blackout=1+(hour-1)*under;
 		if(deck&&deck.flat>0.5) sky_mat.uniforms.u_ovc.value=cloud_mat.uniforms.uOvc.value=under;   // over a deck the sky is clear to the horizon
 		sky_mat.uniforms.u_blackout.value=blackout; cloud_mat.uniforms.uBlackout.value=deck&&deck.flat>0.5?hour:1; stars.material.uniforms.u_opacity.value=(TOD[cfg.tod]||TOD.day).stars*blackout; frame_size(star_buffer); atmosphere_uniforms.u_split.value=SPLIT*star_buffer.x; stars.material.uniforms.u_scale.value=Math.max(1,star_buffer.y/1080); sea_step(); }   // the spectrum's sea at this moment
-	if(cloud_active()){ size_rt(); const water=ocean.visible; ocean.visible=false;   // the march finds the curved sea for itself (crossing); drawn by the override it is flat, and hid what lies past the curve: a low deck beyond 94 km, a grey line on its horizon
+	if(cloud_active()){ size_rt(); march_turn(); const water=ocean.visible; ocean.visible=false;   // the march finds the curved sea for itself (crossing); drawn by the override it is flat, and hid what lies past the curve: a low deck beyond 94 km, a grey line on its horizon
 		scene.overrideMaterial=depth_override; camera.layers.disable(LAYER_PLUME); renderer.setRenderTarget(rt); surfaces_render();
 		scene.overrideMaterial=null; camera.layers.enable(LAYER_PLUME);   // depth-only pass at the cloud buffer's resolution, used for cloud occlusion — no colour, no lighting or textures, and no flames, which write no depth
 		ocean.visible=water;
 		curVP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); invVP.copy(curVP).invert();
 		cloud_mat.uniforms.tDepth.value=rt.depthTexture;
 		cloud_mat.uniforms.uCamPos.value.copy(camera.position); cloud_mat.uniforms.uInvVP.value.copy(invVP);
-		cloud_mat.uniforms.u_split.value=SPLIT*rt_march.width; cloud_cell(++cloud_frame);
+		cloud_cell(++cloud_frame);
 		cloud_carry((MULTIPLAYER&&net&&net.time)?net.time():playback?playback_clock:flight_active?flight_get()[STATE.time]:sim_time);   // the core's clock, on which it moves the clouds' own air. Multiplayer: clouds drift on the SHARED session clock — a local mission clock puts every player's cloud field in a different place, and hiding in cloud must mean the same cloud for everyone
 		if(cloud_shadow_uniforms.u_shadow_patch.value.w>0.0) cloud_shadow_render();   // before the VISIBLE scene render below, and after the shared cloud clock above: the sea and the land sample the map in the same frame the cloud above them is marched
 		renderer.setRenderTarget(rt_march); renderer.render(fs_scene,fs_cam);   // the raymarch (colour + reprojection depth)
@@ -1843,7 +1867,7 @@ function mirror_targets(){ if(mirror.world) return; const W=MIRROR_WIDTH, H=MIRR
 	mirror.world=display(new THREE.WebGLRenderTarget(W,H)); mirror.world.depthTexture=new THREE.DepthTexture(W,H);   // the depth the clouds are marched against
 	for(let k=0;k<MIRROR_PIECES;k++){ mirror.jets.push(display(new THREE.WebGLRenderTarget(MIRROR_PIECE,MIRROR_PIECE,{ samples:4 }))); mirror.carried.views.push(new THREE.Matrix4()); }   // cleared transparent: the airframe's edges resolve to their coverage
 	mirror.out=new THREE.WebGLRenderTarget(W,H,{ depthBuffer:false });   // the world with its clouds: a target apart, as the composite samples the world's depth
-	mirror.march=new THREE.WebGLMultipleRenderTargets(W,H,2,{ depthBuffer:false }); mirror.march.texture[1].minFilter=THREE.NearestFilter; mirror.march.texture[1].magFilter=THREE.NearestFilter;
+	mirror.march=new THREE.WebGLMultipleRenderTargets(W,H,2,{ depthBuffer:false, type:THREE.HalfFloatType }); mirror.march.texture[1].minFilter=THREE.NearestFilter; mirror.march.texture[1].magFilter=THREE.NearestFilter;
 	mirror.hist=[0,1].map(()=>new THREE.WebGLRenderTarget(W,H,{ depthBuffer:false })); }
 function mirror_worn(f){ return Array.isArray(f.mesh.material)?f.mesh.material[f.index]:f.mesh.material; }   // what a face wears, and to dress it in another
 function mirror_wear(f,m){ if(Array.isArray(f.mesh.material)) f.mesh.material[f.index]=m; else f.mesh.material=m; }
@@ -1890,7 +1914,7 @@ function mirror_scene(now){ const eye=camera.position, g=ownship.group, rays=[],
 	mirror.turn.copy(_mirror_turn); mirror.at=now; mirror.updates++;
 	const placed=scene.matrixWorldAutoUpdate; scene.matrixWorldAutoUpdate=false;   // the frame's world pass has already placed every object: four more passes need not walk the scene again to do it
 	_mirror_fog.copy(scene.fog.color); fog_toward(cam);
-	cam.layers.set(0); if(!ship_uniforms.ship_on.value) ship_shade(cam);   // her own map, where the eye's view left her out and the mirrors see her
+	cam.layers.set(0); ships_each(()=>{ if(!ship_uniforms.ship_on.value) ship_shade(cam); });   // each ship's own map, where the eye's view left her out and the mirrors see her
 	renderer.setRenderTarget(mirror.world); renderer.render(scene,cam); mirror.draws.world=renderer.info.render.calls;
 	mirror_view(cam,mirror.view); mirror.inverse.copy(mirror.view).invert(); mirror.eye.copy(centre);
 	const jet=!!g.userData.exterior, alpha=renderer.getClearAlpha(); renderer.getClearColor(_mirror_clear); renderer.setClearColor(0x000000,0);
@@ -1910,7 +1934,7 @@ function mirror_clouds(now){
 	const hr=1-mirror.write, u=cloud_mat.uniforms, a=acc_mat.uniforms, c=comp_mat.uniforms;
 	u.tDepth.value=mirror.world.depthTexture; u.uCamPos.value.copy(mirror.eye); u.uInvVP.value.copy(mirror.inverse); u.uJitter.value=(++mirror.jitter*0.61803398875)%1; u.uAt.value.set(1,1,0,0); a.uCell.value.set(0,0,1);   // small enough to march whole
 	renderer.setRenderTarget(mirror.march); renderer.render(fs_scene,fs_cam);
-	a.tCur.value=mirror.march.texture[0]; a.tAux.value=mirror.march.texture[1]; a.tHist.value=mirror.hist[hr].texture; a.tDepth.value=mirror.world.depthTexture;
+	a.tCur.value=mirror.march.texture[0]; a.tAux.value=mirror.march.texture[1]; a.tWas.value=null; a.tHist.value=mirror.hist[hr].texture; a.tDepth.value=mirror.world.depthTexture;
 	a.uPrevVP.value.copy(mirror.previous); a.uInvVP.value.copy(mirror.inverse); a.uCamPos.value.copy(mirror.eye); a.uHistValid.value=mirror.valid?1:0; a.uHistory.value=cloud_history();
 	renderer.setRenderTarget(mirror.hist[mirror.write]); renderer.render(acc_scene,fs_cam);
 	mirror_copy.uniforms.tMap.value=mirror.world.texture; renderer.setRenderTarget(mirror.out); renderer.render(mirror_copy_scene,fs_cam);
@@ -2114,8 +2138,8 @@ function apply_model_to(g, kind){ kind=kind||g.userData.aircraft||"fa18c";
 			const hue=GEAR_LAMPS[kind], m=o.material.clone(); m.color=new THREE.Color(...hue).multiplyScalar(0.45); m.emissive=new THREE.Color(...hue); m.emissiveIntensity=0; o.material=m; lamps[kind]=m; });
 		g.userData.gearLamps=lamps; g.userData.lenses=lenses_own(e);
 		e.traverse(o=>{ if(!o.isMesh||!o.material) return; (Array.isArray(o.material)?o.material:[o.material]).forEach((mm,ix)=>{
-			const pool=mm.name==="burner"?burner:mm.name==="lights"?glow:null; if(!pool||Object.values(lamps).includes(mm)) return;
-			if(!pool.has(mm)){ const c=mm.clone(); c.emissive=pool===burner?new THREE.Color(1,0.42,0.12):new THREE.Color(0.55,1,0.45); c.emissiveIntensity=0; c.userData.glowmax=pool===burner?1:4.0; pool.set(mm,c); }   // the strips' electroluminescent green; the flames' orange
+			const pool=mm.name==="burner"?burner:mm.name==="lights"||mm.name==="formation"?glow:null; if(!pool||Object.values(lamps).includes(mm)) return;
+			if(!pool.has(mm)){ const c=mm.clone(); c.emissive=pool===burner?new THREE.Color(1,0.42,0.12):mm.name==="formation"?new THREE.Color(1,1,1):new THREE.Color(0.55,1,0.45); c.emissiveIntensity=0; c.userData.glowmax=pool===burner?1:4.0; pool.set(mm,c); }   // the strips' electroluminescent green; the flames' orange
 			if(Array.isArray(o.material)) o.material[ix]=pool.get(mm); else o.material=pool.get(mm); }); });
 		g.userData.glow=[...glow.values()]; g.userData.burner=[...burner.values()]; }
 	stages_attach(g,kind);
@@ -2359,7 +2383,7 @@ carrier_depth.onBeforeCompile=(sh)=>{ const at="float fragCoordZ = 0.5 * vHighPr
 // catwalks' safety nets, alphaMode MASK) a copy that cuts the same holes, so the sea's light falls through them
 function carrier_shadow(mm){ if(!(mm.alphaTest>0)) return carrier_depth;
 	const d=carrier_depth.clone(); d.onBeforeCompile=carrier_depth.onBeforeCompile; d.map=mm.map; d.alphaTest=mm.alphaTest; return d; }
-let carrier_far=null;   // { group: the far model, near: the full model's meshes it replaces, far: drawn }
+let carrier_far=null;   // { group: the far model, near: the full model's meshes it replaces, far: drawn }: alone until the full model is there
 let stage_dots=null;
 const _stage_eye=new THREE.Vector3(), _stage_light=new THREE.Color(), _carrier_at=new THREE.Vector3();
 function screen_size(length,distance,field=camera.fov){ return length*1080/(2*Math.max(distance,1e-3)*Math.tan(field*D2R/2)); }   // reference pixels
@@ -2442,18 +2466,44 @@ function update_stages(){ camera.getWorldPosition(_stage_eye);
 	let n=stage_pass(jets_other(),0,pos,col); if(n>=0) n=stage_pass(wrecks,n,pos,col);   // the other jets, and the wrecks (#185) as the jets they were
 	if(n<0){ stage_dots=dots_build(); return update_stages(); }
 	if(stage_dots){ stage_dots.geometry.setDrawRange(0,n); pos.needsUpdate=col.needsUpdate=n>0; stage_dots.visible=n>0; }
-	if(carrier_far){ const far=stage_for(screen_size(SHIP.length,_stage_eye.distanceTo(carrier_far.group.getWorldPosition(_carrier_at))),carrier_far.far?1:0,stage_limits(SHIP,["far"]))>0;
-		if(far!==carrier_far.far){ carrier_far.far=far; carrier_far.group.visible=far; for(const o of carrier_far.near) o.visible=!far; } } }
-// init_carrier_far loads the carrier's far model into a group placed as the full model's, outside
+	ships_each(ship_stage); }
+// ship_stage draws the ship in hand full or far for this frame's view, and asks for what it will need: her full model is
+// many megabytes, so a ship but the pilot's own waits for hers until she stands near enough to be drawn in it
+const SHIP_FAR=16, SHIP_REACH=30000;   // reference pixels: where a ship whose far model has not been measured (stagemeasure.py) swaps to it, a little sooner than the Ford's; m: how near one without any far model comes before her full one is loaded
+function ship_size(){ return screen_size(SHIP.length,_stage_eye.distanceTo(_carrier_at.set(CARRIER.x,CARRIER.deckY,CARRIER.z))); }
+function ship_stage(b){ const limits=SHIP.stages?stage_limits(SHIP,["far"]):[SHIP_FAR,DOT_LIMIT];
+	if(!b.loading&&running&&(SHIP.far?ship_size()>limits[0]*0.6:_stage_eye.distanceTo(_carrier_at.set(CARRIER.x,CARRIER.deckY,CARRIER.z))<SHIP_REACH)) init_carrier_model(b).catch(e=>console.warn(String((e&&e.message)||e)));
+	if(!carrier_far) return; const far=!carrier_model||stage_for(ship_size(),carrier_far.far?1:0,limits)>0;
+	if(far!==carrier_far.far){ carrier_far.far=far; carrier_far.group.visible=far; for(const o of carrier_far.near) o.visible=!far; } }
+// ship_load asks for what the ships at sea need at once: the pilot's own in full, which the loading page waits for, and
+// the others' far models
+function ship_load(){ for(const b of sailing){ if(b.SHIP.far&&!b.far_loading) void init_carrier_far(b); }
+	if(!home.loading) init_carrier_model(home).catch(e=>load_failed("carrier",e)); }
+// init_carrier_far loads a ship's far model into a group placed as the full model's, outside
 // carrier_model, so the deck grid and the island's collision never meet it.
-async function init_carrier_far(grp,gscene){ if(!SHIP.far) return;
-	try{ const gltf=await far_parse(await asset_bytes(SHIP.far)); const far=new THREE.Group();
-		gltf.scene.position.copy(gscene.position); far.add(gltf.scene); far.position.copy(grp.position); far.rotation.copy(grp.rotation); far.scale.copy(grp.scale);
-		far.traverse(o=>{ if(o.isMesh&&o.material){ const mm=o.material; mm.metalness=0.0; mm.roughness=0.9; ship_shade_receive(cloud_shadow_receive(mm)); ship_cast(o); mm.needsUpdate=true; o.receiveShadow=true; o.customDepthMaterial=carrier_depth; } });   // as the full model's
-		far.visible=false; carrier_rig.add(far);
-		const near=[]; grp.traverse(o=>{ if(!o.isMesh) return; for(let p=o;p&&p!==grp;p=p.parent) if(CARRIER_KEEP.test(p.name||"")) return; near.push(o); });
-		carrier_far={ group:far, near, far:false }; }
-	catch(e){ console.warn("carrier model: no far model ("+((e&&e.message)||e)+")"); } }   // without it the carrier is drawn in full at every range
+async function init_carrier_far(b){ b.far_loading=true;
+	try{ const scene=await ship_file(b.SHIP.far,async bytes=>(await far_parse(bytes)).scene); with_ship(b,()=>ship_far(scene)); }
+	catch(e){ console.warn("carrier model: no far model ("+((e&&e.message)||e)+")"); } }   // without it the ship is drawn in full at every range
+function ship_far(scene){ const far=ship_group(ship_copy(scene));
+	far.traverse(o=>{ if(o.isMesh&&o.material){ const mm=o.material; mm.metalness=0.0; mm.roughness=0.9; ship_shade_receive(cloud_shadow_receive(mm)); ship_cast(o); ship_harm_receive(mm); mm.needsUpdate=true; o.receiveShadow=true; o.customDepthMaterial=carrier_depth; } });   // as the full model's
+	if(!ship_bound) ship_bound=ship_sphered(far);
+	carrier_rig.add(far); carrier_far={ group:far, near:[], far:true }; ship_paired(); }
+// ship_paired finds, once both her models are there, the full model's meshes the far one stands in for
+function ship_paired(){ const grp=carrier_model, f=carrier_far; if(!grp||!f) return;
+	f.near=[]; grp.traverse(o=>{ if(!o.isMesh) return; for(let p=o;p&&p!==grp;p=p.parent) if(CARRIER_KEEP.test(p.name||"")) return; f.near.push(o); });
+	for(const o of f.near) o.visible=!f.far; }
+// ship_file is a ship's model as its file has it, parsed once for all the ships that wear it, and ship_copy one ship's
+// own: its shapes and pictures are shared, its materials hers, which take her shadows and her markings
+const ship_files=new Map();
+function ship_file(url,parse){ if(!ship_files.has(url)) ship_files.set(url,asset_bytes(url).then(parse)); return ship_files.get(url); }
+function ship_copy(scene){ const copy=scene.clone(true), own=new Map();
+	copy.traverse(o=>{ if(!o.isMesh||!o.material) return; const m=o.material; if(!own.has(m)) own.set(m,m.clone()); o.material=own.get(m); });
+	return copy; }
+function ship_group(scene){ const grp=new THREE.Group(); grp.add(scene); grp.rotation.y=CHART.yaw;   // built at true scale in its ship file's frame, its origin on the waterline
+	grp.position.set(CHART.x,0,CHART.z); grp.updateMatrixWorld(true); return grp; }   // where every ship is built: carrier_rig carries it to where she is
+function ship_sphered(grp){ const inverse=new THREE.Matrix4().copy(grp.matrixWorld).invert(), box=new THREE.Box3(), part=new THREE.Box3(), m=new THREE.Matrix4();
+	grp.traverse(o=>{ if(!o.isMesh) return; if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union(part.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inverse,o.matrixWorld))); });
+	return box.getBoundingSphere(new THREE.Sphere()); }   // in her own frame, so her heading never swells it
 // stages_fit: the distant stages' airframe and our model, each boxed in the jet's group (minimum and maximum, metres),
 // so a probe sees the stages sit where the model they stand in for is drawn
 function stages_fit(g){ const u=g.userData, inverse=new THREE.Matrix4().copy(g.matrixWorld).invert();
@@ -2462,7 +2512,7 @@ function stages_fit(g){ const u=g.userData, inverse=new THREE.Matrix4().copy(g.m
 		return [b.min.toArray(),b.max.toArray()].map(w=>w.map(n=>+n.toFixed(2))); };   // i18n-format-ok: developer probe values
 	return { stages:box(u.stages.airframe), model:box(u.exterior&&u.exterior.object) }; }
 if(DEV_MODE) (dev_global as any).dev_stages=()=>({ jets:[...new Set([bandit,...remotes.values()])].filter(st=>st.group&&st.group.userData.stages).map(st=>({ kind:st.group.userData.stages.kind||st.group.userData.hasModel||"fa18c", stage:STAGES[Math.max(st.group.userData.stage,0)], fit:stages_fit(st.group), size:+screen_size((AIRCRAFT_MODELS[st.group.userData.hasModel]||AIRCRAFT_MODELS.fa18c).length,_stage_eye.distanceTo(st.group.position)).toFixed(2), distance:Math.round(_stage_eye.distanceTo(st.group.position)), visible:st.group.visible, at:[st.group.position.x,st.group.position.y,st.group.position.z].map(Math.round), screen:(v=>[v.x,v.y].map(c=>+c.toFixed(4)))(st.group.position.clone().project(camera)) })),   // i18n-format-ok: developer probe values
-	carrier:carrier_far?{ stage:carrier_far.far?"far":"full", size:+screen_size(SHIP.length,_stage_eye.distanceTo(carrier_far.group.getWorldPosition(_carrier_at))).toFixed(1), screen:(v=>[v.x,v.y].map(c=>+c.toFixed(4)))(carrier_far.group.getWorldPosition(new THREE.Vector3()).project(camera)) }:null, dots:stage_dots?stage_dots.geometry.drawRange.count:0, dot:stage_dots?+stage_dots.material.size.toFixed(2):null });   // i18n-format-ok: developer probe values
+	carrier:carrier_far?{ stage:carrier_far.far?"far":"full", size:+ship_size().toFixed(1), screen:(v=>[v.x,v.y].map(c=>+c.toFixed(4)))(carrier_far.group.getWorldPosition(new THREE.Vector3()).project(camera)) }:null, dots:stage_dots?stage_dots.geometry.drawRange.count:0, dot:stage_dots?+stage_dots.material.size.toFixed(2):null });   // i18n-format-ok: developer probe values
 // dev_stage_measure: how much a model's swap between two of its stages changes the picture at `size` reference pixels
 // (its length, as the stages judge it), seen from each of `views` ([azimuth, elevation] degrees about it, in the
 // engine's frame) at the HUD view's field from as far as that size puts it, in a window of a screen `density` real
@@ -2515,7 +2565,7 @@ if(DEV_MODE) (dev_global as any).dev_stage_measure=(model,size,views,density=2,b
 			sky.position.copy(camera.position); stars.position.copy(camera.position); if(ocean){ ocean.position.x=camera.position.x; ocean.position.z=camera.position.z; }
 			sun.target.position.copy(camera.position); sun.position.copy(camera.position).addScaledVector(sun_dir,4000); sun.target.updateMatrixWorld();   // the sun's map about the eye, as sun_follow lays it
 			fog_toward(camera);
-			const draw=(i,buffer)=>{ pair.show(i); ship_shade(camera); renderer.shadowMap.needsUpdate=true; renderer.setRenderTarget(measure_target); renderer.render(scene,camera); renderer.readRenderTargetPixels(measure_target,0,0,w,w,buffer); };
+			const draw=(i,buffer)=>{ pair.show(i); ships_shade(camera); renderer.shadowMap.needsUpdate=true; renderer.setRenderTarget(measure_target); renderer.render(scene,camera); renderer.readRenderTargetPixels(measure_target,0,0,w,w,buffer); };
 			draw(0,a); draw(1,b); draw(0,c);
 			out.push({ view:[azimuth,elevation], change:+measure_change(a,b,w,n).toFixed(2), floor:+measure_change(a,c,w,n).toFixed(2), ...(images?{ images:[a,b].map(x=>{ let s=""; for(let i=0;i<x.length;i+=8192) s+=String.fromCharCode(...x.subarray(i,i+8192)); return btoa(s); }) }:{}) }); } }   // i18n-format-ok: developer probe values; images: each stage's pixels (RGBA, bottom row first), for a look
 	finally{ pair.done(); renderer.setRenderTarget(null); for(const o of hidden) o.visible=true;
@@ -2726,6 +2776,7 @@ function lamps_update(out){
 	{ const j=jammer_lamps(); lit.advisory_transmit=j.transmit; lit.advisory_receive=j.receive; lit.advisory_standby=j.standby; lit.go=j.go; }
 	lit.dispenser_advisory=dispenser_lit();   // DISP while a dispenser programme runs
 	{ const ai=rwr_ai(); lit.threat_interceptor=ai===1||(ai===2&&rwr_flash()); }   // AI: steady for an air intercept radar locked on, flashing for a threat engaging us (#241)
+	lit.video_go=camera_test_good();   // the HUD video camera's GO after a good test (2.13.8.8); its NO GO has no fault in the game to light it
 	lit.recorder_on=recording();   // RCDR ON while the video recording system records (2.13.8.10)
 	lit.spin_recovery_light=spin_switch==="rcvy";   // SPN RCVY with the spin recovery switch at RCVY (2.8.2.6.1)
 	{ const s=faces_shown(), ind=s.indicator;   // the master arm panel's push lights, the station select buttons and the RWR control indicator (#7, #10, #9)
@@ -3422,21 +3473,25 @@ function compass_card(out,heading,t){ const m=magnetism, G=9.80665, f=ownship.fw
 	return magnetic.swing(m.card,heading,yaw_state.rate,r.heading,r.strength,dt); }
 function nav_reset(){ nav=navigate.fresh(Math.random()*1000); nav_cold=true; hsi_state.level=""; hsi_state.check=false; hsi_state.shown=0; hsi_state.air=null;
 	carrier_given.heading=carrier_given.speed=0; Object.assign(fpas,{ changed:-Infinity, at:-Infinity, best:null, survey:null, optimum:null }); }
-// aboard: on the ship's deck, where its inertial system reaches the jet for a carrier alignment (24.2.3.1.1)
-function aboard(){ return !!ownship.grounded&&Math.hypot((CARRIER.x-ownship.pos.x),(CARRIER.z-ownship.pos.z))<250; }
+// aboard: on a ship's deck, where its inertial system reaches the jet for a carrier alignment (24.2.3.1.1)
+function aboard(){ return !!ownship.grounded&&!!ship_under(ownship.pos.x,ownship.pos.z); }
 // nav_sense: what the jet's sensors measure now, for the suite's step and its questions. The TACAN
 // gives a fix only from a station in the stored table, received with range.
 function nav_sense(dt){ const gz=ownship.gauges||{}, station=tacan(), t=radios.tacan, stored=nav.stations.find(s=>s.channel===t.channel&&s.band===t.band);
 	return { dt, x:ownship.pos.x, z:ownship.pos.z, east:ownship.velx??ownship.vel_dir.x*ownship.speed, south:ownship.velz??ownship.vel_dir.z*ownship.speed, tas:last_out?airspeed(last_out[STATE.mach]||0,ownship.pos.y):ownship.speed,   // true airspeed through the air, where ownship.speed is over the ground
 		heading:gz.heading||0, pitch:gz.pitch||0, bank:gz.bank||0, airborne:!ownship.grounded, brake:parking, power:buses.ac&&fed(2,"a"), computer:mc().one, radar:!RADAR.silent()&&master==="nav", deck:aboard(),
 		tacan:station&&station.range!=null&&stored?{ x:stored.x, z:stored.z, bearing:station.bearing, range:station.range }:null }; }
-// mission: what the memory unit carries for the map flown (2.13.1.2.1, #97) - the ship as waypoint 1
-// and the first airfield as waypoint 2, the ship's TACAN station, and the ship and every airfield as
+// ship_point: the pilot's own carrier as the mission data holds her, where she is now; ship_stations: the TACAN station of
+// every carrier at sea, its variation the model's where it lies (24.4.3)
+function ship_point(){ return with_ship(home,()=>({ name:SHIP.ident, x:CARRIER.x, z:CARRIER.z, elevation:CARRIER.height })); }
+function ship_stations(){ const list=[]; ships_each(()=>{ if(SHIP.tacan) list.push({ channel:SHIP.tacan.channel, band:SHIP.tacan.band, x:CARRIER.x, z:CARRIER.z, elevation:CARRIER.height, name:SHIP.ident, variation:magnetic_variation(CARRIER) }); }); return list; }
+// mission: what the memory unit carries for the map flown (2.13.1.2.1, #97) - the pilot's own ship as waypoint 1
+// and the first airfield as waypoint 2, the ships' TACAN stations, and his ship and every airfield as
 // GPS points.
-function mission(){ const ship={ name:SHIP.ident, x:CARRIER.x, z:CARRIER.z, elevation:CARRIER.height };
+function mission(){ const ship=ship_point();
 	const fields=airports.filter(ap=>ap.code).map(ap=>{ const p=chart_point(HOME.sea(ap.x,ap.z).point); return { name:ap.code, x:p.x, y:p.y, z:p.z, elevation:ap.sy-2.2 }; });   // the field's sea-level point, laid in the chart
 	return { identifier:map_name.split(" ")[0].slice(0,8), waypoints:[{ index:1, point:ship },...fields.slice(0,1).map(point=>({ index:2, point }))],
-		stations:[{ channel:SHIP.tacan.channel, band:SHIP.tacan.band, x:CARRIER.x, z:CARRIER.z, elevation:CARRIER.height, name:SHIP.ident, variation:magnetic_variation(CARRIER) }], points:[ship,...fields] }; }   // the station's variation is the model's where it lies (24.4.3)
+		stations:ship_stations(), points:[ship,...fields] }; }
 // sets: the heading and course set switches held on their keys (2.13.4.9, 2.13.4.10, #8): which way, and since when
 const sets={ heading:{ way:0, since:0 }, course:{ way:0, since:0 } };
 function set_press(which,d){ navigate.set(nav,which,d>0?5:-5); ddi_dirty=true; }   // a click is a short hold: five degrees
@@ -3448,7 +3503,7 @@ function nav_ready(){ if(!nav_cold) return; const truth=nav_sense(0);
 	navigate.load(nav,mission()); nav_fields=airports.length;
 	nav_cold=false; if(!cold_start) navigate.ready(nav,truth); magnetic_frame(true); nav.variation=magnetism.variation; nav.heading=truth.heading; nav.steer="tcn";   // a cold and dark jet's INS stays OFF for its pilot to align (#133)
 	magnetism.card=magnetic.settled(truth.heading,truth.heading-magnetism.variation); magnetism.speed=magnetism.time=null; magnetism.along=0;   // the card at rest on the jet's magnetic heading
-	if(truth.airborne) nav.waypoints[0]=cfg.task==="joust"?null:{ x:CARRIER.x, z:CARRIER.z, elevation:CARRIER.deckY, name:"", offset:null }; }   // a jet that starts in the air aligned aboard the ship; a joust's has no home waypoint, so the FPAS cannot judge HOME FUEL and shows its advisory instead (2.3.1.2, 2.3.1.3): the ship was far off and every fight in burner called it within seconds
+	if(truth.airborne) nav.waypoints[0]=cfg.task==="joust"?null:{ x:home.CARRIER.x, z:home.CARRIER.z, elevation:home.CARRIER.deckY, name:"", offset:null }; }   // a jet that starts in the air aligned aboard the ship; a joust's has no home waypoint, so the FPAS cannot judge HOME FUEL and shows its advisory instead (2.3.1.2, 2.3.1.3): the ship was far off and every fight in burner called it within seconds
 // nav_frame steps the suite: the mission data when it is first there to load, the INS and GPS, AUTO
 // sequential steering's move to the next waypoint, and the set switches held on their keys - a degree
 // on the press, then 30° a second.
@@ -4024,15 +4079,15 @@ function ddi_adi(x,display){ const gz=ownship.gauges||{}; const bank=gz.bank||0,
 		if(reading.radar) x.fillText("R",470,59);
 		else if(reading.fallback&&(glance*3)%2<1) x.fillText("B",470,59); }
 	ddi_legend(x,20,"INS",true,adi_source==="ins"); ddi_legend(x,16,"STBY",true,adi_source==="stby"); }
-// tacan: the ship's TACAN as the set receives it - true bearing (the heading
-// convention), horizontal range and slant range, in metres, across the world wrap.
-// Null with the set off, tuned off the ship's channel or band, or in A/A, which only
+// tacan: the ship's TACAN the set is tuned to, as it receives it - true bearing (the heading
+// convention), horizontal range and slant range, in metres, and her ident.
+// Null with the set off, tuned to no ship's channel and band, or in A/A, which only
 // another aircraft answers; bearing without range in RCV or under EMCON, where the set
 // sends no interrogation to range with (24.4.2, 2.13.5.2).
-function tacan(){ const t=radios.tacan;
-	if(!t.on||t.air||!fed(2,"b")||t.channel!==SHIP.tacan.channel||t.band!==SHIP.tacan.band) return null;
-	const dx=(CARRIER.x-ownship.pos.x), dz=(CARRIER.z-ownship.pos.z), ranging=t.mode==="tr"&&!emcon;
-	return { bearing:Math.atan2(dx,-dz), range:ranging?Math.hypot(dx,dz):null, slant:ranging?Math.hypot(dx,ownship.pos.y,dz):null }; }
+function tacan(){ const t=radios.tacan; if(!t.on||t.air||!fed(2,"b")) return null;
+	const from=sailing.find(b=>b.SHIP.tacan&&b.SHIP.tacan.channel===t.channel&&b.SHIP.tacan.band===t.band); if(!from||from.mute) return null;
+	const dx=(from.CARRIER.x-ownship.pos.x), dz=(from.CARRIER.z-ownship.pos.z), ranging=t.mode==="tr"&&!emcon;
+	return { bearing:Math.atan2(dx,-dz), range:ranging?Math.hypot(dx,dz):null, slant:ranging?Math.hypot(dx,ownship.pos.y,dz):null, ident:from.SHIP.ident }; }
 // time_to_go: a TTG as the HSI shows it, m:ss and from an hour h:mm:ss, to 8:59:59 (2.13.4.7).
 function time_to_go(seconds){ const s=Math.min(Math.round(seconds),8*3600+59*60+59), two=(v)=>String(v).padStart(2,"0");
 	return s>=3600?Math.floor(s/3600)+":"+two(Math.floor(s/60)%60)+":"+two(s%60):Math.floor(s/60)+":"+two(s%60); }
@@ -4055,7 +4110,7 @@ function time_to_go(seconds){ const s=Math.min(Math.round(seconds),8*3600+59*60+
 function hsi_chart(x,cy,radius,ppm,rot,ox,oz){ x.save();
 	x.beginPath(); x.arc(256,cy,radius,0,Math.PI*2); x.clip();
 	x.translate(256,cy); x.rotate(-rot);
-	const ship={ x:ox, z:oz }, home=homeward({ x:ox, y:0, z:oz }); ox=home.x; oz=home.z;   // the coast and the field are laid in the chart; the ship floats in the engine's
+	const ship={ x:ox, z:oz }, chart=homeward({ x:ox, y:0, z:oz }); ox=chart.x; oz=chart.z;   // the coast and the field are laid in the chart; the ship floats in the engine's
 	x.fillStyle="#33402f"; x.strokeStyle="#55684e"; x.lineWidth=1.5;
 	for(const polygon of island_polygons||[]){ x.beginPath();
 		for(let k=0;k<polygon.length;k++){ const sx=(polygon[k][0]-ox)*ppm, sy=(polygon[k][1]-oz)*ppm;
@@ -4064,7 +4119,7 @@ function hsi_chart(x,cy,radius,ppm,rot,ox,oz){ x.save();
 	x.strokeStyle="#8a94a0"; x.lineWidth=3;
 	for(const ap of airports||[]){ const ax=(ap.x-ox)*ppm, az=(ap.z-oz)*ppm, len=Math.max(4,1300*ppm);
 		x.beginPath(); x.moveTo(ax-ap.dir.x*len,az-ap.dir.z*len); x.lineTo(ax+ap.dir.x*len,az+ap.dir.z*len); x.stroke(); }
-	{ const kx=(CARRIER.x-ship.x)*ppm, kz=(CARRIER.z-ship.z)*ppm;
+	{ const kx=(home.CARRIER.x-ship.x)*ppm, kz=(home.CARRIER.z-ship.z)*ppm;
 		x.fillStyle="#ffd27a"; x.fillRect(kx-6,kz-6,12,12); }   // the boat, in the AMPCD's colour licence
 	x.restore(); }
 function ddi_hsi(x,display){ const gz=ownship.gauges||{}; const hdg=gz.heading||0, backup=!mc().one;   // backup: without MC1, MC2's HSI - the rose with the INS's heading and track and the TACAN, and no map, waypoints, position keeping, updates, marks or data (25.1.2)
@@ -4141,7 +4196,7 @@ function ddi_hsi(x,display){ const gz=ownship.gauges||{}; const hdg=gz.heading||
 	if(station){ const nm=station.slant==null?null:station.slant/NM, line=face(station.bearing,local)+(nm==null?"":"/ "+nm.toFixed(1)), w=x.measureText(line).width;   // the TACAN data at the upper left: bearing and slant range, TTG at the present groundspeed, the ident (item 2); bearing alone without a range   // i18n-format-ok: canvas-drawn instrument readout, fixed-format like the real display
 		x.fillText(line,60,66);
 		if(nm!=null&&(gz.ground||0)>50){ x.textAlign="right"; x.fillText(time_to_go(nm/gz.ground*3600),60+w,90); }
-		x.textAlign="left"; x.fillText(SHIP.ident,76,114); }
+		x.textAlign="left"; x.fillText(station.ident,76,114); }
 	if(to){ const nm=to.range/NM;   // the waypoint data at the upper right: bearing and range, TTG, and a GPS point's ID (24.2.9.1, 24.1.3.11)
 		x.textAlign="right"; x.fillText(face(to.bearing)+"/ "+nm.toFixed(1),440,66);   // i18n-format-ok: canvas-drawn instrument readout, fixed-format like the real display
 		if((gz.ground||0)>50) x.fillText(time_to_go(nm/gz.ground*3600),440,90);
@@ -4292,7 +4347,7 @@ function mumi_press(pb){ const file=MUMI_FILES[pb];
 	if(!file||!nav.memory.files.includes(file)||(pb<=5&&!ownship.grounded)) return false;
 	navigate.load(nav,mission(),file); mumi.file=file; mumi.at=sim_time;
 	if(file==="IFF") identification.load(squawk,CODES);   // the mission's IFF codes again (23.6.1.5.1)
-	if(file==="COMM"){ communication.load(uhf.one,SHIP.channels); communication.load(uhf.two,SHIP.channels); ufc_dirty=true; }   // and its comm presets
+	if(file==="COMM"){ communication.load(uhf.one,home.SHIP.channels); communication.load(uhf.two,home.SHIP.channels); ufc_dirty=true; }   // and its comm presets
 	return true; }
 function ddi_mumi(x){ const id=nav.memory.files.length&&nav.memory.identifier?nav.memory.identifier:"NO IDENT", title="MU ID "+id;
 	x.fillStyle="#39e07a"; x.strokeStyle="#39e07a"; x.lineWidth=2; x.textBaseline="middle"; x.font="20px monospace"; x.textAlign="center";
@@ -4410,9 +4465,9 @@ function ddi_sa(x,display,panel=false){ const gz=ownship.gauges||{}; const hdg=g
 			if(label){ x.font=text+"px monospace"; x.fillText(label,0,24); }   // larger on the HUD view's panel (#247), whose disc shows the face at about half size: some 12 px on the screen
 			if(designated) rdr_star(x,0,-18);
 			x.restore(); } };
-	{ const kx=(CARRIER.x-ownship.pos.x)*ppm, kz=(CARRIER.z-ownship.pos.z)*ppm;   // the boat
+	{ const kx=(home.CARRIER.x-ownship.pos.x)*ppm, kz=(home.CARRIER.z-ownship.pos.z)*ppm;   // the boat
 		if(Math.hypot(kx,kz)<=R){ x.fillStyle=colour?"#5a86ff":"#39e07a"; x.fillRect(kx-5,kz-5,10,10);
-			if(RADAR.picture.track?.id==="ship"){ x.strokeStyle="#39e07a"; x.lineWidth=2.5; x.beginPath(); x.arc(kx,kz,12,0,Math.PI*2); x.stroke(); } } }   // ringed while the radar tracks her, in SEA or GMT (#46, #49), as its format rings her   // in its side's blue (#247), under the tracks and their labels: in the amber of an unidentified track it read as part of one beside it
+			if(RADAR.picture.track?.id==="ship:"+home.SHIP.key){ x.strokeStyle="#39e07a"; x.lineWidth=2.5; x.beginPath(); x.arc(kx,kz,12,0,Math.PI*2); x.stroke(); } } }   // ringed while the radar tracks her, in SEA or GMT (#46, #49), as its format rings her   // in its side's blue (#247), under the tracks and their labels: in the amber of an unidentified track it read as part of one beside it
 	for(const c of known()) jet(c,colour?(c.team==="red"?"#ff5a48":c.team==="blue"?"#5a86ff":"#ffb04a"):"#39e07a");
 	{ const w=hsi_state.air===null?null:navigate.spot(nav,hsi_state.air);   // the air-to-air waypoint (A/A WP, #110): a ring with an arrow to north. NATOPS names the option and leaves the SA format to the NATIP: the mark is ours
 		if(w){ const dx=(w.x-ownship.pos.x)*ppm, dz=(w.z-ownship.pos.z)*ppm;
@@ -4672,7 +4727,7 @@ const UFC_UNITS={ "wypt ELEV":["elevation","waypoint"], "offset ELEV":["elevatio
 // channel (1-20). A spawn finds them as the pre-flight left them, on and tuned to the
 // ship. emcon is the UFC's EMCON: the TACAN, the radar and the radar altimeter stop
 // transmitting (2.13.5.2), and the radar holds its own copy of the discrete.
-const radios_tuned=()=>({ tacan:{ on:true, channel:SHIP.tacan.channel, band:SHIP.tacan.band, mode:"tr", air:false }, ils:{ on:true, channel:SHIP.icls }, link:{ on:true }, beacon:{ on:true } });   // link, beacon: the Link 4 data link and the radar beacon the carrier's SPN-42 tracks (24.6.1)
+const radios_tuned=()=>({ tacan:{ on:true, channel:SHIP.tacan.channel, band:SHIP.tacan.band, mode:"tr", air:false }, ils:{ on:!!SHIP.icls, channel:SHIP.icls??1 }, link:{ on:true }, beacon:{ on:true } });   // link, beacon: the Link 4 data link and the radar beacon the carrier's SPN-42 tracks (24.6.1)
 const radios=radios_tuned();
 let emcon=false;
 function emcon_set(on){ emcon=on; RADAR.emcon=on; }
@@ -4721,7 +4776,7 @@ function ufc_face(state,live,now){ if(live.test) return { scratch:(live.test===1
 	const cues={ ap:autopilot.MODES.map(m=>live.autopilot.modes[m]), tcn:[t.mode==="tr",t.mode==="rcv",t.air,t.band==="X",t.band==="Y"], ils:[true], time:UFC_PAGES.time.map(o=>!!o&&o.toLowerCase()===live.timer),
 		elevation:UFC_PAGES.elevation.map(o=>!!o&&o.toLowerCase()===live.unit), range:UFC_PAGES.range.map(o=>!!o&&o.toLowerCase()===live.unit), bearing:[true] }[state.func]
 		||(UFC_PAGES[state.func]||[]).map((_,i)=>i===state.option);   // a units page cues the unit in use, a data page the option being entered
-	const names=state.func==="bearing"?[live.meridian==="magnetic"?"MAG":"TRUE","","","",""]:state.func==="ap"?UFC_PAGES.ap.map((o,i)=>live.autopilot.offered[autopilot.MODES[i]]?o:""):state.func==="bomb"?UFC_PAGES.bomb.map(o=>o==="RTCL"?(live.manual?o:""):live.gun?"":o):UFC_PAGES[state.func]||["","","","",""];   // RTCL only in MAN (#21)   // BRG's one option reads the meridian in use; an autopilot option that is not available is not displayed (2.9)
+	const names=state.func==="bearing"?[live.meridian==="magnetic"?"MAG":"TRUE","","","",""]:state.func==="ap"?UFC_PAGES.ap.map((o,i)=>live.autopilot.offered[autopilot.MODES[i]]?o:""):state.func==="bomb"?UFC_PAGES.bomb.map(o=>o==="RTCL"?(live.manual?o:""):live.reticle?"":o):UFC_PAGES[state.func]||["","","","",""];   // RTCL only in MAN, and nothing else for the gun or rockets (live.reticle)   // BRG's one option reads the meridian in use; an autopilot option that is not available is not displayed (2.9)
 	const options=live.emcon?["E","M","C","O","N"]:own?communication.options(own):coded?identification.options(live.squawk):names.map((o,i)=>o&&(o!=="HDTH"||live.precise)?(cues[i]?":":" ")+o:"");   // HDTH is there only with PRECISE boxed (24.2.5.1)
 	let scratch;
 	if(state.error) scratch=Math.floor(now*2)%2===0?"ERROR    ":"         ";
@@ -4733,7 +4788,7 @@ function ufc_face(state,live,now){ if(live.test) return { scratch:(live.test===1
 	else scratch=(radio&&radio.on?"ON":"  ")+(state.entry!==""?state.entry:radio&&radio.channel!=null?String(radio.channel):"").padStart(7);
 	return { scratch, options, windows:[communication.window(live.comm.one),communication.window(live.comm.two)] }; }
 function ufc_live(){ const tested=sim_time-ufc_test.at;
-	return { emcon, radios, comm:uhf, squawk, terminal, timer:timer.shown, precise:nav.precise, manual:delivery.gunnery(sms_delivery)==="priority"?sms_delivery.gun.mode==="manual":delivery.current(sms_delivery)?.mode==="manual", gun:delivery.gunnery(sms_delivery)==="priority", unit:nav.units[ufc.unit], meridian:nav.meridian, test:tested<5?1:tested<10?2:0, autopilot:{ modes:hold.modes, offered:autopilot.offered(hold,autopilot_sense(couple_now())) } }; }
+	return { emcon, radios, comm:uhf, squawk, terminal, timer:timer.shown, precise:nav.precise, manual:delivery.gunnery(sms_delivery)==="priority"?sms_delivery.gun.mode==="manual":delivery.current(sms_delivery)?.mode==="manual", reticle:delivery.gunnery(sms_delivery)==="priority"||stores_rockets(sms_delivery.selected), unit:nav.units[ufc.unit], meridian:nav.meridian, test:tested<5?1:tested<10?2:0, autopilot:{ modes:hold.modes, offered:autopilot.offered(hold,autopilot_sense(couple_now())) } }; }
 // ufc_enter works ENT: a keyed channel tunes the TACAN (1-126) or the ILS (1-20)
 // (24.4.2, 24.5.4), and on the TIMEUFC page ENT works the timers (timer_enter).
 // false: nothing the page can take.
@@ -5002,8 +5057,9 @@ const sms_guided=jdam.fresh();   // the GPS weapons' formats' state (jdam.ts)
 // sms_ground: whether the stores page shows its A/G format: in A/G master mode, and in NAV with an air-to-ground weapon
 // aboard, where its programs are set before the run (the guide: A/G stores programming from either A/G or NAV).
 // ufc_bomb: whether the UFC's A/G page offers an option: with the gun the A/G weapon, RTCL in MAN alone (#21); else the
-// program's, RTCL in MAN only
+// program's, RTCL in MAN only; and the rockets', as the gun's
 function ufc_bomb(label){ if(delivery.gunnery(sms_delivery)==="priority") return label==="RTCL"&&sms_delivery.gun.mode==="manual";
+	if(stores_rockets(sms_delivery.selected)) return label==="RTCL"&&delivery.current(sms_delivery)?.mode==="manual";
 	return label!=="RTCL"||delivery.current(sms_delivery)?.mode==="manual"; }
 function sms_ground(lo){ return SURFACE&&(master==="ag"||(master==="nav"&&delivery.weapons(lo).length>0)); }
 // sms_ready: the selected weapon in a release condition, the page's RDY: whatever lets the release go (release_ready).
@@ -5013,7 +5069,7 @@ function sms_ready(lo){ return release_ready(lo); }
 // does, figure 12-1), no joust hold, a program that can release, and one of the weapon aboard. The release adds only
 // what belongs to the act itself.
 function release_ready(lo){ const program=delivery.current(sms_delivery), kind=sms_delivery.selected;
-	return !!program&&master==="ag"&&(armament.armed(arms,arm_sense())||armament.simulated(arms,arm_sense()))&&mc().two&&!weapons_hold&&delivery.count(lo,kind,ownship.aircraft)>0&&delivery.valid(program,kind)&&(!jdam.guided(kind)||guided_ready(lo))&&(!stores_ordnance[kind]?.ship||!!ship_held()); }
+	return !!program&&master==="ag"&&(armament.armed(arms,arm_sense())||armament.simulated(arms,arm_sense()))&&mc().two&&!weapons_hold&&delivery.count(lo,kind,ownship.aircraft)>0&&delivery.valid(program,kind)&&(!jdam.guided(kind)||guided_ready(lo))&&(!stores_ordnance[kind]?.ship||!!ship_held())&&!stores_ordnance[kind]?.captive; }
 // ship_held is the ship the radar tracks in SEA, which an anti-ship missile is launched at; null with none.
 function ship_held(){ const t=RADAR.picture.track; return t&&t.kind==="sea"?t:null; }
 // arm_status is the stores page's master arm status: SIM with SIM boxed (#22), ARM with the ARM conditions met, else SAFE.
@@ -5031,6 +5087,7 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 			x.beginPath(); x.moveTo(tx-w/2,16); x.lineTo(tx+w/2,44); x.moveTo(tx+w/2,16); x.lineTo(tx-w/2,44); x.stroke(); }
 		x.restore(); });
 	if(program&&jdam.guided(state.selected)) guided_format(x,lo,program,priority,ready);   // a GPS weapon's own options and data
+	else if(program&&stores_rockets(state.selected)) rocket_format(x,lo,program);
 	else if(program){
 		if(state.option) delivery.choices(state).forEach(([value,legend],i)=>ddi_legend(x,5-i,legend,true,program[state.option]===value));
 		else delivery.offered(state).forEach((option,i)=>ddi_legend(x,5-i,delivery.OPTIONS[option].legend,true,false));
@@ -5057,16 +5114,28 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 	x.fillText((ownship.rounds??0)>0?String(ownship.rounds):"XXX",256,88);   // the gun's rounds at the top of the wingform
 	for(let station=1;station<=9;station++){
 		const slot=lo[String(station)]||{fixture:"",stores:[]}, [sx,sy]=spots[station];
-		const held=stores_carried(station,slot), kind=kinds.find(k=>held.some(e=>e.store===k))||held.map(e=>e.store).find(k=>stores_ordnance[k]?.rockets);   // a rocket pod shows here, though it is no weapon to select (delivery.weapons)
+		const held=stores_carried(station,slot), kind=kinds.find(k=>held.some(e=>e.store===k))||held.map(e=>e.store).find(k=>stores_rockets(k));   // an empty rocket pod shows here, though it is no weapon to select (delivery.weapons)
 		x.font="15px monospace"; x.fillStyle="#39e07a";
 		if(!kind||(ownship.failures||[]).includes(station)){ const label=sms_label(station,slot,live,alive); if(label==="—") x.fillStyle="rgba(57,224,122,0.4)"; x.fillText(label,sx,sy+34); continue; }
 		const mnemonic=stores_ordnance[kind].mnemonic, chosen=kind===state.selected;
 		x.fillText(mnemonic,sx,sy+34);
 		if(chosen){ const w=x.measureText(mnemonic).width+8; x.strokeStyle="#39e07a"; x.lineWidth=2; x.strokeRect(sx-w/2,sy+20,w,19); }
 		x.font="13px monospace";
-		x.fillText(String(held.filter(e=>e.store===kind).length*(stores_ordnance[kind].rockets??1)),sx,sy+52);   // a pod's count is its rockets, as the guide's LAU-68 shows
+		x.fillText(String(stores_stocked(station,slot).filter(e=>e.store===kind).length),sx,sy+52);   // a pod's count is the rockets left in it, as the guide's LAU-68 shows
+		if(!kinds.includes(kind)) continue;   // emptied, it is in no state of readiness
 		x.fillText(jdam.guided(kind)?(chosen&&station===priority&&ready?"RDY":"STBY"):chosen&&station===priority?"SEL":chosen&&ready?"RDY":"STBY",sx,sy+68); }   // a GPS weapon's stations in standby, the priority one RDY once it can go (the DCS guide)
 	x.font="26px monospace"; x.fillStyle="#39e07a"; x.fillText(arm_status(),256,446);   // the master arm status, under the wingform, in the page's own green whatever the last station left (a spent tip's dimmed dash)
+	x.restore(); }
+// rocket_format: the rockets' part of the stores format (the guide's rockets page): CCIP and MAN on the gun's own
+// pushbuttons; SGL and SAL under them with more than one pod to fire from (ours: the guide names no pushbutton); UFC in
+// MAN, for the reticle; STEP, but on SAL; and the mode and the reticle. Its motor types are left out: ours has one.
+function rocket_format(x,lo,program){ const firing=delivery.firing(sms_delivery,lo,ownship.aircraft), manual=program.mode==="manual";
+	ddi_legend(x,5,"CCIP",true,!manual); ddi_legend(x,4,"MAN",true,manual);
+	if(firing){ ddi_legend(x,3,"SGL",true,firing==="single"); ddi_legend(x,2,"SAL",true,firing==="salvo"); }
+	if(manual) ddi_legend(x,14,"UFC",true,ufc.func==="bomb");
+	if(firing!=="salvo"&&delivery.stations(lo,sms_delivery.selected,ownship.aircraft).length>1) ddi_legend(x,13,"STEP",true,false);
+	x.save(); x.font="14px monospace"; x.textAlign="left"; x.textBaseline="middle";
+	["MODE "+(manual?"MAN":"CCIP"),...(manual?["RTCL "+program.reticle]:[])].forEach((row,i)=>x.fillText(row,96,112+14*i));
 	x.restore(); }
 // sms_press works the A/G format's pushbuttons (#20): a weapon option selects or unselects its weapon, taking the UFC's
 // program page off with it; a program option shows its choices and a choice sets it; PROG steps the program; UFC brings
@@ -5082,6 +5151,11 @@ function sms_press(pb){ const lo=ownship.loadout||{}, state=sms_delivery;
 		return true; }
 	if(pb===11){ delivery.gun(state); if(ufc.func==="bomb"&&!ufc_bomb_page()) ufc_bomb_close(); return true; }
 	if(pb>=1&&pb<=5&&delivery.gunnery(state)==="priority") return pb===5?delivery.aim(state,"ccip"):pb===4?delivery.aim(state,"manual"):false;
+	if(pb>=1&&pb<=5&&stores_rockets(state.selected)){
+		if(pb===3||pb===2) return delivery.fire(state,lo,pb===3?"single":"salvo",ownship.aircraft);
+		if(pb===1||!delivery.aim(state,pb===5?"ccip":"manual")) return false;
+		if(ufc.func==="bomb"&&!ufc_bomb_page()) ufc_bomb_close();   // CCIP has no reticle to enter
+		return true; }
 	if(pb>=1&&pb<=5){
 		if(state.option){ const choice=delivery.choices(state)[5-pb]; return !!choice&&delivery.choose(state,choice[0]); }
 		const option=delivery.offered(state)[5-pb]; return !!option&&delivery.open(state,option); }
@@ -5091,9 +5165,9 @@ function sms_press(pb){ const lo=ownship.loadout||{}, state=sms_delivery;
 	if(pb===15) return armament.simulate(arms);
 	if(pb===19){ delivery.tone(state); return true; }
 	return false; }
-// ufc_bomb_page: whether the UFC's A/G page has anything to enter: a weapon's program (a GPS weapon has none), or the gun as the A/G weapon;
+// ufc_bomb_page: whether the UFC's A/G page has anything to enter: a weapon's program (a GPS weapon has none, and rockets their reticle in MAN alone), or the gun as the A/G weapon;
 // ufc_bomb_close takes it off the UFC
-function ufc_bomb_page(){ return (!!delivery.current(sms_delivery)&&!jdam.guided(sms_delivery.selected))||delivery.gunnery(sms_delivery)==="priority"; }
+function ufc_bomb_page(){ return (!!delivery.current(sms_delivery)&&!jdam.guided(sms_delivery.selected)&&(!stores_rockets(sms_delivery.selected)||delivery.current(sms_delivery).mode==="manual"))||delivery.gunnery(sms_delivery)==="priority"; }
 function ufc_bomb_close(){ ufc.func=""; ufc.option=-1; ufc.entry=""; ufc.error=false; ufc_dirty=true; ufc_update(true); }
 // ground_sync unselects a weapon no longer aboard, the last of it released or jettisoned, and takes its program off the
 // UFC with it as the pushbutton's unselect does (#591): run wherever the jet's stores change, not only when the page is
@@ -5421,8 +5495,8 @@ function apply_stores(st){ const x=st.group&&st.group.userData.exterior; if(!x) 
 			else { piece.position.copy(at.position).sub(exterior_origin(x,host)); piece.quaternion.copy(at.quaternion); }
 			piece.name=`round_${r.name}`; placed[r.name]=at;
 			if(hang_racks.has(r.kind)) hang_grip(piece,station,slot,carriage);
-			const place=slot.stores.findIndex(id=>round_kinds[id]===r.kind), holds=stores_ordnance[slot.stores[place]]?.holds;
-			if(holds){ hang_pose(piece,MISSILE_POINTS[r.kind],"flares",stores_left(slot,place)); void init_missile_model(round_kinds[holds.store]); }   // a dispenser shows what is left in it, and what it lets go is fetched before it goes
+			const place=stores_place(station,slot,r.name,st.aircraft), holds=stores_ordnance[slot.stores[place]]?.holds;   // by its name: a rack holds two of a kind
+			if(holds){ hang_pose(piece,MISSILE_POINTS[r.kind],"flares",stores_left(slot,place)); hang_stock(piece,r.kind,r.name,station,slot,missile_protos[hang_needed(r.kind)[1]],st.aircraft); void init_missile_model(round_kinds[holds.store]); }   // a dispenser shows what is left in it, and what it lets go is fetched before it goes
 			rounds.push({ name:r.name, kind:r.kind, position:at.position.clone(), quaternion:at.quaternion.clone() });   // where the distant stages lay it, in the model's own frame
 			piece.traverse(o=>{ if(o.isMesh){ o.castShadow=cfg.shadows; o.userData.modelmesh=true; } });
 			host.add(piece); nodes[r.name]=piece; } }
@@ -5462,6 +5536,13 @@ function own_mask(){ const book=stores_catalog(); if(!book) return 0b11;
 	const key=loadout_rev+"|"+stores_revised()+"|"+remaining+"|"+aleft;
 	if(own_mask_memo.key!==key) own_mask_memo={ key, value:stores_mask(lo, Math.max(0,order.heaters.length-remaining), book, order.amraams.length-aleft, order) };
 	return own_mask_memo.value; }
+// own_spent: how many of what it holds the dispenser on each of the core's points has let go, as the same text: '' for
+// none, which is how a loadout stands until one has.
+let own_spent_memo={ key:"", value:"" };
+function own_spent(){ const book=stores_catalog(); if(!book) return "";
+	const key=loadout_rev+"|"+(ownship.loadout?"own":"flown");
+	if(own_spent_memo.key!==key){ const counts=stores_spent(ownship.loadout||loadout(),book); own_spent_memo={ key, value:counts.some(n=>n>0)?counts.join(","):"" }; }
+	return own_spent_memo.value; }
 // own_fitting: the store the flown loadout puts on each of the core's points, as the text the core reads, memoised
 // on the loadout revision, for flight_stores to mount beside the mask (a frame builds no text, and the wrapper sends
 // one only when it changes); before the catalog is readable the core keeps its own.
@@ -5509,7 +5590,7 @@ function falling_update(dt){
 // server's word. bomb_ends keeps those done since the recorder's last sample; bomb_owed is a match's release the next
 // sample carries; bomb_numbers counts single player's.
 const bombs=new Map(), bomb_ends=[], BOMB_LANDED=10;   // a landed copy waits this long, s, for the server's burst
-const bomb_asked=new Map(), BOMB_ASKED=2;   // a match's bombs asked to go and not yet answered, by their entries, each with its station and the clock it was asked at (#592); an ask unanswered this long, s, is taken as lost
+const bomb_asked=[], BOMB_ASKED=2;   // a match's bombs asked to go and not yet answered, the oldest first, each by its entry, which a pod's rockets share, with its station and the clock it was asked at (#592); an ask unanswered this long, s, is taken as lost
 let bomb_numbers=0, bomb_owed=null;
 // bomb_release lets a bomb go from each of the stations given (#36), the first its rack holds, with the fuzing of the selected weapon's program in use: in
 // a mission open to air-to-ground, in A/G master mode with the ARM conditions met and the weapon delivery computer
@@ -5530,7 +5611,8 @@ function bomb_release(stations){
 	for(const station of stations){ const slot=next[String(station)], bomb=slot&&stores_stocked(station,slot,ownship.aircraft).find(e=>e.store===kind); if(!bomb) continue;
 		if(!simulated&&!MULTIPLAYER){ const number=++bomb_numbers;
 			if(!flight_bomb_drop(bomb.name,number,program.mechanical,program.electronic,program.drag)) continue;
-			bomb_add(number,stores_ordnance[kind].holds?.store??kind,ownship,stores_ordnance[kind].holds?flare_piece():bomb_piece(ownship,bomb.name),ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 }); }
+			const store=stores_ordnance[kind].holds?.store, piece=held_piece(store);
+			bomb_add(number,store??kind,ownship,piece!==undefined?piece:bomb_piece(ownship,bomb.name),ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 }); }
 		next=stores_taken(next,station,bomb.name,ownship.aircraft);
 		gone.push({ station, name:bomb.name }); }
 	const left=gone.map(b=>b.station);
@@ -5539,20 +5621,20 @@ function bomb_release(stations){
 	if(simulated) return left;
 	for(const station of left) delivery.released(sms_delivery,station);
 	if(MULTIPLAYER){ bomb_owed={ store:kind, stations:[...(bomb_owed?bomb_owed.stations:[]),...left], mechanical:program.mechanical, electronic:program.electronic, drag:program.drag };   // two releases before a sample goes ride it together
-		for(const { station, name } of gone) bomb_asked.set(name,{ station, at:sim_time });
+		bomb_asked.splice(0,bomb_asked.length,...bomb_asked.filter(bomb_asking),...gone.map(b=>({ ...b, at:sim_time })));   // one the server never answered is given up
 		return left; }
 	stores_shed(ownship,next);
 	return left; }
 // bomb_asking: whether a match's bomb is asked to go and its answer still awaited. bomb_aboard is the loadout the
 // release order picks from: the jet's, less those bombs, so a train's next release takes the next one.
-function bomb_asking(name){ const asked=bomb_asked.get(name); return asked!==undefined&&sim_time-asked.at<BOMB_ASKED; }
+function bomb_asking(asked){ return sim_time-asked.at<BOMB_ASKED; }
 function bomb_aboard(){ let next=ownship.loadout||loadout();
-	for(const [name,asked] of bomb_asked) if(bomb_asking(name)) next=stores_taken(next,asked.station,name,ownship.aircraft);
+	for(const asked of bomb_asked) if(bomb_asking(asked)) next=stores_taken(next,asked.station,asked.name,ownship.aircraft);
 	return next; }
 // bomb_away takes a bomb off its place when the server's bomb event says it went (#592): off our own jet, whose asking
 // it answers, and off another's, before the roster that follows shows it gone, which reads as a jettison and drops a
 // second copy of it (remote_racks).
-function bomb_away(st,station,name){ if(st===ownship) bomb_asked.delete(name);
+function bomb_away(st,station,name){ if(st===ownship){ const at=bomb_asked.findIndex(asked=>asked.name===name); if(at>=0) bomb_asked.splice(at,1); }   // the oldest of its own
 	const lo=st.loadout, slot=lo&&lo[String(station)]; if(!slot||!stores_carried(station,slot,st.aircraft).some(e=>e.name===name)) return;
 	stores_shed(st,stores_taken(lo,station,name,st.aircraft)); }
 // The weapon release button (#22, the DCS F/A-18C guide's A/G bombing): held, it lets the selected weapon's program go as
@@ -5561,7 +5643,8 @@ function bomb_away(st,station,name){ if(st===ownship) bomb_asked.delete(name);
 // held until the last is away: let go, the train stops where it is, and a refused release ends it too. MAN and CCIP
 // release on the press; in AUTO the press is consent to a release the HUD's solution times (#21): the train starts at
 // the release point while the button is still held, once a press, and a press made more than aiming_lib.LATE past
-// the point lets nothing go. release_train is the train under way: the bombs left, MULT, INT and its unit, and the
+// the point lets nothing go. Rockets go as the page's SGL or SAL fires them, one or two a press, and never a second from
+// a pod that is the last. release_train is the train under way: the bombs left, MULT, INT and its unit, and the
 // clock's time of its next release; null between trains. release_consent: AUTO's press, held, its train not begun.
 let release_train=null, release_consent=false;
 function release_start(program,due){ return { left:program.quantity, multiple:program.multiple, interval:program.interval, manual:program.mode==="manual", due }; }
@@ -5574,7 +5657,7 @@ function release_hold(down){ const pressed=down&&!hotas.release;
 	while(release_train&&sim_time>=release_train.due){ const train=release_train;
 		const gone=bomb_release(jdam.guided(sms_delivery.selected)?guided_salvo(bomb_aboard()):delivery.salvo(sms_delivery,bomb_aboard(),Math.min(train.multiple,train.left),ownship.aircraft));   // a GPS weapon's press takes the stations its quantity boxes
 		train.left-=gone.length;
-		if(!gone.length||train.left<=0){ release_train=null; break; }
+		if(!gone.length||train.left<=0||stores_rockets(sms_delivery.selected)){ release_train=null; break; }
 		train.due+=train.manual?train.interval/1000:train.interval*0.3048/Math.max(1,Math.hypot(ownship.velx||0,ownship.velz||0)); } }   // feet of ground between impacts over the ground speed: bombs released that far apart in time fall the same path that far apart
 // release_tone is the level of the release tone (#22): the stores page's TONE option boxed, a tone over its radio, COMM 1
 // or COMM 2, at that radio's volume, while MASTER ARM is at ARM and the weapon release button is held (the DCS F/A-18C
@@ -5590,13 +5673,15 @@ function release_tone(){ const radio=sms_delivery.tone==="one"?uhf.one:sms_deliv
 // { mode, program, kind, fall, level:{ altitude, source }, target:{ point, elevation }, auto } (auto: AUTO's
 // solution, aiming_lib.solve), null outside A/G or with no bomb selected; aiming_at: the clock when it was worked;
 // aiming_fallen: after a release, the clock when its bomb meets the ground and the word the HUD counts it down with.
+// Rockets are aimed as the gun is, and never in AUTO: rocket, and the shot its reticle stands on (rocket_solve).
 const AIM_EVERY=0.05;
 let aiming=null, aiming_at=-1e9, aiming_fallen=null;
 // hud_priority: the TDC at the HUD (the DCS guide: the sensor control switch forward in A/G), where it designates
 // the AUTO reticle's point or the CCIP impact, and slews a target designated there. Leaving A/G, or the switch
 // toward a display, takes it back.
 let hud_priority=false;
-function aim_mode(program){ const d=nav.designation; return aiming_lib.mode(program,d&&d.stage==="tgt"?d.sensor:undefined); }
+function aim_mode(program){ if(stores_rockets(sms_delivery.selected)) return program.mode;
+	const d=nav.designation; return aiming_lib.mode(program,d&&d.stage==="tgt"?d.sensor:undefined); }
 function aim_update(){
 	if(!surfaced()){ aiming=null; aiming_fallen=null; hud_priority=false; aim_caged=false; return; }
 	if(aiming_fallen&&aiming_lib.remaining(aiming_fallen.at,sim_time)==null) aiming_fallen=null;
@@ -5609,12 +5694,21 @@ function aim_solve(){
 		return solution; }
 	const program=delivery.current(sms_delivery), kind=sms_delivery.selected; if(!program||!stores_ordnance[kind]) return null;
 	if(jdam.guided(kind)) return guided_solve(program,kind);
+	if(stores_rockets(kind)) return rocket_solve(program,kind);
 	const mode=aim_mode(program), solution={ mode, program, kind, fall:null, level:null, target:null, auto:null };
 	if(mode==="manual") return solution;
 	const bomb=delivery.next(sms_delivery,ownship.loadout||loadout(),ownship.aircraft), target=mode==="auto"?aim_target():null;
 	solution.target=target; solution.level=target?{ altitude:target.elevation, source:"" }:aim_level();
 	solution.fall=bomb?flight_bomb_predict(bomb.name,program.mechanical,program.electronic,program.drag,solution.level.altitude):null;
 	if(target&&solution.fall) solution.auto=aiming_lib.solve(program,ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 },solution.fall.impact,target.point);
+	return solution; }
+// rocket_solve: the rockets' solution: in CCIP where one fired now from the pod next to fire comes down on the level the
+// aiming takes the ground for, or stands at the furthest slant the reticle ranges to, or at the cage's.
+function rocket_solve(program,kind){ const solution={ mode:program.mode, rocket:true, program, kind, fall:null, level:null, target:null, auto:null, shot:null };
+	if(program.mode!=="ccip") return solution;
+	const pod=delivery.next(sms_delivery,ownship.loadout||loadout(),ownship.aircraft), slant=aim_caged?aiming_lib.SLANT.caged:undefined; solution.level=aim_level();
+	const f=pod?flight_bomb_predict(pod.name,program.mechanical,program.electronic,program.drag,solution.level.altitude,slant??aiming_lib.SLANT.most):null;
+	if(f) solution.shot=aiming_lib.strike(ownship.pos,f.impact,f.time,slant);
 	return solution; }
 // aim_target: the designated target as the suite places it, its offset from the position the INS keeps laid from the
 // jet's true place (as designation_line), at its elevation; null with none
@@ -5652,13 +5746,14 @@ function hud_ground(line){ let range=RADAR.silent()?null:radar_range(radar_own()
 	const point={ x:ownship.pos.x+line.x*range, y:ownship.pos.y+line.y*range, z:ownship.pos.z+line.z*range };
 	return { point, elevation:theatre.frame.altitude(point) }; }
 // hud_designate: the TDC pressed at the HUD (the DCS guide): in CCIP with the cross inside the HUD's field the impact
-// becomes the target, entering AUTO on it; in AUTO the reticle's point does. The designation is laid on the position
+// becomes the target, entering AUTO on it, or for rockets, with the pipper there on the ground, staying in CCIP; in AUTO
+// the reticle's point does. The designation is laid on the position
 // the INS keeps, as the radar's is (map_fix).
 let aim_framed=false;   // the CCIP cross inside the HUD's field this frame, as draw_hud found it
 function hud_designate(){ if(!surfaced()) return;
 	const program=delivery.current(sms_delivery); if(!program||!stores_ordnance[sms_delivery.selected]) return;
 	const mode=aim_mode(program); let fix=null, sensor="hud";
-	if(mode==="ccip"){ const f=aiming&&aiming.fall; if(!f||!aim_framed) return; fix={ point:f.impact, elevation:aiming.level.altitude }; sensor="ccip"; }
+	if(mode==="ccip"){ const shot=aiming&&aiming.shot, point=aiming&&(aiming.fall?aiming.fall.impact:shot&&!shot.beyond&&!aim_caged?shot.point:null); if(!point||!aim_framed) return; fix={ point, elevation:aiming.level.altitude }; sensor="ccip"; }
 	else if(mode==="auto"){ const line=aim_reticle_line(); fix=line&&hud_ground(line); }
 	if(!fix) return;
 	const here=navigate.place(nav,nav_sense(0));
@@ -5691,6 +5786,14 @@ function bomb_piece(st,name){ const node=st&&st.racks&&st.racks.nodes&&st.racks.
 	piece.visible=true; piece.traverse(o=>{ o.layers.enable(0); if(o.name==="hung") o.visible=false; });   // world furniture, as separate_debris has it: the store may already be off the jet, and hidden there
 	scene.add(piece);
 	return piece; }
+// held_piece is what a dispenser lets go, by its store: a flare or a rocket, or nothing yet while its model is fetched
+// (null); undefined for a store no dispenser holds, which leaves the jet as itself.
+function held_piece(store){ return store===FLARE?flare_piece():stores_ordnance[store]?.rocket?rocket_piece(store):undefined; }
+// rocket_piece is a rocket out of its tube: its fins sprung open, and the seal over its motor blown out.
+function rocket_piece(store){ const kind=round_kinds[store], proto=missile_protos[kind]; if(!proto){ void init_missile_model(kind); return null; }
+	const piece=proto.clone(true); bomb_open(piece,store,1);
+	const seal=piece.getObjectByName("seal"); if(seal) seal.visible=false;
+	scene.add(piece); return piece; }
 // bomb_open poses a falling bomb's retarding tail as far open as the core says (hang.ts pose, the points file's joints).
 function bomb_open(piece,store,open){ const points=MISSILE_POINTS[round_kinds[store]]; if(points) hang_pose(piece,points,"open",open); }
 function bomb_add(number,store,owner,piece,position,velocity){
@@ -5707,6 +5810,7 @@ function bombs_update(dt){ if(!bombs.size){ flares_shine(dt); return; }
 		_bomb_was.copy(b.velocity).normalize();
 		b.position.set(t.position.x,t.position.y,t.position.z); b.velocity.set(t.velocity.x,t.velocity.y,t.velocity.z);
 		if(b.store===FLARE){ flare_fall(b,t.open,t.burning&&t.fate===BOMB_FALLING,dt); if(t.fate===BOMB_FALLING) continue; }
+		else if(b.piece&&stores_ordnance[b.store]?.rocket){ b.piece.position.copy(b.position); if(b.velocity.lengthSq()>1) b.piece.quaternion.setFromUnitVectors(_flare_nose,_bomb_now.copy(b.velocity).normalize()); }   // a rocket flies along its path from its tube
 		else if(b.piece){ _bomb_now.copy(b.velocity).normalize(); b.piece.position.copy(b.position); if(_bomb_was.lengthSq()>0.5&&_bomb_now.lengthSq()>0.5) b.piece.quaternion.premultiply(_bomb_turn.setFromUnitVectors(_bomb_was,_bomb_now));
 			if(t.open>0) bomb_open(b.piece,b.store,t.open); }
 		if(b.store!==FLARE&&(t.burning||b.lit)) bomb_flame(b,t.burning&&t.fate===BOMB_FALLING,dt);
@@ -5749,10 +5853,11 @@ function flares_shine(dt){ const burning=bombs.size?[...bombs.values()].filter(b
 		const p=lamp.flare.position, power=illumination.POWER*dark*lamp.level;
 		lamp.light??=blast_lights.pop()??null; lit.set(p.x,p.y,p.z,power);
 		if(lamp.light){ lamp.light.color.copy(flare_colour); lamp.light.distance=0; lamp.light.intensity=power; lamp.light.position.copy(p); } }); }
-// bomb_flame draws a missile's motor, let go as a bomb is (the HARM): the puff at the rail and its sound as it lights,
+// bomb_flame draws a motor let go as a bomb is (the HARM's, a rocket's, whose flame is half the size): the puff at the rail and its sound as it lights,
 // its flame at the nozzle and its smoke while it burns, as an air-to-air missile's (rounds_frame).
 function bomb_flame(b,burning,dt){ const p=b.position, v=b.velocity;
-	if(!b.lit){ b.lit=true; b.acc=0; launch_puff(p.x,p.y,p.z); if(b.owner===ownship) audio_launch(); if(b.piece) motor(b.piece,motor_light()); }
+	if(!b.lit){ b.lit=true; b.acc=0; launch_puff(p.x,p.y,p.z); if(b.owner===ownship) audio_launch();
+		if(b.piece){ const light=motor_light(); if(stores_ordnance[b.store]?.rocket) light.children[0].scale.multiplyScalar(.5); motor(b.piece,light); } }
 	if(b.piece) round_judge(b.piece,MOTOR_EXIT[round_kinds[b.store]]??0,burning);
 	if(!burning) return;
 	b.acc+=dt; while(b.acc>0.02){ b.acc-=0.02; if(!trail_puff(p.x-v.x*0.01,p.y-v.y*0.01,p.z-v.z*0.01)) break; } }
@@ -5825,7 +5930,7 @@ function bomb_copied(e,slot){ if(!net||!flight_active||!Array.isArray(e.position
 	const owner=slot===net.slot?ownship:remotes.get(slot)||null, hung=owner&&owner.loadout&&owner.loadout[String(station)];
 	const bomb=hung?stores_carried(station,hung,owner.aircraft).find(c=>c.name===e.entry&&(stores_ordnance[c.store]?.holds?.store??c.store)===store):undefined;   // the one the server names, where the jet as we know it carries it
 	if(falling<BOMBS_TOLD&&[p.x,p.y,p.z,v.x,v.y,v.z].every(Number.isFinite)&&flight_bomb_copy(number,p,v,Number.isFinite(+e.clock)?+e.clock:0,slot,store,e.retarded===true))
-		bomb_add(number,store,owner,store===FLARE?flare_piece():bomb?bomb_piece(owner,bomb.name):null,p,v);
+		{ const piece=held_piece(store); bomb_add(number,store,owner,piece!==undefined?piece:bomb?bomb_piece(owner,bomb.name):null,p,v); }
 	if(owner) bomb_away(owner,station,String(e.entry)); }   // the server's word (#592): off the jet's racks, after its copy has taken its piece from them
 // bomb_burst is the server's word that a bomb's fuze went off (#36), or that it fell dead.
 function bomb_burst(e,slot){ const number=bomb_number(e); if(!net||number<0||!Array.isArray(e.position)) return;
@@ -5839,7 +5944,7 @@ function bomb_store(e){ return typeof e.store==="string"&&Object.prototype.hasOw
 // bomb_wet: whether a bomb ended at the sea, which spray rather than fire marks: within a metre of it.
 function bomb_wet(at){ _sunk.x=at.x; _sunk.y=at.y; _sunk.z=at.z; return theatre.frame.altitude(_sunk)<1; }
 if(DEV_MODE) (dev_global as any).dev_release=(stations:number[])=>({ released:bomb_release(stations), falling:[...bombs].map(([number,b])=>({ number, store:b.store, position:b.position.toArray(), velocity:b.velocity.toArray() })) });   // dev: a release of any stations, and the bombs falling
-function bombs_clear(){ for(const b of bombs.values()) if(b.piece) scene.remove(b.piece); bombs.clear(); flares_shine(0); bomb_ends.length=0; bomb_owed=null; bomb_asked.clear(); release_train=null; }
+function bombs_clear(){ for(const b of bombs.values()) if(b.piece) scene.remove(b.piece); bombs.clear(); flares_shine(0); bomb_ends.length=0; bomb_owed=null; bomb_asked.length=0; release_train=null; }
 // departure_names lists the catalog entries a jettison removes from a slot —
 // the debris to spawn. 'stores' keeps the fixture hardware on the jet, and
 // 'rack' the pylon a rack hung on.
@@ -5950,7 +6055,7 @@ function pit_new_attach(g){ const x=g.userData.exterior, stock=pit_new_stock; if
 	pit_new.faces=false; pit_new.windows=[];
 	const armature=root.getObjectByName("cockpit"); if(armature) armature.name="cockpit_bones";   // the exterior's simple cockpit is "cockpit"
 	root.name="cockpit_new"; g.add(root);
-	const ink=group=>{ if(!pit_new.inks.has(group)){ const m=new THREE.MeshStandardMaterial({ color:0xe6e6e0, roughness:0.8, emissive:0x9cffa0, emissiveIntensity:0, envMap:mirror_env&&mirror_env.texture }); model_sky(m); mirror_mats.push(m); pit_new.inks.set(group,m); } return pit_new.inks.get(group); };   // white paint, lit green-white by the interior lights, and by the sky as the panels it is painted on are (model.ts sky)
+	const ink=group=>{ if(!pit_new.inks.has(group)){ const m=new THREE.MeshStandardMaterial({ color:group==="stencil"?0x16181a:0xe6e6e0, roughness:0.8, emissive:0x9cffa0, emissiveIntensity:0, envMap:mirror_env&&mirror_env.texture }); model_sky(m); mirror_mats.push(m); pit_new.inks.set(group,m); } return pit_new.inks.get(group); };   // white paint, or a stencil's black on yellow, lit green-white by the interior lights, and by the sky as the panels it is painted on are (model.ts sky)
 	if(!pit_new.dark){ const m=pit_new.dark=new THREE.MeshStandardMaterial({ color:0x2b2d2c, roughness:0.8, envMap:mirror_env&&mirror_env.texture, envMapIntensity:0.3 }); model_sky(m); mirror_mats.push(m); }   // what the canopy sees in the mirrors (pit_glazing_frame): the panels, in the shade of the glareshield
 	const glow=(colour,lamp)=>{ const indexer=lamp.startsWith("indexer_"), key=(indexer?"indexer:":"")+colour;   // a lit lens: its colour, unshaded; the approach indexer's apart, which its own knob dims (2.13.4.8.7)
 		if(!pit_new.glows.has(key)){ const m=new THREE.MeshBasicMaterial({ color:PIT_LAMPS[colour]??colour, toneMapped:false }); m.userData.colour=colour; m.userData.indexer=indexer; pit_new.glows.set(key,m); }
@@ -6258,7 +6363,7 @@ function pit_new_light(){ if(!pit_new.fitted||!ownship.group.userData.pitnew) re
 		v["cockpit.compass"]=g.compass==null?undefined:((g.compass/D2R)%360+360)%360;   // the standby compass's card turns to what it reads (compass_card), degrees
 		if(seat_move(ownship.group,Math.min(0.1,Math.max(0,glance-seat_clock)))){ seat_fit=seat_lift; pit_hud(); } seat_clock=glance;   // the seat's motor, and the HUD's window fitted afresh from where it stopped
 		if(pit_fly(pit_new.fitted,pit_new_wire(pit_new.fitted,v))) pit_new.pose++; } }   // and every wired control to what the game holds (#308); a pose that moved is counted, for the pointer's ring
-	for(const [group,m] of pit_new.inks) m.emissiveIntensity=0.6*(group==="placard"?0:group==="caution"?(unpowered?0:knob_level("warn")):group==="console"?lighting.consoles:lighting.instrument);   // each lighting group by its interior lights knob, all of them dark with the generators (2.6.2.8); a placard's and a stencil's lettering painted on, lit by no lamp (details.py)
+	for(const [group,m] of pit_new.inks) m.emissiveIntensity=0.6*(group==="placard"||group==="stencil"?0:group==="caution"?(unpowered?0:knob_level("warn")):group==="console"?lighting.consoles:lighting.instrument);   // each lighting group by its interior lights knob, all of them dark with the generators (2.6.2.8); a placard's and a stencil's lettering painted on, lit by no lamp (details.py)
 	if(pit_station){ if(performance.now()-screens_last>=120){ screens_last=performance.now(); faces_sharpen(Math.min(devicePixelRatio||1,2)); } seat_show(pit_laid,flight_now,glance); }   // an aircraft's own displays, each sized to the screen and drawn as it is due
 	{ const f=pit_new.fitted; if(pit_station) pit_shine(f,station_shine); else pit_shine(f,(name,lamp)=>buses.essential&&(lamps_testing||!!pit_lamps[name]||(!!lamp&&pit_wired(f,lamp))));   // a light its own switch lights (the SPN RCVY light at RCVY, #324), or every light under the lights test, on the essential bus as every warning light is (#116)
 		for(const m of pit_new.glows.values()) m.color.set(PIT_LAMPS[m.userData.colour]??m.userData.colour).multiplyScalar(m.userData.indexer?knob_level("indexer"):lighting.warn); }   // WARN/CAUT and the NITE mode dim every warning, caution and advisory light (2.6.2.1, 2.17.2.2); the indexer its own knob
@@ -6371,7 +6476,7 @@ function station_stores(f){ const kind=ownship.aircraft, held=ownship.loadout||l
 		f.weapon={ ...at, count:heaters.length, ready:!!seeker_now.lockon&&cued(heat_cue(z)), toward:look?{ x:look.x, y:look.y, z:look.z }:null, time:range===null?null:range/(Math.max(ownship.speed,150)+500) }; f.zone=zoned(z); }
 	else if(master==="120c"){ const z=launch_zone(), at=where(radars[0]);
 		f.weapon={ ...at, count:radars.length, ready:cued(shoot_cue(z)), toward:null, time:z&&z.range>0?z.range/(Math.max(ownship.speed,150)+650):null }; f.zone=zoned(z); }
-	else if(master==="ag"&&sms_delivery.selected){ const falls=aiming?.fall?_station_toward.copy(aiming.fall.impact).sub(ownship.pos):null, long=falls?.length()||1;   // where it would fall if let go now
+	else if(master==="ag"&&sms_delivery.selected){ const at=aiming?.fall?.impact??aiming?.shot?.point, falls=at?_station_toward.copy(at).sub(ownship.pos):null, long=falls?.length()||1;   // where it would fall if let go now
 		f.weapon={ name:sms_delivery.selected, station:delivery.priority(sms_delivery,held,ownship.aircraft), count:delivery.count(held,sms_delivery.selected,ownship.aircraft), ready:release_ready(held), toward:falls?{ x:falls.x/long, y:falls.y/long, z:falls.z/long }:null, time:falls?aiming.fall.time:null }; }
 	const flown=Object.values(held).flatMap(slot=>slot?.stores||[]).find(name=>CLASS[name]==="radar")??"";
 	f.rounds=hud_rounds().map(r=>({ name:flown, time:r.stale&&!r.reach?null:r.reach/r.speed, own:r.phase>=2 })).sort((a,b)=>(a.time??Infinity)-(b.time??Infinity)); }
@@ -6557,7 +6662,7 @@ async function init_external_model(kind){
 const MISSILE_URLS={ aim9m:aim9m_model_url, aim120c:amraam_model_url }, MISSILE_POINTS={ aim9m:aim9m_points, aim120c:aim120c_points };
 for(const [kind,built] of Object.entries(hang_built)){ MISSILE_URLS[kind]=built.url; MISSILE_POINTS[kind]=built.points; }   // the bombs, hung the same way where their models are built (hang.ts built)
 const MOTOR_EXIT={ "9m":aim9m_points.points.exit[0], "120c":aim120c_points.points.exit[0] };   // each round's nozzle exit along its own axis, where its flame is drawn
-for(const kind in hang_built) if(hang_built[kind].points.points.exit) MOTOR_EXIT[kind]=hang_built[kind].points.points.exit[0];   // and by model, for a round that flies as another of its class
+for(const kind in hang_built){ const p=hang_built[kind].points.points, exit=p.exit||(stores_ordnance[kind]?.rocket?p.tail:null); if(exit) MOTOR_EXIT[kind]=exit[0]; }   // and by model, for a round that flies as another of its class
 const missile_protos={}, missile_pending={};
 // load_split: a model from the library, cloned: the stock is shared with the loadout preview and never dressed in place.
 async function load_split(url){ return (await model_stock(url, renderer)).scene.clone(true); }
@@ -6675,12 +6780,15 @@ function deck_y_at(grp,x,z,fallback){
 // the plane through her deck reference, carried through her attitude. In a
 // frame anchored away from her she leans with the curved sea, so her deck is
 // level only where the frame is, and a spawn is laid in the map's frame.
-function deck_plane(x,z){ return CARRIER.deckY+_deck_rise.set(carrier_fore_aft(x,z),0,carrier_lateral(x,z)).applyQuaternion(carrier_turn).y; }
+function deck_plane(x,z){ const fa=carrier_fore_aft(x,z), lat=carrier_lateral(x,z); return CARRIER.deckY+_deck_rise.set(fa,ramp_rise(fa,lat),lat).applyQuaternion(carrier_turn).y; }
+// ramp_rise is how far a ski-jump's ramp stands over the ship in hand's deck at a place on her, 0 off it and on a flat deck
+function ramp_rise(fa,lat){ const p=SHIP.ramp?.profile; if(!p||lat<SHIP.ramp.lane[0]||lat>SHIP.ramp.lane[1]||fa<p[0][0]||fa>p[p.length-1][0]) return 0;
+	const k=Math.max(1,p.findIndex(q=>q[0]>=fa)), [a,b]=[p[k-1],p[k]]; return a[1]+(b[1]-a[1])*(fa-a[0])/(b[0]-a[0]); }
 // Place ownship on the configured catapult (deck height found by raycast when a model carrier is present).
 function place_on_cat(i=cat_idx){
 	// A cat pose ({x,z} offset and launch heading) was tuned at yaw 90; rotate it by the
 	// carrier's yaw delta so it tracks the ship when the heading changes. R_y: x'=x·c+z·s, z'=−x·s+z·c.
-	const cat=SHIP.catapults[i], yaw_delta=CARRIER_YD, c=Math.cos(yaw_delta), s=Math.sin(yaw_delta);   // the ship's heading now: under way it is not the one the map charts
+	const cat=SHIP.catapults[i=Math.min(i,SHIP.catapults.length-1)], yaw_delta=CARRIER_YD, c=Math.cos(yaw_delta), s=Math.sin(yaw_delta);   // the ship's heading now: under way it is not the one the map charts
 	const sx=CARRIER.x+(cat.x*c+cat.z*s), sz=CARRIER.z+(-cat.x*s+cat.z*c);   // the SHUTTLE, in world
 	const hd=cat.heading*D2R, fx=Math.cos(hd), fz=-Math.sin(hd);
 	const fwd=new THREE.Vector3(fx*c+fz*s,0,-fx*s+fz*c);
@@ -6698,51 +6806,43 @@ function place_parked(){ const p=SHIP.parking, h=p.heading*D2R, O=carrier_world(
 	ownship.pos.set(wx,dy+stance_of(),wz); ownship.fwd.copy(fwd); ownship.vel_dir.copy(fwd);
 	const r=new THREE.Vector3().crossVectors(fwd,world_up).normalize(), u=new THREE.Vector3().crossVectors(r,fwd).normalize();
 	ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(fwd,u,r)); }
-async function init_carrier_model(){
-	const tag=SHIP.url.startsWith("data:")?"embedded carrier":SHIP.url;
-	try{ 
-		let abuf;
-		if(SHIP.url.startsWith("data:")){ const b64=SHIP.url.slice(SHIP.url.indexOf(",")+1); const bin=atob(b64);
-			const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); abuf=u.buffer; }
-		else { abuf=await asset_bytes(SHIP.url); }   // preload-owned download: single-flight with the menu's early start
-		const parts=glb_split(abuf), named=carrier_images(parts);
-		(parts.json.materials||[]).forEach(m=>{ if(m.pbrMetallicRoughness){ delete m.pbrMetallicRoughness.baseColorTexture; delete m.pbrMetallicRoughness.metallicRoughnessTexture; } delete m.normalTexture; delete m.occlusionTexture; delete m.emissiveTexture;
-			for(const ext of Object.values(m.extensions||{})){ for(const key of Object.keys(ext)){ if(key.endsWith("Texture")) delete ext[key]; } } });   // extension-held refs too (KHR_materials_specular etc.) — a dangling texture index kills the parse
-		delete parts.json.textures; delete parts.json.images; delete parts.json.samplers;
-		const clean=glb_repack(parts.json, parts.bin);
-		const shiploader=new GLTFLoader(); shiploader.setMeshoptDecoder(MeshoptDecoder);   // the carrier ships meshopt-compressed
-		shiploader.parse(clean, "", async gltf=>{ try{
-			const gscene=gltf.scene; gscene.updateMatrixWorld(true);
-			const grp=new THREE.Group(); grp.add(gscene); grp.rotation.y=SHIP.yaw*D2R;   // built at true scale in its ship file's frame, its origin on the waterline
-			grp.position.set(CHART.x,0,CHART.z); grp.updateMatrixWorld(true);   // where the map charts the ship: carrier_rig carries it to where the ship is
-			for(const name of Object.keys(SHIP.joints||{})) if(/^antenna_/.test(name)) ship_joint(name,ship_joint_max(name),grp);   // the deck-edge whips lie lowered for flight operations, which the game always is
-			grp.updateMatrixWorld(true);
-			with_charted(()=>build_deck_grid(grp, SHIP.deck));   // one triangle pass replaces every startup deck raycast
-			const maps={};
-			if(typeof createImageBitmap==="function") for(const [name,src] of Object.entries(named)){ const t=maps[name]={ base:null, normal:null, surface:null, occluded:src.occluded };
-				if(src.base){ try{ t.base=await make_tex(src.base,true); }catch{ /* texture optional */ } }
-				if(src.normal){ try{ t.normal=await make_tex(src.normal,false); }catch{ /* texture optional */ } }
-				if(src.surface){ try{ t.surface=await make_tex(src.surface,false); }catch{ /* texture optional */ } } }
-			grp.traverse(o=>{ if(o.isMesh&&o.material){ const mm=o.material; const hasuv=!!(o.geometry&&o.geometry.attributes&&o.geometry.attributes.uv), t=maps[mm.name];
-				if(t?.base&&hasuv)mm.map=t.base; if(t?.normal&&hasuv){ mm.normalMap=t.normal; if(!o.geometry.attributes.tangent) mm.normalScale.y=-Math.abs(mm.normalScale.y); }
-				if(t?.surface&&hasuv){ model_surfaced(mm,t.surface,t.occluded); mm.metalness=1; mm.roughness=1; } else { mm.metalness=0.0; mm.roughness=0.9; }   // the surface map's occlusion shades the sky's light alone; a paint without one is plain and matte
-				ship_shade_receive(cloud_shadow_receive(mm)); ship_cast(o); mm.needsUpdate=true; o.receiveShadow=true; o.customDepthMaterial=carrier_shadow(mm); } });   // each material wears its own images, and only where UVs exist (a map without UVs renders garbage)
-			{ const inverse=new THREE.Matrix4().copy(grp.matrixWorld).invert(), box=new THREE.Box3(), part=new THREE.Box3(), m=new THREE.Matrix4();
-				grp.traverse(o=>{ if(!o.isMesh) return; if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union(part.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inverse,o.matrixWorld))); });
-				ship_bound=box.getBoundingSphere(new THREE.Sphere()); }   // in her own frame, so her heading never swells it
-			carrier_model=grp; carrier_rig.add(grp);
-			void init_carrier_far(grp,gscene);   // the far model follows; until it arrives the carrier is drawn in full
-			/* procedural carrier removed; nothing to hide */
-			const yd=(SHIP.yaw-(SHIP.bow??90))*D2R, dc=Math.cos(yd), ds=Math.sin(yd);                        // rotate the sample spot with the carrier heading (yaw - bow: the deck-ops frame, see CARRIER_MODELS)
-			with_charted(()=>rig_adopt(()=>{ CARRIER.deckY=CARRIER.height=deck_y_at(grp, CARRIER.x+(70*dc-6*ds), CARRIER.z+(-70*ds-6*dc), SHIP.deck);   // deck height near the catapult spot (carrier-relative)
-				build_carrier_deck_aids(); }));   // wires + OLS, now that the deck height is known: built where the map charts the ship, hung on the rig
-			ols_follow();
-			if(mission_start()==="carrier" && !ownship.launching && ownship.speed<5){ place_on_cat(); flight_push(); }   // re-spot on the cat at the now-known deck height, unless already taxiing / launched
-			else if(mission_start()==="deck" && ownship.speed<5){ place_parked(); flight_push(); }   // and on the parking spot (#133)
-		}catch(e){ throw new Error("carrier model: failed to process "+tag+": "+(e&&e.message||e)); } },
-		err=>{ throw new Error("carrier model: parse failed for "+tag+" ("+((err&&err.message)||"bad glTF")+")"); });
-	}catch(e){ throw new Error("carrier model: not loaded "+tag+" ("+((e&&e.message)||e)+")"); }
-}
+// init_carrier_model loads a ship's full model and hangs it, and what the engine builds on her deck, on her rig
+async function init_carrier_model(b){ b.loading=true; const url=b.SHIP.url;
+	let file, marks=null; try{ file=await ship_file(url,ship_parse); if(b.SHIP.markings) marks=await make_tex({ bytes:new Uint8Array(await asset_bytes(b.SHIP.markings)), mime:"image/jpeg" },true); }
+	catch(e){ throw new Error("carrier model: not loaded "+url+" ("+((e&&e.message)||e)+")"); }
+	try{ with_ship(b,()=>ship_dress(file,marks)); }
+	catch(e){ throw new Error("carrier model: failed to process "+url+": "+(e&&e.message||e)); } }
+// ship_parse reads a full model's file: its scene, stripped of images, and each textured material's maps by its name
+async function ship_parse(abuf){
+	const parts=glb_split(abuf), named=carrier_images(parts);
+	(parts.json.materials||[]).forEach(m=>{ if(m.pbrMetallicRoughness){ delete m.pbrMetallicRoughness.baseColorTexture; delete m.pbrMetallicRoughness.metallicRoughnessTexture; } delete m.normalTexture; delete m.occlusionTexture; delete m.emissiveTexture;
+		for(const ext of Object.values(m.extensions||{})){ for(const key of Object.keys(ext)){ if(key.endsWith("Texture")) delete ext[key]; } } });   // extension-held refs too (KHR_materials_specular etc.) — a dangling texture index kills the parse
+	delete parts.json.textures; delete parts.json.images; delete parts.json.samplers;
+	const shiploader=new GLTFLoader(); shiploader.setMeshoptDecoder(MeshoptDecoder);   // the carrier ships meshopt-compressed
+	const gltf=await new Promise((resolve,reject)=>shiploader.parse(glb_repack(parts.json,parts.bin),"",resolve,reject)), maps={};
+	if(typeof createImageBitmap==="function") for(const [name,src] of Object.entries(named)){ const t=maps[name]={ base:null, normal:null, surface:null, occluded:src.occluded };
+		if(src.base){ try{ t.base=await make_tex(src.base,true); }catch{ /* texture optional */ } }
+		if(src.normal){ try{ t.normal=await make_tex(src.normal,false); }catch{ /* texture optional */ } }
+		if(src.surface){ try{ t.surface=await make_tex(src.surface,false); }catch{ /* texture optional */ } } }
+	return { scene:gltf.scene, maps }; }
+function ship_dress(file,marks){ const { scene:shared, maps }=file;
+	const grp=ship_group(ship_copy(shared));
+	for(const name of Object.keys(SHIP.joints||{})) if(/^antenna_/.test(name)) ship_joint(name,ship_joint_max(name),grp);   // the deck-edge whips lie lowered for flight operations, which the game always is
+	for(const name of SHIP.hidden||[]){ const o=grp.getObjectByName(name); if(o) o.removeFromParent(); }
+	grp.updateMatrixWorld(true);
+	with_charted(()=>build_deck_grid(grp, SHIP.deck));   // one triangle pass replaces every startup deck raycast
+	grp.traverse(o=>{ if(o.isMesh&&o.material){ const mm=o.material; const hasuv=!!(o.geometry&&o.geometry.attributes&&o.geometry.attributes.uv), t=maps[mm.name], base=marks&&mm.name==="marks"?marks:t?.base;   // a ship that shares her model wears her own number and name
+		if(base&&hasuv)mm.map=base; if(t?.normal&&hasuv){ mm.normalMap=t.normal; if(!o.geometry.attributes.tangent) mm.normalScale.y=-Math.abs(mm.normalScale.y); }
+		if(t?.surface&&hasuv){ model_surfaced(mm,t.surface,t.occluded); mm.metalness=1; mm.roughness=1; } else { mm.metalness=0.0; mm.roughness=0.9; }   // the surface map's occlusion shades the sky's light alone; a paint without one is plain and matte
+		ship_shade_receive(cloud_shadow_receive(mm)); ship_cast(o); ship_harm_receive(mm); mm.needsUpdate=true; o.receiveShadow=true; o.customDepthMaterial=carrier_shadow(mm); } });   // each material wears its own images, and only where UVs exist (a map without UVs renders garbage)
+	ship_bound=ship_sphered(grp);
+	carrier_model=grp; carrier_rig.add(grp); ship_paired();
+	const dc=Math.cos(CHART.yaw), ds=Math.sin(CHART.yaw);                        // rotate the sample spot with the ship's heading
+	with_charted(()=>rig_adopt(()=>{ if(!SHIP.carrier) CARRIER.deckY=CARRIER.height=deck_y_at(grp, CARRIER.x+(70*dc-6*ds), CARRIER.z+(-70*ds-6*dc), SHIP.deck);   // a carrier's deck height near the catapult spot (carrier-relative)
+		build_carrier_deck_aids(); }));   // wires + OLS, now that the deck height is known: built where every ship is, hung on the rig
+	ols_follow(); if(hand!==home) return;
+	if(mission_start()==="carrier" && !ownship.launching && ownship.speed<5){ place_on_cat(); flight_push(); }   // re-spot on the cat at the now-known deck height, unless already taxiing / launched
+	else if(mission_start()==="deck" && ownship.speed<5){ place_parked(); flight_push(); } }   // and on the parking spot (#133)
 
 // ============================================================================ particles (proven)
 function glow_texture(soft){ const c=document.createElement("canvas"); c.width=c.height=128; const x=c.getContext("2d");
@@ -6868,7 +6968,7 @@ let extinguish_flag=false;
 // the wheels; the radios on, comm 1 on the ship's first preset and comm 2 on its second; the IFF and Link 16 on.
 function systems_fresh(airborne){
 	Object.assign(arms,armament.fresh(airborne)); Object.assign(suite,countermeasures.fresh(airborne));
-	Object.assign(uhf,{ one:communication.fresh(SHIP.channels), two:communication.fresh(SHIP.channels), panel:communication.panel(SHIP.icls), keypad:communication.backup(), pulled:"" });
+	Object.assign(uhf,{ one:communication.fresh(SHIP.channels), two:communication.fresh(SHIP.channels), panel:communication.panel(SHIP.icls??1), keypad:communication.backup(), pulled:"" });
 	uhf.two.channel=2; uhf.two.stored=communication.selected(uhf.two);
 	Object.assign(squawk,identification.fresh(CODES)); Object.assign(terminal,mids.fresh()); extinguish_flag=false; ownship.failures=[];
 	apu_accumulator=1; isolate_clicked=emergency_clicked=-Infinity; taping="automatic"; taping_source="hud"; ir_cool="norm"; spin_switch="norm"; }   // a charged APU accumulator and the video recorder at AUTO
@@ -8043,7 +8143,7 @@ function apply_harm(kind){ const words=flight_get(); if(!words) return;
 	if(kind==="fire"){ words[STATE.engine_harm]=0.9; words[STATE.engine_harm+1]=0.9; }   // pre-damaged engines...
 	flight_set(words);
 	if(kind==="fire"){   // ...then rake the jet from astern through the real battle path: the kindle roll lights the fire honestly (visual verification of the burn trail, #78)
-		const side=ownship.group.userData?.exterior?.points?.nozzles?.left?.exit?.[2]??0, from=k=>ownship.pos[k]-ownship.fwd[k]*300+ownship.right[k]*side;   // behind the left engine: down the middle they pass between two set wide apart
+		const [,rise,side]=ownship.group.userData?.exterior?.points?.nozzles?.left?.exit??[0,0,0], from=k=>ownship.pos[k]-ownship.fwd[k]*300+ownship.up[k]*rise+ownship.right[k]*side;   // straight behind the left engine: down the middle they pass between two set wide apart, and level with the jet's middle under two set high
 		const pose={ position:{x:from("x"), y:from("y"), z:from("z")},
 			forward:{x:ownship.fwd.x,y:ownship.fwd.y,z:ownship.fwd.z}, up:{x:ownship.up.x,y:ownship.up.y,z:ownship.up.z} };
 		for(let volley=0;volley<6;volley++) battle_volley(1,{...pose,velocity:{x:ownship.velx,y:ownship.vely,z:ownship.velz}},40,battle_tick+volley,STRIKE); } }   // real rounds now: they arrive over the next frames
@@ -8193,7 +8293,7 @@ const GEAR_LAMPS={ landing:[1,0.95,0.85], green:[0.25,1,0.35], amber:[1,0.62,0.1
 // the exterior's lenses by the finish each wears (#262): painted their glass's own colour unlit, each lit in its
 // light's colour with that light, the position lights' red (port), green (starboard) and white (tail) on the
 // POSITION knob (2.6.1.2) and the strobes' red as they flash (2.6.1.4)
-const LENSES={ port:{ hue:[1,0.125,0.125], light:"position" }, starboard:{ hue:[0.125,1,0.125], light:"position" }, tail:{ hue:[1,1,1], light:"position" }, strobe:{ hue:[1,0.125,0.125], light:"strobe" } };
+const LENSES={ port:{ hue:[1,0.125,0.125], light:"position" }, starboard:{ hue:[0.125,1,0.125], light:"position" }, tail:{ hue:[1,1,1], light:"position" }, strobe:{ hue:[1,0.125,0.125], light:"strobe" }, flash:{ hue:[1,1,1], light:"strobe" }, port_clear:{ hue:[1,0.125,0.125], light:"position" }, starboard_clear:{ hue:[0.125,1,0.125], light:"position" }, tail_clear:{ hue:[1,1,1], light:"position" } };   // the clear ones are uncoloured glass over a coloured lamp, or a white one
 ownship.group=make_jet(); bandit.group=make_jet(); scene.add(ownship.group,bandit.group);
 ownship.group.userData.player=true; layer_own_group(ownship.group);
 build_aircraft_lights(); layer_own_group(ownship.group);   // the nav lights/strobes/landing spot just joined the group — layer them too
@@ -8493,7 +8593,7 @@ function theatre_carry(was,r){
 	for(const t of RADAR.latent){ moved(t); turned_fields(t,"vx","vy","vz"); }   // RWS's latent trackfiles (#325)
 	for(const b of RADAR.bricks){ _carried.x=b.x; _carried.y=0; _carried.z=b.z; moved(_carried); b.x=_carried.x; b.z=_carried.z; }   // a paint's plan position: the frames lean apart too little for its height to matter
 	if(heat_prev) turned_fields(heat_prev,"vx","vy","vz");
-	if(placed&&placed.turn){ moved(placed); placed.turn.premultiply(moving.turn); }   // a start still to be carried with the ship
+	if(placed){ moved(placed); placed.turn.premultiply(moving.turn); }   // a start still to be carried with the ship
 	zone=null; heat=null;   // the launch zones are worked afresh in the new frame
 	navigate.carry(nav,was,r);
 	_back.compose(_carry_move.copy(moving.move),moving.turn,_carry_scale); mirror.inverse.premultiply(_back); moved(mirror.eye); _back.invert(); for(const view of [prevVP,mirror.previous,mirror.view,mirror.shown.view]) view.multiply(_back);   // the clouds' history was drawn from the old frame, so its view is taken back there: thrown away, every cloud in the sky was drawn afresh each 4 km flown
@@ -8504,7 +8604,7 @@ function theatre_carry(was,r){
 // latitude flown.
 function theatre_settled(){ const r=theatre.charted;   // the map is hung where the chart has it
 	home_root.position.set(r.move.x,r.move.y,r.move.z); home_root.quaternion.set(r.turn.x,r.turn.y,r.turn.z,r.turn.w); home_root.updateMatrixWorld(true);
-	if(flight_active) carrier_pose(carrier_time);
+	if(flight_active) ships_pose(carrier_time);
 	chart_settle();
 	const latitude=theatre.frame.latitude/DEGREE, longitude=theatre.frame.longitude/DEGREE;
 	if(Math.abs(latitude-sky_latitude)>0.05||Math.abs(longitude-sky_longitude)>0.05) sky_place(latitude,longitude);   // the stars stand over where the jet is at the moment's instant
@@ -8569,7 +8669,7 @@ function glow_points(pts, color, size){   // additive glowing point-lights (runw
 	const p=new THREE.Points(g,attenuate(new THREE.PointsMaterial({size,map:light_dot,color,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}))); p.frustumCulled=false; scene.add(p); return p;
 }
 const night_lights=[];   // runway lights that are lit only when it's dark (edge lights; bidirectional)
-const ship_lights=[];   // the carrier's lights: each group of the ship file's, with what draws it in each colour it shows, lit as ship.ts lit says for the deck (update_papi)
+let ship_lights=[];   // the ship's lights: each group of the ship file's, with what draws it in each colour it shows, lit as ship.ts lit says for the deck (update_papi)
 const dir_lights=[];     // directional + night-only lights (green threshold / red end / REIL) — shown only from their facing side
 function dir_glow(pts,color,size,x,z,fx,fz,flash){ const p=glow_points(pts,color,size); dir_lights.push({mesh:p,x,z,fx,fz,flash}); return p; }
 function build_airport(o, number_plus, number_minus, L, W, parking=null){
@@ -8632,15 +8732,18 @@ let cold_start=false;   // this spawn is parked cold and dark (#133)
 // runway_use: the end in use (#133, cfg.end, 06 into the trades by default) as the airfield's start and roll-out
 // direction, the frame the approach coupler and the field marks work in.
 function runway_use(ap){ const e=ap.ends[cfg.end==="24"?"24":"06"]; ap.start.x=e.x; ap.start.z=e.z; ap.dir.copy(e.dir); }
+// papi_ship: the lights of the ship in hand as the pilot's jet sees them, from the scratch update_papi fills each frame.
+let _papi_pilot=null, _papi_jet=null;
+function papi_ship(){ if(!ship_lights.length) return; const p=_papi_jet, under=deck_grid?deck_y_at(carrier_model,p.x,p.z,-1e9):-1e9, on=under>-1e8 && p.y-under<4;   // the jet aboard: standing on her deck, its origin within 4 m of the deck under it (2.6 on its gear), so from a deck start's first frame, where the smoothed weight-on-wheels signal begins at 0
+	const deck=_papi_deck; deck.closed=deck_closed; deck.aboard=null;
+	if(on){ _papi_aboard[0]=carrier_fore_aft(p.x,p.z); _papi_aboard[1]=carrier_lateral(p.x,p.z); deck.aboard=_papi_aboard; } deck.dead=!!hand.dark;
+	// a light joining or leaving the scene recompiles every lit material's shader (a stall of most of a second): the floods'
+	// spotlights stay in it all night and switch by their intensity
+	for(const l of ship_lights){ const c=ship_lit(l.group,SHIP,deck); for(const k in l.sets) for(const m of l.sets[k]) m.visible=k===c; } if(hand===_papi_pilot) floods_frame(deck); }
 function update_papi(p){ const flash=(sim_time*1000%520)<90;   // REIL: ~2 Hz synchronized white flash, on the world's clock as fast as it runs
 	const dark=cfg.tod!=="day";                                     // edge/threshold/REIL lit only when dark; PAPI is always on
 	for(const m of night_lights) m.visible=dark;
-	if(ship_lights.length){ const under=deck_grid?deck_y_at(carrier_model,p.x,p.z,-1e9):-1e9, on=under>-1e8 && p.y-under<4;   // the jet aboard: standing on her deck, its origin within 4 m of the deck under it (2.6 on its gear), so from a deck start's first frame, where the smoothed weight-on-wheels signal begins at 0
-		const deck=_papi_deck; deck.dark=dark; deck.closed=deck_closed; deck.aboard=null;
-		if(on){ _papi_aboard[0]=carrier_fore_aft(p.x,p.z); _papi_aboard[1]=carrier_lateral(p.x,p.z); deck.aboard=_papi_aboard; }
-		// a light joining or leaving the scene recompiles every lit material's shader (a stall of most of a second): the floods'
-		// spotlights stay in it all night and switch by their intensity
-		for(const l of ship_lights){ const c=ship_lit(l.group,SHIP,deck); for(const k in l.sets) for(const m of l.sets[k]){ if(m.isLight){ m.visible=dark; m.intensity=k===c?m.userData.intensity:0; } else m.visible=k===c; } } }
+	_papi_deck.dark=dark; _papi_jet=p; _papi_pilot=hand; ships_each(papi_ship);
 	for(const m of window_mats) m.emissiveIntensity=dark?1.15:0;    // building windows light up after dark
 	p=homeward_into(p,_papi_home);   // the field's lights are laid in the chart
 	for(const d of dir_lights){ const facing=((p.x-d.x)*d.fx+(p.z-d.z)*d.fz)>0; d.mesh.visible=dark&&facing&&(!d.flash||flash); }
@@ -8658,18 +8761,42 @@ function update_papi(p){ const flash=(sim_time*1000%520)<90;   // REIL: ~2 Hz sy
 	if(vis){ col.needsUpdate=true; wcol.needsUpdate=true; }
 } } }
 let carrier_ols=null;
+// The deck floods' two spotlights light the deck the pilot is by, one pair for all the ships, since every light in the
+// scene is paid for by every material in it. ship_floods is where the ship in hand's stand and what they are aimed at, laid
+// where every ship is built; the pair hangs on her rig, in the scene from its first night frame and lit by its intensity.
+let ship_floods=[];
+const floods=[0,1].map(()=>{ const s=new THREE.SpotLight(0xd8fff0,0,260,0.62,0.65,1); s.castShadow=false; s.visible=false; s.userData.intensity=320; return s; });
+function floods_frame(deck){ if(!ship_floods.length){ for(const s of floods) s.intensity=0; return; }
+	ship_floods.forEach((f,i)=>{ const s=floods[i]; if(s.parent!==carrier_rig){ carrier_rig.add(s,s.target); s.position.fromArray(f.at); s.target.position.fromArray(f.aim); s.color.setHex(f.colour); }
+		s.visible=deck.dark; s.intensity=ship_lit(f.group,SHIP,deck)===f.group.colour?s.userData.intensity:0; }); }
 let carrier_shuttles=null;   // one catapult shuttle (towing spreader) per cat spot; the active one rides the stroke with the jet
 let carrier_jbds=null;       // one Mk 7 jet blast deflector per cat spot; rises behind the hooked jet
 function ols_points(pts,color,size){   // like glow_points but SCREEN-SPACE (constant pixels) so the meatball reads small up close and far, not a 9 m blob
 	const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(pts),3));
 	const p=new THREE.Points(g,screen_point(new THREE.PointsMaterial({map:light_dot,color,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:false}),size)); p.frustumCulled=false; scene.add(p); return p;
 }
-function build_carrier_deck_aids(){   // arrestor wires + OLS meatball on the flight deck (called once the carrier GLB has loaded and CARRIER.deckY is known)
+// build_lens lays the lens (the meatball) on the ship's port bracket, measured; the glideslope is referenced to the
+// touchdown, not to this housing
+function build_lens(wires){ const dy=CARRIER.deckY, ofa=SHIP.ols.x, olat=SHIP.ols.z;
+	const [tfa,tlat]=SHIP.landing.touchdown;   // where the hook is flown to (ship.ts): halfway between the wire before the target and the target, so it drags into the target: NATOPS's rule for a four-wire deck (halfway between the 2 and 3), carried to the Ford's three (between the 1 and 2)
+	const lens=SHIP.lens, lensY=y=>dy+(y-SHIP.deck);   // the lens as the ship file measures it: its heights over the waterline, carried to the deck's height here
+	const o=carrier_world(ofa,olat), datumY=lensY(lens.position[1]), travel=lens.cells*lens.pitch/2;   // datum height and ball travel, from the measured lens's cells; the model carries its housing, mast and arms
+	const placed=list=>list.flatMap(q=>{ const w=carrier_world(q[0],q[2]); return [w.x,lensY(q[1]),w.z]; });   // the lens's measured lights in the world
+	const datumPts=ols_points(placed(lens.lights.datum),0x35e06a,7);   // the green datum row
+	const wavePts=ols_points(placed(lens.lights.waveoff),0xff2a1e,7); wavePts.visible=false;   // waveoff (flashes on a low approach)
+	const bg=new THREE.BufferGeometry(); bg.setAttribute("position",new THREE.BufferAttribute(new Float32Array([o.x,datumY,o.z]),3)); bg.setAttribute("color",new THREE.BufferAttribute(new Float32Array([1,0.62,0]),3));
+	const ballPts=new THREE.Points(bg,screen_point(new THREE.PointsMaterial({map:light_dot,vertexColors:true,transparent:true,blending:THREE.NormalBlending,depthWrite:false,sizeAttenuation:false}),11)); ballPts.frustumCulled=false; ballPts.visible=false; scene.add(ballPts);   // the amber "ball" — screen-space, normal-blended so it reads amber/red
+	const td=carrier_world(tfa,tlat);   // touchdown reference — the glideslope references the wires, NOT the OLS housing on the bracket
+	const ramp=Math.hypot(tfa-SHIP.landing.line[0][0],tlat-SHIP.landing.line[0][1]);   // the round-down's distance short of the touchdown, along the landing line (its aft end)
+	const sdx=STRIP_UFA*CARRIER_C+STRIP_ULAT*CARRIER_S, sdz=-STRIP_UFA*CARRIER_S+STRIP_ULAT*CARRIER_C, sl=Math.hypot(sdx,sdz);
+	const ols={ x:o.x, z:o.z, dy, datumY, travel, ballPts, wavePts, datumPts, wires, tdx:td.x, tdz:td.z, apx:-sdx/sl, apz:-sdz/sl, ramp };   // approach comes from the −fa (aft) side, opposite the rollout
+	ols.chart={ x:o.x, z:o.z, tdx:td.x, tdz:td.z, apx:-sdx/sl, apz:-sdz/sl, dy, deck:CARRIER.deckY }; return ols; }
+function build_carrier_deck_aids(){   // a ship's arrestor wires, lens and lights, whatever she has of them (called once her full model has loaded and CARRIER.deckY is known)
 	const dy=CARRIER.deckY;
 	// --- the arrestor wires, each between the sheaves the ship file measures ---
 	const wireMat=new THREE.MeshStandardMaterial({color:0x26282a,metalness:0.8,roughness:0.45});   // greased working steel: dark gunmetal with a faint sheen
 	const wires=[];
-	for(const ends of SHIP.landing.ends){
+	for(const ends of SHIP.landing?.ends??[]){
 		const a=carrier_world(ends[0][0],ends[0][2]), b=carrier_world(ends[1][0],ends[1][2]);
 		const ddx=b.x-a.x, ddz=b.z-a.z, len=Math.hypot(ddx,ddz);
 		const w=new THREE.Mesh(new THREE.BoxGeometry(len,0.05,0.05),wireMat); w.position.set((a.x+b.x)/2,dy+0.10,(a.z+b.z)/2); w.rotation.y=Math.atan2(-ddz,ddx); scene.add(w); ship_cast(w);   // Mk 7 cross-deck pendant: 35 mm wire rope ~10 cm off the deck on its supports (drawn a touch fat for visibility)
@@ -8681,20 +8808,7 @@ function build_carrier_deck_aids(){   // arrestor wires + OLS meatball on the fl
 	// its stops), its struts following it (the ship file's followers) ---
 	carrier_shuttles=SHIP.catapults.map((cat,i)=>({ joint:`catapult_${i+1}_shuttle`, mesh:carrier_model.getObjectByName(`catapult_${i+1}_shuttle`), cat }));
 	carrier_jbds=SHIP.catapults.map((_,i)=>({ joint:`catapult_${i+1}_deflector`, followers:SHIP.followers[`catapult_${i+1}_deflector`]??[], time:0 }));
-	// --- OLS (meatball) on the port bracket of the carrier (measured); glideslope stays referenced to the touchdown, not this housing ---
-	const aim=SHIP.landing.target?SHIP.landing.target-1:SHIP.landing.wires.length>3?2:1, ofa=SHIP.ols.x, olat=SHIP.ols.z;   // OLS bracket position on the carrier's port side; the target wire is the ship file's (the Ford's 2), or the 3-wire on a four-wire deck
-	const twfa=aim>0?(SHIP.landing.wires[aim-1]+SHIP.landing.wires[aim])/2:SHIP.landing.wires[aim];   // the hook's touchdown halfway between the wire before the target and the target, so it drags into the target: NATOPS's rule for a four-wire deck (halfway between the 2 and 3), carried to the Ford's three (between the 1 and 2)
-	const lens=SHIP.lens, lensY=y=>dy+(y-SHIP.deck);   // the lens as the ship file measures it: its heights over the waterline, carried to the deck's height here
-	const o=carrier_world(ofa,olat), datumY=lensY(lens.position[1]), travel=lens.cells*lens.pitch/2;   // datum height and ball travel, from the measured lens's cells; the model carries its housing, mast and arms
-	const placed=list=>list.flatMap(q=>{ const w=carrier_world(q[0],q[2]); return [w.x,lensY(q[1]),w.z]; });   // the lens's measured lights in the world
-	const datumPts=ols_points(placed(lens.lights.datum),0x35e06a,7);   // the green datum row
-	const wavePts=ols_points(placed(lens.lights.waveoff),0xff2a1e,7); wavePts.visible=false;   // waveoff (flashes on a low approach)
-	const bg=new THREE.BufferGeometry(); bg.setAttribute("position",new THREE.BufferAttribute(new Float32Array([o.x,datumY,o.z]),3)); bg.setAttribute("color",new THREE.BufferAttribute(new Float32Array([1,0.62,0]),3));
-	const ballPts=new THREE.Points(bg,screen_point(new THREE.PointsMaterial({map:light_dot,vertexColors:true,transparent:true,blending:THREE.NormalBlending,depthWrite:false,sizeAttenuation:false}),11)); ballPts.frustumCulled=false; ballPts.visible=false; scene.add(ballPts);   // the amber "ball" — screen-space, normal-blended so it reads amber/red
-	const td=carrier_world(twfa,strip_lat(twfa));   // touchdown reference — the glideslope references the wires, NOT the OLS housing on the bracket
-	const ramp=Math.hypot(twfa-SHIP.landing.line[0][0],strip_lat(twfa)-SHIP.landing.line[0][1]);   // the round-down's distance short of the touchdown, along the landing line (its aft end)
-	const sdx=STRIP_UFA*CARRIER_C+STRIP_ULAT*CARRIER_S, sdz=-STRIP_UFA*CARRIER_S+STRIP_ULAT*CARRIER_C, sl=Math.hypot(sdx,sdz);
-	carrier_ols={ x:o.x, z:o.z, dy, datumY, travel, ballPts, wavePts, datumPts, wires, tdx:td.x, tdz:td.z, apx:-sdx/sl, apz:-sdz/sl, ramp }; carrier_ols.chart={ x:o.x, z:o.z, tdx:td.x, tdz:td.z, apx:-sdx/sl, apz:-sdz/sl, dy, deck:CARRIER.deckY };   // approach comes from the −fa (aft) side, opposite the rollout
+	if(SHIP.lens&&SHIP.ols) carrier_ols=build_lens(wires);
 	// --- the ship's lights: the ship file's (tools/ford: measured, or placed by rule where no photo shows the fittings), each group drawn in
 	// every colour it shows and lit as ship.ts lit says for the deck (update_papi); heights over the waterline carried to the deck's height
 	// here, the deck's own a touch proud ---
@@ -8704,23 +8818,23 @@ function build_carrier_deck_aids(){   // arrestor wires + OLS meatball on the fl
 	const laid=(list,lift)=>list.flatMap(q=>{ const w=carrier_world(q[0],q[2]); return [w.x,dy+(q[1]-SHIP.deck)+lift,w.z]; });   // a group's lights in the world
 	for(const [name,g] of Object.entries(SHIP.lights||{})){
 		if(g.kind==="flood"){
-			const fixtures=laid(g.positions,0), drawn=[];
+			const fixtures=laid(g.positions,0), drawn=[], green=g.colour==="green", dim=c=>new THREE.Color(c).multiplyScalar(Math.min(1,12/g.positions.length));   // the glare of many lamps adds up to no more than the Ford's twelve do
 			const mkpts=(size,color)=>{ const lg=new THREE.BufferGeometry(); lg.setAttribute("position",new THREE.BufferAttribute(new Float32Array(fixtures),3));
 				const lp=new THREE.Points(lg,screen_point(new THREE.PointsMaterial({map:light_dot,color,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,sizeAttenuation:false}),size*POINT_HEIGHT/720));
 				lp.frustumCulled=false; lp.renderOrder=998; scene.add(lp); drawn.push(lp); };
-			mkpts(46,0x203c34); mkpts(13,0xe0fff2);   // the glare and the lamp's core (the floods' measured green-white): constant pixels and no depth test, since the island's superstructure hides every depth-tested placement near the mast
-			// two spotlights wash the deck from the floods' banks: the highest aimed at the landing area, the lowest at the bow
-			const sorted=[...g.positions].sort((a,b)=>b[1]-a[1]), ld=carrier_world(-80,strip_lat(-80)), bw=carrier_world(30,2);
-			for(const [q,t] of [[sorted[0],ld],[sorted[sorted.length-1],bw]]){ const w=carrier_world(q[0],q[2]); const s2=new THREE.SpotLight(0xd8fff0,320,260,0.62,0.65,1); s2.castShadow=false;
-				s2.position.set(w.x,dy+(q[1]-SHIP.deck),w.z); s2.target.position.set(t.x,dy,t.z); s2.userData.intensity=s2.intensity; s2.intensity=0; scene.add(s2); scene.add(s2.target); s2.visible=false; drawn.push(s2); }   // in the scene from the first night frame, lit by its intensity (update_papi)
+			mkpts(46,green?0x203c34:dim(0x3a3833)); mkpts(13,green?0xe0fff2:0xfff6ea);   // the glare and the lamp's core (the Ford's measured green-white; the others' white): constant pixels and no depth test, since the island's superstructure hides every depth-tested placement near the mast
+			// two spotlights wash the deck from the floods' banks: the highest aimed at the landing area, the lowest at the bow (floods_frame)
+			const sorted=[...g.positions].sort((a,b)=>b[1]-a[1]), high=sorted[0], low=sorted[sorted.length-1], aft=-0.24*SHIP.length, ld=carrier_world(aft,SHIP.landing?.wires.length?strip_lat(aft):0), bw=carrier_world(30,2);
+			for(const [q,t] of [[high,ld],[low,bw]]){ const w=carrier_world(q[0],q[2]); ship_floods.push({ at:[w.x,dy+(q[1]-SHIP.deck),w.z], aim:[t.x,dy,t.z], colour:green?0xd8fff0:0xfff2e0, group:g }); }
 			ship_lights.push({ group:g, sets:{ [g.colour]:drawn } }); continue; }
 		const flush=g.kind==="recovery"||g.kind==="outline", signal=g.kind==="beacon"||g.kind==="status", size=name==="drop"||g.kind==="navigation"||signal?5:3;
 		const sets={ [g.colour]:[glow_points(laid(g.positions,flush?0.25:0),COLOURS[g.colour]??0xffffff,size)] };
 		if(signal) sets.green=[glow_points(laid(g.green??g.positions,0),COLOURS.green,size)];   // a beacon or status light's green lamps, beside its red ones or with them: one colour lit at a time
 		ship_lights.push({ group:g, sets }); }
+	if(SHIP.lights?.side_port) return;   // a ship whose file has her own side and stern lights
 	// no photo shows the side and stern lights lit: on the beam edges and the fantail, by rule
 	for(const [dir,colour] of [[-1,"red"],[1,"green"]]){ const e=edge_lat(-5,dir); if(e!==null){ const d=dh(-5,e); ship_lights.push({ group:{ kind:"navigation", colour }, sets:{ [colour]:[glow_points([d.x,d.y+1.2,d.z],COLOURS[colour],5)] } }); } }
-	{ const st2=dh(-160,0); if(st2.y>-1e8) ship_lights.push({ group:{ kind:"navigation", colour:"white" }, sets:{ white:[glow_points([st2.x,st2.y+1.5,st2.z],0xffffff,5)] } }); }
+	for(let f=-160;f<=-100;f+=5){ const st2=dh(f,0); if(st2.y<=-1e8) continue; ship_lights.push({ group:{ kind:"navigation", colour:"white" }, sets:{ white:[glow_points([st2.x,st2.y+1.5,st2.z],0xffffff,5)] } }); break; }   // the aftmost of the deck
 }
 function hook_ride(){ return airframe(own_aircraft()).claw||SHIP_HOOK; }   // the tailhook's point from ownship.pos, the centre of gravity (ship.ts HOOK; another jet's from its sheet): the meatball flies the HOOK onto the wire
 function onspeed(){ return airframe(own_aircraft()).approach?.alpha??ONSPEED; }   // the approach's angle of attack, degrees: the LSO's book, ATC, the indexer's bands and the HUD's bracket read it
@@ -8769,6 +8883,8 @@ function update_wire_drag(){   // each caught wire deforms into a V, its apex dr
 	const jets=lost()?[]:[ownship]; ownship.pull=0;   // a lost jet holds no wire: its group is out of sight, far below (own_park); off every wire the hook's liquid spring centres it
 	for(const st of remotes.values()){ if(st===ownship) continue; st.pull=0;
 		if(st.group&&st.group.visible) jets.push(st); else st.swing=0; }   // a jet not drawn comes back with its hook centred
+	ships_each(b=>wires_draw(jets.filter(st=>ship_under(st.pos.x,st.pos.z)===b))); }
+function wires_draw(jets){   // the ship in hand's, held by the jets over her
 	if(!carrier_ols) return; const o=carrier_ols, held=wire_holders(jets,o.wires.length);
 	for(let i=0;i<o.wires.length;i++){ const w=o.wires[i], st=held[i];
 		w.mesh.visible=!st; w.vsegs[0].visible=w.vsegs[1].visible=!!st;
@@ -9127,9 +9243,9 @@ function update_shuttles(){   // the hooked cat's shuttle rides with the jet's l
 		ship_joint(s.joint,THREE.MathUtils.clamp(travel,0,ship_joint_max(s.joint))); }
 	ship_joint("catapult_console_bow",active===0||active===1?ship_joint_max("catapult_console_bow"):0);   // each control station stands up while its catapults are manned: the bow's for 1 and 2,
 	ship_joint("catapult_console_waist",active===2||active===3?ship_joint_max("catapult_console_waist"):0); }   // the waist's for 3 and 4
-function update_jbds(dt){   // the hooked cat's deflector rises through run-up and the stroke, drops once the jet is away (matches are air-start: only our own jet stands on a catapult)
+function update_jbds(dt,own=true){   // the hooked cat's deflector rises through run-up and the stroke, drops once the jet is away (matches are air-start: only our own jet stands on a catapult)
 	if(!carrier_jbds) return;
-	const active=ownship.launching?cat_idx:on_cat_spot();
+	const active=!own?-1:ownship.launching?cat_idx:on_cat_spot();
 	for(let i=0;i<carrier_jbds.length;i++){ const j=carrier_jbds[i];
 		const keys=SHIP.joints[j.joint].keys, up=keys[keys.length-1][0], tgt=i===active?up:0;   // its keys are seconds into its raise (measured); a lowering runs back along them
 		j.time=THREE.MathUtils.clamp(j.time+THREE.MathUtils.clamp(tgt-j.time,-dt,dt),0,up);
@@ -9170,7 +9286,7 @@ function update_aircraft_lights(){
 		aircraft_lights.spotTarget.position.copy(ownship.pos).addScaledVector(ownship.fwd,70).addScaledVector(ownship.up,-15); }   // aim forward + ~12° down
 }
 function approach_deviation(){   // shared by the HUD ICLS needles and the ADI page's bars: one computation, one truth
-	if(!carrier_ols||!radios.ils.on||communication.landing(uhf.panel,radios.ils.channel)!==SHIP.icls) return null; const o=carrier_ols, p=ownship.pos, s=ols_dev(p,o);   // the ILS on, and on the ship's channel (24.5.4)
+	if(!carrier_ols||!radios.ils.on||hand.mute||communication.landing(uhf.panel,radios.ils.channel)!==SHIP.icls) return null; const o=carrier_ols, p=ownship.pos, s=ols_dev(p,o);   // the ILS on, and on the ship's channel (24.5.4)
 	if(!handle_down(ownship)) return null;   // the ICLS boxes with the landing checklist (gear down) — the auto-display stands in for the pilot selecting ILS, and a clean pass up the wake is not an approach
 	const toward=(o.tdx-p.x)*ownship.fwd.x+(o.tdz-p.z)*ownship.fwd.z;   // >0 = nose pointing at the touchdown
 	if(!(s.along>60 && s.dist<15000 && toward>0 && p.y>o.dy)) return null;   // on the approach: aft, within ~8 nm, heading at the boat
@@ -9292,22 +9408,26 @@ function update_gauges(out){   // instrument channels for the cockpit rig (#99)
 	pit_lamps.indexer_slow=glow&&(testing||bands.slow); pit_lamps.indexer_centre=glow&&(testing||bands.donut); pit_lamps.indexer_fast=glow&&(testing||bands.fast);
 	approach_lights(testing?null:bands); }
 // strobing: whether the strobes' flash is on now; they flash about once a second (NATOPS 2.6.1.4)
-function strobing(){ return (sim_time*1000%1100)<70; }
+// late is how many seconds a jet's flash runs ahead of the pilot's, so that no two flash as one.
+function strobing(late=0){ return ((sim_time+late)*1000%1100)<70; }
 // lenses_own gives a jet its own copy of each lens's finish (LENSES), its emissive the light's colour and dark
 // until lit, every lens wearing that finish taking the copy: { position:[...], strobe:[...] }
 function lenses_own(e){ const made=new Map(), out={ position:[], strobe:[] };
 	e.traverse(o=>{ if(!o.isMesh||!o.material) return; (Array.isArray(o.material)?o.material:[o.material]).forEach((mm,ix)=>{
-		const lens=LENSES[mm.name]; if(!lens) return;
+		const lens=LENSES[mm.name]; if(!lens||mm.map) return;   // one with a picture is a skin of that name (a tail's)
 		if(!made.has(mm)){ const c=mm.clone(); c.emissive=new THREE.Color(...lens.hue); c.emissiveIntensity=0; made.set(mm,c); out[lens.light].push(c); }
 		if(Array.isArray(o.material)) o.material[ix]=made.get(mm); else o.material=made.get(mm); }); });
 	return out; }
 // lenses_update lights a jet's lenses each frame: the player's own on its exterior lights panel under the master
 // switch (2.6.1.1), as its light sprites are, the position lenses at the POSITION knob's level and the strobes' as
-// they flash, at a third on DIM; every other jet's lit at night, as its formation strips are
-function lenses_update(g,own){ const l=g.userData.lenses; if(!l) return;
-	const on=own?!!ownship.lights:cfg.tod!=="day", position=on?(own?exterior.position:1):0, strobe=on&&(!own||exterior.strobe!=="off")&&strobing()?(own&&exterior.strobe==="dim"?0.35:1):0;
+// they flash, at a third on DIM; every other jet's as its formation strips are (jet_lit), a wreck's at night
+function lenses_update(g,own,lit=cfg.tod!=="day"){ const l=g.userData.lenses; if(!l) return;
+	const on=own?!!ownship.lights:lit, position=on?(own?exterior.position:1):0, strobe=on&&(!own||exterior.strobe!=="off")&&strobing(own?0:g.userData.late)?(own&&exterior.strobe==="dim"?0.35:1):0;
 	for(const m of l.position) m.emissiveIntensity=3*position;
 	for(const m of l.strobe) m.emissiveIntensity=3*strobe; }
+// jet_lit: whether another jet shows its lights: at night, but for the bandit, which fights with them off, and a drone
+// shot down (#378)
+function jet_lit(st){ return cfg.tod!=="day"&&st!==bandit&&!st.fell; }
 // approach_lights lights the nose strut's green, amber and red approach lights
 // (NATOPS 2.6.1.6) from the AOA indexer's bands, dimmed whenever the warning,
 // caution and advisory lights are; dark with no bands or, as the indexer, no ac power
@@ -9478,7 +9598,7 @@ function marshal_fresh(kind,at,holding=kind>1){ return { case:kind, holding, at,
 // the check-in, inside the carrier control area with no recovery under way, and COMMENCING once Marshal has given a
 // holding fix, with how far off the push it is.
 function recovery_calls(){ const calls=[];
-	if(!marshal&&!on_ground()&&!ownship.trapped&&Math.hypot(CARRIER.x-ownship.pos.x,CARRIER.z-ownship.pos.z)<CHECKIN*1852){ const dx=ownship.pos.x-CARRIER.x, dz=ownship.pos.z-CARRIER.z;
+	if(!marshal&&carrier_ols&&!on_ground()&&!ownship.trapped&&Math.hypot(CARRIER.x-ownship.pos.x,CARRIER.z-ownship.pos.z)<CHECKIN*1852){ const dx=ownship.pos.x-CARRIER.x, dz=ownship.pos.z-CARRIER.z;
 		calls.push({ key:"checkin", said:translate("MARSHAL, {radial} FOR {range}, ANGELS {angels}, STATE {state}",{ radial:said_bearing(dx,dz), range:Math.round(Math.hypot(dx,dz)/1852), angels:Math.round(own_height()*3.28084/1000), state:fuel_call() }),
 			heard:()=>{ marshal=marshal_fresh(recovery_case(),sim_time+RADIO_DELAY); } }); }
 	if(marshal&&marshal.holding&&marshal.briefed&&!marshal.commenced){ const delta=sim_time-marshal.push;
@@ -9580,7 +9700,7 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 		if(ch===key_of("launch") && launch_status()===2){ if((ownship.fold??0)>0.02) notice(translate("SPREAD WINGS")); else start_launch(); }   // only when spotted on the cat, lined up, at full power — and never with the wings folded
 		if(ch===key_of("acquire") && !on_ground()) acquire_press();   // radar-aware acquisition (#30): TWS steps the L&S, otherwise the ACM cone (in flight, Enter is free — the catapult owns it only on deck)
 		if(ch===key_of("radar.undesignate")) undesignate_press();   // #30/#27: STT back to search, the L&S gone — or, in TWS, the L&S steps to the next trackfile
-		if(ch===key_of("uncage")){ if(hmd.mode){ helmet.toggle(hmd); ddi_dirty=true; } else if(master==="120c"){ amraam_visual=!amraam_visual; } else if(master==="nav") caged=!caged; else if(master==="9m") seeker_uncage(); else if(surfaced()&&delivery.gunnery(sms_delivery)==="priority"&&sms_delivery.gun.mode==="ccip"){ aim_caged=!aim_caged; aiming_at=-1e9; } }   // #27 phase 2: the AIM-120's boresight/MADDOG mode; the 9M's seeker uncaged to track what it has, or caged back to the helmet (9.6.3); in an alignment the switch is the helmet's - held in coarse (helmet_frame), pressed in fine to change axis (2.21.12)
+		if(ch===key_of("uncage")){ if(hmd.mode){ helmet.toggle(hmd); ddi_dirty=true; } else if(master==="120c"){ amraam_visual=!amraam_visual; } else if(master==="nav") caged=!caged; else if(master==="9m") seeker_uncage(); else if(surfaced()&&(delivery.gunnery(sms_delivery)==="priority"?sms_delivery.gun:stores_rockets(sms_delivery.selected)?delivery.current(sms_delivery):null)?.mode==="ccip"){ aim_caged=!aim_caged; aiming_at=-1e9; } }   // #27 phase 2: the AIM-120's boresight/MADDOG mode; the 9M's seeker uncaged to track what it has, or caged back to the helmet (9.6.3); in an alignment the switch is the helmet's - held in coarse (helmet_frame), pressed in fine to change axis (2.21.12)
 		if(ch===key_of("jammer")) countermeasures.toggle(suite);   // #31: the ASPJ collapsed to its one real decision — annunciator vocabulary stays English like SIL's
 		if(ch===key_of("radar.silent")) pit_press("radar",0);   // #30: emission discipline is a reflex action — annunciator vocabulary stays English
 		if(ch===key_of("sensor.forward")) sensor("forward");   // the stick's sensor control switch (#27)
@@ -9862,6 +9982,7 @@ function pit_press(action,direction){ const d=direction||0;
 	case "sari.trim": sari_trim=THREE.MathUtils.clamp(sari_trim+(d||1),SARI_TRIM[0],SARI_TRIM[1]); break;   // the pull to cage knob turned: the miniature airplane a degree a click, right clockwise raising it (25.2.4.2 item 2)
 	case "sari.cage": sari_pulled=glance; break;   // the pull to cage knob pulled out and held two seconds, as a click cannot be held (25.2.4.2 item 3)
 	case "sari.test": sari_clicked=glance; break;   // the standby attitude indicator's TEST switch (25.2.4.2), held two seconds   // a click on the LT TEST switch holds it at TEST two seconds
+	case "camera.test": camera_test=sim_time; break;   // the BIT button on the HUD video camera (2.13.8.8)
 	case "radalt.test": if(radalt_on) radalt_test=sim_time; break;   // pushing the knob runs the BIT (2.12.5.4.1, 2.12.5.4.5)
 	case "gear": if(!on_ground()&&!gear_emergency){ const up=!handle_down(ownship); ownship.gearTarget=d>0?1:d<0?0:up?0:1;
 			if(up&&handle_down(ownship)) set_master("nav"); } break;   // never on deck or runway; the SOUND follows the real transit in the audio block. Lowering the handle enters NAV (NATOPS 2.13.2), which recalls the NAV displays
@@ -9946,7 +10067,7 @@ function pit_wiring(){ if(pit_wires) return pit_wires;
 	w.standby_attitude_test=action("sari.test");
 	w.standby_altimeter_set={ read:()=>(baro_set-2810)/290, act:d=>pit_press("baro",d) };   // 0.01 inHg a click over the window's 28.10 to 31.00
 	w.radar_altimeter_set={ read:()=>radalt_on?0.05+0.95*Math.min(1,law_index/5000):0, act:d=>pit_press("index",d), pull:()=>pit_press("radalt.test",0) };   // pushed for its test by the middle button   // OFF, then the low-altitude index (2.12.5.4.1)
-	w.radar_altimeter_test=action("radalt.test");
+	w.radar_altimeter_test=action("radalt.test"); w.camera_test=action("camera.test");
 	w.clock_timer={ set:()=>clock_press() };   // the elapsed time knob
 	// the landing gear and the left vertical panel
 	w.gear_handle={ read:()=>handle_down(ownship)?1:0, set:v=>pit_press("gear",v===0?1:-1), pull:()=>pit_press("gear.emergency",0) };   // UP, DN; turned and pulled for the emergency extension (2.10.1.6)
@@ -10653,6 +10774,9 @@ function damage_words(words){ const out=[];
 	for(let j=0;j<8;j++) out.push(words[STATE.jam+j]||0);
 	out.push(words[STATE.canard_jam]||0,words[STATE.canard_jam+1]||0);
 	return out; }
+const SHIP_OBJECT=200;   // a ship's recorded id is her place in the list past this, clear of every jet's (10+slot, a slot being seven bits); the Ford keeps the 3 she had as the only one
+let ships_written=-Infinity;   // when the ships were last recorded
+function ship_object(){ return SHIP.key==="ford"?3:SHIP_OBJECT+FLEET.findIndex(v=>v.key===SHIP.key); }
 function recording_sample(){
 	if(!running||!cfg.record||game_paused) return;
 	const due=recorder.due(sim_time);   // the bandit's journal is DRAINED to build the sample: only on a frame the recorder will keep, or the entries go with the dropped frame (they did, seven in eight)
@@ -10786,11 +10910,16 @@ function recording_sample(){
 				...(grace?{fate:m.fate||"lost",killed:!!m.killed,...(m.burst!==undefined?{burst:m.burst,closure:m.closure,when:m.fated,judged:m.judged,...(m.off?{off:m.off}:{})}:{})}:{}) } }); }
 	if(MULTIPLAYER&&net) darts_record(list,recorded(ownship));
 	bombs_record(list,recorded);
-	if(carrier_model) list.push({ id:3, x:CARRIER.x, y:theatre.frame.sea(CARRIER.x,CARRIER.z).point.y, z:CARRIER.z, roll:0, pitch:0, yaw:(degrees(Math.atan2(CARRIER_C,CARRIER_S))+360)%360,   // the ship under way, by its compass heading: a replay poses the carrier from it, and Tacview draws it
-		name:"Gerald R. Ford", label:SHIP.ident, colour:"Blue", kind:"Sea+Watercraft+AircraftCarrier" });
+	if(sim_time-ships_written>=1){ ships_written=sim_time; ships_each(()=>list.push({ id:ship_object(), ...ship_origin(), ...ship_attitude(), ...ship_noted(), yaw:(degrees(Math.atan2(CARRIER_C,CARRIER_S))+360)%360,   // each ship under way, by her compass heading: a replay poses her from it, and Tacview draws her. Once a second: a ship turns a degree in that time, which leaves her within centimetres of the line between two
+		name:SHIP.name, label:SHIP.ident??SHIP.short, colour:SHIP.side===home.SHIP.side?"Blue":"Red", kind:SHIP.carrier?"Sea+Watercraft+Warship":"Sea+Watercraft+AircraftCarrier" })); }
 	for(const o of list){ const p=worldward(o); o.x=p.x; o.y=p.y; o.z=p.z; }   // a recording keeps the world frame, Earth-centred: the engine's moves under it
 	if(MULTIPLAYER){ wreck_ends_record(list,attitude); splashes_record(list); falls_record(list,attitude); }   // in the world frame already
 	recorder.add(sim_time,list); }
+// ship_attitude is how the ship in hand leans, for Tacview, degrees, and ship_noted her condition where the recording has not
+// got it yet: a replay lays her by that, on the clock of the recording
+function ship_attitude(){ const q=carrier_turn; _lean_up.set(1,0,0).applyQuaternion(q); const pitch=Math.asin(THREE.MathUtils.clamp(_lean_up.y,-1,1))/D2R; _lean_up.set(0,0,1).applyQuaternion(q); return { pitch, roll:Math.asin(THREE.MathUtils.clamp(-_lean_up.y,-1,1))/D2R }; }
+function ship_noted(){ const c=hand.state?.condition, n=hand.noted; if(!c||n&&n.started===record_started&&n.condition===c) return {};
+	const after=n&&n.started===record_started?n.key:-Infinity; hand.noted={ started:record_started, condition:c, key:c.lie.length?c.lie[c.lie.length-1][0]:after }; return { condition:condition_written(c,after,carrier_time) }; }
 // remote_identity and remote_data are another pilot's jet as a recording keeps it: whose it is, and everything the wire
 // already told us about him (#163/#164), mapped by acmi.channels so the mapping is testable without the engine.
 function remote_identity(slot,st){ const team=net?net.teams.get(slot)||"":"blue";   // single player's tanker is on the pilot's side
@@ -10844,7 +10973,7 @@ function splash_note(at){ if(splashes.length<ENDS) splashes.push(worldward(at));
 function splashes_record(list){ for(const p of splashes.splice(0)) list.push({ id:SPLASH_OBJECT+splash_count++, x:p.x, y:p.y, z:p.z, roll:0, pitch:0, yaw:0, name:"Splash", label:"", colour:"Orange", kind:SPLASH_KIND, data:{ fate:"splash" } }); }
 // bombs_record writes each bomb falling as its own object, under its number, and each done since the last sample once
 // more with its fate (#36): burst, or dud for one whose fuze did not function.
-const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117", bsu86:"BLU-111/BSU-86", gbu38:"GBU-38", gbu32:"GBU-32", gbu31:"GBU-31", gbu12:"GBU-12", gbu16:"GBU-16", gbu10:"GBU-10", gbu54:"GBU-54", yj83k:"YJ-83K", hammer:"HAMMER", mk82:"Mk 82", mk84:"Mk 84", agm88:"AGM-88", bsu49:"Mk 82 AIR", cbu87:"CBU-87", cbu97:"CBU-97", cbu103:"CBU-103", cbu105:"CBU-105", luu2:"LUU-2" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
+const BOMB_OBJECT=2097152, BOMB_NAMES={ hydra70:"Hydra 70", blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117", bsu86:"BLU-111/BSU-86", gbu38:"GBU-38", gbu32:"GBU-32", gbu31:"GBU-31", gbu12:"GBU-12", gbu16:"GBU-16", gbu10:"GBU-10", gbu54:"GBU-54", yj83k:"YJ-83K", hammer:"HAMMER", mk82:"Mk 82", mk84:"Mk 84", agm88:"AGM-88", bsu49:"Mk 82 AIR", cbu87:"CBU-87", cbu97:"CBU-97", cbu103:"CBU-103", cbu105:"CBU-105", luu2:"LUU-2" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
 function bombs_record(list,recorded){ const degrees=(v)=>v*180/Math.PI;
 	const object=(number,b,shooter)=>({ id:BOMB_OBJECT+number, x:b.position.x, y:b.position.y, z:b.position.z, roll:0,
 		pitch:degrees(Math.atan2(b.velocity.y,Math.hypot(b.velocity.x,b.velocity.z)||1)), yaw:(degrees(Math.atan2(b.velocity.x,-b.velocity.z))+360)%360,
@@ -11095,6 +11224,8 @@ let law_disabled=false;   // the primary warning was disabled from the UFC (:RAL
 // the green light GO for its 5 s. At ground power-up the set sounds the whoop once to
 // familiarise the pilot (2.12.5.1): greet is that whoop, owed.
 let radalt_on=true, radalt_test=-Infinity, radalt_greet=false;
+let camera_test=-Infinity;   // when the HUD video camera's BIT button was last pushed: its GO light shows from a second after for five, the times guessed
+function camera_test_good(){ const since=sim_time-camera_test; return since>=1&&since<6; }
 function radalt_inhibited(){ return emcon||!radalt_on||!buses.ac||!fed(2,"b"); }   // the set off, silenced by EMCON, or without ac power (#116): its OFF flag in view (2.12.5.4.6) and no warning
 let law_index=200;   // the low-altitude index, ft, set only with the height indicator's knob (2.12.5.4.1, 2.12.5.4.4): a cat shot's 40 or 200, the pre-flight settings, until the pilot turns it
 const altitude_set={ radar:0, baro:5000 };   // ft: the secondary radar and barometric low-altitude warnings (2.12.5.2, 2.12.5.3), as power-up with weight on wheels leaves them; 0 disables either
@@ -11275,24 +11406,24 @@ if(DEV_MODE) (dev_global as any).dev_foam_cover=(size=1024,pixels=1024,count=8)=
 // placed how far the sea lays her wake from where the rig hangs her (m, the engine's frame).
 if(DEV_MODE) (dev_global as any).dev_ship_wake=({ points=[], size=2400, pixels=1200, fore=0, reset=false, image=false, cost=0, sea=null }={})=>{
 	if(reset){ wake.times=[]; wake.poses=[]; wake.mark=null; return { reset:true }; }
-	if(cost){ const u=ocean_mat.uniforms, room=new THREE.Scene(), home=ocean.parent, count=u.u_wake_count.value, gl=renderer.getContext(), pixel=new Uint8Array(4), ms=[0,0];   // ms per draw of the sea alone from the eye, wake drawn and not, each waited out
-		room.add(ocean); for(let k=0;k<2*cost;k++){ const drawn=k%2===0; u.u_wake_count.value=drawn?count:0; const began=performance.now(); renderer.render(room,camera); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel); ms[drawn?0:1]+=performance.now()-began; }
-		home.add(ocean); u.u_wake_count.value=count; return { drawn:ms[0]/cost, bare:ms[1]/cost }; }
-	const u=ocean_mat.uniforms, was={ debug:u.u_foam_debug.value, origin:u.u_wake_origin.value.clone(), sea:u.u_wake_sea.value }, pose={ x:CARRIER.x, z:CARRIER.z, heading:CARRIER_YD, speed:0 };
+	if(cost){ const u=ocean_mat.uniforms, room=new THREE.Scene(), home=ocean.parent, count=u.u_wake_ships.value, gl=renderer.getContext(), pixel=new Uint8Array(4), ms=[0,0];   // ms per draw of the sea alone from the eye, wake drawn and not, each waited out
+		room.add(ocean); for(let k=0;k<2*cost;k++){ const drawn=k%2===0; u.u_wake_ships.value=drawn?count:0; const began=performance.now(); renderer.render(room,camera); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel); ms[drawn?0:1]+=performance.now()-began; }
+		home.add(ocean); u.u_wake_ships.value=count; return { drawn:ms[0]/cost, bare:ms[1]/cost }; }
+	const u=ocean_mat.uniforms, numbers=u.u_wakes.value.image.data.subarray((hand.row*WAKE_ROW+WAKE_NUMBERS)*4,(hand.row+1)*WAKE_ROW*4), was={ debug:u.u_foam_debug.value, origin:[numbers[4],numbers[5]], sea:u.u_wake_sea.value }, pose={ x:CARRIER.x, z:CARRIER.z, heading:CARRIER_YD, speed:0 };
 	const centre=wake_point(pose,fore,0);
-	u.u_foam_debug.value=4; u.u_wake_origin.value.set(CARRIER.x,CARRIER.z); if(sea!==null) u.u_wake_sea.value=+sea;
+	u.u_foam_debug.value=4; numbers.set([CARRIER.x,CARRIER.z],4); u.u_wakes.value.needsUpdate=true; if(sea!==null) u.u_wake_sea.value=+sea;
 	const target=new THREE.WebGLRenderTarget(pixels,pixels,{ depthBuffer:true }), view=new THREE.OrthographicCamera(-size/2,size/2,size/2,-size/2,10,4000), room=new THREE.Scene();
 	const home=ocean.parent, at=ocean.position.clone(); room.add(ocean); const buffer=new Uint8Array(pixels*pixels*4);
 	view.position.set(centre.x,2000,centre.z); view.up.set(0,0,-1); view.lookAt(centre.x,0,centre.z); view.updateMatrixWorld(); ocean.position.set(centre.x,0,centre.z); ocean.updateMatrixWorld();
 	renderer.setRenderTarget(target); renderer.render(room,view); renderer.readRenderTargetPixels(target,0,0,pixels,pixels,buffer);
-	renderer.setRenderTarget(null); home.add(ocean); ocean.position.copy(at); target.dispose(); u.u_foam_debug.value=was.debug; u.u_wake_origin.value.copy(was.origin); u.u_wake_sea.value=was.sea;
+	renderer.setRenderTarget(null); home.add(ocean); ocean.position.copy(at); target.dispose(); u.u_foam_debug.value=was.debug; numbers.set(was.origin,4); u.u_wakes.value.needsUpdate=true; u.u_wake_sea.value=was.sea;
 	const read=(f,l)=>{ const w=wake_point(pose,f,l), col=Math.floor((w.x-centre.x+size/2)/size*pixels), row=Math.floor((centre.z-w.z+size/2)/size*pixels);   // the target's rows run up the screen: world -z
 		if(col<0||row<0||col>=pixels||row>=pixels) return null; const k=(row*pixels+col)*4; return [buffer[k]/255,buffer[k+1]/255,buffer[k+2]/255,buffer[k+3]/255]; };
 	let picture=null;
 	if(image){ const canvas=document.createElement("canvas"); canvas.width=canvas.height=pixels; const g=canvas.getContext("2d"), data=g.createImageData(pixels,pixels);
 		for(let r=0;r<pixels;r++) for(let c=0;c<pixels;c++){ const a=((pixels-1-r)*pixels+c)*4, b=(r*pixels+c)*4; data.data[b]=buffer[a]; data.data[b+1]=buffer[a+1]; data.data[b+2]=buffer[a+2]; data.data[b+3]=255; }
 		g.putImageData(data,0,0); picture=canvas.toDataURL("image/png"); }
-	return { count:u.u_wake_count.value, speed:u.u_ship.value.w, history:wake.times.length, values:points.map(([f,l])=>read(f,l)), image:picture, home:ship_known(carrier_time), placed:Math.hypot(was.origin.x-CARRIER.x,was.origin.y-CARRIER.z) }; };
+	return { count:numbers[24], speed:numbers[11], ships:u.u_wake_ships.value, history:wake.times.length, values:points.map(([f,l])=>read(f,l)), image:picture, home:ship_known(carrier_time), placed:Math.hypot(was.origin[0]-CARRIER.x,was.origin[1]-CARRIER.z) }; };
 if(DEV_MODE) (dev_global as any).dev_effects=(q)=>{ cfg.effects_quality=q; apply_effects(); return [smoke.limit,strikes.limit,debris.limit,flares.limit]; };   // dev (#13): the Settings live-apply path, verifiable headless
 if(DEV_MODE) (dev_global as any).dev_gun=()=>{ const loaded=fleet[own_aircraft()], rig=ownship.gun; return { profile:loaded?loaded.profile:null, gas:rig?rig.gas:null, flash:rig?rig.flash.visible:null, light:rig&&rig.light?rig.light.intensity:null }; };   // dev: the measured port and skin line, and the ownship rig's state
 if(DEV_MODE) (dev_global as any).dev_vapour=(set)=>{   // dev: every jet's vapour - what it is flying, what shows, which shells are drawn and the puffs in the air; dev_vapour({humid, flight}) pins the humidity or the flight every jet is drawn for, dev_vapour(null) frees both
@@ -11586,14 +11717,17 @@ if(DEV_MODE) (dev_global as any).dev_field=function(){ const ap=airports[0]; if(
 	const at=chart_point({ x:ap.start.x, y:ap.sy, z:ap.start.z }), dir=earth_vector(theatre.charted,{ x:ap.dir.x, y:0, z:ap.dir.z });
 	return { x:at.x, y:at.y, z:at.z, dx:dir.x, dz:dir.z }; };
 if(DEV_MODE){ const frame=(x,z)=>({ fa:carrier_fore_aft(x,z), lat:carrier_lateral(x,z) });   // probes: the ship under way, and what rides it in its own frame
-	(dev_global as any).dev_carrier=()=>{ const up=new THREE.Vector3(0,1,0).applyQuaternion(carrier_turn), at=homeward({ x:CARRIER.x-up.x*CARRIER.height, y:CARRIER.deckY-up.y*CARRIER.height, z:CARRIER.z-up.z*CARRIER.height }), bow=earth_vector(theatre.charting,{ x:Math.cos(CARRIER_YD), y:0, z:-Math.sin(CARRIER_YD) });   // the ship in her chart, where her track is laid: the sea under her deck, which stands her height up her leaning mast; the parts on her deck relative to her
+	(dev_global as any).dev_carrier=(key)=>with_ship((key&&berth(key))||hand,()=>{ const up=new THREE.Vector3(0,1,0).applyQuaternion(carrier_turn), at=homeward({ x:CARRIER.x-up.x*CARRIER.height, y:CARRIER.deckY-up.y*CARRIER.height, z:CARRIER.z-up.z*CARRIER.height }), bow=earth_vector(theatre.charting,{ x:Math.cos(CARRIER_YD), y:0, z:-Math.sin(CARRIER_YD) });   // the ship in her chart, where her track is laid: the sea under her deck, which stands her height up her leaning mast; the parts on her deck relative to her
 		return { x:at.x, z:at.z, heading:Math.atan2(-bow.z,bow.x), closed:deck_closed, time:carrier_time, chart:{ ...CHART }, own:{ ...frame(ownship.pos.x,ownship.pos.z), y:ownship.pos.y },
 		cat:frame(cat_spot(0).x,cat_spot(0).z), shuttle:carrier_shuttles?(v=>frame(v.x,v.z))(carrier_shuttles[Math.max(0,on_cat_spot())].mesh.getWorldPosition(new THREE.Vector3())):null,
 		touchdown:carrier_ols?frame(carrier_ols.tdx,carrier_ols.tdz):null, model:carrier_model?(v=>frame(v.x,v.z))(carrier_model.getWorldPosition(new THREE.Vector3())):null,
 		lens:carrier_ols?(v=>frame(v.x,v.z))(carrier_ols.datumPts.localToWorld(new THREE.Vector3().fromBufferAttribute(carrier_ols.datumPts.geometry.attributes.position,0))):null,
 		catapult:on_cat_spot(), launch:launch_status(), waving:!!ownship.waving, grade:ownship.grade||"",
-		deflectors:carrier_jbds?carrier_jbds.map(j=>{ const o=carrier_model.getObjectByName(j.joint); return { time:+j.time.toFixed(3), angle:o?+(2*Math.acos(Math.min(1,Math.abs(o.quaternion.w)))).toFixed(4):null }; }):null, launching:!!ownship.launching }; };   // each deflector's time into its raise and the angle its node stands at; i18n-format-ok: developer probe values
-	(dev_global as any).dev_voyage=(ship)=>{ flight_voyage(ship); carrier_pose(carrier_time); }; }   // a track as a match's server sends it: { into, track:[[start, x, z, heading, speed, turn, change], ...] }
+		deflectors:carrier_jbds?carrier_jbds.map(j=>{ const o=carrier_model.getObjectByName(j.joint); return { time:+j.time.toFixed(3), angle:o?+(2*Math.acos(Math.min(1,Math.abs(o.quaternion.w)))).toFixed(4):null }; }):null, launching:!!ownship.launching, key:SHIP.key, number:hand.number, home:home.SHIP.key }; });   // of the ship named, or the pilot's; each deflector's time into its raise and the angle its node stands at; i18n-format-ok: developer probe values
+	(dev_global as any).dev_voyage=(ship)=>{ flight_voyage(ship); ships_pose(carrier_time); };
+	(dev_global as any).dev_condition=(key,value)=>{ const b=berth(key); if(!b) return null; if(value){ const c={ ...value, ship:b.number, lie:(value.lie||[]).map(([t,...at])=>[t+carrier_time,...at]) }; ship_struck(c,false); flight_condition(c); }   // a ship's condition as the core or a server would send it, its lie's times from now; and what is drawn of it
+		return with_ship(b,()=>({ time:carrier_time, condition:b.state?.condition??null, vents:b.harm?.vents, smoke:harm_billows.length, flames:harm_tongues.length, on:b.wounds?.harm_on.value, holes:b.wounds?.harm_count.value, dark:b.dark, shut:b.shut, origin:ship_origin(), leans:ship_attitude(), visible:carrier_rig.visible, regions:SHIP.regions.map(r=>r.name) })); };
+	(dev_global as any).dev_ships=()=>{ const pilot=hand.SHIP.key, list=[]; ships_each(b=>list.push({ key:SHIP.key, number:b.number, pilot:SHIP.key===pilot, x:CARRIER.x, z:CARRIER.z, heading:CARRIER_YD, full:!!carrier_model, far:carrier_far?carrier_far.far:null, size:ship_size(), shadow:ship_uniforms.ship_on.value, casters:ship_casters.length, visible:carrier_rig.visible })); return list; }; }   // a track as a match's server sends it: { group, into, track:[[start, x, z, heading, speed, turn, change], ...] }
 if(DEV_MODE) (dev_global as any).dev_ship=function(){ const O=carrier_world(0,0), F=carrier_world(100,0), l=Math.hypot(F.x-O.x,F.z-O.z)||1; return {x:O.x,z:O.z,dx:(F.x-O.x)/l,dz:(F.z-O.z)/l}; };   // probe: the ship frame - the hull's centre and its course
 let paint_force=-1;   // #102: -1 = the brain's own radar; 0/1/2 force the SP bandit's emitter, so RWR/jammer cockpit-truth probes stop depending on when the doctrine chooses to lock
 if(DEV_MODE) (dev_global as any).dev_paint=function(mode){ paint_force=[0,1,2].includes(+mode)?+mode:-1; return paint_force; };
@@ -11642,21 +11776,50 @@ function over_runway(p){ const r=obstacles.runway; if(!r) return false; const dx
 function stance_of(kind){ const spec=AIRCRAFT_MODELS[kind||own_aircraft()]; return (spec&&spec.stance)||GEAR; }   // #203: the resting height the DRAWN model of THIS aircraft needs. GEAR is a single global 11 cm shallower than the hornet's own stance, so wherever it governed a resting height it pulled the origin below what the model needs - four times the rest-pose margin. It survives only as the fallback for an aircraft that declares no stance
 const GEAR=2.46;   // fallback resting height for an aircraft with no stance of its own - prefer stance_of(). The model's wheel bottoms measure 2.457 m below the (bbox-centred) origin in the gear-down pose; per-aircraft stance lives in AIRCRAFT_MODELS. Lower buries the wheels — the model's wheel bottoms measure 2.457 m below the (bbox-centred) origin in the gear-down pose; per-aircraft stance lives in AIRCRAFT_MODELS. Lower buries the wheels
 const HOOK_DECK_CAP=0.88;   // max hook-deploy progress while resting on a surface — stops the claw at deck level instead of rotating through it
-let CARRIER_YD=(SHIP.yaw-(SHIP.bow??90))*D2R, CARRIER_C=Math.cos(CARRIER_YD), CARRIER_S=Math.sin(CARRIER_YD);   // same yaw-delta frame as place_on_cat: yaw - bow, so fore-aft follows the drawn bow (the -90 default is the legacy +Z-bow convention the Ford's constants were measured in)
-// The carrier under way: the flight core flies the ship's track, a pure function
-// of time, and the engine poses the ship at the jet's own clock, so the deck drawn
-// is the deck flown. CARRIER and CARRIER_YD/C/S are where the ship is now. What
-// hangs on the ship is built where the map charts it (CHART) and hung on
-// carrier_rig, which carries it from there to wherever the ship is.
-const CHART={ x:CARRIER.x, z:CARRIER.z, yaw:CARRIER_YD };
-const carrier_rig=new THREE.Group(); scene.add(carrier_rig);
+let CARRIER_YD=CHART.yaw, CARRIER_C=Math.cos(CARRIER_YD), CARRIER_S=Math.sin(CARRIER_YD);   // the ship in hand's heading, as the engine counts them (0 east, + to the north), and its cosine and sine
+// The ships under way: the flight core flies each ship's track, a pure function of time, and the engine poses her at the
+// jet's own clock, so the deck drawn is the deck flown. CARRIER and CARRIER_YD/C/S are where the ship in hand is now. What
+// hangs on a ship is built where they are all built (CHART) and hung on her carrier_rig, which carries it from there to
+// wherever she is.
+function rig_fresh(){ const rig=new THREE.Group(); scene.add(rig); return rig; }
+let carrier_rig=rig_fresh();
 const _deck_turn=new THREE.Quaternion();
-let carrier_time=0, deck_closed=false, ship_track=null;   // the jet's clock the ship was last posed at; the deck closed (turning, or away from the wind); a match's newest track
+let carrier_time=0, deck_closed=false;   // the jet's clock the ship was last posed at; the deck closed (turning, or away from the wind)
+const ship_tracks=new Map();   // a match's newest track of each group, by its number
+// ships_underway sets the ships at sea as the core comes up: a match's on the tracks its server sent, single player's
+// on the core's own plan. A match's core and its server read the ships from files of their own, which should be the same.
+function ships_underway(){ const numbered=flight_vessels().ships.map(v=>v.key).join(), drawn=ships_sailing(...ships_layout()).map(v=>v.key).join(); if(numbered!==drawn) console.warn("the core's ships are not the ones drawn:",numbered,"vs",drawn);   // i18n-format-ok: developer console output, never shown to a user
+	if(!MULTIPLAYER){ flight_plan(); return; }
+	const sent=net.welcome.spawn.ships, own=flight_vessels().hash; flight_voyages(sent?.groups); for(const v of [...ship_tracks.values()].sort((a,b)=>a.group-b.group)) flight_voyage(v);   // in the order of their numbers: the core takes a new group only as the next one
+	if(sent&&own!==sent.hash) console.warn("the ships differ from the server's:",own.slice(0,12),"vs",String(sent.hash).slice(0,12)); }   // i18n-format-ok: developer console output, never shown to a user
+// ship_conditions is what has become of each ship that anything has hit, by her number: single player's from the core
+// each step, a match's from its server, in the welcome and as they change. ship_struck takes one: whole to a ship heard of for
+// the first time when known says it stood so already, else as a change just made.
+const ship_conditions=new Map();
+function ship_struck(value,known){ const c=condition_read(value); if(!c) return; const last=ship_conditions.get(c.ship), now=carrier_time;
+	const next=condition_merge(last?.condition??null,c); ship_conditions.set(c.ship,{ condition:next, blazes:kindle(last?.blazes??[],next,now,!known) });
+	const b=sailing.find(k=>k.number===c.ship); if(!b||known) return; ship_judged(b,ship_conditions.get(c.ship));
+	if(running) for(const i of blown(last?.condition??null,next)) with_ship(b,()=>ship_blown(i)); }
+// ship_blown is a region going up at one blow: her magazine, or a launcher's rounds
+function ship_blown(i){ const r=SHIP.regions[i], p=r?.prisms[0]; if(!p||hand.under) return; const n=p.outline.length, x=p.outline.reduce((s,q)=>s+q[0],0)/n, z=p.outline.reduce((s,q)=>s+q[1],0)/n;
+	const top=Math.max(...r.prisms.map(q=>q.top)), great=r.holds.includes("magazine")||top-p.bottom>8, at=ship_point_at([x,Math.max(top,CARRIER.height*(great?1:0)),z]); explosion_at(at.x,at.y,at.z,"air",great?3000:250); }
+function ship_point_at([x,y,z]){ const o=ship_origin(); _lean_at.set(x,y,z).applyQuaternion(carrier_turn); return { x:o.x+_lean_at.x, y:o.y+_lean_at.y, z:o.z+_lean_at.z }; }   // a place in the ship in hand's frame, where she lies
+// ship_judged gives a ship her condition, or none, and what follows from it: lost, or out of action; under the sea; shut to
+// jets; dark, without power; and mute, her radio aids dead
+function ship_judged(b,state){ if((b.state??null)===(state??null)) return; const c=state?.condition??null; b.state=state??null;
+	b.lost=!!c&&c.status>=SUNK; b.out=!!c&&c.status===DISABLED; b.under=!!c&&c.status===UNDER; b.dark=condition_dark(c); b.mute=b.dark||!!c?.out.includes("aids");
+	b.shut=condition_shut(c)||!!c&&(c.closed.includes("landing")||c.closed.includes("rolling")); }
+// ships_stand sets what has already become of the ships as a flight begins: nothing in single player, and in a match how they
+// stood when he joined, but for what has come by itself since
+function ships_stand(){ if(!MULTIPLAYER) ship_conditions.clear();
+	else{ for(const c of net.welcome.spawn.ships?.conditions??[]) if(!ship_conditions.has(c?.ship)) ship_struck(c,true); for(const v of ship_conditions.values()) flight_condition(v.condition); }
+	for(const b of sailing) ship_judged(b,ship_conditions.get(b.number)); }
 function carrier_set(x,z,yaw){ CARRIER.x=x; CARRIER.z=z; CARRIER_YD=yaw; CARRIER_C=Math.cos(yaw); CARRIER_S=Math.sin(yaw); }
-function carrier_pose(t){ const p=flight_carrier(t), d=flight_deck(t); if(!p||!d) return;
-	carrier_time=t; deck_closed=p.closed; carrier_hang(d.position,d.quaternion); }
+function ships_pose(t){ carrier_time=t; ships_each(carrier_pose); }
+function carrier_pose(){ const t=carrier_time, p=flight_carrier(t,hand.number), d=flight_deck(t,hand.number); if(!p||!d) return;
+	deck_closed=p.closed||!!hand.shut; carrier_hang(d.position,d.quaternion); if(hand.state) ship_laid(t,!flight_leans()); }
 const _hang_turn=new THREE.Quaternion(), _hang_chart=new THREE.Quaternion(), _hang_bow=new THREE.Vector3();
-const _charted_up=new THREE.Vector3(0,1,0), carrier_turn=new THREE.Quaternion().setFromAxisAngle(_charted_up,CARRIER_YD);   // the ship's attitude in the engine's frame (x to the bow, y up), as she was last posed
+const _charted_up=new THREE.Vector3(0,1,0); let carrier_turn=new THREE.Quaternion().setFromAxisAngle(_charted_up,CARRIER_YD);   // the ship's attitude in the engine's frame (x to the bow, y up), as she was last posed
 // carrier_hang poses the ship, and all that hangs on it, in the engine's frame:
 // her deck reference point and her attitude (x to the bow, y up, z to
 // starboard), level on the curved sea. What hangs on her was built where the
@@ -11665,37 +11828,115 @@ function carrier_hang(at,turn){ _hang_turn.set(turn.x,turn.y,turn.z,turn.w); car
 	const bow=_hang_bow.set(1,0,0).applyQuaternion(_hang_turn); carrier_set(at.x,at.z,Math.atan2(-bow.z,bow.x)); CARRIER.deckY=at.y;
 	carrier_rig.quaternion.copy(_hang_turn).multiply(_hang_chart.setFromAxisAngle(world_up,-CHART.yaw));
 	carrier_rig.position.set(CHART.x,CARRIER.height,CHART.z).applyQuaternion(carrier_rig.quaternion).negate().add(_hang_bow.set(at.x,at.y,at.z)); carrier_rig.updateMatrixWorld(true);
-	ols_follow();
-	for(const st of nav.stations) if(st.channel===SHIP.tacan.channel&&st.band===SHIP.tacan.band){ st.x=at.x; st.y=at.y-CARRIER.height; st.z=at.z; } }   // the stored station is the beacon on the ship: the INS takes its position updates from where it is
+	carrier_rig.visible=true; ols_follow();
+	if(SHIP.tacan) for(const st of nav.stations) if(st.channel===SHIP.tacan.channel&&st.band===SHIP.tacan.band){ st.x=at.x; st.y=at.y-CARRIER.height; st.z=at.z; } }   // the stored station is the beacon on the ship: the INS takes its position updates from where it is
 // carrier_place poses the ship from a recording: where it had her, at the sea
 // in the engine's frame, by her compass heading, level on the sea there.
 function carrier_place(at,yaw){ const local=theatre.frame.level(at), r=between(local,theatre.frame), heading=Math.PI/2-yaw;   // the compass heading, as the engine counts headings
 	const turn=earth_attitude(r,{ x:0, y:Math.sin(heading/2), z:0, w:Math.cos(heading/2) }), deck=earth_point(r,{ x:0, y:CARRIER.height, z:0 });
 	carrier_hang(deck,turn); }
+// ship_leaned lays the ship in hand, as she was just hung level on the sea, down in it as her condition has her lie at a time:
+// a replay's, whose recording has her level and her condition beside it
+const _lean_turn=new THREE.Quaternion(), _lean_by=new THREE.Quaternion(), _lean_up=new THREE.Vector3(), _lean_at=new THREE.Vector3();
+function ship_leaned(t){ const lie=hand.state?.condition.lie; if(!lie?.length) return; const l=condition_lean(condition_lies(lie,t));
+	_lean_turn.copy(carrier_turn); _lean_up.set(0,1,0).applyQuaternion(_lean_turn); _lean_at.set(CARRIER.x,CARRIER.deckY,CARRIER.z).addScaledVector(_lean_up,l.rise-CARRIER.height);
+	_lean_turn.multiply(_lean_by.copy(l.turn)); _lean_at.add(_lean_up.set(0,CARRIER.height,0).applyQuaternion(_lean_turn)); carrier_hang(_lean_at,_lean_turn); }
+// ship_origin is the ship in hand's reference point where she lies: on the sea amidships, before anything sank her
+function ship_origin(){ _lean_up.set(0,-CARRIER.height,0).applyQuaternion(carrier_turn); return { x:CARRIER.x+_lean_up.x, y:CARRIER.deckY+_lean_up.y, z:CARRIER.z+_lean_up.z }; }
+function ship_laid(t,here){ if(here) ship_leaned(t); if(hand.under) carrier_rig.visible=false; }   // here: this client leans her, for a core that does not or a replay
 function with_charted(build){ const x=CARRIER.x, z=CARRIER.z, yaw=CARRIER_YD, y=CARRIER.deckY, turn=carrier_turn.clone(); carrier_set(CHART.x,CHART.z,CHART.yaw); CARRIER.deckY=CARRIER.height; carrier_turn.setFromAxisAngle(_charted_up,CHART.yaw); try{ return build(); } finally{ carrier_set(x,z,yaw); CARRIER.deckY=y; carrier_turn.copy(turn); } }   // build in the frame the rig hangs things in
 // The ship's bow wave and wake (wake.ts): the sea draws them from where she is and where she
 // has been, on the clock that poses her - the core's track in flight, the recording's in a
 // replay - so every player sees the same wake behind the same ship. A hull whose ship file
 // carries no waterline draws neither.
-const wake=new Wake(), wake_shape=SHIP.waterline?wake_hull(SHIP.waterline,SHIP.screws):null;   // the bow wave keeps BOW's entrance and draught: the Ford's waterline is not measured within 18 m of her stem, where the entrance is read
-if(wake_shape){ const u=ocean_mat.uniforms; u.u_hull_span.value.fromArray(wake_shape.span); u.u_hull.value.set(wake_shape.stations); u.u_hull_beam.value=wake_shape.beam;
-	u.u_screws.value.fromArray(wake_shape.screws); u.u_screw.value=wake_shape.screw; u.u_bow.value.fromArray(wake_shape.bow); }
-function ship_known(t){ const p=flight_carrier(t); if(!p) return null;   // before the earliest time her track covers, she was steaming steadily on as it begins
-	if(t>=p.known) return p; const k=flight_carrier(p.known); return k?wake_before(k,p.known-t):null; }
-function ship_recorded(t){ const s=playback?playback_scene(playback,t).find(o=>(o.properties.Type||"").includes("Watercraft")):null;   // the recording's ship: a recording made before the ship sailed has none
+function wake_shaped(kit){ return kit.waterline?wake_hull(kit.waterline,kit.screws,kit.key!=="ford"&&kit.entrance&&kit.draught?{ entrance:kit.entrance, draught:kit.draught }:undefined):null; }   // the Ford's bow wave keeps BOW's entrance and draught: her waterline is not measured within 18 m of her stem, where the entrance is read
+let wake=new Wake(), wake_shape=wake_shaped(SHIP);
+function ship_known(t){ const n=hand.number, p=flight_carrier(t,n); if(!p) return null;   // before the earliest time her track covers, she was steaming steadily on as it begins
+	if(t>=p.known) return p; const k=flight_carrier(p.known,n); return k?wake_before(k,p.known-t):null; }
+// ships_recorded sets the ships of a recording at sea, by their names, each with her own track in it, at her own samples: a
+// ship is recorded once a second where a jet is ten times. A recording made before there were two ships has the one, whatever
+// it calls her, or none, and she lies where the map charts her.
+function ships_recorded(){ const tracks=[...playback.tracks.values()].filter(t=>(t.frames[0].properties.Type||"").includes("Watercraft"));
+	const named=t=>FLEET.find(v=>v.name===t.frames[0].properties.Name)?.key??"ford";
+	ships_set(tracks.length?[...new Set(tracks.map(named))]:["ford"]);
+	ships_each(b=>{ carrier_place(chart_point(HOME.sea(CHART.x,CHART.z).point),Math.PI/2-CHART.yaw); const t=tracks.find(k=>named(k)===SHIP.key);
+		b.recording=t?{ ...playback, times:t.samples.map(k=>playback.times[k]), tracks:new Map([[t.id,{ ...t, samples:t.frames.map((_,k)=>k) }]]) }:null; b.changes=t?condition_changes(t.frames):[]; }); }
+// ship_scene is the ship in hand as her track has her at a time, steaming on from its last sample until the recording ends
+function ship_scene(t){ const s=hand.recording?playback_scene(hand.recording,t)[0]:null; if(!s) return null;
+	const late=Math.max(0,t-hand.recording.times[hand.recording.times.length-1]); return late?{ ...s, x:s.x+s.vx*late, y:s.y+s.vy*late, z:s.z+s.vz*late }:s; }
+function ships_replay(t){ ships_each(()=>{ const s=ship_scene(t); if(s) carrier_place(playback_local([s])[0],s.yaw*D2R); }); }   // the ships where the recording has them: a yaw is a compass heading
+function ships_suffered(t){ ships_each(b=>{ ship_judged(b,condition_changed(b.changes,t)); deck_closed=!!b.shut; if(b.state) ship_laid(t,true); }); }   // and as what it has of their conditions leaves them
+function ship_recorded(t){ const s=playback?ship_scene(t):null;   // a recording made before the ship sailed has none
 	return s?{ x:s.x, z:s.z, heading:Math.PI/2-s.yaw*D2R, speed:Math.hypot(s.vx,s.vz) }:null; }
-function wake_frame(){ const u=ocean_mat.uniforms;
-	const source=playback?ship_recorded:ship_known, time=playback?playback_clock:carrier_time;
-	const now=running&&wake_shape?source(time):null;
-	if(!now){ u.u_wake_count.value=0; return; }
-	wake.follow(time,source);
-	const drawn=wake.path(time,now,SHIP.waterline,u.u_wake.value,u.u_trail.value.image.data,u.u_wake_group.value);
-	u.u_wake_count.value=drawn.count; u.u_trail.value.needsUpdate=true; u.u_trail_step.value=drawn.step;
-	{ const at=chart_point(HOME.sea(now.x,now.z).point), bow=earth_vector(theatre.charted,{ x:Math.cos(now.heading), y:0, z:-Math.sin(now.heading) }), turn=Math.atan2(-bow.z,bow.x)-now.heading;   // her track is the chart's: her reference point in the engine's frame, and how far its axes turn from the chart's there
-		u.u_wake_origin.value.set(at.x,at.z); u.u_wake_turn.value.set(Math.cos(turn),Math.sin(turn)); }
-	u.u_wake_bounds.value.set(drawn.centre[0],drawn.centre[1],drawn.radius,drawn.reach);
-	u.u_ship.value.set(0,0,now.heading,drawn.speed); u.u_wake_travelled.value=drawn.travelled;
+function wake_frame(){ const u=ocean_mat.uniforms; let rows=0;
+	if(running) ships_each(()=>{ if(rows<WAKE_SHIPS&&wake_draw(u,rows)) rows++; });
+	u.u_wake_ships.value=rows; if(!rows) return;
+	u.u_wakes.value.needsUpdate=u.u_trail.value.needsUpdate=true;
 	const w=weather().wind; u.u_wake_sea.value=Math.hypot(w.x,w.z); }   // the sea's state: its wind
+// wake_draw lays the ship in hand's wake in a row of the sea's pictures, and answers whether she has one
+function wake_draw(u,k){ if(!wake_shape) return false;
+	const source=playback?ship_recorded:ship_known, time=playback?playback_clock:carrier_time, now=source(time); if(!now) return false;
+	wake.follow(time,source);
+	const numbers=u.u_wakes.value.image.data.subarray(k*WAKE_ROW*4,(k+1)*WAKE_ROW*4), trail=u.u_trail.value.image.data.subarray(k*WAKE_TRAIL*2,(k+1)*WAKE_TRAIL*2);
+	const drawn=wake.path(time,now,SHIP.waterline,numbers.subarray(0,WAKE_POINTS*4),trail,numbers.subarray(WAKE_POINTS*4,(WAKE_POINTS+WAKE_GROUPS)*4));
+	const at=chart_point(HOME.sea(now.x,now.z).point), bow=earth_vector(theatre.charted,{ x:Math.cos(now.heading), y:0, z:-Math.sin(now.heading) }), turn=Math.atan2(-bow.z,bow.x)-now.heading;   // her track is the chart's: her reference point in the engine's frame, and how far its axes turn from the chart's there
+	hand.row=k; wake_row(numbers,wake_shape,{ ...drawn, origin:[at.x,at.z], turn, heading:now.heading });
+	return drawn.count>0; }
+// ship_harm_lay makes what is drawn of the ship in hand's condition when that changes: the picture her materials read, the
+// holes in her decks at the height of the deck they are in, and the places her fires burn out of
+function ship_harm_lay(state){ const u=hand.wounds, c=state?.condition??null, h=hand.harm??(hand.harm={ drawn:null, grid:undefined, vents:[], path:new Map() });
+	h.drawn=c; h.vents=[]; u.harm_on.value=0; if(!c) return;
+	if(h.grid===undefined) h.grid=harm_grid(SHIP.regions); if(!h.grid) return;
+	const g=h.grid, picture=stain(g,c.regions), was=u.harm_map.value;
+	if(was) was.image.data.set(picture); else { const t=u.harm_map.value=new THREE.Data3DTexture(picture,...g.counts); t.format=THREE.RGFormat; t.type=THREE.UnsignedByteType; t.minFilter=t.magFilter=THREE.LinearFilter; t.unpackAlignment=1; }
+	u.harm_map.value.needsUpdate=true; u.harm_low.value.fromArray(g.low); u.harm_size.value.fromArray(g.size); u.harm_deck.value=SHIP.deck; u.harm_on.value=1;
+	const holes=c.holes.slice(-WORN); u.harm_count.value=holes.length; holes.forEach(([x,z,radius],i)=>u.harm_holes.value[i].set(x,roof(SHIP.regions,x,z)?.top??SHIP.deck,z,radius));
+	h.vents=vents(SHIP.regions,c.regions,c.holes); }
+// harm_frame draws the ships' damage this frame: each one's materials told where she and the eye are, and the smoke, the
+// flames and the white water laid afresh from the clock (damage.ts)
+function harm_soot(){ const c=document.createElement("canvas"); c.width=c.height=soft.image.width; const x=c.getContext("2d"); for(let k=0;k<4;k++) x.drawImage(soft.image,0,0); return new THREE.CanvasTexture(c); }   // burning fuel's smoke hides what is behind it: the soft puff, four deep
+const HARM_SMOKE=4000, HARM_FLAMES=700, harm_pts=make_points(HARM_SMOKE,1.6,false,harm_soot(),true), fire_pts=make_points(HARM_FLAMES,1.6,true,harm_pts.material.map,true);
+let harm_billows=[], harm_tongues=[];
+const _harm_eye=new THREE.Vector3(), HARM_REACH=60000;   // m: past this from the eye her smoke is not drawn
+function harm_frame(){ harm_billows.length=harm_tongues.length=0; const time=playback?playback_clock:carrier_time;
+	if(running&&!playback){ if(!MULTIPLAYER) for(const c of flight_conditions()) ship_struck(c,false); for(const b of sailing) ship_judged(b,ship_conditions.get(b.number)); }   // back from a replay, as they are
+	if(running) ships_each(b=>ship_harm_frame(b,time));
+	harm_lay(harm_pts,harm_billows,HARM_SMOKE,false); harm_lay(fire_pts,harm_tongues,HARM_FLAMES,true); }
+function ship_harm_frame(b,time){ const state=b.state, u=b.wounds; if(!u) return; if(b.dark&&carrier_ols) for(const k of ["datumPts","ballPts","wavePts"]) carrier_ols[k].visible=false; if((b.harm?.drawn??null)!==(state?.condition??null)) ship_harm_lay(state);
+	if(!state||!b.harm) return; const c=state.condition;
+	if(ship_body()){ ship_body().updateMatrixWorld(); u.harm_matrix.value.copy(ship_body().matrixWorld).invert(); u.harm_eye.value.copy(camera.getWorldPosition(_harm_eye)).applyMatrix4(u.harm_matrix.value); } u.harm_time.value=time%3600;
+	const away=camera.getWorldPosition(_harm_eye).distanceTo(_lean_at.set(CARRIER.x,CARRIER.deckY,CARRIER.z)); if(away>HARM_REACH) return;
+	const wind=flight_wind(CARRIER.x,CARRIER.deckY+30,CARRIER.z), detail=[.4,.6,.8,1][Math.max(0,Math.min(3,Number(cfg.effects_quality??2)))]*(away>8000?0.5:1), from=ship_path(b,time);
+	for(const v of b.harm.vents){ const fire=c.regions[v.region].fire, blaze=state.blazes[v.region]; if(!blaze) continue;
+		harm_smoke(v,b.number,fire,blaze,time,from,wind,detail,harm_billows);
+		const at=from(time,v.at); if(at&&!b.under) harm_flames(v,b.number,fire,time,at,wind,detail,harm_tongues); }
+	const going=c.status===SUNK?Math.min(1,Math.max(0,condition_lies(c.lie,time).sink/6)):c.status===UNDER?Math.max(0,1-(time-c.since)/60):0;
+	if(going>0) harm_spray(ship_edge(b,time),b.number,going,time,detail,harm_billows); }
+// ship_path is where a place on the ship in hand was at a time not long past, in the engine's frame as it lies now: her
+// track on the chart, second by second, turned as her wake's is (wake_draw), and her lie then. Null once the sea was over it
+function ship_path(b,time){ const source=playback?ship_recorded:ship_known, now=source(time), path=b.harm.path, lie=b.state.condition.lie, o=ship_origin();
+	if(!now) return ()=>null;
+	const bow=earth_vector(theatre.charted,{ x:Math.cos(now.heading), y:0, z:-Math.sin(now.heading) }), turn=Math.atan2(-bow.z,bow.x)-now.heading, c=Math.cos(turn), s=Math.sin(turn), sea=theatre.frame.sea(o.x,o.z).point.y;
+	if(path.size>240||path.source!==source) path.clear(); path.source=source;
+	const second=k=>{ let p=path.get(k); if(!p){ const q=source(k)??now; p={ x:q.x, z:q.z, heading:q.heading, lean:condition_lean(condition_lies(lie,k)) }; if(k<time-2) path.set(k,p); } return p; };
+	return (t,place)=>{ const k=Math.floor(t), a=second(k), e=second(k+1), f=t-k, p=condition_turned(a.lean,place), q=condition_turned(e.lean,place), y=p[1]+(q[1]-p[1])*f; if(y<0.3) return null;
+		const lx=p[0]+(q[0]-p[0])*f, lz=p[2]+(q[2]-p[2])*f, h=a.heading+Math.atan2(Math.sin(e.heading-a.heading),Math.cos(e.heading-a.heading))*f, dx=a.x+(e.x-a.x)*f-now.x+lx*Math.cos(h)+lz*Math.sin(h), dz=a.z+(e.z-a.z)*f-now.z-lx*Math.sin(h)+lz*Math.cos(h);
+		return [o.x+dx*c+dz*s,sea+y,o.z-dx*s+dz*c]; }; }
+// ship_edge is where the sea meets the ship in hand as she lies, or lay when it closed over her: along the sides of her
+// waterline at rest, on the sea
+function ship_edge(b,time){ const w=SHIP.waterline; if(!w) return []; const out=[], n=w.sides.length;
+	w.sides.forEach((side,i)=>{ const x=w.stern+(w.stem-w.stern)*i/(n-1); for(const z of side){ const p=ship_point_at([x,0,z]), deck=ship_point_at([x,SHIP.deck,z]), sea=theatre.frame.sea(p.x,p.z).point.y; if(b.state.condition.status===UNDER||deck.y>sea-3) out.push([p.x,sea,p.z]); } });
+	return out; }
+// harm_lay puts puffs into a points object: the smoke farthest first, in the light the sky's vapour takes, and lit from under by what burns
+const _harm_light=new THREE.Color();
+function harm_lay(points,list,most,fire){ const g=points.geometry.attributes; let n=0; points.visible=list.length>0; if(!list.length){ points.geometry.setDrawRange(0,0); return; }
+	if(!fire){ const e=camera.getWorldPosition(_harm_eye); for(const p of list) p.far=(p.x-e.x)**2+(p.y-e.y)**2+(p.z-e.z)**2; list.sort((a,b)=>b.far-a.far); }
+	const light=fire?null:_harm_light.copy(vapour_light());
+	const count=Math.min(most,list.length); for(let k=0;k<count;k++){ const p=list[Math.floor(k*list.length/count)], i=n*3;   // past the most, thinned evenly
+		 g.position.array[i]=p.x; g.position.array[i+1]=p.y; g.position.array[i+2]=p.z; g.grow.array[n]=p.wide; g.fade.array[n]=p.alpha; g.spin.array[n]=p.spin;
+		if(fire){ g.color.array[i]=1.0; g.color.array[i+1]=0.16+0.42*p.glow; g.color.array[i+2]=0.02+0.13*p.glow*p.glow; } else { const lit=p.glow*0.35; g.color.array[i]=p.shade*light.r+lit; g.color.array[i+1]=p.shade*light.g+lit*0.35; g.color.array[i+2]=p.shade*light.b+lit*0.07; }
+		n++; }
+	points.geometry.setDrawRange(0,n); for(const key of ["position","color","grow","fade","spin"]) g[key].needsUpdate=true; }
 function rig_adopt(build){ const before=new Set(scene.children); const made=build(); for(const o of [...scene.children]) if(!before.has(o)) carrier_rig.add(o); return made; }   // what a build adds to the scene goes on the rig instead
 function rig_local(v){ return carrier_rig.worldToLocal(v); }   // a world point in the frame the rig's children are built in
 function charted(x,z){ const dx=x-CHART.x, dz=z-CHART.z, c=Math.cos(CHART.yaw), s=Math.sin(CHART.yaw); return { x:dx*c-dz*s, z:dx*s+dz*c }; }   // a point built where the map charts the ship, in the ship's own frame (fore-aft, lateral)
@@ -11707,7 +11948,8 @@ function ols_follow(){ if(!carrier_ols||!carrier_ols.chart) return; const o=carr
 // some 100 ms behind the ownship's clock, and on a deck steaming at 28 kt that left a
 // parked jet a metre and a half off its spot. The carry fades out with height over the
 // deck, so a jet on the approach is drawn where it flies.
-function deck_carry(st,then){ const deck=flight_deck(then); if(!deck||!carrier_model) return;
+function deck_carry(st,then){ const under=ship_under(st.pos.x,st.pos.z); if(under) with_ship(under,()=>ship_carries(st,then)); }
+function ship_carries(st,then){ const deck=flight_deck(then,hand.number); if(!deck||!carrier_model) return;
 	const bow=_hang_bow.set(1,0,0).applyQuaternion(_hang_turn.set(deck.quaternion.x,deck.quaternion.y,deck.quaternion.z,deck.quaternion.w)), heading=Math.atan2(-bow.z,bow.x);
 	const was={ x:deck.position.x, z:deck.position.z, heading };
 	const dx=st.pos.x-was.x, dz=st.pos.z-was.z, c=Math.cos(was.heading), s=Math.sin(was.heading), fa=dx*c-dz*s, lat=dx*s+dz*c;
@@ -11716,25 +11958,23 @@ function deck_carry(st,then){ const deck=flight_deck(then); if(!deck||!carrier_m
 	st.group.quaternion.premultiply(_deck_turn.setFromAxisAngle(world_up,(CARRIER_YD-was.heading)*k)); }
 // carry_start: a single-player start laid before the core came up was laid against
 // the ship where it last stood; the core then sets the ship under way from its own
-// station. Carry the jet with the ship - or, for a start that only aims at it, re-aim.
+// station. Carry the jet with the ship.
 let placed=null;
 const _carry_offset=new THREE.Vector3();
 function carry_start(){ const p=placed; placed=null; if(!p) return;
-	if(p.aim) ownship.fwd.set(CARRIER.x-ownship.pos.x,0,CARRIER.z-ownship.pos.z).normalize();
-	else { const turn=_deck_turn.copy(carrier_turn).multiply(p.turn.invert());   // how the ship has turned since the start was laid: her heading, and her lean on the curved sea where she now floats
-		const d=_carry_offset.set(ownship.pos.x-p.x,ownship.pos.y-p.y,ownship.pos.z-p.z).applyQuaternion(turn);
-		ownship.pos.set(CARRIER.x+d.x,CARRIER.deckY+d.y,CARRIER.z+d.z);
-		ownship.q.premultiply(turn); ownship.fwd.applyQuaternion(turn); ownship.vel_dir.applyQuaternion(turn); return; }
-	const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(), u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
-	ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd); }
+	const turn=_deck_turn.copy(carrier_turn).multiply(p.turn.invert());   // how the ship has turned since the start was laid: her heading, and her lean on the curved sea where she now floats
+	const d=_carry_offset.set(ownship.pos.x-p.x,ownship.pos.y-p.y,ownship.pos.z-p.z).applyQuaternion(turn);
+	ownship.pos.set(CARRIER.x+d.x,CARRIER.deckY+d.y,CARRIER.z+d.z);
+	ownship.q.premultiply(turn); ownship.fwd.applyQuaternion(turn); ownship.vel_dir.applyQuaternion(turn); }
 function carrier_fore_aft(x,z){ return (x-CARRIER.x)*CARRIER_C-(z-CARRIER.z)*CARRIER_S; }   // carrier-local fore/aft: + toward the bow (the Ford's bow catapults ≈ +58), the arrestor wires aft (≈ −107 to −82)
 function carrier_world(lx,lz){ return { x:CARRIER.x+lx*CARRIER_C+lz*CARRIER_S, z:CARRIER.z-lx*CARRIER_S+lz*CARRIER_C }; }   // carrier-local (fore-aft, lateral: −=port) → world x/z (same frame as place_on_cat)
 function carrier_lateral(x,z){ return (x-CARRIER.x)*CARRIER_S+(z-CARRIER.z)*CARRIER_C; }   // inverse of the lateral axis: how far port(−)/starboard(+) of the ship centreline
 // deck_spot: where a point lies in the deck's frame as the ship stands now (fore-aft, lateral), or null when it is not
 // over the deck's outline as deck_carry judges it (#148).
-function deck_spot(p){ const dx=(p.x-CARRIER.x), dz=(p.z-CARRIER.z), fa=dx*CARRIER_C-dz*CARRIER_S, lat=dx*CARRIER_S+dz*CARRIER_C;
+function deck_spot(p){ const under=ship_under(p.x,p.z); if(!under) return null; const c=under.CARRIER, C=under===hand?CARRIER_C:under.CARRIER_C, S=under===hand?CARRIER_S:under.CARRIER_S;
+	const dx=(p.x-c.x), dz=(p.z-c.z), fa=dx*C-dz*S, lat=dx*S+dz*C;
 	return Math.abs(fa)<=180&&Math.abs(lat)<=60?{ fa, lat }:null; }
-function cat_spot(i=cat_idx){ const cat=SHIP.catapults[i]; return { x:CARRIER.x+cat.x*CARRIER_C+cat.z*CARRIER_S, z:CARRIER.z-cat.x*CARRIER_S+cat.z*CARRIER_C }; }   // world position of a catapult spot
+function cat_spot(i=cat_idx){ const cat=SHIP.catapults[Math.min(i,SHIP.catapults.length-1)]; return { x:CARRIER.x+cat.x*CARRIER_C+cat.z*CARRIER_S, z:CARRIER.z-cat.x*CARRIER_S+cat.z*CARRIER_C }; }   // world position of a catapult spot
 const CAT_POS_TOL=3, CAT_HEADING_DOT=0.99;   // "spotted on the cat": within 3 m of the spot and ~8° of the launch heading — tight, so the launch (which fires from the actual pose, never snapped) always looks clean
 function on_cat_spot(){   // which catapult the aircraft is parked on, lined up down its launch heading — -1 for none (works before the carrier GLB finishes loading — the spots are fixed world coords)
 	if(ownship.launching) return -1;
@@ -11751,19 +11991,66 @@ function on_cat_spot(){   // which catapult the aircraft is parked on, lined up 
 function launch_status(){ return (flight_active?(core_catapult>=0&&core_stroke<0):on_cat_spot()>=0) ? (ownship.throttle>=0.9?2:1) : 0; }   // 0 off the cat / not attached · 1 attached, run up · 2 attached + full power, ready
 // Landing line, measured directly at the three wire crossings on the landing path.
 function strip_lat(fa){ const [[af,al],[bf,bl]]=SHIP.landing.line; return al+(fa-af)*((bl-al)/(bf-af)); }   // lateral of the landing centreline at a given fore-aft
-const _slen=Math.hypot(SHIP.landing.line[1][0]-SHIP.landing.line[0][0],SHIP.landing.line[1][1]-SHIP.landing.line[0][1]), STRIP_UFA=(SHIP.landing.line[1][0]-SHIP.landing.line[0][0])/_slen, STRIP_ULAT=(SHIP.landing.line[1][1]-SHIP.landing.line[0][1])/_slen;   // unit vector along the landing line (toward +fa = the rollout)
+function strip_way(landing){ if(!landing) return [1,0]; const [[af,al],[bf,bl]]=landing.line, l=Math.hypot(bf-af,bl-al); return [(bf-af)/l,(bl-al)/l]; }   // unit vector along the landing line (toward +fa = the rollout), fore-aft and lateral
+let [STRIP_UFA,STRIP_ULAT]=strip_way(SHIP.landing);
+// ship_stow keeps the ship in hand's own in her record, and ship_take takes another in hand: every name here is one ship's.
+function ship_stow(b){ return Object.assign(b,{ SHIP, CARRIER, CARRIER_YD, CARRIER_C, CARRIER_S, deck_closed, carrier_rig, carrier_turn, carrier_model, carrier_far, deck_grid, carrier_ols, carrier_shuttles, carrier_jbds,
+	ship_lights, ship_floods, ship_sun, ship_casters, ship_uniforms, ship_drawn, ship_bound, wake, wake_shape, STRIP_UFA, STRIP_ULAT }); }
+let hand=ship_stow({ number:0, row:0, recording:null, changes:[], state:null, harm:null, wounds:null, noted:null, loading:false, far_loading:false, was:null, way:{ x:0, z:0 } });   // the ship in hand's record; number is hers in the core's fleet (flight_vessels), row her wake's in the sea's pictures, recording her track in a replay, loading that her models are asked for, was and way where she was and her way on the chart (map_way), changes her condition's in a replay, state her condition now and its fires with what follows from it (ship_judged), harm what is drawn of it (ship_harm_lay), wounds what her materials read of that, noted what of it a recording has (ship_noted)
+function ship_take(b){ if(b===hand) return; ship_stow(hand); hand=b;
+	({ SHIP, CARRIER, CARRIER_YD, CARRIER_C, CARRIER_S, deck_closed, carrier_rig, carrier_turn, carrier_model, carrier_far, deck_grid, carrier_ols, carrier_shuttles, carrier_jbds,
+		ship_lights, ship_floods, ship_sun, ship_casters, ship_uniforms, ship_drawn, ship_bound, wake, wake_shape, STRIP_UFA, STRIP_ULAT }=b); }
+// ship_fresh is a ship's record before anything of her is loaded, her rig out of sight until she is posed
+function ship_fresh(kit){ const light=ship_light(), rig=rig_fresh(), [fore,across]=strip_way(kit.landing); rig.visible=false;
+	return { SHIP:kit, CARRIER:{ x:CHART.x, z:CHART.z, deckY:kit.deck, height:kit.deck }, CARRIER_YD:CHART.yaw, CARRIER_C:Math.cos(CHART.yaw), CARRIER_S:Math.sin(CHART.yaw), deck_closed:false,
+		carrier_rig:rig, carrier_turn:new THREE.Quaternion().setFromAxisAngle(_charted_up,CHART.yaw), carrier_model:null, carrier_far:null, deck_grid:null, carrier_ols:null, carrier_shuttles:null, carrier_jbds:null,
+		ship_lights:[], ship_floods:[], ship_sun:light, ship_casters:[], ship_uniforms:ship_shaded(light), ship_drawn:ship_undrawn(), ship_bound:null, wake:new Wake(), wake_shape:wake_shaped(kit), STRIP_UFA:fore, STRIP_ULAT:across,
+		number:-1, row:0, recording:null, changes:[], state:null, harm:null, wounds:null, noted:null, loading:false, far_loading:false, was:null, way:{ x:0, z:0 } }; }
+const berths=new Map([[SHIP.key,hand]]);   // every ship there has been a use for, by her key
+function berth(key){ if(!berths.has(key)){ const kit=ship_kit(key); berths.set(key,kit?ship_fresh(kit):null); } return berths.get(key); }   // null for one this build has no model of
+let sailing=[hand], home=hand;   // the ships at sea, in the order of their numbers; and the carrier the pilot's aircraft flies from as its own
+// with_ship does something with a ship in hand, and ships_each with each in turn, then gives back the one there was
+function with_ship(b,f){ const was=hand; ship_take(b); try{ return f(b); } finally{ ship_take(was); } }
+function ships_each(f){ const was=hand; try{ for(const b of sailing){ ship_take(b); f(b); } } finally{ ship_take(was); } }
+// ships_layout is which of the fleet's layouts sails and whether with the ships not yet opened to everyone: what a match's
+// server sent, or single player's own; &ships=released sails the opened ones alone in developer mode, for measuring by
+function ships_layout(){ const sent=net?.welcome?.spawn?.ships; if(MULTIPLAYER) return [sent?.layout||"match",!!sent?.developer];
+	return [cfg.task==="joust"?"match":"free",DEV_MODE&&new URLSearchParams(window.location.search).get("ships")!=="released"]; }
+// ships_muster sets which ships are at sea (fleet.ts sailing, as the core counts them), and gives the pilot his own
+// carrier; ships_recorded does it for a recording
+function ships_muster(){ ships_set(ships_sailing(...ships_layout()).map(v=>v.key)); }
+function ships_set(keys){ for(const b of sailing){ b.number=-1; b.recording=null; b.changes=[]; b.carrier_rig.visible=false; }
+	sailing=[]; keys.forEach((key,number)=>{ const b=berth(key); if(b){ b.number=number; sailing.push(b); } });   // a ship this build has no model of keeps her number, and is not drawn
+	home=berth(ship_home(own_aircraft(),FLEET.filter(v=>keys.includes(v.key))).key)||berths.get("ford"); if(!sailing.includes(home)) sailing.push(home);
+	ship_take(home); carrier_rig.visible=true; ship_load();
+	const u=ocean_mat.uniforms, rows=Math.min(sailing.length,WAKE_SHIPS); u.u_wake_ships.value=0; if(u.u_wakes.value.image.height===rows) return;
+	for(const [name,wide,size] of [["u_wakes",WAKE_ROW,4],["u_trail",WAKE_TRAIL,2]]){ u[name].value.dispose(); u[name].value=wake_picture(wide,rows,size); } }
+// ship_near gives the pilot the ship he is by: the one whose deck the core has him on, or else his own, or one he can land
+// on that he has come within HAIL of and is clearly the nearer to, until he leaves her
+const HAIL=18520;   // m: ten nautical miles
+function ship_near(){ const held=last_out&&!playback?last_out[STATE.ship]:-1, hook=airframe(own_aircraft()).carrier!==false, off=b=>Math.hypot(b.CARRIER.x-ownship.pos.x,b.CARRIER.z-ownship.pos.z);
+	let best=held>=0?sailing.find(b=>b.number===held&&!b.SHIP.carrier):null;
+	if(!best){ best=hand!==home&&off(hand)<HAIL*1.2?hand:home;
+		for(const b of sailing) if(b!==best&&!b.SHIP.carrier&&!b.shut&&ship_takes(b.SHIP,hook)&&off(b)<HAIL&&off(b)<0.8*off(best)) best=b; }
+	if(best===hand) return; ship_take(best); marshal=null; ownship.waving=false; ownship.groove=false; ownship.closing=null; }
+// ship_under is the ship whose hull a point may be over, or null: the only one worth asking about it
+function ship_under(x,z){ for(const b of sailing) if(Math.abs(x-b.CARRIER.x)<200&&Math.abs(z-b.CARRIER.z)<200&&!b.under) return b; return null; }
 let _ground_kind="";   // surface kind under the last ground_height() hit: deck / runway / apron / ground / "" (sea) — read right after the call
-function ground_height(x,z){   // top of the solid surface under (x,z): carrier deck / runway / apron / island; -inf = open sea (no landing)
+function ground_height(x,z){   // top of the solid surface under (x,z): a ship's deck / runway / apron / island; -inf = open sea (no landing)
 	_ground_kind="";
-	if(Math.abs(carrier_fore_aft(x,z))<180 && Math.abs(carrier_lateral(x,z))<60){   // the ship's own footprint, in her frame whatever her heading (contact.go's deck search): a world-axis box cut her ends off when she headed near east or west
-		const plane=deck_plane(x,z);
-		if(!carrier_model){ _ground_kind="deck"; return plane; }   // GLB still loading — treat the deck box as solid at the known height so a carrier start doesn't fall through to the flight model
-		const h=deck_y_at(carrier_model,x,z,-1e9);
-		if(h>-1e8 && h<plane+4){ _ground_kind="deck"; return h>plane-2.5?plane:h; }   // the flight deck is one plane — the GLB models it as two flat layers 1.72 m apart (gaps in the top layer expose the lower), so near-deck hits snap to her deck's plane where she floats now; genuinely lower hits (catwalks/sponsons off the edge) stay real. Taller hits are the island superstructure — see check_collisions
-	}
+	const under=ship_under(x,z), was=hand; let deck=null;
+	if(under){ ship_take(under); try{ deck=deck_height(x,z); } finally{ ship_take(was); } }
+	if(deck!==null){ _ground_kind="deck"; return deck; }
 	const home=earth_placed(theatre.charting,x,0,z,_ground_home), h=land_height(home.x,home.z);   // the map is laid in the chart: homeward and chart_point, into scratch, as this runs many times a frame
 	return h>-1e8?earth_placed(theatre.charted,home.x,h,home.z,_ground_chart).y:h;
 }
+// deck_height is the ship in hand's deck under (x, z), null off her
+function deck_height(x,z){
+	if(Math.abs(carrier_fore_aft(x,z))>=180||Math.abs(carrier_lateral(x,z))>=60) return null;   // the ship's own footprint, in her frame whatever her heading (contact.go's deck search): a world-axis box cut her ends off when she headed near east or west
+	const plane=deck_plane(x,z);
+	if(!carrier_model) return hand===home?plane:null;   // GLB still loading — treat the pilot's own deck box as solid at the known height so a carrier start doesn't fall through to the flight model
+	const h=deck_y_at(carrier_model,x,z,-1e9); if(h<-1e8||h>=plane+4) return null;   // taller hits are the island superstructure — see check_collisions
+	return !SHIP.carrier&&h>plane-2.5?plane:h; }   // a carrier's flight deck is one plane — the GLB models it as two flat layers 1.72 m apart (gaps in the top layer expose the lower), so near-deck hits snap to her deck's plane where she floats now; genuinely lower hits (catwalks/sponsons off the edge) stay real
 const _ground_home={ x:0, y:0, z:0 }, _ground_chart={ x:0, y:0, z:0 };
 function land_height(x,z){   // the map's own surface at a chart (x, z)
 	if(obstacles.runway && over_runway({x,z})){ _ground_kind="runway"; return ISLAND_H+RUNWAY_FLOAT; }
@@ -11802,7 +12089,7 @@ function check_collisions(dt){   // ownship vs the sea and the single-player ban
 let passes=[];   // this sortie's passes: {grade, remarks, wire}
 function pass_end(ending){ const p=ownship.pass||(ownship.pass=pass_start());
 	if(ending==="trap"&&carrier_ols) pass_wire(p, ols_dev(ownship.pos,carrier_ols).lat);
-	const t=ownship.touch, touch=t?{ sink:t.sink, bank:t.bank, short:t.deck?SHIP.landing.wires[0]-t.fa:0 }:null;   // short: how far aft of the first wire the main gear came down
+	const t=ownship.touch, touch=t?{ sink:t.sink, bank:t.bank, short:t.deck&&SHIP.landing?.wires.length?SHIP.landing.wires[0]-t.fa:0 }:null;   // short: how far aft of the first wire the main gear came down
 	const g=pass_grade(p, touch, !!ownship.waved, ending, cfg.tod==="night");
 	ownship.grade=g.grade; ownship.remarks=g.remarks; ownship.ended=true;
 	passes.push({ grade:g.grade, remarks:g.remarks, wire:ending==="trap"?(ownship.wire||0):0 });
@@ -12107,7 +12394,6 @@ function playback_local(poses){ const r=theatre.inward; if(r.plain) return poses
 	return poses.map(p=>{ const at=earth_point(r,p), v=earth_vector(r,{ x:p.vx, y:p.vy, z:p.vz }); return { ...p, x:at.x, y:at.y, z:at.z, vx:v.x, vy:v.y, vz:v.z }; }); }
 // playback_arm sets the mission up as the recording's header describes it.
 function playback_arm(text){
-	carrier_place(chart_point(HOME.sea(CHART.x,CHART.z).point),Math.PI/2-CHART.yaw);   // a recording made before the ship sailed has none in it: it lay where the map charts it
 	playback=playback_parse(text); playback_rate=1; playback_follow=false; playback_compressed=/,Compression=(?!1(?![\d.]))/.test(text); playback_expect=null; playback_clock=0; playback_spool=0; playback_heard=-1; playback_stores=""; playback_rails=[-1,-1,null]; playback_ends=playback_deaths(playback); playback_ended=0; playback_absent=false;
 	const info=playback.information;
 	const start=info.Match_multiplayer==="1"||info.Match_task==="joust"?"joust":info.Match_start;   // a joust or a match began at the merge or its spawn, whatever the Start selector held as it was recorded
@@ -12115,7 +12401,8 @@ function playback_arm(text){
 	if(info.Match_tod) cfg.tod=info.Match_tod;
 	if(info.Match_clouds) cfg.clouds=info.Match_clouds;
 	cfg.aircraft=ownship.aircraft=info.Match_aircraft||STANDARD;   // a recording older than this names none
-	cfg.task="free"; cfg.record=false; cfg.cheats={}; }
+	cfg.task="free"; cfg.record=false; cfg.cheats={};
+	ships_recorded(); }
 // playback_attitude is the recorder's attitude() undone: yaw=atan2(fwd.x,-fwd.z),
 // pitch=asin(fwd.y), roll=atan2(right.y,up.y), with the body's x, y and z
 // along fwd, up and right.
@@ -12253,7 +12540,7 @@ function playback_own(pose,dt){
 	const surfaces=playback_surfaces(p);
 	if(surfaces){ o[STATE.stabilator]=surfaces.stabL; o[STATE.stabilator+1]=surfaces.stabR; o[STATE.aileron]=surfaces.aileronL; o[STATE.aileron+1]=surfaces.aileronR; o[STATE.trailing]=surfaces.trailingL; o[STATE.trailing+1]=surfaces.trailingR; o[STATE.toe]=surfaces.toe??0; o[STATE.rudder]=surfaces.rudder; o[STATE.slat]=surfaces.slat; o[STATE.canard]=surfaces.canardL; o[STATE.canard+1]=surfaces.canardR; }
 	playback_damage(p,o);
-	o[STATE.catapult]=n("Catapult",-1); o[STATE.stroke]=n("Stroke",-1); o[STATE.wire]=-1; o[STATE.contact]=-1;   // the shot through the core's own words, so the shuttle runs; the wire below, not through sync_core's trap
+	o[STATE.ship]=-1; o[STATE.catapult]=n("Catapult",-1); o[STATE.stroke]=n("Stroke",-1); o[STATE.wire]=-1; o[STATE.contact]=-1;   // the shot through the core's own words, so the shuttle runs; the wire below, not through sync_core's trap
 	const ground=ground_height(pose.x,pose.z); o[STATE.wow]=(ground>-1e9&&pose.y-ground<3)?1:0;   // on its wheels: the CG rides about 2.6 m over them
 	o[STATE.stress]=n("Stress",0);
 	o[STATE.omega+1]=-n("YawRate",0)*D2R;   // the recorder's real-world sign undone: the departure tone reads the yaw rate
@@ -12379,6 +12666,7 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 	sim_time+=dt; playback_clock=Math.min(playback.duration,playback_clock+dt);
 	if(playback_clock>=playback.duration) playback_held=true;   // the end: hold on the last frame, where the controls can take it back
 	theatre_follow();   // the frame follows the jet the replay follows
+	ships_replay(playback_clock); ships_suffered(playback_clock); ship_near();
 	const poses=playback_local(playback_scene(playback,playback_clock));
 	const seen=new Set(), darts=[], mine=[]; let own=null;
 	for(const pose of poses){
@@ -12391,7 +12679,7 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 			if(pose.final&&(pose.properties.Fate==="fuse"||pose.properties.Fate==="destruct")&&!playback_gone.has(pose.id)){ playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z); }   // its warhead, where it went off: on a target, or a spent 9M's timed fuze (#302)
 			continue; }
 		if(type===BOMB_KIND){ playback_bomb(pose); continue; }
-		if(type.includes("Watercraft")){ carrier_place(pose,pose.yaw*D2R); continue; }   // the ship where the recording has it: its yaw is the compass heading
+		if(type.includes("Watercraft")) continue;   // the ships stand already (ships_replay)
 		if(type===WRECK_KIND){ seen.add(pose.id); playback_wreck(pose,dt); continue; }
 		if(type===SPLASH_KIND){ playback_splash(pose); continue; }
 		if(!type.includes("Air")) continue;
@@ -12445,22 +12733,10 @@ let last_controls=null, marked_steps=0;   // multiplayer prediction: the sample 
 // autopilot, a scripted pilot or a test drive flies, its command.
 function stick_show(c){ const s=hotas.stick; s.shown.pitch=c.pitch===s.command.pitch?s.pitch:c.pitch; s.shown.roll=c.roll===s.command.roll?s.roll:c.roll; }
 const render_offset=new THREE.Vector3();  // reconciliation discontinuity, decayed on ownship.group only (~150 ms)
-// The carrier's island superstructure for the crash probes: its body as a
-// prism from the deck to the bridge levels, its mast as a post to the
-// masthead, both from the model's own vertices as recorded while the deck
-// grid was built - the grid itself holds the deck band only, so a height scan
-// of it never saw the island.
-let island_prism=null;
-function carrier_island(){
-	if(island_prism||!carrier_model||!deck_grid||!(deck_grid.island.top>-1e8)) return island_prism;
-	const isl=deck_grid.island, mast=charted(deck_grid.mast.x,deck_grid.mast.z), corner=(fa,lat)=>({ x:fa, z:lat });   // in the ship's own frame (fore-aft, lateral), which the core carries it in   // the ship's frame back to the world: the inverse of carrier_fore_aft/carrier_lateral
-	island_prism={ prism:{ outline:[corner(isl.minFa,isl.minLat),corner(isl.maxFa,isl.minLat),corner(isl.maxFa,isl.maxLat),corner(isl.minFa,isl.maxLat)], top:isl.top },
-		post:{ position:{x:mast.x, z:mast.z}, radius:1.5, top:deck_grid.mast.y } };
-	return island_prism;
-}
 // The world the flight core collides against, from this client's map build:
 // the sea, the islands and their paved strips, the buildings as prisms, the
-// masts and lights as posts, the carrier with its island. Single player flies
+// masts and lights as posts. The ships are the core's own (world/games/air/ships),
+// not the map's. Single player flies
 // it directly; a match flies the copy the world server serves (net.geometry),
 // which claude/scripts/air/geometry.py exports from this very function, so
 // the two hosts hold one geometry and the server's verdict on scenery is
@@ -12472,15 +12748,9 @@ function scenery(){
 	const fields=[{ height:ISLAND_H+RUNWAY_FLOAT, strips:runway_strips.map(capsules) },
 		{ height:ISLAND_H+AIRFIELD_FLOAT, strips:physics_strips.map(capsules) }];
 	for(const is of obstacles.islands) fields.push({ height:ISLAND_H, coast:is.pts.map(q=>({x:q[0], z:q[1]})) });
-	const island=carrier_island();
-	const parked=SHIP.vehicles.map(v=>({ outline:v.outline.map(q=>({x:q[0], z:q[1]})), top:CARRIER.height+(v.top-SHIP.deck) }));   // the deck's vehicles, in the ship's own frame as the island is, their tops carried from over the waterline to the deck's height as her lights are
-	const carrier={ position:{x:CHART.x, y:CARRIER.height, z:CHART.z}, heading:CHART.yaw, speed:0, prisms:(island?[island.prism]:[]).concat(parked), posts:island?[island.post]:[],   // where the map charts the ship; the core sets it under way from there
-		deck:SHIP.outline.map(q=>({x:q[0], z:q[1]})),
-		catapults:SHIP.catapults.map(c=>({ position:{x:c.x, y:0, z:c.z}, heading:c.heading*D2R, stroke:c.stroke, speed:c.speed })),   // shuttles ARE the nose-gear points — the core's native convention
-		wires:SHIP.landing.ends.map(e=>({ a:{x:e[0][0], y:0, z:e[0][2]}, b:{x:e[1][0], y:0, z:e[1][2]} })) };   // where each pendant leaves its sheaves, as the ship file measures them   // pendants span SQUARE TO THE LANDING STRIP, as a real angled deck rigs them (the hook crosses them perpendicular on rollout); ship-axis-aligned wires skewed the catch geometry. NOT the topple fix — that was the world-side wing-leveler (#72 scenario 9) — but correct regardless
 	const prisms=obstacles.buildings.map(b=>({ outline:b.pts.map(q=>({x:q[0], z:q[1]})), top:b.topY }));
 	const posts=obstacles.posts.map(p=>({ position:{x:p.x, z:p.z}, radius:p.r, top:p.y1 }));
-	return { sea:SEA, fields, carrier, prisms, posts };   // the sea at the height flight ends, the world server's own figure: the served file must be the file the server flies
+	return { sea:SEA, fields, prisms, posts };   // the sea at the height flight ends, the world server's own figure: the served file must be the file the server flies
 }
 // The sea and the clouds follow the wind the jet flies in; in a calm they keep the line they had.
 function apply_wind(){ const w=weather().wind, speed=Math.hypot(w.x,w.z); if(speed>0.1) downwind.value.set(w.x/speed,w.z/speed); atmosphere_uniforms.u_mean_square.value.set(0.00316*speed+0.0005,0.003+0.00192*speed); apply_waves(); }   // u_mean_square: Cox and Munk's (1954) slopes along the wind and across it, the along kept off zero in a calm; the waves are remade if the wind is not the one that raised them
@@ -12495,7 +12765,7 @@ function month(){ return (tod_preset===TOD.night?MOON_NIGHT:MOON_DAY).time.getUT
 // wind is the server's, which the sea and the recording follow too.
 function weather(){
 	const cl=CLOUDS[cfg.clouds];
-	const cloud=(cl&&cl.flat<0.5)?{ base:cl.base, top:cl.top, high:cl.high, convective:1, gate:{ minimum:cl.gate[0], maximum:cl.gate[1] }, clear:{ x:CLEAR.x, z:CLEAR.z, inner:5000, outer:10000 }, merge:{ x:MERGE.x, z:MERGE.z, inner:5000, outer:10000 } }:undefined;   // #122: convective presets bump and lift; stratiform decks are STABLE air and stay deliberately smooth
+	const cloud=(cl&&cl.flat<0.5)?{ base:cl.base, top:cl.top, high:cl.high, convective:1, gate:{ minimum:cl.gate[0], maximum:cl.gate[1] }, clear:{ x:CLEAR.x, z:CLEAR.z, inner:CLEAR.inner, outer:CLEAR.outer }, merge:{ x:MERGE.x, z:MERGE.z, inner:5000, outer:10000 } }:undefined;   // #122: convective presets bump and lift; stratiform decks are STABLE air and stay deliberately smooth
 	// Wind: ~25 kt (12.9 m/s) from 070°, the trades the deck already faces.
 	// This key activates the whole of flight/wind.go (shear, veer, gusts, carrier
 	// burble). The vector points where the air moves, verified empirically: the
@@ -12512,8 +12782,8 @@ function flight_world(){
 	// an older server), with the match seed and wrap — the prediction core must
 	// mirror the server's world exactly, and freeze the tank exactly as it does,
 	// or every difference feeds the corrections forever.
-	if(MULTIPLAYER) return { aircraft:own_aircraft(), environment:{ seed:(net&&net.welcome&&net.welcome.seed)||1, wind:match_wind()||undefined, month:match_month(), cheat:{ fuel:cheat("fuel") } }, world:(net&&net.geometry)||{ sea:3 } };   // the wind the server's match blows, or still air from a server that predates it
-	return { aircraft:own_aircraft(), environment:weather(), world:scenery() };
+	if(MULTIPLAYER) return { aircraft:own_aircraft(), environment:{ seed:(net&&net.welcome&&net.welcome.seed)||1, wind:match_wind()||undefined, month:match_month(), cheat:{ fuel:cheat("fuel") } }, world:(net&&net.geometry)||{ sea:3 }, ships:(({ layout, developer })=>({ layout, developer }))(net?.welcome?.spawn?.ships??{}) };   // the wind the server's match blows, or still air from a server that predates it
+	return { aircraft:own_aircraft(), environment:weather(), world:scenery(), ships:(([layout,developer])=>({ layout, developer }))(ships_layout()) };
 }
 // one_engine readies the core's words of a jet with one engine: its powered lift read out of the engine slots it
 // leaves idle, where it has any, and the engine's own readings put in the second.
@@ -12631,21 +12901,21 @@ function flight_push(){   // deliver the ownship pose to the core: trimmed level
 		// level (slope 0) at 1,200 ft on the final bearing; the intercept ~3 nm ahead
 		// is the pilot's (CV-1). The trim is of the jet as loaded: the loadout goes on first, or its weight and
 		// drag arrive on the first frame and sink the hands-off start 70 m in 25 s.
-		flight_stores(own_mask(),own_fitting()); seated();
+		flight_stores(own_mask(),own_fitting(),own_spent()); seated();
 		const slope={ groove:GROOVE.slope, final:FINAL.slope }[mission_start()];   // the groove and final descend on their paths over the deck or the field (#133)
 		ownship.throttle=slope===undefined?flight_approach(ownship.pos.x,ownship.pos.y,ownship.pos.z, ownship.fwd.x,ownship.fwd.z, 0, FUEL()):approach_over(slope);
 		sync_core(flight_get()); return;
 	}
-	if(!test_active&&mission_start()==="tanker"&&!ownship.grounded){ flight_stores(own_mask(),own_fitting()); if(tanker_join()) return; }   // behind the tanker, or, where none flies, in the air start
+	if(!test_active&&mission_start()==="tanker"&&!ownship.grounded){ flight_stores(own_mask(),own_fitting(),own_spent()); if(tanker_join()) return; }   // behind the tanker, or, where none flies, in the air start
 	if(!test_active && ownship.speed>50 && !ownship.grounded){
-		flight_stores(own_mask(),own_fitting()); seated();   // trimmed as loaded, as Case II is: mounted after, the loadout's weight and drag took 14 kt and 31 m off a Case I entry in 30 s
+		flight_stores(own_mask(),own_fitting(),own_spent()); seated();   // trimmed as loaded, as Case II is: mounted after, the loadout's weight and drag took 14 kt and 31 m off a Case I entry in 30 s
 		flight_level(ownship.pos.x,ownship.pos.y,ownship.pos.z, ownship.fwd.x,ownship.fwd.z, ownship.speed, FUEL());   // trimmed CLEAN level flight — right for air starts, but it threw away the landing start's composed on-speed pose (the PA law then wrestled a clean trim onto approach alpha: nose-down lurch, dead stick)
 		{ const entry=mission_start();
 			if(entry==="case1"||entry==="case3"){   // pattern and marshal entries HOLD their entry speed: command the power the core just solved, or the spawn's high default spools back up and the jet runs away from 350/250 kt (the free-flight air start keeps its power-on feel). (spool − idle)/(1 − idle) inverts the propulsion idle floor back to a lever position
 				const trimmed=flight_get(); ownship.throttle=Math.max(0,Math.min(1,(trimmed[STATE.engine]-IDLE)/(1-IDLE))); } }
 		sync_core(flight_get()); return;
 	}
-	flight_stores(own_mask(),own_fitting());   // the loadout before the state: its tanks' fuel goes into it, and its centre of mass places the jet (seated)
+	flight_stores(own_mask(),own_fitting(),own_spent());   // the loadout before the state: its tanks' fuel goes into it, and its centre of mass places the jet (seated)
 	const b=flight_get();   // keep time (carrier pose, wind field) and fuel across resets
 	// ...but never the damage block: every flight_push is a fresh-airframe moment
 	// (mission start, re-spot, scenario, respawn), and a recycled snapshot carries
@@ -12669,7 +12939,7 @@ function flight_push(){   // deliver the ownship pose to the core: trimmed level
 	b[STATE.canard]=0; b[STATE.canard+1]=0;
 	b[STATE.demand]=1; b[STATE.normal]=1;
 	b[STATE.extension]=handle_down(ownship)?1:0;
-	b[STATE.catapult]=-1; b[STATE.stroke]=-1; b[STATE.wire]=-1;
+	b[STATE.ship]=-1; b[STATE.catapult]=-1; b[STATE.stroke]=-1; b[STATE.wire]=-1;
 	b[STATE.wow]=0; b[STATE.contact]=-1;
 	b[STATE.touch]=0; b[STATE.touch+1]=0; b[STATE.touch+2]=0; b[STATE.touch+3]=0;
 	flight_set(b);   // at the datum first: the core weighs the centre and the rest for the fuel and tanks just set
@@ -12685,10 +12955,11 @@ function verdict(out){   // judge the core's touchdown record: crash conditions 
 	const sink=Math.max(0,out[STATE.touch+1]), bank=Math.abs(out[STATE.touch+2]), kind=out[STATE.touch+3];
 	const deck=kind===3, soft=kind===2;
 	const pitch=Math.asin(THREE.MathUtils.clamp(ownship.fwd.y,-1,1));
-	ownship.touch={ sink, bank, t:sim_time, deck, fa:deck?mains_fore_aft():0 };
+	const landed=deck?ship_under(ownship.pos.x,ownship.pos.z)||hand:null, ramp=landed?.SHIP.landing?.ramp;   // whichever ship's deck it is
+	ownship.touch={ sink, bank, t:sim_time, deck, fa:landed?with_ship(landed,mains_fore_aft):0 };
 	touch_record(sink,out[STATE.touch+2],kind);   // recorded before the verdict's gates: a ramp strike's touch is the one a debrief most needs
 	const die=()=>{ if(abandoned()) return false; ownship.group.position.copy(datum(ownship)); crash_ownship("verdict"); return true; };   // a jet its pilot has left in a match is the server's to judge
-	if(deck && ownship.touch.fa<SHIP.landing.ramp) return die();      // ramp strike: the main wheels came down on the ramp, aft of its stripe's forward edge, where the deck rounds down to the stern; the core's deck is flat to its outline, so wheels meeting the stern from below read there as a touch
+	if(deck && ownship.touch.fa<ramp) return die();      // ramp strike: the main wheels came down on the ramp, aft of its stripe's forward edge, where the deck rounds down to the stern; the core's deck is flat to its outline, so wheels meeting the stern from below read there as a touch
 	if(out[STATE.extension]<0.5){                                     // belly arrival: survivable only feather-soft and level — but judged at FLYING speed: the core now lets a slide settle its nose and rest a wingtip below 20 m/s (ground handling, not a crash)
 		if(ownship.speed>20 && (sink>2 || bank>0.09 || pitch>0.21 || pitch<-0.04)) return die();
 	} else {
@@ -12736,8 +13007,8 @@ function fly_player(dt){
 		bombs_clear();   // the core's went with its init
 		craters_clear(); if(MULTIPLAYER&&Array.isArray(net.welcome.spawn?.craters)) for(const c of net.welcome.spawn.craters.slice(-CRATERS)) if(Array.isArray(c)&&c.length===5){ const size=crater_read(c.slice(3)); if(size) crater_lay(theatre_point({ x:+c[0], y:+c[1], z:+c[2] }),size[0],size[1]); }   // the match's craters dug before we joined (#40)
 		tankers_begin();   // before the spawn is flown: one may start behind them
-		if(MULTIPLAYER) flight_voyage(ship_track||net.welcome.spawn.ship); else flight_plan();   // the ship under way: a match's track from the server, planned here in single player
-		carrier_pose(flight_get()[STATE.time]||0); if(MULTIPLAYER) placed=null; else carry_start();
+		ships_underway(); ships_stand();   // before the jet is handed over
+		ships_pose(flight_get()[STATE.time]||0); if(MULTIPLAYER) placed=null; else carry_start();
 		joust_drawn(); flight_active=true; flight_push();
 		theatre_follow();   // the frame onto the spawn before anything is flown or judged there: a deck 20 km off sits 31 m below the frame's level
 		if(MULTIPLAYER) apply_wind();   // the sea follows the match's wind, now its welcome has come (its spectrum was built for the trades, which a match blows too)
@@ -12756,12 +13027,12 @@ function fly_player(dt){
 		trim:input.trim||0, lean:input.lean||0, reset:reset_flag, onspeed:onspeed_flag, reverted:!MULTIPLAYER&&!mc().one, held:wing_kept(), flap:flap_select, unlocked:fold_handle!=="lock",
 		launch:launch_flag, retract:bar_switch==="retract", override:keys.has(key_of("override"))&&!(DEV_MODE&&on_ground()),
 		dump:fuel_dump, port:secured[0]||!!station_work?.stop, starboard:secured[1]||!!station_work?.stop, crank:cranking()||(station_work?.crank?"port":undefined), mixture:station_work?.mixture??undefined, fire:trigger_own(), steering, sequence:++control_sequence };   // the core kicks back while rounds leave
-	flight_stores(own_mask(),own_fitting());   // the flown loadout follows the magazine every frame (idempotent): firing sheds each round's mass and carriage drag in the core in the SMS order; respawns re-arm through the same line, and a tank bit's off-to-on transition fills it (#17)
+	flight_stores(own_mask(),own_fitting(),own_spent());   // the flown loadout follows the magazine every frame (idempotent): firing sheds each round's mass and carriage drag in the core in the SMS order; respawns re-arm through the same line, and a tank bit's off-to-on transition fills it (#17)
 	const out=flight_frame(controls,dt);
 	if(flight_steps.value>0){ launch_flag=false; reset_flag=false; onspeed_flag=false; }   // the edges were consumed by the core
 	last_controls=controls; stick_show(controls); marked_steps+=flight_steps.value;
 	sync_core(out); last_out=out;
-	if(!MULTIPLAYER) flight_steer(); carrier_pose(out[STATE.time]);   // the ship where the jet's clock has it: the deck drawn is the deck flown
+	if(!MULTIPLAYER) flight_steer(); ships_pose(out[STATE.time]); ship_near();   // the ships where the jet's clock has them: the deck drawn is the deck flown
 	nav_ready();   // a fresh flight's suite, from the pose the core just gave and before this frame's cautions
 	wings_torn(ownship,out); shed_panels(ownship,out);   // our own wing too: in any external view a lost panel is the loudest damage cue there is
 	emergency_update(dt/world_rate(), keys.has(key_of("jettison.emergency"))||glance-emergency_clicked<EMERGENCY_HOLD);   // the pairs go 0.3 s apart of the pilot's time for as long as the button is held: time compression does not turn a press into a full jettison   // #18: the held striped button — pairs release while held
@@ -12896,6 +13167,7 @@ function fly_player(dt){
 		cautions_update(dt);   // #47: keyed, view-independent — the tone lives HERE, not in draw_hud
 		tones_update(); baro_update();   // likewise the seeker's, the TACAN's and the departure tones, and the baro-set readout's latches
 	}
+	if(out[STATE.contact]>=0&&!MULTIPLAYER&&!lost()) flight_ram();   // a ship he flew into takes the blow, as a match's does from its server
 	if(out[STATE.contact]>=0){ flight_clear(); ownship.group.position.copy(datum(ownship)); if(!abandoned()) return crash_ownship("probe"); }   // crash probe: any non-permitted airframe contact, but for a jet its pilot has left in a match, which is the server's to judge
 	if(out[STATE.touch]>0.5){ const crashed=verdict(out); flight_clear(); if(crashed) return; }
 	if(sim_time<test_idle && out[STATE.wow]<0.5 && out[STATE.velocity+1]>1){ test_idle=0; _test_power=0; }   // climbing away (a bolter): end the rollout grace — the pilot needs the throttle back
@@ -12910,9 +13182,9 @@ function fly_player(dt){
 // against (terrain, buildings, masts, the deck). Returns what it hit, or ""
 // while it still flies, so the fate names the real cause. The geometry lives in
 // impact.ts, where it is tested.
-function bandit_wrecked(st=bandit){
+function bandit_wrecked(st=bandit){ const under=ship_under(st.pos.x,st.pos.z); if(under===hand) ship_stow(hand);
 	const hit=impact_surface(st.pos, ground_height(st.pos.x,st.pos.z), obstacles.buildings, obstacles.posts,
-		carrier_model?{ x:CARRIER.x, z:CARRIER.z, deck:CARRIER.deckY, height:(x,z)=>deck_y_at(carrier_model,x,z,-1e9) }:undefined, homeward(st.pos));   // the buildings and masts are laid in the corld frame
+		under?.carrier_model?{ x:under.CARRIER.x, z:under.CARRIER.z, deck:under.CARRIER.deckY, height:(x,z)=>with_ship(under,()=>deck_y_at(carrier_model,x,z,-1e9)) }:undefined, homeward(st.pos));   // the buildings and masts are laid in the corld frame
 	return hit==="sea"&&theatre.frame.altitude(st.pos)>SEA?"":hit;   // the sea curves away beneath the pilot's level, 200 m of it at 50 km
 }
 function fly_bandit(dt){
@@ -13121,11 +13393,11 @@ function drones_step(dt){
 	for(const st of [...drones_up]) drone_fly(st,dt); }
 function drones_clear(){ for(const st of [...drones_up]) drone_drop(st); }
 function drones_lay(){ let hulk=JETS; const named=[...CATALOGUE,...aircraft_planned(true)];
-	drones_standing(drones_listed(CHART),AIRCRAFT_MODELS,kind=>battle_hulk(hulk,kind)&&!!++hulk).forEach((drone,k)=>{
+	drones_standing(drones_listed(ship_place("free","ford")),AIRCRAFT_MODELS,kind=>battle_hulk(hulk,kind)&&!!++hulk).forEach((drone,k)=>{
 		const st=make_state(new THREE.Vector3(),new THREE.Vector3(1,0,0),0);
 		Object.assign(st,{ drone, slot:DRONE_SLOT+k, hulk:JETS+k, route:new DroneRoute(drone.corners), aircraft:drone.kind, name:named.find(a=>a.kind===drone.kind)?.name||"",
-			loadout:{}, msl:0, amraam:0, aoa:drone.incidence, struck:0, up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1), group:new THREE.Group() });
-		st.group.visible=false; st.group.userData.drone=true; scene.add(st.group); remotes.set(st.slot,st); drones_up.push(st); void init_far_model(drone.kind); });
+			loadout:{}, msl:0, amraam:0, aoa:drone.incidence, struck:0, lamps:drone_lamps(AIRCRAFT_MODELS[drone.kind].exterior.points.points.lights||{}), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1), group:new THREE.Group() });
+		st.group.visible=false; st.group.userData.drone=true; st.group.userData.late=k*0.37; scene.add(st.group); remotes.set(st.slot,st); drones_up.push(st); void init_far_model(drone.kind); });
 	jets_stale=true; }
 function drone_fly(st,dt){
 	if(st.fell){ const now=drone_falling({ velocity:{ x:st.velx, y:st.vely, z:st.velz }, attitude:st.group.quaternion },theatre.frame.upAt(st.pos),st.torn||0,1-st.harm.thrust,st.fell,dt), v=now.velocity;
@@ -13139,6 +13411,30 @@ function drone_fly(st,dt){
 	if(!st.drone.quiet) drone_heard(st); }
 function drone_pose(st,p,v,q){ st.pos.set(p.x,p.y,p.z); st.group.position.copy(st.pos); st.group.quaternion.set(q.x,q.y,q.z,q.w); st.velx=v.x; st.vely=v.y; st.velz=v.z; st.speed=Math.hypot(v.x,v.y,v.z);
 	st.fwd.set(1,0,0).applyQuaternion(st.group.quaternion); st.up.set(0,1,0).applyQuaternion(st.group.quaternion); st.right.set(0,0,1).applyQuaternion(st.group.quaternion); }
+// drones_light shows the drones' position lights and strobes at night (#378, lamps in drones.ts), whichever model each
+// drone is drawn with: a point for each light the eye can see, all laid afresh each frame as the dots are. Near by one
+// glows as wide as the pilot's own, and far off it looks as a star of its brightness does (sky_light, whose sizes are
+// for 1080 lines). Each stands a little toward the eye, clear of the distant model it would else be lost in.
+const LAMPS_MOST=256;
+const _lamp_at=new THREE.Vector3(), _lamp_way=new THREE.Vector3(), _lamp_turn=new THREE.Quaternion(), _lamp_hue=new THREE.Color();
+let drone_lights=null;
+function drones_light(){ let n=0;
+	if(cfg.tod!=="day"&&drones_up.length){ drone_lights??=drone_lights_build();
+		const g=drone_lights.geometry.attributes, wide=POINT_HEIGHT/(2*Math.tan(camera.fov*D2R/2));
+		for(const st of drones_up){ if(!st.group.visible||!jet_lit(st)) continue;
+			const flash=strobing(st.group.userData.late); _lamp_turn.copy(st.group.quaternion).invert();
+			for(const lamp of st.lamps){ if((lamp.flash&&!flash)||n>=LAMPS_MOST) continue;
+				_lamp_at.copy(lamp.place).applyQuaternion(st.group.quaternion).add(st.group.position); _lamp_way.subVectors(_stage_eye,_lamp_at);
+				const away=Math.max(_lamp_way.length(),1); _lamp_at.addScaledVector(_lamp_way,Math.min(0.2/away+0.001,0.5));
+				const seen=drone_shows(lamp,_lamp_way.applyQuaternion(_lamp_turn),away); if(seen.share<=0) continue;
+				const star=sky_light(seen.magnitude), over=Math.max(star.brightness,1), level=seen.share*Math.min(star.brightness,1), far=star.size*Math.sqrt(over)*POINT_HEIGHT/1080;   // what outshines white goes to its width, by its area, as a planet's does
+				_lamp_hue.setHex(LAMPS[lamp.colour]); g.position.setXYZ(n,_lamp_at.x,_lamp_at.y,_lamp_at.z); g.color.setXYZW(n,_lamp_hue.r,_lamp_hue.g,_lamp_hue.b,level); g.span.setX(n,Math.max(far,lamp.glow*wide/away)); n++; } }
+		g.position.needsUpdate=g.color.needsUpdate=g.span.needsUpdate=n>0; }
+	if(drone_lights){ drone_lights.geometry.setDrawRange(0,n); drone_lights.visible=n>0; } }
+function drone_lights_build(){ const g=new THREE.BufferGeometry(); for(const [name,size] of [["position",3],["color",4],["span",1]]) g.setAttribute(name,new THREE.BufferAttribute(new Float32Array(LAMPS_MOST*size),size).setUsage(THREE.DynamicDrawUsage));
+	const m=screen_point(new THREE.PointsMaterial({ map:light_dot, vertexColors:true, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, sizeAttenuation:false, fog:false }),1);
+	m.onBeforeCompile=sh=>{ sh.vertexShader="attribute float span;\n"+sh.vertexShader.replace("gl_PointSize = size;","gl_PointSize = size * span;"); if(!sh.vertexShader.includes("size * span")) console.warn("the drones' lights are all one size: three's points shader has changed"); };
+	const p=new THREE.Points(g,m); p.frustumCulled=false; p.userData.framed=true; scene.add(p); return p; }
 function drone_heard(st){ const key="r"+st.slot, p=st.pos, rx=p.x-ownship.pos.x, ry=p.y-ownship.pos.y, rz=p.z-ownship.pos.z, range=Math.hypot(rx,ry,rz)||1;
 	if(range>DRONE_HEARD){ if(st.heard){ st.heard=false; audio_remote_drop(key); } return; }
 	st.heard=true; const vx=st.velx-(ownship.velx||0), vy=st.vely-(ownship.vely||0), vz=st.velz-(ownship.velz||0);
@@ -13208,15 +13504,17 @@ function model_worn(kind){ return jet_kind(own_aircraft())===kind||(!!drone_work
 function model_drop(kind){ brought.delete(kind); const x=fleet_exterior[kind]; if(!x) return;
 	for(const m of x.glass){ const k=mirror_mats.indexOf(m); if(k>=0) mirror_mats.splice(k,1); m.dispose(); }
 	delete fleet[kind]; delete fleet_loading[kind]; delete fleet_exterior[kind]; model_release(AIRCRAFT_MODELS[kind].exterior.url); }
-if(DEV_MODE) (dev_global as any).dev_drones=()=>({ clock:drones_clock, full:drones_up.filter(st=>st.dressed).map(st=>st.aircraft), next:drone_next?.aircraft??null, brought:[...brought],
-	list:drones_up.map(st=>({ slot:st.slot, kind:st.aircraft, name:st.name, hulk:st.hulk, shown:!!st.shown, plain:!!st.plain, need:st.need??0, stage:st.shown?STAGES[Math.max(st.group.userData.stage??0,0)]:null, fell:!!st.fell, torn:st.torn??0, struck:st.struck,
+// drone_lit: how many of the lights laid this frame are the drone's own, for dev_drones
+function drone_lit(st){ let own=0; if(drone_lights?.visible){ const at=drone_lights.geometry.attributes.position; for(let k=0;k<drone_lights.geometry.drawRange.count;k++) if(Math.hypot(at.getX(k)-st.pos.x,at.getY(k)-st.pos.y,at.getZ(k)-st.pos.z)<60) own++; } return own; }
+if(DEV_MODE) (dev_global as any).dev_drones=()=>({ clock:drones_clock, lights:drone_lights?.visible?drone_lights.geometry.drawRange.count:0, full:drones_up.filter(st=>st.dressed).map(st=>st.aircraft), next:drone_next?.aircraft??null, brought:[...brought],
+	list:drones_up.map(st=>({ slot:st.slot, kind:st.aircraft, name:st.name, hulk:st.hulk, shown:!!st.shown, plain:!!st.plain, need:st.need??0, stage:st.shown?STAGES[Math.max(st.group.userData.stage??0,0)]:null, fell:!!st.fell, flash:strobing(st.group.userData.late), lit:drone_lit(st), torn:st.torn??0, struck:st.struck,
 		harm:st.harm??null, at:st.pos.toArray(), velocity:[st.velx,st.vely,st.velz], altitude:theatre.frame.altitude(st.pos), away:st.pos.distanceTo(ownship.pos), marks:st.group.children.length })) });
 function apply_anim(st,dt){ const g=st.group; if(!g||!g.userData.exterior) return;
 	if(st===ownship) emergency_travel=THREE.MathUtils.clamp(emergency_travel+(gear_emergency?2:-2)*dt,0,1);   // the gear handle turned 90° clockwise, then pulled to the detent, over half a second each (2.10.1.6, #128): gear_handle_twist and _pull read it
 	if(st===ownship&&g.userData.exterior&&g.userData.exterior.canopy) g.userData.exterior.canopy.visible=!canopy_gone;   // a jettisoned canopy leaves our own model too
-	if(g.userData.glow&&g.userData.glow.length){ const level=(st===ownship)?(ownship.lights?exterior.formation:0):(cfg.tod!=="day"?1:0);   // the formation strips: the ownship's on the FORMATION knob under the master switch (2.6.1.3); other jets' follow day and night
+	if(g.userData.glow&&g.userData.glow.length){ const level=(st===ownship)?(ownship.lights?exterior.formation:0):jet_lit(st)?1:0;   // the formation strips: the ownship's on the FORMATION knob under the master switch (2.6.1.3), another jet's with its other lights
 		for(const mm of g.userData.glow){ const want=level*mm.userData.glowmax; if(mm.emissiveIntensity!==want) mm.emissiveIntensity=want; } }
-	lenses_update(g,st===ownship);
+	lenses_update(g,st===ownship,jet_lit(st));
 	if(g.userData.burner&&g.userData.burner.length){   // nozzle glow: dark at idle, a dull ember approaching military power, alight with the ACHIEVED reheat stage (the core's ~0.5 s light/quench lag comes free) — no external plume by design
 		let want=1.1;   // non-ownship aircraft have no engine core: keep the constant glow as a spotting cue
 		if(st===ownship){ const stage=ownship.stage??0, spool=ownship.spool??0;
@@ -13323,7 +13621,8 @@ function visuals(dt){
 	plumes_frame();
 	_live_particles=flush_points(tracers,tr_pts)+flush_points(flares,fl_pts)+flush_points(smoke,sm_pts)+flush_points(strikes,strike_pts)+flush_points(debris,db_pts)+flush_points(vapour_pool,vp_pts);
 	tr_pts.visible=cfg.tracers; fl_pts.visible=true; strike_pts.visible=true;   // flares are no longer a mission setting (dispensing is always allowed); a strike flash is not a tracer, so it stays on with tracers switched off
-	update_stages(); update_papi(ownship.pos); update_ols(ownship.pos); update_wire_drag(); exterior_lights_ride(); update_aircraft_lights(); update_shuttles(); update_jbds(framed);
+	const pilot=hand;   // the pilot's ship: the others' catapults stand idle
+	update_stages(); drones_light(); update_papi(ownship.pos); ships_each(()=>update_ols(ownship.pos)); update_wire_drag(); exterior_lights_ride(); update_aircraft_lights(); update_shuttles(); ships_each(b=>update_jbds(framed,b===pilot));
 }
 // debris_struck meets the pilot's jet against the bandit's wreckage (world
 // battle/debris.go) over the time the frame's flight stepped. A strike wounds
@@ -13380,6 +13679,7 @@ function step_world(dt){ sim_time+=dt;
 }
 
 function reset_ownship(){
+	ship_take(home);   // the pilot's own carrier: what a start aboard or on approach is laid against
 	theatre_reset();   // every spawn is laid in the chart
 	test_idle=0; _test_power=0;   // a respawn ends any scenario rollout grace — the lever and brakes are the pilot's again
 	hist_valid=false;   // spawn/respawn teleports the camera — a cut for the cloud accumulation history
@@ -13414,7 +13714,7 @@ function reset_ownship(){
 	ownship.foldTarget=ownship.fold=st==="deck"?1:0;   // parked on the deck with the wings folded (#133), spread everywhere else
 	fold_handle=(ownship.foldTarget??0)>0.5?"fold":"lock";   // the wing fold handle as its wings are
 	adi_source=wheels?"stby":"ins";   // the EADI initialises to STBY on a weight-on-wheels power-up (2.13.4.3, #24)
-	law_primary=false; law_disabled=false; law_index=st==="carrier"?40:recovery_start()?370:200; radalt_on=true; radalt_test=-Infinity; radalt_greet=false;   // the index as the pre-flight left it: 40 ft for a cat shot, 370 for a carrier recovery, 200 otherwise; the set already on from that pre-flight, so a spawn on the deck or the runway is no power-up and does not whoop
+	law_primary=false; law_disabled=false; law_index=st==="carrier"?40:recovery_start()?370:200; radalt_on=true; radalt_test=-Infinity; camera_test=-Infinity; radalt_greet=false;   // the index as the pre-flight left it: 40 ft for a cat shot, 370 for a carrier recovery, 200 otherwise; the set already on from that pre-flight, so a spawn on the deck or the runway is no power-up and does not whoop
 	if(st==="case1"||st==="groove") hsi_state.scale=10;   // the pattern and the groove on the HSI's 10 NM scale; any other start keeps the pilot's
 	altitude_set.radar=0; altitude_set.baro=["carrier","runway","deck","apron","case1","case2","case3","groove","final"].includes(st)?5000:0; altitude_armed.radar=altitude_armed.baro=false; altitude_called=-Infinity;   // power-up with weight on wheels (NATOPS 2.12.5.2, 2.12.5.3), kept by the recoveries, where Case III's call comes at its 5,000 ft platform; off for the free flight air start, which begins at 5,000 ft and would call on every dip, and for the joust, where the sea is the only floor and the call would hold back the damage voices
 	ufc.func=""; ufc.entry=""; ufc.error=false; ufc.blink=0; ufc_dirty=true; Object.assign(radios,radios_tuned()); emcon_set(false);   // the UFC powers up clear (#15), its radios on and tuned to the ship
@@ -13505,15 +13805,13 @@ function reset_ownship(){
 		joust_start=bvr?bvr_opening():null; joust_side=joust_end(bvr); joust_place(); ownship.throttle=0.85;   // the start first: a BVR end is picked along its line
 		picture_due=bvr?sim_time+PICTURE_AFTER:-1; picture_line=null;
 		if(bvr&&!MULTIPLAYER) merge_events.push(`${sim_time.toFixed(1)}|start`); }   // a match's is recorded by fight_on, on the server's word. Weapons free from spawn, recorded but not announced: FIGHT'S ON is the dogfight's hold opening, and this joust has none — i18n-format-ok: ACMI event timestamp, not display text
-	else {   // air start (free flight): ~15 km ENE of the runway at 5000 ft, heading at the carrier
-		const rwy=airports.length?airports[0]:{x:-1125,z:2898};   // Sand Island runway (fallback = its known centroid, since the map loads async)
-		const b=68*D2R;   // ENE
-		const block=opens(ownship.aircraft,1524,220);
-		ownship.pos.set(rwy.x+Math.sin(b)*15000, block.altitude, rwy.z-Math.cos(b)*15000);   // 5000 ft = 1524 m
-		ownship.fwd.set(CARRIER.x-ownship.pos.x,0,CARRIER.z-ownship.pos.z).normalize(); ownship.speed=block.speed; ownship.throttle=0.85;
+	else {   // air start (free flight): over open water south-east of the atoll at 10,000 ft or the most the aircraft flies at, clear of every ship's guns, her group and the field ahead (claude/plans/air-ships.md)
+		const block=opens(ownship.aircraft,3048,220), heading=310*D2R;
+		ownship.pos.set(CLEAR.x, block.altitude, CLEAR.z);
+		ownship.fwd.set(Math.sin(heading),0,-Math.cos(heading)); ownship.speed=block.speed; ownship.throttle=0.85;
 		const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(); const u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
 		ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd); }
-	placed=(st==="carrier"||st==="deck"||st==="groove"||st==="case1"||st==="case2"||st==="case3")?{ x:CARRIER.x, y:CARRIER.deckY, z:CARRIER.z, turn:carrier_turn.clone() }:(st==="joust"||((st==="runway"||st==="apron"||st==="final")&&airports.length))?null:{ aim:true };   // what the start was laid against, for carry_start
+	placed=(st==="carrier"||st==="deck"||st==="groove"||st==="case1"||st==="case2"||st==="case3")?{ x:CARRIER.x, y:CARRIER.deckY, z:CARRIER.z, turn:carrier_turn.clone() }:null;   // what the start was laid against, for carry_start
 	start_fresh(parked?(st==="deck"?"ship":"field"):null);   // the APU stopped, and a parked jet's cart plugged in where it stands (#133)
 	throttle_from_lever();   // a connected stick with a bound throttle wins over the spawn default — the physical lever position IS the commanded power (falls back silently: browsers hide pads until a button has been pressed)
 	{ const down=wheels||st==="case2"||st==="groove"||st==="final"; ownship.gearTarget=down?0:1; ownship.gear=ownship.gearTarget; }   // gear down on deck/runway/Case II (established on the approach); Cases I and III spawn CLEAN — the dirty-up is part of the procedure
@@ -13804,6 +14102,7 @@ let GR="#15b85f"; const AM="#ffc14d";   // GR switches to a brighter daytime gre
 const map_el=map; const mctx=map_el.getContext("2d"); let map_on=false;
 function map_resize(){ const dpr=Math.min(devicePixelRatio||1,2); map_el.width=innerWidth*dpr; map_el.height=innerHeight*dpr; map_el.style.width=innerWidth+"px"; map_el.style.height=innerHeight+"px"; mctx.setTransform(dpr,0,0,dpr,0,0); }
 const NM=1852;
+const MAP_NAMED=60;   // px between a carrier and a destroyer 3 km off her from which the destroyer's name is written
 const MAP_RANGE_DEFAULT=40000; let map_range=MAP_RANGE_DEFAULT; const MAP_RANGE_MIN=5*NM, MAP_RANGE_MAX=3600*NM;   // half-width of the map view in metres; − / = / mouse wheel zoom. The widest shows the whole globe (#162)
 let map_px=0, map_pz=0;   // arrow-key pan offset from own aircraft (metres east and south, along the great circle that way); cleared on map open so it reopens centred
 // The map's earth (globe.ts, #162): a canvas of its own under the map's, made the first time the map opens. Without it
@@ -13847,10 +14146,16 @@ function draw_map(){ const W=innerWidth,H=innerHeight; mctx.clearRect(0,0,W,H);
 		mctx.strokeStyle="#e8eef0"; mctx.lineWidth=2; mctx.beginPath(); mctx.moveTo(ax-dx*len,ay-dz*len); mctx.lineTo(ax+dx*len,ay+dz*len); mctx.stroke();
 		mctx.fillStyle="#bfe9ff"; mctx.beginPath(); mctx.arc(ax,ay,4,0,Math.PI*2); mctx.fill();
 		mctx.fillStyle="#bfe9ff"; mctx.fillText("\u2708",ax,ay-9); }
-	// carrier
-	const ship=engine({ x:CARRIER.x, y:CARRIER.deckY, z:CARRIER.z });   // at her deck: far off, the frame's level is kilometres above the sea
-	if(ship.seen){ const kx=ship.x, ky=ship.y; mctx.fillStyle="#ffd27a"; mctx.fillRect(kx-5,ky-5,10,10);
-		mctx.fillStyle="#ffd27a"; mctx.font="10px monospace"; mctx.fillText("CV",kx,ky-9); }
+	// the ships (claude/plans/air-defences.md): every one, on both sides, known to the pilot or not. A carrier is a large mark
+	// with her name; a destroyer a smaller one, named once the map is in close enough for the name to stand clear of the carrier
+	// 3 km away. Her team's colour in a team match, else one for them all.
+	const teams=MULTIPLAYER&&net?.welcome?.spawn?.mode==="teams"; mctx.font="10px monospace"; mctx.textAlign="center";
+	for(const large of [false,true]) for(const b of sailing){ if(!b.SHIP.carrier!==large) continue;
+		if(b.lost) continue; mctx.globalAlpha=b.out?0.4:1;   // a carrier out of action stays, dimmed; a ship lost goes
+		const ship=engine({ x:b.CARRIER.x, y:b.CARRIER.deckY, z:b.CARRIER.z }); if(!ship.seen) continue;   // at her deck: far off, the frame's level is kilometres above the sea
+		const half=large?5:3; mctx.fillStyle=!teams?"#ffd27a":ship_team(b.SHIP.side)==="red"?"#ff5a48":"#5a86ff"; mctx.fillRect(ship.x-half,ship.y-half,2*half,2*half);
+		if(large||3000*s>MAP_NAMED) mctx.fillText(b.SHIP.short,ship.x,ship.y-half-4); }
+	mctx.globalAlpha=1;
 	// contacts: what the pilot knows, coloured by side, each on the sea beneath where it is across the frame (a paint has no height)
 	const jet=(x2,y2,fx,fz,colour,label)=>{
 		if(!fx&&!fz){ mctx.strokeStyle=colour; mctx.lineWidth=2; mctx.beginPath(); mctx.arc(x2,y2,5,0,Math.PI*2); mctx.stroke(); return; }   // a paint with no heading: a plain mark
@@ -13928,7 +14233,7 @@ function tones_update(){ const pa=hud_landing(), dead=crash_t>0;
 	if(growl_force&&sim_time<growl_force.until&&!dead) audio_seeker(growl_force.state,growl_force.strength);
 	else audio_seeker(dead||!fed(4,"a")||!arms.arm||!seeker_now.line?0:(seeker_now.lockon?2:1),seeker_now.drinking,uhf.panel.volume.weapon);   // the WPN volume control sets the tone's level (23.1.1); silent at MASTER ARM SAFE (#268), where the seeker still looks and its circles still draw
 	audio_pickle(dead?0:release_tone());   // the stores page's TONE over its radio while the weapon release button is held (#22)
-	audio_tacan(!dead&&buses.ac&&fed(4,"a")&&!!tacan()&&communication.sounding(SHIP.ident,glance),uhf.panel.volume.tacan);   // the ship's TACAN identity in Morse, at the TCN volume control's level (23.1.1): heard while the set receives her, keyed on the wall clock, since on the world's a time compression's frame steps over most of each letter and leaves blips
+	audio_tacan(!dead&&buses.ac&&fed(4,"a")&&!!tacan()&&communication.sounding(tacan().ident,glance),uhf.panel.volume.tacan);   // the ship's TACAN identity in Morse, at the TCN volume control's level (23.1.1): heard while the set receives her, keyed on the wall clock, since on the world's a time compression's frame steps over most of each letter and leaves blips
 	// Departure / AoA warning tone (NATOPS 2.8.2.5, #53): yaw-rate intensity
 	// from the 40°/s onset to the 60°/s ceiling, steady above 35° AoA. Ground
 	// excluded — a HI-mode nosewheel turn yaws faster than the onset.
@@ -13985,19 +14290,15 @@ function bvr_separation(){ if(bvr_apart>0) return bvr_apart;
 // so a start left on a stand-in figure could begin inside the round's reach.
 function bvr_opening(){ const apart=bvr_separation(), head={ altitude:[6096,6096], speed:[272,272], flank:[0,0], apart:apart||91700, bearing:0 };
 	if(DEV_MODE&&new URLSearchParams(location.search).get("opening")==="head") return apart?head:{ ...head, pending:true };
-	return joust_opening(Math.floor(Math.random()*2147483647))||{ ...head, pending:true }; }
-// joust_end picks the end a joust's pilot starts at, as joust_side counts it
-// (+1 the end behind the line's bearing, the west end on the classic line). In
-// a single-player BVR joust it is the end nearer his carrier (#250), so the
-// bandit comes in from the open sea toward the boat rather than starting beside
-// it, from anywhere in the half of the compass the drawn bearing (#295) puts on
-// the open sea's side. Read from the ship's charted station: at a spawn the ship
-// is not yet planned, and CARRIER holds wherever it was last posed. A dogfight
-// joust's ends sit 1.5 nm either side of the atoll on its fixed east-west line,
-// about as far from the boat, and keep the coin toss that puts the sun on his
-// left or his right; a match's pair the world server places.
-function joust_end(bvr){ const b=joust_start?joust_start.bearing||0:0;
-	return bvr&&!MULTIPLAYER?(Math.cos(b)*CHART.x+Math.sin(b)*CHART.z<0?1:-1):Math.random()<0.5?1:-1; }
+	const drawn=joust_opening(Math.floor(Math.random()*2147483647),own_aircraft(),ships_layout()[1]);   // clear of the enemy's destroyers, whichever the pilot's side makes them
+	return drawn?{ ...drawn, drawn:true }:{ ...head, pending:true }; }
+// joust_end is the end a joust's pilot starts at, as joust_side counts it (+1 the end behind the line's bearing, the
+// west end on the classic line). A single-player BVR joust's core draws the line with his end first, the one nearer his
+// carrier (#250), so the bandit comes in from the open sea toward the boat rather than starting beside it; the head-on
+// line &opening=head pins has him at its west end. A dogfight joust's ends sit 1.5 nm either side of the atoll on its
+// fixed east-west line, and keep the coin toss that puts the sun on his left or his right; a match's pair the world
+// server places.
+function joust_end(bvr){ return bvr&&!MULTIPLAYER?(joust_start?.drawn?-1:1):Math.random()<0.5?1:-1; }
 // joust_heading is the heading an end of the joust starts on: along the line
 // toward the other end (side +1 along the bearing, east on the classic line),
 // turned that jet's own flank off it (#319: draw 0 the pilot's, 1 the
@@ -14442,8 +14743,8 @@ function hud_aiming(hctx,GR,bore,fpm,field,ppd,hs){
 	if(delivery.gunnery(sms_delivery)==="hot"){ const hot=aim_shot(0,aiming_lib.SLANT.hot), at=proj_point(_aim_point.set(hot.point.x,hot.point.y,hot.point.z),_aim_at);   // HOT GUN's cross, fixed at 2,000 ft (the DCS guide)
 		if(at){ const r=6*hs; hctx.beginPath(); hctx.moveTo(at[0]-r,at[1]); hctx.lineTo(at[0]+r,at[1]); hctx.moveTo(at[0],at[1]-r); hctx.lineTo(at[0],at[1]+r); hctx.stroke(); } }
 	if(!a||a.mode==="gps") return;   // a GPS weapon has no reticle
-	if(a.gun&&a.mode==="ccip"){ const p=a.shot&&a.shot.point, at=p&&proj_point(_aim_point.set(p.x,p.y,p.z),_aim_at);
-		if(at){ hud_reticle(hctx,at[0],at[1],ppd,hs);   // the range bar inside it, clockwise from the top, a turn for 24,000 ft
+	if((a.gun||a.rocket)&&a.mode==="ccip"){ const p=a.shot&&a.shot.point, at=p&&proj_point(_aim_point.set(p.x,p.y,p.z),_aim_at);
+		if(at){ aim_framed=hud_room(at,field)>=0; hud_reticle(hctx,at[0],at[1],ppd,hs);   // the range bar inside it, clockwise from the top, a turn for 24,000 ft
 			const r=25*0.0573*ppd*0.75, turn=Math.min(a.shot.slant/0.3048,23000)/24000*Math.PI*2;
 			hctx.lineWidth=2.5; hctx.beginPath(); hctx.arc(at[0],at[1],r,-Math.PI/2,-Math.PI/2+turn); hctx.stroke(); hctx.lineWidth=1.5; }
 		return; }
@@ -14482,6 +14783,7 @@ function hud_aiming(hctx,GR,bore,fpm,field,ppd,hs){
 // null outside A/G or with no bomb selected.
 function hud_bombing(){ const a=aiming; if(!a) return null;
 	if(a.gun) return { first:a.shot&&a.shot.range?"IN RNG":"", second:a.mode==="manual"?"MAN "+(a.reticle||0):"CCIP", dud:0 };   // the gun (figure 189): IN RNG over its mode
+	if(a.rocket) return { first:rocket_range(a), second:a.mode==="manual"?"MAN "+(a.program.reticle||0):"CCIP", dud:0 };   // and the rockets
 	const left=aiming_fallen?aiming_lib.remaining(aiming_fallen.at,sim_time):null, f=a.mode!=="manual"?a.fall:null;
 	if(a.mode==="gps") return { first:left!=null?left+" TTI":jdam.shown(guided_cue()), second:"MANUAL", dud:0 };   // a GPS weapon (the guide's MAN HUD): the range status, then the time to impact, over the release mode
 	const dud=f&&aiming_lib.dud(f.armed,delivery.valid(a.program,a.kind));
@@ -14489,6 +14791,11 @@ function hud_bombing(){ const a=aiming; if(!a) return null;
 	if(a.mode==="ccip") return { first:left!=null?left+" "+aiming_fallen.word:"", second:"CCIP", dud:dud?2:0 };
 	const go=a.auto&&aiming_lib.steered(a.auto)?Math.max(0,Math.round(a.auto.go)):null;
 	return { first:"AUTO", second:left!=null?left+" "+aiming_fallen.word:go!=null?go+" REL":"", dud:dud?1:0 }; }
+// rocket_range: the rockets' range cue in CCIP (figure 189): IN RNG with the pipper's point in range, or with a target
+// designated, SHOOT once that is
+function rocket_range(a){ if(a.mode!=="ccip"||!a.shot) return "";
+	const t=aim_target(); if(!t) return a.shot.range?"IN RNG":"";
+	return Math.hypot(t.point.x-ownship.pos.x,t.point.y-ownship.pos.y,t.point.z-ownship.pos.z)<=aiming_lib.ROCKET?"SHOOT":""; }
 // aim_breakaway: the breakaway X in A/G (the DCS guide): the velocity vector below the pull-up cue, or the DUD cue showing
 function aim_breakaway(){ const a=aiming, f=a&&a.mode!=="manual"&&a.mode!=="gps"?a.fall:null;
 	return !!f&&(aiming_lib.pullup(f.clear,f.low).breakaway||aiming_lib.dud(f.armed,delivery.valid(a.program,a.kind))); }
@@ -15013,6 +15320,7 @@ function set_view(v,source){
 		if(out){ out.az=look_home?0:head_az; out.el=look_home?0:head_el; }   // a head easing home was going there anyway
 		if(into){ head_az=into.az; head_el=into.el; look_home=false; } }
 	cfg.view=v;
+	if(ownship.group) airframe_show(ownship.group);   // at once: a destroyed jet's joints are driven no more, and the seat showed its pilot and simple cockpit
 }
 // A glance at the displays (#332): the displays key switches head-down at once, as it always has; held PEEK seconds or
 // more and let go, it returns to the view it was pressed in, with that view's look, zoom and overlay as they were, the
@@ -15230,8 +15538,8 @@ function hud_steer(){
 	if(nav.designation||nav.steer==="wypt"){ const goal=navigate.goal(nav); if(!goal) return null;
 		const leg=navigate.leg(navigate.place(nav,nav_sense(0)),goal), name=navigate.label(nav.current);
 		return { bearing:leg.bearing, range:goal.kind==="tgt"&&agr&&agr.range!=null?agr.range:leg.range, label:goal.kind==="tgt"?"TGT":(name[0]==="M"?"":goal.kind==="oap"?"O":"W")+name, target:goal.kind==="tgt", goal, course:nav.steer==="wypt"?nav.course:null }; }
-	if(nav.steer==="tcn"){ const station=carrier_ols?tacan():null;
-		return station?{ bearing:station.bearing, range:station.slant, label:SHIP.ident, target:false, goal:null, course:station.range!=null?nav.course:null }:null; }
+	if(nav.steer==="tcn"){ const station=tacan();
+		return station?{ bearing:station.bearing, range:station.slant, label:station.ident, target:false, goal:null, course:station.range!=null?nav.course:null }:null; }
 	return null; }
 // hud_link: the data link's cue on the HUD (24.6.1.1.2 b): W/O, TILT, 10 SEC for its thirty seconds, or
 // DATA flashing for ten after new data comes up on the Link 4 display. hud_coupled: under it (c, and
@@ -15399,6 +15707,7 @@ function hud_cluster(hctx,GR,cx,cy,ppdv,glass,screen,pa,boxed,vc,rng,worn=null){
 		const ly=aa?cy+7.2*ppdv:cy+8.6*ppdv, count=cheat("ammunition")?"\u221e":null;
 		hctx.textAlign="center";
 		if(master==="gun"||(surfaced()&&aiming&&aiming.gun)){ hctx.fillText(translate("GUN"),cx,ly-0.75*ppdv); hctx.fillText(count??String(ownship.rounds),cx,ly); }   // and the A/G gun's (#21, figure 189); green like the rest of the HUD, firing or not; the HUD view's counter at the screen edge carries the firing cue
+		else if(surfaced()&&aiming&&aiming.rocket){ hctx.fillText("RKT",cx,ly-0.75*ppdv); hctx.fillText(String(delivery.count(ownship.loadout||loadout(),aiming.kind,ownship.aircraft)),cx,ly); }   // the rockets left, as the gun's rounds
 		else if(surfaced()&&aiming&&aiming.mode==="gps") hctx.fillText(aiming.label,cx,ly);   // a GPS weapon and its mode (the guide's MAN HUD)
 		else if(master==="9m"){ const row=stores_next(false); hctx.fillText(row.label+" "+(count??row.count),cx,ly); }
 		else if(master==="120c"){ const row=stores_next(true); hctx.fillText(row.label+" "+(count??row.count)+(amraam_visual?" VIS":""),cx,ly); }
@@ -15774,30 +16083,29 @@ function map_area(x,z){ const h=land_height(x,z); return h<-1e8?"sea":_ground_ki
 function map_height(x,z){ const h=land_height(x,z); return h<-1e8?0:h; }
 const map_terrain={ area:map_area, height:map_height };
 // map_reflectors: the map's buildings, with their footprints, and masts, gathered again whenever the airfield has laid
-// more of them; the ship where she is now, her deck's outline and her way over the ground; and every jet on the ground
+// more of them; every ship where she is now, her deck's outline and her way over the ground; and every jet on the ground
 // or a deck with its own, which GMT sees move
 let _reflectors=[], _reflected=-1;
 function map_reflectors(){ const n=obstacles.buildings.length+obstacles.posts.length;
 	if(n!==_reflected){ _reflected=n;
 		_reflectors=obstacles.buildings.map((b,i)=>({ id:"building"+i, x:(b.minx+b.maxx)/2, y:b.topY, z:(b.minz+b.maxz)/2, kind:"building", outline:b.pts }))
 			.concat(obstacles.posts.map((q,i)=>({ id:"post"+i, x:q.x, y:q.y1, z:q.z, kind:"post" }))); }
-	const ship=homeward({ x:CARRIER.x, y:CARRIER.deckY, z:CARRIER.z }), bow=earth_vector(theatre.charting,{ x:Math.cos(CARRIER_YD), y:0, z:-Math.sin(CARRIER_YD) }), way=map_way(ship.x,ship.z);
-	const all=_reflectors.concat([{ id:"ship", x:ship.x, y:ship.y, z:ship.z, kind:"ship", vx:way.x, vz:way.z, outline:map_hull(ship.x,ship.z,bow) }]);
+	const all=_reflectors.slice();
+	ships_each(()=>{ if(hand.under) return; const ship=homeward({ x:CARRIER.x, y:CARRIER.deckY, z:CARRIER.z }), bow=earth_vector(theatre.charting,{ x:Math.cos(CARRIER_YD), y:0, z:-Math.sin(CARRIER_YD) }), way=map_way(ship.x,ship.z);
+		all.push({ id:"ship:"+SHIP.key, x:ship.x, y:ship.y, z:ship.z, kind:"ship", vx:way.x, vz:way.z, outline:map_hull(ship.x,ship.z,bow) }); });
 	for(const c of contacts()){ const surface=ground_height(c.x,c.z); if(surface<-1e8||c.y-surface>DECKED) continue;   // in the air a jet is the A/A radar's
 		const at=homeward(c), v=earth_vector(theatre.charting,{ x:c.vx, y:0, z:c.vz });
 		all.push({ id:c.id, x:at.x, y:theatre.frame.altitude(c)+2, z:at.z, kind:"jet", vx:v.x, vz:v.z }); }
 	return all; }
 const DECKED=6;   // m over the ground or a deck within which a jet is on it, for the ground picture
-const DECK_BEAM=78;   // m: the Ford's flight deck across, her outline's width
 // map_hull: the ship's outline on the chart, her flight deck's length along the bow, pointed there, and its beam across
-function map_hull(x,z,bow){ const l=SHIP.length/2, w=DECK_BEAM/2, c=bow.x/Math.hypot(bow.x,bow.z), s=bow.z/Math.hypot(bow.x,bow.z);
+function map_hull(x,z,bow){ const l=SHIP.length/2, w=SHIP.beam/2, c=bow.x/Math.hypot(bow.x,bow.z), s=bow.z/Math.hypot(bow.x,bow.z);
 	return [[l,0],[l-60,w],[-l,w],[-l,-w],[l-60,-w]].map(([a,b])=>[x+c*a-s*b,z+s*a+c*b]); }
 // map_way: the ship's way over the chart, m/s, from where she was at the last step to where she is now
-let _ship_was=null, _ship_way={ x:0, z:0 };
-function map_way(x,z){ const was=_ship_was, dt=was?sim_time-was.at:0;
-	if(dt>0&&dt<2) _ship_way={ x:(x-was.x)/dt, z:(z-was.z)/dt };
-	if(dt!==0||!was) _ship_was={ x, z, at:sim_time };
-	return _ship_way; }
+function map_way(x,z){ const b=hand, was=b.was, dt=was?sim_time-was.at:0;
+	if(dt>0&&dt<2) b.way={ x:(x-was.x)/dt, z:(z-was.z)/dt };
+	if(dt!==0||!was) b.was={ x, z, at:sim_time };
+	return b.way; }
 // map_fix: a chart point as the suite designates it - its offset from the jet, as the radar measures it, laid on the
 // position the mission computer keeps - at the land's height or the sea's
 function map_fix(x,z){ const h=land_height(x,z), elevation=h<-1e8?0:h, at=earth_placed(theatre.charted,x,elevation,z,{ x:0, y:0, z:0 }), here=navigate.place(nav,nav_sense(0));
@@ -16244,7 +16552,7 @@ function tanker_serves(slot,side){ const team=net?net.teams.get(slot)||"":""; re
 function tankers_begin(){ tanker_relief=-1;
 	if(MULTIPLAYER){ flight_tanker_seat(net.slot); for(const t of net.welcome.spawn?.tankers||[]) tanker_take(t); for(const e of tanker_heard.splice(0)) tanker_take(e); return; }
 	if(tanker_alone()) tanker_lay(); }
-function tanker_lay(){ const field=airports.length?airports[0]:{ x:-1125, z:2898 };   // Sand Island's runway, as the air start has it
+function tanker_lay(){ const field=airports.length?airports[0]:{ x:-1125, z:2898 };   // Sand Island's runway
 	if(flight_tanker_lay(TANKER_ALONE,{ x:field.x, z:field.z-18520, heading:Math.PI/2 })) tanker_for(TANKER_ALONE).downed=false; }
 function tanker_take(t){ const slot=Number(t.slot); flight_tanker_take(slot,{ ...(t.track?{ track:t.track }:{}), ...(t.report?{ report:t.report }:{}), ...(DEV_MODE&&Array.isArray(t.calls)?{ calls:t.calls }:{}), serves:tanker_serves(slot,net.teams.get(net.slot)||"") }); }
 // tanker_event is a match's word of a tanker: where it now flies, what its crew say, and whose probe has broken off.
@@ -16290,6 +16598,11 @@ function tanker_beside(){ tanker_near.clear(); if(!flight_active||lost()) return
 	flight_tanker_others(net.render()+1/60,jets);
 	for(const jet of jets) if(jet.position.x!==jet.was) tanker_near.set(jet.slot,jet); }
 function tanker_moved(st,slot){ const jet=tanker_near.get(slot); if(!jet) return; st.pos.set(jet.position.x,jet.position.y,jet.position.z); st.group.quaternion.set(jet.attitude.x,jet.attitude.y,jet.attitude.z,jet.attitude.w); }
+// tankers_eased draws a match's tankers, and whoever is beside one, by the step the pilot's own airframe hides after a
+// server's correction (render_offset): it moves his clock, and them with it, and they would jump against him.
+function tankers_eased(){ if(render_offset.lengthSq()<1e-8) return;
+	for(const st of remotes.values()) if(st.tanker&&st.group.visible) tanker_carry(st.told,_tanker_at.copy(st.pos).add(render_offset),st.told.attitude);
+	for(const slot of tanker_near.keys()){ const st=remotes.get(slot); if(st&&!st.tanker) st.group.position.copy(st.pos).add(render_offset); } }
 // tanker_join starts the pilot in level flight behind single player's tanker, below it and to its left, where the crew
 // take him on from; false where there is none.
 function tanker_join(){ if(!tanker_alone()||mission_start()!=="tanker"||!flight_tanker_behind(TANKER_ALONE,[-240,-30,-10],FUEL())) return false;
@@ -16312,6 +16625,7 @@ if(DEV_MODE) (dev_global as any).dev_tankers=()=>({ hands:tanker_hands, near:tan
 		seat:ownship.pos.clone().sub(st.pos).applyQuaternion(st.group.quaternion.clone().invert()).toArray(), speed:st.speed, told:tanker_noted(st.told), joined:st.told.hoses.map(h=>h.joined) })) });   // dev: every tanker as told and drawn, the jet's place in its axes, the stand-in's hands and the last calls
 // tankers_frame draws them, once the camera stands where it will look from.
 function tankers_frame(){ for(const drawn of tanker_spare) drawn.group.visible=false;
+	if(MULTIPLAYER) tankers_eased();
 	const pixel=2*Math.tan(camera.fov*Math.PI/360)/frame_height(), dark=cfg.tod==="day"?0:1;
 	for(const st of remotes.values()){ if(!st.tanker) continue; tanker_wear(st); if(st.drawn&&st.group.visible) st.drawn.draw(st.told,glance,framed,camera.position,pixel,dark); }
 	for(const w of wrecks) if(w.told){ tanker_wear(w); if(w.drawn){ tanker_carry(w.told,_tanker_at.copy(w.group.position),_tanker_turn.copy(w.group.quaternion)); w.drawn.draw(w.told,glance,0,camera.position,pixel,dark); } } }
@@ -16404,7 +16718,8 @@ function net_event(e){ const slot=Number(e.slot);
 		if(net&&Number.isInteger(slot)&&slot>=0&&slot<256) fallen.set(slot,{ why:e.kind, told:false, look:wreck_look(slot) });
 		break;   // the airframe flies on as a wreck, as it looks now; the kill event that follows handles the scoring, and draws no fireball for it
 	case "explode": { const st=(net&&slot===net.slot)?ownship:remotes.get(slot); if(st) explosion_at(st.pos.x,st.pos.y,st.pos.z); break; }
-	case "ship": ship_track=e.ship; if(flight_active) flight_voyage(e.ship); break;   // the ship turned, or will in a second: its new track
+	case "condition": if(e.condition){ ship_struck(e.condition,false); if(flight_active) flight_condition(e.condition); } break;   // a ship was hit, or is worse or better than she was
+	case "ship": ship_tracks.set(e.ship.group,e.ship); if(flight_active) flight_voyage(e.ship); break;   // a group turned, or will in a second: its new track
 	case "unlock": if(net&&slot===net.slot&&Number.isInteger(e.target)){ radar_sent={ mode:-1, target:-1 };   // whatever its age, the next radar step tells the server the radar as it stands, under a new sequence, and the server judges that again: an unlock older than the last report may mean reports were lost on the way, and with radar_sent matching nothing would go again
 		if(!(Number.isInteger(e.sequence)&&e.sequence<radar_sequence)&&RADAR.stt===e.target){ radar_undesignate(); radar_breaks.push(`${sim_time.toFixed(1)}|server`); } } break;   // the server broke our lock on that jet first (#231), and holds us at search now; one already on another jet stands, and one older than our last report has been overtaken by it. Judging it on its own copy of the fight: drop to search as Backspace would, so the format, the AMRAAM's shoot cue and its datalink stop riding a lock every launch is refused on. i18n-format-ok: ACMI event timestamp, not display text
 	case "destruct": if(!(net&&slot===net.slot)&&Array.isArray(e.position)){ const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }); if(Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z)) explosion_at(p.x,p.y,p.z); } break;   // a spent 9M's timed fuze (#302), where the server's round was
@@ -16721,7 +17036,7 @@ function lounge_take(r,cursor){ const lines=[]; let last=Math.max(cursor,r.seque
 function net_connect(){
 	net_dial(join,{ event:net_event, end:(reason,results)=>net_end(reason||"finished",results), close:()=>net_end("gone") },signal)   // stop() aborts the dial it outlived
 	.then((n)=>{ if(session_over){ n.leave(); return; }   // the engine stopped while the welcome was in flight: leave the match it joined, and touch nothing it disposed
-		net=n; match_started=Date.now(); lounge_start();
+		net=n; match_started=Date.now(); lounge_start(); ships_muster();   // the ships the server sails, now that it has said which
 		if(n.welcome&&n.welcome.spawn){ apply_own_state(arrival(n.welcome.spawn.state)); net_waiting=!!n.welcome.spawn.waiting; weapons_hold=n.welcome.spawn.mode==="joust";
 			}
 		apply_model_all();   // the welcome names the server-assigned aircraft; re-apply in case the picker had another type
@@ -16775,6 +17090,7 @@ function start_mission(){
 	// The &ddi page hook applies AFTER reset_ownship (#48): the case start's
 	// master-mode recall (#15) otherwise clobbered it, so headless captures
 	// silently got the recalled set instead of the pages they asked for.
+	if(!playback) ships_muster();   // a recording's own are at sea already (playback_arm)
 	reset_ownship(); dyn_afresh(); apply_size();
 	{ const dq=devq.get("ddi"); if(dq) for(const part of dq.split(",")){ const [d,p]=part.split(":"); const st=ddi_state[d]; if(!st) continue;
 		if(DDI_PAGES[p]){ ddi_show(d,p); } else if(p==="tac"||p==="supt") st.menu=p; } }   // &ddi=left:eng,center:supt — headless page/menu selection for captures; records into the mode set like a real pick (#15)
@@ -16785,7 +17101,7 @@ function start_mission(){
 	mission_done=false; mission_zero=sim_time; fuel_read=false; checkpoint_at=-Infinity; mission_epoch=Date.now();   // a fresh mission may follow an ended one without a page reload (#240)
 	on_config=onConfig||null; on_over=onOver||null; views_fresh();   // the views as a match starts them (#138)
 	view_events.length=0; view_note("view",cfg.view,"start"); view_note("zoom",zoom_target.toFixed(2),"start");   // the recording opens on the view and zoom the match began with; anything noted before this (the last match's tail, the start's own set_view) is not this match's - i18n-format-ok: ACMI event value, not display text
-	if(!playback){ recorder.clear(); own_missed=true; record_started=new Date(); publish_recording(recording_file); } passes=[];   // a fresh recording per mission, and a fresh LSO book (#212) - but a replay records nothing, and publishing would hand the log page's buffer of the last flight over to an empty one
+	if(!playback){ recorder.clear(); ships_written=-Infinity; own_missed=true; record_started=new Date(); publish_recording(recording_file); } passes=[];   // a fresh recording per mission, and a fresh LSO book (#212) - but a replay records nothing, and publishing would hand the log page's buffer of the last flight over to an empty one
 	// Dev/screenshot preset: ?fly=1&shot=<az>,<el>,<alt>,<dist> — low pass over open water,
 	// chase camera at the given azimuth/elevation. Judging water needs an external low view.
 	const shotp=DEV_MODE?new URLSearchParams(window.location.search).get("shot"):null;
@@ -16803,7 +17119,7 @@ function start_mission(){
 let face_ready=false;
 { const face=new FontFace("Hornet Display","url("+hornet_font_url+")"); document.fonts.add(face); on_stop(()=>document.fonts.delete(face));   // one face per engine, not one more each mission
 	face.load().then(()=>{ face_ready=true; },(e)=>{ console.warn("HUD font failed to load:",e); face_ready=true; }); }   // i18n-format-ok: developer console output, never shown to a user
-function load_parts(){ return { carrier:!!carrier_model, aircraft:model_active, map:airports.length>0, tanker:tanker_ready(), core:flight_ready(), face:face_ready }; }   // the async loads, each open or not: carrier GLB (+deck aids), fighter GLB, map/airfield, flight core wasm, HUD face
+function load_parts(){ return { carrier:!!(home===hand?carrier_model:home.carrier_model), aircraft:model_active, map:airports.length>0, tanker:tanker_ready(), core:flight_ready(), face:face_ready }; }   // the async loads, each open or not: carrier GLB (+deck aids), fighter GLB, map/airfield, flight core wasm, HUD face
 function assets_ready(){ return Object.values(load_parts()).every(Boolean); }
 
 // ============================================================================ boot
@@ -16896,6 +17212,7 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 	if(running) tankers_frame();
 	if(ocean){ ocean.position.x=camera.position.x; ocean.position.z=camera.position.z; }
 	wake_frame();   // after the camera: the wake is laid about the ship's image nearest the eye
+	harm_frame();   // and the smoke of what burns, sorted from it
 	sky.position.copy(camera.position); stars.position.copy(camera.position);
 	// Resize BEFORE rendering: setSize clears the drawing buffer, so a dyn-res
 	// step after the render composited one black frame per adjustment (visible
@@ -17022,7 +17339,6 @@ start_mission();
 if(MULTIPLAYER && !loading) net_connect();   // assets already cached: dial at once; otherwise the loading gate dials on completion
 __raf = requestAnimationFrame(frame);
 for(const kind of new Set([jet_kind(own_aircraft()), ...(bandit_flown()?[jet_kind(cfg.opponent)]:[])])) init_external_model(kind).catch(e=>load_failed("aircraft",e));   // the ownship's, and the bandit's in a joust; a remote's type loads when it is first met (jet_dress)
-init_carrier_model().catch(e=>load_failed("carrier",e));
 void flight_load();   // the wasm flight core loads alongside the GLBs; assets_ready() gates on it
 
   function stop() {

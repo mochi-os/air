@@ -55,7 +55,6 @@ import * as rafale from '../game/rafale'
 import * as raptor from '../game/raptor'
 import { letter } from '../game/lettering'
 import { registered } from '../game/registration'
-import * as rockets from '../game/rockets'
 import { deflectors, layout, meatball, raising, stations } from '../game/ship'
 import { normalize, PRESETS, SHOWCASE, type Loadout } from '../game/stores'
 import * as sr22 from '../game/sr22'
@@ -178,12 +177,10 @@ const MODELS: Entry[] = [
   // Our own missiles as tools/missiles/build.py builds them, at rest.
   { name: 'aim120c.glb', url: amraam_model_url, prepare: (gltf: GLTF) => gltf.scene.clone(true) },
   { name: 'aim9m.glb', url: aim9m_model_url, prepare: (gltf: GLTF) => gltf.scene.clone(true) },
-  // Our own bombs, rocket pod and bomb rack as tools/bombs, tools/rockets and
-  // tools/racks build them, hung, while each sits beside the game as
+  // Our own bombs, rocket, rocket pod and bomb rack as tools/bombs, tools/rockets
+  // and tools/racks build them, hung, while each sits beside the game as
   // <kind>-new.glb (hang.ts built).
   ...Object.entries(built).map(([kind, model]) => ({ name: `${kind}-new.glb`, url: model.url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
-  // Our own Hydra 70 rocket as tools/rockets builds it.
-  ...Object.entries(rockets.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own A-10C as tools/a10 builds it, and its cockpit, seen as the pilot sees
   // it.
   ...Object.entries(warthog.built).map(([name, url]) => ({

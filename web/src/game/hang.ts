@@ -9,9 +9,10 @@
 // loadout through here, so the two cannot disagree.
 import * as THREE from 'three'
 import { pose as pose_joints, rig, type Joint as Rigged } from './joints'
-import { carried, entries, normalize, ORDNANCE, type Slot } from './stores'
+import { fill, type Tube } from './rockets'
+import { carried, entries, left, normalize, ORDNANCE, place_of, rockets, type Slot } from './stores'
 
-export type Kind = 'aim9m' | 'aim9x' | 'aim120c' | 'pl10' | 'pl15' | 'pl15e' | 'yj83k' | 'blu111' | 'blu110' | 'blu117' | 'bsu86' | 'gbu38' | 'gbu32' | 'gbu31' | 'gbu12' | 'gbu16' | 'gbu10' | 'gbu54' | 'mk82' | 'mk84' | 'agm88' | 'lau61' | 'bru33' | 'r77m' | 'r74m2' | 'mica-infrared' | 'mica-radar' | 'meteor' | 'hammer' | 'scalp' | 'at730' | 'bsu49' | 'cbu87' | 'cbu97' | 'cbu103' | 'cbu105' | 'gbu12_plain' | 'gbu38_plain' | 'gbu54_plain' | 'gbu10_plain' | 'gbu31_plain' | 'tank600' | 'ter9a' | 'lau105' | 'agm65d' | 'agm65g' | 'agm65h' | 'agm65l' | 'lau117' | 'lau88' | 'suu25' | 'luu2' | 'alq184'
+export type Kind = 'aim9m' | 'aim9x' | 'aim120c' | 'pl10' | 'pl15' | 'pl15e' | 'yj83k' | 'blu111' | 'blu110' | 'blu117' | 'bsu86' | 'gbu38' | 'gbu32' | 'gbu31' | 'gbu12' | 'gbu16' | 'gbu10' | 'gbu54' | 'mk82' | 'mk84' | 'agm88' | 'lau61' | 'hydra70' | 'bru33' | 'r77m' | 'r74m2' | 'mica-infrared' | 'mica-radar' | 'meteor' | 'hammer' | 'scalp' | 'at730' | 'bsu49' | 'cbu87' | 'cbu97' | 'cbu103' | 'cbu105' | 'gbu12_plain' | 'gbu38_plain' | 'gbu54_plain' | 'gbu10_plain' | 'gbu31_plain' | 'tank600' | 'ter9a' | 'lau105' | 'agm65d' | 'agm65g' | 'agm65h' | 'agm65l' | 'lau117' | 'lau88' | 'suu25' | 'luu2' | 'alq184'
 
 export interface Round {
   name: string // the round as stores.ts names it: 9m1, 9m2a, 120c4, blu1112, blu1103, bsu868, gbu383
@@ -33,7 +34,8 @@ export type Side = 'left' | 'right' | 'centre'
 // BLU-117 with the JDAM kit; gbu12, gbu16 and gbu10 the BLU-111, BLU-110 and
 // BLU-117 with the Paveway II kit, whose wings unfold on its `open` drive;
 // gbu54 the GBU-38 with the laser JDAM's seeker; mk82 and mk84 the Air Force's
-// plain Mk 82 and Mk 84, which the F-16C hangs; lau61 the rocket pod; and
+// plain Mk 82 and Mk 84, which the F-16C hangs; lau61 the rocket pod, and hydra70 one of its
+// rockets, listed for its model, which hangs in no pylon's rack; and
 // bru33 the BRU-33 rack, which holds two stores in its turn (RACKS). hammer,
 // scalp and at730, the rack of three, are the Rafale's (tools/rafale), hung from
 // its pylons in the same way. The last are the A-10C's (a10c.ts): the Mk 82 on its
@@ -41,7 +43,7 @@ export type Side = 'left' | 'right' | 'centre'
 // Navy's coat (_plain), its tank, the TER-9/A rack of three, the twin LAU-105
 // launcher of its Sidewinders, the Mavericks with the LAU-117 that holds one and the
 // LAU-88 that holds three, the SUU-25 flare dispenser and the ALQ-184 jammer pod.
-const BOMBS = new Set<Kind>(['blu111', 'blu110', 'blu117', 'bsu86', 'gbu38', 'gbu32', 'gbu31', 'gbu12', 'gbu16', 'gbu10', 'gbu54', 'mk82', 'mk84', 'lau61', 'bru33', 'hammer', 'scalp', 'at730', 'bsu49', 'cbu87', 'cbu97', 'cbu103', 'cbu105', 'gbu12_plain', 'gbu38_plain', 'gbu54_plain', 'gbu10_plain', 'gbu31_plain', 'tank600', 'ter9a', 'lau105', 'agm65d', 'agm65g', 'agm65h', 'agm65l', 'lau117', 'lau88', 'suu25', 'alq184'])
+const BOMBS = new Set<Kind>(['blu111', 'blu110', 'blu117', 'bsu86', 'gbu38', 'gbu32', 'gbu31', 'gbu12', 'gbu16', 'gbu10', 'gbu54', 'mk82', 'mk84', 'lau61', 'hydra70', 'bru33', 'hammer', 'scalp', 'at730', 'bsu49', 'cbu87', 'cbu97', 'cbu103', 'cbu105', 'gbu12_plain', 'gbu38_plain', 'gbu54_plain', 'gbu10_plain', 'gbu31_plain', 'tank600', 'ter9a', 'lau105', 'agm65d', 'agm65g', 'agm65h', 'agm65l', 'lau117', 'lau88', 'suu25', 'alq184'])
 export const RACKS = new Set<Kind>(['bru33', 'at730', 'ter9a', 'lau105', 'lau117', 'lau88'])
 
 // A round's points file, as tools/missiles and tools/bombs write it: in its own
@@ -60,7 +62,7 @@ export interface Joint {
   keys: number[][]
 }
 export interface Points {
-  points: { length: number; mount: number[]; seats?: Partial<Record<Side, { top: number[]; forward: number[]; up: number[] }>> } // seats, a rack's: where the top of the store each side holds comes
+  points: { length: number; mount: number[]; seats?: Partial<Record<Side, { top: number[]; forward: number[]; up: number[] }>>; tubes?: Tube[]; tail?: number[] } // seats, a rack's: where the top of the store each side holds comes; tubes, a rocket pod's (rockets.ts)
   joints?: Record<string, Joint>
 }
 
@@ -68,12 +70,12 @@ export interface Points {
 // does and the rack's as tools/racks does, with its points file. A
 // build sits beside the game as <kind>-new.glb until it ships, kept out of git,
 // so a clone without one hangs no bombs.
-const files = import.meta.glob<string>(['../assets/blu111-new.glb', '../assets/blu110-new.glb', '../assets/blu117-new.glb', '../assets/bsu86-new.glb', '../assets/gbu38-new.glb', '../assets/gbu32-new.glb', '../assets/gbu31-new.glb', '../assets/gbu12-new.glb', '../assets/gbu16-new.glb', '../assets/gbu10-new.glb', '../assets/gbu54-new.glb', '../assets/mk82-new.glb', '../assets/mk84-new.glb', '../assets/lau61-new.glb', '../assets/bru33-new.glb', '../assets/hammer-new.glb', '../assets/scalp-new.glb', '../assets/at730-new.glb', '../assets/bsu49-new.glb', '../assets/cbu87-new.glb', '../assets/cbu97-new.glb', '../assets/cbu103-new.glb', '../assets/cbu105-new.glb', '../assets/gbu12_plain-new.glb', '../assets/gbu38_plain-new.glb', '../assets/gbu54_plain-new.glb', '../assets/gbu10_plain-new.glb', '../assets/gbu31_plain-new.glb', '../assets/tank600-new.glb', '../assets/ter9a-new.glb', '../assets/lau105-new.glb', '../assets/agm65d-new.glb', '../assets/agm65g-new.glb', '../assets/agm65h-new.glb', '../assets/agm65l-new.glb', '../assets/lau117-new.glb', '../assets/lau88-new.glb', '../assets/suu25-new.glb', '../assets/luu2-new.glb', '../assets/alq184-new.glb'], {
+const files = import.meta.glob<string>(['../assets/blu111-new.glb', '../assets/blu110-new.glb', '../assets/blu117-new.glb', '../assets/bsu86-new.glb', '../assets/gbu38-new.glb', '../assets/gbu32-new.glb', '../assets/gbu31-new.glb', '../assets/gbu12-new.glb', '../assets/gbu16-new.glb', '../assets/gbu10-new.glb', '../assets/gbu54-new.glb', '../assets/mk82-new.glb', '../assets/mk84-new.glb', '../assets/lau61-new.glb', '../assets/hydra70-new.glb', '../assets/bru33-new.glb', '../assets/hammer-new.glb', '../assets/scalp-new.glb', '../assets/at730-new.glb', '../assets/bsu49-new.glb', '../assets/cbu87-new.glb', '../assets/cbu97-new.glb', '../assets/cbu103-new.glb', '../assets/cbu105-new.glb', '../assets/gbu12_plain-new.glb', '../assets/gbu38_plain-new.glb', '../assets/gbu54_plain-new.glb', '../assets/gbu10_plain-new.glb', '../assets/gbu31_plain-new.glb', '../assets/tank600-new.glb', '../assets/ter9a-new.glb', '../assets/lau105-new.glb', '../assets/agm65d-new.glb', '../assets/agm65g-new.glb', '../assets/agm65h-new.glb', '../assets/agm65l-new.glb', '../assets/lau117-new.glb', '../assets/lau88-new.glb', '../assets/suu25-new.glb', '../assets/luu2-new.glb', '../assets/alq184-new.glb'], {
   query: '?url',
   import: 'default',
   eager: true,
 })
-const documents = import.meta.glob<Points>(['../assets/blu111-new.json', '../assets/blu110-new.json', '../assets/blu117-new.json', '../assets/bsu86-new.json', '../assets/gbu38-new.json', '../assets/gbu32-new.json', '../assets/gbu31-new.json', '../assets/gbu12-new.json', '../assets/gbu16-new.json', '../assets/gbu10-new.json', '../assets/gbu54-new.json', '../assets/mk82-new.json', '../assets/mk84-new.json', '../assets/lau61-new.json', '../assets/bru33-new.json', '../assets/hammer-new.json', '../assets/scalp-new.json', '../assets/at730-new.json', '../assets/bsu49-new.json', '../assets/cbu87-new.json', '../assets/cbu97-new.json', '../assets/cbu103-new.json', '../assets/cbu105-new.json', '../assets/gbu12_plain-new.json', '../assets/gbu38_plain-new.json', '../assets/gbu54_plain-new.json', '../assets/gbu10_plain-new.json', '../assets/gbu31_plain-new.json', '../assets/tank600-new.json', '../assets/ter9a-new.json', '../assets/lau105-new.json', '../assets/agm65d-new.json', '../assets/agm65g-new.json', '../assets/agm65h-new.json', '../assets/agm65l-new.json', '../assets/lau117-new.json', '../assets/lau88-new.json', '../assets/suu25-new.json', '../assets/luu2-new.json', '../assets/alq184-new.json'], {
+const documents = import.meta.glob<Points>(['../assets/blu111-new.json', '../assets/blu110-new.json', '../assets/blu117-new.json', '../assets/bsu86-new.json', '../assets/gbu38-new.json', '../assets/gbu32-new.json', '../assets/gbu31-new.json', '../assets/gbu12-new.json', '../assets/gbu16-new.json', '../assets/gbu10-new.json', '../assets/gbu54-new.json', '../assets/mk82-new.json', '../assets/mk84-new.json', '../assets/lau61-new.json', '../assets/hydra70-new.json', '../assets/bru33-new.json', '../assets/hammer-new.json', '../assets/scalp-new.json', '../assets/at730-new.json', '../assets/bsu49-new.json', '../assets/cbu87-new.json', '../assets/cbu97-new.json', '../assets/cbu103-new.json', '../assets/cbu105-new.json', '../assets/gbu12_plain-new.json', '../assets/gbu38_plain-new.json', '../assets/gbu54_plain-new.json', '../assets/gbu10_plain-new.json', '../assets/gbu31_plain-new.json', '../assets/tank600-new.json', '../assets/ter9a-new.json', '../assets/lau105-new.json', '../assets/agm65d-new.json', '../assets/agm65g-new.json', '../assets/agm65h-new.json', '../assets/agm65l-new.json', '../assets/lau117-new.json', '../assets/lau88-new.json', '../assets/suu25-new.json', '../assets/luu2-new.json', '../assets/alq184-new.json'], {
   import: 'default',
   eager: true,
 })
@@ -144,7 +146,20 @@ export interface Seat {
 
 // KINDS names each round's model by the store code the loadout and the sim
 // use for it.
-export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', pl10: 'pl10', pl15: 'pl15', yj83k: 'yj83k', 'mica-infrared': 'mica-infrared', 'mica-radar': 'mica-radar', meteor: 'meteor', hammer: 'hammer', scalp: 'scalp', at730: 'at730', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54', mk82: 'mk82', mk84: 'mk84', agm88: 'agm88', lau61: 'lau61', bru33: 'bru33', r77m: 'r77m', r74m2: 'r74m2', bsu49: 'bsu49', cbu87: 'cbu87', cbu97: 'cbu97', cbu103: 'cbu103', cbu105: 'cbu105', ter9a: 'ter9a', agm65d: 'agm65d', agm65g: 'agm65g', agm65h: 'agm65h', agm65l: 'agm65l', lau117: 'lau117', lau88: 'lau88', suu25: 'suu25', luu2: 'luu2', alq184: 'alq184' }
+export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', pl10: 'pl10', pl15: 'pl15', yj83k: 'yj83k', 'mica-infrared': 'mica-infrared', 'mica-radar': 'mica-radar', meteor: 'meteor', hammer: 'hammer', scalp: 'scalp', at730: 'at730', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54', mk82: 'mk82', mk84: 'mk84', agm88: 'agm88', lau61: 'lau61', hydra70: 'hydra70', bru33: 'bru33', r77m: 'r77m', r74m2: 'r74m2', bsu49: 'bsu49', cbu87: 'cbu87', cbu97: 'cbu97', cbu103: 'cbu103', cbu105: 'cbu105', ter9a: 'ter9a', agm65d: 'agm65d', agm65g: 'agm65g', agm65h: 'agm65h', agm65l: 'agm65l', lau117: 'lau117', lau88: 'lau88', suu25: 'suu25', luu2: 'luu2', alq184: 'alq184' }
+
+// needed is the models a round of a kind is drawn from: its own, and for a pod its
+// rockets'.
+export function needed(kind: Kind): Kind[] {
+  return rockets(kind) ? [kind, KINDS[ORDNANCE[kind].holds!.store]] : [kind]
+}
+
+// stock stands the rockets left in a station's pod, named by its entry, in its tubes,
+// from the rocket's model; nothing for any other store.
+export function stock(piece: THREE.Object3D, kind: Kind, name: string, station: number, slot: Slot, model: THREE.Object3D | undefined, aircraft?: string): void {
+  const tubes = rockets(kind) ? built[kind]?.points.points.tubes : undefined
+  if (tubes && model) fill(piece, model, tubes, left(slot, place_of(station, slot, name, aircraft)))
+}
 
 // flown is the model a round of a store code flies as: the kind's own, but from a
 // jet whose stations (its carriage) hang another of its class, that one: an
@@ -396,6 +411,7 @@ export function outfit(
       piece.position.copy(local.position)
       piece.quaternion.copy(local.quaternion)
       ;(rack?.piece ?? host).add(piece)
+      stock(piece, r.kind, r.name, station, slot, models?.[needed(r.kind)[1]], fittings.carriage?.aircraft)
       if (RACKS.has(r.kind)) {
         grip(piece, station, slot, fittings.carriage)
         racks.set(r.name, { piece, at })

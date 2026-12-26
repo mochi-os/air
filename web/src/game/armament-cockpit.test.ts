@@ -333,13 +333,13 @@ describe('the STORES page in A/G', () => {
   type Page = Jet & { surface?: boolean; loadout?: unknown; presses?: number[]; arm?: boolean; setup?: string; hold?: boolean; computer?: boolean }
   const page = (o: Page = {}) => cockpit<Drawn>(`arms.arm=o.arm??true; ownship.failures=[]; ownship.loadout=stores.normalize(o.loadout); const hud_sms=0;
     const weapons_hold=!!o.hold, mc=()=>({ one:true, two:o.computer??true });
-    const SURFACE=o.surface??true, stores_rounds=stores.rounds, stores_amraams=stores.amraams, stores_entries=stores.entries, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE, stores_carried=stores.carried, sequence=stores.sequence, departed=stores.departed;
+    const SURFACE=o.surface??true, stores_rounds=stores.rounds, stores_amraams=stores.amraams, stores_entries=stores.entries, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE, stores_carried=stores.carried, stores_stocked=stores.stocked, stores_rockets=stores.rockets, sequence=stores.sequence, departed=stores.departed;
     const text=[], inks=[], boxes=[], lines=[], ufc={ func:"", entry:"", error:false, option:-1, letter:"", back:"", half:null, after:null }, ufc_update=()=>{}, sms_delivery=delivery.fresh(), sms_guided=jdam.fresh();
     let aiming=null, probe=null; const aiming_lib={ steered:()=>true }, nav={ designation:null, decimal:false, precise:false, units:{ waypoint:"feet" } };
     const navigate={ coordinates:(p)=>({ latitude:p.x, longitude:p.z }), angle:(v,letters)=>letters[0]+v, measure:(m)=>Math.round(m/0.3048)+" FT" };
     const x={ fillText:(s,px,py)=>{ text.push([String(s),px,py]); inks.push([String(s),x.fillStyle]); }, strokeRect:(...r)=>boxes.push(r), moveTo:(...p)=>lines.push(p), lineTo:(...p)=>lines.push(p), measureText:(s)=>({ width:String(s).length*10 }),
       save(){}, restore(){}, beginPath(){}, closePath(){}, stroke(){}, fill(){} };
-    ${lift('sms_label')} ${lift('sms_ground')} ${lift('sms_ready')} ${lift('release_ready')} ${lift('arm_status')} ${lift('ddi_sms_ground')} ${lift('sms_press')} ${lift('ufc_bomb_page')} ${lift('ufc_bomb_close')} ${lift('ground_sync')} ${lift('ddi_legend')} ${lift('ddi_sms')}
+    ${lift('sms_label')} ${lift('sms_ground')} ${lift('sms_ready')} ${lift('release_ready')} ${lift('arm_status')} ${lift('ddi_sms_ground')} ${lift('rocket_format')} ${lift('sms_press')} ${lift('ufc_bomb_page')} ${lift('ufc_bomb_close')} ${lift('ground_sync')} ${lift('ddi_legend')} ${lift('ddi_sms')}
     ${['guided_ready', 'guided_salvo', 'guided_mode', 'guided_cue', 'guided_rows', 'guided_crossed', 'guided_format', 'guided_display', 'guided_press', 'guided_power'].map(lift).join(' ')}
     ${o.setup ?? ''}
     const pressed=(o.presses||[]).map(pb=>sms_press(pb));
@@ -359,14 +359,50 @@ describe('the STORES page in A/G', () => {
     expect(at(d, 256, 446)).toEqual(['ARM'])
     expect(at(d, 256, 88)).toEqual(['578'])
   })
-  it('counts a pair on a BRU-33 as two, and a pod by its rockets, which it offers no option to select', () => {
+  it('counts a pair on a BRU-33 as two, and a pod by the rockets left in it, an emptied one at 0', () => {
     const d = page({ loadout: { 2: { fixture: 'bru33', stores: ['blu111', 'blu111'] }, 3: { fixture: 'bru33', stores: ['lau61', ''] }, 8: { fixture: 'bru33', stores: ['lau61', 'lau61'] } } })
-    const shown = ([px, py]: number[]) => [...at(d, px, py), ...at(d, px, py + 18), ...at(d, px, py + 34)]
+    const shown = ([px, py]: number[], on = d) => [...at(on, px, py), ...at(on, px, py + 18), ...at(on, px, py + 34)]
     expect(shown([112, 352])).toEqual(['82LD', '2', 'STBY'])
-    expect(shown([160, 362]).slice(0, 2)).toEqual(['61S', '19'])
-    expect(shown([400, 352]).slice(0, 2)).toEqual(['61S', '38'])
-    expect(at(d, 96, 30)).toEqual(['82LD'])
-    expect(d.text.filter((t) => t[2] === 30 && t[0] === '61S')).toEqual([])
+    expect(shown([160, 362])).toEqual(['61S', '19', 'STBY'])
+    expect(shown([400, 352])).toEqual(['61S', '38', 'STBY'])
+    expect([at(d, 96, 30), at(d, 176, 30)]).toEqual([['82LD'], ['61S']])
+    const fired = page({ loadout: { 2: { fixture: 'bru33', stores: ['lau61', 'lau61'], spent: [4, 3] }, 8: { fixture: 'bru33', stores: ['lau61', ''], spent: [19, 0] } }, presses: [6] })
+    expect(shown([112, 352], fired)).toEqual(['61S', '31', 'SEL'])
+    expect(shown([400, 352], fired)).toEqual(['61S', '0', 'RDY']) // the kind is still aboard
+    const spent = page({ loadout: { 3: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'bru33', stores: ['lau61', ''], spent: [19, 0] } } })
+    expect([shown([400, 352], spent), at(spent, 96, 30), at(spent, 176, 30)]).toEqual([['61S', '0'], ['82LD'], []]) // the last of them: no weapon to select
+  })
+  // The rockets (the guide's rockets page): aimed as the gun is, one a press or two
+  const PODS = { 2: { fixture: 'bru33', stores: ['lau61', ''] }, 8: { fixture: 'bru33', stores: ['lau61', ''] } }
+  const buttons = (d: Drawn) => ({ left: [96, 176, 256, 336, 416].map((py) => at(d, 10, py)[0] ?? ''), right: [96, 176, 256, 336].map((py) => at(d, 502, py)[0] ?? ''), program: at(d, 96, 482) })
+  it('gives rockets CCIP and MAN, SGL and SAL, and no programs or fuzing', () => {
+    const d = page({ loadout: PODS, presses: [6] })
+    expect([d.pressed, at(d, 96, 60)]).toEqual([[true], ['RDY']])
+    expect(buttons(d)).toEqual({ left: ['CCIP', 'MAN', 'SGL', 'SAL', ''], right: ['GUN', '', 'STEP', ''], program: [] })
+    expect([at(d, 96, 112), at(d, 96, 126)]).toEqual([['MODE CCIP'], []])
+    expect([[4, 82, 52, 28], [4, 162, 42, 28], [4, 242, 42, 28], [4, 322, 42, 28]].map((box) => d.boxes.some((b) => JSON.stringify(b) === JSON.stringify(box)))).toEqual([true, false, true, false])
+    const refused = page({ loadout: PODS, presses: [6, 1, 20] })
+    expect([refused.pressed, refused.state.program]).toEqual([[true, false, false], d.state.program])
+  })
+  it('sets rockets to MAN, with UFC and their reticle, and back to CCIP, which takes the reticle off the UFC', () => {
+    const manual = page({ loadout: PODS, presses: [6, 4] })
+    expect(delivery.current(manual.state)!.mode).toBe('manual')
+    expect(buttons(manual).right).toEqual(['GUN', '', 'STEP', 'UFC'])
+    expect([at(manual, 96, 112), at(manual, 96, 126)]).toEqual([['MODE MAN'], ['RTCL 0']])
+    expect(manual.boxes).toContainEqual([4, 162, 42, 28])
+    expect(page({ loadout: PODS, presses: [6, 4, 14] }).ufc).toBe('bomb')
+    const back = page({ loadout: PODS, presses: [6, 4, 14, 5] })
+    expect([delivery.current(back.state)!.mode, back.ufc]).toEqual(['ccip', ''])
+    expect(page({ loadout: PODS, presses: [6, 14] })).toMatchObject({ pressed: [true, false], ufc: '' })
+  })
+  it('fires two a press on SAL, with no STEP, and offers neither with one pod', () => {
+    const d = page({ loadout: PODS, presses: [6, 2] })
+    expect([delivery.current(d.state)!.quantity, buttons(d).right]).toEqual([2, ['GUN', '', '', '']])
+    expect([d.boxes.some((b) => b[0] === 4 && b[1] === 242), d.boxes.some((b) => b[0] === 4 && b[1] === 322)]).toEqual([false, true])
+    expect(page({ loadout: PODS, presses: [6, 2, 13] }).pressed).toEqual([true, true, false])
+    expect(delivery.current(page({ loadout: PODS, presses: [6, 2, 3] }).state)!.quantity).toBe(1)
+    const one = page({ loadout: { 2: PODS[2] }, presses: [6, 2, 3] })
+    expect([one.pressed, buttons(one)]).toEqual([[true, false, false], { left: ['CCIP', 'MAN', '', '', ''], right: ['GUN', '', '', ''], program: [] }])
   })
   it('draws the master arm status in the page\'s own green, whatever fill the last station left: the starboard tip spent', () => {
     const d = page({ missiles: 1 })

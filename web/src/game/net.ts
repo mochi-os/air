@@ -12,7 +12,7 @@ import { engaged, type MissionConfig } from '../lib/config'
 import { allowed, closed } from './aircraft'
 import { cbor_encode, cbor_decode } from './cbor'
 import { parseDarts, type Dart } from './darts'
-import { SIZE, STATE } from './flight'
+import { SIZE, STATE, type Voyage } from './flight'
 import { frame, frames } from './framing'
 import { datagram, queue, room, type Queued } from './batch'
 import { read as status_read, type Report, type Status } from './mids'
@@ -254,6 +254,7 @@ export const WIRE_TAIL: Record<number, [number, number]> = {
   [STATE.toe]: [-0.27, 0.53], // the rudders' toe, rad: 15 degrees out, 30 in
   [STATE.canard]: CANARDS,
   [STATE.canard + 1]: CANARDS,
+  [STATE.ship]: [-1, 65534], // the ship that holds the jet: a whole number a step
 }
 
 // wire_expand re-expands a snapshot's wire core to the flight core's SIZE
@@ -1134,8 +1135,8 @@ export interface Welcome {
     team?: string
     score?: Record<string, number>
     map?: { name: string; hash: string } // the match's map, served at <lobby>/maps/<name> (#28)
+    ships?: { layout: string; developer: boolean; hash: string; groups: Voyage[] } // the ships at sea: which of the fleet's layouts sails, whether with the ships not yet opened to everyone, the hash of the files they are read from, and each group's track
     tankers?: { slot: number; team: string; track: number[][]; report: number[]; fuel: number }[] // the match's tankers as they stand (world refuel.go refuellers); their tanker events follow
-    ship?: { into: number; track: number[][] } // the carrier's track: the heading into the wind, and each leg as [start, x, z, heading, speed, turn, change]
     wind?: [number, number, number] // the match's wind at the 10 m reference, the way the air moves (x east, z south); a server that predates it flies still air
     roster?: { slot: number; name: string; team: string; aircraft?: string; stores: Record<string, { fixture: string; stores: string[] }> | null }[] // every aircraft flying as we joined (Net.roster); later ones arrive as roster events
   }

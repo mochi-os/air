@@ -21,6 +21,7 @@ import {
   type Heard,
 } from './acmi'
 import { EARTH, HOME, between, point } from './earth'
+import { SHIPS } from './fleet'
 import { glide, HOOK } from './ship'
 
 // engine.ts cannot be imported (WebGL at module scope): the recorder's engine
@@ -1963,7 +1964,7 @@ describe("the ownship's death in the recording", () => {
     expect(sample).toMatch(/const due=recorder\.due\(sim_time\);[^\n]*\n\tif\(!due\) return;[^\n]*\n\tconst own=own_record\(due\);/)
     expect(sample).toMatch(/tas:own==="death"\?undefined:airspeed\(out\[STATE\.mach\]\|\|0,ownship\.pos\.y\)/)
     expect(sample).toMatch(/\n\tif\(own!=="gone"\) add\(ownship,1,/)
-    expect(source).toContain('recorder.clear(); own_missed=true;') // a fresh recording opens on the jet
+    expect(source).toContain('recorder.clear(); ships_written=-Infinity; own_missed=true;') // a fresh recording opens on the jet
   })
 
   it('leaves the zeroed speed out of the death sample, so the file keeps the last true reading', () => {
@@ -2103,7 +2104,8 @@ describe("a match's own AIM-120s", () => {
 
 // Two objects under one id are one object to a replay and to Tacview, so each
 // kind a match's recording carries has a range of its own: the ownship, the
-// bandit and the carrier below 10, another pilot's jet 10 past his slot (seven
+// bandit and the Ford below 10, every other ship SHIP_OBJECT past her place in the
+// fleet, another pilot's jet 10 past his slot (seven
 // bits on the wire), a missile MISSILE_OBJECT past its pool slot × 64 and its
 // shot, a wreck one of 4096 past WRECK_OBJECT, and a splash past SPLASH_OBJECT.
 describe('the recorded ids', () => {
@@ -2114,9 +2116,9 @@ describe('the recorded ids', () => {
     expect(source).toContain('recorded:WRECK_OBJECT+(wreck_count++%4096)')
     expect(source).toContain('id:SPLASH_OBJECT+splash_count++')
     expect(source).toContain('list.push({ id:DART_OBJECT+d.number, ')
-    const pool = constant('MSL_MAX'), missile = constant('MISSILE_OBJECT'), wreck = constant('WRECK_OBJECT'), splash = constant('SPLASH_OBJECT'), dart = constant('DART_OBJECT')
-    for (const value of [pool, missile, wreck, splash, dart]) expect(Number.isInteger(value)).toBe(true)
-    const ranges = [[1, 3], [10, 10 + 127], [missile, missile + (pool - 1) * 64 + 63], [wreck, wreck + 4095], [splash, dart - 1], [dart, dart + 65535]] // a match's splashes stay far short of a million
+    const pool = constant('MSL_MAX'), ship = constant('SHIP_OBJECT'), missile = constant('MISSILE_OBJECT'), wreck = constant('WRECK_OBJECT'), splash = constant('SPLASH_OBJECT'), dart = constant('DART_OBJECT')
+    for (const value of [pool, ship, missile, wreck, splash, dart]) expect(Number.isInteger(value)).toBe(true)
+    const ranges = [[1, 3], [10, 10 + 127], [ship, ship + SHIPS.length - 1], [missile, missile + (pool - 1) * 64 + 63], [wreck, wreck + 4095], [splash, dart - 1], [dart, dart + 65535]] // a match's splashes stay far short of a million
     for (let k = 1; k < ranges.length; k++) expect(ranges[k][0], `range ${k}`).toBeGreaterThan(ranges[k - 1][1])
   })
 })

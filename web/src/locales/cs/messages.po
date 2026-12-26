@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# vnořená} few {+# vnořené} many {+# vnořené} ot
 msgid "{0} created “{1}”"
 msgstr "{0} vytvořil(a) „{1}“"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} nad limitem asymetrie"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} nad maximální hmotností"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} až {to}"
 msgid "{from} to {to}"
 msgstr "{from} až {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} nad maximální hmotností"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} pro zavření"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# odpověď} few {+# další odpovědi} 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {# další soubor není zobrazen} few {# další soubory nejsou zobrazeny} other {# dalších souborů není zobrazeno}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} nad limitem asymetrie"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Zpět"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "vzad {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "O 5 sekund zpět"
@@ -813,6 +818,10 @@ msgstr "Ostře doleva"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Ostře doprava"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "okamžitě odpoutat, okamžitě odpoutat, okamžitě odpoutat"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Vymazat"
 msgid "Clear search"
 msgstr "Vymazat hledání"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "zařazení dozadu povoleno, tankovací rameno"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "zařazení dozadu povoleno, levá hadice"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "zařazení dozadu povoleno, pravá hadice"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontakt povolen"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "připojení povoleno"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "odlet povolen"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Připojení selhalo"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Osvětlení bočních panelů"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontakt"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Zahodit"
 msgid "Discard draft?"
 msgstr "Zahodit koncept?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "odpojte se"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "odpojeno"
@@ -1733,6 +1776,11 @@ msgstr "Neodpovídá požadovanému vzoru"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Hotovo"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "dolů {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Sledovat zrychlení času"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "vpřed {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "O 5 sekund vpřed"
@@ -2353,6 +2406,11 @@ msgstr "Ventily přečerpávání paliva"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Výstražná kontrolka paliva"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fu-ťien"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Vysoký stratus"
 msgid "History"
 msgstr "Historie"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Podržet"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "čekejte vzadu, tanker zatáčí"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "čekejte u levého křídla"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Zdá se, že stránka, kterou hledáte, <0/>neexistuje nebo byla odebrá
 msgid "Item details"
 msgstr "Podrobnosti položky"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "odešel"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Odešel"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "vlevo {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Posunout kurzor radaru"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Přesunout do"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "přejděte k pravému křídlu, předáno {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "SONDA"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Tankovací sonda zlomena"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "SONDA ODJIŠTĚNA"
 
@@ -4298,6 +4382,10 @@ msgstr "Zasunout klapky"
 msgid "Retry"
 msgstr "Zkusit znovu"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "vraťte se dozadu"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Obrácené"
@@ -4313,6 +4401,11 @@ msgstr "Odvolat přístup"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Odvolat přístup RSS?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "vpravo {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Zpomalit čas"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "zpomalte přibližování"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Zpomaleno na {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Spustit pravý motor"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Začněte diskusi přidáním prvního komentáře."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "držte tak"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Vzlet a přistání"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Vidím nepřítele"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tankovací letouny"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Nelze se připojit ke vzdálenému serveru"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Nelze přesměrovat na přihlášení. Zkuste to prosím znovu."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "není možné, tankovací rameno"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "není možné, levá hadice"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "není možné, pravá hadice"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Nedostupné"
@@ -5277,6 +5396,11 @@ msgstr "Odhlásit odběr"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Bez názvu"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "nahoru {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Přiblížit"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Oddálit"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "připojení povoleno"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "čekejte u levého křídla"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "čekejte vzadu, tanker zatáčí"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "kontakt povolen"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "přejděte k pravému křídlu, předáno {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "odlet povolen"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "zpomalte přibližování"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "vraťte se dozadu"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Tankovací sonda zlomena"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "zařazení dozadu povoleno, levá hadice"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "zařazení dozadu povoleno, pravá hadice"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "zařazení dozadu povoleno, tankovací rameno"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "není možné, levá hadice"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "není možné, pravá hadice"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "není možné, tankovací rameno"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "okamžitě odpoutat, okamžitě odpoutat, okamžitě odpoutat"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "kontakt"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "odpojte se"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "držte tak"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "vpřed {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "vzad {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "nahoru {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "dolů {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "vlevo {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "vpravo {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Tankovací letouny"

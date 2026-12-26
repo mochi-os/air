@@ -16,7 +16,7 @@ import * as communication from './communication'
 import * as identification from './identification'
 import * as mids from './mids'
 import * as delivery from './delivery'
-import { normalize as stores_normalize } from './stores'
+import { normalize as stores_normalize, rockets } from './stores'
 import { overlay_kept, overlay_next, overlay_shows } from './views'
 
 // The DDI pages against NATOPS (#24): the EADI (2.13.4.3), the engine monitor
@@ -964,7 +964,7 @@ describe('the FPAS display', () => {
   })
 
   it('starts a joust with no home waypoint, so HOME FUEL has nothing to judge, and any other air start homed on the ship', () => {
-    const run = (task: string) => new Function('navigate', `let nav_cold=true, nav_fields=0, cold_start=false; const nav=navigate.fresh(1), airports=[], magnetism={ variation:0 }, magnetic_frame=()=>{}, magnetic={ settled:()=>null }, CARRIER={ x:5000, z:7000, deckY:20 }, cfg={ task:${JSON.stringify(task)} }, mission=()=>({ identifier:"T", waypoints:[], stations:[], points:[] }), nav_sense=()=>({ x:0, z:0, heading:0, airborne:true }); ${lift('nav_ready')}\n nav_ready(); return nav.waypoints[0];`)(navigate)
+    const run = (task: string) => new Function('navigate', `let nav_cold=true, nav_fields=0, cold_start=false; const nav=navigate.fresh(1), airports=[], magnetism={ variation:0 }, magnetic_frame=()=>{}, magnetic={ settled:()=>null }, home={ CARRIER:{ x:5000, z:7000, deckY:20 } }, cfg={ task:${JSON.stringify(task)} }, mission=()=>({ identifier:"T", waypoints:[], stations:[], points:[] }), nav_sense=()=>({ x:0, z:0, heading:0, airborne:true }); ${lift('nav_ready')}\n nav_ready(); return nav.waypoints[0];`)(navigate)
     expect(run('joust')).toBeNull()
     expect(run('free')).toMatchObject({ x: 5000, z: 7000 })
   })
@@ -991,7 +991,7 @@ function hsi(o: Hsi = {}, display = 'left'): Drawn {
   return page('ddi_hsi', `const ownship={ pos:{x:0,y:${o.altitude ?? 1000},z:0}, speed:${o.speed ?? 100}, tas:${o.tas ?? 'undefined'}, gauges:{ heading:${deg(o.heading, 0)}, ground:${o.ground ?? 200}, track:${deg(o.track, 0)}, zulu:45296 } };
     const hsi_state={ scale:${o.scale ?? 40}, dctr:${o.dctr ?? false}, map:${o.map ?? false}, north:${o.north ?? false}, level:${JSON.stringify(o.mode ? 'mode' : o.level ?? '')}, data:"wypt", shown:0, check:false, gps:{ cursor:0, asked:-1e9 } }, ufc={ func:${JSON.stringify(o.func ?? '')} }, CARRIER={ x:${o.east ?? 18520}, z:${-(o.north_m ?? 0)} };
     const sim_time=${o.time ?? 0}, carrier_given={ heading:0, speed:0 }, hsi_data=()=>{ throw new Error("the data sublevel drawn"); }, mc=()=>({ one:${o.computer ?? true}, two:true }); ${navdefs} ${o.nav ?? ''}
-    const island_polygons=[], airports=[], wrap_axis=${o.wrap ?? '(v)=>v'}, SHIP={ ident:"NIM", tacan:{ channel:74, band:"X" } }, timer={ shown:${JSON.stringify(o.timer ?? '')} }, timer_text=()=>"01:30";
+    const island_polygons=[], airports=[], wrap_axis=${o.wrap ?? '(v)=>v'}, SHIP={ ident:"NIM", tacan:{ channel:74, band:"X" } }, home={ SHIP, CARRIER }, sailing=[home], timer={ shown:${JSON.stringify(o.timer ?? '')} }, timer_text=()=>"01:30";
     const radios={ tacan:{ on:true, channel:74, band:"X", mode:"tr", air:false, ...${o.tacan ?? '{}'} } }, emcon=${o.emcon ?? false};
     ${lift('tacan')} ${lift('tacan_variation')} ${lift('hsi_chart')} ${lift('time_to_go')}`, display)
 }
@@ -1633,7 +1633,7 @@ const ufcdefs = ['UFC_PAGES', 'UFC_ENTRY', 'UFC_UNITS'].map((n) => {
   return m
 }).join('\n')
 const radiodefs = /\n\/\/ The radios the UFC works[\s\S]*?\nfunction emcon_set[^\n]*\n/.exec(source)?.[0] ?? ''
-const shipdefs = 'const SHIP={ ident:"NIM", tacan:{ channel:74, band:"X" }, icls:11 };'
+const shipdefs = 'const SHIP={ ident:"NIM", tacan:{ channel:74, band:"X" }, icls:11 }, home={ SHIP };'
 // The autopilot behind the A/P page: the real module, over a jet flying level at 3,000 m and 150 m/s with
 // the radar altimeter reading, nothing to couple to unless the test gives a couple.
 const pilotdefs = `const hold=autopilot.fresh(); let coupled="", couple=null; const couple_now=()=>couple&&{ couple, label:"CPL WYPT", passed:false };
@@ -1669,16 +1669,16 @@ function ufcface(state: Ufc, live: Live = {}, now = 0): Face {
   return { scratch, options }
 }
 function ufcpress(buttons: string[], start: Partial<Ufc> = {}, index = 200, sounding = false, flying: Record<string, unknown> = {}, couple: autopilot.Couple | null = null, sms: delivery.Delivery = delivery.fresh()): Pressed {
-  const run = new Function('buttons', 'start', 'index', 'sounding', 'autopilot', 'flying', 'given', 'communication', 'identification', 'mids', 'delivery', 'sms_delivery', `${ufcdefs} ${shipdefs} ${pilotdefs} ${commdefs} couple=given;
+  const run = new Function('buttons', 'start', 'index', 'sounding', 'autopilot', 'flying', 'given', 'communication', 'identification', 'mids', 'delivery', 'sms_delivery', 'rocketry', `${ufcdefs} ${shipdefs} ${pilotdefs} ${commdefs} couple=given;
     let law_index=index, law_primary=sounding, law_disabled=false, ufc_dirty=false, ddi_dirty=false; const RADAR={ emcon:false }, pressed=[], data_enter=()=>false, grid_sync=()=>{}, grid_open=()=>{}, nav={ precise:false, units:{}, meridian:"true" };
     const pit_press=(a)=>pressed.push(a), timer_enter=()=>false, timer={ shown:"" };
     const ufc_update=()=>{}; const performance={ now:()=>1000 };
     const ufc={ func:"", entry:"", error:false, blink:0, option:-1, letter:"", half:null, after:null, kind:"", ...start };
     ${radiodefs} ${lift('ufc_enter')} ${lift('comm_knob')} ${lift('ufc_press')} ${lift('ufc_face')}
-    ${lift('ufc_live')} ${lift('ufc_bomb')} const sim_time=0, ufc_test={ at:-Infinity };
+    ${lift('ufc_live')} const stores_rockets=rocketry; ${lift('ufc_bomb')} const sim_time=0, ufc_test={ at:-Infinity };
     for(const b of buttons){ const knob=/^(one|two)([+-]?)$/.exec(b); if(knob) comm_knob(knob[1],knob[2]==="+"?1:knob[2]==="-"?-1:0); else ufc_press(b); }   // one, two: a comm channel selector pulled; one+, one-: turned
     return { ufc, index:law_index, disabled:law_disabled, pressed, emcon, radar:RADAR.emcon, radios, face:ufc_face(ufc, ufc_live(), 2000), hold, coupled, uhf, squawk, terminal };`)
-  return run(buttons, start, index, sounding, autopilot, flying, couple, communication, identification, mids, delivery, sms) as Pressed
+  return run(buttons, start, index, sounding, autopilot, flying, couple, communication, identification, mids, delivery, sms, rockets) as Pressed
 }
 const blank = ' '.repeat(9)
 
@@ -1704,6 +1704,20 @@ describe('the UFC\'s bomb program page', () => {
     expect(done.face.options).toEqual([' QTY', ' MULT', ' INT', ':RTCL', '']) // RTCL offered, and cued as the option entered
     expect(done.ufc.error).toBe(false)
     expect(delivery.current(manual)!.reticle).toBe(148)
+  })
+  it('offers rockets their RTCL alone, in MAN, and enters it into their own program', () => {
+    const load = stores_normalize({ 2: { fixture: 'bru33', stores: ['lau61', ''] } })
+    const pods = (mode: string) => {
+      const sms = delivery.fresh()
+      delivery.select(sms, load, 'lau61')
+      delivery.aim(sms, mode)
+      return sms
+    }
+    expect(ufcpress([], { func: 'bomb' }, 200, false, {}, null, pods('ccip')).face.options).toEqual(['', '', '', '', ''])
+    const manual = pods('manual'), done = ufcpress(['opt3', '3', '5', 'ent'], { func: 'bomb' }, 200, false, {}, null, manual)
+    expect(done.face.options).toEqual(['', '', '', ':RTCL', ''])
+    expect([done.ufc.error, delivery.current(manual)!.reticle, manual.gun.reticle]).toEqual([false, 35, 0])
+    expect((ufcpress(['opt0'], { func: 'bomb' }, 200, false, {}, null, pods('manual')).ufc as Ufc & { option: number }).option).toBe(-1) // QTY cannot be selected
   })
   it('enters each into the selected weapon\'s program in use', () => {
     const sms = chosen()
@@ -2095,13 +2109,14 @@ describe('the UFC pushbuttons', () => {
 // The ICLS needles and bars live only with the ILS on and tuned to the ship (24.5.4),
 // on an approach the stand-in geometry puts the jet on.
 describe('the ILS needles', () => {
-  const needles = (ils: string, panel = '') => new Function('communication', `const THREE={ MathUtils:{ clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v)) } }, SHIP={ icls:11 }, radios={ ils:${ils} }, uhf={ panel:communication.panel(11) }; ${panel}
+  const needles = (ils: string, panel = '', mute = false) => new Function('communication', `const hand={ mute:${mute} }, THREE={ MathUtils:{ clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v)) } }, SHIP={ icls:11 }, radios={ ils:${ils} }, uhf={ panel:communication.panel(11) }; ${panel}
     const carrier_ols={ tdx:0, tdz:0, dy:0 }, ownship={ pos:{ x:0, y:100, z:1000 }, fwd:{ x:0, z:-1 }, gearTarget:0 }, ols_dev=()=>({ along:1000, dist:1000, lat:0, dev:0.4 });
     ${lift('handle_down')} ${lift('approach_deviation')} return approach_deviation();`)(communication)
   it('live only with the ILS on and on the ship\'s channel', () => {
     expect(needles('{ on:true, channel:11 }')).toEqual({ az: 0, gs: 0.5 })
     expect(needles('{ on:false, channel:11 }')).toBe(null)
     expect(needles('{ on:true, channel:12 }')).toBe(null)
+    expect(needles('{ on:true, channel:11 }', '', true)).toBe(null) // her radio aids are dead
   })
   it('take the channel from the communication panel\'s own selector with its ILS switch at MAN (23.1)', () => {
     expect(needles('{ on:true, channel:11 }', 'uhf.panel.landing="manual"; uhf.panel.channel=7;')).toBe(null)
@@ -2221,6 +2236,16 @@ describe('the DDI view', () => {
   }
   const steps = (r: ReturnType<typeof rig>, n: number) => Array.from({ length: n }, () => (r.press('ddi'), r.shown()))
 
+  // A destroyed jet's joints are driven no more, so the view shows its airframe itself: the seat showed its pilot's legs
+  it('shows the jet as the view entered sees it, at once', () => {
+    const run = new Function(`
+      const cfg={ view:"chase" }, shown=[], looks={}, ownship={ group:{} }, airframe_show=(g)=>shown.push([g===ownship.group,cfg.view]);
+      let zoom_target=1, view_zoom=1, zoom_save=0, watch=null, hist_valid=true, head_az=0, head_el=0, look_home=false, peek=null, ddi_view_last=0, cam_psi=0, cam_az=0, cam_el=0, cam_dist=0, flyby_pos=null;
+      const zoom_recall=()=>1, cockpit_hidden=()=>{}, cockpit_fitted=()=>true, view_note=()=>{}, pit_station=null;
+      ${view}
+      set_view("cockpit"); return shown;`)
+    expect(run()).toEqual([[true, 'cockpit']])
+  })
   it("opens the family's first display on the first 3 of a mission, whichever was looked at last: the radar's DDI in A/A, the HSI's AMPCD in NAV", () => {
     for (const remembered of ['left', 'right', 'center', '']) {
       expect(steps(rig('aa', remembered), 1)).toEqual(['right'])

@@ -488,7 +488,7 @@ describe('the wires the hooks hold', () => {
     const wires = [0, 1, 2].map((i) => ({ ax: -10 * i, az: -15, bx: -10 * i, bz: 15, mesh: { visible: true }, vsegs: [mesh(), mesh()] }))
     const carrier = { wires, dy: frame.flown, chart: { dy: frame.ship } }
     const update = new Function('THREE', 'ownship', 'remotes', 'carrier_ols', 'claw_world', 'rig_local', '_wireApex', 'carrier_rig', 'MOTION', 'D2R', '_swing_q', '_swing_fwd', '_swing_right', 'lost',
-      `${lift('seg_between')}\n${lift('wire_holders')}\n${lift('hook_swing')}\n${lift('update_wire_drag')}\nreturn update_wire_drag`)(
+      `${lift('seg_between')}\n${lift('wire_holders')}\n${lift('hook_swing')}\nconst hand={}, ships_each=(f)=>f(hand), ship_under=()=>hand;   // every jet over the one ship\n${lift('wires_draw')}\n${lift('update_wire_drag')}\nreturn update_wire_drag`)(
       THREE, ownship, remotes, carrier, claw,
       (v: THREE.Vector3) => v.add(frame.shift), new THREE.Vector3(), { getWorldQuaternion: (q: THREE.Quaternion) => q.identity() },
       { swing: 20 }, D2R, new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(), () => lost

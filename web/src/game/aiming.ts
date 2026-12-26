@@ -51,6 +51,21 @@ const FEET = 0.3048
 // (5,000 ft), and where HOT GUN's cross stands (2,000 ft).
 export const SLANT = { most: 23000 * FEET, caged: 5000 * FEET, hot: 2000 * FEET }
 
+// ROCKET is the furthest a rocket is worth firing at a point, m of slant range,
+// which IN RNG and SHOOT show: the 2.75 in rocket's maximum range as the Navy's
+// makers of it give it (Hawley, Naval Surface Warfare Center, 2003), some 6 km. It
+// flies on past that, too scattered to aim.
+export const ROCKET = 6000
+
+// strike is a rocket's answer as a Shot, from where the core has the one fired now
+// come down, time seconds on, or stand at the slant its aiming looks out to: slant's
+// when the cage fixes it, SLANT.most otherwise, where no ground met is beyond.
+export function strike(position: Point, impact: Point, time: number, slant?: number): Shot {
+  const range = Math.hypot(impact.x - position.x, impact.y - position.y, impact.z - position.z)
+  const beyond = slant == null && range >= SLANT.most - 1
+  return { point: impact, time, slant: range, range: range <= ROCKET, beyond }
+}
+
 // mode is the delivery the HUD works for a program: its own, except that a
 // target designated off the CCIP cross enters AUTO on that point (the guide's
 // CCIP target designation). sensor is what designated the target, if one is.

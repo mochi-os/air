@@ -41,7 +41,7 @@ function words(slot: number, x: number): number[] {
 }
 
 // PARTS are the functions of the engine's block that the tests call.
-const PARTS = ['tankers_begin', 'tankers_step', 'tanker_event', 'tanker_said', 'tanker_fallen', 'tanker_beside', 'tanker_moved', 'tanker_ready'] as const
+const PARTS = ['tankers_begin', 'tankers_step', 'tanker_event', 'tanker_said', 'tanker_fallen', 'tanker_beside', 'tanker_moved', 'tanker_ready', 'tankers_eased'] as const
 
 // world is the engine round the tankers: `flown` is what the core has of them.
 function world(options: Record<string, unknown> = {}) {
@@ -318,6 +318,29 @@ describe("a match's tankers", () => {
     pose.alive = false
     w.tanker_beside()
     expect(w.of('others')[1][1]).toEqual([])
+  })
+
+  it('are drawn by the step a server’s correction leaves his own airframe to hide, their hoses and the jets beside them too', () => {
+    const w = world(match({ render_offset: new THREE.Vector3(-3, 0.5, 0) }))
+    const net = w.scope.net as { remote: (slot: number) => unknown }
+    net.remote = () => ({ alive: true, probe: true, position: [90, 5990, -300], attitude: [1, 0, 0, 0], direction: [1, 0, 0], speed: 150 })
+    const one = words(127, 100)
+    one.splice(26 + 3, 1, 2)
+    one.splice(26 + 8, 6, 95, 5995, -320, 70, 5990, -320)
+    w.flown.push(one)
+    w.tankers_step(1 / 60)
+    const jet = { aircraft: 'fa18c', pos: new THREE.Vector3(90, 5990, -300), group: new THREE.Group() } as unknown as Seen
+    w.remotes.set(5, jet)
+    w.tanker_beside()
+    w.tanker_moved(jet, 5)
+    const tanker = w.remotes.get(127)!
+    for (const _ of [1, 2]) {
+      w.tankers_eased() // drawn twice between steps, it stands no further off
+      expect(tanker.told.position.toArray()).toEqual([97, 6000.5, -300])
+      expect(tanker.told.hoses[0].line.slice(0, 2).map((p) => p.toArray())).toEqual([[92, 5995.5, -320], [67, 5990.5, -320]])
+      expect(jet.group.position.toArray()).toEqual([99, 5990.5, -300])
+      expect([tanker.pos.x, jet.pos.x]).toEqual([100, 102]) // where they are, for everything but the eye
+    }
   })
 })
 

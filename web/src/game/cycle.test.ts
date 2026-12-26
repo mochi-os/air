@@ -448,4 +448,23 @@ describe('a ship', () => {
     motion.step(0.5)
     expect(read(motion, 'radar_turn')).toBeCloseTo(0.25, 9)
   })
+  it('turns a propeller without end at half its rate, and a radar that carries a rate too still at the whole of its own', () => {
+    const drive = 'turns made, without end'
+    const motion = ship({
+      ...points,
+      joints: { ...points.joints, radar_turn: { ...points.joints.radar_turn, rate: 30 }, propeller_port_turn: { ...turn, drive, keys: [[0, 0], [1, -6.283]], rate: 120 } },
+    })
+    motion.step(0.25)
+    expect(read(motion, 'propeller_port_turn')).toBeCloseTo(0.25, 9)
+    expect(read(motion, 'radar_turn')).toBeCloseTo(0.125, 9)
+    motion.step(1)
+    expect(read(motion, 'propeller_port_turn')).toBeCloseTo(0.25, 9)
+  })
+  it('turns a rudder at its own pace, and at the usual one where the file gives none', () => {
+    const rudder = { ...turn, drive: 'degrees from midships, positive turns her to port', keys: [[-35, -0.611], [35, 0.611]] as [number, number][] }
+    const motion = ship({ joints: { rudder_port: { ...rudder, pace: 3 }, rudder_starboard: rudder } })
+    motion.step(1)
+    expect(read(motion, 'rudder_port')).toBeCloseTo(3, 9)
+    expect(read(motion, 'rudder_starboard')).toBeCloseTo(30, 9)
+  })
 })

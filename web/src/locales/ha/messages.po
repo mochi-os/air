@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# a ciki} other {+# a ciki}}"
 msgid "{0} created “{1}”"
 msgstr "{0} ya ƙirƙiri “{1}”"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} sama da iyakar rashin daidaito"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} sama da iyakar nauyi"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} zuwa {to}"
 msgid "{from} to {to}"
 msgstr "{from} zuwa {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} sama da iyakar nauyi"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} don rufewa"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {Amsa #} other {+# ƙarin amsoshi}}"
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Ba a nuna ƙarin fayil # ba} other {Ba a nuna ƙarin fayiloli # ba}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} sama da iyakar rashin daidaito"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Komawa"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "baya {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "Koma baya daƙiƙa 5"
@@ -813,6 +818,10 @@ msgstr "Juya hagu"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Juya dama"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "rabu nan take, rabu nan take, rabu nan take"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Share"
 msgid "Clear search"
 msgstr "Share bincike"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "an yarda ka zo baya, sandar mai"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "an yarda ka zo baya, bututun hagu"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "an yarda ka zo baya, bututun dama"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "an yarda a haɗu"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "an yarda ka shigo"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "an yarda ka tafi"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Haɗi ya gaza"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Fitilun allunan gefe"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "an haɗu"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Watsar"
 msgid "Discard draft?"
 msgstr "A watsar da daftarin?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "rabu"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "an yanke haɗi"
@@ -1733,6 +1776,11 @@ msgstr "Bai dace da tsarin da ake buƙata ba"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "An gama"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "ƙasa {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Bi matse lokaci"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "gaba {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "Gaba daƙiƙa 5"
@@ -2353,6 +2406,11 @@ msgstr "Bawulolin tura mai"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Fitilar gargaɗin mai"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Stratus na sama"
 msgid "History"
 msgstr "Tarihi"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "A riƙe"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "jira a baya, tankar tana juyawa"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "jira a gefen fiffiken hagu"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Da alama shafin da kake nema <0/>babu shi ko an cire shi."
 msgid "Item details"
 msgstr "Bayanan abu"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "ya fita"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Ya bar"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "hagu {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Motsa alamar rada"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Matsar zuwa"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "koma gefen fiffiken dama, an ba da {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "SANDAR MAI"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Bututun karɓar mai ya karye"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "SANDAR MAI BA A KULLE BA"
 
@@ -4298,6 +4382,10 @@ msgstr "Janye flaps"
 msgid "Retry"
 msgstr "Sake gwadawa"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "koma baya"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Juyayye"
@@ -4313,6 +4401,11 @@ msgstr "Janye damar shiga"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "A janye damar RSS?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "dama {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Rage saurin lokaci"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "rage saurin kusantowa"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "An rage zuwa {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Tayar da injin dama"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Fara tattaunawa ta hanyar ƙara sharhi na farko."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "tsaya haka"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Tashi da sauka"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Na hango maƙiyi"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Jiragen tankar mai"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "An kasa haɗawa da saba mai nesa"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Ba a iya tura zuwa login. Da fatan sake gwadawa."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ba zai yiwu ba, sandar mai"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ba zai yiwu ba, bututun hagu"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ba zai yiwu ba, bututun dama"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Ba ya samuwa"
@@ -5277,6 +5396,11 @@ msgstr "Cire subscribe"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Ba shi da suna"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "sama {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Kusata"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Nisanta"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "an yarda ka shigo"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "jira a gefen fiffiken hagu"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "jira a baya, tankar tana juyawa"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "an yarda a haɗu"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "koma gefen fiffiken dama, an ba da {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "an yarda ka tafi"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "rage saurin kusantowa"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "koma baya"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Bututun karɓar mai ya karye"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "an yarda ka zo baya, bututun hagu"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "an yarda ka zo baya, bututun dama"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "an yarda ka zo baya, sandar mai"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "ba zai yiwu ba, bututun hagu"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "ba zai yiwu ba, bututun dama"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "ba zai yiwu ba, sandar mai"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "rabu nan take, rabu nan take, rabu nan take"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "an haɗu"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "rabu"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "tsaya haka"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "gaba {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "baya {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "sama {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "ƙasa {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "hagu {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "dama {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Jiragen tankar mai"

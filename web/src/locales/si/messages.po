@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# කැදැලි} other {+# කැදැලි}}"
 msgid "{0} created “{1}”"
 msgstr "{0} විසින් “{1}” සාදන ලදී"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "අසමමිතික සීමාවට වඩා {uneven} වැඩි"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} උපරිම බරට වඩා වැඩිය"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} සිට {to} දක්වා"
 msgid "{from} to {to}"
 msgstr "{from} සිට {to} දක්වා"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} උපරිම බරට වඩා වැඩිය"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "වැසීමට {key}"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# පිළිතුර} other {+# ත�
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {තවත් ගොනු # ක් නොපෙන්වයි} other {තවත් ගොනු # ක් නොපෙන්වයි}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "අසමමිතික සීමාවට වඩා {uneven} වැඩි"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "ආපසු"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "පසුපසට {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "තත්පර 5ක් පසුපසට"
@@ -813,6 +818,10 @@ msgstr "වමට හැරෙන්න"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "දකුණට හැරෙන්න"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "වහාම ඉවත් වන්න, වහාම ඉවත් වන්න, වහාම ඉවත් වන්න"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "හිස් කරන්න"
 msgid "Clear search"
 msgstr "සෙවුම හිස් කරන්න"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "පසුපසට පැමිණීමට අවසර ඇත, බූමය"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "පසුපසට පැමිණීමට අවසර ඇත, වම් හෝස්"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "පසුපසට පැමිණීමට අවසර ඇත, දකුණු හෝස්"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "සම්බන්ධ වීමට අවසර ඇත"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "එක්වීමට අවසර ඇත"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "පිටත්ව යාමට අවසර ඇත"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "සම්බන්ධතාවය අසාර්ථකයි"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "කොන්සෝල ආලෝකය"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "සම්බන්ධ විය"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "ඉවත ලන්න"
 msgid "Discard draft?"
 msgstr "කෙටුම්පත ඉවත ලන්නද?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "වෙන් වන්න"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "විසන්ධි විය"
@@ -1733,6 +1776,11 @@ msgstr "අවශ්‍ය රටාවට නොගැළපේ"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "නිමයි"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "පහළට {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "කාල සම්පීඩනය අනුගමනය කරන්න"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ඉදිරියට {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "තත්පර 5ක් ඉදිරියට"
@@ -2353,6 +2406,11 @@ msgstr "ඉන්ධන හුවමාරු කපාට"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "ඉන්ධන අනතුරු ඇඟවීමේ ලාම්පුව"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "ෆුජියන්"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "ඉහළ ස්ට්‍රැටස්"
 msgid "History"
 msgstr "ඉතිහාසය"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "එච්එම්එස් ප්‍රින්ස් ඔෆ් වේල්ස්"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "අල්ලාගෙන සිටීම"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "පසුපස රැඳී සිටින්න, ටැංකි යානය හැරෙමින් පවතී"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "වම් තටුව අසල රැඳී සිටින්න"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "ඔබ සොයන පිටුව <0/>නොපවතින බවක�
 msgid "Item details"
 msgstr "අයිතම විස්තර"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "ඉවත් වුණා"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "ඉවත් විය"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "වමට {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "රේඩාර් කර්සරය ගෙනයන්න"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "වෙත ගෙන යන්න"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "දකුණු තටුව වෙත යන්න, {fuel} ලබා දුනි"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ඉන්ධන ප්‍රෝබය"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "ඉන්ධන ප්‍රෝබය කැඩී ඇත"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ඉන්ධන ප්‍රෝබය අගුළු හැර ඇත"
 
@@ -4298,6 +4382,10 @@ msgstr "ෆ්ලැප් හැකිළීම"
 msgid "Retry"
 msgstr "නැවත උත්සාහ කරන්න"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "ආපසු පසුපසට යන්න"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "ප්‍රතිලෝම"
@@ -4313,6 +4401,11 @@ msgstr "ප්‍රවේශය අහෝසි කරන්න"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "RSS ප්‍රවේශය අහෝසි කරන්නද?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "දකුණට {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "කාලය මන්දගාමී කරන්න"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "සෙමින් ළං වන්න"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "{rate} දක්වා මන්දගාමී විය"
 
@@ -4799,6 +4896,11 @@ msgstr "දකුණු එන්ජිම පණ ගන්වන්න"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "පළමු අදහස එක් කිරීමෙන් සාකච්ඡාව ආරම්භ කරන්න."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "එලෙසම සිටින්න"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "ගුවන්ගත වීම සහ ගොඩබෑම"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "සතුරා පෙනේ"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "ටැංකි ගුවන් යානා"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "දුරස්ථ සේවාදායකයට සම්බන්ධ 
 msgid "Unable to redirect to login. Please try again."
 msgstr "පිවිසුමට යළි-යොමු කළ නොහැක. කරුණාකර නැවත උත්සාහ කරන්න."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "නොහැක, බූමය"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "නොහැක, වම් හෝස්"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "නොහැක, දකුණු හෝස්"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "ලබා ගත නොහැක"
@@ -5277,6 +5396,11 @@ msgstr "දායකත්වය ඉවත් කරන්න"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "මාතෘකා රහිත"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "ඉහළට {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "විශාලනය කරන්න"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "කුඩා කරන්න"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "එක්වීමට අවසර ඇත"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "වම් තටුව අසල රැඳී සිටින්න"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "පසුපස රැඳී සිටින්න, ටැංකි යානය හැරෙමින් පවතී"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "සම්බන්ධ වීමට අවසර ඇත"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "දකුණු තටුව වෙත යන්න, {fuel} ලබා දුනි"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "පිටත්ව යාමට අවසර ඇත"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "සෙමින් ළං වන්න"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "ආපසු පසුපසට යන්න"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "ඉන්ධන ප්‍රෝබය කැඩී ඇත"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "පසුපසට පැමිණීමට අවසර ඇත, වම් හෝස්"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "පසුපසට පැමිණීමට අවසර ඇත, දකුණු හෝස්"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "පසුපසට පැමිණීමට අවසර ඇත, බූමය"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "නොහැක, වම් හෝස්"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "නොහැක, දකුණු හෝස්"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "නොහැක, බූමය"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "වහාම ඉවත් වන්න, වහාම ඉවත් වන්න, වහාම ඉවත් වන්න"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "සම්බන්ධ විය"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "වෙන් වන්න"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "එලෙසම සිටින්න"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "ඉදිරියට {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "පසුපසට {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "ඉහළට {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "පහළට {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "වමට {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "දකුණට {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "ටැංකි ගුවන් යානා"

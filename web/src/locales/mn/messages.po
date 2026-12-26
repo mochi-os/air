@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# үүрлэсэн} other {+# үүрлэсэн}}"
 msgid "{0} created “{1}”"
 msgstr "{0} «{1}»-ийг үүсгэлээ"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "Тэгш бус байдлын хязгаараас {uneven} илүү"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} хамгийн их жингээс хэтэрсэн"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} - {to}"
 msgid "{from} to {to}"
 msgstr "{from} - {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} хамгийн их жингээс хэтэрсэн"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} дарж хаах"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# хариу} other {+# илүү хар�
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Дахин # файл харуулаагүй} other {Дахин # файл харуулаагүй}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "Тэгш бус байдлын хязгаараас {uneven} илүү"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Буцах"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "хойш {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 секунд ухрах"
@@ -813,6 +818,10 @@ msgstr "Огцом зүүн тийш"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Огцом баруун тийш"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "яаралтай холд, яаралтай холд, яаралтай холд"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Цэвэрлэх"
 msgid "Clear search"
 msgstr "Хайлтыг цэвэрлэх"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "ард орохыг зөвшөөрөв, түлшний гар"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "ард орохыг зөвшөөрөв, зүүн хоолой"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "ард орохыг зөвшөөрөв, баруун хоолой"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "холбогдохыг зөвшөөрөв"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "нэгдэхийг зөвшөөрөв"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "явахыг зөвшөөрөв"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Холболт амжилтгүй"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Хажуугийн самбарын гэрэлтүүлэг"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "холбогдлоо"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Хаях"
 msgid "Discard draft?"
 msgstr "Ноорогийг хаах уу?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "сал"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "салгагдсан"
@@ -1733,6 +1776,11 @@ msgstr "Шаардлагатай хэв маягт тохирохгүй байн
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Дууссан"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "доош {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Цагийн хурдасгалыг дагах"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "урагш {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 секунд урагшлах"
@@ -2353,6 +2406,11 @@ msgstr "Түлш шилжүүлэх хавхлагууд"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Түлшний анхааруулах гэрэл"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "«Фужянь» онгоц тээгч"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Өндөр давхарга үүл"
 msgid "History"
 msgstr "Түүх"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "«Принс оф Уэльс» онгоц тээгч"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Дарж барих"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "ард хүлээ, цэнэглэгч онгоц эргэж байна"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "зүүн далавчны дэргэд хүлээ"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Таны хайж буй хуудас <0/>байхгүй эсвэл ус
 msgid "Item details"
 msgstr "Зүйлийн дэлгэрэнгүй"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "гарлаа"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Гарсан"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "зүүн {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Радарын курсорыг хөдөлгөх"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Шилжүүлэх"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "баруун далавч руу шилж, {fuel} өгсөн"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ШТАНГА"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Түлш хүлээн авагч хугарсан"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ШТАНГА ЦООЖГҮЙ"
 
@@ -4298,6 +4382,10 @@ msgstr "Флап хураах"
 msgid "Retry"
 msgstr "Дахин оролдох"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "ар руу буц"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Урвуу"
@@ -4313,6 +4401,11 @@ msgstr "Хандалтыг хүчингүй болгох"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "RSS хандалтыг хүчингүй болгох уу?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "баруун {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Цагийг удаашруулах"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "ойртолтоо удаашруул"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "{rate} хүртэл удааширсан"
 
@@ -4799,6 +4896,11 @@ msgstr "Баруун хөдөлгүүрийг асаах"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Эхний сэтгэгдэл нэмж хэлэлцүүлэг эхлүүл."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "тэгээд барь"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Хөөрөлт ба буулт"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Дайсан харагдлаа"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Түлш цэнэглэгч онгоцууд"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Алсын сервер рүү холбогдож чадсангүй"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Нэвтрэлт рүү чиглүүлэх боломжгүй. Дахин оролдоно уу."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "боломжгүй, түлшний гар"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "боломжгүй, зүүн хоолой"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "боломжгүй, баруун хоолой"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Боломжгүй"
@@ -5277,6 +5396,11 @@ msgstr "Захиалгаас гарах"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Гарчиггүй"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "дээш {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Ойртуулах"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Холдуулах"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "нэгдэхийг зөвшөөрөв"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "зүүн далавчны дэргэд хүлээ"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "ард хүлээ, цэнэглэгч онгоц эргэж байна"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "холбогдохыг зөвшөөрөв"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "баруун далавч руу шилж, {fuel} өгсөн"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "явахыг зөвшөөрөв"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "ойртолтоо удаашруул"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "ар руу буц"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Түлш хүлээн авагч хугарсан"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "ард орохыг зөвшөөрөв, зүүн хоолой"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "ард орохыг зөвшөөрөв, баруун хоолой"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "ард орохыг зөвшөөрөв, түлшний гар"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "боломжгүй, зүүн хоолой"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "боломжгүй, баруун хоолой"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "боломжгүй, түлшний гар"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "яаралтай холд, яаралтай холд, яаралтай холд"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "холбогдлоо"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "сал"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "тэгээд барь"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "урагш {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "хойш {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "дээш {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "доош {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "зүүн {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "баруун {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Түлш цэнэглэгч онгоцууд"

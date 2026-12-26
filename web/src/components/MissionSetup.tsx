@@ -112,6 +112,7 @@ import {
   JAMMERS,
   normalize,
   ORDNANCE,
+  rockets as rocketry,
   outcome,
   outcomes,
   podded,
@@ -126,11 +127,13 @@ import { gauged, MASS, pounds, tank } from '../game/units'
 import { available } from '../game/ground'
 import * as fleet from '../game/aircraft'
 import { aboard, airframe, ashore } from '../game/airframes'
+import { home, sailing } from '../game/fleet'
 import { registered } from '../game/registration'
 import * as tanker from '../game/tanker'
 import { useServers } from '../hooks/use-servers'
 import { type Launch, type MissionConfig, type Start, type StationSlot, type Weapons, answered, fight_of, launch_of, rearm, seedStart, start_of, weapons_of } from '../lib/config'
 import { useIdentityName } from '../lib/config-store'
+import { developing } from '../lib/developer'
 import { diagnose } from '../lib/graphics'
 import { LobbyFailure, Multiplayer } from './Multiplayer'
 import { Row, ServerList, ServerRow } from './ServerList'
@@ -244,21 +247,29 @@ function AircraftChoice({
 // behind the KC-30A, in an aircraft that can take its fuel (game/tanker.ts).
 type Place = 'field' | 'ship' | 'tanker'
 // point is the second select's value: the start, with the runway end or the
-// catapult it uses.
-function point(config: MissionConfig): string {
+// catapult it uses, the last of a carrier with fewer than the one saved.
+function point(config: MissionConfig, catapults: number): string {
   const start = config.start === 'landing' ? 'case2' : config.start
   if (start === 'runway' || start === 'final') return `${start}:${config.end === '24' ? '24' : '06'}`
-  if (start === 'carrier') return `carrier:${config.cat}`
+  if (start === 'carrier') return `carrier:${Math.min(config.cat, catapults)}`
   return start
 }
 const Runway = ({ end }: { end: string }) => <Trans>Runway {end}</Trans>
 const Final = ({ end }: { end: string }) => <Trans>Final, runway {end}</Trans>
 const Catapult = ({ number }: { number: number }) => <Trans>Catapult {number}</Trans>
+// Carrier is the name of the ship an aircraft flies from, by her key.
+function Carrier({ ship }: { ship: string }) {
+  if (ship === 'fujian') return <Trans context='ship'>Fujian</Trans>
+  if (ship === 'wales') return <Trans>HMS Prince of Wales</Trans>
+  return <Trans>USS Gerald R. Ford</Trans>
+}
 
 function StartPosition({ config, onChange }: { config: MissionConfig; onChange: (config: MissionConfig) => void }) {
   const aircraft = fleet.choose(config.aircraft)
   const flown = tanker.starts(ashore(config.start, aircraft), aircraft)
   const place: Place = flown === 'tanker' ? 'tanker' : aboard(flown) ? 'ship' : 'field'
+  const carrier = home(aircraft, sailing('free', developing()))
+  const catapults = carrier.catapults ?? 0
   const choose = (value: string) => {
     const [start, detail] = value.split(':') as [MissionConfig['start'], string | undefined]
     const seeded = seedStart(config, start, aircraft)
@@ -266,7 +277,7 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
     if (start === 'carrier' && detail) seeded.cat = parseInt(detail, 10)
     onChange(seeded)
   }
-  const first: Record<Place, string> = { field: 'runway:06', ship: `carrier:${config.cat || 2}`, tanker: 'tanker' } // where each place starts when it is picked
+  const first: Record<Place, string> = { field: 'runway:06', ship: `carrier:${Math.min(config.cat || 2, catapults)}`, tanker: 'tanker' } // where each place starts when it is picked
   const points: Record<Place, Choice<string>[]> = {
     field: [
       { value: 'runway:06', label: <Runway end='6' />, icon: PlaneTakeoff },
@@ -277,7 +288,7 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
       { value: 'air', label: <Trans>In air</Trans>, icon: Plane },
     ],
     ship: [
-      ...[1, 2, 3, 4].map((n) => ({ value: `carrier:${n}`, label: <Catapult number={n} />, icon: PlaneTakeoff })),
+      ...Array.from({ length: catapults }, (_, k) => k + 1).map((n) => ({ value: `carrier:${n}`, label: <Catapult number={n} />, icon: PlaneTakeoff })),
       { value: 'deck', label: <Trans>Parking</Trans>, icon: SquareParking },
       { value: 'groove', label: <Trans>In the groove</Trans>, icon: CircleDot },
       { value: 'case1', label: <Trans>Case I (day)</Trans>, icon: Sun },
@@ -288,7 +299,7 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
   }
   const places: Choice<Place>[] = [
     { value: 'field', label: <Trans>Midway Island</Trans>, icon: MapPin },
-    ...(airframe(aircraft).carrier ? [{ value: 'ship' as const, label: <Trans>USS Gerald R. Ford</Trans>, icon: Ship }] : []),
+    ...(airframe(aircraft).carrier ? [{ value: 'ship' as const, label: <Carrier ship={carrier.key} />, icon: Ship }] : []),
     ...(tanker.joins(aircraft) ? [{ value: 'tanker' as const, label: 'KC-30A', icon: Fuel }] : []),
   ]
   return (
@@ -304,7 +315,7 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
             options={places}
           />
         )}
-        {points[place].length > 0 && <Picker value={point({ ...config, start: flown })} onChange={choose} options={points[place]} />}
+        {points[place].length > 0 && <Picker value={point({ ...config, start: flown }, catapults)} onChange={choose} options={points[place]} />}
       </div>
 
       {(flown === 'apron' || flown === 'deck') && (
@@ -585,7 +596,7 @@ function Armament({
           // as a store is named, GBU-31 · 2000lb GPS: a dot between the name
           // and its description, the weight ungrouped and run into its unit
           const guidance = store.guidance === 'gps' ? t({ message: 'GPS', context: 'bomb guidance' }) : store.guidance === 'laser' ? t({ message: 'laser', context: 'bomb guidance' }) : store.guidance === 'dual' ? t({ message: 'laser and GPS', context: 'bomb guidance' }) : ''
-          const rockets = store.rockets ?? 0
+          const rockets = rocketry(id)
           const description = [
             store.retard
               ? t({ message: 'high drag', context: 'bomb tail' })

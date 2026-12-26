@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# neadaichte} two {+# neadaichte} few {+# neadaichte} 
 msgid "{0} created “{1}”"
 msgstr "Chruthaich {0} “{1}”"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} os cionn crìoch na neo-chothromachd"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} thar a' chuideim as motha"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} gu {to}"
 msgid "{from} to {to}"
 msgstr "{from} gu {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} thar a' chuideim as motha"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} gus dùnadh"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# fhreagairt} two {+# barrachd freagairt
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {# fhaidhle eile gun sealltainn} two {# fhaidhle eile gun sealltainn} few {# faidhlichean eile gun sealltainn} other {# faidhle eile gun sealltainn}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} os cionn crìoch na neo-chothromachd"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Air ais"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "air ais {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 diogan air ais"
@@ -813,6 +818,10 @@ msgstr "Tionndaidh gu clì"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Tionndaidh gu deas"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "bris air falbh, bris air falbh, bris air falbh"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Falamhaich"
 msgid "Clear search"
 msgstr "Falamhaich an lorg"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "cead a dhol air cùlaibh, bùm"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "cead a dhol air cùlaibh, pìob chlì"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "cead a dhol air cùlaibh, pìob dheas"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "cead ceangail"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "cead tighinn còmhla"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "cead falbh"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Dh'fhàillig an ceangal"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Solais nam panailean-taoibh"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "ceangailte"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Tilg air falbh"
 msgid "Discard draft?"
 msgstr "A bheil thu airson an dreachd a thilgeil air falbh?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "dì-cheangail"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "dì-cheangailte"
@@ -1733,6 +1776,11 @@ msgstr "Chan eil e a' freagairt ris a' phàtran riatanach"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Deiseil"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "sìos {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Lean ri dùmhlachadh na h-ùine"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "air adhart {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 diogan air adhart"
@@ -2353,6 +2406,11 @@ msgstr "Bhalbhaichean gluasad connaidh"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Solas-rabhaidh connaidh"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Stratus àrd"
 msgid "History"
 msgstr "Eachdraidh"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Air a chumail"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "fuirich air a chùlaibh, tha an tancair a' tionndadh"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "fuirich aig an sgiath chlì"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Tha coltas nach eil an duilleag a tha thu a' sireadh <0/>ann no gun deac
 msgid "Item details"
 msgstr "Mion-fhiosrachadh an nì"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "air falbh"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Dh'fhalbh"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "clì {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Gluais cùrsair an radair"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Gluais gu"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "gluais chun na sgèithe deise, {fuel} air a thoirt seachad"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "PROB"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Lorgair connaidh briste"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "PROB GUN GLAS"
 
@@ -4298,6 +4382,10 @@ msgstr "Flapaichean a-steach"
 msgid "Retry"
 msgstr "Feuch ris a-rithist"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "till air a chùlaibh"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Tionndaichte"
@@ -4313,6 +4401,11 @@ msgstr "Cùl-ghairm inntrigeadh"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "A bheil thu airson inntrigeadh RSS a chùl-ghairm?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "deas {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Slaodaich an ùine"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "slaodaich do theannadh"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Air a shlaodachadh gu {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Tòisich an t-einnsean deas"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Tòisich an deasbad le bhith a' cur a' chiad bheachd ris."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "cùm ann"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Èirigh agus tighinn air làr"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Chì mi an nàmhaid"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tancairean-adhair"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Cha ghabh ceangal ris an fhrithealaiche chèin"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Cha b' urrainnear ath-stiùireadh dhan log-a-steach. Feuch a-rithist."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "cha ghabh dèanamh, bùm"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "cha ghabh dèanamh, pìob chlì"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "cha ghabh dèanamh, pìob dheas"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Cha eil ri làimh"
@@ -5277,6 +5396,11 @@ msgstr "Dì-fho-sgrìobh"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Gun tiotal"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "suas {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Sùm a-steach"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Sùm a-mach"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "cead tighinn còmhla"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "fuirich aig an sgiath chlì"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "fuirich air a chùlaibh, tha an tancair a' tionndadh"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "cead ceangail"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "gluais chun na sgèithe deise, {fuel} air a thoirt seachad"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "cead falbh"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "slaodaich do theannadh"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "till air a chùlaibh"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Lorgair connaidh briste"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "cead a dhol air cùlaibh, pìob chlì"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "cead a dhol air cùlaibh, pìob dheas"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "cead a dhol air cùlaibh, bùm"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "cha ghabh dèanamh, pìob chlì"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "cha ghabh dèanamh, pìob dheas"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "cha ghabh dèanamh, bùm"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "bris air falbh, bris air falbh, bris air falbh"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "ceangailte"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "dì-cheangail"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "cùm ann"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "air adhart {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "air ais {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "suas {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "sìos {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "clì {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "deas {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Tancairean-adhair"

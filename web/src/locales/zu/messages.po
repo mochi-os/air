@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# elifakiwe} other {+# afakiwe}}"
 msgid "{0} created “{1}”"
 msgstr "{0} udale “{1}”"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} ngaphezu komkhawulo wokungalingani"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} ngaphezu kwesisindo esikhulu"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, kusukela ku-{from} kuya ku-{to}"
 msgid "{from} to {to}"
 msgstr "kusukela ku-{from} kuya ku-{to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} ngaphezu kwesisindo esikhulu"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} ukuvala"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {Impendulo #} other {+# ezinye izimpendul
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Ifayela elingu-# elengeziwe alikhonjiswanga} other {Amafayela angu-# engeziwe awakhonjiswanga}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} ngaphezu komkhawulo wokungalingani"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Emuva"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "emuva {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "Buyela emuva imizuzwana engu-5"
@@ -813,6 +818,10 @@ msgstr "Jika kwesobunxele"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Jika kwesokudla"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "suka ngokushesha, suka ngokushesha, suka ngokushesha"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Sula"
 msgid "Clear search"
 msgstr "Sula usesho"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "uvunyelwe ukuya ngemuva, ingalo kaphethiloli"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "uvunyelwe ukuya ngemuva, ipayipi lesobunxele"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "uvunyelwe ukuya ngemuva, ipayipi lesokudla"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "uvunyelwe ukuxhuma"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "uvunyelwe ukujoyina"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "uvunyelwe ukuhamba"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Uxhumano luhlulekile"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Ukukhanyisa amaphaneli aseceleni"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kuxhunyiwe"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Lahla"
 msgid "Discard draft?"
 msgstr "Lahla uhlaka?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "nqamula"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "ayixhunyiwe"
@@ -1733,6 +1776,11 @@ msgstr "Ayihambisani nephethini edingekayo"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Kwenziwe"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "phansi {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Landela ukucindezelwa kwesikhathi"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "phambili {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "Yiya phambili imizuzwana engu-5"
@@ -2353,6 +2406,11 @@ msgstr "Amavalvu okudlulisa uphethiloli"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Isibani sesexwayiso sikaphethiloli"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "I-stratus ephakeme"
 msgid "History"
 msgstr "Umlando"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Ebanjiwe"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "linda ngemuva, ithangi liyajika"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "linda ephikweni lesobunxele"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Kubonakala sengathi ikhasi olifunayo <0/>alikho noma lisusiwe."
 msgid "Item details"
 msgstr "Imininingwane yento"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "uphumile"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Uphumile"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "kwesobunxele {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Hambisa inkomba yerada"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Hambisa ku"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "iya ephikweni lesokudla, kunikezwe {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "IPHROBHI"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Ipayipi likaphethiloli liphukile"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "IPHROBHI AYIKHIYIWE"
 
@@ -4298,6 +4382,10 @@ msgstr "Ama-flaps phakathi"
 msgid "Retry"
 msgstr "Zama futhi"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "buyela ngemuva"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Kuguquliwe"
@@ -4313,6 +4401,11 @@ msgstr "Buyisela ukufinyelela"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Hoxisa ukufinyelela kwe-RSS?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "kwesokudla {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Nciphisa isikhathi"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "yehlisa ukusondela"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Kunciphile kwaya ku-{rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Qalisa injini yangakwesokudla"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Qala ingxoxo ngokwengeza amazwana okuqala."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "hlala lapho"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Ukusuka nokuhlala phansi"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Ngibona isitha"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Izindiza zikaphethiloli"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Ayikwazi ukuxhuma kuseva ekude"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Ayikwazi ukuqondisa kabusha ekungeneni. Sicela uzame futhi."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "akunakwenzeka, ingalo kaphethiloli"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "akunakwenzeka, ipayipi lesobunxele"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "akunakwenzeka, ipayipi lesokudla"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Akutholakali"
@@ -5277,6 +5396,11 @@ msgstr "Susa ukubhalisa"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Akunasihloko"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "phezulu {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Sondeza"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Hlehlisa"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "uvunyelwe ukujoyina"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "linda ephikweni lesobunxele"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "linda ngemuva, ithangi liyajika"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "uvunyelwe ukuxhuma"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "iya ephikweni lesokudla, kunikezwe {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "uvunyelwe ukuhamba"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "yehlisa ukusondela"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "buyela ngemuva"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Ipayipi likaphethiloli liphukile"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "uvunyelwe ukuya ngemuva, ipayipi lesobunxele"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "uvunyelwe ukuya ngemuva, ipayipi lesokudla"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "uvunyelwe ukuya ngemuva, ingalo kaphethiloli"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "akunakwenzeka, ipayipi lesobunxele"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "akunakwenzeka, ipayipi lesokudla"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "akunakwenzeka, ingalo kaphethiloli"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "suka ngokushesha, suka ngokushesha, suka ngokushesha"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "kuxhunyiwe"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "nqamula"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "hlala lapho"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "phambili {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "emuva {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "phezulu {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "phansi {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "kwesobunxele {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "kwesokudla {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Izindiza zikaphethiloli"

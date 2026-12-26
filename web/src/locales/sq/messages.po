@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# i ndërfutur} other {+# të ndërfutur}}"
 msgid "{0} created “{1}”"
 msgstr "{0} krijoi «{1}»"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} mbi kufirin e asimetrisë"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} mbi peshën maksimale"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, nga {from} deri në {to}"
 msgid "{from} to {to}"
 msgstr "nga {from} deri në {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} mbi peshën maksimale"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} për të mbyllur"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# përgjigje} other {+# përgjigje të t
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Edhe # skedar tjetër nuk shfaqet} other {Edhe # skedarë të tjerë nuk shfaqen}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} mbi kufirin e asimetrisë"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Mbrapa"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "prapa {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 sekonda prapa"
@@ -813,6 +818,10 @@ msgstr "Kthehu majtas"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Kthehu djathtas"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "largohuni menjëherë, largohuni menjëherë, largohuni menjëherë"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Pastro"
 msgid "Clear search"
 msgstr "Pastro kërkimin"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "lejohet pozicioni pas, krahu i furnizimit"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "lejohet pozicioni pas, zorra e majtë"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "lejohet pozicioni pas, zorra e djathtë"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "lejohet kontakti"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "lejohet bashkimi"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "lejohet largimi"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Lidhja dështoi"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Ndriçimi i konsolave"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontakt"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Hidh"
 msgid "Discard draft?"
 msgstr "Ta hedhësh draftin?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "shkëputuni"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "i shkëputur"
@@ -1733,6 +1776,11 @@ msgstr "Nuk përputhet me modelin e kërkuar"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Përfunduar"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "poshtë {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Ndiq ngjeshjen e kohës"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "para {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 sekonda përpara"
@@ -2353,6 +2406,11 @@ msgstr "Valvulat e transferimit të karburantit"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Drita paralajmëruese e karburantit"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Stratus i lartë"
 msgid "History"
 msgstr "Historia"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "I mbajtur"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "prisni prapa, avioni-cisternë po kthehet"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "prisni te krahu i majtë"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Duket se faqja që po kërkoni <0/>nuk ekziston ose është hequr."
 msgid "Item details"
 msgstr "Detajet e artikullit"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "u largua"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "U largua"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "majtas {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Lëviz kursorin e radarit"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Zhvendos te"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "kaloni te krahu i djathtë, u dhanë {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "SONDA"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sonda e karburantit u thye"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "SONDA E PAKYÇUR"
 
@@ -4298,6 +4382,10 @@ msgstr "Mblidh flapet"
 msgid "Retry"
 msgstr "Provo përsëri"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "kthehuni prapa"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Përmbysur"
@@ -4313,6 +4401,11 @@ msgstr "Revoko aksesin"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Të revokohet qasja RSS?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "djathtas {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Ngadalëso kohën"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "ngadalësoni afrimin"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "U ngadalësua në {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Ndiz motorin e djathtë"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Fillo diskutimin duke shtuar komentin e parë."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "mbajeni kështu"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Ngritja dhe ulja"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Shoh armikun"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Avionë-cisternë"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Nuk u lidh dot me serverin në distancë"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Nuk mund të ridrejtohet te hyrja. Ju lutemi provoni përsëri."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "e pamundur, krahu i furnizimit"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "e pamundur, zorra e majtë"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "e pamundur, zorra e djathtë"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "I padisponueshëm"
@@ -5277,6 +5396,11 @@ msgstr "Çabonohu"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Pa titull"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "lart {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Zmadho"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Zvogëlo"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "lejohet bashkimi"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "prisni te krahu i majtë"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "prisni prapa, avioni-cisternë po kthehet"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "lejohet kontakti"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "kaloni te krahu i djathtë, u dhanë {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "lejohet largimi"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "ngadalësoni afrimin"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "kthehuni prapa"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Sonda e karburantit u thye"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "lejohet pozicioni pas, zorra e majtë"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "lejohet pozicioni pas, zorra e djathtë"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "lejohet pozicioni pas, krahu i furnizimit"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "e pamundur, zorra e majtë"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "e pamundur, zorra e djathtë"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "e pamundur, krahu i furnizimit"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "largohuni menjëherë, largohuni menjëherë, largohuni menjëherë"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "kontakt"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "shkëputuni"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "mbajeni kështu"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "para {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "prapa {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "lart {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "poshtë {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "majtas {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "djathtas {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Avionë-cisternë"

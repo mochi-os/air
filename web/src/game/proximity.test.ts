@@ -101,7 +101,7 @@ const assets = fileURLToPath(new URL('../assets/', import.meta.url))
 const built = existsSync(assets + 'flight.wasm') && existsSync(assets + 'wasm_exec.js')
 interface Core { init(world: string): string; level(x: number, y: number, z: number, dx: number, dz: number, speed: number, fuel: number): string; frame(input: Uint8Array, output: Uint8Array): string }
 let core: Core
-const SIZE = 128, TAIL = 8, NZ = 130, DT = 1 / 60
+const SIZE = 129, TAIL = 8, NZ = 131, DT = 1 / 60
 const input = new Float64Array(16), out = new Float64Array(SIZE + TAIL), sent = new Uint8Array(input.buffer), read = new Uint8Array(out.buffer)
 function turned(q: number[], v: number[]): number[] {
   const [w, x, y, z] = q, [a, b, c] = v

@@ -214,7 +214,7 @@ describe('the head-up display', () => {
   const full = (more: Partial<Flight> = {}) => flying({ time: 100, body: level, roll: 0, heading: 0, path: { x: 0, y: -Math.tan(3 * D), z: -1 }, radar: 1480, altitude: 14850, airspeed: 390, ...more })
 
   it('keeps every word where the pilot sees the glass, and clear of the others', () => {
-    for (const f of [full(), full({ mode: 'navigation' }), full({ armed: false, weapon: { ...flying().weapon!, name: 'yj83k' } })]) {
+    for (const f of [full(), full({ mode: 'navigation' }), full({ armed: false, weapon: { ...flying().weapon!, name: 'yj83k' } }), full({ mode: 'ground', target: null, weapon: { ...flying().weapon!, name: 'yj83k', ready: false } })]) {
       const { places } = symbols(f)
       expect(places.length).toBeGreaterThan(12)
       for (const one of places) for (const x of [one.left, one.right]) for (const y of [one.low, one.high]) expect(visible(x, y), one.line).toBe(true)
@@ -238,11 +238,36 @@ describe('the head-up display', () => {
     expect(says({ weapon: { ...flying().weapon!, ready: false } })).toBe(false)
     expect(says({ mode: 'navigation' })).toBe(false)
   })
+
+  describe('with the anti-ship missile', () => {
+    const ship: Contact = { ...flying().target!, name: 'ship carrier', type: '', altitude: 0, range: 90000, kind: 'unknown', ship: true }, weapon = { name: 'yj83k', station: 3, count: 2, ready: false, toward: null, time: null }
+    const sea = (more: Partial<Flight> = {}) => flying({ time: 100, mode: 'ground', weapon, contacts: [ship], target: ship, zone: null, rounds: [], ...more })
+    const CUES = ['SAFE', 'NO SHIP', 'SHOOT', 'READY', 'HOLD']
+
+    it('says on the glass, the radar and the stores page what it waits for', () => {
+      const says = (f: Flight) => [symbols(f).words, ...(['radar', 'stores'] as const).map((page) => written((on) => display(on, 'left', showing(page), f, 'english')))].map((all) => CUES.filter((cue) => all.includes(cue)))
+      expect(says(sea({ weapon: { ...weapon, ready: true } }))).toEqual([['SHOOT'], ['SHOOT'], ['READY']])
+      expect(says(sea({ contacts: [], target: null }))).toEqual([['NO SHIP'], ['NO SHIP'], ['NO SHIP']])
+      expect(says(sea({ target: flying().target })), 'an aircraft is no ship').toEqual([['NO SHIP'], ['NO SHIP'], ['NO SHIP']])
+      expect(says(sea())).toEqual([['HOLD'], ['HOLD'], ['HOLD']])
+      expect(says(sea({ armed: false }))).toEqual([[], ['SAFE'], ['SAFE']]) // struck through on the glass
+      expect(says(flying({ time: 100, weapon: { ...flying().weapon!, ready: false } })), 'no other weapon waits for a ship').toEqual([[], [], []])
+    })
+
+    it('gives a ship no height', () => {
+      const page = (contact: Contact, name: 'map' | 'radar') => written((on) => display(on, 'left', showing(name), sea({ contacts: [contact], target: contact, scan: { ...flying().scan!, mode: 'ground', range: 150000 } }), 'english'))
+      const height = (words: string) => /(^| )0\.0( |$)/.test(words)
+      for (const name of ['map', 'radar'] as const) {
+        expect(page({ ...ship, ship: false }, name).some(height)).toBe(true)
+        expect(page(ship, name).some(height)).toBe(false)
+      }
+    })
+  })
 })
 
 const file = fileURLToPath(new URL('../assets/j35-cockpit-new.json', import.meta.url))
 describe.runIf(existsSync(file))('the cockpit at work', () => {
-  const points = JSON.parse(readFileSync(existsSync(file) ? file : fileURLToPath(import.meta.url), 'utf8')) as Points & { cockpit: { screens: Record<string, unknown> } }
+  const points = JSON.parse(existsSync(file) ? readFileSync(file, 'utf8') : '{}') as Points & { cockpit: { screens: Record<string, unknown> } }
   const sit = (f = flying(), refuse = false): { done: string[]; made: Station; push: (...names: string[]) => void } => {
     const done: string[] = [], note = (what: string) => (...list: unknown[]) => void done.push([what, ...list].join(' ').trim())
     const wires: Record<string, Wire> = { master_caution: { press: note('master_caution') }, jammer_mode: { read: () => 4, set: note('jammer_mode') }, upfront_brightness: { read: () => 0.5, set: () => {} } }
@@ -285,9 +310,15 @@ describe.runIf(existsSync(file))('the cockpit at work', () => {
   })
 
   it('does what the keys say', () => {
-    const { done, push } = sit()
+    const f = flying(), { done, push } = sit(f)
     push('display_left_button_12') // the radar’s next target, by range, from the one held
     expect(done.pop()).toBe('choose two')
+    const ship: Contact = { ...f.target!, name: 'ship carrier', range: 90000, kind: 'unknown', chosen: false, ship: true }, contacts = [...f.contacts, ship]
+    for (const [mode, next] of [['ground', 'ship carrier'], ['missile', 'two']] as const) { // the ships alone in the one, the aircraft in the other
+      const other = sit(flying({ mode, contacts }))
+      other.push('display_left_button_12')
+      expect(other.done).toEqual([`choose ${next}`])
+    }
     push('display_centre_button_12', 'display_centre_button_11') // round the route’s end, and back
     expect(done.splice(0)).toEqual(['steer 1', 'steer 2'])
     push('display_right_button_11', 'display_right_button_18', 'display_right_button_24')

@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# ichki} other {+# ichki}}"
 msgid "{0} created “{1}”"
 msgstr "{0} «{1}»ni yaratdi"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "Asimmetriya chegarasidan {uneven} ortiq"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} maksimal vazndan ortiq"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} – {to}"
 msgid "{from} to {to}"
 msgstr "{from} – {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} maksimal vazndan ortiq"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "Yopish uchun {key}"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# javob} other {+# koʻproq javoblar}}"
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Yana # fayl koʻrsatilmadi} other {Yana # fayl koʻrsatilmadi}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "Asimmetriya chegarasidan {uneven} ortiq"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Orqaga"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "orqaga {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 soniya orqaga"
@@ -813,6 +818,10 @@ msgstr "Keskin chapga"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Keskin oʻngga"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "darhol uzoqlashing, darhol uzoqlashing, darhol uzoqlashing"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Tozalash"
 msgid "Clear search"
 msgstr "Qidiruvni tozalash"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "orqaga o'tishga ruxsat, yoqilg'i shtangasi"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "orqaga o'tishga ruxsat, chap shlang"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "orqaga o'tishga ruxsat, o'ng shlang"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "ulanishga ruxsat"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "qo'shilishga ruxsat"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "ketishga ruxsat"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Ulanib boʻlmadi"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Yon pultlar yoritilishi"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "ulandi"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Tashlab yuborish"
 msgid "Discard draft?"
 msgstr "Qoralama tashlab yuborilsinmi?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ajraling"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "uzilgan"
@@ -1733,6 +1776,11 @@ msgstr "Talab qilingan namunaga mos kelmaydi"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Bajarildi"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "pastga {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Vaqt tezlashuviga ergashish"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "oldinga {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 soniya oldinga"
@@ -2353,6 +2406,11 @@ msgstr "Yonilgʻi haydash klapanlari"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Yonilgʻi ogohlantirish chirogʻi"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Yuqori stratus"
 msgid "History"
 msgstr "Tarix"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Ushlab turish"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "orqada kuting, tanker burilmoqda"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "chap qanot yonida kuting"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Siz qidirayotgan sahifa <0/>mavjud emas yoki o'chirilgan ko'rinadi."
 msgid "Item details"
 msgstr "Element tafsilotlari"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "chiqib ketdi"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Chiqib ketdi"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "chapga {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Radar kursorini siljitish"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Koʻchirish"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "o'ng qanot yoniga o'ting, {fuel} berildi"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ZOND"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Yoqilg'i qabul qilgich sindi"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ZOND QULFLANMAGAN"
 
@@ -4298,6 +4382,10 @@ msgstr "Flaplarni yig'ish"
 msgid "Retry"
 msgstr "Qayta urinish"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "orqaga qayting"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Teskari"
@@ -4313,6 +4401,11 @@ msgstr "Kirish huquqini qaytarib olish"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "RSS kirishi qaytarib olinsinmi?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "o'ngga {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Vaqtni sekinlashtirish"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "yaqinlashishni sekinlating"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "{rate} gacha sekinlashdi"
 
@@ -4799,6 +4896,11 @@ msgstr "Oʻng dvigatelni ishga tushirish"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Birinchi izohni qoʻshib muhokamani boshlang."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "shunday ushlang"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Uchish va qo'nish"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Dushman ko'rindi"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tanker samolyotlar"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Masofaviy serverga ulanib bo‘lmadi"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Kirish sahifasiga yoʻnaltirib boʻlmadi. Qayta urinib koʻring."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "imkonsiz, yoqilg'i shtangasi"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "imkonsiz, chap shlang"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "imkonsiz, o'ng shlang"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Mavjud emas"
@@ -5277,6 +5396,11 @@ msgstr "Obunadan chiqish"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Sarlavhasiz"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "yuqoriga {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Yaqinlashtirish"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Uzoqlashtirish"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "qo'shilishga ruxsat"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "chap qanot yonida kuting"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "orqada kuting, tanker burilmoqda"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "ulanishga ruxsat"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "o'ng qanot yoniga o'ting, {fuel} berildi"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "ketishga ruxsat"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "yaqinlashishni sekinlating"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "orqaga qayting"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Yoqilg'i qabul qilgich sindi"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "orqaga o'tishga ruxsat, chap shlang"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "orqaga o'tishga ruxsat, o'ng shlang"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "orqaga o'tishga ruxsat, yoqilg'i shtangasi"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "imkonsiz, chap shlang"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "imkonsiz, o'ng shlang"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "imkonsiz, yoqilg'i shtangasi"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "darhol uzoqlashing, darhol uzoqlashing, darhol uzoqlashing"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "ulandi"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "ajraling"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "shunday ushlang"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "oldinga {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "orqaga {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "yuqoriga {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "pastga {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "chapga {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "o'ngga {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Tanker samolyotlar"

@@ -11,7 +11,7 @@
 
 import { guided } from './jdam'
 import { airframe, STANDARD } from './airframes'
-import { left, ORDNANCE, stocked, type Loadout } from './stores'
+import { left, ORDNANCE, rockets, stocked, type Loadout } from './stores'
 
 // A delivery program: the release mode, the mechanical and electronic fuzing,
 // the drag the tail gives, and the quantity, multiples, interval and manual
@@ -78,7 +78,11 @@ export const RETICLE = 270 // the most the manual reticle is depressed, mils (th
 // is delivered as a general purpose one, on the guide's MFUZ OFF and EFUZ
 // INST for it: its seeker fills the nose well. A missile is launched, not aimed
 // by its fall: MAN too, one a press; and so does a dispenser let its flares go.
+// Rockets are aimed as the gun is, CCIP or MAN, one a press, their fuzes in their
+// noses with nothing to set (the guide's rockets page has no programs: what is
+// chosen there is kept as the first one's).
 export function standard(kind = ''): Program {
+  if (rockets(kind)) return { mode: 'ccip', mechanical: 'nose', electronic: 'off', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 }
   if (guided(kind) || ORDNANCE[kind]?.missile || ORDNANCE[kind]?.holds) return { mode: 'manual', mechanical: 'off', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 }
   return { mode: 'ccip', mechanical: ORDNANCE[kind]?.guidance === 'laser' ? 'off' : 'nose', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 100, reticle: 0 }
 }
@@ -103,11 +107,38 @@ export function gun(state: Delivery): boolean {
   return true
 }
 
-// aim sets the gun's delivery mode, CCIP or MAN, on its own pushbuttons while
-// the gun is the A/G weapon.
+// aim sets the delivery mode, CCIP or MAN, on its own pushbuttons: the gun's while
+// it is the A/G weapon, or the rockets' selected.
 export function aim(state: Delivery, mode: string): boolean {
-  if (gunnery(state) !== 'priority' || (mode !== 'ccip' && mode !== 'manual')) return false
-  state.gun.mode = mode
+  if (mode !== 'ccip' && mode !== 'manual') return false
+  const aimed = gunnery(state) === 'priority' ? state.gun : rockets(state.selected) ? current(state) : null
+  if (!aimed) return false
+  aimed.mode = mode
+  return true
+}
+
+// pods lists the pods with any of the rockets selected left, each by the entry that
+// fires, the one a press takes next first.
+function pods(state: Delivery, loadout: Loadout, aircraft: string): { station: number; name: string }[] {
+  const first = rockets(state.selected) ? next(state, loadout, aircraft) : null
+  if (!first) return []
+  return [first, ...order(loadout, state.selected, aircraft)].filter((e, at, all) => all.findIndex((other) => other.name === e.name) === at)
+}
+
+// firing is how many rockets a press fires, as the page's SGL and SAL choose it (the
+// guide: one, or two from different pods): 'single' or 'salvo', and '' with no rockets
+// selected or one pod of them left, which fires one.
+export function firing(state: Delivery, loadout: Loadout, aircraft: string = STANDARD): string {
+  if (pods(state, loadout, aircraft).length < 2) return ''
+  return current(state)!.multiple > 1 ? 'salvo' : 'single'
+}
+
+// fire chooses SGL or SAL. SAL has no STEP (the guide), and forgets the station one chose.
+export function fire(state: Delivery, loadout: Loadout, choice: string, aircraft: string = STANDARD): boolean {
+  if (!firing(state, loadout, aircraft) || (choice !== 'single' && choice !== 'salvo')) return false
+  const program = current(state)!
+  program.quantity = program.multiple = choice === 'salvo' ? 2 : 1
+  if (choice === 'salvo') state.station = 0
   return true
 }
 
@@ -122,13 +153,12 @@ export function tone(state: Delivery): void {
 
 // weapons lists the air-to-ground stores aboard that can be released, one option
 // each, in the order their first station comes from port: at most five, the
-// page's top row. A rocket pod is none: its rockets do not fire yet. Nor is a
-// dispenser with nothing left in it.
+// page's top row. A dispenser with nothing left in it, flares or rockets, is none.
 export function weapons(loadout: Loadout): string[] {
   const out: string[] = []
   for (const station of Object.keys(loadout).map(Number).sort((a, b) => a - b))
     for (const [place, id] of (loadout[String(station)]?.stores ?? []).entries())
-      if (id in ORDNANCE && !ORDNANCE[id].rockets && !out.includes(id) && left(loadout[String(station)], place) > 0) out.push(id)
+      if (id in ORDNANCE && !out.includes(id) && left(loadout[String(station)], place) > 0) out.push(id)
   return out.slice(0, 5)
 }
 
@@ -193,16 +223,20 @@ export function stations(loadout: Loadout, kind: string, aircraft: string = STAN
 // salvo lists the stations one release takes (#22): the next count of those
 // carrying the selected weapon, from the one releasing next round the release
 // order, so MULT 2 from the default order lets a pair go, port and starboard. A
-// station lets one go at a time, a twin rack's two on two releases.
+// station lets one go at a time, a twin rack's two on two releases; but rockets go one
+// from each of count pods, and a station with two of them is named twice.
 export function salvo(state: Delivery, loadout: Loadout, count: number, aircraft: string = STANDARD): number[] {
+  if (rockets(state.selected)) return pods(state, loadout, aircraft).slice(0, count).map((e) => e.station)
   const list = stations(loadout, state.selected, aircraft), first = list.indexOf(priority(state, loadout, aircraft))
   if (first < 0) return []
   return Array.from({ length: Math.min(count, list.length) }, (_, k) => list[(first + k) % list.length])
 }
 
 // step moves the selected weapon's priority to the next station carrying it,
-// round the release order. STEP is offered with the weapon on more than one.
+// round the release order. STEP is offered with the weapon on more than one, and not
+// for rockets on SAL.
 export function step(state: Delivery, loadout: Loadout, aircraft: string = STANDARD): boolean {
+  if (firing(state, loadout, aircraft) === 'salvo') return false
   const list = stations(loadout, state.selected, aircraft)
   if (list.length < 2) return false
   state.station = list[(list.indexOf(priority(state, loadout, aircraft)) + 1) % list.length]
@@ -239,18 +273,18 @@ export function current(state: Delivery): Program | null {
 }
 
 // cycle selects the selected weapon's next program, 1 to 5 and round again. A
-// GPS weapon has none to step through.
+// GPS weapon has none to step through, nor have rockets.
 export function cycle(state: Delivery): boolean {
-  if (!state.selected || guided(state.selected)) return false
+  if (!state.selected || guided(state.selected) || rockets(state.selected)) return false
   state.program[state.selected] = ((state.program[state.selected] ?? 0) + 1) % PROGRAMS
   return true
 }
 
 // offered lists the program options the selected weapon has: DRAG only for a
 // weapon whose tail can retard it, and for a GPS weapon its electrical fuzing
-// alone.
+// alone. Rockets have none: CCIP and MAN stand on buttons of their own (aim).
 export function offered(state: Delivery): string[] {
-  if (!state.selected) return []
+  if (!state.selected || rockets(state.selected)) return []
   if (guided(state.selected)) return ['electronic']
   return Object.keys(OPTIONS).filter((o) => o !== 'drag' || ORDNANCE[state.selected]?.retard)
 }
@@ -283,7 +317,7 @@ export function choose(state: Delivery, value: string): boolean {
 
 // enter takes a UFC entry for the selected weapon's program: QTY 1 to 30,
 // MULT at least 1 and at most the quantity's worth, INT to the four digits,
-// RTCL 0 to 270 mils in MAN; with the gun the A/G weapon, its RTCL in MAN
+// RTCL 0 to 270 mils in MAN; with the gun the A/G weapon, or rockets, RTCL in MAN
 // alone. false: nothing selected or a value the field cannot take (the UFC's
 // ERROR).
 export function enter(state: Delivery, field: string, value: number): boolean {
@@ -295,6 +329,7 @@ export function enter(state: Delivery, field: string, value: number): boolean {
   }
   const program = current(state)
   if (!program || guided(state.selected)) return false // a GPS weapon's quantity is the stations its format boxes
+  if (rockets(state.selected) && field !== 'RTCL') return false // and the rockets' is SGL or SAL
   if (field === 'QTY' && value >= 1 && value <= QUANTITY) program.quantity = value
   else if (field === 'MULT' && value >= 1 && value <= QUANTITY) program.multiple = value
   else if (field === 'INT' && value >= 0 && value <= INTERVAL) program.interval = value

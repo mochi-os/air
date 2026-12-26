@@ -371,11 +371,12 @@ describe('the BVR joust start', () => {
   // bvr_opening, joust_heading, joust_place and joust_drawn lifted with the
   // core's draw stubbed: the draw itself is Go (air.Draw), tested beside the
   // world server's spawn.
-  type Opening = { altitude: [number, number]; speed: [number, number]; flank: [number, number]; apart: number; bearing?: number; pending?: boolean }
+  type Opening = { altitude: [number, number]; speed: [number, number]; flank: [number, number]; apart: number; bearing?: number; pending?: boolean; drawn?: boolean }
   type Vec = { x: number; y: number; z: number }
   type Jet = { pos: Vec; fwd: Vec; speed: number; aircraft?: string }
   type Joust = {
     asked: [number, number][]
+    sides: [string, boolean][]
     bvr_opening(): Opening
     joust_heading(side: number, draw: number): Vec
     joust_place(): void
@@ -393,13 +394,13 @@ describe('the BVR joust start', () => {
       'drawn',
       'MULTIPLAYER',
       'opens',
-      `const DEV_MODE=true, NM=1852, location={ search:${JSON.stringify(search)} }, world_up=new THREE.Vector3(0,1,0), CHART={ x:-18500, z:7500 };
-       const asked=[]; const joust_opening=(seed)=>{ asked.push(seed); return drawn; };
+      `const DEV_MODE=true, NM=1852, location={ search:${JSON.stringify(search)} }, world_up=new THREE.Vector3(0,1,0);
+       const asked=[], sides=[]; const joust_opening=(seed,aircraft,developer)=>{ asked.push(seed); sides.push([aircraft,developer]); return drawn; }, own_aircraft=()=>'j15t', ships_layout=()=>['match',true];
        let separation=111000; const bvr_separation=()=>separation; let joust_start=null, joust_side=1;
        const jet=()=>({ pos:new THREE.Vector3(), fwd:new THREE.Vector3(), q:new THREE.Quaternion(), vel_dir:new THREE.Vector3(), speed:0 });
        const ownship=jet(), bandit=jet();
        ${lift('bvr_opening')} ${lift('joust_end')} ${lift('joust_heading')} ${lift('joust_place')} ${lift('joust_drawn')}
-       return { asked, bvr_opening, joust_heading, joust_place, joust_drawn, ownship, bandit,
+       return { asked, sides, bvr_opening, joust_heading, joust_place, joust_drawn, ownship, bandit,
          set:(o,side=1)=>{ joust_start=o; joust_side=side; }, draw:(o)=>{ drawn=o; }, derive:(n)=>{ separation=n; }, start:()=>joust_start };`
     )(THREE, drawn, multiplayer, block) as Joust
   }
@@ -408,10 +409,11 @@ describe('the BVR joust start', () => {
 
   it('draws each joust from a fresh seed', () => {
     const s = start('', drawn)
-    expect(s.bvr_opening()).toEqual(drawn)
-    expect(s.bvr_opening()).toEqual(drawn)
+    expect(s.bvr_opening()).toEqual({ ...drawn, drawn: true })
+    expect(s.bvr_opening()).toEqual({ ...drawn, drawn: true })
     expect(s.asked.length).toBe(2)
     expect(s.asked[0]).not.toBe(s.asked[1])
+    expect(s.sides).toEqual([['j15t', true], ['j15t', true]]) // the core keeps the start clear of the other side's destroyers, of those that sail
   })
   it('pins the classic head-on start with &opening=head, and falls back to it pending before the core boots', () => {
     expect(start('?opening=head', drawn).bvr_opening()).toEqual(head)
@@ -471,28 +473,27 @@ describe('the BVR joust start', () => {
   })
   // The pilot's end of a single-player BVR joust is the one nearer his
   // carrier (#250): the bandit started 11-16 nm from the boat in two of three
-  // recorded fights. A dogfight joust and a match keep the coin toss.
-  it('starts the pilot at the end nearer his carrier in a single-player BVR joust, and tosses for it otherwise', () => {
-    const end = (bvr: boolean, x: number, multiplayer = false, toss = 0.9, joust_start: Opening | null = drawn): number =>
-      new Function('bvr', 'MULTIPLAYER', 'Math', 'joust_start', `const CHART={ x:${x}, z:7500 };
-        ${lift('joust_end')}
-        return joust_end(bvr);`)(bvr, multiplayer, { random: () => toss, cos: Math.cos, sin: Math.sin }, joust_start)
-    const nearer = (x: number) => {
-      const s = start('', drawn)
-      s.set(drawn, end(true, x))
-      s.joust_place()
-      const from = (p: { x: number; z: number }) => Math.hypot(p.x - x, p.z - 7500)
-      return from(s.ownship.pos) < from(s.bandit.pos)
-    }
-    expect([nearer(-18500), nearer(18500)]).toEqual([true, true]) // the boat west of the atoll, and east
-    expect([end(true, -18500), end(true, -18500, false, 0.1)]).toEqual([1, 1]) // whatever the toss
-    expect([end(false, -18500), end(false, -18500, false, 0.1)]).toEqual([-1, 1]) // a dogfight joust tosses
-    expect([end(true, -18500, true), end(true, -18500, true, 0.1)]).toEqual([-1, 1]) // so does a match
+  // recorded fights. The core draws the line with that end first (world's
+  // round/opening_test.go holds which it is), the end along the bearing. A
+  // dogfight joust and a match keep the coin toss.
+  it("starts the pilot at the core's first end in a single-player BVR joust, and tosses for it otherwise", () => {
+    const end = (bvr: boolean, multiplayer = false, toss = 0.9, joust_start: object | null = { ...drawn, drawn: true }): number =>
+      new Function('bvr', 'MULTIPLAYER', 'Math', 'joust_start', `${lift('joust_end')}
+        return joust_end(bvr);`)(bvr, multiplayer, { random: () => toss }, joust_start)
+    const s = start('', drawn)
+    s.set({ ...drawn, bearing: 0.7 }, end(true))
+    s.joust_place()
+    expect(s.ownship.pos.x).toBeCloseTo(60000 * Math.cos(0.7), 6)
+    expect(s.ownship.pos.z).toBeCloseTo(60000 * Math.sin(0.7), 6)
+    expect([end(true), end(true, false, 0.1)]).toEqual([-1, -1]) // whatever the toss
+    expect([end(true, false, 0.9, head), end(true, false, 0.1, head)]).toEqual([1, 1]) // the pinned line has him at its west end
+    expect([end(false), end(false, false, 0.1)]).toEqual([-1, 1]) // a dogfight joust tosses
+    expect([end(true, true), end(true, true, 0.1)]).toEqual([-1, 1]) // so does a match
     expect(lift('reset_ownship')).toContain('joust_start=bvr?bvr_opening():null; joust_side=joust_end(bvr);') // the start first: the end is picked along its line
   })
   // The line between the ends lies at the drawn bearing (#295): on one fixed
   // east-west line a single-player bandit always began due east of the pilot.
-  it('lays a BVR joust along the drawn bearing, the pilot at the end nearer his carrier along it, and the merge east-west', () => {
+  it('lays a BVR joust along the drawn bearing, and the merge east-west', () => {
     const north = { ...drawn, bearing: Math.PI / 2 } // the line along +z
     const s = start('', north)
     s.set(north, 1)
@@ -504,16 +505,6 @@ describe('the BVR joust start', () => {
     const heading = s.joust_heading(1, 0) // along the bearing, turned the pilot's flank
     expect(heading.x).toBeCloseTo(Math.cos(Math.PI / 2 + Math.PI / 6), 9)
     expect(heading.z).toBeCloseTo(Math.sin(Math.PI / 2 + Math.PI / 6), 9)
-    // CHART at x -18500, z 7500: along +z the boat is on the +z side, so the pilot takes that end
-    const end = new Function('bvr', 'MULTIPLAYER', 'Math', 'joust_start', `const CHART={ x:-18500, z:7500 };
-      ${lift('joust_end')}
-      return joust_end(bvr);`)
-    const side = end(true, false, Math, north) as number
-    expect(side).toBe(-1)
-    s.set(north, side)
-    s.joust_place()
-    const from = (p: { x: number; z: number }) => Math.hypot(p.x + 18500, p.z - 7500)
-    expect(from(s.ownship.pos)).toBeLessThan(from(s.bandit.pos))
     s.set(null)
     s.joust_place() // the merge keeps its fixed east-west line, where the sun's place is fair
     expect([s.ownship.pos.x, s.ownship.pos.z, s.bandit.pos.x, s.bandit.pos.z].map((v) => v + 0)).toEqual([-2778, 0, 2778, 0])
@@ -524,8 +515,8 @@ describe('the BVR joust start', () => {
     s.joust_place()
     s.draw(drawn) // the core is up
     s.joust_drawn()
-    expect(s.start()).toEqual(drawn)
-    expect([s.ownship.pos.x, s.ownship.pos.y, s.bandit.pos.x, s.bandit.pos.y]).toEqual([-60000, 9000, 60000, 5000])
+    expect(s.start()).toEqual({ ...drawn, drawn: true })
+    expect([s.ownship.pos.x, s.ownship.pos.y, s.bandit.pos.x, s.bandit.pos.y]).toEqual([60000, 9000, -60000, 5000])
     const asked = s.asked.length
     s.joust_drawn() // drawn once: a start the core drew stands
     expect(s.asked.length).toBe(asked)

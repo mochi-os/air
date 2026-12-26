@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# anndan} other {+# anndan}}"
 msgid "{0} created “{1}”"
 msgstr "{0} kreye “{1}”"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} pi wo pase limit asimetri a"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} pi wo pase pwa maksimòm"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} a {to}"
 msgid "{from} to {to}"
 msgstr "{from} a {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} pi wo pase pwa maksimòm"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} pou fèmen"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, other {+# plis repons}}"
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, other {# lòt fichye pa parèt}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} pi wo pase limit asimetri a"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Retounen"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "dèyè {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 segonn dèyè"
@@ -813,6 +818,10 @@ msgstr "Vire agoch"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Vire adwat"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "degaje touswit, degaje touswit, degaje touswit"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Efase"
 msgid "Clear search"
 msgstr "Efase rechèch"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "otorize pou al dèyè, pèch rijid"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "otorize pou al dèyè, tiyo gòch"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "otorize pou al dèyè, tiyo dwat"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontak otorize"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "otorize pou rantre"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "otorize pou ale"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Koneksyon an echwe"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Ekleraj konsòl yo"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontak"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Jete"
 msgid "Discard draft?"
 msgstr "Jete bouyon an?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "dekonekte"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "dekonekte"
@@ -1733,6 +1776,11 @@ msgstr "Li pa koresponn ak modèl ki mande a"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Fini"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "anba {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Swiv konpresyon tan an"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "devan {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 segonn devan"
@@ -2353,6 +2406,11 @@ msgstr "Vàn transfè konbistib"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Limyè avètisman konbistib"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Stratis wo"
 msgid "History"
 msgstr "Istwa"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Kenbe"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "tann dèyè, avyon tankè a ap vire"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "tann bò zèl gòch la"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Sanble paj w ap chèche a <0/>pa egziste oswa yo retire l."
 msgid "Item details"
 msgstr "Detay atik"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "soti"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Kite"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "agoch {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Deplase kisè rada"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Deplase nan"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "pase bò zèl dwat la, {fuel} transfere"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "SONN"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sond gaz la kase"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "SONN DEKLE"
 
@@ -4298,6 +4382,10 @@ msgstr "Flap yo antre"
 msgid "Retry"
 msgstr "Eseye ankò"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "retounen dèyè"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Ranvèse"
@@ -4313,6 +4401,11 @@ msgstr "Revoke aksè"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Retire aksè RSS la?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "adwat {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Ralanti tan an"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "ralanti apwòch ou"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Ralanti a {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Demare motè dwat"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Kòmanse diskisyon an pa ajoute premye kòmantè a."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "kenbe la"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Dekolaj ak aterisaj"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Mwen wè lènmi"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Avyon tankè"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Pa kapab konekte ak sèvè aleka a"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Pa ka redireksyone pou login. Tanpri eseye ankò."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "pa posib, pèch rijid"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "pa posib, tiyo gòch"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "pa posib, tiyo dwat"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Pa disponib"
@@ -5277,6 +5396,11 @@ msgstr "Dezabòne"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "San tit"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "anwo {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Zoum pi pre"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Zoum pi lwen"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "otorize pou rantre"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "tann bò zèl gòch la"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "tann dèyè, avyon tankè a ap vire"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "kontak otorize"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "pase bò zèl dwat la, {fuel} transfere"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "otorize pou ale"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "ralanti apwòch ou"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "retounen dèyè"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Sond gaz la kase"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "otorize pou al dèyè, tiyo gòch"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "otorize pou al dèyè, tiyo dwat"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "otorize pou al dèyè, pèch rijid"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "pa posib, tiyo gòch"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "pa posib, tiyo dwat"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "pa posib, pèch rijid"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "degaje touswit, degaje touswit, degaje touswit"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "kontak"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "dekonekte"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "kenbe la"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "devan {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "dèyè {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "anwo {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "anba {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "agoch {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "adwat {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Avyon tankè"

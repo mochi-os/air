@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# లోపలిది} other {+# లోపలివ�
 msgid "{0} created “{1}”"
 msgstr "{0} “{1}”ని సృష్టించారు"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "అసమానత పరిమితి కంటే {uneven} ఎక్కువ"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} గరిష్ఠ బరువు కంటే ఎక్కువ"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} నుండి {to} వరకు"
 msgid "{from} to {to}"
 msgstr "{from} నుండి {to} వరకు"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} గరిష్ఠ బరువు కంటే ఎక్కువ"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "మూసివేయడానికి {key}"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# జవాబు} other {+# అదన�
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {మరో # ఫైల్ చూపబడలేదు} other {మరో # ఫైళ్లు చూపబడలేదు}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "అసమానత పరిమితి కంటే {uneven} ఎక్కువ"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "వెనుకకు"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "వెనుకకు {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 సెకన్లు వెనక్కి"
@@ -813,6 +818,10 @@ msgstr "ఎడమకు తిరుగు"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "కుడికి తిరుగు"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "దూరంగా వెళ్లండి, దూరంగా వెళ్లండి, దూరంగా వెళ్లండి"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "క్లియర్ చేయండి"
 msgid "Clear search"
 msgstr "శోధనను క్లియర్ చేయండి"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "వెనుకకు రావడానికి అనుమతి ఉంది, బూమ్"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "వెనుకకు రావడానికి అనుమతి ఉంది, ఎడమ గొట్టం"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "వెనుకకు రావడానికి అనుమతి ఉంది, కుడి గొట్టం"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "సంపర్కానికి అనుమతి ఉంది"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "చేరడానికి అనుమతి ఉంది"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "వెళ్లడానికి అనుమతి ఉంది"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "కనెక్షన్ విఫలమైంది"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "కన్సోల్ లైటింగ్"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "సంపర్కం అయింది"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "విస్మరించు"
 msgid "Discard draft?"
 msgstr "డ్రాఫ్ట్‌ను విస్మరించాలా?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "విడిపోండి"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "డిస్‌కనెక్ట్ అయింది"
@@ -1733,6 +1776,11 @@ msgstr "అవసరమైన నమూనాతో సరిపోలడం ల
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "పూర్తయింది"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "కిందికి {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "సమయ సంకోచాన్ని అనుసరించు"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ముందుకు {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 సెకన్లు ముందుకు"
@@ -2353,6 +2406,11 @@ msgstr "ఇంధన బదిలీ వాల్వ్‌లు"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "ఇంధన హెచ్చరిక లైట్"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "ఫుజియాన్"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "ఎత్తైన స్ట్రాటస్"
 msgid "History"
 msgstr "చరిత్ర"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "హెచ్‌ఎంఎస్ ప్రిన్స్ ఆఫ్ వేల్స్"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "పట్టుకోవడం"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "వెనుక వేచి ఉండండి, ట్యాంకర్ మలుపు తిరుగుతోంది"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "ఎడమ రెక్క వద్ద వేచి ఉండండి"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "మీరు వెతుకుతున్న పేజీ <0/>లే�
 msgid "Item details"
 msgstr "అంశం వివరాలు"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "వెళ్లిపోయారు"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "నిష్క్రమించారు"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ఎడమకు {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "రాడార్ కర్సర్‌ను కదిలించు"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "దీనికి తరలించు"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "కుడి రెక్క వద్దకు వెళ్లండి, {fuel} ఇవ్వబడింది"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ప్రోబ్"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "ఇంధన ప్రోబ్ విరిగింది"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ప్రోబ్ అన్‌లాక్"
 
@@ -4298,6 +4382,10 @@ msgstr "ఫ్లాప్ లోపలికి"
 msgid "Retry"
 msgstr "మళ్లీ ప్రయత్నించండి"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "వెనుకకు తిరిగి వెళ్లండి"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "విలోమం"
@@ -4313,6 +4401,11 @@ msgstr "యాక్సెస్ ఉపసంహరించు"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "RSS యాక్సెస్‌ను ఉపసంహరించాలా?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "కుడికి {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "సమయాన్ని నెమ్మదించు"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "నెమ్మదిగా దగ్గరకు రండి"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "{rate} కి నెమ్మదించింది"
 
@@ -4799,6 +4896,11 @@ msgstr "కుడి ఇంజిన్ స్టార్ట్ చేయి"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "మొదటి వ్యాఖ్యను జోడించడం ద్వారా చర్చను ప్రారంభించండి."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "అలాగే ఉండండి"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "టేకాఫ్ మరియు ల్యాండింగ్"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "శత్రువు కనబడ్డాడు"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "ట్యాంకర్ విమానాలు"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "రిమోట్ సర్వర్‌కు కనెక్ట్ చ
 msgid "Unable to redirect to login. Please try again."
 msgstr "లాగిన్‌కు రీడైరెక్ట్ చేయలేకపోయింది. దయచేసి మళ్ళీ ప్రయత్నించండి."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "సాధ్యం కాదు, బూమ్"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "సాధ్యం కాదు, ఎడమ గొట్టం"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "సాధ్యం కాదు, కుడి గొట్టం"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "అందుబాటులో లేదు"
@@ -5277,6 +5396,11 @@ msgstr "చందా మానివేయండి"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "శీర్షికలేని"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "పైకి {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "జూమ్ ఇన్"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "జూమ్ అవుట్"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "చేరడానికి అనుమతి ఉంది"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "ఎడమ రెక్క వద్ద వేచి ఉండండి"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "వెనుక వేచి ఉండండి, ట్యాంకర్ మలుపు తిరుగుతోంది"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "సంపర్కానికి అనుమతి ఉంది"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "కుడి రెక్క వద్దకు వెళ్లండి, {fuel} ఇవ్వబడింది"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "వెళ్లడానికి అనుమతి ఉంది"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "నెమ్మదిగా దగ్గరకు రండి"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "వెనుకకు తిరిగి వెళ్లండి"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "ఇంధన ప్రోబ్ విరిగింది"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "వెనుకకు రావడానికి అనుమతి ఉంది, ఎడమ గొట్టం"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "వెనుకకు రావడానికి అనుమతి ఉంది, కుడి గొట్టం"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "వెనుకకు రావడానికి అనుమతి ఉంది, బూమ్"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "సాధ్యం కాదు, ఎడమ గొట్టం"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "సాధ్యం కాదు, కుడి గొట్టం"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "సాధ్యం కాదు, బూమ్"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "దూరంగా వెళ్లండి, దూరంగా వెళ్లండి, దూరంగా వెళ్లండి"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "సంపర్కం అయింది"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "విడిపోండి"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "అలాగే ఉండండి"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "ముందుకు {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "వెనుకకు {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "పైకి {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "కిందికి {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "ఎడమకు {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "కుడికి {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "ట్యాంకర్ విమానాలు"

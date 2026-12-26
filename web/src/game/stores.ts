@@ -89,9 +89,11 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // retard it and its guidance after the weight of a guided one, `GBU-38 ·
 // 500lb GPS`, `GBU-12 · 500lb laser`, `GBU-54 ·
 // 500lb laser and GPS` (MissionSetup.tsx label).
-// lau61 is the LAU-61C/A pod of nineteen 2.75 in rockets, which has no charge or
-// weight class of its own: its label counts its rockets, `LAU-61 · 19 rockets
-// 2.75in`. The guide's page writes the seven-round LAU-68 68S, so this is 61S.
+// lau61 is the LAU-61C/A pod of nineteen 2.75 in rockets, a dispenser of them (below),
+// which has no charge or weight class of its own: its label counts its rockets,
+// `LAU-61 · 19 rockets 2.75in`. The guide's page writes the seven-round LAU-68 68S,
+// so this is 61S. hydra70 is one of them in flight, which no station takes: rocket
+// marks what flies on a motor and is aimed at where it comes down.
 // yj83k is the J-15T's and J-35's anti-ship missile, let go as these are and
 // without its own flight as yet; missile marks one launched by hand and not aimed by
 // its fall, ship one that goes only with a ship held on the radar (engine.ts
@@ -102,11 +104,13 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // bsu49 is the Mk 82 on its BSU-49/B ballute, and cbu87 to cbu105 the cluster
 // bombs, which the A-10C carries; a cluster bomb has no charge of its own to burst:
 // cluster is what its pieces do where they land, burst or fire a plate down.
-// agm65d to agm65l are its Mavericks, and suu25 its dispenser of eight LUU-2
+// agm65d to agm65l are its Mavericks, captive: carried and shown, but not yet let
+// go, the server having no flight for one, so it stands by whatever is armed
+// (engine.ts release_ready). suu25 is its dispenser of eight LUU-2
 // illumination flares: holds is what a dispenser lets go one at a time, staying on
 // the jet, and how many it is filled with (world/games/air/battle/flare.go
 // Magazines). luu2 is one of them on its way down, which no station takes.
-export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge?: number; diameter: number; name: string; pounds?: number; ship?: boolean; guidance?: 'gps' | 'laser' | 'dual'; rockets?: number; missile?: boolean; holds?: { store: string; count: number }; cluster?: 'burst' | 'plate' }> = {
+export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge?: number; diameter: number; name: string; pounds?: number; ship?: boolean; guidance?: 'gps' | 'laser' | 'dual'; rocket?: boolean; missile?: boolean; captive?: boolean; holds?: { store: string; count: number }; cluster?: 'burst' | 'plate' }> = {
   blu111: { mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   bsu86: { mnemonic: '82XT', retard: true, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   gbu38: { mnemonic: 'J-82', retard: false, charge: 89, diameter: 0.273, name: 'GBU-38', pounds: 500, guidance: 'gps' },
@@ -120,7 +124,8 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   gbu10: { mnemonic: '84LG', retard: false, charge: 409, diameter: 0.465, name: 'GBU-10', pounds: 2000, guidance: 'laser' },
   mk82: { mnemonic: 'MK82', retard: false, charge: 87, diameter: 0.274, name: 'Mk 82', pounds: 500 },
   mk84: { mnemonic: 'MK84', retard: false, charge: 429, diameter: 0.457, name: 'Mk 84', pounds: 2000 },
-  lau61: { mnemonic: '61S', retard: false, diameter: 0.406, name: 'LAU-61', rockets: 19 },
+  lau61: { mnemonic: '61S', retard: false, diameter: 0.406, name: 'LAU-61', holds: { store: 'hydra70', count: 19 } },
+  hydra70: { mnemonic: 'RKT', retard: false, charge: 1.04, diameter: 0.07, name: 'Hydra 70', rocket: true },
   yj83k: { mnemonic: 'YJ83', retard: false, charge: 90, diameter: 0.36, name: 'YJ-83K', pounds: 1600, ship: true, missile: true },
   hammer: { mnemonic: 'AASM', retard: false, charge: 89, diameter: 0.273, name: 'HAMMER', pounds: 500 },
   agm88: { mnemonic: 'AG88', retard: false, charge: 23, diameter: 0.254, name: 'AGM-88', pounds: 800, missile: true },
@@ -129,12 +134,18 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   cbu97: { mnemonic: 'CBU97', retard: false, diameter: 0.396, name: 'CBU-97', pounds: 1000, cluster: 'plate' },
   cbu103: { mnemonic: 'CBU103', retard: false, diameter: 0.396, name: 'CBU-103', pounds: 1000, cluster: 'burst' },
   cbu105: { mnemonic: 'CBU105', retard: false, diameter: 0.396, name: 'CBU-105', pounds: 1000, cluster: 'plate' },
-  agm65d: { mnemonic: 'AGM65D', retard: false, diameter: 0.305, name: 'AGM-65D' },
-  agm65g: { mnemonic: 'AGM65G', retard: false, diameter: 0.305, name: 'AGM-65G' },
-  agm65h: { mnemonic: 'AGM65H', retard: false, diameter: 0.305, name: 'AGM-65H' },
-  agm65l: { mnemonic: 'AGM65L', retard: false, diameter: 0.305, name: 'AGM-65L' },
+  agm65d: { mnemonic: 'AGM65D', retard: false, diameter: 0.305, name: 'AGM-65D', missile: true, captive: true },
+  agm65g: { mnemonic: 'AGM65G', retard: false, diameter: 0.305, name: 'AGM-65G', missile: true, captive: true },
+  agm65h: { mnemonic: 'AGM65H', retard: false, diameter: 0.305, name: 'AGM-65H', missile: true, captive: true },
+  agm65l: { mnemonic: 'AGM65L', retard: false, diameter: 0.305, name: 'AGM-65L', missile: true, captive: true },
   suu25: { mnemonic: 'SUU25', retard: false, diameter: 0.356, name: 'SUU-25', holds: { store: 'luu2', count: 8 } },
   luu2: { mnemonic: 'LUU2', retard: false, diameter: 0.124, name: 'LUU-2' },
+}
+
+// rockets is how many rockets a pod is filled with, 0 for a store that is no pod.
+export function rockets(id: string): number {
+  const holds = ORDNANCE[id]?.holds
+  return holds && ORDNANCE[holds.store]?.rocket ? holds.count : 0
 }
 
 // MISSILES is how the game's own furniture writes each missile, by loadout id:
@@ -222,10 +233,15 @@ export function emptied(loadout: Loadout, station: number, name: string, kind: s
   const out = normalize(loadout, kind)
   const slot = out[String(station)]
   if (!slot) return out
-  const fixture = fixture_of(station, slot.fixture, kind)
-  const place = slot.stores.findIndex((id, at) => attached(fixture, at, id)?.[0] === name)
+  const place = place_of(station, slot, name, kind)
   if (place >= 0) slot.stores[place] = ''
   return out
+}
+
+// place_of is the place on a station's fixture whose store goes by a name, -1 for none.
+export function place_of(station: number, slot: Slot, name: string, kind: string = STANDARD): number {
+  const fixture = fixture_of(station, slot.fixture, kind)
+  return slot.stores.findIndex((id, at) => attached(fixture, at, id)?.[0] === name)
 }
 
 // left is how many things a place can still let go: one for a store that goes
@@ -236,20 +252,23 @@ export function left(slot: Slot, place: number): number {
 }
 
 // stocked is a station's stores as carried() lists them, each once for everything
-// it can still let go: a dispenser once a flare, and an empty one not at all.
+// it can still let go: a dispenser once a flare or a rocket, and an empty one not at
+// all. They come in the order the station lets them go, each time from the place with
+// the most left, the first of two alike, so a rack's two pods empty side by side
+// (world/games/air/stores.go release).
 export function stocked(station: number, slot: Slot, kind: string = STANDARD): { name: string; store: string }[] {
   const fixture = fixture_of(station, slot.fixture, kind)
-  return slot.stores.flatMap((id, place) => {
+  const held = slot.stores.flatMap((id, place) => {
     const names = attached(fixture, place, id)
-    return names ? Array.from({ length: left(slot, place) }, () => ({ name: names[0], store: id })) : []
+    return names ? Array.from({ length: left(slot, place) }, (_, at) => ({ name: names[0], store: id, rank: left(slot, place) - at })) : []
   })
+  return held.sort((a, b) => b.rank - a.rank).map(({ name, store }) => ({ name, store }))
 }
 
 // taken is a loadout less what one release from an entry lets go: the store
 // itself, or one of those in a dispenser, which stays.
 export function taken(loadout: Loadout, station: number, name: string, kind: string = STANDARD): Loadout {
-  const slot = loadout[String(station)], fixture = slot && fixture_of(station, slot.fixture, kind)
-  const place = slot ? slot.stores.findIndex((id, at) => attached(fixture, at, id)?.[0] === name) : -1
+  const slot = loadout[String(station)], place = slot ? place_of(station, slot, name, kind) : -1
   if (place < 0 || !ORDNANCE[slot.stores[place]]?.holds) return emptied(loadout, station, name, kind)
   const out = normalize(loadout, kind), changed = out[String(station)]
   if (left(changed, place) > 0) changed.spent = changed.stores.map((_, at) => (changed.spent?.[at] ?? 0) + (at === place ? 1 : 0))
@@ -376,8 +395,9 @@ export const SHOWCASE: Loadout = normalize({
 // FITS are a developer's loadouts beyond the presets (#17): three tanks, a
 // starboard-only tank (the port/starboard sign check), the ten-round AMRAAM
 // twin fit, the ten-heater fit (#27), and the JDAMs on the wing pylons, GBU-38s
-// outboard and GBU-32s inboard, and pairs on BRU-33 racks, BLU-111s outboard and
-// GBU-12s inboard, both flown only where air-to-ground is open (#20).
+// outboard and GBU-32s inboard, pairs on BRU-33 racks, BLU-111s outboard and
+// GBU-12s inboard, and pairs of rocket pods outboard of BLU-111s, all flown only
+// where air-to-ground is open (#20).
 const FITS: Record<string, Loadout> = {
   tanks: normalize({
     1: { fixture: 'rail', stores: ['9m'] },
@@ -421,6 +441,14 @@ const FITS: Record<string, Loadout> = {
     8: { fixture: 'bru33', stores: ['blu111', 'blu111'] },
     9: { fixture: 'rail', stores: ['9m'] },
   }),
+  rockets: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    2: { fixture: 'bru33', stores: ['lau61', 'lau61'] },
+    3: { fixture: 'pylon', stores: ['blu111'] },
+    7: { fixture: 'pylon', stores: ['blu111'] },
+    8: { fixture: 'bru33', stores: ['lau61', 'lau61'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
 }
 
 // developer is the loadout a developer names with &stores=<name>, a preset or
@@ -456,12 +484,24 @@ export const FUEL: Record<string, number> = {
 // Setup is what the setup page starts an aircraft from: its presets, their fuel
 // in pounds, what it holds full and what a recovery starts with. The F/A-18C's
 // is written out above; another aircraft's presets are the fits its bot flies in
-// each class of match, on full internal fuel.
+// each class of match, and its own Strike fit if it has one, on full internal fuel.
 export interface Setup {
   presets: Record<string, Loadout>
   fuel: Record<string, number>
   full: number
   recovery: number
+}
+// The A-10C's Strike fit: three Mk 82s on the rack under each wing's root and a
+// CBU-87 outboard of it, between its jammer pod and its pair of Sidewinders.
+const STRIKES: Record<string, Loadout> = {
+  a10c: {
+    1: { fixture: 'alq184', stores: [] },
+    3: { fixture: 'pylon', stores: ['cbu87'] },
+    4: { fixture: 'ter9a', stores: ['mk82', 'mk82', 'mk82'] },
+    8: { fixture: 'ter9a', stores: ['mk82', 'mk82', 'mk82'] },
+    9: { fixture: 'pylon', stores: ['cbu87'] },
+    11: { fixture: 'twin', stores: ['9m', '9m'] },
+  },
 }
 const SETUP: Record<string, Setup> = { [STANDARD]: { presets: PRESETS, fuel: FUEL, full: 10800, recovery: 4500 } }
 export function setup(kind: string = STANDARD): Setup {
@@ -469,8 +509,11 @@ export function setup(kind: string = STANDARD): Setup {
   return (SETUP[kind] ??= (() => {
     const { stores } = airframe(kind), { most, step } = tank(kind), full = pounds(most, kind)
     return {
-      presets: Object.fromEntries([['gun', 'guns'], ['fox2', 'fox2'], ['fox3', 'open']].map(([name, weapons]) => [name, normalize(stores.fits[weapons], kind)])),
-      fuel: { gun: full, fox2: full, fox3: full },
+      presets: {
+        ...Object.fromEntries([['gun', 'guns'], ['fox2', 'fox2'], ['fox3', 'open']].map(([name, weapons]) => [name, normalize(stores.fits[weapons], kind)])),
+        ...(STRIKES[kind] ? { strike: normalize(STRIKES[kind], kind) } : {}),
+      },
+      fuel: { gun: full, fox2: full, fox3: full, ...(STRIKES[kind] ? { strike: full } : {}) },
       full,
       recovery: pounds(Math.round((most * 0.4) / step) * step, kind),
     }
@@ -1177,6 +1220,21 @@ export function fitting(loadout: Loadout, book: Catalog): number[] {
       if (row !== undefined && out[book.stores[row].bit] < 0)
         out[book.stores[row].bit] = book.stores[row].kind
     }
+  return out
+}
+
+// spent is how many of what it holds the dispenser on each of the core's points has
+// let go, by point as fitting() is: what the core takes off its weight and fires the
+// next one by.
+export function spent(loadout: Loadout, book: Catalog): number[] {
+  const out = new Array<number>(book.points).fill(0)
+  for (const station of stations(book.aircraft)) {
+    const slot = loadout[String(station)]
+    slot?.spent?.forEach((count, place) => {
+      const row = book.index.get(attached(fixture_of(station, slot.fixture, book.aircraft), place, slot.stores[place])?.[0] ?? '')
+      if (count > 0 && row !== undefined) out[book.stores[row].bit] = count
+    })
+  }
   return out
 }
 

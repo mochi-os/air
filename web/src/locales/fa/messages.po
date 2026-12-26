@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# تودرتو} other {+# تودرتو}}"
 msgid "{0} created “{1}”"
 msgstr "{0} «{1}» را ایجاد کرد"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} بالاتر از حد عدم تقارن"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} بیش از حداکثر وزن"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}، {from} تا {to}"
 msgid "{from} to {to}"
 msgstr "{from} تا {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} بیش از حداکثر وزن"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} برای بستن"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# پاسخ} other {+# پاسخ دیگر}
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {# پروندهٔ دیگر نمایش داده نشد} other {# پروندهٔ دیگر نمایش داده نشدند}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} بالاتر از حد عدم تقارن"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "بازگشت"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "عقب {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 ثانیه عقب"
@@ -813,6 +818,10 @@ msgstr "بپیچ به چپ"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "بپیچ به راست"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "فوراً دور شوید، فوراً دور شوید، فوراً دور شوید"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "پاک کردن"
 msgid "Clear search"
 msgstr "پاک کردن جست‌وجو"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "اجازه قرار گرفتن در پشت دارید، بوم سوخت‌رسانی"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "اجازه قرار گرفتن در پشت دارید، شیلنگ چپ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "اجازه قرار گرفتن در پشت دارید، شیلنگ راست"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "اجازه تماس دارید"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "اجازه پیوستن دارید"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "اجازه ترک دارید"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "اتصال ناموفق بود"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "نور کنسول‌ها"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "تماس برقرار شد"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "دور انداختن"
 msgid "Discard draft?"
 msgstr "پیش‌نویس دور انداخته شود؟"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "جدا شوید"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "قطع شده"
@@ -1733,6 +1776,11 @@ msgstr "با الگوی موردنیاز مطابقت ندارد"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "انجام شد"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "پایین {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "دنبال کردن فشرده‌سازی زمان"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "جلو {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 ثانیه جلو"
@@ -2353,6 +2406,11 @@ msgstr "شیرهای انتقال سوخت"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "چراغ هشدار سوخت"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "فوجیان"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "استراتوس بالا"
 msgid "History"
 msgstr "تاریخچه"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "اچ‌ام‌اس پرینس آو ولز"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "نگه‌داشتن"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "در پشت منتظر بمانید، تانکر در حال گردش است"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "کنار بال چپ منتظر بمانید"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "به نظر می‌رسد صفحه‌ای که به دنبال آن هس
 msgid "Item details"
 msgstr "جزئیات مورد"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "خارج شد"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "ترک کرد"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "چپ {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "جابه‌جایی نشانگر رادار"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "انتقال به"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "به کنار بال راست بروید، {fuel} داده شد"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "میله سوخت‌گیری"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "لوله سوخت‌گیری شکست"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "میله سوخت‌گیری قفل نیست"
 
@@ -4298,6 +4382,10 @@ msgstr "جمع کردن فلپ‌ها"
 msgid "Retry"
 msgstr "تلاش دوباره"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "به پشت برگردید"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "معکوس"
@@ -4313,6 +4401,11 @@ msgstr "ابطال دسترسی"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "دسترسی RSS ابطال شود؟"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "راست {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "کندتر کردن زمان"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "آهسته‌تر نزدیک شوید"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "کند شده به {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "روشن کردن موتور راست"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "با افزودن اولین نظر، گفت‌وگو را آغاز کنید."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "همان‌جا بمانید"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "برخاست و فرود"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "دشمن در دیدرس"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "هواپیماهای سوخت‌رسان"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "اتصال به سرور راه دور ممکن نیست"
 msgid "Unable to redirect to login. Please try again."
 msgstr "ریدایرکت به ورود ممکن نیست. لطفاً دوباره تلاش کنید."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ممکن نیست، بوم سوخت‌رسانی"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ممکن نیست، شیلنگ چپ"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ممکن نیست، شیلنگ راست"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "در دسترس نیست"
@@ -5277,6 +5396,11 @@ msgstr "قطع اشتراک"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "بدون عنوان"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "بالا {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "بزرگ‌نمایی"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "کوچک‌نمایی"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "اجازه پیوستن دارید"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "کنار بال چپ منتظر بمانید"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "در پشت منتظر بمانید، تانکر در حال گردش است"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "اجازه تماس دارید"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "به کنار بال راست بروید، {fuel} داده شد"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "اجازه ترک دارید"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "آهسته‌تر نزدیک شوید"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "به پشت برگردید"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "لوله سوخت‌گیری شکست"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "اجازه قرار گرفتن در پشت دارید، شیلنگ چپ"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "اجازه قرار گرفتن در پشت دارید، شیلنگ راست"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "اجازه قرار گرفتن در پشت دارید، بوم سوخت‌رسانی"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "ممکن نیست، شیلنگ چپ"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "ممکن نیست، شیلنگ راست"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "ممکن نیست، بوم سوخت‌رسانی"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "فوراً دور شوید، فوراً دور شوید، فوراً دور شوید"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "تماس برقرار شد"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "جدا شوید"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "همان‌جا بمانید"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "جلو {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "عقب {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "بالا {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "پایین {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "چپ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "راست {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "هواپیماهای سوخت‌رسان"

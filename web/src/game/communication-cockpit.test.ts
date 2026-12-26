@@ -40,7 +40,7 @@ interface Jet { grounded?: boolean; pump?: boolean; ac?: boolean; essential?: bo
 function cockpit<T>(body: string, o: Jet = {}): T {
   for (const [name, text] of [['pit_press', press], ['the APU accumulator', accumulator], ['the recorder', recorder], ['the backup keys', backup]]) if (!text) throw new Error(name + ' not found in engine.ts')
   return new Function('o', 'THREE', 'communication', 'identification', 'mids', `let sim_time=100, ufc_dirty=false, updates=0, gear_emergency=false, brake_accumulator=3000, master=o.master||"nav";
-    const SHIP={ channels:${JSON.stringify(CHANNELS)}, icls:11 }, CODES={ one:"11", two:"0000", three:"1200" }, ACCUMULATOR={ full:3000, empty:1750, gas:80000 };
+    const SHIP={ channels:${JSON.stringify(CHANNELS)}, icls:11 }, home={ SHIP }, CODES={ one:"11", two:"0000", three:"1200" }, ACCUMULATOR={ full:3000, empty:1750, gas:80000 };
     const uhf={ one:communication.fresh(SHIP.channels), two:communication.fresh(SHIP.channels), panel:communication.panel(SHIP.icls), keypad:communication.backup(), pulled:"" }, squawk=identification.fresh(CODES), terminal=mids.fresh();
     const ufc={ func:"", entry:"", letter:"", error:false, option:-1, back:"" }, ufc_update=()=>{ updates++; }, buses={ ac:o.ac??true, essential:o.essential??true }, fed=()=>true;
     const ownship={ grounded:!!o.grounded, up:{ y:o.up??1 } }, hydraulic=()=>o.pump??true, heard=[], comm=(text,colour)=>heard.push([text,colour]);
@@ -109,7 +109,7 @@ describe('the volume controls', () => {
     expect(audio).toMatch(/state === 0 \? 0 : \(lock \? 0\.09 : 0\.13\) \* \(0\.7 \+ 0\.5 \* heat\) \* level,/)
   })
   it('sound the ship\'s TACAN identity at the TCN control\'s level, keyed in Morse, while the set receives her on ac power', () => {
-    expect(source).toMatch(/\n\taudio_tacan\(!dead&&buses\.ac&&fed\(4,"a"\)&&!!tacan\(\)&&communication\.sounding\(SHIP\.ident,glance\),uhf\.panel\.volume\.tacan\);/)
+    expect(source).toMatch(/\n\taudio_tacan\(!dead&&buses\.ac&&fed\(4,"a"\)&&!!tacan\(\)&&communication\.sounding\(tacan\(\)\.ident,glance\),uhf\.panel\.volume\.tacan\);/)
     const audio = readFileSync(fileURLToPath(new URL('./audio.ts', import.meta.url)), 'utf8')
     expect(audio).toMatch(/osc\.frequency\.value = 1350\n[\s\S]{0,200}ident = \{ osc, gain \}/)
     expect(audio).toMatch(/ident\.gain\.gain\.setTargetAtTime\(keyed \? 0\.05 \* level : 0, now\(\), 0\.004\)/)
@@ -572,7 +572,7 @@ describe('the headset\'s tones, stepped with the jet', () => {
     let crash_t=o.crash??0, master=o.master??"9m", seeker_now=null, hud_boxed=null, departure_drive=[0,0], growl_force=null, sim_time=10, glance=3;
     const cfg={ view:o.view??"chase" }, STATE={ omega:0, alpha:3 }, last_out=[0,(o.yaw??0)/57.2958,0,(o.alpha??0)/57.2958], ownship={ gear:o.gear??1, grounded:!!o.grounded };
     const target={ name:"bandit" }, hud_target=()=>target, hud_landing=()=>(ownship.gear??1)<0.02, seeker_look=()=>o.looking===false?{ line:null, quarry:null, lockon:false, drinking:0 }:{ line:{ x:0, y:0, z:-1 }, quarry:o.lockon?target:null, lockon:!!o.lockon, drinking:o.lockon?0.5:0 };
-    const fed=()=>true, buses={ ac:true }, arms={ arm:o.arm??true }, tacan=()=>!!o.tacan, communication={ sounding:(ident,clock)=>{ heard.keyed=clock; return true; } }, SHIP={ ident:"CVN" }, uhf={ panel:{ volume:{ weapon:0.8, tacan:0.6 } } };
+    const fed=()=>true, buses={ ac:true }, arms={ arm:o.arm??true }, tacan=()=>o.tacan?{ ident:"CVN" }:null, communication={ sounding:(ident,clock)=>{ heard.keyed=clock; return true; } }, uhf={ panel:{ volume:{ weapon:0.8, tacan:0.6 } } };
     ${lift('tones_update')} tones_update(); return { ...heard, boxed:hud_boxed===target };`)(o) as Heard
   const toned = (o: Step = {}) => { const { keyed: _, ...rest } = step(o); return rest }
   const loud = { lockon: true, tacan: true, yaw: 50, alpha: 40 }

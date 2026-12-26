@@ -10,17 +10,24 @@
 // The engine draws a ship from its model and this file alone: the lens housed
 // by the model, each pendant between its measured sheaves, and each catapult's
 // shuttle and blast deflector as the model's own joints are required, and a
-// file without them is refused where it is read (layout).
+// file without them is refused where it is read (layout, read). A ship without
+// a section - a destroyer has no catapults, no wires and no lens, a ski-jump
+// carrier no catapults - is read without it.
 // The contract's frame is the engine's deck frame: x forward, y up from the
 // waterline, z to starboard, metres; headings in degrees, positive to port.
 // Free of the engine and the page, so the reading is testable.
+import type { Region } from './damage'
 import { schedule } from './joints'
 
 type Plan = [number, number]
+// A deck's height over the waterline: one number, or places along her, in x, and
+// the height at each where the deck falls or rises along its length, as a
+// destroyer's helicopter deck does toward the stern
+type Height = number | [number, number][]
 type Point = [number, number, number]
 
 export interface Contract {
-  deck: { height: number; outline: Plan[] }
+  deck: { height: Height; outline: Plan[] }
   catapults: {
     x: number
     z: number
@@ -54,6 +61,42 @@ export interface Contract {
     waterline: { stern: number; stem: number; half: Plan[] }
     screws?: { lateral: number[]; diameter: number }
   }
+  ramp?: { lane: Plan; profile: number[][] }
+  rolling?: Rolling
+  takeoff?: Takeoff
+  indicators?: { name: string; position: Point; facing: Point }[]
+  hidden?: string[]
+  stages?: { far?: number }
+  radars?: Radar[]
+  regions?: Region[]
+}
+
+// Any is a ship file with any of its sections missing
+export type Any = Pick<Contract, 'deck'> & Partial<Omit<Contract, 'deck'>>
+
+// A rolling landing's lane, for a deck without wires: the line it is flown
+// down, aft end first, the angle of the approach to it, where it is aimed, and
+// where along it the aircraft has stopped
+interface Rolling {
+  line: [Plan, Plan]
+  angle: number
+  aim: Plan
+  stop: number
+}
+
+// A takeoff run without a catapult: its line, aft end first, and the places
+// along it aircraft start from, each its distance from the bow
+interface Takeoff {
+  line: [Plan, Plan]
+  starts: { name: string; x: number }[]
+}
+
+// A radar that turns by itself: the joint it turns on, a turn's time from its
+// rate (turns a minute)
+interface Radar {
+  name: string
+  turn?: string
+  rate: number
 }
 
 // The lens: its cell column's centre at datum height, the way it faces, its
@@ -122,7 +165,8 @@ export interface Layout {
   // wires: where each pendant crosses the landing line, in x; ends: where it
   // leaves its sheaves; span: the mean distance between them; ramp: the ramp
   // stripe's forward edge on the centreline, in x, aft of which the deck
-  // rounds down to the stern
+  // rounds down to the stern; touchdown: where the hook is flown to, or a rolling
+  // landing aimed, and slope the approach's angle to it, degrees
   landing: {
     line: [Plan, Plan]
     wires: number[]
@@ -130,6 +174,8 @@ export interface Layout {
     span: number
     target: number
     ramp: number
+    touchdown: Plan
+    slope: number
   }
   ols: { x: number; z: number }
   lens: Lens
@@ -145,6 +191,20 @@ export interface Layout {
   draught?: number
   entrance?: number
   screws?: { lateral: number[]; diameter: number }
+  hidden: string[] // nodes of the model the game never shows
+  radars: Radar[]
+  regions: Region[] // the parts her damage is counted in
+  takeoff?: Takeoff
+}
+
+// Ship is a ship as the engine draws her, whatever she lacks: no landing area on a
+// destroyer, no lens where nothing is flown down to wires
+export interface Ship extends Omit<Layout, 'landing' | 'lens' | 'ols' | 'texture'> {
+  landing: Layout['landing'] | null
+  lens: Lens | null
+  ols: Layout['ols'] | null
+  texture: Layout['texture'] | null
+  ramp?: Contract['ramp']
 }
 
 // followers groups the joints that follow another by the joint they follow,
@@ -165,7 +225,7 @@ const DEFLECTOR = /^catapult_\d+_deflector$/
 // deflectors gives every blast deflector's joint value a number of seconds
 // into its raise, through its keys, and each of its followers' through their
 // own keys on that value: the pose the engine moves a deflector through
-export function deflectors(ship: Layout, seconds: number): Record<string, number> {
+export function deflectors(ship: Ship, seconds: number): Record<string, number> {
   const out: Record<string, number> = {}
   for (const name of Object.keys(ship.joints).sort()) {
     if (!DEFLECTOR.test(name)) continue
@@ -178,7 +238,7 @@ export function deflectors(ship: Layout, seconds: number): Record<string, number
 
 // raising is how many seconds the slowest blast deflector takes to rise: its
 // keys' last input (0 on a ship without any)
-export function raising(ship: Layout): number {
+export function raising(ship: Ship): number {
   let most = 0
   for (const [name, joint] of Object.entries(ship.joints))
     if (DEFLECTOR.test(name) && joint.keys.length) most = Math.max(most, joint.keys[joint.keys.length - 1][0])
@@ -203,10 +263,7 @@ export function meatball(
 ): { lit: boolean; ball: { height: number; low: boolean } | null } {
   const lens = ship.lens
   const [aft, forward] = ship.landing.line
-  const { wires, target } = ship.landing
-  const x = target > 1 ? (wires[target - 2] + wires[target - 1]) / 2 : wires[0]
-  const z =
-    aft[1] + ((forward[1] - aft[1]) * (x - aft[0])) / (forward[0] - aft[0])
+  const [x, z] = ship.landing.touchdown
   const length = Math.hypot(aft[0] - forward[0], aft[1] - forward[1])
   const [ax, az] = [
     (aft[0] - forward[0]) / length,
@@ -276,6 +333,7 @@ export interface Deck {
   dark: boolean
   closed: boolean
   aboard: Plan | null
+  dead?: boolean // the ship has no power for a light
 }
 
 // LANDING is the landing area's half-width: its outer edge stripes' outer
@@ -286,9 +344,9 @@ const LANDING = 12.192
 // foul is whether the deck is foul (CV NATOPS 00-80T-105, 2004, 5.5): closed,
 // or the player's jet in the landing area, within its half-width of the
 // landing line and between the line's ends
-export function foul(ship: Layout, deck: Deck): boolean {
+export function foul(ship: Pick<Ship, 'landing'>, deck: Deck): boolean {
   if (deck.closed) return true
-  if (!deck.aboard) return false
+  if (!deck.aboard || !ship.landing) return false
   const [[ax, az], [bx, bz]] = ship.landing.line
   const length = Math.hypot(bx - ax, bz - az)
   const [ux, uz] = [(bx - ax) / length, (bz - az) / length]
@@ -310,7 +368,8 @@ export function foul(ship: Layout, deck: Deck): boolean {
 //   PriFly turns the beacons green to clear a launch (4.2) and the deck is
 //   foul while they are red (5.5); the arresting gear officer sets the status
 //   lights (LSO NATOPS 6.4.1)
-export function lit(lights: Lights, ship: Layout, deck: Deck): string | null {
+export function lit(lights: Lights, ship: Pick<Ship, 'landing'>, deck: Deck): string | null {
+  if (deck.dead) return null
   switch (lights.kind) {
     case 'recovery':
       return deck.dark && !deck.closed ? lights.colour : null
@@ -356,17 +415,18 @@ function half(stations: Plan[], x: number): number {
 }
 
 // missing names what a ship file lacks of what the engine draws the ship
-// from: the housed lens, the ramp, each wire's two ends, and each catapult's
-// shuttle and blast deflector joints
-export function missing(c: Contract): string[] {
+// from, each section she has complete: the housed lens, the ramp, each wire's
+// two ends, and each catapult's shuttle and blast deflector joints. A whole one
+// (layout's) lacks the lens and the landing area too when they are not there
+export function missing(c: Any, whole = true): string[] {
   const out: string[] = []
-  if (!c.lens || !c.lens.lights) out.push('lens')
-  else if (c.lens.housed !== true) out.push('lens.housed')
-  if (typeof c.landing.ramp !== 'number') out.push('landing.ramp')
-  c.landing.wires.forEach((w, i) => {
+  if (c.lens ? !c.lens.lights : whole) out.push('lens')
+  else if (c.lens && c.lens.housed !== true) out.push('lens.housed')
+  if (c.landing ? typeof c.landing.ramp !== 'number' : whole) out.push('landing.ramp')
+  c.landing?.wires.forEach((w, i) => {
     if (!Array.isArray(w.ends) || w.ends.length !== 2) out.push(`landing.wires[${i}].ends`)
   })
-  c.catapults.forEach((_, i) => {
+  c.catapults?.forEach((_, i) => {
     for (const part of ['shuttle', 'deflector']) {
       const name = `catapult_${i + 1}_${part}`
       if (!c.joints?.[name]) out.push(`joints.${name}`)
@@ -386,7 +446,7 @@ export function missing(c: Contract): string[] {
 // does not close a notch so is refused, rather than leaving a hole in the deck.
 // The ship file writes a corner the deck and a platform share as one pair of
 // numbers, so a shared corner is the same numbers
-export function surface(outline: Plan[], elevators: Contract['elevators']): Plan[] {
+export function surface(outline: Plan[], elevators: NonNullable<Contract['elevators']>): Plan[] {
   const same = (p: Plan, q: Plan) => p[0] === q[0] && p[1] === q[1]
   const adjacent = (i: number, j: number, n: number) => (i - j + n) % n === 1 || (j - i + n) % n === 1
   let out = [...outline]
@@ -413,17 +473,50 @@ export function surface(outline: Plan[], elevators: Contract['elevators']): Plan
   return out
 }
 
+// along is a line's lateral at x
+function along([p, q]: [Plan, Plan], x: number): number {
+  return p[1] + ((q[1] - p[1]) * (x - p[0])) / (q[0] - p[0])
+}
+
+// approach is a ship's landing area: her wires' - the touchdown halfway between
+// the wire before the target and the target, on the landing line, so that the
+// hook drags into the target, NATOPS's rule for a four-wire deck (halfway
+// between the 2 and 3) carried to three - or, without any, a rolling landing's
+// lane, aimed where its lights stand
+function approach(c: Any): Layout['landing'] | null {
+  if (c.landing) {
+    const [p, q] = c.landing.line
+    const { ramp, target } = c.landing
+    const ends = c.landing.wires.map((w) => w.ends)
+    const wires = ends.map(([a, b]) => crossing([a[0], a[2]], [b[0], b[2]], p, q))
+    const x = target > 1 ? (wires[target - 2] + wires[target - 1]) / 2 : wires[0]
+    const span = ends.reduce((sum, [a, b]) => sum + Math.hypot(b[0] - a[0], b[2] - a[2]), 0) / Math.max(ends.length, 1)
+    return { line: c.landing.line, wires, ends, span, target, ramp, touchdown: [x, along(c.landing.line, x)], slope: SLOPE }
+  }
+  if (!c.rolling) return null
+  const { line, aim, angle } = c.rolling
+  return { line, wires: [], ends: [], span: 0, target: 0, ramp: line[0][0], touchdown: aim, slope: angle }
+}
+
 // layout reads a contract ship file, refusing one that lacks what the engine
-// draws the ship from (missing)
+// draws a ship jets are caught on from (missing)
 export function layout(c: Contract): Layout {
   const absent = missing(c)
   if (absent.length) throw new Error('the ship file lacks ' + absent.join(', '))
-  const [p, q] = c.landing.line
-  const ends = c.landing.wires.map((w) => w.ends)
-  const out: Layout = {
-    deck: c.deck.height,
-    outline: surface(c.deck.outline, c.elevators),
-    catapults: c.catapults.map((cat) => ({
+  return read(c) as Layout
+}
+
+// read reads any ship's file, with whatever sections she has, refusing one of
+// which a section is incomplete (missing)
+export function read(c: Any): Ship {
+  const absent = missing(c, false)
+  if (absent.length) throw new Error('the ship file lacks ' + absent.join(', '))
+  const elevators = c.elevators ?? []
+  const joints = c.joints ?? {}
+  const out: Ship = {
+    deck: typeof c.deck.height === 'number' ? c.deck.height : Math.max(...c.deck.height.map(([, y]) => y)), // where it stands highest, as the core counts it (fleet.go)
+    outline: surface(c.deck.outline, elevators),
+    catapults: (c.catapults ?? []).map((cat) => ({
       x: cat.x,
       z: cat.z,
       heading: cat.heading,
@@ -431,20 +524,9 @@ export function layout(c: Contract): Layout {
       speed: cat.speed,
       ...(cat.deflector ? { deflector: cat.deflector } : {}),
     })),
-    landing: {
-      line: c.landing.line,
-      wires: ends.map(([a, b]) => crossing([a[0], a[2]], [b[0], b[2]], p, q)),
-      ends,
-      span:
-        ends.reduce(
-          (sum, [a, b]) => sum + Math.hypot(b[0] - a[0], b[2] - a[2]),
-          0
-        ) / Math.max(ends.length, 1),
-      target: c.landing.target,
-      ramp: c.landing.ramp,
-    },
-    ols: { x: c.lens.position[0], z: c.lens.position[2] },
-    elevators: c.elevators.map((e) => {
+    landing: approach(c),
+    ols: c.lens ? { x: c.lens.position[0], z: c.lens.position[2] } : null,
+    elevators: elevators.map((e) => {
       // the platform's outboard side, along the deck's edge: its two points
       // furthest from the centreline
       const outboard = [...e.outline]
@@ -456,13 +538,18 @@ export function layout(c: Contract): Layout {
         side: e.side === 'port' ? -1 : 1,
       }
     }),
-    texture: { x: c.texture.x, z: c.texture.z },
-    lens: c.lens,
+    texture: c.texture ? { x: c.texture.x, z: c.texture.z } : null,
+    lens: c.lens ?? null,
     lights: c.lights ?? {},
     vehicles: c.vehicles ?? [],
     ...(c.parking ? { parking: c.parking } : {}),
-    joints: c.joints,
-    followers: followers(c.joints),
+    joints,
+    followers: followers(joints),
+    hidden: c.hidden ?? [],
+    radars: c.radars ?? [],
+    regions: c.regions ?? [],
+    ...(c.takeoff ? { takeoff: c.takeoff } : {}),
+    ...(c.ramp ? { ramp: c.ramp } : {}),
   }
   if (c.hull) {
     const w = c.hull.waterline
@@ -482,7 +569,8 @@ export function layout(c: Contract): Layout {
     }
     out.draught = c.hull.draught
     out.entrance = c.hull.entrance
-    if (c.hull.screws) out.screws = c.hull.screws
+    if (c.hull.screws)
+      out.screws = { ...c.hull.screws, lateral: [...new Set(c.hull.screws.lateral.map(Math.abs))] } // some files write both sides, some one
   }
   return out
 }

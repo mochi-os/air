@@ -26,6 +26,9 @@ import {
   emptied,
   left,
   stocked,
+  spent,
+  place_of,
+  rockets,
   taken,
   jettison,
   mask,
@@ -935,6 +938,25 @@ describe('air-to-ground stores', () => {
     for (const spent of [[0], [-2], [1.5], ['x'], [null], 3, null, {}]) expect(slot(['suu25'], spent), JSON.stringify(spent)).toBeUndefined()
     expect(slot(['mk82'], [3])).toBeUndefined()
   })
+  it('fires a rack of two rocket pods side by side, the outboard first, and counts each pod by itself', () => {
+    expect(['lau61', 'hydra70', 'suu25', 'blu111', 'nothing'].map(rockets)).toEqual([19, 0, 0, 0, 0])
+    const load = normalize({ 2: { fixture: 'bru33', stores: ['lau61', 'lau61'] }, 3: { fixture: 'pylon', stores: ['blu111'] } }), slot = load['2']
+    const names = (at: typeof slot) => stocked(2, at).map((held) => held.name)
+    expect(names(slot).slice(0, 4)).toEqual(['lau612c', 'lau612d', 'lau612c', 'lau612d'])
+    expect([names(slot).length, new Set(stocked(2, slot).map((held) => held.store))]).toEqual([38, new Set(['lau61'])])
+    const one = taken(load, 2, 'lau612c'), uneven = taken(taken(one, 2, 'lau612c'), 2, 'lau612c')
+    expect(names(one['2']).slice(0, 3)).toEqual(['lau612d', 'lau612c', 'lau612d']) // the fuller pod next
+    expect(names(uneven['2']).slice(0, 4)).toEqual(['lau612d', 'lau612d', 'lau612d', 'lau612c'])
+    expect(uneven['2']).toEqual({ fixture: 'bru33', stores: ['lau61', 'lau61'], spent: [3, 0] })
+    expect([place_of(2, slot, 'lau612c'), place_of(2, slot, 'lau612d'), place_of(2, slot, 'blu1112c'), place_of(3, load['3'], 'blu1113')]).toEqual([0, 1, -1, 0])
+  })
+  it('tells the core what each pod has let go by the point it hangs on, as the fitting does', () => {
+    const book = { aircraft: 'fa18c', points: 4, stores: [{ name: 'lau612c', bit: 1 }, { name: 'lau612d', bit: 3 }], index: new Map([['lau612c', 0], ['lau612d', 1]]) } as unknown as Parameters<typeof spent>[1]
+    const load = normalize({ 2: { fixture: 'bru33', stores: ['lau61', 'lau61'], spent: [3, 1] } })
+    expect(spent(load, book)).toEqual([0, 3, 0, 1])
+    expect(spent(normalize({ 2: { fixture: 'bru33', stores: ['lau61', 'lau61'] } }), book)).toEqual([0, 0, 0, 0])
+    expect(spent(normalize({ 2: { fixture: 'bru33', stores: ['lau61', 'lau61'], spent: [0, 4] } }), book)).toEqual([0, 0, 0, 4])
+  })
   it('jettisons a bomb as a store, and its pylon with RACK/LCHR', () => {
     expect(jettison(STRIKE, 2, 'stores')['2']).toEqual({ fixture: 'pylon', stores: [''] })
     expect(jettison(STRIKE, 8, 'rack')['8']).toEqual({ fixture: '', stores: [] })
@@ -1079,6 +1101,7 @@ describe('the flown loadout is wired to the class', () => {
     develop(true)
     expect(developer('?stores=fox3')).toEqual(PRESETS.fox3)
     expect(developer('?stores=right')!['7'].stores).toEqual(['tank'])
+    expect(stocked(8, developer('?stores=rockets')!['8'])).toHaveLength(38)
     expect(developer('?stores=constructor')).toBeNull()
     expect(developer('')).toBeNull()
   })

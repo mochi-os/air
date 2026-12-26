@@ -402,7 +402,7 @@ describe("the engine's loading gate", () => {
     expect(engine).toContain(
       '\nfor(const kind of new Set([jet_kind(own_aircraft()), ...(bandit_flown()?[jet_kind(cfg.opponent)]:[])])) init_external_model(kind).catch(e=>load_failed("aircraft",e));'
     )
-    expect(engine).toMatch(/\ninit_carrier_model\(\)\.catch\(e=>load_failed\("carrier",e\)\);/)
+    expect(engine).toContain('if(!home.loading) init_carrier_model(home).catch(e=>load_failed("carrier",e));') // the pilot's own ship; another's is asked for as he nears her, and only warns
   })
 
   it('fails on its own loads and the flight core, not on the preload map', () => {

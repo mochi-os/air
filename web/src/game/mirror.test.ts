@@ -665,11 +665,11 @@ describe("the sun's shadow map is drawn once a frame", () => {
     expect(source).toMatch(/ship_camera\.layers\.set\(LAYER_SHIP\);/)
     // the mirrors' world pass draws it first where the eye's view left her out: she casts into no other map
     const mirrored = lift('mirror_scene')
-    const drawn = mirrored.indexOf('if(!ship_uniforms.ship_on.value) ship_shade(cam);')
+    const drawn = mirrored.indexOf('ships_each(()=>{ if(!ship_uniforms.ship_on.value) ship_shade(cam); });')
     expect(drawn).toBeGreaterThan(0)
     expect(drawn).toBeLessThan(mirrored.indexOf('renderer.render(scene,cam);'))
     // and the developer's stage measure redraws it for each picture it takes, from where it puts the eye
-    const measure = /\n\t*const draw=\(i,buffer\)=>\{ pair\.show\(i\); ship_shade\(camera\); renderer\.shadowMap\.needsUpdate=true;[^\n]*/.exec(source)![0]
+    const measure = /\n\t*const draw=\(i,buffer\)=>\{ pair\.show\(i\); ships_shade\(camera\); renderer\.shadowMap\.needsUpdate=true;[^\n]*/.exec(source)![0]
     expect(source.replace(cockpit, '').replace(ship, '').replace(measure, '').match(/shadowMap\.needsUpdate=true/g)!.length).toBe(1)
   })
 

@@ -36,7 +36,7 @@ const WORDS = {
   navigation: ['导航', 'NAV'], missile: ['空空', 'AIR'], gun: ['航炮', 'GUN'], ground: ['对面', 'SURFACE'], armed: ['解锁', 'ARM'], safe: ['保险', 'SAFE'], held: ['自驾', 'A/P'], thrust: ['自动油门', 'A/T'],
   speed: ['表速', 'IAS'], height: ['气压高', 'ALT'], mach: ['马赫', 'MACH'], load: ['过载', 'G'], alpha: ['迎角', 'AOA'], above: ['真高', 'RADALT'], climb: ['升降', 'V/S'], ground_speed: ['地速', 'GS'], wind: ['风', 'WIND'],
   waypoint: ['航路点', 'WPT'], bearing: ['方位', 'BRG'], range: ['距离', 'RNG'], time: ['时间', 'TIME'], closure: ['接近', 'CLOSE'], aspect: ['航向', 'HDG'], course: ['航线', 'COURSE'], heading: ['航向', 'HEADING'], altitude: ['高度', 'ALT'],
-  target: ['目标', 'TARGET'], none: ['无目标', 'NO TARGET'], off: ['雷达关', 'RADAR OFF'], shoot: ['发射', 'SHOOT'], ready: ['就绪', 'READY'], bay: ['弹舱', 'BAY'], wing: ['机翼', 'WING'], empty: ['空', 'EMPTY'], flying: ['在飞', 'IN FLIGHT'],
+  target: ['目标', 'TARGET'], none: ['无目标', 'NO TARGET'], off: ['雷达关', 'RADAR OFF'], shoot: ['发射', 'SHOOT'], ready: ['就绪', 'READY'], bay: ['弹舱', 'BAY'], wing: ['机翼', 'WING'], empty: ['空', 'EMPTY'], flying: ['在飞', 'IN FLIGHT'], ship: ['无舰', 'NO SHIP'], wait: ['未就绪', 'HOLD'],
   search: ['搜索', 'SEARCH'], track: ['边扫边跟', 'TRACK'], single: ['单跟', 'SINGLE'], close: ['近距', 'CLOSE'],
   chaff: ['箔条', 'CHAFF'], flares: ['红外弹', 'FLARE'], quiet: ['无威胁', 'NO THREAT'], on: ['开', 'ON'], idle: ['关', 'OFF'],
   fan: ['低压转速', 'N1'], core: ['高压转速', 'N2'], heat: ['排温', 'EGT'], nozzle: ['喷口', 'NOZZLE'], oil: ['滑油', 'OIL'], flow: ['油耗', 'FLOW'], push: ['推力', 'THRUST'], reheat: ['加力', 'A/B'], left: ['左', 'L'], right: ['右', 'R'],
@@ -64,6 +64,13 @@ export const CAUTIONS: Readonly<Record<Caution, readonly [string, string]>> = {
 // STORES are its weapons as the displays write them; another keeps its code.
 const STORES: Readonly<Record<string, readonly [string, string]>> = { pl15: ['霹雳-15', 'PL-15'], pl10: ['霹雳-10', 'PL-10'], yj83k: ['鹰击-83', 'YJ-83K'] }
 export const store = (language: Language, name: string): string => STORES[name]?.[language === 'english' ? 1 : 0] ?? name.toUpperCase()
+
+// launch is what a shot of the anti-ship missile waits for: the master switch, a ship
+// the radar tracks, or nothing, and it can go; null with another weapon chosen.
+export function launch(f: Flight): Word | null {
+  if (f.mode !== 'ground' || f.weapon?.name !== 'yj83k') return null
+  return !f.armed ? 'safe' : !f.target?.ship ? 'ship' : f.weapon.ready ? 'shoot' : 'wait'
+}
 
 // ---- what the pilot has made of the displays ----
 
@@ -280,11 +287,12 @@ function clipped(on: Canvas, x: number, y: number, w: number, h: number, draw: (
 function jet(on: Canvas, x: number, y: number, size: number, colour: string): void {
   shape(on, [[x, y - size], [x + size * 0.14, y - size * 0.3], [x + size * 0.75, y + size * 0.35], [x + size * 0.14, y + size * 0.35], [x + size * 0.34, y + size * 0.8], [x - size * 0.34, y + size * 0.8], [x - size * 0.14, y + size * 0.35], [x - size * 0.75, y + size * 0.35], [x - size * 0.14, y - size * 0.3]], colour)
 }
-// mark is a contact: a friend's ring, a hostile's wedge or a square not known, with a
-// line the way it goes, up the display from bearing 0.
+// mark is a contact: a ship's hull, a friend's ring, a hostile's wedge or a square not
+// known, with a line the way it goes, up the display from bearing 0.
 function mark(on: Canvas, contact: Contact, x: number, y: number, way: number, size = 12): void {
   const colour = TINT[contact.kind]
-  if (contact.kind === 'friend') ring(on, x, y, size, colour, 3)
+  if (contact.ship) shape(on, [[x - size * 1.4, y - size * 0.4], [x + size * 1.4, y - size * 0.4], [x + size * 0.8, y + size * 0.6], [x - size * 0.8, y + size * 0.6]], colour)
+  else if (contact.kind === 'friend') ring(on, x, y, size, colour, 3)
   else if (contact.kind === 'hostile') shape(on, [[x, y - size], [x + size, y + size * 0.8], [x - size, y + size * 0.8]], colour)
   else box(on, x - size * 0.85, y - size * 0.85, size * 1.7, size * 1.7, colour, 3)
   lines(on, [around(x, y, way, size), around(x, y, way, size + 10 + contact.speed / 14)], colour, 3)
@@ -433,7 +441,7 @@ function map(on: Canvas, f: Flight, view: View, say: Say): void {
   for (const contact of f.contacts) {
     const at = place(contact)
     mark(on, contact, ...at, contact.heading - up)
-    text(on, fixed(contact.altitude / 1000, 1), at[0] + 27, at[1] + 8, 20, TINT[contact.kind])
+    if (!contact.ship) text(on, fixed(contact.altitude / 1000, 1), at[0] + 27, at[1] + 8, 20, TINT[contact.kind])
   }
   on.restore()
   for (const threat of f.threats) if (!threat.place) {
@@ -463,7 +471,7 @@ function map(on: Canvas, f: Flight, view: View, say: Say): void {
 function target(on: Canvas, f: Flight, say: Say, y: number): void {
   const one = f.target
   if (!one) return void text(on, say('none'), 380, y, 22, C.grey, 'center')
-  const words = [one.type.toUpperCase(), `${kilometres(one.range)} km`, `${fixed(one.altitude / 1000, 1)} km`, `${degrees(one.heading - f.variation)}`, `${whole(one.closure * 3.6)} km/h`].filter(Boolean)
+  const words = [one.type.toUpperCase(), `${kilometres(one.range)} km`, one.ship ? '' : `${fixed(one.altitude / 1000, 1)} km`, `${degrees(one.heading - f.variation)}`, `${whole(one.closure * 3.6)} km/h`].filter(Boolean)
   text(on, words.join('   '), 380, y, 23, TINT[one.kind], 'center')
 }
 
@@ -482,7 +490,7 @@ function radar(on: Canvas, f: Flight, say: Say, language: Language): void {
   if (!scan || !scan.on) text(on, say(scan ? 'silent' : 'off'), middle, 440, 44, C.amber, 'center')
   else {
     text(on, say(SCANNED[scan.mode]), left, 100, 26, C.green)
-    text(on, `±${whole(scan.half / D)}°  ${scan.bars}`, middle, 100, 24, C.white, 'center')
+    text(on, `±${whole(scan.half / D)}°${scan.mode === 'ground' ? '' : `  ${scan.bars}`}`, middle, 100, 24, C.white, 'center')
     clipped(on, left, top, right - left, foot - top, () => {
       for (const a of [-1, 1]) lines(on, [[across(scan.middle + a * scan.half), top], [across(scan.middle + a * scan.half), foot]], C.green, 2.5)
       lines(on, [[across(scan.sweep), foot - 26], [across(scan.sweep), foot]], C.green, 5)
@@ -497,7 +505,7 @@ function radar(on: Canvas, f: Flight, say: Say, language: Language): void {
       if (Math.abs(bearing) > wide || contact.range > range) continue
       const at: [number, number] = [across(bearing), down(contact.range)]
       mark(on, contact, ...at, contact.heading - f.heading)
-      text(on, fixed(contact.altitude / 1000, 1), at[0] + 27, at[1], 20, TINT[contact.kind])
+      if (!contact.ship) text(on, fixed(contact.altitude / 1000, 1), at[0] + 27, at[1], 20, TINT[contact.kind])
     }
     if (f.cursor) {
       const x = across(f.cursor.bearing), y = down(f.cursor.range)
@@ -513,7 +521,9 @@ function radar(on: Canvas, f: Flight, say: Say, language: Language): void {
   if (f.weapon) {
     text(on, `${store(language, f.weapon.name)}  ${f.weapon.count}`, left, 876, 28, C.white)
     text(on, say(f.armed ? 'armed' : 'safe'), middle, 876, 26, f.armed ? C.red : C.green, 'center')
+    const cue = launch(f)
     if (f.armed && f.weapon.ready) text(on, say('shoot'), right, 876, 30, Math.floor(f.time * 3) % 2 ? C.white : C.green, 'right')
+    else if (f.armed && cue) text(on, say(cue), right, 876, 30, C.amber, 'right')
   }
   if (f.rounds.length) text(on, `${say('flying')}  ${f.rounds.slice(0, 4).map((round) => (round.time === null ? '-' : `${whole(round.time)}s`)).join('  ')}`, left, 920, 23, C.cyan)
 }
@@ -550,7 +560,8 @@ function stores(on: Canvas, f: Flight, say: Say, language: Language): void {
     const count = f.loads.reduce((sum, load) => sum + (load.name === name ? load.count : 0), 0), on_it = name === f.weapon?.name, y = 850 + i * 40
     text(on, store(language, name), 230, y, 27, on_it ? C.green : C.white)
     text(on, String(count), 450, y, 27, on_it ? C.green : C.white, 'right')
-    if (on_it && f.weapon?.ready) text(on, say('ready'), 480, y, 24, C.green)
+    const cue = !on_it ? null : f.weapon?.ready ? 'ready' : launch(f)
+    if (cue) text(on, say(cue), 480, y, 24, cue === 'ready' ? C.green : C.amber)
   })
 }
 

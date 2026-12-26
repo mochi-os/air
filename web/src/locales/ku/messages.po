@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# di nav de} other {+# di nav de}}"
 msgid "{0} created “{1}”"
 msgstr "{0} «{1}» çêkir"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} ji sînorê nehevsengiyê zêdetir"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} ji giraniya herî zêde bêtir"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, ji {from} heta {to}"
 msgid "{from} to {to}"
 msgstr "ji {from} heta {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} ji giraniya herî zêde bêtir"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} ji bo girtinê"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# bersiv} other {+# bersivên zêde}}"
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {# pelê din nehat nîşandan} other {# pelên din nehatin nîşandan}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} ji sînorê nehevsengiyê zêdetir"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Vegere"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "paş {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 çirke paş"
@@ -813,6 +818,10 @@ msgstr "Bizivire çepê"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Bizivire rastê"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "tavilê dûr bikeve, tavilê dûr bikeve, tavilê dûr bikeve"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Paqij bike"
 msgid "Clear search"
 msgstr "Lêgerînê paqij bike"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "destûra çûna paş heye, milê sotemeniyê"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "destûra çûna paş heye, hortuma çepê"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "destûra çûna paş heye, hortuma rastê"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "destûra têkiliyê heye"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "destûra tevlîbûnê heye"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "destûra çûnê heye"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Girêdan têk çû"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Ronîkirina panelên kêlekê"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "têkilî"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Bavêje"
 msgid "Discard draft?"
 msgstr "Reşnivîs bê avêtin?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "veqete"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "veqetandî"
@@ -1733,6 +1776,11 @@ msgstr "Bi şablona pêwîst re li hev nake"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Qediya"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "jêr {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Li pey bilezkirina demê here"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "pêş {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 çirke pêş"
@@ -2353,6 +2406,11 @@ msgstr "Valfên veguhastina sotemeniyê"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Lambeya hişyariya sotemeniyê"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Stratusa bilind"
 msgid "History"
 msgstr "Dîrok"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Bigire"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "li paş bisekine, tankêr dizivire"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "li ber baskê çepê bisekine"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Wisa xuya dike ku rûpela ku tu lê digerî <0/>tune ye an hatiye rakiri
 msgid "Item details"
 msgstr "Hûrgiliyên xalê"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "derket"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Derket"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "çep {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Nîşandera radarê bilivîne"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Bar bike bo"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "biçe ber baskê rastê, {fuel} hat dayîn"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "MÊLE"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Lûleya sotemeniyê şikest"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "MÊLE NEKILÎTKIRÎ"
 
@@ -4298,6 +4382,10 @@ msgstr "Flapan berhevkirin"
 msgid "Retry"
 msgstr "Dîsa biceribîne"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "vegere paş"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Berevajî"
@@ -4313,6 +4401,11 @@ msgstr "Gihîştinê vekişîne"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Gihîştina RSS were vekişandin?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "rast {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Demê hêdî bike"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "nêzîkbûnê hêdî bike"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Hêdî bû heta {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Motora rastê bixebitîne"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Bi zêdekirina şîroveya yekem nîqaşê dest pê bike."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "wisa bimîne"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Firîn û danîn"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Dijmin xuya ye"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Balafirên tankêr"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Nikare bi rajekarê dûr ve girê bide"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Beralîkirina bo têketinê ne mumkin e. Ji kerema xwe dîsa biceribîne."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ne mumkin e, milê sotemeniyê"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ne mumkin e, hortuma çepê"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ne mumkin e, hortuma rastê"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Ne berdest"
@@ -5277,6 +5396,11 @@ msgstr "Abone yî nebe"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Bê sernav"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "jor {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Nêzîk bike"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Dûr bike"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "destûra tevlîbûnê heye"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "li ber baskê çepê bisekine"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "li paş bisekine, tankêr dizivire"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "destûra têkiliyê heye"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "biçe ber baskê rastê, {fuel} hat dayîn"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "destûra çûnê heye"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "nêzîkbûnê hêdî bike"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "vegere paş"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Lûleya sotemeniyê şikest"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "destûra çûna paş heye, hortuma çepê"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "destûra çûna paş heye, hortuma rastê"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "destûra çûna paş heye, milê sotemeniyê"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "ne mumkin e, hortuma çepê"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "ne mumkin e, hortuma rastê"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "ne mumkin e, milê sotemeniyê"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "tavilê dûr bikeve, tavilê dûr bikeve, tavilê dûr bikeve"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "têkilî"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "veqete"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "wisa bimîne"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "pêş {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "paş {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "jor {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "jêr {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "çep {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "rast {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Balafirên tankêr"

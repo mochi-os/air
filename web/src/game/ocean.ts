@@ -58,7 +58,7 @@ export const FRAGMENT = (chunks: {
   sky: string
   clock: string
   wake: string
-}) => `uniform vec4 u_flares[2]; uniform vec3 u_flare_colour; uniform vec3 u_sun,u_beam,u_lift; uniform float u_exposure,u_time,u_water_half,u_water_on,u_body,u_glitter,u_size,u_cloud_flat,u_foam_debug; uniform int u_facets; uniform vec2 u_chart,u_wake_turn,u_foam_laid,u_gust_laid,u_wander_laid; uniform vec4 u_octave_laid[${OCTAVES.length}]; uniform sampler2D u_water,u_foam,u_breakers,u_detail,u_rough;   // u_rough: the slopes of the waves longer than a length (spectrum.ts rough)
+}) => `uniform vec4 u_flares[2]; uniform vec3 u_flare_colour; uniform vec3 u_sun,u_beam,u_lift; uniform float u_exposure,u_time,u_water_half,u_water_on,u_body,u_glitter,u_size,u_cloud_flat,u_foam_debug; uniform int u_facets; uniform vec2 u_chart,u_foam_laid,u_gust_laid,u_wander_laid; uniform vec4 u_octave_laid[${OCTAVES.length}]; uniform sampler2D u_water,u_foam,u_breakers,u_detail,u_rough;   // u_rough: the slopes of the waves longer than a length (spectrum.ts rough)
 		varying vec3 v_world; varying float v_height,v_calm; varying vec2 v_plan,v_flat,v_sag;
 		${chunks.shadow}
 		${chunks.atmosphere}
@@ -90,8 +90,8 @@ export const FRAGMENT = (chunks: {
 		vec3 sky_light(vec3 d){ d.y=max(d.y,0.005); vec3 c=at_sky(normalize(d),normalize(u_sun))*u_illuminance; return mix(c,vec3(dot(c,vec3(0.333)))*0.82,u_cloud_flat*0.85); }   // under an overcast the sea mirrors a grey ceiling
 		void main(){ vec3 sight=v_world-cameraPosition; float dist=length(sight); vec3 V=-sight/dist, L=normalize(u_sun);
 			vec2 wx=dFdx(v_world.xz), wy=dFdy(v_world.xz), ox=dFdx(v_flat), oy=dFdy(v_flat);
-			float wake_foam,wake_air,wake_slick; vec2 wake_lean, wake_off=v_world.xz-u_wake_origin; wake_off=vec2(u_wake_turn.x*wake_off.x-u_wake_turn.y*wake_off.y,u_wake_turn.y*wake_off.x+u_wake_turn.x*wake_off.y);
-			wake_at(wake_off,max(length(wx),length(wy)),wake_foam,wake_air,wake_slick,wake_lean);
+			float wake_foam,wake_air,wake_slick; vec2 wake_lean;
+			wakes_at(v_world.xz,max(length(wx),length(wy)),wake_foam,wake_air,wake_slick,wake_lean);
 			if(u_foam_debug>3.5){ gl_FragColor=vec4(clamp(wake_foam,0.0,1.0),clamp(wake_slick,0.0,1.0),clamp(length(wake_lean)*8.0,0.0,1.0),clamp(wake_air,0.0,1.0)); return; }
 			// Gusts: the wind lies in patches and streaks kilometres long, and roughens the sea under each
 			vec2 windward=winded(v_flat), blown=(windward+u_gust_laid)/vec2(${real(GUST[0])},${real(GUST[1])});

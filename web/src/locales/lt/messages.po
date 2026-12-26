@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# įdėtas} few {+# įdėti} many {+# įdėto} other {
 msgid "{0} created “{1}”"
 msgstr "{0} sukūrė „{1}“"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} virš asimetrijos ribos"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} virš didžiausio svorio"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, nuo {from} iki {to}"
 msgid "{from} to {to}"
 msgstr "nuo {from} iki {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} virš didžiausio svorio"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} uždaryti"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# atsakymas} few {dar +# atsakymai} many
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Dar # failas nerodomas} few {Dar # failai nerodomi} many {Dar # failo nerodoma} other {Dar # failų nerodoma}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} virš asimetrijos ribos"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Atgal"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "atgal {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 sekundės atgal"
@@ -813,6 +818,10 @@ msgstr "Staigiai kairėn"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Staigiai dešinėn"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "atsitraukite, atsitraukite, atsitraukite"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Išvalyti"
 msgid "Clear search"
 msgstr "Išvalyti paiešką"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "leidžiama stoti iš galo, degalų strėlė"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "leidžiama stoti iš galo, kairioji žarna"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "leidžiama stoti iš galo, dešinioji žarna"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "leidžiamas kontaktas"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "leidžiama prisijungti"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "leidžiama išskristi"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Prisijungti nepavyko"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Šoninių pultų apšvietimas"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontaktas"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Atmesti"
 msgid "Discard draft?"
 msgstr "Atmesti juodraštį?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "atsijunkite"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "atjungta"
@@ -1733,6 +1776,11 @@ msgstr "Neatitinka reikalaujamo šablono"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Atlikta"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "žemyn {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Sekti laiko spartinimą"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "pirmyn {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 sekundės pirmyn"
@@ -2353,6 +2406,11 @@ msgstr "Degalų perpumpavimo vožtuvai"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Degalų įspėjamoji lemputė"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Aukšti sluoksniniai"
 msgid "History"
 msgstr "Istorija"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Laikyti"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "laukite gale, tanklaivis suka"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "laukite prie kairiojo sparno"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Atrodo, kad ieškomo puslapio <0/>nėra arba jis buvo pašalintas."
 msgid "Item details"
 msgstr "Elemento informacija"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "išėjo"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Išėjo"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "kairėn {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Perkelti radaro žymeklį"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Perkelti į"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "pereikite prie dešiniojo sparno, perduota {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ZONDAS"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Degalų zondas nulūžo"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ZONDAS ATRAKINTAS"
 
@@ -4298,6 +4382,10 @@ msgstr "Užsparnius įtraukti"
 msgid "Retry"
 msgstr "Bandyti dar kartą"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "grįžkite į galą"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Apversta"
@@ -4313,6 +4401,11 @@ msgstr "Panaikinti prieigą"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Panaikinti RSS prieigą?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "dešinėn {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Sulėtinti laiką"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "lėčiau artėkite"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Sulėtėjo iki {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Paleisti dešinįjį variklį"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Pradėkite diskusiją pridėdami pirmąjį komentarą."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "laikykite taip"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Kilimas ir tūpimas"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Matau priešą"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Degalų papildymo lėktuvai"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Nepavyko prisijungti prie nuotolinio serverio"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Nepavyko peradresuoti į prisijungimą. Bandykite dar kartą."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "neįmanoma, degalų strėlė"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "neįmanoma, kairioji žarna"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "neįmanoma, dešinioji žarna"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Neprieinama"
@@ -5277,6 +5396,11 @@ msgstr "Atsisakyti prenumeratos"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Be pavadinimo"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "aukštyn {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Priartinti"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Atitolinti"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "leidžiama prisijungti"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "laukite prie kairiojo sparno"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "laukite gale, tanklaivis suka"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "leidžiamas kontaktas"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "pereikite prie dešiniojo sparno, perduota {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "leidžiama išskristi"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "lėčiau artėkite"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "grįžkite į galą"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Degalų zondas nulūžo"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "leidžiama stoti iš galo, kairioji žarna"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "leidžiama stoti iš galo, dešinioji žarna"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "leidžiama stoti iš galo, degalų strėlė"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "neįmanoma, kairioji žarna"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "neįmanoma, dešinioji žarna"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "neįmanoma, degalų strėlė"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "atsitraukite, atsitraukite, atsitraukite"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "kontaktas"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "atsijunkite"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "laikykite taip"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "pirmyn {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "atgal {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "aukštyn {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "žemyn {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "kairėn {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "dešinėn {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Degalų papildymo lėktuvai"

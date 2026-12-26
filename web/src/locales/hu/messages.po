@@ -105,14 +105,6 @@ msgstr "{0, plural, one {+# beágyazott} other {+# beágyazott}}"
 msgid "{0} created “{1}”"
 msgstr "{0} létrehozta a következőt: „{1}”"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} az aszimmetria-határ felett"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} a maximális tömeg felett"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, {from} és {to} között"
 msgid "{from} to {to}"
 msgstr "{from} és {to} között"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} a maximális tömeg felett"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} a bezáráshoz"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {# válasz} other {+# további válasz}}"
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {# további fájl nincs megjelenítve} other {# további fájl nincs megjelenítve}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} az aszimmetria-határ felett"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Vissza"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "hátra {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "5 másodperccel vissza"
@@ -813,6 +818,10 @@ msgstr "Break balra"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Break jobbra"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "azonnal váljon le, azonnal váljon le, azonnal váljon le"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Törlés"
 msgid "Clear search"
 msgstr "Keresés törlése"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "hátsó pozíció engedélyezve, merev csöves rendszer"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "hátsó pozíció engedélyezve, bal tömlő"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "hátsó pozíció engedélyezve, jobb tömlő"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontaktus engedélyezve"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "csatlakozás engedélyezve"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "távozás engedélyezve"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Sikertelen kapcsolódás"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Oldalpultok világítása"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontaktus"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Elvetés"
 msgid "Discard draft?"
 msgstr "Elveted a piszkozatot?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "szétkapcsolás"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "leválasztva"
@@ -1733,6 +1776,11 @@ msgstr "Nem felel meg a megadott mintának"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Kész"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "le {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Időgyorsítás követése"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "előre {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "5 másodperccel előre"
@@ -2353,6 +2406,11 @@ msgstr "Üzemanyag-átfejtő szelepek"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Üzemanyag-figyelmeztető lámpa"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fucsien"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Magas rétegfelhő"
 msgid "History"
 msgstr "Előzmények"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Nyomva tartás"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "várjon hátul, a tanker fordul"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "várjon a bal szárnynál"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Úgy tűnik, a keresett oldal <0/>nem létezik, vagy eltávolították."
 msgid "Item details"
 msgstr "Elem részletei"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "kilépett"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Kilépett"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "balra {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Radarkurzor mozgatása"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Áthelyezés ide"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "menjen a jobb szárnyhoz, átadva {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "SZONDA"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Az üzemanyag-szonda eltört"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "SZONDA KIRETESZELVE"
 
@@ -4298,6 +4382,10 @@ msgstr "Fékszárnyak be"
 msgid "Retry"
 msgstr "Újra"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "térjen vissza hátra"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Fordított"
@@ -4313,6 +4401,11 @@ msgstr "Hozzáférés visszavonása"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Visszavonja az RSS-hozzáférést?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "jobbra {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Idő lassítása"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "lassítsa a közeledést"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Lelassulva: {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Jobb hajtómű indítása"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Indítsa el a beszélgetést az első hozzászólás hozzáadásával."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "tartsa így"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Felszállás és leszállás"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Látom az ellenséget"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Légi utántöltő gépek"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Nem sikerült csatlakozni a távoli kiszolgálóhoz"
 msgid "Unable to redirect to login. Please try again."
 msgstr "Nem sikerült átirányítani a bejelentkezésre. Próbálja újra."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "nem lehetséges, merev csöves rendszer"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "nem lehetséges, bal tömlő"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "nem lehetséges, jobb tömlő"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Nem elérhető"
@@ -5277,6 +5396,11 @@ msgstr "Leiratkozás"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Cím nélküli"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "fel {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Nagyítás"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Kicsinyítés"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "csatlakozás engedélyezve"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "várjon a bal szárnynál"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "várjon hátul, a tanker fordul"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "kontaktus engedélyezve"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "menjen a jobb szárnyhoz, átadva {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "távozás engedélyezve"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "lassítsa a közeledést"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "térjen vissza hátra"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Az üzemanyag-szonda eltört"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "hátsó pozíció engedélyezve, bal tömlő"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "hátsó pozíció engedélyezve, jobb tömlő"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "hátsó pozíció engedélyezve, merev csöves rendszer"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "nem lehetséges, bal tömlő"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "nem lehetséges, jobb tömlő"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "nem lehetséges, merev csöves rendszer"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "azonnal váljon le, azonnal váljon le, azonnal váljon le"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "kontaktus"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "szétkapcsolás"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "tartsa így"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "előre {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "hátra {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "fel {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "le {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "balra {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "jobbra {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Légi utántöltő gépek"

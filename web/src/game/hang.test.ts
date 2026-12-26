@@ -9,8 +9,8 @@ import { describe, expect, it } from 'vitest'
 
 import points from '../assets/fa18c.json'
 import { pose as swing, rig, type Joint } from './joints'
-import { braced, built as models, closed, grip, KINDS, outfit, parts, place, pose, RACKS, rounds, seat, within, type Fittings, type Hardpoint, type Points } from './hang'
-import { departed, entries, fitting, hardware, jettison, left, mask, masked, normalize, ORDNANCE, order, PRESETS, resolve, sequence, SHOWCASE, standard, throws, type Fitment } from './stores'
+import { braced, built as models, closed, grip, KINDS, needed, outfit, parts, place, pose, RACKS, rounds, seat, within, type Fittings, type Hardpoint, type Points } from './hang'
+import { departed, entries, fitting, hardware, jettison, left, mask, masked, normalize, ORDNANCE, order, place_of, PRESETS, resolve, sequence, SHOWCASE, standard, throws, type Fitment } from './stores'
 
 const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 6)
 
@@ -485,11 +485,12 @@ describe('the engine hangs the loadout on our model', () => {
     group.userData = { exterior: x, player: false }
     return { group, x, msl: 1, amraam: 1, loadout: null as unknown, order: undefined as unknown }
   }
-  const run = new Function('THREE', 'hang_parts', 'hang_braced', 'hang_closed', 'hang_rounds', 'hang_place', 'hang_seat', 'hang_racks', 'hang_within', 'hang_grip', 'stores_entries', 'stores_standard', 'stores_order', 'sequence', 'departed', 'stores_hardware', 'stores_ordnance', 'round_kinds', 'stores_left', 'hang_pose', `
+  const stocked: unknown[][] = []
+  const run = new Function('THREE', 'hang_parts', 'hang_braced', 'hang_closed', 'hang_rounds', 'hang_place', 'hang_seat', 'hang_racks', 'hang_within', 'hang_grip', 'stores_entries', 'stores_standard', 'stores_order', 'sequence', 'departed', 'stores_hardware', 'stores_ordnance', 'round_kinds', 'stores_left', 'hang_pose', 'stores_place', 'hang_stock', 'hang_needed', `
     const cfg={ shadows:false }, layer_own_group=()=>{}, init_missile_model=()=>{}, _v=new THREE.Vector3();
     let SURFACE=false, ground_rule=false, _pose={};
-    const missile_protos={ aim9m:new THREE.Group(), aim120c:new THREE.Group(), blu111:new THREE.Group(), bru33:new THREE.Group() };
-    const MISSILE_POINTS={ aim9m:{ points:{ mount:[-0.2,0.0635,0] } }, aim120c:{ points:{ mount:[-0.8,0.0889,0] } }, blu111:{ points:{ mount:[0.1,0.1365,0] } }, bru33:{ points:{ mount:[0.0127,0.078,0] } } };
+    const missile_protos={ aim9m:new THREE.Group(), aim120c:new THREE.Group(), blu111:new THREE.Group(), bru33:new THREE.Group(), lau61:new THREE.Group(), hydra70:new THREE.Group() };
+    const MISSILE_POINTS={ lau61:{ points:{ mount:[0.08,0.2,0] } }, aim9m:{ points:{ mount:[-0.2,0.0635,0] } }, aim120c:{ points:{ mount:[-0.8,0.0889,0] } }, blu111:{ points:{ mount:[0.1,0.1365,0] } }, bru33:{ points:{ mount:[0.0127,0.078,0] } } };
     const LAYER_MIRROR=3, held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; };
     const rounds_far={ aim9m:held("aim9m"), aim120c:held("aim120c") };
     ${lift('exterior_origin')}
@@ -502,7 +503,8 @@ describe('the engine hangs the loadout on our model', () => {
     ${lift('apply_stores')}
     ${lift('exterior_value')}
     const ground=(on)=>{ ground_rule=on; }, value=(x,drive,name)=>{ _pose={ x }; return exterior_value(drive,name); };
-    return { apply_stores, store_position, stages_stores, update_rails, rounds_far, ground, value };`)(THREE, parts, braced, closed, rounds, place, seat, RACKS, within, grip, entries, standard, order, sequence, departed, hardware, ORDNANCE, KINDS, left, pose) as {
+    return { apply_stores, store_position, stages_stores, update_rails, rounds_far, ground, value, rocket:missile_protos.hydra70 };`)(THREE, parts, braced, closed, rounds, place, seat, RACKS, within, grip, entries, standard, order, sequence, departed, hardware, ORDNANCE, KINDS, left, pose, place_of, (...given: unknown[]) => stocked.push(given), needed) as {
+    rocket: THREE.Object3D
     ground: (on: boolean) => void
     value: (x: unknown, drive: string, name: string) => number | undefined
     apply_stores: (st: ReturnType<typeof jet>) => void
@@ -532,6 +534,21 @@ describe('the engine hangs the loadout on our model', () => {
     const at = run.store_position(st, '9m9')!
     close(at.z, 5.4 + 0.0635)
   })
+  it('stands in each pod the rockets it has left, from the rocket\'s own model, and in no other store', () => given(() => {
+    const st = jet()
+    st.x.object.add(Object.assign(new THREE.Mesh(), { name: 'ejector_8' }))
+    st.loadout = normalize({ 8: { fixture: 'bru33', stores: ['lau61', 'lau61'], spent: [18, 4] } })
+    stocked.length = 0
+    run.apply_stores(st)
+    const { nodes } = (st as unknown as { racks: { nodes: Record<string, THREE.Object3D> } }).racks
+    expect(stocked.map(([, ...rest]) => rest.slice(0, 4))).toEqual(['lau618c', 'lau618d'].map((name) => ['lau61', name, 8, { fixture: 'bru33', stores: ['lau61', 'lau61'], spent: [18, 4] }]))
+    expect(stocked.map(([piece]) => piece)).toEqual([nodes.lau618c, nodes.lau618d])
+    expect(stocked.every(([, , , , , model]) => model === run.rocket)).toBe(true)
+    st.loadout = normalize({ 8: { fixture: 'bru33', stores: ['blu111', 'blu111'] } })
+    stocked.length = 0
+    run.apply_stores(st)
+    expect(stocked).toEqual([])
+  }))
   it('hangs a pair on their rack, which a jettison drops with them and leaves the pylon', () => given(() => {
     const st = jet()
     st.x.object.add(Object.assign(new THREE.Mesh(), { name: 'ejector_8' }))
@@ -727,6 +744,24 @@ describe('the engine hands the cores what each jet carries', () => {
     for (let frame = 0; frame < 3; frame++) expect(run.own_fitting()).toBe(fitting(wing, book).join(','))
     expect(world.built).toBe(2)
     expect(run.own_fitting()!.split(',')[4]).toBe('0') // the AIM-9 on station 2's outboard point
+  })
+
+  it("tells the ownship's core what its dispensers have let go, as text by point, '' while none has", () => {
+    const world = { book: null as unknown, counts: [0, 0, 0], built: 0 }
+    const run = new Function('world', `
+      const ownship={ loadout:{} }, loadout=()=>null, stores_catalog=()=>world.book, stores_spent=()=>{ world.built++; return world.counts; };
+      let loadout_rev=0;
+      ${lift('own_spent_memo')}
+      ${lift('own_spent')}
+      return { own_spent, bump:()=>loadout_rev++ };`)(world) as { own_spent: () => string; bump: () => void }
+    expect(run.own_spent(), 'before the catalogue').toBe('')
+    world.book = book
+    for (let frame = 0; frame < 3; frame++) expect(run.own_spent()).toBe('')
+    expect(world.built).toBe(1)
+    world.counts = [0, 3, 0]
+    run.bump()
+    for (let frame = 0; frame < 3; frame++) expect(run.own_spent()).toBe('0,3,0')
+    expect(world.built).toBe(2)
   })
 
   it("hands the bandit's hulk its fitting beside its rack", () => {

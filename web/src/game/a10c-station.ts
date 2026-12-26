@@ -19,6 +19,7 @@ import * as hud from './a10c-hud'
 import * as pages from './a10c-screens'
 import { airframe, CLASS } from './airframes'
 import type { Points } from './cockpit'
+import { ORDNANCE } from './stores'
 import { ordered, type Caution, type Cockpit, type Face, type Flight, type Game, type Load, type Station, type Vector, type Wire } from './station'
 
 const D = Math.PI / 180, FOOT = 0.3048, KNOT = 1852 / 3600, POUND = 0.45359237, PSI = 1 / 6.894757
@@ -287,7 +288,7 @@ export function picture(f: Flight, own: Own, ground: Height | null = null): page
     clock: f.clock, day: f.day, heading: f.heading, variation: f.variation, track: f.track, pitch: f.pitch, roll: f.roll, position: f.position, altitude: f.altitude, radar: heard(f, own), airspeed: f.airspeed, true: f.true, groundspeed: f.groundspeed, wind: f.wind,
     mode: mode(f, own), arm: arm(f, own), gun: { rounds: f.gun, load: LOAD, armed: f.armed && s.gun_arm !== 1 }, contacts: s.tactical_radio ? f.contacts : f.contacts.filter((one) => one.source !== 'link'),
     threats: s.dispenser_receiver ? f.threats : [],
-    stores: f.loads.map((one) => ({ station: one.station, name: one.name && one.count > 0 ? named(one.name) : '', rack: RACKS[one.fixture] ?? one.fixture.toUpperCase(), count: one.count, use: use(one), status: use(one) && f.armed ? 'RDY' : '' })),
+    stores: f.loads.map((one) => ({ station: one.station, name: one.name && one.count > 0 ? named(one.name) : '', rack: RACKS[one.fixture] ?? one.fixture.toUpperCase(), count: one.count, use: use(one), status: use(one) && f.armed && !ORDNANCE[one.name]?.captive ? 'RDY' : '' })), // one that cannot leave its rail is never ready
     profile: weapon && load ? { name: named(weapon.name), use: use(load), release: 'SGL', fuse: 'N/T' } : null, missile: missile(f, own),
     pod: null, // with the pod's own work
     route: route(f, own), steer: steering(f, own), height: ground,
@@ -768,7 +769,7 @@ export function start(game: Game, points: Points): Station {
     wires,
     faces,
     symbols: { field: hud.FIELD, draw: (on, f) => { if (working(f, own)) hud.draw(on, glass(f, own, heights(game, f)), f.body) } },
-    visor: { field: helmet.FIELD, bright: (f) => (s.helmet_sight === 0 || (s.helmet_sight === 2 && f.power.main) ? 1 : 0), draw: (on, f) => helmet.draw(on, sight(f, own), f.head) }, // BAT, OFF, ON
+    visor: { field: helmet.FIELD, bright: (f) => ((s.helmet_sight === 0 || (s.helmet_sight === 2 && f.power.main)) && !(working(f, own) && hud.seen(f.body, f.head.forward)) ? 1 : 0), draw: (on, f) => helmet.draw(on, sight(f, own), f.head) }, // BAT, OFF, ON; dark through the head-up display, a guess, where the two would lie over each other
     safe: () => s.gun_arm === 1,
     lamps: (f) => lit(f, own, wires.gear?.read ? wires.gear.read() === 0 : f.gear > 0.5, Object.keys(points.cockpit.lamps ?? {})),
     step: (f, seconds) => {

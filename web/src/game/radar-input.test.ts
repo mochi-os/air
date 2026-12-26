@@ -1769,7 +1769,7 @@ describe('the known picture: what the SA page and the map draw', () => {
   type Emitter = { bearing: number; at: number; locked?: boolean; missile?: boolean; engaged?: boolean }
   type Known = { id: number | string | null; x: number; y: number | null; z: number; fx: number; fz: number; team: string; name: string }
   function sa(o: { surfaced?: boolean; designation?: { x: number; z: number; elevation: number; stage: string } | null; error?: { x: number; z: number }; track?: { id: string } | null; air?: number | null; waypoint?: { x: number; z: number } | null; emitters?: Emitter[]; power?: boolean; limit?: boolean; heading?: number; magnetic?: boolean; variation?: number; known?: Known[]; stt?: number | string | null; ls?: number | string | null; glance?: number; panel?: boolean; carrier?: { x: number; z: number }; display?: string; scale?: number } = {}) {
-    return new Function('o', 'countermeasures', 'shown', 'live', `const NM=1852, D2R=Math.PI/180, sa_state={ scale:o.scale??20 }, wrap_axis=(v)=>v, CARRIER=o.carrier||{ x:1e7, z:1e7 }, known=()=>o.known||[], link={ selected:false }, legends=[], ddi_legend=(x,pb,label)=>legends.push(label);
+    return new Function('o', 'countermeasures', 'shown', 'live', `const NM=1852, D2R=Math.PI/180, sa_state={ scale:o.scale??20 }, wrap_axis=(v)=>v, home={ SHIP:{ key:'ford' }, CARRIER:o.carrier||{ x:1e7, z:1e7 } }, known=()=>o.known||[], link={ selected:false }, legends=[], ddi_legend=(x,pb,label)=>legends.push(label);
       const ownship={ pos:{ x:0, y:0, z:0 }, gauges:{ heading:o.heading||0 } }, hsi_state={ air:o.air??null }, nav={ magnetic:!!o.magnetic, variation:o.variation??0, designation:o.designation??null }, navigate={ spot:(n,i)=>i===3?o.waypoint:null, shown, place:(n,t)=>({ x:t.x+(o.error?o.error.x:0), z:t.z+(o.error?o.error.z:0) }) };
       const nav_sense=()=>({ x:0, z:0 }), surfaced=()=>!!o.surfaced;
       const suite=countermeasures.fresh(true); suite.receiver.power=o.power??true; suite.receiver.limit=!!o.limit; const RWR={ time:10, contacts:o.emitters||[], live(c){ return live(c,this.time); } };
@@ -1808,7 +1808,7 @@ describe('the known picture: what the SA page and the map draw', () => {
   })
   it('rings the ship while the radar\'s SEA tracks her', () => {
     const ship = { x: 0, z: -10 * 1852 }
-    expect(sa({ carrier: ship, track: { id: 'ship' } }).arcs).toContainEqual([0, -75, 12])
+    expect(sa({ carrier: ship, track: { id: 'ship:ford' } }).arcs).toContainEqual([0, -75, 12])
     expect(sa({ carrier: ship }).arcs.filter((a) => a[2] === 12)).toEqual([])
   })
   it('reads the heading and puts north as the HSI does: magnetic with HDG MAG, true with HDG TRUE (24.2.5.7)', () => {

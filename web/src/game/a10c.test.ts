@@ -10,8 +10,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { advance, carriage, CONTACTS, FLAP, value, type Moving, type Points as Jet } from './a10c'
 import { airframe } from './airframes'
 import { STATE } from './flight'
-import { built, flown, grip, pose, rounds, seat, type Hardpoint } from './hang'
-import { entries, jams, normalize, outcome, outcomes, permitted, put, type Slot } from './stores'
+import { built, closed, flown, grip, pose, rounds, seat, type Hardpoint } from './hang'
+import { entries, jams, matches, normalize, outcome, outcomes, permitted, put, setup, type Slot } from './stores'
 
 // flight.ts asks it for one function, and the package needs a page
 vi.mock('@mochi/web', () => ({ getErrorMessage: (_error: unknown, fallback: string) => fallback }))
@@ -142,6 +142,21 @@ describe.skipIf(!existsSync(model) || !built.ter9a || !built.lau105)('the A-10Câ
     const open = turned('pads_right_outer'), wide = turned('pads_centre_outer'), narrow = turned('pads_left_outer')
     expect(new Set([open, wide, narrow].map((angle) => angle.toFixed(3))).size).toBe(3)
   })
+  it('have every pylonâ€™s pads screwed down on whatever hangs there, within their travel', () => {
+    const doc = JSON.parse(readFileSync(model, 'utf8')) as { points: Jet; joints: Record<string, { morphs?: Record<string, { drive: string; keys: number[][] }> }> }
+    airframe('a10c').stores.stations.forEach((station, k) => {
+      const travel = Object.fromEntries(Object.values(doc.joints[`pylon_${k + 1}`].morphs!).map(({ drive, keys }) => [drive, keys.map(([at]) => at)]))
+      for (const fixture of station.fixtures.filter((f) => f.name)) // nothing hung, nothing to bear on
+        for (const id of new Set((fixture.places ?? [{ '': [''] }]).flatMap((place) => Object.keys(place)))) {
+          const set = closed(k + 1, { fixture: fixture.name, stores: [id] }, doc.points.hardpoints[k + 1] as unknown as Hardpoint), where = `${k + 1} ${fixture.name} ${id}`
+          expect(Object.keys(set).sort(), where).toEqual(['after', 'after.tilt', 'fore', 'fore.tilt'].map((pair) => `${k + 1}.${pair}`))
+          for (const [pair, value] of Object.entries(set)) {
+            expect(value, where).toBeGreaterThanOrEqual(Math.min(...travel[`braces.${pair}`]))
+            expect(value, where).toBeLessThanOrEqual(Math.max(...travel[`braces.${pair}`]))
+          }
+        }
+    })
+  })
   it('go on a triple rack in one type alone, which the first of them settles', () => {
     const rack = (...stores: string[]) => normalize({ 4: { fixture: 'ter9a', stores } }, 'a10c')[4]
     expect(rack('gbu12', 'cbu87', 'gbu12')).toEqual({ fixture: 'ter9a', stores: ['gbu12', '', 'gbu12'] })
@@ -167,6 +182,14 @@ describe.skipIf(!existsSync(model) || !built.ter9a || !built.lau105)('the A-10Câ
         expect(entries(station, slot, 'a10c').length > 0 || slot.fixture === 'pylon' || id === '', id).toBe(true)
         expect(outcome(station, slot, 'a10c')).toBe(id)
       }
+  })
+  it('make a Strike load of bombs that need no guidance, flown whole where air-to-ground is open', () => {
+    const { presets, fuel, full } = setup('a10c'), strike = presets.strike
+    expect(Object.values(strike).flatMap((slot: Slot) => slot.stores.filter(Boolean)).sort()).toEqual(['9m', '9m', 'cbu87', 'cbu87', ...Array(6).fill('mk82')])
+    expect([strike[1].fixture, fuel.strike]).toEqual(['alq184', full])
+    expect(permitted(strike, 'open', 'a10c')).toBe(true)
+    expect(permitted(strike, 'open', 'a10c', false)).toBe(false)
+    expect([matches(strike, 'a10c'), setup('su57').presets.strike]).toEqual(['strike', undefined])
   })
   it('fly as they hang: the Air Forceâ€™s guided bombs without the Navyâ€™s coat', () => {
     expect([flown('gbu12', parts, 'gbu123'), flown('gbu31', parts), flown('mk82', parts), flown('9m', parts)]).toEqual(['gbu12_plain', 'gbu31_plain', 'mk82', 'aim9m'])

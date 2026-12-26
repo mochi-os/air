@@ -105,14 +105,6 @@ msgstr "{0, plural, other {+# nínú}}"
 msgid "{0} created “{1}”"
 msgstr "{0} dá “{1}” sílẹ̀"
 
-#: src/components/MissionSetup.tsx
-msgid "{uneven} over asymmetry limit"
-msgstr "{uneven} ju ààlà àìdọ́gba lọ"
-
-#: src/components/MissionSetup.tsx
-msgid "{heavy} over maximum weight"
-msgstr "{heavy} ju ìwúwo tó pọ̀ jùlọ lọ"
-
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
 msgid "{0} was already taken, and that control is now unbound."
@@ -169,6 +161,10 @@ msgstr "{day}, láti {from} sí {to}"
 msgid "{from} to {to}"
 msgstr "láti {from} sí {to}"
 
+#: src/components/MissionSetup.tsx
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} ju ìwúwo tó pọ̀ jùlọ lọ"
+
 #: src/components/GameCanvas.tsx
 msgid "{key} to close"
 msgstr "{key} láti tì"
@@ -222,6 +218,10 @@ msgstr "{totalDescendants, plural, one {Ìdáhùn #} other {+# àwọn ìdáhùn
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{truncated, plural, one {# more file not shown} other {# more files not shown}}"
 msgstr "{truncated, plural, one {Fáìlì # síi kò hàn} other {Àwọn fáìlì # síi kò hàn}}"
+
+#: src/components/MissionSetup.tsx
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} ju ààlà àìdọ́gba lọ"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
@@ -649,6 +649,11 @@ msgid "Back"
 msgstr "Padà"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "sẹ́yìn {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Back 5 seconds"
 msgstr "Padà sẹ́yìn ìṣẹ́jú-àáyá 5"
@@ -813,6 +818,10 @@ msgstr "Yà sósì"
 #: src/components/GameCanvas.tsx
 msgid "Break right"
 msgstr "Yà sọ́tún"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "yára yà kúrò, yára yà kúrò, yára yà kúrò"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -1084,6 +1093,30 @@ msgstr "Pa rẹ́"
 msgid "Clear search"
 msgstr "Pa àwárí rẹ́"
 
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "a gba ọ láàyè láti lọ sẹ́yìn, ọ̀pá epo"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "a gba ọ láàyè láti lọ sẹ́yìn, okùn òsì"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "a gba ọ láàyè láti lọ sẹ́yìn, okùn ọ̀tún"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "a gba ìsopọ̀ láàyè"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "a gba ọ láàyè láti darapọ̀"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "a gba ọ láàyè láti lọ"
+
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1260,6 +1293,11 @@ msgstr "Ìsopọ̀ kùnà"
 #: src/game/su57-names.ts
 msgid "Console lighting"
 msgstr "Iná pánẹ́ẹ̀lì ẹ̀gbẹ́"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "ìsopọ̀"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1677,6 +1715,11 @@ msgstr "Sọnu"
 msgid "Discard draft?"
 msgstr "Sọ àkọ̀tẹ́lẹ̀ nù?"
 
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "já kúrò"
+
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
 msgstr "asopọ̀ ti já"
@@ -1733,6 +1776,11 @@ msgstr "Kò bá àpẹẹrẹ tí a béèrè mu"
 #: src/components/SettingsDialog.tsx
 msgid "Done"
 msgstr "Ti parí"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "sísàlẹ̀ {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -2262,6 +2310,11 @@ msgid "Follow time compression"
 msgstr "Tẹ̀lé ìfúnpọ̀ àkókò"
 
 #: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "síwájú {feet}"
+
+#: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Forward 5 seconds"
 msgstr "Lọ síwájú ìṣẹ́jú-àáyá 5"
@@ -2353,6 +2406,11 @@ msgstr "Àwọn fáàfù ìgbé epo kiri"
 #: src/game/su57-names.ts
 msgid "Fuel warning light"
 msgstr "Iná ìkìlọ̀ epo"
+
+#: src/components/MissionSetup.tsx
+msgctxt "ship"
+msgid "Fujian"
+msgstr "Fujian"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -2545,10 +2603,22 @@ msgstr "Stratus gíga"
 msgid "History"
 msgstr "Ìtàn"
 
+#: src/components/MissionSetup.tsx
+msgid "HMS Prince of Wales"
+msgstr "HMS Prince of Wales"
+
 #: src/components/SettingsDialog.tsx
 msgctxt "button press"
 msgid "Hold"
 msgstr "Dídìmú"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "dúró lẹ́yìn, ọkọ̀ epo ń yípo"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "dúró ní ìyẹ́ òsì"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2719,6 +2789,7 @@ msgstr "Ó dàbí pé ojú-ìwé tí o ń wá <0/>kò sí tàbí a ti yọ ọ́
 msgid "Item details"
 msgstr "Àwọn àlàyé ohun"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/game/su57-names.ts
 msgid "Jammer"
@@ -2878,6 +2949,11 @@ msgstr "ti jáde"
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Ó kúrò"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "òsì {feet}"
 
 #: src/game/su57-names.ts
 msgid "Left generator"
@@ -3308,6 +3384,10 @@ msgstr "Sún atọ́ka rédà"
 #: ../../../lib/web/src/components/tree-row.tsx
 msgid "Move to"
 msgstr "Gbé lọ sí"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "lọ sí ìyẹ́ ọ̀tún, a ti fún ọ ní {fuel}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -3942,6 +4022,10 @@ msgid "PROBE"
 msgstr "ỌPÁ EPO"
 
 #: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Ọ̀pá ìgbepo ti ṣẹ́"
+
+#: src/components/GameCanvas.tsx
 msgid "PROBE UNLK"
 msgstr "ỌPÁ EPO KÒ TÌ"
 
@@ -4298,6 +4382,10 @@ msgstr "Ká àwọn flaps wọlé"
 msgid "Retry"
 msgstr "Gbìyànjú lẹ́ẹ̀kan sí i"
 
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "padà sẹ́yìn"
+
 #: src/components/SettingsDialog.tsx
 msgid "Reversed"
 msgstr "Yíyípadà"
@@ -4313,6 +4401,11 @@ msgstr "Gba ìwọlé padà"
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke RSS access?"
 msgstr "Gba àǹfààní RSS padà?"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "ọ̀tún {feet}"
 
 #: src/game/su57-names.ts
 msgid "Right generator"
@@ -4725,6 +4818,10 @@ msgid "Slow down time"
 msgstr "Mú àkókò lọ́ra"
 
 #: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "dín ìsúnmọ́ kù"
+
+#: src/components/GameCanvas.tsx
 msgid "Slowed to {rate}"
 msgstr "Ó ti dín kù sí {rate}"
 
@@ -4799,6 +4896,11 @@ msgstr "Tan ẹ́ǹjìnnì ọ̀tún"
 #: ../../../lib/web/src/components/entity/entity-comment-list.tsx
 msgid "Start the discussion by adding the first comment."
 msgstr "Bẹ̀rẹ̀ ìjíròrò nípa fífi àsọyé àkọ́kọ́ kún."
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "dúró bẹ́ẹ̀"
 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
@@ -4911,6 +5013,11 @@ msgstr "Ìgbéra àti ìbalẹ̀"
 #: src/components/GameCanvas.tsx
 msgid "Tally"
 msgstr "Mo rí ọ̀tá"
+
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Àwọn ọkọ̀ òfuurufú epo"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5211,6 +5318,18 @@ msgstr "Kò lè sopọ̀ mọ́ sáfà jíjìnnà"
 msgid "Unable to redirect to login. Please try again."
 msgstr "A kò lè darí sí ojú-ìwé wíwọlé. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i."
 
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "kò ṣeé ṣe, ọ̀pá epo"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "kò ṣeé ṣe, okùn òsì"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "kò ṣeé ṣe, okùn ọ̀tún"
+
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
 msgstr "Kò sí"
@@ -5277,6 +5396,11 @@ msgstr "Yọ ìforúkọsílẹ̀ kúrò"
 #: ../../../lib/web/src/lib/entity-title.ts
 msgid "Untitled"
 msgstr "Aláìlórúkọ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "sókè {feet}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
@@ -5567,116 +5691,3 @@ msgstr "Sún mọ́ra"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Sún jìnnà"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to join"
-msgstr "a gba ọ láàyè láti darapọ̀"
-
-#: src/components/GameCanvas.tsx
-msgid "hold on the left wing"
-msgstr "dúró ní ìyẹ́ òsì"
-
-#: src/components/GameCanvas.tsx
-msgid "hold astern, tanker turning"
-msgstr "dúró lẹ́yìn, ọkọ̀ epo ń yípo"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared contact"
-msgstr "a gba ìsopọ̀ láàyè"
-
-#: src/components/GameCanvas.tsx
-msgid "move to the right wing, {fuel} passed"
-msgstr "lọ sí ìyẹ́ ọ̀tún, a ti fún ọ ní {fuel}"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared to leave"
-msgstr "a gba ọ láàyè láti lọ"
-
-#: src/components/GameCanvas.tsx
-msgid "slow your closure"
-msgstr "dín ìsúnmọ́ kù"
-
-#: src/components/GameCanvas.tsx
-msgid "return astern"
-msgstr "padà sẹ́yìn"
-
-#: src/components/GameCanvas.tsx
-msgid "Probe broken"
-msgstr "Ọ̀pá ìgbepo ti ṣẹ́"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, left hose"
-msgstr "a gba ọ láàyè láti lọ sẹ́yìn, okùn òsì"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, right hose"
-msgstr "a gba ọ láàyè láti lọ sẹ́yìn, okùn ọ̀tún"
-
-#: src/components/GameCanvas.tsx
-msgid "cleared astern, boom"
-msgstr "a gba ọ láàyè láti lọ sẹ́yìn, ọ̀pá epo"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, left hose"
-msgstr "kò ṣeé ṣe, okùn òsì"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, right hose"
-msgstr "kò ṣeé ṣe, okùn ọ̀tún"
-
-#: src/components/GameCanvas.tsx
-msgid "unable, boom"
-msgstr "kò ṣeé ṣe, ọ̀pá epo"
-
-#: src/components/GameCanvas.tsx
-msgid "breakaway, breakaway, breakaway"
-msgstr "yára yà kúrò, yára yà kúrò, yára yà kúrò"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "contact"
-msgstr "ìsopọ̀"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "disconnect"
-msgstr "já kúrò"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "steady"
-msgstr "dúró bẹ́ẹ̀"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "forward {feet}"
-msgstr "síwájú {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "back {feet}"
-msgstr "sẹ́yìn {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "up {feet}"
-msgstr "sókè {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "down {feet}"
-msgstr "sísàlẹ̀ {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "left {feet}"
-msgstr "òsì {feet}"
-
-#: src/components/GameCanvas.tsx
-msgctxt "tanker crew"
-msgid "right {feet}"
-msgstr "ọ̀tún {feet}"
-
-#: src/components/Multiplayer.tsx
-msgid "Tankers"
-msgstr "Àwọn ọkọ̀ òfuurufú epo"
