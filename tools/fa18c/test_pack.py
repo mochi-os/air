@@ -152,8 +152,8 @@ class HomesTest(unittest.TestCase):
 
 class ImagesTest(unittest.TestCase):
 	def test_every_image_the_build_makes_has_its_encoding(self):
-		made = set(re.findall(r'(?:packed|filed)\([^"\n]*, "(\w+)"\)', (HERE / "build.py").read_text()))
-		self.assertTrue({"paint", "stores"} <= made)
+		made = set(re.findall(r'(?:packed|filed|lossless)\([^"\n]*, "(\w+)"\)', (HERE / "build.py").read_text()))
+		self.assertTrue({"paint", "stores", "burner_glow"} <= made)
 		self.assertEqual(made, set(pack.IMAGES))
 
 
@@ -244,7 +244,7 @@ class CompareTest(unittest.TestCase):
 		self.assertIn("pilot: not kept whole", self.found(edited(self.game, change)))
 
 
-@unittest.skipUnless(ford.GLTFPACK.exists() and shutil.which("node") and Path(os.path.expanduser("~/bin/bwrap-build")).exists(), "gltfpack, node or the sandbox is not installed here")
+@unittest.skipUnless(ford.GLTFPACK.exists() and shutil.which("node"), "gltfpack or node is not installed here")
 class PackedTest(unittest.TestCase):
 	def test_a_model_packed_and_decoded_reads_as_built(self):
 		from PIL import Image

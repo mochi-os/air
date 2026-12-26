@@ -23,13 +23,16 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 GLTFPACK = HERE.parent / "gltfpack-native"   # not committed: ../texswap.py says where it comes from
 WORK = HERE.parents[1] / "local" / "pack"   # the encoders' working files: ignored, outside the read-only tools/
+if not os.path.exists(os.path.expanduser("~/bin/bwrap-build")):
+	WORK = Path(tempfile.gettempdir()) / "pack"   # a build machine (remote.py), where what is sent is read only
 UNPACK = HERE / "unpack.mjs"
 # Parts kept whole though they never move: the engine's deck grid leaves out the vehicles and tells
 # the island's walkways from its body by these names (engine.ts build_deck_grid), and the far stage
 # keeps drawing the full model's deck, its skirt and underside at every range (#36)
 KEEP = ("vehicles", "island_details", "deck", "deck_skirt", "deck_underside")
 MERGED = "ship"   # the node the merged parts are drawn from
-# Images encoded UASTC: the lettering (ETC1S's 4x4 blocks smear it) and the three normal maps
+# Images encoded UASTC: the lettering (ETC1S's 4x4 blocks smear it), the three normal maps, and every
+# surface map (its name's end), whose three channels ETC1S would move together
 UASTC = ("lettering", "hull_normal", "island_normal", "domes_normal")
 KIND = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
@@ -448,8 +451,10 @@ def draws(data):
 
 
 def sandboxed(command):
+	sys.path.insert(0, str(HERE.parent))
+	import texswap
 	env = dict(os.environ, BWRAP_PROJECT=os.environ.get("BWRAP_PROJECT", str(ROOT)))
-	subprocess.run([os.path.expanduser("~/bin/bwrap-build")] + command, check=True, env=env)
+	subprocess.run(texswap.boxed(command), check=True, env=env)
 
 
 def main():
@@ -462,7 +467,7 @@ def main():
 	build = source.read_bytes()
 	(work / "merged.glb").write_bytes(merge(build, joints))
 	gltf, _ = read((work / "merged.glb").read_bytes())
-	uastc = ",".join(str(i) for i, image in enumerate(gltf.get("images", [])) if image.get("name") in UASTC)
+	uastc = ",".join(str(i) for i, image in enumerate(gltf.get("images", [])) if image.get("name", "") in UASTC or image.get("name", "").endswith("_surface"))
 	subprocess.run([sys.executable, "-I", str(HERE.parent / "texswap.py"), str(work / "merged.glb"), str(work / "ktx.glb"), "etc1s"] + ([uastc] if uastc else []), check=True)
 	sandboxed([str(GLTFPACK), "-i", str(work / "ktx.glb"), "-o", str(work / "packed.glb"), "-cc", "-noq", "-kn", "-km", "-ke"])
 	game = names((work / "packed.glb").read_bytes())

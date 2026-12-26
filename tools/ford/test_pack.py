@@ -326,10 +326,10 @@ class CompareTest(unittest.TestCase):
 		self.assertEqual(self.found(rounded), [])
 
 
-TOOLS = shutil.which("node") and Path("~/bin/bwrap-build").expanduser().exists() and pack.GLTFPACK.exists()
+TOOLS = shutil.which("node") and pack.GLTFPACK.exists()
 
 
-@unittest.skipUnless(TOOLS, "needs node, ~/bin/bwrap-build and ../gltfpack-native")
+@unittest.skipUnless(TOOLS, "needs node and ../gltfpack-native")
 class PackedTest(unittest.TestCase):
 	def test_a_model_packed_and_decoded_reads_as_built(self):
 		work = pack.WORK / "test"

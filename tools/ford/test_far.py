@@ -21,6 +21,7 @@ import pack  # noqa: E402
 from test_pack import glb, square  # noqa: E402
 
 ENGINE = (HERE.parents[1] / "web" / "src" / "game" / "engine.ts").read_text()
+KIT = (HERE.parents[1] / "web" / "src" / "game" / "kit.ts").read_text()   # each ship's files, length and stages
 PAINTS = {"grey": True, "red": False, "net": True}
 
 
@@ -93,6 +94,13 @@ class GatherTest(unittest.TestCase):
 		np.testing.assert_allclose(grey, [[0.3 * 0.2158605, 0.32 * 0.2158605, 0.33 * 0.2158605]] * len(grey), atol=1e-4)
 		np.testing.assert_allclose(red, [[0.3, 0.32, 0.33]] * len(red), atol=1e-6)
 
+	def test_a_shaded_paint_loses_the_sky_s_share_of_its_light(self):
+		solid, shade = np.full((8, 8, 4), 255, np.uint8), np.full((4, 4, 4), 255, np.uint8)
+		shade[:, :2, 0] = 51
+		paint = far.Paint({}, png(solid), png(shade))
+		colour, _ = paint.colour(np.array([[0.1, 0.5], [0.9, 0.5]]))
+		np.testing.assert_allclose(colour[:, 0], [1 - far.SKY * 0.8, 1], atol=1e-2)
+
 	def test_a_cut_out_keeps_what_is_mostly_solid_coloured_by_its_solid_part(self):
 		# UVs a tenth of x and z: the square at x 0..1 reads the image's solid left, the one at 6..7 its holes
 		parts = gathered([{"name": "nets", "parts": [(square(0), "net"), (square(6), "net")]}])
@@ -100,6 +108,19 @@ class GatherTest(unittest.TestCase):
 		self.assertFalse(within(parts, [6, 0, 0], [7, 0, 1]))
 		kept = parts["colours"][parts["triangles"][:, 0]]
 		np.testing.assert_allclose(kept, [[0.3 * 0.2158605, 0.32 * 0.2158605, 0.33 * 0.2158605]] * len(kept), atol=1e-4)
+
+	def test_a_face_is_coloured_by_the_whole_of_it(self):
+		# an image black but for a white stripe that no corner of the face lies near: its corners
+		# read black, the face as a whole the stripe's share of it
+		image = np.zeros((512, 512, 4), np.uint8)
+		image[:, :, 3] = 255
+		image[:, 128:256, :3] = 255
+		paint = far.Paint({}, png(image))
+		uv, faces = np.array([[0.02, 0.02], [0.98, 0.02], [0.98, 0.98], [0.02, 0.98]]), np.array([[0, 1, 2], [0, 2, 3]])
+		self.assertEqual(paint.colour(uv)[0].max(), 0)
+		found = far.spread(paint, uv, faces)[:, 0]
+		self.assertAlmostEqual(float(found[0]), 0.25 / 0.96, delta=0.05)   # a corner of both its triangles
+		self.assertGreater(found[3], found[1])   # the stripe lies nearer the left: more of that triangle's
 
 	def test_a_mirrored_part_keeps_facing_out(self):
 		parts = gathered([{"name": "island", "parts": [(square(2), "red")], "scale": [-1, 1, 1]}])
@@ -140,17 +161,18 @@ class EngineTest(unittest.TestCase):
 		keep = re.search(r"CARRIER_KEEP=/(.+?)/[,;]", ENGINE).group(1)
 		self.assertEqual(far.KEEP.pattern, keep)
 		self.assertEqual(far.MARGIN, float(re.search(r"STAGE_MARGIN=([\d.]+)", ENGINE).group(1)))
-		self.assertEqual(far.LENGTH, float(re.search(r"ford:\{ url:ford_model_url, length:([\d.]+)", ENGINE).group(1)))
+		self.assertEqual(far.LENGTH, float(re.search(r"LENGTHS\b.*?\bford: ([\d.]+)", KIT).group(1)))
 		# the far size the engine swaps her at, from the same shipped file
-		self.assertRegex(ENGINE, r"\n\t\tfar:ford_far_url, stages:ford_ship\.stages,\n")
-		self.assertRegex(ENGINE, r"import ford_ship from '\.\./assets/ford\.json'")
+		self.assertIn("found(models, `${entry.model}-far`, 'glb')", KIT)
+		self.assertIn("stages: file.stages as", KIT)
+		self.assertIn('SHIP.stages?stage_limits(SHIP,["far"])', ENGINE)
 		self.assertEqual(far.LIMIT, json.loads((far.HERE.parent.parent / "web/src/assets/ford.json").read_text())["stages"]["far"])
 
 
-TOOLS = shutil.which("node") and Path("~/bin/bwrap-build").expanduser().exists() and pack.GLTFPACK.exists()
+TOOLS = shutil.which("node") and pack.GLTFPACK.exists()
 
 
-@unittest.skipUnless(TOOLS, "needs node, ~/bin/bwrap-build and ../gltfpack-native")
+@unittest.skipUnless(TOOLS, "needs node and ../gltfpack-native")
 class PackedTest(unittest.TestCase):
 	def test_one_made_simplified_and_compressed_passes_its_check(self):
 		work = pack.WORK / "test"

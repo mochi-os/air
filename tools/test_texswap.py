@@ -4,7 +4,7 @@
 #
 # Tests for texswap.py: each image classed by the material slots that use it,
 # an image serving two classes refused, a KTX2 file's transfer function read;
-# and, where gltfpack-native and ~/bin/bwrap-build are installed, a model's
+# and, where gltfpack-native is there, a model's
 # colour image encoded sRGB and its normal map linear.
 #
 # usage: python3 -I test_texswap.py
@@ -65,10 +65,10 @@ def noise(seed):
 	return data
 
 
-TOOLS = Path(texswap.GLTFPACK).exists() and Path("~/bin/bwrap-build").expanduser().exists()
+TOOLS = Path(texswap.GLTFPACK).exists()
 
 
-@unittest.skipUnless(TOOLS, "needs gltfpack-native and ~/bin/bwrap-build")
+@unittest.skipUnless(TOOLS, "needs gltfpack-native")
 class SwapTest(unittest.TestCase):
 	def test_a_colour_is_encoded_srgb_and_a_normal_map_linear(self):
 		colour, normal = noise(1), noise(2)
@@ -79,8 +79,10 @@ class SwapTest(unittest.TestCase):
 		js["buffers"] = [{"byteLength": len(binary)}]
 		js["asset"] = {"version": "2.0"}
 		# inside the project (gitignored), which the sandbox holds read-only:
-		# the encoder works in a folder of its own
-		work = Path(tempfile.mkdtemp(dir=HERE / "ford" / "references"))
+		# the encoder works in a folder of its own. A build machine is sent no
+		# references/, and holds what it is sent read only itself
+		ignored = HERE / "ford" / "references"
+		work = Path(tempfile.mkdtemp(dir=ignored if ignored.is_dir() else None))
 		try:
 			texswap.save_glb(work / "in.glb", js, binary)
 			texswap.swap(str(work / "in.glb"), str(work / "out.glb"))

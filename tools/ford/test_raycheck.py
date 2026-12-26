@@ -108,8 +108,8 @@ class LoadTest(unittest.TestCase):
 			np.testing.assert_allclose(n / np.linalg.norm(n), [0, 0, -1], atol=1e-6)
 		self.assertEqual(sided.tolist(), [True, False])
 
-	@unittest.skipUnless(shutil.which("node") and Path("~/bin/bwrap-build").expanduser().exists() and pack.GLTFPACK.exists(),
-		"needs node, ~/bin/bwrap-build and ../gltfpack-native")
+	@unittest.skipUnless(shutil.which("node") and pack.GLTFPACK.exists(),
+		"needs node and ../gltfpack-native")
 	def test_load_reads_the_game_s_packed_model_as_built(self):
 		# the game's model is meshopt-compressed (pack.py): the same triangles, faces and sides
 		work = pack.WORK / "test"

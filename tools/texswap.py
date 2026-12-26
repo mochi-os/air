@@ -84,6 +84,14 @@ def classes(js):
     return found
 
 
+def boxed(command):
+    """`command` through the sandbox each build tool runs in, where that is
+    installed. A build machine has none: remote.py runs the whole job in one of
+    its own."""
+    sandbox = os.path.expanduser("~/bin/bwrap-build")
+    return ([sandbox] if os.path.exists(sandbox) else []) + command
+
+
 def encode_ktx2(data, mime, tag, mode, kind, work, quality=None):
     ext = "png" if "png" in mime else "jpg"
     img = f"{work}/tex_{tag}.{ext}"
@@ -117,7 +125,7 @@ def encode_ktx2(data, mime, tag, mode, kind, work, quality=None):
     # (swap()): inside the repository it would be the pnpm workspace, which
     # the sandbox holds read-only
     env = dict(os.environ, BWRAP_PROJECT=work)
-    r = subprocess.run([os.path.expanduser("~/bin/bwrap-build"), f"{work}/gltfpack", "-i", wrapper, "-o", out] + mode,
+    r = subprocess.run(boxed([f"{work}/gltfpack", "-i", wrapper, "-o", out] + mode),
                       capture_output=True, text=True, env=env, cwd=work)
     if r.returncode != 0:
         raise RuntimeError(f"gltfpack failed for {tag}: {r.stderr[-300:]}")

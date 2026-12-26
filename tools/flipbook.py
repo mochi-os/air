@@ -16,6 +16,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 APP = ROOT / "apps" / "air"
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import texswap  # noqa: E402
+
 
 SRC, DST, MODE = sys.argv[1], sys.argv[2], (sys.argv[3] if len(sys.argv) > 3 else "etc1s")
 WORK = os.path.dirname(os.path.abspath(DST)) or "."
@@ -59,7 +62,7 @@ json.dump(gltf, open(wrapper, "w"))
 out = f"{WORK}/flip_wrap.glb"
 mode = ["-tc", "-tu", "-tj", "8"] if MODE == "uastc" else ["-tc", "-tq", "10", "-tj", "8"]
 env = dict(os.environ, BWRAP_PROJECT=os.environ.get("BWRAP_PROJECT", str(ROOT)))
-r = subprocess.run([os.path.expanduser("~/bin/bwrap-build"), GLTFPACK, "-i", wrapper, "-o", out] + mode,
+r = subprocess.run(texswap.boxed([GLTFPACK, "-i", wrapper, "-o", out] + mode),
                    capture_output=True, text=True, env=env)
 if r.returncode != 0:
     raise RuntimeError(f"gltfpack failed: {r.stderr[-300:]}")

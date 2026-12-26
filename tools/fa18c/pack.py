@@ -39,7 +39,8 @@ KEEP = ("cockpit_panels", "cockpit_combiner", "cockpit_canopy", "pilot", "well_s
 NAMED = re.compile("burner|lights|port|starboard|tail|strobe|metal|bare|bracket|wheel|.*(glass|screen|oleo|gear).*", re.I)
 # How each image is encoded: UASTC where it carries lettering, which ETC1S's 4x4 blocks smear, or a different number in
 # each channel (the pilot's roughness and metalness), which ETC1S moves together
-IMAGES = {"paint": "uastc", "stores": "uastc", "paint_surface": "uastc", "stores_surface": "uastc", "cockpit": "etc1s", "pilot": "etc1s", "pilot_surface": "uastc"}
+IMAGES = {"paint": "uastc", "stores": "uastc", "paint_surface": "uastc", "stores_surface": "uastc", "cockpit": "etc1s", "pilot": "etc1s", "pilot_surface": "uastc",
+	"burner": "etc1s", "burner_glow": "etc1s"}
 
 
 def images(gltf, m):
@@ -377,7 +378,7 @@ def packed(source, out, quality=None):
 		left = [image.get("name") for image in ford.read((work / "ktx.glb").read_bytes())[0].get("images", []) if image["mimeType"] != "image/ktx2"]
 		assert not left, f"images texswap left as they were (it passes over small ones): {left}"
 		shutil.copy(ford.GLTFPACK, work / "gltfpack")
-		subprocess.run([os.path.expanduser("~/bin/bwrap-build"), str(work / "gltfpack"), "-i", str(work / "ktx.glb"), "-o", str(work / "packed.glb"), "-cc", "-noq", "-kn", "-km", "-ke"],
+		subprocess.run(texswap.boxed([str(work / "gltfpack"), "-i", str(work / "ktx.glb"), "-o", str(work / "packed.glb"), "-cc", "-noq", "-kn", "-km", "-ke"]),
 			check=True, cwd=work, env=dict(os.environ, BWRAP_PROJECT=folder))
 		out.write_bytes(ford.names((work / "packed.glb").read_bytes()))
 		turned(source, out)
