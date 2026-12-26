@@ -432,16 +432,53 @@
 					43,
 					42
 				],
-				"sheen": {
-					"metallic": 0.6,
-					"roughness": 0.4,
-					"of": [
-						"metal",
-						"gold",
-						"foil"
+				"where": "sRGB, sampled in idguideafghanistan1 p194 (olive drab, dark green, white) and dvids7566418 (metal, gold, foil, red); tm43 p5-16 names the motor's white and brown"
+			},
+			"surfaces": {
+				"value": {
+					"paint": [
+						0.5,
+						0
+					],
+					"fuze": [
+						0.5,
+						0
+					],
+					"tip": [
+						0.45,
+						0
+					],
+					"groove": [
+						0.7,
+						0
+					],
+					"white": [
+						0.3,
+						0
+					],
+					"metal": [
+						0.4,
+						0.6
+					],
+					"gold": [
+						0.35,
+						0.6
+					],
+					"foil": [
+						0.3,
+						0.6
+					],
+					"tape": [
+						0.45,
+						0
+					],
+					"graphite": [
+						0.8,
+						0
 					]
 				},
-				"where": "sRGB, sampled in idguideafghanistan1 p194 (olive drab, dark green, white) and dvids7566418 (metal, gold, foil, red); tm43 p5-16 names the motor's white and brown"
+				"source": "layout",
+				"where": "how each finish shines, [roughness, metalness]. The levels are guessed: a photo shows how sharp a highlight is, not its number. The motor's white is a gloss paint, a sharp light all along it (dvids7566418); the olive drab and the fuze's green satin, a broad one (dvids7566420); the foil and the nozzle's rim bright metal (dvids275009). The bare metals are part metallic, as every store's: the engine gives them nothing to mirror"
 			},
 			"yellowed": [
 				206,
@@ -1232,21 +1269,53 @@
 					30,
 					31
 				],
-				"sheen": {
-					"metallic": 0.6,
-					"roughness": 0.45,
-					"of": [
-						"metal",
-						"lug",
-						"arm"
+				"where": "sRGB, sampled in dvids2007994 (coating, plates), dvids3145484 (aft bulkhead, arms, ring), dvids4333221 (breaker) and arnold61ca (front bulkhead)"
+			},
+			"surfaces": {
+				"value": {
+					"paint": [
+						0.93,
+						0
+					],
+					"metal": [
+						0.45,
+						0.6
+					],
+					"lug": [
+						0.45,
+						0.6
+					],
+					"arm": [
+						0.5,
+						0.6
+					],
+					"dark": [
+						0.6,
+						0
+					],
+					"bore": [
+						0.45,
+						0
+					],
+					"pale": [
+						0.55,
+						0
+					],
+					"box": [
+						0.5,
+						0
+					],
+					"decal": [
+						0.5,
+						0
+					],
+					"black": [
+						0.5,
+						0
 					]
 				},
-				"floors": {
-					"bore": 0.1,
-					"dark": 0.3,
-					"pale": 0.35
-				},
-				"where": "sRGB, sampled in dvids2007994 (coating, plates), dvids3145484 (aft bulkhead, arms, ring), dvids4333221 (breaker) and arnold61ca (front bulkhead)"
+				"source": "layout",
+				"where": "how each finish shines, [roughness, metalness]. The levels are guessed: a photo shows how sharp a highlight is, not its number. The coating as ../bombs', granular and dull, no highlight along it in the sun (dvids2007994, dvids1716612); the ring bright metal beside it (dvids2007994); the tubes' walls smooth, mirroring what lies past their far ends (dvids3145484). The bare metals are part metallic, as every store's: the engine gives them nothing to mirror"
 			},
 			"stencils": {
 				"value": [

@@ -24,8 +24,9 @@ and its rounds are copies of the rocket. The LAU-61G/A, 16.7 in (425 mm) longer,
 - `paint.py`: the paint over the atlas's bakes, plain numpy and Pillow: the bands, the stencils, the plates' and
   bulkheads' lettering, the foil's holes, stains, sealer and dirt, and the coating's mottle, grain and bumps. A
   stencil reads aft on the left and forward on the right; `aft` ones read aft on both, as a rocket's do; `upward` ones
-  run round the body. Occlusion is in the paint, not a map of its own: the engine lights a material with an occlusion
-  map as the cockpit's.
+  run round the body. The bakes' occlusion, cleared of its grain and of the black line round each fitting's foot
+  (`../shading.py`), and each finish's roughness and metalness (`layout.<kind>.surfaces`) go in a surface map of their own (red, green and blue), and the colour carries no shade but a tube's, which darkens down its
+  depth: the sun's light needs that too, since the engine casts no store's own shadow.
 - `check.py`: the facts check, each cited size measured back off the build, every fact measured or exempt with its
   reason, a painted build's atlas searched for faces that read another's paint, and `GUESSES`: each facts text that
   says it guessed, with what was guessed and why no source served.
@@ -35,7 +36,7 @@ and its rounds are copies of the rocket. The LAU-61G/A, 16.7 in (425 mm) longer,
     blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
     python3 -I check.py KIND OUT.glb OUT.json      (KIND: hydra70 or lau61)
 
-The painted build wears two materials, `paint` and, for bare metal, `metal`, whose sheen the engine keeps. The pod's
+The painted build wears one material, `paint`, so each node draws in one call. The pod's
 bakes peak at 2.9 GB: run it through `claude/scripts/heavy.py 3 -- ...`. `--draft` leaves the atlas out and keeps a
 material to each finish; `--cache DIR` keeps the UVs and bakes between builds (`../cache.py`); `--bakes` keeps the
 bakes for a look at the paint without Blender; `--facts FILE` builds from another facts file; `--whole` keeps the

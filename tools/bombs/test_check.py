@@ -3,10 +3,13 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # usage: python3 -I test_check.py
-import json, math, struct, sys, tempfile, unittest
+import io, json, math, struct, sys, tempfile, unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 import numpy as np
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -69,7 +72,7 @@ def write(path, nodes):
 		struct.pack("<II", len(blob), 0x004E4942) + bytes(blob))
 
 
-def bomb(path, radius=5.48, aft=-7.0, forward=7.0, height=1.596, width=1.74, switch=3.5, collar=2.76, skirt=2.38, head=None, reach=7.55,
+def bomb(path, radius=5.48, closure=False, aft=-7.0, forward=7.0, height=1.596, width=1.74, switch=3.5, collar=2.76, skirt=2.38, head=None, reach=7.55,
 		fin=True, nose=None, tail=-50.72, mount=None, gravity=0.0, marks=0.0, bulge=0.0, bore=None):
 	# A prism "BLU-111" about its centre of gravity, inches: the case, two
 	# lugs `height` over its top and `width` across, `forward` and `aft` of
@@ -80,8 +83,10 @@ def bomb(path, radius=5.48, aft=-7.0, forward=7.0, height=1.596, width=1.74, swi
 	# sensor's tip), tail, mount and gravity where given and its lugs `marks`
 	# aft of the lugs; the case `bulge` wider from 10 to 20 in ahead of the
 	# origin, its widest there and not between the lugs; the fin's tube open
-	# aft round a `bore` that wide, 4 in deep
+	# aft round a `bore` that wide, 4 in deep (the facts' own unless given, shut where 0); an Air Force bomb's `closure` in
+	# the charging well in place of the switch
 	layout = check.FACTS["layout"]["blu111"]["sensor"]
+	bore = check.value(check.FACTS["layout"]["blu111"]["fin"]["bore"])["radius"] if bore is None else bore
 	tip = layout["dome"]["value"][1]
 	head = tip if head is None else head
 	nose = 33.78 + head if nose is None else nose
@@ -92,8 +97,11 @@ def bomb(path, radius=5.48, aft=-7.0, forward=7.0, height=1.596, width=1.74, swi
 		body.append(prism(10.0, 20.0, radius + bulge) + ("paint",))
 	for at in (forward, aft):
 		body.append(block(at - 0.6, at + 0.6, radius - 0.25, radius + height, -width / 2, width / 2) + ("metal",))
-	body.append(prism(forward - switch - 0.95, forward - switch + 0.95, 0.4, top=radius) + ("red",))
-	body.append(prism(forward - switch - 0.72, forward - switch + 0.72, 0.3, top=radius + 0.8) + ("brass",))
+	if closure:
+		body.append(prism(forward - switch - 1.35, forward - switch + 1.35, 0.1, top=radius) + ("closure",))
+	else:
+		body.append(prism(forward - switch - 0.95, forward - switch + 0.95, 0.4, top=radius) + ("red",))
+		body.append(prism(forward - switch - 0.72, forward - switch + 0.72, 0.3, top=radius + 0.8) + ("brass",))
 	nodes = {"body": body}
 	if fin:
 		nodes["fin"] = [prism(-50.72, -24.7, 4.4) + ("fin",), block(-50.4, -43.0, -reach, reach, -0.05, 0.05) + ("fin",)]
@@ -104,6 +112,117 @@ def bomb(path, radius=5.48, aft=-7.0, forward=7.0, height=1.596, width=1.74, swi
 		"mount": [0, (mount if mount is not None else radius) * INCH, 0], "lugs": [[(forward - marks) * INCH, radius * INCH, 0], [(aft - marks) * INCH, radius * INCH, 0]]}}
 	(path / "b.json").write_text(json.dumps(points))
 	return path / "b.glb", path / "b.json"
+
+
+def dressed(path, carried=False, shade=True, apart=False, rough=0.0, metal=0.0, thin=0.0):
+	# A sheet of the fin's paint and one of bare metal, each half in deep shade:
+	# their colour (which may have `carried` the shade too) and their surface map
+	# (its `shade` unread by the material, or read from a map `apart`, or a finish
+	# `rough` or `metal` off its facts, or one off by `thin` along an edge of many
+	# narrow faces)
+	layout, surfaces, size, names = check.FACTS["layout"]["blu111"], check.FACTS["surfaces"]["value"], 64, ["fin", "metal"]
+	colour, surface = np.zeros((size, size, 3)), np.zeros((size, size, 3))
+	surface[..., 0] = 1.0
+	surface[:, : size // 2, 0] = 0.4
+	for i, name in enumerate(names):   # each a half of the image, top and bottom
+		rows = slice(i * size // 2, (i + 1) * size // 2)
+		light = (np.array(layout["finishes"]["value"][name]) / 255) ** 2.2 * (0.45 + 0.55 * surface[rows, :, :1] if carried else 1.0)
+		colour[rows] = light ** (1 / 2.2)
+		surface[rows, :, 1], surface[rows, :, 2] = surfaces[name][0] + rough * i, surfaces[name][1] - metal * i
+		surface[rows, :5, 1] += thin
+	pictures = []
+	for image in (colour, surface) + ((surface,) if apart else ()):
+		pictures.append(io.BytesIO())
+		Image.fromarray((image * 255 + 0.5).astype(np.uint8)).save(pictures[-1], "PNG")
+	blob, views, accessors, primitives = bytearray(), [], [], []
+
+	def view(raw):
+		while len(blob) % 4:
+			blob.append(0)
+		views.append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(raw)})
+		blob.extend(raw)
+		return len(views) - 1
+
+	across = [0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.35, 0.65, 0.98] if thin else np.linspace(0.02, 0.98, 9)
+	x, y = np.meshgrid(across, np.linspace(0.02, 0.98, 9))
+	corner = np.arange(81).reshape(9, 9)
+	quads = np.stack([corner[:-1, :-1], corner[:-1, 1:], corner[1:, 1:], corner[:-1, :-1], corner[1:, 1:], corner[1:, :-1]], -1).ravel()
+	for i in range(2):
+		for raw, form, count, width in ((np.stack([x, (y + i) / 2], -1).astype("<f4"), 5126, 81, "VEC2"), (quads.astype("<u4"), 5125, len(quads), "SCALAR"), (np.stack([x, y, 0 * x + i], -1).astype("<f4"), 5126, 81, "VEC3")):
+			accessors.append({"bufferView": view(raw.tobytes()), "componentType": form, "count": count, "type": width})
+		primitives.append({"attributes": {"TEXCOORD_0": 3 * i, "POSITION": 3 * i + 2}, "indices": 3 * i + 1, "material": i})
+	material = lambda name: {"name": name, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicRoughnessTexture": {"index": 1}}} | ({"occlusionTexture": {"index": 2 if apart else 1}} if shade else {})
+	images = [{"bufferView": view(p.getvalue()), "mimeType": "image/png"} for p in pictures]
+	text = json.dumps({"asset": {"version": "2.0"}, "meshes": [{"primitives": primitives}], "materials": [material(n) for n in names], "accessors": accessors,
+		"images": images, "textures": [{"source": i} for i in range(len(images))], "bufferViews": views}).encode()
+	text += b" " * (-len(text) % 4)
+	path.write_bytes(struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(blob)) + struct.pack("<II", len(text), 0x4E4F534A) + text + struct.pack("<II", len(blob), 0x004E4942) + bytes(blob))
+	return path
+
+
+def turned(piece, roll):
+	# a piece standing up from the axis, turned to a roll from the top (the bomb's right positive)
+	v, f = piece
+	a = math.radians(roll)
+	return np.stack([v[:, 0], v[:, 1] * math.cos(a) - v[:, 2] * math.sin(a), v[:, 1] * math.sin(a) + v[:, 2] * math.cos(a)], -1), f
+
+
+class KitTest(unittest.TestCase):
+	# the rows a guided kit's parts have, on plain stand-ins: a case with only
+	# those parts on it, each moved in turn
+	def rows(self, bomb, facts, pieces, nose):
+		with tempfile.TemporaryDirectory() as folder:
+			write(Path(folder) / "b.glb", {"body": pieces})
+			points = {"nose": [nose, 0, 0], "tail": [-2.0, 0, 0], "gravity": [0, 0, 0], "mount": [0, 0.14, 0], "lugs": [[0.18, 0.14, 0], [-0.18, 0.14, 0]]}
+			(Path(folder) / "b.json").write_text(json.dumps({"joints": {}, "points": points}))
+			return {r["what"] for r in check.measure(bomb, Path(folder) / "b.glb", Path(folder) / "b.json") if r["fact"] in facts and check.failed(r)}
+
+	def at(self, bomb):
+		gravity = check.kind(check.FACTS["layout"], bomb)["lug"]["value"] + check.value(check.kind(check.FACTS, bomb)["gravity"])
+		return lambda station: gravity - station
+
+	def paveway(self, aft=0.0, front=0.0, back=0.0, adapter=0.0, wide=0.0, strap=0.0, height=0.0):
+		# a GBU-12's guidance group and raceway, each part off its place by its key
+		at, layout = self.at("gbu12"), check.kind(check.FACTS["layout"], "gbu12")
+		seeker, race = layout["seeker"]["value"], layout["raceway"]["value"]
+		r = check.value(check.FACTS["gbu12"]["guidance"]["diameter"]) / 2
+		joint, edge = seeker["seams"][-1] + aft, seeker["fairing"]["skirt"] if "skirt" in seeker["fairing"] else seeker["fairing"]["back"]
+		tube = lambda s0, s1, radius, finish: prism(at(s1), at(s0), radius, sides=64) + (finish,)
+		pieces = [tube(0, 60, 5.48, "paint"), tube(seeker["cone"][-1][0], joint - 0.05, r + wide, seeker["group"]), tube(joint - 0.05, joint + 0.05, r - 0.04, "kit"), tube(joint + 0.05, edge + adapter, r, "kit"),
+			tube(seeker["ring"]["front"] + front, seeker["ring"]["back"] + back, seeker["ring"]["outer"], seeker["group"]),
+			turned(block(at(race["joints"][3]), at(race["joints"][1]), 5.0, 5.48 + race["height"] + height, -0.1, 0.1), race["roll"]) + ("kit",)]
+		pieces += [tube(s - 0.3 + (strap if i == 1 else 0), s + 0.3 + (strap if i == 1 else 0), 5.6, "strap") for i, s in enumerate(race["straps"]["stations"])]
+		return self.rows("gbu12", {"guidance", "raceway"}, pieces, at(seeker["tip"]) * INCH)
+
+	def test_a_laser_kits_parts_fail_apart(self):
+		self.assertEqual(self.paveway(), set())
+		for name, amount, what in (("aft", 0.2, "the tip to the guidance group's aft end"), ("front", 0.1, "the ring fin's front from the tip"), ("back", -0.1, "the ring fin's back from the tip"), ("adapter", 0.1, "the adapter's aft edge from the case's nose face"),
+				("wide", 0.05, "the guidance group's body across"), ("strap", 0.1, "the raceway's strap 2 from the case's nose face"), ("height", -0.15, "the raceway's height over the case")):
+			with self.subTest(moved=name):
+				self.assertEqual(self.paveway(**{name: amount}), {what})
+
+	def strakes(self, bomb, roll=0.0, height=0.0, only=None):
+		# a JDAM kit's strakes, the one `only` (its number, its side) turned or cut down
+		at, layout = self.at(bomb), check.kind(check.FACTS["layout"], bomb)
+		kit = check.value(layout["strakes"])
+		lift = check.value(kit.get("lift", kit.get("panel", {}).get("lift", 0)))
+		wide = max(r for _, r in layout["profile"]["value"]) if "value" in layout["profile"] else 5.48
+		pieces = [prism(at(100), at(0), wide, sides=64) + ("paint",)]
+		for i, strake in enumerate(kit["strakes"] if isinstance(kit["strakes"], list) else [kit["strakes"]]):
+			stations, tall = [s for s, _ in strake["outline"]], max(r for _, r in strake["outline"])
+			for side in (1, -1):
+				moved = (i, side) == only
+				pieces.append(turned(block(at(stations[-1]), at(stations[0]), wide - 0.2, wide + lift + tall + height * moved, -0.03, 0.03), side * (strake["roll"] + roll * moved)) + ("fin",))
+		return self.rows(bomb, {"strakes"}, pieces, 1.0)
+
+	def test_each_strake_fails_alone(self):
+		for bomb, names in (("gbu38", [""]), ("gbu32", [" upper", " lower"]), ("gbu31", [" upper", " lower"])):
+			self.assertEqual(self.strakes(bomb), set(), bomb)
+			for i, name in enumerate(names):
+				for side, which in ((1, "right"), (-1, "left")):
+					with self.subTest(bomb=bomb, strake=name, side=which):
+						self.assertEqual(self.strakes(bomb, roll=3.0, only=(i, side)), {f"the {which}{name} strake's roll from the top"})
+						self.assertEqual(self.strakes(bomb, height=-0.25, only=(i, side)), {f"the {which}{name} strake's edge over the case"})
 
 
 class CheckTest(unittest.TestCase):
@@ -142,22 +261,24 @@ class CheckTest(unittest.TestCase):
 			with self.subTest(miss=name):
 				self.assertEqual(self.failures(**{name: amount}), {fact})
 
+	def test_a_closure_stands_where_the_switch_would(self):
+		# an Air Force bomb's charging well holds a closure: read as the
+		# switch is, and failed as it is when drawn off the receptacle
+		self.assertEqual(self.failures(closure=True), set())
+		self.assertEqual(self.failures(closure=True, switch=3.7), {"charging"})
+
 	def test_the_mount_is_read_between_the_lugs(self):
 		# a case widest ahead of its lugs (the BLU-110's) still has its mount
 		# on its top midway between them, not at its widest
 		self.assertEqual(self.failures(radius=5.4, bulge=0.1), set())
 
 	def test_an_open_fin_reads_its_bore(self):
-		# a fin whose layout opens its aft end (the Mk 84's) has its bore's
-		# wall measured; drawn closed, or the bore drawn wide, it fails
-		fin = check.FACTS["layout"]["blu111"]["fin"]
-		fin["bore"] = {"value": {"radius": 1.8, "depth": 4.0}}
-		try:
-			self.assertEqual(self.failures(bore=1.8), set())
-			self.assertEqual(self.failures(), {"bore"})
-			self.assertEqual(self.failures(bore=2.0), {"bore"})
-		finally:
-			del fin["bore"]
+		# the fin's open aft end has its bore's wall measured: drawn closed,
+		# or the bore drawn wide, it fails
+		wall = check.value(check.FACTS["layout"]["blu111"]["fin"]["bore"])["radius"]
+		self.assertEqual(self.failures(bore=wall), set())
+		self.assertEqual(self.failures(bore=0), {"bore"})
+		self.assertEqual(self.failures(bore=wall + 0.2), {"bore"})
 
 	def test_the_lugs_off_the_origin_fail_the_centre_of_gravity(self):
 		# both lugs moved together keep their spacing: the origin is no longer midway
@@ -166,6 +287,107 @@ class CheckTest(unittest.TestCase):
 	def test_no_fin_fails_the_span(self):
 		# a bomb built without its blades measures no span: a failure, not a pass
 		self.assertIn("span", self.failures(fin=False))
+
+	def test_no_face_lies_on_another(self):
+		def lying(*pieces):
+			write(self.root / "l.glb", {"body": [p + ("fin",) for p in pieces]})
+			return check.layers(self.root / "l.glb")[0]
+		self.assertFalse(check.failed(lying(prism(0, 10, 3), prism(5, 10.03, 2))))   # its end 0.03 in proud of the other's
+		found = lying(prism(0, 10, 3), prism(5, 10, 2))   # both ends in one plane
+		self.assertTrue(check.failed(found))
+		self.assertAlmostEqual(found["measured"], 12.246 * 6.4516, 1)   # the smaller end's 12.2 sq in
+		crossed = lying(block(0, 5, 1, 1.5, -4, 1.5), block(0, 5, -4, 1.5, 1, 1.5))   # two bars across each other's ends
+		self.assertAlmostEqual(crossed["measured"], (2 * 0.25 + 2 * 2.5) * 6.4516, 1)
+		self.assertTrue(check.failed(lying(block(0, 5, 1, 1.5, 1.35, 4), block(0, 5, 1.35, 4, 1, 1.5))))   # by a corner alone, 0.15 in square
+		# a sheet that leans away from a flat one: they lie on each other only where they cross
+		sheet = lambda rise: (np.array([[0, 0, -rise], [10, 0, rise], [10, 5, rise], [0, 5, -rise]]) * check.INCH, np.array([[0, 1, 2], [0, 2, 3]]))
+		self.assertAlmostEqual(lying(sheet(0), sheet(0.1))["measured"], 5 * 2 * 0.0002 / check.INCH / 0.02 * 6.4516, 1)
+		self.assertAlmostEqual(lying(sheet(0), sheet(0))["measured"], 50 * 6.4516, 0)
+		self.assertFalse(check.failed(lying(prism(0, 10, 3), prism(10, 20, 3))))   # end to end, face to face
+		self.assertFalse(check.failed(lying(block(0, 5, 0, 1, 0, 1), block(5, 10, 0, 1, 0, 1))))   # side by side in one plane
+
+	def test_a_face_laid_edge_on_is_found(self):
+		def laid(squash):   # a plate of 40 squares, one of them squashed on the atlas
+			places, corners = [], []
+			for i in range(40):
+				across = squash if i == 7 else 1.0
+				for three in (((0, 0), (1, 0), (1, 1)), ((0, 0), (1, 1), (0, 1))):
+					places.append([[i + a, b, 0.0] for a, b in three])
+					corners.append([[(i + a) / 100, b * across / 100] for a, b in three])
+			return np.array(places), np.array(corners), np.zeros(80, int), 100
+		self.assertEqual(check.smeared(*laid(1.0)), 0)
+		self.assertEqual(check.smeared(*laid(0.5)), 0)
+		self.assertAlmostEqual(check.smeared(*laid(0.3)), 1)
+		self.assertAlmostEqual(check.smeared(*laid(0.0)), 1)
+
+	def test_lettering_laid_out_coarse_is_found(self):
+		# a flat plate at the right, lettered on its under side, and a tube of
+		# radius 5 lettered at the left: each a square laid out at its own texel
+		def read(plate=0.03, tube=0.03, over=None, wide=4.0, label=None, row=0, sheet=None, mark={"text": ["A"]}):
+			def square(spots, texel, shape=((0, 0), (wide, 0), (wide, 4), (0, 4))):
+				grid = np.array(shape) / texel / 100
+				return np.array([[spots[i] for i in three] for three in ((0, 1, 2), (0, 2, 3))]) * check.INCH, np.array([[grid[i] for i in three] for three in ((0, 1, 2), (0, 2, 3))])
+			flat = lambda out, texel, wide=wide: square([(-s, -out, r) for s, r in ((0, 0), (0, 4), (wide, 4), (wide, 0))], texel, ((0, 0), (0, 4), (wide, 4), (wide, 0)))
+			turns = [math.radians(270 + 57.3 * a / 5) for a in (-2, 2)]
+			round_ = square([(-s, 5 * math.cos(turns[k]), 5 * math.sin(turns[k])) for s, k in ((0, 0), (wide, 0), (wide, 1), (0, 1))], tube)
+			far = [math.radians(270 + 57.3 * a / 5) for a in (-15, 15)]   # its far side, laid coarse, whose turn wraps round there
+			back = square([(-s, 5.01 * math.cos(far[k]), 5.01 * math.sin(far[k])) for s, k in ((0, 1), (wide, 1), (wide, 0), (0, 0))], 0.09)
+			parts = {"wing": [flat(0.1, plate)] + ([flat(0.2, over)] if over else []) + ([flat(0.2, 0.03, label)] if label else []), "fin": [round_, back]}
+			model = SimpleNamespace(nodes=[{"name": n, "mesh": i} for i, n in enumerate(parts)], worlds=lambda: {i: np.eye(4) for i in range(len(parts))},
+				meshes=[[(p, "label" if label and i else "fin") for i, (p, _) in enumerate(some)] for some in parts.values()], uvs=[[u for _, u in some] for some in parts.values()])
+			mark = {"station": [1, 3], "sides": [1], "colour": [255, 255, 255], "opacity": 1, **mark}
+			facts = {"layout": {"x": {"lug": {"value": 0}, "atlas": 100, "fin": {"value": {"tube": [[0, 5], [4, 5]]}},
+				"plates": {"value": [{**mark, "rolls": [90], "reach": [1, 3]}]}, "tail": {"value": {"stencils": [{**mark, "sides": ["left"], "arc": [-1, 1]}] if sheet is None else []}}}}, "x": {"gravity": {"value": 0}}}
+			with mock.patch.object(check, "FACTS", facts), mock.patch.object(check.verify, "Model", lambda path: model), mock.patch.object(check, "painted", lambda path: np.zeros((100, 100, 3)) if sheet is None else sheet):
+				return check.lettering("x", "x.glb")[row]
+		self.assertFalse(check.failed(read()))
+		self.assertAlmostEqual(read(plate=0.05)["measured"], 0.05, 3)
+		self.assertTrue(check.failed(read(plate=0.05)))
+		self.assertTrue(check.failed(read(tube=0.05)))
+		self.assertFalse(check.failed(read(plate=0.05, over=0.03)))   # the face on top wears the words
+		self.assertTrue(check.failed(read(over=0.05)))
+		self.assertTrue(check.failed(read(wide=2.0)))   # half the words off the plate
+		self.assertFalse(check.failed(read(label=4.0, row=1)))
+		self.assertTrue(check.failed(read(label=2.5, row=1)))   # past the label's edge, over the plate
+		# its paint: 20 texels an inch, station across and reach down
+		mark = {"text": ["A"], "height": 1.0, "weight": 0.1}
+		drawn = check.painting.draw({"station": [1, 3], "arc": [1, 3], **mark})
+		at = (np.arange(40) + 0.5) / 40
+		laid = check.painting.sample(drawn, *np.meshgrid(at, at))[::-1, ::-1]   # read from its aft end forward, its top the plate's tip
+		sheet = np.zeros((100, 100, 3))
+		sheet[20:60, 20:60] = laid[..., None]
+		painted = lambda sheet, **mark: read(0.05, row=2, sheet=sheet, **mark)
+		self.assertGreater(painted(sheet, mark=mark)["measured"], 0.9)
+		self.assertTrue(check.failed(painted(sheet * 0, mark=mark)))   # no words there
+		self.assertTrue(check.failed(painted(np.roll(sheet, 25, 1), mark=mark)))   # laid by the wrong places
+		self.assertGreater(painted(np.ones((100, 100, 3)), mark={"filled": True})["measured"], 0.9)
+		self.assertTrue(check.failed(painted(sheet * 0 + 0.3, mark={"filled": True})))
+
+	def test_a_strip_with_no_texel_of_its_own_is_found(self):
+		quad = lambda x, y, w, h: [[[x, y], [x + w, y], [x + w, y + h]], [[x, y], [x + w, y + h], [x, y + h]]]
+		laid = lambda *quads: (np.array([t for q in quads for t in quad(*q)], float) / 100, np.repeat([1.0 + i for i in range(len(quads))], 2), 100)
+		self.assertEqual(check.strips(*laid((0, 0, 20, 10), (30, 0, 2.5, 40))), 0)
+		self.assertEqual(check.strips(*laid((0, 0, 20, 10), (30, 0, 1.9, 40))), 4)
+		self.assertEqual(check.strips(*laid((0, 0, 20, 1.5), (0, 1.5, 20, 1.5))), 0)   # two that share an edge are one island
+		corners, area, size = laid((0, 0, 60, 1.5))
+		turned = corners @ np.array([[math.cos(0.7), math.sin(0.7)], [-math.sin(0.7), math.cos(0.7)]])
+		self.assertEqual(check.strips(turned, area, size), 2)   # one lying aslant
+
+	def test_the_paint_keeps_its_shade_and_shine_in_one_map(self):
+		failing = lambda **how: {r["what"] for r in check.paint("blu111", dressed(self.root / "p.glb", **how)) if check.failed(r)}
+		self.assertEqual(failing(), set())
+		self.assertEqual(failing(carried=True), {"the colour in deep shade over the open colour"})
+		self.assertEqual(failing(rough=0.1), {"a finish's roughness off the facts', the worst"})
+		self.assertEqual(failing(metal=0.1), {"a finish's metalness off the facts', the worst"})
+		# a finish is judged by its area: an edge of many hair-thin faces, whose texels its neighbours share, is not it
+		self.assertEqual(failing(thin=0.3), set())
+		# a material that reads no shade, or reads it from a map of its own
+		for how in ({"shade": False}, {"apart": True}):
+			self.assertIn("materials without one map of shade and shine", failing(**how))
+
+	def test_a_model_without_paint_fails_every_row_of_it(self):
+		rows = check.paint("blu111", bomb(self.root)[0])
+		self.assertEqual([r["what"] for r in rows if not check.failed(r)], [])
 
 	def test_every_fact_is_measured_or_exempt(self):
 		results = check.measure("blu111", *bomb(self.root))

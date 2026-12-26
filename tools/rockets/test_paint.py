@@ -50,10 +50,15 @@ def face(station, across, up, way):
 	return np.stack([np.full_like(a, -station), -a, u], -1) * INCH, np.broadcast_to([float(way), 0.0, 0.0], a.shape + (3,)).copy()
 
 
-def painted(lay, finish, where, normal, part="body", shade=1.0, texel=TEXEL):
+def laid(lay, finish, where, normal, part="body", shade=1.0, texel=TEXEL):
+	# both of paint.colour()'s: the texels' colour and their surface
 	shape = where.shape[:-1]
 	number = paint.finishes(lay).index(finish) + 1 if finish else 0
 	return paint.colour(lay, 0.0, np.full(shape, number), np.full(shape, shade), where, normal, np.full(shape, paint.PARTS[part]), texel)
+
+
+def painted(*texels, **options):
+	return laid(*texels, **options)[0]
 
 
 def ink(out, plain_):
@@ -82,28 +87,37 @@ class Plain(unittest.TestCase):
 	def test_every_finish_wears_its_colour(self):
 		for kind in FACTS:
 			lay = layout(kind)
-			where, normal = skin([29.0], [100.0], 1.0)
 			for name in paint.finishes(lay):
-				within = 0.12 if name in lay["finishes"]["sheen"]["of"] else 1e-9   # the bare metals' handling marks
+				where, normal = skin([lay["faces"]["front"] if name == "bore" else 29.0], [100.0], 1.0)   # a tube's at its mouth
+				within = 0.12 if lay["surfaces"][name][1] else 1e-9   # the bare metals' handling marks
 				np.testing.assert_allclose(painted(lay, name, where, normal, "seal")[0, 0], self.tone(lay, name), rtol=within, err_msg=f"{kind} {name}")
 
 	def test_a_texel_no_face_reaches_takes_the_coat(self):
 		lay = layout("lau61")
 		where, normal = skin([29.0], [100.0], 8.0)
-		np.testing.assert_allclose(painted(lay, None, where, normal, shade=0.0)[0, 0], self.tone(lay, "paint"))
+		out, surface = laid(lay, None, where, normal, shade=0.0)
+		np.testing.assert_allclose(out[0, 0], self.tone(lay, "paint"))
+		np.testing.assert_allclose(surface[0, 0], [1, *lay["surfaces"]["paint"]])
 
-	def test_occlusion_darkens_to_the_finishes_floors(self):
+	def test_the_surface_holds_the_shade_and_each_finishes_shine(self):
+		# and the colour holds none of the shade, which the engine takes from
+		# the surface
+		for kind in FACTS:
+			lay = layout(kind)
+			where, normal = skin([29.0], [100.0], 1.0)
+			for name in paint.finishes(lay):
+				lit, shut = (laid(lay, name, where, normal, "seal", shade=shade) for shade in (1.0, 0.3))
+				np.testing.assert_array_equal(lit[0], shut[0], f"{kind} {name}")
+				np.testing.assert_allclose(shut[1][0, 0], [1.0 if name == "bore" else 0.3, *lay["surfaces"][name]], err_msg=f"{kind} {name}")
+
+	def test_a_tube_darkens_from_either_mouth(self):
 		lay = layout("lau61")
-		where, normal = skin([29.0], [100.0], 1.0)
-		floors = lay["finishes"]["floors"]
-		self.assertIn("bore", floors)
-		for name in ("paint", "bore", "dark"):
-			lit = painted(lay, name, where, normal, "seal")[0, 0]
-			shut = painted(lay, name, where, normal, "seal", shade=0.0)[0, 0]
-			half = painted(lay, name, where, normal, "seal", shade=0.5)[0, 0]
-			floor = floors.get(name, paint.FLOOR)
-			np.testing.assert_allclose(shut / lit, floor, rtol=1e-9)
-			np.testing.assert_allclose(half / lit, (1 + floor) / 2, rtol=1e-9)
+		front, aft, bore = lay["faces"]["front"], lay["faces"]["aft"], lay["tubes"]["bore"]
+		where, normal = skin([front - 0.2, front, front + bore, front + 2 * bore, 29.0, aft - bore, aft], [100.0], 1.0)
+		share = painted(lay, "bore", where, normal)[:, 0, 0] / self.tone(lay, "bore")[0]
+		# a cylinder's wall sees the sky through its end over (z^2 + 2) / 2 sqrt(z^2 + 4) - z / 2 of its view, z radii in
+		one, two = (paint.DEEP + (1 - paint.DEEP) * seen / 0.5 for seen in (3 / (2 * math.sqrt(5)) - 0.5, 6 / (2 * math.sqrt(8)) - 1))
+		np.testing.assert_allclose(share, [1, 1, one, two, paint.DEEP, one, 1], atol=2e-3)
 
 
 class Rocket(Plain):
@@ -132,6 +146,9 @@ class Rocket(Plain):
 		self.assertTrue(dark[lands].all(), np.flatnonzero(dark))
 		self.assertEqual(120 % (360 / lay["mouth"]["lobes"]), 0)
 		self.assertFalse((painted(lay, "foil", where, -aft, "seal")[0].max(-1) < 0.05).any(), "holes on the foil's inner face")
+		shine = laid(lay, "foil", where, aft, "seal")[1][0]
+		self.assertLess(shine[dark, 2].max(), 0.2)   # a hole does not shine as the foil does
+		np.testing.assert_allclose(shine[~dark, 2].max(), lay["surfaces"]["foil"][1])
 
 
 class Stencils(Plain):
@@ -272,7 +289,9 @@ class Plates(Plain):
 	def test_the_skin_under_a_plate_wears_its_colour(self):
 		lay = layout("lau61")
 		where, normal = self.spot("data")
-		np.testing.assert_allclose(painted(lay, "paint", where, normal), np.broadcast_to(self.tone(lay, "decal"), where.shape), atol=1e-9)
+		out, surface = laid(lay, "paint", where, normal)
+		np.testing.assert_allclose(out, np.broadcast_to(self.tone(lay, "decal"), where.shape), atol=1e-9)
+		np.testing.assert_allclose(surface[..., 1:], np.broadcast_to(lay["surfaces"]["decal"], where.shape[:-1] + (2,)))
 
 	def test_a_dark_seal_runs_round_it_and_ends(self):
 		lay = layout("lau61", stencils=[])
@@ -296,7 +315,9 @@ class Plates(Plain):
 		lay["lettering"] = {k: [] for k in lay["lettering"]}
 		lay["wear"]["stain"] = 0.7
 		where, normal = self.spot("warning", 8.03)
-		stained = ink(painted(lay, "decal", where, normal), self.tone(lay, "decal"))
+		out, surface = laid(lay, "decal", where, normal)
+		stained = ink(out, self.tone(lay, "decal"))
+		self.assertGreater(surface[stained > 0.2, 1].min(), surface[stained < 0.01, 1].max() + 0.05)   # rust is dull
 		self.assertGreater(stained.max(), 0.2)
 		self.assertLess(np.median(stained), 0.15)
 		where, normal = skin(np.linspace(20, 25, 40), np.linspace(270, 300, 40), 8.0)

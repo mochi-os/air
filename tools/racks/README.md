@@ -21,8 +21,10 @@ from it but a connector, a cable channel and cable holders.
   photos show them with none hung and drawn up to a store's top on the same drives. The faces no view can see go last
   (`../hidden.py`).
 - `paint.py`: the paint over the atlas's bakes, plain numpy and Pillow: the finishes, the plates' placards, the
-  handle's fan, the nose's lettering, dirt, chips and grain. Occlusion is in the paint, not a map of its own: the
-  engine lights a material with an occlusion map as the cockpit's.
+  handle's fan, the nose's lettering, dirt, chips and grain. The bakes' occlusion, cleared of its grain and of
+  the black line round each fitting's foot (`../shading.py`), and each finish's roughness and
+  metalness (`layout.bru33.surfaces`) go in a surface map of their own (red, green and blue), and the colour carries
+  no shade.
 - `check.py`: the facts check, each cited size measured back off the build, every fact measured or exempt with its
   reason, a painted build's atlas searched for faces that read another's paint, and `GUESSES`: each facts text that
   says it guessed, with what was guessed and why no source served.

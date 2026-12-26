@@ -18,9 +18,10 @@
 # its rack, the arming wire and the switch's cable and lanyard (`hung`, a show
 # joint: the copy that falls hides it).
 #
-# Its paint is an atlas (layout.atlas texels a side) baked over every part:
-# ambient occlusion, the materials' colours and what paint.py lays over them,
-# with a normal map of the coating's bumps; --draft leaves both out. --cache
+# Its paint is an atlas (layout.atlas texels a side) baked over every part: the
+# materials' colours and what paint.py lays over them, a surface map of its
+# ambient occlusion, roughness and metalness as glTF packs them, and a normal
+# map of the coating's bumps; --draft leaves all three out. --cache
 # DIR keeps the atlas's UVs and bakes there between builds, under a key of
 # everything they come from (../cache.py). --facts FILE builds from another
 # facts file; --whole keeps the hidden faces, every part a closed solid, for
@@ -35,6 +36,8 @@ import bmesh
 import bpy
 import numpy as np
 import mathutils
+import mathutils.geometry
+from bpy_extras import mesh_utils
 from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
@@ -42,7 +45,9 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import paint as painting  # noqa: E402
 import cache  # noqa: E402
+import shading  # noqa: E402
 import hidden  # noqa: E402
+import islands  # noqa: E402
 ARGS = sys.argv[sys.argv.index("--") + 1 :]
 
 
@@ -76,15 +81,19 @@ def plain(entry):
 	return entry
 
 
-def kind(table, name):
+def kind(table, name, bodies=None):
 	# A kind's entry: its own keys over its base's, each replacing the base's
 	# whole (a store built on another's case: the BLU-111 on its retarding
 	# tail), and a key it sets to null leaving the base's out (a laser kit's
-	# seeker in place of the DSU-33)
+	# seeker in place of the DSU-33). Its "body" puts the kit it takes from its
+	# base on another case: the Air Force's plain Mk 82 for the Navy's coated
+	# BLU-111
 	entry = table[name]
 	if "base" not in entry:
 		return entry
-	return {k: v for k, v in {**kind(table, entry["base"]), **entry}.items() if k != "base" and v is not None}
+	bodies = {**entry.get("body", {}), **(bodies or {})}
+	under = kind(table, bodies[entry["base"]]) if entry["base"] in bodies else kind(table, entry["base"], bodies)
+	return {k: v for k, v in {**under, **entry}.items() if k not in ("base", "body") and v is not None}
 
 
 def linear(srgb):
@@ -95,8 +104,9 @@ BOMB = ARGS[0]
 SPEC = kind(FACTS, BOMB)
 LAYOUT = plain(kind(FACTS["layout"], BOMB))
 NODES, HINGES, JOINTS, MATERIALS = {}, {}, {}, {}
-COLOURS = {name: linear(colour) for name, colour in LAYOUT["finishes"].items() if name != "sheen"}
-SHEEN = LAYOUT["finishes"].get("sheen")
+COLOURS = {name: linear(colour) for name, colour in LAYOUT["finishes"].items()}
+# How each finish shines, (roughness, metalness): every kind's, its own over them
+LAYOUT["surfaces"] = {**value(FACTS["surfaces"]), **LAYOUT.get("surfaces", {})}
 # The lugs' stations, forward first: the forward lug's, measured, and the
 # spacing the rack's hooks set (MIL-STD-8591 fig 5)
 LUGS = [LAYOUT["lug"], LAYOUT["lug"] + value(SPEC["lugs"]["spacing"])]
@@ -131,22 +141,29 @@ def material(name):
 		principled = m.node_tree.nodes["Principled BSDF"]
 		principled.inputs["Base Color"].default_value = COLOURS[name]
 		m.diffuse_color = COLOURS[name]
-		if SHEEN and name == "metal":
-			principled.inputs["Metallic"].default_value = SHEEN["metallic"]
-			principled.inputs["Roughness"].default_value = SHEEN["roughness"]
+		principled.inputs["Roughness"].default_value, principled.inputs["Metallic"].default_value = LAYOUT["surfaces"][name]
 		MATERIALS[name] = m
 	return MATERIALS[name]
 
 
+class Ground(list):
+	# The faces of a plate ground flat: every edge between two of them shows,
+	# however little it turns
+	pass
+
+
 def node(name, pieces, parent=None, crease=35, origin=None):
 	# An object of closed pieces, each (vertices, faces, finish), shaded smooth
-	# but across edges whose faces turn `crease` degrees or more. Its origin is
+	# but across edges whose faces turn `crease` degrees or more, and a ground
+	# plate's (Ground). Its origin is
 	# on the bomb's, or for a part that turns or slides, `origin` (Blender's
 	# axes, metres): its hinge, where its joint turns it. Every node rests
 	# unrotated
 	origin = origin or Vector()
-	vertices, faces, finishes = [], [], []
+	vertices, faces, finishes, crisp = [], [], [], set()
 	for v, f, finish in pieces:
+		if isinstance(f, Ground):
+			crisp |= {frozenset((len(vertices) + a, len(vertices) + b)) for face in f for a, b in zip(face, face[1:] + face[:1])}
 		faces += [tuple(len(vertices) + i for i in face) for face in f]
 		finishes += [finish] * len(f)
 		vertices += [Vector(x) - origin for x in v]
@@ -157,6 +174,7 @@ def node(name, pieces, parent=None, crease=35, origin=None):
 		data.materials.append(material(n))
 	for polygon, n in zip(data.polygons, finishes):
 		polygon.material_index = names.index(n)
+	data.attributes.new("crisp", "BOOLEAN", "EDGE").data.foreach_set("value", [frozenset(e.vertices) in crisp for e in data.edges])
 	data.validate()
 	bm = bmesh.new()
 	bm.from_mesh(data)
@@ -166,6 +184,9 @@ def node(name, pieces, parent=None, crease=35, origin=None):
 	bm.free()
 	data.shade_smooth()
 	data.set_sharp_from_angle(angle=math.radians(crease))
+	for edge, kept in zip(data.edges, [value.value for value in data.attributes["crisp"].data], strict=True):
+		edge.use_edge_sharp = edge.use_edge_sharp or kept
+	data.attributes.remove(data.attributes["crisp"])
 	obj = bpy.data.objects.new(name, data)
 	bpy.context.scene.collection.objects.link(obj)
 	obj.location = origin - (HINGES[parent] if parent else Vector())
@@ -260,6 +281,10 @@ def case():
 	end = LAYOUT.get("end")
 	if end is not None:
 		rings = [(s, r) for s, r in rings if s < end - 1e-6] + [(end, radius(end))]
+	if "arms" in LAYOUT["fin"]:   # a wing group's collar clamps over the case's own end, run on under it
+		(s0, r0), (s1, r1) = rings[-2:]
+		under = LAYOUT["fin"]["tube"][0][0] + 0.4
+		rings.append((under, r1 + (r1 - r0) / (s1 - s0) * (under - s1)))
 	well = LAYOUT["sensor"]["well"]
 	return revolved([(profile[0][0], well)] + rings)
 
@@ -356,6 +381,45 @@ def sensor():
 	return pieces
 
 
+def plug():
+	# The solid nose plug an Air Force bomb wears in place of the sensor
+	# (layout.plug): its collar over the case's nose, holes round it, and the
+	# plug's blunt cone, a flat for the wrench milled into either side of it:
+	# a wall along the axis, standing on a floor square to it
+	spec = LAYOUT["plug"]
+	collar, flats = spec["ring"], spec["flats"]
+	pieces = [revolved([tuple(p) for p in collar["profile"]]) + (collar["finish"],)]
+	holes = collar.get("holes", {"count": 0})
+	for k in range(holes["count"]):
+		# each a dark face a hundredth proud of the collar
+		roll, off = holes["roll"] + 360 * k / holes["count"], float(np.interp(holes["station"], *zip(*collar["profile"])))
+		pieces.append(peg(point(holes["station"], off - 0.06, roll), outward(roll), holes["radius"], 0.08, 12) + ("collar",))
+	stations, radii = zip(*spec["profile"])   # from its base to its tip
+	radius = lambda s: float(np.interp(-s, [-x for x in stations], radii))
+	station = lambda r: -float(np.interp(-r, [-x for x in radii], [-x for x in stations]))
+	wall, floor = flats["off"], station(flats["floor"])
+	half = lambda r: math.degrees(math.acos(min(1.0, wall / r)))   # how far round from a flat's middle its wall runs
+	arc, chord = 24, 8
+
+	def row(s, milled):
+		# the cone's section at a station: an arc between the flats on each
+		# side, then across the flat, straight where it is milled
+		r = radius(s)
+		h, out = half(r if milled else flats["floor"]), []
+		for side in (flats["roll"], flats["roll"] + 180):
+			out += [point(s, r, side + h + (180 - 2 * h) * i / arc) for i in range(arc + 1)]
+			a, b = point(s, r, side + 180 - h), point(s, r, side + 180 + h)
+			out += [a.lerp(b, i / chord) if milled else point(s, r, side + 180 - h + 2 * h * i / chord) for i in range(1, chord)]
+		return out
+	ahead = {s for s in stations[:-1] if s < floor} | {floor + (station(wall) - floor) * i / 6 for i in range(1, 7)}
+	rows = [row(s, False) for s in (*(s for s in stations if s > floor), floor)] + [row(s, True) for s in (floor, *sorted(ahead, reverse=True))]
+	n, last = len(rows[0]), (len(rows) - 1) * len(rows[0])
+	vertices = [v for made in rows for v in made] + [point(stations[-1])]
+	faces = [tuple(range(n))] + [(k + i, k + (i + 1) % n, k + n + (i + 1) % n, k + n + i) for k in range(0, last, n) for i in range(n)]
+	faces += [(last + i, last + (i + 1) % n, last + n) for i in range(n)]
+	return pieces + [(vertices, faces, "plug")]
+
+
 def lug(station):
 	# An MS3314 suspension lug (MS3314B fig 1; MIL-STD-8591 fig 3) on the case's
 	# top at `station`, its eye's bottom level with the case (NAVEDTRA 14313 ch
@@ -446,7 +510,8 @@ def cylinder(centre, radius, bottom, top, sides=16):
 def switch():
 	# The charging receptacle's red ring and steel retaining ring, and the Mk
 	# 122 arming safety switch's switching unit seated in them (NAVEDTRA 14313
-	# ch 1 fig 1-10, ch 13 p13-6): each an upright cylinder its layout sizes
+	# ch 1 fig 1-10, ch 13 p13-6), or the closure an Air Force bomb wears in
+	# the well instead: each an upright cylinder its layout sizes
 	out = []
 	for part in LAYOUT["charging"]["parts"]:
 		out.append(cylinder(CHARGING, part["radius"], part["bottom"], part["top"], part.get("sides", 24)) + (part.get("finish", "metal"),))
@@ -456,7 +521,11 @@ def switch():
 def blades():
 	# The fin's four blades in an X to the lugs (NAVEDTRA 14313 ch 13 p13-7),
 	# each its planform (station, inches off the axis) as a slab in the plane
-	# through the axis at its roll, its root sunk into the cone
+	# through the axis at its roll, its root sunk into the cone. What a layout
+	# gives it besides: a `plate` riveted flat on its side of the lesser roll,
+	# which spins the bomb, the rivets' broad heads on that plate and their
+	# ends on the blade's other side; `welds`, low spots on both sides; and
+	# `holes`, black discs on both or on the side opposite the plate
 	spec = LAYOUT["fin"]["blades"]
 	out = []
 	for roll in (45, 135, 225, 315):
@@ -468,6 +537,22 @@ def blades():
 		vertices = [point(s, r, roll) + normal * (side * t * INCH) for side in (1, -1) for s, r in outline]
 		faces = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
 		out.append((vertices, faces, "fin"))
+		spin = spec.get("plate")
+		if spin:
+			out.append(leaf(spin["outline"], 0.02 - t, -t - spin["thickness"], roll) + ("fin",))
+		faced = lambda s, r, side: (point(s, r, roll) + turning(roll) * side * (t + (spin["thickness"] if spin and side < 0 else 0)) * INCH, turning(roll) * side)
+		rivets = spec.get("rivets")
+		if rivets:
+			for s, r in rivets["places"]:
+				for side in (-1, 1):
+					out.append(stud(*faced(s, r, side), *rivets["head" if side < 0 else "end"], 12) + ("fin",))
+		welds = spec.get("welds", {"places": []})
+		for s, r in welds["places"]:
+			for side in (-1, 1):
+				out.append(stud(*faced(s, r, side), welds["radius"], welds["height"], 8) + ("fin",))
+		for s, r, radius in spec.get("holes", []):
+			for side in (1,) if spin else (-1, 1):
+				out.append(stud(*faced(s, r, side), radius, 0.012, 12) + ("collar",))
 	return out
 
 
@@ -476,7 +561,8 @@ def fin():
 	# over the case's end (the case's visible end, a step of the coating's
 	# thickness) to its aft end, and its blades. With a bore (the Mk 84's fin)
 	# the aft end is open: the profile turns in across the end to the bore's
-	# wall, runs forward along it `depth` inches and closes on its floor
+	# wall, runs forward along it `depth` inches and closes on its floor, a
+	# black disc over it, since the real tube runs on into the dark
 	spec = LAYOUT["fin"]
 	radius = monotone(spec["cone"])
 	rings = [(s, radius(s)) for s in stations(spec["cone"], step=0.5)]
@@ -484,7 +570,133 @@ def fin():
 	if bore:
 		end = rings[-1][0]
 		rings += [(end, bore["radius"]), (end - bore["depth"], bore["radius"]), (end - bore["depth"], 0.0)]
-	return [revolved(rings) + ("fin",)] + blades()
+	pieces = [revolved(rings) + ("fin",)]
+	if bore:
+		floor = rings[-1][0]
+		pieces.append(revolved([(floor - 0.05, bore["radius"] * 0.99), (floor + 0.05, bore["radius"] * 0.99)]) + ("collar",))
+	if "flare" in spec:
+		pieces += flares(spec["flare"], radius, spec["blades"]["thickness"] / 2, bore["radius"] + 0.03 if bore else 0.0)
+	if "clips" in spec:   # small wire clips along its top
+		clips = spec["clips"]
+		for s in clips["stations"]:
+			long, wide = clips["length"] / 2, clips["width"] / 2
+			pieces.append(pad([(s - long, -wide), (s + long, -wide), (s + long, wide), (s - long, wide)], radius(s + long) - 0.1, radius(s) + clips["height"], clips["roll"]) + ("fin",))
+	return pieces + (drum() if "drum" in spec else []) + blades()
+
+
+def drum():
+	# What stands on the inflatable retarder's drum (the BSU-49/B): the screws
+	# that hold it to the case, one each side of each blade, in their bosses;
+	# the hole with its raised rim and the flush hatch, ahead of its weld; the
+	# two straps hooked over its lid's rim, their rivets, and the open pipe
+	# between them the arming wire runs into; and the pad on one blade's corner
+	spec = LAYOUT["fin"]["drum"]
+	radius = monotone(LAYOUT["fin"]["cone"])
+	out = []
+	def raised(station, roll, *layers):   # round layers one on another: (radius, top off the skin, finish)
+		low = -0.06
+		for wide, top, finish in layers:
+			out.append(peg(point(station, radius(station) + low, roll), outward(roll), wide, top - low, 16) + (finish,))
+			low = top - 0.02
+	screws = spec["screws"]
+	for roll in (45, 135, 225, 315):
+		for aside in (-screws["aside"], screws["aside"]):
+			boss, head = screws["boss"], screws["head"]
+			raised(screws["station"], roll + aside, (boss[0], boss[1], "fin"), (head[0], head[1], "brass"), (screws["socket"], head[1] + 0.01, "collar"))
+	hole, hatch = spec["hole"], spec["hatch"]
+	raised(hole["station"], hole["roll"], (*hole["rim"], "fin"), (hole["bore"], hole["rim"][1] + 0.01, "collar"))
+	out.append(patch(*hatch["station"], -0.03, hatch["thickness"] + 0.03, hatch["rolls"], radius) + ("fin",))
+	for strap in spec["straps"]:
+		out.append(swept([[point(s, r, roll) for s, r in spec["strap"]["profile"]] for roll in np.linspace(*strap["rolls"], 5)]) + ("fin",))
+		for s, roll in strap["rivets"]:
+			out.append(stud(point(s, spec["strap"]["profile"][1][1], roll), outward(roll), *spec["strap"]["rivet"], 12) + ("fin",))
+	pipe = spec["pipe"]
+	(front, back), off = pipe["station"], radius(pipe["station"][0]) + pipe["radius"] - 0.02
+	aft = Vector((-1, 0, 0))
+	out.append(peg(point(front, off, pipe["roll"]), aft, pipe["radius"], back - front, 16) + ("fin",))
+	out.append(peg(point(front - 0.01, off, pipe["roll"]), aft, pipe["radius"] * 0.8, back - front + 0.02, 16) + ("collar",))   # its bore, dark at both ends
+	clip = pipe["clip"]
+	out.append(tube([(clip, *rotated(c, off + h, pipe["roll"])) for c, h in ((-0.5, -0.28), (-0.36, 0.1), (-0.2, 0.3), (0.0, 0.36), (0.2, 0.3), (0.36, 0.1), (0.5, -0.28))], 0.035, 6) + ("metal",))
+	pad_, half = spec["pad"], LAYOUT["fin"]["blades"]["thickness"] / 2
+	(front, back), (low, high) = pad_["station"], pad_["reach"]
+	out.append(leaf([(front, low), (back, low), (back, high), (front, high)], *sorted((pad_["side"] * (half - 0.02), pad_["side"] * (half + pad_["thickness"]))), pad_["roll"]) + ("pad",))
+	for s, r in pad_["screws"]:
+		away = turning(pad_["roll"]) * pad_["side"]
+		out.append(stud(point(s, r, pad_["roll"]) + away * (half + pad_["thickness"]) * INCH, away, 0.14, 0.05, 12) + ("metal",))
+	return out
+
+
+def ballute():
+	# The drum's lid, and the nylon ballute packed under it, on nodes of their
+	# own. The ballute is lofted full from the drum's mouth: rings square with
+	# round corners, drawn in down eight seams, a scoop bulging at each corner
+	# ahead of its wide band, a tube round its back, and inside that four
+	# pillows round the lid. Their joints run on the "open" drive, 0 packed to
+	# 1 full: the ballute grows from the mouth, and the lid rides its back
+	spec, lid = LAYOUT["fin"]["ballute"], LAYOUT["fin"]["drum"]["lid"]
+	mouth, count = spec["mouth"], spec["columns"]
+	turns = np.arange(count) * 2 * np.pi / count
+	turns = turns + spec["gather"] * np.sin(4 * turns) / 4   # closer together round the corners than along the sides
+	degrees = np.degrees(turns)
+	side, square = monotone(spec["side"]), monotone(spec["square"])
+	def rim(power):
+		return (np.abs(np.cos(turns)) ** power + np.abs(np.sin(turns)) ** power) ** (-1 / power)
+	drawn = spec["dip"] * np.exp(-(((degrees + 22.5) % 45 - 22.5) / 3) ** 2)
+	scoop = spec["scoop"]
+	first, last = scoop["station"]
+	bulge = scoop["rise"] * np.exp(-(np.abs(degrees % 90 - 45) / scoop["wide"]) ** 4)
+	end = spec["side"][-1][0]
+	along = sorted({float(round(s, 4)) for s in [k[0] for k in spec["side"]] + np.linspace(0, first, 5).tolist() + np.linspace(first, last, 12).tolist() + np.linspace(last, end, 16).tolist()})
+	rings = []
+	for s in along:
+		reach = side(s) * rim(square(s)) - drawn * min(s / 8, 1)
+		share = (s - first) / (last - first)
+		if 0 < share < 1:
+			reach = reach + bulge * (1 - (2 * share - 1) ** 2) ** 0.375
+		rings.append((np.full(count, s), reach))
+	# round the tube at its back, through the places measured on it
+	knots = np.array([spec["side"][-2], spec["side"][-1]] + spec["back"], float)
+	path = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(knots, axis=0), axis=1))])
+	slopes = np.gradient(knots, path, axis=0)
+	for i in range(1, len(knots) - 1):
+		h = path[i + 1] - path[i]
+		for t in np.linspace(0, 1, 5)[1:]:
+			s, wide = (1 + 2 * t) * (1 - t) ** 2 * knots[i] + t * (1 - t) ** 2 * h * slopes[i] + t * t * (3 - 2 * t) * knots[i + 1] + t * t * (t - 1) * h * slopes[i + 1]
+			rings.append((np.full(count, s), wide * rim(square(end)) - drawn))
+	pillow, inner = spec["pillow"], rings[-1][1]
+	for q in np.linspace(0, 1, 15)[:-1][::-1]:
+		depth = pillow["floor"] + (pillow["seat"] - pillow["floor"]) * (1 - q) + pillow["rise"] * math.sin(math.pi * min(q * 1.05, 1)) * np.abs(np.sin(2 * turns)) ** 0.6
+		rings.append((depth, pillow["lid"] + (inner - pillow["lid"]) * q))
+	node("ballute", [swept([[point(mouth + s, r, roll) for s, r, roll in zip(*ring, degrees)] for ring in rings]) + ("cloth",)], origin=point(mouth))
+	JOINTS["ballute"] = {"motion": "scale", "axis": [1, 1, 1], "drive": "open", "keys": [[0, 1], [1, round(1 / spec["rest"], 3)]]}
+	(front, back, seal), rim_ = lid["seal"], lid["rim"]
+	node("lid", [revolved([(front, seal), (back + 0.02, seal)]) + ("collar",), revolved([(rim_[0], rim_[2]), (rim_[1], rim_[2])] + [tuple(k) for k in lid["dome"]]) + ("fin",)], origin=point(front))
+	JOINTS["lid"] = {"motion": "slide", "axis": [1, 0, 0], "drive": "open", "keys": [[0, 0], [1, round((front - mouth - pillow["seat"] + 0.05) * INCH, 5)]]}
+
+
+def flares(keys, radius, half, wall=0.0, steps=5):
+	# The conical fin's skin where it turns out into the blades, whose sheets
+	# it is: down each blade's root, on both its sides, an arc touching the
+	# blade's face and the cone, on a radius read along `keys` ([station,
+	# inches]); its back is inside the two, and clear of an open tube's inside
+	# (`wall` off the axis at the least)
+	along = sorted({s for s, _ in keys} | set(np.arange(math.ceil(keys[0][0]), keys[-1][0], 0.75).tolist()))
+	out = []
+	for roll in (45, 135, 225, 315):
+		for side in (1, -1):
+			sections = []
+			for s in along:
+				turn, r = float(np.interp(s, *zip(*keys))), radius(s)
+				across = turn + half
+				up = math.sqrt((r + turn) ** 2 - across ** 2)
+				first, last = math.pi, math.pi + math.atan2(up, across)   # from the centre: square to the blade, and toward the axis
+				ring = [(across + turn * math.cos(a), up + turn * math.sin(a)) for a in np.linspace(first, last, steps + 1)]
+				ring[0] = (half - 0.01, up)   # sunk a hair, to meet the blade's face on a line
+				back = [max(share, wall / r) for share in (0.94, 0.88)]
+				ring += [(ring[-1][0] * back[0], ring[-1][1] * back[0]), (0.0, r * back[1]), (0.0, up)]
+				sections.append([at(s, side * x, y, roll) for x, y in (ring if side > 0 else reversed(ring))])
+			out.append(swept(sections) + ("fin",))
+	return out
 
 
 def at(station, across, out, roll):
@@ -550,68 +762,147 @@ def rounded(left, right, low, high, corner, steps=4):
 
 
 # The retarding tail's four blades: each at its roll, top, right, bottom
-# and left (the wing pairs in an X between them, the walls in a +)
+# and left (the wing pairs in an X between them, the hollow walls in a +)
 BLADES = (0, 90, 180, 270)
 
 
-def wing(spec, roll, side):
-	# A blade's wing on its `side` (+1 toward increasing roll: the full wing;
-	# -1 the tapered one), from its wall's foot out to the tip the wing pair
-	# shares on the diagonal: its plate with its window, and on the tapered
-	# wing the wedge. Returns the pieces, and a function placing a point by
-	# station and the radius its outer edge reaches there
-	walls, wings = spec["walls"], spec["wings"]
-	root = Vector((side * walls["outer"], walls["foot"]))
-	reach = wings["tip"] / math.sqrt(2)
-	along = (Vector((side * reach, reach)) - root).normalized()
-	# the plate's thickness toward the blade's middle: its outer face, on the
-	# line from foot to tip, faces its pair's other wing
-	inward = Vector((-along.y, along.x)) * side
-
-	def width(radius):
-		b = root.dot(along)
-		return -b + math.sqrt(max(b * b - (root.length_squared - radius * radius), 0.0))
-
-	def place(station, w, lift=0.0):
-		q = root + along * w + inward * lift
-		return at(station, q.x, q.y, roll)
-
-	edge = wings["full"] if side > 0 else wings["tapered"]
-	outline = [(wings["front"], 0.0)] + [(s, width(r)) for s, r in edge] + [(wings["back"], 0.0)]
-	s0, s1, r0, r1 = wings["windows"]["full" if side > 0 else "tapered"]
-	hole = rounded(s0, s1, width(r0), width(r1), wings["windows"]["corner"])
-	normal = place(0, 0, 1) - place(0, 0, 0)
-	pieces = [plate([place(s, w) for s, w in outline], [place(s, w) for s, w in hole], normal, wings["thickness"]) + ("fin",)]
-	if side < 0:
-		# the 25 deg wedge on the tapered wing's exposed face at its aft tip,
-		# rising aft (navedtra14313ch1 p1-29: it spins the bomb)
-		wedge = spec["wedge"]
-		w0, w1 = width(wedge["inner"]), width(wedge["outer"])
-		lift = wings["thickness"]
-		rise = (wedge["back"] - wedge["front"]) * math.tan(math.radians(wedge["angle"]))
-		v = [place(wedge["front"], w0, lift), place(wedge["front"], w1, lift), place(wedge["back"], w1, lift), place(wedge["back"], w0, lift),
-			place(wedge["back"], w1, lift + rise), place(wedge["back"], w0, lift + rise)]
-		pieces.append((v, [(0, 3, 2, 1), (0, 1, 4, 5), (3, 5, 4, 2), (0, 5, 3), (1, 2, 4)], "fin"))
-	return pieces
+def softened(corners, radii, steps=4):
+	# An outline's corners (pairs in order round it) each turned on an arc of
+	# its radius, as far as half its shorter side allows; none leaves it sharp
+	out = []
+	for i, (corner, radius) in enumerate(zip(corners, radii, strict=True)):
+		corner = Vector(corner)
+		one, two = Vector(corners[i - 1]) - corner, Vector(corners[(i + 1) % len(corners)]) - corner
+		if not radius:
+			out.append(tuple(corner))
+			continue
+		half = one.angle(two) / 2
+		leg = min(radius / math.tan(half), 0.49 * one.length, 0.49 * two.length)
+		one, two = one.normalized(), two.normalized()
+		centre = corner + (one + two).normalized() * (leg / math.cos(half))
+		start, end = corner + one * leg - centre, corner + two * leg - centre
+		for k in range(steps + 1):
+			t = k / steps
+			spoke = (start * math.sin((1 - t) * (math.pi / 2 - half) * 2) + end * math.sin(t * (math.pi / 2 - half) * 2)) / math.sin(math.pi - 2 * half)
+			out.append(tuple(centre + spoke))
+	return out
 
 
-def wall(spec, roll, side):
-	# One of a blade's two hairpin walls: a slab between its inner and outer
-	# faces, from its foot to its top (rounded over, as its fold is), along
-	# its run from the band to just past the pin
-	walls = spec["walls"]
-	top = monotone(walls["top"])
-	inner, outer = side * walls["inner"], side * walls["outer"]
-	middle, bend = (inner + outer) / 2, abs(outer - inner) / 2
-	sections = []
-	for s in stations(walls["top"] + [[walls["back"], walls["top"][-1][1]]], step=1.0):
-		h = top(s) - bend
-		ring = [at(s, inner, walls["foot"], roll), at(s, outer, walls["foot"], roll)]
-		for k in range(9):
-			a = math.pi * k / 8
-			ring.append(at(s, middle + (outer - middle) * math.cos(a), h + bend * math.sin(a), roll))
-		sections.append(ring)
-	return swept(sections)
+def thickened(points, normals, faces, thickness):
+	# A closed sheet: a skin (inches as at() takes them: station, across, out)
+	# and its back `thickness` behind it along each point's normal (across,
+	# out), joined round every free edge
+	n = len(points)
+	places = points + [(s, c - a * thickness, r - b * thickness) for (s, c, r), (a, b) in zip(points, normals, strict=True)]
+	edges = {}
+	for face in faces:
+		for i, a in enumerate(face):
+			edges[(a, face[(i + 1) % len(face)])] = True
+	rim = [(b, a, n + a, n + b) for a, b in edges if (b, a) not in edges]
+	return places, [tuple(f) for f in faces] + [tuple(n + i for i in reversed(f)) for f in faces] + rim
+
+
+def pressed(spec):
+	# A blade's sheet, before its roll: the skin's points (station, across,
+	# out), their normals (across, out) and its faces. Across its middle it is
+	# a section of five straight runs turned into one another on the bends:
+	# the floor, up a wall's inner side, over its top, down its outer side and
+	# out along the wing; forward, where the walls die away, the same runs lie
+	# on the band's round. The floor stops short of the walls, whose ends
+	# are raked; the wings carry on flat to their outline, with their window
+	# and, on the side toward increasing roll, the hole by the wedge
+	blade, wings = spec["blade"], spec["wings"]
+	lines = [[monotone([[k[0], k[i]] for k in blade[name]]) for i in (1, 2)] for name in ("foot", "inner", "outer")]
+	root = monotone(blade["root"])
+	offset, ends, rows = blade["offset"] * math.sqrt(2), blade["ends"], blade["rows"]
+	steps = (3, 4, 4, 5)
+
+	def section(s):
+		corners = [Vector((across(s), out(s))) for across, out in lines] + [Vector((root(s), root(s) + offset))]
+		path = [Vector((0.0, corners[0].y))] + corners + [corners[-1] + Vector((2.0, 2.0))]
+		found = [(0.0, path[0].y, 0.0, 1.0)]
+		for i, (radius, count) in enumerate(zip(blade["bend"], steps, strict=True), 1):
+			one, two = path[i] - path[i - 1], path[i + 1] - path[i]
+			turn = math.atan2(one.x * two.y - one.y * two.x, one.dot(two))
+			reach = 0.49 * min(one.length, two.length)
+			leg = min(radius * math.tan(abs(turn) / 2), reach)
+			bend = leg / max(math.tan(abs(turn) / 2), 1e-6)
+			side = 1 if turn > 0 else -1
+			one = one.normalized()
+			normal = Vector((-one.y, one.x))
+			centre = path[i] - one * leg + normal * (side * bend)
+			for k in range(count + 1):
+				a = turn * k / count
+				u = Vector((normal.x * math.cos(a) - normal.y * math.sin(a), normal.x * math.sin(a) + normal.y * math.cos(a)))
+				found.append((*(centre - u * (side * bend)), *u))
+		return found
+	# where each column of the section starts and ends: the front edge drawn
+	# back at the wing's root, the walls' ends raked and their corners cut
+	count = len(section(rows[0]))
+	first = 1 + sum(k + 1 for k in steps[:3])   # the wing's bend
+	floor = 2                                    # the floor's columns, the last on its bend into the wall
+	fronts = [blade["front"][0]] * first + [blade["front"][0] + (blade["front"][1] - blade["front"][0]) * min(1.0, k / 2) for k in range(count - first)]
+	aft = [ends["foot"]] * floor + [ends["foot"] + (ends["side"] - ends["foot"]) * k / 2 for k in (1, 2)] + [ends["side"]] + [ends["crest"]] * (first - floor - 4) + [ends["side"]]
+	aft += [ends["side"] + (ends["root"] - ends["side"]) * (0.45 + 0.55 * k / (count - first - 1)) for k in range(count - first)]
+	stop = rows.index(ends["floor"])
+
+	def place(i, j):
+		s = rows[i]
+		if i < 4:
+			s += (fronts[j] - rows[0]) * (rows[4] - s) / (rows[4] - rows[0])
+		if i > stop:
+			s += (aft[j] - rows[-1]) * (s - rows[stop]) / (rows[-1] - rows[stop])
+		return s
+	points, normals, faces, index = [], [], [], {}
+	for i in range(len(rows)):
+		for j in range(count):
+			if i > stop and j < floor - 1:
+				continue
+			s = place(i, j)
+			c, r, a, b = section(s)[j]
+			for side in (1, -1) if j else (1,):
+				index[(i, side * j)] = len(points)
+				points.append((s, side * c, r))
+				normals.append((side * a, b))
+	for i in range(len(rows) - 1):
+		for j in range(1 - count, count - 1):
+			corners = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
+			if all(k in index for k in corners):
+				faces.append(tuple(index[k] for k in corners))
+	# the wings, flat from the bend's end, in (station, inches along the diagonal)
+	down = blade["offset"]
+	for side in (1, -1):
+		joint = [index[(i, side * (count - 1))] for i in range(len(rows))]
+		edge = [(points[k][0], (abs(points[k][1]) + points[k][2]) / math.sqrt(2)) for k in joint]
+		tip = softened([edge[0], *map(tuple, wings["outline"]), edge[-1]], [0, *wings["round"], 0])[1:-1]
+		loops = [edge + tip[::-1], softened([tuple(k) for k in wings["window"]], [wings["corner"]] * 4)]
+		if side > 0:
+			s, p, radius = wings["hole"]
+			loops.append([(s + radius * math.cos(math.pi * k / 10), p + radius * math.sin(math.pi * k / 10)) for k in range(20)])
+		flat = [q for loop in loops for q in loop]
+		names = joint + list(range(len(points), len(points) + len(flat) - len(joint)))
+		for s, p in flat[len(joint):]:
+			points.append((s, side * (p - down) / math.sqrt(2), (p + down) / math.sqrt(2)))
+			normals.append((-side / math.sqrt(2), 1 / math.sqrt(2)))
+		for face in mathutils.geometry.tessellate_polygon([[(s, p, 0.0) for s, p in loop] for loop in loops]):
+			(s0, p0), (s1, p1), (s2, p2) = (flat[k] for k in face)
+			turn = ((s1 - s0) * (p2 - p0) - (s2 - s0) * (p1 - p0)) * side
+			faces.append(tuple(names[k] for k in (face if turn < 0 else reversed(face))))
+	return points, normals, faces
+
+
+def wedge(spec, roll):
+	# The 25 deg wedge on the exposed face of a blade's wing toward increasing
+	# roll, rising aft (navedtra14313ch1 p1-29: it spins the bomb)
+	wedge, down = spec["wedge"], spec["blade"]["offset"]
+	rise = (wedge["back"] - wedge["front"]) * math.tan(math.radians(wedge["angle"]))
+
+	def place(s, p, lift):
+		return at(s, (p - down - lift) / math.sqrt(2), (p + down + lift) / math.sqrt(2), roll)
+	front, back = wedge["front"], wedge["back"]
+	low = -0.02   # its foot a hair inside the sheet
+	return [place(front, wedge["inner"][0], low), place(front, wedge["outer"][0], low), place(back, wedge["outer"][1], low), place(back, wedge["inner"][1], low),
+		place(back, wedge["top"][1], rise), place(back, wedge["top"][0], rise)], [(0, 3, 2, 1), (0, 1, 4, 5), (3, 5, 4, 2), (0, 5, 3), (1, 2, 4)]
 
 
 def box(corners):
@@ -620,10 +911,28 @@ def box(corners):
 	return corners, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
 
 
+def block(stations, across, out, roll):
+	# A box in a part's own frame: its ends' stations, sides and heights
+	return box([at(s, c, r, roll) for s in stations for c, r in ((across[0], out[0]), (across[1], out[0]), (across[1], out[1]), (across[0], out[1]))])
+
+
+def rod(station, out, ends, radius, roll, sides=12):
+	# A round bar square to a part's radial, across from ends[0] to ends[1]
+	return tube([(station, *rotated(c, out, roll)) for c in ends], radius, sides)
+
+
+def domed(station, out, foot, side, radius, height, roll, sides=12):
+	# A round head on a wall: its foot `foot` inches across, rounding over
+	# `height` further on
+	rings = [[at(station + radius * k * math.cos(2 * math.pi * i / sides), foot + side * height * h, out + radius * k * math.sin(2 * math.pi * i / sides), roll) for i in range(sides)]
+		for h, k in ((-0.2, 1.0), (0.25, 1.0), (0.7, 0.8), (1.0, 0.4))]
+	return swept(rings)
+
+
 def linkage(spec, angle):
 	# Where the struts put the collar for a blade turned `angle` degrees open:
 	# each strut's ends, on the collar's pin (on its ring, forward) and the
-	# blade's (inside its channel, `blade` inches forward of its pin), apart
+	# blade's (its cross bolt, `blade` inches forward of its pin), apart
 	# by the strut's length. Returns the collar's station and the strut's
 	# angle from the axis toward the blade's radial (degrees, 180 pointing aft)
 	pin, struts, collar = spec["pin"], spec["struts"], spec["collar"]
@@ -636,48 +945,112 @@ def linkage(spec, angle):
 	return station - run, math.degrees(math.atan2(rise, -run))
 
 
+def clasps(spec):
+	# What the band's strap carries: on its underside the clamp that draws it
+	# tight, a plate along the bomb with the strap's two ends turned up through
+	# it and its bolt between them; on top the release latch, a plate with two
+	# ears and the pin the arming wire draws
+	strap, latch, release = spec["strap"], spec["latch"], spec["release"]
+	out, pieces = strap["radius"], []
+	s, half, wide = latch["station"], latch["length"] / 2, latch["width"] / 2
+	pieces.append(block((s - half, s + half), (-wide, wide), (out - 0.05, out + 0.1), latch["roll"]))
+	middle = (strap["front"] + strap["back"]) / 2
+	for side in (1, -1):
+		ear = [(side * (wide + 0.02), out - 0.03), (side * (wide + 0.12), out + 0.12), (side * (wide + 0.08), out + 0.3), (side * (wide - 0.08), out + latch["height"]), (side * (wide - 0.13), out + latch["height"] - 0.06),
+			(side * (wide - 0.02), out + 0.24), (side * (wide + 0.02), out + 0.1)]
+		pieces.append(swept([[at(e, c, r, latch["roll"]) for c, r in ear] for e in (middle - 0.32, middle + 0.32)]))
+	pieces.append(swept([[at(middle + 0.2 * math.cos(math.pi * k / 3), 0.2 * math.sin(math.pi * k / 3), out + r, latch["roll"]) for k in range(6)] for r in (0.05, 0.3)]))
+	s, half, wide = release["station"], release["length"] / 2, release["width"] / 2
+	pieces.append(block((s - half, s + half), (-wide, wide), (out - 0.05, out + 0.12), release["roll"]))
+	for c in (-wide + 0.2, wide - 0.32):
+		pieces.append(block((s - half + 0.1, s + half - 0.1), (c, c + 0.12), (out + 0.1, out + release["height"]), release["roll"]))
+	pieces.append(rod(s, out + 0.4, (-wide - 0.05, wide + 0.05), 0.09, release["roll"], 8))
+	return pieces
+
+
+def housing_box(spec):
+	# The arming wire's box down the top blade's channel: a sheet folded down
+	# either side, its fore end dying into the skin, open aft, where the two
+	# posts its cable runs round stand between its sides
+	box_, half = spec["box"], spec["box"]["across"]
+	thick, foot = box_["thickness"], box_["foot"]
+	floor = monotone([[k[0], k[2]] for k in spec["blade"]["foot"]])
+	sections = []
+	for s, top in box_["top"]:
+		low = max(min(floor(s), top) - foot, 2.6)
+		outer = [(-half, low), (-half, top - 0.12), (-half + 0.12, top), (half - 0.12, top), (half, top - 0.12), (half, low)]
+		inner = [(half - thick, low), (half - thick, top - 0.14), (half - 0.14, top - thick), (-half + 0.14, top - thick), (-half + thick, top - 0.14), (-half + thick, low)]
+		sections.append([at(s, c, r, box_["roll"]) for c, r in outer + inner])
+	end, high = box_["top"][-1]
+	posts = [rod(end - 0.45, high - drop, (-half + 0.03, half - 0.03), r, box_["roll"], 10) for drop, r in ((0.45, 0.12), (1.3, 0.24))]
+	n = len(sections[0])
+	vertices, faces = swept(sections)
+	faces = faces[:-2]   # its ends are hollow: each closed as the strip between its two outlines
+	last = (len(sections) - 1) * n
+	for k in range(n // 2 - 1):
+		faces.append((k + 1, k, n - 1 - k, n - 2 - k))
+		faces.append((last + k, last + k + 1, last + n - 2 - k, last + n - 1 - k))
+	return [(vertices, faces)], posts
+
+
 def retarding():
-	# The BSU-86A/B: its fixed parts (the band and its dish, the support tube,
-	# the hub with its pins, the shock absorber and the band's latch) on the
-	# fin node; the collar sliding on the tube; each blade's struts riding
-	# the collar; and the four blades, each turning about its pin. Their
-	# joints run on the "open" drive, 0 shut to 1 open: the blades turn in
-	# proportion, the collar and struts as the linkage solves them
+	# The BSU-86A/B: its fixed parts (the band and its dish, the strap with
+	# its clamp and latch, the support tube, the hub with its fingers and
+	# bolts, the shock absorber) on the fin node; the collar sliding on the
+	# tube; each blade's struts riding the collar; and the four blades, each
+	# turning about its bolt. Their joints run on the "open" drive, 0 shut to
+	# 1 open: the blades turn in proportion, the collar and struts as the
+	# linkage solves them
 	spec = LAYOUT["fin"]
-	ring, hub, pin, collar, struts = spec["ring"], spec["hub"], spec["pin"], spec["collar"], spec["struts"]
+	ring, strap, hub, pin, collar, struts = spec["ring"], spec["strap"], spec["hub"], spec["pin"], spec["collar"], spec["struts"]
 	opened = value(SPEC["open"])
 	shut, _ = linkage(spec, 0)
 	wide, _ = linkage(spec, opened)
-	fixed = [revolved([(ring["front"], ring["radius"]), (ring["back"], ring["radius"])] + [tuple(k) for k in spec["dish"]] + [(hub["front"], spec["tube"])]) + ("fin",)]
-	nipple = hub["nipple"]
-	fixed.append(revolved([(hub["front"], 0.0), (hub["front"], hub["boss"]), (hub["back"], hub["boss"]), (hub["back"], nipple["radius"]),
-		(nipple["back"], nipple["radius"]), (nipple["back"], nipple["bore"]), (nipple["back"] - 0.6, nipple["bore"]), (nipple["back"] - 0.6, 0.0)]) + ("metal",))
+	fixed = [revolved([(ring["front"], ring["radius"]), (ring["step"], ring["radius"]), (ring["step"], ring["seat"]), (ring["back"], ring["seat"])] + [tuple(k) for k in spec["dish"]] + [(hub["front"], spec["tube"])]) + ("metal",)]
+	low = strap["radius"] - strap["thickness"]
+	fixed.append(swept_ring([(strap["front"], low), (strap["back"], low), (strap["back"], strap["radius"]), (strap["front"], strap["radius"])]) + ("metal",))
+	screws = ring["screws"]
+	for quarter in BLADES:
+		for aside in (-screws["aside"], screws["aside"]):
+			roll = quarter + aside
+			fixed.append(swept([[at(screws["station"] + screws["radius"] * math.cos(math.pi * k / 5), screws["radius"] * math.sin(math.pi * k / 5), r, roll) for k in range(10)] for r in (ring["radius"] - 0.1, ring["radius"] + screws["height"])]) + ("metal",))
+	fixed += [piece + ("metal",) for piece in clasps(spec)]
+	nipple, thread, fingers = hub["nipple"], hub["thread"], hub["fingers"]
+	fixed.append(revolved([(hub["front"], 0.0), (hub["front"], hub["boss"]), (hub["back"], hub["boss"]), (hub["back"], thread["radius"]), (thread["back"], thread["radius"]), (thread["back"], nipple["radius"]),
+		(nipple["back"], nipple["radius"]), (nipple["back"], nipple["bore"]), (nipple["back"] - 1.0, nipple["bore"]), (nipple["back"] - 1.0, 0.0)]) + ("metal",))
 	absorber = spec["absorber"]
 	start = wide + collar["length"] / 2
-	rings = [(s, absorber["radius"] + absorber["ripple"] * math.sin(2 * math.pi * (s - start) / absorber["pitch"])) for s in np.linspace(start, hub["front"], max(2, int((hub["front"] - start) / 0.15)) + 1)]
+	rings = [(s, absorber["radius"] + absorber["ripple"] * math.sin(2 * math.pi * (s - start) / absorber["pitch"])) for s in np.linspace(start, absorber["back"], max(2, int((absorber["back"] - start) / 0.15)) + 1)]
 	fixed.append(revolved(rings) + ("brass",))
-	w = hub["width"] / 2
 	for roll in BLADES:
-		fixed.append(box([at(s, c, r, roll) for s in (hub["front"], hub["back"]) for c, r in ((-w, hub["boss"] * 0.8), (w, hub["boss"] * 0.8), (w, hub["reach"]), (-w, hub["reach"]))]) + ("metal",))
-		# the pin through the clevis and both walls
-		fixed.append(tube([(pin["station"], *rotated(c, pin["radius"], roll)) for c in (-pin["reach"], pin["reach"])], pin["diameter"] / 2, 12) + ("brass",))
-	latch = spec["latch"]
-	lw, lh = latch["width"] / 2, latch["height"]
-	fixed.append(box([at(s, c, r, latch["roll"]) for s in (latch["station"] - latch["length"] / 2, latch["station"] + latch["length"] / 2)
-		for c, r in ((-lw, ring["radius"] - 0.05), (lw, ring["radius"] - 0.05), (lw, ring["radius"] + lh), (-lw, ring["radius"] + lh))]) + ("metal",))
+		# the hub's two fingers, one up inside each hollow wall, and the bolt
+		# through both, its domed head on one side and its nut on the other
+		# those at the sides stand on the upright ones' flanks: crossed there,
+		# their ends would lie on each other
+		foot = min(hub["boss"] * 0.7, fingers["across"][0]) if roll % 180 == 0 else fingers["across"][1]
+		for side in (-1, 1):
+			fixed.append(block((hub["front"] + 0.03, hub["back"] - 0.03), sorted(side * c for c in fingers["across"]), (foot, fingers["reach"]), roll) + ("metal",))
+		fixed.append(rod(pin["station"], pin["radius"], (-pin["reach"], pin["reach"] + 0.36), pin["diameter"] / 2, roll) + ("brass",))
+		face = pin["reach"] - 0.08
+		fixed.append(domed(pin["station"], pin["radius"], -face, -1, pin["head"], 0.25, roll) + ("brass",))
+		fixed.append(swept([[at(pin["station"] + pin["head"] * math.cos(math.pi * k / 3), c, pin["radius"] + pin["head"] * math.sin(math.pi * k / 3), roll) for k in range(6)] for c in (face - 0.05, face + 0.29)]) + ("brass",))
 	node("fin", fixed)
 	# the collar at its shut place on the tube, sliding aft as the blades open
 	centre = point(shut)
 	pieces = [revolved([(shut - collar["length"] / 2, collar["radius"]), (shut + collar["length"] / 2, collar["radius"])]) + ("metal",)]
 	for roll in BLADES:
-		pieces.append(box([at(s, c, r, roll) for s in (shut - collar["length"] / 2, shut + collar["length"] / 2)
-			for c, r in ((-0.95, collar["radius"] - 0.1), (0.95, collar["radius"] - 0.1), (0.95, collar["pin"] + 0.3), (-0.95, collar["pin"] + 0.3))]) + ("metal",))
+		for side in (-1, 1):   # a pair of ears for each strut's pin
+			pieces.append(block((shut - collar["length"] / 2 + 0.03, shut + collar["length"] / 2 - 0.03), sorted(side * c for c in (struts["apart"] - 0.3, struts["apart"] - 0.12)), (collar["radius"] * 0.6, collar["pin"] + 0.35), roll) + ("metal",))
 	node("collar", pieces, origin=centre)
 	keys = np.linspace(0, 1, 21)
 	travel = [[round(float(k), 3), round((shut - linkage(spec, opened * k)[0]) * INCH, 5)] for k in keys]   # aft: Blender's x falls
 	JOINTS["collar"] = {"motion": "slide", "axis": [1, 0, 0], "drive": "open", "keys": travel}
+	points, normals, faces = pressed(spec)
+	bolt, rivets, spring = spec["bolt"], spec["rivets"], spec["spring"]
+	floor = monotone([[k[0], k[2]] for k in spec["blade"]["foot"]])
 	for i, roll in enumerate(BLADES, 1):
-		# the strut pair from the collar's pin to the blade's, at rest shut
+		# the strut pair from the collar's pin to the blade's cross bolt, at
+		# rest shut, inside its hollow walls
 		_, lean = linkage(spec, 0)
 		hinge = at(shut, 0, collar["pin"], roll)
 		pieces = []
@@ -689,13 +1062,28 @@ def retarding():
 		axis = turning(roll)
 		JOINTS[f"strut_{i}"] = {"motion": "rotate", "axis": exported(axis), "drive": "open",
 			"keys": [[round(float(k), 3), round(math.radians(linkage(spec, opened * k)[1] - lean), 5)] for k in keys]}
-		# the blade: its two walls, its wings, and the cross bolt its struts
-		# pin to, turning about the hub's pin
-		pieces = [wall(spec, roll, side) + ("fin",) for side in (-1, 1)]
-		for side in (-1, 1):
-			pieces += wing(spec, roll, side)
-		bolt = pin["station"] - struts["blade"]
-		pieces.append(tube([(bolt, *rotated(c, struts["pin"], roll)) for c in (-spec["walls"]["inner"], spec["walls"]["inner"])], 0.2, 8) + ("metal",))
+		# the blade: its pressed sheet, its wedge, the cross bolt its struts
+		# turn on with the sleeve between its walls, and under its floor the
+		# leaf spring that throws it open, on two rivets
+		places, solid = thickened(points, normals, faces, spec["blade"]["thickness"])
+		pieces = [([at(*p, roll) for p in places], solid, "fin"), wedge(spec, roll) + ("fin",)]
+		pieces.append(rod(bolt["station"], bolt["radius"], (-bolt["reach"] + 0.05, bolt["reach"] - 0.05), bolt["shank"], roll) + ("brass",))
+		pieces += [rod(bolt["station"], bolt["radius"], sorted((side * (bolt["reach"] - 0.34), side * bolt["reach"])), bolt["head"], roll) + ("brass",) for side in (-1, 1)]
+		pieces.append(rod(bolt["station"], bolt["radius"], (-0.8, 0.8), bolt["sleeve"], roll) + ("metal",))
+		boxed = roll == spec["box"]["roll"]
+		if not boxed:   # the box hides the floor and its rivets
+			for s in rivets["stations"]:
+				rings = [[at(s + rivets["radius"] * k * math.cos(math.pi * j / 6), rivets["radius"] * k * math.sin(math.pi * j / 6), floor(s) + rivets["height"] * h, roll) for j in range(12)] for h, k in ((-0.5, 1.0), (0.3, 1.0), (0.8, 0.7), (1.0, 0.3))]
+				pieces.append(swept(rings) + ("metal",))
+		# the round port at its fore edge's middle, half under the strap
+		port = spec["port"]
+		pieces.append(swept([[at(port["station"] + port["radius"] * math.cos(math.pi * k / 8), port["radius"] * math.sin(math.pi * k / 8), floor(port["station"]) + d, roll) for k in range(16)] for d in (-0.05, 0.02)]) + ("collar",))
+		half = spring["width"] / 2
+		under = [(s, floor(s) - drop) for s, drop in spring["path"]]
+		pieces.append(swept([[at(s, c, r + d, roll) for c, d in ((-half, 0.0), (half, 0.0), (half, spring["thickness"]), (-half, spring["thickness"]))] for s, r in under]) + ("metal",))
+		if boxed:
+			sheets, posts = housing_box(spec)
+			pieces += [piece + ("fin",) for piece in sheets] + [piece + ("metal",) for piece in posts]
 		node(f"blade_{i}", pieces, origin=at(pin["station"], 0, pin["radius"], roll))
 		JOINTS[f"blade_{i}"] = {"motion": "rotate", "axis": exported(axis), "drive": "open", "keys": [[0, 0], [1, round(math.radians(opened), 5)]]}
 
@@ -708,20 +1096,20 @@ def rotated(across, out, roll):
 
 
 def frontal(opened):
-	# The open blades' and struts' frontal area outside the case (m²): their
+	# The open blades' and struts', or ballute's, frontal area outside the case (m²): their
 	# triangles, turned open, cast on the plane square to the axis and filled
 	# on a 0.1 in grid, less the case's own disc, whose drag the shut table
 	# already holds
 	step, reach = 0.1, 40.0
 	n = int(2 * reach / step)
 	grid = np.zeros((n, n), bool)
-	parts = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("blade_", "strut_"))]
+	parts = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("blade_", "strut_", "ballute"))]
 	for o in parts:
 		joint = JOINTS[o.name]
 		k = 1.0
 		angle = np.interp(k, [q[0] for q in joint["keys"]], [q[1] for q in joint["keys"]])
 		axis = Vector(joint["axis"])
-		turn = mathutils.Matrix.Rotation(angle, 4, Vector((axis.x, -axis.z, axis.y)))
+		turn = mathutils.Matrix.Scale(angle, 4) if joint["motion"] == "scale" else mathutils.Matrix.Rotation(angle, 4, Vector((axis.x, -axis.z, axis.y)))
 		base = o.matrix_world.copy()
 		if o.parent:   # a strut rides the collar's slide
 			travel = np.interp(k, [q[0] for q in JOINTS["collar"]["keys"]], [q[1] for q in JOINTS["collar"]["keys"]])
@@ -827,8 +1215,9 @@ def bevelled(outline, roll, thickness, bevel, edge):
 	# (station, inches off the axis; the root edge last, from the trailing
 	# edge's foot back to the leading edge's) `thickness` across, its other
 	# edges bevelled down to `edge` over `bevel` inches
+	# (a list for `bevel`: the planform's flat middle itself, corner by corner)
 	n = len(outline)
-	inner = inset(outline, [bevel] * (n - 1) + [0.0])
+	inner = [Vector(p) for p in bevel] if isinstance(bevel, list) else inset(outline, [bevel] * (n - 1) + [0.0])
 	normal = turning(roll)
 	loops = []
 	for ring, half in ((outline, edge / 2), (inner, thickness / 2)):
@@ -837,110 +1226,241 @@ def bevelled(outline, roll, thickness, bevel, edge):
 	vertices = [v for loop in loops for v in loop]
 	o_up, o_down, i_up, i_down = (range(k * n, (k + 1) * n) for k in range(4))
 	o_up, o_down, i_up, i_down = list(o_up), list(o_down), list(i_up), list(i_down)
-	faces = [tuple(i_up), tuple(reversed(i_down))]
+	faces = Ground([tuple(i_up), tuple(reversed(i_down))])
+	turn = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+	side = math.copysign(1, sum(turn(outline[0], a, b) for a, b in zip(outline[1:], outline[2:])))
 	for i in range(n):
 		j = (i + 1) % n
-		faces += [(o_up[i], o_up[j], i_up[j], i_up[i]), (i_down[i], i_down[j], o_down[j], o_down[i]), (o_down[i], o_down[j], o_up[j], o_up[i])]
+		# a facet is twisted, and is split from its first corner (hidden.py):
+		# from the one that folds neither half back over the flat middle
+		a, b, c, d = outline[i], outline[j], inner[j], inner[i]
+		first = min(turn(a, b, c) * side, turn(a, c, d) * side) >= min(turn(b, c, d) * side, turn(b, d, a) * side)
+		up, down = (o_up[i], o_up[j], i_up[j], i_up[i]), (i_down[i], i_down[j], o_down[j], o_down[i])
+		faces += [up, down[1:] + down[:1]] if first else [up[1:] + up[:1], down]
+		faces.append((o_down[i], o_down[j], o_up[j], o_up[i]))
 	return vertices, faces
 
 
 def guided():
 	# The JDAM tail kit: its shroud and cone on the measured profile with the
-	# screws round its forward edge and its joint, the tube's dark cap, the
-	# four fins with their clamp plates, and on top the umbilical connector's
-	# plate (on a block where it reaches over the kit), the connector and its
-	# cap's holder, the harness's cover along the case to the kit, and its
-	# label; each part but the shroud, cap, joint and fins as the layout has it
+	# screws round its forward edge and its joint and the rows of rivets, the
+	# tube's dark dished cap and the bright ring ahead of it, the four fins
+	# with their hubs; on top the umbilical connector's housing with the
+	# connector and its cap's holder, and the harness's cover along the tail;
+	# its access door's hinge and screw, and its label; each part but the
+	# shroud, cap, joint, fins and housing as the layout has it
 	spec = LAYOUT["fin"]["tail"]
 	radius = monotone(spec["profile"])
 	pieces = [revolved([(s, radius(s)) for s in stations(spec["profile"], [spec["joint"]["station"]])]) + ("fin",)]
 	cap = spec["cap"]
-	dome = [(cap["tube"] + (cap["back"] - cap["tube"]) * math.sin(math.radians(a)), cap["radius"] * math.cos(math.radians(a))) for a in range(0, 91, 15)]
-	pieces.append(revolved([(cap["front"], cap["radius"])] + dome) + ("cap",))
+	wide, deep = cap["radius"], cap["back"] - cap["tube"]
+	face = [(cap["tube"] + 0.7 * deep * math.sin(math.radians(a)), wide - 0.12 * wide * (1 - math.cos(math.radians(a)))) for a in (0, 25, 50, 75, 90)]
+	face += [(cap["tube"] + share * deep, reach * wide) for share, reach in cap["dish"]]
+	pieces.append(revolved([(cap["front"], wide)] + face) + ("cap",))
+	for roll in cap["screws"]["rolls"]:   # each screw in its dark counterbore
+		reach = cap["screws"]["reach"] * wide
+		seat = point(np.interp(-reach, [-r for s, r in face], [s for s, r in face]), reach, roll)
+		for size, height, finish in ((cap["screws"]["bore"], 0.03, "collar"), (cap["screws"]["radius"], 0.05, "metal")):
+			pieces.append(stud(seat, Vector((-1, 0, 0)), size, height, 10) + (finish,))
+	band = spec.get("band")
+	if band:   # the bright ring ahead of the cap
+		pieces.append(revolved([(band["front"], band["radius"] - 0.06), (band["front"] + 0.06, band["radius"]), (band["back"] - 0.06, band["radius"]), (band["back"], band["radius"] - 0.06)]) + (band["finish"],))
+	for row in spec.get("rivets", []):
+		for k in range(row["count"]):
+			roll = row["roll"] + 360 * k / row["count"]
+			s = row["station"]
+			pieces.append(stud(point(s, radius(s), roll), outward(roll), row["radius"], row["height"], row.get("sides", 6)) + (row.get("finish", "fin"),))
 	for ring, aft in ([(spec["edge"], 0.0)] if "edge" in spec else []) + [(spec["joint"], spec["joint"]["aft"])]:
 		s = ring["station"] + aft
 		for k in range(ring["screws"]):
 			roll = ring["roll"] + 360 * k / ring["screws"]
-			pieces.append(peg(point(s, radius(s) - 0.05, roll), outward(roll), ring["radius"], ring["height"] + 0.05) + ("metal",))
-	fins, clamp = spec["fins"], spec.get("clamps")
+			pieces.append(stud(point(s, radius(s), roll), outward(roll), ring["radius"], ring["height"]) + ("metal",))
+	fins, hub = spec["fins"], spec["hub"]
 	for roll in fins["rolls"]:
 		pieces.append(bevelled(fins["outline"], roll, fins["thickness"], fins["bevel"], fins["edge"]) + ("fin",))
-		if not clamp:
-			continue
-		low = radius(clamp["station"]) - 0.05
-		for side in (1, -1):
+		# the fin's hub: open on the side of the lesser roll, a plate and
+		# four tall bolts in a dark recess; a flush plate and low bolts, or
+		# nothing, on the other; and the shaft's round end at the skin between them
+		low = radius(hub["station"]) - 0.15
+		for side, plates, radii, height in ((-1, ((0.0, 0.02, "collar"), (hub["border"], 0.05, "fin")), hub["bolts"]["open"], 0.2), (1, ((0.0, 0.04, "fin"),), hub["bolts"]["flush"], 0.09)):
+			if not radii:
+				continue
 			normal = turning(roll) * side
-			corners = [(clamp["station"] - clamp["length"] / 2, low), (clamp["station"] + clamp["length"] / 2, low), (clamp["station"] + clamp["length"] / 2, low + clamp["height"]), (clamp["station"] - clamp["length"] / 2, low + clamp["height"])]
-			base = [point(s, r, roll) + normal * fins["thickness"] / 2 * INCH for s, r in corners]
-			pieces.append(plate(base, None, normal, clamp["thickness"]) + ("metal",))
-			for ds in (-0.25, 0.25):
-				for dr in (0.25, 0.6):
-					centre = point(clamp["station"] + ds, low + dr, roll) + normal * (fins["thickness"] / 2 + clamp["thickness"]) * INCH
-					pieces.append(peg(centre, normal, clamp["bolts"], 0.06, 8) + ("metal",))
-	p = spec["plate"]
-	outline = [at(s, a, p["bottom"], 0) for s, a in rounded(p["front"], p["back"], -p["width"] / 2, p["width"] / 2, p["corner"])]
-	pieces.append(plate(outline, None, outward(0), p["thickness"]) + ("fin",))
-	if p["back"] - 0.5 > spec["profile"][0][0] + 0.3:
-		top = radius(p["front"] + 1.0)
-		block = [at(s, a, top - 0.3, 0) for s, a in rounded(spec["profile"][0][0] + 0.3, p["back"] - 0.5, -p["width"] / 2 + 0.4, p["width"] / 2 - 0.4, 0.3)]
-		pieces.append(plate(block, None, outward(0), p["bottom"] - top + 0.3) + ("fin",))
-	for part in [spec["connector"]] + ([spec["holder"]] if "holder" in spec else []):
-		base = p["bottom"] + p["thickness"] - 0.02
+			for draw, rise, finish in plates:
+				outline = tongue(hub["station"] - hub["length"] / 2 + draw, hub["station"] + hub["length"] / 2 - draw, low, hub["reach"] - draw, hub["corner"] - draw)
+				pieces.append(plate([point(s, r, roll) + normal * fins["thickness"] / 2 * INCH for s, r in outline], None, normal, rise) + (finish,))
+			for s in (hub["station"] - hub["bolts"]["apart"] / 2, hub["station"] + hub["bolts"]["apart"] / 2):
+				for r in radii:
+					pieces.append(stud(point(s, r, roll) + normal * (fins["thickness"] / 2 + plates[-1][1]) * INCH, normal, hub["bolts"]["radius"], height, 6) + ("metal",))
+		pieces.append(peg(point(hub["station"], low, roll), outward(roll), hub["shaft"], 0.3, 14) + ("brass",))
+	# what a cover on the top stands on: the case, then the shroud
+	under = lambda s: RADIUS_AT(s) if s < LAYOUT["end"] else radius(s)
+	housing = spec["housing"]
+	pieces.append(ridge(housing["profile"], under, 0.0, housing["corner"]) + ("fin",))
+	flange = housing["flange"]
+	half = [(flange["back"], flange["roll"]), (flange["front"], flange["roll"])]
+	if "tab" in flange:   # a tab either side of it at its front, screwed down
+		tab = flange["tab"]
+		half[1:] = [(tab["back"], flange["roll"]), (tab["back"], tab["roll"], 0.35), (flange["front"], tab["roll"], 0.35)]
+		for s in tab["screws"]:
+			for roll in ((flange["roll"] + tab["roll"]) / 2, -(flange["roll"] + tab["roll"]) / 2):
+				pieces.append(stud(point(s, under(s) + flange["thickness"], roll), outward(roll), 0.19, 0.08, 10) + ("brass",))
+	pieces.append(sheet(half + around(half), [], -0.01, flange["thickness"] + 0.01, under) + ("fin",))
+	if "port" in housing:   # the capped port ahead of the connector
+		port = housing["port"]
+		base = under(port["station"]) + monotone([[s, high] for s, _, high in housing["profile"]])(port["station"]) - 0.1
+		pieces.append(peg(at(port["station"], 0, base, 0), outward(0), port["radius"], 0.14, 16) + ("cap",))
+	spine = spec.get("spine")
+	if spine:   # the harness's second cover, along the tail to its end
+		pieces.append(ridge(spine["profile"], under, 0.0, spine["corner"]) + ("fin",))
+	for door in spec.get("doors", []):   # each access door, any hinge along its forward edge and its screws
+		front, back, low, high = door["edge"]
+		pieces.append(sheet([(front, low), (back, low), (back, high), (front, high)], [], -0.02, 0.05, radius, door["corner"]) + ("fin",))
+		for s, roll in door["screws"]:
+			pieces.append(stud(point(s, radius(s), roll), outward(roll), 0.24, 0.07, 10) + ("brass",))
+		if "hinge" not in door:
+			continue
+		a, c = sorted(door["hinge"]["rolls"])
+		pieces.append(patch(door["hinge"]["front"], door["hinge"]["back"], -0.01, door["hinge"]["height"] + 0.01, (a, c), radius) + ("fin",))
+		for roll in (a - 3, c + 3):   # the rivet at each end of the hinge
+			s = (door["hinge"]["front"] + door["hinge"]["back"]) / 2
+			pieces.append(stud(point(s, radius(s), roll), outward(roll), 0.16, 0.08, 6) + ("fin",))
+	for s, roll, *across in spec.get("holes", []):   # a small hole, black
+		pieces.append(stud(point(s, radius(s), roll), outward(roll), *(across or [0.22]), 0.035, 10) + ("collar",))
+	for part in [spec["connector"]]:
+		base = under(part["station"]) + housing["seat"] - 0.05
 		pieces.append(peg(at(part["station"], 0, base, 0), outward(0), part["radius"], part["top"] - base, 20) + ("brass",))
-	cover = spec.get("cover")
-	if cover:
-		# a raised strip along the case's top, `width` inches across where it
-		# starts, `height` deep
-		half = math.degrees(cover["width"] / 2 / RADIUS_AT(cover["front"]))
-		pieces.append(shell(cover["front"], cover["back"], -0.02, cover["height"] + 0.02, [], 0.5, 2.0, None, (-half, half)) + ("fin",))
-	label = spec.get("label")
-	if label:
-		pieces.append(shell(label["front"], label["back"], -0.01, label["thickness"] + 0.01, [], 0.5, 3.0, radius, label["rolls"]) + ("label",))
+	for label in spec.get("labels", []):   # cut square, its edges level: its rolls are its front's
+		side = 90 if sum(label["rolls"]) < 360 else 270
+		narrow = radius(label["front"]) / radius(label["back"])
+		after = [(label["back"], side + (roll - side) * narrow) for roll in reversed(label["rolls"])]
+		pieces.append(sheet([(label["front"], roll) for roll in label["rolls"]] + after, [], -0.01, label["thickness"] + 0.01, radius) + ("label",))
 	return pieces
 
 
 def seeker():
 	# The Paveway II's guidance group on the nose (layout.seeker): the
-	# seeker's glass dome and the head behind it, the ring round the head on
-	# its four struts, the neck and the cone down to the group's body, the
-	# body with a shallow groove at each joint of its sections and at its aft
-	# end, and the forward fairing on from it over the case's nose, seated on
-	# the case in a short taper; the four canards across the group's end and
-	# the fairing, and the ring of each one's boss on the body
+	# seeker's window in its metal nose cone, its base chromated, or its glass
+	# dome, and the housing behind it, the ring on its four gusset struts, the neck and the long cone down to the
+	# group's body; the body with its coloured band, its cover discs and its
+	# rows of screws; the forward adapter on from it over the case's nose,
+	# seated on the case in a short taper; the four canards across the group's
+	# end and the adapter, each on its round socket; and the red marks
 	spec = LAYOUT["seeker"]
-	tip, dome, ring, struts = spec["tip"], spec["dome"], spec["ring"], spec["struts"]
-	back = tip + dome["length"]
-	cap = [(back - dome["length"] * math.cos(math.radians(a)), dome["radius"] * math.sin(math.radians(a))) for a in range(0, 91, 10)]
-	# the dome and the head share the ring between them; the neck runs on into the cone
-	head = [(back, dome["radius"])] + [tuple(k) for k in spec["head"]] + [(spec["cone"][0][0] + 0.1, spec["head"][-1][1])]
-	pieces = [revolved(cap, back=False) + ("dome",), revolved(head, front=False) + ("kit",)]
-	loop = [(ring["front"], ring["inner"]), (ring["front"], ring["outer"]), (ring["back"], ring["outer"]), (ring["back"], ring["inner"]), (ring["front"], ring["inner"])]
-	pieces.append(revolved(loop, front=False, back=False) + ("kit",))
-	half = struts["thickness"] / 2
+	tip, ring, struts, housing, group = (spec[k] for k in ("tip", "ring", "struts", "housing", "group"))
+	if "dome" in spec:
+		dome = spec["dome"]
+		base, r, long = tip + dome["length"], dome["radius"], dome["length"] - dome["skirt"]
+		pieces = [revolved([(tip + long * (1 - math.cos(math.radians(a))), r * math.sin(math.radians(a))) for a in range(0, 91, 10)] + [(base, r)]) + ("dome",)]
+		if "rim" in dome:   # the dark band where it meets its housing
+			pieces.append(swept_ring([(base - dome["rim"], r - 0.05), (base - dome["rim"], r + 0.012), (base + 0.02, r + 0.012), (base + 0.02, r - 0.05)]) + ("collar",))
+	else:
+		window, nose, chromate = spec["window"], spec["nose"], spec["chromate"]
+		base = tip + chromate[-1][0]
+		pieces = [revolved([(tip, window), (tip + 0.3, window)]) + ("dome",)]
+		pieces.append(revolved([(tip + 0.04, window + 0.06)] + [(tip + s, r) for s, r in nose]) + ("nose",))
+		pieces.append(revolved([(tip + s, r) for s, r in chromate]) + ("chromate",))
+	pieces.append(revolved([(base, housing["radius"] - 0.05), (base + 0.05, housing["radius"]), (housing["back"], housing["radius"])]) + (group,))
+	loop = [(ring["front"], ring["inner"]), (ring["front"], ring["outer"]), (ring["back"], ring["outer"]), (ring["back"], ring["inner"])]
+	pieces.append(swept_ring(loop) + (group,))
 	for roll in struts["rolls"]:
-		pieces.append(box([at(s, c, r, roll) for s in (struts["front"], struts["back"]) for c, r in ((-half, struts["low"]), (half, struts["low"]), (half, struts["high"]), (-half, struts["high"]))]) + ("kit",))
-	wide = spec["radius"]
-	cone = monotone(spec["cone"])
-	rings = [(s, cone(s)) for s in stations(spec["cone"], step=0.4)]
-	for s in sorted(spec["seams"] + [spec["end"]]):
+		pieces.append(slab([tuple(p) for p in struts["outline"]], struts["thickness"], roll) + (group,))
+	wide, band, cone = spec["radius"], spec["band"], spec["cone"]
+	(s0, r0), (s1, r1) = cone
+	slope = (r1 - r0) / (s1 - s0)
+	rings = [(housing["back"] - 0.1, r0), (s0, r0)] + [(s0 + (s1 - s0) * k / 6, r0 + (r1 - r0) * k / 6) for k in range(1, 6)]
+	rings += [(s1 - 0.5, r1 - 0.5 * slope), (s1 - 0.1, r1 - 0.05), (s1 + 0.4, wide)]
+	for s in spec["seams"]:
 		rings += [(s - 0.05, wide), (s, wide - 0.04), (s + 0.05, wide)]
+	rings = sorted(rings)
 	fairing = spec["fairing"]
-	rings += [(fairing["seat"], wide), (fairing["back"], RADIUS_AT(fairing["back"]) + 0.02)]
-	pieces.append(revolved(rings) + ("kit",))
+	pieces.append(revolved([k for k in rings if k[0] < band["front"]] + [(band["front"], wide)]) + (group,))
+	pieces.append(revolved([(band["front"], wide)] + [k for k in rings if band["front"] < k[0] < band["back"]] + [(band["back"], wide)]) + ("band",))
+	skirt = fairing.get("skirt", fairing["back"])
+	aft = [(skirt - 0.08, wide), (skirt, wide - 0.08)]   # its aft edge square, standing off the case, the edge broken
+	pieces.append(revolved([(band["back"], wide)] + [k for k in rings if k[0] > band["back"]] + aft) + ("kit",))
+	if skirt < fairing["back"]:   # the bare mating ring between the adapter's skirt and the case
+		pieces.append(revolved([(skirt - 0.1, wide - 0.2), (fairing["back"] - 0.08, wide - 0.2), (fairing["back"], wide - 0.28)]) + ("metal",))
+	level = lambda s: wide
+	for disc in spec.get("discs", []):   # a round cover standing on the body, flat, its four screws
+		s, roll, r = disc["station"], disc["roll"], disc["radius"]
+		foot = math.sqrt(wide * wide - r * r) - 0.1
+		pieces.append(stud(at(s, 0, foot, roll), outward(roll), r, disc["top"] - foot, 32) + (group,))
+		for k in range(4):
+			a = math.radians(45 + 90 * k)
+			pieces.append(stud(at(s + 0.72 * r * math.cos(a), 0.72 * r * math.sin(a), disc["top"], roll), outward(roll), 0.14, 0.04, 6) + ("metal",))
+	ports = spec.get("ports")
+	for s in ports["stations"] if ports else []:   # its dark ports: each a face a hundredth proud of the body
+		pieces.append(peg(point(s, wide - 0.1, ports["roll"]), outward(ports["roll"]), ports["radius"], 0.11, 16) + ("collar",))
+	rows = spec["screws"]
+	for s in rows["stations"]:
+		for k in range(rows["count"]):
+			roll = rows["roll"] + 360 * k / rows["count"]
+			pieces.append(stud(point(s, wide, roll), outward(roll), rows["radius"], rows["height"], 6) + ("metal",))
 	canards = spec["canards"]
 	boss = canards["boss"]
 	decals = spec["decals"]
-	sign = decals["canards"]
+	sign = decals.get("canards")
 	for roll in canards["rolls"]:
 		pieces.append(bevelled(canards["outline"], roll, canards["thickness"], canards["bevel"], canards["edge"]) + ("kit",))
-		pieces.append(peg(point(boss["station"], wide - 0.05, roll), outward(roll), boss["radius"], boss["height"] + 0.05, 20) + ("metal",))
-		# its red decal on the face toward decreasing roll, standing a little proud of it
+		pieces.append(peg(point(boss["station"], wide - 0.4, roll), outward(roll), boss["radius"], boss["height"] + 0.4, 24) + ("band",))
+		if not sign:
+			continue
+		# its mark on the face toward decreasing roll, standing a little proud of it
 		face = sign["side"] * (canards["thickness"] / 2 - 0.005)
 		outline = [at(s, face, r, roll) for s, r in ((sign["front"], sign["low"]), (sign["back"], sign["low"]), (sign["back"], sign["high"]), (sign["front"], sign["high"]))]
 		pieces.append(plate(outline, None, turning(roll) * sign["side"], 0.02) + ("decal",))
-	fairing = decals["fairing"]
-	pieces.append(shell(fairing["front"], fairing["back"], -0.01, 0.025, [], 0.5, 2.0, lambda s: wide, tuple(fairing["rolls"])) + ("decal",))
+	fairing = decals.get("fairing")
+	if fairing:
+		pieces.append(patch(fairing["front"], fairing["back"], -0.01, 0.025, fairing["rolls"], level) + ("decal",))
 	return pieces
+
+
+def raceway():
+	# The wire run of the Paveways the Navy and Marines carry now
+	# (layout.raceway): its channel down the bomb's right side from the
+	# guidance group over the adapter and the case to the tail, the steel
+	# straps under it that hold it on, each with its buckle below it, and the
+	# saddle round the case's tail, whose box on top holds the umbilical's
+	# connector
+	spec = LAYOUT["raceway"]
+	wide, adapter = LAYOUT["seeker"]["radius"], LAYOUT["seeker"]["fairing"]["back"]
+	level = lambda s: wide if s < adapter - 0.5 else max(RADIUS_AT(max(s, 0.0)), wide)
+	pieces = []
+	joints = spec["joints"]
+	for a, c in zip(joints, joints[1:]):   # each length of the channel, its ends a hair apart
+		knots = [(s, spec["width"], spec["height"]) for s in stations([(a + 0.03, 0), (c - 0.03, 0)], [adapter - 0.5, adapter], 3.0)]
+		pieces.append(ridge(knots, level, spec["roll"], spec["corner"], 0.7) + ("kit",))
+	straps, buckle = spec["straps"], spec["buckle"]
+	for s in straps["stations"]:
+		a, c = s - straps["width"] / 2, s + straps["width"] / 2
+		on = (lambda x: wide) if s < adapter else RADIUS_AT
+		r = max(on(a), on(c))
+		pieces.append(swept_ring([(a, r - 0.06), (a, r + straps["thickness"]), (c, r + straps["thickness"]), (c, r - 0.06)]) + ("strap",))
+		pieces += clasp(s, r + straps["thickness"], buckle["roll"], buckle)
+	saddle = spec["saddle"]
+	low, high = saddle["rolls"]
+	neck, (left, right) = saddle["neck"], saddle["crown"]   # narrow aft, between the wing group's arms
+	pieces.append(sheet([(saddle["front"], low, 0.6), (saddle["back"], left, 0.2), (saddle["back"], right, 0.2), (neck, right + 10, 0.6), (neck, high, 0.6), (saddle["front"], high, 0.6)], [], 0.03, saddle["thickness"]) + ("kit",))
+	box = saddle["box"]
+	end = LAYOUT["profile"][-1][0]
+	pieces.append(ridge(box["profile"], lambda s: RADIUS_AT(min(s, end)), 0.0, box["corner"]) + ("kit",))
+	plug = saddle["connector"]
+	base = RADIUS_AT(min(plug["station"], end)) + box["profile"][-1][2] - 0.05
+	pieces.append(peg(at(plug["station"], 0, base, 0), outward(0), plug["radius"], plug["top"] - base, 20) + ("brass",))
+	for s in saddle["screws"]:
+		for side in (-1, 1):
+			pieces.append(stud(at(s, side * box["profile"][-1][1] / 2, base - 0.55, 0), turning(0) * side, 0.17, 0.06, 6) + ("metal",))
+	return pieces
+
+
+def chamfered(outline, cut):
+	# A plane outline's corners cut back `cut` inches along both their edges
+	out, n = [], len(outline)
+	for i, p in enumerate(outline):
+		for q in (outline[i - 1], outline[(i + 1) % n]):
+			out.append(p + (q - p).normalized() * min(cut, 0.4 * (q - p).length))
+	return out
 
 
 def leaf(outline, near, far, roll):
@@ -952,41 +1472,247 @@ def leaf(outline, near, far, roll):
 	return vertices, faces
 
 
+def release(latch, radius):
+	# The wing group's latch: on the 500 and 1,000 lb a plate screwed to the
+	# tube and the bullet of its body on it; on the 2,000 lb a slot in a frame
+	# flush with the skin
+	roll, front, back = latch["roll"], latch["front"], latch["back"]
+	run, half = back - front, latch["width"] / 2
+	pieces = []
+	if "frame" in latch:
+		edge = latch["frame"]
+		turn = math.degrees(half / radius(front))
+		inside = math.degrees((half - edge) / radius(front))
+		pieces.append(sheet([(front, roll - turn, 0.1), (back, roll - turn, 0.1), (back, roll + turn, 0.1), (front, roll + turn, 0.1)], [[(front + edge, roll - inside, 0.08), (back - edge, roll - inside, 0.08), (back - edge, roll + inside, 0.08), (front + edge, roll + inside, 0.08)]], -0.02, latch["height"] + 0.02, radius) + ("fin",))
+		pieces.append(patch(front + edge, back - edge, -0.02, 0.04, (roll - inside, roll + inside), radius) + ("collar",))
+		heads = [(front + run * share, side * (half + 0.3)) for share in (0.3, 0.74) for side in (-1, 1)]
+		top = radius(front)
+	else:
+		base = latch["plate"]
+		top = radius(front) + base["height"]
+		pieces.append(pad(rounded(front + base["inset"], back + 0.05, -base["width"] / 2, base["width"] / 2, 0.2, 2), radius(back) - 0.4, top, roll) + ("fin",))
+		sections = []
+		for share, size in ((0.0, 0.12), (0.06, 0.45), (0.16, 0.8), (0.3, 1.0), (0.94, 1.0), (1.0, 0.85)):
+			w, h = half * size, latch["height"] * (0.35 + 0.65 * size)
+			sections.append([at(front + run * share, across * w, top - 0.3 if up < 0 else top + h * up, roll) for across, up in ((-1, -1), (1, -1), (1, 0.55), (0.6, 1.0), (-0.6, 1.0), (-1, 0.55))])
+		pieces.append(swept(sections) + ("fin",))
+		heads = [(front + run * share, side * (half + base["width"] / 2) / 2) for share in (0.32, 0.86) for side in (-1, 1)]
+	for s, across in heads:
+		pieces.append(stud(at(s, across, top, roll), outward(roll), 0.16, 0.06, 8) + ("metal",))
+	return pieces
+
+
+def arm(spec, roll, wide, lead):
+	# One arm of the wing group (layout.fin.arms): lofted out from its root in
+	# plan sections, from its sharp leading edge (`lead`, a station by reach)
+	# through its nose to its housing and the skins that draw in behind the
+	# joint (`wide`, half its thickness by station and reach); its lips
+	# rounded over into the slot the wing folds in, which opens in a
+	# round-ended notch and steps wider behind it. Behind its skins, where
+	# the group has one, the cap of its aft casting: a wedge drawn in to a
+	# ridge, its corners round
+	arms, slot, joint = spec["arms"], spec["slot"], spec["joint"]["station"]
+	reach, inner, cap = arms["reach"], slot["inner"], arms.get("cap")
+	end = slot["back"] if cap else arms["back"]
+	close = end - slot["wall"]
+	knots = [s for s, _ in arms["half"] if joint < s < end]
+	run = [arms["full"], joint - 0.04, joint] + knots + [end]
+	shares = (0.0, 0.02, 0.08, 0.19, 0.34, 0.5, 0.66, 0.83)   # abreast of the notch's points, or the lips' faces fold over
+
+	def ring(sides):
+		# one plan section from its points along one side, the first on the middle
+		return [(s, c) for s, c in sides] + [(s, -c) for s, c in reversed(sides[1:])]
+
+	def outer(r, draw=0.0):
+		tip = lead(r)
+		places = [tip + (arms["full"] - tip) * k for k in shares] + run
+		return ring([(places[0], 0.0)] + [(s, max(wide(s, r) - draw, 0.4 * wide(s, r))) for s in places[1:]])
+	notch, step = slot["notch"], slot["step"]
+	gap = monotone(slot["half"])
+	round_ = [(slot["front"] + notch * (1 - math.cos(math.radians(a))), notch * math.sin(math.radians(a))) for a in (0, 20, 40, 60, 90)]
+	ahead = round_ + [(step - 0.3, notch), (step, notch), (step + 0.04, gap(step))]
+	hole = [(p[0], p[1]) for p in ahead] + [(min(s, close), gap(s)) for s in run]
+	wall = ring(hole)
+	lip = ring([(s - (0.04 if k == 0 else 0.0), c + (0.05 if k else 0.0)) for k, (s, c) in enumerate(hole)])
+	levels = sorted({arms["root"], reach - 0.1, *(r for _, r in arms["front"] if arms["root"] < r < reach - 0.15), *np.linspace(arms["root"], reach - 0.1, 7)[1:-1].tolist()})
+	loops = [[at(s, c, r, roll) for s, c in outer(r)] for r in levels]
+	loops.append([at(s, c, reach, roll) for s, c in outer(reach, 0.07)])
+	loops += [[at(s, c, r, roll) for s, c in section] for section, r in ((lip, reach), (wall, reach - 0.1), (wall, inner))]
+	pieces = [swept(loops) + ("fin",)]
+	if cap:
+		back, low, sections = arms["back"], spec["bore"]["radius"] + 0.03, []
+
+		def turned_in(s, corner):   # how far a round corner at the ridge has drawn in by `s`
+			k = min(max((s - (back - corner)) / corner, 0.0), 1.0)
+			return corner * (1 - math.sqrt(1 - k * k))
+		for u in (0.0, 0.12, 0.28, 0.45, 0.62, 0.78, 0.9, 0.97, 1.0):
+			s = end + (back - end) * u
+			top, foot = reach - 0.02 - turned_in(s, cap["corner"]), low + turned_in(s, cap["foot"])
+			half = [(r, max((wide(end, r) - cap["step"]) * (1 - u * u), cap["ridge"])) for r in [foot + (top - 0.08 - foot) * k / 5 for k in range(6)]]
+			half.append((top, half[-1][1] * 0.8))
+			sections.append([at(s, c, r, roll) for r, c in half] + [at(s, -c, r, roll) for r, c in reversed(half)])
+		pieces.append(swept(sections) + ("fin",))
+	return pieces
+
+
+def blade(outline, thickness, edge, bevel, roll):
+	# A folded wing: a flat plate `thickness` through, its edges ground down
+	# to `edge` over the last `bevel` inches
+	middle = Vector((sum(p[0] for p in outline) / len(outline), sum(p[1] for p in outline) / len(outline)))
+	inside = [Vector(p) + (middle - Vector(p)).normalized() * bevel for p in outline]
+	loops = [(inside, -thickness / 2), (outline, -edge / 2), (outline, edge / 2), (inside, thickness / 2)]
+	vertices, faces = swept([[at(p[0], c, p[1], roll) for p in loop] for loop, c in loops])
+	return vertices, Ground(faces)
+
+
+def closed(spec, radius, wide):
+	# The flat plate that shuts the 2,000 lb wing group's aft end (layout.fin.
+	# plate): a ring round the bore and an arm behind each of the group's, cut
+	# from one sheet a little inside their skins, its corners round as their
+	# blends are; in two halves that meet at a joint, two rivets beside it at
+	# each end
+	arms, plate_, bend, end = spec["arms"], spec["plate"], spec["blend"], spec["arms"]["back"]
+	ring, tip = radius(end) - plate_["inset"], plate_["tip"]
+	half = lambda r: wide(end, r) - plate_["inset"]
+	out = ring + bend * 0.5
+	for _ in range(6):   # where the round meets the arm's leaning side
+		out = math.sqrt((ring + bend) ** 2 - (half(out) + bend) ** 2)
+	middle = Vector((out, half(out) + bend))   # the round's centre: (off the axis along the arm, across it)
+	first, last = math.radians(-90), math.atan2(-middle.y, -middle.x) % (2 * math.pi) - 2 * math.pi
+	side = [(tip, 0.0), (tip, half(tip) * 0.5), (tip, half(tip))] + [(r, half(r)) for r in np.linspace(tip, out, 5)[1:-1]]
+	side += [tuple(middle + bend * Vector((math.cos(a), math.sin(a)))) for a in np.linspace(first, last, 7)]
+	edge = [(math.degrees(math.atan2(c, r)), math.hypot(r, c)) for r, c in side]   # (roll off the arm, reach)
+	edge += [(a, ring) for a in np.linspace(edge[-1][0], 45.0, 4)[1:]]
+	border = sorted((roll % 360, reach) for arm_ in arms["rolls"] for a, reach in edge for roll in ({arm_ + a, arm_ - a} if a < 45 else {arm_ + a}))
+	rolls, reaches = [b[0] for b in border], [b[1] for b in border]
+	pieces, gap = [], math.degrees(plate_["gap"] / 2 / ring)
+	for start in (plate_["joint"], plate_["joint"] + 180):
+		low, high = start + gap, start + 180 - gap
+		inside = [((roll - low) % 360 + low, reach) for roll, reach in border if 0.05 < (roll - low) % 360 < high - low - 0.05]
+		ends = [(a, float(np.interp(a % 360, rolls, reaches, period=360))) for a in (low, high)]
+		run = [ends[0], *sorted(inside), ends[1]]
+		back, front = end + plate_["proud"], end - 0.2
+		pieces.append(swept([[point(s, r, roll) for s, r in ((front, spec["bore"]["radius"]), (front, reach), (back, reach), (back, spec["bore"]["radius"]))] for roll, reach in run]) + ("fin",))
+	for roll in plate_["rivets"]["rolls"]:
+		for r in plate_["rivets"]["reach"]:
+			pieces.append(stud(point(end + plate_["proud"], r, roll), Vector((-1, 0, 0)), plate_["rivets"]["radius"], 0.03, 8) + ("strap",))
+	return pieces
+
+
 def wings():
-	# The MXU-650 wing group (layout.fin): on the fin node its tube from the
-	# collar over the case's end to its open aft end; each arm a core, a head
-	# ahead of its slot and the two leaves either side of the slot, its
-	# foremost edge swept forward out to its tip; the pivot's boss on each
-	# leaf, and the latch release on the tube. Each wing is its own node,
-	# folded in its arm's slot, its forward end round about its pivot, turning
-	# about the pivot on the "open" drive until the wings' tips stand the
-	# cited span apart
+	# The Paveway's wing group (layout.fin): on the fin node its tube from the
+	# collar over the case's end to its open aft end; its four arms (arm()),
+	# each with an embossed rib and a pivot's cover on both faces; the screws
+	# along the joint round it and the painted rivets at its aft end, the
+	# latch, its bracket and the door on the left, and on top the two screws
+	# ahead of a lap. Each wing is its own node, folded in its arm's slot,
+	# turning about its pivot on the "open" drive until the wings' tips stand
+	# the cited span apart
 	spec = LAYOUT["fin"]
 	tube, bore, arms, slot, wing, latch = (spec[k] for k in ("tube", "bore", "arms", "slot", "wing", "latch"))
 	radius = monotone(tube)
-	rings = [(s, radius(s)) for s in stations(tube, step=0.5)]
-	end = rings[-1][0]
-	rings += [(end, bore["radius"]), (end - bore["depth"], bore["radius"]), (end - bore["depth"], 0.0)]
+	joint = spec["joint"]
+	rings = [(s, radius(s)) for s in stations(tube, [joint["station"]], step=2.0)]
+	end, hollow = tube[-1][0], bore["radius"]
+	if "plate" in spec:   # its end and its inside lie under the plate that shuts the group's end
+		end, hollow = end - 0.04, hollow + 0.06
+	else:   # it stands out of the arms' ends round it, a face of its own
+		end += 0.04
+	rings[-1] = (end, radius(end))
+	rings += [(end, hollow), (end - bore["depth"], hollow), (end - bore["depth"], 0.0)]
 	fixed = [revolved(rings) + ("fin",)]
-	(s0, r0), (s1, r1) = arms["front"]
-	foremost = lambda r: s0 + (r - r0) / (r1 - r0) * (s1 - s0)
-	inner, reach, back, thick, gap = slot["inner"], arms["reach"], arms["back"], arms["thickness"] / 2, slot["width"] / 2
-	pivot = wing["pivot"]
+	# no light reaches past its lip: a dark lining, as every photo of one shows it
+	lip, floor, wall = end - bore["lip"], end - bore["depth"], bore["radius"]
+	fixed.append(revolved([(floor - 0.03, 0.0), (floor - 0.03, wall + 0.05), (lip, wall + 0.05), (lip, wall - 0.03), (floor + 0.03, wall - 0.03), (floor + 0.03, 0.0)]) + ("collar",))
+	nose, tips, lean = [tuple(p) for p in arms["front"]], monotone(arms["half"]), monotone(arms["lean"])   # the arm's front from its root out to its tip
+
+	def lead(r):
+		return float(np.interp(r, [p[1] for p in nose], [p[0] for p in nose]))
+
+	def wide(s, r):
+		# half an arm's thickness: its tip's, leaning out toward its root, and
+		# ahead of its full thickness an ogive from its leading edge
+		share = min(max((s - lead(r)) / arms["nose"], 0.0), 1.0)
+		return (tips(s) + lean(s) * (arms["reach"] - r)) * max(share, 1e-4) ** 0.6
+	pivot, cover, rib = wing["pivot"], spec["cover"], spec["rib"]
 	for roll in arms["rolls"]:
-		fixed.append(slab([(foremost(arms["root"]), arms["root"]), (foremost(inner), inner), (back, inner), (back, arms["root"])], arms["thickness"], roll) + ("fin",))
-		fixed.append(slab([(foremost(inner), inner), (foremost(reach), reach), (slot["front"], reach), (slot["front"], inner)], arms["thickness"], roll) + ("fin",))
+		fixed += arm(spec, roll, wide, lead)
 		for side in (-1, 1):
-			fixed.append(leaf([(slot["front"], inner), (slot["front"], reach), (back, reach), (back, inner)], side * gap, side * thick, roll) + ("fin",))
-			fixed.append(peg(at(pivot["station"], side * (thick - 0.02), pivot["radius"], roll), turning(roll) * side, pivot["boss"], pivot["height"] + 0.02, 20) + ("metal",))
-	w = latch["width"] / 2
-	fixed.append(box([at(s, c, r, latch["roll"]) for s in (latch["front"], latch["back"]) for c, r in ((-w, latch["low"]), (w, latch["low"]), (w, latch["high"]), (-w, latch["high"]))]) + ("fin",))
+			normal = turning(roll) * side
+			fixed.append(stud(at(cover["station"], side * (wide(cover["station"], cover["radius"]) - 0.02), cover["radius"], roll), normal, cover["size"], cover["height"] + 0.02, 20) + ("strap",))
+			# the skin's blend from the tube into the arm's face
+			bend, blend = spec["blend"], []
+			for s in stations([[k, 0] for k in (tube[0][0] + 0.05, tube[-1][0] - 0.06)], [*(tube[0][0] + (arms["full"] - tube[0][0]) * k for k in (0.25, 0.5, 0.75, 1.0)), joint["station"], *(k for k, _ in arms["half"] if tube[0][0] + 0.05 < k < tube[-1][0] - 0.06)], step=30.0):
+				r = radius(s) - 0.02
+				u0 = r + bend * 0.5
+				for _ in range(3):   # the arm leans: its thickness is taken where the round meets it
+					thick = wide(s, u0)
+					u0 = math.sqrt((r + bend) ** 2 - (thick + bend) ** 2)
+				c0 = side * (thick + bend)   # the round's centre, touching both
+				a0, a1 = math.atan2(-u0, -c0), (math.pi if side > 0 else 0.0)
+				a0 = a0 + 2 * math.pi if side > 0 and a0 < 0 else a0
+				blend.append([at(s, c0 + bend * math.cos(a0 + (a1 - a0) * k / 4), u0 + bend * math.sin(a0 + (a1 - a0) * k / 4), roll) for k in range(5)] + [at(s, side * (thick - 0.03), u0 + 0.12, roll), at(s, side * (thick - 0.15), u0, roll), at(s, side * (thick - 0.15), r * 0.9, roll)])
+			fixed.append(swept(blend) + ("fin",))
+			# the rib pressed out of the arm's skin: its foot on the face, its
+			# sides leaning in (the inner, the outer and its ends' each their
+			# own way), and its flat crest, level while the face draws in,
+			# rounded where they meet
+			ends, under, over = rib["ends"], *rib["slopes"]
+			loops = []
+			for share, draw in ((0.0, 0.0), (0.12, 0.2), (0.85, 0.8), (1.0, 1.1)):
+				low, high = rib["low"] + draw * under, rib["high"] - draw * over
+				corner = min(max(rib["corner"] - draw * under, 0.08), 0.46 * (high - low))   # never past the crest's middle
+				outline = []   # its long sides follow the face as it draws in: a point every two inches or so
+				around_ = rounded(rib["front"] + draw * ends, rib["back"] - draw * ends, low, high, corner, 3)
+				for (s, r), (s1, r1) in zip(around_, around_[1:] + around_[:1]):
+					n = 9 if abs(s1 - s) > 4 else 1   # as many on every loop
+					outline += [(s + (s1 - s) * k / n, r + (r1 - r) * k / n) for k in range(n)]
+				loops.append([at(s, side * (wide(s, r) - 0.03 + (rib["crest"] - wide(s, r) + 0.03) * share), r, roll) for s, r in outline])
+			fixed.append(swept(loops) + ("fin",))
+			for s, r, finish in [(joint["rows"][0], r, "strap") for r in joint["arms"]] + [(s, r, "fin") for s, r in joint["aft"]]:
+				fixed.append(stud(at(s, side * wide(s, r), r, roll), normal, joint["radius"], joint["height"], 6) + (finish,))
+	if "plate" in spec:
+		fixed += closed(spec, radius, wide)
+	for s, finish in zip(joint["rows"], ("strap", "fin"), strict=True):   # bare screws at the joint, rivets painted over aft
+		for quarter in (0, 90, 180, 270):
+			for turn in joint["tube"]:
+				roll = quarter + turn
+				fixed.append(stud(point(s, radius(s), roll), outward(roll), joint["radius"], joint["height"], 6) + (finish,))
+	for screw in spec.get("screws", []):   # larger ones, each on its raised washer
+		for roll in screw["rolls"]:
+			foot = point(screw["station"], radius(screw["station"]), roll)
+			fixed.append(stud(foot, outward(roll), screw["washer"], screw["height"], 14) + ("fin",))
+			fixed.append(stud(foot + outward(roll) * screw["height"] * INCH, outward(roll), screw["radius"], 0.07, 10) + ("strap",))
+	bolts = spec["bolts"]
+	for quarter in (0, 90, 180, 270):   # the bolts that clamp its front end to the case, each in its washer
+		for turn in bolts["turns"]:
+			roll = quarter + turn
+			fixed.append(stud(point(bolts["station"], radius(bolts["station"]), roll), outward(roll), bolts["radius"], 0.05, 12) + ("collar",))
+			fixed.append(stud(point(bolts["station"], radius(bolts["station"]) + 0.05, roll), outward(roll), bolts["radius"] * 0.6, 0.04, 8) + ("strap",))
+	fixed += release(latch, radius)
+	for clamp in spec["clamps"]:   # small blocks standing on its skin, a step down aft
+		foot, half, front = radius(clamp["station"]), clamp["width"] / 2, clamp["station"] - clamp["length"] / 2
+		for lift, long, draw in ((0.12, 1.0, 0.0), (clamp["height"], clamp["share"], 0.03)):   # the block's faces a hair inside its foot's
+			fixed.append(box([at(s, c_, r, clamp["roll"]) for s in (front + draw, front + clamp["length"] * long - draw) for c_, r in ((draw - half, foot - 0.3 + draw), (half - draw, foot - 0.3 + draw), (half - draw, foot + lift), (draw - half, foot + lift))]) + ("fin",))
+	door, skin = spec["door"], radius
+	if "panel" in spec:   # the raised cover the door is in, on the large groups
+		panel = spec["panel"]
+		low, high = panel["rolls"]
+		fixed.append(sheet([(panel["front"], low, 0.3), (panel["back"], low, 0.6), (panel["back"], high, 0.6), (panel["front"], high, 0.3)], [], -0.1, panel["height"] + 0.1, radius) + ("fin",))
+		skin = lambda s: radius(s) + panel["height"]
+	fixed.append(sheet([(door["front"], door["rolls"][0]), (door["back"], door["rolls"][0]), (door["back"], door["rolls"][1]), (door["front"], door["rolls"][1])], [], -0.02, door["height"] + 0.02, skin, 0.12) + ("fin",))
+	mark = spec.get("mark")
+	if mark:   # the coloured patch that tells its bomb, on one arm's rib or on the face under it
+		face = (lambda s, r: wide(s, r) - 0.005) if mark["high"] <= rib["low"] else (lambda s, r: rib["crest"] - 0.01)
+		outline = [at(s, mark["side"] * face(s, r), r, mark["roll"]) for s, r in ((mark["front"], mark["low"]), (mark["back"], mark["low"]), (mark["back"], mark["high"]), (mark["front"], mark["high"]))]
+		fixed.append(plate(outline, None, turning(mark["roll"]) * mark["side"], 0.02) + ("decal",))
 	node("fin", fixed)
-	# each wing's outline in its arm's plane: round its pivot forward, square
-	# aft but for its outer corner
-	middle, around = pivot["radius"], (wing["outer"] - wing["inner"]) / 2
-	outline = [(pivot["station"] + around * math.cos(math.pi / 2 + math.pi * k / 12), middle + around * math.sin(math.pi / 2 + math.pi * k / 12)) for k in range(13)]
-	outline += [(wing["back"], wing["inner"]), (wing["back"], wing["outer"] - wing["corner"]), (wing["back"] - wing["corner"], wing["outer"])]
-	half = value(SPEC["unfolded"]) / 2
+	# each wing's outline in its arm's plane, flush with the slot's lips at
+	# its front and standing out of them aft, its corners cut
+	middle = pivot["radius"]
+	outline = [Vector(p) for p in ((pivot["station"] - wing["nose"], wing["inner"]), (wing["back"], wing["inner"]), (wing["back"], wing["outer"] - 0.6), (wing["back"] - 0.8, wing["outer"]), (pivot["station"] + wing["sweep"], wing["front"]), (pivot["station"] - wing["nose"], middle + 0.4))]
+	outline = [tuple(p) for p in chamfered(outline, wing["corner"])]
+	span = value(SPEC["unfolded"]) / 2
 	for i, roll in enumerate(arms["rolls"], 1):
 		hinge = at(pivot["station"], 0, middle, roll)
 		axis = turning(roll)
@@ -1000,114 +1726,264 @@ def wings():
 		low, high = 0.0, math.pi / 2
 		for _ in range(60):
 			mid = (low + high) / 2
-			low, high = (mid, high) if reach_at(sign * mid) < half else (low, mid)
-		node(f"wing_{i}", [slab(outline, wing["thickness"], roll) + ("fin",)], origin=hinge)
+			low, high = (mid, high) if reach_at(sign * mid) < span else (low, mid)
+		node(f"wing_{i}", [blade(outline, wing["thickness"], wing["edge"], wing["bevel"], roll) + ("fin",)], origin=hinge)
 		JOINTS[f"wing_{i}"] = {"motion": "rotate", "axis": exported(axis * sign), "drive": "open", "keys": [[0, 0], [1, round((low + high) / 2, 5)]]}
 
 
-def shell(front, back, lift, thickness, windows, step=0.2, turn=2.0, skin=None, rolls=None):
-	# A sheet laid `lift` inches off a skin (the case's, or `skin`, a radius by
-	# station) from `front` to `back`, `thickness` thick, with windows cut
-	# through it: each (station from, to, roll from, to, corner inches), on
-	# the right and mirrored on the left. A grid of cells, those whose middles
-	# lie in a window left out, the window's edge vertices drawn onto its
-	# round-cornered outline. `rolls` (from, to) makes it a patch, not a ring
-	RADIUS_AT = skin or globals()["RADIUS_AT"]
-	if rolls:
-		turn = (rolls[1] - rolls[0]) / max(1, round((rolls[1] - rolls[0]) / turn))
-	columns = int(round((rolls[1] - rolls[0] if rolls else 360) / turn))
-	rows = max(1, int(round((back - front) / step)))
-	at_station = [front + (back - front) * k / rows for k in range(rows + 1)]
-	ring = not rolls
-	rolls = [(rolls[0] if rolls else 0.0) + turn * i for i in range(columns + (0 if ring else 1))]
-	cut = [w for w in windows] + [(w[0], w[1], -w[3], -w[2], w[4]) for w in windows]
-	wrap = (lambda i: i % columns) if ring else (lambda i: i)
-	exists = (lambda k, i: 0 <= k < rows and (ring or 0 <= i < columns))
+def bordered(loop, corner, radius):
+	# A closed loop of (station, roll[, corner]) as points on a skin unrolled
+	# at `radius` inches (station, inches round it), each corner rounded by
+	# its own radius or `corner`, no more than its two edges have room for
+	flat = [Vector((p[0], math.radians(p[1]) * radius)) for p in loop]
+	out, n = [], len(flat)
+	for i, p in enumerate(flat):
+		r = loop[i][2] if len(loop[i]) > 2 else corner
+		back, on = flat[i - 1] - p, flat[(i + 1) % n] - p
+		turn = back.angle(on)
+		if r <= 0 or turn > math.pi - 0.05:
+			out.append(p)
+			continue
+		cut = min(r / math.tan(turn / 2), 0.499 * back.length, 0.499 * on.length)
+		r = cut * math.tan(turn / 2)
+		centre = p + (back.normalized() + on.normalized()).normalized() * (r / math.sin(turn / 2))
+		a, b = p + back.normalized() * cut - centre, p + on.normalized() * cut - centre
+		sweep = a.angle_signed(b)
+		steps = max(1, round(abs(sweep) / min(math.radians(30), 0.4 / r)))   # a wide one's finer
+		for k in range(steps + 1):
+			t = -sweep * k / steps
+			out.append(centre + Vector((a.x * math.cos(t) - a.y * math.sin(t), a.x * math.sin(t) + a.y * math.cos(t))))
+	return out
 
-	def distance(s, roll, w):
-		# inches outside window w (negative inside), on the sheet unrolled
-		r = RADIUS_AT(s) + lift
-		cs, ca = (w[0] + w[1]) / 2, math.radians((w[2] + w[3]) / 2) * r
-		hs, ha = (w[1] - w[0]) / 2, math.radians(w[3] - w[2]) / 2 * r
-		a = math.radians((roll + 180) % 360 - 180) * r
-		qx, qy = abs(s - cs) - (hs - w[4]), abs(a - ca) - (ha - w[4])
-		return math.hypot(max(qx, 0), max(qy, 0)) + min(max(qx, qy), 0) - w[4]
 
-	def inside(s, roll):
-		return any(distance(s, roll, w) < 0 for w in cut)
+def within(p, loop):
+	# whether a point lies inside a closed loop (both plane)
+	odd = False
+	for a, b in zip(loop, loop[1:] + loop[:1]):
+		if (a.y > p.y) != (b.y > p.y) and p.x < a.x + (p.y - a.y) / (b.y - a.y) * (b.x - a.x):
+			odd = not odd
+	return odd
 
-	kept = {(k, i) for k in range(rows) for i in range(columns) if not inside((at_station[k] + at_station[k + 1]) / 2, rolls[i] + turn / 2)}
-	edge = set()
-	for k, i in kept:
-		for dk, di, corners in ((-1, 0, ((0, 0), (0, 1))), (1, 0, ((1, 0), (1, 1))), (0, -1, ((0, 0), (1, 0))), (0, 1, ((0, 1), (1, 1)))):
-			if (k + dk, wrap(i + di)) not in kept and exists(k + dk, i + di):
-				edge |= {(k + a, wrap(i + b)) for a, b in corners}
-	place = {}
-	for k in range(rows + 1):
-		for i in range(len(rolls)):
-			s, roll = at_station[k], rolls[i]
-			if (k, i) in edge:
-				# drawn onto the nearest window's outline, along its gradient
-				w = min(cut, key=lambda w: abs(distance(s, roll, w)))
-				for _ in range(4):
-					d = distance(s, roll, w)
-					r = RADIUS_AT(s) + lift
-					gs = (distance(s + 0.01, roll, w) - distance(s - 0.01, roll, w)) / 0.02
-					ga = (distance(s, roll + math.degrees(0.01 / r), w) - distance(s, roll - math.degrees(0.01 / r), w)) / 0.02
-					g = gs * gs + ga * ga
-					if g < 1e-9:
-						break
-					s, roll = s - d * gs / g, roll - math.degrees(d * ga / g / r)
-				s = min(max(s, front), back)
-			place[(k, i)] = (s, roll)
-	vertices, index = [], {}
-	for key, (s, roll) in place.items():
-		index[key] = len(vertices)
-		vertices += [point(s, RADIUS_AT(s) + lift, roll), point(s, RADIUS_AT(s) + lift + thickness, roll)]
-	faces = []
-	for k, i in kept:
-		a, b, c, d = index[(k, i)], index[(k, wrap(i + 1))], index[(k + 1, wrap(i + 1))], index[(k + 1, i)]
-		faces += [(a + 1, b + 1, c + 1, d + 1), (d, c, b, a)]
-		for (dk, di), (p, q) in (((-1, 0), (a, b)), ((1, 0), (c, d)), ((0, -1), (d, a)), ((0, 1), (b, c))):
-			if (k + dk, wrap(i + di)) not in kept:
-				faces.append((p, q, q + 1, p + 1))
-	return vertices, faces
+
+def sheet(outline, holes, lift, thickness, skin=None, corner=0.0, step=6.0):
+	# A curved plate laid `lift` inches off a skin (the case's, or `skin`, a
+	# radius by station) and `thickness` thick: its outline and the holes
+	# through it closed loops of (station, roll[, corner inches]). Cut into
+	# triangles along the case's own meridians and every `step` inches, so it
+	# bends as the case does; a hole that runs past the outline notches it
+	skin = skin or RADIUS_AT
+	stations_, rolls = [p[0] for p in outline], [p[1] for p in outline]
+	radius = skin((min(stations_) + max(stations_)) / 2) + lift
+	loops = [bordered(loop, corner, radius) for loop in [outline] + holes]
+	vertices, edges = [], []
+	for loop in loops:
+		base = len(vertices)
+		vertices += loop
+		edges += [(base + i, base + (i + 1) % len(loop)) for i in range(len(loop))]
+	low, high = min(p.x for p in loops[0]), max(p.x for p in loops[0])
+	left, right = min(p.y for p in loops[0]), max(p.y for p in loops[0])
+	facet = 360 / SIDES
+	for k in range(math.floor(min(rolls) / facet) + 1, math.ceil(max(rolls) / facet)):
+		y = math.radians(k * facet) * radius
+		if min(y - left, right - y) > 0.05:
+			edges.append((len(vertices), len(vertices) + 1))
+			vertices += [Vector((low - 0.5, y)), Vector((high + 0.5, y))]
+	rows = max(1, math.ceil((high - low) / step))
+	for k in range(1, rows):
+		x = low + (high - low) * k / rows
+		edges.append((len(vertices), len(vertices) + 1))
+		vertices += [Vector((x, left - 0.5)), Vector((x, right + 0.5))]
+	made, _, triangles = mathutils.geometry.delaunay_2d_cdt(vertices, edges, [], 0, 1e-3)[:3]
+	kept = []
+	for t in triangles:
+		middle = sum((made[i] for i in t), Vector((0, 0))) / len(t)
+		if within(middle, loops[0]) and not any(within(middle, h) for h in loops[1:]):
+			kept.append(tuple(t))
+	used = {v: i for i, v in enumerate(sorted({v for t in kept for v in t}))}
+	n = len(used)
+	place = lambda p, r: point(p.x, skin(p.x) + r, math.degrees(p.y / radius))
+	points = [place(made[v], r) for r in (lift, lift + thickness) for v in used]
+	faces, sides = [], {}
+	for t in kept:
+		t = tuple(used[v] for v in t)
+		faces += [t, tuple(n + v for v in reversed(t))]
+		for a, b in zip(t, t[1:] + t[:1]):
+			sides[(a, b)] = True
+	faces += [(b, a, n + a, n + b) for a, b in sides if (b, a) not in sides]
+	return points, faces
+
+
+def patch(front, back, lift, thickness, rolls, skin=None):
+	# A plain rectangle of sheet() from station to station and roll to roll
+	return sheet([(front, rolls[0]), (back, rolls[0]), (back, rolls[1]), (front, rolls[1])], [], lift, thickness, skin)
+
+
+def stud(centre, direction, radius, height, sides=8):
+	# A rivet's or a screw's round head `height` inches proud of `centre`,
+	# drawn in at its top, its foot sunk under the skin
+	axis = direction.normalized()
+	side = axis.orthogonal().normalized()
+	other = axis.cross(side)
+	ring = [side * math.cos(2 * math.pi * i / sides) + other * math.sin(2 * math.pi * i / sides) for i in range(sides)]
+	return swept([[centre + (axis * z + v * r) * INCH for v in ring] for z, r in ((-0.04, radius), (height * 0.35, radius), (height, radius * 0.55))])
+
+
+def tongue(front, back, low, high, corner, steps=4):
+	# A plate's outline from a fin's root, square there and round at its two
+	# outer corners, in (station, inches off the axis)
+	out = [(front, low), (back, low)]
+	for middle, start in ((back - corner, 0), (front + corner, 90)):
+		for k in range(steps + 1):
+			a = math.radians(start + 90 * k / steps)
+			out.append((middle + corner * math.cos(a), high - corner + corner * math.sin(a)))
+	return out
+
+
+def ridge(profile, under, roll=0.0, corner=0.25, sink=0.08):
+	# A closed cover standing on a skin along the bomb at `roll`: (station,
+	# inches across, inches high) sections, its top edges cut back `corner`,
+	# its foot `sink` inches under the skin
+	sections = []
+	for s, width, high in profile:
+		w, r = width / 2, under(s)
+		c = min(corner, w * 0.6, high * 0.6)
+		skirt = lambda x: math.sqrt(max(r * r - x * x, 0.0))
+		sections.append([at(s, x, y, roll) for x, y in ((-w, skirt(w) - sink), (w, skirt(w) - sink), (w, skirt(w) + max(high - c, 0.02)), (w - c, r + high), (c - w, r + high), (-w, skirt(w) + max(high - c, 0.02)))])
+	return swept(sections)
+
+
+def around(loop, middle=0):
+	# A loop given on the bomb's right carried over to its left: about the
+	# top (`middle` 0) or the bottom (180)
+	return [(p[0], 2 * middle - p[1], *p[2:]) for p in reversed(loop)]
 
 
 def strakes():
-	# A guided kit's strakes on their saddles: the saddles as one windowed
-	# sheet (round the nose, or round the case's middle with the lugs through
-	# it), the strakes standing out along it, rising from their fronts to full
-	# height and, given an "end", falling again to their backs; and any straps
-	# round the saddles with their latches
+	# A guided kit's strakes: on the 1,000 and 2,000 lb bombs panels() round
+	# the case's middle; on the 500 lb two saddles round the nose, given for
+	# the bomb's right and mirrored: the upper one's lower edges bent out into
+	# the strakes, the lower one's tongues hooked up through it beside them;
+	# and a steel strap round both at each end, held by tabs of the lower one
+	# and drawn tight by the T-bolt across its ends on top
 	spec = LAYOUT["strakes"]
-	top = lambda s: RADIUS_AT(s) + spec["lift"] + spec["thickness"]
-	pieces = [shell(spec["front"], spec["back"], spec["lift"], spec["thickness"], spec["windows"]) + ("fin",)]
-	k = spec["strakes"]
-	for roll in k["rolls"]:
-		end = k.get("end", k["back"])
-
-		def height(s):
-			if s <= k["full"]:
-				return k["height"] * (s - k["front"]) / (k["full"] - k["front"])
-			if s > end:
-				return k["height"] * (k["back"] - s) / (k["back"] - end)
-			return k["height"]
-		along = [k["front"] + (k["full"] - k["front"]) * t / 4 for t in range(5)] + stations([[k["full"], 0], [end, 0]], step=1.0)[1:]
-		along += [end + (k["back"] - end) * t / 4 for t in range(1, 5)] if end < k["back"] else []
-		outer = [(s, top(s) + height(s)) for s in along]
-		inner = [(s, top(s) - 0.03) for s, _ in reversed(outer)]
-		pieces.append(slab(outer + inner, k["thickness"], roll) + ("fin",))
-	straps, latch = spec.get("straps", {"stations": []}), spec.get("latches", {"rolls": []})
+	if "panel" in spec:
+		return panels(spec)
+	thick = spec["thickness"]
+	top = lambda s: RADIUS_AT(s) + spec["lift"] + thick
+	pieces = []
+	for saddle in spec["saddles"]:
+		middle = saddle["middle"]
+		edge = [tuple(p) for p in saddle["edge"]]
+		holes = [[tuple(p) for p in w] + around([tuple(p) for p in w], middle) for w in saddle["windows"]]
+		for hole in saddle["holes"]:
+			hole = [tuple(p) for p in hole]
+			holes += [hole, around(hole, middle)]
+		pieces.append(sheet(edge + around(edge, middle), holes, spec["lift"], thick, step=3.0) + ("fin",))
+	k, tongue, straps, tab = spec["strakes"], spec["tongue"], spec["straps"], spec["tabs"]
+	for side in (1, -1):
+		outer = [(s, top(s) - 0.01 + h) for s, h in k["outline"]]
+		inner = [(s, top(s) - thick / 2) for s in np.linspace(k["outline"][-1][0], k["outline"][0][0], 7)]
+		pieces.append(slab(outer + inner, k["thickness"], side * k["roll"]) + ("fin",))
+		# the tongue's curl, round the bomb from its root to its lip
+		sections = []
+		for s in np.linspace(tongue["front"], tongue["back"], 4):
+			foot = RADIUS_AT(s) + spec["lift"] - 0.015   # its root under its saddle's sheet
+			sections.append([point(s, foot + h, side * roll) for roll, h in tongue["curl"]] + [point(s, foot + h + thick, side * roll) for roll, h in reversed(tongue["curl"])])
+		pieces.append(swept(sections) + ("fin",))
+		for s in straps["stations"]:
+			front, back = s + tab["reach"][0], s + tab["reach"][1]
+			pieces.append(patch(front, back, spec["lift"] + thick + straps["thickness"], thick, sorted(side * r for r in tab["rolls"])) + ("fin",))
 	for s in straps["stations"]:
-		a, b = s - straps["width"] / 2, s + straps["width"] / 2
-		r = max(top(a), top(b))
+		a, c = s - straps["width"] / 2, s + straps["width"] / 2
+		r = max(top(a), top(c))
 		if "laser" in LAYOUT:
 			pieces.append(belt(s, r, 0.02, straps) + ("strap",))   # over the laser kit's cable cover too
 		else:
-			pieces.append(revolved([(a, r - 0.02), (a, r + straps["thickness"]), (b, r + straps["thickness"]), (b, r - 0.02), (a, r - 0.02)], front=False, back=False) + ("strap",))
-		for roll in latch["rolls"]:
-			pieces += clasp(s, r, roll, latch)
+			pieces.append(swept_ring([(a, r - 0.02), (a, r + straps["thickness"]), (c, r + straps["thickness"]), (c, r - 0.02)]) + ("strap",))
+		pieces += tightener(s, r + straps["thickness"], spec["bolt"])
+	return pieces
+
+
+def swept_ring(section):
+	# A closed ring round the axis: its section's (station, radius) corners
+	# carried round it
+	n = len(section)
+	rolls = [360 * k / SIDES for k in range(SIDES)]
+	vertices = [point(s, r, roll) for roll in rolls for s, r in section]
+	return vertices, [(k * n + i, k * n + (i + 1) % n, (k + 1) % SIDES * n + (i + 1) % n, (k + 1) % SIDES * n + i) for k in range(SIDES) for i in range(n)]
+
+
+def tightener(s, r, bolt):
+	# The T-bolt across a strap's ends on the bomb's top: a trunnion in each
+	# end's loop, the loop's ears down to the strap, and the bolt through both,
+	# its thread run on past the one on the right
+	across, up = bolt["across"], math.sqrt(r * r - bolt["across"] ** 2) + bolt["up"]
+	half = bolt["length"] / 2
+	along = local(1, 0, 0) - local(0, 0, 0)
+	pieces = []
+	for side in (1, -1):
+		pieces.append(peg(local(s - half, side * across, up), along, bolt["trunnion"], bolt["length"], 12) + ("strap",))
+		foot = math.sqrt(r * r - (across + 0.9) ** 2)
+		for end in (-0.24, 0.24):
+			ear = [(side * across, up + bolt["trunnion"] * 0.9), (side * (across - bolt["trunnion"] * 0.9), up), (side * (across + 0.75), foot - 0.02), (side * (across + 1.0), foot - 0.02)]
+			pieces.append(swept([[local(s + end + d, x, y) for x, y in ear] for d in (-0.05, 0.05)]) + ("strap",))
+	start, end = -across - bolt["trunnion"] - 0.12, across + bolt["trunnion"] + bolt["thread"]
+	pieces.append(peg(local(s, start, up), local(0, 1, 0) - local(0, 0, 0), bolt["radius"], end - start, 10) + ("strap",))
+	return pieces
+
+
+def panels(spec):
+	# The strake kit of the 1,000 and 2,000 lb bombs: a panel either side of
+	# the case with its windows and slots, its upper and lower edges bent out
+	# square into the strakes; the sheet over the top between them, cut for
+	# the lugs, the switch and the rack's sway braces; and under the belly the
+	# straps that join the panels' lower edges, each with its latch up the
+	# panel's side. Everything is given for the bomb's right and mirrored
+	panel, cover = spec["panel"], spec["cover"]
+	top = lambda s: RADIUS_AT(s) + panel["lift"] + panel["thickness"]
+	pieces = []
+	for side in (1, -1):
+		carry = (lambda loop: [tuple(p) for p in loop]) if side > 0 else (lambda loop: around(loop))
+		pieces.append(sheet(carry(panel["outline"]), [carry(h) for h in panel["holes"]], panel["lift"], panel["thickness"]) + ("fin",))
+		for strake in spec["strakes"]:
+			# its edge follows the case: long runs of it take a point every few inches
+			line, run = [tuple(p) for p in strake["outline"]], []
+			for (s, h), (t, g) in zip(line, line[1:]):
+				n = max(1, math.ceil(abs(t - s) / 4))
+				run += [(s + (t - s) * k / n, h + (g - h) * k / n) for k in range(n)]
+			outer = [(s, top(s) - 0.02 + h) for s, h in run + line[-1:]]
+			first, last = strake["outline"][0][0], strake["outline"][-1][0]
+			inner = [(s, top(s) - panel["thickness"] * 2 / 3) for s in np.linspace(last, first, 25)]   # inside the sheets it is bent from, under the catches' feet
+			pieces.append(slab(outer + inner, panel["thickness"], side * strake["roll"]) + ("fin",))
+		for lip in spec.get("lips", []):
+			# the rolled edge over a slot
+			run = [local(s, 0, 0) + outward(side * lip["roll"]) * (top(s) + 0.05) * INCH for s in lip["stations"]]
+			pieces.append(peg(run[0], run[1] - run[0], lip["radius"], (run[1] - run[0]).length / INCH, 8) + ("fin",))
+		latch = spec["latches"]
+		for s in latch["stations"]:
+			w = latch["width"] / 2
+			a, b = latch["rolls"]
+			lift = panel["lift"] + panel["thickness"] - 0.01
+			pieces.append(patch(s - w, s + w, lift, latch["thickness"] + 0.01, sorted((side * a, side * b))) + ("strap",))
+			for share in latch["bolts"]:
+				roll = side * (a + (b - a) * share)
+				pieces.append(stud(point(s, top(s) + latch["thickness"], roll), outward(roll), 0.13, 0.08, 6) + ("metal",))
+			catch = latch["catch"]
+			outline = rounded(s - catch["length"] / 2, s + catch["length"] / 2, -catch["width"] / 2, catch["width"] / 2, 0.08, 1)
+			pieces.append(pad(outline, top(s) - 0.02, top(s) + catch["height"], side * catch["roll"]) + ("cap",))
+	holes = [[tuple(p) for p in h] for h in cover["holes"]]
+	holes += [around(h) for h in holes]
+	for window in cover.get("windows", []):   # one across the top, given to its right
+		window = [tuple(p) for p in window]
+		holes.append(window + around(window))
+	for s, r in cover["wells"]:
+		turn = math.degrees(r / RADIUS_AT(s))
+		holes.append([(s - r, -turn, r), (s + r, -turn, r), (s + r, turn, r), (s - r, turn, r)])   # a circle
+	half = [tuple(p) for p in cover["outline"]]
+	pieces.append(sheet(half + around(half), holes, cover["lift"], cover["thickness"]) + ("fin",))
+	belly = spec["belly"]
+	for s in spec["latches"]["stations"]:
+		pieces.append(patch(s - belly["width"] / 2, s + belly["width"] / 2, belly["lift"], belly["thickness"], (belly["roll"], 360 - belly["roll"])) + ("strap",))
 	return pieces
 
 
@@ -1135,6 +2011,24 @@ def belt(s, r, sink, straps):
 	return [v for loop in loops for v in loop], [(a * n + i, a * n + (i + 1) % n, (a + 1) % 4 * n + (i + 1) % n, (a + 1) % 4 * n + i) for a in range(4) for i in range(n)]
 
 
+def stamped(rows, skin):
+	# A sheet cover run round the body over a skin (a radius by station), its
+	# edges rounded down to it: rows of (roll, front, back, height), a smooth
+	# line through each
+	rolls = [r[0] for r in rows]
+	way = 1 if rolls[-1] > rolls[0] else -1
+	front, back, high = (monotone(sorted((r[0], r[k]) for r in rows)) for k in (1, 2, 3))
+	between = sorted({*rolls, *np.arange(min(rolls), max(rolls), 3.0).tolist()})[::way]
+	places = np.sin(np.linspace(-math.pi / 2, math.pi / 2, 13))   # closer where it turns down
+
+	def section(roll):
+		middle, half = (front(roll) + back(roll)) / 2, (back(roll) - front(roll)) / 2
+		foot = [point(s, skin(s) - 0.04, roll) for s in (middle + c * half for c in places)]
+		face = [point(s, skin(s) + high(roll) * (1 - abs(c) ** 6 * 0.75), roll) for c, s in ((c, middle + c * half * 0.97) for c in places)]
+		return foot + face[::-1]
+	return swept([section(roll) for roll in between])
+
+
 def laser():
 	# The laser JDAM's guidance set (layout.laser) in place of the DSU-33: its
 	# steel ring ahead of the strake kit; the seeker's black body, a pocket
@@ -1142,8 +2036,9 @@ def laser():
 	# it, tapering to the neck the dome springs from, the window flat across
 	# the dome's tip between two screws; the cable's cover along the belly, from under the
 	# seeker over the strake kit to the tail kit, where it widens over the
-	# kit's edge; and the straps that hold it round the body, over the cover,
-	# each with its latch
+	# kit's edge, and on up the left side to a box over the kit's door; and
+	# the straps that hold it round the body, over the cover, each with its
+	# latch
 	spec = LAYOUT["laser"]
 	ring, body, dome, window = spec["ring"], spec["body"], spec["dome"], spec["window"]
 	pieces = [revolved([(ring["front"], ring["radius"] - ring["chamfer"]), (ring["front"] + ring["chamfer"], ring["radius"]), (ring["back"], ring["radius"])]) + ("ring",)]
@@ -1195,12 +2090,17 @@ def laser():
 		w, h, r = wide(s) / 2, deep(s), under(s)
 		skin = [(c * w, math.sqrt(r * r - (c * w) ** 2)) for c in places]
 		face = [(c * w * 0.97, y + h * (1 - abs(c) ** 6 * 0.75)) for c, (_, y) in zip(places, skin)]
-		return [at(s, c, y - 0.08, 180) for c, y in skin] + [at(s, c, y, 180) for c, y in reversed(face)]
+		return [at(s, c, y - 0.04, 180) for c, y in skin] + [at(s, c, y, 180) for c, y in reversed(face)]
 	pieces.append(swept([section(s) for s in stations(cover["width"], [k[0] for k in cover["height"]] + [0.0, LAYOUT["end"]] + [cover["foot"]["station"] - 2.4 + 0.2 * k for k in range(9)], 1.0)]) + ("fin",))
 	foot = cover["foot"]
-	for across in (-foot["across"], foot["across"]):
-		seat = math.sqrt(under(foot["station"]) ** 2 - across ** 2) + deep(foot["station"]) - 0.06
-		pieces.append(peg(at(foot["station"], across, seat, 180), at(0.0, 0.0, 1.0, 180) - at(0.0, 0.0, 0.0, 180), foot["radius"], 0.12, 10) + ("metal",))
+	for roll in (180 - foot["roll"], 180 + foot["roll"]):
+		pieces.append(stud(point(foot["station"], kit(foot["station"]) + cover["sheet"]["thickness"], roll), outward(roll), foot["radius"], 0.08, 10) + ("metal",))
+	# from its foot up the left side, and the box it ends in over the kit's door
+	flat, box = cover["sheet"], cover["box"]
+	pieces.append(sheet([tuple(p) for p in flat["outline"]], [], -0.01, flat["thickness"] + 0.01, kit, flat["corner"]) + ("fin",))
+	pieces.append(stamped(cover["branch"], kit) + ("fin",))
+	pieces.append(sheet([tuple(p) for p in box["plate"]], [], -0.01, box["lift"] + 0.01, kit) + ("fin",))
+	pieces.append(stamped(box["rise"], kit) + ("fin",))
 	straps, latch = spec["straps"], spec["latches"]
 	for s in straps["stations"]:
 		r = RADIUS_AT(s)
@@ -1238,7 +2138,182 @@ def skins():
 	return {"body": RADIUS_AT, "fin": cone}
 
 
-def unwrap(parts):
+# How finely a finish is laid out, against the case's own texel, whose
+# stencils and wear are read close: the kits' and fins' plain paint coarser, a
+# bore's dark lining coarser still
+DENSITY = {"fin": 0.55, "kit": 0.55, "collar": 0.3, **LAYOUT.get("density", {})}
+# How finely the faces under a kit's lettering are, whatever their finish, and
+# the inches between two runs of it cut out as one
+LETTERED = 1.9
+SPACING = 0.7
+# Clear texels between two islands of the atlas, the least an island is across
+# (any shape 2.2 texels wide holds some texel's middle, so gets paint: a
+# sheet's edges would otherwise wear the paint between the islands), and how
+# far each island's own edge is spread past it
+GAP = 5
+LEAST = 2.3
+MARGIN = 8
+
+
+def lettering():
+	# Where the kits are lettered, over the plain paint DENSITY lays coarse: for
+	# each run of it the node it is on, a place's station and reach across the
+	# run, whether a face looks out under it, and its box (inches), boxes
+	# within SPACING of each other taken as one
+	def joined(boxes):
+		boxes = [list(b) for b in boxes]
+		k = 0
+		while k < len(boxes):
+			near = next((b for b in boxes[k + 1 :] if all(b[i] < boxes[k][i + 1] + SPACING and boxes[k][i] < b[i + 1] + SPACING for i in (0, 2))), None)
+			if near is None:
+				k += 1
+				continue
+			boxes.remove(near)
+			boxes[k] = [min(boxes[k][0], near[0]), max(boxes[k][1], near[1]), min(boxes[k][2], near[2]), max(boxes[k][3], near[3])]
+			k = 0
+		return boxes
+	station = lambda v: CG - v.x / INCH
+	out = []
+	fin = LAYOUT["fin"]
+	cone = fin.get("cone") or fin.get("tail", {}).get("profile") or fin.get("tube")
+	for name, spec, profile in [("fin", LAYOUT.get("tail"), cone)] + [("body", g, g["profile"]) for g in LAYOUT.get("groups", [])]:
+		if not spec:
+			continue
+		stations, radii = zip(*profile)
+		def faces(normal, corners, stations=stations, radii=radii):
+			radial = Vector((0, sum(v.y for v in corners), sum(v.z for v in corners)))
+			return radial.length > 0 and normal.dot(radial.normalized()) > 0.5 and all(abs(math.hypot(v.y, v.z) / INCH - np.interp(station(v), stations, radii)) < 0.1 for v in corners)
+		for side, middle, way in (("left", 270, 1), ("right", 90, -1)):
+			def place(v, middle=middle, way=way):
+				roll = math.degrees(math.atan2(-v.y, v.z))
+				return station(v), math.radians((roll - middle + 180) % 360 - 180) * way * math.hypot(v.y, v.z) / INCH
+			marks = spec.get("stencils", []) + ([spec["label"]] if "label" in spec else [])
+			out += [(name, place, faces, box) for box in joined([(*m["station"], *m["arc"]) for m in marks if side in m.get("sides", ("left", "right"))])]
+	for roll in sorted({r for m in LAYOUT.get("plates", []) for r in m["rolls"]}):
+		for side in (1, -1):
+			def place(v, along=outward(roll)):
+				return station(v), v.dot(along) / INCH
+			def faces(normal, corners, across=turning(roll) * side):
+				return normal.dot(across) > 0.8 and all(0 < v.dot(across) / INCH < 1.5 for v in corners)
+			boxes = joined([(*m["station"], *m["reach"]) for m in LAYOUT["plates"] if roll in m["rolls"] and side in m.get("sides", (1, -1))])
+			out += [(name, place, faces, box) for box in boxes for name in sorted(NODES) if name != "hung"]
+	return out
+
+
+def eased(v):
+	# Splits each face a cut's new corner lies straight along an edge of, from
+	# that corner to the one furthest off the edge: a triangle with a corner on
+	# its side is a quad, which cut the other way leaves a triangle of no area
+	for face in list(v.link_faces):
+		corner = next(l for l in face.loops if l.vert is v)
+		before, after = corner.link_loop_prev.vert, corner.link_loop_next.vert
+		along = (after.co - before.co).normalized()
+		off = lambda u: (u.co - v.co - along * (u.co - v.co).dot(along)).length
+		if off(before) > 1e-6:
+			continue
+		others = [u for u in face.verts if u not in (v, before, after)]
+		reach = max(off(u) for u in others)
+		bmesh.utils.face_split(face, v, min((u for u in others if off(u) > 0.9 * reach), key=lambda u: (u.co - v.co).length))
+
+
+def marked(o):
+	# Which of a part's faces lie under lettering
+	return [m.value for m in o.data.attributes["lettered"].data] if "lettered" in o.data.attributes else [0] * len(o.data.polygons)
+
+
+def lettered():
+	# Cuts the faces under each run of lettering across at its two ends, and
+	# marks those between, for unwrap() to lay finer (LETTERED). Cut by station
+	# alone: a cut along a round part would leave a corner in the middle of a
+	# face, shaded flat where the skin turns
+	for name, place, faces, (front, back, low, high) in lettering():
+		o, origin = NODES[name], HINGES[name]
+		if "lettered" not in o.data.attributes:
+			o.data.attributes.new("lettered", "INT", "FACE")
+		mesh = bmesh.new()
+		mesh.from_mesh(o.data)
+		def under():
+			out = []
+			for face in mesh.faces:
+				corners = [v.co + origin for v in face.verts]
+				if faces(face.normal, corners):
+					stations, reaches = zip(*(place(v) for v in corners))
+					if max(stations) > front + 0.01 and min(stations) < back - 0.01 and max(reaches) > low and min(reaches) < high:
+						out.append(face)
+			return out
+		edges = {place(v.co + origin)[0] for face in under() for v in face.verts}
+		# an edge standing just past an end serves for the cut
+		front = max((s for s in edges if front - 0.4 < s <= front + 0.01), default=front)
+		back = min((s for s in edges if back - 0.01 <= s < back + 0.4), default=back)
+		cut = []
+		for end in (front, back):
+			some = under()
+			made = bmesh.ops.bisect_plane(mesh, geom=some + list({e for f in some for e in f.edges}) + list({v for f in some for v in f.verts}), dist=1e-6, plane_co=point(end) - origin, plane_no=Vector((1, 0, 0)))
+			cut += [v for v in made["geom_cut"] if isinstance(v, bmesh.types.BMVert)]
+			mesh.normal_update()
+		for v in cut:
+			eased(v)
+		mesh.normal_update()
+		mark = mesh.faces.layers.int["lettered"]
+		for face in under():
+			face[mark] = 1
+		mesh.to_mesh(o.data)
+		mesh.free()
+
+
+def flattened(parts):
+	# A face the projection laid nearer edge-on than flat gets a patch of its
+	# own, square to it and at the same scale: Blender puts some on a view
+	# they lie along, which smears their paint or leaves them none
+	share = lambda o, p: abs(sum(a.x * b.y - b.x * a.y for a, b in ((o[i - 1], o[i]) for i in range(len(o))))) / 2 / p.area
+	laid = [(o, p, [o.data.uv_layers.active.data[i].uv.copy() for i in p.loop_indices]) for o in parts for p in o.data.polygons if p.area > 0]
+	scale = math.sqrt(max(share(spots, p) for _, p, spots in laid if p.area > 0.02 * INCH ** 2))
+	for o, p, spots in laid:
+		if share(spots, p) > 0.4 * scale ** 2:
+			continue
+		places = [o.data.vertices[i].co for i in p.vertices]
+		along = max((b - a for a, b in zip(places, places[1:] + places[:1])), key=lambda e: e.length).normalized()
+		across = p.normal.cross(along)
+		apart = Vector((p.index % 97, p.index % 89)) * 0.01   # no corner shared with a neighbour's patch
+		for i, place in zip(p.loop_indices, places):
+			o.data.uv_layers.active.data[i].uv = apart + Vector(((place - places[0]).dot(along), (place - places[0]).dot(across))) * scale
+
+
+def packed(parts, size):
+	# The islands packed GAP texels apart, those thinner than LEAST stretched
+	# across to it first; the packing sets the scale, so until none is
+	for _ in range(8):
+		bpy.ops.object.mode_set(mode="EDIT")
+		bpy.ops.mesh.select_all(action="SELECT")
+		bpy.ops.uv.select_all(action="SELECT")
+		bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin_method="FRACTION", margin=GAP / size, shape_method="AABB")   # by their boxes: by their outlines takes minutes for no more cover
+		bpy.ops.object.mode_set(mode="OBJECT")
+		if not sum(stretched(o, LEAST / size) for o in parts):
+			return
+	raise ValueError(f"islands of the atlas still under {LEAST} texels across")
+
+
+def stretched(o, least):
+	# Stretches each of a part's islands that is thinner than `least` straight
+	# across, a little past it for the next packing's scale; how many it did
+	layer = o.data.uv_layers.active.data
+	count = 0
+	for island in mesh_utils.mesh_linked_uv_islands(o.data):
+		loops = [i for p in island for i in o.data.polygons[p].loop_indices]
+		spots = [layer[i].uv.copy() for i in loops]
+		thin, across, low = islands.narrowest(spots)
+		if thin >= least:
+			continue
+		if thin < 1e-9:
+			raise ValueError(f"{o.name}: an island of no width")
+		across = Vector(across)
+		for i, spot in zip(loops, spots):
+			layer[i].uv = spot + across * (across.dot(spot) - low) * (least * 1.1 / thin - 1)
+		count += 1
+	return count
+
+
+def unwrap(parts, size):
 	# Unique UVs: every part projected flat by its faces' directions, then the
 	# case's and the cone's skins laid out again as themselves unrolled, in
 	# pieces no longer than PIECE and in quarters between the fins' rolls, so
@@ -1251,6 +2326,7 @@ def unwrap(parts):
 	bpy.ops.mesh.select_all(action="SELECT")
 	bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.002, scale_to_bounds=False)
 	bpy.ops.object.mode_set(mode="OBJECT")
+	flattened(parts)
 	for name, radius in skins().items():
 		o = NODES[name]
 		mesh = bmesh.new()
@@ -1265,6 +2341,8 @@ def unwrap(parts):
 			middle = CG - centre.x / INCH
 			if abs(radial.length / INCH - radius(middle)) > 0.05:
 				continue   # what stands on the skin keeps its projection
+			if abs(radius(max(stations)) - radius(min(stations))) > 1.7 * (max(stations) - min(stations)):
+				continue   # and so does a rounded tip, nearer across the axis than along it
 			# the piece its forward edge lies in, so a face across a piece's end stays in one island
 			start = math.floor((min(stations) + 1e-6) / PIECE) * PIECE
 			turn = math.degrees(math.atan2(-centre.y, centre.z)) % 360
@@ -1273,13 +2351,22 @@ def unwrap(parts):
 				p = loop.vert.co
 				r = math.hypot(p.y, p.z)
 				roll = math.degrees(math.atan2(-p.y, p.z)) % 360 if r > 1e-6 else turn
-				loop[uv].uv = ((CG - p.x / INCH - start) * INCH, ((roll - quarter + 45) % 360) / 360 * 2 * math.pi * max(r, 1e-6))
+				loop[uv].uv = ((CG - p.x / INCH - start) * INCH, math.radians((roll - quarter + 180) % 360 - 180) * max(r, 1e-6))   # on the face's own side of the seam
 		mesh.to_mesh(o.data)
 		mesh.free()
 	bpy.ops.object.mode_set(mode="EDIT")
 	bpy.ops.mesh.select_all(action="SELECT")
-	bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin=0.006)
+	bpy.ops.uv.select_all(action="SELECT")
+	bpy.ops.uv.average_islands_scale()
 	bpy.ops.object.mode_set(mode="OBJECT")
+	for o in parts:
+		layer, marks = o.data.uv_layers.active.data, marked(o)
+		for polygon in o.data.polygons:
+			scale = LETTERED if marks[polygon.index] else DENSITY.get(o.data.materials[polygon.material_index].name, 1.0)
+			if scale != 1.0:
+				for i in polygon.loop_indices:
+					layer[i].uv = layer[i].uv * scale
+	packed(parts, size)
 
 
 def baked(kind, size, emit=None, **options):
@@ -1300,7 +2387,7 @@ def baked(kind, size, emit=None, **options):
 			links.new(emit(m, nodes), emission.inputs["Color"])
 			links.new(emission.outputs["Emission"], nodes["Material Output"].inputs["Surface"])
 			temporary.append(emission)
-	bpy.ops.object.bake(type="EMIT" if emit else kind, use_clear=True, margin=8, **options)
+	bpy.ops.object.bake(type="EMIT" if emit else kind, use_clear=True, margin=0, **options)
 	pixels = np.empty(len(image.pixels), np.float32)
 	image.pixels.foreach_get(pixels)
 	pixels = pixels.reshape(size, size, 4)
@@ -1313,19 +2400,37 @@ def baked(kind, size, emit=None, **options):
 	return pixels
 
 
-def bakes(parts, size):
+def spread(covered):
+	# Which texel each of the atlas takes its bakes from: its own where a face
+	# reaches, for MARGIN texels round an island the nearest of the island's,
+	# and further out none (-1). Blender's own margin is laid part by part,
+	# over the islands of the parts baked before
+	size = len(covered)
+	source = np.where(covered, np.arange(size * size).reshape(size, size), -1)
+	for _ in range(MARGIN):
+		wide = np.pad(source, 1, constant_values=-1)
+		for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+			source = np.where(source < 0, wide[1 + dy : 1 + dy + size, 1 + dx : 1 + dx + size], source)
+	return source
+
+
+SAMPLES = 32   # the occlusion bake's rays a texel
+
+
+def bakes(parts, size, shut=lambda: None):
 	# The atlas's UVs (unwrap()) and Cycles' bakes on them, as their pixels
 	# (rows from the atlas's bottom): the ambient occlusion, the normals in
-	# the bomb's axes, each material's colour, each texel's place and the part
-	# it lies on (its pass index)
-	unwrap(parts)
+	# the parts' own axes, the bomb's at rest, each material's colour, and,
+	# `shut()` called, each texel's place at rest and the part it lies on (its
+	# pass index)
+	unwrap(parts, size)
 	bpy.ops.object.select_all(action="DESELECT")
 	for o in parts:
 		o.select_set(True)
 	scene = bpy.context.scene
 	scene.render.engine = "CYCLES"
 	scene.cycles.device = "CPU"
-	scene.cycles.samples = 32
+	scene.cycles.samples = SAMPLES
 	scene.world = scene.world or bpy.data.worlds.new("world")
 	scene.world.light_settings.distance = 4 * INCH   # occlusion within the lugs' and blades' reach, not the far side of the case
 	shade = baked("AO", size)[..., 0]
@@ -1338,34 +2443,46 @@ def bakes(parts, size):
 		return rgb.outputs[0]
 
 	albedo = baked("albedo", size, emit=colour)[..., :3]
+	shut()   # the paint lays its marks and its wear by the places of the tail at rest
 	where = baked("where", size, emit=lambda m, nodes: nodes.new("ShaderNodeNewGeometry").outputs["Position"])[..., :3]
 	part = baked("part", size, emit=lambda m, nodes: nodes.new("ShaderNodeObjectInfo").outputs["Object Index"])[..., 0]
-	return {"shade": shade, "normal": normal, "albedo": albedo, "where": where, "part": part}
+	source = spread(part > 0.5)
+
+	def taken(texels):
+		out = texels.reshape(size * size, -1)[source].reshape(texels.shape)
+		out[source < 0] = 0
+		return out
+
+	return {name: taken(texels) for name, texels in (("shade", shade), ("normal", normal), ("albedo", albedo), ("where", where), ("part", part))}
 
 
 def atlas(folder=None, keep=None):
 	# The atlas: every part's UVs unique, the bakes (bakes()), then paint.py's
-	# colour over them as every material's base colour, and its normal map of
-	# the coating's bumps. With a cache folder, the UVs and bakes come from
-	# there when a build has seen everything they come from (../cache.py);
-	# with `keep`, the bakes are saved there too
+	# colour over them as every material's base colour, their occlusion,
+	# roughness and metalness in one image, and its normal map of the coating's
+	# bumps. With a cache folder, the UVs and bakes come from there when a build
+	# has seen everything they come from (../cache.py); with `keep`, the bakes
+	# are saved there too
 	size = LAYOUT["atlas"]
 	parts = sorted((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o: o.name)
 	for o in parts:
 		o.pass_index = painting.PARTS[o.name]
 	key = cache.Key(BOMB)
 	key.meshes(parts)
-	key.add([size, PIECE, CG, LAYOUT["profile"], LAYOUT["fin"].get("cone", LAYOUT["fin"])], {name: list(c) for name, c in COLOURS.items()},
+	key.add(DENSITY, LETTERED, {o.name: marked(o) for o in parts}, [size, SAMPLES, PIECE, GAP, LEAST, MARGIN, CG, LAYOUT["profile"], LAYOUT["fin"].get("cone", LAYOUT["fin"])], {name: list(c) for name, c in COLOURS.items()},
 		{o.name: o.pass_index for o in parts})
-	key.code(bakes, baked, unwrap, skins, monotone)
+	key.add({name: joint for name, joint in JOINTS.items() if joint["drive"] == "open"})
+	key.code(bakes, baked, posed, spread, unwrap, flattened, packed, stretched, islands.outline, islands.narrowest, skins, monotone)
+	if "ballute" in JOINTS:
+		key.code(apart)
 	def made_open():
 		# a tail that opens baked open: what only an open tail shows (a
 		# retarding tail's blades' insides, its struts, tube and absorber; a
 		# wing group's wings' faces and their empty slots) is lit as seen, and
 		# what a shut one shows faces out either way
-		restore = posed(1.0)
+		restore = apart() if "ballute" in JOINTS else posed(1.0)
 		try:
-			return bakes(parts, size)
+			return bakes(parts, size, restore)
 		finally:
 			restore()
 	opening = any(j["drive"] == "open" for j in JOINTS.values())
@@ -1375,39 +2492,67 @@ def atlas(folder=None, keep=None):
 	albedo = made["albedo"].astype(np.float64)
 	where = made["where"].astype(np.float64)
 	part = np.rint(made["part"]).astype(int)
-	covered = part > 0   # texels a face reaches, by the part bake's one sample: the normals' many fall short of unit length across a crease
-	steps = []
-	for a, b in ((where[:, 1:], where[:, :-1]), (where[1:], where[:-1])):
+	covered = part > 0   # texels a face reaches, and their margins, by the part bake's one sample: the normals' many fall short of unit length across a crease
+	steps, wide = [], np.zeros(part.shape)
+	for a, b, at in ((where[:, 1:], where[:, :-1], np.s_[:, 1:]), (where[1:], where[:-1], np.s_[1:])):
 		d = np.linalg.norm(a - b, axis=-1)
 		steps.append(d[(d > 0) & (d < 0.01)])
+		wide[at] = np.maximum(wide[at], np.where(d < 0.01, d, 0))
 	texel = float(np.median(np.concatenate(steps))) / INCH   # the atlas's usual texel on the bomb, inches
+	print(f"{BOMB}: {covered.mean():.0%} of the atlas covered, its texel {texel:.4f} in ({texel * 25.4:.2f} mm)")
+	wide = np.clip(wide / INCH, texel / 2, texel * 3)   # each texel's own width: a finish of another density's (DENSITY)
+	shade = shading.cleaned(shade, where, part, texel * INCH, SAMPLES)
 	if keep:   # the bakes kept for a look at the paint without Blender: --bakes FILE.npz
 		np.savez_compressed(keep, albedo=albedo, shade=shade, where=where, normal=normal, part=part, texel=texel, centre=CG)
 	radius = np.vectorize(RADIUS_AT)
-	out = painting.colour(LAYOUT, CG, albedo, shade, where, normal, part, np.full(shade.shape, texel), radius)
-	out[~covered] = np.asarray(COLOURS["paint"][:3])   # texels no part covers: the paint, so smaller mip levels bleed no black into the edges
-	coated = covered & (np.abs(albedo - np.asarray(COLOURS["paint"][:3])).max(-1) < 0.02)
-	bumps = painting.normals(painting.height(LAYOUT, where, part, coated), where, covered, texel)
+	out, sheen = painting.colour(LAYOUT, CG, albedo, where, normal, part, wide, radius)
+	# texels no part covers: the paint, open to the sky, so smaller mip levels bleed no black into the edges
+	out[~covered], sheen[~covered], shade[~covered] = np.asarray(COLOURS["paint"][:3]), LAYOUT["surfaces"]["paint"], 1
+	surface = np.concatenate([shade[..., None], sheen], -1)
+	coated = covered & painting.told(LAYOUT, albedo, "paint")
+	bumps = painting.normals(painting.height(LAYOUT, where, part, coated, CG, radius), where, covered, texel) if "bumps" in LAYOUT else None   # smooth paint has none
 	from PIL import Image
 	folder = Path(tempfile.mkdtemp())
 	# JPEG at quality 90, full colour resolution: the coating's mottle and
 	# bumps are what lossless PNG compresses worst
 	Image.fromarray((painting.encoded(out[::-1]) * 255 + 0.5).astype(np.uint8)).save(folder / "paint.jpg", "JPEG", quality=90, subsampling=0)
-	Image.fromarray((bumps[::-1] * 255 + 0.5).astype(np.uint8)).save(folder / "bumps.jpg", "JPEG", quality=90, subsampling=0)
+	# the surface without loss: a JPEG keeps metalness worst, and the shade without its grain packs smaller so
+	Image.fromarray((np.clip(surface[::-1], 0, 1) * 255 + 0.5).astype(np.uint8)).save(folder / "surface.png")
+	if bumps is not None:
+		Image.fromarray((bumps[::-1] * 255 + 0.5).astype(np.uint8)).save(folder / "bumps.jpg", "JPEG", quality=90, subsampling=0)
 	colour = bpy.data.images.load(str(folder / "paint.jpg"))
 	colour.pack()
 	colour.name = "paint"
-	relief = bpy.data.images.load(str(folder / "bumps.jpg"))
-	relief.pack()
-	relief.name = "bumps"
-	relief.colorspace_settings.name = "Non-Color"
+	worn = bpy.data.images.load(str(folder / "surface.png"))
+	worn.pack()
+	worn.name = "surface"
+	worn.colorspace_settings.name = "Non-Color"
+	# the exporter takes occlusion from a group of this name
+	settings = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+	settings.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+	if bumps is not None:
+		relief = bpy.data.images.load(str(folder / "bumps.jpg"))
+		relief.pack()
+		relief.name = "bumps"
+		relief.colorspace_settings.name = "Non-Color"
 	for m in MATERIALS.values():
 		nodes, links = m.node_tree.nodes, m.node_tree.links
 		texture = nodes.new("ShaderNodeTexImage")
 		texture.image = colour
 		links.new(texture.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
-		# the normal map, read in the faces' tangent space (the export writes
-		# the mesh's tangents, so the engine reads it as made)
+		texture = nodes.new("ShaderNodeTexImage")
+		texture.image = worn
+		split = nodes.new("ShaderNodeSeparateColor")
+		links.new(texture.outputs["Color"], split.inputs["Color"])
+		links.new(split.outputs["Green"], nodes["Principled BSDF"].inputs["Roughness"])
+		links.new(split.outputs["Blue"], nodes["Principled BSDF"].inputs["Metallic"])
+		output = nodes.new("ShaderNodeGroup")
+		output.node_tree = settings
+		links.new(split.outputs["Red"], output.inputs["Occlusion"])
+		if bumps is None:
+			continue
+		# the normal map, read in the faces' tangent space (the engine works it out:
+		# tangents in the file differ from one build to the next)
 		bumpy = nodes.new("ShaderNodeTexImage")
 		bumpy.image = relief
 		mapped = nodes.new("ShaderNodeNormalMap")
@@ -1415,6 +2560,20 @@ def atlas(folder=None, keep=None):
 		mapped.uv_map = "UVMap"
 		links.new(bumpy.outputs["Color"], mapped.inputs["Color"])
 		links.new(mapped.outputs["Normal"], nodes["Principled BSDF"].inputs["Normal"])
+
+
+def apart():
+	# Moves the ballute clear of the bomb, still full: a packed tail is lit
+	# without it, and it without the bomb. Returns a function putting it back
+	o = NODES["ballute"]
+	place = o.location.copy()
+	o.location.x -= 400 * INCH
+	bpy.context.view_layer.update()
+
+	def restore():   # called twice: once the shade is baked, and again when the bakes are done
+		o.location = place
+		bpy.context.view_layer.update()
+	return restore
 
 
 def posed(k):
@@ -1452,7 +2611,7 @@ def main():
 	out = [a for a in ARGS[1:] if not a.startswith("--")]
 	bpy.ops.wm.read_factory_settings(use_empty=True)
 	RADIUS_AT = monotone(LAYOUT["profile"])
-	pieces = [case() + ("paint",)] + (seeker() if "seeker" in LAYOUT else laser() if "laser" in LAYOUT else sensor())
+	pieces = [case() + ("paint",)] + (seeker() + (raceway() if "raceway" in LAYOUT else []) if "seeker" in LAYOUT else laser() if "laser" in LAYOUT else plug() if "plug" in LAYOUT else sensor())
 	for station in LUGS:
 		pieces += [p + ("metal",) for p in lug(station)]
 	pieces += switch()
@@ -1461,6 +2620,8 @@ def main():
 	node("body", pieces, crease=25)   # the lugs' 27 deg edge where the flare meets the bail stays an edge
 	if "cone" in LAYOUT["fin"]:
 		node("fin", fin())
+		if "ballute" in LAYOUT["fin"]:
+			ballute()
 	elif "tail" in LAYOUT["fin"]:
 		node("fin", guided())
 	elif "arms" in LAYOUT["fin"]:
@@ -1469,23 +2630,31 @@ def main():
 		retarding()
 	node("hung", hung())
 	JOINTS["hung"] = {"motion": "show", "drive": "hung", "keys": [[0, 0], [1, 1]]}
+	lettered()
 	if "--whole" not in sys.argv:   # --whole keeps them: every part a closed solid, for the tests' probes
 		hidden.remove([o for o in bpy.data.objects if o.type == "MESH"], lambda o: o.name if o.name in JOINTS else None)
 	painted = "--draft" not in sys.argv
 	if painted:
 		atlas(folder, keep)
+	for o in NODES.values():
+		if "lettered" in o.data.attributes:
+			o.data.attributes.remove(o.data.attributes["lettered"])
+	if "ballute" in JOINTS:   # built and painted full, it rests packed: a bomb nothing poses shows it shut
+		NODES["ballute"].scale = (LAYOUT["fin"]["ballute"]["rest"],) * 3
 	bpy.ops.export_scene.gltf(filepath=out[0], export_format="GLB", export_yup=True, use_selection=False,
-		export_apply=False, export_animations=False, export_extras=False, export_tangents=painted)
+		export_apply=False, export_animations=False, export_extras=False, export_tangents=False)
 	if "cone" in LAYOUT["fin"]:
 		tail = LAYOUT["fin"]["cone"][-1][0]
+		if "drum" in LAYOUT["fin"]:   # its straps' hooks stand furthest aft
+			tail = max(s for s, _ in LAYOUT["fin"]["drum"]["strap"]["profile"])
 	elif "tail" in LAYOUT["fin"]:
 		tail = LAYOUT["fin"]["tail"]["cap"]["back"]
 	elif "arms" in LAYOUT["fin"]:
-		tail = LAYOUT["fin"]["wing"]["back"]
+		tail = LAYOUT["fin"]["arms"]["back"] + LAYOUT["fin"].get("plate", {"proud": 0})["proud"]
 	else:
 		tail = LAYOUT["fin"]["hub"]["nipple"]["back"]
 	nose = LAYOUT.get("seeker") or LAYOUT.get("laser")
-	ends = [nose["tip"] if nose else -LAYOUT["sensor"]["dome"][1], tail]
+	ends = [nose["tip"] if nose else LAYOUT["plug"]["profile"][-1][0] if "plug" in LAYOUT else -LAYOUT["sensor"]["dome"][1], tail]
 	middle = (LUGS[0] + LUGS[1]) / 2
 	points = {
 		"length": round((ends[1] - ends[0]) * INCH, 5),
@@ -1494,11 +2663,11 @@ def main():
 		"mount": exported(point(middle, RADIUS_AT(middle))),
 		"lugs": [exported(point(s, RADIUS_AT(s))) for s in LUGS],
 	}
-	if "collar" in JOINTS:
-		# the open tail: its blades' and struts' frontal area outside the
+	if "collar" in JOINTS or "ballute" in JOINTS:
+		# the open tail: its blades' and struts', or ballute's, frontal area outside the
 		# case (m²), which its drag is reckoned from (world battle bomb.go)
 		bpy.context.view_layer.update()
-		points["open"] = {"area": round(frontal(value(SPEC["open"])), 5)}
+		points["open"] = {"area": round(frontal(value(SPEC.get("open"))), 5)}
 	document = {"frame": {"origin": {"station": CG, "about": "on the axis at the centre of gravity; stations are inches aft of the case's nose face"}},
 		"joints": dict(sorted(JOINTS.items())), "points": points}
 	Path(out[1]).write_text(json.dumps(document, indent="\t") + "\n")

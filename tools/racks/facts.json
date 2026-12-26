@@ -1773,19 +1773,45 @@
 					188,
 					184
 				],
-				"sheen": {
-					"metallic": 0.6,
-					"roughness": 0.45,
-					"of": [
-						"metal",
-						"steel",
-						"lug"
+				"where": "sRGB. the paint FED-STD-595 36375, which the specification gives the BRU-55 to match the F/A-18; the steels, lugs and blacks sampled by eye in dvids6359607, dvids392442 and the maker's picture"
+			},
+			"surfaces": {
+				"value": {
+					"paint": [
+						0.62,
+						0
+					],
+					"metal": [
+						0.45,
+						0.6
+					],
+					"steel": [
+						0.45,
+						0.6
+					],
+					"lug": [
+						0.45,
+						0.6
+					],
+					"dark": [
+						0.8,
+						0
+					],
+					"black": [
+						0.5,
+						0
+					],
+					"placard": [
+						0.5,
+						0
+					],
+					"data": [
+						0.5,
+						0
 					]
 				},
-				"floors": {
-					"dark": 0.25
-				},
-				"where": "sRGB. the paint FED-STD-595 36375, which the specification gives the BRU-55 to match the F/A-18; the steels, lugs and blacks sampled by eye in dvids6359607, dvids392442 and the maker's picture"
+				"source": "layout",
+				"where": "how each finish shines, [roughness, metalness]. The levels are guessed: a photo shows how sharp a highlight is, not its number. The paint a flat grey, FED-STD-595's 3xxxx, as ../bombs' fins and kits; the feet and pistons bright metal, a sharp light on each (dvids6359607, dvids6359610); the rest satin. The bare metals are part metallic, as every store's: the engine gives them nothing to mirror"
 			},
 			"placards": {
 				"value": [

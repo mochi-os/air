@@ -6,19 +6,22 @@
 # diameter, the lugs' spacing and size, the centre of gravity and the
 # charging receptacle between them, the proximity sensor's collar, skirt and
 # tip, the fin's span, and where its points file puts the nose, the tail, the
-# mount and the lugs. Every
+# mount and the lugs; and its paint: every finish's shade and shine in one
+# map, and none of the shade in its colour as well. Every
 # cited size of the bomb is measured or listed in EXEMPT with the reason, so a
 # new fact cannot go unchecked. Exits non-zero on a miss past its tolerance.
 #
-# usage: python3 -I check.py BOMB MODEL.glb POINTS.json
-import json, math, sys
+# usage: python3 -I check.py BOMB MODEL.glb POINTS.json [--draft]   (--draft: a build without its paint)
+import io, json, math, struct, sys
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "verify"))
+sys.path[:0] = [str(HERE.parent / "verify"), str(HERE)]
 import model as verify  # noqa: E402
+import paint as painting  # noqa: E402
 
 FACTS = json.loads((HERE / "facts.json").read_text())
 INCH = 0.0254
@@ -36,11 +39,10 @@ GUESSES = {
 	"layout.blu111.sensor.ribs.where": (1, "the ribs' width, depth and taper: a few hundredths of an inch, under what the side-on picture resolves"),
 	"layout.blu111.sensor.disc.where": (1, "the tip disc's and its button's radii: seen only in quarter views, none square to the tip"),
 	"layout.blu111.sensor.well.where": (1, "the nose face's inner edge: covered by the sensor's collar in every view"),
-	"layout.blu111.fin.blades.thickness.where": (2, "the blades' 0.09 in sheet, no photo seeing an edge sharp enough: the tail-on and edge-on views found (dvids392451, 2900903) are too soft or too far to read a sheet under a tenth of an inch"),
 	"layout.blu111.hung.where": (1, "the arming wire's, coaxial cable's and lanyard's paths while carried: no photo found sees a hung round's top between the lugs close enough; the routes follow navedtra14313 ch1 fig 1-10 and ch13 p13-6/7"),
 	"layout.blu111.stencils.where": (1, "line 3's drawing number: '...3-9?2AS331' read as 'DWG 923AS331', the only legible copy (dvids1474626) worn and half hidden"),
-	"layout.blu111.bumps.where": (1, "the bumps' depth, fitted to the photo's stipple under a light 45 deg off the normal: a height can't be read off one photo's shading without knowing its light"),
-	"layout.blu111.wear.where": (1, "the coating's mottle and grain and the stencils' fading, as the missiles' paint: the photos' light varies more across one round than the mottle does"),
+	"layout.blu111.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
+	"layout.blu111.handled.where": (1, "how strongly the flat paint shows handling: the photos show smudges and handprints and no rust, but none measures how much"),
 	"layout.blu110.profile.where": (1, "the nose face's rim, under the DSU-33's collar in every fitted round, and the one level photo's face behind the loader's fingers: the photo's line run on over its last 2 in"),
 	"layout.blu110.lugsink.where": (1, "how far the lugs' legs run under the case's top line: hidden inside the case, so no photo can show it"),
 	"layout.blu110.sensor.tabs.where": (1, "the DSU-33's, as the BLU-111's: the tabs' width round the skirt, seen only at an angle"),
@@ -49,11 +51,13 @@ GUESSES = {
 	"layout.blu110.sensor.ribs.where": (1, "the DSU-33's, as the BLU-111's: the ribs' width, depth and taper, under what the side-on picture resolves"),
 	"layout.blu110.sensor.disc.where": (1, "the DSU-33's, as the BLU-111's: the tip disc's and button's radii, seen only in quarter views"),
 	"layout.blu110.sensor.well.where": (1, "the nose face's inner edge: covered by the sensor's collar in every view"),
-	"layout.blu110.fin.cone.where": (1, "the cone's run from the blades' roots down to the aft tube: the blades hide it in the drawing, and the one photo of the current fin sees it obliquely"),
-	"layout.blu110.fin.blades.thickness.where": (2, "the blades' sheet, no photo of a 1,000 lb fin seeing a blade edge-on: a little over the BSU-33's 0.09 in"),
+	"layout.blu110.fin.blades.thickness.where": (2, "the blades' sheet, no photo of a 1,000 lb fin seeing a blade edge-on: the BSU-33's 0.12 in"),
+	"layout.blu110.fin.bore.where": (1, "the open collar's wall and depth, from the BLU-117's and the BLU-111's fins: no photo looks into this one"),
+	"layout.blu110.fin.clips.where": (1, "the wire clips' size and places, read by eye off the one photo that shows them, at an angle"),
 	"layout.blu110.hung.where": (1, "the arming wire's, coaxial cable's and lanyard's paths while carried: no photo found sees a hung 1,000 lb round's top, the BLU-111's routes carried over"),
-	"layout.blu110.bumps.where": (1, "the bumps' depth, as the BLU-111's: a height can't be read off one photo's shading without knowing its light"),
-	"layout.blu110.wear.where": (1, "the coating's mottle and grain and the stencils' fading, as the BLU-111's"),
+	"layout.blu110.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
+	"layout.blu110.handled.where": (1, "how strongly the flat paint shows handling: the photos show smudges and handprints and no rust, but none measures how much"),
+	"layout.blu110.tail.where": (1, "the lettering past the cone's lap, but for the fin's name: no photo of a 1,000 lb fin sees that side"),
 	"layout.blu117.profile.where": (1, "the nose face's rim, under the DSU-33's collar in every fitted round: the drawing's last inch run on to it"),
 	"layout.blu117.lugsink.where": (1, "how far the lugs' legs run under the case's top line: hidden inside the case, so no photo can show it"),
 	"layout.blu117.sensor.tabs.where": (1, "the DSU-33's, as the BLU-111's: the tabs' width round the skirt, seen only at an angle"),
@@ -62,42 +66,107 @@ GUESSES = {
 	"layout.blu117.sensor.ribs.where": (1, "the DSU-33's, as the BLU-111's: the ribs' width, depth and taper, under what the side-on picture resolves"),
 	"layout.blu117.sensor.disc.where": (1, "the DSU-33's, as the BLU-111's: the tip disc's and button's radii, seen only in quarter views"),
 	"layout.blu117.sensor.well.where": (1, "the nose face's inner edge: covered by the sensor's collar in every view"),
-	"layout.blu117.fin.cone.where": (1, "the open tube's radius and end: between the drawing's tube, which held a 1960 tail fuze, and the one rear-quarter photo of the current fin"),
-	"layout.blu117.fin.bore.where": (1, "the open tube's wall and depth: no view square into it"),
-	"layout.blu117.fin.blades.thickness.where": (2, "the blades' sheet, no photo of a 2,000 lb fin seeing a blade edge-on: a little over the Mk 83 fin's 0.1 in"),
+	"layout.blu117.fin.blades.thickness.where": (2, "the blades' sheet, no photo of a 2,000 lb fin seeing a blade edge-on: the BSU-33's 0.12 in"),
+	"layout.blu117.fin.blades.welds.where": (1, "how far the plug welds stand out, read by eye"),
 	"layout.blu117.hung.where": (1, "the arming wire's, coaxial cable's and lanyard's paths while carried: no photo found sees a hung 2,000 lb round's top, the BLU-111's routes carried over"),
-	"layout.blu117.bands.where": (1, "the bands' width: no photo of a 2,000 lb round square enough to read them, so the family's width grown with the case"),
-	"layout.blu117.stencils.where": (1, "the nomenclature's words and place: no BLU-117's stencil legible in any photo found, so the BLU-110's form with this bomb's name and cited charge"),
-	"layout.blu117.bumps.where": (1, "the bumps' depth, as the BLU-111's: a height can't be read off one photo's shading without knowing its light"),
-	"layout.blu117.wear.where": (1, "the coating's mottle and grain and the stencils' fading, as the BLU-111's"),
-	"layout.bsu86.fin.where": (2, "the struts' length and their point on the blade, no photo found seeing a BSU-86's struts square on: sized to lie inside the channel shut and to bring the collar against the absorber open; and the walls' run down to the band over their first 3.4 in, every view of the band's end seeing it at an angle"),
-	"layout.bsu86.hung.where": (1, "the fin release wire's route from the rack's tail arming solenoid to the band's latch: no photo found sees a hung BSU-86's wire"),
-	"layout.gbu38.fin.where": (3, "the cone's run under the fins from the joint to the tube, which the fins hide in every side view, as a straight line; the fins' 0.3 in thickness and bevels, the tail-on views too far to read an edge; the plate's block under it and its width, which no view sees square"),
-	"layout.gbu38.strakes.where": (2, "the strakes' 1 in height, no view square across one; the windows' sizes and corners, read against the straps and the saddles' length in photos at an angle"),
+	"layout.blu117.bands.where": (1, "the gaps between a BLU-117's three bands, as wide as the bands: no photo of its nose was found, the one 2,000 lb round measured wearing two"),
+	"layout.blu117.stencils.where": (2, "the nomenclature's words and place, and its letters' height: no BLU-117's stencil legible in any photo found, so the BLU-110's form with this bomb's name and cited charge, its letters between the family's two sizes"),
+	"layout.blu117.bumps.where": (1, "how deep the 2,000 lb case's bumps stand, no outline of one being sharp enough to read: the 500 lb cases' grown with their spacing"),
+	"layout.blu117.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
+	"layout.blu117.handled.where": (1, "how strongly the flat paint shows handling: the photos show smudges and handprints and no rust, but none measures how much"),
+	"layout.blu117.tail.where": (1, "the words of the three dull lines near the top, which the one photo that sees them is too soft to read"),
+	"layout.bsu86.fin.where": (2, "the struts' length and all the shut blades hide (the springs' curve, the support tube, the dish, the absorber's length), no photo seeing them shut; the release latch's and the clamp's plates, read by eye"),
+	"layout.bsu86.hung.where": (1, "the tail's two arming wires' runs from the rack to the box and the release latch: no photo found sees a hung BSU-86's wires"),
+	"layout.bsu86.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
+	"layout.bsu86.plates.where": (1, "the stencil on the bottom blade as well as the top one: two rounds each show it on one blade, a different one by the arming wire's box"),
+	"layout.bsu86.handled.where": (1, "how strongly the fin's flat paint shows handling: one photo shows its smudges, none measures how much"),
+	"layout.gbu38.fin.where": (2, "the cone's run under the fins from the joint to the tube, which the fins hide in every side view, as a straight line; the fins' 0.3 in thickness, their edges' and the depth of the cap's dish, the tail-on views too far to read them"),
+	"layout.gbu38.strakes.where": (1, "the tongues' curl and the T-bolt's height and thread: no view square across either, sized against the strap in the closest photo"),
 	"layout.gbu38.hung.where": (2, "the arming wire's, coaxial cable's and lanyard's paths, the BLU-111's carried over; the umbilical cable's route from the connector to the rack: no photo found sees it on a hung round"),
-	"layout.gbu32.fin.where": (3, "the kit's proportions, the GBU-38's carried over with no square side view of a GBU-32's kit found; the fins' thickness, bevels and clamp plates scaled from the GBU-38's; the connector plate's and holder's places"),
-	"layout.gbu32.strakes.where": (1, "the strakes' 1.2 in height, no view square across one"),
+	"layout.gbu32.fin.where": (1, "the second cover's width and the fins' thickness and bevels, scaled from the GBU-38's: the one square view sees neither"),
+	"layout.gbu32.strakes.where": (2, "the belly's straps, which no photo sees, from the catches they join; the sheet's cut-out round the switch, from the switch's place"),
 	"layout.gbu32.finishes.where": (1, "the tail cap's dark bronze, as the GBU-38's"),
 	"layout.gbu32.hung.where": (2, "the arming wire's, coaxial cable's and lanyard's paths, the BLU-110's carried over; the umbilical cable's route from the connector to the rack, as the GBU-38's"),
-	"layout.gbu31.fin.where": (2, "the fins' thickness, bevels and clamp plates scaled from the GBU-38's; the cone under the fins, hidden in every side view, as a straight line"),
-	"layout.gbu31.strakes.where": (1, "the strakes' 1.4 in height, against a plan view's width, no view square across one"),
+	"layout.gbu32.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
+	"layout.gbu32.handled.where": (1, "how strongly the flat paint shows handling: the photos show smudges and handprints and no rust, but none measures how much"),
+	"layout.gbu32.tail.where": (1, "the white label's rows, the GBU-54's of 2022 with this kit's name: the photos show its lines, too small to read"),
+	"layout.gbu32.stencils.where": (1, "the filler and lot number on the right side too, and the lot's last figures: the one photo sees the left side, a strap over the end of the line"),
+	"layout.gbu31.fin.where": (1, "the fins' thickness and bevels, scaled from the GBU-38's"),
+	"layout.gbu31.strakes.where": (1, "the belly's straps from the catches they join, the latches' strips and catches as the GBU-32's, and the depth of the sheet's cut-outs and its holes round the lugs and the switch from what they clear"),
 	"layout.gbu31.finishes.where": (1, "the tail cap's dark bronze, as the GBU-38's"),
 	"layout.gbu31.hung.where": (2, "the arming wire's, coaxial cable's and lanyard's paths, the BLU-117's carried over; the umbilical cable's route from the connector to the rack, as the GBU-38's"),
+	"layout.gbu31.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
+	"layout.gbu31.handled.where": (1, "how strongly the flat paint shows handling: the photos show smudges and handprints and no rust, but none measures how much"),
+	"layout.gbu31.tail.where": (1, "its white label's rows, the GBU-54's of 2022 with this kit's name: no photo is sharp enough to read them"),
 	"layout.gbu38.finishes.where": (1, "the tail cap's dark bronze, read by eye against the kit's grey beside it: the photos that show it are lit by a sky the kit's other faces don't share"),
-	"layout.gbu12.seeker.where": (1, "the seeker's dome's and housing's shapes between the display round's measures, the ring's struts' size, the grooves at the guidance group's joints, and the red decal on the three canards no photo shows: no square close-up of an uncovered head or of a joint was found, and the one live round side on shows one canard's face"),
-	"layout.gbu12.fin.where": (1, "the wing group's tube taper between its collar and its aft section, the slot's depth and width, the wings' pivot radius and their tip corner: the arms hide the tube in every side view, and no photo looks into an empty slot or at a pivot square on"),
-	"layout.gbu12.finishes.where": (2, "the kit's grey as FED-STD-595 36375, the jets' own, where the catalogue says only gray and the photos' light fails the yellow-band control; the dome's amber read by eye off sunlit photos of its gold-tinted glass"),
-	"layout.gbu12.hung.where": (1, "the arming wire's path round the case's left side to the pop-out pin, which no photo of a hung round follows"),
-	"layout.gbu16.seeker.where": (1, "the canards' decals' place and size, as the GBU-12's: the GBU-16's photos show them only at an angle"),
-	"layout.gbu16.fin.where": (2, "the MXU-667 at the MXU-650's measured proportions scaled by the folded spans' ratio, the one astern photo agreeing within 0.01; and the wings' overhang and the arms' thickness: no photo sees either square"),
+	"layout.gbu38.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
+	"layout.gbu38.handled.where": (1, "how strongly the flat paint shows handling: the photos show smudges and handprints and no rust, but none measures how much"),
+	"layout.gbu38.tail.where": (1, "the words of the right side's small label but the kit's own name: the photos show its lines, too small to read"),
+	"layout.gbu12.seeker.where": (1, "the ring's and its gussets' thickness and the cover discs' height, no photo seeing one edge on"),
+	"layout.gbu12.fin.where": (1, "the blend between the tube and the arms, the slot's depth and the wings' ends inside it: no photo looks into the slot"),
+	"layout.gbu12.finishes.where": (3, "the kit's grey as FED-STD-595 36375, the jets' own, where the catalogue says only grey; the nose cone's bare metal, its base and its window's red, read by eye off one photo"),
+	"layout.gbu12.hung.where": (2, "the arming wire's path round the case's left side to the pop-out pin, which no photo of a hung round follows; the umbilical's plug and cable from the saddle's port to the rack, as the GBU-38's"),
+	"layout.gbu12.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
+	"layout.gbu12.handled.where": (1, "how strongly the flat paint shows handling: the photos show smudges and handprints and no rust, but none measures how much"),
+	"layout.gbu12.groups.where": (1, "the guidance group's words past the first of each line, the serial number and the small label's print: what runs over the group's top and what is too small to read"),
+	"layout.gbu12.plates.where": (3, "the figures of the wing assembly's serial number the photo is too soft to read"),
+	"layout.gbu12.raceway.where": (2, "the channel's and the box's height off the case and the port under its cap: no photo sees either square"),
+	"layout.gbu16.seeker.where": (1, "the glass dome's length, seen only at an angle"),
+	"layout.gbu16.fin.where": (2, "its arms' thickness, slot, ribs and tube, the GBU-12's scaled; the places of the arms' points, joint, covers, latch, bracket and door along the wing group, and the arms' thickness, between the MXU-650's and the MXU-651's: the photos see its tail end only"),
 	"layout.gbu16.hung.where": (1, "the arming wire's path round the case's left side to the pop-out pin, as the GBU-12's"),
-	"layout.gbu54.laser.where": (1, "the dome's half axis between its measured tip and radius, the depth of the pockets in the seeker's sides and the length and the screws' places of the cable cover's foot on the tail kit: no bare seeker square side on, and no close view of the foot, was found"),
+	"layout.gbu16.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
+	"layout.gbu16.handled.where": (1, "how strongly the flat paint shows handling: the photos show smudges and handprints and no rust, but none measures how much"),
+	"layout.gbu16.groups.where": (1, "the guidance group's words past the first of each line, the serial number and the small label's print: what runs over the group's top and what is too small to read; the whole block, carried over from the GBU-12's group"),
+	"layout.gbu16.plates.where": (4, "the canard assembly's number, the wing assembly's serial numbers and dates, and all but the bomb's name on its arm"),
+	"layout.gbu16.tail.where": (1, "the warranty label's place, the GBU-12's carried over: no photo sees this wing group's upper left close enough"),
+	"layout.gbu16.finishes.where": (3, "the dome's amber and the brown's brightness, read by eye off one photo of 2022; the coat, at the paler quarter of 36 rounds"),
+	"layout.gbu54.laser.where": (1, "the dome's half axis between its measured tip and radius and the depth of the pockets in the seeker's sides: no bare seeker square side on was found"),
 	"layout.gbu54.finishes.where": (1, "the seeker's black, its window's dark glass and its ring's heat-tinted brown, read by eye: no photo shows them beside a known paint in one light"),
 	"layout.gbu54.hung.where": (2, "the arming wire's, coaxial cable's and lanyard's paths and the umbilical cable's route, all as the GBU-38's"),
+	"layout.gbu54.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
+	"layout.gbu54.handled.where": (1, "how strongly the flat paint shows handling: the photos show smudges and handprints and no rust, but none measures how much"),
 	"gbu16.gravity.where": (1, "the centre of gravity, the BLU-110's midway less the 1.7 in forward the GBU-12's and GBU-10's kits put theirs: no source found gives the GBU-16's"),
-	"layout.gbu10.seeker.where": (2, "the canards' size, within their cited shipping box, and their decals, as the GBU-16's: no photo of a GBU-10's canard square on was found"),
-	"layout.gbu10.fin.where": (2, "the MXU-651 at the MXU-650's measured proportions scaled by the folded spans' ratio; and the wings' overhang and the arms' thickness: no photo sees either square"),
+	"layout.gbu10.seeker.where": (1, "the canards' shape and size, the GBU-16's within their cited shipping box: no photo of a GBU-10's canard was found"),
+	"layout.gbu10.fin.where": (2, "the slot's depth and width and the ribs' height, from the MXU-650's, and the tube between its collar and its aft end, a straight cone: neither photo sees them"),
 	"layout.gbu10.hung.where": (1, "the arming wire's path round the case's left side to the pop-out pin, as the GBU-12's"),
+	"layout.gbu10.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
+	"layout.gbu10.handled.where": (1, "how strongly the flat paint shows handling: the photos show smudges and handprints and no rust, but none measures how much"),
+	"layout.gbu10.groups.where": (1, "the guidance group's words past the first of each line, the serial number and the small label's print: what runs over the group's top and what is too small to read; the whole block, carried over from the GBU-12's group"),
+	"layout.gbu10.plates.where": (4, "the canards' three lines, the GBU-12's with this bomb's name; two figures of the wing assembly's serial number"),
+	"layout.gbu10.tail.where": (1, "the warranty label's place, the GBU-12's carried over: no photo sees this wing group's upper left close enough"),
+	"layout.gbu10.finishes.where": (1, "the coat: no photo of a live GBU-10 measures it, so between the BLU-117s' median and their paler quarter"),
+	"surfaces.where": (1, "every finish's roughness and metalness: no source gives a number, and a photo shows only how sharp a highlight is"),
+	"layout.mk82.surfaces.where": (1, "the olive paint's roughness: flat by the standard, its level between the fin's and the coating's"),
+	"layout.mk84.surfaces.where": (1, "the olive case's and fin's roughness, the Mk 82's"),
+	"layout.mk82.charging.parts.where": (1, "the closure's height over the case: seen from the side alone (dvids8210800), its foot behind the case's own top line"),
+	"layout.mk82.fin.blades.thickness.where": (2, "the BSU-33's, as the BLU-111's: no photo sees a blade's edge sharp enough"),
+	"layout.mk82.hung.where": (1, "the arming wire's and lanyard's paths while carried: no photo found sees a hung round's top between the lugs close enough"),
+	"layout.mk82.stencils.where": (1, "the lettering's words: worn past reading in the one close view (dvids8275994), so the filling's name and the BLU-111's form"),
+	"layout.mk82.wear.where": (1, "the olive's mottle and the stencils' fading: the photos' light varies more across one round than the mottle does"),
+	"layout.mk84.charging.parts.where": (1, "the closure's height, the Mk 82's: no photo found sees a Mk 84's between its lugs"),
+	"layout.mk84.fin.blades.thickness.where": (2, "the blades' sheet, as the BLU-117's: no photo of a 2,000 lb fin sees a blade edge-on"),
+	"layout.mk84.fin.blades.welds.where": (1, "how far the plug welds stand out, the BLU-117's"),
+	"layout.mk84.hung.where": (1, "the arming wire's and lanyard's paths while carried, the Mk 82's: no photo found sees a hung 2,000 lb round's top"),
+	"layout.mk84.bands.where": (1, "the band's width: no live olive Mk 84 found, so the Mk 82's grown with the case"),
+	"layout.mk84.stencils.where": (1, "the nomenclature's words and place: no live olive Mk 84 found, so the Mk 82's form with this bomb's name"),
+	"layout.mk84.wear.where": (1, "the olive's mottle and the stencils' fading, the Mk 82's"),
+	"layout.gbu12_plain.hung.where": (1, "the arming wire's and lanyard's paths while carried, the kit's and the Mk 82's: no photo found sees a hung round's top between the lugs close enough"),
+	"layout.gbu38_plain.hung.where": (1, "the arming wire's and lanyard's paths while carried and the umbilical's route, the kit's and the Mk 82's: no photo found sees a hung round's top between the lugs close enough"),
+	"layout.gbu54_plain.hung.where": (1, "the arming wire's and lanyard's paths while carried and the umbilical's route, the kit's and the Mk 82's: no photo found sees a hung round's top between the lugs close enough"),
+	"layout.gbu10_plain.hung.where": (1, "the arming wire's and lanyard's paths while carried, the kit's and the Mk 84's: no photo found sees a hung round's top between the lugs close enough"),
+	"layout.gbu31_plain.hung.where": (1, "the arming wire's and lanyard's paths while carried and the umbilical's route, the kit's and the Mk 84's: no photo found sees a hung round's top between the lugs close enough"),
+	"layout.gbu12_plain.finishes.where": (1, "the seeker dome's amber, read by eye off two photos in the shade of a wing"),
+	"layout.gbu10_plain.seeker.where": (1, "its guidance group's look, the GBU-12's of the 2020s: no photo of a live GBU-10 of those years was found"),
+	"layout.bsu49.fin.drum.where": (1, "the lid's face, which neither photo of the packed tail sees, and which quarter of the drum hangs uppermost: no photo found shows a hung BSU-49/B close enough"),
+	"layout.bsu49.fin.ballute.where": (1, "the scoops' mouths and how thick the cloth stands: the four open ballutes photographed are some 200 pixels across"),
+	"layout.bsu49.tail.where": (2, "the figures of the stock number under rust and of the smeared lot number; the stencil on the right quarter: the photos of the packed tail show none on two of the other three"),
+	"layout.bsu49.hung.where": (1, "the arming wire's and the closure's lanyard's paths while carried: no photo found sees a hung round's top close enough"),
+	"layout.bsu49.finishes.where": (1, "the ballute's white, read by eye: over-exposed in one photo and warmed by the film in the other"),
+	"layout.bsu49.surfaces.where": (1, "how the pad's plastic and the ballute's nylon shine: no photo close enough to measure"),
+	"layout.bsu49.cloth.where": (1, "the ballute's hems' width, shade and stitching: the photos show its seams only as thin lines"),
+	"layout.blu111.fin.bore.where": (1, "how deep the open tube is built: its inside is dark in both close photos"),
+	"layout.blu111.tail.where": (2, "the letter after BSU-33 in the stencil's first line and three of the four setscrews, one being seen"),
+	"layout.blu111.fin.blades.rivets.where": (1, "how far the rivets' heads and ends stand out: read by eye, no view along a blade's face being close enough to measure"),
 }
 
 EXEMPT = {
@@ -111,13 +180,16 @@ def value(entry):
 	return entry["value"] if isinstance(entry, dict) and "value" in entry else entry
 
 
-def kind(table, name):
+def kind(table, name, bodies=None):
 	# A kind's entry: its own keys over its base's, each replacing the base's
-	# whole (a store built on another's case: the BLU-111 on its retarding tail)
+	# whole (a store built on another's case: the BLU-111 on its retarding
+	# tail), and its "body" the case it stands on in place of its base's
 	entry = table[name]
 	if "base" not in entry:
 		return entry
-	return {k: v for k, v in {**kind(table, entry["base"]), **entry}.items() if k != "base" and v is not None}
+	bodies = {**entry.get("body", {}), **(bodies or {})}
+	under = kind(table, bodies[entry["base"]]) if entry["base"] in bodies else kind(table, entry["base"], bodies)
+	return {k: v for k, v in {**under, **entry}.items() if k not in ("base", "body") and v is not None}
 
 
 def measure(bomb, glb, points):
@@ -168,8 +240,12 @@ def measure(bomb, glb, points):
 		result("lug", "the forward lug's head across", value(facts["lug"]["width"]), np.ptp(lug[:, 2]) / INCH, 0.03)
 	else:
 		result("lug", "the forward lug's top over the case beside it", value(facts["lug"]["height"]), math.nan, 0.06)
-	# the charging receptacle: the switch's centre (its brass and the well's red ring)
-	switch = np.concatenate([t.reshape(-1, 3) for n, t in materials(["brass", "red"]).items() if n == "body"] or [np.zeros((0, 3))])   # the body's: a tail's pins are brass too
+	# the charging receptacle: the switch's centre (its brass and the well's
+	# red ring), or the closure's an Air Force bomb wears there. A kit's
+	# connector is brass too, so the brass counted is what stands at the ring
+	well = np.concatenate([t.reshape(-1, 3) for n, t in materials(["red", "closure"]).items() if n == "body"] or [np.zeros((0, 3))])   # the body's: a tail's pins are brass too
+	brass = np.concatenate([t.reshape(-1, 3) for n, t in materials(["brass"]).items() if n == "body"] or [np.zeros((0, 3))])
+	switch = np.concatenate([well, brass[np.abs(brass[:, 0] - (well[:, 0].min() + well[:, 0].max()) / 2) < 3 * INCH]]) if len(well) else well
 	at = (switch[:, 0].min() + switch[:, 0].max()) / 2 if len(switch) else math.nan
 	result("charging", "the switch's centre aft of the forward lug", value(facts["charging"]), (forward - at) / INCH, 0.05)
 	# the proximity sensor: its collar the cited diameter across its lobes; its
@@ -191,22 +267,83 @@ def measure(bomb, glb, points):
 		result("sensor", "the radome's skirt across", 2 * value(layout["skirt"]), 2 * float(np.median(radial(section))) / INCH if len(section) else math.nan, 0.03)
 		fitted = np.concatenate([radome.reshape(-1, 3), collar])
 		result("sensor", "the sensor's tip ahead of the case's nose face", value(layout["dome"])[1], (fitted[:, 0].max() - face) / INCH if len(fitted) else math.nan, 0.05)
+	solid = kind(FACTS["layout"], bomb).get("plug")
+	if solid:
+		# the nose plug: its base across, its tip ahead of the forward lug
+		# (its ring can cover the case's nose face, whose hidden faces are
+		# then gone), and its two flats' walls apart, read midway up them, where
+		# their faces look straight out from the axis
+		spec = value(solid)
+		cone = materials(["plug"]).get("body", np.zeros((0, 3, 3)))
+		result("plug", "the nose plug's base across", 2 * spec["profile"][0][1], 2 * radial(cone.reshape(-1, 3)).max() / INCH if len(cone) else math.nan, 0.03)
+		result("plug", "the nose plug's tip ahead of the forward lug", value(kind(FACTS["layout"], bomb)["lug"]) - spec["profile"][-1][0], (cone[..., 0].max() - forward) / INCH if len(cone) else math.nan, 0.05)
+		middle = np.array([0.0, math.cos(math.radians(spec["flats"]["roll"])), math.sin(math.radians(spec["flats"]["roll"]))])
+		faces = np.cross(cone[:, 1] - cone[:, 0], cone[:, 2] - cone[:, 0]) if len(cone) else np.zeros((0, 3))
+		square = np.abs(faces @ middle) > 0.999 * np.linalg.norm(faces, axis=1) if len(faces) else np.zeros(0, bool)
+		walls = cone[square].reshape(-1, 3) @ middle
+		result("plug", "the nose plug's flats apart", 2 * spec["flats"]["off"], np.ptp(walls) / INCH if len(walls) else math.nan, 0.03)
 	if "guidance" in facts:
 		# a laser kit's guidance group: its body across, cut midway along its
-		# computer section, and its length from the dome's tip (the points
-		# file's nose) to its aft end, the last of the shallow grooves round
-		# its body at its sections' joints, their floors 0.04 in under its
-		# radius; the fairing after it is the same grey
+		# computer section, and its length from its tip (the points file's
+		# nose) to its aft end, the last of the shallow grooves round its body
+		# at its sections' joints, their floors 0.04 in under its radius, or
+		# the end of its coloured section where that is further aft
 		guidance = facts["guidance"]
 		wide = value(guidance["diameter"]) / 2
-		body = materials(["kit"]).get("body", np.zeros((0, 3, 3)))
-		seams = kind(FACTS["layout"], bomb)["seeker"]["value"]["seams"]
-		section = verify.cut(body, (point_at(sum(seams) / 2), 0, 0), (1, 0, 0)).reshape(-1, 3) if len(body) else np.zeros((0, 3))
+		seeker = kind(FACTS["layout"], bomb)["seeker"]["value"]
+		seams, fairing = seeker["seams"], seeker["fairing"]
+		body = np.concatenate([materials([name]).get("body", np.zeros((0, 3, 3))) for name in sorted({seeker["group"], "kit"})])
+		section = verify.cut(body, (point_at(sum(seams[:2]) / 2), 0, 0), (1, 0, 0)).reshape(-1, 3) if len(body) else np.zeros((0, 3))
 		result("guidance", "the guidance group's body across", value(guidance["diameter"]), 2 * float(np.median(radial(section))) / INCH if len(section) else math.nan, 0.03)
 		points = body.reshape(-1, 3)
 		dips = points[np.abs(radial(points) - (wide - 0.04) * INCH) < 0.005 * INCH] if len(points) else points
-		aft = dips[:, 0].min() if len(dips) else math.nan
-		result("guidance", "the dome's tip to the guidance group's aft end", value(guidance["length"]), (document["points"]["nose"][0] - aft) / INCH, 0.05)
+		band = materials(["band"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
+		band = band[np.abs(radial(band) - wide * INCH) < 0.005 * INCH] if len(band) else band
+		aft = min((p[:, 0].min() for p in (dips, band) if len(p)), default=math.nan)
+		result("guidance", "the tip to the guidance group's aft end", value(guidance["length"]), (document["points"]["nose"][0] - aft) / INCH, 0.06)
+		# the ring fin round the seeker, front and back; and the adapter's aft
+		# edge on top, square and standing off the case there
+		hoop = body.reshape(-1, 3)[np.abs(radial(body.reshape(-1, 3)) - seeker["ring"]["outer"] * INCH) < 0.005 * INCH] if len(body) else points
+		hoop = hoop[hoop[:, 0] > point_at(seeker["cone"][0][0])] if len(hoop) else hoop
+		for what, station, place in (("the ring fin's front from the tip", seeker["ring"]["front"], max), ("the ring fin's back from the tip", seeker["ring"]["back"], min)):
+			result("guidance", what, station - seeker["tip"], (document["points"]["nose"][0] - place(hoop[:, 0])) / INCH if len(hoop) else math.nan, 0.05)
+		adapter = materials(["kit"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
+		adapter = adapter[(np.abs(adapter[:, 2]) < 0.3 * wide * INCH) & (adapter[:, 1] > 0.9 * wide * INCH) & (adapter[:, 1] < 1.02 * wide * INCH)] if len(adapter) else adapter
+		result("guidance", "the adapter's aft edge from the case's nose face", fairing.get("skirt", fairing["back"]), (point_at(0.0) - adapter[:, 0].min()) / INCH if len(adapter) else math.nan, 0.05)
+	race = kind(FACTS["layout"], bomb).get("raceway")
+	if race:
+		# a laser kit's cable raceway along the case's side: each steel strap
+		# that holds it, on the far side of the bomb from it, and the channel's
+		# outer face off the axis midway between its middle joints
+		race = value(race)
+		steel = materials(["strap"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
+		far = steel[np.abs(steel[:, 1]) < 1.0 * INCH] if len(steel) else steel
+		far = far[far[:, 2] * math.sin(math.radians(race["roll"])) < 0] if len(far) else far
+		for i, s in enumerate(race["straps"]["stations"]):
+			ring = far[np.abs(far[:, 0] - point_at(s)) < 2.0 * INCH] if len(far) else far
+			result("raceway", f"the raceway's strap {i + 1} from the case's nose face", s, (point_at(0.0) - (ring[:, 0].min() + ring[:, 0].max()) / 2) / INCH if len(ring) else math.nan, 0.05)
+		joint = (race["joints"][1] + race["joints"][2]) / 2
+		channel = verify.cut(materials(["kit"]).get("body", np.zeros((0, 3, 3))), (point_at(joint), 0, 0), (1, 0, 0)).reshape(-1, 3)
+		beside = verify.cut(skin, (point_at(joint), 0, 0), (1, 0, 0)).reshape(-1, 3)
+		result("raceway", "the raceway's height over the case", race["height"], (radial(channel).max() - np.median(radial(beside))) / INCH if len(channel) and len(beside) else math.nan, 0.08)
+	kit = value(kind(FACTS["layout"], bomb).get("strakes") or {})
+	for i, strake in enumerate(kit["strakes"] if isinstance(kit.get("strakes"), list) else [kit["strakes"]] if kit else []):
+		# a guided kit's strakes: on each side, the roll and the reach off the
+		# axis of the sheet's edge that stands furthest out within a few
+		# degrees of its place, cut where its outline is tallest
+		tall = max(r for _, r in strake["outline"])
+		flat = [s for s, r in strake["outline"] if r > tall - 0.01]
+		station = flat[0] + 0.3 * (flat[1] - flat[0])
+		sheet = verify.cut(materials(["fin"]).get("body", np.zeros((0, 3, 3))), (point_at(station), 0, 0), (1, 0, 0)).reshape(-1, 3)
+		case_there = verify.cut(skin, (point_at(station), 0, 0), (1, 0, 0)).reshape(-1, 3)
+		turn = np.degrees(np.arctan2(sheet[:, 2], sheet[:, 1])) if len(sheet) else np.zeros(0)
+		for side, sign in (("right", 1), ("left", -1)):
+			near = sheet[np.abs(turn - sign * strake["roll"]) < 8] if len(sheet) else sheet
+			edge = near[radial(near) > radial(near).max() - 0.02 * INCH] if len(near) else near
+			middle = edge.mean(0) if len(edge) else np.full(3, math.nan)
+			which = f"the {side} {('upper', 'lower')[i]} strake's" if isinstance(kit["strakes"], list) else f"the {side} strake's"
+			result("strakes", f"{which} roll from the top", strake["roll"], sign * math.degrees(math.atan2(middle[2], middle[1])), 1.5, "deg")
+			result("strakes", f"{which} edge over the case", tall + value(kit.get("lift", kit.get("panel", {}).get("lift", 0))), (radial(edge).max() - np.median(radial(case_there))) / INCH if len(edge) and len(case_there) else math.nan, 0.15)
 	guided = kind(FACTS["layout"], bomb).get("laser")
 	if guided:
 		# a laser JDAM's guidance set: the seeker's dome and body across, each
@@ -230,6 +367,13 @@ def measure(bomb, glb, points):
 		under = sheet[(sheet[:, 1] < 0) & (np.abs(sheet[:, 2]) < 0.2 * INCH)] if len(sheet) else sheet
 		for what, station, place in (("the cable cover's front under the seeker", spec["cover"]["width"][0][0], max), ("the cable cover's foot on the tail kit", spec["cover"]["width"][-1][0], min)):
 			result("laser", what, station, (point_at(0.0) - place(under[:, 0])) / INCH if len(under) else math.nan, 0.1)
+		# and up the kit's left side, the box it ends in over the door: how far
+		# it stands off the kit's skin at its highest
+		box = max(spec["cover"]["box"]["rise"], key=lambda r: r[3])   # its roll, front, back and height
+		aft, turns = (point_at(0.0) - sheet[:, 0]) / INCH, np.degrees(np.arctan2(sheet[:, 2], sheet[:, 1])) % 360
+		over = sheet[(np.abs(turns - box[0]) < 8) & (aft > box[1]) & (aft < box[2])]
+		shroud = np.interp((box[1] + box[2]) / 2, *zip(*value(kind(FACTS["layout"], bomb)["fin"])["tail"]["profile"]))
+		result("laser", "the cable cover's box over the tail kit's skin", box[3], radial(over).max() / INCH - shroud if len(over) else math.nan, 0.1)
 		# each strap, the strake kit's too, runs over the cover: a cut through
 		# its middle, its steel's lowest under the cover's by its own thickness
 		clear = []
@@ -273,27 +417,37 @@ def measure(bomb, glb, points):
 			turns.append(math.degrees(math.atan2(axis.dot(np.cross(u, v)), u.dot(v))))
 		result("open", "the blades' turn open, the least of the four", value(facts["open"]), min(turns) if turns else math.nan, 0.5, "deg")
 		result("open", "the blades' turn open, the most of the four", value(facts["open"]), max(turns) if turns else math.nan, 0.5, "deg")
+	if "depth" in facts:
+		# an inflatable tail: the bomb's length from the case's nose face to the
+		# straps' hooks, and the ballute posed full: how far it reaches aft of
+		# the drum's mouth, and its width between its flat sides
+		result("length", "the case's nose face to the tail's end", value(facts["length"]), (point_at(0) - document["points"]["tail"][0]) / INCH, 0.1)
+		full = model.parts(verify.pose(document["joints"], {"open": 1.0})).get("ballute", np.zeros((0, 3, 3))).reshape(-1, 3)
+		mouth = point_at(value(kind(FACTS["layout"], bomb)["fin"])["ballute"]["value"]["mouth"])
+		result("depth", "the full ballute, the drum's mouth to its back", value(facts["depth"]), (mouth - full[:, 0].min()) / INCH if len(full) else math.nan, 0.5)
+		level = full[np.abs(full[:, 1]) < 3 * INCH] if len(full) else full
+		result("across", "the full ballute, flat side to flat side", value(facts["across"]), np.ptp(level[:, 2]) / INCH if len(level) else math.nan, 0.5)
 	if "connector" in facts:
 		# a guided kit: its length from the nose's tip to the cap's end, and
 		# its umbilical connector's centre (the brass on the kit's top, the
 		# taller of its two posts) aft of the aft lug
-		result("length", "the nose's tip to the kit's tail", value(facts["length"]), (document["points"]["nose"][0] - document["points"]["tail"][0]) / INCH, 0.5)
+		result("length", "the nose's tip to the kit's tail", value(facts["length"]), (document["points"]["nose"][0] - document["points"]["tail"][0]) / INCH, facts["length"].get("uncertainty", 0.5))
 		brass = materials(["brass"]).get("fin", np.zeros((0, 3, 3))).reshape(-1, 3)
 		tallest = brass[brass[:, 1] > brass[:, 1].max() - 0.02 * INCH] if len(brass) else brass
 		posts = brass[np.abs(brass[:, 0] - tallest[:, 0].mean()) < 1.0 * INCH] if len(tallest) else brass
 		centre = (posts[:, 0].min() + posts[:, 0].max()) / 2 if len(posts) else math.nan
 		aft = centres[1] if len(centres) == 2 else math.nan
-		result("connector", "the connector's centre aft of the aft lug", value(facts["connector"]), (aft - centre) / INCH, 0.25)
+		result("connector", "the connector's centre aft of the aft lug", value(facts["connector"]), (aft - centre) / INCH, facts["connector"].get("uncertainty", 0.25))
 	if "unfolded" in facts:
 		# a wing group: its wings' tips tip to tip turned open, and its length
-		# from its arms' foremost (the fin node's) to the folded wings' tips
-		# (the points file's tail)
+		# from its arms' foremost (the fin node's) to their aft ends (the
+		# points file's tail), which the folded wings stop short of
 		wide = model.parts(verify.pose(document["joints"], {"open": 1.0}))
 		tips = [radial(wide[n].reshape(-1, 3)).max() for n in wide if n.startswith("wing_")]
 		result("unfolded", "the wings' tips tip to tip, open", value(facts["unfolded"]), 2 * max(tips) / INCH if tips else math.nan, 0.1)
 		group = parts.get("fin", np.zeros((0, 3, 3))).reshape(-1, 3)
-		result("wings", "the wing group's foremost to its folded wings' tips", value(facts["wings"]), (group[:, 0].max() - document["points"]["tail"][0]) / INCH if len(group) else math.nan, 0.25)
-		result("length", "the nose's tip to the folded wings' tips", value(facts["length"]), (document["points"]["nose"][0] - document["points"]["tail"][0]) / INCH, 0.5)
+		result("wings", "the wing group's foremost to its aft end", value(facts["wings"]), (group[:, 0].max() - document["points"]["tail"][0]) / INCH if len(group) else math.nan, facts["wings"].get("uncertainty", 0.25))
+		result("length", "the nose's tip to the wing group's aft end", value(facts["length"]), (document["points"]["nose"][0] - document["points"]["tail"][0]) / INCH, facts["length"].get("uncertainty", 0.5))
 	if "kit" in facts:
 		# the tail kit's cited length, from its shroud's forward edge (where the
 		# layout ends the coated case) to its cap's end
@@ -302,10 +456,11 @@ def measure(bomb, glb, points):
 	# an open aft end (the fin's bore): a cut half its depth inside the end
 	# meets the bore's wall, the ring of its points nearest the axis (a
 	# closed end leaves only the tube's outer wall there)
-	bore = value(kind(FACTS["layout"], bomb)["fin"].get("bore"))
+	tail = kind(FACTS["layout"], bomb)["fin"]
+	bore = value(tail.get("bore")) or (value(tail).get("bore") if "tube" in value(tail) else None)
 	if bore:
-		tube = materials(["fin"]).get("fin", np.zeros((0, 3, 3)))
-		end = p["tail"][0]
+		tube = materials(["fin", "collar"]).get("fin", np.zeros((0, 3, 3)))   # a wing group's bore is lined dark
+		end = point_at(value(tail)["tube"][-1][0]) if "tube" in value(tail) else p["tail"][0]   # a wing group's tube ends ahead of its arms or its plate
 		section = verify.cut(tube, (end + bore["depth"] / 2 * INCH, 0, 0), (1, 0, 0)).reshape(-1, 3) if len(tube) else np.zeros((0, 3))
 		reach = radial(section) if len(section) else np.zeros(0)
 		inside = reach[reach < reach.min() + 0.05 * INCH] if len(reach) else reach
@@ -322,6 +477,283 @@ def measure(bomb, glb, points):
 	return out
 
 
+def layers(glb, near=0.0002):
+	# The area over which faces lie on others turned the same way, within
+	# `near` metres of them: two such fight for depth, and each bakes the
+	# other's shade black
+	tris = verify.Model(str(glb)).triangles()
+	normal = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+	area = np.linalg.norm(normal, axis=1) / 2
+	tris, normal, area = (a[area > 1e-9] for a in (tris, normal, area))
+	normal = normal / (2 * area[:, None])
+	low, high = tris.min(1), tris.max(1)
+	order = np.argsort(low[:, 0])
+	lying = 0.0
+	for start in range(0, len(order), 400):
+		some = order[start : start + 400]
+		others = np.where((high[:, 0] + near >= low[some, 0].min()) & (low[:, 0] - near <= high[some, 0].max()))[0]
+		alike = (some[:, None] < others[None]) & (normal[some] @ normal[others].T > 0.998)
+		alike &= ((low[some][:, None] < high[others] + near) & (high[some][:, None] > low[others] - near)).all(2)
+		one, two = np.where(alike)
+		one, two = some[one], others[two]
+		# both over the first one's plane, along its first edge, across it and off it
+		along = tris[one, 1] - tris[one, 0]
+		along /= np.maximum(np.linalg.norm(along, axis=1), 1e-12)[:, None]
+		axes = np.stack([along, np.cross(normal[one], along), normal[one]], 1)
+		first, second = (np.einsum("nij,nkj->nik", tris[which] - tris[one, :1], axes) for which in (one, two))
+		apart = (second[..., 2].min(1) > near) | (second[..., 2].max(1) < -near)
+		for corners in (first, second):   # or but for a sliver of a rounding's width, along some edge's normal
+			for i in range(3):
+				edge = corners[:, (i + 1) % 3, :2] - corners[:, i, :2]
+				out = np.stack([edge[:, 1], -edge[:, 0]], 1) / np.maximum(np.linalg.norm(edge, axis=1), 1e-12)[:, None]
+				a, b = np.einsum("nij,nj->ni", first[..., :2], out), np.einsum("nij,nj->ni", second[..., :2], out)
+				apart |= np.minimum(a.max(1) - b.min(1), b.max(1) - a.min(1)) < 5e-5
+		lying += sum(shared(a, b, near) for a, b in zip(first[~apart].tolist(), second[~apart].tolist()))
+	return [{"fact": "layers", "what": "the faces lying on another, their area", "expected": 0, "measured": round(lying * 1e4, 3) if len(tris) else math.nan, "tolerance": 0.2, "unit": "cm2"}]
+
+
+def shared(first, second, near):
+	# The area of a triangle's own plane over which another lies within `near`
+	# of it, the first wound anticlockwise: the second (each corner's place on
+	# that plane and its height off it) cut along each of the first's edges
+	# in turn, then where it stands too high and too low
+	left = second
+	sides = [lambda p, a=first[i], b=first[(i + 1) % 3]: (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) for i in range(3)]
+	for inside in (*sides, lambda p: near - p[2], lambda p: near + p[2]):
+		kept = []
+		for a, b in zip(left[-1:] + left[:-1], left):
+			s, t = inside(a), inside(b)
+			if (s > 0) != (t > 0):
+				kept.append([u + (v - u) * s / (s - t) for u, v in zip(a, b)])
+			if t > 0:
+				kept.append(b)
+		left = kept
+	return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(left[-1:] + left[:-1], left))) / 2
+
+
+def strips(corners, area, size):
+	# The area of the faces on islands of the atlas less than two texels
+	# across: one may hold no texel's middle, and then wears whatever paint
+	# lies beside it. corners: each face's three places on the atlas
+	spots, at = np.unique(np.rint(corners.reshape(-1, 2) * 2 ** 20).astype(np.int64), axis=0, return_inverse=True)
+	at = at.reshape(-1, 3)
+	island = np.arange(len(at))
+	while True:   # each face takes the least number among those it shares a corner with, till none changes
+		least = np.full(len(spots), len(at))
+		np.minimum.at(least, at.ravel(), np.repeat(island, 3))
+		joined = least[at].min(1)
+		if (joined == island).all():
+			break
+		island = joined
+	across = np.full(len(at), np.inf)
+	for turn in np.radians(np.arange(0, 180, 2)):
+		along = corners @ np.array([math.cos(turn), math.sin(turn)]) * size
+		low, high = np.full(len(at), np.inf), np.full(len(at), -np.inf)
+		np.minimum.at(low, island, along.min(1))
+		np.maximum.at(high, island, along.max(1))
+		across = np.minimum(across, high - low)
+	return float(area[across[island] < 2].sum())
+
+
+def texels(places, corners, size):
+	# Each face's texel, the way it is longest, and its area. places, corners:
+	# its three corners on the model and on the atlas
+	along, over = places[:, 1] - places[:, 0], places[:, 2] - places[:, 0]
+	area = np.linalg.norm(np.cross(along, over), axis=1) / 2
+	long = np.maximum(np.linalg.norm(along, axis=1), 1e-12)
+	share = (over * along).sum(1) / long
+	tall = np.maximum(2 * area / long, 1e-12)
+	u, v = (corners[:, 1] - corners[:, 0]) * size, (corners[:, 2] - corners[:, 0]) * size
+	grid = np.stack([u / long[:, None], (v - u * (share / long)[:, None]) / tall[:, None]], 2)
+	return 1 / np.maximum(np.linalg.svd(grid, compute_uv=False)[:, 1], 1e-9), area
+
+
+def smeared(places, corners, finish, size):
+	# The area of the faces laid on the atlas nearer edge-on than flat: across
+	# one, a texel covers over 2.7 times what it does on the faces of its
+	# finish, and its paint smears
+	texel, area = texels(places, corners, size)
+	usual = np.zeros(len(texel))
+	for name in set(finish.tolist()):
+		some = np.nonzero(finish == name)[0]
+		some = some[np.argsort(texel[some])]
+		usual[some] = texel[some][np.searchsorted(np.cumsum(area[some]), area[some].sum() / 2)]
+	return float(area[texel > 2.7 * usual].sum())
+
+
+def painted(glb):
+	# the paint's picture, linear: the base colour every material shares
+	data = Path(glb).read_bytes()
+	length = struct.unpack("<I", data[12:16])[0]
+	document = json.loads(data[20 : 20 + length])
+	texture = next(m["pbrMetallicRoughness"]["baseColorTexture"]["index"] for m in document["materials"] if "baseColorTexture" in m.get("pbrMetallicRoughness", {}))
+	view = document["bufferViews"][document["images"][document["textures"][texture]["source"]]["bufferView"]]
+	start = 28 + length + view.get("byteOffset", 0)
+	return painting.linear(np.asarray(Image.open(io.BytesIO(data[start : start + view["byteLength"]])).convert("RGB")))
+
+
+def lettering(bomb, glb):
+	# The coarsest texel under the lettering of a bomb's kits, read at nine
+	# places in each marking's box on the outermost face looking out there:
+	# their plain paint is laid out too coarse to read words from. The
+	# markings that run over a label's edge. And the faintest marking in the
+	# finished paint, as a share of its own colour over what lies round it:
+	# one laid by the wrong places is not there at all
+	facts = kind(FACTS["layout"], bomb)
+	gravity = facts["lug"]["value"] + value(kind(FACTS, bomb)["gravity"])
+	model = verify.Model(str(glb))
+	place, drawn = model.worlds(), [(i, n["mesh"]) for i, n in enumerate(model.nodes) if n["mesh"] is not None and n["name"] != "hung"]
+	tris = np.concatenate([part @ place[i][:3, :3].T + place[i][:3, 3] for i, mesh in drawn for part, _ in model.meshes[mesh]]) / INCH
+	corners = np.concatenate([part for _, mesh in drawn for part in model.uvs[mesh]])
+	finish = np.concatenate([np.full(len(part), name) for _, mesh in drawn for part, name in model.meshes[mesh]])
+	normal = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+	normal /= np.maximum(np.linalg.norm(normal, axis=1), 1e-12)[:, None]
+	texel = texels(tris, corners, value(facts["atlas"]))[0]
+	station, middle, worst, astray, shown = gravity - tris[:, :, 0], tris.mean(1), [], [], []
+	colours = painted(glb)
+
+	def inked(marking, some, flat, whole, full, out, aft):
+		# How far the paint in a marking's box goes over to its colour where
+		# its drawing (paint.py's) covers it, 1 the whole way
+		s0, s1, a0, a1 = *marking["station"], *marking["arc"]
+		wide, high = (max(8, min(160, round(x / 0.03))) for x in (s1 - s0, a1 - a0))
+		u, v = (a.ravel() for a in np.meshgrid((np.arange(wide) + 0.5) / wide, (np.arange(high) + 0.5) / high))   # across it as read, and down it
+		at = np.stack([s1 - (s1 - s0) * u if aft else s0 + (s1 - s0) * u, a1 - (a1 - a0) * v], 1)
+		best, spots = np.full(len(at), -np.inf), np.zeros((len(at), 2))
+		for i, face in enumerate(some):
+			shares = np.stack([whole(flat[i, k], flat[i, (k + 1) % 3], at) / full[i] for k in (1, 2, 0)], 1) if full[i] else np.full((len(at), 3), -1.0)
+			on = (shares > -1e-6).all(1) & (out[face] > best)
+			best[on], spots[on] = out[face], shares[on] @ corners[face]
+		found = np.isfinite(best)
+		if found.mean() < 0.9:
+			return 0.0
+		rows, columns = (np.clip((spots[found][:, k] * colours.shape[1 - k]).astype(int), 0, colours.shape[1 - k] - 1) for k in (1, 0))
+		here, ink = colours[rows, columns], painting.linear(marking["colour"])
+		cover = painting.sample(painting.rotated(marking), u, v)[found]
+		if marking.get("filled") or np.ptp(cover) < 0.5:   # a whole box: its usual colour is the marking's, whatever is lettered on it
+			return max(0.0, 1 - 6 * float(np.abs(np.median(here[cover > 0.9], axis=0) - ink).max()))
+		plain = np.median(here[cover < 0.1], axis=0)
+		way = ink - plain
+		share = (here - plain) @ way / max(way @ way, 1e-9)
+		return float(np.cov(share, cover)[0, 1] / np.var(cover))
+
+	def read(across, out, facing, marking, aft):
+		# across: each corner's reach over the run; out: how far each face
+		# stands out; aft: whether it reads from its aft end forward
+		s0, s1, a0, a1 = *marking["station"], *marking["arc"]
+		under = set()
+		some = np.nonzero(facing & (station.max(1) > s0) & (station.min(1) < s1) & (across.max(1) > a0) & (across.min(1) < a1))[0]
+		flat = np.stack([station[some], across[some]], 2)
+		whole = lambda a, b, c: (b[..., 0] - a[..., 0]) * (c[..., 1] - a[..., 1]) - (b[..., 1] - a[..., 1]) * (c[..., 0] - a[..., 0])
+		full = whole(flat[:, 0], flat[:, 1], flat[:, 2])
+		for u in (0.1, 0.5, 0.9):
+			for v in (0.1, 0.5, 0.9):
+				at = np.array([s0 + (s1 - s0) * u, a0 + (a1 - a0) * v])
+				shares = np.stack([whole(flat[:, i], flat[:, (i + 1) % 3], at) / np.where(full == 0, np.nan, full) for i in range(3)], 1)
+				inside = some[(shares > -1e-6).all(1)]
+				face = inside[np.argmax(out[inside])] if len(inside) else None
+				worst.append(math.nan if face is None else texel[face])
+				under.add("" if face is None else finish[face])
+		astray.append("label" in under and len(under) > 1)
+		shown.append(inked(marking, some, flat, whole, full, out, aft))
+
+	fin = value(facts["fin"])
+	cone = next((value(c) for c in (fin.get("cone"), fin.get("tail", {}).get("profile"), fin.get("tube")) if c), None)
+	radii = np.hypot(tris[:, :, 1], tris[:, :, 2])
+	radial = middle * [0, 1, 1] / np.maximum(np.hypot(middle[:, 1], middle[:, 2]), 1e-9)[:, None]
+	for spec, profile in [(value(facts.get("tail")), cone)] + [(g, value(g["profile"])) for g in value(facts.get("groups")) or []]:
+		if not spec:
+			continue
+		on = ((normal * radial).sum(1) > 0.5) & (np.abs(radii - np.interp(station, *zip(*profile))) < 0.1).all(1)
+		for turn, way, side in ((270, 1, "left"), (90, -1, "right")):
+			arc = np.radians((np.degrees(np.arctan2(tris[:, :, 2], tris[:, :, 1])) - turn + 180) % 360 - 180) * way * radii
+			for marking in spec.get("stencils", []):
+				if side in marking.get("sides", ("left", "right")):
+					read(arc, radii.mean(1), on & (np.ptp(arc, axis=1) < 2 * radii.max(1)), marking, side == "right")
+	for marking in value(facts.get("plates")) or []:
+		for roll in marking["rolls"]:
+			a = math.radians(roll)
+			for side in marking.get("sides", (1, -1)):
+				face = np.array([0, -math.sin(a), math.cos(a)]) * side
+				off = tris @ face
+				read(tris @ np.array([0, math.cos(a), math.sin(a)]), off.mean(1), (normal @ face > 0.8) & (off.min(1) > 0) & (off.max(1) < 1.5), {**marking, "arc": marking["reach"]}, side > 0)
+	if not worst:
+		return []
+	return [{"fact": "letters", "what": "the coarsest texel under its kits' lettering", "expected": 0, "measured": round(float(np.max(worst)), 4), "tolerance": 0.04, "unit": "in"},
+		{"fact": "letters", "what": "the markings that run over their label's edge", "expected": 0, "measured": int(sum(astray)), "tolerance": 0, "unit": ""},
+		{"fact": "letters", "what": "the faintest marking in the paint, of its own colour", "expected": 1, "measured": round(min(shown), 3), "tolerance": 0.8, "unit": ""}]
+
+
+def paint(bomb, glb):
+	# The paint's rows: every material reads its shade (ambient occlusion), its
+	# roughness and its metalness from one map, each finish's as the facts give
+	# them, and its colour is as light where the shade is deep as in the open:
+	# the engine dims the sky's light by the map, and a colour that carried the
+	# shade too would darken twice. The case's own paint is left out of the
+	# last, its bands and lettering being other colours
+	data = Path(glb).read_bytes()
+	length = struct.unpack("<I", data[12:16])[0]
+	document, base = json.loads(data[20 : 20 + length]), 28 + length
+	stretch = lambda view: slice(base + view.get("byteOffset", 0), base + view.get("byteOffset", 0) + view["byteLength"])
+
+	def numbers(index):
+		a = document["accessors"][index]
+		width = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
+		raw = data[stretch(document["bufferViews"][a["bufferView"]])][a.get("byteOffset", 0) :]
+		return np.frombuffer(raw, {5126: "<f4", 5125: "<u4", 5123: "<u2"}[a["componentType"]], a["count"] * width).reshape(-1, width)
+
+	def picture(texture):
+		image = document["images"][document["textures"][texture["index"]]["source"]]
+		return np.asarray(Image.open(io.BytesIO(data[stretch(document["bufferViews"][image["bufferView"]])])).convert("RGB"), np.float32) / 255
+
+	bare, pictures, seen, laid, sizes, stood, finishes = 0, {}, {}, [], [], [], []
+	for i, m in enumerate(document["materials"]):
+		pbr = m.get("pbrMetallicRoughness", {})
+		slots = [pbr.get("baseColorTexture"), pbr.get("metallicRoughnessTexture"), m.get("occlusionTexture")]
+		if None in slots or slots[1]["index"] != slots[2]["index"] or slots[0]["index"] == slots[1]["index"]:
+			bare += 1
+			continue
+		for slot in slots[:2]:
+			if slot["index"] not in pictures:
+				pictures[slot["index"]] = picture(slot)
+		seen[i] = [], pictures[slots[0]["index"]], pictures[slots[1]["index"]]
+	for primitive in (p for m in document["meshes"] for p in m["primitives"] if p.get("material") in seen):
+		index = numbers(primitive["indices"]).ravel()
+		corners, places = numbers(primitive["attributes"]["TEXCOORD_0"])[index].reshape(-1, 3, 2), numbers(primitive["attributes"]["POSITION"])[index].reshape(-1, 3, 3)
+		area = np.linalg.norm(np.cross(places[:, 1] - places[:, 0], places[:, 2] - places[:, 0]), axis=1)
+		laid.append(corners)
+		sizes.append(area / 2)
+		stood.append(places)
+		finishes.append(np.full(len(places), primitive["material"]))
+		for share in ((1 / 3, 1 / 3, 1 / 3), (0.7, 0.15, 0.15), (0.15, 0.7, 0.15), (0.15, 0.15, 0.7)):
+			seen[primitive["material"]][0].append(np.column_stack([np.einsum("ijk,j->ik", corners, share), area]))
+	facts = kind(FACTS["layout"], bomb)
+	surfaces = {**value(FACTS["surfaces"]), **(value(facts.get("surfaces")) or {})}
+	rough, metal, deep = [], [], []
+	for i, (at, colour, surface) in seen.items():
+		name, at = document["materials"][i]["name"], np.concatenate(at)
+		read = lambda image: image[np.clip((at[:, 1] * image.shape[0]).astype(int), 0, image.shape[0] - 1), np.clip((at[:, 0] * image.shape[1]).astype(int), 0, image.shape[1] - 1)]
+		worn = read(surface)
+		# by area: half a thin plate's faces are its edges
+		middle = lambda values: float(values[order := np.argsort(values)][np.searchsorted(np.cumsum(at[order, 2]), at[:, 2].sum() / 2)])
+		rough.append(abs(middle(worn[:, 1]) - surfaces[name][0]))
+		metal.append(abs(middle(worn[:, 2]) - surfaces[name][1]))
+		light = read(colour)
+		light = np.where(light <= 0.04045, light / 12.92, ((light + 0.055) / 1.055) ** 2.4) @ np.array([0.2126, 0.7152, 0.0722])
+		if name != "paint" and (worn[:, 0] > 0.9).sum() >= 20:
+			deep.append(light[worn[:, 0] < 0.6] / np.median(light[worn[:, 0] > 0.9]))
+	deep = np.concatenate(deep) if deep else np.zeros(0)
+	narrow = strips(np.concatenate(laid), np.concatenate(sizes), next(iter(pictures.values())).shape[1]) if laid else math.nan
+	smear = smeared(np.concatenate(stood), np.concatenate(laid), np.concatenate(finishes), next(iter(pictures.values())).shape[1]) if laid else math.nan
+	row = lambda name, what, expected, measured, tolerance: {"fact": name, "what": what, "expected": expected, "measured": round(float(measured), 3), "tolerance": tolerance, "unit": ""}
+	return [row("maps", "materials without one map of shade and shine", 0, bare, 0),
+		row("strips", "the area on islands of the atlas under two texels across, cm2", 0, narrow * 1e4, 0.01),
+		row("smears", "the area laid on the atlas nearer edge-on than flat, cm2", 0, smear * 1e4, 0.5),
+		row("shine", "a finish's roughness off the facts', the worst", 0, max(rough, default=math.nan), 0.05),
+		row("shine", "a finish's metalness off the facts', the worst", 0, max(metal, default=math.nan), 0.05),
+		row("shade", "the colour in deep shade over the open colour", 1, np.median(deep) if len(deep) >= 20 else math.nan, 0.1)]
+
+
 def failed(r):
 	# past its tolerance, or nothing measured (NaN compares false against any tolerance, and would pass)
 	return not math.isfinite(r["measured"]) or abs(r["measured"] - r["expected"]) > r["tolerance"]
@@ -334,7 +766,7 @@ def unaccounted(bomb, results):
 
 def main():
 	bomb, glb, points = sys.argv[1:4]
-	results = measure(bomb, glb, points)
+	results = measure(bomb, glb, points) + layers(glb) + ([] if "--draft" in sys.argv else paint(bomb, glb) + lettering(bomb, glb))
 	failures = [r for r in results if failed(r)]
 	for r in results:
 		state = "FAIL" if r in failures else "ok"

@@ -39,7 +39,7 @@ def build(name, *options, change=None, edit=None):
 	# `edit` (old, new) its build.py. Its model, points file and log
 	root = Path(BUILT["folder"].name) / name
 	shutil.copytree(HERE, root / "tools" / "racks", ignore=shutil.ignore_patterns("references", "__pycache__", "*.glb"))
-	for shared in ("cache.py", "hidden.py"):
+	for shared in ("cache.py", "hidden.py", "islands.py", "shading.py"):
 		shutil.copy(HERE.parent / shared, root / "tools")
 	tools = root / "tools" / "racks"
 	if change:
@@ -284,12 +284,12 @@ class Painted(unittest.TestCase):
 	def down(self, x, y, way=1):
 		return self.seen(at(x, y, 8.0 * way), np.array([0, -way, 0]) * 0.1)
 
-	def close(self, got, want, message, within=0.35):
-		# the same colour, however shaded: the shares between its channels and,
-		# loosely, how light
+	def close(self, got, want, message):
+		# the same colour, as near as its grain and wear leave it, however deep
+		# in the shade it lies: that is the surface map's
 		got, want = paint.linear(got), paint.linear(want)
 		np.testing.assert_allclose(got / got.sum(), want / want.sum(), atol=0.04, err_msg=f"{message}: {got} for {want}")
-		self.assertLess(abs(got.sum() / want.sum() - 1), within, f"{message}: {got} for {want}")
+		self.assertLess(abs(got.sum() / want.sum() - 1), 0.15, f"{message}: {got} for {want}")
 
 	def test_the_paint_lies_where_the_photos_show_it(self):
 		finishes = LAYOUT["finishes"]
@@ -299,7 +299,7 @@ class Painted(unittest.TestCase):
 		for x, y in ((6, 2.4), (-6, -2.4), (24, 3), (-31, 1.5)):
 			self.close(self.down(x, y), finishes["paint"], f"the top at {x}, {y}")
 		for x in (15, -15):
-			self.close(self.down(x, 0), finishes["lug"], f"the lug at {x}", 0.6)
+			self.close(self.down(x, 0), finishes["lug"], f"the lug at {x}")
 
 	def test_the_placards_read_the_same_on_both_units(self):
 		fan = LAYOUT["fan"]
@@ -320,16 +320,39 @@ class Painted(unittest.TestCase):
 		self.assertTrue(0.08 < dark[1] < 0.5, dark)
 		self.assertLess(dark[-1], 0.02)
 
-	def test_two_materials_and_no_shading_of_their_own(self):
-		materials = {m["name"]: m for m in self.document["materials"]}
-		self.assertEqual(set(materials), {"paint", "metal"})
-		self.assertEqual(set(self.images), {"paint"})
-		self.assertEqual(self.images["paint"].size, (LAYOUT["atlas"],) * 2)
-		# an occlusion map would have the engine light a store as it does the
-		# cockpit
-		self.assertFalse(any("occlusionTexture" in m or "normalTexture" in m for m in materials.values()))
-		self.assertGreater(materials["metal"]["pbrMetallicRoughness"].get("metallicFactor", 1), 0.4)
-		self.assertEqual(materials["paint"]["pbrMetallicRoughness"].get("metallicFactor", 1), 0)
+	def test_it_wears_one_material_with_a_surface_of_its_own(self):
+		document, images = self.document, self.images
+		materials = {m["name"]: m for m in document["materials"]}
+		self.assertEqual(set(materials), {"paint"})
+		self.assertEqual(set(images), {"paint", "surface"})
+		for image in images.values():
+			self.assertEqual(image.size, (LAYOUT["atlas"],) * 2)
+		# its colour from one image; its shade, roughness and metalness from
+		# another alone, none of them scaled
+		surface, painted = materials["paint"], materials["paint"]["pbrMetallicRoughness"]
+		source = lambda slot: document["images"][document["textures"][slot["index"]]["source"]]["name"]
+		self.assertEqual([source(painted["baseColorTexture"]), source(painted["metallicRoughnessTexture"]), source(surface["occlusionTexture"])], ["paint", "surface", "surface"])
+		self.assertEqual([painted.get("metallicFactor", 1), painted.get("roughnessFactor", 1), surface["occlusionTexture"].get("strength", 1)], [1, 1, 1])
+		self.assertNotIn("normalTexture", surface)
+		self.assertEqual([len(mesh["primitives"]) for mesh in document["meshes"]], [1] * len(document["meshes"]))   # a call to each node
+
+	def test_the_surface_holds_the_shade_and_each_finishes_shine(self):
+		# texel by texel, by the bakes the painter worked from; and the colour is
+		# as light where the shade is deep as in the open
+		judged, images = set(), self.images
+		kept, lay = np.load(BUILT["bakes"]), LAYOUT
+		finish, shade = np.rint(kept["finish"][::-1]).astype(int), kept["shade"][::-1]   # rows from the top, as the images' are
+		surface, colour = np.asarray(images["surface"], float) / 255, paint.linear(np.asarray(images["paint"], float)).sum(-1)
+		for number, name in enumerate(paint.finishes(lay), 1):
+			here = finish == number
+			self.assertGreater(here.sum(), 50, name)
+			np.testing.assert_allclose(np.median(surface[here], 0)[1:], lay["surfaces"][name], atol=0.05, err_msg=name)
+			np.testing.assert_allclose(np.median(np.abs(surface[here][:, 0] - shade[here])), 0, atol=0.03, err_msg=name)
+			deep, open_ = here & (shade < 0.5), here & (shade > 0.85)
+			if min(deep.sum(), open_.sum()) > 3000:
+				self.assertAlmostEqual(np.median(colour[deep]) / np.median(colour[open_]), 1, delta=0.12, msg=name)
+				judged.add(name)
+		self.assertIn("paint", judged)
 
 	def test_every_texel_is_its_own_parts(self):
 		# where a part's faces lie in the atlas, and in the margin round them,
@@ -385,6 +408,7 @@ class Cache(unittest.TestCase):
 			"least": ({"edit": ("GAP, LEAST = 4, 3\n", "GAP, LEAST = 4, 3.2\n")}, "baked", False),
 			"margin": ({"edit": ("MARGIN = 16\n", "MARGIN = 12\n")}, "baked", False),
 			"density": ({"edit": ('"dark": 0.5,', '"dark": 0.6,')}, "baked", False),
+			"samples": ({"edit": ("SAMPLES = 32", "SAMPLES = 31")}, "baked", False),
 		}
 		self.assertEqual(self.first[1], ["baked"])
 		with ThreadPoolExecutor(3) as pool:

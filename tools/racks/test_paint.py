@@ -66,10 +66,15 @@ def level(x, y, z=0.0, way=1):
 	return metres(np.stack([x, y, np.broadcast_to(z, x.shape)], -1)), np.broadcast_to([0.0, 0, way], x.shape + (3,)).copy()
 
 
-def painted(lay, finish, where, normal, shade=1.0, texel=TEXEL):
+def laid(lay, finish, where, normal, shade=1.0, texel=TEXEL):
+	# both of paint.colour()'s: the texels' colour and their surface
 	shape = where.shape[:-1]
 	number = paint.finishes(lay).index(finish) + 1 if finish else 0
 	return paint.colour(lay, CENTRE, CANT, np.full(shape, number), np.full(shape, shade), where, normal, texel)
+
+
+def painted(*texels, **options):
+	return laid(*texels, **options)[0]
 
 
 def tone(name):
@@ -100,21 +105,23 @@ class Coat(unittest.TestCase):
 			got = painted(lay, name, where, normal)[0, 0]
 			if name == "data":   # lined
 				continue
-			np.testing.assert_allclose(got, tone(name), rtol=0.2 if name in lay["finishes"]["sheen"]["of"] else 1e-9, err_msg=name)   # the bare metals' handling marks
+			np.testing.assert_allclose(got, tone(name), rtol=0.2 if lay["surfaces"][name][1] else 1e-9, err_msg=name)   # the bare metals' handling marks
 
 	def test_a_texel_no_face_reaches_takes_the_paint(self):
 		where, normal = level(5.0, 3.0)
-		np.testing.assert_allclose(painted(layout(), None, where, normal, 0.0)[0, 0], tone("paint"))
+		out, surface = laid(layout(), None, where, normal, 0.0)
+		np.testing.assert_allclose(out[0, 0], tone("paint"))
+		np.testing.assert_allclose(surface[0, 0], [1, *FACTS["surfaces"]["paint"]])
 
-	def test_occlusion_darkens_to_the_finishes_floors(self):
+	def test_the_surface_holds_the_shade_and_each_finishes_shine(self):
+		# and the colour holds none of the shade, which the engine takes from
+		# the surface
 		lay = layout()
 		where, normal = level(5.0, 3.0, -3.4, -1)
-		self.assertIn("dark", lay["finishes"]["floors"])
-		for name in ("paint", "dark", "black"):
-			lit, half, shut = (painted(lay, name, where, normal, shade)[0, 0] for shade in (1.0, 0.5, 0.0))
-			floor = lay["finishes"]["floors"].get(name, paint.FLOOR)
-			np.testing.assert_allclose(shut / lit, floor, rtol=1e-9)
-			np.testing.assert_allclose(half / lit, (1 + floor) / 2, rtol=1e-9)
+		for name in paint.finishes(lay):
+			lit, shut = (laid(lay, name, where, normal, shade) for shade in (1.0, 0.3))
+			np.testing.assert_array_equal(lit[0], shut[0], name)
+			np.testing.assert_allclose(shut[1][0, 0], [0.3, *lay["surfaces"][name]], err_msg=name)
 
 	def test_the_mottle_and_the_grain_are_as_strong_as_they_say(self):
 		where, normal = level(np.linspace(-12, 12, 200), np.linspace(-6, 6, 200), -3.4, -1)
@@ -257,6 +264,15 @@ class Wear(unittest.TestCase):
 		lay["lettering"]["x"] = [90, 91]
 		before = painted({**lay, "wear": QUIET}, finish, where, normal, shade)
 		return painted(lay, finish, where, normal, shade) / before
+
+	def test_dirt_is_dull_and_bare_metal_is_not(self):
+		where, normal = level(np.linspace(-12, 12, 150), np.linspace(-6, 6, 150), -3.4, -1)
+		plain_ = FACTS["surfaces"]["paint"][0]
+		for wear, way in (({"grime": 0.3}, 1), ({"chips": 0.55}, -1)):
+			lay = layout(wear={**QUIET, **wear})
+			rough = way * (laid(lay, "paint", where, normal)[1][..., 1] - plain_)
+			self.assertGreater(rough.max(), 0.03, wear)
+			self.assertGreater(rough.min(), -1e-9, wear)
 
 	def test_dirt_lies_low_and_in_the_corners(self):
 		x, y = np.linspace(-12, 12, 150), np.linspace(-6, 6, 150)

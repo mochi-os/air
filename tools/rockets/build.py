@@ -26,10 +26,10 @@
 # rocket's origin stands in it.
 #
 # The paint is an atlas (layout.atlas texels a side) baked over every part:
-# ambient occlusion, each finish's colour and what paint.py lays over them,
-# with a normal map of the pod's coating. The painted build wears two
-# materials, `paint` and, for bare metal, `metal`, whose sheen the engine
-# keeps; --draft skips the atlas and keeps a material to each finish. --cache
+# each finish's colour and what paint.py lays over them, their ambient
+# occlusion, roughness and metalness in an image of their own, and a normal
+# map of the pod's coating. The painted build wears one material, `paint`;
+# --draft skips the atlas and keeps a material to each finish. --cache
 # DIR keeps the atlas's UVs and bakes there between builds (../cache.py).
 # --facts FILE builds from another facts file; --whole keeps the hidden
 # faces, every part a closed solid; --bakes FILE keeps the bakes for a look
@@ -51,7 +51,9 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import paint as painting  # noqa: E402
 import cache  # noqa: E402
+import shading  # noqa: E402
 import hidden  # noqa: E402
+import islands  # noqa: E402
 ARGS = sys.argv[sys.argv.index("--") + 1 :]
 
 
@@ -88,7 +90,7 @@ SPEC = FACTS[KIND]
 LAYOUT = plain(FACTS["layout"][KIND])
 POD = "tubes" in LAYOUT
 FINISHES = painting.finishes(LAYOUT)
-SHEEN = LAYOUT["finishes"]["sheen"]
+SURFACES = LAYOUT["surfaces"]
 NODES, HINGES, JOINTS, MATERIALS = {}, {}, {}, {}
 
 
@@ -156,7 +158,7 @@ def exported(v):
 
 
 def material(name):
-	# A finish's material, in its own colour; bare metals with their sheen
+	# A finish's material, in its own colour and shine
 	if name not in MATERIALS:
 		m = bpy.data.materials.new(name)
 		m.use_nodes = True
@@ -164,9 +166,7 @@ def material(name):
 		principled = m.node_tree.nodes["Principled BSDF"]
 		principled.inputs["Base Color"].default_value = colour
 		m.diffuse_color = colour
-		if name in SHEEN["of"]:
-			principled.inputs["Metallic"].default_value = SHEEN["metallic"]
-			principled.inputs["Roughness"].default_value = SHEEN["roughness"]
+		principled.inputs["Roughness"].default_value, principled.inputs["Metallic"].default_value = SURFACES[name]
 		MATERIALS[name] = m
 	return MATERIALS[name]
 
@@ -898,19 +898,12 @@ def stretched(o, least):
 	for island in mesh_utils.mesh_linked_uv_islands(o.data):
 		loops = [i for p in island for i in o.data.polygons[p].loop_indices]
 		spots = [layer[i].uv.copy() for i in loops]
-		hull = [spots[i] for i in mathutils.geometry.convex_hull_2d(spots)]
-		thin, across = math.inf, None
-		for a, b in zip(hull, hull[1:] + hull[:1]):
-			if (b - a).length < 1e-9:
-				continue
-			way = (b - a).orthogonal().normalized()
-			reach = [way.dot(c) for c in hull]
-			if max(reach) - min(reach) < thin:
-				thin, across, low = max(reach) - min(reach), way, min(reach)
-		if thin >= least or across is None:
+		thin, across, low = islands.narrowest(spots)
+		if thin >= least:
 			continue
 		if thin < 1e-9:
 			raise ValueError(f"{o.name}: an island of no width")
+		across = Vector(across)
 		for i, spot in zip(loops, spots):
 			layer[i].uv = spot + across * (across.dot(spot) - low) * (least * 1.1 / thin - 1)
 		count += 1
@@ -1021,6 +1014,9 @@ def spread(covered):
 	return source
 
 
+SAMPLES = 32   # the occlusion bake's rays a texel
+
+
 def bakes(parts, size):
 	# The atlas's UVs (unwrap()) and Cycles' bakes on them, as their pixels
 	# (rows from the atlas's bottom): the ambient occlusion, the normals in
@@ -1033,7 +1029,7 @@ def bakes(parts, size):
 	scene = bpy.context.scene
 	scene.render.engine = "CYCLES"
 	scene.cycles.device = "CPU"
-	scene.cycles.samples = 32
+	scene.cycles.samples = SAMPLES
 	scene.world = scene.world or bpy.data.worlds.new("world")
 	scene.world.light_settings.distance = 4 * INCH
 	shade = baked("AO", size)[..., 0]
@@ -1083,8 +1079,8 @@ def posed(k):
 
 
 def atlas(folder=None, keep=None):
-	# The atlas: every part's UVs unique, the bakes, then paint.py's colour
-	# over them, and for a coated pod its normal map. With a cache folder, the
+	# The atlas: every part's UVs unique, the bakes, then paint.py's colour and
+	# surface over them, and for a coated pod its normal map. With a cache folder, the
 	# UVs and bakes come from there when a build has seen everything they come
 	# from (../cache.py); with `keep`, the bakes are saved there too
 	size = LAYOUT["atlas"]
@@ -1093,8 +1089,8 @@ def atlas(folder=None, keep=None):
 		o.pass_index = painting.PARTS[o.name]
 	key = cache.Key(KIND)
 	key.meshes(parts)
-	key.add([size, PIECE, SEAM, CG, GAP, LEAST, MARGIN], DENSITY, FINISHES, tubes() if POD else [], {o.name: o.pass_index for o in parts})
-	key.code(bakes, baked, spread, unwrap, packed, stretched, tubes)
+	key.add([size, SAMPLES, PIECE, SEAM, CG, GAP, LEAST, MARGIN], DENSITY, FINISHES, tubes() if POD else [], {o.name: o.pass_index for o in parts})
+	key.code(bakes, baked, spread, unwrap, packed, stretched, islands.outline, islands.narrowest, tubes)
 
 	def made_open():
 		# the fins baked open: their insides and the nozzle under them are
@@ -1117,19 +1113,22 @@ def atlas(folder=None, keep=None):
 		steps.append(d[(d > 0) & (d < 0.01)])
 	texel = float(np.median(np.concatenate(steps))) / INCH   # the atlas's usual texel on the model, inches
 	print(f"{KIND}: {covered.mean():.0%} of the atlas covered, its texel {texel:.4f} in ({texel * 25.4:.2f} mm)")
+	shade = shading.cleaned(made["shade"].astype(np.float64), where, part, texel * INCH, SAMPLES)
 	if keep:   # the bakes kept for a look at the paint without Blender
-		np.savez_compressed(keep, shade=made["shade"], where=where, normal=normal, part=part, finish=finish, texel=texel, centre=CG)
-	out = painting.colour(LAYOUT, CG, finish, made["shade"].astype(np.float64), where, normal, part, texel)
+		np.savez_compressed(keep, shade=shade, where=where, normal=normal, part=part, finish=finish, texel=texel, centre=CG)
+	out, surface = painting.colour(LAYOUT, CG, finish, shade, where, normal, part, texel)
 	folder = Path(tempfile.mkdtemp())
-	pictures = {"paint": painting.encoded(out)}
+	pictures = {"paint": painting.encoded(out), "surface": surface}
 	if "bumps" in LAYOUT:
 		pictures["bumps"] = painting.normals(painting.height(LAYOUT, where, finish == FINISHES.index("paint") + 1), where, covered, texel)
 	images = {}
 	for name, pixels in pictures.items():
 		# JPEG at quality 90, full colour resolution: the coating's mottle and
-		# bumps are what lossless PNG compresses worst
-		painting.Image.fromarray((pixels[::-1] * 255 + 0.5).astype(np.uint8)).save(folder / f"{name}.jpg", "JPEG", quality=90, subsampling=0)
-		images[name] = bpy.data.images.load(str(folder / f"{name}.jpg"))
+		# bumps are what lossless PNG compresses worst; the surface without loss,
+		# since a JPEG keeps metalness worst
+		file = folder / (name + (".png" if name == "surface" else ".jpg"))
+		painting.Image.fromarray((pixels[::-1] * 255 + 0.5).astype(np.uint8)).save(file, **({} if name == "surface" else {"quality": 90, "subsampling": 0}))
+		images[name] = bpy.data.images.load(str(file))
 		images[name].pack()
 		images[name].name = name
 		if name != "paint":
@@ -1152,44 +1151,42 @@ def settled(where, part):
 
 
 def dressed(parts, images):
-	# Every finish in one of two materials wearing the atlas: `paint`, and
-	# `metal` with its sheen, so a pod draws in two calls
-	made = {}
-	for name in ("paint", "metal"):
-		m = bpy.data.materials.new(name + "_atlas")
-		m.use_nodes = True
-		nodes, links = m.node_tree.nodes, m.node_tree.links
-		principled = nodes["Principled BSDF"]
-		if name == "metal":
-			principled.inputs["Metallic"].default_value = SHEEN["metallic"]
-			principled.inputs["Roughness"].default_value = SHEEN["roughness"]
-		else:
-			principled.inputs["Metallic"].default_value = 0.0
-			principled.inputs["Roughness"].default_value = 0.88
+	# Every part in one material, `paint`, wearing the atlas, so a store draws
+	# in one call: its colour; its shade, roughness and metalness, one image's
+	# red, green and blue; and its bumps, if it has them
+	m = bpy.data.materials.new("paint_atlas")
+	m.use_nodes = True
+	nodes, links = m.node_tree.nodes, m.node_tree.links
+	principled = nodes["Principled BSDF"]
+
+	def read(name):
 		texture = nodes.new("ShaderNodeTexImage")
-		texture.image = images["paint"]
-		links.new(texture.outputs["Color"], principled.inputs["Base Color"])
-		if "bumps" in images and name == "paint":
-			bumpy = nodes.new("ShaderNodeTexImage")
-			bumpy.image = images["bumps"]
-			mapped = nodes.new("ShaderNodeNormalMap")
-			mapped.space = "TANGENT"
-			mapped.uv_map = "UVMap"
-			links.new(bumpy.outputs["Color"], mapped.inputs["Color"])
-			links.new(mapped.outputs["Normal"], principled.inputs["Normal"])
-		made[name] = m
+		texture.image = images[name]
+		return texture.outputs["Color"]
+	links.new(read("paint"), principled.inputs["Base Color"])
+	split = nodes.new("ShaderNodeSeparateColor")
+	links.new(read("surface"), split.inputs["Color"])
+	links.new(split.outputs["Green"], principled.inputs["Roughness"])
+	links.new(split.outputs["Blue"], principled.inputs["Metallic"])
+	# the exporter takes the shade from a group of this name
+	settings = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+	settings.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+	output = nodes.new("ShaderNodeGroup")
+	output.node_tree = settings
+	links.new(split.outputs["Red"], output.inputs["Occlusion"])
+	if "bumps" in images:
+		mapped = nodes.new("ShaderNodeNormalMap")
+		mapped.space = "TANGENT"
+		mapped.uv_map = "UVMap"
+		links.new(read("bumps"), mapped.inputs["Color"])
+		links.new(mapped.outputs["Normal"], principled.inputs["Normal"])
 	for o in parts:
-		slots = ["metal" if m.name in SHEEN["of"] else "paint" for m in o.data.materials]
-		names = sorted(set(slots))
-		numbers = [names.index(slots[p.material_index]) for p in o.data.polygons]
 		o.data.materials.clear()
-		for n in names:
-			o.data.materials.append(made[n])
-		o.data.polygons.foreach_set("material_index", numbers)
-	for m in list(MATERIALS.values()):
-		bpy.data.materials.remove(m)
-	for name, m in made.items():
-		m.name = name
+		o.data.materials.append(m)
+		o.data.polygons.foreach_set("material_index", [0] * len(o.data.polygons))
+	for old in list(MATERIALS.values()):
+		bpy.data.materials.remove(old)
+	m.name = "paint"
 
 
 def points():

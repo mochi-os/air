@@ -3,7 +3,7 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # Measures a built rocket or pod back against its facts (facts.json), by its
-# shape alone, since a painted build keeps only two materials. The rocket:
+# shape alone, since a painted build keeps only one material. The rocket:
 # its length and its joints' stations, its width folded, its fins' count and
 # reach open, its centre of gravity. The pod: its length and width, its lugs'
 # spacing and form, its tubes' count, bore and that each runs through open,
@@ -35,6 +35,7 @@ GUESSES = {
 	"layout.hydra70.fins.where": (1, "the fins' thickness and where round the rocket they sit: every photo found shows them folded under their tape"),
 	"layout.hydra70.open.where": (1, "how far the fins turn: no photo of a rocket with its fins out was found, only the manual's drawing"),
 	"layout.hydra70.stencils.where": (1, "the motor's third line, its head's two, and the lot numbers and dates: too blurred to read in the one photo of them"),
+	"layout.hydra70.surfaces.where": (1, "how each finish shines, as numbers: the photos show which is the sharper light, and nothing gives its level"),
 	"layout.hydra70.wear.where": (1, "the paint's mottle and grain and the lettering's fading, as the bombs': the photos' light varies more across one round than the mottle does"),
 	"layout.lau61.arms.where": (1, "how far the contact arms stand off the bulkhead: the photo sees them face on, which gives no height"),
 	"layout.lau61.detents.where": (1, "how deep in the tube the sprung strip lies: seen only face on"),
@@ -45,6 +46,7 @@ GUESSES = {
 	"layout.lau61.slots.where": (2, "the bayonet slots' depth, seen only at an angle, and the front ring's, which no photo sees close"),
 	"layout.lau61.stencils.where": (1, "the last two stencil lines' digits: not legible in the one photo of them"),
 	"layout.lau61.bumps.where": (1, "the coating's bumps' depth, as the bombs': a height can't be read off one photo's shading without knowing its light"),
+	"layout.lau61.surfaces.where": (1, "how each finish shines, as numbers: the photos show which is the sharper light, and nothing gives its level"),
 	"layout.lau61.wear.where": (2, "how dark the plates' sealer and the aft bulkhead's dirt are and how heavy the plates' rust stains, off one photo each; the coating's mottle and grain and the stencils' fading, as the bombs'"),
 }
 

@@ -3,8 +3,8 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # The rocket's and its pod's paint (claude/plans/air-ground.md, Model files):
-# what each texel of an atlas shows, and the normal map of the pod's thermal
-# coating, from the bakes build.py makes (each texel's finish, ambient
+# what each texel of an atlas shows and how it shines, and the normal map of the
+# pod's thermal coating, from the bakes build.py makes (each texel's finish, ambient
 # occlusion, place, normal and part) and the layout (facts.json
 # layout.<kind>): the finishes' colours, the coatings' mottle, the rocket's
 # coloured bands, the stencils, the lettering on the pod's plates and on its
@@ -29,9 +29,8 @@ INCH = 0.0254
 DENSITY = 60   # pixels per inch a marking is drawn at before it is sampled
 # the parts build.py tells apart (each object's pass index)
 PARTS = {"body": 1, "seal": 2, "fin_1": 3, "fin_2": 4, "fin_3": 5}
-# how light a face the occlusion shuts off entirely stays, unless the
-# layout's `floors` say otherwise for its finish
-FLOOR = 0.45
+# how light a tube's wall stays far down it, against its mouth
+DEEP = 0.1
 
 
 def finishes(layout):
@@ -232,24 +231,28 @@ def bulkhead(layout, face, across, up, texel):
 
 
 def colour(layout, centre, finish, occlusion, where, normal, part, texel):
-	# The atlas's linear colour, texel by texel. finish: each one's place in
+	# The atlas's linear colour and its surface (shade, roughness, metalness,
+	# each 0..1), texel by texel. finish: each one's place in
 	# finishes(layout), from 1 (0 where no face reaches); occlusion: ambient
 	# occlusion 0..1; where: its place (Blender's axes, metres); normal: its
 	# surface's; part: PARTS' index; texel: the atlas's usual texel on the
 	# model, inches
 	names = finishes(layout)
 	table = np.stack([np.zeros(3)] + [linear(layout["finishes"][n]) for n in names])
-	floors = np.array([FLOOR] + [layout["finishes"].get("floors", {}).get(n, FLOOR) for n in names])
+	shine = np.stack([np.array([1.0, 0.0])] + [np.asarray(layout["surfaces"][n], float) for n in names])
 	number = {n: i + 1 for i, n in enumerate(names)}
 	wear = layout.get("wear", {})
 	station, roll, off = places(where, centre)
 	inches = where / INCH
 	across, up = -inches[..., 1], inches[..., 2]
-	out = table[finish]
+	out, sheen = table[finish], shine[finish]
 
-	def over(mask, tint, amount):
-		# lay a colour over the masked texels, by its cover there
+	def over(mask, tint, amount, surface=None):
+		# lay a colour over the masked texels, by its cover there, and its
+		# roughness and metalness where they are not what it lies on's
 		out[mask] = out[mask] + (tint - out[mask]) * amount[..., None]
+		if surface is not None:
+			sheen[mask] = sheen[mask] + (np.asarray(surface, float) - sheen[mask]) * amount[..., None]
 
 	# the rocket's coloured bands: the warhead's yellow behind its fuze, the
 	# motor's brown near its head
@@ -260,7 +263,7 @@ def colour(layout, centre, finish, occlusion, where, normal, part, texel):
 			over(here, linear(layout[tint]), np.minimum(cover(station[here] - s0, texel), cover(s1 - station[here], texel)))
 	# the coatings: a mottle over an inch or two and a fine grain; the bare
 	# metal's handling marks are broader and fainter
-	matte = np.isin(finish, [number[n] for n in names if n not in layout["finishes"]["sheen"]["of"]])
+	matte = shine[finish][..., 1] == 0
 	mottle = (noise(inches, 1.5, 1) - 0.5 + 0.5 * (noise(inches, 0.6, 7) - 0.5)) / (SPREAD * math.sqrt(1.25))
 	grain = (noise(inches, 0.15, 8) - 0.5) / SPREAD
 	out = out * np.where(matte, 1 + wear.get("mottle", 0.03) * mottle + wear.get("grain", 0.012) * grain, 1 + 0.05 * mottle)[..., None]
@@ -270,7 +273,15 @@ def colour(layout, centre, finish, occlusion, where, normal, part, texel):
 		# two layers turned against each other, so neither's lattice shows
 		turned = inches[here] @ np.array([[1, 0, 0], [0, 0.8, -0.6], [0, 0.6, 0.8]])
 		specks = np.clip((0.5 * noise(inches[here], 0.09, 31) + 0.5 * noise(turned, 0.11, 33) - 0.6) / 0.12, 0, 1) * np.clip((noise(turned, 1.4, 32) - 0.3) / 0.4, 0, 1)
-		out[here] = out[here] * (1 - wear.get("speckle", 0.0) * specks)[..., None]
+		over(here, np.zeros(3), wear.get("speckle", 0.0) * specks, [0.9, 0])
+	# a tube's wall sees less of the sky the deeper it lies: the share of the
+	# mouth's own that a cylinder's wall sees through its end. In the paint, as
+	# the sun's light needs it too, the engine casting no store's own shadow
+	if "bore" in number:
+		here = finish == number["bore"]
+		deep = np.clip(np.minimum(station[here] - layout["faces"]["front"], layout["faces"]["aft"] - station[here]), 0, None) / layout["tubes"]["bore"]
+		out[here] = out[here] * (DEEP + (1 - DEEP) * ((deep ** 2 + 2) / np.sqrt(deep ** 2 + 4) - deep))[..., None]
+		occlusion = np.where(here, 1.0, occlusion)
 	# the stencils on the body's skin
 	radial = np.stack([np.zeros_like(roll), -np.sin(np.radians(roll)), np.cos(np.radians(roll))], -1)
 	facing = np.einsum("...i,...i->...", normal, radial) > 0.5
@@ -296,14 +307,14 @@ def colour(layout, centre, finish, occlusion, where, normal, part, texel):
 		size = layout["ring"]["radius"] + 0.2
 		aside = np.maximum(np.maximum(s0 - station, station - s1), np.radians(np.maximum(r0 - roll, roll - r1)) * size)
 		under = skin & (aside < 0)
-		over(under, linear(layout["finishes"]["decal"]), np.ones(int(under.sum())))
+		over(under, linear(layout["finishes"]["decal"]), np.ones(int(under.sum())), layout["surfaces"]["decal"])
 		rim = skin & (aside >= 0) & (aside < 0.7)
 		out[rim] = out[rim] * (1 - wear.get("seal", 0.35) * np.clip((0.25 + 0.5 * noise(inches[rim], 0.35, 23) - aside[rim]) / 0.15, 0, 1))[..., None]
 		here = (aside < 0) & (finish == number["decal"]) & facing
 		if here.any():
 			drawn = softened(plate(layout["lettering"][spot["name"]], s1 - s0, math.radians(r1 - r0) * size), DENSITY * FINE, texel / 3)
 			rust = noise(inches[here], 0.9, 21) * 0.7 + noise(inches[here], 0.3, 22) * 0.3
-			over(here, linear(layout["stain"]), wear.get("stain", 0.7) * np.clip((rust - 0.48) / 0.3, 0, 1))
+			over(here, linear(layout["stain"]), wear.get("stain", 0.7) * np.clip((rust - 0.48) / 0.3, 0, 1), [0.9, 0])
 			over(here, black, sample(drawn, (station[here] - s0) / (s1 - s0), (r1 - roll[here]) / (r1 - r0)) * 0.9)
 	# the bulkheads' lettering and holes
 	for face, name, way in (("front", "dark", 1), ("aft", "pale", -1)):
@@ -315,7 +326,7 @@ def colour(layout, centre, finish, occlusion, where, normal, part, texel):
 			continue
 		ink, hole = bulkhead(layout, face, across[here], up[here], texel)
 		over(here, linear([214, 212, 204]) if face == "front" else black, ink * 0.9)
-		over(here, linear([10, 10, 10]), hole)
+		over(here, linear([10, 10, 10]), hole, [0.9, 0])
 	# the maker's tag, lettered along its length
 	if "tag" in layout:
 		corners = np.array(layout["tag"]["corners"], float)
@@ -333,13 +344,14 @@ def colour(layout, centre, finish, occlusion, where, normal, part, texel):
 		foil = layout["seal"]
 		here = (finish == number["foil"]) & (normal[..., 0] < -0.3)
 		away = np.min([np.hypot(across[here] - foil["ring"] * math.sin(t), up[here] - foil["ring"] * math.cos(t)) for t in (math.radians(layout["mouth"]["roll"] + 120 * k) for k in range(3))], axis=0)
-		over(here, linear([16, 16, 16]), cover(foil["holes"] - away, texel))
-	floor = floors[finish]
-	out = out * (floor + (1 - floor) * occlusion)[..., None]
-	# texels no part covers: the coat, so smaller mip levels bleed no black
-	# into the edges
-	out[finish == 0] = linear(layout["finishes"]["paint"])
-	return np.clip(out, 0, 1)
+		over(here, linear([16, 16, 16]), cover(foil["holes"] - away, texel), [0.9, 0])
+	# the shade, roughness and metalness: the engine dims the sky's light by the
+	# shade, so the colour carries none
+	surface = np.concatenate([occlusion[..., None], sheen], -1)
+	# texels no part covers: the coat, open to the sky, so smaller mip levels
+	# bleed no black into the edges
+	out[finish == 0], surface[finish == 0] = linear(layout["finishes"]["paint"]), [1, *layout["surfaces"]["paint"]]
+	return np.clip(out, 0, 1), np.clip(surface, 0, 1)
 
 
 def height(layout, where, painted):

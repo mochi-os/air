@@ -3,7 +3,7 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # The twin store rack's paint (claude/plans/air-ground.md, Model files): what
-# each texel of its atlas shows, from the bakes build.py makes (each texel's
+# each texel of its atlas shows and how it shines, from the bakes build.py makes (each texel's
 # finish, ambient occlusion, place, normal and part) and the layout
 # (facts.json layout.<kind>): the finishes' colours, the ejector units'
 # placards, the lettering on the nose and the data plates, and service wear.
@@ -23,9 +23,6 @@ INCH = 0.0254
 DENSITY = 120   # pixels per inch a marking is drawn at before it is sampled
 # the parts build.py tells apart (each object's pass index)
 PARTS = {"body": 1, "brace_left": 2, "brace_right": 3, "piston_left": 4, "piston_right": 5}
-# how light a face the occlusion shuts off entirely stays, unless the
-# layout's `floors` say otherwise for its finish
-FLOOR = 0.45
 
 
 def finishes(layout):
@@ -241,26 +238,30 @@ def edged(outline, v, d):
 
 
 def colour(layout, centre, cant, finish, occlusion, where, normal, texel):
-	# The atlas's linear colour, texel by texel. finish: each one's place in
+	# The atlas's linear colour and its surface (shade, roughness, metalness,
+	# each 0..1), texel by texel. finish: each one's place in
 	# finishes(layout), from 1 (0 where no face reaches); occlusion: ambient
 	# occlusion 0..1; where: its place (Blender's axes, metres); normal: its
 	# surface's; texel: the atlas's usual texel on the model, inches
 	names = finishes(layout)
 	table = np.stack([np.zeros(3)] + [linear(layout["finishes"][n]) for n in names])
-	floors = np.array([FLOOR] + [layout["finishes"].get("floors", {}).get(n, FLOOR) for n in names])
+	shine = np.stack([np.array([1.0, 0.0])] + [np.asarray(layout["surfaces"][n], float) for n in names])
 	number = {n: i + 1 for i, n in enumerate(names)}
 	wear, unit = layout["wear"], layout["unit"]
 	x, y, z = places(where, centre)
 	inches = np.stack([x, y, z], -1)
 	v, d, p = plated(layout, cant, x, y, z)
-	out = table[finish]
+	out, sheen = table[finish], shine[finish]
 
-	def over(mask, tint, amount):
-		# lay a colour over the masked texels, by its cover there
+	def over(mask, tint, amount, surface=None):
+		# lay a colour over the masked texels, by its cover there, and its
+		# roughness and metalness where they are not what it lies on's
 		out[mask] = out[mask] + (tint - out[mask]) * amount[..., None]
+		if surface is not None:
+			sheen[mask] = sheen[mask] + (np.asarray(surface, float) - sheen[mask]) * amount[..., None]
 
 	painted = finish == number["paint"]
-	bare = np.isin(finish, [number[n] for n in layout["finishes"]["sheen"]["of"]])
+	bare = shine[finish][..., 1] > 0
 	# the paint: a broad unevenness over inches, a mottle over one or two and
 	# a fine grain; the bare metal's handling marks are broader and fainter
 	broad = (noise(inches, 6.0, 2) - 0.5) / SPREAD
@@ -274,8 +275,8 @@ def colour(layout, centre, cant, finish, occlusion, where, normal, texel):
 	face = (np.abs(p) < 0.05) & (np.abs(y) > 8) & (np.isin(finish, [number["paint"], number["placard"]])) & (np.abs(normal[..., 1]) > 0.8) & (v > v0) & (v < v1) & (d > d0) & (d < d1)
 	place = (v[face] - v0) / (v1 - v0), (d[face] - d0) / (d1 - d0)
 	rub = 1 - 0.25 * noise(inches[face], 0.4, 3)
-	over(face, linear(layout["finishes"]["placard"]), sample(black, *place))
-	over(face, linear([222, 221, 214]), sample(white, *place) * 0.94 * rub)
+	over(face, linear(layout["finishes"]["placard"]), sample(black, *place), layout["surfaces"]["placard"])
+	over(face, linear([222, 221, 214]), sample(white, *place) * 0.94 * rub, layout["surfaces"]["placard"])
 	# the joint along each unit's top
 	seam = layout["seam"]
 	here = painted & (np.abs(d) < 0.05) & (np.abs(v) < seam["half"]) & (np.abs(y) > 8)
@@ -303,7 +304,7 @@ def colour(layout, centre, cant, finish, occlusion, where, normal, texel):
 	patches = np.clip((0.65 * noise(inches, 2.6, 21) + 0.35 * noise(inches, 0.7, 22) - 0.42) / 0.3, 0, 1)
 	low = np.clip((-1.2 - z) / 3.6, 0, 1) * 0.7 + np.clip(-normal[..., 2], 0, 1) * 0.5
 	dirt = wear["grime"] * np.clip(low + (1 - occlusion) * 0.9, 0, 1.2) * patches
-	over(painted, linear([92, 84, 72]), dirt[painted])
+	over(painted, linear([92, 84, 72]), dirt[painted], [0.9, 0])
 	# paint chipped to its primer and the metal along the plates' and lips'
 	# edges and the nose's rim, and a few scars on the open faces
 	outer = painted & (np.abs(p) < 0.12) & (np.abs(y) > 8) & (np.abs(x) < 19)
@@ -316,10 +317,11 @@ def colour(layout, centre, cant, finish, occlusion, where, normal, texel):
 	worn[tip] = np.maximum(worn[tip], np.clip((chip[tip] - 0.66 + (x[tip] - layout["ends"][0]) * 0.02) / 0.05, 0, 1))
 	scar = painted & ~outer
 	worn[scar] = np.maximum(worn[scar], np.clip((chip[scar] - 0.79) / 0.04, 0, 1))
-	over(painted, linear([186, 184, 178]), (worn * wear["chips"])[painted])
-	floor = floors[finish]
-	out = out * (floor + (1 - floor) * occlusion)[..., None]
-	# texels no part covers: the paint, so smaller mip levels bleed no black
-	# into the edges
-	out[finish == 0] = linear(layout["finishes"]["paint"])
-	return np.clip(out, 0, 1)
+	over(painted, linear([186, 184, 178]), (worn * wear["chips"])[painted], [layout["surfaces"]["metal"][0], 0])
+	# the shade, roughness and metalness: the engine dims the sky's light by the
+	# shade, so the colour carries none
+	surface = np.concatenate([occlusion[..., None], sheen], -1)
+	# texels no part covers: the paint, open to the sky, so smaller mip levels
+	# bleed no black into the edges
+	out[finish == 0], surface[finish == 0] = linear(layout["finishes"]["paint"]), [1, *layout["surfaces"]["paint"]]
+	return np.clip(out, 0, 1), np.clip(surface, 0, 1)

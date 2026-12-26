@@ -3,7 +3,7 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # Measures a built rack back against its facts (facts.json), by its shape
-# alone, since a painted build keeps only two materials: its length, width and
+# alone, since a painted build keeps only one material: its length, width and
 # height, its own lugs' spacing and form, its units' cant, their hooks'
 # spacing, the stores its sway braces close on, its centre of gravity, where
 # the points file puts everything it names, and on a painted build that every
@@ -41,6 +41,7 @@ GUESSES = {
 	"layout.bru33.finishes.where": (1, "the bare metals', lugs' and blacks' shades, sampled in three photos in sun and shade: no source gives them"),
 	"layout.bru33.tail.screws.where": (1, "where the tail's three screws stand: the one photo of its underside has no camera solved"),
 	"layout.bru33.lettering.where": (1, "that this rack is lettered as the BRU-55 is: no photo of a rack taken as a BRU-33 shows its nose's top"),
+	"layout.bru33.surfaces.where": (1, "how each finish shines, as numbers: the photos show which is the sharper light, and nothing gives its level"),
 	"layout.bru33.wear.where": (2, "how much dirt and chipping: the photos' racks run from clean to worn, and none names its age"),
 }
 
