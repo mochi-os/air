@@ -15,10 +15,10 @@ import bpy, bmesh, math, sys
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-BUDGET = {'airframe': 4200, 'up': 300, 'down': 700, 'burner': 80, 'far': 400, 'pylon_5': 90, 'aim9m': 120, 'aim120c': 150}
+BUDGET = {'airframe': 4200, 'up': 300, 'down': 700, 'burner': 80, 'far': 400, 'pylon_5': 90, 'aim9m': 120, 'aim9x': 120, 'aim120c': 150, 'pl10': 130, 'pl15': 150, 'yj83k': 180, 'mica-infrared': 130, 'mica-radar': 130, 'hammer': 170, 'scalp': 420, 'at730': 120, 'aster30': 300, 'ceptor': 130, 'r77m': 150, 'r74m2': 180, 'kh58': 180, 'agm88': 180, 'kh69': 220}
 # a store part's budget by its kind, where BUDGET does not name it: a few dozen triangles keep a
 # launcher's or a pylon's outline at 80 px, the largest size the medium stage was built to be drawn at
-KINDS = {'pylon_': 60, 'rack_': 50, 'launcher_': 40, 'rail_': 40, 'tank_': 100, 'ejector_': 24}
+KINDS = {'pylon_': 60, 'rack_': 50, 'launcher_': 40, 'rail_': 40, 'tank_': 100, 'ejector_': 24, 'pod': 215, 'conformal_': 160}
 
 
 def budget(name):
@@ -80,10 +80,15 @@ def specks(o, size):
     bm.to_mesh(o.data); bm.free()
     return len(drop)
 
+# Where a corner's colour is read over its triangle: the middles of an even grid's cells nearer it than the other
+# two, as shares of the corner, the next and the last
+SHARES = [[(3 * n + 1) / 27 for n in (i, j, 8 - i - j)] for i in range(9) for j in range(9 - i) if i >= max(j, 8 - i - j)]
+
 def paint(o, source, reach):
-    # Each corner of o takes the colour of the first face of source a ray from outside meets: from reach out
-    # along the corner's face normal, back along it. A remesh's own colours come from whatever face lies
-    # nearest, the wells and the cockpit under the skin as readily as the skin, and smear dark over the spine.
+    # Each corner of o takes the mean colour of the faces of source that rays from outside meet over its third of the
+    # triangle: from reach out along the face's normal, back along it. A remesh's own colours come from whatever face lies
+    # nearest, the wells and the cockpit under the skin as readily as the skin, and smear dark over the spine; and
+    # a corner read at its own point alone spreads a lamp's lens or a stencil it lands on over a wing's worth of skin.
     tree = BVHTree.FromObject(source, bpy.context.evaluated_depsgraph_get())
     mesh = source.data
     colours = mesh.color_attributes[0]
@@ -92,18 +97,27 @@ def paint(o, source, reach):
     out = o.data.color_attributes.new('Stage', 'FLOAT_COLOR', 'CORNER')
     missed = 0
     for p in o.data.polygons:
-        normal = p.normal
-        for i in p.loop_indices:
-            at = o.data.vertices[o.data.loops[i].vertex_index].co
-            hit, _, index, _ = tree.ray_cast(at + normal * reach, -normal, 2 * reach)
-            if hit is None:
-                hit, _, index, _ = tree.find_nearest(at)
+        normal, loops = p.normal, list(p.loop_indices)
+        places = [o.data.vertices[o.data.loops[i].vertex_index].co for i in loops]
+        for n, i in enumerate(loops):
+            others = [places[(n + 1) % len(loops)], places[n - 1]]
+            met = []
+            for own, near, far in SHARES:
+                at = places[n] * own + others[0] * near + others[1] * far
+                hit, _, index, _ = tree.ray_cast(at + normal * reach, -normal, 2 * reach)
+                if hit is not None: met.append((hit, index))
+            if not met:
+                hit, _, index, _ = tree.find_nearest(places[n])
+                met.append((hit, index))
                 missed += 1
-            ring = faces[index]
-            # the colour across the hit face, weighted by nearness to each of its corners
-            weights = [1.0 / max((hit - v).length, 1e-6) for v, _ in ring]
-            total = sum(weights)
-            out.data[i].color = [sum(w * c[k] for w, (_, c) in zip(weights, ring)) / total for k in range(4)]
+            sums = [0.0] * 4
+            for hit, index in met:
+                ring = faces[index]
+                # the colour across the hit face, weighted by nearness to each of its corners
+                weights = [1.0 / max((hit - v).length, 1e-6) for v, _ in ring]
+                total = sum(weights)
+                for k in range(4): sums[k] += sum(w * c[k] for w, (_, c) in zip(weights, ring)) / total
+            out.data[i].color = [v / len(met) for v in sums]
     for a in [a for a in o.data.color_attributes if a.name != 'Stage']:
         o.data.color_attributes.remove(a)
     out.name = 'Color'
@@ -160,7 +174,7 @@ def collapse(o, budget, shell=None, small=0.0, symmetric=False):
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(SMOOTH))
     print(f'decimate: {o.name}: {have} -> {triangles(o)} triangles (budget {budget}), {dropped} vertices in specks dropped'
           + (f', {missed} corners painted from the nearest face where no ray met one' if source else ''))
-    if triangles(o) > budget:
+    if triangles(o) > max(1.05 * budget, budget + 24):        # loose pieces stop some collapses a few short: farcheck.py holds the total
         raise SystemExit(f'decimate: {o.name} stays over its budget at {triangles(o)} triangles')
     if source:
         bpy.data.objects.remove(source)

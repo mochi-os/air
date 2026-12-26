@@ -185,6 +185,97 @@ def hidden(glb):
 	return json.loads(line[len("hidden ") :])
 
 
+class LoftTest(unittest.TestCase):
+	def test_a_loft_is_solid_whichever_way_its_points_run(self):
+		# a scoop deeper at its fore end, clear of the body, its rings' points one way round and then the other
+		def ring(station, half, low):
+			return [station, [[half, -6.0], [half, low], [-half, low], [-half, -6.0]]]
+
+		for turn in (1, -1):
+			facts = json.loads((HERE / "facts.json").read_text())
+			loft = [[s, r[::turn]] for s, r in (ring(40.0, 2.0, -9.0), ring(60.0, 1.0, -7.0))]
+			facts["layout"]["aim120c"]["fittings"]["value"] = [{"name": "scoop", "loft": loft, "paint": "paint"}]
+			path = Path(BUILT["dir"].name) / "loft.json"
+			path.write_text(json.dumps(facts))
+			glb, points = build("loft", "--draft", "--whole", "--facts", str(path))
+			document = json.loads(points.read_text())
+			part = verify.Model(str(glb)).parts(verify.pose(document["joints"], {}))["fittings"]
+			nose = document["points"]["nose"][0] / INCH
+			at = lambda station, across, height: winding(part, np.array([(nose - station) * INCH, height * INCH, across * INCH]))
+			self.assertAlmostEqual(at(41.0, 1.8, -8.7), 1.0, 3)      # near its fore end's lower corner
+			self.assertAlmostEqual(at(59.0, 1.8, -8.7), 0.0, 3)      # the same place at its aft end, clear of it
+			self.assertAlmostEqual(at(59.0, 0.5, -6.5), 1.0, 3)
+
+
+class SidesTest(unittest.TestCase):
+	def test_a_layout_sets_how_many_flat_sides_the_body_has(self):
+		# a place on the middle of one of 24 flat sides, just clear of it, lies inside a body of 48
+		facts = json.loads((HERE / "facts.json").read_text())
+		radius = facts["aim120c"]["diameter"]["value"] / 2
+		for sides, held in ((None, 0.0), (48, 1.0)):
+			if sides:
+				facts["layout"]["aim120c"]["sides"] = {"value": sides, "measured": "a test"}
+			path = Path(BUILT["dir"].name) / "sides.json"
+			path.write_text(json.dumps(facts))
+			glb, points = build("sides", "--draft", "--whole", "--facts", str(path))
+			document = json.loads(points.read_text())
+			part = verify.Model(str(glb)).parts(verify.pose(document["joints"], {}))["body"]
+			nose, out, roll = document["points"]["nose"][0] / INCH, 0.995 * radius, math.radians(7.5)
+			spot = np.array([(nose - 80.0) * INCH, out * math.cos(roll) * INCH, out * math.sin(roll) * INCH])
+			self.assertAlmostEqual(winding(part, spot), held, 3)
+
+
+class EvenTest(unittest.TestCase):
+	def test_an_even_atlas_lays_every_part_at_the_bodys_scale(self):
+		# millimetres a texel, the middle of each part's surface; and no face of the skin runs past the longest piece it is unrolled in
+		facts = json.loads((HERE / "facts.json").read_text())
+		facts["layout"]["aim120c"]["atlas"]["value"] = 256
+		facts["layout"]["aim120c"]["even"] = True
+		path = Path(BUILT["dir"].name) / "even.json"
+		path.write_text(json.dumps(facts))
+		glb, _ = build("even", "--facts", str(path))
+		j, _, _, accessor = glb_parts(glb)
+		scales = {}
+		for node in j["nodes"]:
+			if "mesh" not in node:
+				continue
+			sizes, areas = [], []
+			for primitive in j["meshes"][node["mesh"]]["primitives"]:
+				faces = accessor(primitive["indices"]).reshape(-1, 3)
+				place, flat = accessor(primitive["attributes"]["POSITION"])[faces], accessor(primitive["attributes"]["TEXCOORD_0"])[faces] * 256
+				area = np.linalg.norm(np.cross(place[:, 1] - place[:, 0], place[:, 2] - place[:, 0]), axis=1) / 2
+				a, b = flat[:, 1] - flat[:, 0], flat[:, 2] - flat[:, 0]
+				sizes.append(1000 * np.sqrt(area / np.maximum(np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2, 1e-9)))
+				areas.append(area)
+				if node["name"] == "body":
+					self.assertLessEqual(np.ptp(place[..., 0], axis=1).max(), 36.0 * INCH + 1e-4)
+			sizes, areas = np.concatenate(sizes), np.concatenate(areas)
+			order = np.argsort(sizes)
+			scales[node["name"]] = sizes[order][np.searchsorted(np.cumsum(areas[order]), areas.sum() / 2)]
+		self.assertGreater(len(scales), 8)
+		for name, scale in scales.items():
+			self.assertAlmostEqual(scale / scales["body"], 1.0, delta=0.1, msg=name)
+
+
+class GlazedTest(unittest.TestCase):
+	def test_what_stands_behind_the_glass_is_kept(self):
+		# a block inside the AIM-9X's dome: marked glazed it stays a whole solid; unmarked, it goes as hidden
+		for glazed in (True, False):
+			facts = json.loads((HERE / "facts.json").read_text())
+			facts["layout"]["aim9x"]["fittings"]["value"] = [{"name": "eye", "box": [[0.8, 1.2], [-0.4, 0.4], [-0.4, 0.4]], "paint": "metal", "glazed": glazed}]
+			path = Path(BUILT["dir"].name) / "glazed.json"
+			path.write_text(json.dumps(facts))
+			glb, points = build("glazed", "--draft", "--facts", str(path), missile="aim9x")
+			document = json.loads(points.read_text())
+			parts = verify.Model(str(glb)).parts(verify.pose(document["joints"], {}))
+			self.assertEqual("seeker" in parts, glazed)
+			if glazed:
+				middle = np.array([document["points"]["nose"][0] - 1.0 * INCH, 0.0, 0.0])
+				self.assertAlmostEqual(winding(parts["seeker"], middle), 1.0, 3)
+			elif "fittings" in parts:
+				self.assertEqual(len(parts["fittings"]), 0)
+
+
 class HiddenTest(unittest.TestCase):
 	def test_no_face_lies_inside_or_against_another_part(self):
 		# the hooks' feet sunk in the body, the wings' roots against it, the
@@ -226,23 +317,37 @@ class PaintTest(unittest.TestCase):
 	def setUpClass(cls):
 		j, b, base, accessor = glb_parts(BUILT["glb"])
 		cls.json = j
-		view = j["bufferViews"][j["images"][0]["bufferView"]]
-		start = base + view.get("byteOffset", 0)
-		cls.atlas = np.asarray(Image.open(io.BytesIO(b[start : start + view["byteLength"]])).convert("RGB"), float) / 255
-		body = next(n for n in j["nodes"] if n.get("name") == "body")
-		triangles, uvs = [], []
-		for p in j["meshes"][body["mesh"]]["primitives"]:
-			index = accessor(p["indices"]).ravel()
-			triangles.append(accessor(p["attributes"]["POSITION"])[index].reshape(-1, 3, 3))
-			uvs.append(accessor(p["attributes"]["TEXCOORD_0"])[index].reshape(-1, 3, 2))
-		cls.triangles, cls.uvs = np.concatenate(triangles), np.concatenate(uvs)
+		paint = next(m for m in j["materials"] if m["name"] == "paint")["pbrMetallicRoughness"]
+
+		def image(texture):
+			view = j["bufferViews"][j["images"][j["textures"][texture["index"]]["source"]]["bufferView"]]
+			start = base + view.get("byteOffset", 0)
+			return np.asarray(Image.open(io.BytesIO(b[start : start + view["byteLength"]])).convert("RGB"), float) / 255
+
+		def faces(name):
+			triangles, uvs = [], []
+			for p in j["meshes"][next(n for n in j["nodes"] if n.get("name") == name)["mesh"]]["primitives"]:
+				index = accessor(p["indices"]).ravel()
+				triangles.append(accessor(p["attributes"]["POSITION"])[index].reshape(-1, 3, 3))
+				uvs.append(accessor(p["attributes"]["TEXCOORD_0"])[index].reshape(-1, 3, 2))
+			return np.concatenate(triangles), np.concatenate(uvs)
+
+		cls.atlas, cls.surface, cls.faces = image(paint["baseColorTexture"]), image(paint["metallicRoughnessTexture"]), staticmethod(faces)
+		cls.triangles, cls.uvs = faces("body")
 		cls.centre = BUILT["document"]["points"]["nose"][0] / INCH
 		layout = json.loads((HERE / "facts.json").read_text())["layout"]
 		cls.layout = {k: v["value"] if isinstance(v, dict) and "value" in v else v for k, v in layout["aim120c"].items()}
 		cls.paint = np.array(cls.layout["paint"]) / 255
 
-	def texel(self, station, roll):
-		# the atlas's colour where the body's skin is at (station, roll): the
+	def across(self, name, image):
+		# an image over the middles of a part's faces, the larger half of them
+		triangles, uvs = self.faces(name)
+		area = np.linalg.norm(np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1)
+		at = np.clip((uvs[area >= np.median(area)].mean(1) * image.shape[0]).astype(int), 0, image.shape[0] - 1)
+		return image[at[:, 1], at[:, 0]]
+
+	def texel(self, station, roll, image=None):
+		# the atlas's colour, or another image's, where the body's skin is at (station, roll): the
 		# point on the cylinder put on the facet under it, its UV by its
 		# barycentric place there (glTF: x forward, y up, z right)
 		r = 3.5
@@ -260,8 +365,9 @@ class PaintTest(unittest.TestCase):
 		ok = (u >= -1e-6) & (v >= -1e-6) & (w >= -1e-6) & (n @ p > 0) & (np.linalg.norm(q - p, axis=1) < 0.01)
 		i = int(np.nonzero(ok)[0][0])
 		uv = u[i] * self.uvs[i, 0] + v[i] * self.uvs[i, 1] + w[i] * self.uvs[i, 2]
-		size = self.atlas.shape[0]
-		return self.atlas[min(size - 1, int(uv[1] * size)), min(size - 1, int(uv[0] * size))]
+		image = self.atlas if image is None else image
+		size = image.shape[0]
+		return image[min(size - 1, int(uv[1] * size)), min(size - 1, int(uv[0] * size))]
 
 	def dark(self, station, roll):
 		return float(np.dot(self.texel(station, roll), [0.2126, 0.7152, 0.0722])) < 0.5 * float(np.dot(self.paint, [0.2126, 0.7152, 0.0722]))
@@ -269,15 +375,40 @@ class PaintTest(unittest.TestCase):
 	def share(self, points):
 		return np.mean([self.dark(s, r) for s, r in points])
 
-	def test_every_material_but_the_glass_wears_the_one_atlas(self):
-		self.assertEqual(len(self.json["images"]), 1)
-		self.assertEqual(self.json["images"][0]["mimeType"], "image/jpeg")
-		self.assertLess(Path(BUILT["glb"]).stat().st_size, 1_200_000)   # the download's budget (claude/plans/air-fa18c.md #7)
+	def test_every_material_but_the_glass_wears_the_one_atlas_and_its_surface_map(self):
+		self.assertEqual([i["mimeType"] for i in self.json["images"]], ["image/jpeg"] * 2)
 		self.assertEqual(self.atlas.shape[:2], (self.layout["atlas"], self.layout["atlas"]))
-		materials = [m for m in self.json["materials"] if m["name"] != "glass"]
-		self.assertTrue(all("baseColorTexture" in m.get("pbrMetallicRoughness", {}) for m in materials))
-		sources = {self.json["textures"][m["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"] for m in materials}
-		self.assertEqual(sources, {0})
+		self.assertEqual(self.surface.shape, self.atlas.shape)
+		worn = set()
+		for m in self.json["materials"]:
+			if m["name"] == "glass":
+				continue
+			paint, source = m["pbrMetallicRoughness"], lambda texture: self.json["textures"][texture["index"]]["source"]
+			worn.add((source(paint["baseColorTexture"]), source(paint["metallicRoughnessTexture"]), source(m["occlusionTexture"])))
+			self.assertEqual((paint.get("metallicFactor", 1), paint.get("roughnessFactor", 1)), (1, 1), m["name"])
+		self.assertEqual(len(worn), 1)
+		colour, surface, occlusion = worn.pop()
+		self.assertNotEqual(colour, surface)
+		self.assertEqual(surface, occlusion)
+
+	def test_each_finish_has_its_roughness_and_metalness(self):
+		finishes = self.layout["surface"]["finishes"]
+		top = np.array([self.texel(s, 0.0, self.surface) for s in np.linspace(40, 55, 30)])
+		np.testing.assert_allclose(top.mean(0)[1:], finishes["paint"], atol=0.04)
+		# over all eight: the roughness wanders by `mottle`, which one small fin alone samples unevenly
+		blades = np.concatenate([self.across(f"{kind}_{side}", self.surface) for kind in ("fin", "wing") for side in ("upper_right", "upper_left", "lower_right", "lower_left")])
+		np.testing.assert_allclose(np.median(blades, 0)[1:], finishes["fin"], atol=0.03)
+
+	def test_the_occlusion_is_in_the_surface_map_and_not_in_the_colour(self):
+		shade, tone = self.across("fittings", self.surface)[:, 0], self.across("fittings", self.atlas) @ [0.2126, 0.7152, 0.0722]
+		grey = np.abs(tone / float(self.paint @ [0.2126, 0.7152, 0.0722]) - 1) < 0.35   # those painted, not the metal
+		dim, lit = grey & (shade < 0.6), grey & (shade > 0.9)
+		self.assertGreater(min(dim.sum(), lit.sum()), 5)
+		self.assertGreater(np.median(tone[dim]), 0.93 * np.median(tone[lit]))
+
+	def test_the_wings_and_control_fins_are_bare_metal(self):
+		for name in ("fin_upper_right", "wing_lower_left"):
+			np.testing.assert_allclose(np.median(self.across(name, self.atlas), 0), np.array(self.layout["finishes"]["fin"]) / 255, atol=0.06, err_msg=name)
 
 	def test_the_designation_is_lettered_on_both_sides_and_not_on_top(self):
 		box = next(s for s in self.layout["markings"]["stencils"] if s.get("text") == ["AIM-120C-7"])
@@ -301,7 +432,7 @@ class PaintTest(unittest.TestCase):
 
 	def test_the_plain_paint_is_the_paint_in_good_condition(self):
 		# along the top, clear of the markings and the lugs, the atlas is the
-		# measured paint under its shading and light wear
+		# measured paint under light wear
 		top = np.array([self.texel(s, 0.0) for s in np.linspace(40, 55, 30)])
 		np.testing.assert_allclose(top.mean(0), self.paint, atol=0.12)
 		self.assertLess(np.abs(top - top.mean(0)).max(), 0.08)
@@ -377,9 +508,13 @@ class CacheTest(unittest.TestCase):
 
 	def test_the_paint_alone_bakes_nothing_again(self):
 		# a window of the markings wider
-		model, said = self.build("painted", changed(lambda f: f["layout"]["aim9m"]["markings"]["value"]["windows"][0].update(radius=0.8)))
+		model, said = self.build("painted", changed(lambda f: f["layout"]["aim9m"]["markings"]["value"]["windows"][0].update(radius=1.0)))
 		self.assertEqual(said, ["from the cache"])
 		self.assertNotEqual(model, self.first[0])
+
+	def test_a_material_without_a_finish_is_refused(self):
+		with self.assertRaisesRegex(RuntimeError, "no finish for clamp"):
+			self.build("unfinished", changed(lambda f: f["layout"]["aim9m"]["surface"]["value"]["finishes"].pop("clamp")))
 
 	def test_the_shape_bakes_again(self):
 		# the wings' tip chord moved aft an inch

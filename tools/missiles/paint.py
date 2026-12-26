@@ -25,6 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 INCH = 0.0254
 DENSITY = 60   # pixels per inch a marking is drawn at before it is sampled
+BROKEN = set("ABCDGOPQRS034689")   # the characters a stencil's bridges cross
 # the parts build.py tells apart (each object's pass index)
 PARTS = {"body": 1, "fin": 2, "fittings": 3, "metal": 4}
 
@@ -130,9 +131,20 @@ def draw(marking):
 			size = 96
 			font = ImageFont.load_default(size=size)
 			box = d.textbbox((0, 0), text, font=font, stroke_width=round(size * marking.get("weight", 0.06)))
-			glyphs = Image.new("L", (box[2] - box[0] + 4, box[3] - box[1] + 4), 0)
-			ImageDraw.Draw(glyphs).text((2 - box[0], 2 - box[1]), text, font=font, fill=255,
-				stroke_width=round(size * marking.get("weight", 0.06)), stroke_fill=255)
+			apart = marking.get("spacing", 0.0) * size   # `spacing` of the letters' size more between each two
+			glyphs = Image.new("L", (box[2] - box[0] + 4 + round(apart * (len(text) - 1)), box[3] - box[1] + 4), 0)
+			for k, piece in enumerate(text if apart else [text]):
+				ImageDraw.Draw(glyphs).text((2 - box[0] + (d.textlength(text[:k], font=font) if k else 0) + k * apart, 2 - box[1]), piece, font=font, fill=255,
+					stroke_width=round(size * marking.get("weight", 0.06)), stroke_fill=255)
+			if marking.get("stencil"):
+				# sprayed through a stencil: its bridges, `stencil` of the letters'
+				# size wide, leave a break down the middle of each closed letter
+				bridge = marking["stencil"] * size / 2
+				for k, character in enumerate(text):
+					if character in BROKEN:
+						ends = [d.textlength(text[:k + n], font=font) + 2 - box[0] for n in (0, 1)]
+						middle = sum(ends) / 2 + k * apart
+						ImageDraw.Draw(glyphs).rectangle((round(middle - bridge), 0, round(middle + bridge), glyphs.height), fill=0)
 			glyphs = glyphs.crop(glyphs.getbbox() or (0, 0, 1, 1))
 			height = max(1, round(pitch * marking.get("height", 0.78)))
 			width = round(glyphs.width * height / glyphs.height)
@@ -147,14 +159,18 @@ def draw(marking):
 
 
 def rotated(marking):
-	# a marking whose lettering runs round the body (read upward): drawn
-	# across its box's height, then turned a quarter so it runs up the arc
-	if not marking.get("upward"):
+	# a marking whose lettering runs round the body (read upward, or downward
+	# where it says so too): drawn across its box's height, then turned a
+	# quarter so it runs up the arc, or down it
+	if not marking.get("upward") and not marking.get("inverted"):
 		return draw(marking)
 	(s0, s1), (a0, a1) = marking["station"], marking["arc"]
+	if marking.get("inverted"):   # upright with the lugs down, as crews read it on a stand
+		return tuple(np.rot90(image, 2) for image in draw(marking))
 	turned = dict(marking, station=[0, a1 - a0], arc=[0, s1 - s0], upward=False)
 	ink, fill = draw(turned)
-	return np.rot90(ink), np.rot90(fill)
+	way = -1 if marking.get("downward") else 1
+	return np.rot90(ink, way), np.rot90(fill, way)
 
 
 def sample(image, u, v):
@@ -210,6 +226,8 @@ def markings(layout, station, roll, radius, size):
 		d = np.hypot(station - row["station"], turn)
 		r = row.get("radius", 0.11)
 		lay(np.clip((r - d) / np.maximum(size, 0.02) + 0.5, 0, 1) * 0.6, black, ink, ink_colour)
+		if "head" in row:   # a head of its own colour inside its dark rim
+			lay(np.clip((0.75 * r - d) / np.maximum(size, 0.02) + 0.5, 0, 1) * 0.9, linear(row["head"]), ink, ink_colour)
 	for ring in m.get("windows", []):
 		pitch = 360 / ring["count"]
 		turn = np.radians(((roll - ring.get("phase", 0) + pitch / 2) % pitch) - pitch / 2) * radius
@@ -227,6 +245,51 @@ def markings(layout, station, roll, radius, size):
 	return ink, ink_colour, fill, fill_colour
 
 
+# the ways a plate's marking can stand, in Blender's axes: along the missile, or out from it
+UP = {"forward": (1, 0, 0), "aft": (-1, 0, 0)}
+
+
+def plates(layout, centre, inches, normal, part):
+	# The markings on flat faces off the body's skin (layout.markings.plates):
+	# for each, the texels it covers, its ink and colour, a label's fill and
+	# colour. `on` names the part (fins, or the fittings), `rolls` where it
+	# stands round the body, `station` and `across` its box. One on the
+	# fittings is seen from outside, `across` inches to the roll's clockwise
+	# side, its lettering's top `up`; one on a fin is seen square to the fin,
+	# `across` its distance off the axis, its top at the tip, on both faces.
+	# `turn` tilts one about its box's middle: degrees its lettering climbs
+	# away from the axis as it runs aft, so that it lies along a swept edge on
+	# either face
+	black = layout.get("markings", {}).get("ink", [30, 30, 32])
+	for marking in layout.get("markings", {}).get("plates", []):
+		(s0, s1), (a0, a1) = marking["station"], marking["across"]
+		fin = marking["on"] == "fins"
+		for roll in marking["rolls"]:
+			a = math.radians(roll)
+			radial, clockwise = np.array((0, -math.sin(a), math.cos(a))), np.array((0, -math.cos(a), -math.sin(a)))
+			for face in ((1, -1) if fin else (1,)):
+				facing = clockwise * face if fin else radial
+				up = radial if fin else np.array(UP[marking.get("up", "forward")], float)
+				right = np.cross(up, facing)
+				along = abs(right[0]) > 0.5   # its lettering runs along the missile
+				wide, tall = (s1 - s0, a1 - a0) if along else (a1 - a0, s1 - s0)
+				middle = np.array((centre - (s0 + s1) / 2, 0, 0)) + (radial if fin else clockwise) * (a0 + a1) / 2
+				here = (part == PARTS["fin" if fin else "fittings"]) & (inches @ radial > 0) & (normal @ facing > 0.8)
+				if fin:
+					here &= np.abs(inches @ clockwise) < 1
+				if not here.any():
+					continue
+				d = inches[here] - middle
+				across, above = d @ right, d @ up
+				if marking.get("turn"):
+					t = math.radians(marking["turn"]) * (1 if right[0] < 0 else -1)
+					across, above = across * math.cos(t) + above * math.sin(t), above * math.cos(t) - across * math.sin(t)
+				u, v = across / wide + 0.5, 0.5 - above / tall
+				ink, fill = draw(dict(marking, station=[0, wide], arc=[0, tall]))
+				yield (here, sample(ink, u, v) * marking.get("opacity", 0.9), linear(marking.get("colour", black)),
+					sample(fill, u, v), linear(marking.get("fill", [225, 226, 222])))
+
+
 def edges(outline, station, span):
 	# a fin's planform outline (station, span off the axis) from its root's
 	# leading corner round to its root's trailing one: each texel's distance
@@ -241,6 +304,36 @@ def edges(outline, station, span):
 		t = np.clip(((station - s0) * ds + (span - r0) * dr) / max(ds * ds + dr * dr, 1e-12), 0, 1)
 		best = np.minimum(best, np.hypot(station - (s0 + t * ds), span - (r0 + t * dr)))
 	return best
+
+
+def worn(layout, station, off, inches, part):
+	# How far each texel of the wings and fins is worn toward the bare metal
+	# under its paint, 0..1: at their leading edges and tips, in patches
+	wear = layout.get("wear", {})
+	distance = np.full(station.shape, np.inf)
+	for kind in ("canards", "wings", "fins"):
+		spec = layout.get(kind)
+		if spec:
+			distance = np.minimum(distance, edges(spec["outline"], station, off))
+	out = np.clip(1 - distance / wear.get("edge", 0.3), 0, 1) * np.clip((noise(inches, 0.25, 5) - 0.35) / 0.3, 0, 1)
+	return out * (part == PARTS["fin"]) * wear.get("edges", 0.5)
+
+
+def surface(layout, centre, finish, occlusion, where, part):
+	# The atlas's surface map, 0..1, as glTF packs it: the ambient occlusion in
+	# red, the roughness in green, the metalness in blue. finish: each texel's
+	# (roughness, metalness) before any wear, its material's of layout.surface
+	# finishes. The paint's own unevenness stirs its roughness by layout.surface
+	# mottle, and the worn edges show the metal under it, layout.surface bare
+	given = layout["surface"]
+	station, _, off = places(where, centre)
+	inches = where / INCH
+	mottle = (noise(inches, 1.5, 1) - 0.5 + 0.5 * (noise(inches, 0.6, 7) - 0.5)) / (SPREAD * math.sqrt(1.25))
+	rough = finish[..., 0] + given.get("mottle", 0.03) * mottle
+	metal = finish[..., 1]
+	share = worn(layout, station, off, inches, part)
+	bare = given.get("bare", [0.45, 0.9])
+	return np.clip(np.stack([occlusion, rough + (bare[0] - rough) * share, metal + (bare[1] - metal) * share], -1), 0, 1)
 
 
 def colour(layout, centre, albedo, occlusion, where, normal, part, size):
@@ -293,6 +386,11 @@ def colour(layout, centre, albedo, occlusion, where, normal, part, size):
 		painted = painted + (fill_colour * shaded - painted) * fill[..., None]
 		painted = painted + (ink_colour * shaded - painted) * (ink * fade)[..., None]
 		out[skin] = painted
+	for here, ink, ink_colour, fill, fill_colour in plates(layout, centre, inches, normal, part):
+		shaded = (0.45 + 0.55 * occlusion[here])[:, None]
+		painted = out[here]
+		painted = painted + (fill_colour * shaded - painted) * fill[:, None]
+		out[here] = painted + (ink_colour * shaded - painted) * ink[:, None]
 	# scuffs: short light streaks along the body, where hands and slings
 	# rub, more on its lower half
 	streak = noise(inches * np.array([0.12, 1, 1]), 0.5, 4)
@@ -303,13 +401,7 @@ def colour(layout, centre, albedo, occlusion, where, normal, part, size):
 	# the bare metal under it, in patches
 	fins = part == PARTS["fin"]
 	if fins.any():
-		distance = np.full(station.shape, np.inf)
-		for kind in ("canards", "wings", "fins"):
-			spec = layout.get(kind)
-			if spec:
-				distance = np.minimum(distance, edges(spec["outline"], station, off))
-		worn = np.clip(1 - distance / wear.get("edge", 0.3), 0, 1) * np.clip((noise(inches, 0.25, 5) - 0.35) / 0.3, 0, 1)
-		worn = worn * fins * wear.get("edges", 0.5)
+		share = worn(layout, station, off, inches, part)
 		bare = linear(wear.get("bare", [150, 152, 156])) * (0.45 + 0.55 * occlusion[..., None])
-		out = out + (bare - out) * worn[..., None]
+		out = out + (bare - out) * share[..., None]
 	return np.clip(out, 0, 1)

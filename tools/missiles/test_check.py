@@ -61,10 +61,11 @@ class CheckTest(unittest.TestCase):
 		self.assertIn("span", {r["fact"] for r in results if check.failed(r)})
 
 	def test_every_fact_is_measured_or_exempt(self):
-		# both missiles' cited sizes: each one a measurement names or EXEMPT
-		results = check.measure("aim9m", *missile(self.root))
-		for name in ("aim9m", "aim120c"):
-			self.assertEqual(check.unaccounted(name, results), [], name)
+		# every missile's cited sizes: each one a measurement names or EXEMPT
+		files = missile(self.root)
+		for name in ("aim9m", "aim120c", "aim9x"):
+			self.assertEqual(check.unaccounted(name, check.measure(name, *files)), [], name)
+		results = check.measure("aim9m", *files)
 		# a new fact neither measures nor exempts fails
 		check.FACTS["aim9m"]["fineness"] = {"value": 22.6}
 		try:

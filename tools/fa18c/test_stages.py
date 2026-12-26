@@ -100,6 +100,13 @@ class FarcheckTest(unittest.TestCase):
 		failures = self.check(staged(far=far))
 		self.assertTrue(any("far:" in f and "to port against" in f for f in failures), failures)
 
+	def test_a_silhouette_whose_triangles_cross_the_middle_unevenly_passes(self):
+		# the same shape both sides, its body cut into triangles along a line off the centre: most of each that crosses
+		# the centreline lies to port, and not all of any
+		halves = np.concatenate([box((-4, -0.5, -0.5), (4, 0.5, 0.2)), box((-4, -0.5, 0.2), (4, 0.5, 0.5))])
+		body = halves[(halves[:, :, 2] != 0.2).any(1)]
+		self.assertEqual(self.check(staged(far=np.concatenate([body, JET["wing_port"], JET["wing_starboard"], GEAR["up"]]))), [])
+
 	def test_a_store_part_laid_on_another_station_fails(self):
 		# the pylon's stage laid where the tank hangs: on the posed jet, but not on its own part
 		failures = self.check(staged(pylon_2=STORES["tank_5"]))

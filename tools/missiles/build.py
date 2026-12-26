@@ -48,7 +48,6 @@ def option(name):
 
 FACTS = json.loads(Path(option("--facts") or HERE / "facts.json").read_text())
 INCH = 0.0254
-SIDES = 24
 # A joint driven straight in radians, half a turn either way
 IDENTITY = [[-math.pi, -math.pi], [math.pi, math.pi]]
 # Linear base colours: the seeker's glass, the ordnance bands (yellow over the
@@ -74,7 +73,12 @@ SPEC = FACTS[MISSILE]
 LAYOUT = {k: value(v) for k, v in FACTS["layout"][MISSILE].items() if k not in ("about", "note")}
 LENGTH = value(SPEC["length"])
 RADIUS = value(SPEC["diameter"]) / 2
+SIDES = LAYOUT.get("sides", 24)   # the body's flat sides
+# Whether the atlas is laid at one scale throughout (unwrap())
+EVEN = LAYOUT.get("even", False)
 NODES, HINGES, JOINTS, MATERIALS = {}, {}, {}, {}
+# The node of what stands behind the seeker's glass (fittings())
+GLAZED = "seeker"
 COLOURS["paint"] = linear(LAYOUT["paint"])
 # the bare-metal finishes' colours as layout measures them, and their sheen:
 # partly metallic and smoother than the paint (the game's loader keeps it for
@@ -202,10 +206,11 @@ def body():
 	extra, under = covered()
 	rolls = sorted({360 * i / SIDES for i in range(SIDES)} | extra)
 	n = len(rolls)
-	# rings at the bands' edges too, so a band ends on a ring, and inside a
-	# cut fitting's ends
+	# rings at the bands' edges too, so a band ends on a ring, inside a cut
+	# fitting's ends, and with `even` where the atlas cuts the skin
 	cuts = sorted({s for band in LAYOUT.get("bands", []) for s in band[:2]} | ({LAYOUT["dome"]} if "dome" in LAYOUT else set())
-		| ({LAYOUT["radome"]["end"]} if "radome" in LAYOUT else set()) | under)
+		| ({LAYOUT["radome"]["end"]} if "radome" in LAYOUT else set()) | under
+		| ({s for piece in pieces() for s in piece} if EVEN else set()))
 	knots = sorted(set(profile) | {(s, radius_at(profile, s)) for s in cuts if profile[0][0] < s < profile[-1][0]})
 	vertices, faces, paints = [], [], []
 	rings = []
@@ -253,7 +258,7 @@ def body():
 				faces.append((a[i], a[j], b[j], b[i]))
 				paints.append(paint)
 		faces.append(tuple(reversed(inner[1])))
-		paints.append("metal")
+		paints.append(nozzle.get("bottom", "metal"))
 	elif len(last) > 1:
 		faces.append(tuple(reversed(last)))
 		paints.append("metal")
@@ -265,6 +270,12 @@ def radius_at(profile, s):
 		if s0 <= s <= s1:
 			return r0 + (r1 - r0) * (s - s0) / ((s1 - s0) or 1)
 	return profile[-1][1]
+
+
+def turned(place, roll):
+	# A place on a part made at the top of the missile, taken round the axis to `roll`
+	c, s = math.cos(math.radians(roll)), math.sin(math.radians(roll))
+	return Vector((place.x, place.y * c - place.z * s, place.y * s + place.z * c))
 
 
 def slab(outline, roll, thickness, offset=0.0, caps=None):
@@ -300,16 +311,24 @@ def wedge(spec):
 def fin(kind, which, spec, parent=None):
 	# A fin's planform (station, distance off the axis) as a thin slab in the
 	# plane through the axis at its roll; a movable fin is its own node on its
-	# hinge, turning about the radial line there
+	# hinge, turning about the radial line there. `bevel` takes its edges down,
+	# and `parts` are what it carries at its root (a boss, a plate, its shaft):
+	# lofts and posts as fittings() takes them, given for a fin standing up
 	roll = ROLLS[which]
 	if "section" in spec:
 		outline, thickness, caps = wedge(spec)
 		vertices, faces = slab(outline, roll, thickness, caps=caps)
 	else:
 		vertices, faces = slab(spec["outline"], roll, spec["thickness"])
+	if spec.get("bevel"):
+		vertices, faces = chamfer(vertices, faces, spec["bevel"])
+	for part in spec.get("parts", []):
+		v, f = loft(part["loft"]) if "loft" in part else post(**part["post"])
+		faces = faces + [tuple(len(vertices) + i for i in face) for face in f]
+		vertices = vertices + [turned(p, roll) for p in v]
 	name = f"{kind}_{which}"
 	hinge = point(spec["hinge"], RADIUS, roll) if "hinge" in spec else None
-	node(name, parent=parent, hinge=hinge, mesh=(vertices, faces))
+	node(name, parent=parent, hinge=hinge, mesh=(vertices, faces), paint=spec.get("paint", "paint"))
 	if "hinge" in spec:
 		joint(name, point(spec["hinge"], 1, roll) - point(spec["hinge"], 0, roll), "control")
 	return name
@@ -435,6 +454,18 @@ def section(outline, stations):
 	return extrude(outline, lambda p, s: Vector(((CG - s) * INCH, -p[0] * INCH, p[1] * INCH)), stations)
 
 
+def loft(rings):
+	# A part whose cross-section changes along the body, such as an intake's
+	# fairing: rings of (station, the cross-section's points as section takes
+	# them), each with as many points, its ends closed flat and its faces outward
+	n = len(rings[0][1])
+	vertices = [Vector(((CG - s) * INCH, -a * INCH, h * INCH)) for s, ring in rings for a, h in ring]
+	faces = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(rings) - 1) for i in range(n)]
+	faces += [tuple(reversed(range(n))), tuple(range(len(vertices) - n, len(vertices)))]
+	volume = sum(vertices[f[0]].dot(vertices[f[i]].cross(vertices[f[i + 1]])) for f in faces for i in range(1, len(f) - 1))
+	return vertices, faces if volume > 0 else [tuple(reversed(f)) for f in faces]
+
+
 def box(stations, across, heights, mirror=False, round=(0.0, 0.0)):
 	# A box in the missile's own axes: `stations` (inches aft of the nose),
 	# `across` (inches to the missile's right of its vertical plane) and
@@ -501,9 +532,13 @@ def chamfer(vertices, faces, width):
 
 def fittings():
 	# The fittings on the body (hooks, hangers, wing and fin fittings), each
-	# its measured profile extruded to its width (layout.fittings), one node
-	vertices, faces, paints = [], [], []
+	# its measured profile extruded to its width (layout.fittings), one node;
+	# `rolls` stands the same part at each of those rolls round the body. Those
+	# marked `glazed`, seen through the seeker's glass, are a node of their own
+	# (GLAZED), which cull() leaves whole
+	groups = {"fittings": ([], [], []), GLAZED: ([], [], [])}
 	for spec in LAYOUT.get("fittings", []):
+		vertices, faces, paints = groups[GLAZED if spec.get("glazed") else "fittings"]
 		if "outline" in spec:
 			v, f = patch(spec["outline"], spec["height"], spec.get("mirror", False))
 		elif "post" in spec:
@@ -514,15 +549,22 @@ def fittings():
 			v, f = plate(**spec["plate"])
 		elif "section" in spec:
 			v, f = section(spec["section"], spec["stations"])
+		elif "loft" in spec:
+			v, f = loft(spec["loft"])
 		else:
 			v, f = block(spec["profile"], spec["width"], spec.get("roll", 0.0))
 		if spec.get("bevel"):
 			v, f = chamfer(v, f, spec["bevel"])
+		if "rolls" in spec:
+			n = len(v)
+			f = [tuple(k * n + i for i in face) for k in range(len(spec["rolls"])) for face in f]
+			v = [turned(p, roll) for roll in spec["rolls"] for p in v]
 		faces += [tuple(len(vertices) + i for i in face) for face in f]
 		paints += [spec.get("paint", "metal")] * len(f)
 		vertices += v
-	if faces:
-		node("fittings", mesh=(vertices, faces, paints))
+	for name, mesh in groups.items():
+		if mesh[1]:
+			node(name, mesh=mesh)
 
 
 def rider(obj):
@@ -538,19 +580,57 @@ def rider(obj):
 def cull():
 	# Removes the faces no view can see: inside another part or against one
 	# that moves with it (hidden.py), such as the fittings' feet sunk in the
-	# body, the wings' roots and the skin under the harness cover
-	hidden.remove([o for o in bpy.data.objects if o.type == "MESH"], rider)
+	# body, the wings' roots and the skin under the harness cover. The body and
+	# its glass are one closed solid, so what stands behind the glass lies
+	# inside it and would go too: it is left out
+	hidden.remove([o for o in bpy.data.objects if o.type == "MESH" and o.name != GLAZED], rider)
 
 
 # The longest piece of the body's skin one island of the atlas holds, inches
 PIECE = 36.0
 
 
+def pieces():
+	# The lengths the body's skin is unrolled in: between its joints, and no
+	# longer than PIECE
+	cuts = sorted(set(LAYOUT.get("markings", {}).get("seams", [])) | {0.0, LENGTH})
+	out = []
+	for a, b in zip(cuts, cuts[1:]):
+		n = max(1, math.ceil((b - a) / PIECE))
+		out += [(a + (b - a) * i / n, a + (b - a) * (i + 1) / n) for i in range(n)]
+	return out
+
+
+def evened(parts):
+	# What smart_project laid, which it shrinks into the unit square, back at
+	# the parts' own size in metres, as the body's skin is laid: by the faces
+	# it saw square on, the twentieth of the surface it foreshortened least
+	shares = []
+	for o in parts:
+		uv, corners = o.data.uv_layers.active.data, o.data.vertices
+		for f in o.data.polygons:
+			q = [uv[k].uv for k in f.loop_indices]
+			flat = abs(sum(a.x * b.y - b.x * a.y for a, b in zip(q, q[1:] + q[:1]))) / 2
+			if flat > 1e-12 and f.area > 1e-9:
+				shares.append((math.sqrt(f.area / flat), f.area))
+	shares.sort()
+	left = sum(area for _, area in shares) / 20
+	for scale, area in shares:
+		left -= area
+		if left <= 0:
+			break
+	for o in parts:
+		for loop in o.data.uv_layers.active.data:
+			loop.uv = loop.uv * scale
+
+
 def unwrap(parts):
 	# Unique UVs: every part projected flat by its faces' directions, then the
 	# body's skin laid out again as itself unrolled, in pieces between its
 	# joints (and no longer than PIECE) and between the fins' rolls, so the
-	# long body packs as near-square islands at one density with the rest
+	# long body packs as near-square islands. With `even` the rest is laid at
+	# the body's scale, and body() rings the skin at the pieces' ends: a face
+	# running on past one would carry its island the body's whole length
 	bpy.ops.object.select_all(action="DESELECT")
 	for o in parts:
 		o.select_set(True)
@@ -559,12 +639,9 @@ def unwrap(parts):
 	bpy.ops.mesh.select_all(action="SELECT")
 	bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.002, scale_to_bounds=False)
 	bpy.ops.object.mode_set(mode="OBJECT")
-	body = NODES["body"]
-	cuts = sorted(set(LAYOUT.get("markings", {}).get("seams", [])) | {0.0, LENGTH})
-	pieces = []
-	for a, b in zip(cuts, cuts[1:]):
-		n = max(1, math.ceil((b - a) / PIECE))
-		pieces += [(a + (b - a) * i / n, a + (b - a) * (i + 1) / n) for i in range(n)]
+	if EVEN:
+		evened(parts)
+	body, lengths = NODES["body"], pieces()
 	mesh = bmesh.new()
 	mesh.from_mesh(body.data)
 	uv = mesh.loops.layers.uv.active
@@ -580,7 +657,7 @@ def unwrap(parts):
 		# the piece its forward edge lies in, so the triangles of a face cut
 		# across a piece's end stay in one island
 		front = min(stations) + 1e-6
-		start = next((a for a, b in pieces if a <= front < b), pieces[-1][0])
+		start = next((a for a, b in lengths if a <= front < b), lengths[-1][0])
 		turn = math.degrees(math.atan2(-centre.y, centre.z)) % 360
 		quarter = (math.floor((turn + 45) / 90) * 90 - 45) % 360
 		for loop in face.loops:
@@ -615,6 +692,10 @@ def baked(kind, size, parts, emit=None, **options):
 			links.new(source, emission.inputs["Color"])
 			links.new(emission.outputs["Emission"], nodes["Material Output"].inputs["Surface"])
 			temporary.append(emission)
+		elif kind == "AO" and m.name == "glass":   # the sky reaches what stands behind it
+			clear = nodes.new("ShaderNodeBsdfTransparent")
+			links.new(clear.outputs["BSDF"], nodes["Material Output"].inputs["Surface"])
+			temporary.append(clear)
 	bpy.ops.object.bake(type="EMIT" if emit else kind, use_clear=True, margin=8, **options)
 	pixels = np.empty(len(image.pixels), np.float32)
 	image.pixels.foreach_get(pixels)
@@ -646,9 +727,9 @@ def paint(folder=None, keep=None):
 	# indices baked, and the code that unwraps and bakes
 	key = cache.Key(MISSILE)
 	key.meshes(parts)
-	key.add([size, LENGTH, PIECE, sorted(LAYOUT.get("markings", {}).get("seams", []))],
+	key.add([size, LENGTH, PIECE, sorted(LAYOUT.get("markings", {}).get("seams", [])), EVEN],
 		{name: list(c) for name, c in COLOURS.items()}, {o.name: o.pass_index for o in parts})
-	key.code(bakes, baked, unwrap)
+	key.code(bakes, baked, unwrap, pieces, evened)
 	made = cache.fetch(folder, MISSILE, key, parts, lambda: bakes(parts, size))
 	shade = made["shade"].astype(np.float64)
 	normal = made["normal"].astype(np.float64) * 2 - 1
@@ -663,8 +744,11 @@ def paint(folder=None, keep=None):
 	texel = float(np.median(np.concatenate(steps))) / INCH   # the atlas's usual texel on the missile, inches
 	if keep:   # the bakes kept for a look at the paint without Blender: --bakes FILE.npz
 		np.savez_compressed(keep, albedo=albedo, shade=shade, where=where, normal=normal, part=part, texel=texel, centre=CG)
-	out = painting.colour(dict(LAYOUT, wear=value(FACTS["layout"]["wear"])), CG, albedo, shade, where, normal,
-		np.rint(part).astype(int), np.full(shade.shape, texel))
+	# a round with a surface map (layout.<round>.surface) keeps its occlusion
+	# there, and its colour is the paint's alone: in both it would shade twice
+	layout, index = dict(LAYOUT, wear=dict(value(FACTS["layout"]["wear"]), **value(LAYOUT.get("wear", {})))), np.rint(part).astype(int)
+	mapped = "surface" in LAYOUT
+	out = painting.colour(layout, CG, albedo, np.ones_like(shade) if mapped else shade, where, normal, index, np.full(shade.shape, texel))
 	# texels no part covers: the paint, so the atlas's smaller mip levels bleed no black into the edges
 	out[~covered] = np.asarray(COLOURS["paint"][:3])
 	from PIL import Image
@@ -682,6 +766,55 @@ def paint(folder=None, keep=None):
 		texture = nodes.new("ShaderNodeTexImage")
 		texture.image = image
 		m.node_tree.links.new(texture.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+	if mapped:
+		surface = painting.surface(layout, CG, finished(albedo, covered), shade, where, index)
+		surface[~covered] = (1, *LAYOUT["surface"]["finishes"]["paint"])
+		surfaced(surface)
+
+
+def finished(albedo, covered):
+	# Each texel's (roughness, metalness), layout.<round>.surface finishes by
+	# the material whose colour was baked there: read off the colour, so the
+	# bakes need no pass of their own and those already cached still serve
+	given = LAYOUT["surface"]["finishes"]
+	names = [n for n in MATERIALS if n != "glass"]
+	missing = sorted(set(names) - set(given))
+	if missing:
+		raise SystemExit(f"layout.{MISSILE}.surface: no finish for {', '.join(missing)}")
+	colours = np.array([COLOURS[n][:3] for n in names])
+	for i, a in enumerate(names):
+		for j, b in enumerate(names[:i]):
+			if np.abs(colours[i] - colours[j]).max() < 0.002 and given[a] != given[b]:
+				raise SystemExit(f"layout.{MISSILE}: {a} and {b} share a colour, so their surfaces cannot be told apart")
+	nearest = np.zeros(covered.shape, int)
+	nearest[covered] = np.linalg.norm(albedo[covered][:, None] - colours[None], axis=-1).argmin(1)
+	return np.array([given[n] for n in names], float)[nearest]
+
+
+def surfaced(surface):
+	# One image worn by every material but the glass: its green the roughness,
+	# its blue the metalness, and its red the occlusion, which the glTF exporter
+	# reads from the Occlusion input of a group of this name
+	from PIL import Image
+	path = Path(tempfile.mkdtemp()) / f"{MISSILE}-surface.jpg"
+	Image.fromarray((surface[::-1] * 255 + 0.5).astype(np.uint8)).save(path, "JPEG", quality=92, subsampling=0)
+	image = bpy.data.images.load(str(path))
+	image.colorspace_settings.name = "Non-Color"
+	image.pack()
+	image.name = "surface"
+	group = bpy.data.node_groups.get("glTF Material Output") or bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+	if "Occlusion" not in group.interface.items_tree:
+		group.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+	for name, m in MATERIALS.items():
+		if name == "glass":
+			continue
+		nodes, links = m.node_tree.nodes, m.node_tree.links
+		texture, split, output = nodes.new("ShaderNodeTexImage"), nodes.new("ShaderNodeSeparateColor"), nodes.new("ShaderNodeGroup")
+		texture.image, output.node_tree = image, group
+		links.new(texture.outputs["Color"], split.inputs["Color"])
+		links.new(split.outputs["Green"], nodes["Principled BSDF"].inputs["Roughness"])
+		links.new(split.outputs["Blue"], nodes["Principled BSDF"].inputs["Metallic"])
+		links.new(split.outputs["Red"], output.inputs["Occlusion"])
 
 
 def bakes(parts, size):

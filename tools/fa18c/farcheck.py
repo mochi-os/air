@@ -17,8 +17,8 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-BUDGET = {'airframe': 4300, 'up': 350, 'down': 750, 'burner': 100, 'far': 450, 'pylon_5': 100, 'aim9m': 130, 'aim120c': 160}
-KINDS = {'pylon_': 70, 'rack_': 60, 'launcher_': 50, 'rail_': 50, 'tank_': 110, 'ejector_': 30}   # a store part's, by its kind
+BUDGET = {'airframe': 4300, 'up': 350, 'down': 750, 'burner': 100, 'far': 450, 'pylon_5': 100, 'aim9m': 130, 'aim9x': 130, 'aim120c': 160, 'pl10': 140, 'pl15': 160, 'yj83k': 190, 'mica-infrared': 140, 'mica-radar': 140, 'hammer': 180, 'scalp': 440, 'at730': 130, 'aster30': 310, 'ceptor': 140, 'r77m': 160, 'r74m2': 190, 'kh58': 190, 'agm88': 190, 'kh69': 230}
+KINDS = {'pylon_': 70, 'rack_': 60, 'launcher_': 50, 'rail_': 50, 'tank_': 110, 'ejector_': 30, 'pod': 230, 'conformal_': 170}   # a store part's, by its kind
 ROUND = 0.02              # metres: a round's distant stage lies within this of its model, under half a pixel at the 80 px
                           # its stage was built to be drawn at (a fin's thin edge collapses about a centimetre off)
 SIDES = 0.05              # how far a stage's port and starboard areas may differ, as a share of either
@@ -84,9 +84,19 @@ def surface(tris, spacing):
 
 
 def area(tris, side):
-    # the area of the triangles on one side of the centreline (side -1 port, 1 starboard), by their centres
-    a = np.linalg.norm(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]), axis=1) / 2
-    return float(a[np.sign(tris[:, :, 2].mean(1)) == side].sum())
+    # the area on one side of the centreline (side -1 port, 1 starboard), a triangle that crosses it cut there: given
+    # whole to the side its middle lies on, the few large ones of a wide body leaned a symmetric jet 6% to one side
+    total = 0.0
+    for tri in tris:
+        ring = []
+        for a, b in zip(tri, np.roll(tri, -1, 0)):
+            p, q = a[2] * side, b[2] * side
+            if p >= 0: ring.append(a)
+            if p * q < 0: ring.append(a + (b - a) * p / (p - q))
+        if len(ring) > 2:
+            r = np.array(ring)
+            total += np.linalg.norm(np.cross(r[1:-1] - r[0], r[2:] - r[0]).sum(0)) / 2
+    return float(total)
 
 
 def area_mean(tris, cols):

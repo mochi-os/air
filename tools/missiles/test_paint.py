@@ -60,11 +60,53 @@ class DrawTest(unittest.TestCase):
 		column = ink[:, 12] > 0.5
 		self.assertGreaterEqual(int((np.diff(column.astype(int)) == 1).sum()), 5)
 
+	def test_lettering_read_downward_is_the_same_turned_half_round(self):
+		marking = {"station": [0, 0.4], "arc": [0, 2], "text": ["PBX-AF"], "upward": True}
+		upward, _ = paint.rotated(marking)
+		downward, _ = paint.rotated(dict(marking, downward=True))
+		np.testing.assert_array_equal(downward, upward[::-1, ::-1])
+		self.assertGreater(np.abs(downward - upward).max(), 0.5)
+
+	def test_inverted_lettering_is_the_same_turned_half_round(self):
+		marking = {"station": [0, 4], "arc": [0, 1], "text": ["SAFE"], "stretch": True}
+		upright, _ = paint.rotated(marking)
+		inverted, _ = paint.rotated(dict(marking, inverted=True))
+		np.testing.assert_array_equal(inverted, upright[::-1, ::-1])
+		self.assertGreater(np.abs(inverted - upright).max(), 0.5)
+
 	def test_a_label_is_filled_and_bordered(self):
 		ink, fill = paint.draw({"station": [0, 2], "arc": [0, 1], "kind": "label", "line": 0.05})
 		self.assertEqual(fill.min(), 1.0)
 		self.assertEqual(ink[0].min(), 1.0)
 		self.assertEqual(ink[30, 60], 0.0)
+
+
+class StencilTest(unittest.TestCase):
+	def draw(self, **more):
+		return paint.draw(dict({"station": [0.0, 1.0], "arc": [0.0, 1.0], "text": ["O"], "stretch": True, "height": 1.0}, **more))[0]
+
+	def test_a_bridge_breaks_a_closed_letter_top_and_bottom_and_leaves_its_sides(self):
+		whole, broken = self.draw(), self.draw(stencil=0.12)
+		n = whole.shape[1] // 2
+		self.assertGreater(whole[3, n], 0.9)
+		self.assertLess(broken[3, n], 0.1)
+		self.assertLess(broken[-4, n], 0.1)
+		self.assertGreater(broken[n, 4], 0.9)
+		self.assertGreater(broken[n, -5], 0.9)
+
+	def test_a_letter_of_plain_strokes_is_left_whole(self):
+		np.testing.assert_array_equal(self.draw(text=["I"]), self.draw(text=["I"], stencil=0.12))
+
+
+class ScrewTest(unittest.TestCase):
+	def test_a_head_shows_its_own_colour_inside_a_dark_rim(self):
+		row = {"station": 5.0, "count": 4, "radius": 0.4, "head": [200, 190, 160]}
+		station = np.array([5.0, 5.35, 6.0])
+		ink, colour, _, _ = paint.markings({"markings": {"screws": [row]}}, station, np.zeros(3), np.full(3, R), np.full(3, 0.02))
+		np.testing.assert_allclose(colour[0], paint.linear([200, 190, 160]), rtol=0.1)
+		np.testing.assert_allclose(colour[1], paint.linear([30, 30, 32]) * ink[1], rtol=0.01)
+		self.assertAlmostEqual(float(ink[1]), 0.6, places=6)
+		self.assertEqual(float(ink[2]), 0.0)
 
 
 class SidesTest(unittest.TestCase):
@@ -95,6 +137,21 @@ class MarkingsTest(unittest.TestCase):
 				self.assertEqual(ink[within].max(), 0.0, roll)
 			self.assertEqual(ink[(s.ravel() < 9.5) | (s.ravel() > 20.5)].max(), 0.0, roll)
 
+	def test_spaced_letters_stand_apart_each_broken_down_its_own_middle(self):
+		# 80 between two 8s: with no spacing the bold ones run together
+		def runs(**given):
+			ink, _ = paint.draw({"station": [0, 4], "arc": [0, 1], "text": ["888"], "stretch": True, "height": 1.0, "weight": 0.0, **given})
+			held = ink.max(0) > 0.5
+			edges = np.flatnonzero(np.diff(np.r_[0, held.astype(int), 0]))
+			return edges.reshape(-1, 2)
+		apart = runs(spacing=0.2)
+		self.assertEqual(len(apart), 3)
+		self.assertEqual(len(runs(spacing=0.0, weight=0.12)), 1)
+		broken = runs(spacing=0.2, stencil=0.08)
+		self.assertEqual(len(broken), 6)
+		for (start, end), first, second in zip(apart, broken[::2], broken[1::2]):
+			self.assertLess(abs((first[1] + second[0]) / 2 - (start + end) / 2), 0.06 * (end - start))
+
 	def test_a_seam_rings_the_body_at_its_station(self):
 		s, r, *_ = skin([40.0, 41.0], np.arange(0, 360, 7.0))
 		ink, *_ = paint.markings(self.layout, s.ravel(), r.ravel(), np.full(s.size, R), np.full(s.size, 0.035))
@@ -109,6 +166,64 @@ class MarkingsTest(unittest.TestCase):
 		self.assertEqual(int((heads == 1).sum()), 12)
 
 
+class PlatesTest(unittest.TestCase):
+	# markings on faces off the skin: a cover plate under the body, and the blade of a fin
+	def grid(self, across, up, middle, size=81):
+		a, b = np.meshgrid(np.linspace(-2, 2, size), np.linspace(-2, 2, size), indexing="ij")
+		return middle + a[..., None] * across + b[..., None] * up
+
+	def drawn(self, marking, inches, normal, part):
+		flat = inches.reshape(-1, 3)
+		found = list(paint.plates({"markings": {"plates": [marking]}}, 50.0, flat, np.broadcast_to(np.asarray(normal, float), flat.shape), np.full(len(flat), part)))
+		ink = np.zeros(len(flat))
+		for here, cover, *_ in found:
+			ink[here] = np.maximum(ink[here], cover)
+		return ink.reshape(inches.shape[:2])
+
+	def test_a_fitting_is_lettered_where_its_box_lies_and_read_from_outside(self):
+		# an L under the body at station 40, its top forward: read from below, its stem lies to the reader's left
+		marking = {"on": "fittings", "rolls": [180], "station": [39, 41], "across": [-0.5, 0.5], "text": ["L"], "stretch": True, "up": "forward"}
+		inches = self.grid(np.array([1.0, 0, 0]), np.array([0, 1.0, 0]), np.array([10.0, 0, -3.0]))
+		ink = self.drawn(marking, inches, (0, 0, -1), paint.PARTS["fittings"])
+		inside = (np.abs(inches[..., 0] - 10) < 1.02) & (np.abs(inches[..., 1]) < 0.52)
+		self.assertGreater(ink.max(), 0.8)
+		self.assertEqual(ink[~inside].max(), 0)
+		# looking up at it with forward at the top, port is on the right: the stem, and the foot aft
+		forward = inches[..., 0] > 10.2
+		self.assertGreater(ink[forward & (inches[..., 1] < -0.2)].max(), 0.8)
+		self.assertEqual(ink[forward & (inches[..., 1] > 0.2)].max(), 0)
+		self.assertGreater(ink[(inches[..., 0] < 9.3) & (inches[..., 1] > 0.2)].max(), 0.8)
+		# nothing on the face turned the other way, nor on the skin
+		self.assertEqual(self.drawn(marking, inches, (0, 0, 1), paint.PARTS["fittings"]).max(), 0)
+		self.assertEqual(self.drawn(marking, inches, (0, 0, -1), paint.PARTS["fin"]).max(), 0)
+
+	def test_a_fin_is_lettered_on_both_faces_its_top_at_the_tip(self):
+		marking = {"on": "fins", "rolls": [90], "station": [39, 41], "across": [5, 6], "text": ["L"], "stretch": True}
+		inches = self.grid(np.array([1.0, 0, 0]), np.array([0, 1.0, 0]), np.array([10.0, -5.5, 0]))   # the fin at the right, level
+		for side, stem in ((1, 1), (-1, -1)):
+			ink = self.drawn(marking, inches, (0, 0, side), paint.PARTS["fin"])
+			tip = inches[..., 1] < -5.6
+			self.assertGreater(ink[tip].max(), 0.8, side)
+			# the stem stands to the left of a reader whose up is the tip: aft on one face, forward on the other
+			self.assertGreater(ink[tip & ((inches[..., 0] - 10) * stem > 0.4)].max() + ink[tip & ((inches[..., 0] - 10) * stem < -0.4)].max(), 0.8)
+			self.assertEqual(min(ink[tip & (inches[..., 0] > 10.4)].max(), ink[tip & (inches[..., 0] < 9.6)].max()), 0)
+
+
+class TurnTest(unittest.TestCase):
+	def test_a_turned_plate_climbs_from_the_axis_as_it_runs_aft_on_both_faces(self):
+		# a bar 4 in by 0.4 about (station 10, 6 in out) of a fin standing up
+		station, off = np.meshgrid(np.arange(6.0, 14.0, 0.1), np.arange(3.6, 9.0, 0.1), indexing="ij")
+		for face in (1, -1):
+			inches = np.stack([-station, np.zeros(station.shape), off], -1)
+			normal = np.broadcast_to(np.array([0.0, -face, 0.0]), inches.shape)
+			mark = {"on": "fins", "rolls": [0], "station": [8.0, 12.0], "across": [5.8, 6.2], "kind": "disc", "turn": 30, "opacity": 1.0}
+			got = list(paint.plates({"markings": {"plates": [mark]}}, 0.0, inches, normal, np.full(station.shape, paint.PARTS["fin"])))
+			self.assertEqual(len(got), 1)
+			here, ink = got[0][0], got[0][1]
+			s, r = station[here][ink > 0.5] - 10, off[here][ink > 0.5] - 6
+			self.assertAlmostEqual(math.degrees(math.atan2(2 * (s * r).mean(), (s * s).mean() - (r * r).mean()) / 2), 30, delta=1)
+
+
 class EdgesTest(unittest.TestCase):
 	outline = [[133.0, 3.5], [133.3, 4.6], [137.7, 9.15], [145.05, 9.15], [144.9, 3.5]]
 
@@ -118,6 +233,52 @@ class EdgesTest(unittest.TestCase):
 		self.assertAlmostEqual(float(d[1]), 0.0, 6)   # on the tip
 		self.assertGreater(float(d[2]), 1.0)           # the middle of the fin
 		self.assertGreater(float(d[3]), 1.0)           # the root's middle, against the body
+
+
+class SurfaceTest(unittest.TestCase):
+	# The surface map (paint.surface()): occlusion, roughness, metalness
+	LAYOUT = {"surface": {"finishes": {"paint": [0.55, 0.0]}, "bare": [0.4, 0.95], "mottle": 0.03},
+		"fins": {"outline": [[0.0, 3.5], [6.0, 9.5], [10.0, 9.5], [10.0, 3.5]]}, "wear": {"edge": 0.3, "edges": 1.0}}
+
+	def fin(self):
+		# a fin's face, a texel each 0.05 in, and which of them lie by its edges
+		station, off = np.meshgrid(np.arange(0.0, 10.0, 0.05), np.arange(3.55, 9.5, 0.05), indexing="ij")
+		on = off < 3.5 + np.minimum(station, 6.0)
+		where = np.stack([-station * INCH, np.zeros(station.shape), off * INCH], -1)[on][None]
+		return where, paint.edges(self.LAYOUT["fins"]["outline"], station, off)[on][None]
+
+	def test_the_occlusion_is_carried_in_its_red_as_it_was_baked(self):
+		where, _ = self.fin()
+		shade = np.linspace(0, 1, where.shape[1])[None]
+		out = paint.surface(self.LAYOUT, 0.0, np.full(shade.shape + (2,), 0.5), shade, where, np.full(shade.shape, paint.PARTS["body"]))
+		np.testing.assert_allclose(out[..., 0], shade)
+
+	def test_each_finish_keeps_its_own_roughness_and_metalness(self):
+		_, _, where, _ = skin(np.arange(0, 40, 0.2), np.arange(0, 360, 5))
+		shape = where.shape[:2]
+		finish = np.zeros(shape + (2,))
+		finish[:100], finish[100:] = (0.55, 0.0), (0.3, 0.8)
+		out = paint.surface(self.LAYOUT, 0.0, finish, np.ones(shape), where, np.full(shape, paint.PARTS["body"]))
+		self.assertAlmostEqual(float(out[:100, :, 1].mean()), 0.55, delta=0.01)
+		self.assertAlmostEqual(float(out[100:, :, 1].mean()), 0.3, delta=0.01)
+		np.testing.assert_allclose(out[:100, :, 2], 0.0)
+		np.testing.assert_allclose(out[100:, :, 2], 0.8)
+
+	def test_the_paint_is_unevenly_rough_by_its_mottle(self):
+		_, _, where, _ = skin(np.arange(0, 40, 0.2), np.arange(0, 360, 5))
+		shape = where.shape[:2]
+		spread = lambda amount: float(paint.surface(dict(self.LAYOUT, surface=dict(self.LAYOUT["surface"], mottle=amount)), 0.0, np.full(shape + (2,), 0.5), np.ones(shape), where, np.full(shape, paint.PARTS["body"]))[..., 1].std())
+		self.assertAlmostEqual(spread(0.0), 0.0, places=9)
+		self.assertAlmostEqual(spread(0.03), 0.03, delta=0.01)
+
+	def test_a_fins_worn_edges_show_the_metal_and_its_middle_and_the_body_do_not(self):
+		where, gap = self.fin()
+		finish = np.broadcast_to([0.55, 0.0], gap.shape + (2,))
+		metal = lambda part: paint.surface(self.LAYOUT, 0.0, finish, np.ones(gap.shape), where, np.full(gap.shape, paint.PARTS[part]))[..., 2]
+		on = metal("fin")
+		self.assertGreater(float(on[gap < 0.1].mean()), 0.2)
+		self.assertAlmostEqual(float(on[gap > 0.4].max()), 0.0)
+		self.assertAlmostEqual(float(metal("body").max()), 0.0)
 
 
 class ColourTest(unittest.TestCase):

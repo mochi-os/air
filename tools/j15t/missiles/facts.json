@@ -1,0 +1,842 @@
+{
+	"about": "The J-15T's missiles for ../../missiles/build.py, in millimetres, stations aft of the nose; convert.py writes them in that build's inches. Photos and cited sizes: ../../j20/references (research/weapons.md). rolls in degrees from the top",
+	"pl10": {
+		"length": {"value": 3050, "unit": "mm", "source": "board-aam-2021"},
+		"diameter": {"value": 160, "unit": "mm", "source": "board-aam-2021"},
+		"span": {"value": 296, "unit": "mm", "source": "db2016", "note": "its strakes"},
+		"weight": {"value": 105, "unit": "kg", "source": "board-aam-2021"}
+	},
+	"pl15": {
+		"length": {"value": 3990, "unit": "mm", "source": "board-aam-2021"},
+		"diameter": {"value": 203, "unit": "mm", "source": "board-aam-2021"},
+		"weight": {"value": 210, "unit": "kg", "source": "board-aam-2021", "note": "the export round's, said to be under this"}
+	},
+	"yj83k": {
+		"length": {"value": 5300, "unit": "mm", "source": "janes-j16-yj83k"},
+		"diameter": {"value": 360, "unit": "mm", "source": "wikipedia-yj83"},
+		"span": {"value": 1220, "unit": "mm", "source": "wikipedia-yj83"},
+		"weight": {"value": 730, "unit": "kg", "source": "twz2026", "note": "about"}
+	},
+	"layout": {
+		"wear": {
+			"value": {
+				"sections": 0.02,
+				"mottle": 0.02,
+				"grain": 0.008,
+				"seams": 0.04,
+				"smudges": 0.25,
+				"scuffs": 0.0,
+				"edges": 0.0,
+				"edge": 0.3,
+				"fade": 0.02,
+				"bare": [150, 152, 156]
+			},
+			"guessed": "cleaner than the F/A-18C's rounds (../../missiles/facts.json layout.wear), as a white paint in arm-wt-j15t-pl10 looks"
+		},
+		"pl10": {
+			"sides": 48,
+			"even": true,
+			"about": "Solved together with their cameras on three photos: a J-10CE's rail round nearly square, a show round from its front quarter, and one on a J-15T's wingtip from its front quarter (references/research/missiles-2026-12-23/pl10.py): 161 rows fit to 1.0 px rms, each station within 12 mm; the strakes' span free to 1 mm of the published 296 mm. Stations as solved times 0.991, so that the fins' fairings end at the cited 3.05 m",
+			"gravity": {"value": 1642.0, "measured": "the crossed ring on its side, taken as its centre of gravity's mark (a guess); 1657 as solved in two photos"},
+			"profile": {
+				"value": [
+					[0, 0],
+					[2, 16.0],
+					[6, 27.3],
+					[12, 37.6],
+					[20, 46.6],
+					[30, 54.4],
+					[42, 60.5],
+					[55, 63.9],
+					[75, 64.5],
+					[75.5, 66.0],
+					[115, 74.2],
+					[153, 80.0],
+					[3020, 80.0],
+					[3030, 78.0]
+				],
+				"measured": "the window's foot 71 to 76 mm aft of its tip and 63 to 64 mm in radius, a ball between; the ring round it (arm-cma-pl10-seeker); the cone's end at 154; the body cited 160 mm across. Its base 1518's launcher hides: guessed 20 mm ahead of the fairings' ends"
+			},
+			"dome": {"value": 75.0},
+			"wings": {
+				"value": {"outline": [[1242, 80.0], [1302, 148.0], [2121, 148.0], [2121, 80.0]], "thickness": 5.0},
+				"measured": "the strakes, all three photos; their thickness is guessed"
+			},
+			"fins": {
+				"value": {"outline": [[2781, 95.0], [2727, 253.0], [2934, 272.0], [2936, 202.0], [2991, 202.0], [2950, 95.0]], "hinge": 2844.0, "thickness": 7.0},
+				"measured": "all three photos, within 12 mm; the hinge the round bearing at the fin's foot; their thickness is guessed"
+			},
+			"nozzle": {"value": {"exit": 56.0, "throat": 24.0, "depth": 110.0}, "guessed": "no photo shows it: a motor's exit that leaves room for the vane drives round it"},
+			"lugs": {"value": [1019.0, 1794.0, 2414.0], "measured": "arm-cma-pl10e-dome: the leading edges of the three shoes on top"},
+			"mount": {"value": 1794.0, "measured": "the middle shoe's leading edge"},
+			"paint": {
+				"value": [212, 214, 214],
+				"measured": "arm-wt-j15t-pl10: about 2.8 times as bright as its launcher's side in linear light, facing the same way: a white, set by eye"
+			},
+			"atlas": {"value": 2048},
+			"finishes": {"value": {"metal": [62, 64, 68], "black": [16, 17, 20], "silver": [168, 174, 172], "optic": [84, 112, 124], "sheen": {"metallic": 0.3, "roughness": 0.45}}, "guessed": "the shoes and bearings, by eye from arm-cma-pl10e-dome; the seeker's black, silver and optic, by eye from arm-cma-pl10-seeker"},
+			"surface": {"value": {"finishes": {"paint": [0.42, 0.0], "metal": [0.45, 0.35], "black": [0.6, 0.0], "silver": [0.35, 0.45], "optic": [0.25, 0.1]}, "bare": [0.45, 0.45], "mottle": 0.05}, "guessed": "no photo gives a sheen without its lighting, so by eye: its white shines softly in arm-cma-pl10e-dome and arm-wt-j15t-pl10, more than the F/A-18C's rounds' flat grey (0.55); the shoes, lugs and bearings smoother and part metallic, as the game lights no round by an environment map; a pipe or cavity dull"},
+			"fittings": {
+				"value": [
+					{"profile": [[2708, 71.0], [2736, 96.0], [3050, 96.0], [3050, 71.0]], "width": 70.0, "paint": "paint", "bevel": 2.0, "name": "fairing_0", "roll": 45},
+					{
+						"profile": [[2708, 71.0], [2736, 96.0], [3050, 96.0], [3050, 71.0]],
+						"width": 70.0,
+						"paint": "paint",
+						"bevel": 2.0,
+						"name": "fairing_1",
+						"roll": 135
+					},
+					{
+						"profile": [[2708, 71.0], [2736, 96.0], [3050, 96.0], [3050, 71.0]],
+						"width": 70.0,
+						"paint": "paint",
+						"bevel": 2.0,
+						"name": "fairing_2",
+						"roll": 225
+					},
+					{
+						"profile": [[2708, 71.0], [2736, 96.0], [3050, 96.0], [3050, 71.0]],
+						"width": 70.0,
+						"paint": "paint",
+						"bevel": 2.0,
+						"name": "fairing_3",
+						"roll": 315
+					},
+					{"profile": [[2826, 94.0], [2830, 105.0], [2858, 105.0], [2862, 94.0]], "width": 24.0, "paint": "metal", "name": "bearing_0", "roll": 45},
+					{"profile": [[2826, 94.0], [2830, 105.0], [2858, 105.0], [2862, 94.0]], "width": 24.0, "paint": "metal", "name": "bearing_1", "roll": 135},
+					{"profile": [[2826, 94.0], [2830, 105.0], [2858, 105.0], [2862, 94.0]], "width": 24.0, "paint": "metal", "name": "bearing_2", "roll": 225},
+					{"profile": [[2826, 94.0], [2830, 105.0], [2858, 105.0], [2862, 94.0]], "width": 24.0, "paint": "metal", "name": "bearing_3", "roll": 315},
+					{
+						"profile": [[1359, 78.0], [1359, 101.0], [1416, 101.0], [1416, 78.0]],
+						"width": 13.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_0_0",
+						"roll": 45
+					},
+					{
+						"profile": [[1359, 78.0], [1359, 101.0], [1416, 101.0], [1416, 78.0]],
+						"width": 13.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_0_1",
+						"roll": 135
+					},
+					{
+						"profile": [[1359, 78.0], [1359, 101.0], [1416, 101.0], [1416, 78.0]],
+						"width": 13.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_0_2",
+						"roll": 225
+					},
+					{
+						"profile": [[1359, 78.0], [1359, 101.0], [1416, 101.0], [1416, 78.0]],
+						"width": 13.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_0_3",
+						"roll": 315
+					},
+					{
+						"profile": [[1806, 78.0], [1806, 101.0], [1860, 101.0], [1860, 78.0]],
+						"width": 13.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_1_0",
+						"roll": 45
+					},
+					{
+						"profile": [[1806, 78.0], [1806, 101.0], [1860, 101.0], [1860, 78.0]],
+						"width": 13.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_1_1",
+						"roll": 135
+					},
+					{
+						"profile": [[1806, 78.0], [1806, 101.0], [1860, 101.0], [1860, 78.0]],
+						"width": 13.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_1_2",
+						"roll": 225
+					},
+					{
+						"profile": [[1806, 78.0], [1806, 101.0], [1860, 101.0], [1860, 78.0]],
+						"width": 13.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_1_3",
+						"roll": 315
+					},
+					{
+						"profile": [[2042, 78.0], [2042, 101.0], [2092, 101.0], [2092, 78.0]],
+						"width": 13.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_2_0",
+						"roll": 45
+					},
+					{
+						"profile": [[2042, 78.0], [2042, 101.0], [2092, 101.0], [2092, 78.0]],
+						"width": 13.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_2_1",
+						"roll": 135
+					},
+					{
+						"profile": [[2042, 78.0], [2042, 101.0], [2092, 101.0], [2092, 78.0]],
+						"width": 13.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_2_2",
+						"roll": 225
+					},
+					{
+						"profile": [[2042, 78.0], [2042, 101.0], [2092, 101.0], [2092, 78.0]],
+						"width": 13.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_2_3",
+						"roll": 315
+					},
+					{"profile": [[265, 76.0], [292, 95.0], [445, 95.0], [445, 78.0]], "width": 6.0, "paint": "paint", "name": "ridge_0", "roll": 0},
+					{"profile": [[265, 76.0], [292, 95.0], [445, 95.0], [445, 78.0]], "width": 6.0, "paint": "paint", "name": "ridge_1", "roll": 90},
+					{"profile": [[265, 76.0], [292, 95.0], [445, 95.0], [445, 78.0]], "width": 6.0, "paint": "paint", "name": "ridge_2", "roll": 180},
+					{"profile": [[265, 76.0], [292, 95.0], [445, 95.0], [445, 78.0]], "width": 6.0, "paint": "paint", "name": "ridge_3", "roll": 270},
+					{"name": "seeker_wall", "section": "ring", "radius": 61.0, "stations": [71.0, 92.0], "paint": "black", "glazed": true},
+					{"name": "seeker_base", "lathe": [[72, 55.0], [66, 55.0], [64, 53.0], [64, 40.0]], "paint": "metal", "glazed": true},
+					{"name": "seeker_barrel", "lathe": [[66, 39.0], [27, 39.0], [24, 37.5], [24, 34.0], [28, 34.0], [28, 30.5], [47, 29.5]], "paint": "metal", "glazed": true},
+					{"name": "seeker_mirror", "section": "ring", "radius": 29.0, "stations": [45.5, 58.0], "paint": "black", "glazed": true},
+					{"name": "seeker_optic", "lathe": [[33, 11.0], [25, 11.0], [23, 9.0]], "paint": "optic", "glazed": true},
+					{"name": "seeker_vane", "box": [[28.5, 37.0], [-2.6, 2.6], [9.0, 31.5]], "rolls": [30, 150, 270], "paint": "metal", "glazed": true},
+					{"name": "seeker_bearing", "post": {"centre": 48.0, "radius": 11.0, "bottom": -44.0, "top": -29.0}, "rolls": [90, 270], "paint": "silver", "glazed": true},
+					{"name": "seeker_yoke", "arc": [42.0, 50.0, 36.0], "stations": [44.0, 66.0], "rolls": [0, 180], "paint": "silver", "glazed": true},
+					{"name": "shoe_fore_pad", "box": [[1013, 1091], [-32.0, 32.0], [72.0, 85.0]], "paint": "paint", "bevel": 1.0},
+					{"name": "shoe_fore_web", "box": [[1019, 1085], [11.0, 17.0], [84.0, 104.0]], "mirror": true, "paint": "metal", "bevel": 0.6},
+					{"name": "shoe_fore_flange", "box": [[1019, 1085], [11.0, 27.0], [99.0, 105.0]], "mirror": true, "paint": "metal", "bevel": 0.8},
+					{"name": "shoe_middle_pad", "box": [[1788, 1873], [-32.0, 32.0], [72.0, 85.0]], "paint": "paint", "bevel": 1.0},
+					{"name": "shoe_middle_web", "box": [[1794, 1867], [11.0, 17.0], [84.0, 104.0]], "mirror": true, "paint": "metal", "bevel": 0.6},
+					{"name": "shoe_middle_flange", "box": [[1794, 1867], [11.0, 27.0], [99.0, 105.0]], "mirror": true, "paint": "metal", "bevel": 0.8},
+					{"name": "shoe_aft_pad", "box": [[2408, 2508], [-32.0, 32.0], [72.0, 85.0]], "paint": "paint", "bevel": 1.0},
+					{"name": "shoe_aft_web", "box": [[2414, 2502], [11.0, 17.0], [84.0, 104.0]], "mirror": true, "paint": "metal", "bevel": 0.6},
+					{"name": "shoe_aft_flange", "box": [[2414, 2502], [11.0, 27.0], [99.0, 105.0]], "mirror": true, "paint": "metal", "bevel": 0.8}
+				],
+				"measured": "the fairings, bearings, strake brackets and the four ridges ahead: stations from arm-cma-j10ce-pl10e and arm-cma-pl10e-dome, agreeing within 15 mm; the shoes' stations from arm-cma-pl10e-dome, their section guessed from the same photo; the seeker behind the window, its two-ringed barrel, optic on three vanes, side bearings and yoke as arm-cma-pl10-seeker shows them, its depths and the vanes' turn guessed"
+			},
+			"markings": {
+				"value": {
+					"seam": 1.0,
+					"seams": [153.0, 863.0, 1053.0, 2605.0, 2636.0, 2772.0],
+					"screws": [
+						{"station": 265.0, "count": 12, "radius": 2.2},
+						{"station": 303.0, "count": 12, "radius": 2.2},
+						{"station": 698.0, "count": 4, "phase": 0, "radius": 3.0},
+						{"station": 1077.0, "count": 4, "phase": 0, "radius": 3.0},
+						{"station": 2644.0, "count": 12, "phase": 15, "radius": 3.0},
+						{"station": 2732.0, "count": 12, "phase": 15, "radius": 3.0}
+					],
+					"stencils": [
+						{"station": [711, 731], "arc": [36, 84], "kind": "label", "line": 0.0, "fill": [38, 40, 44]},
+						{"station": [711, 731], "arc": [-84, -36], "kind": "label", "line": 0.0, "fill": [38, 40, 44]},
+						{"station": [786, 806], "arc": [36, 84], "kind": "label", "line": 0.0, "fill": [38, 40, 44]},
+						{"station": [786, 806], "arc": [-84, -36], "kind": "label", "line": 0.0, "fill": [38, 40, 44]},
+						{"station": [1116.5, 1121.5], "arc": [-25, 25], "kind": "label", "line": 0.0, "fill": [38, 40, 44]},
+						{"station": [1151.5, 1156.5], "arc": [-25, 25], "kind": "label", "line": 0.0, "fill": [38, 40, 44]},
+						{"station": [2579.5, 2584.5], "arc": [-25, 25], "kind": "label", "line": 0.0, "fill": [38, 40, 44]},
+						{"station": [2613.5, 2618.5], "arc": [-25, 25], "kind": "label", "line": 0.0, "fill": [38, 40, 44]},
+						{"station": [1631.0, 1653.0], "arc": [-11.0, 11.0], "kind": "centre"},
+						{"station": [1624.4, 1659.6], "arc": [-1.2, 1.2], "kind": "label", "line": 0.0, "fill": [38, 40, 44]},
+						{"station": [1640.8, 1643.2], "arc": [-17.6, 17.6], "kind": "label", "line": 0.0, "fill": [38, 40, 44]},
+						{"station": [459, 620], "arc": [-8, 8], "text": ["P102201400836"], "stretch": true},
+						{"station": [893, 991], "arc": [-5, 5], "text": ["P106201400712"], "stretch": true, "opacity": 0.6},
+						{"station": [2165, 2303], "arc": [-8, 8], "text": ["P108201400927"], "stretch": true},
+						{"station": [2824, 2917], "arc": [-8, 8], "text": ["P104201400615"], "stretch": true}
+					]
+				},
+				"measured": "stations and widths from arm-cma-j10ce-pl10e, arm-cma-pl10e-dome and arm-wt-j15t-pl10; the numbers themselves are made up in the pattern the photos show"
+			}
+		},
+		"pl15": {
+			"sides": 48,
+			"even": true,
+			"about": "Solved together with their cameras on four photos: a round in a J-20's bay from below, one under a J-15T, a show round nearly square (its fins, which fit no other photo's, left out) and a J-10CE's rail round (references/research/missiles-2026-12-23/pl15.py): 124 rows fit to 1.2 px rms, stations within 21 mm, spans within 6",
+			"gravity": {"value": 2301.0, "measured": "the crossed ring on its side (arm-cma-j10ce-pl10e), taken as its centre of gravity's mark (a guess)"},
+			"profile": {
+				"value": [
+					[0, 0],
+					[2, 4.0],
+					[11, 7.2],
+					[30, 13.0],
+					[50, 18.4],
+					[110, 35.5],
+					[200, 55.5],
+					[285, 70.3],
+					[370, 82.8],
+					[455, 93.2],
+					[540, 99.8],
+					[600, 101.5],
+					[3960, 101.5],
+					[3980, 98.0],
+					[3990, 92.0]
+				],
+				"measured": "the show round's outline, top and bottom averaged at ten stations and agreeing within 2 mm; the body cited 203 mm across; its end's rounding is guessed"
+			},
+			"wings": {"value": {"outline": [[2104, 101.5], [2376, 200.0], [2582, 200.0], [2660, 101.5]], "thickness": 7.0}, "measured": "four photos; their thickness is guessed"},
+			"fins": {
+				"value": {"outline": [[3661, 110.0], [3802, 266.0], [3966, 266.0], [3971, 110.0]], "hinge": 3826.0, "thickness": 8.0},
+				"measured": "the bay, J-15T and J-10CE photos, within 11 mm; the hinge the bearing at the fin's foot; their thickness is guessed"
+			},
+			"nozzle": {
+				"value": {"exit": 76.0, "throat": 30.0, "depth": 140.0},
+				"guessed": "from arm-cma-j10ce-pl10e, whose round's dark mouth fills about three quarters of its base"
+			},
+			"lugs": {"value": [1620.0, 2976.0], "measured": "the show round's two shoes on top, cast onto their crown"},
+			"mount": {"value": 1620.0, "measured": "the forward shoe's leading edge"},
+			"paint": {"value": [212, 214, 214], "measured": "as the PL-10's: the J-15T's own rounds are white from nose to tail (arm-cma-j15t-pl15)"},
+			"atlas": {"value": 2048},
+			"finishes": {"value": {"metal": [62, 64, 68], "sheen": {"metallic": 0.3, "roughness": 0.45}}, "guessed": "as the PL-10's"},
+			"surface": {"value": {"finishes": {"paint": [0.42, 0.0], "metal": [0.45, 0.35]}, "bare": [0.45, 0.45], "mottle": 0.05}, "guessed": "no photo gives a sheen without its lighting, so by eye: as the PL-10's white, beside which it hangs in arm-cma-j10ce-pl10e; the shoes, lugs and bearings smoother and part metallic, as the game lights no round by an environment map; a pipe or cavity dull"},
+			"fittings": {
+				"value": [
+					{
+						"profile": [[3796, 99.0], [3802, 111.0], [3850, 111.0], [3856, 99.0]],
+						"width": 34.0,
+						"paint": "paint",
+						"bevel": 1.5,
+						"name": "bearing_0",
+						"roll": 45
+					},
+					{
+						"profile": [[3796, 99.0], [3802, 111.0], [3850, 111.0], [3856, 99.0]],
+						"width": 34.0,
+						"paint": "paint",
+						"bevel": 1.5,
+						"name": "bearing_1",
+						"roll": 135
+					},
+					{
+						"profile": [[3796, 99.0], [3802, 111.0], [3850, 111.0], [3856, 99.0]],
+						"width": 34.0,
+						"paint": "paint",
+						"bevel": 1.5,
+						"name": "bearing_2",
+						"roll": 225
+					},
+					{
+						"profile": [[3796, 99.0], [3802, 111.0], [3850, 111.0], [3856, 99.0]],
+						"width": 34.0,
+						"paint": "paint",
+						"bevel": 1.5,
+						"name": "bearing_3",
+						"roll": 315
+					},
+					{"profile": [[3812, 109.0], [3815, 119.0], [3837, 119.0], [3840, 109.0]], "width": 20.0, "paint": "metal", "name": "socket_0", "roll": 45},
+					{"profile": [[3812, 109.0], [3815, 119.0], [3837, 119.0], [3840, 109.0]], "width": 20.0, "paint": "metal", "name": "socket_1", "roll": 135},
+					{"profile": [[3812, 109.0], [3815, 119.0], [3837, 119.0], [3840, 109.0]], "width": 20.0, "paint": "metal", "name": "socket_2", "roll": 225},
+					{"profile": [[3812, 109.0], [3815, 119.0], [3837, 119.0], [3840, 109.0]], "width": 20.0, "paint": "metal", "name": "socket_3", "roll": 315},
+					{
+						"profile": [[2262, 99.0], [2262, 120.0], [2308, 120.0], [2308, 99.0]],
+						"width": 15.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_0_0",
+						"roll": 45
+					},
+					{
+						"profile": [[2262, 99.0], [2262, 120.0], [2308, 120.0], [2308, 99.0]],
+						"width": 15.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_0_1",
+						"roll": 135
+					},
+					{
+						"profile": [[2262, 99.0], [2262, 120.0], [2308, 120.0], [2308, 99.0]],
+						"width": 15.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_0_2",
+						"roll": 225
+					},
+					{
+						"profile": [[2262, 99.0], [2262, 120.0], [2308, 120.0], [2308, 99.0]],
+						"width": 15.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_0_3",
+						"roll": 315
+					},
+					{
+						"profile": [[2524, 99.0], [2524, 120.0], [2570, 120.0], [2570, 99.0]],
+						"width": 15.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_1_0",
+						"roll": 45
+					},
+					{
+						"profile": [[2524, 99.0], [2524, 120.0], [2570, 120.0], [2570, 99.0]],
+						"width": 15.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_1_1",
+						"roll": 135
+					},
+					{
+						"profile": [[2524, 99.0], [2524, 120.0], [2570, 120.0], [2570, 99.0]],
+						"width": 15.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_1_2",
+						"roll": 225
+					},
+					{
+						"profile": [[2524, 99.0], [2524, 120.0], [2570, 120.0], [2570, 99.0]],
+						"width": 15.0,
+						"paint": "paint",
+						"bevel": 1.0,
+						"name": "bracket_1_3",
+						"roll": 315
+					},
+					{
+						"name": "harness",
+						"cut": true,
+						"profile": [[1720, 101.5], [1745, 109.5], [3585, 109.5], [3610, 101.5]],
+						"width": 42.0,
+						"roll": 180,
+						"paint": "paint"
+					},
+					{"name": "shoe_fore_pad", "box": [[1614, 1696], [-32.0, 32.0], [93.5, 106.5]], "paint": "paint", "bevel": 1.0},
+					{"name": "shoe_fore_web", "box": [[1620, 1690], [11.0, 17.0], [105.5, 125.5]], "mirror": true, "paint": "metal", "bevel": 0.6},
+					{"name": "shoe_fore_flange", "box": [[1620, 1690], [11.0, 27.0], [120.5, 126.5]], "mirror": true, "paint": "metal", "bevel": 0.8},
+					{"name": "shoe_aft_pad", "box": [[2970, 3052], [-32.0, 32.0], [93.5, 106.5]], "paint": "paint", "bevel": 1.0},
+					{"name": "shoe_aft_web", "box": [[2976, 3046], [11.0, 17.0], [105.5, 125.5]], "mirror": true, "paint": "metal", "bevel": 0.6},
+					{"name": "shoe_aft_flange", "box": [[2976, 3046], [11.0, 27.0], [120.5, 126.5]], "mirror": true, "paint": "metal", "bevel": 0.8}
+				],
+				"measured": "the strakes' brackets from arm-ar-j20-eight-composite; the cover along its underside from arm-cma-j10ce-pl10e, its ends guessed; the shoes' stations from the show round, their section guessed"
+			},
+			"markings": {
+				"value": {
+					"seam": 1.0,
+					"seams": [584.0, 1663.0, 3612.0, 3901.0],
+					"screws": [
+						{"station": 3636.0, "count": 12, "phase": 15, "radius": 3.0},
+						{"station": 3950.0, "count": 12, "phase": 15, "radius": 3.0},
+						{"station": 1962, "count": 1, "phase": 169, "radius": 4.0},
+						{"station": 2340, "count": 1, "phase": 169, "radius": 4.0},
+						{"station": 2719, "count": 1, "phase": 169, "radius": 4.0},
+						{"station": 3098, "count": 1, "phase": 169, "radius": 4.0},
+						{"station": 3480, "count": 1, "phase": 169, "radius": 4.0}
+					],
+					"stencils": [
+						{"station": [1142, 1296], "arc": [66, 92], "kind": "label", "line": 0.0, "fill": [70, 58, 54]},
+						{"station": [1142, 1296], "arc": [-92, -66], "kind": "label", "line": 0.0, "fill": [70, 58, 54]},
+						{"station": [2288.0, 2314.0], "arc": [-13.0, 13.0], "kind": "centre"},
+						{"station": [2280.2, 2321.8], "arc": [-1.2, 1.2], "kind": "label", "line": 0.0, "fill": [38, 40, 44]},
+						{"station": [2299.8, 2302.2], "arc": [-20.8, 20.8], "kind": "label", "line": 0.0, "fill": [38, 40, 44]},
+						{"station": [645, 750], "arc": [-7, 7], "text": ["P152201400318"], "stretch": true, "opacity": 0.6},
+						{"station": [965, 1177], "arc": [-10, 10], "text": ["P152201400318"], "stretch": true},
+						{"station": [1386, 1513], "arc": [-7, 7], "text": ["P156201400240"], "stretch": true, "opacity": 0.6},
+						{"station": [2736, 2877], "arc": [-8, 8], "text": ["P158201400522"], "stretch": true},
+						{"station": [3730, 3828], "arc": [-8, 8], "text": ["P154201400471"], "stretch": true}
+					]
+				},
+				"measured": "the windows' stations and rolls from the show round, which the J-10CE's round and the J-15T's agree with; the lettering's places from arm-cma-j10ce-pl10e; the numbers themselves are made up in the pattern the photos show"
+			}
+		},
+		"yj83k": {
+			"sides": 48,
+			"even": true,
+			"about": "The air-launched round without a booster. Its shape from the ship's round in the Beijing military museum, square from the side (yj83j-museum), brought through the photo's perspective and the depth of what stands toward the camera (references/research/ascm-2026-12-23/museum.py, nose.py, shape.py): stations within about 20 mm, the wings' tips held to the published span. What it wears from yj83k-parade and launch-four-ascm",
+			"gravity": {"value": 2925.0, "guessed": "midway between its lugs"},
+			"profile": {
+				"value": [
+					[0, 0],
+					[1, 11.0],
+					[4, 22.0],
+					[14, 41.5],
+					[25, 55.6],
+					[35, 64.4],
+					[46, 73.0],
+					[57, 80.8],
+					[67, 87.5],
+					[78, 93.7],
+					[100, 104.6],
+					[132, 117.8],
+					[164, 129.9],
+					[196, 139.5],
+					[229, 148.4],
+					[262, 155.4],
+					[294, 161.2],
+					[327, 166.7],
+					[371, 172.2],
+					[415, 175.8],
+					[448, 178.2],
+					[482, 180.0],
+					[5255, 180.0],
+					[5285, 175.0],
+					[5300, 167.0]
+				],
+				"measured": "yj83j-museum's outline column by column, its two sides averaged, 1.5 mm; the body the published 360 mm across; its end past 5175 is guessed to the published 5.3 m"
+			},
+			"radome": {"value": {"end": 482.0, "colour": [118, 188, 214]}, "measured": "the joint from yj83j-museum; its pale blue by eye from yj83k-parade's round"},
+			"wings": {
+				"value": {"outline": [[2430, 178.0], [3425, 610.0], [3628, 610.0], [3647, 178.0]], "section": {"leading": 4.0, "full": 15.0, "run": 170.0}},
+				"measured": "yj83j-museum's two near wings averaged, 32 mm at the tips; the span published; their thickness guessed from the ridge a sixth of the chord behind the edge. Fixed: the ship's round folds its wings and the air-launched one is guessed not to"
+			},
+			"fins": {
+				"value": {"outline": [[4773, 186.0], [4923, 347.0], [5012, 347.0], [5009, 186.0]], "hinge": 4850.0, "thickness": 11.0},
+				"measured": "yj83j-museum's upper near fin; the hinge the round bearing at its foot; the thickness guessed"
+			},
+			"nozzle": {
+				"value": {"exit": 112.0, "throat": 70.0, "depth": 260.0, "liner": [44, 42, 40]},
+				"guessed": "a turbojet's pipe in the flat base that launch-four-ascm shows"
+			},
+			"lugs": {"value": [2544.0, 3306.0], "measured": "c802a-jf17: the two lugs on its top, 790 to 880 mm apart as the points that fix its perspective are changed, 50 mm; taken as the common 762 (30 in) about the same middle"},
+			"mount": {"value": 2544.0, "measured": "the forward lug"},
+			"paint": {"value": [158, 171, 169], "measured": "launch-four-ascm: the outer round's lit side beside the jet's own paint on the wing's top, in linear light"},
+			"atlas": {"value": 2048},
+			"finishes": {"value": {"metal": [92, 92, 90], "sheen": {"metallic": 0.4, "roughness": 0.45}}, "guessed": "the lugs, by eye from c802a-jf17"},
+			"surface": {"value": {"finishes": {"paint": [0.5, 0.0], "radome": [0.45, 0.0], "metal": [0.45, 0.35], "liner": [0.8, 0.0]}, "bare": [0.45, 0.45], "mottle": 0.05}, "guessed": "no photo gives a sheen without its lighting, so by eye: the service round's grey is flatter than the show round's white (c802a-jf17, launch-four-ascm); the shoes, lugs and bearings smoother and part metallic, as the game lights no round by an environment map; a pipe or cavity dull"},
+			"fittings": {
+				"value": [
+					{
+						"name": "cover",
+						"outline": [
+							[1435.5, 76.47],
+							[1422.4, 77.13],
+							[1410.5, 79.06],
+							[1401.1, 82.05],
+							[1395.1, 85.82],
+							[1393.0, 90.0],
+							[1395.1, 94.18],
+							[1401.1, 97.95],
+							[1410.5, 100.94],
+							[1422.4, 102.87],
+							[1435.5, 103.53],
+							[4737.5, 103.53],
+							[4750.6, 102.87],
+							[4762.5, 100.94],
+							[4771.9, 97.95],
+							[4777.9, 94.18],
+							[4780.0, 90.0],
+							[4777.9, 85.82],
+							[4771.9, 82.05],
+							[4762.5, 79.06],
+							[4750.6, 77.13],
+							[4737.5, 76.47]
+						],
+						"height": 20.0,
+						"mirror": true,
+						"paint": "paint"
+					},
+					{
+						"name": "intake",
+						"loft": [
+							[
+								4445,
+								[
+									[45.0, -105.0],
+									[45.0, -146.0],
+									[43.98, -153.76],
+									[40.98, -161.0],
+									[36.21, -167.21],
+									[30.0, -171.98],
+									[22.76, -174.98],
+									[15.0, -176.0],
+									[-15.0, -176.0],
+									[-22.76, -174.98],
+									[-30.0, -171.98],
+									[-36.21, -167.21],
+									[-40.98, -161.0],
+									[-43.98, -153.76],
+									[-45.0, -146.0],
+									[-45.0, -105.0]
+								]
+							],
+							[
+								4350,
+								[
+									[55.0, -105.0],
+									[55.0, -162.0],
+									[53.71, -171.84],
+									[49.91, -181.0],
+									[43.87, -188.87],
+									[36.0, -194.91],
+									[26.84, -198.71],
+									[17.0, -200.0],
+									[-17.0, -200.0],
+									[-26.84, -198.71],
+									[-36.0, -194.91],
+									[-43.87, -188.87],
+									[-49.91, -181.0],
+									[-53.71, -171.84],
+									[-55.0, -162.0],
+									[-55.0, -105.0]
+								]
+							],
+							[
+								4060,
+								[
+									[75.0, -105.0],
+									[75.0, -195.0],
+									[73.23, -208.46],
+									[68.03, -221.0],
+									[59.77, -231.77],
+									[49.0, -240.03],
+									[36.46, -245.23],
+									[23.0, -247.0],
+									[-23.0, -247.0],
+									[-36.46, -245.23],
+									[-49.0, -240.03],
+									[-59.77, -231.77],
+									[-68.03, -221.0],
+									[-73.23, -208.46],
+									[-75.0, -195.0],
+									[-75.0, -105.0]
+								]
+							],
+							[
+								3685,
+								[
+									[92.5, -105.0],
+									[92.5, -239.0],
+									[90.18, -256.6],
+									[83.39, -273.0],
+									[72.58, -287.08],
+									[58.5, -297.89],
+									[42.1, -304.68],
+									[24.5, -307.0],
+									[-24.5, -307.0],
+									[-42.1, -304.68],
+									[-58.5, -297.89],
+									[-72.58, -287.08],
+									[-83.39, -273.0],
+									[-90.18, -256.6],
+									[-92.5, -239.0],
+									[-92.5, -105.0]
+								]
+							],
+							[
+								3250,
+								[
+									[105.0, -105.0],
+									[105.0, -262.0],
+									[102.34, -282.19],
+									[94.55, -301.0],
+									[82.15, -317.15],
+									[66.0, -329.55],
+									[47.19, -337.34],
+									[27.0, -340.0],
+									[-27.0, -340.0],
+									[-47.19, -337.34],
+									[-66.0, -329.55],
+									[-82.15, -317.15],
+									[-94.55, -301.0],
+									[-102.34, -282.19],
+									[-105.0, -262.0],
+									[-105.0, -105.0]
+								]
+							],
+							[
+								2990,
+								[
+									[110.0, -105.0],
+									[110.0, -270.0],
+									[107.21, -291.22],
+									[99.01, -311.0],
+									[85.98, -327.98],
+									[69.0, -341.01],
+									[49.22, -349.21],
+									[28.0, -352.0],
+									[-28.0, -352.0],
+									[-49.22, -349.21],
+									[-69.0, -341.01],
+									[-85.98, -327.98],
+									[-99.01, -311.0],
+									[-107.21, -291.22],
+									[-110.0, -270.0],
+									[-110.0, -105.0]
+								]
+							],
+							[
+								2950,
+								[
+									[106.0, -105.0],
+									[106.0, -271.0],
+									[103.31, -291.45],
+									[95.42, -310.5],
+									[82.86, -326.86],
+									[66.5, -339.42],
+									[47.45, -347.31],
+									[27.0, -350.0],
+									[-27.0, -350.0],
+									[-47.45, -347.31],
+									[-66.5, -339.42],
+									[-82.86, -326.86],
+									[-95.42, -310.5],
+									[-103.31, -291.45],
+									[-106.0, -271.0],
+									[-106.0, -105.0]
+								]
+							],
+							[
+								2950,
+								[
+									[100.0, -112.0],
+									[100.0, -269.0],
+									[97.48, -288.15],
+									[90.09, -306.0],
+									[78.33, -321.33],
+									[63.0, -333.09],
+									[45.15, -340.48],
+									[26.0, -343.0],
+									[-26.0, -343.0],
+									[-45.15, -340.48],
+									[-63.0, -333.09],
+									[-78.33, -321.33],
+									[-90.09, -306.0],
+									[-97.48, -288.15],
+									[-100.0, -269.0],
+									[-100.0, -112.0]
+								]
+							],
+							[
+								3200,
+								[
+									[88.0, -112.0],
+									[88.0, -252.0],
+									[85.75, -269.08],
+									[79.16, -285.0],
+									[68.67, -298.67],
+									[55.0, -309.16],
+									[39.08, -315.75],
+									[22.0, -318.0],
+									[-22.0, -318.0],
+									[-39.08, -315.75],
+									[-55.0, -309.16],
+									[-68.67, -298.67],
+									[-79.16, -285.0],
+									[-85.75, -269.08],
+									[-88.0, -252.0],
+									[-88.0, -112.0]
+								]
+							]
+						],
+						"paint": "paint"
+					},
+					{
+						"name": "intake_floor",
+						"loft": [
+							[
+								3188,
+								[
+									[89.0, -112.0],
+									[89.0, -254.0],
+									[86.75, -271.08],
+									[80.16, -287.0],
+									[69.67, -300.67],
+									[56.0, -311.16],
+									[40.08, -317.75],
+									[23.0, -320.0],
+									[-23.0, -320.0],
+									[-40.08, -317.75],
+									[-56.0, -311.16],
+									[-69.67, -300.67],
+									[-80.16, -287.0],
+									[-86.75, -271.08],
+									[-89.0, -254.0],
+									[-89.0, -112.0]
+								]
+							],
+							[
+								3196,
+								[
+									[89.0, -112.0],
+									[89.0, -254.0],
+									[86.75, -271.08],
+									[80.16, -287.0],
+									[69.67, -300.67],
+									[56.0, -311.16],
+									[40.08, -317.75],
+									[23.0, -320.0],
+									[-23.0, -320.0],
+									[-40.08, -317.75],
+									[-56.0, -311.16],
+									[-69.67, -300.67],
+									[-80.16, -287.0],
+									[-86.75, -271.08],
+									[-89.0, -254.0],
+									[-89.0, -112.0]
+								]
+							]
+						],
+						"paint": "liner"
+					},
+					{
+						"profile": [[4826, 176.0], [4830, 191.0], [4870, 191.0], [4874, 176.0]],
+						"width": 40.0,
+						"paint": "paint",
+						"bevel": 2.0,
+						"name": "bearing_0",
+						"roll": 45
+					},
+					{
+						"profile": [[4826, 176.0], [4830, 191.0], [4870, 191.0], [4874, 176.0]],
+						"width": 40.0,
+						"paint": "paint",
+						"bevel": 2.0,
+						"name": "bearing_1",
+						"roll": 135
+					},
+					{
+						"profile": [[4826, 176.0], [4830, 191.0], [4870, 191.0], [4874, 176.0]],
+						"width": 40.0,
+						"paint": "paint",
+						"bevel": 2.0,
+						"name": "bearing_2",
+						"roll": 225
+					},
+					{
+						"profile": [[4826, 176.0], [4830, 191.0], [4870, 191.0], [4874, 176.0]],
+						"width": 40.0,
+						"paint": "paint",
+						"bevel": 2.0,
+						"name": "bearing_3",
+						"roll": 315
+					},
+					{"name": "lug_fore_foot", "box": [[2475, 2565], [-24.0, 24.0], [174.0, 187.0]], "paint": "metal", "bevel": 2.0},
+					{"name": "lug_fore_left", "box": [[2511, 2529], [-29.0, -15.0], [185.0, 232.0]], "paint": "metal", "bevel": 3.0},
+					{"name": "lug_fore_right", "box": [[2511, 2529], [15.0, 29.0], [185.0, 232.0]], "paint": "metal", "bevel": 3.0},
+					{"name": "lug_fore_bar", "box": [[2511, 2529], [-29.0, 29.0], [220.0, 236.0]], "paint": "metal", "bevel": 3.0},
+					{"name": "lug_aft_foot", "box": [[3285, 3375], [-24.0, 24.0], [174.0, 187.0]], "paint": "metal", "bevel": 2.0},
+					{"name": "lug_aft_left", "box": [[3321, 3339], [-29.0, -15.0], [185.0, 232.0]], "paint": "metal", "bevel": 3.0},
+					{"name": "lug_aft_right", "box": [[3321, 3339], [15.0, 29.0], [185.0, 232.0]], "paint": "metal", "bevel": 3.0},
+					{"name": "lug_aft_bar", "box": [[3321, 3339], [-29.0, 29.0], [220.0, 236.0]], "paint": "metal", "bevel": 3.0}
+				],
+				"measured": "the covers along both sides and the intake's fairing under the belly, its depth at five stations, from yj83j-museum; how far the covers stand out, and the fairing's width, from c802a-jf17, 30 mm; the lugs' form guessed from the same photo"
+			},
+			"markings": {
+				"value": {
+					"seam": 1.6,
+					"seams": [482.0, 1180.0, 2290.0, 4437.0, 4757.0, 5113.0],
+					"screws": [
+						{"station": 500.0, "count": 12, "radius": 3.0},
+						{"station": 4740.0, "count": 12, "phase": 15, "radius": 3.0},
+						{"station": 5092.0, "count": 16, "radius": 3.0}
+					],
+					"stencils": [
+						{"station": [960, 1230], "arc": [-75, 75], "text": ["YJ"], "stretch": true, "weight": 0.02},
+						{"station": [645, 745], "arc": [-52, 48], "kind": "box", "line": 1.0, "opacity": 0.5},
+						{"station": [3870, 3960], "arc": [66, 110], "kind": "box", "line": 1.0, "opacity": 0.5}
+					]
+				},
+				"measured": "the letters from yj83k-parade; the panels and the aft seams from yj83j-museum; the other seams guessed"
+			}
+		}
+	}
+}

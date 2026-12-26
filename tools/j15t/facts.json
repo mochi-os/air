@@ -1,0 +1,633 @@
+{
+	"about": "The J-15T's shape for the model, in the measuring frame (frame.py): station aft of the radome's tip, height over the reference line, side to starboard, metres. Read from fifteen photos whose cameras were solved together (references/research/solve-2026-12-21) and scaled by one length.",
+	"scale": {
+		"length": 21.9,
+		"source": "photo match",
+		"note": "length over span 1.456 from the deck photo 34; the length itself is the Fujian's published size carried by references/research/scale-2026-12-21"
+	},
+	"lines": {
+		"top": {
+			"source": "photo match",
+			"note": "The centreline from the side (14-airbrake-stbd, 12 mm a pixel); behind the canopy also 06-port-gear-up and 1518-approach-stbd-hires, whose speedbrake is shut",
+			"points": [[0, -0.535], [0.05, -0.495], [0.18, -0.436], [0.42, -0.309], [0.67, -0.186], [0.91, -0.069], [1.16, 0.041], [1.4, 0.142], [1.89, 0.3], [2.37, 0.415], [2.86, 0.5], [3.1, 0.55]]
+		},
+		"hidden_top": {
+			"source": "photo match",
+			"note": "Under the canopy, where no photo sees it: with the section's squareness (UPPER in airframe.py) and half width, fitted so the skin beside the canopy passes through 65 marks met from 1518-canopy-stbd, -port, -irst and 1518-windscreen from 3.5 to 6.3, within 12 mm (sectionfit.py in references/research/shoulder-2026-12-22)",
+			"points": [[3.35, 0.605], [4.0, 0.738], [4.45, 0.804], [4.9, 0.892], [5.4, 0.962], [6.0, 1.025], [6.6, 1.056], [7.0, 1.073]]
+		},
+		"spine": {
+			"source": "photo match",
+			"note": "From the canopy's tail to the sting's tip",
+			"points": [[7.64, 1.1], [8.42, 1.085], [8.91, 1.065], [9.27, 1.05], [9.62, 1.025], [10.12, 0.97], [10.62, 0.923], [11.14, 0.862], [11.63, 0.79], [12.04, 0.727], [12.54, 0.652], [12.95, 0.592], [13.49, 0.502], [13.97, 0.427], [14.45, 0.377], [14.93, 0.35], [15.42, 0.33], [17.2, 0.313], [19.06, 0.299], [20.51, 0.292], [21.0, 0.286], [21.24, 0.267], [21.48, 0.205], [21.72, 0.096], [21.84, 0.036], [21.89, 0.0]]
+		},
+		"bottom": {
+			"source": "photo match",
+			"note": "The centreline from the side; between 5.53 and 8.32 the nose bay stands open in it and the line runs straight across",
+			"points": [[0, -0.535], [0.05, -0.56], [0.18, -0.592], [0.42, -0.641], [0.89, -0.727], [1.37, -0.79], [1.85, -0.824], [2.1, -0.827], [2.58, -0.807], [3.06, -0.772], [3.54, -0.731], [4.03, -0.688], [4.51, -0.648], [5.0, -0.61], [5.53, -0.567], [8.32, -0.366], [8.87, -0.333], [9.6, -0.31], [12.0, -0.3], [16.0, -0.3], [20.0, -0.295], [20.86, -0.285], [21.1, -0.249], [21.35, -0.202], [21.59, -0.13], [21.84, -0.028], [21.89, 0.0]]
+		},
+		"half": {
+			"source": "photo match",
+			"note": "The body's own half width: to 5.5 fitted with its section to eleven photos (references/research/shape-2026-12-21), from 6 to 9 with it to the outline in 1518-headon (shoulderfit.py, 6 mm); the sting's from 06-planform-top and 06-above-port; between them it narrows as the spine does from above",
+			"points": [[0, 0], [0.05, 0.036], [0.2, 0.094], [0.4, 0.162], [0.6, 0.23], [0.8, 0.297], [1.0, 0.356], [1.3, 0.433], [1.6, 0.5], [2.0, 0.565], [2.4, 0.606], [2.8, 0.637], [3.2, 0.659], [3.6, 0.674], [4.0, 0.691], [4.5, 0.721], [5.0, 0.743], [5.5, 0.766], [6.5, 0.795], [7.6, 0.772], [9.0, 0.73], [11.0, 0.6], [13.0, 0.46], [15.0, 0.37], [17.26, 0.38], [18.5, 0.4], [20.7, 0.41], [21.16, 0.32], [21.46, 0.24], [21.7, 0.12], [21.84, 0.035], [21.89, 0]]
+		},
+		"middle": {
+			"source": "photo match",
+			"note": "The height of the body's greatest width, to 5.5; aft of the canopy guessed, easing to the sting's axis",
+			"points": [[0, -0.535], [0.1, -0.51], [0.4, -0.462], [1.0, -0.386], [1.6, -0.31], [2.0, -0.252], [2.8, -0.117], [3.6, 0.017], [4.5, 0.165], [5.5, 0.29], [7.0, 0.32], [9.0, 0.27], [11.0, 0.17], [13.0, 0.07], [15.0, 0.02], [18.0, 0.0], [21.89, 0.0]]
+		},
+		"strake": {
+			"source": "photo match",
+			"note": "The leading-edge extension's edge, eight photos within 20 mm: station, side, height; its foot forward of 4.3 drawn in under the skin",
+			"points": [[3.4, 0.6, -0.16], [4.3, 0.751, -0.141], [5.0, 0.858, -0.126], [5.6, 0.953, -0.118], [6.2, 1.048, -0.104], [6.7, 1.134, -0.092], [7.1, 1.258, -0.081], [7.5, 1.459, -0.063], [7.9, 1.706, -0.044], [8.27, 1.95, -0.011]]
+		},
+		"root": {
+			"source": "photo match",
+			"note": "The body's edge behind the canard, on to the corner the leading flap's nose meets and back along the crack to its hinge: station, side, upper height, how tall it stands (from the nose on the wing's own section, its height here unused). Ten photos, marks and script in references/research/edge-2026-12-24, 15 mm; from 9.1 to 9.9 the canard hides it and it runs between. band: how far in from the edge the deck turns down to it, the crest of the shade there in 14-airbrake-stbd, 30 mm",
+			"points": [[8.27, 1.95, -0.011, 0.003], [8.65, 1.944, -0.038, 0.003], [9.0, 1.941, -0.047, 0.003], [9.2, 1.94, -0.0485, 0.003], [9.5, 1.939, -0.049, 0.012], [10.0, 1.942, -0.031, 0.014], [10.2, 1.967, 0.013, 0.028], [10.4, 2.014, 0.026, 0.022], [10.55, 2.057, 0.029, 0.014], [10.7, 2.1, 0.029, 0.012], [10.82, 2.108, 0.03, 0.012], [10.99, 2.099, 0.03, 0.012], [11.165, 2.064, 0.03, 0.012], [11.36, 2.028, 0.03, 0.012]],
+			"band": [[8.27, 0.08], [9.08, 0.18], [9.5, 0.25], [9.75, 0.28], [10.2, 0.28], [10.5, 0.22], [10.72, 0.18], [11.36, 0.18]]
+		}
+	},
+	"wing": {
+		"source": "photo match",
+		"note": "Left and right averaged over 06-above-port and 06-planform-top, heights from the solve's points; leading_height is where the section's straight line would end, nose_height where the leading flap's nose hangs at rest: its lit edge in 14-airbrake-stbd, 1518-taxi-stbd and 1518-arrival-port (nose.py in references/research/edge-2026-12-24), 20 mm",
+		"leading": [[1.96, 10.592], [7.43, 15.555]],
+		"trailing": [[2.44, 16.735], [7.43, 17.665]],
+		"slat_hinge": [[2.04, 11.37], [6.87, 15.37]],
+		"flap_hinge": [[2.46, 15.36], [7.4, 17.13]],
+		"flap_split": [[2.67, 15.93], [5.53, 16.82]],
+		"fold": 3.67,
+		"junction": 5.55,
+		"notch": 6.9,
+		"flap_root": 2.36,
+		"root": 2.46,
+		"tip": 7.43,
+		"leading_height": [[1.96, 0.1], [2.46, 0.1], [3.67, 0.095], [7.43, 0.045]],
+		"nose_height": [[1.96, 0.028], [3.67, 0.036], [7.43, 0.045]],
+		"trailing_height": [[1.96, 0.16], [2.46, 0.165], [3.67, 0.16], [7.43, 0.13]],
+		"thickness": [[1.96, 0.055], [3.67, 0.05], [7.43, 0.045]]
+	},
+	"rail": {
+		"source": "photo match",
+		"note": "The wing tip's launcher, nose and tail on its axis. Its outline from the side cast from 1518-approach-stbd-hires, its edges' places out along the wing from 1518-below-official (references/research/fittings-2026-12-22/railmarks.py, railbelow.py), about 15 mm; the inner side taken as the outer's mirror; the slot along the rail and how far the lower corners are cut in are guessed from 1518-wing-tip-rear. deep: the dark line of its walls under the launcher in 14-airbrake-stbd, 2 px. round, below: where a PL-10's mount stands and how far its axis lies under the launcher's foot, read in the same photo against the launcher's own outline (references/research/tip-2026-12-23), 10 mm in height; the round reads 3.20 long there against its published 3.05, so its middle is held and its ends are 75 mm out",
+		"nose": [13.852, -0.113, 7.56],
+		"tail": [17.739, 0.154, 7.502],
+		"top": [[13.837, -0.122], [13.855, -0.09], [13.899, -0.035], [13.971, 0.025], [14.052, 0.055], [14.3, 0.066], [14.925, 0.114], [15.768, 0.165], [16.612, 0.209], [17.0, 0.233], [17.29, 0.247], [17.33, 0.246], [17.526, 0.217], [17.724, 0.19]],
+		"low": [[13.837, -0.128], [13.945, -0.155], [14.045, -0.174], [14.2, -0.172], [14.952, -0.13], [15.796, -0.085], [16.314, -0.063], [16.704, -0.045], [16.894, 0.011], [17.277, 0.097], [17.533, 0.147], [17.724, 0.172]],
+		"crease": [[13.837, -0.124], [14.103, -0.112], [14.297, -0.098], [14.943, -0.058], [15.756, -0.022], [16.696, 0.034], [16.9, 0.036], [17.0, 0.035]],
+		"middle": [[13.837, 7.541], [14.2, 7.535], [17.724, 7.53]],
+		"half": 0.064,
+		"plan": 0.3,
+		"inset": 0.026,
+		"rail": [14.16, 14.27, 16.28, 16.7],
+		"deep": 0.021, "round": 15.512, "below": 0.110,
+		"lamp": [16.967, 0.18],
+		"wick": [17.735, 0.176, 7.38]
+	},
+	"canard": {
+		"source": "photo match",
+		"note": "Eleven views in six photos, each with its own deflection, 21 mm",
+		"pivot": [9.0, 0.012],
+		"dihedral": 4.6,
+		"corners": [[8.265, 1.952], [10.124, 3.353], [10.619, 3.348], [9.984, 1.968]]
+	},
+	"tailplane": {
+		"source": "photo match",
+		"note": "Ten views in five photos, each with its own deflection, 20 mm; they fit alike with the spindle anywhere from 18.77 to 19.0, so its station is from the arcs struck round it on the blade in 1518-nacelle-port, whose plane was solved with the tailplane's own angle free, 10 degrees: 18.803,-0.534, 0.01 (bladepose.py in references/research/shoulder-2026-12-23)",
+		"pivot": [18.8, -0.543],
+		"dihedral": 0.4,
+		"corners": [[17.112, 2.3], [19.893, 5.09], [20.859, 4.53], [20.613, 2.253]],
+		"fold": {
+			"source": "photo match",
+			"note": "The line from three flat charts of the tailplane (1518-below-official both sides, 06-above-port), chordwise, 20 mm. Folded, in 1518-tailplane-fold, the panel's root corner stands 0.19 above and 0.16 inboard of the fixed part's, which with a square turn puts the hinge there, 20 mm; the panel upright within 4 degrees. The arms' stations from the same photo and 06-above-port's marks, 40 mm. Their thickness and the slots' depth are guessed (tailfoldline.py in references/research/tail-2026-12-23)",
+			"line": 3.44,
+			"hinge": [3.265, 0.015],
+			"angle": 1.6,
+			"arms": [18.75, 19.78],
+			"width": 0.08,
+			"end": 0.033,
+			"depth": 1.35,
+			"bolts": [18.98, 19.6, 9]
+		}
+	},
+	"fin": {
+		"source": "photo match",
+		"note": "From the side at the fins' plane; station, height",
+		"side": [[0.0, 2.215], [3.453, 2.2]],
+		"leading": [[15.181, 0.0], [17.593, 2.9], [18.054, 3.453]],
+		"trailing": [[18.78, 0.0], [19.04, 2.9], [18.993, 3.296]],
+		"hinge": [[17.819, 0.417], [18.403, 2.425]],
+		"thickness": [0.05, 0.04]
+	},
+	"ventral": {
+		"source": "photo match",
+		"note": "Two flat faces a side, meeting on the crease: the shade changes sharply along it in 1518-approach-stbd-hires, 1518-arrival-port, 1518-below-rear-stbd and 1518-gear-down-stbd, lit from different sides. Its thickness is guessed from the Su-27 family's plate fins. root: how far over the fin its faces run on up into the flank; the photos show them flush with it",
+		"side": 2.265,
+		"leading": [[16.37, -0.54], [17.137, -1.555]],
+		"trailing": [[18.4, -0.54], [18.4, -1.322]],
+		"crease": [[17.1, -0.54], [17.15, -1.553]],
+		"thick": [0.058, 0.007],
+		"edges": [0.006, 0.008],
+		"root": 0.1
+	},
+	"canopy": {
+		"source": "photo match",
+		"note": "Shape and lines fitted together to the outlines and edges in 1518-canopy-stbd, 1518-canopy-port, 1518-canopy-irst and 1518-windscreen, 3 to 8 mm (canopyfit.py in references/research/canopy-2026-12-22), then set down 13 to 42 mm onto the fuselage by the crown's height over the spine in 1518-approach-stbd-hires, 14-airbrake-stbd and 06-port-gear-up, which agree within 10 mm (screencheck.py there). The foot (sill) is cast onto the skin from the first three close-ups, 7 mm apart, and met without the skin with 1518-windscreen's; the windscreen's half width and squareness are fitted again on it, 20 mm (sill.py, frontfoot.py, screenfit.py in references/research/shoulder-2026-12-22). The lid's lower seam: its corner and side met from all four, 6 mm, its aft end from the level views. lines: how far aft each edge stands round the glass, 0 the crown, 1 the widest place, 2 the foot. The whole cone behind the glass lifts with the lid (1518-canopy-open-port)",
+		"front": 3.585,
+		"tail": 7.63,
+		"lines": {
+			"glass": [[0, 4.635], [0.2, 4.645], [0.4, 4.662], [0.6, 4.685], [0.8, 4.728], [1, 4.78], [1.25, 4.805], [1.5, 4.822], [2, 4.835]],
+			"parting": [[0, 4.675], [0.2, 4.682], [0.4, 4.7], [0.6, 4.723], [0.8, 4.765], [1, 4.825], [1.35, 4.858], [1.75, 4.875], [2, 4.88]],
+			"hoop": [[0, 4.715], [0.2, 4.725], [0.4, 4.745], [0.6, 4.776], [0.8, 4.825], [1, 4.88], [1.12, 4.897], [1.55, 4.928], [2, 4.96]],
+			"bow_fore": [[0, 5.945], [0.3, 5.945], [0.5, 5.947], [0.7, 5.956], [0.9, 5.97], [1, 5.974], [2, 5.975]],
+			"bow_aft": [[0, 6.022], [0.3, 6.022], [0.5, 6.028], [0.7, 6.042], [0.9, 6.052], [1, 6.053], [2, 6.053]],
+			"end": [[0, 6.71], [0.5, 6.705], [1, 6.7], [2, 6.7]]
+		},
+		"sill": [[3.585, 0.0], [3.59, 0.1], [3.62, 0.195], [3.66, 0.26], [3.72, 0.308], [3.77, 0.328], [3.87, 0.349], [3.98, 0.363], [4.06, 0.374], [4.24, 0.387], [4.42, 0.401], [4.56, 0.409], [4.68, 0.414], [4.78, 0.418], [4.89, 0.427], [5.07, 0.432], [5.22, 0.429], [5.39, 0.42], [5.55, 0.413], [5.8, 0.399], [5.98, 0.393], [6.15, 0.38], [6.3, 0.364], [6.43, 0.35], [6.6, 0.327], [6.77, 0.293], [6.93, 0.259], [7.09, 0.217], [7.39, 0.132], [7.55, 0.06], [7.63, 0.005]],
+		"half": [[3.585, 0.003], [3.595, 0.09], [3.63, 0.15], [3.7, 0.205], [3.8, 0.242], [3.95, 0.287], [4.18, 0.342], [4.45, 0.388], [4.72, 0.434], [5.2, 0.458], [5.6, 0.429], [6.0, 0.396], [6.4, 0.36], [6.75, 0.302], [7.1, 0.21], [7.4, 0.125], [7.63, 0.012]],
+		"middle": [[3.56, 0.665], [3.63, 0.665], [3.7, 0.669], [3.8, 0.687], [3.95, 0.727], [4.2, 0.803], [4.7, 0.937], [5.4, 0.961], [6.0, 0.966], [6.5, 0.997], [7.0, 1.045], [7.63, 1.099]],
+		"top": [[3.585, 0.685], [3.7, 0.743], [3.85, 0.823], [4.0, 0.91], [4.2, 1.03], [4.4, 1.145], [4.6, 1.258], [4.8, 1.356], [5.0, 1.391], [5.2, 1.417], [5.4, 1.435], [5.6, 1.433], [5.8, 1.425], [6.0, 1.407], [6.25, 1.37], [6.5, 1.329], [6.75, 1.289], [7.0, 1.248], [7.25, 1.199], [7.45, 1.152], [7.63, 1.103]],
+		"square": [[3.585, 1.42], [3.95, 1.5], [4.25, 1.54], [4.7, 1.77], [5.2, 2.1], [6.0, 2.14], [7.63, 2.14]],
+		"seam": [[4.885, 0.427], [4.931, 0.531], [5.0, 0.529], [5.1, 0.53], [5.26, 0.533], [5.45, 0.534], [5.6, 0.534], [5.86, 0.53], [6.1, 0.52], [6.27, 0.512], [6.4, 0.501], [6.6, 0.478], [6.8, 0.452], [6.93, 0.43], [6.965, 0.406], [6.99, 0.36], [7.02, 0.25], [7.045, 0.177]]
+	},
+	"fittings": {
+		"about": "Places in the measuring frame (station, height, side), metres. Cast on the skin or met by two solved photos (scratch scripts louvres.py, nosefit.py, tailfit.py, kept in references/research/gear-2026-12-22).",
+		"gun": {
+			"source": "photo match",
+			"note": "Trough, port and louvre laid on the skin from 1518-approach-stbd-hires and 14-airbrake-stbd, which agree within 30 mm; its form from 1518-gun-port",
+			"fore": [6.98, 1.016],
+			"aft": [7.505, 1.068],
+			"half": 0.071,
+			"fairing": 7.765,
+			"muzzle": 7.34
+		},
+		"louvres": {
+			"source": "photo match",
+			"note": "Each group's fore upper and aft lower corner (station, side) from the same two photos, their mean; slits counted in 1518-gun-port and 14-airbrake-stbd",
+			"starboard": [[7.608, 0.937, 7.803, 1.033, 8], [7.997, 0.952, 8.089, 1.127, 4], [8.178, 0.958, 8.28, 1.139, 4], [8.385, 0.94, 8.488, 1.1, 4], [8.678, 0.908, 8.876, 1.128, 9], [9.071, 0.881, 9.212, 1.087, 7]],
+			"port": [[9.28, 0.868, 9.6, 0.896, 12]]
+		},
+		"notch": {
+			"source": "photo match",
+			"note": "The opening in the body's face at the leading flap's end: 1518-approach-stbd-hires, 1518-below-official and 06-port-gear-up cast on that face, 20 mm (edgezoom.py in references/research/edge-2026-12-24); its depth guessed",
+			"stations": [10.842, 10.886],
+			"heights": [-0.014, 0.058],
+			"side": 2.107,
+			"deep": 0.09
+		},
+		"slots": {
+			"source": "photo match",
+			"note": "Starboard slot from the same two photos, 20 mm apart; port vent from 1518-arrival-port",
+			"starboard": [8.976, 1.437, 9.275, 1.406],
+			"port": [9.145, 1.018, 9.185, 1.079]
+		},
+		"disc": {
+			"source": "photo match",
+			"note": "Ends met by 1518-headon and 1518-front-port, 15 mm; height above the skin from 1518-nose-port",
+			"at": [2.79, 0.005],
+			"radius": 0.078,
+			"stand": 0.018
+		},
+		"box": {
+			"source": "photo match",
+			"note": "Its fore edge met by 1518-headon and 1518-front-port, 3 and 7 mm; widths of its two fore faces from the first, form from 1518-canopy-irst",
+			"at": [2.96, 0.258],
+			"size": [0.11, 0.055, 0.1]
+		},
+		"pitot": {
+			"source": "photo match",
+			"note": "Upper probes: foot and tip met by 1518-below-official and 1518-headon, 5 and 16 mm; elbow from 1518-nose-port",
+			"foot": [3.035, 0.281, 0.548],
+			"elbow": [2.96, 0.33, 0.612],
+			"tip": [2.85, 0.322, 0.625]
+		},
+		"probe_low": {
+			"source": "photo match",
+			"note": "Lower probes: foot cast from 1518-below-official, tips as solved with the cameras, elbow from 1518-nose-port",
+			"foot": [[3.69, -0.487, 0.481], [3.787, -0.479, 0.481]],
+			"elbow": [3.665, -0.586, 0.584],
+			"tip": [3.401, -0.586, 0.586]
+		},
+		"vane": {
+			"source": "photo match",
+			"note": "Foot cast from 1518-below-official; disc and arm from 1518-nose-port",
+			"at": [3.735, 0.028],
+			"radius": 0.029
+		},
+		"sniffer": {
+			"source": "photo match",
+			"note": "The small probe on the port strake, 1518-headon and trio-probes-out",
+			"at": [5.905, 0.141]
+		},
+		"belly": {
+			"source": "photo match",
+			"note": "Cast on the skin from 1518-below-official",
+			"tee": [3.458, -0.024],
+			"blades": [[3.969, -0.011, 0.06, 0.05, "skin"], [4.762, -0.008, 0.1, 0.1, "black"]],
+			"lamp": [4.782, 0.152],
+			"tell": [[4.827, -0.355, 0.528], [5.009, -0.11, -0.839]]
+		},
+		"sensor": {
+			"source": "photo match",
+			"note": "The ball and its housing's front as one body turned about an upright axis, by its outlines in 1518-canopy-stbd, 1518-canopy-irst, 1518-canopy-port and 1518-windscreen, 3 mm; its seams, brow and housing cast from the same four, which agree within 10 mm (sensorfit.py, sensorseams.py in references/research/canopy-2026-12-22). shape: the upper side's two powers and the lower side's draw; roof: its housing's height along the jet, over the glass that cuts its end off; side: the height of its outboard foot, where the skin rises to it; notch: the metal the windscreen's glass stops at beside it",
+			"axis": [3.472, 0.257],
+			"radius": 0.14,
+			"widest": 0.699,
+			"top": 0.849,
+			"shape": [1.35, 1.81, 2.44],
+			"foot": 0.607,
+			"brow": 0.794,
+			"mouth": 3.442,
+			"seam": 3.625,
+			"roof": [[3.472, 0.849], [3.6, 0.853], [3.7, 0.859], [3.8, 0.866], [3.9, 0.87], [4.0, 0.866], [4.2, 0.855]],
+			"middle": [[3.472, 0.257], [3.7, 0.255], [3.9, 0.249], [4.2, 0.244]],
+			"tail": [3.85, 4.12],
+			"side": [[3.472, 0.6], [3.61, 0.634], [3.77, 0.658], [3.92, 0.686], [4.06, 0.7]],
+			"notch": [0.055, 3.95]
+		},
+		"spine": {
+			"source": "photo match",
+			"note": "Cast on the skin from 06-above-port",
+			"circle": [12.81, 0.045],
+			"square": [13.09, 0.055],
+			"lamp": [13.51, 0.095, 0.033]
+		},
+		"strips": {
+			"source": "photo match",
+			"note": "The formation lights, yellow by day and lit green in 1518-night-lights and video-night-lights: the nose's corners cast onto each side from 1518-canopy-stbd and 1518-canopy-port, the fin's two lengths' ends on its outer face from 1518-approach-stbd-hires; the lens on the spine and the one under the nose are taken as the flashing beacons",
+			"nose": {"starboard": [[3.524, 0.257], [3.902, 0.324], [3.902, 0.266], [3.526, 0.2]], "port": [[3.517, 0.2], [3.881, 0.257], [3.885, 0.205], [3.522, 0.152]]},
+			"fin": [[[17.395, 1.822], [17.262, 1.6]], [[17.256, 1.592], [17.127, 1.374]]],
+			"wide": 0.046
+		},
+		"scoop": {
+			"source": "photo match",
+			"note": "Side view from 1518-airbrake-hires on the fin's plane",
+			"fore": 15.245,
+			"aft": 15.63,
+			"top": 0.437,
+			"low": 0.21
+		},
+		"sting": {
+			"source": "photo match",
+			"note": "Cone's joint from 1518-approach-stbd-hires; the side sensor's face met by it, 1518-below-rear-stbd and 1516-trap-rear-port at (20.88,-0.078), 28 mm, flush with the side it looks out of; its form from 1518-sting-sensor",
+			"cone": 21.44,
+			"sensor": [20.865, -0.078]
+		},
+		"hook": {
+			"source": "photo match",
+			"note": "The shaft's lower starboard edge and its bands met by 1518-below-official and 1518-below-rear-stbd, 1 to 11 mm, its line laid halfway to the side view 1518-approach-stbd-hires, 29 mm lower at the neck; a box in section, its sides from the same two photos; the fork's upright pin and the eye ahead of it by the same pair; head from 1518-approach-stbd-hires; form from 1518-sting-close, 1518-sting-sensor, 1518-tunnel-rear and factory-hook-point; angle from 1516-hook-down-port",
+			"pivot": [19.05, -0.545],
+			"pin": [19.19, -0.637],
+			"low": [[19.453, -0.588], [21.24, -0.44]],
+			"end": 21.357,
+			"head": 21.52,
+			"width": 0.104,
+			"height": 0.145,
+			"bands": [[19.453, 19.615], [19.783, 19.936], [20.101, 20.192], [20.479, 20.527], [20.749, 20.797], [21.015, 21.06], [21.205, 21.357]],
+			"angle": 1.0
+		},
+		"keel": {
+			"source": "photo match",
+			"note": "The box along the belly between the engines which carries the hook: lugs, and the groove in its floor, met by 1518-below-official and 1518-below-rear-stbd, 1 to 13 mm; its floor's edge runs by the starboard lugs in both and in 1518-tunnel-rear, which shows its steep sides, its blunt fore end and its round aft end, read there against the hook's cheeks; within 0.03",
+			"floor": [[15.6, -0.405], [16.35, -0.42], [16.9, -0.43], [17.7, -0.415], [18.3, -0.455], [18.75, -0.5], [19.02, -0.52]],
+			"half": [[15.6, 0.056], [16.52, 0.06], [17.7, 0.076], [18.3, 0.112], [18.75, 0.148], [19.1, 0.155]],
+			"lean": 0.1,
+			"fore": [15.88, 15.6],
+			"aft": [18.98, 19.02],
+			"lugs": [[16.52, 0.042], [17.715, 0.042]],
+			"tall": 0.073,
+			"groove": [17.79, 18.55, 0.0]
+		},
+		"intake": {
+			"source": "photo match",
+			"note": "The louvres under each intake, cast on the cowl's floor from 1518-below-official on both sides (intakemarks.py in references/research/fittings-2026-12-22), about 40 mm; fourteen across, the fore ones shut and the rest drawn in, as that photo shows them with the engines running; the box's depth and the turn guessed. The ramp's edge, its first hinge and the line its second lies on from the same photo's two sides and seven others, 20 mm; how the ramp is tilted across, from its edge's two corners; the wedge's nose across from 1518-headon, where its face meets the wall from the end of the open gap in 14-airbrake-stbd, 1518-gear-down-stbd and 1518-below-official, 50 mm; how far aft its nose stands guessed (lippoints.py, walltop.py in references/research/mouth-2026-12-23)",
+			"louvre": [[11.17, 12.4], [0.93, 1.56]],
+			"count": 14,
+			"deep": 0.026,
+			"open": 1.0,
+			"ramp": [[9.04, -0.298], [9.746, -0.377], [10.9, -0.431]], "tilt": 0.105, "wedge": [[9.22, 1.09], [9.6, 1.372]]
+		},
+		"wing": {
+			"source": "photo match",
+			"note": "The flaps' brackets, the fairings behind them, the links and the lamp cast on the wing's lower side from 1518-below-official (wingmarks.py in the same folder), about 30 mm, and moved 0.09 out where the fold line reads that much too far in; the lip's edge, the slots' ends and the flap's inner end from 06-planform-top (lipmarks.py); the aft element's nose, the cove round it, the slots in it and the arms by form from 2026-static-wing-port and 1518-below-official: how far they reach, their thickness and the cove's shape are guessed",
+			"slot": {"lip": 0.05, "foot": -0.05, "step": 0.012, "clear": 0.006},
+			"brackets": [4.99, 4.03, 3.25, 2.55],
+			"lengths": [0.34, 0.4, 0.48, 0.52],
+			"fairing": {"half": 0.037, "drop": 0.022, "fore": 0.17},
+			"cut": 0.052,
+			"notch": 0.075,
+			"arm": {"apart": 0.017, "reach": 0.19, "thick": 0.012},
+			"links": {"outer": [4.3, 4.17], "inner": [3.0, 2.8]},
+			"inner": 7.352,
+			"lamp": [16.0, 7.158]
+		},
+		"fin": {
+			"source": "photo match",
+			"note": "Cast onto the fin's outer face from 1518-approach-stbd-hires and, for the foot, the opening and the lowest bolt, 1518-gear-down-stbd (references/research/fittings-2026-12-22/finmarks.py), about 10 mm; the aerial, on the port fin alone, by ratio to the lamp's width in 2026-static-rear-port, its fins and ring from the same photo; how far the fairings stand off, the drive in the opening and the wick's holder are guessed from the two photos' shading; the wick and the upper socket stand 21 and 16 mm above their casts, clear of the rudder's top",
+			"foot": 0.082,
+			"opening": 17.745,
+			"lip": [[17.81, 3.09], [19.008, 3.108]],
+			"slot": [[18.704, 2.845], [19.052, 2.845], 0.017],
+			"dome": {"nose": [18.755, 2.655], "aft": 18.965, "half": 0.062, "out": 0.1, "radius": 0.036},
+			"lamp": {"nose": [18.734, 2.5], "aft": 19.045, "height": 2.511, "radius": 0.041},
+			"wick": [[18.984, 2.43], [19.086, 2.435]],
+			"bolts": [[18.389, 2.435], [18.233, 1.911], [17.712, 0.416]],
+			"sockets": [[18.434, 2.44], [18.28, 1.908]],
+			"joint": [[17.95, 0.915], [17.965, 1.019]],
+			"drive": [17.782, [0.06, 0.4]],
+			"aerial": {"stations": [18.79, 19.055, 19.09, 19.215], "height": 2.8, "reach": 0.085}
+		},
+		"tail": {
+			"source": "photo match",
+			"note": "The root's corners met by 1518-below-rear-stbd and 1518-below-official at (18.780,-0.639,1.905), 3 mm, and by 1518-below-rear-stbd and 06-planform-top at (19.72,1.93), drawn 15 to 20 mm outboard to clear the engine; the arch, its stepped edge, the blade's edge and tip, the arcs, the plate and the bolts from 1518-nacelle-port, solved with the tailplane 10 degrees trailing edge up, 15 mm (bladetwo.py), the arch's end 19.05 in 06-top-rear and 1518-approach-stbd-hires too; the plate turns with the tailplane, its bolts level along it; the shoulder's band ends at a joint across it, 18.83 in 06-planform-top on both sides, 20 mm, and the root carries it on as a hump whose inner edge is read off 1516-trap-rear-port, 20 mm; the hood and the blade stand between 2.15 and 2.29 out in that photo, seen on both booms, the blade's aft edge between 2.22 and 2.25 in three photos with each one's own turn of the tailplane, 15 mm (references/research/shoulder-2026-12-23); the hump's height beside the blade, the walls, the recess's depth and its inner wall are guessed from 1518-tailplane-fold, the hump's front set up to 18 mm under what that photo suggests, so that it passes beneath the band with the trailing edge 20 degrees up (humproom.py, tailproud.py); the low fairing's height from 1516-trap-rear-port, 15 mm; the wicks' places from 06-top-rear, 40 mm",
+			"lip": [[-0.34, 18.875], [-0.3, 18.88], [-0.2, 18.905], [-0.1, 18.965], [-0.05, 19.005], [0, 19.045], [0.02, 19.055]],
+			"arch": [[-0.62, 18.66], [-0.5, 18.66], [-0.459, 18.68], [-0.417, 18.757], [-0.3745, 18.759], [-0.371, 18.812], [-0.333, 18.823], [-0.19, 18.86], [-0.135, 18.878], [-0.1275, 18.886], [-0.123, 18.989], [-0.06, 19.02], [0, 19.045], [0.02, 19.055]],
+			"wall": 0.012,
+			"joint": 18.835,
+			"hump": [[18.842, -0.334, -0.383], [18.9, -0.354, -0.402], [18.935, -0.366, -0.412], [19.0, -0.374, -0.414], [19.2, -0.4, -0.43], [19.4, -0.445, -0.466], [19.6, -0.495, -0.502], [19.75, -0.515, -0.525]],
+			"root": [[18.78, 1.933], [19.72, 1.947], [20.6, 2.235]],
+			"wicks": [3.87, 4.15, 4.53],
+			"recess": {"stations": [18.6, 18.995], "depth": 0.05},
+			"ridge": [[18.99, 0.056, 0.03], [19.42, 0.036, 0.028], [20.0, 0.024, 0.024], [20.4, 0.01, 0.016], [20.52, 0.002, 0.01]],
+			"ridge_side": -0.008,
+			"blade": {"top": [[18.5, -0.008], [18.95, -0.008], [19.02, -0.012], [19.055, -0.027], [19.09, -0.044], [19.15, -0.089], [19.205, -0.138], [19.32, -0.245], [19.43, -0.344], [19.538, -0.443], [19.555, -0.46]], "outside": [[18.5, 2.243], [19.0, 2.243], [19.2, 2.236], [19.4, 2.242], [19.555, 2.25]], "inside": [[18.5, 2.17], [18.9, 2.175], [19.05, 2.192], [19.2, 2.202], [19.4, 2.214], [19.555, 2.224]], "arc": [18.803, -0.534], "radius": 0.2027, "deep": 0.022, "plate": [[18.755, -0.437], [18.977, -0.437]], "behind": 0.016}
+		},
+		"nozzle": {
+			"source": "photo match",
+			"note": "Joints and closed lip as rings fitted to 1518-approach-stbd-hires and 1518-below-rear-stbd together (ringfit3.py): tiles from (19.472,0.633) to the petals' hinge at (19.889,0.635), lip (20.426,0.481), 0.1 to 3.6 px (up to 23 mm at the hinge, 7 mm at the lip); the inner flaps' ends at about 20.26 from the second; eighteen petals from 1518-nozzle-interior unrolled round its axis, one at the top; open lip from 1518-nacelle-port against the hinge's own height; petals, wedge gaps, lining, bolts, slots from 1518-nozzle-petals and 1518-nacelle-port; throat, the inner flaps' hinge, the liner and flame holder are guessed from 1518-nozzle-interior and the AL-31F's throat areas",
+			"count": 18,
+			"tiles": [[19.473, 0.648], [19.889, 0.634]],
+			"slot": 0.13,
+			"hinge": [19.893, 0.636],
+			"length": 0.55,
+			"lip": [[20.446, 0.595], [20.426, 0.483]],
+			"width": 0.16,
+			"wedge": 0.26,
+			"root": [19.02, 0.56],
+			"throat": [[19.42, 0.42], [19.347, 0.29]],
+			"inner": [[20.205, 0.475], [20.23, 0.325]],
+			"arms": 15
+		},
+		"heat": {
+			"source": "photo match",
+			"note": "The nacelles' bare metal: the ring aft of 17.76 (1518-below-official and 1518-below-rear-stbd laid flat on the skin, 10 mm apart; 06's two from above read 17.66), and on both sides of each engine alike a panel ahead of it (the starboard engine's inner side unseen, taken the same), its corners on the starboard sides met by 1518-below-official and 1518-below-rear-stbd at (16.337,-1.093,1.646), (16.386,-1.083,-0.876) and (16.368,-0.367,-0.628), 7 to 23 mm; 1518's port side shows the port engine's outer one from the same station and heights; angles from straight down round the engine's axis; the top is bare from 16.48 aft, met by 06-top-rear and 06-planform-top at four places on its front edge within 0.03, from the sting's shelf to the boom's shoulder; inboard it runs up to the tunnel's roof, its fore corner clipped there (1518-below-rear-stbd, both engines, 40 mm)",
+			"axis": [-0.44, 1.257],
+			"ring": 17.76,
+			"panel": [16.365, 30.7, 97.0],
+			"reach": 0.8,
+			"top": 16.48,
+			"divide": -0.25,
+			"belly": -0.31,
+			"clip": [-0.367, 1.55]
+		},
+		"speedbrake": {
+			"source": "photo match",
+			"note": "Outline closed laid on the skin from 06-above-port; hinge, tip, actuator and its joint open from 1518-airbrake-hires and 14-airbrake-stbd",
+			"outline": [[9.76, 0.45], [11.21, 0.45], [12.65, 0.385]],
+			"arms": [9.33, 0.375, 0.445],
+			"hinge": [9.36, 0.86],
+			"angle": 0.785,
+			"actuator": [12.42, 0.36],
+			"eye": [10.93, 0.09]
+		},
+		"probe": {
+			"source": "photo match",
+			"note": "Slot from 1518-nose-port; the head, its cover and the strut from trio-probes-out",
+			"line": [[3.335, 0.383, 0.0], [3.36, 0.386, 0.03], [3.45, 0.395, 0.048], [3.6, 0.411, 0.06], [3.776, 0.43, 0.071], [4.08, 0.475, 0.066], [4.14, 0.484, 0.045], [4.165, 0.488, 0.0]],
+			"cover": 3.776,
+			"travel": 0.7
+		},
+		"latch": {
+			"source": "photo match",
+			"note": "The bulge under each nacelle which the hanging main leg locks into, open outboard: the opening's aft corners met by 1518-approach-stbd-hires, 1518-gear-down-stbd and 1518-below-rear-stbd at (14.94,-1.148,1.647) and (14.945,-1.335,1.575), 3 to 21 mm, its fore edge by the first two at 14.456, its aft tip by 1518-below-official and 1518-below-rear-stbd at (15.92,-1.202,1.506), 14 mm; its fore tip from the first two, seen from one side; its inboard side guessed",
+			"window": [14.456, 14.94],
+			"tips": [13.3, 15.92],
+			"outboard": 1.672,
+			"middle": 1.506,
+			"inboard": 1.33,
+			"hang": 0.128,
+			"foot": 0.29
+		}
+	},
+	"cockpit": {
+		"source": "photo match",
+		"note": "What the canopy shows from outside: places met from 1518-canopy-stbd, -port, -irst, 1518-windscreen and 1518-canopy-open-port, a port ray turned about for parts alike on both sides, 5 to 20 mm (seats.py, casts.py, casts2.py in references/research/cockpit-2026-12-22). The combiner's and glass's outlines are cast on the plane through the frame's top and foot. The coaming's lines run from its fore edge over the joint to its aft edge. The tub, the panel's face and what stands on it, the consoles, stick, throttles, seat below the headrest and the hoses are guessed (Decided 2 of the plan), to give way to the detailed cockpit's",
+		"coaming": {
+			"inner": [[4.01, 0.793, 0.101], [4.309, 0.913, 0.127], [4.705, 1.019, 0.127]],
+			"outer": [[3.991, 0.79, 0.172], [4.307, 0.911, 0.191], [4.705, 1.019, 0.2]],
+			"slope": [[4.001, 0.734, 0.267], [4.344, 0.813, 0.331], [4.714, 0.932, 0.339]],
+			"fore": [[3.985, 0.7, 0.3], [3.976, 0.654, 0.32], [3.97, 0.6, 0.325]],
+			"joint": [[4.349, 0.756, 0.335], [4.353, 0.69, 0.336], [4.355, 0.6, 0.337]],
+			"aft": [[4.727, 0.91, 0.339], [4.732, 0.892, 0.339], [4.722, 0.87, 0.339], [4.703, 0.848, 0.338], [4.7, 0.82, 0.338], [4.713, 0.79, 0.338], [4.735, 0.76, 0.337], [4.752, 0.7, 0.337], [4.755, 0.6, 0.337]]
+		},
+		"box": {
+			"half": 0.098,
+			"top": [[4.7, 0.978], [4.538, 0.984], [4.26, 0.918], [4.063, 0.87]],
+			"tube": [4.117, 0.888, -0.042],
+			"plunger": [4.139, 0.889, 0.073],
+			"lug": [4.279, 0.904, 0.108]
+		},
+		"unit": {
+			"top": [4.105, 0.862],
+			"foot": [4.121, 0.723],
+			"side": [-0.02, 0.045]
+		},
+		"combiner": {
+			"top": [4.643, 1.226],
+			"foot": [4.539, 0.985],
+			"glass": [[1.219, 0], [1.219, 0.052], [1.213, 0.082], [1.199, 0.112], [1.175, 0.132], [1.157, 0.14], [1.1, 0.1435], [1.06, 0.136], [1.03, 0.1215], [0.988, 0.069]],
+			"rim": 0.0095,
+			"arm": [[1.165, 4.615, 4.625, 0.152], [1.155, 4.611, 4.655, 0.151], [1.114, 4.595, 4.676, 0.149], [1.06, 4.573, 4.681, 0.141], [1.032, 4.563, 4.691, 0.13], [1.015, 4.59, 4.698, 0.124], [1.002, 4.595, 4.705, 0.121], [0.965, 4.597, 4.71, 0.12]]
+		},
+		"units": {
+			"green": [4.506, 0.987, -0.153],
+			"black": [4.658, 1.04, -0.161],
+			"camera": [4.745, 1.1, 0.302]
+		},
+		"head": {
+			"aft": 5.8,
+			"seam": 5.5,
+			"low": 1.107,
+			"half": [[1.107, 0.192], [1.2, 0.18], [1.285, 0.167], [1.316, 0.152], [1.334, 0.115], [1.343, 0.06], [1.347, 0]],
+			"chamfer": [0.06, 0.05],
+			"front": 5.305
+		},
+		"bottles": {
+			"fore": [5.452, 1.076, 0.171],
+			"aft": [5.785, 1.058, 0.264],
+			"radius": 0.048
+		},
+		"eye": [5.03, 1.17],
+		"helmet": [5.145, 1.15]
+	},
+	"fold": {
+		"source": "photo match",
+		"note": "Along the joint from 1518-wing-fold-joint, scaled by the PL-12 under the inner pylon, 3.93 long, whose nose stands at 11.137: it puts the wing's edge and the slat's end within 60 mm of the planform's (launcherform.py). Shares of the depth read the same way, 0.05. The pins, their pitch, the covers, webs, links, pipes and crank stand where the photo has them; how deep the boxes are, the parts' thickness and what the open boxes hold behind the pipes are guessed. slot: the opening along the upper skin that the hinge stands in, a dark band with the knuckles, two tan links and pale spots in it, laid flat from 06-planform-top and 06-top-rear, 10 mm apart (flat.py); from below the joint is a crack. Its depth is guessed",
+		"sunk": 0.022,
+		"skin": 0.005,
+		"floor": {
+			"fixed": 0.112,
+			"folding": 0.095
+		},
+		"plate": {
+			"from": 12.79,
+			"to": 13.18,
+			"deep": 0.03,
+			"openings": [[12.945, 0.17], [13.11, 0.1]],
+			"top": 0.19
+		},
+		"hinge": {
+			"from": 13.2,
+			"to": 15.12,
+			"pitch": 0.08,
+			"radius": 0.0095
+		},
+		"pins": {
+			"from": 13.312,
+			"pitch": 0.1593,
+			"count": 11
+		},
+		"covers": [[13.52, 0.2, 0.105], [13.745, 0.085, 0.085], [13.94, 0.21, 0.105], [14.216, 0.24, 0.105], [14.76, 0.21, 0.1]],
+		"webs": [13.24, 13.65, 13.81, 14.375, 14.62, 14.93, 15.24, 15.31],
+		"links": [[13.34, 0.05], [14.49, 0.075]],
+		"drive": [15.02, 15.17],
+		"pipes": [[12.915, 0.016, 0.5, 0.02, "pipe"], [13.06, 0.007, 0.6, 0.02, "strut"], [13.13, 0.007, 0.7, 0.03, "yellow"], [15.37, 0.006, 0.7, 0.02, "bare"], [15.41, 0.006, 0.6, 0.03, "green"], [15.49, 0.014, 0.75, 0.01, "white"]],
+		"slot": {
+			"from": 12.82,
+			"to": 15.72,
+			"fixed": [13.15, 0.035],
+			"folding": [13.25, 0.07],
+			"deep": 0.034
+		}
+	},
+	"pylons": {
+		"source": "photo match",
+		"note": "Where the outer and inner underwing stations stand: met from 2024-pair-below and trio-below, port and starboard together, 20 to 60 mm (storecam.py, storemeet.py in references/research/pylons-2026-12-22): the inner is the outer moved 0.865 ahead and 0.05 up. Outlines of the launcher, the pylon, its bolts and the hooks: 1518-wing-fold-joint (inner) and 1518-wing-folded-inner (outer), scaled by the PL-12 beneath each, 3.93 long, which agree within 40 mm along it (launcherform.py). The outer carries PL-15 in pair-below-pl15; both carry an anti-ship missile in launch-four-ascm, whose 0.36 body gives the pylon's width. A third station farther out shows only its blanking plates (1518-below-official, 6.35 out). axis: a place on the round's own axis under the outer pylon, slope its line's; the launcher's outlines run aft by station and up from that axis. round: where a PL-15's forward shoe stands, its nose and tail read in pair-below-pl15 at 12.14 and 16.23, 0.1; the hooks are the PL-12's. rack: prototype-ascm-below-1 and -2 show the missile on the starboard outer station from two sides (references/research/tip-2026-12-23/protocam.py): its nose at 11.28, 0.1, its body's axis about 0.84 under the line, 0.1, and lit noses of the pylon and of a beam 0.8 ahead of it, so it hangs from a beam as deep as a launcher. Guessed: the launcher's width and how its nose narrows, and the beam's form, by the launcher's, with a common ejector's two pairs of hooks, 14 and 30 in apart",
+		"stations": {
+			"outer": {"side": 4.885, "numbers": [3, 10], "shift": [0, 0]},
+			"inner": {"side": 3.49, "numbers": [4, 9], "shift": [-0.865, 0.05]}
+		},
+		"axis": [13.76, -0.628],
+		"slope": 0.0444,
+		"pylon": {
+			"nose": 13.753,
+			"tail": 15.49,
+			"half": 0.06,
+			"round": 0.24,
+			"wedge": 0.09,
+			"lean": 0.135
+		},
+		"launcher": {
+			"under": [[12.743, 0.148], [12.85, 0.113], [15.8, 0.113], [15.86, 0.13]],
+			"back": [[12.743, 0.158], [12.855, 0.275], [13.035, 0.313], [15.64, 0.322], [15.77, 0.304], [15.86, 0.235]],
+			"half": 0.058,
+			"narrows": 0.24,
+			"bolts": [14.178, 15.324],
+			"hooks": [13.96, 15.55],
+			"snubber": 12.99,
+			"foot": 13.543,
+			"round": 13.81
+		},
+		"rack": {"middle": 14.231, "ends": [12.97, 15.45], "half": 0.055, "under": 0.1, "arms": 0.29, "reach": 0.115, "hooks": [0.178, 0.381]},
+		"outer": {"note": "Station 2 and 11: a rail of its own under a pylon, bare on the port wing in prototype-ascm-below-1 and -2, met from the two (references/research/tip-2026-12-23/protocam.py, both cameras from the jet's own corners, which come back within 90 mm): nose 13.885 (-0.49 high), tail 16.70 (-0.27), 6.30 and 6.38 out, where 1518 has its blanking plates (6.35). Its slope is taken as the tip rail's. Guessed: its section, by the wing tip's launcher; the pylon's outline; and that a PL-10 stands on it as on the tip", "numbers": [2, 11], "side": 6.34, "ends": [13.885, 16.7], "foot": [15.3, -0.41], "slope": 0.0507, "half": 0.06, "tall": 0.15, "rail": [14.2, 14.31, 16.32, 16.6], "round": 15.545, "bolts": [15.2, 16.15], "pylon": {"nose": 14.965, "tail": 16.42, "half": 0.05, "round": 0.24, "wedge": 0.1, "lean": 0.12}},
+		"ejector": {"note": "The four belly stations: pairs of fixing points in the skin. Under each intake at 15.05 and 15.99 in 1518-below-official and 15.21 and 16.11 in below-gear-down, 1.27 out; in the tunnel at 11.555 and 12.73, and on its spine at 16.54 and 17.72. No photo shows anything hung there but the refuelling pod; that they carry a PL-15 is taken from the Flanker family's twelve stations. Guessed: the ejector, a plain box against the skin with two hooks a PL-15's shoes apart. skin: the skin's height at its middle", "length": 1.6, "half": 0.072, "deep": 0.13, "sunk": 0.03, "hooks": 0.678, "pads": 0.42, "below": 0.113, "stations": [{"numbers": [6], "middle": 12.14, "side": 0, "skin": -0.29, "slope": 0.0}, {"numbers": [7], "middle": 17.13, "side": 0, "skin": -0.42, "slope": 0.0}, {"numbers": [5, 8], "middle": 15.59, "side": 1.27, "skin": -1.236, "slope": 0.024}]}
+	},
+	"layout": {
+		"gear": {
+			"source": "photo match",
+			"note": "The legs' pivots, axles, links and lamps (gear.py NOSE and MAIN) from the parked and flying photos' cameras, 10 to 40 mm (references/research/gear-2026-12-22, wheels-2026-12-21); the launch bar's length and slope and the nose leg's height at 0.41 compression agree with film-j15t-hookup-08 to 30 mm (hookup-2026-12-23). Guessed: where the wheels lie stowed and how far the main one leans, the places that keep every part inside the shut doors, the main leg's closest to the nacelle's side too (stow.py, stow4.py in references/research/doors-2026-12-23; the nose leg's in noseroom.py, 10 mm at the least); the lock arm's length, shortened to clear them; springs and fittings no photo shows. The oleos' drive as the jet stands, 0.43, from the parked hubs in 1518-taxi-stbd and 1518-arrival-port (0.44 and 0.42 nose, 0.45 and 0.41 main, hubs.py in references/research/tail-2026-12-23); fully in, 0.48 and 0.50, is guessed: what the links, collar and cylinder leave room for. The launch bar lowers until its tip is 0.15 over the deck, the height the ship's shuttle holds it. The holdback bar's ends, slope and cylinder from film-j15t-hookup-08 (its foot 1.42 aft of the nose axle and 0.09 over the deck, 20 mm), its fork and foot by eye from j15t-holdback-side and j15t-holdback-crew-2"
+		},
+		"section": {
+			"source": "photo match",
+			"note": "The tables of the body's joined section (airframe.py): the nose tube's squareness (UPPER) with the hidden top and from 1518-headon's outline; the strake's blunt edge and its climb to the wing (BLUNT, RISE) from 1518-approach-stbd-hires and 1518-below-official, 10 and 20 mm, which read its end 100 mm apart in height and were split; the main gear housing's outboard side (BOOM_OUT) from 2024-pair-below and trio-below, gear up (rootcast.py in references/research/doors-2026-12-22); the boom's shoulder (RIDGE, LEDGE, CREASE) from 06-top-rear and 06-planform-top (shoulder2.py in references/research/fittings-2026-12-22); the nacelle's outboard side from its edge against the daylight in 1518-headon and six vents and marks met from up to four photos (flank.py, flankmeet.py in references/research/flank-2026-12-23), 20 mm; the intake's six corners, its two flat side walls carried back to 12.4 and its top edge, from marks met without the skin in up to fifteen photos, 10 to 20 mm, and the housing's nose along the intake's wall and its crease from 1518-below-official and 1518-approach-stbd-hires, 30 and 60 mm (references/research/mouth-2026-12-23); the deck, keel, boom and shelf set by drawing the built outline over the solved photos (overlay.py). Guessed: the radii that fill the hollows between them (WIDE, CLOSE), and the tip of the housing's nose behind the intake's wall, and how far out the strake's underside begins to slope down to that wall"
+		},
+		"wells": {
+			"source": "photo match",
+			"note": "The doors' outlines shut from 2024-pair-below, open from six gear-down photos turned back about the hinges they show, 20 to 40 mm (references/research/doors-2026-12-22), their low corners met again from four, 11 and 25 mm; the arch of the wheel's pocket in the nacelle's side, met on that side from five photos, 50 mm, and the side carried up behind it to a low ceiling in the skin's paint, from 1518-arrival-port, 1518-taxi-stbd and 1518-below-official (arch.py, shutedge.py in references/research/doors-2026-12-23). 06-port-gear-up shows the doors still open. Guessed: the depth of the bays, set by the stowed legs, the nose bay's the deeper for its wheels; the two covers over the strips between the doors' low edges and the nacelle's side, which the wheel and the leg must pass and no photo shows shut, and how they turn in out of sight behind that side (tuck.py, tuck2.py, tuck3.py in references/research/mouth-2026-12-23); frames, hoses, boxes and the loom, by eye from 1518-below-official, 1518-below-rear-stbd and below-gear-down"
+		},
+		"duct": {
+			"source": "guess",
+			"note": "Nothing shows the intake's duct past the ramp's second hinge: its roof, outboard side and upper outboard corner are drawn in under the stowed main wheel and leg and the turned-in cover beside them (parts.cowl; rimduct.py in references/research/mouth-2026-12-23)"
+		},
+		"fittings": {
+			"source": "guess",
+			"note": "What no photo gives: the probe's way out, taken as square to the skin (the photos see its length in one direction only); the speedbrake's bay depth, frames and the ledge its panel shuts on; the hook's parts ahead of its pivot; how deep the gun's trough and the latch's pocket are"
+		},
+		"fold": {
+			"angle": 2.25,
+			"source": "photo match",
+			"note": "Both panels' upper and lower edges seen end on in video-lift-folded-headon lie 43.8 to 51 degrees over the horizon, 47.5 between them, two degrees; the outer rib's height against the inner one's in 1518-wing-fold-joint gives the same. Taken at the upright end of that, 51 degrees: with its flap and aileron 35 degrees down, as every folded photo has them, the trailing edge clears the fin from 2.27 rad, and level it would stand 0.1 m into it (foldmap.py)"
+		},
+		"flap_aft": {
+			"keys": [[-0.35, 0], [0, 0], [0.3, 0.35], [0.61, 0.45]],
+			"under": 0.38,
+			"source": "layout",
+			"note": "Guessed: the aft element turning a further 26 degrees at full flap and leading the fore one, as 1518-below-official fits best (the fore turned 0 to 8 degrees, the aft a further 24 to 32), the turns not settled closer. Its hinge stands under the wing so that it slides out as it turns, 0.10 to 0.15 m by the same fit (flapfit.py in references/research/fittings-2026-12-22)"
+		},
+		"motion": {
+			"source": "guess",
+			"note": "No footage of a J-15T's gear moving was found. The doors stand open whenever a leg moves, since the legs need it (clear.py), so they open first and shut last, and a leg takes the rest of the five seconds the flight model gives the gear. fold: the photos show the wings folded with the flaps and ailerons down, 0.61 rad, and they must be down before the panels turn, or they meet the parts beside them (clear.py); that they go down in the first 0.15 of the fold is guessed",
+			"fold": {"lowered": 0.61, "by": 0.15},
+			"gear": {"up": {"nose": [0.0, 0.85], "main": [0.0, 0.85], "doors": [0.85, 1.0]}, "down": {"doors": [0.0, 0.15], "nose": [0.15, 1.0], "main": [0.15, 1.0]}}
+		},
+		"canopy": {
+			"hinge": [6.9, 0.91],
+			"angle": 0.567,
+			"corner": 0.045,
+			"deck": {"rise": [[6.055, 0.157], [6.2, 0.188], [6.35, 0.268], [6.5, 0.447], [6.6, 0.606], [6.715, 1.0]], "ribs": [[6.37, 1.45], [6.49, 1.3], [6.625, 1.5]], "pair": 0.16, "pitch": 0.026},
+			"pipe": {"radius": 0.012, "lid": [[5.8, 1.113, 0.18], [5.965, 1.15, 0.172], [6.195, 1.153, 0.172], [6.382, 1.132, 0.171], [6.435, 1.122, 0.18], [6.43, 1.1, 0.222], [6.34, 1.077, 0.252], [6.073, 1.045, 0.31]], "pit": [[6.073, 1.045, 0.31], [5.899, 1.011, 0.302], [5.808, 0.936, 0.332], [5.77, 0.8, 0.336], [5.755, 0.545, 0.34]]},
+			"strut": {"head": [5.82, 1.265, -0.145], "deck": [6.09, 1.004, -0.145]},
+			"mirrors": {"at": [0, -0.72, 0.72], "deep": 0.055, "size": [0.25, 0.06], "side": [0.25, 0.07]},
+			"source": "photo match",
+			"note": "The lid's front ring, both seams and its bow turned about one hinge onto 1518-canopy-open-port, 22 mm (hinge.py in references/research/canopy-2026-12-22); its cone swings down into the opening behind. The dome behind the seat (deck) rises to its outline in 1518-canopy-irst and its front edge in all three close-ups, 10 mm, its bands cast onto it; the air pipe each side met from the two starboard close-ups and the port one mirrored, 6 mm, parting at its lower joint as the open lid shows; the strut from the port close-up and the open lid (dome.py, pipes3.py to pipes5.py in references/research/cockpit-2026-12-22). Moved off their fits to clear what the lid carries: the pipe's lower end 19 to 39 mm inboard of the lid's beam, and the strut 20 mm from the port pipe. Guessed by eye from the same photos: the glass's corner radius, the pipe's ends, the rivets' pitch, the mirrors and grips"
+		}
+	},
+	"paint": {
+		"note": "Linear light. The skin is about two thirds of the white truck beside it in 1518-headon, a phone's picture with its own tone curve, so the level is a guess; the markings, panels and strips are set by eye beside the skin in 1518-approach-stbd-hires and 1518-arrival-port. The fittings' finishes are by eye from the photos of each part; the wear is guessed from the same photos",
+		"colours": {
+			"source": "photo match",
+			"value": {"skin": [0.375, 0.405, 0.425], "mark": [0.215, 0.24, 0.258], "edge": [0.41, 0.43, 0.445], "strip": [0.62, 0.44, 0.13], "green": [0.375, 0.43, 0.405], "bare": [0.42, 0.39, 0.355], "pale": [0.45, 0.475, 0.49], "red": [0.36, 0.035, 0.025], "white": [0.7, 0.7, 0.68], "black": [0.022, 0.022, 0.024], "stencil": [0.21, 0.225, 0.24], "yellow": [0.55, 0.36, 0.03], "dark": [0.055, 0.058, 0.062], "sealant": [0.3, 0.31, 0.31], "ochre": [0.26, 0.215, 0.15], "tan": [0.47, 0.42, 0.35], "heated": [0.27, 0.255, 0.24], "screen": [0.175, 0.19, 0.205], "lime": [0.6, 0.61, 0.22], "bright": [0.38, 0.35, 0.315], "cone": [0.25, 0.268, 0.28]}
+		},
+		"bare": {
+			"value": ["bare", "tan", "heated"]
+		},
+		"wear": {
+			"value": {"cloud": 0.035, "streak": 0.03, "under": 0.1, "grain": 0.02, "rough": 0.62, "polish": 0.12, "metal": 0.5}
+		},
+		"finishes": {
+			"source": "photo match",
+			"note": "colour, roughness, metalness",
+			"value": {"skin": [[0.33, 0.36, 0.39], 0.6, 0], "radome": [[0.362, 0.392, 0.412], 0.6, 0], "frame": [[0.345, 0.375, 0.395], 0.55, 0], "metal": [[0.3, 0.27, 0.24], 0.45, 0.6], "petal": [[0.16, 0.15, 0.145], 0.5, 0.6], "lining": [[0.36, 0.36, 0.37], 0.5, 0.5], "holder": [[0.05, 0.075, 0.08], 0.6, 0.3], "flap": [[0.1, 0.095, 0.09], 0.6, 0.3], "pipe": [[0.05, 0.045, 0.04], 0.8, 0], "duct": [[0.42, 0.43, 0.44], 0.6, 0], "ramp": [[0.375, 0.405, 0.425], 0.6, 0], "dark": [[0.012, 0.012, 0.013], 0.8, 0], "well": [[0.36, 0.035, 0.025], 0.6, 0], "glass": [[0.03, 0.035, 0.03], 0.05, 0], "windscreen": [[0.03, 0.028, 0.035], 0.05, 0], "rubber": [[0.02, 0.02, 0.021], 0.85, 0], "hub": [[0.06, 0.16, 0.07], 0.5, 0], "strut": [[0.48, 0.49, 0.5], 0.45, 0], "chrome": [[0.6, 0.6, 0.61], 0.15, 1], "black": [[0.02, 0.02, 0.022], 0.6, 0], "white": [[0.7, 0.7, 0.68], 0.5, 0], "lens": [[0.02, 0.02, 0.03], 0.1, 0], "lights": [[0.62, 0.44, 0.13], 0.5, 0], "lamp": [[0.45, 0.46, 0.44], 0.1, 0], "strobe": [[0.45, 0.46, 0.44], 0.1, 0], "yellow": [[0.55, 0.36, 0.03], 0.6, 0], "bare": [[0.45, 0.43, 0.41], 0.4, 0.7], "rib": [[0.36, 0.39, 0.37], 0.6, 0], "sash": [[0.345, 0.375, 0.395], 0.55, 0], "deck": [[0.434, 0.552, 0.262], 0.7, 0], "primer": [[0.42, 0.4, 0.1], 0.7, 0], "bay": [[0.1, 0.115, 0.12], 0.7, 0], "orange": [[0.55, 0.13, 0.02], 0.7, 0], "green": [[0.02, 0.25, 0.06], 0.2, 0], "amber": [[0.6, 0.25, 0.02], 0.2, 0], "red": [[0.5, 0.02, 0.015], 0.2, 0], "panel": [[0.0887, 0.0976, 0.117], 0.7, 0], "ledge": [[0.445, 0.468, 0.479], 0.85, 0], "canvas": [[0.188, 0.138, 0.0762], 0.85, 0], "trim": [[0.491, 0.434, 0.352], 0.85, 0], "screen": [[0.00913, 0.013, 0.013], 0.15, 0], "combiner": [[0.0612, 0.402, 0.188], 0.05, 0], "circuit": [[0.0212, 0.223, 0.0802], 0.85, 0], "brown": [[0.117, 0.0482, 0.0296], 0.85, 0], "cover": [[0.0252, 0.0252, 0.0296], 0.85, 0], "leather": [[0.0423, 0.0319, 0.0273], 0.6, 0], "cloth": [[0.036, 0.038, 0.036], 0.95, 0], "suit": [[0.107, 0.112, 0.0545], 0.85, 0], "vest": [[0.0685, 0.0762, 0.0423], 0.85, 0], "webbing": [[0.15, 0.144, 0.0887], 0.85, 0], "helmet": [[0.117, 0.342, 0.617], 0.35, 0], "visor": [[0.013, 0.0116, 0.016], 0.12, 0], "mask": [[0.0343, 0.0369, 0.0369], 0.6, 0], "glove": [[0.0612, 0.0685, 0.0395], 0.85, 0], "tail": [[0.807, 0.807, 0.761], 0.15, 0], "starboard": [[0.0212, 0.515, 0.156], 0.15, 0], "port": [[0.644, 0.0212, 0.0212], 0.15, 0]}
+		},
+		"rail": {
+			"value": 7.36,
+			"note": "How far out along the wing the tip's launcher begins, for its own charts of marks (fold's rail: middle 7.5 to 7.56)"
+		}
+	},
+	"shelf": {
+		"source": "photo match",
+		"note": "The thin shelf along each side of the sting. Its crease on the engine from 06-top-rear cast on the engine's round (16.6 to 19.5); its free edge's side and height where 06-top-rear and 06-planform-top meet, port and starboard, within 30 mm, and its aft end and tip also from 1518-below-official and 1518-below-rear-stbd, 60 mm in height; it springs from the sting's side at -0.07, 30 mm, by the same two from above (shelf.py, crease.py and valley.py in references/research/sting-2026-12-23). clear: how near the engine's axis its underside comes. Guessed from 1518-sting-hook, 1518-tunnel-rear and 2026-static-nozzles, which have no camera: the lip's thickness beside the nozzle, where it fills down to the body's underside, how its upper side fills the corner, and how the corner under the sting rounds off between the tip and the cone",
+		"edge": [[18.62, 0.69, -0.119], [18.72, 0.685, -0.122], [19.25, 0.665, -0.176], [19.47, 0.65, -0.201], [19.9, 0.602, -0.243], [20.2, 0.572, -0.259], [20.4, 0.535, -0.266], [20.55, 0.485, -0.27], [20.65, 0.42, -0.272], [20.68, 0.395, -0.272]],
+		"fill": [[18.62, -0.119, 4.0], [18.72, -0.122, 4.0], [19.25, -0.14, 3.0], [19.9, -0.18, 2.2], [20.4, -0.24, 2.0], [20.68, -0.262, 2.0]],
+		"lip": [[18.72, 0.155], [19.2, 0.09], [19.6, 0.03], [20.0, 0.014], [20.3, 0.014], [20.68, 0.004]],
+		"tip": 20.68,
+		"cone": 21.44,
+		"clear": 0.662
+	},
+	"vitals": {
+		"source": "guess",
+		"note": "What a round can hit inside, for the server's damage model (world/games/air/aircraft/j15t vitals.go, held to the points file by its test): capsules, each its axis's two ends [aft, up, out] and its radius. The layout is the Su-33's, by its simulator manual (ed-su33): four tanks, the first on the middle line ahead of the centre wing, the second in the centre wing and the fixed wing panels, the third in the folding panels, the fourth in the beam between the engines; engines 4.95 long and 1.18 across at most; and the gun's 150 rounds in a box that lies across the bay behind the cockpit and into the starboard root extension. Guessed: each one's exact place and size, laid where the built skin, the speedbrake's bay, the ducts and the wells leave room (room.py in references/research/vitals-2026-12-24). engines: from the compressor's face to the reheat's rings. legs: the radius of each round its strut, from its pivot to its axle as the jet stands. panel: what goes with a wing torn off at its fold, kg, by its area against the F/A-18C's 300",
+		"engines": [[[16.0, -0.476, 1.257], [18.7, -0.476, 1.257], 0.5]],
+		"tanks": [
+			[0, [[9.9, 0.0, 0.33], [13.3, 0.02, 0.33], 0.22]],
+			[1, [[14.1, 0.02, 0], [15.9, 0.0, 0], 0.24]],
+			[1, [[14.9, 0.135, 0.8], [14.9, 0.13, 1.5], 0.08]],
+			[1, [[13.5, 0.12, 2.7], [13.8, 0.12, 3.4], 0.09]],
+			[2, [[13.9, 0.115, 3.85], [15.1, 0.1, 5.6], 0.06]],
+			[3, [[16.9, -0.04, 0], [19.6, -0.04, 0], 0.17]]
+		],
+		"belts": [[[9.0, 0.35, -0.3], [9.0, 0.1, 0.9], 0.18]],
+		"legs": {"nose": 0.15, "main": 0.2},
+		"panel": 700
+	}
+}

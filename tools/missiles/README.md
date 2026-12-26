@@ -1,6 +1,6 @@
 # Missiles
 
-Our own AIM-9M and AIM-120C (claude/plans/air-fa18c.md #9), built as Blender scripts from cited facts and photo
+Our own AIM-9M, AIM-120C and AIM-9X (claude/plans/air-fa18c.md #9, claude/plans/air-f35.md), built as Blender scripts from cited facts and photo
 measurements. Each is its own file with its own points file, so another aircraft can carry it later. The F/A-18C's
 own launchers, racks and pylons are part of `fa18c.glb` (../fa18c), not these.
 
@@ -32,20 +32,35 @@ own launchers, racks and pylons are part of `fa18c.glb` (../fa18c), not these.
 - `build.py`: the model and its points file. Besides the body, wings and fins: `fittings`, each one of a side
   profile extruded to a width at a roll (a hook's stem, the harness cover), an outline on the body's surface as
   (station, roll) (wing fittings, fin-shaft sockets), a cross-section along the body (the forward hook's railed
-  flange), a box with its top corners rounded seen from the side (the C-hangers), a level plate with rounded
-  corners and holes (the aft shoe's flange) or a round post, mirrored to the other side where the missile is
+  flange), a loft of cross-sections that change along it (an air intake's fairing), a box with its top corners rounded seen from the side (the C-hangers), a level plate with rounded
+  corners and holes (the aft shoe's flange) or a round post, stood at several `rolls` round the body, mirrored to the other side where the missile is
   symmetric, and `bevel`led where the part is machined; a rolleron's flap, bearing bracket, tip block and toothed
   wheel; a nozzle's liner recessed in the aft face. A fitting laid along the body (`"cut": true`, the harness
   cover) cuts the body's skin just inside its sides and ends, so the skin under it is whole faces. Then the faces
   no view can see go (`../hidden.py`): inside or against another part that moves with them, such as the fittings'
   feet sunk in the body, the fixed wings' roots and the skin under the harness cover; a movable fin's root stays,
-  since turned it stands off the body.
+  since turned it stands off the body. A fitting behind the seeker's glass is marked `"glazed": true`: it is a
+  node of its own (`seeker`), kept whole, and the sky's shading reaches it through the glass. A round's `sides` gives its
+  body another count of flat sides than 24 (the Maverick, twice as thick, has 48). `"even": true` lays the whole atlas
+  at one scale: without it a skin whose rings lie far apart is one island the body's whole length, and the fins and
+  fittings come out about a third as fine as the body, or less.
 - `paint.py`: the paint over the atlas's bakes, plain numpy and Pillow: the joints, screw rows, stencils, placards,
   symbols, covers and ports of `layout.markings`, each given for the left side as (station, arc round the surface
   from the side's middle) and painted on the right mirrored, its lettering upright with the lugs up, reading aft on
-  the left and forward on the right; and `layout.wear`'s light service wear: each section's own shade, a mottle
+  the left and forward on the right (`inverted`: read with the lugs down, as crews see it on a stand; `upward`: read up round the body, or down it with
+  `downward` as well), and `plates` on
+  the flat faces of fittings and fins, each given as (station, inches across); and `layout.wear`'s light service wear (a round's own `wear` entry replaces any of its shares): each section's own shade, a mottle
   and a fine grain at the spreads the photos measure, grime by the joints and lugs, smudges round the lifting
-  points, scuffs, the wings' and fins' leading edges and tips worn toward bare metal, faded stencils.
+  points, scuffs, the wings' and fins' leading edges and tips worn toward bare metal, faded stencils. A stencil's or
+  plate's `stencil` breaks its closed letters down the middle as a spray stencil's bridges do (their width as a share
+  of the letters' size) and `spacing` stands them further apart, a plate's `turn` tilts it to lie along a swept edge, and a screw row's `head` gives its screws
+  a colour of their own inside a dark rim. `bands` paint the body between two stations in any finish, and a fin's
+  `paint` names its own.
+- The surface map, for a round whose layout has `surface`: a second image worn by every material but the glass, its red
+  the ambient occlusion, its green the roughness, its blue the metalness. `finishes` gives each material's
+  [roughness, metalness], and the build refuses a material left out; `bare` is the metal's where the paint is worn off
+  the fins' edges, and `mottle` how far the paint's roughness wanders. The colour then carries no shading of its own. A
+  round without `surface` is built as before, its occlusion in its colour.
 - `check.py`: the facts check, each cited size measured back off the build.
 
 ## Build
