@@ -416,7 +416,7 @@ interface Pit {
 }
 interface Pressed {
   ownship: { canopyTarget: number; foldTarget: number; gearTarget: number; hookTarget: number; probeTarget: number; lights: boolean }
-  parking: boolean; alt_radar: boolean; declutter: number; fuel_dump: boolean; hook_bypass: string; flap_select: number; flap_armed: number; sil: boolean; notices: string[]; masters: string[]; peak_g: number; index: number; on: boolean; greet: boolean; test: number
+  parking: boolean; alt_radar: boolean; declutter: number; fuel_dump: boolean; hook_bypass: string; flap_select: number; flap_armed: number; sil: boolean; notices: string[]; masters: string[]; peak_g: number; index: number; on: boolean; greet: boolean; test: number; camera: number
   exterior: Panel; clicked: number; handle: string; sari: number; trim: number; pulled: number; gone: boolean; cranked: boolean; armed: boolean
 }
 function press(action: string, direction: number, state: Pit = {}): Pressed {
@@ -426,13 +426,13 @@ function press(action: string, direction: number, state: Pit = {}): Pressed {
     const flight_footing=(x,y,z)=>x===1&&y===2&&z===3?{ x:way, y:0, z:0 }:{ x:0, y:0, z:0 };   // the deck's velocity, where the jet stands
     const exterior={ ...panel, ...state.exterior }, ownship={ squish:state.squish??1, speed:Math.abs(way+over), velx:way+over, vely:0, velz:0, pos:{ x:1, y:2, z:3 }, canopy:state.canopy??0, canopyTarget:state.canopyTarget??0, foldTarget:state.foldTarget??0, gearTarget:state.gearTarget??0, hookTarget:state.hookTarget??0, probeTarget:state.probeTarget??0, lights:!!state.lights, grounded:state.ground??true };
     let canopy_gone=!!state.gone, cranked=!!state.cranked, seat_armed=state.armed??true; const buses={ essential:state.essential??true };
-    let gear_emergency=!!state.emergency, parking=!!state.parking, alt_radar=!!state.alt_radar, declutter=state.declutter??0, fuel_dump=!!state.fuel_dump, hook_bypass=state.hook_bypass??"carrier", flap_select=state.flap_select??0, flap_armed=0, peak_g=state.peak_g??1, law_index=state.index??200, radalt_on=state.on??true, radalt_test=-Infinity, radalt_greet=false, lights_clicked=-Infinity, sari_clicked=-Infinity, sari_trim=state.trim??0, sari_pulled=-Infinity;
+    let gear_emergency=!!state.emergency, parking=!!state.parking, alt_radar=!!state.alt_radar, declutter=state.declutter??0, fuel_dump=!!state.fuel_dump, hook_bypass=state.hook_bypass??"carrier", flap_select=state.flap_select??0, flap_armed=0, peak_g=state.peak_g??1, law_index=state.index??200, radalt_on=state.on??true, radalt_test=-Infinity, radalt_greet=false, camera_test=-Infinity, lights_clicked=-Infinity, sari_clicked=-Infinity, sari_trim=state.trim??0, sari_pulled=-Infinity;
     const D2R=Math.PI/180; ${saritrim}
     const THREE={MathUtils:{clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v))}}, RADAR={ sil:!!state.sil }, bingo_low=()=>!!state.bingo, fuel_low=()=>!!state.fuellow, sim_time=10, glance=10, notices=[], notice=(t)=>notices.push(t), translate=(t)=>t, on_ground=()=>state.ground??true, masters=[], set_master=(m)=>masters.push(m);
     ${handlefn} ${pressfn} ${indexfn} ${foldfn} ${crankfn} ${footingfn}
     fold_handle=state.handle??"lock"; ownship.fold=state.fold??0;
     pit_press(action, direction);
-    return { ownship, parking, alt_radar, declutter, fuel_dump, hook_bypass, flap_select, flap_armed, sil:RADAR.sil, notices, masters, peak_g, index:law_index, on:radalt_on, greet:radalt_greet, test:radalt_test, exterior, clicked:lights_clicked, handle:fold_handle, sari:sari_clicked, trim:sari_trim, pulled:sari_pulled, gone:canopy_gone, cranked, armed:seat_armed };`)
+    return { ownship, parking, alt_radar, declutter, fuel_dump, hook_bypass, flap_select, flap_armed, sil:RADAR.sil, notices, masters, peak_g, index:law_index, on:radalt_on, greet:radalt_greet, test:radalt_test, camera:camera_test, exterior, clicked:lights_clicked, handle:fold_handle, sari:sari_clicked, trim:sari_trim, pulled:sari_pulled, gone:canopy_gone, cranked, armed:seat_armed };`)
   return run(action, direction, state, panel, strobe) as Pressed
 }
 
@@ -542,7 +542,7 @@ describe('the clickable switches', () => {
   it('send every clickable key through pit_press so a click and its key share one gate', () => {
     for (const [action, direction] of [['canopy', 0], ['fold', 0], ['probe', 0], ['altitude', 0], ['reject', 0], ['hook', 0], ['brake.parking', 0], ['gear', 0], ['hook.bypass', 0], ['dump', 0]] as [string, number][])
       expect(source, action).toMatch(new RegExp(`if\\(ch===key_of\\("${action.replace('.', '\\.')}"\\)\\) pit_press\\("${action.replace('.', '\\.')}",${direction}\\);`))
-    expect(source).toMatch(/if\(ch===key_of\("lights"\) && !dev_parked\) pit_press\("lights",0\);/)
+    expect(source).toMatch(/if\(ch===key_of\("lights"\)\) pit_press\("lights",0\);/)
     expect(source).toMatch(/if\(ch===key_of\("radar\.silent"\)\) pit_press\("radar",0\);/)
     expect(source).toMatch(/if\(ch===key_of\("flaps\.extend"\)\) pit_press\("flaps",-1\);/)
     expect(source).toMatch(/if\(ch===key_of\("flaps\.retract"\)\) pit_press\("flaps",1\);/)
@@ -661,6 +661,12 @@ describe('the clickable switches', () => {
   it('run the BIT on a push, only with the set powered', () => {
     expect(press('radalt.test', 0).test).toBe(10)
     expect(press('radalt.test', 0, { on: false }).test).toBe(-Infinity)
+  })
+
+  it('start the HUD video camera\'s test with its BIT button (NATOPS 2.13.8.8)', () => {
+    expect(press('camera.test', 0).camera).toBe(10)
+    expect(press('radalt.test', 0).camera).toBe(-Infinity) // and with no other
+    expect(source).toMatch(/w\.camera_test=action\("camera\.test"\);/)
   })
 
   it('clear peak g when the reject switch moves into a reject position, and not on the way back to NORM (NATOPS 2.13.4.8.11 item 8)', () => {
@@ -1670,7 +1676,7 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
     expect(run((state: unknown) => told.push(state))).toEqual({ part: 'carrier', detail: '404 carrier.glb' })
     expect(told).toEqual([{ failure: { part: 'carrier', detail: '404 carrier.glb' } }, null])
     expect(source).toContain('for(const kind of new Set([jet_kind(own_aircraft()), ...(bandit_flown()?[jet_kind(cfg.opponent)]:[])])) init_external_model(kind).catch(e=>load_failed("aircraft",e));')
-    expect(source).toContain('init_carrier_model().catch(e=>load_failed("carrier",e));')
+    expect(source).toContain('init_carrier_model(home).catch(e=>load_failed("carrier",e));')
     // the frame's gate: the flight core's own failure, or every download stalled, and nothing flies behind the page
     expect(source).toContain('const failure=load_failure||(flight_failure()?{ part:"core", detail:flight_failure() }:null);')
     expect(source).toMatch(/if\(failure \|\| lp\.idle>20000\)\{ loading=false; running=false;[^\n]*\n[^\n]*\n\t+load_report\(\{ failure:failure\|\|\{ part:"stalled", detail:"" \} \}\); \}/)

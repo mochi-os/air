@@ -497,7 +497,7 @@ describe('the wiring', () => {
       /function apply_time_of_day\(t\)\{ const p=TOD\[t\]\|\|TOD\.day; tod_preset=p; air_settle\(true\);/
     )
     expect(engine).toMatch(
-      /moment_light\(tod_preset\); moon_place\(tod_preset\); air_settle\(false\); \}/
+      /moment_light\(tod_preset\); moon_place\(tod_preset\); air_settle\(false\); light_settle\(false\); \}/
     )
     expect(engine).toMatch(
       /\tair_step\(\);[^\n]*\n\tsky_view_render\(camera\.position\.y\);/
@@ -877,7 +877,7 @@ describe("the sun's glare", () => {
     expect(hold, 'the angle, held at the disc').not.toBeNull()
     expect(pass).toContain('angle=sqrt(angle*angle+u_core*u_core);')   // the sun's own angle by day, when u_core is 0 (moon_place)
     expect(Number(hold![1])).toBeCloseTo((Math.asin(0.004651) * 180) / Math.PI, 2)
-    expect(engine).toContain('else glare_mat.uniforms.u_veil.value.copy(ocean_mat.uniforms.u_beam.value); }')   // by day the veil's source is the sun's own beam
+    expect(engine).toContain('else glare_mat.uniforms.u_veil.value.copy(sun_glare); }')   // by day the veil's source is the sun's own beam
     // Against white paint under the same day light (TOD.day): the beam, and flat ground's light over pi.
     const day = /\tday: {2}\{ sky:[\d.]+, sun:\[([\d.]+),([\d.]+),([\d.]+)\], sunCol:(0x[0-9a-f]+), sunI:([\d.]+),.*?hs:(0x[0-9a-f]+),.*?hi:([\d.]+),\s*ac:(0x[0-9a-f]+),\s*ai:([\d.]+),/.exec(engine)
     expect(day, 'TOD.day').not.toBeNull()
@@ -966,9 +966,9 @@ describe('the moon', () => {
     const TOD = { day: { sky: 4.5 }, night: { sky: 0.1 } }
     const sun = new THREE.Vector3(0, 0.866, 0.5).normalize()
     const theatre = { frame: tangent(OBSERVER.latitude * DEGREE, OBSERVER.longitude * DEGREE) } // the engine's frame over where the moments were seen from
-    new Function('THREE', 'TOD', 'MOON_DAY', 'MOON_NIGHT', 'MOON_NIGHT_GAIN', 'MOON_GLOW', 'MOON_GLOW_CORE', 'atmosphere_uniforms', 'moon_faces', 'sun_dir', 'glare_mat', 'ocean_mat', 'sky_moon', 'sky_seen', 'theatre',
+    new Function('THREE', 'TOD', 'MOON_DAY', 'MOON_NIGHT', 'MOON_NIGHT_GAIN', 'MOON_GLOW', 'MOON_GLOW_CORE', 'atmosphere_uniforms', 'moon_faces', 'sun_dir', 'glare_mat', 'sun_glare', 'sky_moon', 'sky_seen', 'theatre',
       `const _moon_up=new THREE.Vector3();\n${lift('moon_place')}\nmoon_place(TOD.${hour});`)(
-      THREE, TOD, MOON_DAY, MOON_NIGHT, Number(gain![1]), Number(glow![1]), Number(glow![2]), atmosphere, { day: 'day face', night: 'night face' }, sun, glare, ocean, sky_moon, sky_seen, theatre)
+      THREE, TOD, MOON_DAY, MOON_NIGHT, Number(gain![1]), Number(glow![1]), Number(glow![2]), atmosphere, { day: 'day face', night: 'night face' }, sun, glare, ocean.uniforms.u_beam.value, sky_moon, sky_seen, theatre)
     return { u: atmosphere, glare: glare.uniforms, beam: ocean.uniforms.u_beam.value, sun, gain: Number(gain![1]), glow: Number(glow![1]), core: Number(glow![2]) }
   }
 

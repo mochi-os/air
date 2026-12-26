@@ -64,6 +64,14 @@ export function rest(words: Float64Array | number[], layout: Layout): void {
   for (let slot = 1; slot < 4; slot++) words[layout.engine + 2 * slot] = words[layout.engine + 2 * slot + 1] = words[layout.rundown + slot] = 0
 }
 
+// ready opens a jet's flight converted, as it stands for a takeoff run from a
+// ship's deck: the doors open, the clutch in, and the vanes and nozzle left for
+// the core to turn from their rest.
+export function ready(words: Float64Array | number[], layout: Layout): void {
+  words[layout.rundown + 1] = 1
+  words[layout.engine + 2] = LEAST
+}
+
 // follow works the system of a jet known by its record: the stages run while
 // its lever is over, and the thrust leans forward with speed, as it does while
 // the wing takes the weight.

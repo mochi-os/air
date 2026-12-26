@@ -98,7 +98,7 @@ describe('the stick and the pedals', () => {
     held.release = true
     const f = cockpit({ hotas: held }).frame()
     expect(f.values['cockpit.stick_release']).toBe(1)
-    expect(slid(f, 'stick_release')).toBeCloseTo(-0.001524, 9) // 0.06 in (1.5 mm) into the grip
+    expect(slid(f, 'stick_release')).toBeCloseTo(-0.002032, 9) // 0.08 in (2 mm) into the grip
   })
 
   it('squeezes the ownship\'s trigger while it is held, and no other jet\'s', () => {
@@ -185,9 +185,9 @@ describe('the grips\' switches', () => {
   it('draw the paddle aft to the grip while it is held', () => {
     const f = grips({ paddle: true }), grip = new THREE.Vector3().fromArray(points.cockpit.grips.stick_paddle.centre)
     expect(at(f, 'stick_paddle')).toBe(1)
-    expect(turned(f, 'stick_paddle')).toBeCloseTo(10 * Math.PI / 180, 6)
+    expect(turned(f, 'stick_paddle')).toBeCloseTo(8 * Math.PI / 180, 6)
     const moved = grip.clone().applyQuaternion(f.nodes.get('stick_paddle')!.quaternion).sub(grip)
-    expect(moved.length()).toBeCloseTo(0.0024, 4) // its lever 2.4 mm
+    expect(moved.length()).toBeCloseTo(0.0043, 4) // its middle 4.3 mm
     expect(moved.x).toBeLessThan(-0.9 * moved.length()) // aft, the grip's turn about its own axis carrying a little of it to the side
   })
 
@@ -207,13 +207,13 @@ describe('the grips\' switches', () => {
 
   it('throw the speedbrake switch aft while the brake extends, centre once it holds, and forward for in (2.8.4.8.1)', () => {
     expect([grips({ target: 1, brake: 0.4 }), grips({ target: 1, brake: 1 }), grips({ target: 0.5, brake: 0.5 }), grips({ target: 0, brake: 0.5 })].map((f) => at(f, 'throttle_speedbrake'))).toEqual([2, 1, 1, 0]) // EXTEND, OFF, OFF, RETRACT
-    expect(turned(grips({ target: 1, brake: 0.4 }), 'throttle_speedbrake')).toBeCloseTo(15 * Math.PI / 180, 6)
+    expect(slid(grips({ target: 1, brake: 0.4 }), 'throttle_speedbrake')).toBeCloseTo(-0.003048, 9) // its cap slid 0.12 in (3 mm) aft
     expect(points.joints.throttle_speedbrake.springs).toEqual([2]) // sprung back from EXTEND
   })
 
   it('throw the dispense switch forward for chaff and aft for the programme, springing back, and press the ATC button', () => {
     expect([grips({ way: 1, dispensed: 9.9 }), grips({ way: -1, dispensed: 9.9 }), grips({ way: -1, dispensed: 9 })].map((f) => at(f, 'throttle_dispense'))).toEqual([0, 2, 1]) // FWD, AFT, then OFF once let go
-    expect(turned(grips({ way: 1, dispensed: 9.9 }), 'throttle_dispense')).toBeCloseTo(-15 * Math.PI / 180, 6)
+    expect(slid(grips({ way: 1, dispensed: 9.9 }), 'throttle_dispense')).toBeCloseTo(0.003048, 9) // its cap slid 0.12 in (3 mm) forward
     expect([at(grips({ atc: 9.9 }), 'throttle_automatic'), at(grips({ atc: 9 }), 'throttle_automatic')]).toEqual([1, 0]) // pressed by its key a quarter second
   })
 
@@ -449,7 +449,7 @@ describe('the seat and the canopy\'s emergency controls', () => {
   const pull = (state: { armed?: boolean; waiting?: boolean; multiplayer?: boolean; dialing?: boolean }) => {
     expect(chord).not.toBe('')
     return new Function('state', `let seat_armed=state.armed??true, net_waiting=!!state.waiting, ejected=false, canopy_gone=false, eject_flag=false; const notices=[], crashes=[];
-      const ch="E", dev_parked=false, MULTIPLAYER=state.multiplayer??true, net=state.dialing?null:{ slot:0 }; const key_of=()=>"E", lost=()=>false, notice=n=>notices.push(n), translate=s=>s, audio_eject=()=>{}, crash_ownship=(...a)=>crashes.push(a);
+      const ch="E", MULTIPLAYER=state.multiplayer??true, net=state.dialing?null:{ slot:0 }; const key_of=()=>"E", lost=()=>false, notice=n=>notices.push(n), translate=s=>s, audio_eject=()=>{}, crash_ownship=(...a)=>crashes.push(a);
       ${chord}
       return { canopy_gone, ejected, eject_flag, notices, crashes };`)(state)
   }

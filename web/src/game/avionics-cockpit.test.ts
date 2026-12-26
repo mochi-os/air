@@ -276,7 +276,7 @@ describe('the BIT display', () => {
 
 describe('what the mission computers take with them', () => {
   it('leaves the g limiter to the paddle switch alone, and holds the missiles on their rails without MC2', () => {
-    expect(source).toMatch(/override:keys\.has\(key_of\("override"\)\)&&!\(DEV_MODE&&on_ground\(\)\),/) // without MC1 the limit goes to a fixed 7.5 g, not past it (25.1)
+    expect(source).toMatch(/override:keys\.has\(key_of\("override"\)\),/) // without MC1 the limit goes to a fixed 7.5 g, not past it (25.1)
     const fire = (two: boolean, master: string) => new Function(`let fired=""; const mc=()=>({ one:true, two:${two} }), master=${JSON.stringify(master)}, trigger_amraam=()=>{ fired="amraam"; }, weapons_hold=false, ownship={ launching:false, gear:1, msl:2 }, MULTIPLAYER=false, has_enemy=false, arms={ arm:true }, notice=()=>{}, translate=(s)=>s;
       const bay_holds=()=>false, heater_next=()=>"", launch_missile=()=>{ fired="sidewinder"; return true; }, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}, seeker_now={ quarry:null }, lost=()=>false; ${lift('trigger_missile')}
 } trigger_missile(); return fired;`)() as string // the lift stops at the function's own closing brace, which stands alone

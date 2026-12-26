@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { airframe } from './airframes'
-import { type Contract, type Deck, deflectors, followers, foul, glide, HOOK, layout, lit, meatball, missing, raising, STATIONS, stations, surface, view } from './ship'
+import { aim, type Any, type Contract, type Deck, deflectors, followers, foul, glide, HOOK, layout, lit, meatball, missing, raising, read, STATIONS, starts, stations, surface, view } from './ship'
 
 // A small deck: a landing line angled to port, one wire whose pendant runs
 // between sheaves 16 m to port and 18 to starboard of where it crosses the
@@ -579,5 +579,77 @@ describe('lit', () => {
 
   it('lights no group of a kind it does not know', () => {
     expect(lit(group('parking', 'white'), ship, deck({}))).toBeNull()
+  })
+})
+
+// A deck landed on without wires, as HMS Prince of Wales's file has one: a row
+// of light pairs in the runway, 4 m apart, its ends marked by one more each
+describe('a deck without wires or catapults', () => {
+  const pair = (x: number, limit = false) => [-10, -8].map((z) => ({ ...(limit ? { limit } : {}), position: [x, 20, z] as [number, number, number] }))
+  const file: Any = {
+    deck: { height: 20, outline: [[-100, -30], [100, -30], [100, 30], [-100, 30]] },
+    takeoff: { line: [[-100, -9], [100, -9]], starts: [{ name: 'start_350', x: 20, foot: 40, lip: 80 }, { name: 'start_850', x: -90, foot: 150, lip: 190 }] },
+    rolling: { line: [[-100, -9], [60, -9]], angle: 7, aim: [-34, -9], stop: 60, lights: [...pair(-20, true), ...[-24, -28, -32, -36, -40, -44].flatMap((x) => pair(x)), ...pair(-48, true)] },
+    lights: { runway: { positions: [...pair(-90), ...pair(-36), ...pair(50)].map((l) => l.position), colour: 'white', kind: 'recovery' } },
+    indicators: [{ name: 'indicator_aft', position: [-90, 20, -30], facing: [-1, 0, 0] }],
+  }
+  const ship = read(file)
+  const astern: [number, number, number] = [-2000, 260, -9]
+  const deck = (d: Partial<Deck>): Deck => ({ dark: false, closed: false, aboard: null, eye: astern, aim: -34, ...d })
+  // where along her a light shows, day or night, for the deck
+  const shown = (d: Deck, kind = 'aim') => Object.values(ship.lights).filter((l) => l.kind === kind && lit(l, ship, d)).map((l) => l.positions[0][0]).sort((a, b) => a - b)
+
+  it('starts a jet without a hook at the runs, shortest first, and one with a hook at the catapults', () => {
+    expect(starts(ship, false)).toEqual([{ x: 20, z: -9, heading: 0 }, { x: -90, z: -9, heading: 0 }])
+    expect(starts(ship, true)).toEqual([])
+    const ford = { catapults: [{ x: 48, z: -0.6, heading: 1.6, stroke: 90, speed: 80 }] }
+    expect(starts(ford, false)).toBe(ford.catapults) // no run marked on her deck
+    const [angled] = starts({ catapults: [], takeoff: { line: [[-100, 0], [100, -200]], starts: [{ name: 'a', x: 0, lip: 100 }] } }, false)
+    expect(angled).toEqual({ x: 0, z: -100, heading: 45 }) // to port, as a catapult's
+  })
+
+  it('finds where the path down meets a deck that has sunk, risen, trimmed or listed', () => {
+    const at = (l: Partial<{ sink: number; trim: number; list: number }>) => aim(file.rolling!, { sink: 0, trim: 0, list: 0, ...l })
+    const slope = Math.tan((7 * Math.PI) / 180)
+    expect(at({})).toBeCloseTo(-34, 9)
+    expect(at({ sink: 1 })).toBeCloseTo(-34 + 1 / slope, 9) // further forward on a deck that has sunk
+    expect(at({ sink: -1 })).toBeCloseTo(-34 - 1 / slope, 9)
+    for (const l of [{ trim: 0.02 }, { list: 0.05 }, { sink: 2, trim: -0.03, list: -0.04 }]) {
+      const x = at(l), { sink = 0, trim = 0, list = 0 } = l as { sink?: number; trim?: number; list?: number }
+      expect(-(sink + trim * x + list * -9), JSON.stringify(l)).toBeCloseTo(slope * (-34 - x), 9) // the deck's height there is the path's
+    }
+  })
+
+  it('lights the pair the path meets, two when it falls between them, and always the ends', () => {
+    expect(shown(deck({ aim: -36 }))).toEqual([-48, -36, -20])
+    expect(shown(deck({ aim: -35.1 }))).toEqual([-48, -36, -20])
+    expect(shown(deck({ aim: -34 }))).toEqual([-48, -36, -32, -20])
+    expect(shown(deck({ aim: -32.9 }))).toEqual([-48, -32, -20])
+    expect(shown(deck({ aim: 30 }))).toEqual([-48, -24, -20]) // past the row: its last
+    expect(shown(deck({ aim: -90 }))).toEqual([-48, -44, -20])
+    for (const l of Object.values(ship.lights).filter((l) => l.kind === 'aim')) expect(l.positions).toHaveLength(2)
+  })
+
+  it('shows them by day and night to a jet astern, while the deck is open and clear of it', () => {
+    expect(shown(deck({ dark: true }))).toEqual(shown(deck({})))
+    for (const d of [{ closed: true }, { aboard: [0, 0] as [number, number] }, { dead: true }, { eye: [200, 60, -9] as [number, number, number] }, { eye: [-20000, 900, -9] as [number, number, number] }, { eye: undefined }])
+      expect(shown(deck(d)), JSON.stringify(d)).toEqual([])
+  })
+
+  it("gives the runway's lights in the row to a takeoff alone, so that only the row guides a landing", () => {
+    expect(ship.lights.runway.positions.map((p) => p[0])).toEqual([-90, -90, 50, 50])
+    expect(shown(deck({ dark: true }), 'lane')).toEqual([])
+    expect(shown(deck({ dark: true, aboard: [0, -9] }), 'lane')).toEqual([-36])
+    expect(shown(deck({ aboard: [0, -9] }), 'lane')).toEqual([])
+    expect(file.lights!.runway.positions).toHaveLength(6) // the file's own is left as it was
+  })
+
+  it("shows a glide path indicator green on its path, amber above and red below, abeam to astern", () => {
+    const from = (degrees: number, bearing = 180) => {
+      const r = 1000, a = (bearing * Math.PI) / 180
+      return lit(ship.lights.indicator_aft, ship, deck({ eye: [-90 + r * Math.cos(a), 20 + r * Math.tan((degrees * Math.PI) / 180), -30 + r * Math.sin(a)] }))
+    }
+    expect([1, 2.4, 2.6, 3, 3.4, 3.6, 7.9, 8.1].map((d) => from(d))).toEqual(['red', 'red', 'green', 'green', 'green', 'amber', 'amber', null])
+    expect([from(3, 95), from(3, -95), from(3, 85), from(3, 0)]).toEqual(['green', 'green', null, null])
   })
 })

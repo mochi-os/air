@@ -411,6 +411,7 @@ describe('spotting on the catapult under way', () => {
       const AIRCRAFT_MODELS={ fa18c:{ nose:5.3 } }, own_aircraft=()=>"fa18c", carrier_model=null, cat_idx=0, stance_of=()=>2.46, world_up=new THREE.Vector3(0,1,0);
       const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(), vel_dir:new THREE.Vector3(), q:new THREE.Quaternion() };
       let CARRIER_YD=20*D2R+0.9, CARRIER_C=Math.cos(CARRIER_YD), CARRIER_S=Math.sin(CARRIER_YD);   // the ship has turned 0.9 rad from its charted heading
+      const deck_starts=()=>SHIP.catapults;
       ${lift('carrier_fore_aft')}${lift('carrier_lateral')}${lift('place_on_cat')}
       place_on_cat(0);
       const nose={ x:ownship.pos.x+ownship.fwd.x*5.3, z:ownship.pos.z+ownship.fwd.z*5.3 };
@@ -747,9 +748,10 @@ describe('the carrier under way in the engine', () => {
 
   it("has her materials take the sun's light through her own map, beside the cloud's beam", () => {
     const h = new Function('THREE', `
-      const cloud_shadow_receivers=new WeakSet(), cloud_shadow_uniforms={}, cloud_shadow_compiles={ injected:0, missed:0 }, CLOUD_SHADOW_RESOLVE="";
+      const cloud_shadow_receivers=new WeakSet(), cloud_shadow_uniforms={}, cloud_shadow_compiles={ injected:0, missed:0 }, light_uniforms={}, jet_uniforms={}, CLOUD_SHADOW_RESOLVE="", LIGHT_RESOLVE="", JET_RESOLVE="", LIGHT_ROUND="";
       const ship_uniforms={ ship_map:{value:null}, ship_matrix:{value:new THREE.Matrix4()}, ship_size:{value:new THREE.Vector2()}, ship_on:{value:0} };
       ${lift('cloud_shadow_receive')}
+      ${lift('lit_compile')}
       ${/^const ship_receivers=[^\n]*/m.exec(source)![0]}
       ${lift('ship_shade_receive')}
       return { cloud_shadow_receive, ship_shade_receive, ship_uniforms, compiles:cloud_shadow_compiles };`)(THREE)
@@ -770,7 +772,7 @@ describe('the carrier under way in the engine', () => {
     const read = fragment.indexOf('if(ship_on>0.5) ship_lit=getShadow(ship_map,ship_size,0.0,1.0,v_ship);'), loop = fragment.indexOf('getDirectionalLightInfo( directionalLight, directLight );')
     expect(read).toBeGreaterThan(0)
     expect(loop).toBeGreaterThan(read)
-    expect(fragment.slice(loop)).toMatch(/^getDirectionalLightInfo\( directionalLight, directLight \);\n\t\tdirectLight\.color\*=shadow_beam\*ship_lit;/)
+    expect(fragment.slice(loop)).toMatch(/^getDirectionalLightInfo\( directionalLight, directLight \);\n\t\tif\(u_light_sun>0\.0\) directLight\.color=light_row\(0\.0,v_shadow_world\.y\);\n\t\tdirectLight\.color\*=shadow_beam\*ship_lit;/)
     expect(fragment.match(/ship_lit/g)).toHaveLength(3)
     expect(fragment).not.toContain('#include <lights_fragment_begin>')
   })

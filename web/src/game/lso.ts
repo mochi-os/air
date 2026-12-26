@@ -302,6 +302,45 @@ export function pass_grade(
   return { grade: 'OK', remarks: text }
 }
 
+// Down is a landing without a wire, as the main wheels came to the deck: how far
+// left of the line and past the mark it was aimed at, metres, the spot's centre
+// for a vertical landing and the lights' aim for a rolling one.
+export interface Down {
+  rolling: boolean
+  left: number
+  past: number
+  sink: number // m/s
+  bank: number // rad
+}
+
+// What such a landing is written up for, each deviation's three sizes: metres
+// off a spot, metres along the deck from a rolling landing's aim, whose line is
+// held as a trap's is, and metres a second. All guessed.
+const DOWN = { spot: [1.5, 3, 4.5], along: [15, 30, 60], sink: [2.6, 3.3, 4] }
+
+function sized(value: number, sizes: number[]): 0 | 1 | 2 | 3 {
+  return sizes.filter((v) => Math.abs(value) >= v).length as 0 | 1 | 2 | 3
+}
+
+// pass_down is the grade of a landing without a wire and its write-up, from the
+// touchdown alone: there is no paddles' shorthand for one put down past its
+// spot, so that counts in the grade and is not written.
+export function pass_down(down: Down, night = false): { grade: Grade; remarks: string } {
+  const past = sized(down.past, down.rolling ? DOWN.along : DOWN.spot)
+  const left = sized(down.left, down.rolling ? SIZES.metres : DOWN.spot)
+  const hard = down.sink > 0 ? sized(down.sink, DOWN.sink) : 0
+  const words: string[] = []
+  if (past && down.rolling) words.push(written(down.past > 0 ? 'H' : 'LO', past))
+  if (hard) words.push(written('S', hard))
+  if (left) words.push(written(down.left > 0 ? 'LUL' : 'LUR', left))
+  const text = words.join(' ')
+  const most = Math.max(past, left, hard)
+  if (down.sink > 7 || down.bank > 0.14) return { grade: 'CUT', remarks: text }
+  if (most === 3) return { grade: 'NO-GRADE', remarks: text }
+  if (most === 2) return { grade: 'FAIR', remarks: text }
+  return { grade: !most && night ? 'PERFECT' : 'OK', remarks: text }
+}
+
 // points is a graded pass's worth on the training command's scale (CNATRAINST
 // 3740.9D 314.h: 5 perfect, 4 OK, 3 fair, 2.5 bolter, 2 no grade, 1 technique
 // wave-off, 0 cut), or null for a pass that does not count, the foul deck's.
@@ -332,7 +371,8 @@ export function points(grade: string, written: string): number | null {
 }
 
 // Tally is a sortie's passes summed for the log: those that count toward the
-// boarding rate (all but the foul deck's), the traps among them, and the
+// boarding rate (all but the foul deck's), those that ended aboard, in a wire or
+// without one, and the
 // points of those that score, with their number.
 export interface Tally {
   passes: number
@@ -342,13 +382,13 @@ export interface Tally {
 }
 
 export function tally(
-  passes: { grade: string; remarks: string; wire: number }[]
+  passes: { grade: string; remarks: string; wire: number; aboard?: boolean }[]
 ): Tally {
   const out: Tally = { passes: 0, traps: 0, points: 0, scored: 0 }
   for (const pass of passes) {
     if (pass.grade === 'WAVE OFF' && pass.remarks.startsWith('WOFD')) continue
     out.passes++
-    if (pass.wire) out.traps++
+    if (pass.wire || pass.aboard) out.traps++
     const worth = points(pass.grade, pass.remarks)
     if (worth !== null) {
       out.points += worth

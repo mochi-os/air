@@ -1,13 +1,13 @@
 {
 	"ships": [
-		{ "key": "ford", "model": "ford", "name": "USS Gerald R. Ford", "short": "Ford", "side": "west", "aircraft": ["fa18c", "f35c"], "catapults": 4 },
-		{ "key": "stevens", "model": "burke", "name": "USS Ted Stevens", "short": "Ted Stevens", "side": "west", "carrier": "ford", "developer": true },
-		{ "key": "lucas", "model": "burke", "markings": "lucas", "name": "USS Jack H. Lucas", "short": "Jack H. Lucas", "side": "west", "carrier": "ford", "developer": true },
-		{ "key": "wales", "model": "wales", "name": "HMS Prince of Wales", "short": "Prince of Wales", "side": "west", "aircraft": ["f35b"], "developer": true },
-		{ "key": "defender", "model": "type45", "name": "HMS Defender", "short": "Defender", "side": "west", "carrier": "wales", "developer": true },
-		{ "key": "fujian", "model": "fujian", "name": "Fujian", "short": "Fujian", "side": "east", "aircraft": ["j15t", "j35"], "catapults": 3, "developer": true },
-		{ "key": "zhuhai", "model": "type055", "name": "Zhuhai", "short": "Zhuhai", "side": "east", "carrier": "fujian", "developer": true },
-		{ "key": "anqing", "model": "type055", "markings": "anqing", "name": "Anqing", "short": "Anqing", "side": "east", "carrier": "fujian", "developer": true }
+		{ "key": "ford", "model": "ford", "name": "USS Gerald R. Ford", "short": "Ford", "side": "west", "aircraft": ["fa18c", "f35c"], "catapults": 4, "runs": [600] },
+		{ "key": "stevens", "model": "burke", "name": "USS Ted Stevens", "short": "Ted Stevens", "side": "west", "carrier": "ford" },
+		{ "key": "lucas", "model": "burke", "markings": "lucas", "name": "USS Jack H. Lucas", "short": "Jack H. Lucas", "side": "west", "carrier": "ford" },
+		{ "key": "wales", "model": "wales", "name": "HMS Prince of Wales", "short": "Prince of Wales", "side": "west", "aircraft": ["f35b"], "runs": [350, 450, 550, 650, 750, 850] },
+		{ "key": "defender", "model": "type45", "name": "HMS Defender", "short": "Defender", "side": "west", "carrier": "wales" },
+		{ "key": "fujian", "model": "fujian", "name": "Fujian", "short": "Fujian", "side": "east", "aircraft": ["j15t", "j35"], "catapults": 3 },
+		{ "key": "zhuhai", "model": "type055", "name": "Zhuhai", "short": "Zhuhai", "side": "east", "carrier": "fujian" },
+		{ "key": "anqing", "model": "type055", "markings": "anqing", "name": "Anqing", "short": "Anqing", "side": "east", "carrier": "fujian" }
 	],
 	"east": ["j15t", "j20", "j35", "su57"],
 	"layouts": {

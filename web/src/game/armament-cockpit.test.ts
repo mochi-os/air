@@ -244,7 +244,7 @@ describe('the selective jettison controls', () => {
     expect([pressed, arms.select]).toEqual([['jettison.release 0', 'jettison.release 0'], 'safe'])
   })
   it('keep the tanks key behind MASTER ARM too', () => {
-    expect(source).toMatch(/if\(ch===key_of\("jettison\.tanks"\) && !dev_parked\)\{[^\n]*\n\t\t\tif\(!arms\.arm\) notice\(translate\("MASTER ARM SAFE"\)\);[^\n]*\n\t\t\telse if\(on_ground\(\)\|\|handle_down\(ownship\)\) notice\(translate\("JETTISON: GEAR"\)\);/)
+    expect(source).toMatch(/if\(ch===key_of\("jettison\.tanks"\)\)\{[^\n]*\n\t\t\tif\(!arms\.arm\) notice\(translate\("MASTER ARM SAFE"\)\);[^\n]*\n\t\t\telse if\(on_ground\(\)\|\|handle_down\(ownship\)\) notice\(translate\("JETTISON: GEAR"\)\);/)
   })
 })
 

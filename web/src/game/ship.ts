@@ -64,6 +64,7 @@ export interface Contract {
   ramp?: { lane: Plan; profile: number[][] }
   rolling?: Rolling
   takeoff?: Takeoff
+  spots?: { name: string; centre: number[]; heading: number }[] // where a jet lands without a run
   indicators?: { name: string; position: Point; facing: Point }[]
   hidden?: string[]
   stages?: { far?: number }
@@ -77,18 +78,20 @@ export type Any = Pick<Contract, 'deck'> & Partial<Omit<Contract, 'deck'>>
 // A rolling landing's lane, for a deck without wires: the line it is flown
 // down, aft end first, the angle of the approach to it, where it is aimed, and
 // where along it the aircraft has stopped
-interface Rolling {
+export interface Rolling {
   line: [Plan, Plan]
   angle: number
   aim: Plan
   stop: number
+  lights?: { limit?: boolean; position: Point }[]
 }
 
 // A takeoff run without a catapult: its line, aft end first, and the places
-// along it aircraft start from, each its distance from the bow
+// along it aircraft start from, each with the run to the deck's forward end
+// (lip) and to the foot of the ramp where there is one, metres
 interface Takeoff {
   line: [Plan, Plan]
-  starts: { name: string; x: number }[]
+  starts: { name: string; x: number; foot?: number; lip: number }[]
 }
 
 // A radar that turns by itself: the joint it turns on, a turn's time from its
@@ -113,14 +116,17 @@ interface Lens {
 
 // A group of the ship's lights: where each stands, its colour's name and
 // which of the engine's groups lights it (recovery, outline, navigation,
-// flood, beacon, status: see lit). A beacon's or status light's colour is the
-// red its lamps at positions show, and green where its green lamps stand,
-// beside them, or with them when not given
+// flood, beacon, status, and those lamps makes: lane, aim, indicator: see lit).
+// A beacon's or status light's colour is the red its lamps at positions show,
+// and green where its green lamps stand, beside them, or with them when not
+// given. An aim light's reach is the stretch of the deck, in x, that it is lit
+// for (Deck.aim)
 export interface Lights {
   positions: Point[]
   colour: string
   kind: string
   green?: Point[]
+  reach?: Plan
 }
 
 // A vehicle parked on the deck as the flight core collides with it: its
@@ -195,6 +201,8 @@ export interface Layout {
   radars: Radar[]
   regions: Region[] // the parts her damage is counted in
   takeoff?: Takeoff
+  spots?: Contract['spots']
+  rolling?: Rolling
 }
 
 // Ship is a ship as the engine draws her, whatever she lacks: no landing area on a
@@ -334,6 +342,8 @@ export interface Deck {
   closed: boolean
   aboard: Plan | null
   dead?: boolean // the ship has no power for a light
+  eye?: Point // the pilot's eye in her frame, its height over her waterline
+  aim?: number // where along her the path of a rolling landing meets the deck as she lies (aim), in x
 }
 
 // LANDING is the landing area's half-width: its outer edge stripes' outer
@@ -368,6 +378,13 @@ export function foul(ship: Pick<Ship, 'landing'>, deck: Deck): boolean {
 //   PriFly turns the beacons green to clear a launch (4.2) and the deck is
 //   foul while they are red (5.5); the arresting gear officer sets the status
 //   lights (LSO NATOPS 6.4.1)
+// - lane, the runway's lights in a rolling landing's row: at night while the
+//   player's jet is aboard, for its takeoff, and out for a landing, which that
+//   row's own lights guide
+// - aim, that row's lights: day and night while the deck is open, to a jet
+//   coming from astern: those the path down meets, and the two that end the row
+// - indicator, a glide path indicator: the same, over the half circle astern:
+//   green on the path, amber above it and red below
 export function lit(lights: Lights, ship: Pick<Ship, 'landing'>, deck: Deck): string | null {
   if (deck.dead) return null
   switch (lights.kind) {
@@ -381,8 +398,78 @@ export function lit(lights: Lights, ship: Pick<Ship, 'landing'>, deck: Deck): st
     case 'beacon':
     case 'status':
       return foul(ship, deck) ? lights.colour : 'green'
+    case 'lane':
+      return deck.dark && !deck.closed && deck.aboard ? lights.colour : null
+    case 'aim':
+    case 'indicator':
+      return deck.closed || deck.aboard || !deck.eye ? null : guiding(lights, deck.eye, deck.aim ?? NaN)
   }
   return null
+}
+
+// GUIDE is how far a landing's lights are seen, metres, and INDICATOR a glide
+// path indicator's path, half the depth of its green and the top of its beam,
+// degrees: guesses, no public source giving any. The path is the usual one of a
+// helicopter's, which these are for
+const GUIDE = 9000
+const INDICATOR = { path: 3, half: 0.5, top: 8 }
+
+// guiding is what an aim light or a glide path indicator shows an eye astern
+// of it, or null
+function guiding(lights: Lights, eye: Point, aim: number): string | null {
+  const [x, y, z] = lights.positions[0]
+  const range = Math.hypot(eye[0] - x, eye[2] - z)
+  if (eye[0] >= x || eye[1] <= y || range > GUIDE) return null
+  if (lights.kind === 'aim') return lights.reach && aim >= lights.reach[0] && aim <= lights.reach[1] ? lights.colour : null
+  const angle = (Math.atan2(eye[1] - y, range) * 180) / Math.PI
+  if (angle > INDICATOR.top) return null
+  return angle > INDICATOR.path + INDICATOR.half ? 'amber' : angle < INDICATOR.path - INDICATOR.half ? 'red' : 'green'
+}
+
+// aim is where along her the path of a rolling landing meets the deck, in x. The
+// path stays where it is over the sea, down to the aim on a level deck, as the
+// deck sinks, trims by the bow and lists to starboard under it (condition.ts
+// lies): a deck that has sunk is met further forward (the array's patent, US 8669883)
+export function aim({ aim: [x, z], angle }: Rolling, { sink, trim, list }: { sink: number; trim: number; list: number }): number {
+  const slope = Math.tan((angle * Math.PI) / 180)
+  return (slope * x + sink + list * z) / (slope - trim)
+}
+
+// lamps is a ship's lights as the engine lights them: the file's groups, and the
+// lights a deck without wires is landed on by. Each pair of a rolling landing's
+// row is a group of its own, lit alone where the path meets the deck within a
+// quarter of their spacing of it and with its neighbour between the two (the
+// patent's figure 7); the runway's own lights in that row leave the runway's
+// group for one of theirs (row). No source gives a colour: white, as the runway's
+function lamps(c: Any): Record<string, Lights> {
+  const out: Record<string, Lights> = { ...c.lights }
+  const row = c.rolling?.lights ?? []
+  const held = (p: Point) => row.some((l) => Math.hypot(l.position[0] - p[0], l.position[2] - p[2]) < 0.05)
+  if (row.length && out.runway) {
+    const { positions } = out.runway
+    out.row = { ...out.runway, positions: positions.filter(held), kind: 'lane' }
+    out.runway = { ...out.runway, positions: positions.filter((p) => !held(p)) }
+  }
+  const places = (limit: boolean) => [...new Set(row.filter((l) => !!l.limit === limit).map((l) => l.position[0]))].sort((a, b) => a - b)
+  const pair = (x: number) => ({ positions: row.filter((l) => l.position[0] === x).map((l) => l.position), colour: 'white', kind: 'aim' })
+  places(true).forEach((x, i) => (out[`limit_${i + 1}`] = { ...pair(x), reach: [-Infinity, Infinity] }))
+  places(false).forEach((x, i, all) => {
+    const reach: Plan = [i ? x - 0.75 * (x - all[i - 1]) : -Infinity, i < all.length - 1 ? x + 0.75 * (all[i + 1] - x) : Infinity]
+    out[`aim_${i + 1}`] = { ...pair(x), reach }
+  })
+  for (const { name, position } of c.indicators ?? []) out[name] = { positions: [position], colour: 'green', kind: 'indicator' }
+  return out
+}
+
+// starts is where a jet starts from aboard and its heading in degrees, positive
+// to port: on the catapults, its nose wheel at each, or for one without a hook on
+// a ship with takeoff runs, itself (its origin) at each run's place on their line
+export function starts(ship: Pick<Ship, 'catapults' | 'takeoff'>, hook: boolean): { x: number; z: number; heading: number }[] {
+  if (hook || !ship.takeoff) return ship.catapults
+  const { line } = ship.takeoff
+  const [[ax, az], [bx, bz]] = line
+  const heading = (Math.atan2(az - bz, bx - ax) * 180) / Math.PI
+  return ship.takeoff.starts.map(({ x }) => ({ x, z: along(line, x), heading }))
 }
 
 // STATIONS is how many stations the waterline is given at, stern to stem: the
@@ -540,7 +627,7 @@ export function read(c: Any): Ship {
     }),
     texture: c.texture ? { x: c.texture.x, z: c.texture.z } : null,
     lens: c.lens ?? null,
-    lights: c.lights ?? {},
+    lights: lamps(c),
     vehicles: c.vehicles ?? [],
     ...(c.parking ? { parking: c.parking } : {}),
     joints,
@@ -549,6 +636,8 @@ export function read(c: Any): Ship {
     radars: c.radars ?? [],
     regions: c.regions ?? [],
     ...(c.takeoff ? { takeoff: c.takeoff } : {}),
+    ...(c.rolling ? { rolling: c.rolling } : {}),
+    ...(c.spots ? { spots: c.spots } : {}),
     ...(c.ramp ? { ramp: c.ramp } : {}),
   }
   if (c.hull) {

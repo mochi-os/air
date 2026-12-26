@@ -38,7 +38,7 @@ export const TRANSMITTANCE = { width: 256, height: 64 }
 export const SCATTERING = 32
 export const SKY = { width: 192, height: 108 }
 
-type Vector = [number, number, number]
+export type Vector = [number, number, number]
 
 interface Medium {
   rayleigh: Vector

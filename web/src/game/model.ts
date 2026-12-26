@@ -391,7 +391,9 @@ export function lined(m: THREE.MeshStandardMaterial): boolean {
     !lining.every((c) => typeof c === 'number' && Number.isFinite(c))
   )
     return false
-  m.onBeforeCompile = function (this: THREE.Material, shader) {
+  // the light the engine gives every such paint by the class (lit_compile), which this would otherwise stand in place of
+  m.onBeforeCompile = function (this: THREE.Material, shader, renderer) {
+    Object.getPrototypeOf(this).onBeforeCompile.call(this, shader, renderer)
     shader.uniforms.lining = {
       value: new THREE.Vector3().fromArray(this.userData.lining),
     }

@@ -10,6 +10,7 @@ import {
   ONSPEED,
   SEGMENTS,
   WAVEOFFS,
+  pass_down,
   pass_grade,
   pass_ramp,
   pass_sample,
@@ -300,6 +301,50 @@ describe('the points', () => {
 // the radio once as the call begins; the flashing WAVE OFF banner is HUD-view
 // furniture only. engine.ts cannot be imported (WebGL at module scope), so its
 // lines are read as text.
+describe('a landing without a wire', () => {
+  const down = (over: Partial<Parameters<typeof pass_down>[0]>, night = false) => {
+    const { grade, remarks: text } = pass_down({ rolling: false, left: 0, past: 0, sink: 1.9, bank: 0, ...over }, night)
+    return text ? `${grade} ${text}` : grade
+  }
+  it('is graded by how far off its spot it came down, written up only to the side', () => {
+    expect([0, 1.6, 3.2, 5].map((left) => down({ left }))).toEqual(['OK', 'OK (LUL)', 'FAIR LUL', 'NO-GRADE _LUL_'])
+    expect([-1, -2, 3.5, 9].map((past) => down({ past }))).toEqual(['OK', 'OK', 'FAIR', 'NO-GRADE'])
+    expect(down({ left: -3.2 })).toBe('FAIR LUR')
+    expect([down({}, true), down({ left: 1.6 }, true)]).toEqual(['PERFECT', 'OK (LUL)'])
+  })
+  it('is held along the deck to a rolling landing\'s aim, far less closely than to a spot', () => {
+    expect([5, 20, -20, 40, 80].map((past) => down({ rolling: true, past }))).toEqual(['OK', 'OK (H)', 'OK (LO)', 'FAIR H', 'NO-GRADE _H_'])
+    expect(down({ rolling: true, left: 3 })).toBe('OK (LUL)')
+  })
+  it('is marked down for coming down hard, and cut for a crash or a wing down', () => {
+    expect([2.7, 3.5, 5, 7.5].map((sink) => down({ sink }))).toEqual(['OK (S)', 'FAIR S', 'NO-GRADE _S_', 'CUT _S_'])
+    expect(down({ bank: 0.2 })).toBe('CUT')
+  })
+  // The engine's half: which landing it was, and what it is held to
+  const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+  const rest = (ship: object, at: { x: number; z: number; came: number; speed?: number }) => {
+    const begun = source.indexOf('\nfunction deck_rest(){')
+    return new Function('SHIP', 'at', 'pass_down', `
+      let marshal={}; const passes=[], notes=[], hand={ SHIP }, cfg={ tod:"day" }, ownship={ settled:false, pos:{ x:at.x, y:20, z:at.z }, touch:{ sink:1.9, bank:0, fa:at.came } };
+      const footing_speed=()=>at.speed??0, ship_under=()=>hand, with_ship=(b,f)=>f(b), carrier_fore_aft=(x)=>x, carrier_lateral=(x,z)=>z, mains_fore_aft=()=>at.x-1, notice=(s)=>notes.push(s), grade_text=(s)=>s;
+      ${source.slice(begun, source.indexOf('\n// grade_text is', begun))}
+      deck_rest(); return passes.length?[ownship.grade, ownship.remarks, passes[0].aboard, notes.length].join(' '):'';`)(ship, at, pass_down) as string
+  }
+  it('is closed by the engine once the jet stands still on her deck, against the nearest spot or the aim it rolled from', () => {
+    const wales = { spots: [{ centre: [57, -9.5] }, { centre: [13, -9.5] }], landing: { wires: [], touchdown: [-34, -9.5] } }
+    expect(rest(wales, { x: 14, z: -9.5, came: 13, speed: 2 })).toBe('') // it moves with her deck, and still rolls over it
+    expect(rest(wales, { x: 14, z: -9.5, came: 13 })).toBe('OK  true 1')
+    expect(rest(wales, { x: 14, z: -13, came: 13 })).toBe('FAIR LUL true 1') // to port of it
+    expect(rest(wales, { x: 40, z: -9.5, came: 0 })).toBe('FAIR H true 1') // rolled 39 m, down 34 m past the aim
+    expect(rest({ landing: { wires: [1, 2] } }, { x: 14, z: 3, came: 13 })).toBe('OK  true 1') // the Ford has no spots marked
+  })
+  it('writes only what the log can explain, and counts as boarding', () => {
+    for (const rolling of [false, true]) for (const left of [-9, 9]) for (const past of [-90, 90])
+      expect(terms(pass_down({ rolling, left, past, sink: 5, bank: 0 }).remarks).every((t) => typeof t !== 'string' || !t.trim())).toBe(true)
+    expect(tally([{ grade: 'OK', remarks: '', wire: 0, aboard: true }, { grade: 'WAVE OFF', remarks: 'OWO', wire: 0 }])).toMatchObject({ passes: 2, traps: 1 })
+  })
+})
+
 describe('the waveoff', () => {
   const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
   const lights = /\n\to\.wavePts\.visible = [^\n]*\n/.exec(source)?.[0] ?? ''

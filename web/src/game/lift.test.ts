@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
 import { SIZE, STATE } from './flight'
-import { follow, read, rest, single, spin, stowed, value } from './lift'
+import { follow, read, ready, rest, single, spin, stowed, value } from './lift'
 
 vi.mock('@mochi/web', () => ({ getErrorMessage: (_error: unknown, fallback: string) => fallback }))
 vi.mock('./preload', () => ({ asset: async () => new Uint8Array() }))
@@ -44,6 +44,25 @@ describe('powered lift', () => {
     expect(Math.min(...seen.map((s) => s[1]))).toBeGreaterThanOrEqual(41.7499)
     expect(Math.max(...seen.map((s) => Math.abs(s[3])))).toBeLessThanOrEqual(Math.PI + 1e-9)
     expect(seen[390].slice(0, 3).map((v) => +v.toFixed(6))).toEqual([0, 41.75, 0])
+  })
+
+  it('stands converted, its lever down, for a takeoff run from a ship', () => {
+    const words = Array.from({ length: SIZE }, () => 9)
+    rest(words, STATE)
+    ready(words, STATE)
+    expect(value('doors', read(words, STATE), STAGES)).toBe(1)
+    expect(value('vane', read(words, STATE), STAGES)).toBeCloseTo(41.75, 6)
+    expect([...words.slice(STATE.engine + 3, STATE.engine + 8), ...words.slice(STATE.rundown + 1, STATE.rundown + 4)]).toEqual([0, 0, 0, 0, 0, 1, 0, 0])
+    const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+    const push = source.slice(source.indexOf('\nfunction flight_push(){'), source.indexOf('\n// mains_fore_aft'))
+    expect(push.indexOf('lift_ready(b,STATE);')).toBeGreaterThan(push.indexOf('engine_rest(b,STATE);'))
+    const lever = /\n\t\{ (const hk=[^\n]*ownship\.hook=hk;) \}/.exec(source)?.[1]
+    const down = (st: string, lift: object | undefined) => {
+      const ownship = { hook: 9 }
+      new Function('st', 'ownship', 'airframe', lever!)(st, ownship, () => ({ lift }))
+      return ownship.hook
+    }
+    expect([down('carrier', STAGES), down('deck', STAGES), down('runway', STAGES), down('carrier', undefined), down('groove', undefined)]).toEqual([1, 0, 0, 0, 1])
   })
 
   // A jet is handed to the core with its engines set two by two (engine.ts
