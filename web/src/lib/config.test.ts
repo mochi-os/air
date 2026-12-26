@@ -48,7 +48,7 @@ describe('seedStart', () => {
   })
   it('seeds a recovery fuel state for the approach starts, and leaves their weather alone (#133)', () => {
     const night = { ...DEFAULT_CONFIG, tod: 'night' as const }
-    for (const start of ['groove', 'final'] as const) {
+    for (const start of ['groove', 'final', 'tanker'] as const) {
       expect(seedStart(night, start)).toMatchObject({ fuel: 4500, tod: 'night' })
     }
   })

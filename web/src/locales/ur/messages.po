@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# ذیلی} other {+# ذیلی}}"
 msgid "{0} created “{1}”"
 msgstr "{0} نے “{1}” بنایا"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "عدم توازن کی حد سے {0} ft·lb زیادہ"
+msgid "{uneven} over asymmetry limit"
+msgstr "عدم توازن کی حد سے {uneven} زیادہ"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb زیادہ سے زیادہ وزن سے زائد"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} زیادہ سے زیادہ وزن سے زائد"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "ویو کی ترتیبات کنفیگر کریں"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "تصدیق کریں"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "ڈھانچے سے جڑی ایندھن کی ٹنکیاں"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "جیمنگ روکیں"
 msgid "Stop watching"
 msgstr "دیکھنا بند کریں"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "زمینی حملہ"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "ڈھانچہ"
@@ -5560,3 +5567,116 @@ msgstr "زوم ان"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "زوم آؤٹ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "شامل ہونے کی اجازت ہے"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "بائیں پر کے پاس رکیں"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "پیچھے رکیں، ٹینکر مڑ رہا ہے"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "رابطے کی اجازت ہے"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "دائیں پر کی طرف جائیں، {fuel} دیا گیا"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "جانے کی اجازت ہے"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "آہستہ قریب آئیں"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "واپس پیچھے جائیں"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "ایندھن کی پروب ٹوٹ گئی"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "پیچھے آنے کی اجازت ہے، بائیں نلی"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "پیچھے آنے کی اجازت ہے، دائیں نلی"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "پیچھے آنے کی اجازت ہے، بوم"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ممکن نہیں، بائیں نلی"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ممکن نہیں، دائیں نلی"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ممکن نہیں، بوم"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "فوراً دور ہٹیں، فوراً دور ہٹیں، فوراً دور ہٹیں"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "رابطہ ہو گیا"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "الگ ہوں"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "ایسے ہی رہیں"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "آگے {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "پیچھے {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "اوپر {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "نیچے {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "بائیں {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "دائیں {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "ٹینکر طیارے"

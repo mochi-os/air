@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# undirliður} other {+# undirliðir}}"
 msgid "{0} created “{1}”"
 msgstr "{0} bjó til „{1}“"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb yfir ósamhverfumörkum"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} yfir ósamhverfumörkum"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb yfir hámarksþyngd"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} yfir hámarksþyngd"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Stilla sýnar"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Staðfesta"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Aðfelldir eldsneytistankar"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Stöðva truflun"
 msgid "Stop watching"
 msgstr "Hætta að fylgjast með"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Árás á jörð"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "BURÐARVIRKI"
@@ -5560,3 +5567,116 @@ msgstr "Auka aðdrátt"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Minnka aðdrátt"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "heimilt að slást í för"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "bíddu við vinstri væng"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "bíddu fyrir aftan, eldsneytisvélin beygir"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "tenging heimil"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "færðu þig að hægri væng, {fuel} afhent"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "heimilt að fara"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "hægðu á aðkomu"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "farðu aftur fyrir"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Áfyllingarrör brotið"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "heimilt að fara aftur fyrir, vinstri slanga"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "heimilt að fara aftur fyrir, hægri slanga"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "heimilt að fara aftur fyrir, eldsneytisbóma"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ekki hægt, vinstri slanga"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ekki hægt, hægri slanga"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ekki hægt, eldsneytisbóma"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "slíttu þig frá strax, slíttu þig frá strax, slíttu þig frá strax"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "tenging"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "aftengdu"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "haltu þér þarna"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "áfram {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "aftur {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "upp {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "niður {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "vinstri {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "hægri {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Eldsneytisvélar"

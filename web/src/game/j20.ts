@@ -8,7 +8,10 @@
 // lists none.
 import type { Object3D } from 'three'
 
-const urls = import.meta.glob<string>(['../assets/j20-new.glb', '../assets/j20-cockpit-new.glb'], { query: '?url', import: 'default', eager: true })
+import type { Carriage, Hardpoint, Kind } from './hang'
+import type { Jet } from './raptor'
+
+const urls = import.meta.glob<string>(['../assets/j20-new.glb', '../assets/j20-cockpit-new.glb', '../assets/j20-far-new.glb'], { query: '?url', import: 'default', eager: true })
 
 export const built: Record<string, string> = Object.fromEntries(Object.entries(urls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
@@ -21,3 +24,91 @@ export function clean(scene: Object3D): Object3D {
   })
   return jet
 }
+
+const RADIAN = 180 / Math.PI
+const within = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high)
+
+const FIN = 25 / RADIAN // the fins' throw: the flight core's own (world/games/air/aircraft/j20 j20.go, Throw)
+
+// value is a drive's setting that the F/A-18C has no such joint for, and
+// undefined for any other. The fins turn whole, together to yaw and trailing
+// edges out to brake; the braking parachute stays in, since nothing flown opens
+// it.
+export function value(drive: string, jet: Jet): number | undefined {
+  const [first, ...rest] = drive.split('.')
+  const which = rest.join('.')
+  switch (first) {
+    case 'rudder':
+      return which ? within((jet.surfaces?.rudder ?? 0) + (which === 'left' ? -jet.toe : jet.toe), -FIN, FIN) : undefined
+    case 'bay':
+      return within(jet.bays?.[which] ?? 0, 0, 1)
+    case 'parachute':
+      return 0
+    default:
+      return undefined
+  }
+}
+
+// Points is what is read here of the model's points file (tools/j20 points.py),
+// metres in the jet's frame: x forward, y up, z to starboard.
+export interface Points {
+  hardpoints: Record<string, Hardpoint & { parts: string[] }>
+  [name: string]: unknown
+}
+
+// carriage is what each entry of the jet's stations (world games/air/aircraft/j20
+// stations.go) shows: a missile on its bay's rail or ejector, and under the wing a
+// pylon alone, one with its tank, or one with a rack, its two rails and what each
+// holds. A missile's code is its model's name.
+export function carriage(points: Points): Carriage['parts'] {
+  const parts: Carriage['parts'] = {}
+  for (const [number, point] of Object.entries(points.hardpoints)) {
+    const seats = Object.entries(point.rounds)
+    if (!point.parts.includes(`pylon_${number}`)) {
+      for (const [part, seat] of seats) parts[`${seat.kind}${number}`] = { parts: point.parts, round: { part, kind: seat.kind as Kind } }
+      continue
+    }
+    const pylon = `pylon_${number}`
+    parts[`pylon${number}`] = { parts: [pylon] }
+    parts[`tank${number}`] = { parts: [`tank_${number}`] }
+    parts[`rack${number}`] = { parts: [pylon, `rack_${number}`, ...seats.map(([part]) => part)] }
+    for (const [part, seat] of seats) parts[`${seat.kind}${number}${part.slice(-1)}`] = { round: { part, kind: seat.kind as Kind } }
+  }
+  return parts
+}
+
+// CONTACTS is where the physics presses each leg on the ground, its strut's
+// travel and spring (j20.go Gear), and the drawn tyre's radius. The tyres are
+// drawn round: each flattens by as much as the photos show it stand flattened,
+// its spring the load it then carries over that.
+export const CONTACTS = {
+  nose: { attach: [5.95127, -2.11, 0], radius: 0.285, travel: 0.45, strut: 6.5e5, tyre: 1.7e6, limit: 0.013 },
+  left: { attach: [-0.815, -2.175, -1.8234], radius: 0.475, travel: 0.5, strut: 1.64e6, tyre: 1.44e6, limit: 0.071 },
+  right: { attach: [-0.815, -2.175, 1.8234], radius: 0.475, travel: 0.5, strut: 1.64e6, tyre: 1.44e6, limit: 0.071 },
+}
+
+type Document = { points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }
+const [document] = Object.values(import.meta.glob<Document>('../assets/j20-new.json', { import: 'default', eager: true }))
+if (document) document.points.carriage = carriage(document.points)
+
+// row is the jet's entry in engine.ts AIRCRAFT_MODELS, or null in a clone
+// without its model.
+export const row =
+  document && built['j20-new.glb']
+    ? {
+        ...(built['j20-cockpit-new.glb'] && { cockpit: () => import('./j20-station').then((m) => m.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
+        far: built['j20-far-new.glb'],
+        stages: document.stages,
+        length: 20.9,
+        exterior: { url: built['j20-new.glb'], points: document },
+        nose: CONTACTS.nose.attach[0],
+        stance: 2.1, // where the core stands it with full internal fuel
+        flames: true,
+        flame: 1.34, // each flame's width over an F/A-18C's: the root of their engines' thrusts in full reheat, 142 kN to 78.7
+        contacts: CONTACTS,
+        value,
+        // by the pilot's lights' order (engine.ts exterior_lights)
+        lights: { position: ['position_wing_left', 'position_wing_right', 'position_wing_lower_left', 'position_wing_lower_right', 'position_tail_left', 'position_tail_right'], strobe: ['strobe_above', 'strobe_below'], landing: 'landing' },
+        wing: { weight: 23100 * 9.81, area: 73.4 }, // N at mid fuel, and the wing's area as measured (j20.go)
+      }
+    : null

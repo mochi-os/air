@@ -223,8 +223,8 @@ describe('the engine draws each round in flight as its own model', () => {
     return { draw, darts_pool, fox3_pool, fetched, trails }
   }
   const darts = [
-    { radar: true, position: [0, 3000, 0], velocity: [0, 0, 600] },
-    { radar: false, position: [100, 3000, 0], velocity: [0, 600, 0] },
+    { radar: true, store: '120c', position: [0, 3000, 0], velocity: [0, 0, 600] },
+    { radar: false, store: '9m', position: [100, 3000, 0], velocity: [0, 600, 0] },
   ]
 
   it("draws another player's AIM-120 and AIM-9 as their models, nose along the flight", () => {
@@ -270,7 +270,7 @@ describe('the engine draws each round in flight as its own model', () => {
       most = 0
     for (let i = 0; i < 120; i++) {
       const velocity = west(i)
-      draw([{ radar: true, number: 7, position: [-10 * i, 3000, 0], velocity }], 0, 1 / 60)
+      draw([{ radar: true, store: '120c', number: 7, position: [-10 * i, 3000, 0], velocity }], 0, 1 / 60)
       const q = fox3_pool[0].mesh.quaternion
       expect(nose(q).distanceTo(new THREE.Vector3(...velocity).normalize())).toBeLessThan(1e-9)
       if (was) most = Math.max(most, degrees(was, up(q)))
@@ -294,11 +294,11 @@ describe('the engine draws each round in flight as its own model', () => {
   })
   it('forgets a round gone, so a number used again is laid afresh', () => {
     const { draw, fox3_pool } = engine_draw(PROTOTYPES)
-    draw([{ radar: true, number: 7, position: [0, 3000, 0], velocity: west(1) }], 0, 1 / 60)
+    draw([{ radar: true, store: '120c', number: 7, position: [0, 3000, 0], velocity: west(1) }], 0, 1 / 60)
     expect(draw.poses.size).toBe(1)
     draw([], 0, 1 / 60)
     expect(draw.poses.size).toBe(0)
-    draw([{ radar: true, number: 7, position: [0, 3000, 0], velocity: [0, 0, 600] }], 0, 1 / 60)
+    draw([{ radar: true, store: '120c', number: 7, position: [0, 3000, 0], velocity: [0, 0, 600] }], 0, 1 / 60)
     const laid = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1))
     expect(fox3_pool[0].mesh.quaternion.angleTo(laid)).toBeLessThan(1e-6)
   })
@@ -324,7 +324,7 @@ describe('the engine draws each round in flight as its own model', () => {
     ;[m.vx, m.vy, m.vz] = west(0)
     steer(m, still)
     expect(m.mesh.quaternion.angleTo(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(...west(0)).normalize()))).toBeLessThan(1e-6)
-    for (const name of ['step_missiles', 'step_amraam']) expect(lift(name), name).toContain('round_steer(m,')
+    for (const name of ['step_missiles', 'step_guided']) expect(lift(name), name).toContain('round_steer(m,')
   })
 
   it('marks every round lit as it leaves, whatever the pool slot last flew', () => {
@@ -366,7 +366,7 @@ describe('the engine draws each round in flight as its own model', () => {
   })
 
   it('dresses a round fired before its model landed once it lands', async () => {
-    const round = { active: true, kind: '9m', mesh: holder(new THREE.Mesh()) }
+    const round = { active: true, kind: '9m', record: { name: '9m' }, mesh: holder(new THREE.Mesh()) }
     const prototypes: Record<string, THREE.Object3D> = {}
     const load = new Function(
       'THREE',
@@ -482,14 +482,14 @@ describe('the engine draws each round in flight as its own model', () => {
     expect(fetched).toContain('broken.glb')
   })
 
-  it("dresses our own and the bandit's rounds at launch, by their kind", () => {
+  it("dresses our own and the bandit's rounds at launch, by which missile they are", () => {
     for (const name of [
       'launch_missile',
       'launch_amraam',
       'launch_bandit_round',
     ])
       expect(lift(name), name).toMatch(
-        /m\.kind="(9m|120c)"; dress_round\(m\.mesh,m\.kind(,st(,name)?)?\);/
+        /dress_round\(m\.mesh,(m\.)?record\.name,(st,entry|st,name|bandit,name)\);/
       )
     expect(engine).toMatch(
       /const missiles=\[\]; for\(let i=0;i<MSL_MAX;i\+\+\)\{ const m=holder\(new THREE\.Mesh\(missile_geo,missile_mat\)\);/

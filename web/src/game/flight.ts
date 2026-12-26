@@ -153,7 +153,9 @@ interface Core {
   bomb_fall?(dt: number, output: Uint8Array): number | string
   bomb_predict?(entry: string, mechanical: string, electronic: string, drag: string, level: number, output: Uint8Array): boolean | string
   bomb_harm?(input: Uint8Array, output: Uint8Array): number | string
+  bomb_pieces?(output: Uint8Array): number | string
   wind?(input: Uint8Array, output: Uint8Array): string | null
+  drift?(base: number, output: Uint8Array): string | null
   footing?(input: Uint8Array, output: Uint8Array): string | null
   approach(
     x: number,
@@ -180,13 +182,14 @@ interface Core {
   progress(input: Uint8Array, output: Uint8Array): string | null
   targets?(input: Uint8Array, count: number): number | string
   wounds?(output: Uint8Array): string | null
-  round_launch(input: Uint8Array): string | null
+  round_launch(input: Uint8Array, store: string): string | null
   round_step(input: Uint8Array, output: Uint8Array, aircraft: string): string | null
-  round_ladder(input: Uint8Array, output: Uint8Array): string | null
-  round_predict?(input: Uint8Array, output: Uint8Array): string | null
-  heater_ladder?(input: Uint8Array, output: Uint8Array): string | null
+  round_ladder(input: Uint8Array, output: Uint8Array, store: string): string | null
+  round_predict?(input: Uint8Array, output: Uint8Array, store: string): string | null
+  heater_ladder?(input: Uint8Array, output: Uint8Array, store: string): string | null
   joust_opening?(input: Uint8Array, output: Uint8Array): string | null
   round_distract(input: Uint8Array, aircraft: string): boolean | string
+  round_dazzle(input: Uint8Array): boolean | string
   round_drop(input: Uint8Array): string | null
   bandit_init?(config: string): string
   bandit_place?(spawn: string): string
@@ -205,6 +208,17 @@ interface Core {
   carrier?(time: number): number[] | null | string
   deck?(time: number): [number, number, number, number, number, number, number] | null | string
   reframe?(latitude: number, longitude: number): string | null
+  tanker_lay?(slot: number, pattern: string): string
+  tanker_take?(slot: number, payload: string): string
+  tanker_drop?(slot: number): string
+  tanker_seat?(slot: number): string
+  tanker_kind?(slot: number, aircraft: string): string
+  tanker_others?(then: number, count: number, jets: Uint8Array): number | string
+  tanker_state?(most: number, output: Uint8Array): number | string
+  tanker_said?(): string
+  tanker_behind?(slot: number, x: number, y: number, z: number, fuel: number): string
+  tanker_broken?(broken: boolean): string
+  tanker_pilot?(slot: number, seconds: number): Standin | string
 }
 
 declare global {
@@ -532,6 +546,135 @@ export function flight_reframe(latitude: number, longitude: number): void {
   core?.reframe?.(latitude, longitude)
 }
 
+// ---- Tankers (world wasm/tanker.go) --------------------------------------
+// The core flies every tanker on to the pilot's clock as his jet steps, with
+// its hoses and its boom, so the drogue he meets is where he sees it and its
+// pull and its fuel are his at once.
+
+// flight_tanker_lay puts single player's tanker on its racetrack at the jet's
+// clock, about a place on the chart.
+export function flight_tanker_lay(slot: number, pattern: { x: number; z: number; heading: number; length?: number; altitude?: number; speed?: number }): boolean {
+  return !!core?.tanker_lay && !faulted('tanker_lay', core.tanker_lay(slot, JSON.stringify(pattern)))
+}
+
+// flight_tanker_take hands over what a match's server says of one: its track
+// and its hoses' and boom's report, each where it is given, and whether it
+// gives fuel to the pilot's side.
+export function flight_tanker_take(slot: number, told: { track?: unknown; report?: unknown; serves?: boolean }): void {
+  if (core?.tanker_take) faulted('tanker_take', core.tanker_take(slot, JSON.stringify(told)))
+}
+
+export function flight_tanker_drop(slot: number): void {
+  core?.tanker_drop?.(slot)
+}
+
+// flight_tanker_seat says which slot of a match the pilot flies in, and
+// flight_tanker_kind which aircraft another slot flies.
+export function flight_tanker_seat(slot: number): void {
+  core?.tanker_seat?.(slot)
+}
+export function flight_tanker_kind(slot: number, aircraft: string): void {
+  core?.tanker_kind?.(slot, aircraft)
+}
+
+// flight_tanker_others moves a match's other jets, drawn a little in the past,
+// to where those beside a tanker are against it now. Each is handed as it is
+// drawn at a time on the jet's clock, and its position and attitude are written
+// back where it was moved.
+export interface Fellow {
+  slot: number
+  ready: boolean // its probe is out, or its receptacle's door open
+  served: boolean // the tankers give it fuel
+  position: { x: number; y: number; z: number }
+  attitude: { x: number; y: number; z: number; w: number }
+  velocity: { x: number; y: number; z: number }
+}
+const FELLOW = 12
+let fellows = new Float64Array(FELLOW * 8)
+export function flight_tanker_others(then: number, jets: Fellow[]): void {
+  if (!core?.tanker_others) return
+  if (fellows.length < jets.length * FELLOW) fellows = new Float64Array(jets.length * FELLOW)
+  jets.forEach((j, k) => {
+    const { position: p, attitude: q, velocity: v } = j
+    fellows.set([j.slot, (j.ready ? 1 : 0) | (j.served ? 2 : 0), p.x, p.y, p.z, q.w, q.x, q.y, q.z, v.x, v.y, v.z], k * FELLOW)
+  })
+  const moved = core.tanker_others(then, jets.length, new Uint8Array(fellows.buffer, 0, jets.length * FELLOW * 8))
+  if (faulted('tanker_others', moved) || !moved) return
+  jets.forEach((j, k) => {
+    const at = k * FELLOW
+    j.position.x = fellows[at + 2]
+    j.position.y = fellows[at + 3]
+    j.position.z = fellows[at + 4]
+    j.attitude.w = fellows[at + 5]
+    j.attitude.x = fellows[at + 6]
+    j.attitude.y = fellows[at + 7]
+    j.attitude.z = fellows[at + 8]
+  })
+}
+
+// flight_tankers writes every tanker as it is at the jet's clock into words laid
+// out as refuelling.ts reads them, with room for so many, and says how many.
+export function flight_tankers(most: number, words: Float64Array): number {
+  const count = core?.tanker_state?.(most, new Uint8Array(words.buffer, words.byteOffset, words.byteLength))
+  return typeof count === 'number' ? count : (faulted('tanker_state', count), 0)
+}
+
+// flight_tanker_said is what single player's crew have said since it was last
+// asked, as a match's tanker events carry it.
+export interface Said {
+  to?: number
+  call?: string
+  fitting?: number
+  amount?: number
+  snapped?: number
+  rammed?: number // the slot of a tanker the pilot has flown into, and whether that killed him, and it
+  fatal?: boolean
+  lost?: boolean
+}
+export function flight_tanker_said(): Said[] {
+  const text = core?.tanker_said?.()
+  if (!text) return []
+  try {
+    const said: unknown = JSON.parse(text)
+    return Array.isArray(said) ? (said as Said[]) : []
+  } catch {
+    faulted('tanker_said', text)
+    return []
+  }
+}
+
+// flight_tanker_behind puts the jet in level flight with a tanker, at a place in
+// its axes, with some fuel aboard. Read the state back after it.
+export function flight_tanker_behind(slot: number, place: [number, number, number], fuel: number): boolean {
+  return !!core?.tanker_behind && !faulted('tanker_behind', core.tanker_behind(slot, ...place, fuel))
+}
+
+// flight_tanker_pilot is the stick and throttle that take the jet to a tanker,
+// fill it and fly it away, for the next seconds: the bots' own
+// pilot, for developers' checks. A slot of -1 starts it again; null where there
+// is no such tanker.
+export interface Standin {
+  pitch: number
+  roll: number
+  yaw: number
+  throttle: number
+  reheat: number
+  speedbrake: number
+  probe: boolean
+  done: boolean // he has had his fuel and left
+  stage: number // what the crew hold of him, and the hose or boom he is sent to
+  fitting: number
+}
+export function flight_tanker_pilot(slot: number, seconds: number): Standin | null {
+  const hands = core?.tanker_pilot?.(slot, seconds)
+  return hands && typeof hands === 'object' ? hands : null
+}
+
+// flight_tanker_broken says whether the pilot's probe has broken off.
+export function flight_tanker_broken(broken: boolean): void {
+  core?.tanker_broken?.(broken)
+}
+
 // ---- Battle (single-player damage authority, #78) ----------------------
 // The same Go battle package the multiplayer server runs natively judges
 // SP hits through these wrappers. Layouts mirror world/wasm/battle.go.
@@ -651,6 +794,7 @@ export function bandit_step(rounds: number): {
   free: boolean
   loud: boolean
   armed: boolean
+  bays: number
   aim: { position: { x: number; y: number; z: number }; velocity: { x: number; y: number; z: number } } | null
   hunting: boolean
 } | null {
@@ -685,6 +829,7 @@ export function bandit_step(rounds: number): {
     free: (flags & 256) !== 0, // the brain's joust weapons are free: the merge is made, or there was no hold
     loud: (flags & 1024) !== 0, // its jammer radiates (#246): the player's radar strobes and starves on it, and his AMRAAM homes on it
     armed: (flags & 2048) !== 0, // its ECM knob at XMIT, for the recording
+    bays: (flags >> 12) & 15, // a bit for each of its weapon bays called for (bays.ts)
     aim,
     hunting,
   }
@@ -881,15 +1026,11 @@ export function battle_fly(
   }
 }
 
-// battle_blast detonates a missile warhead at a world point against a target.
-// battle_blast detonates a warhead. class scales the blast and fragment
-// radii with the cube root of the charge: WARHEAD.heater is the 9M's 9.4 kg
-// (the default), WARHEAD.radar the AIM-120's 22 kg directed-fragmentation
-// charge. The classes are the server's (world/games/air/battle/blast.go
-// Heater and Radar), so a shot reads the same in a match and alone.
-// identity is the shooter's, which the burst's damage is credited to: 0 the
-// ownship, 1 the bandit.
-export const WARHEAD = { heater: 1.0, radar: 1.4 }
+// battle_blast detonates a missile's warhead at a world point against a target.
+// class_ scales the blast and fragment radii with the cube root of the charge,
+// 1 the AIM-9M's 9.4 kg: its record's warhead (missiles.ts), as the server's, so
+// a shot reads the same in a match and alone. identity is the shooter's, which
+// the burst's damage is credited to: 0 the ownship, 1 the bandit.
 // A burst the core failed, like one before the core is up, harms nothing and
 // was judged nowhere (judged -1).
 export interface Burst {
@@ -906,7 +1047,7 @@ export function battle_blast(
   aim: Aim | null,
   identity: number,
   tick: number,
-  class_ = WARHEAD.heater,
+  class_ = 1,
   closure = 0
 ): Burst {
   if (!core) return unburst()
@@ -1063,13 +1204,14 @@ export function battle_wounds(): { wound: (hulk: number) => Wound; places: { hul
   }
 }
 
-// ---- The AIM-120 round (#27 phase 2): the same Go integrator the multiplayer
-// server flies, stepped per launched round through slot handles. Word layouts
-// mirror wasm/round.go.
+// ---- The guided rounds (#27 phase 2): the same Go integrator the multiplayer
+// server flies, stepped per launched round through slot handles. Each call that
+// needs to know which missile takes its store id last. Word layouts mirror
+// wasm/round.go.
 
-const round_input = new Float64Array(18)
+const round_input = new Float64Array(22)
 const round_input_bytes = new Uint8Array(round_input.buffer)
-const round_output = new Float64Array(21)
+const round_output = new Float64Array(25)
 const round_output_bytes = new Uint8Array(round_output.buffer)
 
 export interface Aimed {
@@ -1077,6 +1219,8 @@ export interface Aimed {
   velocity: { x: number; y: number; z: number }
   aircraft?: string // what a seeker sees him as: his aircraft, by its catalogue name, and what he carries outside adds, m²
   laden?: number
+  axis?: { x: number; y: number; z: number } // the way his nose points, and his afterburner, 0 to 1: what a heat-seeker sees him by
+  plume?: number
 }
 
 export interface RoundState {
@@ -1099,6 +1243,8 @@ export interface RoundState {
   burning: boolean // the motor still burns: the flame drawn at its nozzle
   searching: boolean // a VISUAL shot still hunting, its seeker yet to take anything (#307)
   reason: string // why it went loose (#345), one of REASONS, '' while it guides
+  held: boolean // its seeker is on a chaff cloud or a flare
+  estimate: { x: number; y: number; z: number } // where it believes its target is
 }
 
 export function round_launch(
@@ -1107,7 +1253,9 @@ export function round_launch(
   velocity: { x: number; y: number; z: number },
   estimate: Aimed | null,
   loft: boolean,
-  boresight = false // a VISUAL shot after nothing: it hunts the circle about its boresight (#307)
+  boresight: boolean, // a VISUAL shot after nothing: it hunts the circle about its boresight (#307)
+  store: string,
+  locked = false // a heat-seeker whose seeker holds the estimate on its rail: without it one leaves unguided
 ): void {
   if (!core) return
   const r = round_input
@@ -1129,7 +1277,8 @@ export function round_launch(
   }
   r[14] = loft ? 1 : 0
   r[15] = boresight ? 1 : 0
-  core.round_launch(round_input_bytes)
+  r[16] = locked ? 1 : 0
+  faulted('round_launch', core.round_launch(round_input_bytes, store))
 }
 
 export function round_step(
@@ -1163,6 +1312,10 @@ export function round_step(
   }
   r[16] = beacon ? 1 : 0
   r[17] = truth?.laden ?? 0
+  r[18] = truth?.axis?.x ?? 0
+  r[19] = truth?.axis?.y ?? 0
+  r[20] = truth?.axis?.z ?? 0
+  r[21] = truth?.plume ?? 0
   if (core.round_step(round_input_bytes, round_output_bytes, truth?.aircraft ?? '') != null)
     return null
   const o = round_output
@@ -1186,12 +1339,15 @@ export function round_step(
     burning: o[18] > 0.5,
     searching: o[19] > 0.5,
     reason: REASONS[o[20] - 1] ?? '',
+    held: o[21] > 0.5,
+    estimate: { x: o[22], y: o[23], z: o[24] },
   }
 }
 
 export function round_ladder(
   shooter: Aimed,
   target: Aimed,
+  store: string,
   still = false // judged in still air, as the BVR start's separation is, not the pilot's
 ): {
   aero: number
@@ -1215,7 +1371,7 @@ export function round_ladder(
   r[10] = target.velocity.y
   r[11] = target.velocity.z
   r[12] = still ? 1 : 0
-  if (faulted('round_ladder', core.round_ladder(round_input_bytes, round_output_bytes))) return null
+  if (faulted('round_ladder', core.round_ladder(round_input_bytes, round_output_bytes, store))) return null
   const o = round_output
   return { aero: o[0], max: o[1], escape: o[2], minimum: o[3], active: o[4] }
 }
@@ -1229,7 +1385,8 @@ export function round_ladder(
 // would be another call's.
 export function round_predict(
   round: Aimed & { time: number },
-  track: Aimed
+  track: Aimed,
+  store: string
 ): { active: number; impact: number } | null {
   if (!core?.round_predict) return null
   const r = round_input
@@ -1246,7 +1403,7 @@ export function round_predict(
   r[10] = track.velocity.x
   r[11] = track.velocity.y
   r[12] = track.velocity.z
-  if (faulted('round_predict', core.round_predict(round_input_bytes, round_output_bytes))) return null
+  if (faulted('round_predict', core.round_predict(round_input_bytes, round_output_bytes, store))) return null
   return { active: round_output[0], impact: round_output[1] }
 }
 
@@ -1274,7 +1431,7 @@ export function joust_opening(
   return { altitude: [o[0], o[1]], speed: [o[2], shared ? o[2] : o[6]], flank: [o[3], shared ? o[3] : o[7]], apart: o[4], bearing: o[5] }
 }
 
-// heater_ladder is the AIM-9M's launch zone in the AMRAAM's shape (#47): Rmax
+// heater_ladder is a heat-seeker's launch zone in the AMRAAM's shape (#47): Rmax
 // the outermost arrival range against the target flying on as now, capped by
 // seeker lock at this aspect; escape the no-escape rung; minimum the arming
 // floor.
@@ -1282,7 +1439,8 @@ export function heater_ladder(
   shooter: Aimed,
   target: Aimed,
   swing: { x: number; y: number; z: number },
-  lit: number
+  lit: number,
+  store: string
 ): {
   aero: number
   max: number
@@ -1308,7 +1466,7 @@ export function heater_ladder(
   r[13] = swing.y
   r[14] = swing.z
   r[15] = lit
-  if (faulted('heater_ladder', core.heater_ladder(round_input_bytes, round_output_bytes))) return null
+  if (faulted('heater_ladder', core.heater_ladder(round_input_bytes, round_output_bytes, store))) return null
   const o = round_output
   return { aero: o[0], max: o[1], escape: o[2], minimum: o[3], active: o[4] }
 }
@@ -1335,6 +1493,18 @@ export function round_distract(
   r[9] = truth.velocity.z
   r[10] = truth.laden ?? 0
   return core.round_distract(round_input_bytes, truth.aircraft ?? '') === true
+}
+
+// round_dazzle puts a heat-seeker's seeker on a flare at a point, the roll for it
+// made (decoy.ts). It looks for the jet again when the flare has burnt out.
+export function round_dazzle(slot: number, flare: { x: number; y: number; z: number }): boolean {
+  if (!core) return false
+  const r = round_input
+  r[0] = slot
+  r[1] = flare.x
+  r[2] = flare.y
+  r[3] = flare.z
+  return core.round_dazzle(round_input_bytes) === true
 }
 
 export function round_drop(slot: number): void {
@@ -1395,6 +1565,14 @@ export function flight_wind(
   wind_words[2] = z
   if (faulted('wind', core.wind(wind_in, wind_out_bytes))) return { x: 0, y: 0, z: 0 }
   return { x: wind_out[0], y: wind_out[1], z: wind_out[2] }
+}
+
+// flight_drift is how the clouds based at a height over the sea move, east and
+// south: the wind at their bases, as the core moves the air in them. Still
+// before the core has a mission, or from a core that predates it.
+export function flight_drift(base: number): { x: number; z: number } {
+  if (!core?.drift || faulted('drift', core.drift(base, wind_out_bytes))) return { x: 0, z: 0 }
+  return { x: wind_out[0], z: wind_out[2] }
 }
 
 // flight_footing is the velocity of the surface under a point, on the jet's
@@ -1464,7 +1642,7 @@ export function flight_debris_meet(): {
 export const BOMB_FALLING = 0
 export const BOMB_BURST = 1 // and 2 a dud (world wasm bomb.go), which the engine reads as any fate past these
 export const BOMBS_TOLD = 64 // the most bombs the core flies as copies, world wasm bomb.go bomb_copies; bomb_out holds as many at first
-const BOMB_RECORD = 12 // world wasm bomb.go bomb_record
+const BOMB_RECORD = 13 // world wasm bomb.go bomb_record
 const bomb_words = new Float64Array(10)
 let bomb_out = new Float64Array(1 + BOMBS_TOLD * BOMB_RECORD)
 export interface Bomb {
@@ -1475,6 +1653,7 @@ export interface Bomb {
   aloft: boolean // it met a jet it struck in the air, not the ground or the sea
   crater: [number, number] | null // the crater its burst dug in the ground, radius and depth, m
   open: number // how far its retarding tail stands open, 0 to 1
+  burning: boolean // a missile whose motor burns
 }
 export function flight_bomb_drop(entry: string, number: number, mechanical: string, electronic: string, drag: string): boolean {
   if (!core?.bomb_drop) return false
@@ -1522,12 +1701,42 @@ export function flight_bomb_fall(dt: number): Bomb[] | null {
         aloft: bomb_out[at + 8] > 0.5,
         crater: bomb_out[at + 9] > 0 ? [bomb_out[at + 9], bomb_out[at + 10]] : null,
         open: bomb_out[at + 11],
+        burning: bomb_out[at + 12] > 0.5,
       })
     }
     if (!(left > 0)) break
     bomb_out = new Float64Array(1 + (count + left) * BOMB_RECORD)
   }
   return [...out.values()]
+}
+
+// flight_bomb_pieces is where the pieces of single player's cluster bombs that
+// have opened since it was last called land, by their bomb's number: positions
+// and the seconds until each does (world battle.Scatter).
+export interface Piece {
+  x: number
+  y: number
+  z: number
+  delay: number // s
+}
+const piece_out = new Float64Array(1 + 5 * 256)
+export function flight_bomb_pieces(): Map<number, Piece[]> {
+  const out = new Map<number, Piece[]>()
+  if (!core?.bomb_pieces) return out
+  for (let left: number | string = 1; left; ) {
+    left = core.bomb_pieces(new Uint8Array(piece_out.buffer))
+    if (typeof left === 'string') {
+      console.error('flight bomb:', left)
+      break
+    }
+    if (!piece_out[0]) break
+    for (let k = 0, at = 1; k < piece_out[0]; k++, at += 5) {
+      const pieces = out.get(piece_out[at]) ?? []
+      pieces.push({ x: piece_out[at + 1], y: piece_out[at + 2], z: piece_out[at + 3], delay: piece_out[at + 4] })
+      out.set(piece_out[at], pieces)
+    }
+  }
+  return out
 }
 
 // flight_bomb_harm judges single player's bombs against the pilot's jet and the

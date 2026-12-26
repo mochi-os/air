@@ -46,6 +46,7 @@ interface Harness {
   move(turn: THREE.Quaternion, by: THREE.Vector3): void
   carry(): void
   pool: Pool
+  views: THREE.Matrix4[]
   radar: { tracks: Track[]; latent: Track[]; bricks: unknown[] }
 }
 type Track = { x: number; y: number; z: number; vx: number; vy: number; vz: number }
@@ -55,7 +56,8 @@ function harness(): Harness {
     'THREE',
     `const scene=new THREE.Scene(), home_root=new THREE.Group(), camera=new THREE.PerspectiveCamera(), render_offset=new THREE.Vector3();
     scene.add(home_root);
-    let flyby_pos=null, flight_active=false, heat_prev=null, placed=null, zone=null, heat=null, hist_valid=true, shadow_frame=1;
+    let flyby_pos=null, flight_active=false, heat_prev=null, placed=null, zone=null, heat=null, shadow_frame=1;
+    const prevVP=new THREE.Matrix4(), mirror={ previous:new THREE.Matrix4(), view:new THREE.Matrix4(), inverse:new THREE.Matrix4(), eye:new THREE.Vector3(), shown:{ view:new THREE.Matrix4() } };
     const stand=()=>({ pos:new THREE.Vector3(), fwd:new THREE.Vector3(1,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1), vel_dir:new THREE.Vector3(1,0,0), q:new THREE.Quaternion() });
     const ownship=stand(), bandit=stand(), remotes=new Map(), sync_core=()=>{}, flight_get=()=>null;
     const pool=()=>({ activeList:[], px:new Float32Array(4), py:new Float32Array(4), pz:new Float32Array(4), vx:new Float32Array(4), vy:new Float32Array(4), vz:new Float32Array(4) });
@@ -63,8 +65,9 @@ function harness(): Harness {
     const missiles=[], contrails=[], falling=[], soot_queue=[], RADAR={ tracks:[], latent:[], bricks:[] }, navigate={ carry(){} }, nav={}, bombs=new Map(), bomb_ends=[];
     ${line(/^const moving=[^\n]*/m)}
     ${line(/^const _carried=[^\n]*/m)}
+    ${line(/^const _back=[^\n]*/m)}
     ${lift('moved')}${lift('turned')}${lift('moved_at')}${lift('turned_at')}${lift('moved_fields')}${lift('turned_fields')}${lift('carry_state')}const jets_all=()=>[...new Set([ownship,bandit,...remotes.values()])];${lift('theatre_carry')}
-    return { scene, pool:smoke, radar:RADAR, carry:()=>theatre_carry(null,null),
+    return { scene, pool:smoke, views:[prevVP,mirror.previous,mirror.view,mirror.shown.view], radar:RADAR, carry:()=>theatre_carry(null,null),
       move:(q,by)=>{ const x=q.x, y=q.y, z=q.z, w=q.w;
         moving.rows=[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y), 2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x), 2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)];
         moving.move={ x:by.x, y:by.y, z:by.z }; moving.turn.copy(q); } };`
@@ -111,6 +114,22 @@ describe("a move of the engine's frame", () => {
     const want = new THREE.Vector3(-3990, 6000, 140).applyQuaternion(turn).add(by)
     expect(Math.hypot(h.pool.px[0] - want.x, h.pool.py[0] - want.y, h.pool.pz[0] - want.z)).toBeLessThan(0.01) // single precision
     expect(points.position.toArray()).toEqual([0, 0, 0])
+  })
+
+  it("shows a cloud where the last frame did, so the clouds' history holds through the move", () => {
+    const h = harness()
+    h.move(turn, by)
+    const camera = new THREE.PerspectiveCamera(60, 16 / 9, 1, 130000)
+    camera.position.set(-3990, 1500, 140)
+    camera.lookAt(-9000, 1800, -4000)
+    camera.updateMatrixWorld()
+    const view = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    for (const v of h.views) v.copy(view)
+    h.carry()
+    for (const cloud of [new THREE.Vector3(-6000, 1700, -1500), new THREE.Vector3(-60000, 3000, -44000)]) {
+      const before = cloud.clone().applyMatrix4(view), there = cloud.clone().applyQuaternion(turn).add(by)
+      for (const v of h.views) expect(there.clone().applyMatrix4(v).distanceTo(before)).toBeLessThan(1e-6)
+    }
   })
 
   it("carries the radar's trackfiles, RWS's latent ones with them (#325)", () => {

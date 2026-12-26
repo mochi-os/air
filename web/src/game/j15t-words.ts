@@ -18,6 +18,11 @@ export const say = (words: Words, language: Language): string => words[language 
 export const STORES: Record<string, Words> = { gun: ['航炮', 'GUN'], pl10: ['霹雳10', 'PL-10'], pl15: ['霹雳15', 'PL-15'], yj83k: ['鹰击83', 'YJ-83K'] }
 export const named = (store: string, language: Language): string => (STORES[store] ? say(STORES[store], language) : store.toUpperCase())
 
+// SHIP is the missile for ships, and launch what its launch waits for: the master arm, a
+// ship on the radar, or nothing. Guessed, as every cue here is.
+export const SHIP = 'yj83k'
+export const launch = (f: Flight): Words => (!f.armed ? ['保险', 'SAFE'] : !f.target?.ship ? ['无目标', 'NO SHIP'] : f.weapon?.ready ? ['允许发射', 'LAUNCH'] : ['未允许', 'HOLD'])
+
 export const MODES: Record<Flight['mode'], Words> = { navigation: ['导航', 'NAV'], missile: ['空空', 'A/A'], gun: ['航炮', 'GUN'], ground: ['对海', 'A/S'] }
 export const SCANS: Record<Scan, Words> = { search: ['搜索', 'SRCH'], track: ['边扫边跟', 'TWS'], single: ['单目标', 'STT'], close: ['近距', 'ACM'], ground: ['对海', 'SEA'] }
 export const ALARMS: Record<Exclude<Flight['alarm'], ''>, Words> = { terrain: ['拉起', 'PULL UP'], missile: ['导弹', 'MISSILE'], gear: ['起落架', 'GEAR'], stall: ['失速', 'STALL'] }

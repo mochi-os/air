@@ -105,15 +105,13 @@ msgstr "{0, plural, other {+# nínú}}"
 msgid "{0} created “{1}”"
 msgstr "{0} dá “{1}” sílẹ̀"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb ju ààlà àìdọ́gba lọ"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} ju ààlà àìdọ́gba lọ"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb ju ìwúwo tó pọ̀ jùlọ lọ"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} ju ìwúwo tó pọ̀ jùlọ lọ"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Ṣètò ètò ìran"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Fọwọ́sí"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Àwọn tanki epo tó lẹ̀ mọ́ ara ọkọ̀"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Dá ìdíwọ́ rédà dúró"
 msgid "Stop watching"
 msgstr "Dáwọ́ ìríran dúró"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Ìkọlù ilẹ̀"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "ÌGBÉKALẸ̀"
@@ -5560,3 +5567,116 @@ msgstr "Sún mọ́ra"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Sún jìnnà"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "a gba ọ láàyè láti darapọ̀"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "dúró ní ìyẹ́ òsì"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "dúró lẹ́yìn, ọkọ̀ epo ń yípo"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "a gba ìsopọ̀ láàyè"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "lọ sí ìyẹ́ ọ̀tún, a ti fún ọ ní {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "a gba ọ láàyè láti lọ"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "dín ìsúnmọ́ kù"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "padà sẹ́yìn"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Ọ̀pá ìgbepo ti ṣẹ́"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "a gba ọ láàyè láti lọ sẹ́yìn, okùn òsì"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "a gba ọ láàyè láti lọ sẹ́yìn, okùn ọ̀tún"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "a gba ọ láàyè láti lọ sẹ́yìn, ọ̀pá epo"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "kò ṣeé ṣe, okùn òsì"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "kò ṣeé ṣe, okùn ọ̀tún"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "kò ṣeé ṣe, ọ̀pá epo"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "yára yà kúrò, yára yà kúrò, yára yà kúrò"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "ìsopọ̀"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "já kúrò"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "dúró bẹ́ẹ̀"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "síwájú {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "sẹ́yìn {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "sókè {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "sísàlẹ̀ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "òsì {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "ọ̀tún {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Àwọn ọkọ̀ òfuurufú epo"

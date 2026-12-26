@@ -6,7 +6,6 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-import type { Points } from './cockpit'
 import * as hud from './j15t-hud'
 import * as screens from './j15t-screens'
 import * as station from './j15t-station'
@@ -15,7 +14,7 @@ import { CAUTIONS, type Canvas, type Flight, type Game, type Language, type Pen,
 
 const read = (name: string) => fileURLToPath(new URL(name, import.meta.url))
 const file = read('../assets/j15t-cockpit-new.json') // kept out of git until the model is in the game
-type Whole = Points & { cockpit: { screens?: Record<string, unknown>; dials?: Record<string, unknown>; lamps?: Record<string, unknown> } }
+type Whole = station.Pit & { cockpit: { screens?: Record<string, unknown>; dials?: Record<string, unknown>; lamps?: Record<string, unknown> } }
 const points = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Whole) : null
 const engine = readFileSync(read('./engine.ts'), 'utf8')
 const LANGUAGES: Language[] = ['chinese', 'english']
@@ -130,15 +129,48 @@ describe('the head-up display and the helmet', () => {
     const used = new Set(['./j15t-hud.ts', './j15t-words.ts'].flatMap((name) => readFileSync(read(name), 'utf8').match(/[\u4e00-\u9fff]/g) ?? []))
     expect([...used].filter((character) => !words.STROKES[character]?.length)).toEqual([]) // tools/j15t/strokes.py
   })
+  it('say what an anti-ship missile waits for, on the glass and the stores page', () => {
+    const ship = { ...flying().target!, name: 'ship carrier', range: 90000, north: 0, east: 90000, kind: 'unknown', ship: true } as const, weapon = { name: 'yj83k', station: 3, count: 2, ready: true, toward: null, time: null }
+    const at = (more: Partial<Flight>) => {
+      const f = flying({ time: 100, mode: 'ground', weapon, contacts: [ship], target: ship, zone: null, rounds: [], ...more }), page = drawn(screens.fresh(), f, 'left', 'english')
+      const said = [glass((pen) => hud.draw(pen, f, 'english')).map((one) => one.words), page]
+      return said.map((all) => ['SAFE', 'NO SHIP', 'LAUNCH', 'HOLD', 'SHOOT'].filter((cue) => all.includes(cue)))
+    }
+    expect(at({})).toEqual([['LAUNCH'], ['LAUNCH']])
+    expect(at({ target: null, contacts: [], weapon: { ...weapon, ready: false } })).toEqual([['NO SHIP'], ['NO SHIP']])
+    expect(at({ target: flying().target, weapon: { ...weapon, ready: false } }), 'an aircraft is no ship').toEqual([['NO SHIP'], ['NO SHIP']])
+    expect(at({ armed: false, weapon: { ...weapon, ready: false } })).toEqual([['SAFE'], ['SAFE']])
+    expect(at({ weapon: { ...weapon, ready: false } })).toEqual([['HOLD'], ['HOLD']])
+    const page = drawn(screens.fresh(), flying({ mode: 'ground', weapon, contacts: [ship], target: ship, rounds: [] }), 'left', 'english')
+    expect(page).toEqual(expect.arrayContaining(['STA', '3', 'KM', '90', 'BRG', '090']))
+  })
   it('lay the ladder on the world, and leave it off when asked', () => {
     const tens = (less: number) => glass((pen) => hud.draw(pen, flying({ steer: null, roll: 0 }), 'english', less)).filter((one) => one.words === '10')
     expect(tens(0).map((one) => Math.round(one.y))).toEqual([-10, -10])
     expect(tens(2)).toEqual([])
   })
+  // faced is a head turned so far right and so far up, degrees
+  const faced = (turn: number, rise = 0) => {
+    const [s, c, u, v] = [Math.sin(turn * D), Math.cos(turn * D), Math.sin(rise * D), Math.cos(rise * D)]
+    return { forward: { x: s * v, y: u, z: -c * v }, right: { x: c, y: 0, z: s }, up: { x: -s * u, y: v, z: c * u } }
+  }
   it('keep the helmet dark while the pilot looks through the glass', () => {
-    const at = (degrees: number) => ({ forward: { x: Math.sin(degrees * D), y: 0, z: -Math.cos(degrees * D) }, right: { x: Math.cos(degrees * D), y: 0, z: Math.sin(degrees * D) }, up: { x: 0, y: 1, z: 0 } })
-    expect(glass((pen) => hud.glance(pen, flying({ head: at(10) }), 'english'))).toEqual([])
-    expect(glass((pen) => hud.glance(pen, flying({ head: at(40) }), 'english')).map((one) => one.words)).toEqual(expect.arrayContaining(['750', '6010']))
+    expect(glass((pen) => hud.glance(pen, flying({ head: faced(10) }), 'english'))).toEqual([])
+    expect(glass((pen) => hud.glance(pen, flying({ head: faced(40) }), 'english')).map((one) => one.words)).toEqual(expect.arrayContaining(['750', '6010']))
+  })
+  it('keep the helmet dark over the instruments, and lit over the sill', () => {
+    const sill = [[0, -20 * D], [90 * D, -40 * D]], lit = (turn: number, rise: number) => glass((pen) => hud.glance(pen, flying({ head: faced(turn, rise) }), 'english', sill)).length > 0
+    expect([lit(0, -30), lit(45, -31), lit(-45, -31), lit(170, -41)]).toEqual([false, false, false, false])
+    expect([lit(0, 30), lit(45, -29), lit(-45, -29), lit(170, -39)]).toEqual([true, true, true, true])
+  })
+  it.runIf(points?.cockpit.sill)('find every display under the cockpit’s own sill', () => {
+    const { eye, screens: faces, sill } = points!.cockpit as unknown as { eye: number[]; screens: Record<string, number[][]>; sill: number[][] }
+    for (const [name, corners] of Object.entries(faces)) {
+      const [x, y, z] = [0, 1, 2].map((k) => corners.reduce((sum, p) => sum + p[k], 0) / corners.length - eye[k])
+      const head = faced(Math.atan2(z, x) / D, Math.atan2(y, Math.hypot(x, z)) / D)
+      expect(hud.outside(flying({ head }), sill), name).toBe(false)
+    }
+    for (const turn of [-120, -90, -60, 60, 90, 120]) expect(hud.outside(flying({ head: faced(turn) }), sill), `${turn}`).toBe(true)
   })
 })
 
@@ -233,6 +265,13 @@ describe('the J-15T’s controls', () => {
     at.press('display_left_button_16', 'display_right_low_button_3')
     expect(at.own.screens.page.left).toBe('attitude')
     expect(at.own.screens.low.right_low).toBe(2)
+  })
+  it('step through the ships alone while the radar works the sea, and the aircraft alone in the air', () => {
+    const ship = { ...flying().target!, name: 'ship carrier', range: 90000, kind: 'unknown', chosen: false, ship: true } as const, contacts = [...flying().contacts, ship]
+    const sea = desk(flying({ mode: 'ground', contacts, target: null })), air = desk(flying({ contacts }))
+    sea.ask('target')
+    air.ask('target', 'target')
+    expect([sea.done, air.done]).toEqual([['choose ship carrier'], ['choose two', 'choose two']])
   })
   it('do nothing on a dark display', () => {
     const at = desk(flying({ power: { battery: true, main: false } }))

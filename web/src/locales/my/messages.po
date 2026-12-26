@@ -105,15 +105,13 @@ msgstr "{0, plural, other {+# ခု အတွင်း}}"
 msgid "{0} created “{1}”"
 msgstr "{0} က “{1}” ကို ဖန်တီးခဲ့သည်"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "မညီမျှမှု ကန့်သတ်ချက်ထက် {0} ft·lb ပို"
+msgid "{uneven} over asymmetry limit"
+msgstr "မညီမျှမှု ကန့်သတ်ချက်ထက် {uneven} ပို"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb အများဆုံးအလေးချိန်ထက် ပိုနေသည်"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} အများဆုံးအလေးချိန်ထက် ပိုနေသည်"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "ကြည့်ရှုမှု ဆက်တင်များ ပြ�
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "အတည်ပြုမည်"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "ကိုယ်ထည်ကပ် လောင်စာတိုင်ကီများ"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "နှောင့်ယှက်မှု ရပ်ရန်"
 msgid "Stop watching"
 msgstr "ကြည့်ရှုခြင်း ရပ်မည်"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "မြေပြင်တိုက်ခိုက်ရေး"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "ကိုယ်ထည်"
@@ -5560,3 +5567,116 @@ msgstr "ဇူးမ်ချဲ့ရန်"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "ဇူးမ်ချုံ့ရန်"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "ပူးပေါင်းခွင့်ပြုသည်"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "ဘယ်ဘက်တောင်ပံနားတွင် စောင့်ပါ"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "နောက်တွင် စောင့်ပါ၊ ဆီဖြည့်လေယာဉ် ကွေ့နေသည်"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "ချိတ်ဆက်ခွင့်ပြုသည်"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "ညာဘက်တောင်ပံသို့ ရွှေ့ပါ၊ {fuel} ပေးပြီး"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "ထွက်ခွာခွင့်ပြုသည်"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "ဖြည်းဖြည်း ချဉ်းကပ်ပါ"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "နောက်သို့ ပြန်သွားပါ"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "ဆီလက်ခံတံ ကျိုးသွားသည်"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "နောက်သို့ ဝင်ခွင့်ပြုသည်၊ ဘယ်ဘက်ပိုက်"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "နောက်သို့ ဝင်ခွင့်ပြုသည်၊ ညာဘက်ပိုက်"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "နောက်သို့ ဝင်ခွင့်ပြုသည်၊ ဆီဖြည့်တံ"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "မဖြစ်နိုင်ပါ၊ ဘယ်ဘက်ပိုက်"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "မဖြစ်နိုင်ပါ၊ ညာဘက်ပိုက်"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "မဖြစ်နိုင်ပါ၊ ဆီဖြည့်တံ"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "ချက်ချင်း ခွာပါ၊ ချက်ချင်း ခွာပါ၊ ချက်ချင်း ခွာပါ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "ချိတ်ဆက်မိပြီ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ဖြုတ်ပါ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "ဒီအတိုင်း ထိန်းပါ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ရှေ့သို့ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "နောက်သို့ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "အပေါ်သို့ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "အောက်သို့ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ဘယ်သို့ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "ညာသို့ {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "ဆီဖြည့်လေယာဉ်များ"

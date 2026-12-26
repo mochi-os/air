@@ -14,7 +14,7 @@ vi.mock('../assets/flight.wasm?url', () => ({ default: 'flight.wasm' }))
 vi.mock('../assets/wasm_exec.js?url', () => ({ default: 'wasm_exec.js' }))
 
 import {
-  battle_blast, battle_fly, battle_hulk, battle_progress, battle_racks, battle_targets, battle_wounds, JETS, flight_footing, flight_frame, flight_get, flight_init, flight_load,
+  battle_blast, battle_fly, battle_hulk, battle_progress, battle_racks, battle_targets, battle_wounds, JETS, flight_drift, flight_footing, flight_frame, flight_get, flight_init, flight_load,
   flight_ready, flight_stores, flight_wind, heater_ladder, joust_opening, round_ladder, round_predict, round_step, steps, SIZE, type Controls,
 } from './flight'
 
@@ -58,6 +58,7 @@ const core = {
   joust_opening: export_('joust_opening', null),
   wind: export_('wind', null),
   footing: export_('footing', null),
+  drift: export_('drift', null),
 }
 let placed: number[] = [] // the words the last targets call laid
 const aimed = { position: { x: 0, y: 0, z: 0 }, velocity: { x: 0, y: 0, z: 0 } }
@@ -131,7 +132,7 @@ describe('a call the core failed', () => {
   it('is logged once a call, not once a frame', () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
     answer.round_predict = PANIC
-    for (let frame = 0; frame < 3; frame++) round_predict({ ...aimed, time: 4 }, aimed)
+    for (let frame = 0; frame < 3; frame++) round_predict({ ...aimed, time: 4 }, aimed, 'pl15')
     expect(logged.mock.calls).toEqual([['flight core:', 'round_predict', PANIC]])
     logged.mockRestore()
   })
@@ -139,33 +140,36 @@ describe('a call the core failed', () => {
     fill.round_step = [1, 2] // alive, and the seeker's phase
     expect(round_step(0, 0.02, null, null)).toMatchObject({ alive: true, phase: 2 })
     fill.round_predict = [12, 31]
-    expect(round_predict({ ...aimed, time: 4 }, aimed), 'CONTROL').toEqual({ active: 12, impact: 31 })
+    expect(round_predict({ ...aimed, time: 4 }, aimed, 'pl15'), 'CONTROL').toEqual({ active: 12, impact: 31 })
     round_step(0, 0.02, null, null)
     answer.round_predict = PANIC
-    expect(round_predict({ ...aimed, time: 4 }, aimed)).toBeNull() // not { active: 1, impact: 2 }
+    expect(round_predict({ ...aimed, time: 4 }, aimed, 'pl15')).toBeNull() // not { active: 1, impact: 2 }
   })
   it('gives no launch zone and no joust opening', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     fill.round_ladder = [1, 2, 3, 4, 5]
-    expect(round_ladder(aimed, aimed), 'CONTROL').toEqual({ aero: 1, max: 2, escape: 3, minimum: 4, active: 5 })
+    expect(round_ladder(aimed, aimed, 'pl15'), 'CONTROL').toEqual({ aero: 1, max: 2, escape: 3, minimum: 4, active: 5 })
     fill.heater_ladder = [6, 7, 8, 9, 10]
-    expect(heater_ladder(aimed, aimed, { x: 1, y: 0, z: 0 }, 1), 'CONTROL').toEqual({ aero: 6, max: 7, escape: 8, minimum: 9, active: 10 })
+    expect(heater_ladder(aimed, aimed, { x: 1, y: 0, z: 0 }, 1, 'pl10'), 'CONTROL').toEqual({ aero: 6, max: 7, escape: 8, minimum: 9, active: 10 })
     fill.joust_opening = [1, 2, 3, 4, 5, 6, 7, 8]
     expect(joust_opening(9), 'CONTROL').toMatchObject({ apart: 5, bearing: 6 })
     answer.round_ladder = answer.heater_ladder = answer.joust_opening = PANIC
-    expect(round_ladder(aimed, aimed)).toBeNull()
-    expect(heater_ladder(aimed, aimed, { x: 1, y: 0, z: 0 }, 1)).toBeNull()
+    expect(round_ladder(aimed, aimed, 'pl15')).toBeNull()
+    expect(heater_ladder(aimed, aimed, { x: 1, y: 0, z: 0 }, 1, 'pl10')).toBeNull()
     expect(joust_opening(9)).toBeNull()
   })
   it('reads still air and a still surface, not the last point asked about', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     fill.wind = [5, 0, -3]
     fill.footing = [4, 0, 9]
+    fill.drift = [-16, 0, 6]
     expect(flight_wind(0, 100, 0), 'CONTROL').toEqual({ x: 5, y: 0, z: -3 })
     expect(flight_footing(0, 20, 0), 'CONTROL').toEqual({ x: 4, y: 0, z: 9 })
-    answer.wind = answer.footing = PANIC
+    expect(flight_drift(600), 'CONTROL').toEqual({ x: -16, z: 6 })
+    answer.wind = answer.footing = answer.drift = PANIC
     expect(flight_wind(900, 100, 0)).toEqual({ x: 0, y: 0, z: 0 })
     expect(flight_footing(900, 20, 0)).toEqual({ x: 0, y: 0, z: 0 })
+    expect(flight_drift(600)).toEqual({ x: 0, z: 0 })
   })
   it('flies no round and bursts nothing, where the battle words still hold the last burst', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})

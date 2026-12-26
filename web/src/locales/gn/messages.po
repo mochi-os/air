@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# ipypegua} other {+# ipypegua}}"
 msgid "{0} created “{1}”"
 msgstr "{0} omoheñói “{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb ndojojoáiva rembe'y ári"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} ndojojoáiva rembe'y ári"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb ohasáva pohýi tuichavéva"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} ohasáva pohýi tuichavéva"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Emoĩporã jehecha ñemboheko"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Emoneĩ"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Combustible ryru hete rehe ojejáva"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Ejoko radar mbyai"
 msgid "Stop watching"
 msgstr "Ani ema'ẽve"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Yvy ñembohory"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "ESTRUKTÚRA"
@@ -5560,3 +5567,116 @@ msgstr "Mbotuicha"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Momichĩ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "ikatu reñembojoaju"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "eha'arõ ipepo asúpe"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "eha'arõ hapykuévo, tanquero ojere hína"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "ikatu reñembojoaju hese"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "eho ipepo akatúape, {fuel} oñeme'ẽ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "ikatu reho"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "eñemboja mbeguekatu"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "ejevy hapykuévo"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sonda opẽ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "ikatu reho hapykuévo, manguera asu"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "ikatu reho hapykuévo, manguera akatúa"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "ikatu reho hapykuévo, pértiga"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ndikatúi, manguera asu"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ndikatúi, manguera akatúa"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ndikatúi, pértiga"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "ejei pya'e, ejei pya'e, ejei pya'e"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "oñembojoaju"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ejei"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "epyta upéicha"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "tenonde {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "tapykue {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "yvate {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "iguy {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "asu {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "akatúa {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Aviõ tanquero"

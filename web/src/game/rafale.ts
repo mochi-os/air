@@ -3,12 +3,12 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// The Rafale EH and its missiles (claude/plans/air-rafale.md) while they are
+// The Rafale EH and its stores (claude/plans/air-rafale.md) while they are
 // made: what tools/rafale has built, by file name, kept out of git beside the
 // game's models, so a clone without them lists none.
 import type { Carriage, Hardpoint, Kind } from './hang'
 
-const urls = import.meta.glob<string>(['../assets/rafale-new.glb', '../assets/rafale-*-new.glb', '../assets/mica-*-new.glb'], { query: '?url', import: 'default', eager: true })
+const urls = import.meta.glob<string>(['../assets/rafale-new.glb', '../assets/rafale-*-new.glb', '../assets/mica-*-new.glb', '../assets/hammer-new.glb', '../assets/scalp-new.glb', '../assets/at730-new.glb'], { query: '?url', import: 'default', eager: true })
 
 export const built: Record<string, string> = Object.fromEntries(Object.entries(urls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
@@ -23,9 +23,14 @@ export interface Points {
 // seeker on the wing's rails, a Meteor or a radar MICA under the fuselage's sides.
 const SEATS: Record<string, string[]> = { mica: ['mica-infrared', 'mica-radar'], meteor: ['meteor', 'mica-radar'] }
 
+// RACK is the places of the triple rack a middle pylon hangs in its launcher's
+// stead, by the letter stations.go gives each.
+const RACK = { a: 'centre', b: 'left', c: 'right' } as const
+
 // carriage is what each entry of the jet's stations (world games/air/aircraft/rafale
 // stations.go) shows: a missile on its rail or ejector, a pylon, and the tank on
-// it, the middle line's the smaller one. A store's code is its model's name.
+// it, the middle line's the smaller one, or the SCALP under it. A store's code is
+// its model's name.
 export function carriage(points: Points): Carriage['parts'] {
   const parts: Carriage['parts'] = {}
   for (const [number, point] of Object.entries(points.hardpoints)) {
@@ -33,6 +38,14 @@ export function carriage(points: Points): Carriage['parts'] {
     const bare = point.parts.filter((part) => !part.startsWith('tank_'))
     if (tanks.length) parts[`${tanks[0] === 'tank_centre' ? 'tank-small' : 'tank'}${number}`] = { parts: tanks }
     if (tanks.length) parts[`pylon${number}`] = { parts: bare }
+    if (tanks.some((part) => part.startsWith('tank_inner'))) parts[`scalp${number}`] = { round: { part: bare[0], kind: 'scalp' } }
+    const launcher = bare.some((part) => part.startsWith('launcher_'))
+    if (launcher && point.store) {
+      const pylon = bare.filter((part) => part.startsWith('pylon_'))
+      parts[`pylon${number}`] = { parts: pylon }
+      parts[`at730${number}`] = { round: { part: pylon[0], kind: 'at730' } }
+      for (const [letter, side] of Object.entries(RACK)) parts[`hammer${number}${letter}`] = { round: { part: pylon[0], kind: 'hammer', rack: { name: `at730${number}`, kind: 'at730', side } } }
+    }
     for (const [part, seat] of Object.entries(point.rounds ?? {})) {
       const rail = seat.kind === 'mica' && bare.length > 0
       if (rail) parts[`rail${number}`] = { parts: bare }

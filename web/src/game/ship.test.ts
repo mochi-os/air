@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { airframe } from './airframes'
 import { type Contract, type Deck, deflectors, followers, foul, glide, HOOK, layout, lit, meatball, missing, raising, STATIONS, stations, surface, view } from './ship'
 
 // A small deck: a landing line angled to port, one wire whose pendant runs
@@ -457,11 +458,11 @@ describe("the pilot's lens", () => {
   }
   // shown flies the engine's lens for an eye `along` astern of a touchdown at
   // the origin (the approach from the south), `across` it, `above` the deck
-  const shown = (along: number, across: number, above: number, climb = 0) => {
+  const shown = (along: number, across: number, above: number, climb = 0, ride?: { below: number; aft: number }) => {
     const points = () => ({ visible: false, geometry: { attributes: { position: { setY(_: number, y: number) { this.y = y }, y: 0, needsUpdate: false }, color: { setXYZ(_: number, _r: number, g: number) { this.g = g }, g: 0, needsUpdate: false } } } })
     const o = { tdx: 0, tdz: 0, apx: 0, apz: 1, dy: 20, datumY: 18.9, travel: 1, datumPts: points(), ballPts: points(), wavePts: points() }
-    new Function('carrier_ols', 'ownship', 'ship_glide', 'ship_view', 'THREE', 'sim_time', `${lift('ols_dev')}${lift('update_ols')} update_ols({ x: ${across}, y: ${20 + above}, z: ${along} })`)(
-      o, { vely: climb, waving: false }, glide, view, {}, 0)
+    new Function('carrier_ols', 'ownship', 'ship_glide', 'ship_view', 'hook_ride', 'THREE', 'sim_time', `${lift('ols_dev')}${lift('update_ols')} update_ols({ x: ${across}, y: ${20 + above}, z: ${along} })`)(
+      o, { vely: climb, waving: false }, glide, view, () => ride, {}, 0)
     return { lit: o.datumPts.visible, ball: o.ballPts.visible ? o.ballPts.geometry.attributes.position.y - 18.9 : null, red: o.ballPts.geometry.attributes.color.g < 0.5 }
   }
   const on = (along: number, off = 0) => HOOK.below + Math.tan(((3.5 + off) * Math.PI) / 180) * (along + HOOK.aft)
@@ -472,6 +473,14 @@ describe("the pilot's lens", () => {
     expect(shown(800, 0, on(800, 0.4)).ball).toBeCloseTo(0.5, 6)
     expect([shown(800, 0, on(800, -0.75)).red, shown(800, 0, on(800, -0.65)).red]).toEqual([true, false])
     expect(glide(on(800, 0.4), 800)).toBeCloseTo(0.4, 9)
+  })
+  it("is set for the hook of the jet that flies it, by the aircraft's sheet", () => {
+    const { claw } = airframe('f35c')
+    const height = claw!.below + Math.tan((3.5 * Math.PI) / 180) * (800 + claw!.aft) // its hook on the slope
+    expect(shown(800, 0, height, 0, claw).ball).toBeCloseTo(0, 6)
+    expect(Math.abs(shown(800, 0, height).ball!), 'as the F/A-18C it stands off the datum').toBeGreaterThan(0.02)
+    expect(engine).toContain('function hook_ride(){ return airframe(own_aircraft()).claw||SHIP_HOOK; }')
+    expect(airframe('fa18c').claw, "the F/A-18C's own is HOOK").toBeUndefined()
   })
   it('takes the ball away from a jet climbing off the approach', () => {
     expect(shown(800, 0, on(800), 5).ball).toBeNull()

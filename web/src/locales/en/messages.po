@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# nested} other {+# nested}}"
 msgid "{0} created “{1}”"
 msgstr "{0} created “{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb over asymmetry limit"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} over asymmetry limit"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb over maximum weight"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} over maximum weight"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Configure view settings"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Confirm"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Conformal fuel tanks"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Stop jamming"
 msgid "Stop watching"
 msgstr "Stop watching"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Strike"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRUCTURE"
@@ -5560,3 +5567,116 @@ msgstr "Zoom in"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Zoom out"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "cleared to join"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "hold on the left wing"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "hold astern, tanker turning"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "cleared contact"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "move to the right wing, {fuel} passed"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "cleared to leave"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "slow your closure"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "return astern"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Probe broken"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "cleared astern, left hose"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "cleared astern, right hose"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "cleared astern, boom"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "unable, left hose"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "unable, right hose"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "unable, boom"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "breakaway, breakaway, breakaway"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "contact"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "disconnect"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "steady"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "forward {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "back {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "up {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "down {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "left {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "right {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tankers"

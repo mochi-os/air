@@ -54,9 +54,9 @@ export function controls(sample: InputSample): Uint8Array {
 }
 
 // queue adds a sample to the batch: its sequence, the steps the core flew it
-// for and its packed controls, and a bomb release it carries (#36), which stays
-// on every copy, as its controls do, since the server takes it once with its
-// sample; and on the newest sample alone, which is the one the server reads
+// for and its packed controls, the bay doors' switch where it is off AUTO, and a
+// bomb release it carries (#36), which stays on every copy, as its controls do,
+// since the server takes it once with its sample; and on the newest sample alone, which is the one the server reads
 // them from, the status packed, the seeker's line while the helmet slaves it
 // and the weapon view's round (-1 riding none). The round goes even as -1: the
 // server keeps the last it was told through samples that do not carry it,
@@ -67,8 +67,8 @@ export function queue(batch: Queued[], sample: InputSample, sequence: number): v
     delete earlier.seeker
     delete earlier.watched
   }
-  const { status, seeker, watched, steps, release } = sample
-  batch.push({ sequence, steps, controls: controls(sample), ...(release ? { release } : {}), status: pack(status), ...(seeker ? { seeker } : {}), watched })
+  const { status, seeker, watched, steps, release, bays } = sample
+  batch.push({ sequence, steps, controls: controls(sample), ...(bays ? { bays } : {}), ...(release ? { release } : {}), status: pack(status), ...(seeker ? { seeker } : {}), watched })
   if (batch.length > DEPTH) batch.shift()
 }
 

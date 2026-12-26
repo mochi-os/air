@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { carriage, CONTACTS, type Jet, type Points, row, value, vector } from './raptor'
@@ -42,7 +44,7 @@ describe('value', () => {
     expect(value('rudder.left', jet(0, 0, 0, 25, -15))).toBeCloseTo(degrees(30), 9)
   })
   it('opens each bay and runs out each launcher by its name', () => {
-    const open: Jet = { ...jet(0, 0), bays: { 'main.left': 0.5, 'side.right': 1 }, launchers: { '3': 0.25, 'side.left': 2 } }
+    const open: Jet = { ...jet(0, 0), bays: { 'main.left': 0.5, 'side.right': 1 }, launchers: { '4': 0.25, '1': 2 } }
     expect(value('bay.main.left', open)).toBe(0.5)
     expect(value('bay.side.right', open)).toBe(1)
     expect(value('bay.side.left', open)).toBe(0)
@@ -65,8 +67,8 @@ describe('carriage', () => {
   it('puts each station\'s missile on its own launcher', () => {
     const parts = carriage(points)
     expect(parts['120c4']).toEqual({ parts: ['launcher_main_3'], round: { part: 'launcher_main_3', kind: 'aim120c' } })
-    expect(parts['9m1'].round?.part).toBe('launcher_side_left')
-    expect(['aim9x', 'aim9m']).toContain(parts['9m1'].round?.kind)
+    expect(parts['9x1'].round?.part).toBe('launcher_side_left')
+    expect(['aim9x', 'aim9m']).toContain(parts['9x1'].round?.kind)
     expect(parts['120c1']).toBeUndefined()
   })
   it('shows a pylon and its tank under each wing', () => {
@@ -81,6 +83,7 @@ describe.skipIf(!row)('the built model', () => {
     gear: Record<'nose' | 'left' | 'right', { axle: number[]; radius: number }>
     lights: Record<string, unknown>
     nozzles: Record<string, { exit: number[]; hinge: number[] }>
+    sheds: Record<'left' | 'right', string>
   }
   it('stands its legs over the physics\' own contacts', () => {
     for (const leg of ['nose', 'left', 'right'] as const) {
@@ -92,5 +95,21 @@ describe.skipIf(!row)('the built model', () => {
   it('has every light and nozzle the engine hangs something on', () => {
     for (const name of [...row!.lights.position, ...row!.lights.strobe, row!.lights.landing]) expect(points.lights, name).toHaveProperty(name)
     for (const side of ['left', 'right']) expect(points.nozzles[side].hinge).toHaveLength(3)
+  })
+  // engine.ts's shed_panels hides the node the points file names, and with it all that rides there.
+  it('parts with a wing\'s outer half and all that goes with it, and with nothing else', () => {
+    const file = readFileSync(fileURLToPath(new URL('../assets/f22-new.glb', import.meta.url)))
+    const nodes = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString()).nodes as { name: string; mesh?: number; children?: number[] }[]
+    for (const side of ['left', 'right'] as const) {
+      const torn = nodes.findIndex((node) => node.name === points.sheds[side])
+      expect(nodes[torn]?.mesh, points.sheds[side]).toBeTypeOf('number')
+      const drawn: string[] = []
+      const walk = (index: number): void => {
+        if (nodes[index].mesh !== undefined) drawn.push(nodes[index].name)
+        nodes[index].children?.forEach(walk)
+      }
+      walk(torn)
+      expect(drawn.sort()).toEqual(['aileron', 'flap_leading_outer', 'flaperon_outer', 'pylon', 'tank', 'wing_outer'].map((part) => `${part}_${side}`))
+    }
   })
 })

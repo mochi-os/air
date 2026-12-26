@@ -26,7 +26,7 @@ export function clean(scene: Object3D): Object3D {
 
 // Jet is what the drives the F/A-18C lacks are read from. The bays, by name
 // (main.left, side.right), run 0 shut to 1 open, and the launchers, by their
-// number or side, 0 stowed to 1 out.
+// station's number, 0 stowed to 1 out.
 export interface Jet {
   surfaces?: { stabL: number; stabR: number; rudder: number } // rad, positive trailing edges down, and to port
   toe: number // rad, both rudders' trailing edges in; out, as they brake, below 0
@@ -42,6 +42,9 @@ export interface Jet {
 const RADIAN = 180 / Math.PI
 const NOZZLE = { pitch: 0.9, limit: 20 / RADIAN, fade: { low: 8000, high: 40000, least: 0.33 } }
 const RUDDER = 30 / RADIAN
+
+// LAUNCHERS is the station each launcher's drive belongs to, port to starboard.
+export const LAUNCHERS: Record<string, string> = { 'side.left': '1', 1: '2', 2: '3', 3: '4', 4: '5', 5: '6', 6: '7', 'side.right': '8' }
 
 const within = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high)
 
@@ -68,7 +71,7 @@ export function value(drive: string, jet: Jet): number | undefined {
     case 'bay':
       return within(jet.bays?.[which] ?? 0, 0, 1)
     case 'launcher':
-      return within(jet.launchers?.[which] ?? 0, 0, 1)
+      return within(jet.launchers?.[LAUNCHERS[which]] ?? 0, 0, 1)
     case 'gun':
       return within(jet.gun ?? 0, 0, 1)
     case 'receptacle':
@@ -88,7 +91,7 @@ export interface Points {
 }
 
 // CODES are the store codes the loadout uses for each missile a launcher seats.
-const CODES: Partial<Record<Kind, string>> = { aim9m: '9m', aim9x: '9m', aim120c: '120c' }
+const CODES: Partial<Record<Kind, string>> = { aim9m: '9x', aim9x: '9x', aim120c: '120c' }
 
 // carriage is what each entry of the jet's stations (world games/air/aircraft/f22
 // stations.go) shows: a missile on its own launcher, numbered 1 to 8 from port,

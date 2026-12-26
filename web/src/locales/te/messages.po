@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# లోపలిది} other {+# లోపలివ�
 msgid "{0} created “{1}”"
 msgstr "{0} “{1}”ని సృష్టించారు"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "అసమానత పరిమితి కంటే {0} ft·lb ఎక్కువ"
+msgid "{uneven} over asymmetry limit"
+msgstr "అసమానత పరిమితి కంటే {uneven} ఎక్కువ"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb గరిష్ఠ బరువు కంటే ఎక్కువ"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} గరిష్ఠ బరువు కంటే ఎక్కువ"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "వీక్షణ సెట్టింగ్‌లను కాన్�
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "నిర్ధారించండి"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "శరీరానికి అమరిన ఇంధన ట్యాంకులు"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "జామింగ్ ఆపు"
 msgid "Stop watching"
 msgstr "చూడటం ఆపండి"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "నేల దాడి"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "నిర్మాణం"
@@ -5560,3 +5567,116 @@ msgstr "జూమ్ ఇన్"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "జూమ్ అవుట్"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "చేరడానికి అనుమతి ఉంది"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "ఎడమ రెక్క వద్ద వేచి ఉండండి"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "వెనుక వేచి ఉండండి, ట్యాంకర్ మలుపు తిరుగుతోంది"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "సంపర్కానికి అనుమతి ఉంది"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "కుడి రెక్క వద్దకు వెళ్లండి, {fuel} ఇవ్వబడింది"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "వెళ్లడానికి అనుమతి ఉంది"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "నెమ్మదిగా దగ్గరకు రండి"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "వెనుకకు తిరిగి వెళ్లండి"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "ఇంధన ప్రోబ్ విరిగింది"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "వెనుకకు రావడానికి అనుమతి ఉంది, ఎడమ గొట్టం"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "వెనుకకు రావడానికి అనుమతి ఉంది, కుడి గొట్టం"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "వెనుకకు రావడానికి అనుమతి ఉంది, బూమ్"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "సాధ్యం కాదు, ఎడమ గొట్టం"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "సాధ్యం కాదు, కుడి గొట్టం"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "సాధ్యం కాదు, బూమ్"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "దూరంగా వెళ్లండి, దూరంగా వెళ్లండి, దూరంగా వెళ్లండి"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "సంపర్కం అయింది"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "విడిపోండి"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "అలాగే ఉండండి"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ముందుకు {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "వెనుకకు {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "పైకి {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "కిందికి {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ఎడమకు {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "కుడికి {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "ట్యాంకర్ విమానాలు"

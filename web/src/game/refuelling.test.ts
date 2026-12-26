@@ -1,0 +1,222 @@
+// Copyright © 2026 Mochisoft OÜ
+// SPDX-License-Identifier: AGPL-3.0-only
+// This file is part of Mochi, licensed under the GNU AGPL v3 with the
+// Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import * as THREE from 'three'
+import { describe, expect, it } from 'vitest'
+import { blank, carry, copied, cue, CUES, FLOOD, flooded, LAMP, NODES, noted, phrase, pressing, read, REEL, replayed, spoken, Tanker, WORDS, type Kit, type Points, type State } from './refuelling'
+import PHRASES from './tanker-calls.json'
+
+const at = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+const core = readFileSync(at('../../../../../world/wasm/tanker.go'), 'utf8')
+const crew = readFileSync(at('../../../../../world/games/air/tanker/crew.go'), 'utf8')
+const table = readFileSync(at('../components/GameCanvas.tsx'), 'utf8')
+
+// The calls a crew can make, as the world names them, less its first, silence.
+const calls = Array.from(/var calls = \[\.\.\.\]string\{([^}]*)\}/.exec(crew)![1].matchAll(/"(\w*)"/g), (m) => m[1]).slice(1)
+
+const POINTS = { points: { hoses: { left: { exit: [-6.5, -0.8, -19.5], direction: [-1, 0, 0] }, right: { exit: [-6.5, -0.8, 19.5], direction: [-1, 0, 0] } } } } as unknown as Points
+
+// words is one tanker as the core writes it: turned north, its left hose out
+// with a jet on it, its right wound in, its boom down and joined.
+function words(): number[] {
+  const w = new Array(WORDS).fill(0)
+  w.splice(0, 26, 127, 100, 6000, -300, Math.SQRT1_2, 0, Math.SQRT1_2, 0, 0, 0, -160, 1.1, 0.6, 0.1, 3, -0.02, 0.03, -0.2, -0.3, 1 + 4, 2, 0.25, -0.5, 1, 40000, 1)
+  w.splice(26, 11, 1, LAMP.green, 18, 3, 0, 0, -1, 5, 80.5, 5999, -293.5)
+  w.splice(26 + 11, 6, 80.5, 5997, -284, 80.5, 5994, -276)
+  w.splice(26 + REEL, 8, 4, LAMP.red, 0, 0, 1, 0, 0, -1)
+  return w
+}
+const told = (): State => read(words(), 0, blank())
+const near = (v: THREE.Vector3, x: number, y: number, z: number, digits = 6) => {
+  expect(v.x).toBeCloseTo(x, digits)
+  expect(v.y).toBeCloseTo(y, digits)
+  expect(v.z).toBeCloseTo(z, digits)
+}
+
+describe("the core's words for a tanker", () => {
+  it('are laid out as the core lays them', () => {
+    const constant = (name: string) => new RegExp(`\\t${name}\\s*= ([^/\\n]*)`).exec(core)![1].trim()
+    expect([constant('nodes'), constant('reel'), constant('fueler')]).toEqual([String(NODES), '8 + 3*nodes', '26 + 2*reel'])
+    expect([REEL, WORDS]).toEqual([8 + 3 * NODES, 26 + 2 * REEL])
+  })
+
+  it('are read into its place, its boom, its lights and its hoses', () => {
+    const s = told()
+    expect(s.slot).toBe(127)
+    near(s.position, 100, 6000, -300)
+    near(new THREE.Vector3(1, 0, 0).applyQuaternion(s.attitude), 0, 0, -1) // its nose, north
+    expect(s.boom).toEqual({ pitch: 0.6, roll: 0.1, extend: 3, nod: -0.02, turn: 0.03, left: -0.2, right: -0.3, joined: true, broken: false, passing: true, order: 2 })
+    expect(s.director).toEqual({ high: 0.25, forward: -0.5, state: 1 })
+    expect([s.fuel, s.flown]).toEqual([40000, true])
+    const [left, right] = s.hoses
+    expect([left.joined, left.stowed, left.lamp, left.out, left.places, left.slot]).toEqual([true, false, LAMP.green, 18, 3, 5])
+    near(left.line[2], 80.5, 5994, -276)
+    expect([right.joined, right.stowed, right.places, right.slot]).toEqual([false, true, 0, -1])
+  })
+
+  it("read a match's second tanker from its own words", () => {
+    const pair = [...new Array(WORDS).fill(0), ...words()]
+    expect(read(pair, WORDS, blank()).hoses[0].out).toBe(18)
+  })
+})
+
+describe('a tanker moved', () => {
+  it('takes its hoses with it, each place as it was against its own axes', () => {
+    const s = told()
+    const own = (v: THREE.Vector3) => v.clone().sub(s.position).applyQuaternion(s.attitude.clone().invert())
+    const before = own(s.hoses[0].line[2])
+    const speed = s.velocity.length()
+    carry(s, new THREE.Vector3(5000, 6100, 40), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.3))
+    const after = own(s.hoses[0].line[2])
+    near(after, before.x, before.y, before.z)
+    near(s.position, 5000, 6100, 40)
+    expect(s.velocity.length()).toBeCloseTo(speed, 6)
+    near(s.velocity.clone().normalize(), Math.cos(0.3), 0, -Math.sin(0.3))
+  })
+
+  it('leaves a copy of it where it was, its hoses let go', () => {
+    const s = told()
+    const wreck = copied(s)
+    carry(s, new THREE.Vector3(), new THREE.Quaternion())
+    near(wreck.position, 100, 6000, -300)
+    near(wreck.hoses[0].line[2], 80.5, 5994, -276)
+    expect([wreck.hoses[0].joined, wreck.hoses[0].out, wreck.boom.pitch]).toEqual([false, 18, 0.6])
+  })
+})
+
+describe('a recorded tanker', () => {
+  const properties = (s: State) => {
+    const { hoses, boom, lamps } = noted(s)
+    return { Hoses: hoses.join('|'), Boom: boom.join('|'), Lamps: lamps.join('|') }
+  }
+  const again = (p: Record<string, string>, points: Points | null = POINTS) => {
+    const s = blank()
+    s.position.set(100, 6000, -300)
+    s.attitude.copy(told().attitude)
+    return replayed(s, p, points)
+  }
+
+  it('comes back with its boom, its lights and its drogue where they were', () => {
+    const was = told()
+    const s = again(properties(was))
+    const { pitch, roll, extend, nod, turn, left, right } = was.boom
+    expect(s.boom).toMatchObject({ pitch, roll, extend, nod, turn, left, right })
+    expect(s.hoses.map((h) => [h.lamp, h.stowed, h.out])).toEqual([[LAMP.green, false, 18], [LAMP.red, true, 0]])
+    near(s.hoses[0].line[NODES - 1], 80.5, 5994, -276)
+    near(s.hoses[0].line[0], 100 - 19.5, 6000 - 0.8, -300 + 6.5)
+    expect(s.hoses[0].axis.dot(new THREE.Vector3(0, 0, -1))).toBeGreaterThan(0.9) // from the basket toward the pod
+    const run = s.hoses[0].line.slice(1).reduce((sum, p, k) => sum + p.distanceTo(s.hoses[0].line[k]), 0)
+    expect(run).toBeLessThan(18.9)
+  })
+
+  it('has its hoses and its boom stowed where the recording has none, or not whole ones', () => {
+    for (const p of [{}, { Hoses: '18|1|2', Boom: 'x|0|0|0|0|0|0' }, { Hoses: '', Boom: '', Lamps: '' }] as Record<string, string>[]) {
+      const s = again(p)
+      expect(s.hoses.every((h) => h.stowed && h.places === 0)).toBe(true)
+      expect(s.boom.pitch).toBe(0)
+    }
+    expect(again(properties(told()), null).hoses[0].stowed).toBe(true) // a clone without the model
+  })
+})
+
+describe('a tanker drawn', () => {
+  it('leaves out the gear folded behind its doors, and nothing else', () => {
+    const tree: Record<string, string | null> = { gear_left: null, gear_left_shrink: 'gear_left', gear_left_wheels_fore: 'gear_left_shrink', gear_left_door_leg: 'gear_left', gear_left_door: null, gear_nose: null, gear_nose_wheels: 'gear_nose', gear_nose_door_left: null, flap_inner_left: null }
+    const drives: Record<string, string> = { gear_left: 'gear.main', gear_left_shrink: 'gear.main', gear_left_wheels_fore: 'wheel.left', gear_left_door: 'gear.doors', gear_nose: 'gear.nose', gear_nose_wheels: 'wheel.nose', gear_nose_door_left: 'gear.nose', flap_inner_left: 'flap' }
+    const airframe = new THREE.Group()
+    for (const [name, parent] of Object.entries(tree)) {
+      const part = new THREE.Mesh()
+      part.name = name
+      ;((parent && airframe.getObjectByName(parent)) || airframe).add(part)
+    }
+    const joints = Object.fromEntries(Object.entries(drives).map(([name, drive]) => [name, { motion: 'rotate', axis: [1, 0, 0], drive, keys: [[0, 0], [1, 1]] }]))
+    const boom = { cable: { anchor: [0, 0, 0], fitting: [0, 0, 0], node: '', radius: 0.01 } }
+    const kit = { airframe, drogue: new THREE.Group(), points: { joints, points: { ...POINTS.points, boom, lights: {} } }, flood: { value: 0 } } as unknown as Kit
+    const { group } = new Tanker(kit)
+    const drawn = (name: string) => {
+      for (let o: THREE.Object3D | null = group.getObjectByName(name)!; o; o = o.parent) if (!o.visible) return false
+      return true
+    }
+    expect(Object.keys(tree).filter((name) => !drawn(name)).sort()).toEqual(['gear_left_shrink', 'gear_left_wheels_fore', 'gear_nose', 'gear_nose_wheels'])
+  })
+})
+
+describe('the floodlights', () => {
+  const lit = (part: 'airframe' | 'drogue', level = { value: 0.5 }) => {
+    const material = new THREE.MeshStandardMaterial()
+    const plain = material.customProgramCacheKey()
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.before = { value: 1 }
+    }
+    flooded(material, level, part)
+    const shader = { uniforms: {} as Record<string, THREE.IUniform>, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader }
+    material.onBeforeCompile(shader as never, null as never)
+    return { shader, level, key: material.customProgramCacheKey(), plain }
+  }
+  it('light the airframe by which way it faces and a drogue all over, by one level all its materials share', () => {
+    const airframe = lit('airframe')
+    const drogue = lit('drogue')
+    for (const { shader, level } of [airframe, drogue]) {
+      expect([shader.uniforms.flood === level, shader.uniforms.before.value]).toEqual([true, 1]) // what the material did before stands
+      expect(shader.fragmentShader).toContain('uniform float flood;')
+    }
+    const added = (s: string) => /totalEmissiveRadiance \+= .*/.exec(s)?.[0]
+    expect(added(airframe.shader.fragmentShader)).toMatch(new RegExp(`flood \\* ${FLOOD.airframe.toFixed(3)} \\* smoothstep\\(.*inverseTransformDirection\\( normal, viewMatrix \\)\\.y`))
+    expect(added(drogue.shader.fragmentShader)).toBe(`totalEmissiveRadiance += diffuseColor.rgb * flood * ${FLOOD.drogue.toFixed(3)} * 1.0;`)
+  })
+  it('make each part a program of its own, apart from the same paint unlit', () => {
+    const keys = [lit('airframe'), lit('drogue')].map((l) => l.key)
+    expect(new Set([...keys, lit('airframe').plain]).size).toBe(3)
+  })
+})
+
+describe('the director lights', () => {
+  it('light the middle lamp for no miss, and the end ones for the worst', () => {
+    expect([-2, -1, -0.5, 0, 0.5, 1, 2].map(cue)).toEqual([0, 0, 2, 4, 6, 8, 8])
+    expect(CUES).toBe(9)
+  })
+})
+
+describe("the crew's calls", () => {
+  const every = calls.flatMap((call) => [0, 1, 2].map((fitting) => ({ call, fitting })))
+
+  it('each have words, and those words a line in the text table', () => {
+    expect(calls).toHaveLength(20)
+    for (const { call, fitting } of every) {
+      const said = phrase(call, fitting, 3000)
+      expect(said, call).not.toBeNull()
+      expect(new RegExp(`\\n  '?${said!.key.replace(/[{}]/g, '\\$&')}'?: msg`).test(table), said!.key).toBe(true)
+    }
+    expect(table).toContain("'PROBE BROKEN': msg")
+    expect([phrase('silence'), phrase('behind', 3), phrase('')]).toEqual([null, null, null])
+  })
+
+  it('give a distance as an operator calls it, and fuel to the hundred in the receiver’s own unit', () => {
+    const feet = (metres: number) => phrase('forward', 2, metres)!.values!.feet
+    expect([0.6, 1.5, 3.2, 7, 12, 35].map(feet)).toEqual([2, 5, 10, 25, 40, 100])
+    expect(phrase('echelon', 0, 3810)!.values).toEqual({ fuel: 8400 })
+    expect(phrase('echelon', 0, 3810, 'kg')!.values).toEqual({ fuel: 3800 })
+  })
+
+  it('are said in recordings there are, numbers in words', () => {
+    const recorded = new Set(PHRASES.map((p) => p.toLowerCase().replace(/[^a-z0-9]+/g, '-')))
+    for (const { call, fitting } of every)
+      for (let amount = 0.6; amount < 14000; amount *= 1.07) for (const name of [...spoken(call, fitting, amount), ...spoken(call, fitting, amount, 'kg')]) expect(recorded.has(name), `${call}: ${name}`).toBe(true)
+    for (const name of recorded) expect(existsSync(at(`../assets/voice/tanker/${name}.mp3`)), name).toBe(true)
+    expect(spoken('behind', 1)).toEqual(['cleared-astern-right-hose'])
+    expect(spoken('forward', 2, 7)).toEqual(['forward', 'twenty', 'five'])
+    expect(spoken('back', 2, 35)).toEqual(['back', 'one-hundred'])
+    expect(spoken('echelon', 0, 3810)).toEqual(['move-to-the-right-wing', 'eight', 'thousand', 'four-hundred', 'pounds-passed'])
+    expect(spoken('echelon', 0, 9752)).toEqual(['move-to-the-right-wing', 'twenty', 'one', 'thousand', 'five-hundred', 'pounds-passed'])
+    expect(spoken('echelon', 0, 3810, 'kg')).toEqual(['move-to-the-right-wing', 'three', 'thousand', 'eight-hundred', 'kilograms-passed'])
+    expect(spoken('echelon', 0, 0)).toEqual(['move-to-the-right-wing'])
+    expect(spoken('silence')).toEqual([])
+  })
+
+  it('take their turn on the radio: a direction is dropped late, a breakaway waits for nothing', () => {
+    expect(['forward', 'left', 'steady', 'clear', 'echelon', 'breakaway'].map(pressing)).toEqual([0, 0, 0, 1, 1, 2])
+  })
+})

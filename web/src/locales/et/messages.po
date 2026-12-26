@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# pesastatud} other {+# pesastatud}}"
 msgid "{0} created “{1}”"
 msgstr "{0} lõi „{1}“"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb üle asümmeetria piiri"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} üle asümmeetria piiri"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb üle maksimaalse kaalu"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} üle maksimaalse kaalu"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Seadista vaate seaded"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Kinnita"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Kerega liibuvad kütusepaagid"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Lõpeta segamine"
 msgid "Stop watching"
 msgstr "Lõpeta jälgimine"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Maarünnak"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRUKTUUR"
@@ -5560,3 +5567,116 @@ msgstr "Suumi sisse"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Suumi välja"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "liitumine lubatud"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "oodake vasaku tiiva juures"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "oodake taga, tankur pöörab"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontakt lubatud"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "liikuge parema tiiva juurde, üle antud {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "lahkumine lubatud"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "aeglustage lähenemist"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "pöörduge tagasi taha"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Tankimissond murdunud"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "lubatud asuda taha, vasak voolik"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "lubatud asuda taha, parem voolik"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "lubatud asuda taha, tankimispoom"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "pole võimalik, vasak voolik"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "pole võimalik, parem voolik"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "pole võimalik, tankimispoom"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "eemalduge kohe, eemalduge kohe, eemalduge kohe"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontakt"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "lahti ühendada"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "hoidke nii"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "edasi {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "tagasi {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "üles {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "alla {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "vasakule {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "paremale {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tankurlennukid"

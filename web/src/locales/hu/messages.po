@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# beágyazott} other {+# beágyazott}}"
 msgid "{0} created “{1}”"
 msgstr "{0} létrehozta a következőt: „{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb az aszimmetria-határ felett"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} az aszimmetria-határ felett"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb a maximális tömeg felett"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} a maximális tömeg felett"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Nézetbeállítások konfigurálása"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Megerősítés"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Törzshöz simuló üzemanyagtartályok"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Zavarás leállítása"
 msgid "Stop watching"
 msgstr "Figyelés leállítása"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Földi csapás"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "SZERKEZET"
@@ -5560,3 +5567,116 @@ msgstr "Nagyítás"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Kicsinyítés"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "csatlakozás engedélyezve"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "várjon a bal szárnynál"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "várjon hátul, a tanker fordul"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontaktus engedélyezve"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "menjen a jobb szárnyhoz, átadva {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "távozás engedélyezve"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "lassítsa a közeledést"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "térjen vissza hátra"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Az üzemanyag-szonda eltört"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "hátsó pozíció engedélyezve, bal tömlő"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "hátsó pozíció engedélyezve, jobb tömlő"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "hátsó pozíció engedélyezve, merev csöves rendszer"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "nem lehetséges, bal tömlő"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "nem lehetséges, jobb tömlő"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "nem lehetséges, merev csöves rendszer"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "azonnal váljon le, azonnal váljon le, azonnal váljon le"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontaktus"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "szétkapcsolás"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "tartsa így"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "előre {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "hátra {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "fel {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "le {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "balra {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "jobbra {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Légi utántöltő gépek"

@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# дохилӣ} other {+# дохилӣ}}"
 msgid "{0} created “{1}”"
 msgstr "{0} «{1}»-ро эҷод кард"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb аз ҳадди носимметрӣ зиёд"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} аз ҳадди носимметрӣ зиёд"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb аз вазни ҳадди аксар зиёд"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} аз вазни ҳадди аксар зиёд"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Танзимоти намуд"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Тасдиқ"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Бокҳои сӯзишвории ба бадана часпида"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Қатъи халалрасонӣ"
 msgid "Stop watching"
 msgstr "Назоратро қатъ кардан"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Зарба ба замин"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "СОХТОР"
@@ -5560,3 +5567,116 @@ msgstr "Наздик кардан"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Дур кардан"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "пайвастшавӣ иҷозат аст"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "дар назди боли чап интизор шавед"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "дар қафо интизор шавед, танкер мегардад"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "тамос иҷозат аст"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "ба назди боли рост гузаред, {fuel} дода шуд"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "рафтан иҷозат аст"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "оҳистатар наздик шавед"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "ба қафо баргардед"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Қабулкунаки сӯзишворӣ шикаст"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "ба қафо гузаштан иҷозат аст, шланги чап"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "ба қафо гузаштан иҷозат аст, шланги рост"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "ба қафо гузаштан иҷозат аст, штанга"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "имкон надорад, шланги чап"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "имкон надорад, шланги рост"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "имкон надорад, штанга"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "фавран дур шавед, фавран дур шавед, фавран дур шавед"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "тамос"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ҷудо шавед"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "ҳамин тавр нигоҳ доред"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ба пеш {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "ба қафо {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "ба боло {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "ба поён {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ба чап {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "ба рост {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Ҳавопаймоҳои танкер"

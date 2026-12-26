@@ -15,6 +15,9 @@ import {
   extinction,
   haze,
   medium,
+  mist,
+  MIST,
+  MIST_HEIGHT,
   sphere,
   AIR,
   FOG,
@@ -23,12 +26,17 @@ import {
   SCATTERING,
   sunlight,
   tables,
+  optical,
   transmittance,
   TRANSMITTANCE,
 } from './atmosphere'
 import { DEGREE, tangent } from './earth'
 import { DAY as MOON_DAY, NIGHT as MOON_NIGHT, OBSERVER } from './moon'
+import { FACETS, FRAGMENT } from './ocean'
 import { moon as sky_moon, seen as sky_seen } from './sky'
+
+// The sea's own shader, without the shared pieces the engine puts in it.
+const sea = FRAGMENT({ shadow: '', atmosphere: '', sky: '', clock: '', wake: '' })
 
 // The measured aerosol over Midway at the day's moment, the month's mean.
 const midway = climatology(
@@ -54,7 +62,7 @@ const normal = (u: number) => {
 describe('the transmittance table', () => {
   it('passes what the vertical optical depths of the air say, from the sea straight up', () => {
     // Rayleigh 8 km, the aerosol's own depth, ozone a 15 km tent: blue loses most
-    const up = transmittance(air.transmittance, GROUND, 1)
+    const up = transmittance(air.optical, GROUND, 1)
     expect(up[0]).toBeCloseTo(
       Math.exp(-(5.802e-3 * 8 + 0.65e-3 * 15 + midway)),
       2
@@ -68,7 +76,7 @@ describe('the transmittance table', () => {
   })
 
   it('is nothing below the horizon, where the ray meets the sea', () => {
-    expect(transmittance(air.transmittance, GROUND + 1, -0.5)).toEqual([
+    expect(transmittance(air.optical, GROUND + 1, -0.5)).toEqual([
       0, 0, 0,
     ])
   })
@@ -190,7 +198,7 @@ describe('the aerosol', () => {
     }
     expect(count).toBe(TRANSMITTANCE.height + SCATTERING * SCATTERING)
     const whole = tables(0.1)
-    expect(step.value.transmittance).toEqual(whole.transmittance)
+    expect(step.value.optical).toEqual(whole.optical)
     expect(step.value.scattering).toEqual(whole.scattering)
   })
 })
@@ -223,12 +231,12 @@ describe('the air between two points', () => {
 
   it('passes what the air along a rising ray takes', () => {
     near(
-      between(air.transmittance, GROUND + 1.4, 0.1, 20),
+      between(air.optical, GROUND + 1.4, 0.1, 20),
       marched(GROUND + 1.4, 0.1, 20),
       0.01
     )
     near(
-      between(air.transmittance, GROUND + 9, 0.02, 80),
+      between(air.optical, GROUND + 9, 0.02, 80),
       marched(GROUND + 9, 0.02, 80),
       0.01
     )
@@ -243,7 +251,7 @@ describe('the air between two points', () => {
       const r = GROUND + height,
         t = sphere(r, mu, GROUND)[0]
       expect(t).toBeGreaterThan(0)
-      near(between(air.transmittance, r, mu, t), marched(r, mu, t), 0.015)
+      near(between(air.optical, r, mu, t), marched(r, mu, t), 0.015)
     }
   })
 
@@ -256,31 +264,47 @@ describe('the air between two points', () => {
     const js = body![1]
       .replace(/\b(float|bool|vec3) /g, 'let ')
       .replace(/vec3\(([^()]*)\)/g, '$1')
-      .replace(/\b(sqrt|max|min)\(/g, 'Math.$1(')
+      .replace(/\b(sqrt|max|exp|abs)\(/g, 'Math.$1(')
       .replace(/AT_GROUND/g, String(GROUND))
     const channel = (c: number) =>
-      new Function('at_transmittance', 'clamp', `return (r, mu, t) => {${js}}`)(
-        (r: number, mu: number) => transmittance(air.transmittance, r, mu)[c],
+      new Function('at_optical', 'clamp', `return (r, mu, t) => {${js}}`)(
+        (r: number, mu: number) => optical(air.optical, r, mu)[c],
         (v: number, a: number, b: number) => Math.min(Math.max(v, a), b)
       ) as (r: number, mu: number, t: number) => number
     for (const [r, mu, t] of [
       [GROUND + 1.4, 0.1, 20],
       [GROUND + 1.4, -0.05, sphere(GROUND + 1.4, -0.05, GROUND)[0]],
       [GROUND + 12, -0.1, 50],
+      [GROUND + 3, -0.03, 4],
+      [GROUND + 3, -0.03, 250],
     ])
       for (let c = 0; c < 3; c++)
         expect(channel(c)(r, mu, t)).toBeCloseTo(
-          between(air.transmittance, r, mu, t)[c],
+          between(air.optical, r, mu, t)[c],
           9
         )
   })
 
   it('passes what the air along a ray skimming over the horizon takes', () => {
     near(
-      between(air.transmittance, GROUND + 1.4, -0.015, 60),
+      between(air.optical, GROUND + 1.4, -0.015, 60),
       marched(GROUND + 1.4, -0.015, 60),
       0.015
     )
+  })
+
+  it('passes no less just over the horizon than beside it, near the eye and past the lowest point', () => {
+    for (const height of [0.02, 0.3, 1.5, 3, 8]) {
+      const r = GROUND + height,
+        horizon = -Math.sqrt(1 - (GROUND / r) ** 2)
+      for (const above of [0.001, 0.004, 0.01, -horizon, 0.03])
+        for (const t of [2, 4, 12, 30, 90])
+          near(
+            between(air.optical, r, horizon + above, t),
+            marched(r, horizon + above, t),
+            0.02
+          )
+    }
   })
 
   it("is extinction(): the mean of the air's extinction between two heights, whatever the slant", () => {
@@ -307,7 +331,7 @@ describe('the air between two points', () => {
     )
   })
 
-  it("has the lit materials' fog (FOG's at_fog) take what extinction() says, number for number", () => {
+  it("has the lit materials' fog (FOG's at_fog) take what extinction() says and the sea mist's own mean, number for number", () => {
     const js = FOG.replace(
       'float at_fog(float low, float high, float aerosol){',
       'return (low, high, aerosol) => {'
@@ -324,11 +348,37 @@ describe('the air between two points', () => {
       [1.4, 0],
       [5, 5],
       [0.2, 0.2005],
-    ])
+    ]) {
+      let spray = 0
+      for (let i = 0; i < 4000; i++)
+        spray += (MIST * Math.exp(-(low + ((high - low) * (i + 0.5)) / 4000) / MIST_HEIGHT)) / 4000
       expect(fog(low, high, midway)).toBeCloseTo(
-        extinction(low, high, midway),
-        6
+        extinction(low, high, midway) + spray,
+        5
       )
+    }
+  })
+
+  it('lays the sea mist along any sight as its marched spray does, the shader line for line', () => {
+    const tail = /float at_tail\(float x\)\{([\s\S]*?)\}\n/.exec(AIR)![1]
+    const body = /float at_mist\(float r, float mu, float t\)\{([\s\S]*?)\}\n\/\/ between/.exec(AIR)![1]
+    const js = (text: string) => text.replace(/float /g, 'let ').replace(/\b(sqrt|max|exp|abs)\(/g, 'Math.$1(')
+      .replace(/AT_GROUND/g, String(GROUND)).replace(/AT_MIST_HEIGHT/g, String(MIST_HEIGHT)).replace(/AT_MIST/g, String(MIST))
+    const shader = new Function(`const at_tail = (x) => {${js(tail)}}; return (r, mu, t) => {${js(body)}}`)() as typeof mist
+    for (const height of [0.005, 0.03, 0.15, 1.5]) {
+      const r = GROUND + height, horizon = -Math.sqrt(1 - (GROUND / r) ** 2)
+      for (const mu of [horizon - 0.1, horizon - 0.002, horizon + 0.0005, 0, 0.02, 0.4])
+        for (const far of [1, 8, 60]) {
+          const sea = sphere(r, mu, GROUND)[0], t = sea > 0 ? Math.min(far, sea * 0.999) : far
+          let depth = 0
+          for (let i = 0; i < 8000; i++) {
+            const s = ((i + 0.5) * t) / 8000
+            depth += (Math.exp(-(Math.sqrt(r * r + s * s + 2 * r * mu * s) - GROUND) / MIST_HEIGHT) * t) / 8000
+          }
+          expect(Math.abs(mist(r, mu, t) - Math.exp(-MIST * depth))).toBeLessThan(0.006)
+          expect(shader(r, mu, t)).toBeCloseTo(mist(r, mu, t), 3)
+        }
+    }
   })
 })
 
@@ -362,10 +412,10 @@ describe('the wiring', () => {
       /vec3 d=normalize\(v_dir\); vec3 col=sky_dome\(d,normalize\(u_sun\),u_dip,u_ovc,u_ovct,u_ovcw,u_sun_col,u_exposure,max\(length\(fwidth\(d\)\),1\.0e-5\)\);/
     )
     expect(engine).toMatch(
-      /vec3 skybg=sky_dome\(ray,uSun,uDip,uOvc,uOvcT,uOvcW,uSunCol,uExposure,blur\);/
+      /vec3 skybg=sky_dome\(far,uSun,uDip,uOvc,uOvcT,uOvcW,uSunCol,uExposure,blur\);/
     )
-    expect(engine).toMatch(
-      /vec3 col=shown\(at_sky\(normalize\(d\),normalize\(u_sun\)\)\*u_illuminance,u_exposure\);/
+    expect(sea).toMatch(
+      /vec3 c=at_sky\(normalize\(d\),normalize\(u_sun\)\)\*u_illuminance;/
     )
     expect(engine).toMatch(
       /sky_view_render\(camera\.position\.y\); {3}\/\/ the sky from this height/
@@ -418,11 +468,11 @@ describe('the wiring', () => {
   })
 
   it('hazes the sea through the air between it and the eye, in linear light, becoming the far sea the dome draws past its rim', () => {
-    expect(engine).toMatch(
-      /vec3 sight=-V, own=unshown\(col,u_exposure\);\n\t*if\(dist>70000\.0\) own=mix\(own,sea_far\(sight,L\)\*dark,smoothstep\(70000\.0,112000\.0,dist\)\);[^\n]*\n\t*col=shown\(sea_air\(sight,dist\/1000\.0,own,L,u_cloud_flat,u_shadow_hour\),u_exposure\);\n\t*gl_FragColor=vec4\(col,1\.0\); \}`/
+    expect(sea).toMatch(
+      /vec3 way=-V;\n\t*if\(dist>70000\.0\) col=mix\(col,sea_far\(way,L\)\*hour,smoothstep\(70000\.0,112000\.0,dist\)\);\n\t*gl_FragColor=vec4\(shown\(sea_air\(way,dist\/1000\.0,col,L,u_cloud_flat,u_shadow_hour\),u_exposure\),1\.0\); \}$/
     )
     expect(engine).toMatch(
-      /return own\*at_between\(AT_GROUND\+u_altitude,d\.y,t\)\+air; \}/
+      /return mix\(mist,own\*at_between\(AT_GROUND\+u_altitude,d\.y,t\)\+air,before\(\)\?1\.0:at_mist\(AT_GROUND\+u_altitude,d\.y,t\)\); \}/
     )
     expect(engine).toMatch(
       /vec3 col=shown\(sea>0\.0\?sea_air\(d,sea,sea_far\(d,sun\),sun,0\.0,1\.0\):at_sky\(d,sun\)\*u_illuminance\+moon,exposure\);/
@@ -432,7 +482,7 @@ describe('the wiring', () => {
 
   it('hazes the clouds by what the air between the eye and each sample takes, under a sky with sun in it', () => {
     expect(engine).toMatch(
-      /float hz=mix\(1\.0-dot\(at_between\(AT_GROUND\+u_altitude,ray\.y,ts\/1000\.0\),vec3\(0\.2126,0\.7152,0\.0722\)\),clamp\(1\.0-exp\(-ts\*ts\*1\.5e-9\),0\.0,0\.985\),uFlat\);/
+      /float hz=mix\(1\.0-dot\(at_between\(AT_GROUND\+u_altitude,ray\.y,ts\/1000\.0\),vec3\(0\.2126,0\.7152,0\.0722\)\)\*\(was\?1\.0:at_mist\(AT_GROUND\+u_altitude,ray\.y,ts\/1000\.0\)\),clamp\(1\.0-exp\(-ts\*ts\*1\.5e-9\),0\.0,0\.985\),was\?uFlat:uFlat\*uOvc\);/
     )
   })
 
@@ -473,10 +523,10 @@ describe('the wiring', () => {
     })
     const uniforms = {
       u_aerosol: { value: 0.1 },
-      u_transmittance: { value: texture() },
+      u_optical: { value: texture() },
       u_scattering: { value: texture() },
     }
-    const baked = (a: number) => ({ transmittance: [a], scattering: [a] })
+    const baked = (a: number) => ({ optical: [a], scattering: [a] })
     const air = new Function(
       'air_wanted',
       'atmosphere_tables',
@@ -513,7 +563,7 @@ describe('the wiring', () => {
       1, 0.2, 0.2,
     ])
     expect([
-      uniforms.u_transmittance.value.image.data,
+      uniforms.u_optical.value.image.data,
       uniforms.u_scattering.value.needsUpdate,
     ]).toEqual([[0.2], true])
     want = 0.3 // the frame moved on: a slice a frame, three steps over two frames
@@ -610,6 +660,7 @@ describe("the sea's reflection", () => {
     expect(dome.split(from).length - 1).toBe(1)
     expect(dome).toContain('`+SKY_SHOWN+`')
     expect(to).toBe('gl_FragColor=vec4(unshown(col*u_blackout,u_exposure),1.0);')
+    expect(engine).toContain('u_exposure),1.0);").replace(SKY_GRAIN,"") });')   // and without the grain laid for the screen's levels
     // undoing the sRGB alone leaves the curve's saturation in the light: a dim
     // clear sky (CIE D150 in linear sRGB) taken back that way comes out bluer
     // than any daylight, through the curve as it went in
@@ -622,52 +673,43 @@ describe("the sea's reflection", () => {
   })
 
   it('adds the sky to the water in linear light, not as displayed colours', () => {
-    expect(engine).toMatch(
-      /vec3 ray=reflect\(-V,N\), water=unshown\(body,u_exposure\), sky=unshown\(refl\*mix\(shade,1\.0,0\.25\),u_exposure\);/
-    )
-    expect(engine).toMatch(
-      /vec3 surface=mix\(water,sky,clamp\(fres\*mix\(1\.0,0\.35,shallow\)\*seen,0\.0,1\.0\)\);/
-    )
-    expect(engine).toMatch(/vec3 col=shown\(surface\+glint,u_exposure\);/)
-    expect(engine).not.toMatch(/vec3 col=mix\(body,/)
+    expect(sea).toMatch(/vec3 water=reflectance\*falling\*0\.3183;/)
+    expect(sea).toMatch(/vec3 col=mix\(water,sky,F\);/)
+    expect(sea.match(/\bshown\(/g)).toHaveLength(1) // to the display once, at the last
+    expect(sea).not.toMatch(/unshown\(/)
   })
 
-  it('shows a ray reflected down the next wave: its water, and the sky it mirrors, joining the sky at the horizon', () => {
-    const m = /sky=mix\(water,unshown\(mirrored\*mix\(shade,1\.0,0\.25\),u_exposure\),([^;]+)\); \}/.exec(engine)
-    expect(m, 'the downward ray in the sea shader').not.toBeNull()
-    expect(engine).toMatch(/if\(ray\.y<0\.0\)\{[^\n]*\n\t*vec3 mirrored=sky_at\(vec3\(ray\.x,-ray\.y,ray\.z\)\);/)
-    const fresnel = new Function('ray', `return ${m![1].replace(/pow\(/g, 'Math.pow(')};`) as (ray: { y: number }) => number
-    expect(fresnel({ y: 0 })).toBeCloseTo(1, 9)   // at the horizon the next wave is a mirror: no seam with the sky above it
-    expect(fresnel({ y: -1 })).toBeCloseTo(0.02, 9)
-    expect(fresnel({ y: -0.1 })).toBeLessThan(fresnel({ y: -0.05 }))
+  it('gives a ray reflected down the next wave: its water, and some of the sky that mirrors in turn', () => {
+    expect(sea).toMatch(/above=sky_light\(vec3\(R\.x,abs\(R\.y\)\+0\.02,R\.z\)\), sky=mix\(mix\(water,above,0\.35\),above,aloft\)/)
+    expect(sea).toMatch(/aloft=clear_of\(up,length\(R\.xz\)/)
+    expect(sea).toMatch(/float up=max\(R\.y,0\.0\)|, up=max\(R\.y,0\.0\)/)
   })
 
-  it("weights each ripple by how much of it the eye sees, averaging 1 over the sea's slopes at every angle", () => {
-    expect(engine).toMatch(
-      /float facing=dot\(vn,V\), grazing=max\(facing,0\.02\), margin=grazing\/\(length\(V-vn\*facing\)\*rw\+1\.0e-4\);/
-    )
-    expect(engine).toMatch(
-      /float seen=max\(dot\(N,V\),0\.0\)\/\(max\(dot\(N,vn\),0\.2\)\*grazing\*expected\);/
-    )
-    const line = /float expected=([^;]+);/.exec(engine)
-    expect(line, 'expected in the sea shader').not.toBeNull()
-    const expected = new Function('margin', 'tanh', 'exp', `return ${line![1]};`) as (
-      margin: number, tanh: (x: number) => number, exp: (x: number) => number) => number
-    // Slopes along the line of sight, Gaussian with the spread rw, by a fixed quasi-random draw.
-    for (const spread of [0.1, 0.234, 0.4])
-      for (const degrees of [3, 5, 12, 30, 60, 85]) {
-        const d = (degrees * Math.PI) / 180, grazing = Math.max(Math.sin(d), 0.02)
-        const margin = grazing / (Math.cos(d) * spread + 1e-4)
-        const mean = expected(margin, Math.tanh, Math.exp)
-        let sum = 0
-        const n = 20000
-        for (let i = 0; i < n; i++) {
-          const slope = normal((i + 0.5) / n) * spread
-          sum += Math.max(Math.sin(d) - slope * Math.cos(d), 0) / (grazing * mean)   // N.V over N.vn: the normalisation shared by both cancels
+  it('turns to the facets the eye sees: how much of the patch they show it, and their mean slope, at every angle', () => {
+    const start = FACETS.indexOf('out float shows){') + 'out float shows){'.length, end = FACETS.indexOf('return normalize(', start)
+    expect(FACETS.slice(end)).toMatch(/^return normalize\(vec3\(lean\+V\.xz\*\(variance\*P\),1\.0\)\.xzy\); \}/)
+    const mills = /float mills\(float t\)\{ return ([^;]+); \}/.exec(FACETS)
+    expect(mills).not.toBeNull()
+    // in the plane the eye looks along: rise and run are its direction's, lean the patch's slope toward it
+    const facets = new Function('rise', 'run', 'lean', 'variance', `const { max, min, sqrt, exp } = Math, clamp = (v, a, b) => min(max(v, a), b), mills = (t) => ${mills![1]}; let shows;
+      ${FACETS.slice(start, end).replace(/dot\(lean,V\.xz\)/g, 'lean*run').replace(/length\(V\.xz\)/g, 'run').replace(/V\.y/g, 'rise').replace(/\bfloat /g, 'let ')}
+      return { shows, slope: lean + run * variance * P };`) as (rise: number, run: number, lean: number, variance: number) => { shows: number; slope: number }
+    for (const variance of [0.002, 0.01, 0.05])
+      for (const degrees of [3, 8, 20, 45, 80])
+        for (const lean of [-0.15, 0, 0.1]) {
+          const rise = Math.sin((degrees * Math.PI) / 180), run = Math.cos((degrees * Math.PI) / 180)
+          let shows = 0, slope = 0
+          const n = 20000
+          for (let i = 0; i < n; i++) {
+            const tilt = lean + normal((i + 0.5) / n) * Math.sqrt(variance), seen = Math.max(rise + tilt * run, 0) / n
+            shows += seen; slope += seen * tilt
+          }
+          if (shows < 1e-3) continue // turned away: nothing of it is drawn
+          const got = facets(rise, run, lean, variance), where = `${degrees} degrees, lean ${lean}, variance ${variance}`
+          expect(got.shows / shows, where).toBeGreaterThan(0.93)
+          expect(got.shows / shows, where).toBeLessThan(1.07)
+          expect(Math.abs(got.slope - slope / shows), where).toBeLessThan(0.02)
         }
-        expect(sum / n, `${degrees} degrees, spread ${spread}`).toBeCloseTo(1, 1)
-        expect(Math.abs(sum / n - 1), `${degrees} degrees, spread ${spread}`).toBeLessThan(0.02)
-      }
   })
 })
 
@@ -686,63 +728,85 @@ describe("the sun's glint", () => {
     const cut = end.index + 1
     return rest.startsWith('\n}', cut) ? rest.slice(0, cut + 2) : rest.slice(0, cut)
   }
-  // A scalar GLSL expression from the sea shader, run as JavaScript with the names it reads.
-  function expression(pattern: RegExp, names: string[]) {
-    const m = pattern.exec(engine)
-    expect(m, String(pattern)).not.toBeNull()
-    const js = m![1]
-      .replace(/\bdot\((\w+),\1\)/g, '($1_x*$1_x+$1_y*$1_y)')
-      .replace(/\b(exp|sqrt|min|max|pow)\(/g, 'Math.$1(')
-      .replace(/(\w+)\.([xy])\b/g, '$1_$2')
-    return new Function(...names, `return ${js};`) as (...values: number[]) => number
+  // A scalar GLSL function's body, run as JavaScript: its vectors as {x, y}.
+  function body(name: string, names: string[]) {
+    const m = new RegExp(`float ${name}\\([^)]*\\)\\{ (.*?;) \\}`).exec(sea + FACETS)
+    expect(m, `${name} in the sea's shader`).not.toBeNull()
+    return new Function(...names, m![1].replace(/\bfloat /g, 'let ').replace(/\b(exp|sqrt|min|max|pow)\(/g, 'Math.$1(')
+      .replace('dot(miss*miss,1.0/variance)', '(miss.x*miss.x/variance.x+miss.y*miss.y/variance.y)')
+      .replace(/\bmills\(/g, '__mills(')) as (...values: unknown[]) => number
   }
+  const upright = (x: number) => Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI)
+  // the share of a standard normal past x, by its own integral
+  const past = (x: number) => { let sum = 0; const n = 4000, top = 10; for (let i = 0; i < n; i++) sum += upright(x + ((i + 0.5) / n) * top) * (top / n); return sum }
 
   it("reflects the beam by Cox-Munk's slope density, which integrates to one, split along the weather's wind", () => {
-    const shares = /float upwind=([\d.]+)\*rw\*rw, crosswind=([\d.]+)\*rw\*rw;/.exec(engine)
-    expect(shares, 'the upwind and crosswind shares').not.toBeNull()
-    const upwind = Number(shares![1]), crosswind = Number(shares![2])
-    // Cox-Munk at the wind the weather blows: 3.16e-3 U upwind, 0.003 + 1.92e-3 U crosswind
-    const wind = new Function('CLOUDS', 'cfg', 'DEV_MODE', 'D2R', 'WORLD_WRAP', 'cheat', 'MULTIPLAYER', 'match_wind', `${lift('weather')}\nreturn weather;`)(
-      {}, { clouds: 'none' }, false, Math.PI / 180, 250000, () => false, false, () => null)().wind
-    const speed = Math.hypot(wind.x, wind.z)
-    const total = 0.003 + 5.12e-3 * speed
-    expect(upwind).toBeCloseTo((3.16e-3 * speed) / total, 2)
-    expect(crosswind).toBeCloseTo((0.003 + 1.92e-3 * speed) / total, 2)
-    expect(upwind + crosswind).toBeCloseTo(1, 9)
-    expect(engine).toMatch(/vec2 along=vec2\(dot\(dv,u_downwind\),dot\(dv,vec2\(-u_downwind\.y,u_downwind\.x\)\)\);/)
-    const density = expression(/float density=([^;]+);/, ['along_x', 'along_y', 'upwind', 'crosswind'])
-    for (const rw of [0.15, 0.234, 0.3]) {
+    const leaned = body('leaned', ['miss', 'variance'])
+    for (const variance of [{ x: 0.0413, y: 0.0278 }, { x: 0.004, y: 0.003 }, { x: 0.02, y: 0.02 }]) {
       let sum = 0
       const step = 0.004
       for (let x = -1.5; x <= 1.5; x += step)
-        for (let y = -1.5; y <= 1.5; y += step) sum += density(x, y, upwind * rw * rw, crosswind * rw * rw) * step * step
-      expect(sum, `rw ${rw}`).toBeCloseTo(1, 3)
+        for (let y = -1.5; y <= 1.5; y += step) sum += leaned({ x, y }, variance) * step * step
+      expect(sum, JSON.stringify(variance)).toBeCloseTo(1, 3)
     }
+    expect(sea).toMatch(/vec2 winded\(vec2 v\)\{ return vec2\(dot\(v,u_downwind\),dot\(v,vec2\(-u_downwind\.y,u_downwind\.x\)\)\); \}/)
+    expect(sea).toMatch(/float density=leaned\(winded\(aim-lean\),hidden\+0\.0006\)/)
   })
 
   it("takes the sea's roughness from the weather's wind, by day and by night", () => {
-    expect(engine).toMatch(/float rw=sqrt\(u_slope\)\*mix\(1\.0,0\.4,v_calm\);/)
-    expect(engine).toMatch(/float ra=rw\/2\.4;/)
-    expect(engine).not.toMatch(/u_rough|rough:0\./)
-    const slope = (wind: { x: number; z: number }) => {
-      const ocean_mat = { uniforms: { u_slope: { value: 0 } } }
-      new Function('weather', 'downwind', 'ocean_mat', `${lift('apply_wind')}\napply_wind();`)(
-        () => ({ wind }), { value: { set() {} } }, ocean_mat)
-      return ocean_mat.uniforms.u_slope.value
+    const slopes = (wind: { x: number; z: number }) => {
+      const square = { x: 0, y: 0, set(x: number, y: number) { this.x = x; this.y = y } }
+      new Function('weather', 'downwind', 'atmosphere_uniforms', 'apply_waves', `${lift('apply_wind')}\napply_wind();`)(
+        () => ({ wind }), { value: { set() {} } }, { u_mean_square: { value: square } }, () => {})
+      return square
     }
-    // Cox-Munk's mean square slope, 0.003 + 5.12e-3 U, at the trades and in a calm
-    expect(slope({ x: -12.12, z: 4.41 })).toBeCloseTo(0.003 + 5.12e-3 * Math.hypot(12.12, 4.41), 9)
-    expect(slope({ x: 0, z: 0 })).toBeCloseTo(0.003, 9)
+    // Cox-Munk's mean square slopes, 3.16e-3 U along the wind and 0.003 + 1.92e-3 U across it, at the trades and in a calm
+    const speed = Math.hypot(12.12, 4.41)
+    expect(slopes({ x: -12.12, z: 4.41 }).x).toBeCloseTo(3.16e-3 * speed, 2)
+    expect(slopes({ x: -12.12, z: 4.41 }).y).toBeCloseTo(0.003 + 1.92e-3 * speed, 9)
+    expect(slopes({ x: 0, z: 0 }).y).toBeCloseTo(0.003, 9)
+    expect(slopes({ x: 0, z: 0 }).x).toBeGreaterThan(0) // no slope variance is a division by nothing
+    expect(engine).toMatch(/u_mean_square:\{value:new THREE\.Vector2\(0\.041,0\.028\)\}/)
+  })
+
+  it("widens the reflection and the glint by the slopes a pixel cannot show, whatever it can", () => {
+    expect(sea).toMatch(/vec2 hidden=max\(u_mean_square-kept,vec2\(0\.0012\)\)/)
+    expect(sea).toMatch(/kept\+=held\(print\)\*share\.x\*share\.x;/)   // of the near sea's waves
+    const far = /kept\+=vec2\(([\d.]+),([\d.]+)\)\*dot\(steep\*steep,vec3\(octave_kept\(0,print\),octave_kept\(1,print\),octave_kept\(2,print\)\)\)\*share\.y\*share\.y;/.exec(sea)
+    expect(far, "and of the far sea's").not.toBeNull()
+    // whose slopes along their texture's own axis and across it are the texture's
+    const data = detail(), c = Math.cos(0.29), s = Math.sin(0.29)
+    let along = 0, across = 0
+    for (let i = 0; i < data.length; i += 4) { const x = (data[i] / 255) * 2 - 1, z = (data[i + 1] / 255) * 2 - 1; along += (c * x + s * z) ** 2; across += (c * z - s * x) ** 2 }
+    expect((along * 4) / data.length).toBeCloseTo(Number(far![1]), 2)
+    expect((across * 4) / data.length).toBeCloseTo(Number(far![2]), 2)
+    expect(sea).toMatch(/share=vec2\(1\.0-rolling,rolling\)\*whole;/)
+  })
+
+  it('hides no more of a ray than Smith says other waves stand before', () => {
+    const mills = body('mills', ['t'])
+    for (const x of [0, 0.5, 1, 2, 3]) expect(mills(x) * upright(x) / past(x), `t ${x}`).toBeCloseTo(1, 1)
+    const clear = body('clear_of', ['rise', 'run', 'deviation', '__mills'])
+    for (const degrees of [1, 5, 15, 40]) {
+      const rise = Math.sin((degrees * Math.PI) / 180), run = Math.cos((degrees * Math.PI) / 180), deviation = 0.187
+      const n = rise / (run * deviation)
+      const smith = 1 / (1 + upright(n) / n - past(n))
+      expect(clear(rise, run, deviation, mills), `${degrees} degrees up`).toBeCloseTo(smith, 1)
+    }
+    expect(clear(1, 0, 0.187, mills)).toBe(1)
   })
 
   it('adds the glint to the sea in linear light, from the hour\'s own beam', () => {
-    expect(engine).toMatch(
-      /vec3 glint=u_beam\*fresH\*density\*tilt\*tilt\/\(4\.0\*max\(dot\(Ne,V\),0\.05\)\)\*glitter\*\(1\.0-0\.85\*u_cloud_flat\)\*shade\*shade;/
+    expect(sea).toMatch(
+      /col\+=u_beam\*u_glitter\*level\*\(1\.0-u_cloud_flat\)\*fresnel\(max\(dot\(H,V\),0\.0\)\)\*density\*tilt\*tilt\/\(4\.0\*max\(shows,0\.03\)\)\*clear_of\(/
     )
-    expect(engine).toMatch(/float tilt=1\.0\+dot\(dv,dv\);/)
-    expect(engine).toMatch(/vec3 col=shown\(surface\+glint,u_exposure\);/)
+    expect(sea).toMatch(/tilt=1\.0\+dot\(aim,aim\);/)
     expect(engine).toMatch(/ocean_mat\.uniforms\.u_beam\.value\.copy\(sun\.color\)\.multiplyScalar\(p\.sunI\);/)
-    expect(engine).not.toMatch(/u_glint|glint\/\(1\.0\+0\.22\*glint\)/)
+  })
+
+  it('gathers it on a few of the pixel\'s own facets where the setting pays for them, as much light as before', () => {
+    expect(sea).toMatch(/if\(u_facets>0&&density>0\.02\)\{[^\n]*density=0\.0;[^\n]*\n\t*for\(int i=0;i<u_facets;i\+\+\)/)
+    expect(sea).toMatch(/density\+=leaned\(winded\(own-leant\*steeper\),finer\)\/float\(u_facets\);/)
   })
 
   // the ripples' texture as the engine bakes it
@@ -756,44 +820,6 @@ describe("the sun's glint", () => {
     // the digest of the texture made with Math.cos and Math.sin of each wave's phase at each texel
     expect(createHash('sha256').update(detail()).digest('hex')).toBe('2988de75654a6ea6e9371350810ac65165e643169e787199f6c13c7e35b98576')
   })
-
-  it('scatters it into glitter without changing how much light there is', () => {
-    // The ripples' variance is the baked texture's own, through the octave weights the slope uses.
-    const baked = (() => {
-      const data = detail(), n = data.length / 4
-      let sum = 0, square = 0
-      for (let i = 0; i < n; i++)
-        for (const k of [0, 1]) { const v = (data[i * 4 + k] / 255 - 0.5) * 2; sum += v; square += v * v }
-      return square / (2 * n) - (sum / (2 * n)) ** 2
-    })()
-    const ripples = /float ripples=([\d.]+)\*u_wind\*u_wind\*\(1\.0-0\.85\*v_calm\)\*\(1\.0-0\.85\*v_calm\)\*\(([\d.]+)\+([\d.]+)\*f2\*f2\+([\d.]+)\*far\*far\);/.exec(engine)
-    expect(ripples, 'the ripples line').not.toBeNull()
-    expect(Number(ripples![1])).toBeCloseTo(baked, 3)
-    const weights = /vec2 slope=\(s0\*([\d.]+) \+ s1\*([\d.]+)\*f2 \+ s3\*([\d.]+)\*far\)\*u_wind\*\(1\.0-0\.85\*v_calm\);/.exec(engine)
-    expect(weights, 'the slope line').not.toBeNull()
-    for (let i = 1; i <= 3; i++) expect(Number(ripples![i + 1])).toBeCloseTo(Number(weights![i]) ** 2, 6)
-    // Over the ripples a pixel can hold, the glitter averages 1 wherever the needed slope sits in the pool.
-    expect(engine).toMatch(/float spark=exp\(-dot\(dv2,dv2\)\/\(rs\*rs\)\);/)
-    expect(engine).toMatch(/float kernel=rs\*rs\+2\.0\*ripples;/)
-    const glitter = expression(/float glitter=([^;]+);/, ['spark', 'rs', 'kernel', 'ev_x', 'ev_y'])
-    const dot = (x: number, y: number) => x * x + y * y
-    for (const [rs, variance] of [[0.156, 0.0129], [0.156, 0.004], [0.11, 0.008]]) {
-      const kernel = rs * rs + 2 * variance, reach = Math.sqrt(kernel / 2)
-      for (const offset of [0, reach, 1.5 * reach]) {
-        let sum = 0
-        const n = 300
-        for (let i = 0; i < n; i++)
-          for (let j = 0; j < n; j++) {
-            const x = offset + normal((i + 0.5) / n) * Math.sqrt(variance), y = normal((j + 0.5) / n) * Math.sqrt(variance)
-            sum += glitter(Math.exp(-dot(x, y) / (rs * rs)), rs, kernel, offset, 0)
-          }
-        expect(sum / (n * n), `rs ${rs}, variance ${variance}, offset ${offset}`).toBeCloseTo(1, 1)
-        expect(Math.abs(sum / (n * n) - 1)).toBeLessThan(0.03)
-      }
-    }
-    // The glitter's sums take seconds, so under a loaded full suite vitest's
-    // 5 s default is no margin.
-  }, 30000)
 })
 
 describe('the sun', () => {
@@ -849,6 +875,7 @@ describe("the sun's glare", () => {
     expect(Number(cie![3])).toBeCloseTo(0.0025 * pigment, 9)
     const hold = /float angle=max\(degrees\(atan\(length\(cross\(ray,u_sun\)\),dot\(ray,u_sun\)\)\),([\d.]+)\);/.exec(pass)
     expect(hold, 'the angle, held at the disc').not.toBeNull()
+    expect(pass).toContain('angle=sqrt(angle*angle+u_core*u_core);')   // the sun's own angle by day, when u_core is 0 (moon_place)
     expect(Number(hold![1])).toBeCloseTo((Math.asin(0.004651) * 180) / Math.PI, 2)
     expect(engine).toContain('else glare_mat.uniforms.u_veil.value.copy(ocean_mat.uniforms.u_beam.value); }')   // by day the veil's source is the sun's own beam
     // Against white paint under the same day light (TOD.day): the beam, and flat ground's light over pi.
@@ -867,23 +894,33 @@ describe("the sun's glare", () => {
     expect(spread(10) / (10 / 10 ** 2), 'a third under Holladay at 10 degrees').toBeLessThan(0.75)
   })
 
-  it("is there only while the frame shows the sun's own disc: a cloud, the jet or the canopy across it takes the glare away", () => {
-    const m = /float lit\(vec2 p\)\{ vec3 f=texture2D\(u_frame,p\/u_size\)\.rgb;\s*if\(u_sun_disc>0\.5\)\{ vec3 c=f\/min\(u_disc\*1\.4,vec3\(1\.0\)\); return smoothstep\(([\d.]+),([\d.]+),min\(c\.r,min\(c\.g,c\.b\)\)\); \}/.exec(pass)
-    expect(m, 'lit() in the glare pass').not.toBeNull()
-    const lit = (pixel: number[], disc: number) => {
-      const expected = linear(disc).map((c) => Math.min(c * 1.4, 1))
-      return smooth(Number(m![1]), Number(m![2]), Math.min(...pixel.map((c, i) => c / 255 / expected[i])))
+  it("takes the glare by the share of the sun's light the cloud before it passes, and away where the jet or the canopy hides its disc", () => {
+    const share = /vec4 cloud=u_clouded>0\.5\?texture2D\(u_cloud,p\/u_size\):vec4\(0\.0,0\.0,0\.0,1\.0\);\s*float through=max\(cloud\.a-([\d.]+),0\.0\)\/([\d.]+);/.exec(pass)
+    expect(share, "the cloud's share in lit()").not.toBeNull()
+    expect(Number(share![1])).toBeGreaterThanOrEqual(Number(/if\(t>t1\|\|tr<([\d.]+)\) break;/.exec(engine)![1]))   // thick cloud, where the march stops, passes nothing
+    expect(Number(share![1]) + Number(share![2])).toBeCloseTo(1, 9)   // and a clear sky all of it
+    const m = /if\(u_sun_disc>0\.5\)\{ vec3 c=f\/\(cloud\.rgb\+min\(u_disc\*1\.4,vec3\(1\.0\)\)\*cloud\.a\); return through\*smoothstep\(([\d.]+),([\d.]+),min\(c\.r,min\(c\.g,c\.b\)\)\); \}/.exec(pass)
+    expect(m, 'the day branch of lit()').not.toBeNull()
+    // a pixel over the disc, behind a cloud of a light (premultiplied, as displayed) and a transmittance
+    const lit = (pixel: number[], cloud = 0, passes = 1) => {
+      const expected = linear(0xfff3da).map((c) => cloud + Math.min(c * 1.4, 1) * passes)
+      return (Math.max(passes - Number(share![1]), 0) / Number(share![2])) * smooth(Number(m![1]), Number(m![2]), Math.min(...pixel.map((c, i) => c / 255 / expected[i])))
     }
-    expect(lit([255, 255, 255], 0xfff3da)).toBe(1)   // the day's disc, unhidden
-    expect(lit([163, 166, 179], 0xfff3da)).toBe(0)   // the bright haze beside it
-    expect(lit([240, 240, 240], 0xfff3da)).toBeLessThan(0.2)   // a white cloud across it
+    expect(lit([255, 255, 255])).toBe(1)   // the day's disc, unhidden
+    expect(lit([163, 166, 179])).toBe(0)   // the bright haze beside it
+    const behind = (passes: number) => { const cloud = 0.85 * (1 - passes), pixel = Math.round(255 * (cloud + passes)); return lit([pixel, pixel, pixel], cloud, passes) }
+    for (const [passes, want] of [[0.9, 0.9], [0.5, 0.485], [0.1, 0.072]]) expect(behind(passes)).toBeCloseTo(want, 2)   // wisps, thin to thick: the glare sinks with the light they pass
+    expect(behind(0.03)).toBe(0)   // thick cloud
+    expect(lit([120, 122, 125], 0.2, 0.75)).toBe(0)   // a jet behind a wisp, before the sun
+    expect(engine).toContain('glare_mat.uniforms.u_cloud.value=rt_hist[hist_write].texture; glare_mat.uniforms.u_clouded.value=1;')   // the clouds the frame was drawn with
+    expect(engine).toContain('} else { glare_mat.uniforms.u_clouded.value=0; vapour_surfaces();')   // and none when it was drawn without
     expect(pass).toMatch(/float disc=0\.2\*\(lit\(u_at\)\+lit\(u_at\+vec2\(u_radius\*0\.5,0\.0\)\)\+lit\(u_at-vec2\(u_radius\*0\.5,0\.0\)\)\+lit\(u_at\+vec2\(0\.0,u_radius\*0\.5\)\)\+lit\(u_at-vec2\(0\.0,u_radius\*0\.5\)\)\);/)
     expect(engine).toMatch(/u\.u_inside\.value=ahead\?THREE\.MathUtils\.smoothstep\(Math\.min\(x,w-x,y,h-y\),0\.0,u\.u_radius\.value\*3\.0\):0\.0;/)
   })
 
   it('comes on smoothly as the sun nears the screen: off it, the clouds\' shadow map says whether it is hidden', () => {
-    expect(pass).toMatch(/float seen=mix\(clear\(\),disc,u_inside\)\*smoothstep\(-0\.174,0\.174,dot\(u_forward,u_sun\)\);/)
-    expect(pass).toMatch(/if\(u_shadow_deck\.z>0\.0\) return 1\.0-cloud_shadow_below\(u_eye\);/)
+    expect(pass).toMatch(/float open=clear\(\), seen=mix\(open,u_shadow_deck\.z>0\.0\?min\(open,disc\):disc,u_inside\)\*smoothstep\(-0\.174,0\.174,dot\(u_forward,u_sun\)\);/)
+    expect(pass).toContain('if(u_shadow_deck.z>0.0){ float below=cloud_shadow_below(u_eye); return below<1.0?exp(-15.0*below):0.0; }')   // none beneath a deck, and none to see from halfway up inside it
     expect(pass).toMatch(/if\(u_shadow_patch\.w<=0\.0\) return 1\.0;/)
     expect(pass).toMatch(/return mix\(open,1\.0,smoothstep\(u_shadow_deck\.x,u_shadow_deck\.y,u_eye\.y\)\); \}/)
     // the ground point whose sun line runs through the eye, by the shadow map's own projection
@@ -897,6 +934,7 @@ describe("the sun's glare", () => {
   it('adds it in linear light, as the change it makes, over everything drawn', () => {
     expect(pass).toMatch(/vec3 col=frame\+shown\(base\+veil,u_exposure\)-shown\(base,u_exposure\);/)
     expect(pass).toMatch(/vec3 base=unshown\(frame,u_exposure\);/)
+    expect(pass).toContain('col+=grain(gl_FragCoord.xy+vec2(47.0,17.0))*smoothstep(0.0,1.0/255.0,col-frame);')   // spread over the screen's levels only where it adds light: black stays black
     expect(engine).toMatch(/renderer\.render\(scene,cockpit_cam\); renderer\.autoClear=true;\n(?:\t\t[^\n]*\n)*\t\}\n\tif\(!glare_off\) glare_render\(\);\n\}/)   // every frame, last: after the cockpit pass and its own bookkeeping (the detailed cockpit's cost and its sun put back, #302)
   })
 })
@@ -921,15 +959,17 @@ describe('the moon', () => {
     expect(gain, 'MOON_NIGHT_GAIN').not.toBeNull()
     const v = () => new THREE.Vector3()
     const atmosphere = { u_moon: { value: null }, u_moon_dir: { value: v() }, u_moon_right: { value: v() }, u_moon_up: { value: v() }, u_moon_gain: { value: v() }, u_moon_radius: { value: 0 }, u_sun_disc: { value: -1 } }
-    const glare = { uniforms: { u_moon_mean: { value: new THREE.Color() }, u_veil: { value: new THREE.Color() } } }
+    const glare = { uniforms: { u_moon_mean: { value: new THREE.Color() }, u_veil: { value: new THREE.Color() }, u_core: { value: -1 } } }
     const ocean = { uniforms: { u_beam: { value: new THREE.Color(2.4, 2.2, 1.9) } } }
+    const glow = /const MOON_GLOW=([\d.]+), MOON_GLOW_CORE=([\d.]+);/.exec(engine)
+    expect(glow, 'MOON_GLOW').not.toBeNull()
     const TOD = { day: { sky: 4.5 }, night: { sky: 0.1 } }
     const sun = new THREE.Vector3(0, 0.866, 0.5).normalize()
     const theatre = { frame: tangent(OBSERVER.latitude * DEGREE, OBSERVER.longitude * DEGREE) } // the engine's frame over where the moments were seen from
-    new Function('THREE', 'TOD', 'MOON_DAY', 'MOON_NIGHT', 'MOON_NIGHT_GAIN', 'atmosphere_uniforms', 'moon_faces', 'sun_dir', 'glare_mat', 'ocean_mat', 'sky_moon', 'sky_seen', 'theatre',
+    new Function('THREE', 'TOD', 'MOON_DAY', 'MOON_NIGHT', 'MOON_NIGHT_GAIN', 'MOON_GLOW', 'MOON_GLOW_CORE', 'atmosphere_uniforms', 'moon_faces', 'sun_dir', 'glare_mat', 'ocean_mat', 'sky_moon', 'sky_seen', 'theatre',
       `const _moon_up=new THREE.Vector3();\n${lift('moon_place')}\nmoon_place(TOD.${hour});`)(
-      THREE, TOD, MOON_DAY, MOON_NIGHT, Number(gain![1]), atmosphere, { day: 'day face', night: 'night face' }, sun, glare, ocean, sky_moon, sky_seen, theatre)
-    return { u: atmosphere, glare: glare.uniforms, beam: ocean.uniforms.u_beam.value, sun, gain: Number(gain![1]) }
+      THREE, TOD, MOON_DAY, MOON_NIGHT, Number(gain![1]), Number(glow![1]), Number(glow![2]), atmosphere, { day: 'day face', night: 'night face' }, sun, glare, ocean, sky_moon, sky_seen, theatre)
+    return { u: atmosphere, glare: glare.uniforms, beam: ocean.uniforms.u_beam.value, sun, gain: Number(gain![1]), glow: Number(glow![1]), core: Number(glow![2]) }
   }
 
   it("adds its light to the sky's before the tone, through the air in front of it", () => {
@@ -940,7 +980,7 @@ describe('the moon', () => {
       'vec3 col=shown(sea>0.0?sea_air(d,sea,sea_far(d,sun),sun,0.0,1.0):at_sky(d,sun)*u_illuminance+moon,exposure);'
     )
     expect(shader).toContain(
-      'const SKY_SHOWN=`uniform float u_illuminance,u_sun_disc;\n\t`+TONE+`\n\t`+MOON+`'
+      '`+TONE+`\n\t`+MOON+`'
     )
   })
 
@@ -961,10 +1001,11 @@ describe('the moon', () => {
       got.toArray().forEach((c, i) => expect(c).toBeCloseTo(want[i], 5))
     expect(u.u_moon_gain.value.x).toBeCloseTo(MOON_DAY.scale * 4.5, 9)   // radiance per unit sun light, in the sky table's units
     expect(glare.u_veil.value.toArray()).toEqual(beam.toArray())   // the sun's glare, from its beam
+    expect(glare.u_core.value).toBe(0)   // held level only at its disc
   })
 
-  it('puts the full moon in the slot the night is lit from, shown as an adapted eye sees it, with the glare its own light makes', () => {
-    const { u, glare, sun, gain } = place('night')
+  it('puts the full moon in the slot the night is lit from, shown as an adapted eye sees it, with a glow that leaves its disc and its seas to be seen', () => {
+    const { u, glare, sun, gain, glow, core } = place('night')
     expect(u.u_moon.value).toBe('night face')
     expect(u.u_sun_disc.value).toBe(0)
     expect(u.u_moon_dir.value.toArray()).toEqual(sun.toArray())
@@ -973,22 +1014,26 @@ describe('the moon', () => {
     expect(u.u_moon_gain.value.x).toBe(gain)
     const mean = MOON_NIGHT.mean * gain
     expect(glare.u_moon_mean.value.r).toBeCloseTo(mean, 9)
-    expect(glare.u_veil.value.r).toBeCloseTo(mean * Math.PI * MOON_NIGHT.radius ** 2, 12)   // a disc of its shown light over its solid angle
+    expect(glare.u_veil.value.r).toBe(glow)
+    expect(glare.u_core.value).toBe(core)
+    const veil = (degrees: number) => { const a = Math.hypot(Math.max(degrees, 0.27), core); return glow * (10 / a ** 3 + (5 / a ** 2 + 0.05 / a) * 1.0256 + 0.00125) }
+    expect(veil(0)).toBeLessThan(mean / 5)   // under the disc's own light
+    expect(veil(0.27) / veil(0)).toBeCloseTo(1, 2)   // level across it, so its edge stays its own
+    expect(veil(1)).toBeGreaterThan(20 * mean * Math.PI * MOON_NIGHT.radius ** 2 * 15)   // and many times the glow of a disc no brighter than the screen's
   })
 
   it('is placed with every hour', () => {
     expect(engine).toContain('atmosphere_uniforms.u_illuminance.value=p.sky; moon_place(p);')
   })
 
-  it('tells the night moon unhidden by its own mean light: its seas pass, a cloud or a jet across it does not', () => {
+  it('tells the night moon unhidden by its own mean light: its seas pass, a jet across it does not', () => {
     const pass = engine.slice(engine.indexOf('const glare_mat='), engine.indexOf('function glare_render('))
-    const m = /return smoothstep\(([\d.]+),([\d.]+),dot\(f,vec3\(1\.0\)\)\/dot\(shown\(u_moon_mean,u_exposure\),vec3\(1\.0\)\)\); \}/.exec(pass)
+    const m = /return through\*smoothstep\(([\d.]+),([\d.]+),dot\(f,vec3\(1\.0\)\)\/dot\(cloud\.rgb\+shown\(u_moon_mean,u_exposure\)\*cloud\.a,vec3\(1\.0\)\)\); \}/.exec(pass)
     expect(m, 'the night branch of lit()').not.toBeNull()
     const smooth = (a: number, b: number, x: number) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t) }
     const lit = (ratio: number) => smooth(Number(m![1]), Number(m![2]), ratio)
     expect(lit(1)).toBe(1)
     expect(lit(0.8)).toBe(1)   // its darkest seas, as the tone shows them at the night's gain
-    expect(lit(0.35)).toBe(0)   // a moonlit cloud across it
     expect(lit(0.1)).toBe(0)   // a jet or the canopy frame
   })
 })

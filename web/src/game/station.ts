@@ -80,6 +80,7 @@ export interface Contact {
   kind: Kind
   source: 'radar' | 'link' | 'infrared'
   chosen: boolean // the one the weapons are pointed at
+  ship?: boolean // a ship the radar holds while it works the sea
 }
 
 // Threat is a radar that the warning receiver hears.
@@ -101,7 +102,7 @@ export interface Weapon {
   station: number // the one it goes from next, 0 for the gun
   count: number
   ready: boolean // a shot now would count
-  toward: Vector | null // where its seeker looks, or where the gun's rounds pass the target's range
+  toward: Vector | null // where its seeker looks, where the gun's rounds pass the target's range, or where a bomb let go now would land
   time: number | null // s a shot now would fly
 }
 
@@ -243,6 +244,7 @@ export interface Game {
   // (engine.ts pit_wiring). A cockpit whose own switch runs its positions in another
   // order takes it through ordered.
   wires: Readonly<Record<string, Wire>>
+  doors?: Wire // the weapon bay doors' switch, which the F/A-18C has none of: 0 keeps them shut, 1 leaves them to the rounds, 2 holds them open
   act: (action: string, way?: number) => void // a key's action, by its name in keys.ts ("mode.air", "gear"), and "radar.width", which has no key
   enter: (what: Entry, value: number) => boolean // false where it cannot be that
   clear: () => void // forgets the most and the least load
@@ -337,6 +339,7 @@ export interface Station {
   visor?: Symbols // its helmet's, wherever the head turns
   lamps?: (flight: Flight) => Iterable<string> // those lit now, by their names in the points file
   step?: (flight: Flight, seconds: number) => void // once a frame before anything is drawn
+  safe?: () => boolean // true while a switch of its own keeps its gun from firing
   hands?: () => Hands | null // read after step; a cockpit that has this flies by its own autopilot, and the game's stands aside
   hidden?: readonly string[] // nodes of its model that this aircraft has not
   through?: () => boolean // read each frame: true while the helmet shows the pilot the world through the jet, when none of the jet is drawn in the cockpit view, only the symbols

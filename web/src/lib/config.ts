@@ -613,7 +613,7 @@ export interface MissionConfig {
   joystick: string // menu-selected stick id ('' = first connected)
   sticks: Record<string, StickBindings> // per-device axis/button maps, keyed by pad id
   keys: Record<string, string> // keyboard remaps: action -> key code (defaults live in the engine's KEYS table)
-  start: 'air' | 'runway' | 'apron' | 'final' | 'carrier' | 'deck' | 'groove' | 'case1' | 'case2' | 'case3' | 'landing' // landing = legacy saved value, read as case2 (#205); apron and deck the parked starts, final and groove the approaches (#133)
+  start: 'air' | 'runway' | 'apron' | 'final' | 'carrier' | 'deck' | 'groove' | 'case1' | 'case2' | 'case3' | 'tanker' | 'landing' // landing = legacy saved value, read as case2 (#205); apron and deck the parked starts, final and groove the approaches (#133); tanker behind the KC-30A, for developers (game/tanker.ts)
   cold: boolean // a parked start cold and dark rather than ready (#133); inert for every other start
   end: '06' | '24' // the runway end a runway start or final uses (#133), 06 into the trades
   servers: string // recently joined world servers, newline-separated, most recent first (#77) — the config's index signature is scalar-or-record, and a bare array does not fit it
@@ -777,8 +777,8 @@ export function seedStart(
 ): MissionConfig {
   const seeded = { ...config, start }
   const { fuel, full, recovery } = setup(kind)
-  if (start === 'groove' || start === 'final') {
-    seeded.fuel = recovery // a recovery's fuel, as the cases seed it
+  if (start === 'groove' || start === 'final' || start === 'tanker') {
+    seeded.fuel = recovery // a recovery's fuel, as the cases seed it, and room to take the tanker's
   } else if (start === 'case1') {
     seeded.tod = 'day'
     seeded.clouds = 'none'

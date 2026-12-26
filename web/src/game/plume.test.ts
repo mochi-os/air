@@ -271,7 +271,7 @@ describe('the flames in the engine', () => {
 
   it('draws the flames in the world pass and leaves them out of the clouds’ depth', () => {
     expect(source).toMatch(/camera\.layers\.set\(0\); if\(!pit\) camera\.layers\.enable\(LAYER_OWN\); camera\.layers\.enable\(LAYER_PLUME\);/)
-    expect(source).toMatch(/scene\.overrideMaterial=depth_override; camera\.layers\.disable\(LAYER_PLUME\); renderer\.setRenderTarget\(rt\); renderer\.render\(scene,camera\);\n\t\tscene\.overrideMaterial=null; camera\.layers\.enable\(LAYER_PLUME\);/)
+    expect(source).toMatch(/scene\.overrideMaterial=depth_override; camera\.layers\.disable\(LAYER_PLUME\); renderer\.setRenderTarget\(rt\); surfaces_render\(\);\n\t\tscene\.overrideMaterial=null; camera\.layers\.enable\(LAYER_PLUME\);/)
     expect(lift('visuals')).toMatch(/if\(!presenting\) return;\n\tplumes_frame\(\);/)
     expect(lift('jet_owned')).toMatch(/plume\.flames\.map\(m=>m\.material\),plume\.point\.material,plume\.point\.geometry/)
   })

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import DATA from './airframes.json'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -14,6 +15,7 @@ import {
   air,
   amraams,
   asymmetry,
+  carried,
   developer,
   eject,
   entries,
@@ -22,6 +24,9 @@ import {
   granted,
   heaters,
   emptied,
+  left,
+  stocked,
+  taken,
   jettison,
   mask,
   matches,
@@ -36,7 +41,9 @@ import {
   outcome,
   outcomes,
   places,
+  podded,
   request,
+  tanked,
   rounds,
   shear,
   strip,
@@ -57,6 +64,11 @@ import {
   type Fitment,
   type Loadout,
   type Rails,
+  guidance,
+  magazine,
+  missile,
+  setup,
+  standard,
 } from './stores'
 import { arm, DEFAULT_CONFIG, weapons_of } from '../lib/config'
 
@@ -64,16 +76,16 @@ afterEach(() => develop(false))
 
 // A catalog mirroring the core's fa18c table: the rows a legal loadout names.
 const FITMENTS: Fitment[] = [
-  { name: '9m1', bit: 0, kind: 0, station: 1, mass: 86, area: 0.05, fuel: 0, lateral: -5.94, fixture: false },
-  { name: '9m9', bit: 1, kind: 0, station: 9, mass: 86, area: 0.05, fuel: 0, lateral: 5.94, fixture: false },
-  { name: 'rail2', bit: 2, kind: 4, station: 2, mass: 179, area: 0.04, fuel: 0, lateral: -3.35, fixture: true },
-  { name: 'twin2', bit: 2, kind: 5, station: 2, mass: 290, area: 0.06, fuel: 0, lateral: -3.35, fixture: true },
-  { name: '9m2a', bit: 4, kind: 0, station: 2, mass: 86, area: 0.05, fuel: 0, lateral: -3.5, fixture: false },
-  { name: '9m2b', bit: 5, kind: 0, station: 2, mass: 86, area: 0.05, fuel: 0, lateral: -3.2, fixture: false },
-  { name: 'rail8', bit: 6, kind: 4, station: 8, mass: 179, area: 0.04, fuel: 0, lateral: 3.35, fixture: true },
-  { name: 'twin8', bit: 6, kind: 5, station: 8, mass: 290, area: 0.06, fuel: 0, lateral: 3.35, fixture: true },
-  { name: '9m8a', bit: 8, kind: 0, station: 8, mass: 86, area: 0.05, fuel: 0, lateral: 3.5, fixture: false },
-  { name: '9m8b', bit: 9, kind: 0, station: 8, mass: 86, area: 0.05, fuel: 0, lateral: 3.2, fixture: false },
+  { name: '9m1', bit: 0, kind: 0, station: 1, mass: 86, area: 0.05, fuel: 0, lateral: -5.966, fixture: false },
+  { name: '9m9', bit: 1, kind: 0, station: 9, mass: 86, area: 0.05, fuel: 0, lateral: 5.966, fixture: false },
+  { name: 'rail2', bit: 2, kind: 4, station: 2, mass: 179, area: 0.04, fuel: 0, lateral: -3.455, fixture: true },
+  { name: 'twin2', bit: 2, kind: 5, station: 2, mass: 290, area: 0.06, fuel: 0, lateral: -3.455, fixture: true },
+  { name: '9m2a', bit: 4, kind: 0, station: 2, mass: 86, area: 0.05, fuel: 0, lateral: -3.808, fixture: false },
+  { name: '9m2b', bit: 5, kind: 0, station: 2, mass: 86, area: 0.05, fuel: 0, lateral: -3.163, fixture: false },
+  { name: 'rail8', bit: 6, kind: 4, station: 8, mass: 179, area: 0.04, fuel: 0, lateral: 3.455, fixture: true },
+  { name: 'twin8', bit: 6, kind: 5, station: 8, mass: 290, area: 0.06, fuel: 0, lateral: 3.455, fixture: true },
+  { name: '9m8a', bit: 8, kind: 0, station: 8, mass: 86, area: 0.05, fuel: 0, lateral: 3.808, fixture: false },
+  { name: '9m8b', bit: 9, kind: 0, station: 8, mass: 86, area: 0.05, fuel: 0, lateral: 3.163, fixture: false },
   {
     name: 'pylon3',
     bit: 10,
@@ -82,7 +94,7 @@ const FITMENTS: Fitment[] = [
     mass: 136,
     area: 0.03,
     fuel: 0,
-    lateral: -2.24,
+    lateral: -2.276,
     fixture: true,
   },
   {
@@ -93,10 +105,10 @@ const FITMENTS: Fitment[] = [
     mass: 158,
     area: 0.07,
     fuel: 1010,
-    lateral: -2.24,
+    lateral: -2.265,
     fixture: false,
   },
-  { name: 'pylon7', bit: 14, kind: 6, station: 7, mass: 136, area: 0.03, fuel: 0, lateral: 2.24, fixture: true },
+  { name: 'pylon7', bit: 14, kind: 6, station: 7, mass: 136, area: 0.03, fuel: 0, lateral: 2.276, fixture: true },
   {
     name: 'tank7',
     bit: 15,
@@ -105,25 +117,25 @@ const FITMENTS: Fitment[] = [
     mass: 158,
     area: 0.07,
     fuel: 1010,
-    lateral: 2.24,
+    lateral: 2.265,
     fixture: false,
   },
   { name: 'centreline5', bit: 18, kind: 7, station: 5, mass: 120, area: 0.03, fuel: 0, lateral: 0, fixture: true },
   { name: 'tank5', bit: 19, kind: 2, station: 5, mass: 158, area: 0.07, fuel: 1010, lateral: 0, fixture: false },
-  { name: 'ejector4', bit: 20, kind: 8, station: 4, mass: 31, area: 0.01, fuel: 0, lateral: -0.55, fixture: true },
-  { name: '120c4', bit: 21, kind: 1, station: 4, mass: 156, area: 0.04000000000000001, fuel: 0, lateral: -0.55, fixture: false },
-  { name: 'ejector6', bit: 22, kind: 8, station: 6, mass: 31, area: 0.01, fuel: 0, lateral: 0.55, fixture: true },
-  { name: '120c6', bit: 23, kind: 1, station: 6, mass: 156, area: 0.04000000000000001, fuel: 0, lateral: 0.55, fixture: false },
-  { name: '120c2', bit: 3, kind: 1, station: 2, mass: 156, area: 0.05, fuel: 0, lateral: -3.35, fixture: false },
-  { name: '120c8', bit: 7, kind: 1, station: 8, mass: 156, area: 0.05, fuel: 0, lateral: 3.35, fixture: false },
-  { name: '120c3', bit: 11, kind: 1, station: 3, mass: 156, area: 0.05, fuel: 0, lateral: -2.24, fixture: false },
-  { name: '120c7', bit: 15, kind: 1, station: 7, mass: 156, area: 0.05, fuel: 0, lateral: 2.24, fixture: false },
-  { name: 'twin3', bit: 10, kind: 5, station: 3, mass: 290, area: 0.06, fuel: 0, lateral: -2.24, fixture: true },
-  { name: 'twin7', bit: 14, kind: 5, station: 7, mass: 290, area: 0.06, fuel: 0, lateral: 2.24, fixture: true },
-  { name: '120c2a', bit: 4, kind: 1, station: 2, mass: 156, area: 0.05, fuel: 0, lateral: -3.5, fixture: false },
-  { name: '120c2b', bit: 5, kind: 1, station: 2, mass: 156, area: 0.05, fuel: 0, lateral: -3.2, fixture: false },
-  { name: '120c8a', bit: 8, kind: 1, station: 8, mass: 156, area: 0.05, fuel: 0, lateral: 3.5, fixture: false },
-  { name: '120c8b', bit: 9, kind: 1, station: 8, mass: 156, area: 0.05, fuel: 0, lateral: 3.2, fixture: false },
+  { name: 'ejector4', bit: 20, kind: 8, station: 4, mass: 31, area: 0.01, fuel: 0, lateral: -1.066, fixture: true },
+  { name: '120c4', bit: 21, kind: 1, station: 4, mass: 156, area: 0.04000000000000001, fuel: 0, lateral: -1.176, fixture: false },
+  { name: 'ejector6', bit: 22, kind: 8, station: 6, mass: 31, area: 0.01, fuel: 0, lateral: 1.066, fixture: true },
+  { name: '120c6', bit: 23, kind: 1, station: 6, mass: 156, area: 0.04000000000000001, fuel: 0, lateral: 1.176, fixture: false },
+  { name: '120c2', bit: 3, kind: 1, station: 2, mass: 156, area: 0.05, fuel: 0, lateral: -3.441, fixture: false },
+  { name: '120c8', bit: 7, kind: 1, station: 8, mass: 156, area: 0.05, fuel: 0, lateral: 3.441, fixture: false },
+  { name: '120c3', bit: 11, kind: 1, station: 3, mass: 156, area: 0.05, fuel: 0, lateral: -2.263, fixture: false },
+  { name: '120c7', bit: 15, kind: 1, station: 7, mass: 156, area: 0.05, fuel: 0, lateral: 2.263, fixture: false },
+  { name: 'twin3', bit: 10, kind: 5, station: 3, mass: 290, area: 0.06, fuel: 0, lateral: -2.276, fixture: true },
+  { name: 'twin7', bit: 14, kind: 5, station: 7, mass: 290, area: 0.06, fuel: 0, lateral: 2.276, fixture: true },
+  { name: '120c2a', bit: 4, kind: 1, station: 2, mass: 156, area: 0.05, fuel: 0, lateral: -3.808, fixture: false },
+  { name: '120c2b', bit: 5, kind: 1, station: 2, mass: 156, area: 0.05, fuel: 0, lateral: -3.163, fixture: false },
+  { name: '120c8a', bit: 8, kind: 1, station: 8, mass: 156, area: 0.05, fuel: 0, lateral: 3.808, fixture: false },
+  { name: '120c8b', bit: 9, kind: 1, station: 8, mass: 156, area: 0.05, fuel: 0, lateral: 3.163, fixture: false },
   {
     name: '120c3a',
     bit: 12,
@@ -132,7 +144,7 @@ const FITMENTS: Fitment[] = [
     mass: 156,
     area: 0.05,
     fuel: 0,
-    lateral: -2.39,
+    lateral: -2.629,
     fixture: false,
   },
   {
@@ -143,19 +155,19 @@ const FITMENTS: Fitment[] = [
     mass: 156,
     area: 0.05,
     fuel: 0,
-    lateral: -2.09,
+    lateral: -1.985,
     fixture: false,
   },
-  { name: '120c7a', bit: 16, kind: 1, station: 7, mass: 156, area: 0.05, fuel: 0, lateral: 2.39, fixture: false },
-  { name: '120c7b', bit: 17, kind: 1, station: 7, mass: 156, area: 0.05, fuel: 0, lateral: 2.09, fixture: false },
-  { name: '9m3a', bit: 12, kind: 0, station: 3, mass: 86, area: 0.05, fuel: 0, lateral: -2.39, fixture: false },
-  { name: '9m3b', bit: 13, kind: 0, station: 3, mass: 86, area: 0.05, fuel: 0, lateral: -2.09, fixture: false },
-  { name: '9m7a', bit: 16, kind: 0, station: 7, mass: 86, area: 0.05, fuel: 0, lateral: 2.39, fixture: false },
-  { name: '9m7b', bit: 17, kind: 0, station: 7, mass: 86, area: 0.05, fuel: 0, lateral: 2.09, fixture: false },
-  { name: 'shoulder2b', bit: 5, kind: 3, station: 2, mass: 41, area: 0.01, fuel: 0, lateral: -3.2, fixture: false },
-  { name: 'shoulder8b', bit: 9, kind: 3, station: 8, mass: 41, area: 0.01, fuel: 0, lateral: 3.2, fixture: false },
-  { name: 'shoulder3b', bit: 13, kind: 3, station: 3, mass: 41, area: 0.01, fuel: 0, lateral: -2.09, fixture: false },
-  { name: 'shoulder7b', bit: 17, kind: 3, station: 7, mass: 41, area: 0.01, fuel: 0, lateral: 2.09, fixture: false },
+  { name: '120c7a', bit: 16, kind: 1, station: 7, mass: 156, area: 0.05, fuel: 0, lateral: 2.629, fixture: false },
+  { name: '120c7b', bit: 17, kind: 1, station: 7, mass: 156, area: 0.05, fuel: 0, lateral: 1.985, fixture: false },
+  { name: '9m3a', bit: 12, kind: 0, station: 3, mass: 86, area: 0.05, fuel: 0, lateral: -2.629, fixture: false },
+  { name: '9m3b', bit: 13, kind: 0, station: 3, mass: 86, area: 0.05, fuel: 0, lateral: -1.985, fixture: false },
+  { name: '9m7a', bit: 16, kind: 0, station: 7, mass: 86, area: 0.05, fuel: 0, lateral: 2.629, fixture: false },
+  { name: '9m7b', bit: 17, kind: 0, station: 7, mass: 86, area: 0.05, fuel: 0, lateral: 1.985, fixture: false },
+  { name: 'shoulder2b', bit: 5, kind: 3, station: 2, mass: 41, area: 0.01, fuel: 0, lateral: -3.287, fixture: false },
+  { name: 'shoulder8b', bit: 9, kind: 3, station: 8, mass: 41, area: 0.01, fuel: 0, lateral: 3.287, fixture: false },
+  { name: 'shoulder3b', bit: 13, kind: 3, station: 3, mass: 41, area: 0.01, fuel: 0, lateral: -2.109, fixture: false },
+  { name: 'shoulder7b', bit: 17, kind: 3, station: 7, mass: 41, area: 0.01, fuel: 0, lateral: 2.109, fixture: false },
 ]
 // The Fox 3 fit before #234: AMRAAM singles on the wing rails, inboard pylons
 // and cheeks with the centreline tank. The stripping, jettison, mask and weight
@@ -328,6 +340,14 @@ describe('jettison', () => {
     const lo = jettison(TANKED, 2, 'rack')
     expect(lo['2']).toEqual({ fixture: '', stores: [] })
   })
+  it("finds each aircraft's own tanks, and never the weapons beside them", () => {
+    const pylon = (...stores: string[]) => ({ fixture: 'pylon', stores })
+    expect(tanked(TANKED)).toEqual([5])
+    expect(tanked({ 3: pylon('tank'), 5: pylon('blu111'), 7: pylon('tank') })).toEqual([3, 7])
+    expect(tanked({ 3: pylon('mk82'), 4: pylon('tank'), 5: pylon('gbu38'), 7: pylon('mk82'), 8: pylon('tank') }, 'a10c')).toEqual([4, 8])
+    expect(tanked({ 9: pylon('tank'), 10: pylon('tank') }, 'f22')).toEqual([9, 10])
+    expect(tanked({}, 'sr22')).toEqual([])
+  })
   it('wingtips never jettison', () => {
     const lo = jettison(PRESETS.fox2, 9, 'rack')
     expect(lo['9']).toEqual(PRESETS.fox2['9'])
@@ -473,20 +493,20 @@ describe('asymmetry', () => {
   })
   it('one full tank to port is the NATOPS example — over every landing limit', () => {
     // Tank on 3, bare pylon on 7: the pylons cancel and the moment is the
-    // full tank alone, (158 + 1010) kg × 2.24 m = -2616 kg·m ≈ 18,900 ft·lb —
+    // full tank alone, (158 + 1010) kg × 2.265 m = -2646 kg·m ≈ 19,100 ft·lb —
     // legal in flight (26,000), illegal for any carrier landing (17,000).
     const lopsided = normalize({
       3: { fixture: 'pylon', stores: ['tank'] },
       7: { fixture: 'pylon', stores: [] },
     })
     const moment = asymmetry(lopsided, BOOK)
-    expect(moment).toBeCloseTo(-(158 + 1010) * 2.24, 5)
+    expect(moment).toBeCloseTo(-(158 + 1010) * 2.265, 5)
     expect(Math.abs(moment) * 7.233).toBeGreaterThan(17000)
     expect(Math.abs(moment) * 7.233).toBeLessThan(26000)
   })
   it('a lone wing heater hangs outboard with its empty rail inboard', () => {
     const lone = normalize({ 2: { fixture: 'rail', stores: ['9m'] } })
-    expect(asymmetry(lone, BOOK)).toBeCloseTo(-(179 * 3.35 + 86 * 3.5 + 41 * 3.2), 5)
+    expect(asymmetry(lone, BOOK)).toBeCloseTo(-(179 * 3.455 + 86 * 3.808 + 41 * 3.287), 5)
   })
   it('a lone tip missile stays inside the catapult limit', () => {
     const odd = normalize({ 9: { fixture: 'rail', stores: ['9m'] } })
@@ -540,7 +560,7 @@ describe('outcomes', () => {
   })
   it('sorts each choice into its kind, the kinds listed missiles, then bombs, then fuel tanks', () => {
     expect(['', 'pylon', 'twin0', '9m', '120c2', 'mixed', 'tank', 'blu111'].map(family)).toEqual(['', 'other', 'other', 'missiles', 'missiles', 'missiles', 'tanks', 'bombs'])
-    expect(FAMILIES).toEqual(['', 'missiles', 'bombs', 'tanks', 'other'])
+    expect(FAMILIES).toEqual(['', 'guns', 'missiles', 'bombs', 'tanks', 'other'])
   })
   it('presets are expressible as outcomes', () => {
     for (const preset of Object.values(PRESETS)) {
@@ -773,6 +793,16 @@ describe('the match weapons class', () => {
     expect(lo['2'].fixture).toBe(TANKED['2'].fixture) // the fixture survives: an empty rail still weighs and drags
   })
 
+  it('hangs the pod a jet’s gun comes in where the match is of guns alone', () => {
+    const bare = normalize({}, 'f35c')
+    expect(bare['6']).toEqual({ fixture: '', stores: [] })
+    expect(granted(bare, 'guns', false, 'f35c')['6']).toEqual({ fixture: 'gpu8', stores: [] })
+    expect(granted(bare, 'fox2', false, 'f35c')['6'].fixture).toBe('')
+    expect(granted(normalize({}, 'f35a'), 'guns', false, 'f35a')['6'].fixture).toBe('') // its gun is its own
+    expect(outcomes(6, false, 'f35c').map((o) => [o.id, family(o.id), podded(o.id)])).toEqual([['', '', undefined], ['gpu8:', 'guns', 'GPU-8/A · 25mm']])
+    expect(podded('constructor:')).toBeUndefined()
+  })
+
   it('takes the radar missiles in a Fox 2 match and leaves the heaters', () => {
     const lo = granted(TANKED, 'fox2', false)
     expect(amraams(lo)).toEqual([])
@@ -873,6 +903,38 @@ describe('air-to-ground stores', () => {
     for (const [station, name] of [[2, 'blu1112'], [2, 'bru332'], [3, 'blu1112c'], [7, 'blu1117'], [12, 'blu1112c']] as const) expect(emptied(pairs, station, name), name).toEqual(pairs)
     expect(pairs['2'].stores).toEqual(['blu111', 'blu111']) // a copy, the loadout given left as it was
   })
+  it('gives every aircraft its missiles in order, and one with none of a kind none', () => {
+    for (const kind of Object.keys(DATA.aircraft)) {
+      expect(Array.isArray(amraams(standard(kind), kind)), kind).toBe(true)
+      expect(() => order(standard(kind), kind), kind).not.toThrow()
+    }
+    expect(amraams(standard('a10c'), 'a10c')).toEqual([])
+  })
+  it('lets a dispenser go one at a time, keeping it on the jet and counting what is left', () => {
+    const load = normalize({ 3: { fixture: 'pylon', stores: ['suu25'] }, 4: { fixture: 'pylon', stores: ['mk82'] } }, 'a10c'), name = carried(3, load['3'], 'a10c')[0].name
+    expect(load['3']).toEqual({ fixture: 'pylon', stores: ['suu25'] }) // a full one says nothing of it
+    expect(left(load['3'], 0)).toBe(8)
+    expect(stocked(3, load['3'], 'a10c')).toEqual(Array(8).fill({ name, store: 'suu25' }))
+    let next = load
+    for (let gone = 1; gone <= 8; gone++) {
+      next = taken(next, 3, name, 'a10c')
+      expect(next['3']).toEqual({ fixture: 'pylon', stores: ['suu25'], spent: [gone] })
+      expect(stocked(3, next['3'], 'a10c')).toHaveLength(8 - gone)
+    }
+    expect(taken(next, 3, name, 'a10c')).toEqual(next) // empty, it lets nothing go and stays
+    expect(carried(3, next['3'], 'a10c')).toEqual([{ name, store: 'suu25' }])
+    expect(load['3'].spent).toBeUndefined() // a copy
+    expect(taken(next, 4, 'mk824', 'a10c')).toEqual(emptied(next, 4, 'mk824', 'a10c')) // a bomb goes whole
+    expect(taken(next, 4, 'mk824', 'a10c')['3'].spent).toEqual([8])
+    expect(jettison(next, 3, 'stores', 'a10c')['3']).toEqual({ fixture: 'pylon', stores: [''] }) // and another hung there is full
+  })
+  it('takes only a count a dispenser could have let go', () => {
+    const slot = (stores: string[], spent: unknown) => normalize({ 3: { fixture: 'pylon', stores, spent } }, 'a10c')['3'].spent
+    expect(slot(['suu25'], [3])).toEqual([3])
+    expect(slot(['suu25'], [99])).toEqual([8])
+    for (const spent of [[0], [-2], [1.5], ['x'], [null], 3, null, {}]) expect(slot(['suu25'], spent), JSON.stringify(spent)).toBeUndefined()
+    expect(slot(['mk82'], [3])).toBeUndefined()
+  })
   it('jettisons a bomb as a store, and its pylon with RACK/LCHR', () => {
     expect(jettison(STRIKE, 2, 'stores')['2']).toEqual({ fixture: 'pylon', stores: [''] })
     expect(jettison(STRIKE, 8, 'rack')['8']).toEqual({ fixture: '', stores: [] })
@@ -963,6 +1025,7 @@ describe('the flown loadout is wired to the class', () => {
     const flown = (lo: Loadout, kind?: string) => ['guns', 'fox2', 'open'].filter((weapons) => permitted(lo, weapons, kind))
     expect([flown(PRESETS.gun), flown(PRESETS.fox2), flown(PRESETS.fox3)]).toEqual([['guns', 'fox2', 'open'], ['fox2', 'open'], ['open']])
     expect(flown(TANKED)).toEqual(['open'])
+    expect([flown(PRESETS.strike), permitted(PRESETS.strike, 'open', undefined, false), permitted(PRESETS.fox3, 'open', undefined, false)]).toEqual([['fox2', 'open'], false, true]) // bombs only where air-to-ground is open
     for (const kind of ['f22', 'su57', 'j15t', 'f35a', 'rafale'])
       expect(['guns', 'fox2', 'open'].map((weapons) => flown(bots(weapons, kind), kind)[0]), kind).toEqual(['guns', 'fox2', 'open']) // each engagement's own fit is allowed in it, and in none below it
   })
@@ -999,6 +1062,7 @@ describe('the flown loadout is wired to the class', () => {
   it('hangs four BLU-111s on the wing pylons for a developer\'s &stores=strike, every one legal', () => {
     develop(true)
     const strike = developer('?stores=strike')!
+    expect(strike).toEqual(PRESETS.strike)
     for (const station of ['2', '3', '7', '8']) expect(strike[station]).toEqual({ fixture: 'pylon', stores: ['blu111'] })
     expect(strike['1'].stores).toEqual(['9m'])
   })
@@ -1129,5 +1193,60 @@ describe('launch order', () => {
     expect(sequence(st).heaters).toEqual(['9m2a', '9m9', '9m1'])
     expect(st.cooking?.has('9m2a')).toBe(true)
     expect(kept(before, PRESETS.fox3)).toEqual(order(PRESETS.fox3))
+  })
+})
+
+// The missiles as the counters, the recording and the weapon view write them.
+describe('the names of the missiles', () => {
+  const open = setup('rafale').presets.fox3
+  it('are each by the entry it left from', () => {
+    expect(missile(open, 'radar', 'meteor5', 'rafale')).toEqual({ name: 'Meteor', label: 'METEOR' })
+    expect(missile(open, 'radar', 'mica-radar12', 'rafale').name).toBe('MICA RF')
+    expect(missile(open, 'heater', 'mica-infrared14', 'rafale').name).toBe('MICA IR')
+    expect(missile(PRESETS.fox3, 'radar', '120c4')).toEqual({ name: 'AIM-120C', label: '120C' })
+    expect([missile(setup('j15t').presets.fox3, 'heater', undefined, 'j15t').name, missile(setup('j15t').presets.fox3, 'radar', undefined, 'j15t').name]).toEqual(['PL-10', 'PL-15'])
+    expect(['PL-10', 'PL-15'].map(guidance)).toEqual(['heater', 'radar'])
+    expect(['f22', 'f35a', 'f35b', 'f35c'].map((kind) => missile(setup(kind).presets.fox2, 'heater', undefined, kind).name)).toEqual(Array(4).fill('AIM-9X'))
+    expect(guidance('AIM-9X')).toBe('heater')
+  })
+  it('are the first of the class carried where the entry is not known, and the F/A-18C\'s where none is', () => {
+    expect(missile(open, 'radar', undefined, 'rafale').name).toBe('Meteor')
+    expect(missile({}, 'radar', undefined, 'rafale').name).toBe('AIM-120C')
+    expect(missile({}, 'heater').name).toBe('AIM-9M')
+  })
+  it('give the class back from a recording, an old one\'s too', () => {
+    expect(['AIM-120C', 'Meteor', 'MICA RF'].map(guidance)).toEqual(['radar', 'radar', 'radar'])
+    expect(['AIM-9M', 'MICA IR'].map(guidance)).toEqual(['heater', 'heater'])
+    expect(['GBU-12', '', undefined].map(guidance)).toEqual([undefined, undefined, undefined])
+  })
+  it('count each kind aboard, and tell which leaves next', () => {
+    const list = order(open, 'rafale').amraams
+    const told = (left: number) => magazine(open, 'radar', list, left, 'rafale').map((row) => [row.label, row.count, row.next])
+    expect(told(4)).toEqual([['METEOR', 2, true], ['MICA RF', 2, false]])
+    expect(told(2)).toEqual([['METEOR', 0, false], ['MICA RF', 2, true]])
+    expect(told(0)).toEqual([['METEOR', 0, false], ['MICA RF', 0, true]]) // the last gone still named
+    expect(magazine(open, 'radar', list, 0, 'rafale')).toBe(magazine(open, 'radar', list, 0, 'rafale')) // remembered
+  })
+  it('take the jet\'s own count for one kind alone, or none', () => {
+    const list = order(PRESETS.fox2).heaters
+    expect(magazine(PRESETS.fox2, 'heater', list, 3)).toEqual([{ name: 'AIM-9M', label: '9M', count: 3, next: true }])
+    expect(magazine({}, 'radar', [], 2)).toEqual([{ name: 'AIM-120C', label: '120C', count: 2, next: true }])
+    expect(magazine({}, 'heater', [])).toEqual([{ name: 'AIM-9M', label: '9M', count: 0, next: true }])
+  })
+})
+
+// The Rafale's strike stores, with the jet's own stations.
+describe('the strike stores of a Rafale', () => {
+  const shown = (station: number, ground: boolean) => outcomes(station, ground, 'rafale').filter((o) => !o.hidden).map((o) => o.id)
+  it('are offered where the match grants them alone, three bombs at a time', () => {
+    expect(shown(3, true)).toEqual(['', 'rail:', 'rail:mica-infrared', 'rail:mica-radar', 'at730:hammer+hammer+hammer'])
+    expect(shown(3, false)).toEqual(['', 'rail:', 'rail:mica-infrared', 'rail:mica-radar'])
+    expect([shown(4, true), shown(4, false)]).toEqual([['', 'pylon:', 'pylon:tank', 'pylon:scalp'], ['', 'pylon:', 'pylon:tank']])
+  })
+  it('leave the pylon when the rack is thrown off, and nothing where air-to-ground is not granted', () => {
+    const lo = normalize({ 3: { fixture: 'at730', stores: ['hammer', 'hammer', 'hammer'] } }, 'rafale')
+    expect(entries(3, lo['3'], 'rafale')).toEqual(['pylon3', 'at7303', 'hammer3a', 'hammer3b', 'hammer3c'])
+    expect(jettison(lo, 3, 'rack', 'rafale')['3']).toEqual({ fixture: 'pylon', stores: [] })
+    expect(granted(lo, 'open', false, 'rafale')['3']).toEqual({ fixture: '', stores: [] })
   })
 })

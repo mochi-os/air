@@ -9,7 +9,8 @@
 // flight core, so the wasm ABI and multiplayer input protocol are untouched.
 // Dependency-free so the law is unit testable.
 
-// On-speed alpha in DEGREES (the airframe's Control.Onspeed, 8.1°).
+// On-speed alpha in DEGREES (the airframe's Control.Onspeed): the F/A-18C's
+// 8.1°, another jet's from its sheet (airframes.ts `approach`).
 export const ATC_ONSPEED = 8.1
 
 // Throttle authority: never below a spool floor, never past MIL — the real ATC
@@ -29,11 +30,12 @@ export function atc_step(
   throttle: number,
   alpha: number,
   alphaRate: number,
-  dt: number
+  dt: number,
+  onspeed = ATC_ONSPEED
 ): number {
   const rate = Math.max(-10, Math.min(10, alphaRate)) // a spike (gust, catapult, state snap) must not slam the levers
   const command =
-    throttle + ((alpha - ATC_ONSPEED) * GAIN_ERROR + rate * GAIN_RATE) * dt
+    throttle + ((alpha - onspeed) * GAIN_ERROR + rate * GAIN_RATE) * dt
   return Math.min(ATC_MOST, Math.max(ATC_LEAST, command))
 }
 

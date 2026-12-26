@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# annidato} other {+# annidati}}"
 msgid "{0} created “{1}”"
 msgstr "{0} ha creato “{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb oltre il limite di asimmetria"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} oltre il limite di asimmetria"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb oltre il peso massimo"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} oltre il peso massimo"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Configura le impostazioni della vista"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Conferma"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Serbatoi carburante conformi"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Interrompi disturbo"
 msgid "Stop watching"
 msgstr "Smetti di seguire"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Attacco al suolo"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRUTTURA"
@@ -5560,3 +5567,116 @@ msgstr "Zoom avanti"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Zoom indietro"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "autorizzato a unirsi"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "attendere all'ala sinistra"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "attendere dietro, l'aerocisterna sta virando"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "contatto autorizzato"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "passare all'ala destra, {fuel} trasferite"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "autorizzato a lasciare"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "rallentare l'avvicinamento"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "tornare dietro"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sonda spezzata"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "autorizzato a posizionarsi dietro, tubo sinistro"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "autorizzato a posizionarsi dietro, tubo destro"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "autorizzato a posizionarsi dietro, asta rigida"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "impossibile, tubo sinistro"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "impossibile, tubo destro"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "impossibile, asta rigida"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "allontanarsi subito, allontanarsi subito, allontanarsi subito"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "contatto"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "scollegare"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "mantenere"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "avanti {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "indietro {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "su {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "giù {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "sinistra {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "destra {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Aerocisterne"

@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# നെസ്റ്റഡ്} other {+# നെസ്�
 msgid "{0} created “{1}”"
 msgstr "{0} “{1}” സൃഷ്ടിച്ചു"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "അസമതാ പരിധിയെക്കാൾ {0} ft·lb കൂടുതൽ"
+msgid "{uneven} over asymmetry limit"
+msgstr "അസമതാ പരിധിയെക്കാൾ {uneven} കൂടുതൽ"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb പരമാവധി ഭാരത്തേക്കാൾ കൂടുതൽ"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} പരമാവധി ഭാരത്തേക്കാൾ കൂടുതൽ"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "കാഴ്ച ക്രമീകരണങ്ങൾ കോൺഫിഗ�
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "സ്ഥിരീകരിക്കുക"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "ഉടലിനോട് ചേർന്ന ഇന്ധന ടാങ്കുകൾ"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "ജാമിംഗ് നിർത്തുക"
 msgid "Stop watching"
 msgstr "നിരീക്ഷണം നിർത്തുക"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "കര ആക്രമണം"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "ഘടന"
@@ -5560,3 +5567,116 @@ msgstr "സൂം ഇൻ"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "സൂം ഔട്ട്"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "ചേരാൻ അനുമതിയുണ്ട്"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "ഇടത് ചിറകിനരികിൽ കാത്തിരിക്കുക"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "പിന്നിൽ കാത്തിരിക്കുക, ടാങ്കർ തിരിയുന്നു"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "ബന്ധിപ്പിക്കാൻ അനുമതിയുണ്ട്"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "വലത് ചിറകിനരികിലേക്ക് നീങ്ങുക, {fuel} നൽകി"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "പോകാൻ അനുമതിയുണ്ട്"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "പതുക്കെ അടുക്കുക"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "പിന്നിലേക്ക് മടങ്ങുക"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "ഇന്ധന പ്രോബ് ഒടിഞ്ഞു"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "പിന്നിലേക്ക് വരാൻ അനുമതിയുണ്ട്, ഇടത് ഹോസ്"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "പിന്നിലേക്ക് വരാൻ അനുമതിയുണ്ട്, വലത് ഹോസ്"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "പിന്നിലേക്ക് വരാൻ അനുമതിയുണ്ട്, ബൂം"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "സാധ്യമല്ല, ഇടത് ഹോസ്"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "സാധ്യമല്ല, വലത് ഹോസ്"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "സാധ്യമല്ല, ബൂം"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "ഉടൻ അകന്നുമാറുക, ഉടൻ അകന്നുമാറുക, ഉടൻ അകന്നുമാറുക"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "ബന്ധിപ്പിച്ചു"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "വേർപെടുക"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "അങ്ങനെ തന്നെ തുടരുക"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "മുന്നോട്ട് {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "പിന്നോട്ട് {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "മുകളിലേക്ക് {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "താഴേക്ക് {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ഇടത്തോട്ട് {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "വലത്തോട്ട് {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "ടാങ്കർ വിമാനങ്ങൾ"

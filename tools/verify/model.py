@@ -294,6 +294,9 @@ class Model:
 				elif motion == "bend":
 					move[:3, :3] = rotation(inward[:, 0], value[0])
 					move[:3, 3] = inward[:, 1] / np.linalg.norm(inward[:, 1]) * value[1]
+				elif motion == "scale":
+					# drawn up toward its node's origin (a shutter rolled to its lintel) along each way its axis names
+					move[:3, :3] = np.diag(np.where(np.abs(axis) > 0, value, 1.0))
 				local = local @ move
 			world = parent @ local
 			out[i] = world

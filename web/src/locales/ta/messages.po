@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# உள்ளமை} other {+# உள்ளமை}}"
 msgid "{0} created “{1}”"
 msgstr "{0} “{1}” என்பதை உருவாக்கினார்"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "சமச்சீரின்மை வரம்பை விட {0} ft·lb அதிகம்"
+msgid "{uneven} over asymmetry limit"
+msgstr "சமச்சீரின்மை வரம்பை விட {uneven} அதிகம்"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb அதிகபட்ச எடையை விட அதிகம்"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} அதிகபட்ச எடையை விட அதிகம்"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "காட்சி அமைப்புகளை உள்ளமைக�
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "உறுதிசெய்"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "உடற்பகுதியுடன் ஒட்டிய எரிபொருள் தொட்டிகள்"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "ரேடார் தடையை நிறுத்து"
 msgid "Stop watching"
 msgstr "பார்ப்பதை நிறுத்து"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "தரைத் தாக்குதல்"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "கட்டமைப்பு"
@@ -5560,3 +5567,116 @@ msgstr "பெரிதாக்கு"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "சிறிதாக்கு"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "இணைய அனுமதி"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "இடது இறக்கை அருகே காத்திருக்கவும்"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "பின்னால் காத்திருக்கவும், டேங்கர் திரும்புகிறது"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "தொடர்புக்கு அனுமதி"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "வலது இறக்கைக்குச் செல்லவும், {fuel} வழங்கப்பட்டது"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "செல்ல அனுமதி"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "மெதுவாக நெருங்கவும்"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "பின்னால் திரும்பவும்"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "எரிபொருள் புரோப் உடைந்தது"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "பின்னால் வர அனுமதி, இடது குழாய்"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "பின்னால் வர அனுமதி, வலது குழாய்"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "பின்னால் வர அனுமதி, பூம்"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "முடியாது, இடது குழாய்"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "முடியாது, வலது குழாய்"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "முடியாது, பூம்"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "உடனே விலகவும், உடனே விலகவும், உடனே விலகவும்"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "தொடர்பு ஏற்பட்டது"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "துண்டிக்கவும்"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "அப்படியே இருக்கவும்"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "முன்னே {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "பின்னே {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "மேலே {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "கீழே {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "இடது {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "வலது {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "டேங்கர் விமானங்கள்"

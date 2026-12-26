@@ -118,7 +118,7 @@ describe('an ejection in a match', () => {
       const key_of=()=>"E", lost=()=>crash_t>0, notice=()=>{}, translate=(t)=>t, audio_eject=()=>{};
       const remotes=new Map(), fallen=new Map(), explosion_at=()=>{}, feed=()=>{}, wreck_look=()=>({});
       const ownship={ group:{ visible:true }, msl:2 }, hmd={}, helmet={ fresh:()=>({}) };
-      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{}, latch=()=>{}, belt=()=>578, magazine=()=>6, stores_amraams=()=>[], loadout=()=>({}), regrant=()=>{}, remote_racks=()=>{}, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0;
+      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{}, flight_tanker_broken=()=>{}, latch=()=>{}, belt=()=>578, magazine=()=>6, stores_amraams=()=>[], loadout=()=>({}), regrant=()=>{}, remote_racks=()=>{}, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0;
       const crash_ownship=(why,killer,intact=false,wreck=0)=>{ if(lost()) return; crash_t=3; end={ why, killer, intact, wreck }; };
       ${chord}
       const before=end, carried=[];
@@ -267,10 +267,10 @@ describe('an ejection in a match', () => {
     for (const [name, text] of [['abandoned', abandoned], ['the LSO watch', watch]]) expect(text, name).not.toBe('')
     const steps = [{ along: 900, dev: 0 }, { along: 600, dev: 0 }, { along: 400, dev: o.low ? -1 : 0 }, { along: -100, dev: o.low ? -1 : 0 }]
     return new Function('o', 'steps', `const MULTIPLAYER=o.multiplayer, ended=[], radios=[]; let ejected=false, sim_time=0, step=null;
-      const carrier_ols={ ramp:-20 }, deck_closed=false, HOOK_AFT=-5, GROOVE={ slope:3.5 }, D2R=Math.PI/180;
+      const carrier_ols={ ramp:-20 }, deck_closed=false, hook_ride=()=>({ below:0, aft:-5 }), GROOVE={ slope:3.5 }, D2R=Math.PI/180;
       const ownship={ trapped:false, hook:1, gear:0, speed:70, aoa:8, vely:-3, pos:{}, waving:false, groove:false, ended:false, grounded:false, pass:null, closing:null };
       const ols_dev=()=>({ along:step.along, dist:Math.abs(step.along), lat:0, dev:step.dev });
-      const pass_start=()=>({}), pass_sample=()=>{}, pass_ramp=()=>{}, pass_end=(why)=>{ ended.push(why); ownship.ended=true; };
+      const onspeed=()=>8.1, pass_start=()=>({}), pass_sample=()=>{}, pass_ramp=()=>{}, pass_end=(why)=>{ ended.push(why); ownship.ended=true; };
       const radio=(r)=>radios.push(r), translate=(t)=>t, mission_start=()=>"case1", ball_time=()=>{};
       ${abandoned}
       steps.forEach((s,k)=>{ step=s; sim_time=k; if(k===2&&o.pull) ejected=true;

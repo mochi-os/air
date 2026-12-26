@@ -9,7 +9,7 @@
 // thing a victim's RWR hears). Angles radians, ranges metres, azimuths relative
 // to own heading.
 
-import { airframe, REFLECTOR, STANDARD, type Radar as Fitted } from './airframes'
+import { airframe, REFLECTOR, signature as reflected, STANDARD, type Radar as Fitted } from './airframes'
 
 export const NM = 1852
 
@@ -646,7 +646,7 @@ export class Picture {
 export function share(
   own: RadarOwn,
   target: RadarTarget,
-  signature = airframe(target.aircraft).signature,
+  signature = reflected(target.aircraft),
   laden = target.laden ?? 0
 ): number {
   const seen = aspect(own, target, signature)

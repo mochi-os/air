@@ -277,10 +277,14 @@ describe('the streamers', () => {
     ttl: Float32Array
     sz: Float32Array
     alpha: Float32Array
+    ax: Float32Array
+    az: Float32Array
   }
   function puffs(): Puffs {
     const pool = make.pool(8000)
     pool.alpha = new Float32Array(8000)
+    pool.ax = new Float32Array(8000)
+    pool.az = new Float32Array(8000)
     return pool
   }
   interface Shown {
@@ -302,7 +306,7 @@ describe('the streamers', () => {
       'body_offset',
       'world_up',
       'vapour_time',
-      'vapour_air',
+      'flight_wind',
       'VAPOUR_TIP',
       'VAPOUR_FLAP',
       'vapour_light',
@@ -320,7 +324,7 @@ describe('the streamers', () => {
       }),
       { x: 0, y: 1, z: 0 },
       0,
-      air,
+      () => ({ y: 0, ...air }),
       { x: -1.8, y: -0.45, z: 5.95 },
       { x: -2.1, y: -0.33, z: 3.95 },
       () => ({ r: 1, g: 1, b: 1 })
@@ -393,6 +397,7 @@ describe('the streamers', () => {
     for (const i of pool.activeList) {
       expect(Math.abs(pool.vx[i] - 9)).toBeLessThan(0.31)
       expect(Math.abs(pool.vz[i] + 4)).toBeLessThan(0.31)
+      expect([pool.ax[i], pool.az[i]]).toEqual([9, -4])
     }
   })
 })
@@ -743,7 +748,6 @@ describe("each jet's cloud", () => {
       bandit: Stand
       remotes: Map<number, Stand>
       pool?: object
-      air?: { x: number; z: number }
     },
     flights: Map<object, Flight>,
     humid: number
@@ -769,7 +773,6 @@ describe("each jet's cloud", () => {
       'update_pool_ballistic',
       'vapour_pool',
       'vapour_time',
-      'vapour_air',
       'VAPOUR_APEX',
       'VAPOUR_LEX',
       '_vapour_at',
@@ -805,7 +808,6 @@ describe("each jet's cloud", () => {
       () => {},
       jets.pool ?? { activeList: [] },
       0,
-      jets.air ?? { x: 0, z: 0 },
       { x: 5.0, y: 0.35, z: 0.85 },
       { x: -2.4, spread: 0.09, tail: 20, fade: 2.0 },
       vector(),
@@ -877,23 +879,26 @@ describe("each jet's cloud", () => {
     expect(cone.z).toBeGreaterThan(early.radius)
   })
 
-  it('lets the air take out of each puff what it was given beyond the wind', () => {
+  it('lets the air take out of each puff what it was given beyond the wind it was left in', () => {
     const ownship = stand(false),
       bandit = stand(false)
     const pool = {
-      activeList: [0],
-      vx: new Float32Array([29]),
-      vy: new Float32Array([6]),
-      vz: new Float32Array([-10]),
+      activeList: [0, 1],
+      vx: new Float32Array([29, 29]),
+      vy: new Float32Array([6, 6]),
+      vz: new Float32Array([-10, -10]),
+      ax: new Float32Array([9, -30]),
+      az: new Float32Array([-4, 0]),
     }
     effects(
-      { ownship, bandit, remotes: new Map(), pool, air: { x: 9, z: -4 } },
+      { ownship, bandit, remotes: new Map(), pool },
       new Map(),
       0.95
     )(0.6)
     expect(pool.vx[0]).toBeCloseTo(9 + 20 * Math.exp(-1), 4)
     expect(pool.vy[0]).toBeCloseTo(6 * Math.exp(-1), 4)
     expect(pool.vz[0]).toBeCloseTo(-4 - 6 * Math.exp(-1), 4)
+    expect(pool.vx[1]).toBeCloseTo(-30 + 59 * Math.exp(-1), 4) // another jet's, in the air at its own height
   })
 
   it('bursts the LEX cores further forward the higher the alpha', () => {
@@ -958,6 +963,48 @@ describe("the cloud's points", () => {
       expect(Math.abs((lead - position.getX(i)) / (lead - trail) - chord.getX(i))).toBeLessThan(0.1) // the chord fraction the shader thins it by, the point's own
     }
     expect(of(1).length).toBe(0) // nothing else: the ropes are ribbons, the cloud and the canopy's plume the volume
+  })
+
+  const laid = new Function('THREE', 'VAPOUR_AT', `${lift('vapour_points')}\nreturn vapour_points;`)(THREE, VAPOUR) as (at?: {
+    wing: number[][]
+  }) => THREE.BufferGeometry
+
+  it("lie on the F/A-18C's wing 12 by 10 a side in two layers, each where it always has", () => {
+    let seed = 11
+    const random = () => {
+      seed = (seed * 16807) % 2147483647
+      return seed / 2147483647
+    }
+    const wing: number[][] = VAPOUR.wing, inner = wing[0][0], outer = wing[wing.length - 1][0]
+    const want = { position: [] as number[], size: [] as number[], grain: [] as number[], chord: [] as number[] }
+    for (const side of [1, -1])
+      for (const above of [0.12, 0.38])
+        for (let i = 0; i <= 11; i++)
+          for (let j = 0; j <= 9; j++) {
+            const z = inner + ((outer - inner) * j) / 9
+            let k = 1
+            while (k < wing.length - 1 && z > wing[k][0]) k++
+            const a = wing[k - 1], b = wing[k], f = (z - a[0]) / (b[0] - a[0])
+            const [, lead, trail, top] = a.map((v, n) => v + (b[n] - v) * f)
+            want.position.push(lead + ((trail - lead) * i) / 11 + (random() - 0.5) * 0.15, top + above + (random() - 0.5) * 0.08, side * (z + (random() - 0.5) * 0.15))
+            want.size.push(0.8 + 0.3 * random())
+            want.grain.push(random())
+            want.chord.push(i / 11)
+          }
+    for (const [name, values] of Object.entries(want)) expect(Array.from(laid().getAttribute(name).array)).toEqual(Array.from(new Float32Array(values)))
+  })
+
+  it('lie as close on a deeper and a longer wing, however it tapers', () => {
+    const wing = [[1.5, 4, -4, 1], [4, 1, -4, 1], [7.5, -2, -3.7, 1]] // 8 m deep at its root, 1.7 at its tip, 6 m long
+    const points = laid({ wing }), at = points.getAttribute('position'), chord = points.getAttribute('chord')
+    const all = Array.from({ length: at.count }, (_, i) => ({ x: at.getX(i), z: at.getZ(i), c: chord.getX(i), y: at.getY(i) })).filter((p) => p.z > 0 && p.y < 1.25) // one layer of one wing
+    expect(all.length).toBeGreaterThan(200)
+    for (let z = 1.5; z <= 7.5; z += 0.1)
+      for (let c = 0; c <= 1; c += 0.05) {
+        const f = z < 4 ? (z - 1.5) / 2.5 : (z - 4) / 3.5, [a, b] = z < 4 ? [wing[0], wing[1]] : [wing[1], wing[2]]
+        const lead = a[1] + (b[1] - a[1]) * f, trail = a[2] + (b[2] - a[2]) * f, x = lead + (trail - lead) * c
+        expect(Math.min(...all.map((p) => Math.hypot(p.x - x, p.z - z)))).toBeLessThan(0.42) // inside a puff at least 0.8 m across
+      }
   })
 })
 
@@ -1089,6 +1136,104 @@ describe('the volume', () => {
     )
     expect(fragment).not.toMatch(/[^h]step\(/)
     expect(fragment).toMatch(/sigma\*=smoothstep\(1\.0,1\.15,inside\);/) // and none inside the canopy
+  })
+
+  it('gives a slice only the air between it and the skin, so the cloud meets the skin without steps', () => {
+    const slab = /\tfloat slab=vStep;[^\n]*\n([\s\S]*?)\tfloat alpha=1\.0-exp\(-sigma\*slab\);/.exec(source)?.[1]
+    expect(slab).toBeTruthy()
+    // the shader's own lines, read as script: the thickness a slice at `along` keeps before a surface `range` metres off, the camera's planes 3 m and 130 km
+    const run = new Function('vAlong', 'depth', 'vStep', `const min=Math.min, max=Math.max, uSurface={ z:3, w:130000 }; let slab=vStep;
+      ${slab!.replace(/\/\/[^\n]*/g, '').replace('float z=texture2D(tSurface,gl_FragCoord.xy*uSurface.xy).x, before', 'const z=depth, before')}; return slab;`) as (along: number, depth: number, step: number) => number
+    const depth = (range: number) => (130000 / (130000 - 3)) * (1 - 3 / range)
+    const count = 56, step = 0.35, first = 10
+    for (let range = 11; range < 28; range += 0.037) {
+      let sum = 0
+      for (let k = 0; k < count; k++) if (first + k * step <= range) sum += run(first + k * step, depth(range), step) // what the depth test lets through
+      expect(sum).toBeCloseTo(range - first, 3) // all the air before the skin, wherever the slices fall
+    }
+    expect(run(20, depth(12), step)).toBe(step) // drawn past a surface well before it: glass, or an edge in part of the pixel
+  })
+
+  it('is held to the depth of the pass it is drawn in, drawn for it under a clear sky while a cloud is near', () => {
+    const near = (o: { collar?: number; film?: boolean; away?: number; behind?: boolean; own?: boolean; pit?: boolean; shown?: boolean }) => {
+      const camera = new THREE.PerspectiveCamera(45, 1, 3, 130000), group = new THREE.Group()
+      camera.layers.set(0); if (!o.pit) camera.layers.enable(1)
+      group.position.set(0, 0, o.behind ? o.away! : -(o.away ?? 20)); group.updateMatrixWorld()
+      const st = { group, vapour: { cloud: { visible: o.film ?? false }, volume: { visible: o.shown ?? true }, haze: { uniforms: { uStrength: { value: { x: o.collar ?? 0.9 } }, uRadius: { value: 9 } } } } }
+      return new Function('camera', 'jets_all', 'ownship', 'LAYER_OWN', 'VAPOUR_NEAR', 'VAPOUR_FILM', '_vapour_at', '_vapour_eye', `${lift('vapour_near')}\nreturn vapour_near().includes(jets_all()[2].group);`)(
+        camera, () => [null, {}, st], o.own ? st : null, 1, 400, 150, new THREE.Vector3(), new THREE.Vector3()) as boolean
+    }
+    expect(near({})).toBe(true)
+    expect(near({ own: true })).toBe(true)
+    expect(near({ own: true, pit: true })).toBe(false) // the cockpit view's world pass draws no jet of the pilot's
+    expect(near({ collar: 0 })).toBe(false) // the canopy's plume alone
+    expect(near({ shown: false })).toBe(false)
+    expect(near({ away: 450 })).toBe(false)
+    expect(near({ away: 50, behind: true })).toBe(false)
+    expect(near({ collar: 0, film: true })).toBe(true) // the film over the wings of a hard pull, short of any cloud
+    expect(near({ shown: false, film: true })).toBe(true)
+    expect(near({ collar: 0, film: true, away: 200 })).toBe(false) // whose steps are smaller
+    expect(near({ film: true, away: 200 })).toBe(true) // the cloud's own reach where it has both
+    expect(near({ collar: 0, film: true, own: true, pit: true })).toBe(false)
+    expect(near({ collar: 0, film: true, away: 20, behind: true })).toBe(false)
+    const cloud = { visible: true }, volume = { visible: false }, core = { visible: true }, seen: boolean[][] = []
+    new Function('jets_all', 'renderer', 'scene', 'camera', `${lift('surfaces_render')}
+surfaces_render();`)(
+      () => [null, {}, { vapour: { cloud, volume, cores: [core] } }], { render: () => seen.push([cloud.visible, volume.visible, core.visible]) }, null, null)
+    expect([seen, cloud.visible, volume.visible, core.visible]).toEqual([[[false, false, false]], true, false, true]) // none of the vapour's own shapes in that depth, and each as it was after
+    expect(lift('render_frame')).toContain('} else { glare_mat.uniforms.u_clouded.value=0; vapour_surfaces(); renderer.setRenderTarget(frame_target); renderer.render(scene,camera); }')
+    // the near jets alone are drawn, where the world has them, and the sun's shadows are left for the world pass
+    const world = new THREE.Scene(), jet = new THREE.Group(), other = new THREE.Group(), jets = new THREE.Scene(), drawn: unknown[] = [], target = { width: 200, height: 100 }
+    world.add(jet, other); jet.position.set(7, 0, 0)
+    const pass = (found: THREE.Group[]) => {
+      const renderer = { shadowMap: { needsUpdate: true }, setRenderTarget: (t: unknown) => drawn.push(t) }, camera = new THREE.PerspectiveCamera(); camera.layers.enable(3)
+      const seen = new Function('THREE', 'vapour_near', 'frame_size', '_buf', 'renderer', 'camera', 'LAYER_PLUME', 'vapour_jets', 'surfaces_render', 'vapour_depth', `let vapour_seen=1; ${lift('vapour_surfaces')}\nvapour_surfaces(); return vapour_seen;`)(
+        THREE, () => found, () => {}, { x: 200, y: 100 }, renderer, camera, 3, jets, (from: THREE.Scene) => { from.updateMatrixWorld(); drawn.push([...from.children], renderer.shadowMap.needsUpdate, camera.layers.isEnabled(3)) }, target) as unknown
+      expect([renderer.shadowMap.needsUpdate, camera.layers.isEnabled(3), jets.children.length]).toEqual([true, true, 0])
+      return seen
+    }
+    expect(pass([jet])).toBe(target)
+    expect(drawn).toEqual([target, [jet], false, false])
+    expect([jet.parent, world.children.length, jet.matrixWorld.elements[12]]).toEqual([world, 2, 7])
+    drawn.length = 0
+    expect(pass([])).toBe(null)
+    expect(drawn).toEqual([])
+    const held = (view: string, cloudy: boolean, drawn = true) => {
+      const u = { tSurface: { value: 'stale' as unknown }, uSurface: { value: new THREE.Vector4(9, 9, 9, 9) } }, target = (name: string) => ({ depthTexture: name, width: 200, height: 100 })
+      const camera = { near: 3, far: 130000 }, pit = { near: 0.1, far: 50 }
+      new Function('camera', 'cloud_active', 'rt', 'vapour_seen', 'u', 'view', `${lift('vapour_held')}\nvapour_held(u,view);`)(camera, () => cloudy, target('sky'), drawn ? target('own') : null, u, view === 'world' ? camera : pit)
+      return [u.tSurface.value, ...u.uSurface.value.toArray()]
+    }
+    expect(held('world', true)).toEqual(['sky', 1 / 200, 1 / 100, 3, 130000])
+    expect(held('world', false)).toEqual(['own', 1 / 200, 1 / 100, 3, 130000])
+    for (const none of [held('world', false, false), held('cockpit', true), held('cockpit', false)]) expect(none).toEqual([null, 0, 0, 0, 0])
+    expect(lift('vapour_rig').match(/vapour_held\((?:u|material\.uniforms),view\);/g)).toHaveLength(2) // the volume and the puffs
+  })
+
+  it('fades each puff of the film into the skin, so no line is cut across it', () => {
+    const shader = (name: string) => source.slice(source.indexOf(`const ${name}=`), source.indexOf('`;', source.indexOf(`const ${name}=`)))
+    const vertex = shader('VAPOUR_VERTEX'), fragment = shader('VAPOUR_FRAGMENT')
+    const body = /\tfloat share=1\.0;[^\n]*\n([\s\S]*?)\tfloat alpha=/.exec(fragment)?.[1]
+    expect(body).toBeTruthy()
+    const smoothstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+    // the shader's own lines, read as script: the share of a puff `along` metres off kept before a surface at `depth`
+    const run = new Function('smoothstep', 'vAlong', 'vDeep', 'depth', `const uSurface={ z:3, w:130000 }; let share=1;
+      ${body!.replace(/\/\/[^\n]*/g, '').replace('float z=texture2D(tSurface,gl_FragCoord.xy*uSurface.xy).x, before', 'const z=depth, before')}; return share;`) as (step: typeof smoothstep, along: number, deep: number, depth: number) => number
+    const depth = (range: number) => (130000 / (130000 - 3)) * (1 - 3 / range), deep = 0.4, share = (before: number) => run(smoothstep, 20, deep, depth(20 + before))
+    expect(share(0)).toBeCloseTo(0.5, 3) // half of it stands before a skin through its middle
+    expect(share(0.6)).toBe(1)
+    expect(share(-0.41)).toBe(0)
+    expect(share(-3)).toBe(1) // drawn past a surface well before it: glass
+    for (let before = -0.4; before < 0.6; before += 0.01) {
+      const rise = share(before + 0.01) - share(before)
+      expect(rise).toBeGreaterThanOrEqual(-1e-6)
+      expect(rise).toBeLessThan(0.02) // no step anywhere, where the depth test alone goes from none to all
+    }
+    expect(fragment).toMatch(/\*share;/)
+    // it is tested at its front, so the depth test cuts it only where nothing of it is left
+    const forward = /if\(uSurface\.z>0\.0&&vAlong>uSurface\.z\)\{ vec4 fore=projectionMatrix\*vec4\(mvPosition\.xy,min\(mvPosition\.z\+vDeep,-1\.01\*uSurface\.z\),1\.0\); gl_Position\.z=fore\.z\/fore\.w\*gl_Position\.w; \}/
+    expect(vertex).toMatch(forward)
+    expect(vertex.indexOf('gl_Position=projectionMatrix*mvPosition;')).toBeLessThan(vertex.search(forward))
   })
 })
 

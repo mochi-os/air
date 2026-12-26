@@ -9,11 +9,11 @@
 import type { Object3D } from 'three'
 import { clone as skinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
-import { built as rounds, type Carriage, type Kind, type Seat } from './hang'
+import { built as rounds, KINDS, type Carriage, type Kind, type Seat } from './hang'
 import { pose, rig, type Joint } from './joints'
 import type { Jet } from './raptor'
 
-const files = import.meta.glob<string>(['../assets/f16c52-new.glb', '../assets/f16c52plus-new.glb', '../assets/f16-cockpit-new.glb', '../assets/agm88-new.glb', '../assets/mk82-new.glb', '../assets/mk84-new.glb'], {
+const files = import.meta.glob<string>(['../assets/f16c52-new.glb', '../assets/f16c52plus-new.glb', '../assets/f16c52-far-new.glb', '../assets/f16c52plus-far-new.glb', '../assets/f16-cockpit-new.glb', '../assets/agm88-new.glb', '../assets/mk82-new.glb', '../assets/mk84-new.glb'], {
   query: '?url',
   import: 'default',
   eager: true,
@@ -53,11 +53,14 @@ export function clean(scene: Object3D, points?: Pick<Points, 'stores' | 'conform
 }
 
 // parked is a jet as it stands: its legs down under its weight, its doors open
-// and every pylon, tank and pod on.
+// and every pylon, tank and pod on. posed answers its joints as they were at
+// rest, for the viewer to move them from there.
 export function parked(scene: Object3D, document: Pick<Document, 'joints' | 'points'>): Object3D {
   const jet = scene.clone(true)
   const { gear } = document.points
-  pose(rig(jet, document.joints), (drive) => {
+  const joints = rig(jet, document.joints)
+  jet.userData.posed = () => joints
+  pose(joints, (drive) => {
     if (drive.startsWith('oleo.')) return gear[drive.slice(5)]?.static
     return drive.startsWith('gear.') || drive === 'stores' ? 1 : undefined
   })
@@ -101,30 +104,28 @@ export function value(drive: string, jet: Jet): number | undefined {
 }
 
 // CODES are the store codes the loadout uses for each missile a launcher seats.
-const CODES: Partial<Record<Kind, string>> = { aim9m: '9m', aim9x: '9x', aim120c: '120c' }
+const CODES: Partial<Record<Kind, string>> = { aim9m: '9m', aim9x: '9x', aim120c: '120c', agm88: 'agm88' }
 const TIPS = ['1', '9'] // whose launchers never come off
 
 // carriage is what each entry of the jet's stations (world games/air/aircraft/f16
 // stations.go) shows: a missile on the seat its kind has on a launcher (its own
-// node, but the AIM-9M's is the launcher's), a pylon, alone where bombs hang on
-// it, its tank (the middle line's a smaller one of its own, "belly"), a pod
+// node, but the AIM-9M's is the launcher's), the HARM's own launcher, a pylon, alone where bombs hang on
+// it, its tank (the middle line's a smaller one of its own, "belly"), the pod
 // beside the intake, and Pakistan's conformal tanks. An
 // AIM-9X is drawn as an AIM-9M where that model is not built.
 export function carriage(points: Points): Carriage['parts'] {
-  const parts: Carriage['parts'] = {
-    hts10: { parts: ['pod_5l'] },
-    sniper11: { parts: ['pod_5r'] },
-  }
+  const parts: Carriage['parts'] = { sniper11: { parts: ['pod_5r'] } }
   if (points.conformal) parts.conformal12 = { parts: points.conformal }
   for (const [number, point] of Object.entries(points.hardpoints)) {
     for (const part of point.parts) if (part.startsWith('tank_')) parts[`${number === '5' ? 'belly' : 'tank'}${number}`] = { parts: [part] }
     const pylon = point.parts.filter((part) => part.startsWith('pylon_'))
     if (pylon.length && (!point.rounds || point.store)) parts[`pylon${number}`] = { parts: pylon }
+    if (pylon.length && point.store) for (const kind of ['mk82', 'mk84'] as const) if (rounds[kind]) parts[`${kind}${number}`] = { round: { part: pylon[0], kind: KINDS[kind] } }
     if (!point.rounds) continue
     const launcher = TIPS.includes(number) ? [] : point.parts
-    if (launcher.length) parts[`rail${number}`] = { parts: launcher }
+    if (launcher.length) parts[`${Object.values(point.rounds).some(({ kind }) => kind === 'agm88') ? 'launcher' : 'rail'}${number}`] = { parts: launcher }
     for (const [seat, { kind }] of Object.entries(point.rounds)) {
-      const code = CODES[kind as Kind]
+      const code = kind === 'agm88' && !rounds.agm88 ? undefined : CODES[kind as Kind]
       if (code) parts[`${code}${number}`] = { parts: launcher, round: { part: seat, kind: kind === 'aim9x' && !rounds.aim9x ? 'aim9m' : (kind as Kind) } }
     }
   }
@@ -158,6 +159,7 @@ function row(kind: string) {
   return {
     stages: document.stages,
     length: 15.06,
+    far: built[`${kind}-far-new.glb`], // its distant stages, once built
     exterior: { url, points: document },
     nose: SIZES[kind].contacts.nose.attach[0],
     stance: 1.89, // the height its origin stands at with full internal fuel

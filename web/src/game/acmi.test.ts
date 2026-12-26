@@ -1540,7 +1540,7 @@ describe('true airspeed', () => {
   it('records whether each round killed in every build, not only a developer\'s', () => {
     // The warhead's verdict is what Killed says. Copied only under DEV_MODE,
     // every shipped recording read Killed=0 whatever the round did.
-    for (const name of ['step_amraam', 'step_missiles']) {
+    for (const name of ['step_guided', 'step_missiles']) {
       const body = lift(name)
       expect(body.match(/m\.killed=(?:own|verdict)\.kill/g), name).toHaveLength(2)
       expect(body, name).not.toMatch(/if\(DEV_MODE\)\{[^}]*m\.killed=(?:own|verdict)\.kill/)
@@ -1582,6 +1582,7 @@ describe('what a replay draws is recorded', () => {
       canopy: 0,
       fold: 0,
       probe: 0,
+      bays: 0,
       damage: new Array(51).fill(0),
     }
     const text = lines([
@@ -1601,6 +1602,7 @@ describe('what a replay draws is recorded', () => {
       'Canopy',
       'Fold',
       'Probe',
+      'Bays',
       'Damage',
     ])
       expect(count(text, channel), channel).toBe(1)
@@ -2043,7 +2045,8 @@ describe("a match's own AIM-120s", () => {
       'slots',
       `const list=[], net={ slot:3, darts, dartsAt:performance.now()-late }, theatre={ inward:null };
        const earth_point=(r,p)=>p, earth_vector=(r,v)=>v, DART_OBJECT=1048576;   // no degrees: the engine has none at module scope (#283)
-       const remotes=new Map(slots.map((slot)=>[slot,{}]));
+       const remotes=new Map(slots.map((slot)=>[slot,{}])), ownship={}, dart_key=(n)=>n, dart_fired=new Map([[12,{ words:{ name:'Meteor', label:'METEOR' } }]]);
+       const words_of=(words)=>words||{ name:'AIM-120C', label:'120C' };
        ${lift('DART_SEEKERS')}
        ${lift('darts_record')}
        darts_record(list,1); return list;`
@@ -2052,7 +2055,8 @@ describe("a match's own AIM-120s", () => {
   it('are written from their darts, his alone and radar rounds alone, each under its number', () => {
     const list = recorded([dart(7, 3), dart(8, 5), dart(9, 3, false)])
     expect(list.map((o) => o.id)).toEqual([1048576 + 7])
-    expect(list[0]).toMatchObject({ kind: 'Weapon+Missile', name: 'AIM-120C', yaw: 90, pitch: 0, round: { shooter: 1, motor: true } })
+    expect(list[0]).toMatchObject({ kind: 'Weapon+Missile', name: 'AIM-120C', label: '120C', yaw: 90, pitch: 0, round: { shooter: 1, motor: true } })
+    expect(recorded([dart(12, 3)])[0]).toMatchObject({ name: 'Meteor', label: 'METEOR' }) // written as our own shot was
   })
   it('carry the seeker state and the jet each goes for, under the id that jet is recorded by', () => {
     const own = (extra: Record<string, unknown>) => ({ ...dart(7, 3), ...extra })
@@ -2165,7 +2169,7 @@ describe('landing', () => {
   const frames = (carrier: object | null, airport: object | null, p: { x: number; y: number; z: number }, shift = 0) =>
     new Function(
       'carrier_ols', 'airports', 'ship_glide', 'PAPI_AT', 'TAKEOFF_AT', 'PAPI_LIFT', 'FINAL', 'D2R', 'p', 'earth_point', 'earth_vector', 'theatre',
-      `${lift('ols_dev')}}\n${lift('runway_aim')}\n${lift('landing_frames')}\nreturn landing_frames(p);` // ols_dev closes on a line of its own, which lift leaves out
+      `const hook_ride = () => undefined\n${lift('ols_dev')}}\n${lift('runway_aim')}\n${lift('landing_frames')}\nreturn landing_frames(p);` // ols_dev closes on a line of its own, which lift leaves out
     )(carrier, airport ? [airport] : [], glide, 320, 55, 0.75, { slope: 3 }, Math.PI / 180, p, (_: unknown, v: { x: number }) => ({ ...v, x: v.x + shift }), (_: unknown, v: object) => ({ ...v }), {}) as {
       surface: string; along: number; deviation: number; right: number; dx: number; dz: number
     }[]

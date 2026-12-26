@@ -105,15 +105,13 @@ msgstr "{0, plural, other {+# sarang}}"
 msgid "{0} created “{1}”"
 msgstr "{0} nggawe “{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb ngluwihi wates asimetri"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} ngluwihi wates asimetri"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb ngluwihi bobot maksimum"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} ngluwihi bobot maksimum"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Konfigurasi setèlan tampilan"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Konfirmasi"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Tangki bahan bakar konformal"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Mandhegake gangguan sinyal"
 msgid "Stop watching"
 msgstr "Mandheg nonton"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Serangan dharat"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRUKTUR"
@@ -5560,3 +5567,116 @@ msgstr "Gedhekake"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Cilikake"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "diidini nggabung"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "ngenteni ing swiwi kiwa"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "ngenteni ing mburi, tanker lagi menggok"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontak diidini"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "pindhah menyang swiwi tengen, {fuel} diwenehake"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "diidini lunga"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "alon-alon nyedhak"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "bali menyang mburi"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Pipa pangisen putung"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "diidini menyang mburi, selang kiwa"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "diidini menyang mburi, selang tengen"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "diidini menyang mburi, boom"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ora bisa, selang kiwa"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ora bisa, selang tengen"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ora bisa, boom"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "ngadoh saiki, ngadoh saiki, ngadoh saiki"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontak"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "copot"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "tahan"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "maju {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "mundur {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "munggah {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "mudhun {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "kiwa {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "tengen {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Pesawat tanker"

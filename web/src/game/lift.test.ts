@@ -19,8 +19,8 @@ describe('powered lift', () => {
   it('is read from the engine slots a one-engined jet leaves idle', () => {
     const words = Array.from({ length: SIZE }, (_, i) => i / 1000)
     const lifted = read(words, STATE)
-    // the core's slots 1 and 3 (world flight/lift.go keep): converted, vane, nozzle; roll, swing, speed
-    expect(lifted).toMatchObject({ converted: 0.016, vane: 0.017, nozzle: 0.118, swing: 0.021, fan: 0 })
+    // the core's slots 1 and 3 (world flight/lift.go Keep): vane, nozzle, converted; roll, swing, the nozzle's share
+    expect(lifted).toMatchObject({ converted: 0.118, vane: 0.016, nozzle: 0.017, swing: 0.021, fan: 0 })
     single(words, STATE)
     expect([words[16], words[17], words[46], words[118]]).toEqual([words[14], words[15], words[45], words[117]])
     rest(words, STATE)

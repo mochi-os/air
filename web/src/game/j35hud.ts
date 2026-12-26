@@ -22,10 +22,24 @@ const fixed = (v: number, places: number) => v.toFixed(places) // i18n-format-ok
 
 // FIELD is what the combiner's glass covers from the pilot's eye, as built.
 export const FIELD: Field = { left: t(-12.4), right: t(12.4), bottom: t(-13.2), top: t(6) }
+// CLEAR is the part of it nothing stands in front of from there, corner by corner in
+// degrees: the frame's braces cross the glass's bottom corners. Measured on the model
+// as built, and kept a little inside it.
+export const CLEAR: readonly (readonly [number, number])[] = [
+  [7, 5.4], [9.5, 4.4], [11.4, 2.5], [12.3, 0], [12.2, -4], [11.4, -7.3], [10.5, -8.9], [5.4, -12.4],
+  [-5.4, -12.4], [-10.5, -8.9], [-11.4, -7.3], [-12.2, -4], [-12.3, 0], [-11.4, 2.5], [-9.5, 4.4], [-7, 5.4],
+]
 const SIZE = t(0.62) // a letter's height
 
 const NAMES: Readonly<Record<string, string>> = { pl15: 'PL15', pl10: 'PL10', yj83k: 'YJ83' }
 const MODES = { navigation: 'NAV', missile: 'AA', gun: 'GUN', ground: 'AS' } as const
+
+// visible says whether a place, in tangents, is in that part.
+export const visible = (x: number, y: number) =>
+  CLEAR.every(([ax, ay], k) => {
+    const [bx, by] = CLEAR[(k + 1) % CLEAR.length]
+    return (t(bx) - t(ax)) * (y - t(ay)) - (t(by) - t(ay)) * (x - t(ax)) <= 0
+  })
 
 export function draw(on: Pen, f: Flight): void {
   const write = (words: string, x: number, y: number, align: 'left' | 'center' | 'right' = 'left', size = SIZE) => on.text(words, t(x), t(y), size, align, 0)
@@ -55,12 +69,12 @@ export function draw(on: Pen, f: Flight): void {
   write(`M ${fixed(f.mach, 2)}`, -10.2, -1.5)
   write(`G ${fixed(f.load, 1)}`, -10.2, -2.6)
   write(`A ${fixed(f.alpha / D, 1)}`, -10.2, -3.7)
-  write(MODES[f.mode], -10.2, -10.4)
-  if (f.autopilot.on) write('AP', -10.2, -9.2)
-  if (f.autopilot.throttle) write('AT', -8.4, -9.2)
+  write(MODES[f.mode], -10.2, -6.8)
+  if (f.autopilot.on) write('AP', -10.2, -5.6)
+  if (f.autopilot.throttle) write('AT', -8.4, -5.6)
   if (f.steer) {
-    write(`W${f.steer.number}`, 7.2, -9.2)
-    write(`${f.steer.range < 99500 ? fixed(f.steer.range / 1000, 1) : whole(f.steer.range / 1000)} KM`, 10.4, -10.4, 'right')
+    write(`W${f.steer.number}`, 7.8, -5.6)
+    write(`${f.steer.range < 99500 ? fixed(f.steer.range / 1000, 1) : whole(f.steer.range / 1000)} KM`, 10.4, -6.8, 'right')
   }
 
   // the horizon and the pitch lines on the world, sliding sideways to stand about the
@@ -103,13 +117,12 @@ export function draw(on: Pen, f: Flight): void {
   }
 
   if (f.mode === 'navigation' || !f.weapon) return
-  write(`${NAMES[f.weapon.name] ?? f.weapon.name.toUpperCase()} ${f.weapon.count}`, -10.2, -11.6)
-  if (!f.armed) line(-10.3, -11.6, -6.6, -11.6) // struck through while the master switch is safe
+  write(`${NAMES[f.weapon.name] ?? f.weapon.name.toUpperCase()} ${f.weapon.count}`, -10.2, -8)
+  if (!f.armed) line(-10.3, -8, -6.6, -8) // struck through while the master switch is safe
   const target = f.target, seen = target && tangents(f.body, target.toward)
   if (target && seen) {
-    const edge = t(0.9), low = { x: FIELD.left + edge, y: FIELD.bottom + edge }, high = { x: FIELD.right - edge, y: FIELD.top - edge }
-    if (seen.ahead && seen.x > low.x && seen.x < high.x && seen.y > low.y && seen.y < high.y) {
-      const { x, y } = seen, half = t(0.8)
+    const { x, y } = seen, half = t(0.8)
+    if (seen.ahead && [-half, half].every((across) => [-half, half].every((up) => visible(x + across, y + up)))) {
       on.path([x - half, y - half, x + half, y - half, x + half, y + half, x - half, y + half, x - half, y - half])
       if (target.kind === 'friend') on.path([x - half, y - half, x + half, y + half])
     } else {
@@ -118,7 +131,7 @@ export function draw(on: Pen, f: Flight): void {
       on.line(Math.cos(turn) * t(1.2), Math.sin(turn) * t(1.2), Math.cos(turn) * t(3.4), Math.sin(turn) * t(3.4))
       write(whole(Math.acos(within((seen.ahead ? 1 : -1) / Math.hypot(1, seen.x, seen.y), -1, 1)) / D), 0, -1.6, 'center')
     }
-    write(`${fixed(target.range / 1000, 1)} KM`, 10.4, -11.6, 'right')
+    write(`${fixed(target.range / 1000, 1)} KM`, 10.4, -8, 'right')
   }
   const aim = f.weapon.toward && tangents(f.body, f.weapon.toward)
   if (aim && aim.ahead && f.mode === 'missile') on.ring(aim.x, aim.y, t(1.6))
@@ -134,5 +147,5 @@ export function draw(on: Pen, f: Flight): void {
       line(-2.4, 2.4, 2.4, -2.4)
     }
   }
-  if (f.armed && f.weapon.ready && Math.floor(f.time * 4) % 2 === 0) write('SHOOT', 0, -11.6, 'center', SIZE * 1.3)
+  if (f.armed && f.weapon.ready && Math.floor(f.time * 4) % 2 === 0) write('SHOOT', 0, -10.6, 'center', SIZE * 1.3)
 }

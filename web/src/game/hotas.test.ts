@@ -490,7 +490,7 @@ describe('the seat and the canopy\'s emergency controls', () => {
     const after = new Function(`let seat_armed=false, canopy_gone=true, cranked=true, net_waiting=false, own_killer="x", ejected=true, eject_flag=true, crash_t=4, seat_lift=-1, seat_aim=1;
       const SEAT_START=0.25;
       const fallen=new Map(), remotes=new Map(), net={ slot:3 }, ownship={ group:{ visible:false }, msl:2 }, hmd={}, helmet={ fresh:()=>({}) };
-      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=s=>s, flight_push=()=>{}, latch=()=>{}, belt=()=>578, magazine=()=>6, stores_amraams=()=>[], loadout=()=>({}), regrant=()=>{}, remote_racks=()=>{}, rearm_order=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0, filled=[], dispenser_fill=(st)=>filled.push(st===ownship);
+      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=s=>s, flight_push=()=>{}, flight_tanker_broken=()=>{}, latch=()=>{}, belt=()=>578, magazine=()=>6, stores_amraams=()=>[], loadout=()=>({}), regrant=()=>{}, remote_racks=()=>{}, rearm_order=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0, filled=[], dispenser_fill=(st)=>filled.push(st===ownship);
       const e={ kind:"respawn", slot:3, state:{} }, slot=3;
       switch(e.kind){ ${respawn} }
       return { seat_armed, canopy_gone, cranked, ejected, eject_flag, visible:ownship.group.visible, filled, seat:[seat_lift, seat_aim] };`)()

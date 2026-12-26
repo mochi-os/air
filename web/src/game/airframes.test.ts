@@ -2,13 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import * as THREE from 'three'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { arm, DEFAULT_CONFIG, rearm, seedStart, tag, untag } from '../lib/config'
 import { absorb } from '../lib/config-persist'
+import { BORE } from './a10c-hud'
 import data from './airframes.json'
-import { airframe, known, opens, STANDARD, type Airframe } from './airframes'
+import { aboard, airframe, ashore, known, opens, signature, STANDARD, type Airframe } from './airframes'
 import { parts, rounds as hang_rounds, type Carriage } from './hang'
 import * as stores from './stores'
 
@@ -27,6 +29,7 @@ const wing = (station: number) => ({
 const BAY: Airframe = {
   released: false,
   fuel: 12000,
+  units: { fuel: 'lb', weight: 'lb', distance: 'nm' },
   gun: null,
   cartridges: 40,
   start: { altitude: 3000, speed: 90 },
@@ -76,6 +79,14 @@ describe('an aircraft read by its own sheet', () => {
     expect(stores.normalize({}, 'bay')['1']).toEqual({ fixture: 'bay', stores: ['', ''] })
   })
 
+  it('has a signature, as a tanker nobody flies has, larger than a fighter\'s; a kind not known has the standard aircraft\'s', () => {
+    const tanker = signature('kc30a')
+    expect(tanker).toEqual((data as unknown as { tankers: Record<string, unknown> }).tankers.kc30a)
+    expect([signature('bay'), signature('nothing')]).toEqual([BAY.signature, sheets[STANDARD].signature])
+    for (const side of ['beam', 'nose', 'tail', 'still'] as const) expect(tanker[side], side).toBeGreaterThan(0)
+    expect(tanker.beam).toBeGreaterThan(signature(STANDARD).beam)
+  })
+
   it('adds what it still carries outside to its signature, and nothing from its bays', () => {
     const jet: stores.Rails = { aircraft: 'bay', loadout: stores.normalize(FULL, 'bay') } // a tank on 3 and a missile on 4, on their pylons
     expect(stores.laden(jet)).toBeCloseTo(1.5, 9)
@@ -107,6 +118,14 @@ describe('an aircraft read by its own sheet', () => {
     expect([full, fuel.gun, recovery]).toEqual([26500, 26500, 10600])
     expect(stores.standard('bay')['2']).toEqual({ fixture: 'side', stores: ['9m'] })
     expect(stores.setup(STANDARD)).toEqual({ presets: stores.PRESETS, fuel: stores.FUEL, full: 10800, recovery: 4500 })
+  })
+
+  it('starts on the runway in place of a start aboard the carrier, where it does not work from her', () => {
+    const hers = ['carrier', 'deck', 'groove', 'case1', 'case2', 'case3', 'landing'], ours = ['air', 'runway', 'apron', 'final', '']
+    expect([hers.map(aboard), ours.map(aboard)]).toEqual([hers.map(() => true), ours.map(() => false)])
+    expect([...hers, ...ours].map((start) => ashore(start, 'bay'))).toEqual([...hers.map(() => 'runway'), ...ours])
+    expect([...hers, ...ours].map((start) => ashore(start, STANDARD))).toEqual([...hers, ...ours])
+    expect(ashore('carrier')).toBe('carrier') // the standard aircraft's, unnamed
   })
 
   it('opens a flight no higher or faster than its own start, and one without limits where it is asked', () => {
@@ -199,12 +218,12 @@ describe('the gun a jet carries', () => {
     return engine.slice(start, start + 1 + (next?.index ?? engine.length))
   }
   const run = (gun: unknown, st: Record<string, unknown>, frames: { dt: number; held: boolean }[]) =>
-    new Function('own', 'st', 'frames', 'stores_entries', `
+    new Function('own', 'st', 'frames', 'stores_entries', 'THREE', 'world_up', `
       const airframe=()=>({ gun:own }), gun={}, tracers={ px:[],py:[],pz:[],vx:[],vy:[],vz:[],ttl:[],life:[],r:[],g:[],b:[],drag:[] }, cfg={ tracers:true }, ownship=null;
       let count=0; const pool_spawn=()=>count++, gun_port=()=>({ x:0, y:0, z:0 }), gun_trail=()=>{}, cheat=()=>false;
-      ${/\nconst NO_GUN=[^\n]*\n/.exec(engine)?.[0] ?? ''} ${lift('cannon')} ${lift('belt')} ${lift('fire_gun')}
+      ${/\nconst NO_GUN=[^\n]*\n/.exec(engine)?.[0] ?? ''} ${lift('cannon')} ${lift('gun_line')} ${lift('belt')} const _fire_line=new THREE.Vector3(); ${lift('fire_gun')}
       const full=belt(st); st.rounds=full;
-      const fired=frames.map(f=>fire_gun(st,null,'k',f.dt,f.held)); return { full, fired, drag:tracers.drag, speed:Math.hypot(tracers.vx[0]||0,tracers.vy[0]||0,tracers.vz[0]||0) };`)(gun, st, frames, stores.entries) as { full: number; fired: number[]; drag: number[]; speed: number }
+      const fired=frames.map(f=>fire_gun(st,null,'k',f.dt,f.held)); return { full, fired, drag:tracers.drag, speed:Math.hypot(tracers.vx[0]||0,tracers.vy[0]||0,tracers.vz[0]||0), down:-(tracers.vy.reduce((a,b)=>a+b,0)/tracers.vx.reduce((a,b)=>a+b,0)) };`)(gun, st, frames, stores.entries, THREE, new THREE.Vector3(0, 1, 0)) as { full: number; fired: number[]; drag: number[]; speed: number; down: number }
   const jet = (more = {}) => ({ fwd: { x: 1, y: 0, z: 0 }, velx: 0, vely: 0, velz: 0, ...more })
   const pull = (n: number, dt = 0.1) => Array.from({ length: n }, () => ({ dt, held: true }))
 
@@ -217,6 +236,14 @@ describe('the gun a jet carries', () => {
     expect(slow.fired.reduce((a, b) => a + b)).toBeLessThanOrEqual(6)
     expect(slow.fired.slice(-3)).toEqual([0, 0, 0]) // dry
     expect(slow.drag[0]).toBe(3000)
+  })
+
+  it('fires along its barrels, which the A-10C’s point below its nose, where its head-up display draws their cross', () => {
+    const gun = airframe('a10c').gun!
+    expect(gun.depression).toBe(BORE)
+    expect(run(gun, jet(), pull(200)).down).toBeCloseTo(Math.tan(BORE), 3)
+    expect(run({ ...gun, depression: undefined }, jet(), pull(200)).down).toBeCloseTo(0, 3)
+    expect(run(gun, jet({ up: { x: 0, y: -1, z: 0 } }), pull(200)).down).toBeCloseTo(-Math.tan(BORE), 3) // on its back they point up
   })
 
   it('never fires on an aircraft without one', () => {

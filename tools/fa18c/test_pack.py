@@ -41,7 +41,7 @@ def edited(data, change):
 
 def jet(**change):
 	# A small jet: a skin in white and red and a fin in white that never move, a nozzle in the burners' paint, a flap (a
-	# joint) carrying a plain hinge and a tab (a joint) of its own, a nosewheel well, a window, and the pilot, kept
+	# joint) carrying a plain hinge and a tab (a joint) of its own, a main gear's well, a window, and the pilot, kept
 	# whole by name. The skin's paint is lined, and every paint drawn on both sides, as build.py writes them
 	parts = {
 		"skin": {"name": "skin", "parts": [(square(0), "white"), (square(0, 1), "red")], "children": ["flap"]},
@@ -50,7 +50,7 @@ def jet(**change):
 		"flap": {"name": "flap", "parts": [(square(4), "white")], "translation": [1, 0, 0], "children": ["hinge", "tab"]},
 		"hinge": {"name": "hinge", "parts": [(square(5), "red"), (square(5, 1), "bare")], "translation": [0, 0.5, 0]},
 		"tab": {"name": "tab", "parts": [(square(6), "white")], "translation": [0, 1, 0]},
-		"well_nose": {"name": "well_nose", "parts": [(square(7), "white")]},
+		"well_main_left": {"name": "well_main_left", "parts": [(square(7), "white")]},
 		"window": {"name": "window", "parts": [(square(8), "glass")]},
 		"pilot": {"name": "pilot", "parts": [(square(9), "bare")]},
 	}
@@ -109,6 +109,22 @@ class HomesTest(unittest.TestCase):
 		self.assertEqual([n for n, _ in out[pack.MERGED]], ["bare", "burner", "white"])   # white and red one, the burners' glow its own
 		self.assertEqual([n for n, _ in out["flap"]], ["bare", "white"])   # the flap and its red hinge in the one atlas, the hinge's pin bare
 
+	def test_the_nose_well_draws_with_the_airframe(self):
+		# its doors leave a gap, so it must not go with the main wells when the engine leaves those out
+		def triangles(data):
+			gltf, _ = ford.read(data)
+			return {n["name"]: sum(gltf["accessors"][p["indices"]]["count"] // 3 for p in gltf["meshes"][n["mesh"]]["primitives"]) for n in gltf["nodes"] if "mesh" in n}
+		without, out = triangles(pack.merge(jet(), JOINTS, {})), triangles(pack.merge(jet(well_nose={"name": "well_nose", "parts": [(square(20), "white")]}), JOINTS, {}))
+		self.assertEqual([out[n] - without[n] for n in (pack.MERGED, pack.WELLS)], [2, 0])
+
+	def test_a_part_the_engine_finds_by_name_keeps_it_and_hangs_from_its_joint(self):
+		flap = {"name": "flap", "parts": [(square(4), "white")], "translation": [1, 0, 0], "children": ["hinge", "tab", "rail_9"]}
+		gltf, _ = ford.read(pack.merge(jet(flap=flap, rail_9={"name": "rail_9", "parts": [(square(10), "white")]}), JOINTS, {}))
+		at = {n["name"]: i for i, n in enumerate(gltf["nodes"])}
+		self.assertIn("rail_9", at)
+		self.assertIn("mesh", gltf["nodes"][at["rail_9"]])
+		self.assertIn(at["rail_9"], gltf["nodes"][at["flap"]]["children"])
+
 	def test_the_joints_hang_as_they_did(self):
 		gltf, _ = ford.read(pack.merge(jet(), JOINTS, {}))
 		at = {n["name"]: i for i, n in enumerate(gltf["nodes"])}
@@ -136,9 +152,9 @@ class HomesTest(unittest.TestCase):
 
 class ImagesTest(unittest.TestCase):
 	def test_every_image_the_build_makes_has_its_encoding(self):
-		made = set(re.findall(r'packed\(.*, "(\w+)"\)', (HERE / "build.py").read_text()))
-		self.assertIn("stores", made)
-		self.assertEqual(made | {"paint"}, set(pack.IMAGES))
+		made = set(re.findall(r'(?:packed|filed)\([^"\n]*, "(\w+)"\)', (HERE / "build.py").read_text()))
+		self.assertTrue({"paint", "stores"} <= made)
+		self.assertEqual(made, set(pack.IMAGES))
 
 
 class PaintTest(unittest.TestCase):

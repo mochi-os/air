@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# geneste} other {+# geneste}}"
 msgid "{0} created “{1}”"
 msgstr "{0} het “{1}” geskep"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb oor die asimmetrie-limiet"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} oor die asimmetrie-limiet"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb bo die maksimum gewig"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} bo die maksimum gewig"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Konfigureer aansiginstellings"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Bevestig"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Aanliggende brandstoftenks"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Staak steuring"
 msgid "Stop watching"
 msgstr "Hou op kyk"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Grondaanval"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRUKTUUR"
@@ -5560,3 +5567,116 @@ msgstr "Zoem in"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Zoem uit"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "toestemming om aan te sluit"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "wag by die linkervlerk"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "wag agter, tenkvliegtuig draai"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "toestemming vir kontak"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "skuif na die regtervlerk, {fuel} oorgedra"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "toestemming om te vertrek"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "nader stadiger"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "keer terug na agter"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Brandstofpyp gebreek"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "toestemming tot agter, linkerslang"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "toestemming tot agter, regterslang"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "toestemming tot agter, brandstofarm"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "nie moontlik nie, linkerslang"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "nie moontlik nie, regterslang"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "nie moontlik nie, brandstofarm"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "breek weg, breek weg, breek weg"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontak"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ontkoppel"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "bestendig"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "vorentoe {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "terug {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "op {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "af {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "links {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "regs {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tenkvliegtuie"

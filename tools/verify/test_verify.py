@@ -253,6 +253,16 @@ class ModelTest(unittest.TestCase):
 		self.assertNotIn("tab", parts)
 		self.assertIn("tab", self.model.parts(mod.pose(joints, {"s": 1})))
 
+	def test_scale_draws_a_part_toward_its_hinge(self):
+		# a shutter rolled to its lintel: along the axis's own directions only, about the node's origin
+		joints = {"flap": {"motion": "scale", "axis": [1, 1, 0], "drive": "d", "keys": [[0, 1], [1, 0.02]]}}
+		shut, half, rolled = (self.model.parts(mod.pose(joints, {"d": d}))["flap"] for d in (0, 0.5, 1))
+		self.assertAlmostEqual(shut[..., 0].min(), -1.5, places=6)
+		self.assertAlmostEqual(half[..., 0].min(), -1.255, places=6)
+		self.assertAlmostEqual(rolled[..., 0].min(), -1.01, places=6)
+		self.assertAlmostEqual(rolled[..., 1].max(), 0.0004, places=6)
+		self.assertAlmostEqual(rolled[..., 2].max(), 0.5, places=6)
+
 	def test_show_needs_no_axis(self):
 		# a store part shown or hidden by the loadout has no axis to turn about
 		joints = {"tab": {"motion": "show", "drive": "stores", "keys": [[0, 0], [1, 1]]}}

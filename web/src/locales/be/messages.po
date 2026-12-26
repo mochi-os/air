@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# укладзены} few {+# укладзеныя} ma
 msgid "{0} created “{1}”"
 msgstr "{0} стварыў(-ла) «{1}»"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb звыш ліміту асіметрыі"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} звыш ліміту асіметрыі"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb звыш максімальнай вагі"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} звыш максімальнай вагі"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Наладзіць налады выгляду"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Пацвердзіць"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Канформныя паліўныя бакі"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Спыніць пастаноўку перашкод"
 msgid "Stop watching"
 msgstr "Спыніць сачэнне"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Удар па зямлі"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "КАНСТРУКЦЫЯ"
@@ -5560,3 +5567,116 @@ msgstr "Наблізіць"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Аддаліць"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "далучэнне дазволена"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "чакайце ля левага крыла"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "чакайце ззаду, запраўшчык у развароце"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "кантакт дазволены"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "перайдзіце да правага крыла, перададзена {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "адыход дазволены"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "запаволіце збліжэнне"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "вярніцеся назад за запраўшчык"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Паліўны прыёмнік зламаны"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "дазволена заняць месца ззаду, левы шланг"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "дазволена заняць месца ззаду, правы шланг"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "дазволена заняць месца ззаду, штанга"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "немагчыма, левы шланг"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "немагчыма, правы шланг"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "немагчыма, штанга"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "адрывайцеся, адрывайцеся, адрывайцеся"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "ёсць кантакт"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "расчапіцеся"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "так трымаць"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "наперад {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "назад {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "уверх {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "уніз {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "улева {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "управа {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Самалёты-запраўшчыкі"

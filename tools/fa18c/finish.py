@@ -9,6 +9,7 @@
 # condition), and the joints and filler cap the photos show, with grime along
 # the joints. build.py bakes what it reads and saves what it returns.
 import importlib.util
+import json
 import math
 import zlib
 from pathlib import Path
@@ -36,6 +37,67 @@ def along(where, frame):
 	return station, turn, np.linalg.norm(across, axis=-1) / INCH
 
 
+def sheeted(sheet, where, nose):
+	# What a pylon's side wears, off a photo of a real one (layout.<kind>
+	# sheet): the paint's share of the clean paint's light at each place, red,
+	# green and blue. sheet: its `image` (255 is twice the clean paint's
+	# light), `corner`, the inches [aft of the pylon's nose, above it] its top
+	# left stands at, and `texel`, its pixels' size in inches. Both sides, the
+	# edges and the bottom take what the side shows at their place
+	image = sheet["image"]
+	d = (where - np.asarray(nose)) / INCH
+	across = np.clip((-d[..., 0] - sheet["corner"][0]) / sheet["texel"] - 0.5, 0, image.shape[1] - 1.001)
+	down = np.clip((sheet["corner"][1] - d[..., 2]) / sheet["texel"] - 0.5, 0, image.shape[0] - 1.001)
+	i, k = across.astype(int), down.astype(int)
+	u, v = (across - i)[..., None], (down - k)[..., None]
+	return ((image[k, i] * (1 - u) + image[k, i + 1] * u) * (1 - v) + (image[k + 1, i] * (1 - u) + image[k + 1, i + 1] * u) * v) * 2 / 255
+
+
+def faced(sheet, where, frame):
+	# What the outboard face of a wingtip rail wears, as sheeted() has it for a
+	# pylon's side: inches aft of its nose along its axis, and as standing on
+	# the jet above that axis (the rail lies on its side, its up inboard)
+	d = (where - np.asarray(frame["nose"])) / INCH
+	axis, up = np.asarray(frame["axis"], float), np.asarray(frame["up"], float)
+	over = np.cross(up, axis)
+	over = over * math.copysign(1, over[2])
+	flat = np.stack([-(d @ axis), np.zeros(d.shape[:-1]), d @ over], -1) * INCH
+	return sheeted(sheet, flat, np.zeros(3))
+
+
+def unrolled(sheet, station, turn):
+	# What a round part wears, off photos of a real one, as sheeted() has it
+	# for a flat one: on a sheet of its skin unrolled (`round`), inches aft of
+	# its nose across (along()), and down it once round from its belly over
+	# its left side, its top and its right side, closing on itself
+	image = sheet["image"]
+	h = image.shape[0]
+	across = np.clip(station / sheet["texel"] - 0.5, 0, image.shape[1] - 1.001)
+	down = (turn + 180) / 360 * h - 0.5
+	i, k = across.astype(int), np.floor(down).astype(int)
+	u, v = (across - i)[..., None], (down - k)[..., None]
+	above, below = image[k % h], image[(k + 1) % h]
+	at = lambda row: np.take_along_axis(row, i[..., None, None], -2)[..., 0, :] * (1 - u) + np.take_along_axis(row, i[..., None, None] + 1, -2)[..., 0, :] * u
+	return (at(above) * (1 - v) + at(below) * v) * 2 / 255
+
+
+def lit(colour, share):
+	# An sRGB colour, 0..1, at `share` of its light
+	light = np.where(colour <= 0.04045, colour / 12.92, ((np.maximum(colour, 0) + 0.055) / 1.055) ** 2.4) * share
+	return np.where(light <= 0.0031308, light * 12.92, 1.055 * np.maximum(light, 0) ** (1 / 2.4) - 0.055)
+
+
+GROUND = 0.1    # the share of the occlusion the paint keeps, as the dirt lodged in corners
+DEEP = 0.55     # an opening whose occlusion is under this is painted darker too: the engine draws no shadow of the jet on itself, and the sun lit a well's back as it does the skin
+FLOOR = 0.3     # what the paint keeps at the back of the deepest
+
+
+def depth(occlusion):
+	# What the paint itself keeps of the ambient occlusion, a factor: the
+	# surface map carries the rest, which shades the sky's light alone
+	return (1 - GROUND * (1 - occlusion)) * np.clip(FLOOR + (1 - FLOOR) * occlusion / DEEP, 0, 1)
+
+
 def colour(layout, grey, occlusion, where, part, frames, size):
 	# The stores' atlas, sRGB 0..1. grey: the paint's sRGB colour (3);
 	# occlusion: ambient occlusion 0..1; where: each texel's place (metres,
@@ -44,7 +106,7 @@ def colour(layout, grey, occlusion, where, part, frames, size):
 	# axis frame (along); size: each texel's width (inches)
 	wear = layout.get("wear", {})
 	inches = where / INCH
-	shading = 0.4 + 0.6 * occlusion[..., None]
+	shading = depth(occlusion)[..., None]
 	out = np.asarray(grey, float) * shading
 	# a part painted a colour of its own along its body (layout.<kind> body):
 	# between its light ends (light: inches aft of its nose) and within
@@ -73,34 +135,41 @@ def colour(layout, grey, occlusion, where, part, frames, size):
 	mottle = (resolved(1.5) * (missile.noise(inches, 1.5, 11) - 0.5) + 0.5 * resolved(0.6) * (missile.noise(inches, 0.6, 17) - 0.5)) / (missile.SPREAD * math.sqrt(1.25))
 	grain = resolved(0.15) * (missile.noise(inches, 0.15, 18) - 0.5) / missile.SPREAD
 	out = out * (tone * (1 + (1 - even) * (wear.get("mottle", 0.03) * mottle + wear.get("grain", 0.012) * grain)))[..., None]
-	# what the photos show on each kind of part (layout.<kind>): its joint
-	# rings, darker than the paint with grime beside them, and a tank's
-	# filler cap, a coloured lid in a ring
+	# what the photos show on each kind of part (layout.<kind>): its sheet,
+	# and a tank's filler cap, a coloured lid in a ring, and its nose
 	line = layout.get("line", {"width": 0.06, "depth": 0.45})
 	ink = np.zeros(part.shape)
-	grime = np.zeros(part.shape)
 	for index, frame in enumerate(frames, start=1):
 		mine = part == index
 		spec = layout.get(frame["kind"], {})
 		if not mine.any() or not spec:
 			continue
 		station, turn, radius = along(where[mine], frame)
-		lines = np.zeros(station.shape)
-		near = np.zeros(station.shape)
-		for joint in spec.get("joints", []):
-			lines = np.maximum(lines, missile.band(station - joint, line["width"], size[mine]))
-			near = np.maximum(near, np.clip(1 - np.abs(station - joint) / 0.8, 0, 1))
+		if "sheet" in spec:
+			share = unrolled(spec["sheet"], station, turn) if spec["sheet"].get("round") else sheeted(spec["sheet"], where[mine], frame["nose"])
+			out[mine] = lit(out[mine], share)
+		if "face" in spec:
+			# off its photo on the half of it turned outboard, in place of the
+			# body's plain colour there
+			outboard = radius * np.cos(np.radians(turn)) < -spec["face"]["from"]
+			worn = lit(np.asarray(grey, float) * shading[mine], faced(spec["face"], where[mine], frame))
+			out[mine] = np.where(outboard[..., None], worn, out[mine])
 		cap = spec.get("cap")
 		if cap:
 			# the distance on the skin from the cap's middle, along the axis
 			# and round it: the lid in its colour, a ring round it
 			d = np.hypot(station - cap["station"], np.radians((turn - cap["turn"] + 180) % 360 - 180) * radius)
 			lid = np.clip((cap["diameter"] / 2 - d) / size[mine] + 0.5, 0, 1)
-			lines = np.maximum(lines, missile.band(d - cap["ring"] / 2, line["width"], size[mine]))
+			ink[mine] = missile.band(d - cap["ring"] / 2, line["width"], size[mine])
 			out[mine] = out[mine] + (np.asarray(cap["colour"]) / 255 * shading[mine] - out[mine]) * lid[..., None]
-		ink[mine] = lines
-		grime[mine] = near * wear.get("grime", 0.08) * (0.5 + missile.noise(inches[mine], 0.6, 19))
-	out = out * np.clip(1 - grime, 0.6, 1.2)[..., None]
+		nose = spec.get("nose", {}).get(frame.get("name"))
+		if nose:
+			# off its own photo, unrolled as the sheet: red how much of a texel
+			# its black holds, green how much its cap's bare stuff
+			shares = unrolled(nose["sheet"], station, turn) / 2
+			for channel, tone in ((0, nose.get("colour")), (1, nose["tip"])):
+				if tone:
+					out[mine] = out[mine] + (np.asarray(tone) / 255 * shading[mine] - out[mine]) * shares[..., channel, None]
 	out = out * (1 - line["depth"] * ink)[..., None]
 	return np.clip(out, 0, 1)
 
@@ -204,28 +273,160 @@ def block_text(text, height, scale):
 	return np.asarray(image, float) / 255
 
 
+# The block letters the reference jet wears (BuNo 164718, VMFA-112): the same six
+# blocks high and a block's stroke, but four blocks across (M six), corners cut.
+# Traced from MARINES in dvids9820801, VMFA-112 in dvids9820808 and the nose
+# number in dvids9820810, each corner cast onto the skin and its word's lean
+# taken out. Each letter its width and its outlines, the first its edge and the
+# rest its holes, in blocks, y up from the baseline. D, G, J, K, T and the P's
+# bowl follow the intake warning's DANGER, JET and INTAKE and the ejection
+# warning in dvids9820808 and dvids9820782 at 20 to 25 pixels a letter; the few
+# letters only the ejection warning's small lines hold (B, H, L, O, Q, U, W, X, Y
+# and &) are the same strokes in the shapes it shows
+WORN = {
+	"M": (6.05, [[(0, 0), (1, 0), (1, 3.5), (2.6, 0), (3.6, 0), (5.05, 3.5), (5.05, 0), (6.05, 0), (6.05, 6), (5, 6), (3.1, 1.7), (1.05, 6), (0, 6)]]),
+	"A": (3.9, [[(0, 0), (1, 0), (1.25, 1.15), (2.65, 1.15), (2.9, 0), (3.9, 0), (2.42, 6), (1.48, 6)], [(1.95, 4.35), (2.45, 1.95), (1.45, 1.95)]]),
+	"R": (4.05, [[(0, 0), (1, 0), (1, 2.5), (1.95, 2.5), (3, 0), (4.05, 0), (2.95, 2.55), (3.5, 2.7), (4.05, 3.45), (4.05, 5.05), (3.1, 6), (0, 6)], [(1, 5), (2.7, 5), (3.05, 4.65), (3.05, 3.8), (2.7, 3.45), (1, 3.45)]]),
+	"I": (1, [[(0, 0), (1, 0), (1, 6), (0, 6)]]),
+	"N": (4.05, [[(0, 0), (1, 0), (1, 4), (3.05, 0), (4.05, 0), (4.05, 6), (3.05, 6), (3.05, 2.2), (1.1, 6), (0, 6)]]),
+	"E": (4.05, [[(0, 0), (4, 0), (4, 0.95), (1, 0.95), (1, 2.5), (2.5, 2.5), (2.5, 3.45), (1, 3.45), (1, 5.05), (4.05, 5.05), (4.05, 6), (0, 6)]]),
+	"S": (4.05, [[(0.95, 6), (3.05, 6), (4.05, 5.05), (4.05, 4.25), (3.05, 4.25), (3.05, 4.75), (2.7, 5.1), (1.3, 5.1), (0.95, 4.8), (0.95, 4.2), (1.3, 3.85), (3.05, 3.75), (4.05, 2.8), (4.05, 1), (3.05, 0), (0.95, 0), (0, 1), (0, 1.7), (0.95, 1.7), (0.95, 1.3), (1.3, 0.95), (2.7, 0.95), (3.05, 1.3), (3.05, 2.45), (2.7, 2.85), (1.05, 2.95), (0, 3.95), (0, 5.05)]]),
+	"V": (4, [[(0, 6), (1, 6), (2, 1.95), (3, 6), (4, 6), (2.5, 0), (1.5, 0)]]),
+	"F": (4, [[(0, 0), (1, 0), (1, 2.5), (2.5, 2.5), (2.5, 3.45), (1, 3.45), (1, 5), (4, 5), (4, 6), (0, 6)]]),
+	"-": (2, [[(0, 2.6), (2, 2.6), (2, 3.6), (0, 3.6)]]),
+	"0": (4, [[(1, 6), (3, 6), (4, 5), (4, 1), (3, 0), (1, 0), (0, 1), (0, 5)], [(1.35, 5), (2.65, 5), (3, 4.6), (3, 1.4), (2.65, 1), (1.35, 1), (1, 1.4), (1, 4.6)]]),
+	"1": (1, [[(0, 0), (1, 0), (1, 6), (0, 6)]]),
+	"2": (4.35, [[(0, 5.05), (1.2, 6), (3.65, 6), (4.35, 5.2), (4.35, 3.3), (3.4, 2.45), (1.4, 2.4), (1, 2.05), (1, 1), (4.3, 1), (4.3, 0), (0, 0), (0, 2.8), (1, 3.45), (3.05, 3.5), (3.35, 3.75), (3.35, 4.7), (3.05, 5), (1.4, 5), (1.05, 4.7), (1.05, 4.15), (0, 4.15)]]),
+	"8": (4, [[(1, 6), (3, 6), (4, 5), (4, 3.7), (3.3, 3), (4, 2.3), (4, 1), (3, 0), (1, 0), (0, 1), (0, 2.3), (0.7, 3), (0, 3.7), (0, 5)], [(1.35, 5), (2.65, 5), (3, 4.65), (3, 3.85), (2.65, 3.5), (1.35, 3.5), (1, 3.85), (1, 4.65)], [(1.35, 2.5), (2.65, 2.5), (3, 2.15), (3, 1.35), (2.65, 1), (1.35, 1), (1, 1.35), (1, 2.15)]]),
+	"C": (4, [[(1, 6), (3, 6), (4, 5), (4, 4.1), (3, 4.1), (3, 4.65), (2.65, 5), (1.35, 5), (1, 4.65), (1, 1.35), (1.35, 1), (2.65, 1), (3, 1.35), (3, 1.9), (4, 1.9), (4, 1), (3, 0), (1, 0), (0, 1), (0, 5)]]),
+	"/": (2.9, [[(0, 0), (1, 0), (2.9, 6), (1.9, 6)]]),
+	"4": (4.05, [[(2.5, 6), (3.5, 6), (3.5, 2.55), (4.05, 2.55), (4.05, 1.55), (3.5, 1.55), (3.5, 0), (2.5, 0), (2.5, 1.55), (0, 1.55), (0, 2.6)], [(2.5, 4.75), (2.5, 2.55), (1.25, 2.55)]]),
+	"B": (4.05, [[(0, 0), (3.1, 0), (4.05, 0.95), (4.05, 2.4), (3.45, 3), (4.05, 3.6), (4.05, 5.05), (3.1, 6), (0, 6)], [(1, 5), (2.7, 5), (3.05, 4.65), (3.05, 3.8), (2.7, 3.45), (1, 3.45)], [(1, 2.5), (2.7, 2.5), (3.05, 2.15), (3.05, 1.35), (2.7, 1), (1, 1)]]),
+	"D": (4.05, [[(0, 0), (3.05, 0), (4.05, 1), (4.05, 5), (3.05, 6), (0, 6)], [(1, 5), (2.65, 5), (3.05, 4.6), (3.05, 1.4), (2.65, 1), (1, 1)]]),
+	"G": (4, [[(1, 6), (3, 6), (4, 5), (4, 4.1), (3, 4.1), (3, 4.65), (2.65, 5), (1.35, 5), (1, 4.65), (1, 1.35), (1.35, 1), (2.65, 1), (3, 1.35), (3, 2.2), (2.1, 2.2), (2.1, 3.1), (4, 3.1), (4, 1), (3, 0), (1, 0), (0, 1), (0, 5)]]),
+	"H": (4.05, [[(0, 0), (1, 0), (1, 2.5), (3.05, 2.5), (3.05, 0), (4.05, 0), (4.05, 6), (3.05, 6), (3.05, 3.5), (1, 3.5), (1, 6), (0, 6)]]),
+	"J": (3.8, [[(2.8, 6), (3.8, 6), (3.8, 1), (2.8, 0), (1, 0), (0, 1), (0, 1.9), (1, 1.9), (1, 1.35), (1.35, 1), (2.45, 1), (2.8, 1.35)]]),
+	"K": (4.05, [[(0, 0), (1, 0), (1, 1.9), (1.6, 2.65), (2.95, 0), (4.05, 0), (2.3, 3.5), (4.05, 6), (2.9, 6), (1, 3.35), (1, 6), (0, 6)]]),
+	"L": (4, [[(0, 0), (4, 0), (4, 1), (1, 1), (1, 6), (0, 6)]]),
+	"O": (4, [[(1, 6), (3, 6), (4, 5), (4, 1), (3, 0), (1, 0), (0, 1), (0, 5)], [(1.35, 5), (2.65, 5), (3, 4.6), (3, 1.4), (2.65, 1), (1.35, 1), (1, 1.4), (1, 4.6)]]),
+	"P": (4.05, [[(0, 0), (1, 0), (1, 2.4), (3.05, 2.4), (4.05, 3.4), (4.05, 5), (3.05, 6), (0, 6)], [(1, 5), (2.7, 5), (3.05, 4.65), (3.05, 3.75), (2.7, 3.4), (1, 3.4)]]),
+	"Q": (4, [[(1, 6), (3, 6), (4, 5), (4, 1.2), (3.6, 0.7), (4.2, 0), (3, 0), (2.8, 0.2), (2.6, 0), (1, 0), (0, 1), (0, 5)], [(1.35, 5), (2.65, 5), (3, 4.6), (3, 1.4), (2.65, 1), (1.35, 1), (1, 1.4), (1, 4.6)]]),
+	"T": (3.9, [[(1.45, 0), (2.45, 0), (2.45, 5), (3.9, 5), (3.9, 6), (0, 6), (0, 5), (1.45, 5)]]),
+	"U": (4.05, [[(0, 6), (1, 6), (1, 1.35), (1.35, 1), (2.7, 1), (3.05, 1.35), (3.05, 6), (4.05, 6), (4.05, 1), (3.05, 0), (1, 0), (0, 1)]]),
+	"W": (6.05, [[(0, 6), (1, 6), (1.75, 1.9), (2.55, 5.4), (3.5, 5.4), (4.3, 1.9), (5.05, 6), (6.05, 6), (4.85, 0), (3.8, 0), (3.02, 3.4), (2.25, 0), (1.2, 0)]]),
+	"X": (4.05, [[(0, 0), (1.1, 0), (2.02, 2.05), (2.95, 0), (4.05, 0), (2.6, 3.05), (4, 6), (2.9, 6), (2.02, 4.05), (1.15, 6), (0.05, 6), (1.45, 3.05)]]),
+	"Y": (4.05, [[(1.52, 0), (2.52, 0), (2.52, 2.5), (4.05, 6), (2.95, 6), (2.02, 3.7), (1.1, 6), (0, 6), (1.52, 2.5)]]),
+	"&": (4.3, [[(4.3, 0), (3.1, 0), (2.75, 0.4), (2.2, 0), (0.95, 0), (0, 0.9), (0, 2.1), (0.85, 3.1), (0.45, 3.8), (0.45, 5.1), (1.35, 6), (2.35, 6), (3.2, 5.1), (3.2, 4.1), (2.1, 3), (2.85, 1.9), (3.2, 2.5), (4.2, 2.5), (3.45, 1.15)], [(1.45, 4.9), (2.2, 4.9), (2.25, 4.4), (1.65, 3.7), (1.4, 4.2)], [(1.4, 2.3), (1, 1.7), (1.3, 1), (1.9, 1), (2.15, 1.25)]]),
+	" ": (2.4, []),
+}
+# How far apart they stand, in blocks: between any two, and where a pair stands
+# closer or wider
+APART = 0.8
+PAIRS = {"VM": 0.55, "FA": -0.45, "A-": 0.5, "MA": 0.6, "AR": 0.6}
+
+# The serial number's rounded figures: the lines a stroke's middle follows, in
+# sixths of the height, a stroke STROKE of one wide; and how far apart they
+# stand, in the same, where a pair stands closer than one. Read off dvids9820808
+# laid flat on the skin, where they correlate with it best (2026-12-25)
+STROKE = 1.0
+FIGURES = {
+	"1": (1.0, [[(0.5, 0.5), (0.5, 5.5)]]),
+	"4": (4.25, [[(3.15, 0.5), (3.15, 5.5), (0.5, 1.95), (3.75, 1.95)]]),
+	"6": (4.2, [[(3.65, 4.6), (3.2, 5.2), (2.5, 5.5), (1.7, 5.5), (1.0, 5.1), (0.55, 4.2), (0.5, 3.3), (0.5, 1.7), (0.85, 0.9), (1.5, 0.5), (2.6, 0.5), (3.3, 0.85), (3.7, 1.5), (3.65, 2.2), (3.2, 2.75), (2.5, 2.95), (1.6, 2.9), (0.8, 2.5)]]),
+	"7": (4.35, [[(0.5, 5.5), (3.6, 5.5), (3.85, 5.1), (0.8, 0.5)]]),
+	"8": (4.3, [[(2.15, 3.2), (1.2, 3.3), (0.7, 3.9), (0.7, 4.7), (1.2, 5.35), (2.15, 5.5), (3.1, 5.35), (3.6, 4.7), (3.6, 3.9), (3.1, 3.3), (2.15, 3.2), (1.1, 3.0), (0.5, 2.3), (0.5, 1.4), (1.1, 0.7), (2.15, 0.5), (3.2, 0.7), (3.8, 1.4), (3.8, 2.3), (3.2, 3.0), (2.15, 3.2)]]),
+}
+BESIDE = {"64": 0.55, "47": 0.3, "71": 0.5}
+
+
+def leaned(points, lean, high):
+	# Points leaned to the side as they rise (a share of the height), kept right of 0
+	return [(x + lean * y + max(0.0, -lean * high), y) for x, y in points]
+
+
+def word(text, height, scale, lean=0.0):
+	# A word in the reference jet's block letters (WORN) `height` inches high, its
+	# letters leaning `lean` inches across an inch up, as ink (H, W) 0..1 at
+	# `scale` pixels per inch, its box exactly the word's
+	from PIL import Image, ImageDraw
+	block, times = height / 6 * scale, 4
+	places, x = [], 0.0
+	for k, c in enumerate(text):
+		if k:
+			x += PAIRS.get(text[k - 1:k + 1], APART)
+		places.append(x)
+		x += WORN[c][0]
+	w, h = int(round((x + abs(lean) * 6) * block)), int(round(height * scale))
+	image = Image.new("L", (w * times, h * times), 0)
+	draw = ImageDraw.Draw(image)
+	for c, at in zip(text, places):
+		for k, outline in enumerate(WORN[c][1]):
+			draw.polygon([(px * block * times, (h - py * block) * times) for px, py in leaned([(at + a, b) for a, b in outline], lean, 6)], fill=0 if k else 255)
+	return np.asarray(image.resize((w, h), Image.BOX), float) / 255
+
+
+def number(text, height, scale):
+	# A number in the serial number's rounded figures (FIGURES), as word()
+	from PIL import Image, ImageDraw
+	block, times = height / 6 * scale, 4
+	gaps = [BESIDE.get(a + b, 1.0) for a, b in zip(text, text[1:])] + [0.0]
+	wide = sum(FIGURES[c][0] for c in text) + sum(gaps)
+	w, h = int(round(wide * block)), int(round(height * scale))
+	image = Image.new("L", (w * times, h * times), 0)
+	draw = ImageDraw.Draw(image)
+	half, x = STROKE / 2 * block * times, 0.0
+	for c, gap in zip(text, gaps):
+		for line in FIGURES[c][1]:
+			points = [((x + a) * block * times, (h - b * block) * times) for a, b in line]
+			draw.line(points, fill=255, width=max(1, round(2 * half)))
+			for a, b in points:
+				draw.ellipse([a - half, b - half, a + half, b + half], fill=255)
+		x += FIGURES[c][0] + gap
+	return np.asarray(image.resize((w, h), Image.BOX), float) / 255
+
+
+def star(diameter, scale, line=None):
+	# A five-pointed star, a point up, its points on a circle `diameter` inches
+	# across: solid, or an outline `line` inches wide. Ink (H, W), the box the
+	# circle's
+	from PIL import Image, ImageDraw
+	times, size = 4, int(round(diameter * scale))
+	image = Image.new("L", (size * times, size * times), 0)
+	draw = ImageDraw.Draw(image)
+	r = size * times / 2
+	small = math.sin(math.radians(18)) / math.sin(math.radians(126))
+	outline = lambda radius: [(r + (radius if k % 2 == 0 else radius * small) * math.cos(math.radians(90 + 36 * k)), r - (radius if k % 2 == 0 else radius * small) * math.sin(math.radians(90 + 36 * k))) for k in range(10)]
+	draw.polygon(outline(r), fill=255)
+	if line:
+		# the edges stand this far from the middle for each unit of radius
+		draw.polygon(outline(r - line * scale * times / math.sin(math.radians(18))), fill=0)
+	return np.asarray(image.resize((size, size), Image.BOX), float) / 255
+
+
 def insignia(diameter, scale):
 	# The national star insignia in the tactical paint scheme (MIL-STD-2161C
 	# figure A-1): the circle `diameter` inches across in the contrasting grey
 	# with the star inside it left in the paint, the five points on the
-	# circle; each bar a radius long past the circle, half a radius high
-	# inside an eighth-radius outline, the paint inside it split by a stripe
-	# a sixth of a radius high. Ink (H, W) 0..1, the box the marking fills:
-	# 2.125 diameters across and one high
+	# circle; each bar a radius long past the circle, half a radius high, its
+	# top in line with the top of the star's arms, the paint inside it split by
+	# a stripe a sixth of a radius high; and an
+	# eighth-radius outline round circle and bars alike (the reference jet's
+	# disc is 13.0 by 13.4 in round a star 12.2 in across its points). Ink
+	# (H, W) 0..1, the box the marking fills: 2.125 diameters across and 1.125 high
 	from PIL import Image, ImageDraw
 	r = diameter / 2 * scale
 	outline, inner, stripe = r / 8, r / 2, r / 6
-	w, h = int(round(2 * (2 * r + outline))), int(round(2 * r))
+	w, h = int(round(2 * (2 * r + outline))), int(round(2 * (r + outline)))
 	image = Image.new("L", (w, h), 0)
 	draw = ImageDraw.Draw(image)
 	cx, cy = w / 2, h / 2
-	bar = inner / 2 + outline
-	draw.rectangle([cx - 2 * r - outline, cy - bar, cx + 2 * r + outline, cy + bar], fill=255)
+	bar, middle = inner / 2 + outline, cy + inner / 2 - r * math.sin(math.radians(18))
+	draw.rectangle([cx - 2 * r - outline, middle - bar, cx + 2 * r + outline, middle + bar], fill=255)
 	for side in (-1, 1):
 		a, b = sorted((cx + side * r * 0.9, cx + side * (2 * r)))
-		draw.rectangle([a, cy - inner / 2, b, cy + inner / 2], fill=0)
-		draw.rectangle([a, cy - stripe / 2, b, cy + stripe / 2], fill=255)
-	draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+		draw.rectangle([a, middle - inner / 2, b, middle + inner / 2], fill=0)
+		draw.rectangle([a, middle - stripe / 2, b, middle + stripe / 2], fill=255)
+	draw.ellipse([cx - r - outline, cy - r - outline, cx + r + outline, cy + r + outline], fill=255)
 	small = r * math.sin(math.radians(18)) / math.sin(math.radians(126))
 	points = []
 	for k in range(10):
@@ -236,53 +437,37 @@ def insignia(diameter, scale):
 	return np.asarray(image, float) / 255
 
 
-def chevron(scale, text=True, left=False):
-	# The engine intake warning chevron (MIL-STD-2161C figure A-15): two arms
-	# 2 in wide, their outer edges 21.5 in apart at their open ends and
-	# meeting 42 in on; JET along the upper arm and INTAKE along the lower,
-	# 2 in letters, and between the arms' open ends the 19 in DANGER box with
-	# its arrow pointing away from the point, all the lettering in the paint.
-	# Ink (H, W) 0..1, the point at the right, or with `left` at the left (the
-	# right side's, its point aft as the left side's is), the lettering
-	# reading left to right either way, as dvids5074311 shows it on the right
-	from PIL import Image, ImageDraw, ImageFont
-	w, h = int(round(42 * scale)), int(round(21.5 * scale))
-
-	def x(v):
-		return w - v if left else v
-
-	image = Image.new("L", (w, h), 0)
+def traced(outlines, words, flat, scale, margin=0.25):
+	# A marking traced from the photos: its shapes, each an edge and the holes in
+	# it, and the words on it, their corners turned by `flat` (points (N, 2) ->
+	# inches (N, 2) right and up of the marking's middle, seen from outside), as
+	# ink (H, W) 0..1 at `scale` pixels per inch, the box as wide either side of
+	# the middle and `margin` clear of the drawing. A word stands on the line
+	# between two points (from, to), its letters (WORN) `height` inches high and
+	# drawn out to fill it, in the paint, or `inked`
+	from PIL import Image, ImageDraw
+	shapes = [(flat(np.array(ring, float)), 0 if k else 255) for shape in outlines for k, ring in enumerate(shape)]
+	for spec in words:
+		start, end = flat(np.array([spec["from"], spec["to"]], float))
+		places, x = [], 0.0
+		for k, c in enumerate(spec["text"]):
+			if k:
+				x += PAIRS.get(spec["text"][k - 1:k + 1], APART)
+			places.append(x)
+			x += WORN[c][0]
+		along, rise = (end - start) / x, np.array([start[1] - end[1], end[0] - start[0]]) / np.linalg.norm(end - start) * spec["height"] / 6
+		ink = 255 if spec.get("inked") else 0
+		for c, at in zip(spec["text"], places):
+			for k, outline in enumerate(WORN[c][1]):
+				shapes.append((start + np.array([(at + a) * along + b * rise for a, b in outline]), 255 - ink if k else ink))
+	half = np.abs(np.concatenate([ring for ring, _ in shapes])).max(0) + margin
+	times = 4
+	w, h = (int(round(2 * v * scale)) for v in half)
+	image = Image.new("L", (w * times, h * times), 0)
 	draw = ImageDraw.Draw(image)
-	tip = np.array([w, h / 2])
-	for start, sign in ((np.array([0.0, 0.0]), 1), (np.array([0.0, float(h)]), -1)):
-		along = (tip - start) / np.linalg.norm(tip - start)
-		inward = np.array([-along[1], along[0]]) * sign
-		if inward[1] * sign < 0:
-			inward = -inward
-		off = inward * 2.0 * scale
-		# the inner edge, parallel to the outer, meets the other arm's on the
-		# centreline
-		meet = start + off + along * ((h / 2 - (start + off)[1]) / along[1])
-		draw.polygon([(x(p[0]), p[1]) for p in (start, tip, meet, start + off)], fill=255)
-		if text:
-			word = "JET" if sign > 0 else "INTAKE"
-			size = int(round(2.0 * scale * 0.8))
-			font = ImageFont.load_default(size=max(6, size))
-			label = Image.new("L", (int(14 * scale), int(2.0 * scale)), 0)
-			ImageDraw.Draw(label).text((label.width / 2, label.height / 2), word, fill=255, font=font, anchor="mm")
-			angle = math.degrees(math.atan2(-along[1], along[0])) * (-1 if left else 1)
-			turned = label.rotate(angle, expand=True, resample=Image.BICUBIC)
-			middle = start + along * 12.0 * scale + off / 2
-			image.paste(0, (int(x(middle[0]) - turned.width / 2), int(middle[1] - turned.height / 2)), turned)
-	# the DANGER box: 19 in long and 2.7 in high on the centreline at the open end
-	top, bottom = h / 2 - 1.35 * scale, h / 2 + 1.35 * scale
-	ends = sorted([x(0), x(19 * scale)])
-	draw.rectangle([ends[0], top, ends[1], bottom], fill=255)
-	if text:
-		font = ImageFont.load_default(size=max(6, int(round(2.0 * scale * 0.8))))
-		draw.text((x(11.5 * scale), h / 2), "DANGER", fill=0, font=font, anchor="mm")
-		draw.polygon([(x(1.0 * scale), h / 2), (x(3.0 * scale), top + 0.5 * scale), (x(3.0 * scale), bottom - 0.5 * scale)], fill=0)
-	return np.asarray(image, float) / 255
+	for ring, fill in shapes:
+		draw.polygon([((x + half[0]) * scale * times, (half[1] - y) * scale * times) for x, y in ring], fill=fill)
+	return np.asarray(image.resize((w, h), Image.BOX), float) / 255
 
 
 def placard(lines, size, scale):
@@ -543,6 +728,84 @@ def lent(islands, baked, shaded, reach=0.75, count=5, undrawn=None):
 	return filled
 
 
+def laid(corners, size, first, last, block=400000):
+	# The texels of rows `first` to `last` (not included) of a sheet `size`
+	# across that a mesh covers. corners: each triangle's corners on the sheet
+	# (T, 3, 2), 0 to 1 from its bottom left. Returns each texel's row and
+	# column, the triangle on it and its share of each corner (N, 3), for a
+	# texel whose centre a triangle covers or, where none does, which a
+	# triangle's edge crosses: a strip narrower than a texel, and a face that
+	# narrows to a point, are painted their whole length
+	taken = np.full((last - first, size), -1, np.int32)
+	shares = np.zeros((last - first, size, 3), np.float32)
+	place = np.asarray(corners, float) * size - 0.5   # a whole number is a texel's centre
+	low, high = place[:, :, 1].min(1), place[:, :, 1].max(1)
+	near = np.flatnonzero((high >= first - 1) & (low <= last))
+	for part in range(0, len(near), block):
+		own = near[part:part + block]
+		p = place[own]
+		top, bottom = np.maximum(np.ceil(low[own]), first).astype(np.int64), np.minimum(np.floor(high[own]), last - 1).astype(np.int64)
+		rows = np.maximum(bottom - top + 1, 0)
+		k = np.repeat(np.arange(len(own)), rows)
+		y = (top[k] + np.arange(len(k)) - np.repeat(np.cumsum(rows) - rows, rows)).astype(float)
+		a, b, c = p[:, 0], p[:, 1], p[:, 2]
+		area = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+		turn = np.where(area < 0, -1.0, 1.0)
+		# the stretch of each row inside all three edges
+		start, stop = np.full(len(k), -np.inf), np.full(len(k), np.inf)
+		for i, j in ((0, 1), (1, 2), (2, 0)):
+			from_, to = p[:, i][k], p[:, j][k]
+			slope = (to[:, 1] - from_[:, 1]) * turn[k]
+			reach = (to[:, 0] - from_[:, 0]) * turn[k] * (y - from_[:, 1])
+			with np.errstate(divide="ignore", invalid="ignore"):
+				at = from_[:, 0] + reach / slope
+			stop = np.where(slope > 1e-12, np.minimum(stop, at), stop)
+			start = np.where(slope < -1e-12, np.maximum(start, at), start)
+		sound = np.isfinite(start) & np.isfinite(stop) & (np.abs(area[k]) > 1e-9)
+		x0 = np.clip(np.ceil(np.where(sound, start, 0) - 1e-6), 0, size - 1).astype(np.int64)
+		x1 = np.clip(np.floor(np.where(sound, stop, -1) + 1e-6), -1, size - 1).astype(np.int64)
+		wide = np.where(sound, np.maximum(x1 - x0 + 1, 0), 0)
+		n = np.repeat(np.arange(len(k)), wide)
+		x = x0[n] + np.arange(len(n)) - np.repeat(np.cumsum(wide) - wide, wide)
+		t, yy = k[n], y[n]
+		one = ((b[t, 0] - x) * (c[t, 1] - yy) - (b[t, 1] - yy) * (c[t, 0] - x)) / area[t]
+		two = ((c[t, 0] - x) * (a[t, 1] - yy) - (c[t, 1] - yy) * (a[t, 0] - x)) / area[t]
+		row = yy.astype(np.int64) - first
+		taken[row, x] = own[t]
+		shares[row, x] = np.stack([one, two, 1 - one - two], -1)
+	# the edges, half a texel a step, into what is still bare
+	for part in range(0, len(near), block):
+		own = near[part:part + block]
+		p = place[own]
+		for i, j in ((0, 1), (1, 2), (2, 0)):
+			steps = np.maximum(np.ceil(np.linalg.norm(p[:, j] - p[:, i], axis=1) * 2), 1).astype(np.int64) + 1
+			t = np.repeat(np.arange(len(own)), steps)
+			along = (np.arange(len(t)) - np.repeat(np.cumsum(steps) - steps, steps)) / (steps[t] - 1)
+			q = p[t, i] + along[:, None] * (p[t, j] - p[t, i])
+			x, row = np.floor(q[:, 0] + 0.5).astype(np.int64), np.floor(q[:, 1] + 0.5).astype(np.int64) - first
+			ok = (row >= 0) & (row < last - first) & (x >= 0) & (x < size)
+			t, along, x, row = t[ok], along[ok], x[ok], row[ok]
+			bare = taken[row, x] < 0
+			t, along, x, row = t[bare], along[bare], x[bare], row[bare]
+			share = np.zeros((len(t), 3), np.float32)
+			share[:, i], share[:, j] = 1 - along, along
+			taken[row, x], shares[row, x] = own[t], share
+	row, column = np.nonzero(taken >= 0)
+	return row + first, column, taken[row, column], shares[row, column]
+
+
+def between(image, rows, columns, scale):
+	# An image (H, W) or (H, W, C) read between its texels at the centres of
+	# those of a sheet `scale` times as fine
+	h, w = image.shape[:2]
+	y, x = np.clip((rows + 0.5) / scale - 0.5, 0, h - 1), np.clip((columns + 0.5) / scale - 0.5, 0, w - 1)
+	y0, x0 = np.minimum(y.astype(np.int64), h - 2), np.minimum(x.astype(np.int64), w - 2)
+	fy, fx = (y - y0).astype(np.float32), (x - x0).astype(np.float32)
+	if image.ndim == 3:
+		fy, fx = fy[:, None], fx[:, None]
+	return (image[y0, x0] * (1 - fx) + image[y0, x0 + 1] * fx) * (1 - fy) + (image[y0 + 1, x0] * (1 - fx) + image[y0 + 1, x0 + 1] * fx) * fy
+
+
 class Cells:
 	# Points (N, 3) indexed by the cube of side `size` (metres) each lies in,
 	# so what lies near a short segment or a fastener's head is read from a
@@ -650,6 +913,9 @@ def settled(segments, grid=0.01):
 	return s[order] if len(order) else s[:0], order
 
 
+SLANT = (1.0, 0.618, 0.382)   # which of a line's ends is the lesser (oriented())
+
+
 def oriented(segments):
 	# A joined line's segments (M, 2, 3) turned to run one way along it, the
 	# first by its ends from its lesser end and each one after it to follow
@@ -664,14 +930,18 @@ def oriented(segments):
 	# they came, each from its lesser end and in the order of their ends, so
 	# a line whose turn its first segment decides (one with a free end, or
 	# doors' outlines meeting three at a corner) turns alike in the build and
-	# check.py, which hand its edges over each in its own order
+	# check.py, which hand its edges over each in its own order. The lesser
+	# end is the one lesser along SLANT, a direction no line runs square to:
+	# by the first coordinate alone a frame's joint, all at one station, turned
+	# on its last digits, one way in the build and the other in check.py
 	segments = np.array(segments, float)
 	ends = [tuple(np.round(e, 6)) for e in segments.reshape(-1, 3)]
+	reach = lambda end: end[0] * SLANT[0] + end[1] * SLANT[1] + end[2] * SLANT[2]
 	for i in range(len(segments)):
-		if ends[2 * i] > ends[2 * i + 1]:
+		if reach(ends[2 * i]) > reach(ends[2 * i + 1]):
 			segments[i] = segments[i][::-1]
 			ends[2 * i], ends[2 * i + 1] = ends[2 * i + 1], ends[2 * i]
-	order = sorted(range(len(segments)), key=lambda i: (ends[2 * i], ends[2 * i + 1]))
+	order = sorted(range(len(segments)), key=lambda i: (reach(ends[2 * i]), reach(ends[2 * i + 1])))
 	segments = segments[order] if len(order) else segments
 	ends = [e for i in order for e in (ends[2 * i], ends[2 * i + 1])]
 	touching = {}
@@ -782,6 +1052,27 @@ def tones(points, normals, segments, lines, spread, reach, seed=0.37, chunk=2000
 	return out
 
 
+def grimed(points, segments, spec):
+	# The dirt lodged along the panel lines and seams, a factor a point (points
+	# (N, 3), inches; segments (M, 2, 3)): `amount` at the line, none past
+	# `reach` from it, coming and going along it
+	gap = np.full(len(points), np.inf)
+	cells = Cells(points, spec["reach"])
+	for a, b in np.asarray(segments, float):
+		pick = cells.near(a, b, spec["reach"])
+		if not len(pick):
+			continue
+		q, d = points[pick], b - a
+		t = np.clip(((q - a) @ d) / max(float(d @ d), 1e-12), 0, 1)
+		gap[pick] = np.minimum(gap[pick], np.linalg.norm(q - (a + t[:, None] * d), axis=1))
+	out = np.ones(len(points))
+	near = np.flatnonzero(gap < spec["reach"])
+	if len(near):
+		lodged = np.clip(0.5 + (missile.noise(np.asarray(points[near], float), 5.0, 73) - 0.5) / missile.SPREAD * 0.35, 0, 1)
+		out[near] -= spec["amount"] * (1 - smoothstep(gap[near], 0, spec["reach"])) * lodged
+	return out
+
+
 def smoothstep(x, a, b):
 	t = np.clip((x - a) / (b - a), 0, 1)
 	return t * t * (3 - 2 * t)
@@ -804,6 +1095,261 @@ def weathering(inches, station, up, tone, wear, stained=1.0):
 	grime = g["amount"] * smoothstep(station, g["from"], g["full"]) * under * np.clip((streak - 0.35) / 0.4, 0, 1) * stained
 	exhaust = e["amount"] * smoothstep(station, e["from"], e["full"]) * (0.6 + 0.4 * streak) * stained
 	return tone * (1 + wear["mottle"] * mottle) * (1 - grime) * (1 - exhaust)
+
+
+def line(off, wide, dark):
+	# A line `wide` across at no distance, `dark` of the tone beside it, its
+	# edges as soft as a third of it: a factor. off: distances either side
+	return 1 - (1 - dark) * (1 - smoothstep(np.abs(off), wide / 3, wide * 2 / 3))
+
+
+def flaps(spec, count, runs, place, facing, aft):
+	# The colour (N, 3) of points on a nozzle's flaps (layout.paint.nozzle
+	# spec; count: flaps a nozzle). runs: the outer flaps' start and exit, the
+	# throat and the stepped tabs' station, FS; and how far round the tabs
+	# step, a share of a flap, clockwise seen from behind. place: each point's FS, degrees round its
+	# engine's axis from the top, + outboard, its side (1 or -1) and its
+	# distance from the axis, inches; facing: how far it faces out from the
+	# axis; aft: how far aft. Outside, bare metal, streaked along each flap and
+	# rippled across it, each flap a tone of its own, dark in the seams and
+	# shaded beside them where the next flap stands over it; inside, the
+	# divergent flaps, sooty along their seams and towards the throat, their
+	# slots down the middle; the convergent flaps and the duct beyond, dark;
+	# and the exit's ring of brackets
+	start, exit_, throat, tabs, jog = runs
+	station, turn, side, out = place
+	metal, dark = (np.array(spec[k], np.float32) / 255 for k in ("outer", "deep"))
+	outside = facing >= -0.3
+	divergent = (station >= throat) & ~outside
+	width = 360 / count
+	shifted = turn / width + 0.5 - np.where(outside & (station > tabs), jog * side, 0.0)
+	across, flap = shifted % 1, np.floor(shifted).astype(int) % count
+	inch = np.radians(width) * out                      # a flap's width there
+	s = spec["streaks"]
+	flat = np.stack([station * 0.12, turn * 0.35, side * 50.0], -1)
+	own = draw(flap + 100 * (side > 0), 0.61) * s["flap"]
+	tone = 1 + (missile.noise(flat, 1.0, 41) - 0.5) / missile.SPREAD * s["amount"] + own
+	# outside: ripples across the flap, the seams, and the joint at the start
+	ripple = (missile.noise(np.stack([station * 1.1, turn * 0.06, side * 50.0 + flap * 9.0], -1), 1.0, 43) - 0.5) / missile.SPREAD * s["ripple"]
+	wide, black, reach, shaded = spec["seams"]
+	near = np.where(side > 0, across, 1 - across) * inch   # from the seam whose flap stands over this one
+	seam = line(np.minimum(across, 1 - across) * inch, wide, black) * (1 - (1 - shaded) * (1 - smoothstep(near, 0.0, reach)))
+	joint = line(station - start, *spec["joint"])
+	skin = metal * (np.clip(tone + ripple, 0.5, 1.5) * seam * joint)[:, None]
+	# inside: how far from the exit (0) to the throat (1), and the soot
+	lining = spec["lining"]
+	along = (exit_ - station) / (exit_ - throat)
+	edge, sooty = lining["seams"]
+	deep, black = lining["throat"]
+	soot = (sooty + (1 - sooty) * smoothstep(np.minimum(across, 1 - across), 0.0, edge)) * (black + (1 - black) * smoothstep(1 - along, 0.0, deep))
+	inside = np.array(spec["inner"], np.float32) / 255 * (np.clip(tone, 0.5, 1.5) * soot)[:, None]
+	long, high = lining["slot"]
+	for where, off in lining["slots"]:
+		hole = (np.abs((across - 0.5) * inch - off) < long / 2) & (np.abs(along - where) * (exit_ - throat) < high / 2)
+		inside[hole] = dark
+	colour = np.where(outside[:, None], skin, np.where(divergent[:, None], inside, dark))
+	# the exit's ring, which looks aft: brackets standing light on the dark
+	b = spec["brackets"]
+	light = np.abs(across * b["count"] % 1 - 0.5) * inch / b["count"] < b["wide"] / 2
+	return np.where((aft > 0.7)[:, None], np.where(light[:, None], np.array(b["colour"], np.float32) / 255, dark), colour).astype(np.float32)
+
+
+def fairing(spec, start, station, turn, side, radius):
+	# The colour (N, 3) of the ring of bare panels round a nozzle, ahead of its
+	# flaps (layout.paint.nozzle ring): each panel a tone of its own, soot
+	# streaking aft from the seams between them on its lower half, a line at
+	# its front edge. place as flaps(); radius: the ring's, inches
+	r = spec["ring"]
+	width = 360 / r["panels"]
+	panel, across = np.floor(turn / width).astype(int) % r["panels"], turn / width % 1
+	inch = np.radians(width) * radius
+	seam = line(np.minimum(across, 1 - across) * inch, *r["seam"])
+	flat = np.stack([station * 0.03, turn * 0.7, side * 50.0 + 7], -1)
+	under = smoothstep(-np.cos(np.radians(turn)), -0.2, 0.5)
+	soot = r["soot"] * under * np.clip((missile.noise(flat, 1.0, 47) - 0.5) / 0.2, 0, 1)
+	tone = 1 + draw(panel + 100 * (side > 0), 0.37) * r["spread"]
+	front = line(station - r["from"], *r["seam"])
+	return (np.array(r["colour"], np.float32) / 255 * (tone * seam * front * (1 - soot) * line(station - start, *spec["joint"]))[:, None]).astype(np.float32)
+
+
+def streaked(places, spec):
+	# The wear of skin no photo reads, a log brightness a point (places: FS, WL
+	# and BL, inches): faint streaks along the stations, as the air and the
+	# rain draw them, `wide` inches across and `long` along, over a slow drift
+	# (spec fill: `streak` and `drift`, each a spread). A million points at a
+	# time: the noise's octaves over all of them at once took gigabytes
+	out = np.zeros(len(places), np.float32)
+	for start in range(0, len(places), 1000000):
+		p = places[start:start + 1000000].astype(np.float64)
+		fine = missile.noise(p * np.array([spec["wide"] / spec["long"], 1.0, 1.0]), spec["wide"], 67)
+		slow = missile.noise(p * np.array([0.4, 1.0, 1.0]), spec["slow"], 71)
+		out[start:start + 1000000] = (spec["streak"] * (fine - 0.5) + spec["drift"] * (slow - 0.5)) / missile.SPREAD
+	return out
+
+
+def patches(places, size, share, seed=73):
+	# Where a coat has worn through in patches, 0 to 1 a point (places, inches):
+	# about `share` of a wide surface, in ragged blots about `size` inches
+	# across. A part a few blots long holds more or less than its share: `seed`
+	# picks a scatter that lies on it right
+	blots = (missile.noise(places, size, seed) - 0.5) + 0.35 * (missile.noise(places, size / 4, seed + 6) - 0.5)
+	spread = missile.SPREAD * math.sqrt(1 + 0.35 ** 2)
+	return np.clip((blots / spread - level(share)) * 5 + 0.5, 0, 1).astype(np.float32)
+
+
+def level(share):
+	# How many spreads above its mean a normal draw is met or passed by `share`
+	# of the time
+	low, high = -6.0, 6.0
+	for _ in range(40):
+		middle = (low + high) / 2
+		if 0.5 * math.erfc(middle / math.sqrt(2)) > share:
+			low = middle
+		else:
+			high = middle
+	return (low + high) / 2
+
+
+def between_sides(values, spec, side, station, height, sides=2):
+	# A sheet of the jet's two sides, the right (side 0) above the left (1), or
+	# of so many faces one above the other, read between the pixels of one
+	# side's share at stations and heights, inches
+	half = len(values) // sides
+	(s0, _), (_, w1) = spec["box"]
+	x = np.clip((station - s0) * spec["scale"] - 0.5, 0, values.shape[1] - 1.001)
+	y = np.clip((w1 - height) * spec["scale"] - 0.5, 0, half - 1.001)
+	i, j = x.astype(int), y.astype(int)
+	u, v = (x - i).astype(np.float32), (y - j).astype(np.float32)
+	j = j + side * half
+	return (values[j, i] * (1 - u) + values[j, i + 1] * u) * (1 - v) + (values[j + 1, i] * (1 - u) + values[j + 1, i + 1] * u) * v
+
+
+def facing_side(places, normals, sheet, spec, near):
+	# How far each point of the skin is what the photos of its side read
+	# (wear.py's sheet and its spec), 0 to 1, on the right (0) and the left (1):
+	# skin facing their way, within `near` inches of where the sheet's green
+	# says the skin they read stands, not the fin's behind it nor a wing's edge
+	# before it. The left's faces and places are the right's mirrored
+	(s0, s1), (w0, w1) = spec["box"]
+	scale, half = spec["scale"], len(sheet) // 2
+	left = (places[:, 2] < 0).astype(int)
+	facing = smoothstep(normals[:, 2] * np.where(left, -1, 1), 0.25, 0.55)
+	facing = facing * ((places[:, 0] > s0) & (places[:, 0] < s1) & (places[:, 1] > w0) & (places[:, 1] < w1))
+	column = np.clip(((places[:, 0] - s0) * scale).astype(int), 0, sheet.shape[1] - 1)
+	row = np.clip(((w1 - places[:, 1]) * scale).astype(int), 0, half - 1)
+	return left, [facing * (np.abs(sheet[row + side * half, column, 1].astype(np.float32) - np.abs(places[:, 2])) < near) for side in (0, 1)]
+
+
+def worn(places, normals, sheet, spec):
+	# The paint's wear as the reference jet's photos show it (wear.py's sheet:
+	# red the log brightness either side of 128, SPAN at its ends; green how
+	# far out the skin read stands; blue how well it is known; the right side
+	# above the left), a brightness factor a point. places: FS, WL and BL,
+	# inches; normals: the skin's, along the same three. A point takes its own
+	# side's wear where the photos read that very skin (facing_side()); where
+	# none did, the other side's at its mirror image; and where neither was
+	# seen, as on the top, the wings and the belly, the faint streaks such skin
+	# shows (streaked(), spec fill)
+	places, normals = np.asarray(places, np.float32), np.asarray(normals, np.float32)
+	tone = (sheet[..., 0].astype(np.float32) - 128) / 127 * spec["span"]
+	sure = sheet[..., 2].astype(np.float32) / 255
+	left, seen = facing_side(places, normals, sheet, spec, spec["near"])
+	out = streaked(places, spec["fill"])
+	for side in (1 - left, left):
+		known = between_sides(sure, spec, side, places[:, 0], places[:, 1]) * np.where(side, seen[1], seen[0])
+		out = out * (1 - known) + between_sides(tone, spec, side, places[:, 0], places[:, 1]) * known
+	return np.exp(spec["amount"] * out).astype(np.float32)
+
+
+def ahead(cap, station, waterline):
+	# How far ahead of the radome cap's joint (layout.paint cap) places stand,
+	# inches along the stations: the joint leans forward going up, `lean` in
+	# an inch, square to the nosecone's drooped axis
+	return cap["station"] - cap["lean"] * (waterline - cap["waterline"]) - station
+
+
+def within(points, stations, heights):
+	# Whether each place lies inside an outline [FS, WL]
+	inside, points = np.zeros(stations.shape, bool), np.array(points, float)
+	for (s0, w0), (s1, w1) in zip(points, np.roll(points, -1, 0)):
+		across = (heights < w0) != (heights < w1)
+		inside ^= across & (stations < s0 + (heights - w0) * (s1 - s0) / (w1 - w0 if w1 != w0 else 1.0))
+	return inside
+
+
+DEPTHS = {}
+PITCH = 2   # depths()'s pixels an inch
+
+
+def depths(spec, faces):
+	# How deep each place of a sheet's box lies inside the pieces of skin read
+	# for it (layout.paint.grain skin), inches from the nearest piece's edge, 0
+	# outside them all: a sheet a face named, one above the other, PITCH pixels
+	# an inch
+	key = json.dumps([spec["skin"], spec["box"], faces])
+	if key not in DEPTHS:
+		(s0, s1), (w0, w1) = spec["box"]
+		x, y = np.meshgrid(s0 + (np.arange(int((s1 - s0) * PITCH)) + 0.5) / PITCH, w1 - (np.arange(int((w1 - w0) * PITCH)) + 0.5) / PITCH)
+		out = []
+		for face in faces:
+			deep = np.zeros(x.shape)
+			for piece in spec["skin"]:
+				if piece["face"] != face:
+					continue
+				points, least = np.array(piece["points"], float), np.full(x.shape, np.inf)
+				for a, b in zip(points, np.roll(points, -1, 0)):
+					run = b - a
+					t = np.clip(((x - a[0]) * run[0] + (y - a[1]) * run[1]) / max(float(run @ run), 1e-9), 0, 1)
+					least = np.minimum(least, np.hypot(x - a[0] - t * run[0], y - a[1] - t * run[1]))
+				deep = np.maximum(deep, np.where(within(points, x, y), least, 0))
+			out.append(deep.astype(np.float32))
+		DEPTHS[key] = np.concatenate(out)
+	return DEPTHS[key]
+
+
+def read_detail(grain, spec, faces, side, places):
+	# A detail sheet (grain.py) at places on one of the faces it holds: the log
+	# brightness, and how far a photo read it, 0 to 1. Whole wherever its
+	# pixels all know, and gone where half of them do not; and coming in over
+	# `edge` inches from the edge of the skin read, where the traced lines give way
+	(s0, s1), (w0, w1) = spec["box"]
+	inside = (places[:, 0] > s0) & (places[:, 0] < s1) & (places[:, 1] > w0) & (places[:, 1] < w1)
+	tone = np.where(grain > 0, (grain.astype(np.float32) - 128) / 127 * spec["span"], 0)
+	some = between_sides((grain > 0).astype(np.float32), spec, side, places[:, 0], places[:, 1], len(faces)) * inside
+	read = between_sides(tone, spec, side, places[:, 0], places[:, 1], len(faces)) / np.maximum(some, 1e-3)
+	share = smoothstep(some, 0.5, 1.0)
+	if spec.get("edge"):
+		deep = between_sides(depths(spec, faces), {"box": spec["box"], "scale": PITCH}, side, places[:, 0], places[:, 1], len(faces))
+		share = share * smoothstep(deep, 0.0, spec["edge"])
+	return read, share
+
+
+def grained(places, normals, grain, spec, sheet, wear, inner=None):
+	# The photos' fine detail at points of the skin (grain.py's sheet and its
+	# spec, layout.paint.grain; places and normals as worn()'s, and its sheet
+	# and spec, which say where the skin read stands): a brightness factor a
+	# point, 1 where no photo read it, and how far one did, 0 to 1. A point
+	# takes its own side's, else the other's at its mirror image. inner: the
+	# sheet of the fins' inner faces, the detail above and how far out the skin
+	# read stands below, inches (spec inner), laid alike on both
+	places, normals = np.asarray(places, np.float32), np.asarray(normals, np.float32)
+	left, seen = facing_side(places, normals, sheet, wear, spec["near"])
+	out, sure = np.zeros(len(places), np.float32), np.zeros(len(places), np.float32)
+	for side in (1 - left, left):
+		read, share = read_detail(grain, spec, ["right", "left"], side, places)
+		share = share * np.where(side, seen[1], seen[0])
+		out, sure = out * (1 - share) + read * share, sure * (1 - share) + share
+	if inner is not None:
+		own = {**spec, **spec["inner"]}
+		tone, stands = np.split(inner, 2)
+		read, share = read_detail(tone, own, ["inner"], 0, places)
+		(s0, _), (_, w1) = own["box"]
+		column = np.clip(((places[:, 0] - s0) * own["scale"]).astype(int), 0, stands.shape[1] - 1)
+		row = np.clip(((w1 - places[:, 1]) * own["scale"]).astype(int), 0, len(stands) - 1)
+		inward = smoothstep(-normals[:, 2] * np.where(left, -1, 1), 0.25, 0.55)
+		share = share * inward * (np.abs(stands[row, column].astype(np.float32) - np.abs(places[:, 2])) < own["near"])
+		out, sure = out * (1 - share) + read * share, sure * (1 - share) + share
+	return np.exp(spec["amount"] * out).astype(np.float32), sure.astype(np.float32)
 
 
 def soften(shade, where, covered, size, sigma=1.0, reach=2, buried=0.02, lent=None):

@@ -1,0 +1,998 @@
+{
+  "120c": {
+    "name": "120c",
+    "number": 2,
+    "body": {
+      "empty": 105.74,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 16700,
+          "fuel": 51.26,
+          "flow": 6.614193548387097
+        }
+      ],
+      "reference": 0.4,
+      "drag": [
+        [
+          0,
+          0.016
+        ],
+        [
+          0.85,
+          0.016
+        ],
+        [
+          1,
+          0.045
+        ],
+        [
+          1.5,
+          0.036
+        ],
+        [
+          2,
+          0.03
+        ],
+        [
+          3,
+          0.025
+        ],
+        [
+          4,
+          0.022
+        ],
+        [
+          6,
+          0.02
+        ]
+      ],
+      "lift": 0.173,
+      "induced": 0.45,
+      "structure": 294.1995,
+      "vector": 0
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 1.2,
+      "loft": 0.4886921905584123,
+      "climb": 0.7853981633974483,
+      "full": 20000,
+      "fade": 12000,
+      "onto": 0
+    },
+    "radar": {
+      "activation": 18000,
+      "terminal": 9000,
+      "gimbal": 0.5,
+      "field": 0.9914
+    },
+    "battery": 100,
+    "fuse": 20,
+    "arming": 1.5,
+    "turn": 2.3,
+    "far": 150000,
+    "warhead": 1.4
+  },
+  "9m": {
+    "name": "9m",
+    "number": 1,
+    "simple": {
+      "boost": 3,
+      "thrust": 260,
+      "drag": 0.00005,
+      "coast": 4,
+      "pull": 343.35,
+      "gain": 3.5
+    },
+    "infrared": {
+      "range": 5000,
+      "nose": 0.15,
+      "burner": 0.35,
+      "cone": 0.866,
+      "field": 0.999,
+      "gimbal": 0.766,
+      "track": 0.35,
+      "reject": 0.55,
+      "blind": 1.5
+    },
+    "battery": 20,
+    "fuse": 12,
+    "arming": 0.6,
+    "turn": 1.1,
+    "far": 12000,
+    "warhead": 1
+  },
+  "9x": {
+    "name": "9x",
+    "number": 3,
+    "body": {
+      "empty": 57.4,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 12700,
+          "fuel": 27,
+          "flow": 5.4
+        }
+      ],
+      "reference": 0.22,
+      "drag": [
+        [
+          0,
+          0.016
+        ],
+        [
+          0.85,
+          0.016
+        ],
+        [
+          1,
+          0.045
+        ],
+        [
+          1.5,
+          0.036
+        ],
+        [
+          2,
+          0.03
+        ],
+        [
+          3,
+          0.025
+        ],
+        [
+          4,
+          0.022
+        ],
+        [
+          6,
+          0.02
+        ]
+      ],
+      "lift": 0.145,
+      "induced": 0.36,
+      "structure": 588.399,
+      "vector": 0.6981317007977318
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 0.5,
+      "loft": 0,
+      "climb": 0,
+      "full": 1,
+      "fade": 0,
+      "onto": 0.9
+    },
+    "infrared": {
+      "range": 14000,
+      "nose": 0.5,
+      "burner": 0.3,
+      "cone": 0.5,
+      "field": 0.999,
+      "gimbal": 0,
+      "track": 1.5,
+      "reject": 0.2,
+      "blind": 0.8
+    },
+    "battery": 45,
+    "fuse": 12,
+    "arming": 0.6,
+    "turn": 0.9,
+    "far": 40000,
+    "warhead": 1
+  },
+  "agm88": {
+    "name": "agm88",
+    "number": 14,
+    "body": {
+      "empty": 234,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 28800,
+          "fuel": 60,
+          "flow": 13.333333333333334
+        },
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 8550,
+          "fuel": 67,
+          "flow": 4.1875
+        }
+      ],
+      "reference": 1,
+      "drag": [
+        [
+          0,
+          0.016
+        ],
+        [
+          0.85,
+          0.016
+        ],
+        [
+          1,
+          0.045
+        ],
+        [
+          1.5,
+          0.036
+        ],
+        [
+          2,
+          0.03
+        ],
+        [
+          3,
+          0.025
+        ],
+        [
+          4,
+          0.022
+        ],
+        [
+          6,
+          0.02
+        ]
+      ],
+      "lift": 0.35,
+      "induced": 0.9,
+      "structure": 147.09975,
+      "vector": 0
+    },
+    "battery": 120,
+    "fuse": 1,
+    "arming": 1.5,
+    "turn": 1.5,
+    "far": 100000,
+    "warhead": 2
+  },
+  "asraam": {
+    "name": "asraam",
+    "number": 13,
+    "body": {
+      "empty": 57.4,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 12700,
+          "fuel": 27,
+          "flow": 5.4
+        }
+      ],
+      "reference": 0.22,
+      "drag": [
+        [
+          0,
+          0.016
+        ],
+        [
+          0.85,
+          0.016
+        ],
+        [
+          1,
+          0.045
+        ],
+        [
+          1.5,
+          0.036
+        ],
+        [
+          2,
+          0.03
+        ],
+        [
+          3,
+          0.025
+        ],
+        [
+          4,
+          0.022
+        ],
+        [
+          6,
+          0.02
+        ]
+      ],
+      "lift": 0.145,
+      "induced": 0.36,
+      "structure": 588.399,
+      "vector": 0.6981317007977318
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 0.5,
+      "loft": 0,
+      "climb": 0,
+      "full": 1,
+      "fade": 0,
+      "onto": 0.9
+    },
+    "infrared": {
+      "range": 14000,
+      "nose": 0.5,
+      "burner": 0.3,
+      "cone": 0.5,
+      "field": 0.999,
+      "gimbal": 0,
+      "track": 1.5,
+      "reject": 0.2,
+      "blind": 0.8
+    },
+    "battery": 45,
+    "fuse": 12,
+    "arming": 0.6,
+    "turn": 0.9,
+    "far": 40000,
+    "warhead": 1
+  },
+  "aster30": {
+    "name": "aster30",
+    "number": 11,
+    "body": {
+      "empty": 105.74,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 16700,
+          "fuel": 51.26,
+          "flow": 6.614193548387097
+        }
+      ],
+      "reference": 0.4,
+      "drag": [
+        [
+          0,
+          0.016
+        ],
+        [
+          0.85,
+          0.016
+        ],
+        [
+          1,
+          0.045
+        ],
+        [
+          1.5,
+          0.036
+        ],
+        [
+          2,
+          0.03
+        ],
+        [
+          3,
+          0.025
+        ],
+        [
+          4,
+          0.022
+        ],
+        [
+          6,
+          0.02
+        ]
+      ],
+      "lift": 0.173,
+      "induced": 0.45,
+      "structure": 294.1995,
+      "vector": 0
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 1.2,
+      "loft": 0.4886921905584123,
+      "climb": 0.7853981633974483,
+      "full": 20000,
+      "fade": 12000,
+      "onto": 0
+    },
+    "radar": {
+      "activation": 18000,
+      "terminal": 9000,
+      "gimbal": 0.5,
+      "field": 0.9914
+    },
+    "battery": 100,
+    "fuse": 20,
+    "arming": 1.5,
+    "turn": 2.3,
+    "far": 150000,
+    "warhead": 1.4
+  },
+  "ceptor": {
+    "name": "ceptor",
+    "number": 12,
+    "body": {
+      "empty": 105.74,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 16700,
+          "fuel": 51.26,
+          "flow": 6.614193548387097
+        }
+      ],
+      "reference": 0.4,
+      "drag": [
+        [
+          0,
+          0.016
+        ],
+        [
+          0.85,
+          0.016
+        ],
+        [
+          1,
+          0.045
+        ],
+        [
+          1.5,
+          0.036
+        ],
+        [
+          2,
+          0.03
+        ],
+        [
+          3,
+          0.025
+        ],
+        [
+          4,
+          0.022
+        ],
+        [
+          6,
+          0.02
+        ]
+      ],
+      "lift": 0.173,
+      "induced": 0.45,
+      "structure": 294.1995,
+      "vector": 0
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 1.2,
+      "loft": 0.4886921905584123,
+      "climb": 0.7853981633974483,
+      "full": 20000,
+      "fade": 12000,
+      "onto": 0
+    },
+    "radar": {
+      "activation": 18000,
+      "terminal": 9000,
+      "gimbal": 0.5,
+      "field": 0.9914
+    },
+    "battery": 100,
+    "fuse": 20,
+    "arming": 1.5,
+    "turn": 2.3,
+    "far": 150000,
+    "warhead": 1.4
+  },
+  "meteor": {
+    "name": "meteor",
+    "number": 8,
+    "body": {
+      "empty": 105.74,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 16700,
+          "fuel": 51.26,
+          "flow": 6.614193548387097
+        }
+      ],
+      "reference": 0.4,
+      "drag": [
+        [
+          0,
+          0.016
+        ],
+        [
+          0.85,
+          0.016
+        ],
+        [
+          1,
+          0.045
+        ],
+        [
+          1.5,
+          0.036
+        ],
+        [
+          2,
+          0.03
+        ],
+        [
+          3,
+          0.025
+        ],
+        [
+          4,
+          0.022
+        ],
+        [
+          6,
+          0.02
+        ]
+      ],
+      "lift": 0.173,
+      "induced": 0.45,
+      "structure": 294.1995,
+      "vector": 0
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 1.2,
+      "loft": 0.4886921905584123,
+      "climb": 0.7853981633974483,
+      "full": 20000,
+      "fade": 12000,
+      "onto": 0
+    },
+    "radar": {
+      "activation": 18000,
+      "terminal": 9000,
+      "gimbal": 0.5,
+      "field": 0.9914
+    },
+    "battery": 100,
+    "fuse": 20,
+    "arming": 1.5,
+    "turn": 2.3,
+    "far": 150000,
+    "warhead": 1.4
+  },
+  "mica-infrared": {
+    "name": "mica-infrared",
+    "number": 6,
+    "simple": {
+      "boost": 3,
+      "thrust": 260,
+      "drag": 0.00005,
+      "coast": 4,
+      "pull": 343.35,
+      "gain": 3.5
+    },
+    "infrared": {
+      "range": 5000,
+      "nose": 0.15,
+      "burner": 0.35,
+      "cone": 0.866,
+      "field": 0.999,
+      "gimbal": 0.766,
+      "track": 0.35,
+      "reject": 0.55,
+      "blind": 1.5
+    },
+    "battery": 20,
+    "fuse": 12,
+    "arming": 0.6,
+    "turn": 1.1,
+    "far": 12000,
+    "warhead": 1
+  },
+  "mica-radar": {
+    "name": "mica-radar",
+    "number": 7,
+    "body": {
+      "empty": 105.74,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 16700,
+          "fuel": 51.26,
+          "flow": 6.614193548387097
+        }
+      ],
+      "reference": 0.4,
+      "drag": [
+        [
+          0,
+          0.016
+        ],
+        [
+          0.85,
+          0.016
+        ],
+        [
+          1,
+          0.045
+        ],
+        [
+          1.5,
+          0.036
+        ],
+        [
+          2,
+          0.03
+        ],
+        [
+          3,
+          0.025
+        ],
+        [
+          4,
+          0.022
+        ],
+        [
+          6,
+          0.02
+        ]
+      ],
+      "lift": 0.173,
+      "induced": 0.45,
+      "structure": 294.1995,
+      "vector": 0
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 1.2,
+      "loft": 0.4886921905584123,
+      "climb": 0.7853981633974483,
+      "full": 20000,
+      "fade": 12000,
+      "onto": 0
+    },
+    "radar": {
+      "activation": 18000,
+      "terminal": 9000,
+      "gimbal": 0.5,
+      "field": 0.9914
+    },
+    "battery": 100,
+    "fuse": 20,
+    "arming": 1.5,
+    "turn": 2.3,
+    "far": 150000,
+    "warhead": 1.4
+  },
+  "pl10": {
+    "name": "pl10",
+    "number": 9,
+    "body": {
+      "empty": 71,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 20000,
+          "fuel": 34,
+          "flow": 8.5
+        }
+      ],
+      "reference": 0.32,
+      "drag": [
+        [
+          0,
+          0.016
+        ],
+        [
+          0.85,
+          0.016
+        ],
+        [
+          1,
+          0.045
+        ],
+        [
+          1.5,
+          0.036
+        ],
+        [
+          2,
+          0.03
+        ],
+        [
+          3,
+          0.025
+        ],
+        [
+          4,
+          0.022
+        ],
+        [
+          6,
+          0.02
+        ]
+      ],
+      "lift": 0.18,
+      "induced": 0.45,
+      "structure": 588.399,
+      "vector": 0.6981317007977318
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 0.5,
+      "loft": 0,
+      "climb": 0,
+      "full": 1,
+      "fade": 0,
+      "onto": 0.9
+    },
+    "infrared": {
+      "range": 14000,
+      "nose": 0.5,
+      "burner": 0.3,
+      "cone": 0.5,
+      "field": 0.999,
+      "gimbal": 0,
+      "track": 1.5,
+      "reject": 0.2,
+      "blind": 0.8
+    },
+    "battery": 45,
+    "fuse": 12,
+    "arming": 0.6,
+    "turn": 0.9,
+    "far": 40000,
+    "warhead": 1.07
+  },
+  "pl15": {
+    "name": "pl15",
+    "number": 10,
+    "body": {
+      "empty": 136,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 18000,
+          "fuel": 50,
+          "flow": 7.142857142857143
+        },
+        {
+          "wait": 60,
+          "near": 25000,
+          "thrust": 12100,
+          "fuel": 24,
+          "flow": 4.8
+        }
+      ],
+      "reference": 0.52,
+      "drag": [
+        [
+          0,
+          0.016
+        ],
+        [
+          0.85,
+          0.016
+        ],
+        [
+          1,
+          0.045
+        ],
+        [
+          1.5,
+          0.036
+        ],
+        [
+          2,
+          0.03
+        ],
+        [
+          3,
+          0.025
+        ],
+        [
+          4,
+          0.022
+        ],
+        [
+          6,
+          0.02
+        ]
+      ],
+      "lift": 0.206,
+      "induced": 0.536,
+      "structure": 294.1995,
+      "vector": 0
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 1.2,
+      "loft": 0.26179938779914946,
+      "climb": 0.7853981633974483,
+      "full": 20000,
+      "fade": 12000,
+      "onto": 0
+    },
+    "radar": {
+      "activation": 22500,
+      "terminal": 11250,
+      "gimbal": 0.5,
+      "field": 0.9914
+    },
+    "battery": 200,
+    "fuse": 20,
+    "arming": 1.5,
+    "turn": 2.3,
+    "far": 300000,
+    "warhead": 1.4
+  },
+  "r74m2": {
+    "name": "r74m2",
+    "number": 4,
+    "body": {
+      "empty": 81,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 18000,
+          "fuel": 36,
+          "flow": 7.659574468085107
+        }
+      ],
+      "reference": 0.365,
+      "drag": [
+        [
+          0,
+          0.016
+        ],
+        [
+          0.85,
+          0.016
+        ],
+        [
+          1,
+          0.045
+        ],
+        [
+          1.5,
+          0.036
+        ],
+        [
+          2,
+          0.03
+        ],
+        [
+          3,
+          0.025
+        ],
+        [
+          4,
+          0.022
+        ],
+        [
+          6,
+          0.02
+        ]
+      ],
+      "lift": 0.18,
+      "induced": 0.45,
+      "structure": 490.3325,
+      "vector": 0.4363323129985824
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 0.5,
+      "loft": 0,
+      "climb": 0,
+      "full": 1,
+      "fade": 0,
+      "onto": 0.9
+    },
+    "infrared": {
+      "range": 12000,
+      "nose": 0.4,
+      "burner": 0.35,
+      "cone": 0.5,
+      "field": 0.999,
+      "gimbal": 0.2588,
+      "track": 1.05,
+      "reject": 0.3,
+      "blind": 1
+    },
+    "battery": 45,
+    "fuse": 12,
+    "arming": 0.6,
+    "turn": 0.95,
+    "far": 60000,
+    "warhead": 0.94
+  },
+  "r77m": {
+    "name": "r77m",
+    "number": 5,
+    "body": {
+      "empty": 140,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 18600,
+          "fuel": 48,
+          "flow": 7.384615384615385
+        },
+        {
+          "wait": 55,
+          "near": 25000,
+          "thrust": 11100,
+          "fuel": 22,
+          "flow": 4.4
+        }
+      ],
+      "reference": 0.505,
+      "drag": [
+        [
+          0,
+          0.016
+        ],
+        [
+          0.85,
+          0.016
+        ],
+        [
+          1,
+          0.045
+        ],
+        [
+          1.5,
+          0.036
+        ],
+        [
+          2,
+          0.03
+        ],
+        [
+          3,
+          0.025
+        ],
+        [
+          4,
+          0.022
+        ],
+        [
+          6,
+          0.02
+        ]
+      ],
+      "lift": 0.2,
+      "induced": 0.52,
+      "structure": 343.23275,
+      "vector": 0
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 1.2,
+      "loft": 0.26179938779914946,
+      "climb": 0.7853981633974483,
+      "full": 20000,
+      "fade": 12000,
+      "onto": 0
+    },
+    "radar": {
+      "activation": 25000,
+      "terminal": 12500,
+      "gimbal": 0.5,
+      "field": 0.9914
+    },
+    "battery": 200,
+    "fuse": 20,
+    "arming": 1.5,
+    "turn": 2.3,
+    "far": 280000,
+    "warhead": 1.4
+  }
+}

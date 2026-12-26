@@ -9,6 +9,7 @@
 // (world/games/air/aircraft/sheet_test.go), whose test fails when the two part.
 import data from './airframes.json'
 import type { Stages } from './lift'
+import type { Units } from './units'
 
 // STANDARD is the aircraft flown where none is named, or one that is named
 // cannot be.
@@ -20,10 +21,13 @@ export type Class = 'fuel' | 'heater' | 'radar' | 'ground'
 
 // Slot is what one station carries: a fixture, and a store id for each of its
 // places, "" for an empty one. Loadout is a slot for each station, by its
-// number as a string: the shape the saved config and the wire carry.
+// number as a string: the shape the saved config and the wire carry. spent is how
+// many each place's store, one that lets what it holds go one at a time, has let
+// go: none where it is missing.
 export interface Slot {
   fixture: string
   stores: string[]
+  spent?: number[]
 }
 export type Loadout = Record<string, Slot>
 
@@ -37,12 +41,16 @@ export interface Fixture {
   ejector?: boolean // throws a radar missile clear, where a rail lets it slide off
   ground?: boolean // carries air-to-ground stores alone
   leaves?: string // the fixture a jettison of this one leaves on the station: the pylon a rack hangs on
+  gun?: boolean // the pod the jet's gun comes in, which a match of guns alone always hangs
+  alike?: boolean // its places take one store between them
+  jammer?: boolean // the pod the jet's jammer comes in, without which it has none
 }
 
 // Station is one hard point, or one bay. The first fixture is its default.
 export interface Station {
   fixtures: Fixture[]
   fixed?: boolean // throws nothing off: a wingtip rail
+  blocks?: number[] // the stations left bare while it carries anything, for want of room
 }
 
 export interface Stations {
@@ -53,11 +61,23 @@ export interface Stations {
   standard: Record<string, { fixture: string; stores: string[] | null }>
 }
 
+// Bay is one weapon bay (world/games/air/bays/bays.go), moved by bays.ts.
+export interface Bay {
+  name: string // its drives are bay.<name>.*
+  stations: number[] // the stations inside it
+  open: number // s its doors take to open
+  shut: number // s they take to shut
+  extend?: number // s its launcher takes to swing out past the open doors, and back; none for a round that drops from inside
+  over?: boolean // the doors shut again while the launcher stands outside
+  echo: number // m² the open bay adds to the radar signature
+}
+
 export interface Gun {
   rounds: number
   rate: number // rounds a second
   muzzle: number // m/s
   drag: number // m, the drag length at sea level
+  depression?: number // rad its barrels point below the nose, none for along it
   door: number // s its door takes to open before it fires
   store: string // the entry it comes on, "" for one built in
 }
@@ -86,14 +106,19 @@ export const REFLECTOR = 3 / 0.8 ** 4
 export interface Airframe {
   released: boolean
   fuel: number // kg, internal
+  units: Units // what its cockpit reads each in
   gun: Gun | null
   cartridges: number // the flares and chaff its dispensers hold between them
   start: { altitude: number; speed: number } // the most height (m) and speed (m/s) a flight opens it at; 0 is no limit
   carrier: boolean
   hook: boolean
+  approach?: { alpha: number; flap: number } // how it is flown to land, degrees: its on-speed angle of attack, and the least its flaps are down for the automatic throttle to hold it
+  claw?: { below: number; aft: number } // where the hook's point rides on a carrier's glideslope, as ship.ts HOOK, which is the F/A-18C's; none for a jet that does not land on one
   refuel: '' | 'probe' | 'receptacle'
   engines?: number // given for a jet with one
+  pump?: number // the engine, counted from 1, whose pump works its legs and wheel brakes; none for the last one's
   lift?: Stages // powered lift, worked by the hook's lever: how long its conversion's stages take
+  bays?: Bay[] // in the order a pose's bits name them; none for an aircraft that carries everything outside
   stores: Stations
   breaks?: Partial<Record<'left' | 'right', { surface: number; stations: number[] }>> // a wing's outer half when it breaks off: its surface, whose bit a match's poses carry it by, and the stations that go with it
   radar: Radar
@@ -101,7 +126,7 @@ export interface Airframe {
   echoes: Record<string, number> // m²: what each entry its stations attach adds to the signature, those that add any
 }
 
-const sheets = data as unknown as { aircraft: Record<string, Airframe>; stores: Record<string, Class> }
+const sheets = data as unknown as { aircraft: Record<string, Airframe>; stores: Record<string, Class>; tankers: Record<string, Signature> }
 
 // CLASS is every store's class, by its loadout id.
 export const CLASS = sheets.stores
@@ -115,6 +140,27 @@ export function known(kind: unknown): kind is string {
 // standard aircraft, as it is drawn.
 export function airframe(kind: string = STANDARD): Airframe {
   return sheets.aircraft[known(kind) ? kind : STANDARD]
+}
+
+// signature is how large an aircraft stands to a radar, a tanker's included,
+// which nobody flies and so has no sheet.
+export function signature(kind: string = STANDARD): Signature {
+  return sheets.tankers[kind] ?? airframe(kind).signature
+}
+
+// ABOARD is every start aboard the carrier or in her pattern.
+const ABOARD = ['carrier', 'deck', 'groove', 'case1', 'case2', 'case3', 'landing']
+
+// aboard reports whether a start is one of the carrier's.
+export function aboard(start: string): boolean {
+  return ABOARD.includes(start)
+}
+
+// ashore is the start a flight opens an aircraft at, asked for this one: one
+// that does not work from the carrier takes Midway's runway in place of a start
+// of hers.
+export function ashore<T extends string>(start: T, kind?: string): T | 'runway' {
+  return aboard(start) && !airframe(kind).carrier ? 'runway' : start
 }
 
 // opens is the height and speed a flight opens an aircraft at, asked for these:

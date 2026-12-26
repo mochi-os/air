@@ -10,7 +10,7 @@
 // targeting pod's page (tools/f16/references.json, lm-instructor-station and
 // lm-viper-upgrade): where labels, blocks and symbols stand and their colours were
 // measured there, and the pod's box and NOT SOI on dvids880245. The map page, the
-// emitters' page, the menu, the symbols of contacts and what the buttons do beyond
+// emitters' page, the HARM's, the menu, the symbols of contacts and what the buttons do beyond
 // their labels are guesses.
 //
 // Pure: the engine says how the jet stands and gives a context for each screen, and
@@ -22,8 +22,9 @@ import { box, lines, text, type Context } from './panorama'
 const D = Math.PI / 180
 const FEET = 1 / 0.3048, KNOTS = 1 / 0.514444, MILES = 1 / 1852, POUNDS = 2.20462
 
-export type Page = 'FCR' | 'HSD' | 'SMS' | 'HAD' | 'TGP' | ''
-export const PAGES: Page[] = ['FCR', 'HSD', 'SMS', 'HAD', 'TGP']
+export type Page = 'FCR' | 'HSD' | 'SMS' | 'WPN' | 'HAD' | 'TGP' | ''
+export const PAGES: Page[] = ['FCR', 'HSD', 'SMS', 'WPN', 'HAD', 'TGP']
+export const HARM = 'AG88' // as the stores page writes it (guessed)
 export type Side = 'left' | 'right'
 export type Edge = 'top' | 'right' | 'bottom' | 'left'
 
@@ -113,7 +114,7 @@ export interface Displays {
 export type Topic = 'CNI' | 'ALOW' | 'STPT' | 'CRUS' | 'TIME' | 'COM1' | 'COM2' | 'IFF' | 'LIST'
 export interface Entry { topic: Topic; typed: string; wrong: boolean }
 export const fresh = (hunter = true): Displays => ({
-  hunter, left: { pages: hunter ? ['FCR', 'HAD', 'TGP'] : ['FCR', 'TGP', ''], chosen: 0, menu: false, plain: false }, right: { pages: ['HSD', 'SMS', ''], chosen: 0, menu: false, plain: false },
+  hunter, left: { pages: hunter ? ['FCR', 'HAD', 'TGP'] : ['FCR', 'TGP', ''], chosen: 0, menu: false, plain: false }, right: { pages: ['HSD', 'SMS', 'WPN'], chosen: 0, menu: false, plain: false },
   sensor: 'left', range: { radar: 40, map: 40, emitters: 40 }, centred: false, coupled: true, entry: { topic: 'CNI', typed: '', wrong: false },
 })
 
@@ -129,7 +130,7 @@ export const span = (d: Displays): number => (d.coupled ? d.range.radar : d.rang
 // MENU is where each page stands on the menu.
 const MENU: { page: Page; edge: Edge; number: number }[] = [
   { page: 'FCR', edge: 'left', number: 1 }, { page: 'TGP', edge: 'left', number: 2 }, { page: 'HAD', edge: 'left', number: 3 },
-  { page: 'SMS', edge: 'right', number: 1 }, { page: 'HSD', edge: 'right', number: 2 },
+  { page: 'SMS', edge: 'right', number: 1 }, { page: 'HSD', edge: 'right', number: 2 }, { page: 'WPN', edge: 'right', number: 3 },
 ]
 
 // offered tells whether the jet has what a page shows.
@@ -167,7 +168,7 @@ export function press(d: Displays, s: State, side: Side, edge: Edge, number: num
     if (arrows) d.range.radar = step(d.range.radar, number === 1)
     else if (edge === 'left' && number === 3) return 'radar width'
     else if (edge === 'left' && number === 4) return 'radar bars'
-    else if (edge === 'top' && number === 2) return 'radar mode'
+    else if (edge === 'top' && number === 2) return s.radar.mode === 'GM' ? '' : 'radar mode'
     else if (edge === 'top' && number === 4) return 'radar silent'
   } else if (page === 'HSD') {
     if (arrows && !d.coupled) d.range.map = step(d.range.map, number === 1)
@@ -179,6 +180,9 @@ export function press(d: Displays, s: State, side: Side, edge: Edge, number: num
   } else if (page === 'HAD') {
     if (arrows) d.range.emitters = step(d.range.emitters, number === 1)
     else if (edge === 'right' && s.emitters[number - 1]) return `emitter ${s.emitters[number - 1].name}`
+  } else if (page === 'WPN' && harms(s).length) {
+    if (edge === 'top' && number === 1) return `weapon ${HARM}`
+    if (edge === 'right' && s.emitters[number - 1]) return `emitter ${s.emitters[number - 1].name}`
   } else if (page === 'SMS') {
     if (edge === 'left' && number === 1) return 'weapon gun'
     if (edge === 'right' && number === 1) {
@@ -191,6 +195,9 @@ export function press(d: Displays, s: State, side: Side, edge: Edge, number: num
   }
   return ''
 }
+// harms are the stations that still hold a HARM.
+const harms = (s: State) => s.stores.filter((r) => r.name === HARM && r.count > 0)
+
 // following is the store after the one selected, by station, of those the mode lets
 // go: bombs against the ground, missiles in any other. "" with none.
 function following(s: State): string {
@@ -335,8 +342,8 @@ function radar(c: Context, d: Displays, s: State, plain: boolean): void {
   label(c, 'top', 4, 'OVRD', r.silent)
   if (!plain) label(c, 'top', 5, 'CNTL')
   if (r.silent) return label(c, 'top', 1, 'STBY')
-  label(c, 'top', 1, 'CRM')
-  label(c, 'top', 2, r.mode)
+  label(c, 'top', 1, r.mode === 'GM' ? 'GM' : 'CRM')
+  if (r.mode !== 'GM') label(c, 'top', 2, r.mode)
   if (!plain) label(c, 'top', 3, 'NORM')
   label(c, 'left', 3, `A\n${Math.round(r.half / D / 10)}`)
   label(c, 'left', 4, `${r.bars}\nB`)
@@ -476,6 +483,33 @@ function emitters(c: Context, d: Displays, s: State): void {
   s.emitters.slice(0, 5).forEach((one, i) => label(c, 'right', i + 1, one.letters, false))
 }
 
+// weapon is the HARM's page: how many are left, the station the next goes from and
+// whether it can, and above a scale of the bearings ahead what the warning receiver
+// hears there, the first five beside the right's buttons. The missile's own seeker
+// has nothing here: it has none yet. The page's layout is guessed.
+const AHEAD = 60 * D // rad either side of the nose
+function weapon(c: Context, s: State): void {
+  const held = harms(s), at = (bearing: number) => 500 + (bearing / AHEAD) * 380
+  if (!held.length) return text(c, 'OFF', 500, 480, 60, C.white, 'center')
+  const chosen = s.weapon === HARM
+  label(c, 'top', 1, 'HARM', chosen)
+  lines(c, [[at(-AHEAD), 560], [at(AHEAD), 560]], C.dim, 3)
+  for (const mark of [-2, -1, 0, 1, 2]) {
+    lines(c, [[at((mark * AHEAD) / 2), 545], [at((mark * AHEAD) / 2), 575]], C.dim, 3)
+    text(c, String(Math.abs(mark * 30)), at((mark * AHEAD) / 2), 606, SMALL, C.dim, 'center')
+  }
+  for (const one of s.emitters) {
+    const bearing = wrap(one.bearing)
+    if (Math.abs(bearing) > AHEAD) continue
+    text(c, one.letters, at(bearing), 500, TEXT, one.level === 'search' ? C.yellow : C.red, 'center')
+    if (one.chosen) box(c, at(bearing) - 34, 474, 68, 50, C.white, 3)
+  }
+  text(c, `${held.reduce((sum, r) => sum + r.count, 0)} ${HARM}`, 500, 720, TEXT, C.white, 'center')
+  text(c, `STA ${chosen && s.station ? s.station : held[0].station}`, 500, 770, TEXT, C.white, 'center')
+  text(c, !chosen ? 'STBY' : s.arm === 'ARM' ? 'RDY' : s.arm === 'SIM' ? 'SIM' : 'SAF', 500, 840, TEXT, C.white, 'center')
+  s.emitters.slice(0, 5).forEach((one, i) => label(c, 'right', i + 1, one.letters, one.chosen))
+}
+
 // pod is what stands over the targeting pod's picture, which the engine has drawn.
 function pod(c: Context, s: State, sensor: boolean, plain: boolean): void {
   const p = s.pod
@@ -517,6 +551,7 @@ export function draw(c: Context, side: Side, d: Displays, s: State): void {
   else if (page === 'HSD') map(c, d, s, one.plain)
   else if (page === 'SMS') stores(c, s)
   else if (page === 'HAD') emitters(c, d, s)
+  else if (page === 'WPN') weapon(c, s)
   else if (page === 'TGP') pod(c, s, d.sensor === side, one.plain)
   if (!one.menu && s.steer && page !== 'SMS' && page !== '') text(c, `${digits(Math.round(turned(s.steer.bearing)) % 360, 3)} ${digits(Math.min(999, s.steer.range * MILES), 2)}`, 22, 886, SMALL, C.cyan)
   if (!one.menu && d.sensor === side && (page === 'FCR' || page === 'TGP')) box(c, 4, 4, 992, 992, C.white, 4)

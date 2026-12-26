@@ -162,7 +162,7 @@ describe('the wiring', () => {
   it('filters the sea detail at anisotropy 2, not the GPU maximum', () => {
     const detail = engine.slice(
       engine.indexOf('function build_water_detail'),
-      engine.indexOf('const col_deep2')
+      engine.indexOf('const ocean_mat')
     )
     expect(detail).toMatch(
       /tex\.anisotropy=Math\.min\(2,renderer\.capabilities\.getMaxAnisotropy\(\)\);/
@@ -263,6 +263,15 @@ describe('the governor', () => {
     // a resize, the settings or a new mission: the governor tries again
     g.afresh()
     g.run(25)
+    expect(g.sizes).toEqual([0.9, 1, 0.9])
+  })
+
+  it('tries again once the frame grows a quarter longer, as it does flying into cloud', () => {
+    const g = governor()
+    g.run(25, null, 24.2) // 0.9 bought 3%: back to 1.0, and no lower
+    g.run(31)
+    expect(g.sizes).toEqual([0.9, 1])
+    g.run(32)
     expect(g.sizes).toEqual([0.9, 1, 0.9])
   })
 

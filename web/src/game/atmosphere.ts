@@ -102,7 +102,9 @@ function transmittanceRMu(u: number, v: number): [number, number] {
   return [r, Math.min(1, Math.max(-1, mu))]
 }
 
-// RGBA float table, rows of increasing height.
+// RGBA float table of the air's optical depth to space, rows of increasing height. The depth and not the
+// light it passes: along the sea that light falls under a millionth, where a half float holds little of it and
+// the ratio of two such lights is lost.
 function transmittanceTable(aerosol: number): Float32Array {
   const table = new Float32Array(TRANSMITTANCE.width * TRANSMITTANCE.height * 4)
   for (let y = 0; y < TRANSMITTANCE.height; y++)
@@ -127,9 +129,9 @@ function transmittanceRow(table: Float32Array, y: number, aerosol: number) {
       depth[2] += e[2] * dt
     }
     const o = (y * width + x) * 4
-    table[o] = Math.exp(-depth[0])
-    table[o + 1] = Math.exp(-depth[1])
-    table[o + 2] = Math.exp(-depth[2])
+    table[o] = depth[0]
+    table[o + 1] = depth[1]
+    table[o + 2] = depth[2]
     table[o + 3] = 1
   }
 }
@@ -169,13 +171,20 @@ export function transmittance(
 ): Vector {
   if (mu < -Math.sqrt(Math.max(0, r * r - GROUND * GROUND)) / r)
     return [0, 0, 0]
+  return optical(table, r, mu).map((d) => Math.exp(-d)) as Vector
+}
+
+// The air's optical depth from height r along mu to space, whether or not the sea stands in the way.
+export function optical(table: Float32Array, r: number, mu: number): Vector {
   const [u, v] = transmittanceUV(r, mu)
   return bilinear(table, TRANSMITTANCE.width, TRANSMITTANCE.height, u, v)
 }
 
 // The light passed between a point at r along mu and the point t km on along
 // its ray: two lookups of the table, the ray to space from each end (Bruneton),
-// taken from the far end back toward the near for a ray that meets the sea.
+// taken from the far end back toward the near while the ray comes down, and in
+// two halves about its lowest point where it has come down and gone up again:
+// no lookup then runs on through the sea.
 // Read by the tests alone: the arithmetic the shaders do, checked here.
 export function between(
   table: Float32Array,
@@ -185,16 +194,43 @@ export function between(
 ): Vector {
   const rt = Math.sqrt(Math.max(t * t + 2 * r * mu * t + r * r, 0))
   const mt = Math.min(1, Math.max(-1, (r * mu + t) / rt))
-  const ground = mu < -Math.sqrt(Math.max(0, 1 - (GROUND * GROUND) / (r * r)))
-  const near = ground
-    ? transmittance(table, rt, -mt)
-    : transmittance(table, r, mu)
-  const far = ground
-    ? transmittance(table, r, -mu)
-    : transmittance(table, rt, mt)
-  return [0, 1, 2].map((c) =>
-    Math.min(1, near[c] / Math.max(far[c], 1e-6))
-  ) as Vector
+  const here = optical(table, r, Math.abs(mu))
+  const there = optical(table, rt, Math.abs(mt))
+  const level = optical(
+    table,
+    Math.max(r * Math.sqrt(Math.max(0, 1 - mu * mu)), GROUND),
+    0
+  )
+  return [0, 1, 2].map((c) => {
+    const depth =
+      mt < 0
+        ? there[c] - here[c]
+        : mu >= 0
+          ? here[c] - there[c]
+          : 2 * level[c] - here[c] - there[c]
+    return Math.exp(-Math.max(depth, 0))
+  }) as Vector
+}
+
+// Sea mist: the salt spray the trades lift, a haze in the lowest air. Its extinction at the sea's surface, a km, and
+// the height it falls off over, km, both set by eye and not from a measurement. The air's tables leave it out: it is
+// too shallow for them, and only sights along the sea pass through enough of it to see.
+export const MIST = 0.09
+export const MIST_HEIGHT = 0.06
+
+// The share of light the mist passes between a point at r along mu and the point t km on: the depth to space from
+// each end, in closed form over the curved sea (an exponential's integral along a parabola: tail is exp(x^2)erfc(x)),
+// taken as between() takes the air's. Read by the tests alone.
+const tail = (x: number) => 2.9111 / (1.9111 * Math.sqrt(Math.PI) * x + Math.sqrt(Math.PI * x * x + 2.9111 ** 2))
+export function mist(r: number, mu: number, t: number): number {
+  const rt = Math.sqrt(Math.max(t * t + 2 * r * mu * t + r * r, 0))
+  const mt = (r * mu + t) / rt
+  const span = GROUND / Math.sqrt(2 * GROUND * MIST_HEIGHT)
+  const here = Math.exp(-(r - GROUND) / MIST_HEIGHT) * tail(Math.abs(mu) * span)
+  const there = Math.exp(-Math.max(rt - GROUND, 0) / MIST_HEIGHT) * tail(Math.abs(mt) * span)
+  const low = Math.exp(-Math.max(r - GROUND - 0.5 * mu * mu * r, 0) / MIST_HEIGHT)
+  const depth = mt < 0 ? there - here : mu >= 0 ? here - there : 2 * low - here - there
+  return Math.exp(-MIST * Math.sqrt((Math.PI / 2) * GROUND * MIST_HEIGHT) * Math.max(depth, 0))
 }
 
 const isotropic = 1 / (4 * Math.PI)
@@ -288,14 +324,14 @@ function scatteringTexel(
 }
 
 export interface Tables {
-  transmittance: Float32Array
+  optical: Float32Array // the air's depth to space
   scattering: Float32Array
 }
 
 export function tables(aerosol: number): Tables {
   const transmitted = transmittanceTable(aerosol)
   return {
-    transmittance: transmitted,
+    optical: transmitted,
     scattering: scatteringTable(transmitted, aerosol),
   }
 }
@@ -317,7 +353,7 @@ export function* baking(aerosol: number): Generator<void, Tables, void> {
       scatteringTexel(scattering, transmitted, x, y, aerosol)
       yield
     }
-  return { transmittance: transmitted, scattering }
+  return { optical: transmitted, scattering }
 }
 
 // The aerosol optical depth at 550 nm over a place (latitude and longitude in
@@ -448,7 +484,7 @@ export function radiance(
     const height = Math.hypot(p[0], p[1], p[2])
     const m = medium(height - GROUND, aerosol)
     const smu = (p[0] * sun[0] + p[1] * sun[1] + p[2] * sun[2]) / height
-    const sunT = transmittance(t.transmittance, height, smu)
+    const sunT = transmittance(t.optical, height, smu)
     const ms = scatteringAt(t, smu, height - GROUND)
     for (let c = 0; c < 3; c++) {
       const source =
@@ -467,7 +503,7 @@ export function radiance(
 // Read by the tests alone, which hold the transmittance table to it.
 export function sunlight(t: Tables, altitude: number, sun: Vector): Vector {
   return transmittance(
-    t.transmittance,
+    t.optical,
     GROUND + Math.max(altitude, 1) / 1000,
     sun[1]
   )
@@ -476,7 +512,7 @@ export function sunlight(t: Tables, altitude: number, sun: Vector): Vector {
 // ---------------------------------------------------------------- GLSL
 
 // Declarations and functions every shader reading the atmosphere shares:
-// u_transmittance and u_scattering are the two baked tables, u_altitude the
+// u_optical and u_scattering are the two baked tables, u_altitude the
 // camera's height in km, u_aerosol the aerosol optical depth they were baked
 // for. The sky-view pass reads these alone (it draws u_sky, and must not also
 // sample it); everything else takes ATMOSPHERE, which adds the sky-view lookup.
@@ -486,20 +522,26 @@ const vec3 AT_RAYLEIGH=vec3(${RAYLEIGH.map((v) => v.toExponential(4)).join(',')}
 const vec3 AT_OZONE=vec3(${OZONE.map((v) => v.toExponential(4)).join(',')});
 const float AT_MIE_SCATTER=${MIE_SCATTER.toExponential(4)}, AT_MIE_EXTINCT=${MIE_EXTINCT.toExponential(4)}, AT_MIE_G=${MIE_G.toFixed(2)}, AT_MIE_HEIGHT=${MIE_HEIGHT.toFixed(2)};   // i18n-format-ok: a GLSL literal, never shown to a user
 const vec2 AT_SKY=vec2(${SKY.width.toFixed(1)},${SKY.height.toFixed(1)});   // i18n-format-ok: a GLSL literal, never shown to a user
-uniform sampler2D u_transmittance, u_scattering; uniform float u_altitude, u_aerosol;
+const float AT_MIST=${MIST.toFixed(3)}, AT_MIST_HEIGHT=${MIST_HEIGHT.toFixed(3)};   // i18n-format-ok: a GLSL literal, never shown to a user
+uniform sampler2D u_optical, u_scattering; uniform float u_altitude, u_aerosol;
 vec2 at_sphere(float r, float mu, float R){ float b=r*mu; float d=b*b-(r*r-R*R); if(d<0.0) return vec2(-1.0); float s=sqrt(d); return vec2(-b-s,-b+s); }
-vec3 at_transmittance(float r, float mu){
+vec3 at_optical(float r, float mu){
 	float rho=sqrt(max(0.0,r*r-AT_GROUND*AT_GROUND));
-	if(mu<-rho/r) return vec3(0.0);
 	float d=max(0.0,-r*mu+sqrt(max(0.0,r*r*(mu*mu-1.0)+AT_TOP*AT_TOP)));
 	float near=AT_TOP-r, far=rho+AT_HORIZON;
-	return texture2D(u_transmittance,vec2((d-near)/(far-near),rho/AT_HORIZON)).rgb; }
+	return texture2D(u_optical,vec2((d-near)/(far-near),rho/AT_HORIZON)).rgb; }
+vec3 at_transmittance(float r, float mu){ return mu<-sqrt(max(0.0,r*r-AT_GROUND*AT_GROUND))/r?vec3(0.0):exp(-at_optical(r,mu)); }
+// mist() above: the share of light the sea mist passes from a point at r along mu to the point t km on.
+float at_tail(float x){ return 2.9111/(1.9111*1.77245*x+sqrt(3.14159*x*x+8.4745)); }
+float at_mist(float r, float mu, float t){
+	float rt=sqrt(max(t*t+2.0*r*mu*t+r*r,0.0)), mt=(r*mu+t)/rt, span=AT_GROUND/sqrt(2.0*AT_GROUND*AT_MIST_HEIGHT);
+	float here=exp(-(r-AT_GROUND)/AT_MIST_HEIGHT)*at_tail(abs(mu)*span), there=exp(-max(rt-AT_GROUND,0.0)/AT_MIST_HEIGHT)*at_tail(abs(mt)*span), low=exp(-max(r-AT_GROUND-0.5*mu*mu*r,0.0)/AT_MIST_HEIGHT);
+	return exp(-AT_MIST*sqrt(1.5708*AT_GROUND*AT_MIST_HEIGHT)*max(mt<0.0?there-here:mu>=0.0?here-there:2.0*low-here-there,0.0)); }
 // between() above: the light passed from a point at r along mu to the point t km on.
 vec3 at_between(float r, float mu, float t){
 	float rt=sqrt(max(t*t+2.0*r*mu*t+r*r,0.0)), mt=clamp((r*mu+t)/rt,-1.0,1.0);
-	bool ground=mu<-sqrt(max(0.0,1.0-AT_GROUND*AT_GROUND/(r*r)));
-	vec3 near=ground?at_transmittance(rt,-mt):at_transmittance(r,mu), far=ground?at_transmittance(r,-mu):at_transmittance(rt,mt);
-	return min(near/max(far,vec3(1.0e-6)),vec3(1.0)); }`
+	vec3 here=at_optical(r,abs(mu)), there=at_optical(rt,abs(mt)), level=at_optical(max(r*sqrt(max(0.0,1.0-mu*mu)),AT_GROUND),0.0);
+	return exp(-max(mt<0.0?there-here:mu>=0.0?here-there:2.0*level-here-there,vec3(0.0))); }`
 
 // The sky-view table, u_sky, and its lookup.
 export const ATMOSPHERE = `${AIR}
@@ -557,11 +599,12 @@ void main(){
 
 // The lit materials' haze, for three's own fog chunks (engine.ts rewrites them):
 // extinction() above, the mean per km of the air between two heights (km), for
-// an aerosol optical depth that three's fogDensity carries.
+// an aerosol optical depth that three's fogDensity carries, and the sea mist's.
 export const FOG = `
 float at_fog(float low, float high, float aerosol){
 	float a=max(min(low,high),0.0), b=max(max(low,high),0.0);
-	if(b-a<1.0e-3) return ${RAYLEIGH_LUMINANCE.toExponential(6)}*exp(-a/8.0)+aerosol/${MIE_HEIGHT.toFixed(2)}*exp(-a/${MIE_HEIGHT.toFixed(2)}); // i18n-format-ok: a GLSL literal, never shown to a user
+	float spray=b-a<1.0e-3?${MIST.toFixed(3)}*exp(-0.5*(a+b)/${MIST_HEIGHT.toFixed(3)}):${(MIST * MIST_HEIGHT).toExponential(6)}*(exp(-a/${MIST_HEIGHT.toFixed(3)})-exp(-b/${MIST_HEIGHT.toFixed(3)}))/(b-a);   // i18n-format-ok: a GLSL literal, never shown to a user
+	if(b-a<1.0e-3) return spray+${RAYLEIGH_LUMINANCE.toExponential(6)}*exp(-a/8.0)+aerosol/${MIE_HEIGHT.toFixed(2)}*exp(-a/${MIE_HEIGHT.toFixed(2)}); // i18n-format-ok: a GLSL literal, never shown to a user
 	float ca=${(RAYLEIGH_LUMINANCE * 8).toExponential(6)}*(1.0-exp(-a/8.0))+aerosol*(1.0-exp(-a/${MIE_HEIGHT.toFixed(2)})); // i18n-format-ok: a GLSL literal, never shown to a user
 	float cb=${(RAYLEIGH_LUMINANCE * 8).toExponential(6)}*(1.0-exp(-b/8.0))+aerosol*(1.0-exp(-b/${MIE_HEIGHT.toFixed(2)})); // i18n-format-ok: a GLSL literal, never shown to a user
-	return (cb-ca)/(b-a); }`
+	return spray+(cb-ca)/(b-a); }`

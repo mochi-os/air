@@ -105,15 +105,13 @@ msgstr "{0, plural, other {+# ที่ซ้อนอยู่}}"
 msgid "{0} created “{1}”"
 msgstr "{0} ได้สร้าง “{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb เกินขีดจำกัดความไม่สมมาตร"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} เกินขีดจำกัดความไม่สมมาตร"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb เกินน้ำหนักสูงสุด"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} เกินน้ำหนักสูงสุด"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "ตั้งค่ามุมมอง"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "ยืนยัน"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "ถังเชื้อเพลิงแนบลำตัว"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "หยุดรบกวนสัญญาณ"
 msgid "Stop watching"
 msgstr "หยุดติดตาม"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "โจมตีภาคพื้น"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "โครงสร้าง"
@@ -5560,3 +5567,116 @@ msgstr "ซูมเข้า"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "ซูมออก"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "อนุญาตให้เข้าร่วม"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "รอที่ปีกซ้าย"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "รอด้านหลัง เครื่องเติมน้ำมันกำลังเลี้ยว"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "อนุญาตให้เชื่อมต่อ"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "ย้ายไปที่ปีกขวา ให้แล้ว {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "อนุญาตให้ออกไป"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "เข้าใกล้ให้ช้าลง"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "กลับไปด้านหลัง"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "ท่อรับน้ำมันหัก"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "อนุญาตให้ไปด้านหลัง, สายซ้าย"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "อนุญาตให้ไปด้านหลัง, สายขวา"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "อนุญาตให้ไปด้านหลัง, บูม"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ทำไม่ได้, สายซ้าย"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ทำไม่ได้, สายขวา"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ทำไม่ได้, บูม"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "ถอยห่างทันที, ถอยห่างทันที, ถอยห่างทันที"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "เชื่อมต่อแล้ว"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ปลดออก"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "รักษาไว้"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ไปหน้า {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "ถอยหลัง {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "ขึ้น {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "ลง {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ซ้าย {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "ขวา {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "เครื่องบินเติมน้ำมัน"

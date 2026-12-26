@@ -5,7 +5,9 @@
 import { describe, expect, it } from 'vitest'
 
 import sheet from './airframes.json'
+import { flown } from './hang'
 import { built, carriage, CONTACTS, type Points, row, value } from './j35'
+import { missile, setup } from './stores'
 
 describe('value', () => {
   it('opens each bay by its side, and leaves the drives the engine knows to it', () => {
@@ -39,6 +41,9 @@ describe('carriage', () => {
       { parts: [], round: { part: 'bay_5_pl10', kind: 'pl10' } },
     ])
     expect(parts.rail5).toBeUndefined()
+  })
+  it('flies a round from the bay with its fins out, as the one the pylons hang', () => {
+    expect([flown('120c', parts, 'pl155'), flown('120c', parts, 'pl151'), flown('9m', parts, 'pl105')]).toEqual(['pl15', 'pl15', 'pl10'])
   })
 })
 
@@ -78,5 +83,14 @@ describe.skipIf(!row)('the built model', () => {
     const names = entry!.stores.stations.flatMap((station) => station.fixtures.flatMap((fixture) => [...(fixture.hardware ?? []), ...(fixture.places ?? []).flatMap((place) => Object.values(place).flat())]))
     expect(names.length).toBeGreaterThan(12)
     expect(names.filter((name) => !points.carriage[name])).toEqual([])
+  })
+})
+
+describe('the missiles it carries', () => {
+  it('go by their own names, from the bay and from the pylons', () => {
+    const { fox2, fox3 } = setup('j35').presets
+    expect(['pl154', 'pl159'].map((entry) => missile(fox3, 'radar', entry, 'j35').name)).toEqual(['PL-15', 'PL-15'])
+    expect(['pl105', 'pl108'].map((entry) => missile(fox3, 'heater', entry, 'j35').name)).toEqual(['PL-10', 'PL-10'])
+    expect(['pl101', 'pl1012'].map((entry) => missile(fox2, 'heater', entry, 'j35').name)).toEqual(['PL-10', 'PL-10'])
   })
 })

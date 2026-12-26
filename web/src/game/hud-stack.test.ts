@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
+import * as stores from './stores'
+
 // The bottom-left legend is one column read as one thing: the stores counters
 // at the bottom and the caution stack packed upward above them. Every step in
 // it must be the same, and the step between the two halves is the one that was
@@ -21,24 +23,29 @@ const pitch = () => {
   return found ? Number(found[1]) : null
 }
 
-// The stores counters, in the order they are drawn: each names its own offset
-// from the bottom of the HUD. With AMRAAMs aboard 120C takes its own row above
-// 9M and GUN rises one pitch over it (#242, stores_lift); without, the column
-// closes up and 120C is not drawn.
-const counters = (amraams: boolean) => {
-  const rows: { label: string; offset: number }[] = []
-  // The first draw of each counter at the left margin. Matched by line rather
-  // than by one regex over the call: GUN reads translate('GUN') and the others
-  // are bare literals.
-  const lines = source.split('\n').filter((line) => line.includes(',40,HH-'))
-  for (const label of ['GUN', '120C', '9M', 'FLARES', 'CHAFF', 'FUEL']) {
-    if (label === '120C' && !amraams) continue
-    const line = lines.find((at) => at.includes(`"${label} `) || at.includes(`translate("${label}")`))
-    const found = line?.match(/,40,HH-(\d+)(-lift)?\)/)
-    if (found) rows.push({ label, offset: Number(found[1]) + (found[2] && amraams ? (pitch() ?? 0) : 0) })
-  }
-  return rows
+// The stores counters as the engine draws them for a jet, each with its offset
+// from the bottom of the HUD, the topmost first. The radar missiles take rows of
+// their own above the infrared (#242), a row for each kind of either, and GUN
+// rises over them (stores_lift); a jet carrying none closes the column up. FUEL
+// is the row under them.
+const named = (name: string) => new RegExp(`\\nfunction ${name}\\([^\\n]*`).exec(source)?.[0] ?? ''
+const ROWS = /\n\tconst lift=stores_lift\(\);\n[\s\S]*?(?=\n\tif\(cheat\("fuel"\)\))/.exec(source)?.[0] ?? ''
+type Jet = { aircraft?: string; loadout: stores.Loadout; msl: number; amraam: number }
+const counters = (jet: Jet) => {
+  expect(ROWS, 'the counters in engine.ts').not.toBe('')
+  const drawn = new Function('stores', 'ownship', `const STACK_PITCH=${pitch()}, HH=0, GR='', AM='', input={}, drawn=[], hctx={ fillText:(text,x,y)=>drawn.push([text,-y]) };
+    const translate=(t)=>t, cheat=()=>false, stores_amraams=stores.amraams, sequence=stores.sequence, stores_magazine=stores.magazine;
+    ${named('stores_lift')} ${named('stores_rows')}
+    ${ROWS}
+    return drawn;`)(stores, { rounds: 578, flares: 60, chaff: 60, ...jet }) as [string, number][]
+  const fuel = /translate\("FUEL"\)[^\n]*,40,HH-(\d+)\)/.exec(source)
+  return [...drawn.map(([text, offset]) => ({ label: text.split('  ')[0], count: Number(text.split('  ')[1]), offset })), { label: 'FUEL', count: 0, offset: Number(fuel?.[1]) }].sort((a, b) => b.offset - a.offset)
 }
+const HORNET: Record<string, Jet> = {
+  both: { loadout: stores.PRESETS.fox3, msl: 2, amraam: 10 },
+  heaters: { loadout: stores.PRESETS.fox2, msl: 6, amraam: 0 },
+}
+const RAFALE: Jet = { aircraft: 'rafale', loadout: stores.setup('rafale').presets.fox3, msl: 2, amraam: 4 }
 
 describe('the bottom-left legend steps evenly', () => {
   it('states its pitch once', () => {
@@ -46,30 +53,37 @@ describe('the bottom-left legend steps evenly', () => {
   })
 
   it('finds every stores counter, 120C on its own row above 9M with AMRAAMs aboard', () => {
-    expect(counters(true).map((c) => c.label)).toEqual(['GUN', '120C', '9M', 'FLARES', 'CHAFF', 'FUEL'])
-    expect(counters(false).map((c) => c.label)).toEqual(['GUN', '9M', 'FLARES', 'CHAFF', 'FUEL'])
+    expect(counters(HORNET.both).map((c) => c.label)).toEqual(['GUN', '120C', '9M', 'FLARES', 'CHAFF', 'FUEL'])
+    expect(counters(HORNET.heaters).map((c) => c.label)).toEqual(['GUN', '9M', 'FLARES', 'CHAFF', 'FUEL'])
   })
 
-  it('steps one pitch between counters, with AMRAAMs aboard or without', () => {
-    for (const amraams of [true, false]) {
-      const rows = counters(amraams)
+  it('steps one pitch between counters, whatever is aboard', () => {
+    for (const [name, jet] of Object.entries({ ...HORNET, rafale: RAFALE })) {
+      const rows = counters(jet)
       const steps = rows.slice(1).map((row, at) => rows[at].offset - row.offset)
-      expect(steps, String(amraams)).toEqual(steps.map(() => pitch()))
+      expect(steps, name).toEqual(steps.map(() => pitch()))
     }
   })
 
-  it('draws 120C only with AMRAAMs aboard, and lifts GUN for it', () => {
-    expect(source).toMatch(/\n\tif\(lift\) hctx\.fillText\("120C  "[^\n]*,40,HH-106\);/)
-    const lift = new Function('loadout', 'amraam', `const STACK_PITCH=${pitch()}, ownship={ loadout, amraam }, stores_amraams=(l)=>l.rounds||[];
-      ${/\nfunction stores_lift\(\)[^\n]*/.exec(source)?.[0] ?? ''}
-      return stores_lift();`) as (loadout: object, amraam: number) => number
-    expect(lift({ rounds: ['120c'] }, 0)).toBe(pitch()) // carried, even with none left
-    expect(lift({}, 2)).toBe(pitch())
-    expect(lift({}, 0)).toBe(0)
+  it('draws 120C while the loadout carries them, even with none left', () => {
+    expect(counters({ ...HORNET.both, amraam: 0 }).slice(0, 3).map((c) => [c.label, c.count])).toEqual([['GUN', 578], ['120C', 0], ['9M', 2]])
+    expect(counters({ loadout: stores.PRESETS.gun, msl: 0, amraam: 2 }).map((c) => c.label)).toContain('120C') // a server's count for a loadout not known yet
+  })
+
+  it("names the Rafale's own missiles, a row for each kind, the first to leave on top", () => {
+    const rows = (jet: Jet) => counters(jet).slice(1, 4).map((c) => [c.label, c.count])
+    expect(rows(RAFALE)).toEqual([['METEOR', 2], ['MICA RF', 2], ['MICA IR', 2]])
+    expect(rows({ ...RAFALE, amraam: 1 })).toEqual([['METEOR', 0], ['MICA RF', 1], ['MICA IR', 2]])
+  })
+
+  it("names the Su-57's own missiles", () => {
+    const rows = (preset: string, amraam: number) => counters({ aircraft: 'su57', loadout: stores.setup('su57').presets[preset], msl: 2, amraam }).slice(1, 3).map((c) => [c.label, c.count])
+    expect(rows('fox3', 4)).toEqual([['R-77M', 4], ['R-74M2', 2]])
+    expect(rows('fox2', 0)).toEqual([['R-74M2', 2], ['FLARES', 60]])
   })
 
   it('starts the caution stack one pitch above the top counter', () => {
-    const top = counters(false)[0]
+    const top = counters(HORNET.heaters)[0]
     // Written as an expression against the same counter, the same lift and the
     // same constant, so the two cannot drift apart the way the hard-coded pair did.
     expect(source).toContain(`hud_stack.left=stack_draw(rows,40,HH-${top.offset}-stores_lift()-STACK_PITCH)`)

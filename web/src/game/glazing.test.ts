@@ -41,43 +41,69 @@ describe('the seat glass (glazing.ts)', () => {
     expect([ledge.x, ledge.y]).toEqual([expect.closeTo(0.46, 2), expect.closeTo(-0.1, 2)])   // the near one met first
     // a bar across the eye's view, 0.3 m off and 4 cm tall, in front of the panel
     const bar = (u: THREE.Vector3) => (u.x > 0 && Math.abs(u.y / u.x) < 0.02 / 0.3 ? (0.3 * u.length()) / u.x : wall(u))
-    expect(meet(v(5.3, 1.15, 0), v(1, 0.4, 0).normalize(), centre, bar)).toBeNull()   // passing under it and on behind it: nothing the cube holds
+    const past = meet(v(5.3, 1.15, 0), v(1, 0.4, 0).normalize(), centre, bar)!   // passing under it and on behind it, to the panel where it comes out
+    expect([past.x, past.y]).toEqual([expect.closeTo(0.5, 2), expect.closeTo(0.05, 2)])
     expect(meet(v(5.3, 1.26, 0), v(1, 0, 0), centre, bar)!.x).toBeCloseTo(0.3, 2)   // straight into it: met on it
     expect(meet(v(5.3, 1.26, 0), v(1, -0.05, 0).normalize(), centre, bar)!.x).toBeCloseTo(0.3, 2)
     const f = material(shared(), world(), 'vec3 shown(vec3 c,float e){ return c; }', '', 1.5, [1, 1, 1]).fragmentShader
     expect(f).toContain('float seen(vec3 q){ return FAR*textureCube(u_distance,q).r; }')
     expect(f).toContain('bool beyond(vec3 q){ return length(q)>=seen(q); }')
-    expect(f).toContain('if(!beyond(o+d*s)){ last=s; continue; }')
+    expect(f).toContain('if(!beyond(o+d*s)){ last=s; behind=false; continue; }')
+    expect(f).toContain('if(behind) continue;')
     expect(f).toContain('for(int h=0;h<HALVINGS;h++){ float middle=0.5*(last+s); if(beyond(o+d*middle)) s=middle; else last=middle; }')
-    expect(f).toContain('if(seen(o+d*last)-seen(o+d*s)<=JUMP*(s-last)+SLACK) t=s; else behind=true;')
+    expect(f).toContain('float r=length(q), across=length(cross(q,d))/r, span=min(TEXELS*texel*r/max(across,0.001),SPAN);')
+    expect(f).toContain('if(abs(seen(q+d*span)-seen(o+d*max(last-span,0.0)))<=STEEP*(2.0*span+s-last)*across+SLACK){ t=s; break; }')
+    expect(f).toContain('behind=edge=true;')
     expect(f).toContain('if(t>0.0) cockpit=textureCube(u_interior,o+d*t).rgb;')
     expect(f).toContain('light+=returned(c,u_index,u_tint)*cockpit;')
     expect(f).toContain(`const float FAR=${GLAZING.far.toExponential(6)}, REACH=${GLAZING.reach.toExponential(6)}; const int STEPS=${GLAZING.steps}, HALVINGS=${GLAZING.halvings};`)   // i18n-format-ok: a GLSL literal, never shown to a user
-    expect(f).toContain(`const float JUMP=${GLAZING.jump.toExponential(6)}, SLACK=${GLAZING.slack.toExponential(6)}, DROP=${GLAZING.drop.toExponential(6)}, LIP=${GLAZING.lip.toExponential(6)};`)   // i18n-format-ok: a GLSL literal, never shown to a user
+    expect(f).toContain(`const float TEXELS=${GLAZING.texels.toExponential(6)}, SPAN=${GLAZING.span.toExponential(6)}, STEEP=${GLAZING.steep.toExponential(6)}, SLACK=${GLAZING.slack.toExponential(6)}, DROP=${GLAZING.drop.toExponential(6)}, LIP=${GLAZING.lip.toExponential(6)};`)   // i18n-format-ok: a GLSL literal, never shown to a user
+  })
+
+  it("never lands on the slope a map draws between an edge's two sides, however closely it looks", () => {
+    // a ledge 0.4 m off below the eye's level and a panel 0.9 m off above it, on a map that runs straight from one to the other across a texel
+    const centre = v(0, 0, 0), texel = 2 / 512, ledge = 0.4, panel = 0.9
+    const mapped = (u: THREE.Vector3) => { const a = Math.atan2(u.y, u.x) / texel; return a <= -0.5 ? ledge : a >= 0.5 ? panel : ledge + (a + 0.5) * (panel - ledge) }
+    for (let k = 0; k < 40; k++) {
+      const p = v(0.5 + 0.01 * k, 0.12, 0), d = v(-0.1, -1, 0).normalize()   // down past the ledge's edge, behind it
+      for (const halvings of [3, 5, 8, 14]) for (const steps of [GLAZING.steps, 48]) {
+        const met = meet(p, d, centre, mapped, steps, halvings, texel)
+        expect(met, `${k} ${halvings} ${steps}`).toBeNull()
+      }
+    }
+    const height = (x: number) => (x <= -0.002 ? 0 : x >= 0.002 ? 1 : (x + 0.002) / 0.004)   // the plan's: a floor and a block a metre tall
+    for (let k = 1; k < 40; k++) for (const halvings of [3, 5, 8, 14]) {
+      const found = fall(v(-0.3, 0.02 * k + 0.1, 0), v(1, -0.05, 0).normalize(), height, GLAZING.drop, GLAZING.steps, halvings)!
+      expect(found.wall, `${k} ${halvings}`).toBe(true)   // into the block's side
+      expect(height(found.at.x)).toBe(1)   // whose top's colour it takes, clear of the slope
+    }
   })
 
   it('reads what the eye does not see from the plan drawn from above: the glareshield the windscreen reflects', () => {
-    // a glareshield, level at 1.1 m from x 5.6 to 6.6, over a floor at 0.3, a rail along the side 2 cm wide and 5 tall on it
-    const shield = (x: number, z: number) => (x < 5.6 ? 0.3 : Math.abs(z - 0.3) < 0.01 ? 1.15 : 1.1)
+    // a glareshield, level at 1.1 m from x 5.6 to 6.6, over a floor at 0.3, a rail along the side 2 cm wide and 12 tall on it
+    const shield = (x: number, z: number) => (x < 5.6 ? 0.3 : Math.abs(z - 0.3) < 0.01 ? 1.22 : 1.1)
     const pane = v(6.2, 1.25, 0.05), sight = pane.clone().sub(v(5.2, 1.257, 0)).normalize(), normal = v(-0.55, -0.83, 0).normalize()
     const d = sight.clone().addScaledVector(normal, -2 * sight.dot(normal))   // the windscreen, raked, sends the sight down
     expect(d.y).toBeLessThan(-0.5)
-    const at = fall(pane, d, shield)!
+    const { at, wall } = fall(pane, d, shield)!
+    expect(wall).toBe(false)
     expect(at.y).toBeCloseTo(1.1, 2)
     expect(at.distanceTo(pane.clone().addScaledVector(d, (1.1 - pane.y) / d.y))).toBeLessThan(0.005)
-    expect(fall(v(6.2, 1.14, 0.25), v(0, -0.1, 1).normalize(), shield)!.z).toBeCloseTo(0.29, 2)   // into the rail's side a centimetre below its top: the rail
-    expect(fall(v(6.2, 1.105, 0.25), v(0, -0.01, 1).normalize(), shield, 0.3)).toBeNull()   // into its foot, which the plan does not see
-    expect(fall(v(5.4, 0.9, 0), v(1, -0.2, 0).normalize(), shield)).toBeNull()   // in under the glareshield
+    expect(fall(v(6.2, 1.21, 0.25), v(0, -0.1, 1).normalize(), shield)!.at.z).toBeCloseTo(0.29, 2)   // into the rail's side a centimetre below its top: the rail
+    const foot = fall(v(6.2, 1.105, 0.25), v(0, -0.01, 1).normalize(), shield, 0.3)!   // into its foot, which the plan does not see: a wall, of its top's colour
+    expect([foot.wall, shield(foot.at.x, foot.at.z)]).toEqual([true, 1.22])
+    expect(fall(v(5.4, 0.9, 0), v(1, -0.2, 0).normalize(), shield)!.wall).toBe(true)   // in under the glareshield
     expect(fall(v(6.2, 1.25, 0), v(0, 1, 0), shield)).toBeNull()   // up and away
     // the canopy's frame, beside the glass, standing 25 cm over the glareshield
     const framed = (x: number, z: number) => (Math.abs(x - 6.0) < 0.03 ? 1.35 : shield(x, z)), low = v(5.95, 1.25, 0), way = v(0.6, -0.5, 0).normalize()
-    const beyond = fall(low, way, framed)!
+    const beyond = fall(low, way, framed)!.at
     expect([beyond.x, beyond.y]).toEqual([expect.closeTo(6.13, 2), expect.closeTo(1.1, 2)])   // passed in under, and followed on from where it comes out
     const length = beyond.distanceTo(low)
-    expect(fall(low, way, framed, length + 0.01)!.distanceTo(beyond)).toBeLessThan(1e-9)
-    expect(fall(low, way, framed, length - 0.01)).toBeNull()   // it had met what the cube holds
+    expect(fall(low, way, framed, length + 0.01)!.at.distanceTo(beyond)).toBeLessThan(1e-9)
+    expect(fall(low, way, framed, length - 0.01)!.wall).toBe(true)   // it had met what the cube holds
     const f = material(shared(), world(), '', '', 1.5, [1, 1, 1]).fragmentShader   // the shader's, the same, up to where it meets what the eye's cube holds, or all the way where the cube has it behind an edge
-    expect(f).toContain('if(t>0.0||behind){ float before=behind?DROP:t-SLACK; bool inside=false; last=0.0;')
+    expect(f).toContain('if(t>0.0||edge){ float before=t>0.0?t-SLACK:DROP; bool inside=false, wall=false; last=0.0;')
+    expect(f).toContain('span=min(TEXELS/max(length(d.zx*u_plan.zw*vec2(textureSize(u_below,0))),0.001),SPAN);')
     expect(f).toContain('if(DROP*float((k-1)*(k-1))/float(STEPS*STEPS)>=before) break;')
     expect(f).toContain('if(inside) continue;')
     expect(f).toContain('inside=true; } }')
@@ -85,7 +111,8 @@ describe('the seat glass (glazing.ts)', () => {
     expect(f).toContain('float height(vec3 q){ return u_top-FAR*texture2D(u_below,placed(q)).r; }')
     expect(f).toContain('float s=DROP*float(k*k)/float(STEPS*STEPS);')
     expect(f).toContain('if(!under(p+d*s)){ last=s; inside=false; continue; }')
-    expect(f).toContain('if(here-height(p+d*last)<=JUMP*(s-last)+SLACK||here-at.y<=LIP){ if(s<before) cockpit=texture2D(u_above,placed(at)).rgb; break; }')
+    expect(f).toContain('if(abs(there-height(p+d*(last-span)))<=STEEP*(2.0*span+s-last)*level+SLACK||max(height(at),there)-at.y<=LIP){ if(s<before) cockpit=texture2D(u_above,placed(at)).rgb; break; }')
+    expect(f).toContain('if(t<0.0&&!wall){ cockpit=texture2D(u_above,placed(past)).rgb; wall=true; }')
   })
 
   it('scatters the sun forward through its dust, a phase function whose light sums to one', () => {

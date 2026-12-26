@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# imbricat} few {+# imbricate} other {+# imbricate}}"
 msgid "{0} created “{1}”"
 msgstr "{0} a creat „{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb peste limita de asimetrie"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} peste limita de asimetrie"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb peste greutatea maximă"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} peste greutatea maximă"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Configurează setările vizualizării"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Confirmă"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Rezervoare de combustibil conforme"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Oprire bruiaj"
 msgid "Stop watching"
 msgstr "Nu mai urmări"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Atac la sol"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRUCTURĂ"
@@ -5560,3 +5567,116 @@ msgstr "Mărește"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Micșorează"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "autorizat să vă alăturați"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "așteptați la aripa stângă"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "așteptați în spate, avionul-cisternă virează"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "contact autorizat"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "treceți la aripa dreaptă, {fuel} transferate"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "autorizat să plecați"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "încetiniți apropierea"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "reveniți în spate"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sonda de realimentare ruptă"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "autorizat în spate, furtunul stâng"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "autorizat în spate, furtunul drept"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "autorizat în spate, brațul rigid"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "imposibil, furtunul stâng"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "imposibil, furtunul drept"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "imposibil, brațul rigid"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "îndepărtați-vă, îndepărtați-vă, îndepărtați-vă"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "contact"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "deconectați"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "mențineți"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "înainte {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "înapoi {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "sus {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "jos {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "stânga {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "dreapta {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Avioane-cisternă"

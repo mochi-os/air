@@ -45,13 +45,6 @@ export interface Sight {
 
 export type Reason = '' | 'gimbal' | 'rate'
 
-// The heater's seeker. Its ±40° gimbal and 20°/s track ceiling mirror the
-// server (world/games/air/air.go: missile_gimbal, missile_track). The radar
-// round flies in the flight core (flight.ts round_step), not on these.
-export const SEEKERS = {
-  heater: { gimbal: 0.766, ceiling: 0.35 },
-} as const
-
 // seeker_sight measures the sight line from the round to its aim point. drift
 // is the aim point's velocity: the target's, or a flare's fall.
 export function seeker_sight(
@@ -89,25 +82,26 @@ export function seeker_sight(
 }
 
 // seeker_break says why the seeker can no longer hold this sight line, or ''
-// while it can. The gimbal is tested first, as it always was.
+// while it can: past its gimbal, or turning faster than it tracks (the record's
+// figures, missiles.ts Infrared). The gimbal is tested first, as it always was.
 export function seeker_break(
   sight: Sight,
-  seeker: { gimbal: number; ceiling: number }
+  seeker: { gimbal: number; track: number }
 ): Reason {
   if (sight.bearing < seeker.gimbal) return 'gimbal'
-  if (sight.rate > seeker.ceiling) return 'rate'
+  if (sight.rate > seeker.track) return 'rate'
   return ''
 }
 
 // seeker_steer is proportional navigation, a = N·Vc·λ̇, held to what the
-// airframe can pull at this speed: 35 g at 600 m/s and above, fading to 15% of
-// it as the round slows.
-export function seeker_steer(sight: Sight, speed: number): Vector {
-  const gain = 3.5 * sight.closing
+// airframe can pull at this speed: its whole pull at 600 m/s and above, fading
+// to 15% of it as the round slows (missiles.ts Simple).
+export function seeker_steer(sight: Sight, speed: number, body: { gain: number; pull: number }): Vector {
+  const gain = body.gain * sight.closing
   let x = sight.swing.x * gain,
     y = sight.swing.y * gain,
     z = sight.swing.z * gain
-  const limit = 35 * 9.81 * Math.min(1, Math.max(0.15, speed / 600))
+  const limit = body.pull * Math.min(1, Math.max(0.15, speed / 600))
   const pull = Math.hypot(x, y, z)
   if (pull > limit) {
     x *= limit / pull

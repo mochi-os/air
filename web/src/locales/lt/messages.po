@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# įdėtas} few {+# įdėti} many {+# įdėto} other {
 msgid "{0} created “{1}”"
 msgstr "{0} sukūrė „{1}“"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb virš asimetrijos ribos"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} virš asimetrijos ribos"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb virš didžiausio svorio"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} virš didžiausio svorio"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Konfigūruoti rodinio nustatymus"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Patvirtinti"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Prigludę degalų bakai"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Nutraukti trukdymą"
 msgid "Stop watching"
 msgstr "Nebestebėti"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Smūgis žemei"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "KONSTRUKCIJA"
@@ -5560,3 +5567,116 @@ msgstr "Priartinti"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Atitolinti"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "leidžiama prisijungti"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "laukite prie kairiojo sparno"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "laukite gale, tanklaivis suka"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "leidžiamas kontaktas"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "pereikite prie dešiniojo sparno, perduota {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "leidžiama išskristi"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "lėčiau artėkite"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "grįžkite į galą"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Degalų zondas nulūžo"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "leidžiama stoti iš galo, kairioji žarna"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "leidžiama stoti iš galo, dešinioji žarna"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "leidžiama stoti iš galo, degalų strėlė"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "neįmanoma, kairioji žarna"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "neįmanoma, dešinioji žarna"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "neįmanoma, degalų strėlė"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "atsitraukite, atsitraukite, atsitraukite"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontaktas"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "atsijunkite"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "laikykite taip"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "pirmyn {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "atgal {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "aukštyn {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "žemyn {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "kairėn {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "dešinėn {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Degalų papildymo lėktuvai"

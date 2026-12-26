@@ -12,6 +12,7 @@
 import type { Points } from './cockpit'
 import * as hud from './j15t-hud'
 import * as screens from './j15t-screens'
+import type { Keys } from './joints'
 import { ordered, type Caution, type Cockpit, type Entry, type Face, type Flight, type Game, type Hold, type Station, type Wire } from './station'
 
 const D = Math.PI / 180
@@ -86,7 +87,7 @@ export function perform(game: Game, own: Own, f: Flight, asked: string): void {
     case 'width': game.act('radar.width'); break
     case 'bars': game.act('radar.bars'); break
     case 'target': {
-      const list = f.contacts.filter((one) => one.kind !== 'friend').sort((a, b) => a.range - b.range), next = stepped(list, list.findIndex((one) => one.chosen), 1)
+      const list = f.contacts.filter((one) => one.kind !== 'friend' && !!one.ship === (f.mode === 'ground')).sort((a, b) => a.range - b.range), next = stepped(list, list.findIndex((one) => one.chosen), 1)
       if (next) game.choose(next.name)
       break
     }
@@ -259,7 +260,11 @@ const GLASS: Record<Exclude<screens.Screen, 'dial'>, { glass: string; every: num
   left_low: { glass: 'display_left_low', every: 0.05, kept: true }, right_low: { glass: 'display_right_low', every: 0.1, kept: true }, upfront: { glass: 'upfront_line', every: 0.1, knob: 'display_dimmer', kept: true },
 }
 
-export function start(game: Game, points: Points): Station {
+// Pit is the cockpit's points file, with the sill it sees out over: the height the view
+// begins at by the bearing off the nose, radians.
+export type Pit = Points & { cockpit: { sill?: Keys } }
+
+export function start(game: Game, points: Pit): Station {
   const own = kept(points), s = own.switches
   let last: Flight | null = null
   const wires = wired(game, own, () => last), knob = (name?: string) => (name ? Math.max(0, Math.min(1, wires[name]?.read?.() ?? 1)) : 1)
@@ -280,7 +285,7 @@ export function start(game: Game, points: Points): Station {
       field: hud.FIELD, bright: (f) => (f.power.main ? (game.wires.symbology_brightness?.read?.() ?? 1) : 0),
       draw: (pen, f) => hud.draw(pen, heard(f), game.language(), game.wires.symbology_reject?.read?.() ?? 0),
     },
-    visor: { field: hud.SIGHT, bright: (f) => (f.power.main && s.helmet_power !== 0 ? 1 : 0), draw: (pen, f) => hud.glance(pen, f, game.language()) },
+    visor: { field: hud.SIGHT, bright: (f) => (f.power.main && s.helmet_power !== 0 ? 1 : 0), draw: (pen, f) => hud.glance(pen, f, game.language(), points.cockpit.sill) },
     lamps: (f) => lit(heard(f), Object.keys(points.cockpit.lamps ?? {}), wires),
     step: (f) => {
       last = f
@@ -289,7 +294,7 @@ export function start(game: Game, points: Points): Station {
   }
 }
 
-const [document] = Object.values(import.meta.glob<Points>('../assets/j15t-cockpit-new.json', { import: 'default', eager: true })) as (Points | undefined)[]
+const [document] = Object.values(import.meta.glob<Pit>('../assets/j15t-cockpit-new.json', { import: 'default', eager: true })) as (Pit | undefined)[]
 const [model] = Object.values(import.meta.glob<string>('../assets/j15t-cockpit-new.glb', { query: '?url', import: 'default', eager: true }))
 // cockpit is the jet's, once tools/j15t has built it.
 export const cockpit: Cockpit | null = document && model ? { model, points: document, languages: ['chinese', 'english'], start: (game) => start(game, document) } : null

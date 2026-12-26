@@ -248,15 +248,65 @@ describe('the port', () => {
 
   it('is measured from the mesh when the model loads, at the points file\'s muzzle aft of the radome tip', () => {
     expect(source).toMatch(/fleet\[kind\]=\{ profile:exterior_profile\(fleet_exterior\[kind\]\) \};/)
-    expect(source).toMatch(/muzzle=x\.points\.gun\.muzzle;\n\treturn gun_profile\(x\.proto,\{ muzzle:box\.max\.x-muzzle\[0\] \}\); \}/)
+    expect(source).toMatch(/gun_profile\(x\.proto,\{ muzzle:box\.max\.x-muzzle\[0\] \}\);/)
     expect(source).toMatch(/const station=box\.max\.x-\(spec\.muzzle\|\|2\.4\), height=skin\(station\);/)
     expect(source).toMatch(/return \{ port:\{ x:station, y:height\+0\.04, z:0 \}, top, tip:box\.max\.x \};/)
+  })
+
+  // A gun on top of the nose is measured on the skin. One in a pod under the belly, off the centreline or under the
+  // nose flashes at the points file's muzzle, with no gas streak over a skin it does not stand on.
+  it('is on the skin for a gun on top of the nose alone, and at the muzzle for any other', () => {
+    const profile = new Function('THREE', `${lift('gun_profile')}\n${lift('gun_light')}\n${lift('exterior_profile')}\nreturn exterior_profile;`)(THREE) as (x: object) => { port: { x: number; y: number; z: number }; top: number[][] | null; light?: { x: number; y: number; z: number } } | null
+    const proto = new THREE.Group()
+    proto.add(new THREE.Mesh(new THREE.BoxGeometry(16, 1, 2), new THREE.MeshBasicMaterial())) // its nose at x 8, its top at y 0.5
+    const gun = (muzzle: number[], part?: string) => profile({ proto, points: { gun: { muzzle, part } }, muzzle: { x: muzzle[0], y: muzzle[1], z: muzzle[2] } })
+    const nose = gun([6, 0.45, 0])!
+    expect([nose.port.x, nose.port.y, nose.port.z].map((v) => +v.toFixed(6))).toEqual([6, 0.54, 0])
+    expect(nose.top!.length).toBeGreaterThan(3)
+    for (const [muzzle, part] of [[[1, -0.7, 0], 'pod'], [[3.5, 0.45, -1.4], undefined], [[7.8, -0.3, -0.06], undefined]] as [number[], string | undefined][]) {
+      const other = gun(muzzle, part)!
+      expect([other.port.x, other.port.y, other.port.z]).toEqual(muzzle)
+      expect(other.top).toBeNull()
+    }
+    expect(profile({ proto, points: {}, muzzle: null })).toBeNull()
+    // Its light stands clear of the skin: outside a gun buried in the jet, on the side it is buried least, and ahead of a pod's muzzle.
+    const light = (muzzle: number[], part?: string) => { const l = gun(muzzle, part)!.light!; return [l.x, l.y, l.z].map((v) => +v.toFixed(3)) }
+    expect(light([3.5, 0.3, -0.5])).toEqual([3.9, 0.85, -0.5]) // 0.2 m under the top
+    expect(light([3.5, 0, 0.9])).toEqual([3.9, 0, 1.35]) // 0.1 m inside the starboard side
+    expect(light([1, -0.7, 0], 'pod')).toEqual([1.4, -0.7, 0])
+    expect(nose.light).toBeUndefined()
+  })
+
+  it('carries the flash and the light wherever it is, and the gas streak on the nose alone', () => {
+    const fleet: Record<string, { profile: { port: object; top: number[][] | null; light?: object } }> = {
+      nose: { profile: { port: { x: 8, y: 0.5, z: 0 }, top: [[8, 0.1], [7.5, 0.2], [7, 0.5], [6.5, 0.9]] } },
+      pod: { profile: { port: { x: 1, y: -1.3, z: 0 }, top: null, light: { x: 1.4, y: -1.3, z: 0 } } },
+    }
+    const ownship = { group: new THREE.Group(), gun: null as null | { flash: THREE.Group; plume: THREE.Mesh | null; light: THREE.PointLight }, burst: 0 }
+    const { rigged, effects: run } = new Function(
+      'THREE', 'fleet', 'ownship',
+      `const flash_glow=undefined, flash_geo=undefined, flash_mat=undefined, flash_core_geo=undefined, flash_core_mat=undefined, gas_streaks={ offset:{ x:0 } }, layer_own_group=()=>{}, jets_all=()=>[ownship];
+       ${lift('plume_path')}\n${lift('plume_geometry')}\n${lift('gun_rig')}\n${lift('gun_effects')}\nreturn { rigged:gun_rig, effects:gun_effects };`,
+    )(THREE, fleet, ownship) as { rigged: (st: object) => typeof ownship.gun; effects: (dt: number) => void }
+    ownship.group.userData.hasModel = 'nose'
+    const first = rigged(ownship)!
+    expect(first.plume).toBeTruthy()
+    expect(first.light.position.toArray()).toEqual([8, 0.85, 0])
+    ownship.group.userData.hasModel = 'pod' // an aircraft swap: the old jet's rig goes with it
+    const second = rigged(ownship)!
+    expect(second.flash.position.toArray()).toEqual([1, -1.3, 0])
+    expect(second.light.position.toArray()).toEqual([1.4, -1.3, 0])
+    expect(second.plume).toBeNull()
+    expect(ownship.group.children).toEqual([second.flash, second.light])
+    let lit = 0
+    for (let frame = 0; frame < 40; frame++) { ownship.burst = 2; run(dt); if (second.flash.visible) lit++ }
+    expect(lit).toBeGreaterThan(20)
   })
 
   // Single player flies the rounds in the wasm's battle from this pose; the server fires from the airframe's gun
   // position, the points file's muzzle, so the HUD's funnel and the tracers show where the rounds go.
   it('is where the single-player rounds leave, the points file\'s muzzle in the body frame', () => {
-    const pose = new Function('THREE', 'fa18c_points', 'world_up', `const _body_right=new THREE.Vector3(), fleet_exterior={}, jet_kind=()=>'fa18c';\n${lift('point_of')}\n${lift('MUZZLE')}\n${lift('muzzle_at')}\n${lift('battle_pose')}\nreturn battle_pose;`)(THREE, points, new THREE.Vector3(0, 1, 0)) as (st: object) => { position: { x: number; y: number; z: number } }
+    const pose = new Function('THREE', 'fa18c_points', 'world_up', `const _body_right=new THREE.Vector3(), fleet_exterior={}, jet_kind=()=>'fa18c', cannon=(st)=>({ depression:st.depression });\n${lift('point_of')}\n${lift('MUZZLE')}\n${lift('muzzle_at')}\n${lift('battle_pose')}\nreturn battle_pose;`)(THREE, points, new THREE.Vector3(0, 1, 0)) as (st: object) => Record<'position' | 'forward' | 'up', { x: number; y: number; z: number }>
     const [x, y, z] = points.points.gun.muzzle
     const level = pose({ pos: { x: 10, y: 1000, z: -5 }, fwd: new THREE.Vector3(1, 0, 0), speed: 200 }).position
     expect(level.x).toBeCloseTo(10 + x, 9)
@@ -267,6 +317,11 @@ describe('the port', () => {
     const turned = pose({ pos: { x: 0, y: 0, z: 0 }, fwd, up, right, speed: 200 }).position
     const want = new THREE.Vector3(x, y, z).applyQuaternion(q)
     expect([turned.x, turned.y, turned.z].map((v, i) => v - want.getComponent(i)).every((d) => Math.abs(d) < 1e-9)).toBe(true)
+    // and along the barrels: the nose's way, or below it by what they are set down
+    const along = pose({ pos: { x: 0, y: 0, z: 0 }, fwd, up, right, speed: 200 }), lower = pose({ pos: { x: 0, y: 0, z: 0 }, fwd, up, right, speed: 200, depression: 0.041 })
+    const vector = (v: { x: number; y: number; z: number }) => new THREE.Vector3(v.x, v.y, v.z)
+    expect(vector(along.forward).distanceTo(fwd) + vector(along.up).distanceTo(up)).toBeLessThan(1e-12)
+    expect([vector(lower.forward).angleTo(fwd), vector(lower.forward).dot(up), vector(lower.forward).dot(right), vector(lower.up).dot(vector(lower.forward))].every((v, i) => Math.abs(v - [0.041, -Math.sin(0.041), 0, 0][i]) < 1e-9)).toBe(true)
   })
 
   it('is where the tracers leave, the trail starts and the burst is recorded for the rig', () => {

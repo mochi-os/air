@@ -5,7 +5,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 import { develop } from '../lib/developer'
-import { CATALOGUE, STANDARD, allowed, armed, asked, choose, closed, developer, identify, offered, planned, recorded, suited, symbol, title, type Aircraft } from './aircraft'
+import { CATALOGUE, STANDARD, allowed, armed, asked, choose, closed, developer, identify, offered, planned, recorded, spoken, suited, symbol, title, type Aircraft } from './aircraft'
 
 // second is a catalogue with an aircraft players do not have yet.
 const second: Aircraft[] = [...CATALOGUE.filter((a) => a.kind === STANDARD), { kind: 'second', name: 'Second', recorded: 'SECOND', released: false, symbol: '2' }]
@@ -50,16 +50,16 @@ describe('the aircraft', () => {
   })
 
   it('leaves an aircraft with no gun out of a match of guns alone', () => {
-    expect([STANDARD, 'f35a', 'f35c'].map(armed)).toEqual([true, true, false])
-    expect(kinds(allowed({ weapons: 'guns', aircraft: ['f35a', 'f35c'] }))).toEqual(['f35a'])
-    expect(kinds(allowed({ weapons: 'guns', aircraft: ['f35c'] }))).toEqual([STANDARD])
-    expect(kinds(allowed({ weapons: 'fox2', aircraft: ['f35c'] }))).toEqual(['f35c'])
-    expect(asked('f35c', { weapons: 'guns', aircraft: ['f35a', 'f35c'] })).toBe('f35a')
+    expect([STANDARD, 'f35a', 'f35c', 'f35b', 'j35'].map(armed)).toEqual([true, true, true, true, false])
+    expect(kinds(allowed({ weapons: 'guns', aircraft: ['f35a', 'j35'] }))).toEqual(['f35a'])
+    expect(kinds(allowed({ weapons: 'guns', aircraft: ['j35'] }))).toEqual([STANDARD])
+    expect(kinds(allowed({ weapons: 'fox2', aircraft: ['j35'] }))).toEqual(['j35'])
+    expect(asked('j35', { weapons: 'guns', aircraft: ['f35a', 'j35'] })).toBe('f35a')
   })
 
   it('flies the standard aircraft for one with no gun in a joust of guns alone (#358)', () => {
     const gunless = CATALOGUE.filter((a) => !armed(a.kind)).map((a) => a.kind)
-    expect(gunless).toEqual(['f35c', 'j35'])
+    expect(gunless).toEqual(['j20', 'j35'])
     for (const kind of gunless) expect(['guns', 'fox2', 'open'].map((weapons) => suited(kind, weapons, true)), kind).toEqual([STANDARD, kind, kind])
     expect(suited('f22', 'guns', true)).toBe('f22')
     expect([suited('f22', 'open', false), suited(undefined, 'guns', false)]).toEqual([choose('f22', false), STANDARD]) // and only what the page is offered
@@ -82,10 +82,16 @@ describe('the aircraft', () => {
     expect([title(STANDARD), title('no such jet')]).toEqual(['F/A-18C Hornet', 'no such jet'])
   })
 
+  it('is called by its common name on the radio, or its designation where it has none', () => {
+    expect([STANDARD, 'f35c', 'j15t', 'j35'].map((kind) => spoken(kind))).toEqual(['Hornet', 'Lightning', 'Flying Shark', 'J-35'])
+  })
+
   it('names each in a recording and reads it back', () => {
     for (const a of second) expect(identify(recorded(a.kind, second), second)).toBe(a.kind)
+    for (const a of CATALOGUE) expect(identify(recorded(a.kind))).toBe(a.kind)
     expect([recorded(undefined, second), recorded('no such jet', second)]).toEqual(['FA-18C', 'FA-18C'])
     expect([identify(undefined, second), identify('J-10', second)]).toEqual([STANDARD, STANDARD])
+    expect([recorded('kc30a', second), identify('KC-30A', second)]).toEqual(['KC-30A', 'kc30a']) // the tanker, which no list offers
   })
 
   it('has the standard aircraft released, and no kind twice', () => {

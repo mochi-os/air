@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { Points } from './cockpit'
 import { start } from './j35cockpit'
-import { FIELD, draw as look } from './j35hud'
+import { CLEAR, FIELD, draw as look, visible } from './j35hud'
 import { CAUTIONS, PAGES, SIDES, TOPICS, begin, clear, display, fresh, keys, options, pick, press, spot, standby, type, upfront, value, type View } from './j35screens'
 import { CAUTIONS as NAMES, type Canvas, type Contact, type Flight, type Game, type Language, type Pen, type Station, type Wire } from './station'
 
@@ -191,23 +191,44 @@ describe('the up-front panel', () => {
 
 describe('the head-up display', () => {
   const symbols = (f: Flight) => {
-    const words: string[] = [], rings: number[][] = []
+    const words: string[] = [], rings: number[][] = [], paths: number[][] = [], places: { line: string; left: number; right: number; low: number; high: number }[] = []
     const whole = (...list: number[]) => { for (const v of list) if (!Number.isFinite(v)) throw new Error(`${list}`) }
-    const pen: Pen = { line: whole, path: (points) => whole(...points), ring: (x, y, r) => { whole(x, y, r); rings.push([x, y, r]) }, dot: whole, text: (line, x, y, size, _align, turn) => { whole(x, y, size, turn); words.push(line) } }
+    const pen: Pen = { line: whole, path: (points) => { whole(...points); paths.push([...points]) }, ring: (x, y, r) => { whole(x, y, r); rings.push([x, y, r]) }, dot: whole, text: (line, x, y, size, align, turn) => { whole(x, y, size, turn); words.push(line); const wide = line.length * 0.6 * size, left = x - wide * { left: 0, center: 0.5, right: 1 }[align]; places.push({ line, left, right: left + wide, low: y - size / 2, high: y + size / 2 }) } }
     look(pen, f)
-    return { words, rings }
+    return { words, rings, paths, places }
   }
+  const level = { forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 } } // the wings level, the nose on the horizon
   it('draws in any state, in letters alone', () => {
     for (const f of [flying(), quiet, wild]) for (const words of symbols(f).words) expect(words).toMatch(/^[ -~]+$/)
   })
 
   it('lays the flight path where the jet goes', () => {
     // one degree right of the nose and three below it, the wings level
-    const level = { forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 } }
     const [ring] = symbols(flying({ body: level, roll: 0, mode: 'navigation', path: { x: Math.tan(D), y: -Math.tan(3 * D), z: -1 } })).rings
     expect(ring[0]).toBeCloseTo(Math.tan(D))
     expect(ring[1]).toBeCloseTo(-Math.tan(3 * D))
     expect(FIELD.left).toBeLessThan(0)
+  })
+
+  // everything there is to say
+  const full = (more: Partial<Flight> = {}) => flying({ time: 100, body: level, roll: 0, heading: 0, path: { x: 0, y: -Math.tan(3 * D), z: -1 }, radar: 1480, altitude: 14850, airspeed: 390, ...more })
+
+  it('keeps every word where the pilot sees the glass, and clear of the others', () => {
+    for (const f of [full(), full({ mode: 'navigation' }), full({ armed: false, weapon: { ...flying().weapon!, name: 'yj83k' } })]) {
+      const { places } = symbols(f)
+      expect(places.length).toBeGreaterThan(12)
+      for (const one of places) for (const x of [one.left, one.right]) for (const y of [one.low, one.high]) expect(visible(x, y), one.line).toBe(true)
+      const crossed = places.flatMap((a, k) => places.slice(k + 1).filter((b) => a.left < b.right && b.left < a.right && a.low < b.high && b.low < a.high).map((b) => `${a.line} on ${b.line}`))
+      expect(crossed).toEqual([])
+    }
+  })
+
+  it('points the way to a target behind the frame, as to one off the glass', () => {
+    const boxed = (across: number, up: number) => symbols(full({ target: { ...flying().target!, toward: { x: Math.tan(across * D), y: Math.tan(up * D), z: -1 } } })).paths
+      .some((path) => path.length === 10 && Math.abs((path[0] + path[2]) / 2 - Math.tan(across * D)) < 1e-9 && Math.abs((path[1] + path[5]) / 2 - Math.tan(up * D)) < 1e-9)
+    expect(boxed(6, -5)).toBe(true)
+    expect(boxed(9, -11)).toBe(false)
+    expect(boxed(20, 0)).toBe(false)
   })
 
   it('says to shoot only while the switch is armed and a shot would count', () => {
@@ -238,6 +259,23 @@ describe.runIf(existsSync(file))('the cockpit at work', () => {
     const { made } = sit()
     expect(Object.keys(made.wires).filter((name) => !(name in points.joints))).toEqual([])
     expect(made.faces.map((face) => face.glass).sort()).toEqual(Object.keys(points.cockpit.screens).sort())
+  })
+
+  it('sees the whole head-up display through its glass', () => {
+    // the engine fits the symbols to the glass by its window, and without one cuts them at a small box
+    const { eye, combiner, window } = points.cockpit as unknown as { eye: number[]; combiner: number[][][]; window: { rise: number; floor: number; side: number }[] }
+    const along = combiner[0].map((p) => p[0]), away = (Math.min(...along) + Math.max(...along)) / 2 - eye[0]
+    const level = window.find((row) => row.rise === 0)!
+    expect((level.floor - eye[1]) / away).toBeLessThan(FIELD.bottom + 0.01)
+    expect(level.side / away).toBeGreaterThan(FIELD.right - 0.01)
+    expect((Math.max(...combiner[0].map((p) => p[1])) - eye[1]) / away).toBeGreaterThan(FIELD.top - 0.01)
+    // and the part taken for clear lies on the glass
+    const ring = combiner[0].map((p) => [(p[2] - eye[2]) / (p[0] - eye[0]), (p[1] - eye[1]) / (p[0] - eye[0])])
+    for (const [across, up] of CLEAR) {
+      const x = Math.tan(across * D), y = Math.tan(up * D)
+      const inside = ring.filter(([ax, ay], k) => { const [bx, by] = ring[(k + 1) % ring.length]; return ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax) }).length % 2
+      expect(inside, `${across}, ${up}`).toBe(1)
+    }
   })
 
   it('has something behind every key round the displays and on the up-front panel', () => {

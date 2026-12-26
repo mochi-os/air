@@ -343,8 +343,8 @@ class Bend:
 MATERIALS = {}
 OWN = {}   # materials carrying a texture of their own (the simple cockpit's swatches), by name: the paint's atlas leaves them alone
 # Linear base colours. The paint bake replaces paint's and team's with the atlas
-# (layout.paint); lights is the unlit formation strips' pale grey, sRGB 154-163
-# in dvids9820808 (the engine lights them at night); burner the afterburner
+# (layout.paint); lights is the unlit formation strips' cream (layout.formation
+# colour; the engine lights them at night); burner the afterburner
 # duct's soot, sRGB about 28 (the engine sets its glow); stores the pylons',
 # tanks' and launchers' grey, the airframe's lower grey (layout.paint lower:
 # the real ones carry the airframe's paint), plain: they stay out of the atlas;
@@ -375,7 +375,7 @@ GLASS = {name: tuple(c * FACE for c in LAYOUT["glass"][name]) for name in ("glas
 REFLECTION = {"glass": (1.0, 1.0, 1.0), "windscreen": tuple(LAYOUT["glass"]["reflection"])}
 COLOURS = {"paint": (0.42, 0.45, 0.48, 1), "team": (0.42, 0.45, 0.48, 1),
 	**{name: t + (round(1 - sum(t) / 3, 3),) for name, t in GLASS.items()},
-	"lights": (0.34, 0.35, 0.32, 1), "burner": (0.012, 0.011, 0.010, 1), "display": (0.05, 0.08, 0.05, 1),
+	"lights": linear(LAYOUT["formation"]["colour"]), "burner": (0.012, 0.011, 0.010, 1), "display": (0.05, 0.08, 0.05, 1),
 	"stores": linear(LAYOUT["paint"]["lower"]), "red": linear(LAYOUT["scoop"]["red"]),
 	**{name: linear(c) for name, c in LAYOUT["lights"]["lenses"]["colours"].items()}}
 # the finishes the atlas paints in a colour of their own, shaded: the
@@ -466,6 +466,8 @@ def node(name, parent=None, hinge=None, mesh=None, paint="paint", inside=False, 
 					layer.data[loop].uv = uv
 		data.validate()
 		tidy(data)
+		if name == "fuselage":
+			rounded_off(data, hinge)
 		if inside:
 			data.flip_normals()
 		if out is not None:
@@ -502,6 +504,22 @@ def tidy(data):
 	bm.free()
 	data.shade_smooth()
 	data.set_sharp_from_angle(angle=math.radians(35))
+
+
+def rounded_off(data, hinge):
+	# The nacelles' shoulders (ROUNDED) shaded as the round they are: the
+	# loft's columns take each in turns of 36-41 deg, past tidy()'s 35, and it
+	# stood as a hard line along the nacelle
+	bm = bmesh.new()
+	bm.from_mesh(data)
+	for edge in bm.edges:
+		middle = (edge.verts[0].co + edge.verts[1].co) / 2 + hinge
+		station, waterline, out = ORIGIN["station"] - middle.x / INCH, ORIGIN["waterline"] + middle.z / INCH, abs(middle.y) / INCH
+		if len(edge.link_faces) == 2 and ROUNDED["from"] < station < ROUNDED["to"] and out > ROUNDED["out"] and waterline > ROUNDED["above"] \
+				and edge.calc_face_angle() < math.radians(ROUNDED["angle"]):
+			edge.smooth = True
+	bm.to_mesh(data)
+	bm.free()
 
 
 def sealed(bm):
@@ -985,7 +1003,9 @@ def fin(side):
 	# toed out: the chord turned so the leading edge stands outboard of the trailing edge
 	toe = math.radians(value(f["toe"]))
 	aft = AFT * math.cos(toe) + PORT * (side * math.sin(toe))
-	surface = Surface(root, span, sweep, (root_chord, tip_chord), (airfoils["root"], airfoils["tip"]), height, aft=aft)
+	# the trailing edge where the photos put it, ahead of the cited chords' end
+	trim = place["trim"]["value"]
+	surface = Surface(root, span, sweep, (root_chord - trim, tip_chord - trim), (airfoils["root"], airfoils["tip"]), height, aft=aft)
 	# the rudder's outline as the photos read it (layout.rudder): its lower
 	# and upper edges along the span and its hinge line at one share of the
 	# chord, its trailing edge the fin's
@@ -1006,7 +1026,7 @@ def fin(side):
 	# so the foot follows the deck (with the airfoil's stations alone, 11 in
 	# apart, the foot's straight runs stood up to 0.9 in out of it)
 	xs = sorted({0.0, 1.0} | {x for x in STATIONS if 0 < x < 1})
-	dense = sorted(set(xs) | set(np.linspace(0.0, 1.0, int(math.ceil(root_chord / SEAT[2])) + 1).tolist()))
+	dense = sorted(set(xs) | set(np.linspace(0.0, 1.0, int(math.ceil((root_chord - trim) / SEAT[2])) + 1).tolist()))
 
 	def edge(x, face):
 		j = min(max(int(np.searchsorted(xs, x, side="right")) - 1, 0), len(xs) - 2)
@@ -1032,13 +1052,23 @@ def fin(side):
 	# the antenna pods on the trailing edge below the tip (layout.pods), each
 	# straddling the fin on its plane at its waterline; the upper one's blunt
 	# end is a landmark
-	pieces = []
-	for k, (start, end, waterline, diameter) in enumerate(LAYOUT["pods"]["list"]):
+	def on_fin(station, waterline, face, out=0.0):
+		# the point of the fin's face (1 or -1) at a station and waterline,
+		# `out` inches off it
 		level = height - (place["tip"]["waterline"] - waterline) / math.cos(cant)
-		bl = -surface.point(level, 1).y / INCH   # Blender's y is to port
-		pieces.append(pod(at(start, waterline, bl), at(end, waterline, bl), diameter / 2))
+		lead, trail = surface.point(level, 0), surface.point(level, 1)
+		x = (at(station, 0, 0).x - lead.x) / (trail.x - lead.x)
+		# past the trailing edge, the fin's plane
+		q = surface.point(level, x, face) if x < 1 else lead.lerp(trail, x)
+		return q + surface.up * (face * out * INCH)
+
+	pieces = []
+	for k, p in enumerate(LAYOUT["pods"]["list"]):
+		waterline = p["waterline"]
+		pieces.append(aerial_pod(p, on_fin))
 		if k == 0:
-			MARKS[f"pod_aft_{name}"] = (at(end, waterline, bl), f"pod_{name}")
+			MARKS[f"pod_aft_{name}"] = (on_fin(p["aft"], waterline, 1), f"pod_{name}")
+	pieces += fin_covers(LAYOUT["pods"], on_fin, side)
 	node(f"pod_{name}", mesh=merge(pieces))
 	a, b = surface.point(spans[0], 1 - rudder), surface.point(spans[1], 1 - rudder)
 	node(f"rudder_{name}", hinge=a, mesh=surface.piece(spans, (1 - rudder, 1), steps=3), paint="team")
@@ -1299,26 +1329,46 @@ def forebody():
 NOSE = 128.5   # facts.json nose.junction: the nosecone ends here
 
 
-def raw(station):
-	# A forebody station's keel, height and half-width before the canopy's bend
+def cited(station):
+	# A forebody station's height and half-width off the cited sections, each
+	# run between them on a monotone cubic through them: straight runs would
+	# turn the skin at every section
 	F = FORE
-	# each run between the cited sections on a monotone cubic through them:
-	# straight runs would turn the skin at every section
-	height = F["hatp"](station) * onward(F["height_ratio"], station)
 	if station <= 184:
 		width = profile("half", station) * smooth(F["width_ratio"], station)
 	else:
 		width = onward([(s, w) for s, w in F["widths"].items() if s >= 184], station)
+	return F["hatp"](station) * onward(F["height_ratio"], station), width
+
+
+CONE_FADE = 14.0   # inches behind the nosecone's last knot over which its round section turns into the cited one
+
+
+def raw(station):
+	# A forebody station's keel, height and half-width before the canopy's bend
+	height, width = cited(station)
 	keel = profile("keel", min(station, 404))
 	# Ahead of the first cited section (FS 70, a circle) the nosecone is round:
 	# the side trace's half-height and the top trace's half-width, within a
 	# pixel step of each other there, part toward the apex (at FS 61.5 a
 	# section 1.7 in tall stood 0.36 in wide, a blade that shaded in streaks),
 	# so each section takes their mean as its radius
-	first = min(r["station"] for r in FACTS["sections"])
-	if station < first:
-		radius = (height / 2 + width) / 2
+	cone = [tuple(k) for k in LAYOUT["nosecone"]["radii"]]
+	if station < cone[-1][0]:
+		# over its last inches the reference jet's own, blunter than the
+		# sketch, and faired from there through the cited section and the two
+		# traces' steps (layout.nosecone) into the run behind
+		beyond = [(s, (cited(s)[0] / 2 + cited(s)[1]) / 2) for s in (cone[-1][0] + 3, cone[-1][0] + 6)]
+		radius = smooth(cone + beyond, max(station, cone[0][0]))
 		height, width = 2 * radius, radius
+	elif station < cone[-1][0] + CONE_FADE:
+		# what the cited section's height and width there each miss the round
+		# one by, 0.1 in, fades out behind it: left whole it was a step round
+		# the radome at the last knot
+		last, radius = cone[-1]
+		tall, wide = cited(last)
+		left = 1 - ease((station - last) / CONE_FADE)
+		height, width = height + (2 * radius - tall) * left, width + (radius - wide) * left
 	# The nosecone's sections centre on its axis, drooped 5.6 deg through the
 	# apex on WL 100 (tm101724, cr3608), handing over to the HATP keel by FS 160
 	apex = value(FACTS["nose"]["apex"])
@@ -1768,7 +1818,25 @@ def skin(station, theta, out=0.0):
 	return math.copysign(centre[0] + (bl - centre[0]) * k, theta), centre[1] + (wl - centre[1]) * k
 
 
+def clocked(knots):
+	# How far round from the top centreline an edge on the skin lies at a
+	# station, from its knots, [FS, BL], straight between them and level past
+	# its ends: a function of the station, in radians
+	stations, buttlines = zip(*knots)
+
+	def angle(station):
+		buttline = float(np.interp(station, stations, buttlines))
+		low, high = 0.0, math.radians(80)
+		for _ in range(40):
+			middle = (low + high) / 2
+			low, high = (middle, high) if skin(station, middle)[0] < buttline else (low, middle)
+		return (low + high) / 2
+	return angle
+
+
 FUSELAGE_STATIONS = []   # the stations fuselage() lofts its rings at
+SLIDING = (657, 676)   # FS between which the columns ease onto the tail's own spacing (spaced(), rounding())
+ROUNDED = {"from": 620.0, "to": 689.0, "out": 25.0, "above": 112.0, "angle": 55.0}   # the nacelles' shoulders, shaded smooth (rounded_off())
 
 
 def body_at(station, waterline):
@@ -1828,8 +1896,7 @@ def fuselage():
 	# HATP profiles scaled to the cited sections) handing over to the rear
 	# fuselage's union of body and nacelles between FS 357 and 404
 	forebody()
-	apex = value(FACTS["nose"]["apex"])
-	stations = [apex + 0.2, 61.5, 63, 65, 67.5, 70, 74, 79, 85, 92, 100, 107, 115, 122, 124, 128.5, 133, 142, 152, 163, 174,
+	stations = [LAYOUT["nosecone"]["tip"], 60.6, 61.3, 62.2, 63.5, 65, 67.5, 70, 72, 74, 76.5, 79, 82, 85, 88.5, 92, 100, 107, 115, 122, 124, 128.5, 133, 142, 152, 163, 174,
 		180.2, 186, 190, 192.2, 196, 200, 205, 210, 215, 220, 225, 230, 236, 241, 246, 250.8, 256, 264, 275, 285, 296, 306, 316, 326, 336, 346, 357, 368, 380, 392, 404]
 	stations += [s for s in AFT_STATIONS if s > stations[-1]]
 	# denser where the LEX and its fairing lie on the shoulder (lex()), and a
@@ -1851,10 +1918,12 @@ def fuselage():
 	# where 3 in between rings stood the loft's facets 0.12 in off the curve the
 	# probe door follows; every 4 in from the canopy's aft end to
 	# the nozzles, where 10-20 in between rings left the spine and nacelles
-	# faceted
+	# faceted; every inch over SLIDING, where the columns slide round the
+	# nacelles' shoulders, 2-3 in from ring to ring at 4 in apart, which
+	# folded the skin there by up to 82 deg
 	front = c["windscreen"]["station"]
 	fade = {float(x) for x in range(math.ceil(front - SCREEN_FADE), math.floor(front) + 1)}   # on the whole inches the 3 in grid shares
-	stations = sorted(set(stations) | {float(x) for x in range(328, 692, 4)} | {float(x) for x in range(int(LOFT[0]), int(LOFT[1]), 2)} | {float(x) for x in range(488, 514, 2)} | {float(x) for x in range(326, 336)} | {float(x) for x in range(92, 217, 3)} | fade | located
+	stations = sorted(set(stations) | {float(x) for x in range(328, 692, 4)} | {float(x) for x in range(*SLIDING)} | {float(x) for x in range(int(LOFT[0]), int(LOFT[1]), 2)} | {float(x) for x in range(488, 514, 2)} | {float(x) for x in range(326, 336)} | {float(x) for x in range(92, 217, 3)} | fade | located
 		| {float(r["station"]) for r in FACTS["sections"]} | {253.0, 296.0, 357.0})   # a ring at every cited and traced section
 	FUSELAGE_STATIONS[:] = stations
 	rings = []
@@ -2681,6 +2750,15 @@ def lex(side, widths):
 	behind = sorted(set(behind) | {float(s) for s in range(math.ceil(landing(hold)), math.floor(end) + 1)}
 		| {round(corner + 0.25 * k, 2) for k in range(int((end - corner) / 0.25) + 1)})
 	across = 16
+	# how far the top stands over the traced sections' fall behind the last of
+	# them (layout.lex crown): the photos' points on it
+	crown = LAYOUT["lex"]["crown"]
+
+	def crowned(station, bl):
+		inner, outer = (smooth([(row[0], row[k]) for row in crown["rise"]], station) for k in (1, 2))
+		share = max(0.0, min(1.0, (bl - crown["inboard"]) / (crown["outboard"] - crown["inboard"])))
+		return (inner + (outer - inner) * share) * ease((bl - crown["from"]) / (crown["inboard"] - crown["from"]))
+
 	# the slope the fuselage runs at behind the LEX's end
 	_, landed = half_ring(settled_at)
 	_, beyond = half_ring(settled_at + 2)
@@ -2769,7 +2847,7 @@ def lex(side, widths):
 			# root end aslant and the skin bridged it 0.9 in up
 			bl = body + (edge_bl - body) * t if station <= corner else min(body + (max(edge_bl, onto) - body) * t, edge_bl)
 			# the blade's own upper surface: the traced sections' fall from root to edge
-			wl = root + 0.5 * share - (root + 0.5 * share - edge) * lex_fall(station, t)
+			wl = root + 0.5 * share - (root + 0.5 * share - edge) * lex_fall(station, t) + (crowned(station, bl) if k < across else 0.0)
 			gap = clearance
 			if station > junction:
 				# behind the junction it settles, once, onto what lies beneath, from
@@ -2781,7 +2859,7 @@ def lex(side, widths):
 				# above the wing's nose where that rises past it (below)
 				ek = e if k == 0 else weight(station, bl)
 				gap = clear(end if k == 0 else landing(bl), ek, bl >= onto)
-				wl = root_line(junction) + 0.5 - (root_line(junction) + 0.5 - (edge if k == across else inside)) * lex_fall(junction, t)
+				wl = root_line(junction) + 0.5 - (root_line(junction) + 0.5 - (edge if k == across else inside)) * lex_fall(junction, t) + (crowned(station, bl) if k < across else 0.0)
 				floor = settled if k == 0 else max([w for w in (settle(bl), bridged(station, bl)) if w is not None], default=wl)
 				wl = wl * (1 - ek) + (floor + gap) * ek
 			if 0 < k < across:
@@ -2904,6 +2982,24 @@ def fence(side, tops):
 	node(f"lex_fence_{name}", mesh=(vertices, faces))
 	MARKS[f"lex_fence_top_front_{name}"] = (corners[3], f"lex_fence_{name}")
 	MARKS[f"lex_fence_top_aft_{name}"] = (corners[2], f"lex_fence_{name}")
+	# the flange it stands on, lying on the skin, its lip swelling outboard
+	# round a dark bolt at its front and one in its middle
+	foot, line = LAYOUT["lex"]["fence"]["foot"], base["buttline"]
+	count = round((foot["to"] - foot["from"]) / 0.75)
+	rings, bolts = [], []
+	for i in range(count + 1):
+		st = foot["from"] + (foot["to"] - foot["from"]) * i / count
+		reach = foot["out"] + sum(b["reach"] * max(0.0, 1 - ((st - b["station"]) / b["half"]) ** 2) ** 2 for b in foot["bosses"])
+		across = [-foot["in"], -foot["in"] + 0.1, 0.0, reach * 0.35, reach * 0.7, reach - 0.1, reach]
+		top = [at(st, surface(st, line + d) + (foot["thick"] if 0 < k < len(across) - 1 else -0.05), side * (line + d)) for k, d in enumerate(across)]
+		rings.append(top + [at(st, surface(st, line + d) - 0.25, side * (line + d)) for d in (reach, reach / 2, -foot["in"])])
+	for b in foot["bosses"]:
+		st, (bl, size) = b["station"], b["bolt"]
+		here = lambda s_, b_: at(s_, surface(s_, b_), side * b_)
+		square = (here(st + 0.5, bl) - here(st - 0.5, bl)).cross(here(st, bl + 0.5) - here(st, bl - 0.5)).normalized()
+		square = square if square.dot(UP) > 0 else -square
+		bolts.append(finished(turned(here(st, bl) - square * (0.1 * INCH), square, [(0.0, size / 2), (0.1 + foot["thick"] + 0.1, size / 2), (0.1 + foot["thick"] + 0.16, size / 2 - 0.08)], sides=12), "rubber"))
+	node(f"lex_foot_{name}", mesh=merge([loft(rings)] + bolts))
 
 
 def exit_distance(centre, half, exponent, origin, direction, reach=120.0):
@@ -3494,21 +3590,24 @@ def grooved(station, ring, step=0.05):
 FLUSH = 0.06   # how far a plate laid on the skin (a lens, a probe's plate) stands off it, in: enough to keep it out of the skin's facets
 
 
-def flush(tree, ends, side, width, inward, proud=FLUSH, under=0.05, steps=6, across_steps=6, outline=None):
+def flush(tree, ends, side, width, inward, proud=FLUSH, under=0.05, steps=6, across_steps=6, outline=None, close=None, crown=0.0):
 	# A flush plate on a built face between two points ([FS, WL, BL] on the
 	# right; mirrored for the left), `width` inches across: each of its points,
 	# along it and across it, cast along `inward` onto the face and stood
 	# `proud` off it, its back `under` beneath, so a plate follows the face it
 	# is measured on, curved as it is both ways. `outline`, a share of the
 	# width at each share of the length from the first end, shapes it (a lens
-	# pointed at one end, rounded at both); without it the plate is a strip
+	# pointed at one end, rounded at both); without it the plate is a strip;
+	# `close`: rows of its own there, as shares of the length, closer together
+	# where the outline turns; `crown`: the share of its height it falls by
+	# toward its edges
 	(f0, w0, b0), (f1, w1, b1) = ends
 	a, b = at(f0, w0, side * b0), at(f1, w1, side * b1)
 	across = (b - a).cross(inward).normalized()
 	rings = []
-	for i in range(steps + 1):
-		middle = a.lerp(b, i / steps)
-		share = outline(i / steps) if outline else 1.0
+	for t in close or [i / steps for i in range(steps + 1)]:
+		middle = a.lerp(b, t)
+		share = outline(t) if outline else 1.0
 		outer, inner = [], []
 		for k in (-1 + 2 * j / across_steps for j in range(across_steps + 1)):
 			start = middle + across * (k * share * width / 2 * INCH) - inward * (12 * INCH)
@@ -3516,10 +3615,26 @@ def flush(tree, ends, side, width, inward, proud=FLUSH, under=0.05, steps=6, acr
 			if hit is None:
 				raise SystemExit(f"nothing under the plate at {middle}")
 			normal = -normal if normal.dot(inward) > 0 else normal
-			outer.append(hit + normal * (proud * INCH))
+			outer.append(hit + normal * (proud * (1 - crown * max(abs(k), 1 - share) ** 4) * INCH))
 			inner.append(hit - normal * (under * INCH))
 		rings.append(outer + inner[::-1])
 	return loft(rings)
+
+
+def panes(length, count, gap):
+	# The panels a formation strip is laid in, end to end with a gap between
+	# them: each one's start and end along the strip, inches from its first end
+	wide = (length - gap * (count - 1)) / count
+	return [((wide + gap) * i, (wide + gap) * i + wide) for i in range(count)]
+
+
+def paned(tree, ends, side, spec, inward):
+	# A formation strip flush on a built face between two points, in its panels
+	# (layout.strips panes and gap)
+	a, b = np.array(ends[0], float), np.array(ends[1], float)
+	length = float(np.linalg.norm(b - a))
+	at_ = lambda d: (a + (b - a) * d / length).tolist()
+	return merge([flush(tree, [at_(first), at_(last)], side, spec["width"], inward) for first, last in panes(length, spec["panes"], spec["gaps"])])
 
 
 def lamps():
@@ -3539,9 +3654,10 @@ def lamps():
 		name = side_name(side)
 		inward = Vector((0, side, 0))   # along the buttline toward the centreline
 		fin = built([f"fin_{name}"])
-		node(f"formation_fin_{name}", mesh=flush(fin, strips["fin"], side, strips["width"], inward), paint="lights")
-		node(f"formation_body_{name}", mesh=flush(built(["fuselage"]), strips["body"], side, strips["width"], inward), paint="lights")
-		# the strobes on the fins' faces, pills rounded at both ends; the
+		node(f"formation_fin_{name}", mesh=paned(fin, strips["fin"], side, strips, inward), paint="lights")
+		node(f"formation_body_{name}", mesh=paned(built(["fuselage"]), strips["body"], side, strips, inward), paint="lights")
+		# the strobes on the fins' faces, pills rounded at both ends standing
+		# proud in their rims (fin_covers()); the
 		# position lights on the LEX's edges, square across at their forward
 		# end and narrowing to a rounded aft end; each cast in along the
 		# buttline
@@ -3549,8 +3665,12 @@ def lamps():
 		for key, part, size, outline, finish in ((f"strobe_{name}", f"fin_{name}", lenses["strobe"], pill, "strobe"),
 				(f"position_lex_{name}", f"lex_{name}", lex, lambda share: taper(share, lex["aft"]), glass(side))):
 			f, w, b = points[key]["at"]
-			ends = [[f - size["length"] / 2, w, abs(b)], [f + size["length"] / 2, w, abs(b)]]
-			node(f"lamp_{key}", mesh=flush(built([part]), ends, side, size["width"], inward, steps=24, outline=outline), paint=finish)
+			fall = size.get("fall", 0.0) / 2
+			ends = [[f - size["length"] / 2, w + fall, abs(b)], [f + size["length"] / 2, w - fall, abs(b)]]
+			# the LEX's narrow aft end is a half circle: rows by its angle there
+			lexed, turns = part.startswith("lex"), [PILL * (1 - math.cos(math.radians(q))) for q in range(0, 91, 15)]
+			rows = [0, 0.02, 0.04] + [k / 20 for k in range(2, 17)] + [0.85 + 0.15 * math.sin(math.radians(q)) for q in (0, 18, 36, 54, 72, 84, 90)] if lexed else turns + [0.5] + [1 - x for x in reversed(turns)]
+			node(f"lamp_{key}", mesh=flush(built([part]), ends, side, size["width"], inward, proud=size.get("proud", FLUSH + 0.02), steps=24, outline=outline, close=rows, crown=0.0 if lexed else 0.35), paint=finish)
 	# the position lights under the outer panels, on their fairings' noses
 	# (layout.wing_fairing), cast aft and up onto the nose; smaller, the nose
 	# under 2 in across there; they fold and flex with the panel
@@ -3574,16 +3694,22 @@ def lamps():
 
 def taper(share, aft):
 	# The LEX lenses' outline (layout.lights lenses lex): its forward end cut
-	# square across at the full width, narrowing straight to `aft` of it 85%
-	# of the way aft, and rounded off there
+	# square across at the full width, its corners eased, narrowing straight to
+	# `aft` of it 85% of the way aft, and rounded off there
+	if share < 0.04:
+		return 0.86 + 3.1 * share
 	if share <= 0.85:
 		return 1 - (1 - aft) * share / 0.85
 	return max(0.1, aft * math.sqrt(max(0.0, 1 - ((share - 0.85) / 0.15) ** 2)))
 
 
+PILL = 0.13   # a pill's rounded ends, each a share of its length
+
+
 def pill(share):
-	# a pill's outline (the strobes'): full width but for its rounded ends
-	return max(0.1, (1 - abs(2 * share - 1) ** 6) ** (1 / 6))
+	# a pill's outline (the strobes'): full width but for its rounded ends,
+	# each PILL of its length
+	return max(0.1, (1 - max(0.0, 1 - min(share, 1 - share) / PILL) ** 2.5) ** 0.4)
 
 
 def disc(share):
@@ -3807,7 +3933,7 @@ def cheeks():
 		corners_ = ((s1 - rr, w1 - rr, 0), (s0 + rr, w1 - rr, 90), (s0 + rr, w0 + rr, 180), (s1 - rr, w0 + rr, 270))
 		oblong = [(st + rr * math.cos(math.radians(a0 + 15 * i)), w + rr * math.sin(math.radians(a0 + 15 * i))) for st, w, a0 in corners_ for i in range(7)]
 		cutter = loft([[fwb([st, w, cheek_face(st, w) + depth], side) for st, w in oblong] for depth in (-slot["depth"], 1.0)])
-		node(f"fairing_cheek_{name}", mesh=recessed(mesh, outward(cutter)))
+		node(f"fairing_cheek_{name}", mesh=louvred(recessed(mesh, outward(cutter)), side))
 		# the marks (marking.md): the block's front edge's ends and crest, the
 		# box's aft edge's middle and its top front corner
 		top = lau["front_top"][1]
@@ -3819,6 +3945,24 @@ def cheeks():
 		middle = (smooth(box["bottom"], edge) + smooth(box["top"], edge)) / 2
 		MARKS[f"fairing_cheek_aft_{name}"] = (fwb([edge, middle, cheek_face(edge, middle)], side), f"fairing_cheek_{name}")
 		MARKS[f"fairing_cheek_front_{name}"] = (fwb([box["front"], knee, cheek_face(box["front"], knee)], side), f"fairing_cheek_{name}")
+
+
+def louvred(mesh, side):
+	# The cheek station with its louvre (layout.nacelle cheek louvre): an
+	# opening sunk into its outboard face between the face's lower and upper
+	# edges, and the vanes across it, each running aft on its way out
+	box = LAYOUT["nacelle"]["cheek"]
+	vent = box["louvre"]
+	(s0, s1), (foot, head) = vent["stations"], vent["border"]
+	low, high = (lambda st: smooth(box["bottom"], st) + foot), (lambda st: smooth(box["top"], st) - head)
+	out = lambda st, w, depth: fwb([st, w, cheek_face(st, w) + depth], side)
+	mesh = recessed(mesh, outward(loft([[out(s0, low(s0), depth), out(s1, low(s1), depth), out(s1, high(s1), depth), out(s0, high(s0), depth)] for depth in (-vent["depth"], 1.0)])))
+	vane, vanes = vent["vane"], []
+	for k in range(vent["count"]):
+		a = s0 + 0.02 + (s1 - s0) * k / vent["count"]
+		across = ((a + vane["run"], -0.05), (a + vane["run"] - vane["thickness"], -0.05), (a, -vane["reach"]), (a + vane["thickness"], -vane["reach"]))
+		vanes.append(outward(loft([[out(st, line(st) + over, depth) for st, depth in across] for line, over in ((low, -0.03), (high, 0.03))])))
+	return merge([mesh] + vanes)
 
 
 def recessed(mesh, cutter):
@@ -3925,59 +4069,107 @@ def nacelle_at(station):
 	return b, w + (NOZZLE["waterline"] - w) * k, a + (r - a) * k, up + (r - up) * k, down + (r - down) * k
 
 
-MOUTH_SIDES = 80   # points round the inlet's mouth, from its top outboard and round: at 40 the rings'
+PLATE = 1.2   # the splitter plate's end and the duct's first ring, inches aft of the lip's plane
+MOUTH_LIP = 64   # the steps round the inlet's lip, from its top end round the outside to its lower end
+MOUTH_END = [7.0, 5.7, 4.4, 3.2, 2.2, 1.4, 0.8, 0.35, 0.0]   # the last of them, inches short of its lower end, close together where it turns into the plate
+MOUTH_SIDES = 88   # points round the inlet's mouth, the lip's then the ramp's: at 40 the rings'
 # chords cut 0.2 in inside the fuselage's outline where the two meet
 DUCT_NEAR = 9   # rings down each inlet's duct from the lip's inside to its first fitted section, round every point
 DUCT_STEP = 3.5   # inches between the duct's rings behind that section, round every other point (dark there)
 
 
 def mouth():
-	# The inlet's mouth (layout.inlet, the photo match): a D whose flat side is
-	# inboard, facing the splitter plate. Its lip's front edge follows the
-	# traced outline from the top corner round the outside to the bottom
-	# corner, then the flat side back up; the lip lies in the plane that fits
-	# its five measured points (it is raked): FS = plane[0] + plane[1] WL +
-	# plane[2] BL
+	# The inlet's mouth (layout.inlet, the photo match): a D whose inboard side
+	# is the splitter plate's own face, a ramp turning outboard as it runs aft,
+	# which the duct carries on. Its lip runs from where its top meets the ramp
+	# round the outside (the traced outline, through which a cubic is fitted by
+	# the length along it) to where its bottom sweeps up into the plate's lower
+	# edge; the ramp (splitter aft) closes the D from there back up. The lip
+	# lies in the plane that fits its five measured points (it is raked): FS =
+	# plane[0] + plane[1] WL + plane[2] BL. The duct's directions (`turns`,
+	# from the lip's top end round the outside) stand evenly along the lip, but
+	# for its lower end (MOUTH_END), and along the ramp, one on each corner
+	# between them; `share` says how much of the wall's thickness each carries,
+	# less where the lip runs out into the plate and none on the ramp, `back`
+	# how far aft of the plane the lip stands there, sweeping round into the
+	# plate's lower edge (layout.inlet corner back), and `nose` how much of its
+	# rounded front stands ahead of the plate's end, half where it meets the
+	# plate
 	inlet = LAYOUT["inlet"]
 	lip = inlet["lip"]
 	points = np.array([lip[k] for k in ("top", "bottom", "outer", "corner_top", "corner_bottom")], float)
 	plane = np.linalg.lstsq(np.c_[np.ones(len(points)), points[:, 1], points[:, 2]], points[:, 0], rcond=None)[0]
-	edge = [lip["corner_top"][1:]] + inlet["outline"] + [lip["corner_bottom"][1:]]
-	# (BL, WL): the centre, and the front edge as a closed polygon
-	return {"plane": plane, "centre": points[:, [2, 1]].mean(0), "edge": np.array(edge, float)[:, ::-1],
-		"wall": inlet["wall"], "station": float(points[:, 0].min())}
+
+	def along(path, count, end=(0.0,)):
+		# `count` + 1 points (BL, WL) evenly along a smooth curve through [WL,
+		# BL] points, the last of them `end` inches short of its end
+		path = np.array(path, float)[:, ::-1]
+		run = np.r_[0.0, np.cumsum(np.hypot(*np.diff(path, axis=0).T))]
+		fine = np.array([[smooth(list(zip(run, path[:, k])), s) for k in (0, 1)] for s in np.linspace(0, run[-1], 40 * len(path))])
+		run = np.r_[0.0, np.cumsum(np.hypot(*np.diff(fine, axis=0).T))]
+		steps = np.r_[np.linspace(0, run[-1] - end[0], count + 2 - len(end)), run[-1] - np.array(end[1:])]
+		return np.stack([np.interp(steps, run, fine[:, k]) for k in (0, 1)], 1)
+
+	centre = np.array(inlet["centre"], float)[::-1]
+	rim = along(inlet["outline"], MOUTH_LIP, MOUTH_END)
+	face = [p[1:] for p in reversed(inlet["splitter"]["aft"]) if inlet["outline"][-1][0] < p[1] < inlet["outline"][0][0]]
+	face = along([inlet["outline"][-1]] + face + [inlet["outline"][0]], MOUTH_SIDES - MOUTH_LIP)
+	edge = np.vstack([rim, face[1:-1]])
+	away = edge - centre
+	left = np.r_[0.0, np.cumsum(np.hypot(*np.diff(rim[::-1], axis=0).T))][::-1]
+	share = np.r_[[1 - 0.5 * (1 - ease(u / inlet["runout"])) for u in left], np.zeros(MOUTH_SIDES - MOUTH_LIP - 1)]
+	back = np.r_[[smooth(inlet["corner"]["back"], u) for u in left], np.zeros(MOUTH_SIDES - MOUTH_LIP - 1)]
+	nose = np.r_[[0.5 + 0.5 * ease(u / 2.0) for u in left], np.zeros(MOUTH_SIDES - MOUTH_LIP - 1)]
+	return {"plane": plane, "centre": centre, "edge": edge, "nose": nose, "turns": np.unwrap(np.arctan2(away[:, 0], away[:, 1])), "reach": np.hypot(*away.T),
+		"share": share, "back": back, "wall": inlet["wall"], "thickness": inlet["splitter"]["thickness"], "station": float(points[:, 0].min())}
 
 
 MOUTH = mouth()
 
 
-def reach(direction):
-	# How far the lip's front edge lies from the mouth's centre along a
-	# direction (BL, WL)
-	c, poly = MOUTH["centre"], MOUTH["edge"]
-	for a, b in zip(poly, np.roll(poly, -1, axis=0)):
-		matrix = np.array([direction, a - b]).T
-		if abs(np.linalg.det(matrix)) < 1e-12:
-			continue
-		r, s = np.linalg.solve(matrix, a - c)
-		if r > 0 and -1e-9 <= s <= 1 + 1e-9:
-			return float(r)
-	raise ValueError(f"no lip along {direction}")
-
-
 def mouth_ring(depth, inset):
 	# The mouth's outline, `depth` inches aft of the lip's plane and `inset`
 	# inches inside its outer surface (which stands half the wall outside the
-	# front edge): (FS, WL, BL outboard) round from the top, outboard first
+	# front edge): (FS, WL, BL outboard) round from the lip's top end, outboard
+	# first. Along the ramp its inside is the ramp itself and its outside the
+	# plate's thickness behind it
 	m = MOUTH
 	out = []
-	for i in range(MOUTH_SIDES):
-		t = 2 * math.pi * i / MOUTH_SIDES
+	for t, r, share, back in zip(m["turns"], m["reach"], m["share"], m["back"]):
 		direction = np.array([math.sin(t), math.cos(t)])
-		r = reach(direction) + m["wall"] / 2 - inset
-		bl, wl = m["centre"] + direction * r
-		out.append((m["plane"][0] + m["plane"][1] * wl + m["plane"][2] * bl + depth, float(wl), float(bl)))
+		bl, wl = m["centre"] + direction * (r + (m["wall"] / 2 - inset) * share + (1 - share) * m["thickness"] * (1 - inset / m["wall"]))
+		out.append((float(m["plane"][0] + m["plane"][1] * wl + m["plane"][2] * bl + depth + back), float(wl), float(bl)))
 	return out
+
+
+def softened(ring, k, lead, centre):
+	# A closed ring of (BL, WL) points with its corner at point `k` rounded,
+	# from `lead` inches along it one way to as far the other (a parabola
+	# meeting both sides on their own lines): how far each point stands from
+	# `centre` along its own direction
+	ring, centre = np.asarray(ring, float), np.asarray(centre, float)
+	reach = np.hypot(*(ring - centre).T)
+	if lead <= 0:
+		return reach
+
+	def walk(step):
+		# the places along the ring from its corner, until `lead` is passed
+		here, left, i = ring[k], lead, k
+		while True:
+			ahead = ring[(i + step) % len(ring)]
+			length = math.hypot(*(ahead - here))
+			if length >= left:
+				return here + (ahead - here) * (left / length), i
+			here, left, i = ahead, left - length, i + step
+
+	(a, i), (b, j) = walk(-1), walk(1)
+	u = np.linspace(0, 1, 25)[:, None]
+	curve = a * (1 - u) ** 2 + ring[k] * (2 * u * (1 - u)) + b * u ** 2
+	closed = np.vstack([curve, ring[[(n % len(ring)) for n in range(j + 1, i + len(ring))]]])
+	for n in range(i, j + 1):
+		away = ring[n % len(ring)] - centre
+		reach[n % len(ring)] = first_exit(centre, away / math.hypot(*away), closed)
+	return reach
 
 
 # The inlet's outer surface behind the lip: rings at these depths aft of the
@@ -4021,8 +4213,7 @@ def joint_ring():
 		# the outline itself, densely, which the fuselage's ring points stand on
 		half = union_ring(JOIN, DENSE)[1]
 		out = []
-		for i in range(MOUTH_SIDES):
-			t = 2 * math.pi * i / MOUTH_SIDES
+		for t in MOUTH["turns"]:
 			d = (math.sin(t), math.cos(t))
 			own = exit_distance((b, w), (a, up, down), 2.3, (b, w), d)
 			r = first_exit((b, w), d, half)
@@ -4052,8 +4243,8 @@ def target(station):
 		def section(s):
 			b, w, a, up, down = nacelle_at(s)
 			out = []
-			for i in range(MOUTH_SIDES):
-				d = (math.sin(2 * math.pi * i / MOUTH_SIDES), math.cos(2 * math.pi * i / MOUTH_SIDES))
+			for t in MOUTH["turns"]:
+				d = (math.sin(t), math.cos(t))
 				r = exit_distance((b, w), (a, up, down), 2.3, (b, w), d)
 				out.append((w + d[1] * r, b + d[0] * r))
 			return out
@@ -4102,7 +4293,7 @@ def duct_run():
 def duct_start():
 	# the station of the duct's first ring, half the wall inside the lip and
 	# 1.2 in down, its points' mean
-	lip = mouth_ring(1.2, MOUTH["wall"])
+	lip = mouth_ring(PLATE, MOUTH["wall"])
 	return sum(p[0] for p in lip) / len(lip)
 
 
@@ -4111,32 +4302,36 @@ def duct_ring(station, every=1):
 	# `every`th of the mouth's directions: the mouth's D half the wall inside
 	# the lip, raked as the lip, giving way to the fitted sections and on to
 	# the engine face's circle (duct_run()), each a superellipse round its
-	# centre. The D and the rake ease out by the first section; the centre
+	# centre; the corner between the lip's lower end and the ramp rounded, wider
+	# going aft (softened(), layout.inlet corner fillet). The D and the rake
+	# ease out by the first section; the centre
 	# leaves the mouth's level, and the sections' centres, sizes and
 	# exponents run on monotone cubics through them
 	run = duct_run()
-	lip = mouth_ring(1.2, MOUTH["wall"])
+	lip = mouth_ring(PLATE, MOUTH["wall"])
 	start, first = duct_start(), run[0][0]
 	w = ease((station - start) / (first - start))
 	c = MOUTH["centre"]
 	bl, wl = (smooth([(start - 20.0, c[k]), (start, c[k])] + [(s[0], s[1 + k]) for s in run], station) for k in (0, 1))
 	a, h, n = (smooth([(s[0], s[k]) for s in run], station) for k in (3, 4, 5))
+	lead = smooth(LAYOUT["inlet"]["corner"]["fillet"], station - start)
+	reach = softened([(b0, w0) for _, w0, b0 in lip], MOUTH_LIP, lead, c)
 	out = []
 	for i in range(0, MOUTH_SIDES, every):
-		s0, w0, b0 = lip[i]
-		t = 2 * math.pi * i / MOUTH_SIDES
-		x, y = math.sin(t), math.cos(t)
-		r = math.hypot(b0 - c[0], w0 - c[1]) * (1 - w) + w / ((abs(x) / a) ** n + (abs(y) / h) ** n) ** (1 / n)
+		s0 = lip[i][0]
+		x, y = math.sin(MOUTH["turns"][i]), math.cos(MOUTH["turns"][i])
+		r = reach[i] * (1 - w) + w / ((abs(x) / a) ** n + (abs(y) / h) ** n) ** (1 / n)
 		out.append((station + (s0 - start) * (1 - w), wl + y * r, bl + x * r))
 	return out
 
 
 def duct_stations():
-	# The stations of the duct's rings behind the lip's: DUCT_NEAR to its
+	# The stations of the duct's rings behind the lip's: one close behind it,
+	# where its lower corner's rounding begins, DUCT_NEAR to its
 	# first fitted section, then every DUCT_STEP or less to the engine face
 	run = duct_run()
 	start, first, face = duct_start(), run[0][0], run[-1][0]
-	near = [start + (first - start) * k / DUCT_NEAR for k in range(1, DUCT_NEAR + 1)]
+	near = [start + (first - start) * k / DUCT_NEAR for k in (0.5, *range(1, DUCT_NEAR + 1))]
 	count = math.ceil((face - first) / DUCT_STEP)
 	return near, [first + (face - first) * k / count for k in range(1, count + 1)]
 
@@ -4190,8 +4385,8 @@ def inlet_slice(station):
 
 
 def inlets():
-	# Each inlet: an open duct from the lip aft through the nacelle to the
-	# engine face, its lip rounded (duct_ring(), layout.inlet duct): round
+	# Each inlet: an open duct from the lip and the splitter plate's end aft
+	# through the nacelle to the engine face, its lip rounded (duct_ring(), layout.inlet duct): round
 	# every point of the mouth to its first fitted section, every other point
 	# behind it, where it is dark, then the engine face's disc and hub
 	# (engine_face()); behind the lip its outer surface eases from the mouth's
@@ -4200,12 +4395,20 @@ def inlets():
 	wall = MOUTH["wall"]
 	near, deep = duct_stations()
 	face, (bl, wl), _, radius, length = engine_face()
-	turns = [2 * math.pi * i / MOUTH_SIDES for i in range(0, MOUTH_SIDES, 2)]
+	turns = MOUTH["turns"][::2]
 	for side in (-1, 1):
 		name = side_name(side)
 
 		def ring(depth, inset, blend=0.0):
 			return [at(s_, w, side * b) for s_, w, b in inlet_ring(depth, inset, blend)]
+
+		def rolled(k):
+			# the lip's front rounded, half an ellipse from the duct's side
+			# (0) to the skin's (6), flattening toward the plate (mouth() nose);
+			# along the ramp square, on the plate's end
+			inset = wall / 2 * (1 + math.cos(math.pi * k / 6))
+			front, end = ring(PLATE - (PLATE + 0.4) * math.sin(math.pi * k / 6), inset), ring(PLATE, inset)
+			return [e.lerp(f, float(n)) for f, e, n in zip(front, end, MOUTH["nose"])]
 
 		def duct(station, every=1):
 			return [at(s_, w, side * b) for s_, w, b in duct_ring(station, every)]
@@ -4214,7 +4417,7 @@ def inlets():
 			return [at(station, wl + math.cos(t) * r, side * (bl + math.sin(t) * r)) for t in turns]
 
 		rings = [duct(st) for st in reversed(near)]
-		rings += [ring(1.2, wall), ring(-0.4, wall / 2), ring(1.2, 0)]
+		rings += [rolled(k) for k in range(7)]
 		rings += [ring(depth, 0, outer_blend(depth)) for depth in INLET_OUTER[1:] + [JOIN - MOUTH["station"]]]
 		vertices, faces = loft(rings)
 		faces = faces[:-2]
@@ -4234,9 +4437,9 @@ def inlets():
 			i, k = 2 * j, (j + 1) % half
 			faces += [(a + j, a + k, i + 1), (a + j, i + 1, i), (a + k, (i + 2) % MOUTH_SIDES, i + 1)]
 		# its outer skin faces out: the top of its last ring ahead of JOIN up
-		top = ring(INLET_OUTER[-1], 0, outer_blend(INLET_OUTER[-1]))[0]
+		top = max(ring(INLET_OUTER[-1], 0, outer_blend(INLET_OUTER[-1])), key=lambda v: v.z)
 		node(f"inlet_{name}", mesh=(vertices, faces), out=(top, Vector((0.0, 0.0, 1.0))))
-		outer = mouth_ring(0, 0)
+		outer = mouth_ring(0, 0)[:MOUTH_LIP + 1]
 		lip = LAYOUT["inlet"]["lip"]
 
 		def nearest(key):
@@ -4249,37 +4452,46 @@ def inlets():
 			MARKS[f"inlet_lip_{key}_{name}"] = (nearest(key), f"inlet_{name}")
 		for key in ("top", "bottom"):
 			MARKS[f"inlet_corner_{key}_{name}"] = (nearest(f"corner_{key}"), f"inlet_{name}")
-		edge = ring(-0.4, wall / 2)
-		CURVES[f"inlet_lip_{name}"] = (edge + edge[:1], f"inlet_{name}")
+		CURVES[f"inlet_lip_{name}"] = (rolled(3)[:MOUTH_LIP + 1], f"inlet_{name}")
 		splitter(side)
 
 
 def splitter(side):
-	# The splitter plate: a thin plate standing off the fuselage beside the
-	# inlet's flat side, its leading edge the measured curve
-	# (layout.inlet.splitter, bowing outboard at mid-height), running aft past
-	# the lip into the duct's inner wall
+	# The splitter plate: a thin plate standing off the fuselage, its leading
+	# edge the measured curve (layout.inlet splitter edge, bowing outboard at
+	# mid-height), its face a ramp running straight aft and outboard from that
+	# edge to its end at the inlet's lip (splitter aft), point for point on the
+	# duct's first ring, which carries it on, and up past the lip under the LEX
 	name = side_name(side)
 	s = LAYOUT["inlet"]["splitter"]
-	edge = np.array(s["edge"], float)
-	thickness = s["thickness"]
+	edge, end = np.array(s["edge"], float)[::-1], np.array(s["aft"], float)[::-1]
+	thickness, plane = s["thickness"], MOUTH["plane"]
+	# the lip's lower end, up the ramp to its top end, and on up under the LEX
+	aft = [MOUTH["edge"][k % MOUTH_SIDES] for k in range(MOUTH_LIP, MOUTH_SIDES + 1)]
+	aft += [(np.interp(w, end[:, 1], end[:, 2]), w) for w in np.linspace(aft[-1][1], end[-1, 1], 5)[1:]]
+	aft = [(float(plane[0] + plane[1] * w + plane[2] * b + PLATE), float(w), float(b)) for b, w in aft]
+	# the leading edge's height each line along the plate starts from: its own
+	# height above the plate's lower edge's rise, which runs down going aft
+	low, foot, level = edge[0, 1], aft[0][1], s["level"]
 	rows = []
-	for w in np.linspace(edge[0, 1], edge[-1, 1], 13):
-		s_, b = (np.interp(w, edge[::-1, 1], edge[::-1, k]) for k in (0, 2))
-		lip = MOUTH["plane"][0] + MOUTH["plane"][1] * w + MOUTH["plane"][2] * b
-		aft = lip + s["past"]
-		rows.append([(s_, w, b), (aft, w, b), (aft, w, b - thickness), (s_ + thickness, w, b - thickness)])
+	for f, w, b in aft:
+		w0 = w if w > level else low + (w - foot) * (level - low) / (level - foot)
+		f0, b0 = (float(np.interp(w0, edge[:, 1], edge[:, k])) for k in (0, 2))
+		face = [(f0 + (f - f0) * u, w0 + (w - w0) * u, b0 + (b - b0) * u) for u in (0.0, 0.25, 0.5, 0.75, 1.0)]
+		rows.append(face + [(f, w, b - thickness), (f0 + thickness, w0, b0 - thickness)])
+	rows.reverse()
+	across = len(rows[0])
 	vertices = [at(s_, w, side * b) for row in rows for s_, w, b in row]
 	faces = []
 	for k in range(len(rows) - 1):
-		a, c = 4 * k, 4 * (k + 1)
-		faces += [(a + i, a + (i + 1) % 4, c + (i + 1) % 4, c + i) for i in range(4)]
-	last = 4 * (len(rows) - 1)
-	faces += [(3, 2, 1, 0), (last, last + 1, last + 2, last + 3)]
+		a, c = across * k, across * (k + 1)
+		faces += [(a + i, a + (i + 1) % across, c + (i + 1) % across, c + i) for i in range(across)]
+	last = across * (len(rows) - 1)
+	faces += [tuple(reversed(range(across))), tuple(range(last, last + across))]
 	node(f"splitter_{name}", mesh=(vertices, faces))
 	MARKS[f"splitter_top_{name}"] = (vertices[0], f"splitter_{name}")
-	MARKS[f"splitter_bottom_{name}"] = (vertices[4 * (len(rows) - 1)], f"splitter_{name}")
-	CURVES[f"splitter_{name}"] = ([vertices[4 * k] for k in range(len(rows))], f"splitter_{name}")
+	MARKS[f"splitter_bottom_{name}"] = (vertices[last], f"splitter_{name}")
+	CURVES[f"splitter_{name}"] = ([vertices[across * k] for k in range(len(rows))], f"splitter_{name}")
 
 
 def cylinder(p0, p1, r0, r1=None, sides=12):
@@ -4311,14 +4523,15 @@ STANDOFF = 0.15
 LUG = 1.2   # the side brace's bolt boss on the post's lower casting, half its length along the bolt, in
 
 
-def hollow(end, axis, size):
+def hollow(end, axis, size, bare=False):
 	# A hollow pin's end at `end` on a face, standing off it along `axis`:
 	# size [its diameter, its bore's], inches; the bore a dark disc just under
-	# its face
+	# its face, darker still in a pin of bare metal
 	outer, bore = size
 	axis = axis.normalized()
-	return merge([cylinder(end, end + axis * (STANDOFF * INCH), outer / 2, sides=16),
-		finished(cylinder(end + axis * ((STANDOFF - 0.05) * INCH), end + axis * ((STANDOFF + 0.01) * INCH), bore / 2, sides=12), "hub")])
+	ring_ = cylinder(end, end + axis * (STANDOFF * INCH), outer / 2, sides=16)
+	return merge([finished(ring_, "hub") if bare else ring_,
+		finished(cylinder(end + axis * ((STANDOFF - 0.05) * INCH), end + axis * ((STANDOFF + 0.01) * INCH), bore / 2, sides=12), "rubber" if bare else "hub")])
 
 
 def stud(end, axis, diameter):
@@ -4386,6 +4599,138 @@ def ring(centre, normal, radius, stock, sides=14, around=6):
 	return vertices, faces
 
 
+def oval(centre, a, b, power=2.5, sides=28):
+	# A ring round `centre`: a superellipse whose half axes are the vectors a
+	# and b, `power` the squareness of its corners
+	ring_ = []
+	for k in range(sides):
+		t = 2 * math.pi * k / sides
+		c, s = math.cos(t), math.sin(t)
+		ring_.append(centre + a * math.copysign(abs(c) ** (2 / power), c) + b * math.copysign(abs(s) ** (2 / power), s))
+	return ring_
+
+
+def rows_between(knots, count):
+	# Rows of numbers at each knot and at `count` even steps of the first
+	# column between them, but for a step close by a knot, each column eased
+	# between the knots (smooth()): even steps alone passed over a neck
+	# between two of them
+	first, last = knots[0][0], knots[-1][0]
+	step = (last - first) / (count - 1)
+	told = [k[0] for k in knots]
+	places = sorted(told + [x for x in (first + step * i for i in range(count)) if min(abs(x - t) for t in told) > step / 3])
+	return [[x] + [smooth([(k[0], k[i]) for k in knots], x) for i in range(1, len(knots[0]))] for x in places]
+
+
+def fork_arms(pivot, down, out, fork):
+	# The fork at the foot of a main post (layout.gear legs main castings
+	# fork): an arm either side of the trailing arm's barrel, forged out of the
+	# lower casting and closing down to a round lug on the pivot, its bush
+	# standing proud of the lug's outer face. arms: rows of [inches above the
+	# pivot along the post, its middle outboard of the pivot's point, its half
+	# thickness, its half depth fore and aft, its middle forward of the pivot]
+	fore = out.cross(down).normalized()
+	fore = fore if fore.dot(FORWARD) > 0 else -fore
+	side = (out - down * out.dot(down)).normalized()
+	radius = fork["lug"]
+	pieces = []
+	for name in ("outer", "inner"):
+		rows = rows_between(fork["arms"][name], 9)
+		rings = [oval(pivot + (side * b - down * h + fore * f) * INCH, fore * (d * INCH), side * (t * INCH), 2.6) for h, b, t, d, f in rows[::-1]]
+		_, b, t, _, _ = rows[0]
+		for h in (0.35, 0.62, 0.82, 0.94, 0.995):
+			rings.append(oval(pivot + (side * b + down * (radius * h)) * INCH, fore * (radius * math.sqrt(1 - h * h) * INCH), side * (t * (1 - 0.3 * h ** 4) * INCH), 2.6))
+		pieces.append(outward(loft(rings)))
+		s = 1 if name == "outer" else -1
+		bush = fork["bush"]
+		face = pivot + side * ((b + s * t) * INCH)
+		pieces += [tube(face - side * (s * 0.4 * INCH), face + side * (s * bush["proud"] * INCH), bush["diameter"] / 2, bush["bore"] / 2, sides=24),
+			finished(cylinder(face - side * (s * 0.2 * INCH), face + side * (s * 0.12 * INCH), bush["bore"] / 2 + 0.05, sides=24), "rubber")]
+	return pieces
+
+
+def serrated_run(p0, p1, diameter, pitch):
+	# A coiled guard from p0 to p1: a tube ribbed at every `pitch` inches
+	run = (p1 - p0).normalized()
+	u = run.orthogonal().normalized()
+	v = run.cross(u)
+	count = int((p1 - p0).length / INCH / pitch)
+	rows = [(k * pitch + x, r) for k in range(count) for x, r in ((0.0, diameter / 2 - 0.12), (pitch * 0.3, diameter / 2), (pitch * 0.7, diameter / 2))]
+	return outward(loft([oval(p0 + run * (x * INCH), u * (r * INCH), v * (r * INCH), 2.0, sides=10) for x, r in rows]))
+
+
+def trailing_arm(pivot, tip, out, arm):
+	# A main leg's trailing arm (layout.gear legs main castings arm), one deep
+	# casting from the pivot's barrel aft to the axle: sections, rows of
+	# [inches aft of the pivot, its top and its bottom above the line from the
+	# pivot to the tip, its middle outboard of that line, its half width]
+	along = (tip - pivot).normalized()
+	side = (out - along * out.dot(along)).normalized()
+	upward = along.cross(side)
+	upward = upward if upward.dot(UP) > 0 else -upward
+	def ring_(x, high, low, b, half, grow=0.0):
+		return oval(pivot + (along * x + upward * ((high + low) / 2) + side * b) * INCH, upward * (((high - low) / 2 + grow) * INCH), side * ((half + grow) * INCH), 2.4, sides=32)
+	rows = rows_between(arm["sections"], 13)
+	pieces = [outward(loft([ring_(*r) for r in rows]))]
+	# its clamp: a band round it part-way, in two halves drawn together by a
+	# bolt on its face
+	x = arm["clamp"]["at"]
+	row = min(rows, key=lambda r: abs(r[0] - x))
+	w = arm["clamp"]["width"]
+	pieces.append(outward(loft([ring_(q, *row[1:], grow=g) for q, g in ((x - w / 2, 0.02), (x - w / 2, 0.16), (x + w / 2, 0.16), (x + w / 2, 0.02))])))
+	lug = pivot + (along * x + upward * ((row[1] + row[2]) / 2 + 0.6) + side * (row[3] + row[4] + 0.2)) * INCH
+	pieces.append(cylinder(lug - upward * (0.45 * INCH), lug + upward * (0.45 * INCH), 0.32, sides=10))
+	return pieces
+
+
+def shock_foot(end, eye, across, down, neck, foot):
+	# The foot of a main shock's can (dvids8678626): two webs from its lower
+	# rim to the eye the arm's lug carries, either side of it, and the eye
+	pieces = []
+	fore = down.cross(across).normalized()
+	for s in (-1, 1):
+		o = across * (s * 1.15 * INCH)
+		high, low = end - down * (0.9 * INCH) + o, eye + o
+		pieces.append(filleted(slab([high - fore * (neck[0] / 2 * INCH), high + fore * (neck[0] / 2 * INCH), low + fore * (1.2 * INCH), low - fore * (1.2 * INCH)], 0.7), 0.15))
+	return pieces + [cylinder(eye - across * (1.5 * INCH), eye + across * (1.5 * INCH), foot / 2, sides=20)]
+
+
+def clamped(start, back, up, rod):
+	# Where the planing linkage's upper rod ends (layout.gear legs main castings
+	# rod): the eye on the lug of the lower rod's clamp, off the rod toward the
+	# arm's `up`
+	run = (back - start).normalized()
+	return start + run * (rod["clamp"] * INCH) + (up - run * up.dot(run)).normalized() * (rod["lug"] * INCH)
+
+
+def planing_rod(start, back, up, rod):
+	# The lower of the planing linkage's two rods above a main leg's arm
+	# (layout.gear legs main castings rod), from its eye beside the pivot
+	# through a bellows aft to the axle's fitting, with the clamp that ties the
+	# upper to it (planing())
+	run = (back - start).normalized()
+	length = (back - start).length / INCH
+	place = lambda x: start + run * (x * INCH)
+	b0, b1 = rod["bellows"]["from"], rod["bellows"]["to"]
+	thin, wide = rod["diameters"]
+	rings = []
+	folds = rod["bellows"]["folds"]
+	u = run.orthogonal().normalized()
+	v = run.cross(u)
+	profile = [(0.6, thin / 2), (b0 - 0.5, thin / 2 + 0.1), (b0, wide / 2)]
+	for k in range(folds):
+		p = (b1 - b0) / folds
+		profile += [(b0 + p * (k + 0.15), rod["bellows"]["diameter"] / 2), (b0 + p * (k + 0.55), rod["bellows"]["diameter"] / 2), (b0 + p * (k + 0.75), rod["bellows"]["diameter"] / 2 - 0.25), (b0 + p * (k + 1.0), rod["bellows"]["diameter"] / 2 - 0.25)]
+	profile += [(b1 + 0.1, wide / 2 + 0.05), (rod["clamp"], wide / 2 - 0.1), (length - 0.6, wide / 2 - 0.15)]
+	pieces = [outward(loft([[place(x) + (u * math.cos(2 * math.pi * k / 14) + v * math.sin(2 * math.pi * k / 14)) * (r * INCH) for k in range(14)] for x, r in profile]))]
+	tie, eye = place(rod["clamp"]), clamped(start, back, up, rod)
+	pieces.append(cylinder(tie - run * (0.4 * INCH), tie + run * (0.4 * INCH), wide / 2 + 0.25, sides=14))
+	lift = (eye - tie).normalized()
+	side = run.cross(lift)
+	pieces.append(outward(loft([oval(tie + lift * (h * INCH), run * (a * INCH), side * (b * INCH), 3.0, sides=14) for h, a, b in ((0.5, 0.8, 0.45), (rod["lug"] - 0.3, 0.6, 0.4), (rod["lug"] + 0.3, 0.5, 0.4), (rod["lug"] + 0.55, 0.25, 0.35))])))
+	return pieces
+
+
 def casting(start, end, out, radius, flare, sides=40, rings=11):
 	# A main post's lower casting (layout.gear legs main castings flare), a
 	# loft down the post from `start` to the fork at `end`: the post's round
@@ -4419,6 +4764,9 @@ def casting(start, end, out, radius, flare, sides=40, rings=11):
 				y = math.copysign(abs(y) - sink * math.cos(math.pi / 2 * u) ** 2, y)
 			ring_.append(centre + (fore * x + side * y) * INCH)
 		sections.append(ring_)
+	# its foot rounded off
+	for drop, share in ((0.35, 0.95), (0.6, 0.82), (0.7, 0.6)):
+		sections.append([end + down * (drop * INCH) + (q - end) * share for q in sections[rings - 1]])
 	return outward(loft(sections))
 
 
@@ -4436,30 +4784,107 @@ def hull(points):
 	return lower[:-1] + upper[:-1]
 
 
-def pod(front, back, radius, sides=14):
-	# A streamlined body of revolution, pointed at `front`, blunt at `back`,
-	# `radius` inches at its widest
-	axis = back - front
-	u = axis.normalized().orthogonal().normalized()
-	v = axis.normalized().cross(u)
-	profile = [(0.0, 0.05), (0.1, 0.45), (0.22, 0.75), (0.35, 0.95), (0.5, 1.0), (0.85, 1.0), (0.95, 0.8), (1.0, 0.35)]
-	rings = [[front + axis * t + (u * math.cos(2 * math.pi * i / sides) + v * math.sin(2 * math.pi * i / sides)) * (radius * r * INCH)
-		for i in range(sides)] for t, r in profile]
-	return loft(rings)
+def aerial_pod(shape, on_fin, sides=20):
+	# A fin's antenna pod (layout.pods), standing off both its faces from its
+	# front to its aft end past the trailing edge: `shape` its stations, its
+	# middle's waterline, its height, and its outline, [share of the way aft,
+	# height share, how far it stands proud of each face, in]; its aft end's
+	# top stands `rake` inches aft of its bottom. A pod with a `nose` starts
+	# with its flats instead, a ring wherever a corner of the pod's round
+	# comes out of one, so that its edges run corner to corner; one with a
+	# `dome` is its bare radome aft of that station
+	front, back, half = shape["front"], shape["aft"], shape["height"] / 2
+	turns = [2 * math.pi * (i + 0.5) / sides for i in range(sides)]
+	rows, nose = [], shape.get("nose")
+	if nose:
+		slope = (nose["proud"] - nose["from"]) / (nose["crown"] - front)
+		edge = lambda h: front + abs(h) / half * (nose["shoulder"] - front)
+		corners = {round(edge(half * math.sin(t)) + max(0.0, abs(math.cos(t)) * nose["proud"] - nose["from"]) / slope, 4) for t in turns}
+		for station in sorted(corners | {front + 0.1, (front + nose["shoulder"]) / 2, nose["shoulder"]}):
+			high = half * min(1.0, (station - front) / (nose["shoulder"] - front))
+			# the flats start at the plate's top (layout.pods base), not under it
+			rows.append([(station, h, min(abs(math.cos(t)) * nose["proud"], nose["from"] + max(0.0, slope * (station - edge(h))))) for t in turns for h in [high * math.sin(t)]])
+	flat = len(rows)
+	for share, high, proud in shape["outline"]:
+		station = front + (back - front) * share
+		rows.append([(station + (shape.get("rake", 0.0) * h / shape["height"] if share == 1 else 0.0), h, abs(math.cos(t)) * proud) for t in turns for h in [high * half * math.sin(t)]])
+	vertices, faces = loft([[on_fin(station, shape["waterline"] + h, 1 if math.cos(t) > 0 else -1, out - 0.03) for t, (station, h, out) in zip(turns, row)] for row in rows])
+	if flat:
+		# the flats' faces cut along whichever diagonal stands further out
+		out = [q for row in rows for _, _, q in row]
+		cut = lambda f: [f] if len(f) != 4 or max(f) >= flat * sides else [(f[0], f[1], f[2]), (f[0], f[2], f[3])] if out[f[0]] + out[f[2]] > out[f[1]] + out[f[3]] else [(f[1], f[2], f[3]), (f[1], f[3], f[0])]
+		faces = [part for f in faces for part in cut(f)]
+	vertices, faces = outward((vertices, faces))
+	if "dome" not in shape:
+		return vertices, faces
+	aft = lambda f: ORIGIN["station"] - sum(vertices[i].x for i in f) / len(f) / INCH > shape["dome"]
+	return vertices, faces, ["dome" if aft(f) else None for f in faces]
 
 
-def tyre(centre, axis, radius, width, hub, finish, sides=28, grooves=0, face=None, outer=1, brake=None, bulge=0.45):
+def fin_covers(pods, on_fin, side):
+	# What lies on a fin's faces by its pods (layout.pods): the cable cover
+	# ahead of the upper one and the plate the large one stands on, on both
+	# faces; on the outboard one the strobe's rim, and the vent under it, a
+	# raised body with its mouth forward between two lips
+	pieces = []
+	outboard = 1 if (on_fin(630, 190, 1).y - on_fin(630, 190, -1).y) * -side > 0 else -1
+
+	def cover(face, stations, waterlines, height, taper):
+		# a plate `height` proud of the face, its front end drawn to a point
+		(front, back), (low, high) = stations, waterlines
+		middle = (low + high) / 2
+		rings = []
+		for station, share, out in ((front, 0.12, 0.05), (front + taper, 1.0, height), ((front + back) / 2, 1.0, height), (back, 1.0, height)):
+			a, b = middle - (high - low) / 2 * share, middle + (high - low) / 2 * share
+			c, d = a + 0.15 * (b - a), b - 0.15 * (b - a)
+			rings.append([on_fin(station, a, face, -0.05), on_fin(station, c, face, out), on_fin(station, d, face, out), on_fin(station, b, face, -0.05)])
+		return outward(loft(rings))
+
+	c = pods["cover"]
+	pieces += [cover(face, c["stations"], c["waterlines"], c["height"], c["taper"]) for face in (1, -1)]
+	p = pods["base"]
+	for face in (1, -1):
+		rings = []
+		for station, low, high in p["rows"]:
+			b = min(p["bevel"], 0.3 * (high - low))
+			rings.append([on_fin(station, low, face, -0.05), on_fin(station, low + b, face, p["height"]), on_fin(station, high - b, face, p["height"]), on_fin(station, high, face, -0.05)])
+		pieces.append(outward(loft(rings)))
+	r, (f, w, _) = pods["rim"], LAYOUT["lights"]["points"][f"strobe_{side_name(side)}"]["at"]
+	rings = []
+	for (long, tall), radius, out in ((r["outer"], r["round"], -0.05), (r["inner"], r["inner"][1] / 2 - 0.01, r["height"])):
+		x, y = long / 2 - radius, tall / 2 - radius
+		rings.append([on_fin(f + sx * x + radius * math.cos(math.radians(q)), w + sy * y + radius * math.sin(math.radians(q)), outboard, out) for sx, sy, start in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for q in range(start, start + 91, 15)])
+	pieces.append(outward(loft(rings)))
+	v = pods["vent"]
+	(front, mouth, back), (low, high) = v["stations"], v["waterlines"]
+	body = [[on_fin(f, low, outboard, -0.05), on_fin(f, low + 0.2, outboard, out), on_fin(f, high - 0.2, outboard, out), on_fin(f, high, outboard, -0.05)]
+		for f, out in ((mouth, v["height"]), ((mouth + back) / 2, v["height"] * 0.8), (back, 0.02))]
+	vertices, faces = outward(loft(body))
+	# its mouth, the face the loft closed forward, dark
+	mouth_face = next(i for i, f in enumerate(faces) if len(f) == 4 and all(k < 4 for k in f))
+	pieces.append((vertices, faces, ["rubber" if i == mouth_face else None for i in range(len(faces))]))
+	for edge in (low, high):
+		w = v["lip"]
+		rings = [[on_fin(f, edge - w / 2, outboard, -0.05), on_fin(f, edge - w / 4, outboard, out), on_fin(f, edge + w / 4, outboard, out), on_fin(f, edge + w / 2, outboard, -0.05)]
+			for f, out in ((front, 0.03), ((front + mouth) / 2, v["height"] * 0.55), (mouth, v["height"]), (mouth + 0.3 * (back - mouth), v["height"] * 0.85), (back, 0.03))]
+		pieces.append(outward(loft(rings)))
+	return pieces
+
+
+def tyre(centre, axis, radius, width, hub, finish, sides=28, grooves=0, face=None, outer=1, brake=None, bulge=0.45, stance=(FORWARD, UP)):
 	# A tyre and wheel: the tyre in rubber, its section round: each sidewall
 	# swells from the rim's bead (`hub` of the tyre's radius, at 0.7 of its
 	# width) to its full width `bulge` of the way out to the tread, then
 	# rounds over its shoulder into the tread's flat, cut by `grooves`
 	# V-grooves evenly across it (layout.gear tyres). The wheel's face on
 	# the `outer` side along the axis (layout.gear tyres face): the rim's
-	# flange standing proud of the bead, the rim's inner wall sloping down to
-	# the face's web, which carries the bolt circle and, through it, the
-	# lightening holes, open to the wheel's dark inside; the hub's boss, its
-	# three-lobed cap plate and its cap and axle nut. On the other side a
-	# plain disc, or the brake's housing with its ring of pistons.
+	# flange standing proud of the bead, the rim's inner wall by its rings
+	# down to the face's web, the slip mark's own over its arc; the web, which
+	# carries the bolt circle and, through it, the lightening holes, open to
+	# the wheel's dark inside; the hub's three-lobed cap plate and its cap,
+	# stepped in one surface. On the other side a plain disc, or the brake's
+	# housing with its ring of pistons. `stance`: which ways on the wheel as
+	# it is built are ahead and up once the jet stands on it.
 	axis = axis.normalized()
 	u = axis.orthogonal().normalized()
 	v = axis.cross(u)
@@ -4512,13 +4937,14 @@ def tyre(centre, axis, radius, width, hub, finish, sides=28, grooves=0, face=Non
 		if face and sign == outer:
 			fl, deep = face["flange"] * INCH, face["recess"] * INCH
 			bolts, holes = face["bolts"], face["holes"]
-			cap, nut = face["cap"]
+			caps = face["cap"]
 			web = plane - normal * deep
-			band = (bolts["radius"] + bolts["diameter"]) * INCH   # the rim's inner wall comes down to the web outside the bolt circle
-			boss = cap / 2 * INCH
-			# the flange out of the bead and across, the rim's inner wall
-			# sloping down to the web: rings round the axis
-			steps_ = [(bead, 0.3 * INCH), (bead - fl, 0.3 * INCH), (band, -deep)]
+			band = face["wall"] * INCH   # the rim's inner wall comes down to the web outside the bolt circle
+			boss = caps[0][0] / 2 * INCH
+			# the flange out of the bead and across, the rim's inner wall down
+			# to the web: rings round the axis
+			steps_ = [(bead, 0.3 * INCH), (bead - fl, 0.3 * INCH)] + [(d * INCH, z * INCH) for d, z in face.get("rim", [])] + [(band, -deep)]
+			slip = face.get("slip")
 			base = len(vertices)
 			for i in range(sides):
 				vertices += [plane + radial(2 * math.pi * i / sides) * d + normal * z for d, z in steps_]
@@ -4528,7 +4954,12 @@ def tyre(centre, axis, radius, width, hub, finish, sides=28, grooves=0, face=Non
 				ring0, ring1 = i * n + j, ((i + 1) % sides) * n + j
 				quads = [(ring0, ring1, base + b, base + a)] + [(base + a + q, base + b + q, base + b + q + 1, base + a + q + 1) for q in range(k - 1)]
 				faces += [quad(f, sign) for f in quads]
-				finishes += [finish] * len(quads)
+				# the slip mark: the bands between its radii, over its arc
+				# from straight ahead up towards the top
+				middle = radial(2 * math.pi * (i + 0.5) / sides)
+				turn = math.degrees(math.atan2(middle.dot(stance[1]), middle.dot(stance[0])))
+				marked = slip and slip["arc"][0] <= turn <= slip["arc"][1]
+				finishes += [finish] + ["slip" if marked and slip["radii"][0] * INCH - 1e-9 <= d1 and d0 <= slip["radii"][1] * INCH + 1e-9 else finish for (d0, _), (d1, _) in zip(steps_, steps_[1:])]
 			outer_ring = [base + i * k + k - 1 for i in range(sides)]   # the web's outer edge, at the rim's wall's foot
 			count = holes["count"]
 			if count:
@@ -4562,26 +4993,43 @@ def tyre(centre, axis, radius, width, hub, finish, sides=28, grooves=0, face=Non
 						loop.append((web + radial(a0) * d, None))
 					rad, tan = radial(mid), radial(mid + math.pi / 2)
 					hw, hr = holes["size"][0] / 2 * INCH, holes["size"][1] / 2 * INCH
-					top, mouth, floor_ = [], [], []
-					for point, index in loop:
+					top, mouth, floor_, starts = [], [], [], []
+					rim_ = lambda t: c + (tan * math.cos(t) + rad * math.sin(t)) * (hw * hr / math.sqrt((hr * math.cos(t)) ** 2 + (hw * math.sin(t)) ** 2))
+					turns_ = []
+					for point, _ in loop:
+						d = point - c
+						turns_.append(math.atan2(d.dot(rad), d.dot(tan)))
+					for q, (point, index) in enumerate(loop):
 						if index is None:
 							index = len(vertices)
 							vertices.append(point)
 						top.append(index)
-						d = point - c
-						x, y = d.dot(tan), d.dot(rad)
-						t = math.atan2(y, x)
-						reach = hw * hr / math.sqrt((hr * math.cos(t)) ** 2 + (hw * math.sin(t)) ** 2)
-						edge = c + (tan * math.cos(t) + rad * math.sin(t)) * reach
-						mouth.append(len(vertices)); vertices.append(edge)
-						floor_.append(len(vertices)); vertices.append(edge - normal * thick)
-					m = len(loop)
+						# the hole's edge on this point's ray, and between it
+						# and the next one's in steps of 20 degrees at most:
+						# the rays alone left the nose wheel's holes a flat
+						# half their width long at their outer ends
+						step = (turns_[(q + 1) % len(loop)] - turns_[q] + math.pi) % (2 * math.pi) - math.pi
+						starts.append(len(mouth))
+						parts_ = max(1, math.ceil(abs(step) / math.radians(20) - 1e-9))
+						for part in range(parts_):
+							edge = rim_(turns_[q] + step * part / parts_)
+							mouth.append(len(vertices)); vertices.append(edge)
+							floor_.append(len(vertices)); vertices.append(edge - normal * thick)
+					m = len(mouth)
 					low = []
 					for q in range(m):
 						low.append(len(vertices)); vertices.append(vertices[mouth[q]] - normal * depth)
+					for q in range(len(loop)):
+						q1 = (q + 1) % len(loop)
+						arc = mouth[starts[q]:starts[q1] or None] + [mouth[starts[q1]]]
+						if len(arc) == 2:
+							web_ = [(top[q], top[q1], arc[1], arc[0])]
+						else:
+							half_ = len(arc) // 2
+							web_ = [(top[q], arc[i + 1], arc[i]) for i in range(half_)] + [(top[q], top[q1], arc[half_])] + [(top[q1], arc[i + 1], arc[i]) for i in range(half_, len(arc) - 1)]
+						faces += [quad(f, sign) for f in web_]; finishes += [finish] * len(web_)
 					for q in range(m):
 						q1 = (q + 1) % m
-						faces.append(quad((top[q], top[q1], mouth[q1], mouth[q]), sign)); finishes.append(finish)
 						faces.append(quad((mouth[q], mouth[q1], floor_[q1], floor_[q]), sign)); finishes.append(finish)
 						faces.append(quad((floor_[q], floor_[q1], low[q1], low[q]), sign)); finishes.append("rubber")
 					bottom = len(vertices)
@@ -4597,25 +5045,50 @@ def tyre(centre, axis, radius, width, hub, finish, sides=28, grooves=0, face=Non
 					faces.append((middle, outer_ring[i], outer_ring[(i + 1) % sides]) if sign > 0 else (middle, outer_ring[(i + 1) % sides], outer_ring[i]))
 					finishes.append(finish)
 			for b_ in range(bolts["count"]):
-				at_ = web + radial(2 * math.pi * b_ / bolts["count"]) * (bolts["radius"] * INCH)
-				pieces.append(finished(cylinder(at_, at_ + normal * (0.35 * INCH), bolts["diameter"] / 2, sides=6), finish))
+				# a nut and its stud's end, both dark, one surface
+				spoke = radial(2 * math.pi * (b_ + 0.5) / bolts["count"])
+				pieces.append(drum(web + spoke * (bolts["radius"] * INCH), normal, spoke, [(bolts["diameter"], 0.35, "rubber"), (*bolts["stud"], "rubber")], 10))
+			valves = face.get("valves", {"count": 0})
+			for v_ in range(valves["count"]):
+				spoke = radial(2 * math.pi * v_ / valves["count"])
+				pieces.append(drum(web + spoke * (valves["radius"] * INCH), normal, spoke, [(valves["diameter"], valves["height"], "hub")], 8))
 			plate_ = face.get("plate")
 			if plate_:
-				# the cap's three-lobed plate on the web, a bolt in each lobe
-				outline = [web + radial(2 * math.pi * q / 36) * ((plate_["radius"] - plate_["lobe"] * (1 - math.cos(3 * 2 * math.pi * q / 36)) / 2) * INCH) for q in range(36)]
+				# the cap's three-lobed plate on the web: a round, and three
+				# lobes with straight sides out from it to their round tips, a
+				# screw in each
+				reach, tip = plate_["radius"] - plate_["lobe"], plate_["tip"]
+				lean = math.acos((reach - tip) / (plate_["radius"] - tip))   # each straight side's normal off its lobe's middle
+				foot_ = math.atan2(tip * math.sin(lean), plate_["radius"] - tip + tip * math.cos(lean))   # where it leaves the tip
+				turns = [0.0, foot_, (foot_ + lean) / 2, lean, math.pi / 3]
+				half = [(t, plate_["radius"] if not t else reach / math.cos(max(lean - t, 0.0))) for t in turns]
+				outline = []
+				for q in range(3):
+					outline += [web + radial(2 * math.pi * q / 3 + t) * (d * INCH) for t, d in [(-t, d) for t, d in reversed(half[1:-1])] + half]
 				pieces.append(finished(extruded(outline, normal * (plate_["thickness"] * INCH)), finish))
 				for q in range(3):
-					at_ = web + normal * (plate_["thickness"] * INCH) + radial(2 * math.pi * q / 3) * ((plate_["radius"] - 0.45) * INCH)
-					pieces.append(finished(cylinder(at_, at_ + normal * (0.2 * INCH), 0.3, sides=6), finish))
-			pieces.append(finished(cylinder(web, web + normal * (1.2 * INCH), cap / 2, sides=24), finish))
-			pieces.append(finished(cylinder(web + normal * (1.2 * INCH), web + normal * (1.8 * INCH), nut / 2, sides=6), "chrome"))
+					spoke = radial(2 * math.pi * q / 3)
+					pieces.append(drum(web + normal * (plate_["thickness"] * INCH) + spoke * ((plate_["radius"] - tip) * INCH), normal, spoke, [(tip, 0.12, finish)], 6))
+			# the hub's cap, each step out of or into the one before, and the
+			# screws in its end
+			pieces.append(drum(web, normal, u, [(wide, high, finish_ or finish) for wide, high, finish_ in caps], face["round"]))
+			screws = face.get("screws", {"count": 0})
+			for q in range(screws["count"]):
+				spoke = radial(2 * math.pi * (q + 0.5) / screws["count"])
+				pieces.append(drum(web + normal * (caps[-1][1] * INCH) + spoke * (screws["radius"] * INCH), normal, spoke, [(screws["diameter"], 0.04, "rubber")], 6))
 			continue
-		middle = len(vertices)
-		vertices.append(plane)
+		dish = face.get("inner") if face else None
+		steps_ = [(bead, 0.3 * INCH), (bead - face["flange"] * INCH, 0.3 * INCH), (dish["wall"] * INCH, -dish["recess"] * INCH), (dish["hub"] * INCH, -dish["recess"] * INCH)] if dish else []
+		k = len(steps_)
+		base, middle = len(vertices), len(vertices) + sides * k
+		vertices += [plane + radial(2 * math.pi * i / sides) * d + normal * z for i in range(sides) for d, z in steps_]
+		vertices.append(plane - normal * ((dish["recess"] + 0.6) * INCH if dish else 0.0))
 		for i in range(sides):
 			a, b = i * n + j, ((i + 1) % sides) * n + j
-			faces.append((middle, b, a) if j == 0 else (middle, a, b))
-			finishes.append(finish)
+			around = [(a, b)] + [(base + i * k + q, base + ((i + 1) % sides) * k + q) for q in range(k)]
+			strip = [(a0, b0, b1, a1) for (a0, b0), (a1, b1) in zip(around, around[1:])]
+			faces += [quad(f, sign) for f in strip] + [quad((middle, *around[-1]), sign)]
+			finishes += [finish] * len(strip) + ["rubber" if dish else finish]
 		if brake:
 			# the brake's housing out of the inner face, its pistons round it
 			out_ = plane + normal * (brake["depth"] * INCH)
@@ -4625,6 +5098,31 @@ def tyre(centre, axis, radius, width, hub, finish, sides=28, grooves=0, face=Non
 				at_ = out_ + radial(2 * math.pi * (q + 0.5) / ps["count"]) * (ps["radius"] * INCH)
 				pieces.append(finished(cylinder(at_ - normal * (0.2 * INCH), at_ + normal * (0.8 * INCH), ps["diameter"] / 2, sides=8), finish))
 	return merge([(vertices, faces, finishes)] + pieces)
+
+
+def drum(foot, axis, start, steps, sides):
+	# A round standing on a surface at `foot`, in steps out along `axis`, each
+	# (its diameter, how far off the foot its end stands, inches, finish): one
+	# surface, open at its foot, each step's side and the ring of its end out
+	# to the next one's in its finish; a step standing less far off than the
+	# last is a recess in its end. A corner stands towards `start`
+	along = axis.normalized()
+	u = (start - along * start.dot(along)).normalized()
+	v = along.cross(u)
+	profile, bands, last = [], [], 0.0
+	for diameter, high, name in steps:
+		profile += [(diameter / 2, last), (diameter / 2, high)]
+		bands += [name, name]
+		last = high
+	vertices = [foot + (u * math.cos(2 * math.pi * i / sides) + v * math.sin(2 * math.pi * i / sides)) * (r * INCH) + along * (z * INCH) for r, z in profile for i in range(sides)]
+	faces, finishes = [], []
+	for k, name in enumerate(bands[:-1]):
+		for i in range(sides):
+			j = (i + 1) % sides
+			faces.append((k * sides + i, k * sides + j, (k + 1) * sides + j, (k + 1) * sides + i))
+			finishes.append(name)
+	faces.append(tuple(range((len(profile) - 1) * sides, len(profile) * sides)))
+	return vertices, faces, finishes + [bands[-1]]
 
 
 def extruded(outline, offset):
@@ -4645,6 +5143,56 @@ def plate(corner, along, across, thickness):
 	vertices = [q - normal for q in p] + [q + normal for q in p]
 	faces = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
 	return vertices, faces
+
+
+def dangle(b, slope):
+	# How far the launch bar's lowest point lies under its cross-head's axis,
+	# inches, the bar pointing forward `slope` radians up: the cross-head's
+	# round, or a corner of the tongue ahead of it
+	return max([b["head"][0] / 2] + [-a * math.sin(slope) + d / 2 * math.cos(slope) for a, _, d in b["tongue"]])
+
+
+def launch_bar(b, pivot, along, length):
+	# The launch bar (layout.gear legs nose bar) from its pivot (FS, WL) the
+	# way `along` points in the side view: a tapering I-section, its sides
+	# recessed between its flanges, black in a band short of its tip; the
+	# cross-head the shuttle takes, bored through, a tongue ahead of it; a pin
+	# either side for the lever's link; and the lug at its pivot. Places along
+	# it are inches back from the cross-head's axis
+	across = Vector((-along.y, along.x))   # its upper side, raised or lowered
+	if across.y < 0:
+		across = -across
+
+	def place(back, high, out):
+		p = pivot + along * (length - back) + across * high
+		return at(p.x, p.y, out)
+	r = b["recess"]
+	ramp = 0.35   # the recess's ends slope this far, inches
+
+	def ring(back):
+		half, wide = interp(b["depth"], back) / 2, interp(b["width"], back) / 2
+		deep = r["deep"] * max(0.0, min(1.0, (back - r["from"]) / ramp, (r["to"] - back) / ramp))
+		inner, web = half - b["flange"], wide - deep
+		side = [(half, wide), (inner, wide), (inner - 0.12, web), (0.12 - inner, web), (-inner, wide), (-half, wide)]
+		return [place(back, high, out) for high, out in side + [(high, -out) for high, out in reversed(side)]]
+	black, under = b["band"], b["under"]
+	stations = sorted({0.6, r["from"], r["from"] + ramp, black[0], under, black[1], r["to"] - ramp, r["to"], length})
+	vertices, faces = loft([ring(s) for s in stations])
+	finishes = []
+	for index in range(len(faces)):
+		# twelve faces to a stretch between two stations, the ring's own order: its sixth the underside, its last the top
+		stretch, side = divmod(index, 12)
+		start = stations[stretch] if stretch < len(stations) - 1 else math.inf
+		finishes.append("rubber" if (under if side == 5 else black[0]) <= start < black[1] else None)
+	turned = outward((vertices, faces))
+	beam = (turned[0], turned[1], finishes)   # outward() keeps the faces' order
+	tongue = outward(loft([[place(-a, high * d / 2, out * w / 2) for high, out in ((1, 1), (-1, 1), (-1, -1), (1, -1))] for a, w, d in b["tongue"]]))
+	head, root, boss = b["head"], b["root"], b["boss"]
+	wide = interp(b["width"], boss["at"]) / 2
+	return merge([beam, tongue, tube(place(0, 0, -head[1] / 2), place(0, 0, head[1] / 2), head[0] / 2, b["bore"] / 2, sides=24),
+		cylinder(place(length, 0, -root[1] / 2), place(length, 0, root[1] / 2), root[0] / 2, sides=24)] +
+		[finished(cylinder(place(length, 0, side * root[1] / 2), place(length, 0, side * (root[1] / 2 + 0.14)), root[0] / 2 + 0.15, sides=24), "hub") for side in (-1, 1)] +
+		[cylinder(place(boss["at"], 0, side * (wide - r["deep"] - 0.05)), place(boss["at"], 0, side * (wide + boss["out"])), boss["diameter"] / 2, sides=16) for side in (-1, 1)])
 
 
 def profiled(outline, width, buttline=0.0):
@@ -4706,6 +5254,19 @@ def meshed(names):
 		vertices += [v.co + HINGES[name] for v in NODES[name].data.vertices]
 		polygons += [[base + i for i in p.vertices] for p in NODES[name].data.polygons]
 	return vertices, polygons
+
+
+def balance(vertices, polygons):
+	# The middle of a mesh's surface, each face counted by its area: where a
+	# shell of even thickness balances
+	moment, whole = Vector(), 0.0
+	for p in polygons:
+		for b, c in zip(p[1:], p[2:]):
+			corners = [vertices[k] for k in (p[0], b, c)]
+			area = (corners[1] - corners[0]).cross(corners[2] - corners[0]).length / 2
+			moment += area * sum(corners, Vector()) / 3
+			whole += area
+	return moment / whole
 
 
 def built(names):
@@ -4858,6 +5419,8 @@ def cabin():
 		corner, tip = grid[along][k][1], grid[0][k][1]
 		turned = [corner + Matrix.Rotation(sign * travel, 3, axis) @ (tip - corner) for sign in (-1, 1)]
 		up = max(turned, key=lambda p: p.z)   # the door's edge swung up into the skin: where the skin stands once the door is open
+		if k == 0:
+			up.y = max(up.y, tip.y)   # square up from its edge, not leaning in with the belly into the nose bay's wall
 		base = len(vertices)
 		vertices += [corner, tip, up]
 		faces.append((base, base + 1, base + 2))
@@ -4865,6 +5428,29 @@ def cabin():
 	node("scoop_cabin", hinge=hinge, mesh=(vertices, faces, finishes))
 	joint("scoop_cabin", axis, lip - hinge, down, "cabin", [[0, 0], [1, round(travel, 4)]])
 	MARKS["scoop_cabin_lip"] = (lip, "scoop_cabin")
+
+
+def vent():
+	# The belly's vent to starboard of the nose drag brace's door (layout.vent):
+	# a slot cut in the skin (opened()), its walls straight up from just outside
+	# the cut and its roof, black inside
+	v = LAYOUT["vent"]
+	skin = built(["fuselage"])
+	outline = [tuple(p) for p in v["outline"]]
+	middle = np.mean(outline, 0)
+	foot = []
+	for p in stepped(outline, 1.0, bow=0):
+		away = np.array(p) - middle
+		f, b = np.array(p) + away / np.linalg.norm(away) * 0.04
+		hit = skin.ray_cast(at(f, 70.0, b), UP)[0]
+		if hit is None:
+			raise SystemExit(f"no belly over the vent at FS {f:.1f}, BL {b:.1f}")
+		foot.append(hit + UP * (0.01 * INCH))
+	n = len(foot)
+	roof = [q + UP * (v["depth"] * INCH) for q in foot]
+	faces = [tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+	node("vent_belly", mesh=(foot + roof, faces, ["rubber"] * len(faces)), out=(sum(roof, Vector()) / n, DOWN))
+	OPENINGS["vent"] = {"below": True, "pieces": [[list(p) for p in outline]]}
 
 
 def boxes():
@@ -5068,6 +5654,71 @@ def sequenced(grid=480):
 		j["keys"] = [[round(x, 4), round(y, 4)] for x, y in thinned(curve, KEYED[j["motion"]])]
 
 
+def panelled(rows, thickness, under, cut_out=()):
+	# A plate from rows of points on its underside, but for the cells `cut_out`
+	# (its row, its place in it), `thickness` inches up to its other face, its
+	# edges closed: the underside in the node's own paint, the rest in `under`
+	vertices, m = [q for row in rows for q in row], len(rows[0])
+	n = len(vertices)
+	faces = [(i * m + k, i * m + k + 1, (i + 1) * m + k + 1, (i + 1) * m + k) for i in range(len(rows) - 1) for k in range(m - 1) if (i, k) not in cut_out]
+	faces = [f if (vertices[f[1]] - vertices[f[0]]).cross(vertices[f[2]] - vertices[f[0]]).dot(UP) < 0 else tuple(reversed(f)) for f in faces]
+	turned_ = [sum(((vertices[f[1]] - vertices[f[0]]).cross(vertices[f[2]] - vertices[f[0]]) for f in faces if i in f), Vector()).normalized() for i in range(n)]
+	vertices = vertices + [q - t * (thickness * INCH) for q, t in zip(vertices, turned_)]
+	edges = {(a, b) for f in faces for a, b in zip(f, f[1:] + f[:1])}
+	rim_ = [(b, a, n + a, n + b) for a, b in sorted(edges) if (b, a) not in edges]
+	return vertices, faces + [tuple(n + i for i in reversed(f)) for f in faces] + rim_, [None] * len(faces) + [under] * (len(faces) + len(rim_))
+
+
+def rising(d, station):
+	# how far the brace's door's turned-up front stands over the skin's line at
+	# a station ahead of its bend (layout.gear legs nose actuator door front),
+	# rounded into it over an inch, in
+	(front, high), bend = d["front"], d["bend"]
+	slope, back = high / (bend - front - 0.5), bend - station
+	return slope * (back * back / 2 if back < 1 else back - 0.5)
+
+
+def ramp(d, bed):
+	# The brace door's front end, turned up into the bay behind the long door:
+	# a plate from the bend to its front edge, notched for the rod that slides
+	# out over it, and its side walls running out to nothing there
+	front, bend, half = d["front"][0], d["bend"], d["half"] - 0.05
+	(mouth, step), (notch, deep) = d["notch"]   # the clevis's cheeks pass its mouth, the rod the rest
+	inset, tall = d["wall"]
+	across = [-half, -mouth, -notch, notch, mouth, half]
+	stations = [bend - 0.02, bend - 0.5, bend - 1.0, deep, step, front]
+	level = {b: bed(bend, b, 0.0) for b in across + [-half + inset, half - inset]}
+
+	def on(st, b, over=0.0):
+		q = level[b].copy()
+		return q + Vector(((bend - st) * INCH, 0, (rising(d, st) + 0.02 + over) * INCH))
+	parts = [panelled([[on(st, b) for b in across] for st in stations], UNDER, "white", cut_out=[(len(stations) - 2, k) for k in (1, 2, 3)] + [(len(stations) - 3, 2)])]
+	for side in (-1, 1):
+		b = side * (half - inset)
+		base = [on(st, b, UNDER - 0.02) for st in stations]
+		top = [on(st, b, UNDER + 0.1 + (tall - 0.1) * (st - front) / (bend - front)) for st in stations]
+		parts.append(finished(outward(extruded(base + list(reversed(top)), PORT * (side * 0.08 * INCH))), "white"))
+	return merge(parts)
+
+
+def yoke(pin, along, across, up, heights, wide):
+	# A rod's end fitting, back from its pin (against `along`): round where the
+	# polished rod runs into it, squaring out to `wide` inches either side where
+	# its two cheeks part; `heights` [(inches from the pin, half its height)]
+	(start, _), (end, _) = heights[0], heights[-1]
+	at_, half = zip(*sorted(tuple(h) for h in heights))
+	rings = []
+	for k in range(9):
+		t = k / 8
+		x = start + (end - start) * t
+		b_ = smooth(list(zip(at_, half)), x)
+		a_ = b_ + (wide - b_) * ease(t)
+		power = 2.0 + 8.0 * ease(t) ** 2
+		rings.append([pin - along * (x * INCH) + (across * (a_ * math.copysign(abs(math.cos(th)) ** (2 / power), math.cos(th))) +
+			up * (b_ * math.copysign(abs(math.sin(th)) ** (2 / power), math.sin(th)))) * INCH for th in (2 * math.pi * k_ / 24 for k_ in range(24))])
+	return outward(loft(rings))
+
+
 def actuator(n, pin, undo, skin):
 	# The nose drag brace (layout.gear legs nose actuator): a telescopic
 	# actuator from its pin in the fuselage to the web's pin on the post, the
@@ -5075,7 +5726,7 @@ def actuator(n, pin, undo, skin):
 	# pin. The cylinder turns about its pin to aim at the web's pin through
 	# the stroke and the rod slides out of it as the leg swings forward; the
 	# rod is as long as reaching the overlap (layout.motion braces) into the
-	# cylinder at full stretch needs. A strip under the cylinder, which every
+	# cylinder at full stretch needs. A door under the cylinder, which every
 	# photo shows hanging along the brace, closes the brace's slot in the
 	# skin behind the long door when the gear is up: it is the slot's skin, cut
 	# as the doors are, and rides the brace
@@ -5093,74 +5744,111 @@ def actuator(n, pin, undo, skin):
 	print(f"nose drag brace: the rod {rod / INCH:.1f} in, the brace {min(reaches) / INCH:.1f} to {max(reaches) / INCH:.1f} in pin to pin,",
 		f"the rod showing {(reaches[-1] - length) / INCH:.1f} in gear down, its inner end {inner / INCH:.1f} in from the pin at the least")
 	lateral = PORT
-	# the slot: from the long door's aft edge to where the brace, gear down,
-	# leaves the skin, as wide as the cylinder and a seam either side
-	d = LAYOUT["gear"]["doors"]["long"]
-	(h0, hb), (h1, hb1) = d["hinge"]
-	(e0, eb), (e1, eb1) = d["free"]
-	half = cyl_r + 0.4
+	# its frame at rest: forward along it, down off it, and to starboard
+	down = (DOWN - u0 * DOWN.dot(u0)).normalized()
 
-	def aft_edge(b):
-		# the long door's aft edge's station at a buttline
-		return h1 + (e1 - h1) * (hb1 - b) / (hb1 - eb1)
-	up = (P - pin).normalized()
-	hit = skin.ray_cast(pin, up)[0]
-	if hit is None:
-		raise SystemExit("nose drag brace: no skin over the web's pin")
-	rise = math.atan2(up.z, up.x * -1.0)
-	out = 456.0 - hit.x / INCH + cyl_r / math.sin(abs(rise)) + 1.0
-	slot = [[aft_edge(-half), -half], [out, -half], [out, half], [aft_edge(half), half]]
+	def about(along, below, right):
+		return P + (u0 * along + down * below - lateral * right) * INCH
+	shape = a["barrel"]
+	start, end_ = shape["start"], a["cylinder"]
+	(c0, c1, collar), nose = shape["collar"], shape["nose"]
+	# a barrel in one surface from its head to its open end: the neck behind
+	# it, the bands round it and the collar the gland screws into
+	profile = [(0.0, shape["neck"] / 2), (start, shape["neck"] / 2), (start, cyl_r - 0.2), (start + 0.2, cyl_r)]
+	for at_, across in shape["bands"]:
+		profile += [(at_ - 0.2, cyl_r), (at_ - 0.15, across / 2), (at_ + 0.15, across / 2), (at_ + 0.2, cyl_r)]
+	profile += [(c0, cyl_r), (c0 + 0.1, collar / 2), (c1 - 0.1, collar / 2), (c1, nose / 2 + 0.15), (end_, nose / 2)]
+	barrel = turned(P, u0, profile, 20)
+	pipe = a["line"]
+	brackets = [hose([about(*q) for q in pipe["points"]], pipe["diameter"], sides=8, steps=4)]
+	for along in pipe["clamps"]:
+		# each clamp round the line and onto the barrel
+		k = min(range(len(pipe["points"]) - 1), key=lambda i: abs(sum(q[0] for q in pipe["points"][i:i + 2]) / 2 - along))
+		(x0, y0, z0), (x1, y1, z1) = pipe["points"][k], pipe["points"][k + 1]
+		t = max(0.0, min(1.0, (along - x0) / (x1 - x0)))
+		y, z = y0 + (y1 - y0) * t, z0 + (z1 - z0) * t
+		away = math.hypot(y, z)
+		foot, out_ = about(along, y / away * (cyl_r - 0.1), z / away * (cyl_r - 0.1)), about(along, y, z)
+		brackets += [cylinder(about(along - 0.3, y, z), about(along + 0.3, y, z), pipe["diameter"] / 2 + 0.12, sides=8), cylinder(foot, out_, 0.22, sides=6)]
+	# the door: the slot's skin, cut as the doors are, from where it turns up
+	# (its `bend`) to its aft end behind the pin, spreading at its `flare`
+	d = a["door"]
+	half, wide, bend, (f0, f1), aft = d["half"], d["wide"], d["bend"], d["flare"], d["aft"]
+	pieces = [[[bend, -half], [f0, -half], [f0, half], [bend, half]], [[f0, -half], [f1, -wide], [aft, -wide], [aft, wide], [f1, wide], [f0, half]]]
+	joint_ = [[[f0, -half], [f0, half]]]
 	# under the cylinder's pin: the slot's plan runs the length of the
 	# cockpit's aft end, whose spine creases down under the canopy's aft edge
 	ceiling = a["pin"][1]
 	o = OPENINGS.setdefault("nose", {"below": True, "pieces": []})
-	o.setdefault("ceilings", {})[len(o["pieces"])] = ceiling
-	o["pieces"].append(slot)
-	strip = cut(None, None, below=True, outline=slot, inside="white", ceiling=ceiling)
+	for piece in pieces:
+		o.setdefault("ceilings", {})[len(o["pieces"])] = ceiling
+		o["pieces"].append(piece)
+	# the opening the long door and the bend leave between them, with nothing
+	# to close it: the gear up, the door's turned-up front stands in it as a
+	# ramp, and the skin either side turns up as well (wells())
+	(_, h1), (_, e1) = LAYOUT["gear"]["doors"]["long"]["hinge"], LAYOUT["gear"]["doors"]["long"]["free"]
+	o["pieces"].append([list(e1), [bend, e1[1]], [bend, h1[1]], list(h1)])
+	skin_ = merge([cut(None, None, below=True, outline=piece, inside="edge", seams=joint_, ceiling=ceiling) for piece in pieces])
 	seamed("gear_nose_door_brace")
-	# the strip's two brackets up to the cylinder, at rest
-	brackets = []
-	for station in (slot[0][0] + 8.0, out - 8.0):
-		# each at least 2.5 in inside the cylinder's open end, clear of its
-		# collar, where the rod slides out
-		station = max(station, 456.0 - (P + u0 * (length - 2.5 * INCH)).x / INCH)
-		foot = draped(skin, station, 0.0, below=True)
-		t = (foot - P).dot(u0)
-		brackets.append(cylinder(foot + UP * (0.05 * INCH), P + u0 * t, 0.5, sides=8))
-	body = merge([cylinder(P, P + u0 * length, cyl_r, sides=16), cylinder(P + u0 * (length - 1.5 * INCH), P + u0 * length, cyl_r + 0.3, sides=16),
-		cylinder(P + lateral * (2.0 * INCH), P - lateral * (2.0 * INCH), 1.6)] + brackets)
+	# inside it a tray: a wall standing in from its rim, which stays red, and
+	# the floor between the walls bare metal
+	inset, tall = d["wall"]
+	thick = 0.08
+	bed = lambda st, bl, off: draped(skin, st, bl, below=True, out=-off)
+	ends = d["wall_end"]
+	rows = [bend + (f0 - bend) * k / 4 for k in range(5)] + [f1, ends]   # close enough that its walls and floor follow the belly's curve
+	reach_ = [half - inset] * 5 + [wide - inset] * 2
+	line_ = lambda side: [(st, side * r) for st, r in zip(rows, reach_)]
+	tray = []
+	for side in (-1, 1):
+		for (s0, b0), (s1, b1) in zip(line_(side), line_(side)[1:]):
+			q0, q1 = bed(s0, b0, UNDER - 0.02), bed(s1, b1, UNDER - 0.02)
+			run = Vector((q1.x - q0.x, q1.y - q0.y, 0)).normalized()
+			across = Vector((-run.y, run.x, 0))
+			across = across if across.dot(-lateral * side) < 0 else -across   # in from the wall's outer face
+			rise_ = UP * (tall * INCH)
+			tray.append(finished(outward(extruded([q0, q1, q1 + rise_, q0 + rise_], across * (thick * INCH))), "white"))
+	# (the floor a plate, not one open sheet, which tidy() turned to face down;
+	# its underside inside the skin's own thickness, where cull() takes it)
+	tray.append(finished(outward(loft([[bed(st, r * k / 2, 2 * UNDER) for k in range(-2, 3)] + [bed(st, r * k / 2, 0.5 * UNDER) for k in range(2, -3, -1)] for st, r in zip(rows, reach_)])), "hub"))
+	# its two hangers from each band and the collar down to the floor
+	for along in [at_ for at_, _ in shape["bands"]] + [c0 + 0.6]:
+		station = 456.0 - about(along, 0, 0).x / INCH
+		for side in (-1, 1):
+			brackets.append(cylinder(bed(station, side * 1.3, 0.15), about(along, cyl_r * 0.6, side * 1.3), 0.3, sides=8))
+	# the valve on top of its collar, its cap black
+	at_, across, top_ = shape["valve"]
+	brackets.append(drum(about(at_, -collar / 2 + 0.1, 0), -down, u0, [(across + 0.25, top_ - collar / 2 - 0.25, "white"), (across, 0.35, "rubber")], 12))
+	body = merge([barrel, cylinder(P + lateral * (2.0 * INCH), P - lateral * (2.0 * INCH), 1.6)] + brackets)
 	node("gear_nose_brace", hinge=P, mesh=body, paint="white")
 	joint("gear_nose_brace", lateral, u0, lateral.cross(u0), "gear",
 		[[k, round(math.atan2(lateral.dot(u0.cross((f - P).normalized())), u0.dot((f - P).normalized())), 4)] for k, f in zip(STROKE, feet)])
-	node("gear_nose_door_brace", parent="gear_nose_brace", hinge=P, mesh=strip)
+	node("gear_nose_door_brace", parent="gear_nose_brace", hinge=P, mesh=merge([skin_] + tray))
+	node("gear_nose_door_ramp", parent="gear_nose_brace", hinge=P, mesh=ramp(d, bed))
 	# the rod's end: a clevis straddling the web's boss (the web is a single
 	# plate), white as dvids9820808 shows its end fitting, its cheeks out to
 	# a yoke and the polished body beyond (layout.gear legs nose actuator
-	# fitting); gear() notches the web where the body lies at rest
+	# fitting)
 	web = n["castings"]["web"]
-	fit, yoke = a["fitting"], rod_r + 0.1   # the yoke, a tenth proud of the rod, spans the web's plane
+	fit = a["fitting"]
 	cheek = web["boss"][1] / 2 + 0.1 + 0.25   # each cheek's middle off the centreline, a tenth clear of the boss's end
 	side_ = u0.cross(lateral).normalized()
 
-	end = feet[0] - u0 * ((fit - 0.8) * INCH)   # the cheeks' end, then the yoke, then the polished body
 	body = feet[0] - u0 * (fit * INCH)
 	# each cheek one plate, round about the pin: a bar and an eye lying in one
-	# plane would shade each other black in the bake
-	flat = hull([(1.7 * math.cos(2 * math.pi * k / 16), 1.7 * math.sin(2 * math.pi * k / 16)) for k in range(16)] + [(fit - 0.8, -1.7), (fit - 0.8, 1.7)])
-	clevis = [outward(extruded([feet[0] + (side_ * y - u0 * x + lateral * (side * cheek - 0.25)) * INCH for x, y in flat], lateral * (0.5 * INCH))) for side in (-1, 1)]
-	# the yoke: round where it leaves the polished rod, squared out to the
-	# cheeks (dvids9820806)
-	def neck(t):
-		a_ = (rod_r + 0.3) + (cheek + 0.25 - rod_r - 0.3) * t
-		b_ = (rod_r + 0.3) + (yoke - rod_r - 0.3) * t
-		power = 2.0 + 6.0 * t
-		centre = body + (end - body) * t
-		return [centre + (lateral * (a_ * math.copysign(abs(math.cos(th)) ** (2 / power), math.cos(th))) +
-			side_ * (b_ * math.copysign(abs(math.sin(th)) ** (2 / power), math.sin(th)))) * INCH for th in (2 * math.pi * k / 20 for k in range(20))]
-	clevis += [outward(loft([neck(t) for t in (0.0, 0.3, 0.65, 1.0)])), cylinder(feet[0] + lateral * ((cheek + 0.4) * INCH), feet[0] - lateral * ((cheek + 0.4) * INCH), 0.6)]
-	# its pin hollow, standing proud of the cheeks (layout.gear legs nose
-	# castings fittings pin, dvids9820808)
-	clevis += [hollow(feet[0] + lateral * (k * (cheek + 0.25) * INCH), lateral * k, n["castings"]["fittings"]["pin"]) for k in (-1, 1)]
+	# plane would shade each other black in the bake; its other end inside the
+	# yoke's
+	(x_, waist), (x1_, high), eye_r = a["eye"]["waist"], a["eye"]["cheeks"], a["eye"]["radius"]
+	upper = [(x1_ + 0.15, high - 0.04), ((x_ + x1_) / 2, (waist + high) / 2 - 0.03), (x_, waist)]
+	tangent = math.asin(waist / eye_r)
+	flat = upper + [(eye_r * math.cos(t), eye_r * math.sin(t)) for t in (tangent + (2 * math.pi - 2 * tangent) * k / 18 for k in range(19))] + [(x, -y) for x, y in reversed(upper)]
+	clevis = [filleted(outward(extruded([feet[0] + (side_ * y - u0 * x + lateral * (side * cheek - 0.25)) * INCH for x, y in flat], lateral * (0.5 * INCH))), 0.1) for side in (-1, 1)]
+	clevis += [yoke(feet[0], u0, lateral, side_, [(fit, rod_r + 0.02)] + a["eye"]["body"] + [(x1_, high)], cheek + 0.25), cylinder(feet[0] + lateral * ((cheek + 0.15) * INCH), feet[0] - lateral * ((cheek + 0.15) * INCH), 0.6)]
+	# its pin hollow, standing proud of the cheeks, the pin itself ending
+	# inside them (layout.gear legs nose castings fittings pin, dvids9820808)
+	pin_, socket = n["castings"]["fittings"]["pin"]
+	clevis += [drum(feet[0] + lateral * (k * (cheek + 0.25) * INCH), lateral * k, u0, [(pin_, 0.35, "hub"), (socket, 0.12, "rubber"), (socket * 0.62, 0.28, "hub"), (socket * 0.3, 0.16, "rubber")], 20) for k in (-1, 1)]
+	clevis += [finished(stud(feet[0] - u0 * (a["eye"]["bolt"][0] * INCH) + lateral * (k * (cheek + 0.25) * INCH), lateral * k, a["eye"]["bolt"][1]), "hub") for k in (-1, 1)]
 	eye = merge([finished(cylinder(body, feet[0] - u0 * rod, rod_r, sides=12), "chrome")] + clevis)
 	node("gear_nose_brace_rod", parent="gear_nose_brace", hinge=feet[0], mesh=eye, paint="white")
 	joint("gear_nose_brace_rod", u0, u0, u0, "gear", [[k, round(r - reaches[0], 4)] for k, r in zip(STROKE, reaches)], motion="slide")
@@ -5205,49 +5893,295 @@ def tucked(points, pivot, blocks, turn, limit, margin=0.5):
 	return angle
 
 
-def clipped(outline, normal, limit):
-	# A convex (FS, WL) outline's part where normal . point <= limit
-	out = []
-	for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1]):
-		d0, d1 = normal[0] * x0 + normal[1] * y0 - limit, normal[0] * x1 + normal[1] * y1 - limit
-		if d0 <= 0:
-			out.append((x0, y0))
-		if d0 * d1 < 0:
-			t = d0 / (d0 - d1)
-			out.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t))
-	return out
+def crossed(outline, station):
+	# The lowest and highest waterlines a closed (FS, WL) outline has at a station
+	found = [w0 + (w1 - w0) * (station - f0) / (f1 - f0) if f1 != f0 else w for (f0, w0), (f1, w1) in zip(outline, outline[1:] + outline[:1])
+		if min(f0, f1) <= station <= max(f0, f1) for w in ((w0, w1) if f1 == f0 else (w0,))]
+	return min(found), max(found)
 
 
-def notched(outline, thickness, n, undo, pin):
-	# The nose web (a side outline, a plate on the centreline), less where the
-	# drag brace's rod lies at rest beyond its end fitting's cheeks: the yoke
-	# and polished body, their radius and a margin either side of the rod's
-	# line, taken into the gear-down frame (layout.gear legs nose actuator).
-	# At rest the rod turns furthest toward the post of all the stroke, so the
-	# rest's strip holds every other step's. The plate is whole where the strip
-	# takes nothing of it, else the pieces of it outside the strip, none lying
-	# on another (each would shade the other's sides black in the bake)
-	a = n["actuator"]
-	line = undo.to_3x3().inverted() @ (at(*a["pin"], 0) - undo @ pin)
-	u = Vector((-line.x, line.z)).normalized()   # (FS, WL): FS runs aft, against x
-	side = Vector((-u.y, u.x))
+def post_web(web, column, post, pin, aft):
+	# The nose post's web out to the drag brace's pin (layout.gear legs nose
+	# castings web), one casting with the post: its sides leave the post's
+	# round at a tangent and close in to the pin, each sunk a little between a
+	# flange along its top edge and the line of `pocket`'s lower edge, its long
+	# edges rounded, the top's widest beside the post, where the web runs up
+	# into it. A loft along the stations, its sections upright, to `aft`,
+	# inside the pin's boss
+	outline, pocket = web["outline"], web["pocket"]
+	near, far = post / 2, web["thickness"] / 2
+	lean = math.asin((near - far) / (pin - column))   # the common tangent to the post and the round about the pin
+	start = column + near * math.sin(lean)
+	stations = sorted({round(start + (aft - start) * k / 14, 4) for k in range(15)} | {round(f, 4) for f, _ in outline if start < f < aft} | {round(pocket["lower"][-1][0] + d, 4) for d in (-0.3, 0.0)})
+	low = pocket["lower"]
+	ease = lambda t: (lambda q: q * q * (3 - 2 * q))(max(0.0, min(1.0, t)))
+	r = 0.5
+	rings = []
+	for f in stations:
+		w0, w1 = crossed(outline, f)
+		half = (near - (f - column) * math.sin(lean)) / math.cos(lean)
+		closed = ease((f - start) / 5.0)
+		crown, rise = half * (0.75 - 0.35 * closed), 2.2 - 1.6 * closed   # the top's round, across and down
+		shelf = np.interp(f, [q[0] for q in low], [q[1] for q in low])
+		top = w1 - pocket["flange"]
+		sink = pocket["depth"] * ease((f - start - 0.3) / 3.0) * ease((low[-1][0] - f) / 1.2) * ease((top - shelf - 0.5) / 1.5)
+		shelf, top = max(w0 + r + 0.5, min(shelf, w1 - rise - 1.2)), max(w0 + r + 1.6, min(top, w1 - rise - 0.4))
+		step = min(0.4, (top - shelf) / 4)
+		side = [(half - r + r * math.sin(q), w0 + r - r * math.cos(q)) for q in (0.0, math.pi / 6, math.pi / 3, math.pi / 2)]
+		side += [(half, shelf - step), (half - sink / 2, shelf), (half - sink, shelf + step), (half - sink, top - step), (half - sink / 2, top), (half, min(top + step, w1 - rise - 0.02))]
+		side += [(half - crown + crown * math.cos(q), w1 - rise + rise * math.sin(q)) for q in (0.0, math.pi / 8, math.pi / 4, 3 * math.pi / 8, math.pi / 2)]
+		rings.append([at(f, w, b) for b, w in side] + [at(f, w, -b) for b, w in reversed(side)])
+	return outward(loft(rings))
+
+
+def nose_castings(n):
+	# The nose post and its castings, gear down (layout.gear legs nose
+	# castings), and what stands to one side of it: (the post's pieces, which
+	# are their own mirror, and the one-sided ones)
+	c = n["castings"]
+	column = n["oleo"][0]
+	web, d, fit = c["web"], c["disk"], c["fittings"]
 	f, w = n["brace"][0], n["brace"][1]
-	reach = a["fitting"] - 0.8
-	half = a["diameters"][1] / 2 + 0.1 + 0.3
-	o = [tuple(q) for q in outline]
-	end = u.x * f + u.y * w + reach
-	beyond = clipped(o, (-u.x, -u.y), -end)
-	pieces = [clipped(o, (u.x, u.y), end), clipped(beyond, (side.x, side.y), side.x * f + side.y * w - half),
-		clipped(beyond, (-side.x, -side.y), -(side.x * f + side.y * w + half))]
+	tf, tw = n["trunnion"]
+	head = at(column, tw + 2.0, 0)
 
-	def area(q):
-		return abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(q, q[1:] + q[:1]))) / 2
-	pieces = [q for q in pieces if len(q) >= 3 and area(q) > 0.01]
-	taken = area(o) - sum(area(q) for q in pieces)
-	if taken < 0.01:
-		pieces = [o]
-	print(f"nose web: notched {taken:.2f} sq in of its {area(o):.1f} where the drag brace's rod lies stowed")
-	return [profiled([list(q) for q in piece], thickness) for piece in pieces]
+	def box(stations, waterlines, buttlines, edge=0.12):
+		(f0, f1), (w0, w1), (b0, b1) = stations, waterlines, buttlines
+		return filleted(profiled([[f0, w0], [f1, w0], [f1, w1], [f0, w1]], abs(b1 - b0), (b0 + b1) / 2), min(edge, abs(b1 - b0) / 5, (w1 - w0) / 5, (f1 - f0) / 5))
+
+	def girdle(ring_):
+		return housing(ring_["stations"], ring_["waterlines"], ring_["width"], power=2.0, sides=32)
+	# the head on a yoke aft to the trunnion: a plate either side and a pin out
+	# of each, open between them for the drag brace's rod, which lies under
+	# the trunnion when the leg is stowed
+	pieces = [cylinder(head, at(column, n["oleo"][1], 0), n["post"] / 2, sides=24),
+		*[filleted(profiled([[column, tw - 3.0], [tf + 1.5, tw - 2.0], [tf + 1.5, tw + 2.0], [column, tw + 2.0]], 1.0, s_ * 2.3), min(fit["round"], 0.4)) for s_ in (-1, 1)],
+		cylinder(at(tf, tw, -1.8), at(tf, tw, -4.0), 1.8, sides=20), cylinder(at(tf, tw, 1.8), at(tf, tw, 4.0), 1.8, sides=20)]
+	# the web, whose top edge the drag brace's rod end just clears stowed,
+	# the pin's boss, the dark seal under the casting's foot and the two
+	# collars round the post below it, the steering's ring gear between them
+	gear_, low, high = fit["teeth"], c["collar"], c["valve"]
+	middle = sum(low["stations"]) / 2
+	pieces += [post_web(web, column, n["post"], f, f + 0.2), cylinder(at(f, w, -web["boss"][1] / 2), at(f, w, web["boss"][1] / 2), web["boss"][0] / 2, sides=24),
+		finished(cylinder(at(column, c["seal"]["waterlines"][0], 0), at(column, c["seal"]["waterlines"][1], 0), c["seal"]["diameter"] / 2, sides=24), "rubber"),
+		girdle(high), girdle(low),
+		finished(serrated(at(middle, low["waterlines"][1], 0), at(middle, low["waterlines"][1] + gear_["height"], 0), gear_["diameter"] / 2 - 2.25 * gear_["diameter"] / gear_["count"], gear_["diameter"] / 2, gear_["count"]), "hub")]
+	# the arm under the collars, one casting from the launch bar's pivot aft to
+	# the torque link: solid behind the bar's root, an eye either side of it
+	arm = c["arm"]
+	pf, pw = n["bar"]["pivot"]
+	pieces.append(filleted(profiled(arm["outline"], arm["width"]), 0.4))
+	inner, outer = arm["cheeks"]
+	eye = [(pf + arm["eye"] / 2 * math.cos(q), pw + arm["eye"] / 2 * math.sin(q)) for q in (2 * math.pi * k / 28 for k in range(28))]
+	front = arm["outline"][0][0] + 0.6
+	cheek = hull(eye + [(front, crossed(arm["outline"], front)[0] + 0.1), (front, arm["outline"][-1][1] - 0.1)])
+	for side in (-1, 1):
+		pieces.append(filleted(profiled([list(q) for q in cheek], outer - inner, side * (inner + outer) / 2), min(fit["round"], 0.25)))
+	# an eye ring on either side of the post under the bay, flat on the post's
+	# side, its stock's inner face just inside the post's round, on a lug
+	ey = c["eyes"]
+	outer, inner = ey["diameters"][0] / 2, ey["diameters"][1] / 2
+	turns = [2 * math.pi * k / 24 for k in range(24)]
+	(l0, l1), lug, proud = ey["lug"]
+	for side in (-1, 1):
+		face = side * (math.sqrt(max((n["post"] / 2) ** 2 - outer ** 2, 0.0)) - 0.05)
+		for half in (0, 1):
+			arc = [t for t in turns if half * math.pi - 1e-9 <= t <= (half + 1) * math.pi + 1e-9] + [(half + 1) * math.pi]
+			arc = sorted(set(round(t, 9) for t in arc))
+			ring_ = [at(ey["at"][0] + outer * math.cos(t), ey["at"][1] + outer * math.sin(t), face) for t in arc] + \
+				[at(ey["at"][0] + inner * math.cos(t), ey["at"][1] + inner * math.sin(t), face) for t in reversed(arc)]
+			pieces.append(outward(extruded(ring_, at(0.0, 0.0, side * ey["stock"]) - at(0.0, 0.0, 0.0))))
+		pieces.append(box((l0, l1), lug, (side * 2.2, side * (n["post"] / 2 + proud))))
+		pieces.append(stud(at((l0 + l1) / 2, sum(lug) / 2, side * (n["post"] / 2 + proud)), PORT * -side, fit["bolt"]))
+	# either side: the torque link's disk with its lever and the crank over it,
+	# on a bracket off the collar; its rod forward to the launch bar's pivot
+	# plate; the plate, a bolt through it at the rod's end; and the pin across
+	# the plates' heads
+	link, plates, shaft = c["link"], c["plates"], c["shaft"]
+	for side in (-1, 1):
+		out = PORT * -side
+		face = d["buttline"] + d["thickness"]
+		along = side * link["buttline"]
+		rod = at(*link["from"], along) - at(*link["to"], along)
+		eye_, collar_ = at(*link["from"], along), at(*link["to"], along) + rod * 0.8
+		pieces += [cylinder(at(*d["at"], side * d["buttline"]), at(*d["at"], side * face), d["radius"], sides=28),
+			filleted(profiled(d["crank"], 0.5, side * (d["buttline"] + 0.4)), 0.12), profiled(d["lever"], 0.16, side * (face + 0.08)),
+			stud(at(*d["at"], side * (face + 0.16)), out, fit["bolt"]),
+			cylinder(at(c["collar"]["stations"][1] - 1.0, d["at"][1] + 1.2, side * (d["buttline"] + 0.4)), at(*d["at"], side * (d["buttline"] + 0.4)), 0.4),
+			cylinder(eye_, at(*link["to"], along), link["diameter"] / 2, sides=16), cylinder(collar_, collar_ + rod.normalized() * (1.1 * INCH), link["diameter"] / 2 + 0.2, sides=16),
+			cylinder(eye_ - out * (0.35 * INCH), eye_ + out * (0.35 * INCH), 0.6, sides=16),
+			cylinder(at(*link["to"], along - side * 0.9), at(*link["to"], along + side * 0.4), 0.45, sides=16),
+			filleted(profiled(plates["outline"], plates["thickness"], side * plates["buttline"]), 0.2)]
+		face = plates["buttline"] + plates["thickness"] / 2
+		pieces.append(stud(at(*n["bar"]["pivot"], side * face), out, fit["bolt"]))   # out: buttlines run to starboard, -y
+		knob, end = shaft["reach"]
+		pieces += [cylinder(at(*shaft["at"], 0), at(*shaft["at"], side * knob), shaft["diameters"][0] / 2, sides=16),
+			cylinder(at(*shaft["at"], side * knob), at(*shaft["at"], side * end), shaft["diameters"][1] / 2, shaft["diameters"][1] / 2 - 0.1, sides=16)]
+	# to one side: the steering's upright body ahead of the post to port, its
+	# two diameters shouldered into one another, its lugs across to the post
+	# and its plate; the valve block and the small cylinder on top of it; the
+	# boxes, bolts, connectors and lines round them (dvids8678629, dvids8678628)
+	st = c["steering"]
+	sf, sb = st["at"]
+	w0, w1, w2 = st["waterlines"]
+	upper, lower = (v / 2 for v in st["diameters"])
+
+	def level(r, w_):
+		return [at(sf + r * math.cos(2 * math.pi * k / 32), w_, sb + r * math.sin(2 * math.pi * k / 32)) for k in range(32)]
+	one = [outward(loft([level(r, w_) for r, w_ in ((lower - 0.15, w0), (lower, w0 + 0.15), (lower, w1 - 0.6), (upper - 0.12, w1 - 0.1), (upper, w1 + 0.15), (upper, w2 - 0.15), (upper - 0.15, w2))]))]
+	f0, f1, reach = st["reach"]
+	one += [box((f0, f1), lug_, (sb + 1.5, reach), 0.15) for lug_ in st["lugs"]]
+	across, tall, high_, turn = st["plate"]
+	turn = math.radians(turn)
+	out = FORWARD * math.cos(turn) + PORT * math.sin(turn)
+	flat = out.cross(UP).normalized()
+	arc = across / upper   # the plate rolled to the body
+	strip = [[at(sf, high_, sb) + (out * math.cos(q) + flat * math.sin(q)) * ((upper + lift) * INCH) + UP * (h * tall * INCH) for q in (arc * (k / 4 - 0.5) for k in range(5))] for lift, h in ((0.0, -0.5), (0.04, -0.5), (0.04, 0.5), (0.0, 0.5))]
+	one.append(finished(outward(loft(strip)), "hub"))
+	bk = c["block"]
+	bf, bb = bk["pipe"]["at"]
+	(b0, b1), cap = bk["waterlines"], bk["cap"]
+	one += [finished(box(bk["stations"], (b0, b1 - cap), bk["buttlines"], fit["round"]), "hub"), finished(box(bk["stations"], (b1 - cap, b1), bk["buttlines"]), "rubber"),
+		cylinder(at(bf, b0, bb), at(bf, bk["pipe"]["top"], bb), bk["pipe"]["diameter"] / 2, sides=16)]
+	one += [finished(box(*b_[:3]), b_[3]) for b_ in c["boxes"]]
+	one += [finished(cylinder(at(*p), at(*q), across_ / 2, sides=16), name) for p, q, across_, name in c["rounds"]]
+	one += [finished(hose([at(*q) for q in line["path"]], line["diameter"], sides=8, steps=4), line["finish"]) for line in c["hoses"]]
+	return pieces, one
+
+
+def padded(belly, pad, outline, side):
+	# What stands on the main forward inner door's inner face (layout.gear
+	# doors inner forward pad), where the door is closed: the plate that
+	# makes its forward part thicker, sunk inside its border, with the lower
+	# one round its front corner, the rib aft of them and the latch. Each
+	# place is a station and a buttline, its depth in from the skin
+	def on(station, buttline, depth):
+		return draped(belly, station, side * buttline, below=True, out=-depth)
+
+	def plate(rows, base, walls=(None, None, None, None)):
+		# a closed plate over rows of [FS, BL, depth], the same number in each,
+		# standing on `base`; its walls' finishes, those of its first row, its
+		# last, and its rows' first and last ends
+		m, n = len(rows), len(rows[0])
+		vertices = [on(*q) for row in rows for q in row] + [on(f, b, base) for row in rows for f, b, _ in row]
+		faces, finishes = [], []
+		for i in range(m - 1):
+			for k in range(n - 1):
+				quad = (i * n + k, i * n + k + 1, (i + 1) * n + k + 1, (i + 1) * n + k)
+				faces += [quad, tuple(m * n + q for q in reversed(quad))]
+				finishes += [None, None]
+		ends = ([(k, k + 1) for k in range(n - 1)], [((m - 1) * n + k + 1, (m - 1) * n + k) for k in range(n - 1)],
+			[((i + 1) * n, i * n) for i in range(m - 1)], [(i * n + n - 1, (i + 1) * n + n - 1) for i in range(m - 1)])
+		for pairs, finish in zip(ends, walls):
+			faces += [(b, a, m * n + a, m * n + b) for a, b in pairs]
+			finishes += [finish] * len(pairs)
+		return vertices, faces, finishes
+
+	(f0, b0), (f1, b1), (f2, b2) = outline[:3]
+
+	def front(bl):
+		return f0 + (f1 - f0) * (bl - b0) / (b1 - b0)
+
+	def outboard(station):
+		return b1 + (b2 - b1) * (station - f1) / (f2 - f1)
+
+	deep, base, sunk, slope = pad["depth"], pad["base"], pad["sunk"], pad["slope"]
+	lines = [[(row[0], row[k]) for row in pad["border"]] for k in (1, 2, 3)]
+	bottom, last = pad["border"][-1][0], pad["border"][-1][0] - pad["outboard"]
+	rows = []
+	for bl in [row[0] for row in pad["border"][:-1]] + [last, last + slope, bottom]:
+		inner, aft, share = (smooth(line, bl) for line in lines)
+		full = base + (deep - base) * share
+		low = full - sunk * share * (1.0 if pad["border"][1][0] < bl <= last else 0.0)
+		middle = [inner + slope + (aft - pad["aft"] - inner - 2 * slope) * k / 4 for k in range(5)]
+		rows.append([(front(bl), bl, full), (inner, bl, full)] + [(f, bl, low) for f in middle] + [(aft - pad["aft"], bl, full), (aft - slope, bl, full), (aft, bl, base)])
+	pieces = [plate(rows, base, (None, None, "rubber", None))]
+	c = pad["corner"]
+	rows = []
+	for k in range(5):
+		station = f1 + (c["aft"] - f1) * k / 4
+		depth = c["depth"] if k < 3 else c["depth"] + (base - c["depth"]) * (k - 2) / 2
+		edge = outboard(station)
+		rows.append([(front(b) if k == 0 else station, b, depth) for b in (bottom, (bottom + edge) / 2, edge)])
+	pieces.append(plate(rows, base, ("rubber", None, None, "rubber")))
+	r = pad["rib"]
+	rows = []
+	for (fs, bl), (gs, cl) in zip(r["front"], r["aft"]):
+		rows.append([(fs, bl, base), (fs + slope, bl, r["depth"]), (gs - slope, cl, r["depth"]), (gs, cl, base)])
+	pieces.append(plate(rows, base))
+	latch = pad["latch"]
+	(s0, s1), (q0, q1), (d0, d1) = latch["stations"], latch["across"], latch["depth"]
+	middle = (q0 + q1) / 2
+	# its body, the bolt's housing on it, and the plate it is held by
+	for (g0, g1), (c0, c1), (e0, e1) in (((s0, s1), (q0, q1), (d0, d0 + (d1 - d0) * 0.6)), ((s0 + 1.0, s1 - 1.4), (middle - 0.9, middle + 0.9), (d0, d1))):
+		pieces.append(finished(plate([[(g0, b, e1), (g1, b, e1)] for b in (c0, c1)], e0)[:2], "rubber"))
+	pieces.append(plate([[(s0 - 0.6, b, d0 + 0.08), (s1 + 0.6, b, d0 + 0.08)] for b in (q0 - 0.4, q1 + 0.4)], d0))
+	return merge(pieces)
+
+
+def door_fittings(belly, fittings, seam, side):
+	# What a forward nose door carries (layout.gear doors forward fittings),
+	# where the door is closed: its latch, and what only the right one has,
+	# the aerial's blister on its plate, the lamp behind it and the hook at
+	# its aft corner. Each piece's place is its station and its distance from
+	# the seam round the skin, its depth in from the skin (negative standing
+	# off it)
+	def on(station, across, depth):
+		return draped(belly, station, seam + side * across, below=True, out=-depth)
+
+	def slab(stations, acrosses, depths, steps=(1, 3)):
+		# a plate lying along the skin: a grid of its outer face, its inner
+		# face, and its edges
+		(f0, f1), (a0, a1), (d0, d1) = stations, acrosses, depths
+		u, v = steps
+		grid = [[(f0 + (f1 - f0) * i / u, a0 + (a1 - a0) * k / v) for k in range(v + 1)] for i in range(u + 1)]
+		rim = [grid[0][k] for k in range(v)] + [grid[i][v] for i in range(u)] + [grid[u][k] for k in range(v, 0, -1)] + [grid[i][0] for i in range(u, 0, -1)]
+		vertices = [on(*q, d) for d in (d0, d1) for row in grid for q in row]
+		m = (u + 1) * (v + 1)
+		at_ = {q: i for i, q in enumerate(q for row in grid for q in row)}
+		faces = [tuple(o + i * (v + 1) + k for i, k in ((i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1))) for o in (0, m) for i in range(u) for k in range(v)]
+		faces += [(at_[p], at_[q], m + at_[q], m + at_[p]) for p, q in zip(rim, rim[1:] + rim[:1])]
+		return vertices, faces
+
+	latch = fittings["latch"]
+	held = [slab(latch["stations"], latch["across"], latch["depth"])]
+	middle, half = sum(latch["across"]) / 2, (latch["across"][1] - latch["across"][0]) / 2
+	for k in (-1, 1):
+		foot = on(latch["stations"][0], middle + k * half * 0.45, sum(latch["depth"]) / 2 + 0.3)
+		held.append(finished(cylinder(foot, foot + FORWARD * (0.12 * INCH), latch["bolt"] / 2, sides=8), "hub"))
+	hook = fittings["hook"]
+	pieces = [finished(slab(hook["stations"], hook["across"], hook["depth"], steps=(1, 1)), "rubber")]
+	# the aerial's blister, on a plate held by screws round its edge
+	b = fittings["blister"]
+	(p0, p1), (q0, q1) = b["plate"]["stations"], b["plate"]["across"]
+	thick = b["plate"]["thickness"]
+	pieces.append(slab((p0, p1), (q0, q1), (-thick, 0.05), steps=(6, 4)))
+	rings = []
+	(s0, s1), middle = b["stations"], b["across"]
+	for i in range(b["steps"] + 1):
+		# its half width and height along it, from its nose to its blunt tail:
+		# an ellipse to its widest, then a parabola to the tail's share, the
+		# tail rounded over its last tenth
+		u = 0.004 + 0.992 * (1 - math.cos(math.pi * i / b["steps"])) / 2
+		w = b["widest"]
+		shape = math.sqrt(1 - ((w - u) / w) ** 2) if u < w else (1 - (1 - b["tail"]) * ((u - w) / (1 - w)) ** 2)
+		if u > 0.9:
+			shape *= math.sqrt(max(0.0, 1 - ((u - 0.9) / 0.1) ** 2))
+		rings.append([on(s0 + (s1 - s0) * u, middle + math.cos(t) * shape * b["width"] / 2, -thick + 0.04 - math.sin(t) * shape * b["proud"]) for t in (math.pi * k / b["around"] for k in range(b["around"] + 1))])
+	pieces.append(finished(outward(loft(rings)), "white"))
+	inset, count = 0.45, b["plate"]["screws"]
+	edge = [(p0 + inset + (p1 - p0 - 2 * inset) * k / (count[0] - 1), q) for k in range(count[0]) for q in (q0 + inset, q1 - inset)]
+	edge += [(p, q0 + inset + (q1 - q0 - 2 * inset) * k / (count[1] + 1)) for k in range(1, count[1] + 1) for p in (p0 + inset, p1 - inset)]
+	for f, a in edge:
+		foot, top = on(f, a, -thick + 0.02), on(f, a, -thick - 0.03)
+		pieces.append(finished(cylinder(foot, top, 0.14, sides=6), "hub"))
+	# the round lamp behind it, on a plate of its own
+	l = fittings["lamp"]
+	pieces.append(finished(slab(*l["plate"], (-0.05, 0.05), steps=(1, 1)), "hub"))
+	f, a = l["at"]
+	base, top = on(f, a, 0.0), on(f, a, -1.0)
+	pieces.append(finished(turned(base, top - base, [(0.0, l["diameter"] / 2), (l["proud"] * 0.6, l["diameter"] / 2), (l["proud"] * 0.88, l["diameter"] * 0.38), (l["proud"], l["diameter"] * 0.16)], sides=16), "white"))
+	return merge(held), merge(pieces)
 
 
 def enclosing(polygon, point, margin=0.0):
@@ -5268,7 +6202,89 @@ def polygon_sense(outline):
 	return 1.0 if sum(f0 * w1 - f1 * w0 for (f0, w0), (f1, w1) in zip(outline, outline[1:] + outline[:1])) > 0 else -1.0
 
 
-def main_members(skin, leg, name, side, out, pivot, trunnion, fork, axis, swing, strut_undo):
+def crank_mount(centre, pivot, fork, trunnion, out, front, c):
+	# What carries the planing mechanism's crank on a main post (layout.gear
+	# legs main castings mount, dvids8678626), the jet standing: the bracket
+	# out of the lower casting to the crank's middle; and the idler on it, the
+	# bar down to the upper rod's foot with a pin through each end, the lever
+	# from there to the lower rod's eye (`front`), and the short link standing
+	# aft and up from its head, all in the plane between the arm and the rods,
+	# which pass it as the leg is pushed in. Returns the pieces and the foot
+	down = (fork - trunnion).normalized()
+	aft = -(FORWARD - down * FORWARD.dot(down)).normalized()
+	spec = c["mount"]
+	root = trunnion + down * (centre - trunnion).dot(down) + (out - down * out.dot(down)).normalized() * (spec["root"] * INCH)
+	face = out * (((centre - pivot).dot(out) + spec["proud"] * INCH))
+	flat = lambda p: p - out * (p - pivot).dot(out) + face   # a point carried out onto the idler's plane
+	head, foot = (flat(centre + (aft * a + down * h) * INCH) for a, h in zip(spec["aft"], (-spec["idler"][0], spec["idler"][1])))
+	tail = head + (aft * spec["link"][0] - down * spec["link"][1]) * INCH
+	hub = head.lerp(foot, spec["idler"][0] / sum(spec["idler"]))
+
+	def bone(a, b, width, thick):
+		run = (b - a).normalized()
+		wide = out.cross(run).normalized()
+		length = (b - a).length / INCH
+		rows = [(-width * 0.62, 0.35), (-width * 0.35, 0.85), (0.0, 1.0), (width * 0.8, 0.72), (length - width * 0.8, 0.72), (length, 1.0), (length + width * 0.35, 0.85), (length + width * 0.62, 0.35)]
+		return outward(loft([oval(a + run * (x * INCH), out * (thick / 2 * INCH), wide * (width / 2 * w * INCH), 3.0, sides=16) for x, w in rows]))
+	pieces = [outward(loft([oval(root.lerp(centre, f), down * (a * INCH), aft * (b * INCH), 2.6, sides=16) for f, a, b in ((0.0, 2.2, 1.7), (0.5, 1.4, 1.2), (1.0, 1.0, 1.0))])),
+		cylinder(flat(centre) - face + out * (centre - pivot).dot(out), hub, 0.55, sides=14), cylinder(flat(front), front, 0.35, sides=12)]
+	thick = spec["thickness"]
+	pieces += [bone(head, foot, spec["width"], thick), bone(foot, flat(front), spec["width"] - 0.3, thick - 0.1), bone(head, tail, spec["width"] - 0.3, thick)]
+	return pieces + [stud(q + out * (thick / 2 * INCH), out, 0.75) for q in (head, tail)], foot
+
+
+def planing(leg, name, pivot, foot, arm_, strut_undo, rod):
+	# The planing linkage's upper rod on a main leg (layout.gear legs main
+	# castings rod), from the idler's foot on the post to the clamp on the
+	# lower rod, which rides the arm: it turns and leans about the foot to
+	# follow the clamp, its inner half drawing out of its outer as the arm
+	# hangs in flight. `arm_`: the arm's turn from hanging, as it is built, to
+	# standing, that turn's axis, its reach, and the lower rod's ends
+	shrink, lever, reach, front, back, up = arm_
+	tie = clamped(front, back, up, rod)   # the clamp's eye, the arm hanging
+	clamp = lambda turn: pivot + Matrix.Rotation(turn, 3, lever) @ (tie - pivot) - foot   # from the foot
+	flat = lambda v: v - lever * v.dot(lever)
+	still = strut_undo.to_3x3()
+	arm = clamp(shrink)   # standing, as it stows and as its two halves are built
+	run, length, reaches = arm.normalized(), arm.length / INCH, (clamp(0.0).length - arm.length) / INCH
+	tilt = flat(arm).cross(lever).normalized()   # the lean's axis, square to the turn's and to the rod
+
+	def turn(a, b):
+		a, b = flat(a), flat(b)
+		return math.atan2(lever.dot(a.cross(b)), a.dot(b))
+	lean = lambda v: math.asin(v.normalized().dot(lever))
+	u = lever.cross(run).normalized()
+	v = run.cross(u)
+
+	def bar(rows):
+		return outward(loft([oval(foot + run * (x * INCH), u * (d / 2 * INCH), v * (d / 2 * INCH), 2.0, sides=14) for x, d in rows]))
+	outer, inner = rod["upper"]
+	# the outer half only as long as the inner's slide out of it needs, so it
+	# ends clear of the lower rod, which it nears as the leg is pushed in: the
+	# inner's end in it by 0.8 in hanging and past the foot's eye fully in
+	top = FULLS[leg] / reach   # the arm's turn from hanging to fully in
+	mouth = reaches + 0.8 + inner / 2 + length - clamp(top).length / INCH
+	hinge = strut_undo @ foot
+	# the gear's drive takes it from standing, as it stows, to hanging, the
+	# oleo's back to standing and on: each a turn about the arm's axis and a
+	# lean across it, and the same of the inner half's slide
+	steps = [k / 20 for k in range(21)]
+	node(f"{leg}_tie_aim", parent=f"{leg}_strut", hinge=hinge)
+	joint(f"{leg}_tie_aim", still @ lever, still @ arm, still @ -lever.cross(arm), "gear", [[g, round(-turn(arm, clamp(shrink * (1 - g))), 4)] for g in steps])
+	node(f"{leg}_tie_turn", parent=f"{leg}_tie_aim", hinge=hinge)
+	joint(f"{leg}_tie_turn", still @ lever, still @ arm, still @ lever.cross(arm), f"oleo.{name}", [[round(top * reach * k, 4), round(turn(clamp(0.0), clamp(top * k)), 4)] for k in steps])
+	node(f"{leg}_tie_lean", parent=f"{leg}_tie_turn", hinge=hinge)
+	joint(f"{leg}_tie_lean", still @ tilt, still @ arm, still @ lever, "gear", [[g, round(lean(clamp(shrink * (1 - g))) - lean(arm), 4)] for g in steps])
+	node(f"{leg}_tie", parent=f"{leg}_tie_lean", hinge=hinge, paint="white",
+		mesh=rested(merge([bar([(0.5, inner), (1.4, inner), (2.6, outer), (mouth - 0.1, outer), (mouth, outer - 0.12)]), cylinder(foot - lever * (0.62 * INCH), foot + lever * (0.62 * INCH), inner / 2 + 0.45, sides=16)]), strut_undo))
+	joint(f"{leg}_tie", still @ tilt, still @ arm, still @ lever, f"oleo.{name}", [[round(top * reach * k, 4), round(lean(clamp(top * k)) - lean(clamp(0.0)), 4)] for k in steps])
+	node(f"{leg}_tie_sleeve", parent=f"{leg}_tie", hinge=hinge)
+	joint(f"{leg}_tie_sleeve", still @ run, still @ run, still @ run, "gear", [[g, round(clamp(shrink * (1 - g)).length - arm.length, 4)] for g in steps], motion="slide")
+	node(f"{leg}_tie_rod", parent=f"{leg}_tie_sleeve", hinge=hinge, mesh=rested(bar([(mouth - reaches - 0.8, inner), (length + 0.2, inner)]), strut_undo), paint="white")
+	joint(f"{leg}_tie_rod", still @ run, still @ run, still @ run, f"oleo.{name}", [[round(top * reach * k, 4), round(clamp(top * k).length - clamp(0.0).length, 4)] for k in steps], motion="slide")
+
+
+def main_members(skin, leg, name, side, out, pivot, trunnion, fork, axis, swing, strut_undo, arm_):
 	# A main leg's side brace and connecting link (layout.gear legs main,
 	# layout.motion braces), each between a pin in the structure and a point
 	# riding the leg, at each of the gear's steps. The leg turns about the
@@ -5388,11 +6404,13 @@ def main_members(skin, leg, name, side, out, pivot, trunnion, fork, axis, swing,
 	pieces = []
 	for k in (-1, 1):
 		ring_ = [q + pin * (k * face_ * INCH) for q in flat_]
-		pieces.append(extruded(ring_ if k > 0 else ring_[::-1], pin * (k * f_["cheek"] * INCH)))
+		pieces.append(filleted(extruded(ring_ if k > 0 else ring_[::-1], pin * (k * f_["cheek"] * INCH)), 0.12))
 		# the pin hollow at its outer end and with a round head at its inner (dvids8678626)
 		end_ = q0 + pin * (k * (face_ + f_["cheek"]) * INCH)
 		pieces.append(stud(end_, pin * k, fit["pin"][0]) if k == inner else hollow(end_, pin * k, fit["pin"]))
-	pieces.append(plate(q0 + (d * (f_["length"] - 0.8) - e * radius) * INCH, d * (0.8 * INCH), e * (2 * radius * INCH), 2 * (face_ + f_["cheek"])))
+	wide_ = face_ + f_["cheek"]
+	pieces.append(outward(loft([oval(q0 + d * (x * INCH), e * (a * INCH), pin * (b * INCH), p, sides=20) for x, a, b, p in (
+		(f_["length"] - 1.0, radius * 0.8, wide_ * 0.8, 3.0), (f_["length"] - 0.7, radius * 1.1, wide_, 3.0), (f_["length"] - 0.1, radius * 1.15, wide_ * 0.97, 2.6), (f_["length"] + 0.5, radius * 1.12, wide_ * 0.75, 2.2), (f_["length"] + 1.0, radius * 1.05, radius * 1.05, 2.0))])))
 	node(f"{leg}_brace_fittings", parent=f"{leg}_brace", hinge=k0, mesh=merge(pieces), paint="white")
 	# the fork's roll on the brace's axis at each step: from where the brace's
 	# fold alone carries its pin to where the joint wants it
@@ -5464,8 +6482,9 @@ def main_members(skin, leg, name, side, out, pivot, trunnion, fork, axis, swing,
 	# rest turned as with the gear stowed
 	rest_pin = centre + Matrix.Rotation(phis[0], 3, n) @ (crank_pin - centre)
 	node(f"{leg}_crank", parent=f"{leg}_strut", hinge=strut_undo @ centre,
-		mesh=rested(merge([cylinder(centre, rest_pin, 0.8), cylinder(centre - n * (1.0 * INCH), centre + n * (1.0 * INCH), 1.3)] +
-			[stud(q + n * (k * e * INCH), n * k, fit["bolt"]) for q, e in ((centre, 1.0), (rest_pin, 0.5)) for k in (-1, 1)]), strut_undo), paint="white")
+		mesh=rested(merge([outward(loft([oval(centre.lerp(rest_pin, f_), n * (t_ * INCH), n.cross(rest_pin - centre).normalized() * (w_ * INCH), 2.4, sides=16) for f_, t_, w_ in ((-0.12, 0.45, 0.7), (0.0, 0.55, 0.95), (0.3, 0.5, 0.75), (0.75, 0.42, 0.62), (1.0, 0.45, 0.75), (1.14, 0.35, 0.5))])),
+			cylinder(centre - n * (0.8 * INCH), centre + n * (0.8 * INCH), 1.1, sides=20)] +
+			[stud(q + n * (k * e * INCH), n * k, fit["bolt"]) for q, e in ((centre, 0.8), (rest_pin, 0.5)) for k in (-1, 1)]), strut_undo), paint="white")
 	arm = strut_undo.to_3x3() @ flat(rest_pin - centre)
 	joint(f"{leg}_crank", n, arm, n.cross(arm), "gear", [[t, round(phi - phis[0], 4)] for t, phi in zip(steps, phis)])
 	# the post's lower casting's fittings, riding the post: under the fork the
@@ -5488,13 +6507,18 @@ def main_members(skin, leg, name, side, out, pivot, trunnion, fork, axis, swing,
 		r = ft["spool"] / 2 + 0.3
 		ring_ = [q + (e1 * math.cos(t) + e2 * math.sin(t)) * (r * INCH) for t in (math.pi / 2 + math.pi * k / 12 for k in range(13))]
 		ring_ += [q + (e1 * reach_ - e2 * r) * INCH, q + (e1 * reach_ + e2 * r) * INCH]
-		ends_.append(outward(extruded(ring_, down_ * ((bottom_ - top_) * INCH))))
+		ends_.append(filleted(outward(extruded(ring_, down_ * ((bottom_ - top_) * INCH))), 0.2))
 	_, (_, b1) = ft["lugs"]
 	across, n0, n1 = ft["nut"]
-	ends_ += [cylinder(along(b1), along(n0), ft["spool"] / 2 - 0.4),
-		cylinder(along(n0), along(n1), across / 2 / math.cos(math.pi / 12), sides=12), cylinder(along(n1), along(ft["end"][1]), ft["end"][0] / 2)]
-	base = pivot + out * max(-4.5 * INCH, min(2.5 * INCH, (centre - pivot).dot(out)))
-	node(f"{leg}_casting", parent=f"{leg}_strut", hinge=strut_undo @ centre, mesh=rested(merge(ends_ + [cylinder(base, centre, 1.0)]), strut_undo), paint="white")
+	side_ = down_.orthogonal().normalized()
+	over_ = down_.cross(side_)
+	dome = [(n1 - 0.1, 1.0), (n1 + (ft["end"][1] - n1) * 0.55, 1.0), (n1 + (ft["end"][1] - n1) * 0.8, 0.82), (n1 + (ft["end"][1] - n1) * 0.95, 0.45), (ft["end"][1], 0.1)]
+	ends_ += [cylinder(along(b1), along(n0), ft["spool"] / 2 - 0.4, sides=20), serrated(along(n0), along(n1), across / 2 - 0.15, across / 2 + 0.05, teeth=14),
+		outward(loft([oval(along(x), side_ * (r * ft["end"][0] / 2 * INCH), over_ * (r * ft["end"][0] / 2 * INCH), 2.0, sides=16) for x, r in dome]))]
+	shrink, lever, _, front, _, _ = arm_
+	mount, foot = crank_mount(centre, pivot, fork, trunnion, out, pivot + Matrix.Rotation(shrink, 3, lever) @ (front - pivot), m["castings"])
+	node(f"{leg}_casting", parent=f"{leg}_strut", hinge=strut_undo @ centre, mesh=rested(merge(ends_ + mount), strut_undo), paint="white")
+	planing(leg, name, pivot, foot, arm_, strut_undo, m["castings"]["rod"])
 
 
 def gear():
@@ -5573,7 +6597,7 @@ def gear():
 		turn_axis = hang @ turned(stow["turn"])
 		frames = chain([(trunnion, turned(stow["axis"]), -swing), (pivot, lever, -shrink), (tip, turn_axis, -quarter)])
 		strut_undo, shrink_undo, axle_undo = (f[2] for f in frames)
-		boss = cylinder(pivot - out * (4.5 * INCH), pivot + out * (2.5 * INCH), 2.0)
+		boss = cylinder(pivot - out * (3.4 * INCH), pivot + out * (1.4 * INCH), 2.0, sides=20)
 		# The post's castings (layout.gear legs main castings, read off the
 		# close-ups dvids8678626 and dvids8678629): the head where it leaves
 		# the airframe, wider than the post and chamfered to it; two clamp
@@ -5586,31 +6610,16 @@ def gear():
 		post_r = m["post"] / 2
 		head = top + extended * (c["head"]["length"] * INCH)
 		flare = top + extended * (c["flare"]["from"] * INCH)
-		pieces = [cylinder(trunnion, flare + extended * (0.2 * INCH), post_r, sides=16), boss,   # the post down into the lower casting's top, which carries it on to the fork
-			cylinder(top - extended * (1.0 * INCH), head, c["head"]["diameter"] / 2, sides=16),
-			cylinder(head, head + extended * (1.0 * INCH), c["head"]["diameter"] / 2, post_r, sides=16),
-			casting(flare, fork, out, post_r, c["flare"])]
-		# the pivot's pin, hollow, standing proud of the boss's ends
-		# (layout.gear legs main castings fittings pin, dvids8678626)
+		pieces = [cylinder(trunnion, flare + extended * (0.2 * INCH), post_r, sides=24), boss,   # the post down into the lower casting's top, which carries it on to the fork
+			cylinder(top - extended * (1.0 * INCH), head, c["head"]["diameter"] / 2, sides=24),
+			cylinder(head, head + extended * (1.0 * INCH), c["head"]["diameter"] / 2, post_r, sides=24),
+			casting(flare, fork - extended * (c["fork"]["crown"] * INCH), out, post_r, c["flare"])] + fork_arms(pivot, extended, out, c["fork"])
 		fit = c["fittings"]
-		# the pivot pin's outboard end through its hex nut (castings fittings
-		# nut, dvids8678626), the inboard end, unseen, its plain hollow end
-		nut_ = fit["nut"]
-		pieces += [cylinder(pivot + out * (2.5 * INCH), pivot + out * ((2.5 + nut_[1]) * INCH), nut_[0] / 2 / math.cos(math.pi / 6), sides=6),
-			hollow(pivot + out * ((2.5 + nut_[1]) * INCH), out, fit["pin"]), hollow(pivot - out * (4.5 * INCH), -out, fit["pin"])]
 		for band in c["bands"]:
 			at_ = top + extended * (band * INCH)
-			pieces.append(cylinder(at_ - extended * (0.35 * INCH), at_ + extended * (0.35 * INCH), post_r + 0.3, sides=16))
-		def station(q):
-			# a point's station and waterline, inches
-			return ORIGIN["station"] - q.x / INCH, q.z / INCH + ORIGIN["waterline"]
-		fs_, wl_ = station(pivot)
-		boss_round = [(fs_ + c["cheeks"]["radius"] * math.cos(a), wl_ + c["cheeks"]["radius"] * math.sin(a)) for a in (2 * math.pi * k / 16 for k in range(16))]
-		cf, cw = station(fork + UP * (2.0 * INCH))
-		width_ = c["flare"]["diameter"] / 2 - 0.3
-		outline = hull(boss_round + [(cf - width_, cw), (cf + width_, cw)])
-		for end in (-4.5 + c["cheeks"]["thickness"] / 2, 2.5 - c["cheeks"]["thickness"] / 2):
-			pieces.append(filleted(profiled(outline, c["cheeks"]["thickness"], -(pivot + out * (end * INCH)).y / INCH), min(fit["round"], 0.4 * c["cheeks"]["thickness"])))
+			pieces.append(cylinder(at_ - extended * (0.35 * INCH), at_ + extended * (0.35 * INCH), post_r + 0.12, sides=24))
+		# the hose looping out of the fork's crown and under the barrel
+		pieces.append(finished(hose([pivot + (out * b_ + extended * d_ + FORWARD * x_) * INCH for x_, d_, b_ in c["fork"]["hose"]["points"]], c["fork"]["hose"]["diameter"]), "rubber"))
 		lug_axis = (eye - shock_top).cross(standing - shock_top).normalized()
 		near_ = top + extended * (shock_top - top).dot(extended)
 		reach_ = (near_ - shock_top) - lug_axis * (near_ - shock_top).dot(lug_axis)
@@ -5624,7 +6633,7 @@ def gear():
 			o = lug_axis * (k * 1.65 * INCH)
 			length = into if o.dot(out) < 0 else 1.0 * INCH
 			pieces.append(filleted(slab([shock_top + o - across_ * (1.6 * INCH), shock_top + o + across_ * (1.6 * INCH), shock_top + o + toward_ * length + across_ * (1.6 + 0.6 * length / into) * INCH, shock_top + o + toward_ * length - across_ * (1.6 + 0.6 * length / into) * INCH], 0.8), min(fit["round"], 0.32)))
-		pieces.append(cylinder(shock_top - lug_axis * (2.3 * INCH), shock_top + lug_axis * (2.3 * INCH), 0.9, sides=10))
+		pieces.append(cylinder(shock_top - lug_axis * (2.0 * INCH), shock_top + lug_axis * (2.0 * INCH), 0.9, sides=10))
 		# hollow, like the pivot's, standing proud of the cheeks' faces
 		# (fittings pin, dvids8678626)
 		pieces += [hollow(shock_top + lug_axis * (k * 2.05 * INCH), lug_axis * k, fit["pin"]) for k in (-1, 1)]
@@ -5656,19 +6665,11 @@ def gear():
 		a_ = c["arm"]
 		along = (tip - pivot).normalized()
 		upward = (UP - along * UP.dot(along)).normalized()
-		radius_at = lambda f: (a_["diameters"][0] + (a_["diameters"][1] - a_["diameters"][0]) * f) / 2
-		flange = pivot + (tip - pivot) * a_["flange"]
-		arm_pieces = [cylinder(pivot - out * ((4.5 - c["cheeks"]["thickness"] - 0.1) * INCH), pivot + out * ((2.5 - c["cheeks"]["thickness"] - 0.1) * INCH), a_["diameters"][0] / 2, sides=16),
-			cylinder(pivot, tip, a_["diameters"][0] / 2, a_["diameters"][1] / 2, sides=16),
-			cylinder(flange - along * (0.3 * INCH), flange + along * (0.3 * INCH), radius_at(a_["flange"]) + 0.25, sides=16)]
+		arm_pieces = [cylinder(pivot + out * (a_["barrel"]["across"][0] * INCH), pivot + out * (a_["barrel"]["across"][1] * INCH), a_["barrel"]["diameter"] / 2, sides=24)] + trailing_arm(pivot, tip, out, a_)
+		# the brake line in its coiled guard along the arm's outboard shoulder
 		line_ = c["line"]
-		lift_ = lambda f: upward * ((radius_at(f) + line_["diameter"] / 2 + 0.1) * INCH)
-		arm_pieces.append(finished(cylinder(pivot + lift_(0.0), tip + lift_(1.0), line_["diameter"] / 2, sides=6), "chrome"))
-		f_ = line_["coil"][0]
-		while f_ <= line_["coil"][1]:
-			q = pivot + (tip - pivot) * f_ + lift_(f_)
-			arm_pieces.append(finished(cylinder(q - along * (0.12 * INCH), q + along * (0.12 * INCH), line_["diameter"] / 2 + 0.25, sides=8), "chrome"))
-			f_ += 0.5 * INCH / (tip - pivot).length
+		guard = [pivot + along * (x * INCH) + (upward * line_["up"] + out * line_["outboard"]) * INCH for x in line_["from"]]
+		arm_pieces.append(finished(serrated_run(guard[0], guard[1], line_["diameter"], line_["pitch"]), "rubber"))
 		# the lug on the arm's top that carries the shock's eye: a plate from
 		# the arm up to the eye, square to the axis the shock turns about, and
 		# the eye's boss on it
@@ -5686,19 +6687,19 @@ def gear():
 		across = along.cross(upward).normalized()
 		if across.dot(out) < 0:
 			across = -across   # outboard, square to the arm and to its up
-		front = pivot + out * (r_["front"] * INCH)
+		front = pivot + out * (r_["front"] * INCH) + (along * r_["eye"][0] + upward * r_["eye"][1]) * INCH
 		back = tip + upward * (r_["back"][0] * INCH) + across * (r_["back"][1] * INCH)
-		node(f"{leg}_rod", parent=f"{leg}_oleo", hinge=frames[1][0], mesh=rested(merge([cylinder(front, back, r_["diameter"] / 2, sides=8),
-			cylinder(front - out * (0.4 * INCH), front + out * (0.4 * INCH), r_["diameter"] / 2 + 0.25, sides=10),
-			cylinder(back - out * (0.4 * INCH), back + out * (0.4 * INCH), r_["diameter"] / 2 + 0.25, sides=10)]), shrink_undo), paint="white")
+		node(f"{leg}_rod", parent=f"{leg}_oleo", hinge=frames[1][0], mesh=rested(merge(planing_rod(front, back, upward, r_) +
+			[cylinder(front - out * (0.45 * INCH), front + out * (0.45 * INCH), r_["diameters"][0] / 2 + 0.3, sides=14), stud(front + out * (0.45 * INCH), out, 0.6),
+			cylinder(back - out * (0.4 * INCH), back + out * (0.4 * INCH), r_["diameters"][0] / 2 + 0.3, sides=14)]), shrink_undo), paint="white")
 		# the axle's stub, from the arm's end out to the wheel's inboard face,
 		# turning a quarter with the wheel on it
-		node(f"{leg}_axle", parent=f"{leg}_oleo", hinge=frames[2][0], mesh=rested(cylinder(tip, face, a_["diameters"][1] / 2, 2.0, sides=16), axle_undo), paint="white")
+		node(f"{leg}_axle", parent=f"{leg}_oleo", hinge=frames[2][0], mesh=rested(cylinder(tip, face, a_["stub"] / 2, 2.0, sides=20), axle_undo), paint="white")
 		joint(f"{leg}_axle", frames[2][1], axle_undo.to_3x3() @ (axle - tip), shrink_undo.to_3x3() @ (axle - tip), "gear", [[0, 0], [1, round(quarter, 4)]])
 		wheel_turn = axle_undo.to_3x3()
 		node(f"{leg}_wheel", parent=f"{leg}_axle", hinge=axle_undo @ axle,
 			mesh=rested(tyre(axle, out, main_r, g["tyres"]["main"]["width"], g["tyres"]["main"]["hub"], "hub", grooves=g["tyres"]["main"]["grooves"],
-				face=g["tyres"]["main"]["face"], outer=1, brake=g["tyres"]["main"]["brake"], sides=48, bulge=g["tyres"]["bulge"]), axle_undo))
+				face=g["tyres"]["main"]["face"], outer=1, brake=g["tyres"]["main"]["brake"], sides=48, bulge=g["tyres"]["bulge"], stance=(hang @ FORWARD, hang @ UP)), axle_undo))
 		# the hub's outer face, where a photo shows the wheel's centre
 		MARKS[f"axle_main_{name}"] = (axle_undo @ (axle + out * (g["tyres"]["main"]["width"] * 0.35 * INCH)), f"{leg}_wheel")
 		# its centre, where a head-on photo shows the middle of the tyre
@@ -5777,10 +6778,26 @@ def gear():
 		down_ = arm.normalized()
 		crown = shock_top - down_ * hidden
 		cap_end = crown + down_ * cap_reach
-		band = shock_top + down_ * (sc["band"][0] * INCH)
+		# the cap: the upper cylinder widening to it by the pin, its rim rounded
+		# into the neck below
+		u_ = down_.orthogonal().normalized()
+		v_ = down_.cross(u_)
+		wide_, slim_ = sc["cap"][0] / 2, sc["cap"][0] / 2 - 0.5
+		shock_cap = [(crown, slim_), (cap_end - down_ * ((sc["cap"][2] + 0.6) * INCH), slim_), (cap_end - down_ * (sc["cap"][2] * INCH), wide_),
+			(cap_end - down_ * (0.45 * INCH), wide_), (cap_end - down_ * (0.12 * INCH), wide_ - 0.18), (cap_end, wide_ - 0.5)]
 		top_pieces = [cylinder(shock_top - lug_axis * (1.25 * INCH), shock_top + lug_axis * (1.25 * INCH), 1.6, sides=12),
-			cylinder(crown, cap_end, sc["cap"][0] / 2, sides=16),
-			finished(cylinder(band, band + down_ * (sc["band"][1] * INCH), sc["cap"][0] / 2 + 0.05, sides=16), "red")]
+			outward(loft([oval(q_, u_ * (r_ * INCH), v_ * (r_ * INCH), 2.0, sides=32) for q_, r_ in shock_cap]))]
+		# the red label on the cap, a patch bent round it on its outboard face
+		label = sc["label"]
+		facing = (out - down_ * out.dot(down_)).normalized()
+		aside = down_.cross(facing)
+		aside = aside if aside.dot(FORWARD) < 0 else -aside
+		r_ = (sc["cap"][0] / 2 + 0.03) * INCH
+		turns = [math.radians(label["turn"] + label["span"] * (k / 6 - 0.5)) for k in range(7)]
+		outer_ = [facing * (r_ * math.cos(t)) + aside * (r_ * math.sin(t)) for t in turns]
+		(l0, l1) = label["down"]
+		rows_ = [[shock_top + down_ * (d * INCH) + v * g for v in outer_] for d, g in ((l0, 1.0), (l1, 1.0), (l1, 0.97), (l0, 0.97))]
+		top_pieces.append(finished(outward(loft([[row[k] for row in rows_] for k in range(7)])), "red"))
 		node(f"{leg}_shock_turn", parent=f"{leg}_shock_lean", hinge=strut_undo @ shock_top)
 		joint(f"{leg}_shock_turn", body_turn @ bend, body_turn @ arm, body_turn @ (eyes[-1] - eye), f"oleo.{name}",
 			[[d, round(toward(e, arm, bend), 4)] for d, e in zip(travel, eyes)])
@@ -5800,17 +6817,22 @@ def gear():
 		neck = c["fittings"]["neck"]
 		shoulder = end - arm.normalized() * (neck[1] * INCH)
 		node(f"{leg}_shock_can", parent=f"{leg}_shock_sleeve", hinge=body_undo @ (sleeve @ eye),
-			mesh=rested(merge([cylinder(collar, shoulder, can, sides=16), cylinder(shoulder, end, can, neck[0] / 2, sides=16), cylinder(end, eye, 1.5), serrated(collar - arm.normalized() * (0.2 * INCH), collar + arm.normalized() * ((sc["collar"] - 0.2) * INCH), can + 0.1, can + 0.3)]), body_undo @ sleeve), paint="white")
+			mesh=rested(merge([outward(loft([oval(q_, u_ * (r_ * INCH), v_ * (r_ * INCH), 2.0, sides=32) for q_, r_ in (
+				(collar, can - 0.15), (collar + down_ * (1.7 * INCH), can - 0.15), (collar + down_ * (1.95 * INCH), can), (shoulder - down_ * (1.6 * INCH), can), (shoulder - down_ * (1.4 * INCH), can + 0.1), (shoulder - down_ * (0.15 * INCH), can + 0.1), (shoulder, can - 0.05), (shoulder + down_ * (0.05 * INCH), can - 0.4), (end, neck[0] / 2))])),
+				*shock_foot(end, eye, lug_axis, down_, neck, c["fittings"]["foot"]),
+				serrated(collar - down_ * (0.2 * INCH), collar + down_ * ((sc["collar"] - 0.2) * INCH), can - 0.1, can + 0.12, teeth=20)]), body_undo @ sleeve), paint="white")
 		joint(f"{leg}_shock_can", body_turn @ arm, body_turn @ arm, body_turn @ -arm, f"oleo.{name}",
 			[[d, round(arm.length - (e - shock_top).length, 4)] for d, e in zip(travel, eyes)], motion="slide")
+		# the body black behind its data plate, its foot bare metal
+		dark_ = collar - down_ * (sc["bare"] * INCH)
 		node(f"{leg}_shock_piston", parent=f"{leg}_shock_can", hinge=body_undo @ (sleeve @ eye),
-			mesh=rested(cylinder(crown + down_ * (cap_reach - 1.0 * INCH), collar, body, sides=16), body_undo @ sleeve), paint="chrome")
+			mesh=rested(merge([finished(cylinder(crown + down_ * (cap_reach - 1.0 * INCH), dark_, body, sides=32), "rubber"), cylinder(dark_, collar, body, sides=32)]), body_undo @ sleeve), paint="chrome")
 		joint(f"{leg}_shock_piston", body_turn @ arm, body_turn @ arm, body_turn @ arm, f"oleo.{name}",
 			[[d, round(max(0.0, stopped - (pivot + Matrix.Rotation(d / reach, 3, lever) @ (eye - pivot) - shock_top).length), 4)] for d in sorted({*travel, round(pushed(stopped), 4)})], motion="slide")
 		# the side brace and the planing mechanism's connecting link, solved
 		# once the whole airframe is built (main_members())
-		BRACES.append(lambda skin, leg=leg, name=name, side=side, out=out, pivot=pivot, trunnion=trunnion, fork=fork, axis=turned(stow["axis"]), swing=swing, strut_undo=strut_undo:
-			main_members(skin, leg, name, side, out, pivot, trunnion, fork, axis, swing, strut_undo))
+		BRACES.append(lambda skin, leg=leg, name=name, side=side, out=out, pivot=pivot, trunnion=trunnion, fork=fork, axis=turned(stow["axis"]), swing=swing, strut_undo=strut_undo, arm=(shrink, lever, reach, front, back, upward):
+			main_members(skin, leg, name, side, out, pivot, trunnion, fork, axis, swing, strut_undo, arm))
 	# The nose leg (layout.gear legs nose): a vertical post on a trunnion aft
 	# of it, the polished piston below with the axle's fork trailing aft to the
 	# twin wheels, the drag brace a telescopic actuator from a pin in the
@@ -5836,99 +6858,11 @@ def gear():
 	RESTED["gear_nose_strut"] = undo
 	pin = at(n["brace"][0], n["brace"][1], 0)
 	bar_pivot, bar_tip = at(*n["bar"]["pivot"], 0), at(*n["bar"]["tip"], 0)
-	# the post and its castings (layout.gear legs nose castings): the round
-	# steering housing, the collar under it and the steering block on its
-	# front, the web out to the drag brace's pin with the pin's boss, the
-	# torque link's bosses either side on brackets off the collar with their
-	# links forward and down to the launch bar's pivot plates; the post's head
-	# carried on a yoke aft to the trunnion: a plate either side and a pin out
-	# of each, open between them for the drag brace's rod, which lies under
-	# the trunnion when the leg is stowed
+	# the post and its castings, and what stands to one side of it: its own
+	# node, the rest being its own mirror (layout.gear legs nose castings)
 	c = n["castings"]
-	web, d = c["web"], c["disk"]
-	f, w = n["brace"][0], n["brace"][1]
-	tf, tw = n["trunnion"]
-	head = at(column, tw + 2.0, 0)
-	pieces = [cylinder(head, top, n["post"] / 2),
-		*[filleted(profiled([[column, tw - 3.0], [tf + 1.5, tw - 2.0], [tf + 1.5, tw + 2.0], [column, tw + 2.0]], 1.0, s_ * 2.3), min(c["fittings"]["round"], 0.4)) for s_ in (-1, 1)],
-		cylinder(at(tf, tw, -1.8), at(tf, tw, -4.0), 1.8), cylinder(at(tf, tw, 1.8), at(tf, tw, 4.0), 1.8),
-		housing(c["housing"]["stations"], c["housing"]["waterlines"], c["housing"]["width"]),
-		# the collar, its top band the steering's bronze ring gear (castings
-		# fittings teeth, dvids8856010), its teeth a gear's whole depth deep,
-		# 2.25 modules (ISO 53)
-		housing(c["collar"]["stations"], [c["collar"]["waterlines"][0], c["collar"]["waterlines"][1] - c["fittings"]["teeth"]["height"]], c["collar"]["width"], power=2.0),
-		finished(serrated(at(sum(c["collar"]["stations"]) / 2, c["collar"]["waterlines"][1] - c["fittings"]["teeth"]["height"], 0), at(sum(c["collar"]["stations"]) / 2, c["collar"]["waterlines"][1], 0),
-			c["collar"]["width"] / 2 - 2.25 * c["collar"]["width"] / c["fittings"]["teeth"]["count"], c["collar"]["width"] / 2, c["fittings"]["teeth"]["count"]), "hub"),
-		housing(c["steering"]["stations"], c["steering"]["waterlines"], c["steering"]["width"], power=6.0),
-		*notched(web["outline"], web["thickness"], n, undo, pin),
-		cylinder(at(f, w, -web["boss"][1] / 2), at(f, w, web["boss"][1] / 2), web["boss"][0] / 2)]
-	# the hydraulic hoses down the post's starboard front to the steering
-	# block (layout.gear legs nose castings hoses, dvids8678629 head-on and
-	# dvids9820808 from starboard): each from inside the bay down the post
-	# at its bearing round from forward, sagging out a little on the way,
-	# over the housing's front to its fitting on the block's side
-	hs = c["hoses"]
-	reach = n["post"] / 2 + hs["diameter"] / 2 + 0.1
-	for bearing, end in zip(hs["bearings"], hs["ends"]):
-		b_ = math.radians(bearing)
-		df, db = -math.cos(b_), math.sin(b_)
-		run = [at(column + df * reach, hs["top"], db * reach),
-			at(column + df * (reach + 0.6), (hs["top"] + c["housing"]["waterlines"][1]) / 2, db * (reach + 0.6)),
-			at(column + df * reach, c["housing"]["waterlines"][1] + 0.6, db * reach),
-			at(c["steering"]["stations"][1] - 0.2, c["steering"]["waterlines"][1] + 0.6, end[2]),
-			at(*end)]
-		pieces.append(finished(hose(run, hs["diameter"], sides=8), "rubber"))
-	# the wiring down the post's port front (layout.gear legs nose castings
-	# harness, dvids8678628), from the bay down the post to the housing's top
-	hn = c["harness"]
-	b_ = math.radians(hn["bearing"])
-	df, db = -math.cos(b_), math.sin(b_)
-	reach = n["post"] / 2 + hn["diameter"] / 2 + 0.05
-	pieces.append(finished(hose([at(column + df * reach, hn["top"], db * reach),
-		at(column + df * (reach + 0.4), (hn["top"] + c["housing"]["waterlines"][1]) / 2, db * (reach + 0.4)),
-		at(column + df * reach, c["housing"]["waterlines"][1] + 0.4, db * reach),
-		at(column + df * reach, c["housing"]["waterlines"][1] - 0.3, db * reach)], hn["diameter"], sides=6), "rubber"))
-	# an eye ring on either side of the post under the bay (layout.gear legs
-	# nose castings eyes, dvids9820806 and dvids8678628): flat on the post's
-	# side, its stock's inner face just inside the post's round
-	ey = c["eyes"]
-	outer, inner = ey["diameters"][0] / 2, ey["diameters"][1] / 2
-	turns = [2 * math.pi * k / 24 for k in range(24)]
-	for side in (-1, 1):
-		face = side * (math.sqrt(max((n["post"] / 2) ** 2 - outer ** 2, 0.0)) - 0.05)
-		for half in (0, 1):
-			arc = [t for t in turns if half * math.pi - 1e-9 <= t <= (half + 1) * math.pi + 1e-9] + [(half + 1) * math.pi]
-			arc = sorted(set(round(t, 9) for t in arc))
-			ring_ = [at(ey["at"][0] + outer * math.cos(t), ey["at"][1] + outer * math.sin(t), face) for t in arc] + \
-				[at(ey["at"][0] + inner * math.cos(t), ey["at"][1] + inner * math.sin(t), face) for t in reversed(arc)]
-			pieces.append(outward(extruded(ring_, at(0.0, 0.0, side * ey["stock"]) - at(0.0, 0.0, 0.0))))
-	# a squared block on the post's port front over the housing, under the
-	# approach lights' box, and the upright cylinder between it and the post
-	# (layout.gear legs nose castings block, dvids9820806 and dvids8678629)
-	# (its own node, to one side of the post, which is otherwise its mirror)
-	bk = c["block"]
-	(f0, f1), (w0, w1), (b0, b1) = bk["stations"], bk["waterlines"], bk["buttlines"]
-	pf, pb = bk["pipe"]["at"]
-	block = [filleted(profiled([[f0, w0], [f1, w0], [f1, w1], [f0, w1]], abs(b1 - b0), (b0 + b1) / 2), c["fittings"]["round"]),
-		cylinder(at(pf, w0, pb), at(pf, bk["pipe"]["top"], pb), bk["pipe"]["diameter"] / 2)]
-	# the castings' fittings (layout.gear legs nose castings fittings,
-	# dvids9820808): the web's raised rim round its outline on each face, and
-	# round bolt heads on the launch bar's pivot and the torque link's pin on
-	# the pivot plates' outer faces
-	fit = c["fittings"]
-	rim = [at(f_, w_, 0) for f_, w_ in web["outline"]] + [at(*web["outline"][0], 0)]
-	for side in (-1, 1):
-		pieces.append(hose([q + PORT * (side * web["thickness"] / 2 * INCH) for q in rim], fit["rim"], steps=1))
-	for side in (-1, 1):
-		face = side * (c["plates"]["buttline"] + 0.3)
-		for f_, w_ in (n["bar"]["pivot"], c["link"]["to"]):
-			pieces.append(stud(at(f_, w_, face), -PORT * side, fit["bolt"]))   # out: buttlines run to starboard, -y
-	for side in (-1, 1):
-		inner = side * d["buttline"]
-		pieces += [cylinder(at(*d["at"], inner), at(*d["at"], inner + side * 1.0), d["radius"]),
-			cylinder(at(c["collar"]["stations"][1] - 1.0, d["at"][1], inner + side * 0.5), at(*d["at"], inner + side * 0.5), 0.5),
-			cylinder(at(*d["at"], inner + side * 0.5), at(*c["link"]["to"], inner + side * 0.5), c["link"]["diameter"] / 2),
-			filleted(profiled(c["plates"]["outline"], 0.6, side * c["plates"]["buttline"]), min(fit["round"], 0.24))]
+	head = at(column, n["trunnion"][1] + 2.0, 0)
+	pieces, block = nose_castings(n)
 	node("gear_nose_strut", hinge=trunnion, mesh=rested(merge(pieces), undo), paint="white")
 	node("gear_nose_block", parent="gear_nose_strut", hinge=undo @ trunnion, mesh=rested(merge(block), undo), paint="white")
 	joint("gear_nose_strut", frames[0][1], stowed, extended, "gear", [[0, 0], [1, swing]])
@@ -5947,7 +6881,8 @@ def gear():
 	ext, reserve = n["extension"], n["reserve"]
 	FULLS["gear_nose"] = (ext + reserve) * INCH
 	node("gear_nose_oleo", parent="gear_nose_strut", hinge=undo @ (top + stretch), mesh=rested(flying(merge([finished(cylinder(head + DOWN * (reserve * INCH), foot, n["piston"] / 2), "chrome"),
-		filleted(profiled(c["fork"]["outline"], c["fork"]["width"]), c["fittings"]["round"])])), undo), paint="white")
+		cylinder(at(column, min(w for _, w in c["fork"]["outline"]) + 0.8, 0), at(column, c["fork"]["collar"][1], 0), c["fork"]["collar"][0] / 2, sides=24),
+		filleted(profiled(c["fork"]["outline"], c["fork"]["width"]), c["fork"]["round"])])), undo), paint="white")
 	# the oleo slides up the post, toward the trunnion, as the ground loads it:
 	# the post's up as it lies at rest (the sign rule reads `want` in the rest
 	# frame, where the stowed post points forward)
@@ -5956,7 +6891,8 @@ def gear():
 	joint("gear_nose_steering", undo.to_3x3() @ extended, PORT, -PORT, "steering", IDENTITY)
 	wheels = merge([tyre(axle + Vector((0, s * offset * INCH, 0)), PORT, nose_r, g["tyres"]["nose"]["width"], g["tyres"]["nose"]["hub"], "white",
 		grooves=g["tyres"]["nose"]["grooves"], face=g["tyres"]["nose"]["face"], outer=s, sides=40, bulge=g["tyres"]["bulge"]) for s in (-1, 1)] +
-		[cylinder(axle + Vector((0, -6 * INCH, 0)), axle + Vector((0, 6 * INCH, 0)), 1.2)])
+		[cylinder(axle + Vector((0, -6 * INCH, 0)), axle + Vector((0, 6 * INCH, 0)), c["fork"]["tube"][0] / 2, sides=20)] +
+		[cylinder(axle + Vector((0, s * 4.2 * INCH, 0)), axle + Vector((0, s * 6 * INCH, 0)), c["fork"]["tube"][0] / 2, c["fork"]["tube"][1] / 2, sides=20) for s in (-1, 1)])
 	node("gear_nose_wheel", parent="gear_nose_steering", hinge=undo @ (axle + stretch), mesh=rested(flying(wheels), undo), paint="white")
 	for side in (-1, 1):
 		MARKS[f"axle_nose_{side_name(side)}"] = (undo @ (axle + stretch + Vector((0, -side * (offset + g["tyres"]["nose"]["width"] * 0.35) * INCH, 0))), "gear_nose_wheel")
@@ -6005,17 +6941,18 @@ def gear():
 	ground = g["axles"]["nose"] - nose_r
 	raised = math.atan2((bar_tip - bar_pivot).z, (bar_tip - bar_pivot).x)
 	b = n["bar"]
-	tip = b["head"][0] / 2   # the head's radius: its underside meets the deck
-	# its end ring's lowest point on the deck: the axis stands the radius
-	# times the cosine of the bar's slope above it
+	tip = b["head"][0] / 2   # the cross-head's radius
+	# its lowest point on the deck: the cross-head's round, or the tongue
+	# ahead of it, whichever hangs lower at the bar's slope
 	drop = n["bar"]["pivot"][1] - ground - LAYOUT["motion"]["bar"]["value"]["deck"]
 	lowered = -math.asin(min(1.0, drop / length))
-	for _ in range(8):
-		lowered = -math.asin(min(1.0, (drop - tip * math.cos(lowered)) / length))
+	for _ in range(20):
+		lowered = -math.asin(min(1.0, (drop - dangle(b, lowered)) / length))
 	(pf, pw) = b["pivot"]
 	up_ = Vector((math.cos(math.pi - raised), math.sin(math.pi - raised)))
-	side_ = Vector((-up_.y, up_.x)) * (b["section"][0] / 2)
-	shape = [tuple(Vector((pf, pw)) + up_ * (length * k / 40) + side_ * sign) for k in range(41) for sign in (-1, 1)]
+	side_ = Vector((-up_.y, up_.x))
+	shape = [tuple(Vector((pf, pw)) + up_ * (length * k / 40) + side_ * (interp(b["depth"], length * (1 - k / 40)) / 2 * sign)) for k in range(41) for sign in (-1, 1)]
+	shape += [tuple(Vector((pf, pw)) + up_ * (length + a) + side_ * (d / 2 * sign)) for a, _, d in b["tongue"] for sign in (-1, 1)]
 	shape += [tuple(Vector((pf, pw)) + up_ * length + Vector((math.cos(q), math.sin(q))) * tip) for q in [2 * math.pi * k / 12 for k in range(12)]]
 	blocks = [(column - n["piston"] / 2, column + n["piston"] / 2, g["axles"]["nose"] + 1.5 - ext, n["oleo"][1]), [(f, w - ext) for f, w in c["fork"]["outline"]],
 		(g["nose"], g["axles"]["nose"] - ext, 1.2)]
@@ -6023,21 +6960,10 @@ def gear():
 		blocks.append((g["nose"], g["axles"]["nose"] - ext, nose_r))   # the tyres close enough to take the head
 	folded = raised - tucked(shape, (pf, pw), blocks, 1, raised + math.pi / 2)
 	print(f"launch bar: folds {math.degrees(raised - folded):.1f} deg down from raised, to {-math.degrees(folded):.1f} deg below forward")
-	# a flat bar (layout.gear legs nose bar: its section), black in a band
-	# short of its tip, and the cross-tube at the tip that the shuttle takes;
 	# built folded, as it rests
 	along = Vector((math.cos(math.pi - folded), math.sin(math.pi - folded)))   # forward is -FS
-	across = Vector((-along.y, along.x)) * (b["section"][0] / 2)
-
-	def stretch_(a, z):
-		# the bar's side profile from a to z inches along it from the pivot
-		ends = [Vector((pf, pw)) + along * a, Vector((pf, pw)) + along * z]
-		return [list(ends[0] - across), list(ends[1] - across), list(ends[1] + across), list(ends[0] + across)]
-	reach = length
-	far = Vector((pf, pw)) + along * reach
-	band = [reach - b["band"][1], reach - b["band"][0]]
-	beam = merge([profiled(stretch_(0.0, band[0]), b["section"][1]), finished(profiled(stretch_(band[0], band[1]), b["section"][1]), "rubber"),
-		profiled(stretch_(band[1], reach), b["section"][1]), cylinder(at(far.x, far.y, -b["head"][1] / 2), at(far.x, far.y, b["head"][1] / 2), tip, sides=12)])
+	beam = launch_bar(b, Vector((pf, pw)), along, length)
+	far = Vector((pf, pw)) + along * length
 	node("launch_bar_fold", parent="gear_nose_strut", hinge=undo @ bar_pivot)
 	# both joints turn about the pivot's axis, each sign set by the raised
 	# bar's turn: up toward raised for the fold, down toward the deck for the bar
@@ -6058,8 +6984,8 @@ def gear():
 	post = column - n["post"] / 2   # the post's front, FS
 	# each casing reaching half an inch into the post's wall, short of the
 	# piston, which runs up inside the post as the oleo strokes
-	casing = [cylinder(at(f + 0.3, w, b), at(post + 0.5, w, b), radius)]
-	lenses = [cylinder(at(f, w, b), at(f + 0.4, w, b), radius - 0.3)]
+	casing = [cylinder(at(f + 0.3, w, b), at(post + 0.5, w, b), radius, sides=28)]
+	lenses = [cylinder(at(f, w, b), at(f + 0.4, w, b), radius - 0.3, sides=28)]
 	a_ = lamp["approach"]
 	f, w, b = points["approach"]["at"]
 	turn = math.radians(a_["facing"])
@@ -6077,15 +7003,21 @@ def gear():
 	# held on an arm from the box's back into the post's wall
 	back = face - facing * (depth * INCH)
 	casing.append(cylinder(back + facing * (0.5 * INCH), at(post + 0.5, w, 0), 0.8, sides=8))
+	# its face's screws round the edge, and the connector under it
+	for x, y in [(sx * 0.42, y / 8) for sx in (-1, 1) for y in (-3.4, -1.7, 0.0, 1.7, 3.4)] + [(sx * 0.14, sy * 0.45) for sx in (-1, 1) for sy in (-1, 1)]:
+		screw = face + sideways * (x * width * INCH) + UP * (y * height * INCH)
+		casing.append(finished(cylinder(screw, screw + facing * (0.05 * INCH), 0.13, sides=6), "hub"))
+	under = face - facing * (min(depth, 2.6) / 2 * INCH) - UP * (height / 2 * INCH)
+	casing += [finished(cylinder(under, under - UP * (a_["connector"][1] * (1 - k) * INCH), a_["connector"][0] / 2 * (1 - 0.3 * (1 - k)), sides=10), "hub") for k in (0.0, 0.5)]
 	node("gear_nose_lamps", parent="gear_nose_strut", hinge=undo @ trunnion, mesh=rested(merge(casing), undo), paint="white")
 	node("lamp_gear_nose", parent="gear_nose_strut", hinge=undo @ trunnion, mesh=rested(merge(lenses), undo), paint="lights")
 	# each approach light's lens its own node, which the engine lights by itself
 	# with the angle of attack (NATOPS 2.6.1.6)
 	for k, hue in ((1, "green"), (0, "amber"), (-1, "red")):
 		centre = middle + UP * (k * a_["spacing"] * INCH)
-		node(f"lamp_approach_{hue}", parent="gear_nose_strut", hinge=undo @ trunnion, mesh=rested(cylinder(centre, centre - facing * (0.4 * INCH), a_["lens"] / 2), undo), paint="lights")
+		node(f"lamp_approach_{hue}", parent="gear_nose_strut", hinge=undo @ trunnion, mesh=rested(cylinder(centre, centre - facing * (0.4 * INCH), a_["lens"] / 2, sides=16), undo), paint="lights")
 
-	def door(node_name, well, outline, hinge, targets, below=True, curve=None, corners=None, pairs=None, least=None, depth=UNDER, edge=None, beyond=0.0):
+	def door(node_name, well, outline, hinge, targets, below=True, curve=None, corners=None, pairs=None, least=None, depth=UNDER, edge=None, beyond=0.0, plain=(), tuck=0.0):
 		# A door cut from the skin inside its plan outline ([FS, BL]), hinged
 		# on the skin along `hinge` (two [FS, BL] ends), opened with the gear
 		# by the angle that brings its far edge's ends nearest the photos'
@@ -6098,6 +7030,9 @@ def gear():
 		# A hinge end given as [FS, WL, BL] is where the photos fix the axis
 		# (off the skin, inside it); `pairs` fits the turn to named closed
 		# corners ([FS, BL]) and where the photos put each open ([FS, WL, BL])
+		# `edge` finishes its edges but for those along `plain`; `tuck` inches
+		# its axis stands inside the skin and in from its edge, which then
+		# turns up behind the skin beside it as the door opens
 		# where two of its convex pieces share an edge, neither closes it:
 		# the shorter of the two edges, lying along the longer
 		def shared(piece):
@@ -6120,14 +7055,18 @@ def gear():
 			k = max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy)))
 			return math.hypot(q[0] - a[0] - dx * k, q[1] - a[1] - dy * k) < 0.01
 		least = least or [0.3] * len(outline)
-		mesh = merge([cut(None, None, below=below, outline=piece, inside="white", seams=shared(piece), least=k, under=depth, edge=edge) for piece, k in zip(outline, least)])
+		mesh = merge([cut(None, None, below=below, outline=piece, inside="white", seams=shared(piece), least=k, under=depth, edge=edge, plain=plain) for piece, k in zip(outline, least)])
 		seamed(node_name)
 		o = OPENINGS.setdefault(well, {"below": below, "pieces": []})
 		o["least"] = o.get("least", [0.3] * len(o["pieces"])) + least
 		o["pieces"] += outline
 		for mark, (f, b) in (corners or {}).items():
 			MARKS[mark] = (draped(belly, f, b, below=below, out=0.15), node_name)
-		h0, h1 = (at(*h) if len(h) == 3 else draped(belly, h[0], h[1], below=below, out=0.15) for h in hinge)
+		h0, h1 = (at(*h) if len(h) == 3 else draped(belly, h[0], h[1], below=below, out=-tuck if tuck else 0.15) for h in hinge)
+		if tuck:
+			across = sum((Vector(v) for v in mesh[0]), Vector()) / len(mesh[0]) - (h0 + h1) / 2
+			across -= UP * across.dot(UP) + (h1 - h0).normalized() * across.dot((h1 - h0).normalized())
+			h0, h1 = (h + across.normalized() * (tuck * INCH) for h in (h0, h1))
 		axis = (h1 - h0).normalized()
 
 		def off(v):
@@ -6180,22 +7119,27 @@ def gear():
 	for side in (-1, 1):
 		ends = [(f, edge_at(f, h, side), b) for (f, b), h in zip(d["hinge"], d["height"])]
 		(f0, b0, _), (f1, b1, _) = ends
-		edges = [[f, w, side * (b - (mark - on))] for (f, w, b), (_, on, mark) in zip(d["edge"], ends)]
-		# closed, the two doors meet on the centreline: the leg's fork passes
-		# there, so no strip of skin lies between them (0.7 in further than a
-		# rigid panel as long as the open edge's marks, which stand 1-2 in off
-		# the doors' outer faces)
-		reach0 = reach1 = 0.0
-		n = f"gear_nose_door_{side_name(side)}"
-		door(n, "nose", [[[f0, side * b0], [f1, side * b1], [f1, reach1], [f0, reach0]]],
-			[[f0, side * b0], [f1, side * b1]], edges, curve=f"door_nose_forward_edge_{side_name(side)}",
-			corners={f"{n}_front_outboard": [f0, side * b0], f"{n}_aft_outboard": [f1, side * b1], f"{n}_aft_inboard": [f1, reach1], f"{n}_front_inboard": [f0, reach0]})
+		name = side_name(side)
+		edges = [[f, w, side * (b - (mark - on))] for (f, w, b), (_, on, mark) in zip(d["edge"][name], ends)]
+		# closed, the two doors meet along the seam, left of the centreline: the
+		# leg's fork passes there, so no strip of skin lies between them
+		seam = d["seam"]
+		n = f"gear_nose_door_{name}"
+		front, back = [[f0, side * b0], [f0, seam]], [[f1, side * b1], [f1, seam]]
+		door(n, "nose", [[[f0, side * b0], [f1, side * b1], [f1, seam], [f0, seam]]],
+			[[f0, side * b0], [f1, side * b1]], edges, curve=f"door_nose_forward_edge_{name}",
+			corners={f"{n}_front_outboard": [f0, side * b0], f"{n}_aft_outboard": [f1, side * b1], f"{n}_aft_inboard": [f1, seam], f"{n}_front_inboard": [f0, seam]},
+			depth=d["depth"], edge="edge", plain=[front, back, [[f0, side * b0], [f1, side * b1]]])
+		latch, aerial = door_fittings(belly, d["fittings"], seam, side)
+		node(f"gear_nose_latch_{name}", parent=n, mesh=latch, paint="white")
+		if side > 0:
+			node("gear_nose_aerial", parent=n, mesh=aerial)
 	d = doors["long"]
 	(f0, b0), (f1, b1) = d["hinge"]
 	(e0, r0), (e1, r1) = d["free"]
 	n = "gear_nose_door_long"
 	door(n, "nose", [[[f0, b0], [f1, b1], [e1, r1], [e0, r0]]], [[f0, b0], [f1, b1]], d["edge"],
-		corners={f"{n}_front_right": [f0, b0], f"{n}_aft_right": [f1, b1], f"{n}_aft_left": [e1, r1], f"{n}_front_left": [e0, r0]})
+		corners={f"{n}_front_right": [f0, b0], f"{n}_aft_right": [f1, b1], f"{n}_aft_left": [e1, r1], f"{n}_front_left": [e0, r0]}, depth=d["depth"], edge="edge", tuck=d["tuck"])
 	# Each main leg's doors in the blister under its nacelle (layout.nacelle
 	# door), each hanging straight down when open: the inner hinged along the
 	# blister's inner edge, the outer along its outer edge outboard of the leg
@@ -6214,46 +7158,33 @@ def gear():
 		def plan(points):
 			return [[fs, side * bl] for fs, bl in points]
 
-		def snapped(piece, outline):
-			# a panel's corners within a twentieth of an inch of another
-			# outline's edge put exactly on it, so the two cut the skin
-			# along one line and leave no sliver of it between them
-			out = []
-			for q in piece:
-				for a, b in zip(outline, outline[1:] + outline[:1]):
-					ab = (b[0] - a[0], b[1] - a[1])
-					k = max(0.0, min(1.0, ((q[0] - a[0]) * ab[0] + (q[1] - a[1]) * ab[1]) / (ab[0] ** 2 + ab[1] ** 2)))
-					on = [a[0] + ab[0] * k, a[1] + ab[1] * k]
-					if math.hypot(q[0] - on[0], q[1] - on[1]) < 0.05:
-						q = on
-						break
-				out.append(list(q))
-			return out
-
 		def axis_(points):
 			return [[q[0], q[1], side * q[2]] if len(q) == 3 else [q[0], side * q[1]] for q in points]
 
 		def fitted(free):
 			return [([fs, side * bl], [tf, tw, side * tb]) for (fs, bl), (tf, tw, tb) in free]
 
-		# the forward panel and the corner panel outboard of its edge, where
-		# the leg's top meets the skin, which opens with it
+		# the forward panel, its outboard edge coming to a point where the
+		# leg's top meets the skin, its edges dark, as deep as the photos see
+		# them (layout.gear doors inner forward edge)
 		e = doors["inner"]["forward"]
-		# the corner panel only where the nacelle's skin still faces down by
-		# 66 deg or more: its closed edge stays off the side the bottom turns
-		# up into, as it starts to open; at 60 deg, under the nacelle rounded
-		# whole (#298), it left the shock strut's top in solid skin at BL 40
-		# its edges red, as deep as the photos see them (layout.gear doors
-		# inner forward edge, layout.paint gear edge)
-		door(f"gear_door_inner_{name}", f"main_{name}", [plan(e["outline"])] + [plan(snapped(piece, e["outline"])) for piece in e["corner"]], axis_(e["hinge"]), None, pairs=fitted(e["free"]),
-			least=[0.3] + [0.4] * len(e["corner"]), depth=e["edge"], edge="edge", beyond=e["beyond"],
+		door(f"gear_door_inner_{name}", f"main_{name}", [plan(e["outline"])], axis_(e["hinge"]), None, pairs=fitted(e["free"]), depth=e["edge"], edge="rubber", beyond=e["beyond"],
 			corners={f"gear_door_inner_{k}_{name}": [fs, side * bl] for k, (fs, bl) in zip(("front_inboard", "front_outboard", "bend", "aft_outboard", "aft_inboard"), e["outline"])})
+		node(f"gear_door_pad_{name}", parent=f"gear_door_inner_{name}", mesh=padded(belly, e["pad"], e["outline"], side), paint="white")
 		e = doors["inner"]["strip"]
 		door(f"gear_door_strip_{name}", f"main_{name}", [plan(e["outline"])], axis_(e["hinge"]), None, pairs=fitted(e["free"]),
 			corners={f"gear_door_strip_{k}_{name}": [fs, side * bl] for k, (fs, bl) in zip(("front_inboard", "front_outboard", "aft_outboard", "aft_inboard"), e["outline"])})
-		door(f"gear_door_outer_{name}", f"main_{name}", [[[f0, side * b], [f1, side * b], [f1, side * inner], [f0, side * inner]]], axis_(d["axis"]), None, pairs=fitted(d["free"]),
+		# red along its lower edge alone, the one the seam closes on
+		door(f"gear_door_outer_{name}", f"main_{name}", [[[f0, side * b], [f1, side * b], [f1, side * inner], [f0, side * inner]]], axis_(d["axis"]), None, pairs=fitted(d["free"]), depth=d["edge"], edge="edge",
+			plain=[[[f0, side * b], [f0, side * inner]], [[f1, side * b], [f1, side * inner]], [[f0, side * b], [f1, side * b]]],
 			corners={f"gear_door_outer_front_outboard_{name}": [f0, side * b], f"gear_door_outer_aft_outboard_{name}": [f1, side * b],
 				f"gear_door_outer_aft_inboard_{name}": [f1, side * inner], f"gear_door_outer_front_inboard_{name}": [f0, side * inner]})
+		# the red lip along that edge, tucked under the seam's far side while
+		# the door is closed
+		out, (top, bottom) = d["lip"]["out"], d["lip"]["depth"]
+		rows = [f0 + 0.3 + (f1 - f0 - 0.6) * i / 12 for i in range(13)]
+		lip = [[draped(belly, st, side * bl, below=True, out=-deep) for bl, deep in ((inner + 0.2, top), (inner - out, top), (inner - out, bottom), (inner + 0.2, bottom))] for st in rows]
+		node(f"gear_door_lip_{name}", parent=f"gear_door_outer_{name}", mesh=outward(loft(lip)), paint="edge")
 
 
 def hexagon(end, axis, across, height, chamfer=0.1):
@@ -6316,8 +7247,8 @@ def tailhook(pivot, fitting):
 	# pin) on NATOPS 2.10.5's lateral liquid spring, then lowers about the pin.
 	# Stowed, its shank climbs from the pivot into the channel between the
 	# nacelles, the point tucked between the nozzles. The shank, its pivot's
-	# forging and the point are white, as the gear is, and cast as castings
-	# are, every edge rounded: the forging's arms round the pin on the
+	# forging and the point are grey, and cast as castings are, every edge
+	# rounded: the forging's arms round the pin on the
 	# fitting's lug either side, closing aft into a socket round the shank's
 	# end, the hold-down damper's clevis on its top; the round shank tapering
 	# aft with its split collar and the small lug on its top; the point one
@@ -6391,7 +7322,7 @@ def tailhook(pivot, fitting):
 		faces += [(last + k, last + (k + 1) % around, mouth + (k + 1) % around, mouth + k) for k in range(around)]
 		faces += [(mouth + k, mouth + (k + 1) % around, floor + (k + 1) % around, floor + k) for k in range(around)]
 		faces += [tuple(range(floor, floor + around))]
-		pieces.append((vertices, faces, [None] * (len(faces) - 1) + ["hub"]))
+		pieces.append((vertices, faces, [None] * (len(faces) - 1) + ["rubber"]))
 		# the shank tube's end, a ring proud of the face round the bore
 		outside, proud = head["ring"]
 		pieces.append(tube(p(end - 0.05), p(end + proud), outside / 2, bore / 2))
@@ -6453,7 +7384,7 @@ def tailhook(pivot, fitting):
 	for sign in (1, -1):
 		v0, v1 = sorted((sign * inner, sign * outer))
 		pieces.append(filleted(chord(arm, v0, v1), 0.3))
-		pieces.append(hollow(p(0, 0, sign * outer), side * sign, fittings["pin"]))
+		pieces.append(hollow(p(0, 0, sign * outer), side * sign, fittings["pin"], bare=True))
 
 	def web_ring(s, inset=0.0):
 		# the web's section: across the arms' outer faces, as deep as the web,
@@ -6494,7 +7425,7 @@ def tailhook(pivot, fitting):
 		pieces.append(filleted(chord(lug, v0, v1), 0.08))
 		pieces.append(finished(hexagon(p(gs, gu, sign * (eye / 2 + 0.38)), side * sign, 0.75, 0.3), "chrome"))
 	hooked = merge(pieces)
-	node("hook", parent="hook_swing", hinge=pivot, mesh=hooked, paint="white")
+	node("hook", parent="hook_swing", hinge=pivot, mesh=hooked, paint="hub")   # grey on the reference jet (layout.hook where)
 	MARKS["hook_point"] = (tip, "hook")
 	MARKS["hook_pivot"] = (pivot, "hook")
 	# lowered until the point's lowest corner lies in the direction the
@@ -6619,21 +7550,27 @@ def mechanisms():
 	node("keel", mesh=arced(rings, True))
 	# the fitting, and between the hook's yoke arms its lug round the pin
 	tailhook(pivot, merge([outward(arced(fitting, False)), cylinder(at(hook["pivot"][0], hook["pivot"][1], -inner), at(hook["pivot"][0], hook["pivot"][1], inner), hook["fittings"]["lug"] / 2, sides=20)]))
-	# Probe: its door on the upper starboard nose where the photos put the
+	probe()
+	speedbrake()
+
+
+def probe():
+	# The refuelling probe: its door on the upper starboard nose where the photos put the
 	# reference airframe's (layout.probe; the research jet's, TM-101724's, ran
 	# FS 128.5 to 188), a thin shell on the skin, `proud` off it (layout.probe). The probe lies
-	# stowed beneath it, 3.5 in under the skin, and swings out about its root
-	# (layout.motion probe pivot, behind the door's aft edge) by the least turn
-	# that takes its nozzle to where the photos put it out (layout.motion probe
-	# nozzle), as the hook's travel is solved from its photo point. The door
-	# rides the probe on the stand-off brackets the photos show, with no joint
+	# stowed beneath it (layout.probe arm) and swings out about its root by the
+	# turn that takes its door and its nozzle to where the photos put them out
+	# (layout.motion probe), held there by a brace that folds (probe_brace()).
+	# The door rides the probe on the stand-offs the photos show, with no joint
 	# of its own. The skin is opened ahead of it for the nozzle (layout.probe
 	# opening), closed by a door of its own (forward_door())
 	door = LAYOUT["probe"]
-	start, end, front = door["from"], door["to"], door["opening"]
-	upper, lower = math.radians(door["upper"]), math.radians(door["lower"])
-	angles = [upper + (lower - upper) * j / 6 for j in range(7)]
+	end, front = door["to"], door["opening"]
+	edges = {name: [clocked(door[name][k]) for k in ("upper", "lower")] for name in ("forward", "door")}
 	shell = lambda st, th, out: at(st, *reversed(skin(st, th, out)))
+	# the forward door's front lies where the skin is still coming down from
+	# the gun's muzzle fairing, and rises with it (gun_rise())
+	raised = lambda st, th, out: shell(st, th, out) + UP * (gun_rise(st, skin(st, th, out)[0]) * INCH)
 	# the shell's outer face off the skin: a loft over the skin's rings, not
 	# its facets, over a hole kept up to 0.09 in inside its edges (wells()),
 	# so it cannot lie flush; and its aft edge, swinging out with the probe,
@@ -6642,81 +7579,253 @@ def mechanisms():
 	# its edge no longer reads as a light line
 	proud = 0.15
 
-	# the seam between the forward door and the probe door: the plane through
-	# the forward door's hinge's aft end square to its hinge (its upper edge),
-	# in which the forward door's aft edge turns, so it never swings into the
-	# probe door beside it; its station at an angle round and an offset off
-	# the skin, `short` inches ahead of the plane
-	hinge = [shell(front, upper, proud), shell(start, upper, proud)]
-	line = (hinge[1] - hinge[0]).normalized()
+	# the seam between the forward door and what lies behind it, the probe door
+	# from the second knot out and the skin inboard of it: a ring's points from
+	# buttline a to b, `short` inches ahead of it. It leans forward on its way
+	# out from the forward door's hinge (its upper edge), so the forward door
+	# turns out of it and never into the probe door
+	across, along = zip(*door["seam"])
 
-	def seam(th, out, short=0.0):
-		st = start
-		for _ in range(3):
-			miss = (shell(st, th, out) - hinge[1]).dot(line) / INCH + short
-			st -= miss / ((shell(st + 0.1, th, out) - shell(st, th, out)).dot(line) / INCH / 0.1)
-		return st
+	def seam(a, b, short=0.0):
+		out = []
+		for j in range(7):
+			buttline = a + (b - a) * j / 6
+			st = float(np.interp(buttline, across, along)) - short
+			out.append((st, clocked([(st, buttline)])(st)))
+		return out
 
-	def panel(a, b, count, head=None, tail=None):
-		# a shell on the skin from station a to b, its first or last ring's
-		# stations given round it (head, tail: of the angle and the offset);
-		# its rings on the fuselage's own between them, at least `count`
-		# apart, so its faces follow the skin's facets (on 3 in steps of its
-		# own over the inch-apart rings where the windscreen's sill fades in,
-		# it stood 0.12 in off them)
+	def panel(name, a, b, count, head=None, tail=None, face=shell, more=()):
+		# a shell on the skin between an edges' two from station a to b, its
+		# first or last ring given (head, tail: its points, each a station and
+		# an angle); its rings on the fuselage's own between them, at least
+		# `count` apart, so its faces follow the skin's facets (on 3 in steps of
+		# its own over the inch-apart rings where the windscreen's sill fades
+		# in, it stood 0.12 in off them), and at any `more` stations; `face`:
+		# where a station, an angle and an offset lie. Its mesh and its rings
 		inner = [s for s in FUSELAGE_STATIONS if a + 0.5 < s < b - 0.5]
 		stations = [a] + inner + [b] if len(inner) >= count - 1 else [a + (b - a) * i / count for i in range(count + 1)]
-		count = len(stations) - 1
-		at_ = lambda i, th, out: (head(th, out) if head and i == 0 else tail(th, out) if tail and i == count else stations[i])
-		return loft([[shell(at_(i, th, proud), th, proud) for th in angles] + [shell(at_(i, th, -0.1), th, -0.1) for th in reversed(angles)] for i in range(count + 1)]), stations
-	shut, stations = panel(start, end, 14, head=seam)
-	forward, _ = panel(front, start, 4, tail=lambda th, out: seam(th, out, 0.05))
-	motion = LAYOUT["motion"]["probe"]["value"]
-	middle = (upper + lower) / 2
-	# the stowed probe's line: 3.5 in under the skin at its root and at 3 in
-	# behind the door's forward end, as long as reaching the photos' nozzle needs
-	root, aim = shell(end + motion["pivot"], middle, -3.5), shell(start + 3, middle, -3.5)
-	aim = (aim - root).normalized()
-	nozzle, point = at(*motion["nozzle"]), at(*motion["tip"])
-	reach = nozzle - root
-	stowed = root + aim * reach.length
-	axis = aim.cross(reach.normalized())
-	turn = math.asin(min(1.0, axis.length))
-	if aim.dot(reach) < 0:
-		turn = math.pi - turn
-	# the nozzle's head, coaxial with the shaft: its collar from 1.5 in behind
-	# the ball's centre and its round nose out to the photos' tip, as (inches
-	# along from the ball's centre, radius)
-	head = (point - nozzle).length / INCH
-	tip = stowed + aim * (head * INCH)
-	u = aim.orthogonal().normalized()
-	v = aim.cross(u)
-	profile = [(-1.5, 2.1), (0.0, 2.1), (0.45 * head, 1.95), (0.7 * head, 1.6), (0.88 * head, 1.1), (head, 0.4)]
-	rings = [[stowed + aim * (t * INCH) + (u * math.cos(2 * math.pi * i / 16) + v * math.sin(2 * math.pi * i / 16)) * (r * INCH) for i in range(16)] for t, r in profile]
-	PROBE[:] = [tip]
-	# under the skin behind the door's aft edge, and on to 1.5 in ahead of it,
-	# the arm narrows to a neck round its root's pin: the skin over it, and
-	# the opening's aft edge the arm's top swings back toward, stand clear
-	neck = root + aim * ((motion["pivot"] + 1.5) * INCH)
-	arm = merge([cylinder(root, neck, 1.0, sides=12), cylinder(neck, stowed - aim * (1.5 * INCH), 2.2, 1.9, sides=16), loft(rings)])
-	# the opening, and the station its well reaches back to: an inch past the
-	# probe's root end
-	OPENINGS["probe"] = {"shell": (front, end, upper, lower), "back": max(ORIGIN["station"] - q.x / INCH for q in arm[0]) + 1.0}
+		stations = sorted([s for s in stations if s in (a, b) or all(abs(s - m) > 0.4 for m in more)] + list(more))
+		upper, lower = edges[name]
+		rings = [[(s, upper(s) + (lower(s) - upper(s)) * j / 6) for j in range(7)] for s in stations]
+		if head:
+			rings[0] = head
+		if tail:
+			rings[-1] = tail
+		return loft([[face(*p, proud) for p in ring] + [face(*p, -0.1) for p in reversed(ring)] for ring in rings]), rings
+	joint_ = seam(across[1], across[-1])
+	shut, rings_ = panel("door", max(p[0] for p in joint_), end, 14, head=joint_)
+	settled = LAYOUT["gun"]["cover"]
+	behind = seam(across[0], across[-1], 0.05)
+	forward, facing_ = panel("forward", front, min(p[0] for p in behind), 4, tail=behind, face=raised,
+		more=[front + (settled - front) * i / 5 for i in range(1, 6)] if settled > front else ())
+	hinge = [raised(*facing_[0][0], proud), raised(*facing_[-1][0], proud)]
+	start = along[1]
+	motion, spec = LAYOUT["motion"]["probe"]["value"], door["arm"]
+	# the turn about the root's pin (layout.motion probe) that takes the arm,
+	# its nozzle and its door out to where the photos put them
+	root, nozzle, point = (at(*motion[k]) for k in ("root", "nozzle", "tip"))
+	axis, turn = (at(*(a + b for a, b in zip(motion["root"], motion["axis"]))) - root).normalized(), math.radians(motion["turn"])
+	turned = lambda t: turning(root, axis, turn * t)
+	stow = turned(1.0).inverted()
+	# the nozzle, turned round its own axis, which points straight ahead with
+	# the probe out and so stands canted on the arm: a dark round nose, the
+	# white collar and the red flange the arm's tube runs into, each (inches
+	# back from the ball's centre, radius)
+	parts, forward_ = spec["nozzle"], (point - nozzle).normalized()
+
+	def lathed(profile, finish, sides=24):
+		u = forward_.orthogonal().normalized()
+		v = forward_.cross(u)
+		return finished(loft([[stow @ (nozzle - forward_ * (t * INCH) + (u * math.cos(2 * math.pi * i / sides) + v * math.sin(2 * math.pi * i / sides)) * (r * INCH)) for i in range(sides)] for t, r in profile]), finish)
+	pieces = [lathed(parts["nose"], "steel"), lathed(parts["collar"], "white"), lathed(parts["flange"], "red")]
+	PROBE[:] = [stow @ point]
+	# the arm: a tube from inside the flange, bent at the brace's lug, to the
+	# root's pin
+	joints = [stow @ (nozzle - forward_ * (parts["flange"][-1][0] * INCH)), at(*spec["bend"]), root]
+	tube = spec["radius"]
+	shaft = lambda k: (joints[k + 1] - joints[k]).normalized()
+	halfway = (shaft(0) + shaft(1)).normalized()
+
+	def section(p, square, r, sides=20):
+		# the tube's outline at a point, cut square to a direction, its
+		# corners in line from one end to the other
+		over = UP - square * UP.dot(square)
+		over.normalize()
+		by = square.cross(over)
+		return [p + (over * math.cos(2 * math.pi * i / sides) + by * math.sin(2 * math.pi * i / sides)) * (r * INCH) for i in range(sides)]
+	pieces += [finished(outward(loft([section(joints[0], shaft(0), tube)] + [section(joints[1] + (shaft(1) if s > 0 else shaft(0)) * (s * INCH), (halfway + (shaft(1) if s > 0 else shaft(0)) * abs(s)).normalized(), tube) for s in (-1.5, -0.6, 0.0, 0.6, 1.5)] +
+		[section(root, shaft(1), tube)])), "red"), finished(cylinder(root - axis * (1.6 * INCH), root + axis * (1.6 * INCH), tube + 0.2, sides=20), "red")]
+
+	def tubed(st):
+		# the tube's middle at a station, and its direction there
+		k = 0 if st < spec["bend"][0] else 1
+		return joints[k] + shaft(k) * ((at(st, 0, 0) - joints[k]).dot(FORWARD) / shaft(k).dot(FORWARD)), shaft(k)
+	# the door's stand-offs: at each a band round the tube, a web from it up to
+	# the door's inner face, narrowing, and the bolt that holds the door to it
+	bands = spec["bands"]
+	for st in bands["at"]:
+		p, way = tubed(st)
+		pieces.append(finished(cylinder(p - way * (bands["width"] / 2 * INCH), p + way * (bands["width"] / 2 * INCH), tube + bands["proud"], sides=20), "red"))
+		upper, lower = (edge(st) for edge in edges["door"])
+		rise = shell(st, upper + (lower - upper) * bands["across"], -0.1) - p
+		rise -= way * rise.dot(way)
+		wide = way.cross(rise).normalized()
+		web = lambda q, half: [q + (wide * (x * half) + way * (y * bands["web"] / 2)) * INCH for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+		top = p + rise - rise.normalized() * (0.06 * INCH)
+		pieces.append(finished(outward(loft([web(p, tube), web(top, bands["top"] / 2)])), "red"))
+		bolt = top - rise.normalized() * (0.4 * INCH) - way * (bands["web"] / 2 * INCH)
+		pieces.append(finished(cylinder(bolt, bolt - way * (0.3 * INCH), 0.32, sides=8), "chrome"))
+	# the lug under it by its aft end, with its pin
+	lugged = at(*spec["lug"])
+	p, way = tubed(spec["lug"][0])
+	wide = way.cross(lugged - p).normalized()
+	web = lambda q, half: [q + (wide * (x * 0.5) + way * (y * half)) * INCH for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+	pieces += [finished(outward(loft([web(p, 1.6), web(lugged, 0.6)])), "red"), finished(cylinder(lugged - wide * (0.8 * INCH), lugged + wide * (0.8 * INCH), 0.35, sides=10), "chrome")]
+	# the lug under the arm the brace's upper end is pinned to
+	brace = door["brace"]
+	pin, side = stow @ at(*brace["pin"]), stow.to_3x3() @ probe_hinge()
+	over, way = tubed(ORIGIN["station"] - pin.x / INCH)
+	lug = lambda q, half: [q + (side * (x * brace["lug"] / 2) + way * (y * half)) * INCH for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+	pieces += [finished(outward(loft([lug(over, 1.5), lug(pin, 0.7)])), "red"), finished(cylinder(pin - side * (brace["lug"] / 2 * INCH), pin + side * (brace["lug"] / 2 * INCH), 0.7, sides=16), "red")]
+	arm = merge(pieces)
+	# the opening, a band under each door meeting at the seam, and the station
+	# its well reaches back to: an inch past the probe's root end
+	OPENINGS["probe"] = {"bands": [(front, along[0], *edges["forward"]), (along[1], end, *edges["door"])], "seam": door["seam"][:2], "back": max(ORIGIN["station"] - q.x / INCH for q in arm[0]) + 1.0}
 	node("probe", hinge=root, mesh=arm)
 	# it waits while the forward door opens (layout.motion probe forward)
 	share = motion["forward"]
-	joint("probe", axis, aim, reach - aim * reach.length, "probe", [[0, 0], [share, 0], [1, round(turn, 4)]])
-	node("probe_door", parent="probe", mesh=shut)
+	joint("probe", axis, stow @ nozzle - root, axis.cross(stow @ nozzle - root), "probe", [[0, 0], [share, 0], [1, round(turn, 4)]])
+	# the door's inside red, as the arm (a loft's faces lie ring by ring, seven
+	# points along its outside and seven back along its inside)
+	each = (len(shut[1]) - 2) // (len(rings_) - 1)
+	node("probe_door", parent="probe", mesh=(shut[0], shut[1], ["red" if i < len(shut[1]) - 2 and 7 <= i % each < 13 else None for i in range(len(shut[1]))]))
+	probe_brace(turned, stow, share)
 	middle_ = (front + start) / 2
+	upper, lower = (edge(middle_) for edge in edges["forward"])
 	forward_door(forward, hinge, shell(middle_, lower, proud) - shell(middle_, upper, proud),
 		shell(middle_, upper, proud + 1.0) - shell(middle_, upper, proud), [(arm, 0.3), (shut, 0.0)], root, axis, turn, share)
 	# its lower corners, the crispest in a photo
-	MARKS["probe_door_front"] = (shell(seam(lower, proud), lower, proud), "probe_door")
-	MARKS["probe_door_aft"] = (shell(end, lower, proud), "probe_door")
-	CURVES["probe_door"] = ([shell(st, upper, proud) for st in stations] + [shell(end, th, proud) for th in angles[1:]] +
-		[shell(st, lower, proud) for st in reversed(stations[1:-1])] + [shell(seam(th, proud), th, proud) for th in reversed(angles)], "probe_door")
-	print(f"probe: {reach.length / INCH:.1f} in from its root to the nozzle, turning {math.degrees(turn):.1f} deg; stowed, its tip at FS {ORIGIN['station'] - tip.x / INCH:.1f}")
-	speedbrake()
+	MARKS["probe_door_front"] = (shell(*rings_[0][-1], proud), "probe_door")
+	MARKS["probe_door_aft"] = (shell(*rings_[-1][-1], proud), "probe_door")
+	round_ = [ring[0] for ring in rings_] + rings_[-1][1:] + [ring[-1] for ring in reversed(rings_[1:-1])] + rings_[0][:0:-1]
+	CURVES["probe_door"] = ([shell(*p, proud) for p in round_], "probe_door")
+	print(f"probe: {(nozzle - root).length / INCH:.1f} in from its root to the nozzle, turning {math.degrees(turn):.1f} deg; stowed, its tip at FS {ORIGIN['station'] - PROBE[0].x / INCH:.1f}")
+
+
+def probe_hinge():
+	# The axis the probe's folding brace bends about, the probe out: square to
+	# its line and to the jet's length, so its knee folds forward along the well
+	brace = LAYOUT["probe"]["brace"]
+	return FORWARD.cross(at(*brace["pin"]) - at(*brace["base"])).normalized()
+
+
+def probe_brace(turned, stow, share):
+	# The brace that holds the extended probe (layout.probe brace): an upper
+	# link pinned to the arm's lug and a lower one to the well's floor, in one
+	# line with the probe out, their joint at the skin, where the photos show a
+	# head wider than the link and the probe's light in a white ring on it.
+	# Stowed, the two fold forward about the joint under the arm. Each is
+	# modelled as it stands out and laid as it rests; the joint's place at
+	# each share of the arm's turn (`turned`; `stow` takes the arm from out
+	# to stowed) is the triangle's corner with the links for its other sides,
+	# the pin taken square into the fold's plane, which it leaves by under half
+	# an inch as the arm turns about its own axis
+	brace = LAYOUT["probe"]["brace"]
+	pin, knee, base = (at(*brace[k]) for k in ("pin", "knee", "base"))
+	side, run = probe_hinge(), (pin - base).normalized()
+	upper, lower = (pin - knee).length, (knee - base).length
+	# the joint breaks forward out of line and stays on that side of the line
+	# between the pins, which leaves it the lowest of all with the probe in
+	sense = 1 if side.cross(run).dot(FORWARD) > 0 else -1
+
+	def bent(t):
+		# the pin, and the links' joint, with the arm at t of its turn
+		p = turned(t) @ stow @ pin
+		away = p - base
+		away -= side * away.dot(side)
+		span = min(away.length, upper + lower)
+		along = (lower ** 2 - upper ** 2 + span ** 2) / (2 * span)
+		ahead = side.cross(away).normalized() * sense
+		return p, base + away.normalized() * along + ahead * math.sqrt(max(0.0, lower ** 2 - along ** 2))
+
+	def angle(a, b, axis):
+		# from a round to b about an axis, both taken square to it
+		a, b = (v - axis * v.dot(axis) for v in (a, b))
+		return math.atan2(a.cross(b).dot(axis), a.dot(b))
+	# in the arm's own frame, where the upper link's joint lies
+	own = stow.to_3x3() @ side
+	shares = [1 - (1 - k / 160) ** 2 for k in range(161)]
+	low, high = [], []
+	for t in shares:
+		p, k = bent(t)
+		low.append(angle(knee - base, k - base, side))
+		high.append(angle(stow.to_3x3() @ (knee - pin), (turned(t).inverted().to_3x3() @ (k - p)), own))
+	low, high = (np.unwrap(a) for a in (low, high))
+
+	def link(a, b, sizes, finish="red"):
+		# a bar from a to b, chamfered, its sections (share along, width along
+		# the hinge, depth along the jet, in, and how far toward the jet's
+		# front the section stands off the line, none if not given)
+		line = (b - a).normalized()
+		deep = side.cross(line).normalized()
+		rings = []
+		for s, w, d, *off in sizes:
+			x, y = w / 2, d / 2
+			middle = a + (b - a) * s + ahead * (sum(off) * INCH)
+			corner = min(0.25, 0.4 * x, 0.4 * y)
+			rings.append([middle + (side * i + deep * j) * INCH for i, j in ((-x, corner - y), (corner - x, -y), (x - corner, -y), (x, corner - y), (x, y - corner), (x - corner, y), (corner - x, y), (-x, y - corner))])
+		return finished(outward(loft(rings)), finish)
+	across = lambda p, width, r, finish, sides=16: finished(cylinder(p - side * (width / 2 * INCH), p + side * (width / 2 * INCH), r, sides=sides), finish)
+	ahead = side.cross(run).normalized()
+	if ahead.dot(FORWARD) < 0:
+		ahead = -ahead
+	width, depth = brace["link"]
+	head, stout = brace["head"]
+	wall = brace["wall"]
+	# the upper link: a channel open ahead, its two sides a fork round the
+	# arm's lug, and its lower end between the head's cheeks; its back comes in
+	# toward the joint's pin on its way down (at `heel` in from it there), so
+	# that folded back to back with the lower link the two lie apart
+	heel = 0.25
+	reach = lambda s: depth / 2 + (heel - depth / 2) * min(max(s, 0.0), 1.0)
+	cut = lambda s: (depth / 2 + reach(s), (depth / 2 - reach(s)) / 2)
+	above = [link(pin + side * (sign * (width - wall) / 2 * INCH), knee + side * (sign * (width - wall) / 2 * INCH), [(-0.8 * INCH / upper, wall, depth * 0.7), (0.0, wall, depth), (0.9, wall, *cut(0.9)), (1.0 + 0.5 * INCH / upper, wall, cut(1.0)[0] * 0.8, cut(1.0)[1])]) for sign in (-1, 1)]
+	above += [link(pin, knee, [(s, width - wall, wall, wall / 2 - reach(s)) for s in (1.3 * INCH / upper, 1.0)]), across(pin, width + 0.5, 0.4, "chrome", 10)]
+	# the lower one: a boss on its pin in the floor, widening to the head,
+	# whose two cheeks hold the joint's pin, with a bar across above it
+	span = lower / INCH
+	inner = width + 0.1
+	cheek = (head - inner) / 2
+	# its bar set toward the front, away from the arm's lug, which it folds under
+	slim = 0.6 * stout
+	below = [across(base, brace["foot"], 0.5, "red"), link(base + ahead * ((stout - slim) / 2 * INCH), knee + ahead * ((stout - slim) / 2 * INCH), [(-0.3 / span, brace["foot"], slim * 0.8), (2.4 / span, head, slim), (1 - 0.9 / span, head, slim)])]
+	below += [link(knee - run * (1.0 * INCH) + side * (sign * (inner + cheek) / 2 * INCH), knee + run * (0.7 * INCH) + side * (sign * (inner + cheek) / 2 * INCH), [(0.0, cheek, stout), (0.7, cheek, stout), (1.0, cheek, stout * 0.6)]) for sign in (-1, 1)]
+	below += [across(knee, head + 0.1, 0.35, "chrome", 10)]
+	# the light on the head's front: a white dish with a raised rim, longer
+	# along the brace than across it, and the lamp in it
+	lamp = brace["lamp"]
+	long, short = (v / 2 - lamp["rim"] / 2 for v in lamp["size"])
+	face = knee - run * (lamp["below"] * INCH) + ahead * (stout / 2 * INCH)
+	oval_ = [face + (run * ((long - short) * (1 if math.sin(a) >= 0 else -1) + short * math.sin(a)) + side * (short * math.cos(a))) * INCH for a in [2 * math.pi * i / 24 for i in range(24)]]
+	stock = lambda q: (q - face).normalized()
+	rim_, r = [], lamp["rim"] / 2
+	for k in range(8):
+		a = 2 * math.pi * k / 8
+		rim_.append([q + (stock(q) * math.cos(a) + ahead * math.sin(a)) * (r * INCH) + ahead * (r * INCH) for q in oval_])
+	n = len(oval_)
+	bead = ([v for ring_ in rim_ for v in ring_], [(k * n + i, k * n + (i + 1) % n, ((k + 1) % 8) * n + (i + 1) % n, ((k + 1) % 8) * n + i) for k in range(8) for i in range(n)])
+	below += [finished(outward(bead), "white"), finished(outward(loft([[q - ahead * (0.05 * INCH) for q in oval_], [q + ahead * (0.1 * INCH) for q in oval_]])), "white")]
+	glass = loft([[face + ahead * (o * INCH) + (run * math.cos(2 * math.pi * i / 16) + side * math.sin(2 * math.pi * i / 16)) * (lamp["bulb"] / 2 * s * INCH) for i in range(16)] for o, s in ((0.05, 1.0), (0.3, 0.95), (0.42, 0.7), (0.5, 0.25))])
+	resting = turning(base, side, float(low[0]))
+	RESTED["probe_brace_lower"] = resting
+	node("probe_brace_lower", hinge=base, mesh=rested(merge(below), resting), paint="red")
+	node("lamp_probe", parent="probe_brace_lower", mesh=rested(glass, resting), paint="tail")
+	hung = turning(stow @ pin, own, float(high[0])) @ stow
+	node("probe_brace_upper", parent="probe", hinge=stow @ pin, mesh=rested(merge(above), hung), paint="red")
+	for name, axis_, arm, turns in (("probe_brace_lower", side, resting.to_3x3() @ (knee - base), low), ("probe_brace_upper", own, hung.to_3x3() @ (knee - pin), high)):
+		arm = arm - axis_ * arm.dot(axis_)
+		curve = [(0.0, 0.0)] + [(share + (1 - share) * t, float(a - turns[0])) for t, a in zip(shares, turns)]
+		joint(name, axis_, arm, axis_.cross(arm), "probe", [[round(x, 5), round(y, 4)] for x, y in thinned(curve, KEYED["rotate"])])
 
 
 def forward_door(mesh, hinge, across, out, riders, root, axis, turn, share):
@@ -7032,6 +8141,10 @@ def wells():
 		while path[-1] != source:
 			path.append(back[path[-1]])
 		path.reverse()
+		# the corner nearest a foot can lie past it, across the opening
+		for end_, k, along in ((start, 0, 1), (end, -1, -2)):
+			if len(path) > 1 and (place[path[along]] - place[path[k]]).dot(end_ - place[path[k]]) > 0:
+				path.pop(k)
 		points = []
 		for k in path:
 			on = place[k]
@@ -7123,30 +8236,58 @@ def wells():
 	for name, (segments, below, depth) in built_.items():
 		for piece in OPENINGS[name]["pieces"]:
 			holds(segments, piece, name)
-		node(f"well_{name}", mesh=box(segments, below, depth), paint="paint" if name == "speedbrake" else "white", inside=True)
-	# the probe's: a trough under its door, the skin's own section moved in,
-	# starting a tenth of an inch under the skin and as far past the door's
-	# edges, so its top lies hidden under the rim of the hole, and on back
-	# under the skin past the probe's root
-	start, end, upper, lower = OPENINGS["probe"]["shell"]
+		inner = box(segments, below, depth)
+		if name == "nose":
+			# the skin either side of the drag brace's door, turned up ahead of
+			# its bend as the door's front is (actuator()): seen from below
+			# through the opening behind the long door, against the end wall
+			d = LAYOUT["gear"]["legs"]["nose"]["actuator"]["door"]
+			long_ = LAYOUT["gear"]["doors"]["long"]
+			for b0, b1 in ((long_["free"][1][1], -d["half"]), (d["half"], long_["hinge"][1][1])):
+				stations = [d["bend"], d["bend"] - 0.5, d["bend"] - 1.0, d["front"][0]]
+				under = {b: foot(d["bend"], b, below)[0] for b in (b0, b1)}
+				points = [under[b] + Vector(((d["bend"] - st) * INCH, 0, (rising(d, st) + UNDER / 2 + 0.01) * INCH)) for st in stations for b in (b0, b1)]
+				sheet_ = [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(3)]
+				inner = merge([inner, (points, sheet_, ["paint"] * 3)])
+		node(f"well_{name}", mesh=inner, paint="paint" if name == "speedbrake" else "white", inside=True)
+		if name == "nose":
+			# (a flat sheet has no outside for tidy() to find: turned down)
+			for f in NODES["well_nose"].data.polygons:
+				if f.normal.z > 0.5:
+					f.flip()
+	# the probe's: a trough under its doors, the skin's own section moved in,
+	# starting a tenth of an inch under the skin and as far past the forward
+	# door's edges, so its top lies hidden under the rim of the hole, an inch
+	# past the narrower probe door's, for the probe between them, and on back
+	# under the skin past the probe's root; its inboard wall steps in under the
+	# skin's lip to `inboard`, for the canted nozzle and the brace folded there
+	bands = OPENINGS["probe"]["bands"]
 	depth = w["probe"]["depth"]
 	shell = lambda st, th, out: at(st, *reversed(skin(st, th, out)))
 	over = 0.1
-	reach = lambda st: over / math.hypot(*(a - b for a, b in zip(skin(st, (upper + lower) / 2), half_ring(st)[0])))
-	start, end = start - over, max(end + over, OPENINGS["probe"]["back"])
-	stations = [start + (end - start) * i / 14 for i in range(15)]
+	wide, narrow = bands[0][1] + over, bands[0][1] + over + 0.4   # the forward band's last ring and the other's first
+	start, end = bands[0][0] - over, max(bands[1][1] + over, OPENINGS["probe"]["back"])
+
+	def sides_(st):
+		# a ring's two sides, as angles round the section
+		(_, _, upper, lower), past = (bands[0], over) if st <= wide else (bands[1], 1.0)
+		turn = past / math.hypot(*(a - b for a, b in zip(skin(st, (upper(st) + lower(st)) / 2), half_ring(st)[0])))
+		return upper(st) - turn, lower(st) + turn
+	lip, inboard = w["probe"]["lip"], w["probe"]["inboard"]
+	stations = [start + (wide - start) * i / 5 for i in range(6)] + [narrow + (end - narrow) * i / 11 for i in range(12)]
 	rings = []
 	for st in stations:
-		top, bottom = upper - reach(st), lower + reach(st)
-		angles = [top + (bottom - top) * j / 6 for j in range(7)]
-		rings.append([shell(st, top, -over - (depth - over) * k / 4) for k in range(5)] + [shell(st, th, -depth) for th in angles[1:-1]] +
+		top, bottom = sides_(st)
+		inner = clocked([(st, inboard)])(st)
+		angles = [inner + (bottom - inner) * j / 6 for j in range(7)]
+		rings.append([shell(st, top, -over), shell(st, top, -lip)] + [shell(st, inner, -lip - (depth - lip) * k / 3) for k in range(4)] + [shell(st, th, -depth) for th in angles[1:-1]] +
 			[shell(st, bottom, -over - (depth - over) * k / 4) for k in range(4, -1, -1)])
 	vertices, faces = [v for r in rings for v in r], []
 	m = len(rings[0])
 	for i in range(len(rings) - 1):
 		faces += [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for j in range(m - 1)]
 	for ring, st in ((rings[0], start), (rings[-1], end)):
-		top, bottom = upper - reach(st), lower + reach(st)
+		top, bottom = sides_(st)
 		outline = ring + [shell(st, top + (bottom - top) * j / 6, -over) for j in range(5, 0, -1)]
 		base = len(vertices)
 		vertices += outline
@@ -7168,7 +8309,7 @@ def opened():
 	# Cuts each opening from the fuselage's skin: for a door cut from the skin
 	# (cut()), the faces inside its plan outline on its side, split along the
 	# outline's planes as cut() split them; for the probe's, the faces inside
-	# its door's stations and angles, split along the planes through its
+	# the band under each of its doors, split along the planes through its
 	# edges' ends and the section's centre
 	UNCUT["fuselage"] = built(["fuselage"])
 	UNCUT["skin"] = meshed(["fuselage"])
@@ -7212,36 +8353,43 @@ def opened():
 				near = lambda f: max(v.co.x for v in f.verts) >= x0 and min(v.co.x for v in f.verts) <= x1 and max(v.co.y for v in f.verts) >= y0 and min(v.co.y for v in f.verts) <= y1 and f.calc_center_median().z <= top
 				removed[name] = removed.get(name, 0) + split(sides(piece), facing, near, least)
 		else:
-			# in six pieces along the stations, each edge a plane through its
-			# ends and the section's centre, moved in by as far as the door's
-			# curved edge strays from it there, so the hole never reaches past
-			# the closed door
-			start, end, upper, lower = o["shell"]
-			shell = lambda st, th: at(st, *reversed(skin(st, th, 0.0)))
-			cuts = [start + (end - start) * i / 6 for i in range(7)]
+			# a band under each door, in eight pieces along the stations, each
+			# edge a plane through its ends and the section's centre, moved in
+			# by as far as the door's curved edge strays from it there, so the
+			# hole never reaches past the closed door. The bands meet at the
+			# upright plane through the seam's inboard length
+			shell = lambda st, edge: at(st, *reversed(skin(st, edge(st), 0.0)))
+			(b0, f0), (b1, f1) = o["seam"]
+			meet = at(f0, 0, b0)
+			across = UP.cross(at(f1, 0, b1) - meet).normalized()
+			across = across if across.dot(AFT) > 0 else -across
 			worst, removed[name] = 0.0, 0
-			for s0, s1 in zip(cuts, cuts[1:]):
-				middle = (s0 + s1) / 2
-				centre = half_ring(middle)[0]
-				axis = at(middle, centre[1], centre[0])
-				planes = [(at(s0, 0, 0), FORWARD), (at(s1, 0, 0), AFT)]
-				for th, other in ((upper, lower), (lower, upper)):
-					a, b = shell(s0, th), shell(s1, th)
-					normal = (b - a).cross(axis - a).normalized()
-					if normal.dot(shell(middle, other) - a) > 0:
-						normal = -normal
-					stray = max(abs((shell(s0 + (s1 - s0) * i / 8, th) - a).dot(normal)) for i in range(9))
-					planes.append((a - normal * stray, normal))
-					worst = max(worst, stray / INCH)
-				outward = (shell(middle, (upper + lower) / 2) - axis).normalized()
-				lo, hi = at(s1 + 1, 0, 0).x, at(s0 - 1, 0, 0).x
-				# a face reaching into the piece's stations, however far its middle
-				# lies (the loft's rings stand 3 in apart): one straddling a piece's
-				# end is split there and its part inside cut away, never left as a
-				# strip of skin across the hole
-				near = lambda f, lo=lo, hi=hi: max(v.co.x for v in f.verts) >= lo and min(v.co.x for v in f.verts) <= hi and f.calc_center_median().y < 0
-				removed[name] += split(planes, outward, near)
-			print(f"wells: the probe door's edges stray from their planes by {worst:.3f} in at most, the hole kept inside them")
+			for band, (start, end, upper, lower) in enumerate(o["bands"]):
+				cuts = [start + (end - start) * i / 8 for i in range(9)]
+				for k, (s0, s1) in enumerate(zip(cuts, cuts[1:])):
+					middle = (s0 + s1) / 2
+					centre = half_ring(middle)[0]
+					axis = at(middle, centre[1], centre[0])
+					planes = [(meet, -across) if band == 1 and k == 0 else (at(s0, 0, 0), FORWARD), (meet, across) if band == 0 and k == 7 else (at(s1, 0, 0), AFT)]
+					for edge, other in ((upper, lower), (lower, upper)):
+						a, b = shell(s0, edge), shell(s1, edge)
+						normal = (b - a).cross(axis - a).normalized()
+						if normal.dot(shell(middle, other) - a) > 0:
+							normal = -normal
+						stray = max(abs((shell(s0 + (s1 - s0) * i / 8, edge) - a).dot(normal)) for i in range(9))
+						planes.append((a - normal * stray, normal))
+						worst = max(worst, stray / INCH)
+					outward = (shell(middle, lambda st: (upper(st) + lower(st)) / 2) - axis).normalized()
+					# but at the seam, where a plane run on past it cut the skin beyond
+					# into a sliver beside a ring, which shaded as a dark notch
+					lo, hi = at(s1 + (0.01 if band == 0 and k == 7 else 2), 0, 0).x, at(s0 - 2, 0, 0).x
+					# a face reaching into the piece's stations, however far its middle
+					# lies (the loft's rings stand 3 in apart): one straddling a piece's
+					# end is split there and its part inside cut away, never left as a
+					# strip of skin across the hole
+					near = lambda f, lo=lo, hi=hi: max(v.co.x for v in f.verts) >= lo and min(v.co.x for v in f.verts) <= hi and f.calc_center_median().y < 0
+					removed[name] += split(planes, outward, near)
+			print(f"wells: the probe doors' edges stray from their planes by {worst:.3f} in at most, the hole kept inside them")
 	# the cuts' slivers of no area, whose normals no facing test can read:
 	# where two pieces' cuts meet at a shared corner, an edge of no length
 	# first, collapsed to a point (it leaves a facet with two corners in one
@@ -7343,7 +8491,56 @@ def seat(bm, plan, surface, facing, reach):
 	return moved
 
 
-def cut(stations, buttlines, below=False, proud=0.0, under=UNDER, outline=None, inside=None, seams=(), least=0.3, edge=None, ceiling=None):
+DEEP = 0.5   # a panel cut deeper than this (in) has its inner face drawn in from its outline, clear of its opening as it turns
+DRAWN = 0.2   # by this much (in)
+ROOM = 1.0   # and what lies this near its outline with it (in)
+
+
+def ways_in(bm, depth):
+	# The way each corner of a skin's faces goes in to an inner face `depth`
+	# under it: along the corner's normal, but where two corners stand closer
+	# than their normals draw together over that depth the inner face would
+	# turn over between them, so the corners of each such face go in together,
+	# along their mean, until none turns over
+	ways = {v: v.normal.copy() for v in bm.verts}
+	for _ in range(40):
+		over = [f for f in bm.faces if len(f.verts) == 3 and (lambda a, b, c: (b - a).cross(c - a))(*(v.co - ways[v] * depth for v in f.verts)).dot(f.normal) <= 0]
+		if not over:
+			return ways
+		for f in over:
+			mean = sum((ways[v] for v in f.verts), Vector()).normalized()
+			for v in f.verts:
+				ways[v] = mean
+	raise SystemExit(f"a panel {depth / INCH:.1f} in deep whose inner face will not lie flat")
+
+
+def seam_along(seams, a, b):
+	# whether an outline's side runs along one of the seams, [FS, BL] pairs
+	return any(all(min(math.dist(p, q) for q in pair) < 0.01 for p in (a, b)) for pair in seams)
+
+
+def drawn_in(bm, ways, sides, depth):
+	# Draws the inner face of a deep panel in from its outline's sides, DRAWN
+	# at each, along the skin, so that it lies no deeper where that slopes:
+	# square to the skin, its edge swept through its opening's end as
+	# its door began to turn, about a hinge a little off that end's square.
+	# What lies nearer a side than ROOM goes in with it, less the further off
+	# it stands, so that the points beside a side or a corner keep their order
+	# and no face between them turns over
+	middle = sum((v.co for v in bm.verts), Vector()) / len(bm.verts)
+	for a, b in sides:
+		run = Vector((b.x - a.x, b.y - a.y, 0)).normalized()
+		across = Vector((-run.y, run.x, 0))
+		if (middle - a).dot(across) < 0:
+			across = -across
+		for v in bm.verts:
+			off = (v.co - a).dot(across) / (ROOM * INCH)
+			if off < 1:
+				along = (across - v.normal * across.dot(v.normal)).normalized()
+				ways[v] = ways[v] - along * (DRAWN * INCH * (1 - max(off, 0)) / depth)
+
+
+def cut(stations, buttlines, below=False, proud=0.0, under=UNDER, outline=None, inside=None, seams=(), least=0.3, edge=None, ceiling=None, plain=()):
 	# A thin panel cut from the built fuselage's own skin between two
 	# stations and two buttlines, or inside a convex plan `outline` of
 	# [FS, BL] corners, on its top or its bottom: its outer face `proud` off
@@ -7355,7 +8552,8 @@ def cut(stations, buttlines, below=False, proud=0.0, under=UNDER, outline=None, 
 	# goes on; with `inside`, its inner face and its edges below the skin in
 	# that finish, the band of its edges standing proud of the skin in the
 	# outer face's; with `edge`, its edges below a tenth of an inch of the
-	# skin's paint in that finish instead (a door's red edges). It takes the
+	# skin's paint in that finish instead (a door's red or dark edges), those along
+	# `plain` ([FS, BL] pairs) staying in the inside's. It takes the
 	# skin's facets turned to its side by at least `least` (the cosine of
 	# their slope), and with `ceiling` (a waterline) only those whose middle
 	# stands under it: a plan the length of a section takes in the facets of
@@ -7398,16 +8596,19 @@ def cut(stations, buttlines, below=False, proud=0.0, under=UNDER, outline=None, 
 	bm.normal_update()
 	index = {v: i for i, v in enumerate(bm.verts)}
 	n = len(index)
-	vertices = [v.co + v.normal * (proud * INCH) for v in bm.verts] + [v.co - v.normal * (under * INCH) for v in bm.verts]
+	inward = ways_in(bm, under * INCH)
+	if under > DEEP:
+		drawn_in(bm, inward, [(at(f, 0, b), at(g, 0, c)) for (f, b), (g, c) in zip(outline, outline[1:] + outline[:1]) if not seam_along(seams, (f, b), (g, c))], under * INCH)
+	vertices = [v.co + v.normal * (proud * INCH) for v in bm.verts] + [v.co - inward[v] * (under * INCH) for v in bm.verts]
 	faces = [tuple(index[v] for v in f.verts) for f in bm.faces]
 	faces += [tuple(n + index[v] for v in reversed(f.verts)) for f in bm.faces]
 	outer = len(bm.faces)
 
-	def seam(e):
-		# an edge lying along one of the seams, in plan
+	def seam(e, lines=seams):
+		# an edge lying along one of the lines, in plan
 		m = (e.verts[0].co + e.verts[1].co) / 2
 		f, b = ORIGIN["station"] - m.x / INCH, -m.y / INCH
-		for (f0, b0), (f1, b1) in seams:
+		for (f0, b0), (f1, b1) in lines:
 			dx, dy = f1 - f0, b1 - b0
 			k = max(0.0, min(1.0, ((f - f0) * dx + (b - b0) * dy) / (dx * dx + dy * dy)))
 			if math.hypot(f - f0 - dx * k, b - b0 - dy * k) < 0.01:
@@ -7433,28 +8634,265 @@ def cut(stations, buttlines, below=False, proud=0.0, under=UNDER, outline=None, 
 					vertices.append(v.co - v.normal * (band * INCH))
 			c, d = (level[v] for v in e.verts)
 			faces += [(a, b, d, c), (c, d, n + b, n + a)]
-			finishes += [None, edge or inside]
+			finishes += [None, inside if not edge or seam(e, plain) else edge]
 	bm.free()
 	if inside:
 		return vertices, faces, finishes
 	return vertices, faces
 
 
-def blister(station, waterline, side, length, width, proud, along=12, around=10):
+def blister(station, waterline, side, length, width, proud, along=12, around=10, power=None):
 	# A fairing on the skin centred at a station and waterline on that side:
 	# half an ellipsoid, `length` along the stations, `width` round the
-	# section and standing `proud` off the skin, in inches
+	# section and standing `proud` off the skin, in inches; with a power, one
+	# drawn out to a point at both ends instead (layout.blisters)
 	theta = surface_angle(station, waterline, side)
-	centre, _ = half_ring(station)
-	bl, wl = skin(station, theta)
-	spread = (width / 2) / math.hypot(bl, wl - centre[1])
+	middle = on_skin(station, theta)
+
+	def spread(way):
+		# how far round the section half the width reaches, each way: the
+		# section's radius changes across it
+		low, high = 0.0, math.radians(60)
+		for _ in range(30):
+			turn = (low + high) / 2
+			low, high = (turn, high) if (on_skin(station, theta + way * turn) - middle).length < width / 2 * INCH else (low, turn)
+		return low
+	reach = {way: spread(way) for way in (-1, 1)}
 	rings = []
 	for i in range(along + 1):
 		u = -0.97 + 1.94 * i / along
 		s = math.sqrt(1 - u * u)
-		rings.append([on_skin(station + u * length / 2, theta + math.cos(math.pi * k / around) * spread * s,
+		if power:
+			u = math.sin(math.pi / 2 * u) * 0.99   # closer rings toward the points
+			s = 1 - abs(u) ** power
+		rings.append([on_skin(station + u * length / 2, theta + math.cos(math.pi * k / around) * reach[1 if k * 2 < around else -1] * s,
 			math.sin(math.pi * k / around) * proud * s) for k in range(around + 1)])
 	return loft(rings)
+
+
+def teardrop(tree, spec, side):
+	# A fairing on the skin, its front round and its aft end drawn out to a point
+	# (layout.antennas shoulder), and the sealant round its foot: along its
+	# length its middle's buttline on the skin, the share of its height its
+	# crest stands to and the share of its half-width its foot spreads to; its
+	# section two sides rising to a crest rounded over `round` of its half-width
+	stations = [st for (a, *_), (b, *_) in zip(spec["along"], spec["along"][1:]) for st in (a, a + (b - a) / 2)] + [spec["along"][-1][0]]
+	lines = [[(row[0], row[k]) for row in spec["along"]] for k in (1, 2, 3)]
+	soft = spec["round"]
+	full = math.sqrt(1 + soft * soft) - soft
+
+	def on(st, middle, across, out):
+		# a point `across` inches round the skin from the middle's, off it
+		hit, normal = tree.ray_cast(at(st, 250, side * middle), DOWN)[:2]
+		lean = max(0.3, normal.dot(UP))
+		foot = draped(tree, st, side * (middle + across * lean))
+		return foot + normal * (out * INCH)
+	rings, inner, outer = [], [], []
+	for st in stations:
+		middle, crest, spread = (smooth(line, st) for line in lines)
+		half = spec["width"] / 2 * max(spread, 0.02)
+		section = [(k / 6, (math.sqrt(1 + soft * soft) - math.sqrt((k / 6) ** 2 + soft * soft)) / full) for k in range(-6, 7)]
+		rings.append([on(st, middle, u * half, h * spec["proud"] * max(crest, 0.0) - 0.05) for u, h in section])
+	# (open underneath: its underside lay in the skin, baked black; and at its
+	# ends, where it comes down to a line under the skin)
+	vertices, faces = outward(loft(rings))
+	body = vertices, [f for f in faces if {i % len(rings[0]) for i in f} != {0, len(rings[0]) - 1} and len({i // len(rings[0]) for i in f}) > 1]
+	plan = [(st, smooth(lines[0], st), spec["width"] / 2 * smooth(lines[2], st)) for st in stations]
+	edge = [(st, m, h) for st, m, h in plan] + [(st, m, -h) for st, m, h in reversed(plan)]
+	middle = sum(np.array([st, m + h]) for st, m, h in edge) / len(edge)
+	for (s0, m0, h0), (s1, m1, h1), (s2, m2, h2) in zip(edge[-1:] + edge[:-1], edge, edge[1:] + edge[:1]):
+		run = np.array([s2 - s0, h2 - h0])
+		away = np.array([run[1], -run[0]]) / max(np.linalg.norm(run), 1e-9)
+		if away @ (s1 - middle[0], m1 + h1 - middle[1]) < 0:
+			away = -away
+		inner.append(on(s1, m1, h1, 0.03))
+		outer.append(on(s1 + away[0] * spec["seal"], m1, h1 + away[1] * spec["seal"], 0.03))
+	n = len(inner)
+	low = [p - UP * (0.08 * INCH) for p in outer]
+	faces = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+	faces = [q if up_facing(inner + outer, q) else q[::-1] for q in faces]
+	centre = sum(inner, Vector()) / n
+	skirt = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+	if (outer[1] - outer[0]).cross(low[0] - outer[0]).dot(outer[0] - centre) < 0:
+		skirt = [q[::-1] for q in skirt]
+	return body, merge([(inner + outer, faces), (outer + low, skirt)])
+
+
+def inside(point, outline):
+	# whether a point lies inside a closed outline, both in a plane
+	x, y = point
+	return sum((y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0) for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1])) % 2 == 1
+
+
+def eased(outline, radius, pieces=4):
+	# A closed outline with its corners rounded, each over `radius` along its
+	# sides, or half the shorter one
+	out = []
+	for before, corner, after in zip(outline[-1:] + outline[:-1], outline, outline[1:] + outline[:1]):
+		p, c, q = (np.array(v, float) for v in (before, corner, after))
+		reach = min(radius, np.linalg.norm(p - c) / 2.001, np.linalg.norm(q - c) / 2.001)
+		a, b = c + (p - c) / np.linalg.norm(p - c) * reach, c + (q - c) / np.linalg.norm(q - c) * reach
+		out += [tuple((1 - t) ** 2 * a + 2 * t * (1 - t) * c + t * t * b) for t in (i / pieces for i in range(pieces + 1))]
+	return out
+
+
+def stepped(outline, step, split=None, bow=0.01):
+	# A closed convex outline with a corner at least every `step` along it, and
+	# where it meets the line at `split` along its first axis. Its straight
+	# sides bow out by `bow` at their middles: a triangle between three corners
+	# of one straight side has no area, and rounding puts it in or out at will
+	out = []
+	centre = np.mean(outline, 0)
+	for a, b in zip(outline, outline[1:] + outline[:1]):
+		a, b = np.array(a, float), np.array(b, float)
+		count = max(1, math.ceil(math.dist(a, b) / step))
+		cuts = {i / count for i in range(count)}
+		if split is not None and (a[0] - split) * (b[0] - split) < 0:
+			at_ = float((split - a[0]) / (b[0] - a[0]))
+			cuts = {t for t in cuts if t == 0 or abs(t - at_) > 0.25 / count} | {at_}
+		away = np.array([b[1] - a[1], a[0] - b[0]]) / max(math.dist(a, b), 1e-9)
+		away = away if away @ ((a + b) / 2 - centre) > 0 else -away
+		for t in sorted(cuts):
+			p = a + (b - a) * t + away * (4 * t * (1 - t) * bow * min(1.0, math.dist(a, b) / step))
+			out.append((float(split) if split is not None and abs(p[0] - split) < 2 * bow else float(p[0]), float(p[1])))
+	return out
+
+
+def tiled(outline, holes, step, split=None):
+	# The plane inside a closed outline, less its holes, in triangles about
+	# `step` across, none of them across the line at `split` along its first
+	# axis: their corners and their faces
+	from mathutils.geometry import delaunay_2d_cdt
+	rings = [outline] + holes
+	points, edges = [], []
+	for ring in rings:
+		start = len(points)
+		points += ring
+		edges += [(start + i, start + (i + 1) % len(ring)) for i in range(len(ring))]
+	if split is not None:
+		met = [i for i, p in enumerate(outline) if p[0] == split]
+		if len(met) != 2:
+			raise SystemExit(f"an outline meets the line at {split} at {len(met)} of its corners, not two")
+		edges.append(tuple(met))
+	low, high = np.min(outline, 0), np.max(outline, 0)
+	sides = np.array([(points[i], points[j]) for i, j in edges], float)
+	run = sides[:, 1] - sides[:, 0]
+	for x in np.arange(low[0] + step / 2, high[0], step):
+		for y in np.arange(low[1] + step / 2, high[1], step):
+			t = np.clip((((x, y) - sides[:, 0]) * run).sum(1) / (run * run).sum(1), 0, 1)
+			if np.linalg.norm(sides[:, 0] + run * t[:, None] - (x, y), axis=1).min() > step * 0.45 and inside((x, y), outline) and not any(inside((x, y), h) for h in holes):
+				points.append((float(x), float(y)))
+	corners, _, faces = delaunay_2d_cdt([Vector(p) for p in points], edges, [], 0, 1e-5)[:3]
+	corners = [(c.x, c.y) for c in corners]
+	middle = lambda f: tuple(sum(corners[i][k] for i in f) / len(f) for k in (0, 1))
+	faces = [tuple(f) for f in faces if inside(middle(f), outline) and not any(inside(middle(f), h) for h in holes)]
+	return corners, faces
+
+
+def gun_rise(station, buttline):
+	# How far off the skin the gun's muzzle fairing stands (layout.gun rise),
+	# in, and the skin's cover behind it: most at the plate's aft edge's
+	# middle, falling to none at its front and its sides, and behind it down
+	# to the skin again by the station layout.gun cover
+	g = LAYOUT["gun"]
+	half = g["outline"]
+	front, (back, wide) = half[0][0], half[-1]
+	reach = float(np.interp(station, [p[0] for p in half], [p[1] for p in half])) if station <= back else wide
+	along = (station - front) / (back - front) if station <= back else 1 - ease((station - back) / (g["cover"] - back))
+	return g["rise"] * max(0.0, along) * max(0.0, 1 - (buttline / max(reach, 1e-6)) ** 2)
+
+
+def gun_cover_outline(gap=0.06):
+	# The skin's cover behind the gun's muzzle fairing (layout.gun), [FS, BL]:
+	# as wide as the fairing's aft edge, from it to the station the skin has
+	# come down by, but for where the probe's forward door lies (layout.probe
+	# forward), which rises with it: it stops `gap` short of the door's front,
+	# where that stands behind the fairing, and of its upper edge
+	g, door = LAYOUT["gun"], LAYOUT["probe"]
+	(back, wide), end, front = g["outline"][-1], g["cover"], door["opening"] - gap
+	if front >= end:
+		return [(back, -wide), (back, wide), (end, wide), (end, -wide)]
+	beside = lambda f: float(np.interp(f, *zip(*door["forward"]["upper"]))) - gap
+	ahead = [(back, wide), (front, wide)] if front > back + 0.01 else []
+	return [(back, -wide)] + ahead + [(f, beside(f)) for f in np.linspace(max(front, back), end, 7)] + [(end, -wide)]
+
+
+def muzzle():
+	# The gun's muzzle fairing on top of the nose behind the radome's skin
+	# (layout.gun): a plate of bare metal on the skin, rising from its front and
+	# its sides to its aft edge's middle, the gun's port through it on the
+	# centreline and a vent either side, each open to a pocket under the skin:
+	# the port's a trough deepening aft, black; a vent's deep at its front and
+	# ramping up to the skin at its aft end, black but for the ramp. The skin
+	# under the plate is cut away (opened()), and behind it a cover of the
+	# skin's own paint takes its aft edge's rise down to the skin again, the
+	# probe's forward door rising beside it (gun_cover_outline())
+	g = LAYOUT["gun"]
+	tree = built(["fuselage"])
+	half = [tuple(p) for p in g["outline"]]   # [FS, BL] from the front on the centreline round to the aft corner
+	outline = half + [(f, -b) for f, b in reversed(half) if b > 0]
+	front, back, wide = half[0][0], half[-1][0], half[-1][1]
+
+	def on(f, b, depth=0.0, lean=0.0):
+		# a point on the plate, or a depth under it along a line leaning in
+		# toward the jet's axis
+		hit = tree.ray_cast(at(f, 250, b), DOWN)[0]
+		if hit is None:
+			raise SystemExit(f"layout.gun: no skin at FS {f:.1f} BL {b:.1f}")
+		return hit + UP * ((gun_rise(f, b) + 0.03) * INCH) + (DOWN * math.cos(lean) + PORT * (math.copysign(1, b) * math.sin(lean))) * (depth * INCH)
+
+	holes, pieces = [], []
+	port, vent = g["port"], g["vent"]
+	mirrored = [(f, -b) for f, b in reversed(vent["outline"])]
+	for ring, spec, lean in ((port["outline"], port, 0.0), (vent["outline"], vent, math.radians(vent["lean"])), (mirrored, vent, math.radians(vent["lean"]))):
+		ring = stepped(eased([tuple(p) for p in ring], spec["corner"]), 0.4, None if spec is port else spec["dark"])
+		holes.append(ring)
+		first, last = min(p[0] for p in ring), max(p[0] for p in ring)
+		if spec is port:
+			# deepening aft from its lip, black all over
+			deep = lambda f, b: spec["depth"][0] + (spec["depth"][1] - spec["depth"][0]) * ((f - first) / (last - first)) ** 0.7
+			dark = lambda f: True
+		else:
+			deep = lambda f, b: spec["depth"] * (1 - ease((f - spec["ramp"]) / (last - spec["ramp"])))
+			dark = lambda f: f < spec["dark"]
+		corners, faces = tiled(ring, [], 0.6, None if spec is port else spec["dark"])
+		floor = [on(f, b, max(0.05, deep(f, b)), lean) for f, b in corners]
+		pieces.append((floor, [f if up_facing(floor, f) else f[::-1] for f in faces], ["rubber" if dark(sum(corners[i][0] for i in f) / len(f)) else None for f in faces]))
+		centre = sum((on(f, b) for f, b in ring), Vector()) / len(ring)
+		rim, foot = [on(f, b) for f, b in ring], [on(f, b, max(0.05, deep(f, b)), lean) for f, b in ring]
+		n = len(ring)
+		walls = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+		normal = (rim[1] - rim[0]).cross(foot[0] - rim[0])
+		if normal.dot(centre - rim[0]) < 0:
+			walls = [w[::-1] for w in walls]
+		pieces.append((rim + foot, walls, ["rubber" if dark((ring[i][0] + ring[(i + 1) % n][0]) / 2) else None for i in range(n)]))
+
+	def sheet(outline, holes, sunk=0.0):
+		# a plate on the skin inside an outline, and its edge down into the
+		# skin; its edge where it lies on the skin let in under it by `sunk`
+		edge = stepped(outline, 0.8)
+		corners, faces = tiled(edge, holes, 1.0)
+		low = [p for p in edge if gun_rise(*p) < 0.01]
+		top = lambda f, b: on(f, b) - UP * (sunk * INCH if any(math.dist((f, b), p) < 1e-3 for p in low) else 0.0)   # the triangulation's corners come back rounded
+		plate = [top(f, b) for f, b in corners]
+		n = len(edge)
+		# the outline's way round, seen from above
+		area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(edge, edge[1:] + edge[:1]))
+		rim, foot = [top(f, b) for f, b in edge], [on(f, b, gun_rise(f, b) + 0.2) for f, b in edge]
+		skirt = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+		return [(plate, [f if up_facing(plate, f) else f[::-1] for f in faces]), (rim + foot, [w[::-1] for w in skirt] if area > 0 else skirt)]
+	pieces += sheet(outline, holes)
+	node("gun_fairing", mesh=merge(pieces), out=(on((front + holes[0][0][0]) / 2, 0.0), UP))
+	OPENINGS["gun"] = {"below": False, "pieces": [[[f + (0.08 if f < (front + back) / 2 else -0.08), b * (1 - 0.08 / wide)] for f, b in outline]]}
+	node("gun_cover", mesh=merge(sheet(gun_cover_outline(), [], 0.08)))
+	MARKS["gun_fairing_front"] = (on(front, 0.0), "gun_fairing")
+	MARKS["gun_fairing_aft_left"], MARKS["gun_fairing_aft_right"] = (on(back, -wide), "gun_fairing"), (on(back, wide), "gun_fairing")
+
+
+def up_facing(vertices, face):
+	# whether a face's corners run anticlockwise seen from above
+	a, b, c = (vertices[i] for i in face[:3])
+	return (b - a).cross(c - a).z > 0
 
 
 def patch(station, theta, outline, out):
@@ -7504,47 +8942,32 @@ def slab(corners, thickness):
 
 def fittings():
 	# What stands on the nose's skin, from the photos and tm101724 (facts.json
-	# layout.aoa, pitot, blisters, formation and blade; fittings.ecm): the
+	# layout.aoa, pitot, blisters, formation and blade): the
 	# angle-of-attack probes, the pitot-static tubes, the antenna fairings
 	# and ECM covers, the formation light strips and the blade under the nose
 	aoa, pitot = LAYOUT["aoa"], LAYOUT["pitot"]
-	ecm = FACTS["fittings"]["ecm"]
 	for side in (-1, 1):
 		name = side_name(side)
-		# angle-of-attack probe: a round plate laid on the skin, its rim a dark
-		# sealant seam, and the probe standing straight out of it, polished
-		# metal: a flat flange on the plate, then the probe tapering the whole
-		# way out (the photos' profile) to a rounded blunt tip
+		# angle-of-attack probe: a dark ring standing off the skin and the probe
+		# straight out of it, bare metal (layout.paint parts), tapering the
+		# whole way out (the photos' profile) to a rounded blunt tip
 		theta = surface_angle(aoa["station"], aoa["waterline"], side)
 		base = on_skin(aoa["station"], theta)
 		out = (on_skin(aoa["station"], theta, 1.0) - base).normalized()
-
-		def circle(radius, around=24):
-			return [(radius * math.cos(2 * math.pi * i / around), radius * math.sin(2 * math.pi * i / around)) for i in range(around)]
-
-		edge, rim = aoa["plate"] / 2, aoa["rim"]
-		width, thick = aoa["flange"]
-		hole = width / 2
-		# the plate's face, from its seam in under the flange's foot (short of
-		# its wall: a ring on the wall left the cull of hidden faces to take
-		# the flange's foot unevenly), and the seam, its wall from inside the
-		# skin and its ring: each an open band, the seam's inner ring 0.002 in
-		# outside the plate's, past tidy()'s weld, so each takes an island of
-		# its own. Lofted closed, each laid a disc on the plate's face and the
-		# three fought there in shards; joined, the seam's 0.25 in shared the
-		# plate's edge texels and painted rubber into them in scallops
-		plate = band([patch(aoa["station"], theta, circle(r), FLUSH) for r in (edge - rim, edge * 0.75, edge * 0.5, hole * 0.8)])
-		seam = finished(band([patch(aoa["station"], theta, circle(r), o) for r, o in ((edge, -0.05), (edge, FLUSH), (edge - rim + 0.002, FLUSH))]), "rubber")
-		# the probe's profile from the plate's face: the flange, its foot
-		# sunk 0.05 in into the plate's body, clear of the disc closing it
-		# (0.02 left them 0.004 in apart), then the photos' diameters out from
-		# the flange's top, then the tip rounded over its last ring's radius
-		top = FLUSH + thick
-		profile = [(FLUSH - 0.05, hole), (top, hole)] + [(top + d, w / 2) for d, w in aoa["profile"]]
+		# the ring's foot sunk past the skin's curve across it, its edge eased;
+		# the probe from inside it, so that neither lays a disc on the other
+		width, thick = aoa["foot"]
+		# the ring laid on the skin, which falls away forward under it, where
+		# the probe stands straight out to the side
+		ahead, behind = (on_skin(aoa["station"] + s, surface_angle(aoa["station"] + s, aoa["waterline"], side)) for s in (-width / 2, width / 2))
+		over, below = (on_skin(aoa["station"], surface_angle(aoa["station"], aoa["waterline"] + s, side)) for s in (width / 2, -width / 2))
+		square = (behind - ahead).cross(over - below).normalized()
+		square = square if square.dot(out) > 0 else -square
+		foot = finished(turned(base, square, [(-0.15, width / 2), (thick * 0.6, width / 2), (thick, width / 2 - 0.06)], sides=24), "rubber")
+		profile = [(-0.1, aoa["profile"][0][1] / 2)] + [(thick + d, w / 2) for d, w in aoa["profile"]]
 		last, radius = profile[-1]
 		profile += [(last + radius * math.sin(math.radians(a)), radius * math.cos(math.radians(a))) for a in (40, 70, 88)]
-		probe = finished(turned(base, out, profile, sides=20), "chrome")
-		node(f"aoa_{name}", mesh=merge([plate, seam, probe]))
+		node(f"aoa_{name}", mesh=merge([turned(base, out, profile, sides=20), foot]))
 		MARKS[f"aoa_{name}"] = (base, f"aoa_{name}")
 		# pitot-static tube: a strut of aerofoil section swept forward and down
 		# from a dark plate on the skin, canted outboard to the tube; the tube
@@ -7575,24 +8998,25 @@ def fittings():
 		plate = finished(loft([laid(outline, -0.05), laid(outline, STANDOFF), laid(inner, STANDOFF)]), "rubber")
 		node(f"pitot_{name}", mesh=merge([strut, tube, plate]), paint="chrome")
 		MARKS[f"pitot_tip_{name}"] = (axis(point), f"pitot_{name}")
-		# fairings: the ECM covers (tm101724) and the photos' antenna fairings
-		pieces = [blister(ecm["station"], skin(ecm["station"], math.radians(180 - ecm["theta"][0]))[1], side,
-			ecm["length"], ecm["width"], ecm["proud"])]
-		for spec in LAYOUT["blisters"].values():
-			if isinstance(spec, list):
-				first, last, wl, width, proud = spec
-				pieces.append(blister((first + last) / 2, wl, side, last - first, width, proud))
-		node(f"fairings_{name}", mesh=merge(pieces))
-		# formation light strip, flush with the skin
+		# fairings: the ECM covers and the photos' antenna fairings, the upper
+		# one a part of its own for its cream paint (layout.paint parts)
+		pieces = {key: blister((spec["from"] + spec["to"]) / 2, spec["waterline"], side, spec["to"] - spec["from"], spec["width"], spec["proud"], power=spec["power"])
+			for key, spec in LAYOUT["blisters"].items() if isinstance(spec, dict)}
+		node(f"fairing_upper_{name}", mesh=pieces.pop("upper"))
+		node(f"fairings_{name}", mesh=merge(list(pieces.values())))
+		# formation light strip, flush with the skin, in its panels
 		f = LAYOUT["formation"]
-		rings = []
-		for i in range(13):
-			st = f["from"] + (f["to"] - f["from"]) * i / 12
-			top = surface_angle(st, f["waterline"] + f["height"] / 2, side)
-			bottom = surface_angle(st, f["waterline"] - f["height"] / 2, side)
-			angles = [top + (bottom - top) * j / 3 for j in range(4)]
-			rings.append([on_skin(st, a, 0.06) for a in angles] + [on_skin(st, a, -0.05) for a in reversed(angles)])
-		node(f"formation_{name}", mesh=loft(rings), paint="lights")
+		pieces = []
+		for first, last in panes(f["to"] - f["from"], f["panes"], f["gap"]):
+			rings = []
+			for i in range(5):
+				st = f["from"] + first + (last - first) * i / 4
+				top = surface_angle(st, f["waterline"] + f["height"] / 2, side)
+				bottom = surface_angle(st, f["waterline"] - f["height"] / 2, side)
+				angles = [top + (bottom - top) * j / 3 for j in range(4)]
+				rings.append([on_skin(st, a, 0.06) for a in angles] + [on_skin(st, a, -0.05) for a in reversed(angles)])
+			pieces.append(loft(rings))
+		node(f"formation_{name}", mesh=merge(pieces), paint="lights")
 	# the blade antenna under the nose, on the centreline
 	b = LAYOUT["blade"]
 	start, end, low = b["bottom"]
@@ -7633,12 +9057,37 @@ def fittings():
 	MARKS["antenna_ventral_tip_aft"] = (at(f2, w2, b2), "antenna_ventral")
 	station, waterline, buttline, diameter, proud = a["dome"]
 	node("antenna_dome", mesh=blister(station, waterline, math.copysign(1, buttline), diameter, diameter, proud))
-	# under the radome: three short posts and the chin fairing behind them
-	keel = lambda st: keel_at(st)
-	posts = [cylinder(at(st, keel(st) + 0.5, 0), at(st, keel(st) - 0.5, 0), 0.3) for st in a["comb"]]
-	first, last, rise = a["chin"]
-	chin = ellipsoid(((first + last) / 2, keel((first + last) / 2), 0), ((last - first) / 2, rise, 1.6))
-	node("antenna_chin", mesh=merge(posts + [chin]))
+	skin_ = built(["fuselage"])
+	for side in (-1, 1):
+		body, seal = teardrop(skin_, a["shoulder"], side)
+		node(f"antenna_shoulder_{side_name(side)}", mesh=body, out=(max(body[0], key=lambda v: v.z), UP))
+		node(f"antenna_seal_{side_name(side)}", mesh=seal, out=(seal[0][0], UP))
+	# behind the radome's joint: the chin fairing, its lower line the photos'
+	# and its section half an ellipse under the keel, and the comb of posts
+	# behind it, sunk half an inch into the skin
+	low, wide = a["chin"]["foot"], a["chin"]["width"] / 2
+	posts = []
+	for post in a["comb"]:
+		middle, half = (post["from"] + post["to"]) / 2, (post["to"] - post["from"]) / 2
+		root = keel_at(middle) + 0.5
+		posts.append(block((post["from"], post["to"]), (low, root), (-half, half)) if post.get("square")
+			else turned(at(middle, root, 0), DOWN, [(0.0, half), (root - low - 0.1, half * 0.9), (root - low, half * 0.7)], sides=14))
+	line = a["chin"]["line"]
+	first, last = line[0][0], line[-1][0]
+	steps = [first + (last - first) * (1 - math.cos(math.pi * i / 16)) / 2 for i in range(17)]
+	deep = {st: keel_at(st) - smooth([tuple(k) for k in line], st) for st in steps}
+	most = max(deep.values())
+	rings = []
+	for st in steps:
+		drop = max(deep[st], 0.03)
+		half = wide * math.sqrt(min(1.0, drop / most))
+		rings.append([at(st, keel_at(st) - drop * math.sin(math.pi * k / 12), -half * math.cos(math.pi * k / 12)) for k in range(13)]
+			+ [at(st, keel_at(st) + 0.3, half * math.cos(math.pi * k / 4)) for k in range(5)])
+	node("antenna_chin", mesh=merge(posts + [loft(rings)]))
+	# the polished ball closing the radome's blunt tip (layout.nosecone knob)
+	knob = LAYOUT["nosecone"]["knob"]
+	r, centre = knob["radius"], TOPLINE[0].lerp(KEELLINE[0], 0.5)
+	node("nose_tip", mesh=turned(centre + AFT * (0.5 * INCH), FORWARD, [(0.0, r * 0.82)] + [(0.5 + r * math.sin(math.radians(t)), r * math.cos(math.radians(t))) for t in (0, 18, 36, 54, 70, 82, 88)], sides=20))
 
 
 def block(stations, waterlines, buttlines):
@@ -7876,7 +9325,7 @@ def nozzles():
 			return loft([[round_at(station - 0.25, radii[0], a), round_at(station - 0.25, radii[1], a), round_at(station, radii[1], a), round_at(station, radii[0], a)] for a in arc])
 
 		radius_at = lambda station: r0 + (r1 - r0) * (station - s0) / length
-		turn = jog * side   # the same turn, seen from behind, on both engines
+		turn = -jog * side   # anticlockwise seen from behind, on both engines alike
 		for k in range(count):
 			angle = 2 * half * k
 			lift = proud if k % 2 else 0.0
@@ -7921,7 +9370,9 @@ def nozzles():
 NOZZLE_PARTS = []   # the flaps the paint gives the nozzles' colours (layout.paint.nozzle)
 NOZZLE_WAIST = []   # the throat's station at rest
 
-ATLAS = 4096
+ATLAS = 8192   # the sheet's colour, across: 0.11 in (2.8 mm) a texel on the skin
+BAKED = 4096   # what Cycles bakes on it, and its surface map: the occlusion changes slowly
+GUTTER = 6 / ATLAS   # between two islands: at 16 texels it left three quarters of the sheet bare
 STRIP = 0.03   # the atlas's share, along its right side, left free for faces unfolded after packing
 
 
@@ -7956,13 +9407,13 @@ def jet_key(parts, frames):
 	key = cache.Key("paint")
 	key.meshes(parts)
 	key.meshes([o for o in bpy.data.objects if o.name in SIMPLE])
-	key.add([[spec, list(c), list(a), list(u), list(n)] for spec, c, a, u, n in frames], [ATLAS, STRIP, STENCIL_DENSITY, STENCIL_TEXEL, STENCIL_MARGIN, DUCT_DENSITY, duct_run()[0][0]], sorted(NOZZLE_PARTS))
+	key.add([[spec, list(c), list(a), list(u), list(n)] for spec, c, a, u, n in frames], [ATLAS, BAKED, GUTTER, STRIP, STENCIL_DENSITY, STENCIL_TEXEL, STENCIL_MARGIN, DUCT_DENSITY, duct_run()[0][0]], sorted(NOZZLE_PARTS))
 	key.add(list(ATLASED), sorted(OPENED.items()), OPEN_REACH, sorted([n, j] for n, j in JOINTS.items() if j.get("drive") in OPENED), sorted(o.name for o in parts if exposed(o.name)))
 	# the glass the occlusion's rays pass through (its see-through share, its
 	# colour and its index), which lights what lies under the canopy
 	key.add(sorted([name, list(COLOURS[name]), INDEX] for name in GLASS))
 	key.add(MARGIN)
-	key.code(bakes, detailed.banded, baking, kinds, detailed.texels, stencil_islands, stencil_texel, flattened, unfolded, coarsened, posed, interp, exposed, closes, built)
+	key.code(bakes, faced_mesh, detailed.banded, baking, kinds, detailed.texels, stencil_islands, stencil_texel, flattened, unfolded, coarsened, posed, interp, exposed, closes, built)
 	return key
 
 
@@ -8054,7 +9505,7 @@ def lend(baked, parts):
 			ks = []
 			for loop, v in zip(p.loop_indices, p.vertices):
 				u = uv[loop].uv
-				k = (v, round(u.x * ATLAS * 64), round(u.y * ATLAS * 64))
+				k = (v, round(u.x * BAKED * 64), round(u.y * BAKED * 64))
 				if k not in index:
 					index[k] = len(parent)
 					parent.append(len(parent))
@@ -8075,7 +9526,7 @@ def lend(baked, parts):
 				n = (R @ p.normal).normalized()
 				for k in range(1, len(loops) - 1):
 					fan = (0, k, k + 1)
-					uvs.append([(uv[loops[j]].uv.x * ATLAS, uv[loops[j]].uv.y * ATLAS) for j in fan])
+					uvs.append([(uv[loops[j]].uv.x * BAKED, uv[loops[j]].uv.y * BAKED) for j in fan])
 					places.append([tuple(W @ mesh.vertices[verts[j]].co) for j in fan])
 					normals.append(tuple(n))
 					finishes.append(slots[min(p.material_index, len(slots) - 1)])
@@ -8136,7 +9587,7 @@ def paint(directory, folder=None):
 		o.hide_render = True
 	frames = stencil_frames()
 	keys = jet_key(parts, frames), store_key(stored, parts), pilot_key(), Simple.key()
-	image = bpy.data.images.new("paint", ATLAS, ATLAS, alpha=False)
+	image = bpy.data.images.new("paint", BAKED, BAKED, alpha=False)
 	for m in MATERIALS.values():
 		nodes = m.node_tree.nodes
 		texture = nodes.new("ShaderNodeTexImage")
@@ -8148,130 +9599,339 @@ def paint(directory, folder=None):
 	print(f"unshaded: {lifted} texels round the thin fittings, the most {most:.3f} lighter")
 	for m in MATERIALS.values():
 		next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE").image = image
-	colour = atlas(baked, lent)
-	from PIL import Image
-	path = Path(directory) / "paint.jpg"
-	Image.fromarray(finish.encoded(colour)).save(path, "JPEG", quality=QUALITY, subsampling=0)
-	del colour
+	colour, surface = atlas(baked, lent)
 	bpy.data.images.remove(image)
-	image = bpy.data.images.load(str(path))
-	image.pack()
-	image.name = "paint"
+	sheets = filed(colour, directory, "paint"), filed(surface, directory, "paint_surface")
+	del colour, surface
 	for name, m in MATERIALS.items():
+		blank = next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE")
 		if name in ATLASED:
-			nodes = m.node_tree.nodes
-			texture = next(n for n in nodes if n.type == "TEX_IMAGE")
-			texture.image = image
-			m.node_tree.links.new(texture.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+			blank.image = sheets[0]
+			mapped(m, blank, sheets[1])
 		else:
-			m.node_tree.nodes.remove(next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE"))
+			m.node_tree.nodes.remove(blank)
 	paint_stores(stored, keys[1], folder)
 	paint_pilot(keys[2], folder)
 	Simple.paint(keys[3], folder)
 
 
+def filed(pixels, directory, name):
+	# A sheet (H, W, 3, 8 bits, rows from its bottom) as an image of the model:
+	# JPEG at QUALITY with full colour resolution (a fraction of PNG's size, as
+	# texture is what lossless PNG compresses worst)
+	from PIL import Image
+	path = Path(directory) / f"{name}.jpg"
+	Image.fromarray(pixels[::-1]).save(path, "JPEG", quality=QUALITY, subsampling=0)
+	image = bpy.data.images.load(str(path))
+	image.pack()
+	image.name = name
+	return image
+
+
+def mapped(m, texture, surface):
+	# A material given its paint and its surface map: data, its red the
+	# occlusion, its green the roughness and its blue the metalness, which the
+	# exporter writes as the material's occlusion and metallicRoughness, one
+	# image (its occlusion read from the glTF output group's Occlusion input,
+	# the one place the exporter looks for it)
+	nodes, links = m.node_tree.nodes, m.node_tree.links
+	shader = nodes["Principled BSDF"].inputs
+	links.new(texture.outputs["Color"], shader["Base Color"])
+	surface.colorspace_settings.name = "Non-Color"
+	sheen, split = nodes.new("ShaderNodeTexImage"), nodes.new("ShaderNodeSeparateColor")
+	sheen.image = surface
+	links.new(sheen.outputs["Color"], split.inputs["Color"])
+	links.new(split.outputs["Green"], shader["Roughness"])
+	links.new(split.outputs["Blue"], shader["Metallic"])
+	group = bpy.data.node_groups.get("glTF Material Output") or bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+	if "Occlusion" not in group.interface.items_tree:
+		group.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+	output = nodes.new("ShaderNodeGroup")
+	output.node_tree = group
+	links.new(split.outputs["Red"], output.inputs["Occlusion"])
+
+
+BAND = 512      # rows of the sheet painted at a time
+
+
 def atlas(baked, lent):
-	# The jet's atlas painted over its bakes (paint()): the JPEG's values from
-	# 0 to 1, rows from the atlas's bottom; `baked` loses the arrays it takes
-	# as it goes. Painted on the covered texels alone, as vectors, and laid
-	# into the atlas for the bleed, which reads no other texel: the whole
-	# atlas in float64 at every step held 6.6 GB
-	# The two greys (layout.paint): each texel's surface normal, baked in the
-	# objects' own axes (every node rests unrotated, so they are the jet's),
-	# picks the upper grey or, facing down, the lower
+	# The jet's paint over its bakes (paint()): the sheet's colour (ATLAS
+	# across, 8 bits, rows from its bottom) and its surface map (BAKED across:
+	# occlusion, roughness, metalness). `baked` loses the arrays it takes as it
+	# goes. What changes slowly over the skin (the greys, the weathering, the
+	# occlusion) is worked out on the bake's own texels; what is sharp (lines,
+	# fasteners, stencils, markings, the edges of each finish) on the sheet's,
+	# each placed on the faces that cover it (finish.laid()), a band of rows at
+	# a time
+	mesh = {k: baked.pop(k) for k in ("corners", "normals", "uvs", "finishes", "parts", "kinds")}
+	names = [str(n) for n in baked.pop("names")]
 	encoded = baked.pop("normal")   # Blender's encoding, 0.5 + half each component
 	covered = np.empty(encoded.shape[:2], bool)   # texels the bake reached: a unit normal
 	for start, stop, _, _ in finish.bands(len(covered), 0):
 		covered[start:stop] = np.abs(np.linalg.norm(encoded[start:stop].astype(np.float64) * 2 - 1, axis=-1) - 1) < 0.1
-	normal = encoded[covered].astype(np.float64) * 2 - 1
+	normal = (encoded[covered].astype(np.float32) * 2 - 1)
 	del encoded
 	placed = baked.pop("where")
 	size = finish.texel_size(placed, covered)
-	shade = finish.soften(baked.pop("shade"), placed, covered, size, lent=lent)[covered]
-	texel = size[covered]
+	shade = finish.soften(baked.pop("shade"), placed, covered, size, lent=lent)[covered].astype(np.float32)
+	coarse = size[covered]
 	del size
 	where = placed[covered].astype(np.float64)
 	del placed
-	up = normal[:, 2]
-	p = LAYOUT["paint"]
-	upper, lower = np.array(p["upper"]) / 255, np.array(p["lower"]) / 255
-	start, end = p["turn"]
-	f = np.clip((up - start) / (end - start), 0, 1)
-	f = (f * f * (3 - 2 * f))[:, None]
-	grey = upper[None, :] * (1 - f) + lower[None, :] * f
-	del f
-	# the radome's tip cap (layout.paint cap) ahead of its joint, one of the
-	# panel lines' rings
-	cap = p["cap"]
-	if cap["station"] not in LAYOUT["panels"].get("rings", []):
-		raise SystemExit(f"paint: the tip cap's joint at FS {cap['station']} is not among layout.panels rings")
-	ahead = (ORIGIN["station"] - where[:, 0] / INCH) < cap["station"]
-	grey = np.where(ahead[:, None], np.array(cap["colour"]) / 255, grey)
-	del ahead
-	# each layer's factor taken into one in turn
 	lines = panel_lines()
-	factor = panels(where, texel, normal, lines)
-	factor *= stencils(where, texel)
-	factor *= fasteners(where, texel)
-	factor *= weathering(where, normal, lines)
-	colour = grey * (0.4 + 0.6 * shade[:, None]) * factor[:, None]
-	del factor, grey
-	colour *= markings(where, texel)
-	# The nozzles' flaps: bare metal outside; inside, the divergent flaps'
-	# faces from the exit to the throat and the dark beyond it, each texel
-	# by which way it faces from its engine's axis (layout.paint.nozzle)
-	n = p["nozzle"]
-	metal = np.array(n["outer"]) / 255
-	dark = np.array(n["deep"]) / 255
-	nozzle = baked["nozzle"][covered]
-	on, faces = where[nozzle], normal[nozzle]
-	station = ORIGIN["station"] - on[:, 0] / INCH
-	buttline = -on[:, 1] / INCH
-	waterline = ORIGIN["waterline"] + on[:, 2] / INCH
-	axis = np.vectorize(engine_buttline, otypes=[float])(station) * np.sign(buttline)
-	out = np.stack([-(buttline - axis), waterline - NOZZLE["waterline"]], -1)   # the radial direction in Blender's y and z
-	out /= np.maximum(np.linalg.norm(out, axis=-1, keepdims=True), 1e-9)
-	facing = faces[:, 1] * out[:, 0] + faces[:, 2] * out[:, 1]
-	divergent = (station >= NOZZLE_WAIST[0]) & (facing < -0.3)
-	inside = np.where(divergent[:, None], np.array(n["inner"]) / 255, dark)
-	tint = np.where((facing < -0.3)[:, None], inside, metal)
-	# the exit's ring of brackets, the faces that look aft, dark
-	tint = np.where((faces[:, 0] < -0.7)[:, None], dark, tint)
-	# the divergent flaps' cooling holes: columns across each flap, rows
-	# along it from the throat to the exit
-	columns, rows, hole = n["holes"]
-	turn = np.degrees(np.arctan2((buttline - axis) * np.sign(buttline), waterline - NOZZLE["waterline"]))   # nozzles(): from the top, + outboard
-	width = 360 / LAYOUT["petals"]["count"]
-	across = (turn / width + 0.5) % 1                                  # 0..1 across a flap, its seams at 0 and 1
-	along = (station - NOZZLE_WAIST[0]) / (NOZZLE["exit"] - NOZZLE_WAIST[0])
-	radius = (NOZZLE["radius"][1] - 1.5) * np.pi * 2 / LAYOUT["petals"]["count"]   # a flap's width at the exit, in
-	du = (across * columns % 1 - 0.5) * radius / columns
-	dv = (along * rows % 1 - 0.5) * (NOZZLE["exit"] - NOZZLE_WAIST[0]) / rows
-	tint = np.where((divergent & (np.hypot(du, dv) < hole))[:, None], dark, tint)
-	colour[nozzle] = tint * (0.4 + 0.6 * shade[nozzle][:, None])
-	del normal, nozzle, on, faces
-	# the engine faces at the ducts' ends, the engines' bare metal (faced());
-	# the ducts' walls keep the greys, shaded by the occlusion alone
-	face = faced(ORIGIN["station"] - where[:, 0] / INCH, ORIGIN["waterline"] + where[:, 2] / INCH, -where[:, 1] / INCH)
-	colour[face] = metal * (0.4 + 0.6 * shade[face][:, None])
-	del where, face
-	# the finishes of their own (FINISHES: the landing gear's and the
-	# scoop's red), shaded, with no panel lines or stencils
 	surface = baked["finish"][covered]
-	for k, name in enumerate(ATLASED):
-		if name in FINISHES:
-			own = surface == k + 1
-			colour[own] = np.array(FINISHES[name]) / 255 * (0.4 + 0.6 * shade[own][:, None])
-	# JPEG at QUALITY with full colour resolution (a fraction of PNG's size,
-	# as texture is what lossless PNG compresses worst), each island's paint
-	# carried into the gutters round it first (finish.bleed()), so the JPEG's
-	# blocks and the mipmaps meet no edge there
-	laid = np.zeros(covered.shape + (3,))
-	laid[covered] = np.clip(colour, 0, 1, out=colour)
-	del colour
-	laid, painted = finish.bleed(laid, covered)
-	laid[~painted] = lower
-	return laid
+	nozzle = baked["nozzle"][covered]
+	# what the paint is laid over, a colour factor a texel: weathering, then
+	# the wear the photos show (worn()), and the corners' dirt
+	soft = np.repeat(weathering(where, normal, lines)[:, None], 3, 1).astype(np.float32)
+	rubbed = worn(where, normal)
+	soft *= rubbed
+	slot = slotted(where, coarse, normal)
+	soft[slot] = np.minimum(soft[slot], LAYOUT["lex"]["slot"]["shade"])
+	depth = finish.depth(shade).astype(np.float32)
+	soft *= depth[:, None]
+	grey = greys(where, normal)
+	# the surface map: each finish's roughness and metalness (layout.paint
+	# surface), the paint's rougher where it is grimed or faded and smoother
+	# where it is rubbed clean, by how far its brightness stands from the rest
+	table = LAYOUT["paint"]["surface"]["finishes"]
+	sheen = np.array([table[name] for name in ("paint",) + ATLASED], np.float32)[surface]
+	sheen[nozzle] = table["nozzle"]
+	spots = ORIGIN["station"] - where[:, 0] / INCH, ORIGIN["waterline"] + where[:, 2] / INCH, -where[:, 1] / INCH
+	sheen[faced(*spots) | ringed(*spots)] = table["nozzle"]
+	uneven = np.clip(rubbed.mean(1) - 1, -0.25, 0.25) * LAYOUT["paint"]["surface"]["uneven"]
+	map_ = np.zeros(covered.shape + (3,), np.float32)
+	map_[covered] = np.stack([shade, np.clip(sheen[:, 0] + np.where(surface <= 1, uneven, 0), 0.05, 1), sheen[:, 1]], -1)
+	# the parts of a colour of their own (layout.paint parts), by their faces
+	own_ = owned(names)
+	mine = np.flatnonzero((own_[mesh["parts"]] >= 0) & (mesh["finishes"] == 1))
+	if len(mine):
+		row, column, face, _ = finish.laid(mesh["uvs"][mine], BAKED, 0, BAKED)
+		map_[row, column, 1:] = np.array([spec["surface"] for spec in tints()], np.float32)[own_[mesh["parts"][mine[face]]]]
+	map_, held = finish.bleed(map_, covered)
+	map_[~held] = (1, table["paint"][0], 0)
+	map_ = (np.clip(map_, 0, 1) * 255 + 0.5).astype(np.uint8)
+	del sheen, rubbed, uneven, held, shade, normal, where, slot, surface, nozzle, spots
+	under, deep = np.zeros(covered.shape + (3,), np.float32), np.zeros(covered.shape, np.float32)
+	under[covered], deep[covered] = soft * grey, depth
+	under, deep = finish.bleed(under, covered)[0].astype(np.float32), finish.bleed(deep[..., None], covered)[0][..., 0].astype(np.float32)
+	del soft, grey, depth
+	inks, frames = marking_inks(), stencil_frames()
+	heads = fastener_centres(built([n for n, o in NODES.items() if o.type == "MESH" and n not in STORE_PARTS + PADS]))
+	# each face's texel's width on the jet
+	(ax, ay), (bx, by) = (mesh["uvs"][:, 1] - mesh["uvs"][:, 0]).T, (mesh["uvs"][:, 2] - mesh["uvs"][:, 0]).T
+	flat = np.abs(ax * by - ay * bx) * ATLAS ** 2
+	round_ = np.linalg.norm(np.cross(mesh["corners"][:, 1] - mesh["corners"][:, 0], mesh["corners"][:, 2] - mesh["corners"][:, 0]), axis=1)
+	with np.errstate(divide="ignore", invalid="ignore"):
+		wide = np.sqrt(round_ / flat)
+	usual = float(np.median(wide[np.isfinite(wide) & (flat > 1)]))
+	wide = np.clip(np.nan_to_num(wide, nan=usual, posinf=usual), usual / 4, usual * 4)
+	print(f"paint: a texel of the sheet is {usual / INCH:.3f} in on the jet")
+	flaps = np.array([name in NOZZLE_PARTS for name in names])
+	colour, painted = np.zeros((ATLAS, ATLAS, 3), np.uint8), np.zeros((ATLAS, ATLAS), bool)
+	done = set()
+	for start in range(0, ATLAS, BAND):
+		stop = min(start + BAND, ATLAS)
+		row, column, face, share = finish.laid(mesh["uvs"], ATLAS, start, stop)
+		if not len(row):
+			continue
+		points = np.einsum("nk,nkj->nj", share.astype(np.float64), mesh["corners"][face].astype(np.float64))
+		facing = np.einsum("nk,nkj->nj", share, mesh["normals"][face])
+		facing /= np.maximum(np.linalg.norm(facing, axis=1, keepdims=True), 1e-9)
+		texel, finished = wide[face], mesh["finishes"][face]
+		laid = finish.between(under, row, column, ATLAS / BAKED).astype(np.float32)
+		dark = finish.between(deep, row, column, ATLAS / BAKED)
+		entries = np.where((finished == 0) | (finished == 1), own_[mesh["parts"][face]], -1)
+		capped(laid, points, entries, texel)
+		tinted(laid, points, facing, entries)
+		# the photos' own lines, fasteners and scuffs where one saw the skin, and
+		# the traced ones elsewhere; the closed doors' seams everywhere
+		detail, seen = grained(points, facing)
+		heads_ = 1 - (1 - fasteners(points, texel, heads=heads)) * (1 - seen)
+		laid *= (panels(points, texel, lines, seen) * heads_ * detail)[:, None] * stencils(points, texel, frames)
+		banded_fins(laid, points, facing)
+		markings(laid, points, texel, facing, inks, done)
+		tint, on = metals(points, facing, flaps[mesh["parts"][face]])
+		laid[on] = tint * dark[on][:, None]
+		# the finishes of their own (FINISHES: the landing gear's and the
+		# scoop's red), with no panel lines or stencils
+		for k, name in enumerate(ATLASED):
+			if name in FINISHES:
+				own = finished == k + 1
+				laid[own] = np.array(FINISHES[name], np.float32) / 255 * dark[own][:, None]
+		colour[row, column] = (np.clip(laid, 0, 1) * 255 + 0.5).astype(np.uint8)
+		painted[row, column] = True
+	if len(done) < len(inks):
+		raise SystemExit("layout.markings: nothing painted under " + ", ".join(f"{inks[k][0]['kind']} at {inks[k][1]['at']}" for k in range(len(inks)) if k not in done))
+	print(f"paint: {painted.mean():.3f} of the sheet covered, {len(inks)} markings laid")
+	# each island's paint carried into the gutters round it (finish.bleed()),
+	# so the compression's blocks and the mipmaps meet no edge there
+	usual = np.array(LAYOUT["paint"]["lower"], np.uint8)
+	out = np.empty_like(colour)
+	for start, stop, low, high in finish.bands(ATLAS, 8, 1024):
+		part, held = finish.bled(colour[low:high].astype(np.float32), painted[low:high], 8)
+		part[~held] = usual
+		out[start:stop] = (part[start - low:stop - low] + 0.5).astype(np.uint8)
+	return out, map_
+
+
+def greys(where, normal):
+	# The two greys (layout.paint): each texel's surface normal, in the jet's
+	# axes, picks the upper grey or, facing down, the lower
+	p = LAYOUT["paint"]
+	upper, lower = np.array(p["upper"], np.float32) / 255, np.array(p["lower"], np.float32) / 255
+	start, end = p["turn"]
+	f = np.clip((normal[:, 2] - start) / (end - start), 0, 1)
+	f = (f * f * (3 - 2 * f))[:, None]
+	return upper[None, :] * (1 - f) + lower[None, :] * f
+
+
+def tints():
+	# The colours parts wear of their own (layout.paint parts), its note left out
+	return [spec for spec in LAYOUT["paint"].get("parts", {}).values() if isinstance(spec, dict)]
+
+
+def owned(names):
+	# Which of the parts carry a colour of their own (layout.paint parts), as
+	# the index of its entry, -1 for the airframe's paint
+	specs = tints()
+	return np.array([next((k for k, spec in enumerate(specs) if name in spec["names"]), -1) for name in names])
+
+
+def tinted(colour, points, facing, entries):
+	# The parts of a colour of their own (layout.paint parts; entries, each
+	# point's from owned()): the greys under their weathering and shade traded
+	# for it
+	for k, spec in enumerate(tints()):
+		mine = entries == k
+		if not mine.any():
+			continue
+		own = np.repeat(np.array(spec["colour"], np.float32)[None] / 255, int(mine.sum()), 0)
+		if "worn" in spec:
+			# patches of the coat under it, their edges ragged
+			worn_ = finish.patches(points[mine] / INCH, spec["worn"]["size"], spec["worn"]["share"], spec["worn"]["seed"])[:, None]
+			own = own * (1 - worn_) + np.array(spec["worn"]["colour"], np.float32) / 255 * worn_
+		if "stain" in spec:
+			# its front end stained, fading out aft
+			stain = spec["stain"]
+			fade = np.clip((stain["to"] - (ORIGIN["station"] - points[mine][:, 0] / INCH)) / (stain["to"] - stain["from"]), 0, 1)[:, None].astype(np.float32)
+			own = own * (1 - fade) + np.array(stain["colour"], np.float32) / 255 * fade
+		if "soot" in spec:
+			# the gun's gas has blackened its vents' ramps, less and less aft
+			vent = LAYOUT["gun"]["vent"]
+			station, buttline = ORIGIN["station"] - points[mine][:, 0] / INCH, np.abs(points[mine][:, 1]) / INCH
+			ring = np.array(vent["outline"], float)
+			runs = np.roll(ring, -1, 0) - ring
+			turns = [(r[0] * (buttline - p[1]) - r[1] * (station - p[0])) for p, r in zip(ring, runs)]
+			within = np.all([t > 0 for t in turns], 0) | np.all([t < 0 for t in turns], 0)
+			fade = (within * np.clip((spec["soot"]["to"] - station) / (spec["soot"]["to"] - vent["dark"]), 0, 1))[:, None].astype(np.float32)
+			own = own * (1 - fade) + np.array(LAYOUT["paint"]["gear"]["rubber"], np.float32) / 255 * fade
+		colour[mine] *= own / greys(points[mine], facing[mine])
+
+
+def capped(colour, points, entries, texel):
+	# The radome's tip cap (layout.paint cap) ahead of its joint, square to the
+	# nosecone's drooped axis, and the dark sealant along it, on the airframe's
+	# paint alone (entries, each point's from owned()): the knob on its tip
+	# keeps the greys its own colour is traded for. A texel an edge crosses
+	# (texel, its width) takes each side's colour by its share
+	cap = LAYOUT["paint"]["cap"]
+	ahead = finish.ahead(cap, ORIGIN["station"] - points[:, 0] / INCH, ORIGIN["waterline"] + points[:, 2] / INCH)
+	own, wide = entries < 0, np.maximum(texel / INCH, 1e-6)
+	for inside, paint in ((ahead, cap["colour"]), (cap["seam"]["width"] / 2 - np.abs(ahead), cap["seam"]["colour"])):
+		share = (np.clip(inside / wide + 0.5, 0, 1) * own)[:, None].astype(np.float32)
+		colour[:] = colour * (1 - share) + np.array(paint, np.float32) / 255 * share
+
+
+def worn(where, normal):
+	# The wear the reference jet's photos show (layout.paint.wear, wear.png by
+	# wear.py), a colour factor a texel: its place and normal in Blender's axes
+	spec = LAYOUT["paint"].get("wear")
+	if not spec:
+		return np.ones((len(where), 3), np.float32)
+	return np.repeat(finish.worn(*sourced(where, normal), sheet("wear"), spec)[:, None], 3, 1)
+
+
+def grained(where, normal):
+	# The photos' fine detail (layout.paint.grain, grain.png by grain.py), a
+	# brightness factor a texel and how far a photo read it, 0 to 1
+	spec = LAYOUT["paint"].get("grain")
+	if not spec:
+		return np.ones(len(where), np.float32), np.zeros(len(where), np.float32)
+	return finish.grained(*sourced(where, normal), sheet("grain"), spec, sheet("wear"), LAYOUT["paint"]["wear"], sheet("inner") if "inner" in spec else None)
+
+
+def sourced(where, normal):
+	# Texels' places and normals in Blender's axes as FS, WL and BL, inches,
+	# and along the same three
+	return (np.stack([ORIGIN["station"] - where[:, 0] / INCH, ORIGIN["waterline"] + where[:, 2] / INCH, -where[:, 1] / INCH], -1),
+		np.stack([-normal[:, 0], normal[:, 2], -normal[:, 1]], -1))
+
+
+SHEETS = {}
+
+
+def sheet(name):
+	# A sheet read off the photos beside this file (wear.png, grain.png, inner.png)
+	from PIL import Image
+	if name not in SHEETS:
+		SHEETS[name] = np.asarray(Image.open(Path(__file__).with_name(name + ".png")))
+	return SHEETS[name]
+
+
+def engine_polar(station, waterline, buttline):
+	# Points (arrays of FS, WL, BL) round their own engine's axis: degrees
+	# from the top, + outboard, the side (1 right, -1 left) and the distance
+	# from it, inches
+	side = np.where(buttline >= 0, 1.0, -1.0)
+	off = buttline * side - np.interp(station, *axis_run())
+	up = waterline - NOZZLE["waterline"]
+	return np.degrees(np.arctan2(off, up)), side, np.hypot(off, up)
+
+
+def axis_run():
+	# the engines' axis's buttline at stations an inch apart over the tail
+	if not AXES:
+		stations = np.arange(math.floor(TAIL_END) - 60.0, NOZZLE["exit"] + 2)
+		AXES[:] = [stations, np.array([engine_buttline(float(s)) for s in stations])]
+	return AXES
+
+
+AXES = []
+
+
+def ringed(station, waterline, buttline):
+	# Whether each point (arrays of FS, WL, BL) lies on the ring of bare
+	# panels ahead of a nozzle's flaps (layout.paint.nozzle ring)
+	_, _, off = engine_polar(station, waterline, buttline)
+	return (station > LAYOUT["paint"]["nozzle"]["ring"]["from"]) & (station <= NOZZLE["start"] + 0.5) & (off < NOZZLE["radius"][0] + 3)
+
+
+def metals(points, normals, flap):
+	# The nozzles' flaps (flap: whose texels are theirs), the ring ahead of
+	# them (ringed()) and the engine faces at the ducts' ends (faced()), the
+	# engines' bare metal: the colour of each texel of theirs, and which those
+	# are (layout.paint.nozzle; finish.flaps(), finish.fairing())
+	n, petals = LAYOUT["paint"]["nozzle"], LAYOUT["petals"]
+	station, waterline, buttline = ORIGIN["station"] - points[:, 0] / INCH, ORIGIN["waterline"] + points[:, 2] / INCH, -points[:, 1] / INCH
+	face = faced(station, waterline, buttline) & ~flap
+	ring = ringed(station, waterline, buttline) & ~flap
+	on = flap | face | ring
+	out = np.repeat((np.array(n["outer"], np.float32) / 255)[None], int(on.sum()), 0)
+	for which in (flap, ring):
+		if not which.any():
+			continue
+		s, w, b = station[which], waterline[which], buttline[which]
+		turn, side, off = engine_polar(s, w, b)
+		if which is ring:
+			out[which[on]] = finish.fairing(n, NOZZLE["start"], s, turn, side, NOZZLE["radius"][0])
+			continue
+		radial = np.stack([-np.sin(np.radians(turn)) * side, np.cos(np.radians(turn))], -1)   # in Blender's y and z
+		facing = (normals[which][:, 1:] * radial).sum(-1)
+		length = NOZZLE["exit"] - NOZZLE["start"]
+		runs = (NOZZLE["start"], NOZZLE["exit"], NOZZLE_WAIST[0], NOZZLE["exit"] - petals["step"][0] * length, -petals["step"][1])
+		out[which[on]] = finish.flaps(n, petals["count"], runs, (s, turn, side, off), facing, -normals[which][:, 0])
+	return out, on
 
 
 def texels(image):
@@ -8395,7 +10055,7 @@ def unshade(baked, parts):
 
 
 def exposed(name):
-	return name.startswith(("gear_", "well_", "speedbrake")) or name in ("launch_bar", "probe", "probe_door", "probe_door_forward")
+	return name.startswith(("gear_", "well_", "speedbrake", "probe_brace")) or name in ("launch_bar", "probe", "probe_door", "probe_door_forward")
 
 
 def closes(name):
@@ -8509,7 +10169,7 @@ def bakes(parts, frames):
 	for _ in range(5):
 		bpy.ops.object.mode_set(mode="EDIT")
 		bpy.ops.mesh.select_all(action="SELECT")
-		bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.002, scale_to_bounds=False)
+		bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=GUTTER, scale_to_bounds=False)
 		bpy.ops.object.mode_set(mode="OBJECT")
 		joined = stencil_islands(parts, frames, density)
 		unfolded(parts)
@@ -8517,7 +10177,7 @@ def bakes(parts, frames):
 		sharpened(parts)
 		bpy.ops.object.mode_set(mode="EDIT")
 		bpy.ops.mesh.select_all(action="SELECT")
-		bpy.ops.uv.pack_islands(rotate=True, margin=0.002)
+		bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=GUTTER, shape_method="CONCAVE")
 		bpy.ops.object.mode_set(mode="OBJECT")
 		coarsest = stencil_texel(joined) / (1 - STRIP)
 		if coarsest <= STENCIL_TEXEL:
@@ -8535,7 +10195,7 @@ def bakes(parts, frames):
 			loop.uv = loop.uv * (1 - STRIP)
 	strip = {"left": 1 - STRIP, "right": 1.0, "x": 0.0, "y": 0.0, "row": 0.0}
 	for _ in range(8):
-		if not unfolded(parts, ATLAS, strip):
+		if not unfolded(parts, BAKED, strip) + unfolded(parts, ATLAS, strip):
 			break
 	else:
 		raise SystemExit("faces still lie over others on the packed atlas")
@@ -8549,13 +10209,15 @@ def bakes(parts, frames):
 	scene.render.bake.margin, scene.render.bake.margin_type = MARGIN, "EXTEND"
 
 	def band(whole, run, data=True):
-		return detailed.banded([whole], targets, ATLAS, MARGIN, run, data=data)
+		return detailed.banded([whole], targets, BAKED, MARGIN, run, data=data)
 
 	# which texels are the nozzles' flaps and which are seen open only: each
 	# face's kind (kinds()), emitted below
 	for o in parts:
 		(o.data.attributes.get("kind") or o.data.attributes.new("kind", "FLOAT", "FACE")).data.foreach_set("value", kinds(o))
+		(o.data.attributes.get("part") or o.data.attributes.new("part", "INT", "FACE")).data.foreach_set("value", np.full(len(o.data.polygons), parts.index(o), np.int32))
 	with baking(parts) as whole:
+		laid = faced_mesh(whole.data)
 		# the occlusion in 8 bits, sRGB, as a colour bake keeps it
 		shade = band(whole, lambda: bpy.ops.object.bake(type="AO", use_clear=True), data=False)[..., 0].copy()
 		normal = band(whole, lambda: bpy.ops.object.bake(type="NORMAL", normal_space="OBJECT", use_clear=True))[..., :3].copy()
@@ -8593,8 +10255,9 @@ def bakes(parts, frames):
 			nodes.remove(emission)
 			m.node_tree.links.new(nodes["Principled BSDF"].outputs["BSDF"], nodes["Material Output"].inputs["Surface"])
 	for o in parts:
-		if "kind" in o.data.attributes:
-			o.data.attributes.remove(o.data.attributes["kind"])
+		for name in ("kind", "part"):
+			if name in o.data.attributes:
+				o.data.attributes.remove(o.data.attributes[name])
 	# what stands open shaded by what is near it alone (OPEN_REACH): the
 	# airframe over the gear would darken it all, the bake having no ground
 	# under the jet to light it from below, where the photos show the legs
@@ -8610,7 +10273,33 @@ def bakes(parts, frames):
 	scene.world = world
 	nozzle = kind == 1
 	shade = np.where(kind == 2, open_, shade)
-	return {"shade": shade, "normal": normal, "where": where, "nozzle": nozzle, "finish": finish}
+	return dict({"shade": shade, "normal": normal, "where": where, "nozzle": nozzle, "finish": finish}, **laid, names=np.array([o.name for o in parts]))
+
+
+def faced_mesh(mesh):
+	# A mesh to be painted, as triangles: each one's corners (metres), its
+	# corners' normals as they shade and its corners on the sheet, its finish
+	# (1 and up for ATLASED's, 0 for the rest), its kind (kinds()) and its part
+	mesh.calc_loop_triangles()
+	count = len(mesh.loop_triangles)
+	loops, faces = np.empty(count * 3, np.int32), np.empty(count, np.int32)
+	mesh.loop_triangles.foreach_get("loops", loops)
+	mesh.loop_triangles.foreach_get("polygon_index", faces)
+	def each(data, name, width, kind=np.float32):
+		out = np.empty(len(data) * width, kind)
+		data.foreach_get(name, out)
+		return out.reshape(-1, width) if width > 1 else out
+	vertex = each(mesh.loops, "vertex_index", 1, np.int32)
+	slot = each(mesh.polygons, "material_index", 1, np.int32)
+	finish = np.array([ATLASED.index(m.name) + 1 if m and m.name in ATLASED else 0 for m in mesh.materials], np.int8)
+	return {
+		"corners": each(mesh.vertices, "co", 3)[vertex[loops]].reshape(-1, 3, 3),
+		"normals": each(mesh.corner_normals, "vector", 3)[loops].reshape(-1, 3, 3),
+		"uvs": each(mesh.uv_layers.active.data, "uv", 2)[loops].reshape(-1, 3, 2),
+		"finishes": finish[slot][faces],
+		"kinds": each(mesh.attributes["kind"].data, "value", 1)[faces].astype(np.int8),
+		"parts": each(mesh.attributes["part"].data, "value", 1, np.int32)[faces].astype(np.int16),
+	}
 
 
 # The ambient occlusion's reach on the stores, inches: a rack shaded by its
@@ -8653,24 +10342,54 @@ def paint_stores(stored, key, folder=None):
 	# neighbouring texels on the wingtip rails (the 95th percentile) on a rail
 	# meant to read as one even tone
 	occlusion = finish.soften(baked["occlusion"].astype(np.float64), where, covered, size, sigma=2.0, reach=4)
-	frames = [FRAMES.get(o.name, {"kind": store_kind(o), "nose": [0, 0, 0], "axis": [-1, 0, 0], "up": [0, 0, 1]}) for o in stored]
+	frames = [FRAMES.get(o.name, {"name": o.name, "kind": store_kind(o), "nose": [0, 0, 0], "axis": [-1, 0, 0], "up": [0, 0, 1]}) for o in stored]
+	# the centreline's pylon is of a kind of its own, with its own sheet
+	frames = [dict(f, kind="centreline") if o.name == "pylon_5" else f for o, f in zip(stored, frames)]
+	from PIL import Image
+	imaged = lambda sheet: dict(sheet, image=np.asarray(Image.open(Path(__file__).with_name(sheet["file"])).convert("RGB"), np.float32))
+	spec = {k: dict(v, sheet=imaged(v["sheet"])) if isinstance(v, dict) and "sheet" in v else v for k, v in spec.items()}
+	spec["tip"] = dict(spec["tip"], face=imaged(spec["tip"]["face"]))
+	spec["tank"] = dict(spec["tank"], nose={node: dict(nose, sheet=imaged(nose["sheet"])) for node, nose in spec["tank"].get("nose", {}).items()})
 	grey = np.array(LAYOUT["paint"]["lower"]) / 255
 	# the wingtip LAU-7's light ends: its cap to the cap's joint and its cone
 	# from the cone's base (layout.stores.rails.tip)
 	tip = STORES["rails"]["tip"]
 	spec = dict(spec, tip=dict(spec["tip"], light=[tip["cap"], float(np.linalg.norm(np.subtract(tip["aft"], tip["front"]))) - tip["cone"]]))
-	out = finish.colour(spec, grey, occlusion, where, part, frames, inches)
+	out = np.concatenate([finish.colour(spec, grey, occlusion[a:b], where[a:b], part[a:b], frames, inches[a:b]) for a, b, _, _ in finish.bands(len(part), 0, 512)])
 	# the fasteners the photos found on the stores' own parts (the wingtip
 	# rails' rows, layout.fasteners)
 	factor = np.ones(covered.shape)
 	factor[covered] = fasteners(where[covered], size[covered], on=[o.name for o in stored])
 	out *= factor[..., None]
+	# the markings a store wears (layout.stores.paint markings): each on its
+	# part, at its place along the part's axis and round it from its top
+	flat, done, inks = out[covered], set(), []
+	for mark in spec.get("markings", []):
+		index = [o.name for o in stored].index(mark["node"])
+		nose, axis, up = (Vector(frames[index][k]) for k in ("nose", "axis", "up"))
+		up = (up - axis * up.dot(axis)).normalized()
+		turn = math.radians(mark["turn"])
+		out_ = up * math.cos(turn) - axis.cross(up) * math.sin(turn) * mark["side"]   # side: 1 where it is the right that is outboard
+		start = nose + axis * mark["station"] * INCH
+		centre, normal, _, _ = built([mark["node"]]).ray_cast(start + out_ * 40 * INCH, -out_)
+		if centre is None:
+			raise SystemExit(f"layout.stores.paint markings: no skin of {mark['node']} at {mark['station']}")
+		above = (UP - normal * UP.dot(normal)).normalized()
+		inks.append((mark, {}, centre, above.cross(normal), above, normal) + marking_image(mark))
+	markings(flat, where[covered], size[covered], None, inks, done)
+	if len(done) < len(inks):
+		raise SystemExit("layout.stores.paint markings: one painted nothing")
+	out[covered] = flat
+	sheen = np.zeros(covered.shape + (3,))
+	sheen[covered] = np.stack([occlusion[covered], np.full(int(covered.sum()), spec["surface"][0]), np.full(int(covered.sum()), spec["surface"][1])], -1)
+	sheen, painted = finish.bleed(sheen, covered)
+	sheen[~painted] = (1, *spec["surface"])
 	# each island's paint carried into the gutters round it, the JPEG's blocks
 	# seeing no edge there (finish.bleed()); grey past them
 	out, painted = finish.bleed(out, covered)
 	out[~painted] = grey
 	target.image = packed((out[::-1] * 255 + 0.5).astype(np.uint8), "stores")
-	links.new(target.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+	mapped(material, target, packed((np.clip(sheen[::-1], 0, 1) * 255 + 0.5).astype(np.uint8), "stores_surface"))
 
 
 def store_bakes(stored, size, target):
@@ -8695,7 +10414,7 @@ def store_bakes(stored, size, target):
 	bpy.ops.object.mode_set(mode="OBJECT")
 	nodes, links = MATERIALS["stores"].node_tree.nodes, MATERIALS["stores"].node_tree.links
 
-	def bake(kind, shown, baked, emit=None, **options):
+	def bake(kind, shown, baked, emit=None, size=size, **options):
 		image = bpy.data.images.new(kind, size, size, alpha=False, float_buffer=True)
 		image.colorspace_settings.name = "Non-Color"
 		target.image = image
@@ -8729,6 +10448,8 @@ def store_bakes(stored, size, target):
 		return node.outputs["Fac"]
 	scene.cycles.samples = 1
 	part = np.rint(bake("part", stored, stored, emit=index)[..., 0]).astype(np.int32)
+	# the occlusion, which changes slowly, is baked at half the atlas's size
+	coarse = np.rint(bake("part", stored, stored, emit=index, size=size // 2)[..., 0]).astype(np.int32)
 	for o in stored:
 		o.data.attributes.remove(o.data.attributes["part"])
 	where = bake("where", stored, stored, emit=lambda n: n.new("ShaderNodeNewGeometry").outputs["Position"])[..., :3]
@@ -8747,8 +10468,12 @@ def store_bakes(stored, size, target):
 	for baked, shown in layers:
 		if not baked:
 			continue
-		shade = bake("AO", shown, baked)[..., 0]
-		mine = np.isin(part, [stored.index(o) + 1 for o in baked])
+		shade = bake("AO", shown, baked, size=size // 2)
+		# carried a texel or two past each island's edge, where a fine texel
+		# can lie in a coarse one no face covers
+		those = [stored.index(o) + 1 for o in baked]
+		shade = finish.bleed(shade, np.isin(coarse, those), 2)[0][..., 0].repeat(2, 0).repeat(2, 1)
+		mine = np.isin(part, those)
 		occlusion[mine] = shade[mine]
 	scene.world.light_settings.distance = reach
 	return {"part": part, "where": where, "occlusion": occlusion}
@@ -9226,10 +10951,11 @@ def given_lines():
 		+ [c["points"] for c in cast] + [[(s, w, -b) for s, w, b in c["points"]] for c in cast if c.get("mirror")])
 
 
-def panels(points, texel, normals=None, lines=None):
+def panels(points, texel, lines=None, seen=0.0):
 	# The panel lines' shading at the atlas's covered texels (layout.panels):
 	# 1 where none runs, darker by the share of each texel (texel, its width
-	# on the jet) a line covers. Each texel's place on the jet (points,
+	# on the jet) a line covers, the given ones and the rings fading out as far
+	# as the photos' own detail is laid there (seen, grained()). Each texel's place on the jet (points,
 	# Blender's axes, metres) is measured against the lines: rings round the
 	# fuselage at a station, and polylines given on the skin. A texel wholly
 	# on or off a line by its centre broke lines narrower than two texels into
@@ -9260,7 +10986,12 @@ def panels(points, texel, normals=None, lines=None):
 			d = b - a
 			t = np.clip(((q - a) @ d) / max(d @ d, 1e-12), 0, 1)
 			into[pick] = np.minimum(into[pick], np.linalg.norm(q - (a + t[:, None] * d), axis=1))
-	factor = 1 - (1 - p["shade"]) * covering(gap, seam, texel, half)
+	none = np.full(len(points), np.inf)
+	drawn = covering(none, seam, texel, half)
+	return 1 - (1 - p["shade"]) * np.maximum(drawn, covering(gap, none, texel, half) * (1 - seen))
+
+
+def slotted(points, texel, normals):
 	# the slot along each LEX's root (layout.lex slot), cut through the LEX
 	# (lex()), painted dark down to what shows through it from above: inside
 	# its outline in plan (and a little past it), below its rim, every texel
@@ -9268,10 +10999,17 @@ def panels(points, texel, normals=None, lines=None):
 	# texels facing up an inch or more under the rim, the inlet's top and the
 	# splitter's in the cavity under the LEX. All reach down only to that
 	# floor, the highest texel facing up in each half-inch cell along and
-	# across the slot, never into the inlet's duct under it, which lies inside
-	# the outline too
-	if normals is None:
-		return factor
+	# across the slot, and no deeper under the rim than the slot's floor
+	# reaches, nor its walls than theirs: never into the inlet's duct under it,
+	# which lies inside the outline too, nor onto the inlet's lip ahead of its
+	# top, too steep to be a floor and in full view from the front. Whether
+	# each texel is one of the slot's own
+	order = np.argsort(points[:, 0])
+	xs = points[order, 0]
+
+	def between_x(lo, hi):
+		return order[np.searchsorted(xs, lo): np.searchsorted(xs, hi)]
+
 	slot = LAYOUT["lex"]["slot"]
 	half, near = slot["width"] / 2 * INCH, 0.3 * INCH
 	facing = normals[:, 2] > 0.3
@@ -9294,7 +11032,8 @@ def panels(points, texel, normals=None, lines=None):
 		across = (q[:, :2] - (a[:2] + t[:, None] * d)) @ (np.array([-d[1], d[0]]) / length)
 		cells = int(math.ceil(2 * (half + near) / (0.5 * INCH)))
 		column = np.clip(((across + half + near) / (0.5 * INCH)).astype(int), 0, cells - 1)
-		seen = (plan < half) & (q[:, 2] < rim - INCH) & facing[pick]
+		under = (rim - q[:, 2]) / INCH
+		seen = (plan < half) & (q[:, 2] < rim - INCH) & facing[pick] & (under < slot["floor"])
 		floor = np.full((steps + 1, cells), -np.inf)
 		np.maximum.at(floor, (step[seen], column[seen]), q[seen, 2])
 		if not np.isfinite(floor).any():
@@ -9309,8 +11048,8 @@ def panels(points, texel, normals=None, lines=None):
 		for c in range(cells):
 			floor[:, c] = np.interp(np.arange(steps + 1), np.flatnonzero(rows), floor[rows, c])
 		deep = (q[:, 2] < rim) & (q[:, 2] > floor[step, column] - INCH)
-		wall[pick] |= deep & (plan < half + near) & ((facing[pick] & (q[:, 2] < rim - INCH)) | (~facing[pick] & steep[pick]))
-	return np.where(wall, np.minimum(factor, slot["shade"]), factor)
+		wall[pick] |= deep & (plan < half + near) & ((facing[pick] & (q[:, 2] < rim - INCH)) | (~facing[pick] & steep[pick] & (under < slot["walls"])))
+	return wall
 
 
 def on_parts(tree, corners, k, step=0.5, far=1.0):
@@ -9342,8 +11081,8 @@ STENCIL = 40   # pixels per inch the stencils are drawn at before they are laid 
 QUALITY = 98
 # the stencils' density on the first packing, raised (bakes()) until their
 # coarsest texel is within STENCIL_TEXEL
-STENCIL_DENSITY = 4.6   # the stencils' skin's texels per inch, against the rest's, packing first
-STENCIL_TEXEL = 0.14   # inches: the stencils' coarsest texel the atlas is packed to, inside layout.stencils' 0.15
+STENCIL_DENSITY = 1.5   # the stencils' skin's texels per inch, against the rest's, packing first
+STENCIL_TEXEL = 0.1   # inches: the stencils' coarsest texel the atlas is packed to, inside layout.stencils' 0.15
 DUCT_DENSITY = 0.3   # the inlets' ducts' texels per inch behind their first fitted section, against the rest's
 STENCIL_MARGIN = 1.5    # inches round each stencil its own island reaches
 
@@ -9582,7 +11321,7 @@ def flattened(mesh, triangles):
 	return flat
 
 
-def unfolded(parts, size=ATLAS * 2, strip=None):
+def unfolded(parts, size=BAKED * 2, strip=None):
 	# Faces lying over others on the islands (a curved surface turning back
 	# past the plane smart_project laid it on, a sliver, or a twisted quad's
 	# two halves) each get an island of their own, laid flat at the islands'
@@ -9695,44 +11434,20 @@ def unfolded(parts, size=ATLAS * 2, strip=None):
 	return placed
 
 
-def stencil_image(spec, dark, light):
-	# A stencil as the paint's brightness under it (1 where it leaves the
-	# paint alone): a dark box with light lettering, or a dark inverted triangle
-	# band with its edge word in light and its words inside in dark
-	from PIL import Image, ImageDraw, ImageFont
-	w, h = round(spec["size"][0] * STENCIL), round(spec["size"][1] * STENCIL)
-	image = Image.new("L", (w, h), 255)
-	draw = ImageDraw.Draw(image)
-	lines = spec["lines"]
-	if spec["kind"] == "box":
-		draw.rectangle([0, 0, w - 1, h - 1], fill=round(dark * 255))
-		size = h / (len(lines) + 1.5)
-		font = ImageFont.load_default(size=size)
-		for i, text in enumerate(lines):
-			draw.text((w / 2, size * (i + 1)), text, fill=round(light * 255), font=font, anchor="mm")
-	else:
-		band = 0.17 * h
-		draw.polygon([(0, 0), (w - 1, 0), (w / 2, h - 1)], fill=round(dark * 255))
-		inner = [(band * 1.7, band), (w - 1 - band * 1.7, band), (w / 2, h - 1 - band * 1.9)]
-		draw.polygon(inner, fill=255)
-		draw.text((w / 2, band / 2), spec["edge"], fill=round(light * 255), font=ImageFont.load_default(size=band * 0.8), anchor="mm")
-		size = (h - 2.9 * band) / (len(lines) + 1)
-		font = ImageFont.load_default(size=size)
-		for i, text in enumerate(lines):
-			draw.text((w / 2, band + size * (i + 0.8)), text, fill=round(dark * 255), font=font, anchor="mm")
-	return np.asarray(image, float) / 255
-
-
-def stencils(points, texel):
-	# The stencils' shading at the atlas's covered texels (layout.stencils;
-	# points, their places on the jet), each texel the stencil's average over
-	# its own width on the jet (texel): sampled at its centre, lettering finer
-	# than a texel read as speckle
+def stencils(points, texel, frames):
+	# The stencils' tint at the atlas's covered texels, (N, 3) (layout.stencils;
+	# points, their places on the jet): the ink's ratio to the paint by the share
+	# of each texel's own width on the jet (texel) it covers. Sampled at its
+	# centre, lettering finer than a texel read as speckle
 	from PIL import Image, ImageFilter
-	p = LAYOUT["stencils"]
-	shade = np.ones(len(points))
+	tint, inked = np.ones((len(points), 3), np.float32), np.asarray(LAYOUT["stencils"]["ink"], np.float32)
 	images = {}
-	for spec, centre, across, up, normal in stencil_frames():
+	for spec, centre, across, up, normal in frames:
+		if not len(points):
+			break
+		reach = 0.5 * math.hypot(*spec["size"]) * INCH + 1.5 * INCH
+		if (points.max(0) < np.array(centre) - reach).any() or (points.min(0) > np.array(centre) + reach).any():
+			continue
 		d = points - np.array(centre)
 		off = d @ np.array(normal)
 		u = d @ np.array(across) / (spec["size"][0] * INCH) + 0.5
@@ -9744,7 +11459,7 @@ def stencils(points, texel):
 		sigma = 0.5 * float(np.median(texel[pick])) / INCH * STENCIL
 		key = (id(spec), round(sigma, 2))
 		if key not in images:
-			drawn = stencil_image(spec, p["dark"], p["light"])
+			drawn = finish.traced(spec["outlines"], spec["words"], lambda p: p, STENCIL, margin=0.0)
 			images[key] = np.asarray(Image.fromarray((drawn * 255).round().astype(np.uint8)).filter(ImageFilter.GaussianBlur(sigma)), float) / 255
 		image = images[key]
 		h, w = image.shape
@@ -9753,8 +11468,8 @@ def stencils(points, texel):
 		fx, fy = x - x0, y - y0
 		value = (image[y0, x0] * (1 - fx) * (1 - fy) + image[y0, x0 + 1] * fx * (1 - fy)
 			+ image[y0 + 1, x0] * (1 - fx) * fy + image[y0 + 1, x0 + 1] * fx * fy)
-		shade[pick] = np.minimum(shade[pick], value)
-	return shade
+		tint[pick] = 1 + (inked - 1) * value[:, None]
+	return tint
 
 
 def weathering(points, normals, lines):
@@ -9770,6 +11485,7 @@ def weathering(points, normals, lines):
 	walls = np.array([(a / INCH, b / INCH) for a, b in segments + seams])
 	joins = finish.joined(walls, keys)
 	tone = finish.tones(inches, normals, walls, joins, wear["tone"], wear["reach"])
+	tone *= finish.grimed(inches, walls, wear["seams"])   # and the dirt lodged along each
 	print(f"weathering: the panels' tones step across {len(set(joins.tolist()))} lines and seams")
 	up = normals[:, 2]
 	stained = stains(points, wear)
@@ -9811,21 +11527,24 @@ MARKING = 20   # pixels per inch the markings are drawn at before they are laid 
 def marking_image(spec, aft=False):
 	# A marking's ink (H, W) 0..1 and its size (length, height) in inches,
 	# drawn from MIL-STD-2161C's figures (finish.py); `aft`: the marking's
-	# left as read is aft (the right side's), where an intake chevron's point
-	# goes, its lettering still reading as written
+	# left as read is aft (the right side's), which way its letters lean
 	kind = spec["kind"]
 	if kind == "insignia":
 		ink = finish.insignia(spec["size"], MARKING)
 	elif kind == "letters":
 		ink = finish.block_text(spec["text"], spec["size"], MARKING)
-	elif kind == "chevron":
-		ink = finish.chevron(MARKING, left=aft)
 	elif kind == "hook":
 		ink = finish.hook_tee(MARKING, spec["bar"], spec["stem"], spec.get("arrow", False))
 	elif kind == "placard":
 		ink = finish.placard(spec["lines"], spec["box"], MARKING)
 	elif kind == "walkway":
 		ink = finish.walkway(spec["box"], spec["line"], spec["spacing"], MARKING, spec.get("falling", True))
+	elif kind == "word":
+		ink = finish.word(spec["text"], spec["size"], MARKING, spec.get("lean", 0.0) * (1 if aft else -1))
+	elif kind == "number":
+		ink = finish.number(spec["text"], spec["size"], MARKING)
+	elif kind == "star":
+		ink = finish.star(spec["size"], MARKING, spec.get("line"))
 	else:
 		raise SystemExit(f"layout.markings: no marking of kind {kind}")
 	return ink, (ink.shape[1] / MARKING, ink.shape[0] / MARKING)
@@ -9873,49 +11592,87 @@ def marking_frames():
 	return out
 
 
-def markings(points, texel):
-	# The markings' colour at the atlas's covered texels (layout.markings;
-	# points, their places on the jet): each texel the paint's colour times
-	# the marking's ink ratio (its colour against the paint round it,
-	# measured in the photos) by the share of the texel the ink covers, the
-	# drawing averaged over the texel's own width (texel): (N, 3) factors, 1
-	# where none is painted
-	from PIL import Image, ImageFilter
-	shade = np.ones((len(points), 3))
-	images = {}
-	cells = finish.Cells(points, 6 * INCH)
+def traced(place, centre, across, up):
+	# The ink of a marking traced on the skin itself, its corners as [FS, WL]
+	# ([FS, BL] on the top and bottom), and its box's size, on the plane at its
+	# middle: each corner is the point of that plane at its station and
+	# waterline, or buttline
+	flat = place["face"] in ("top", "bottom")
+	A = np.array([[across.dot(-FORWARD), up.dot(-FORWARD)], [across.dot(-PORT if flat else UP), up.dot(-PORT if flat else UP)]])
+	middle = np.array([ORIGIN["station"] - centre.x / INCH, -centre.y / INCH if flat else ORIGIN["waterline"] + centre.z / INCH])
+	ink = finish.traced(place["outlines"], place.get("words", []), lambda p: np.linalg.solve(A, (p - middle).T).T, MARKING)
+	return ink, (ink.shape[1] / MARKING, ink.shape[0] / MARKING)
+
+
+def marking_inks():
+	# Every marking drawn, once for all the sheet's bands: (spec, place, centre,
+	# across, up, normal, ink, size) of each
+	images, out = {}, []
 	for spec, place, centre, across, up, normal in marking_frames():
 		aft = across.dot(FORWARD) > 0   # reading left to right runs forward: the left is aft
-		key = (id(spec), aft)
-		if key not in images:
-			images[key] = marking_image(spec, aft)
-		ink, (length, height) = images[key]
-		# the texels in reach of the marking's box alone (every texel's
-		# projection for each of the ten places ran the painted build out of
-		# memory)
-		near = cells.near(np.array(centre), np.array(centre), 0.5 * math.hypot(length, height) * INCH + 1.5 * INCH)
+		if spec["kind"] == "traced":
+			ink, size = traced(place, centre, across, up)
+		else:
+			key = (id(spec), aft)
+			if key not in images:
+				images[key] = marking_image(spec, aft)
+			ink, size = images[key]
+		out.append((spec, place, centre, across, up, normal, ink, size))
+	return out
+
+
+def markings(colour, points, texel, normals, inks, done):
+	# The markings laid on the paint at a band of the sheet's texels
+	# (layout.markings; points, their places on the jet; normals, their skin's):
+	# each texel by the share of it the ink covers, the drawing averaged over
+	# the texel's own width (texel), its colour turned to the paint's times the
+	# marking's ink ratio (its colour against the paint round it, measured in
+	# the photos) or, for one painted a colour of its own, to that colour. Of a
+	# marking's places those that found skin are added to `done`
+	from PIL import Image, ImageFilter
+	if not len(points):
+		return
+	cells = finish.Cells(points, 6 * INCH)
+	for k, (spec, place, centre, across, up, normal, ink, (length, height)) in enumerate(inks):
+		# the texels in reach of the marking's box alone
+		reach = 0.5 * math.hypot(length, height) * INCH
+		box = [0.5 * (abs(across[i]) * length + abs(up[i]) * height) * INCH for i in range(3)]
+		near = cells.near(np.array(centre) - box, np.array(centre) + box, spec.get("depth", 1.5) * INCH)
+		if not len(near):
+			continue
 		d = points[near] - np.array(centre)
 		off = d @ np.array(normal)
 		u = d @ np.array(across) / (length * INCH) + 0.5
 		v = 0.5 - d @ np.array(up) / (height * INCH)
 		if place.get("mirror"):
 			u = 1 - u
-		inside = (np.abs(off) < 1.5 * INCH) & (u >= 0) & (u < 1) & (v >= 0) & (v < 1)
+		# on the skin it is painted on, never on what stands edge on or faces
+		# the other way within its depth
+		inside = (np.abs(off) < spec.get("depth", 1.5) * INCH) & (u >= 0) & (u < 1) & (v >= 0) & (v < 1) & (True if normals is None else normals[near] @ np.array(normal) > 0.2)
 		pick = near[inside]
 		u, v = u[inside], v[inside]
 		if not len(pick):
-			raise SystemExit(f"layout.markings: nothing painted under {spec['kind']} at {place}")
+			continue
+		done.add(k)
 		sigma = 0.5 * float(np.median(texel[pick])) / INCH * MARKING
-		blurred = np.asarray(Image.fromarray((ink * 255).round().astype(np.uint8)).filter(ImageFilter.GaussianBlur(sigma)), float) / 255
+		blurred = np.asarray(Image.fromarray((ink * 255).round().astype(np.uint8)).filter(ImageFilter.GaussianBlur(sigma)), np.float32) / 255
 		h, w = blurred.shape
-		x, y = np.clip(u * w - 0.5, 0, w - 1), np.clip(v * h - 0.5, 0, h - 1)
-		x0, y0 = np.minimum(x.astype(int), w - 2), np.minimum(y.astype(int), h - 2)
-		fx, fy = x - x0, y - y0
-		alpha = (blurred[y0, x0] * (1 - fx) * (1 - fy) + blurred[y0, x0 + 1] * fx * (1 - fy)
-			+ blurred[y0 + 1, x0] * (1 - fx) * fy + blurred[y0 + 1, x0 + 1] * fx * fy)
-		ratio = np.asarray(spec["ink"], float)
-		shade[pick] = np.minimum(shade[pick], 1 - alpha[:, None] * (1 - ratio[None, :]))
-	return shade
+		alpha = finish.between(blurred, v * h - 0.5, u * w - 0.5, 1)[:, None]
+		under = colour[pick]
+		over = np.asarray(spec["colour"], np.float32) / 255 if "colour" in spec else under * np.asarray(spec["ink"], np.float32)
+		colour[pick] = under * (1 - alpha) + over * alpha
+
+
+def banded_fins(colour, points, normals):
+	# The squadron's band across each fin's outer face (layout.markings band),
+	# between two waterlines over the fin's whole chord and the fairing on it
+	p = LAYOUT["markings"].get("band")
+	if not p:
+		return
+	station, waterline, buttline = ORIGIN["station"] - points[:, 0] / INCH, ORIGIN["waterline"] + points[:, 2] / INCH, -points[:, 1] / INCH
+	low, high = p["waterlines"]
+	on = (waterline > low) & (waterline < high) & (station > p["stations"][0]) & (station < p["stations"][1]) & (np.abs(buttline) > p["outboard"]) & (-normals[:, 1] * np.sign(buttline) > 0.2)
+	colour[on] = np.asarray(p["colour"], np.float32) / 255
 
 
 def fastener_centres(skin):
@@ -9958,7 +11715,7 @@ def outermost(tree, point, reach=1.0):
 	return seen
 
 
-def fasteners(points, texel, on=None):
+def fasteners(points, texel, on=None, heads=None):
 	# The fasteners' shading at an atlas's covered texels (layout.fasteners;
 	# points, their places on the jet): 1 where none is, darker by the share
 	# of each texel (texel, its width on the jet) a head's disc covers, read
@@ -9968,8 +11725,8 @@ def fasteners(points, texel, on=None):
 	p = LAYOUT.get("fasteners", {})
 	if not p:
 		return np.ones(len(points))
-	skin = built([n for n, o in NODES.items() if o.type == "MESH" and n not in STORE_PARTS + PADS])
-	heads = fastener_centres(skin)
+	if heads is None:
+		heads = fastener_centres(built([n for n, o in NODES.items() if o.type == "MESH" and n not in STORE_PARTS + PADS]))
 	if on is not None:
 		own = built(on)
 		heads = np.array([h for h in heads if own.find_nearest(Vector(h))[3] < 0.05 * INCH]).reshape(-1, 3)
@@ -10063,7 +11820,7 @@ def store(name, mesh, parent=None, hinge=None, shown=False, frame=None):
 	node(name, parent=parent, hinge=hinge, mesh=mesh, paint="stores")
 	if frame:
 		nose, tail, up = frame
-		FRAMES[name] = {"kind": store_kind(name), "nose": list(nose), "axis": list((tail - nose).normalized()), "up": list(up.normalized())}
+		FRAMES[name] = {"name": name, "kind": store_kind(name), "nose": list(nose), "axis": list((tail - nose).normalized()), "up": list(up.normalized())}
 	if not shown:
 		JOINTS[name] = {"motion": "show", "drive": "stores", "keys": SHOW}
 		STORE_PARTS.append(name)
@@ -10118,27 +11875,55 @@ def wing_low(side, station, buttline):
 	return surface.point(abs(buttline), x, -1).z / INCH + ORIGIN["waterline"]
 
 
-def pylon_mesh(side, nose, tail, front, bottom, width, top=None):
+def pylon_half(plan, front, back, width, station, waterline):
+	# Half a wing pylon's width at a station and waterline (layout.stores.pylon
+	# plan): its nose a blunt edge opening in straight lines to the flat sides
+	# at an upright seam; above the shelf a round leading edge; behind an
+	# upright crease narrowing in straight lines to a blunt trailing edge
+	full = width / 2
+	lead = interp([(w, s) for s, w in front], waterline)
+	knee, seam, shelf = plan["knee"], plan["seam"], plan["shelf"]
+	edge = plan["edge"] / 2
+	edge += (full - edge) * ease((lead - knee) / (seam - knee))
+	wedge = full if station >= seam or lead >= seam else edge + (full - edge) * min(1.0, max(0.0, (station - lead) / (seam - lead)))
+	bow = full * math.sqrt(1 - (1 - min(1.0, max(0.0, (station - lead) / plan["round"]))) ** 2)
+	above = ease((waterline - interp(front, seam)) / (interp(front, shelf) - interp(front, seam)))
+	out = wedge + (bow - wedge) * above
+	trail = interp(sorted((w, s) for s, w in back), waterline)
+	if station > plan["crease"]:
+		out = min(out, full - (full - plan["trail"] / 2) * min(1.0, (station - plan["crease"]) / (trail - plan["crease"])))
+	return out
+
+
+def pylon_mesh(side, nose, tail, front, back, bottom, width, plan, top=None):
 	# A pylon from its nose to its tail ([FS, WL, BL], the BL line between
-	# them): its leading edge (front, [FS, WL]) up from the nose, its bottom
-	# along `bottom`, its top 1.5 in inside the wing (or `top(FS)`), its
-	# width rounding in over its first 6 in and thinning to a trailing edge
-	# over its last 24
+	# them): its leading edge (front, [FS, WL]) up from the nose, its trailing
+	# edge (back, the same) down to the tail, its bottom along `bottom`, its
+	# top 1.5 in inside the wing (or `top(FS)`), its width from pylon_half()
 	start, end = nose[0], tail[0]
-	stations = [start + d for d in (0.15, 0.6, 1.5, 3, 5, 8, 12, 17)]
-	stations += [s for s in range(int(start) + 24, int(end) - 24, 8)] + [end - 16, end - 8, end - 2, end]
+	stations = [start + d for d in (0.1, 0.5)] + [s for s, _ in front[1:]] + [plan["seam"], plan["crease"]]
+	stations += list(range(int(front[-1][0]) + 8, int(plan["crease"]) - 4, 8)) + [s for s, _ in back if s < end - 0.3] + [end]
+	drops = (0.0, 0.1, 0.25, 0.5, 0.9, 1.4, 2.0, 2.8, 4.0, 6.0, 9.0)
+	corner = 0.3
 	rings = []
-	for s in stations:
+	for s in sorted(set(stations)):
 		bl = nose[2] + (tail[2] - nose[2]) * (s - start) / (end - start)
 		low = interp(bottom, s)
 		roof = top(s) if top else wing_low(side, s, bl)
 		high = roof + 1.5 if roof is not None else 200.0
 		if s <= front[-1][0]:
 			high = min(high, interp(front, s))
-		half = width / 2 * min(1.0, ((s - start) / 6) ** 0.5) * min(1.0, max(0.12, (end - s) / 24))
-		centre = at(s, (low + high) / 2, bl * side)
-		rings.append(rounded_ring(centre, FORWARD, UP, 2 * half, max(high - low, 0.1)))
-	return loft(rings)
+		if s >= back[0][0]:
+			high = min(high, interp(back, s))
+		tall = max(high - low, 0.1)
+		r = min(corner, 0.25 * tall)
+		k = min(1.0, (tall - r) / (drops[-1] + 1.0))
+		heights = [high - d * k for d in drops] + [low + r]
+		profile = [(w, pylon_half(plan, front, back, width, s, w)) for w in heights]
+		foot = profile[-1][1]
+		profile += [(low + r * (1 - math.sin(a)), foot - r * (1 - math.cos(a))) for a in (math.pi / 6, math.pi / 3, math.pi / 2)]
+		rings.append([at(s, w, (bl + h) * side) for w, h in profile] + [at(s, w, (bl - h) * side) for w, h in reversed(profile)])
+	return outward(loft(rings))
 
 
 def box_pylon(front, back, bottom, width, corner, top, taper, round_=0.0):
@@ -10214,6 +11999,23 @@ def box_mesh(front, f, u, length, width, height, fairing, tail=4.0, tip=0.3, anc
 		channel = (groove[0] * kw, groove[1] * min(1.0, max(0.0, (k - 0.85) / 0.15))) if groove else None
 		rings.append(rounded_ring(front - f * (t * INCH) + lift, f, u, width * kw, height * kh, rounding=rounding + ((0.95 - rounding) * (1 - k) if ogive else 0.0), groove=channel))
 	return loft(rings)
+
+
+def rail_fittings(fittings, front, f, u, half, deep):
+	# What stands in a wingtip rail's channel and at its ends
+	# (layout.stores.rails tip fittings), each a block: [inches aft of the
+	# rail's front], [inches above its axis, as standing] and [inches in from
+	# its outboard face], negative standing off it. The rail's face is `half`
+	# inches out from its axis, away from u, and its channel `deep`
+	over = f.cross(u)
+	over = over if over.z > 0 else -over
+	pieces = []
+	for (s0, s1), (h0, h1), (d0, d1) in fittings:
+		bevel = min(0.25, (s1 - s0) / 4, (h1 - h0) / 4, abs(d1 - d0) / 2)
+		def ring(d, inset):
+			return [front - f * (s * INCH) + over * (h * INCH) - u * ((half - d) * INCH) for s, h in ((s0 + inset, h0 + inset), (s1 - inset, h0 + inset), (s1 - inset, h1 - inset), (s0 + inset, h1 - inset))]
+		pieces.append(outward(loft([ring(d1, 0.0), ring(d0 + bevel, 0.0), ring(d0, bevel)])))
+	return pieces
 
 
 def casing(side, stations, waterlines, buttlines, keep="low", ends=0.3, chamfer=2.0):
@@ -10504,6 +12306,7 @@ def stores():
 				corners = rounded(corners, k, adapter["round"])
 			rings.append([fwb([station, w, b], side) for w, b in corners])
 		fairing = outward(loft(rings))
+		rail = merge([rail] + rail_fittings(rails["tip"]["fittings"], front, f, u, value(lau7["height"]) / 2, rails["tip"]["channel"][1]))
 		store(f"rail_{tip}", merge([rail, fairing]), parent=f"flex_rail_{name}", hinge=front, shown=True, frame=(front, aft, u))
 		inward = Vector((0, side, 0))
 		for key in ("tip", "undertip"):
@@ -10524,13 +12327,15 @@ def stores():
 			moved = lambda p: [p[0] + delta.x, p[1] + delta.y, abs(p[2]) + delta.z]
 			nose_, tail_ = moved(py["nose"]), moved(py["tail"])
 			front_ = [(s + delta.x, w + delta.y) for s, w in py["front"]]
+			back_ = [(s + delta.x, w + delta.y) for s, w in py["back"]]
 			bottom_ = [(s + delta.x, w + delta.y) for s, w in py["bottom"]]
+			plan_ = {**py["plan"], **{key: py["plan"][key] + delta.x for key in ("knee", "seam", "shelf", "crease")}}
 			if station == inboard:
 				bottom_ = seated_bottom(bottom_)
 			root = surface.point(abs(nose_[2]), 0.5)
 			flex = f"flex_pylon_{station}"
 			flex_joint(flex, bend, root)
-			store(f"pylon_{station}", pylon_mesh(side, nose_, tail_, front_, bottom_, py["width"]), parent=flex, frame=(fwb(nose_, side), fwb(tail_, side), UP))
+			store(f"pylon_{station}", pylon_mesh(side, nose_, tail_, front_, back_, bottom_, py["width"], plan_), parent=flex, frame=(fwb(nose_, side), fwb(tail_, side), UP))
 			position = "outboard" if station == outboard else "inboard"
 			MARKS[f"pylon_{position}_nose_{name}"] = (fwb(nose_, side), f"pylon_{station}")
 			if station == outboard:
@@ -10775,6 +12580,9 @@ def points():
 		# (stores(), the contract's Stores)
 		hard[str(number)] = {"mount": e(mount), "forward": e(FORWARD), "parts": sorted(n for n in STORE_PARTS + ["rail_1", "rail_9"] if n.rsplit("_", 1)[1].rstrip("ab") == str(number)),
 			"rounds": ROUNDS.get(number, {})}
+		# and the middle of each part's surface, where the server's flight
+		# model weighs its pylons, launchers and tanks
+		hard[str(number)]["centres"] = {n: e(balance(*meshed([n]))) for n in hard[str(number)]["parts"] if n in STORE_PARTS}
 		if number in RACKS:
 			# where its BRU-32 hangs a store: the store's top at the rack's
 			# middle, on its feet's ends, and the rack's forward and up
@@ -10782,6 +12590,7 @@ def points():
 			hard[str(number)]["store"] = {"top": e(rack["top"]), "forward": e(rack["forward"]), "up": e(rack["up"])}
 	out["hardpoints"] = hard
 	out["stores"] = sorted(STORE_PARTS)
+	out["sheds"] = {side: f"wing_{side}" for side in ("left", "right")}      # what comes away with a torn wing: the outer panels, from the fold
 	lights = {}
 	for name, spec in LAYOUT["lights"]["points"].items():
 		# a light on a moving part names it, the engine carrying the light with the part: on a gear part given as
@@ -10820,6 +12629,9 @@ def rider(obj):
 	return None
 
 
+WHOLE = ("gear_nose_door_left", "gear_nose_door_right")   # the doors with fittings on their outer faces (cull())
+
+
 def cull():
 	# Removes the faces no view can see: inside another part or against one
 	# that moves with it (hidden.py), such as the skin under the windscreen's
@@ -10847,7 +12659,15 @@ def cull():
 		bm.to_mesh(o.data)
 		bm.free()
 	print("faces on the same corners as another removed:", pairs)
+	# a door keeps the skin under what stands on it: the checks read the
+	# closed airframe by its doors' outer faces, and a hole under the right
+	# nose door's aerial let them see into the bay
+	kept = {o: o.data.copy() for o in bpy.data.objects if o.type == "MESH" and o.name in WHOLE}
 	counts = hidden.remove([o for o in bpy.data.objects if o.type == "MESH"], rider)
+	for o, mesh in kept.items():
+		spent, o.data = o.data, mesh
+		bpy.data.meshes.remove(spent)
+		counts.pop(o.name, None)
 	print("hidden faces removed:", sum(counts.values()))
 
 
@@ -10987,6 +12807,36 @@ def mend(bm):
 	return removed, split
 
 
+def huddled(bm, reach=0.03):
+	# The edges among points that crowd together within `reach` inches: a
+	# cut's points fallen just beside a corner of the skin, one or several
+	# (four at the drag brace's bay, 0.013 apart), which fold a sliver over
+	# whose corner then shades as if it faced inward (a dark notch in the
+	# belly). Points strung out on edges that short but reaching further
+	# between them (the radome's tip's ring) stay
+	near = {}
+	for e in bm.edges:
+		if e.calc_length() < reach * INCH:
+			for v in e.verts:
+				near.setdefault(v, []).append(e)
+	found, seen = [], set()
+	for start in near:
+		if start in seen:
+			continue
+		group, edges = [start], {}
+		seen.add(start)
+		for v in group:   # grows as it goes
+			for e in near[v]:
+				edges[e] = None
+				other = e.other_vert(v)
+				if other not in seen:
+					seen.add(other)
+					group.append(other)
+		if all((a.co - b.co).length < reach * INCH for a in group for b in group):
+			found += edges
+	return found
+
+
 def mended():
 	# Mends every part (mend()) once the openings are cut and before the
 	# hidden faces go, so the cull judges the triangles exported, none made
@@ -11003,6 +12853,11 @@ def mended():
 			continue
 		bm = bmesh.new()
 		bm.from_mesh(o.data)
+		if o.name in ("fuselage", "canopy"):
+			strays = huddled(bm)
+			if strays:
+				print(f"mended: {o.name}: {len(strays)} edges among points crowding a corner of the skin drawn into it")
+			bmesh.ops.collapse(bm, edges=strays, uvs=False)
 		totals = [a + b for a, b in zip(totals, mend(bm))]
 		bm.to_mesh(o.data)
 		bm.free()
@@ -11032,6 +12887,7 @@ def main():
 	gear()
 	mechanisms()
 	fittings()
+	muzzle()
 	cockpit()
 	pilot()
 	for side in (-1, 1):
@@ -11048,6 +12904,7 @@ def main():
 	sequenced()
 	scoop()
 	cabin()
+	vent()
 	boxes()
 	lamps()
 	cheeks()
@@ -11063,6 +12920,10 @@ def main():
 		stored, parts = painted_parts()
 		Path(keys).write_text(json.dumps({"paint": jet_key(parts, stencil_frames()).hex(), "stores": store_key(stored, parts).hex(), "pilot": pilot_key().hex(), "simple": Simple.key().hex()}))
 		return
+	# the paint's lines and fasteners once before any bake, in a draft too: one
+	# off the skin stopped a painted build only after its bakes
+	panel_lines()
+	fastener_centres(built([n for n, o in NODES.items() if o.type == "MESH" and n not in STORE_PARTS + PADS]))
 	if "--draft" not in args:
 		cache.temporary(Path(out[0]).resolve().parent)
 		paint(Path(out[0]).parent, folder)
@@ -11075,7 +12936,9 @@ def main():
 	motion = {"seconds": {k: m[k]["seconds"] for k in ("canopy", "probe", "bar", "fold", "hook", "scoop", "cabin", "swing")}, "toe": m["toe"], "swing": m["swing"]["travel"],
 		"canopy": {k: m["canopy"][k] for k in ("unlatch", "fall", "lock")},   # the closing's own phases: the opening's are its stroke and the slide's share
 		"gear": timeline()}   # each gear mechanism's share of the stroke's time, each way
-	document = {"frame": {"origin": {"station": ORIGIN["station"], "waterline": ORIGIN["waterline"], "buttline": 0}},
+	# the angle the game's setup pages picture the jet from, deg: off its nose
+	# and up from level, one that shows every loaded station
+	document = {"preview": {"azimuth": 30, "elevation": -8}, "frame": {"origin": {"station": ORIGIN["station"], "waterline": ORIGIN["waterline"], "buttline": 0}},
 		"motion": motion,
 		"joints": dict(sorted(JOINTS.items())),
 		"points": {**located, "landmarks": {name: exported(point) for name, point in sorted(LANDMARKS.items())}}, **measured("fa18c.json")}

@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# indlejret} other {+# indlejrede}}"
 msgid "{0} created “{1}”"
 msgstr "{0} oprettede ”{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb over asymmetrigrænsen"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} over asymmetrigrænsen"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb over maksimal vægt"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} over maksimal vægt"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Konfigurer visningsindstillinger"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Bekræft"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Konforme brændstoftanke"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Stop støjsending"
 msgid "Stop watching"
 msgstr "Stop overvågning"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Jordangreb"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRUKTUR"
@@ -5560,3 +5567,116 @@ msgstr "Zoom ind"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Zoom ud"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "klar til at slutte op"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "vent ved venstre vinge"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "vent bagved, tankflyet drejer"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "klar til kontakt"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "flyt til højre vinge, {fuel} overført"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "klar til at forlade"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "sænk tilnærmelsen"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "vend tilbage bagved"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Tankningssonde knækket"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "klar til position bagved, venstre slange"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "klar til position bagved, højre slange"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "klar til position bagved, bom"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ikke muligt, venstre slange"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ikke muligt, højre slange"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ikke muligt, bom"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "bryd væk, bryd væk, bryd væk"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontakt"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "kobl fra"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "hold den der"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "frem {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "tilbage {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "op {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "ned {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "venstre {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "højre {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tankfly"

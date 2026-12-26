@@ -3,8 +3,10 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { describe, expect, it } from 'vitest'
+import { type Airframe } from './airframes'
+import data from './airframes.json'
 import * as delivery from './delivery'
-import { emptied, jettison, normalize } from './stores'
+import { carried, emptied, jettison, normalize, ORDNANCE, taken } from './stores'
 
 // Air-to-ground stores management (#20): the weapons aboard, the one selected,
 // its five delivery programs, and the order its stations release in.
@@ -43,6 +45,51 @@ describe('the release order', () => {
       { station: 7, name: 'blu1117' },
     ])
     expect(delivery.stations(STRIKE, 'blu111')).toEqual([2, 8, 3, 7])
+  })
+
+  // Every jet's own stations and fixtures: read as the F/A-18C's, the Rafale's racks hold nothing.
+  it('is that of the jet carrying them', () => {
+    const rack = { fixture: 'at730', stores: ['hammer', 'hammer', 'hammer'] }
+    const load = normalize({ 3: rack, 12: rack }, 'rafale'), state = delivery.fresh()
+    expect(delivery.order(load, 'hammer', 'rafale').map((e) => e.name)).toEqual(['hammer3a', 'hammer12a', 'hammer3b', 'hammer12b', 'hammer3c', 'hammer12c'])
+    expect([delivery.count(load, 'hammer', 'rafale'), delivery.count(load, 'hammer')]).toEqual([6, 0])
+    expect([delivery.select(state, load, 'hammer'), delivery.priority(state, load, 'rafale'), delivery.salvo(state, load, 2, 'rafale')]).toEqual([true, 3, [3, 12]])
+    expect([delivery.step(state, load, 'rafale'), delivery.next(state, load, 'rafale')]).toEqual([true, { station: 12, name: 'hammer12a' }])
+  })
+  it('reaches every air-to-ground store any jet can hang', () => {
+    const missed: string[] = []
+    let tried = 0
+    for (const [aircraft, { stores }] of Object.entries(data.aircraft as unknown as Record<string, Airframe>))
+      stores.stations.forEach((station, at) => {
+        for (const fixture of station.fixtures)
+          for (const id of new Set((fixture.places ?? []).flatMap((place) => Object.keys(place)).filter((id) => id in ORDNANCE))) {
+            tried++
+            const slot = { fixture: fixture.name, stores: fixture.places!.map((place) => (id in place ? id : '')) }
+            if (delivery.count({ [String(at + 1)]: slot }, id, aircraft) !== slot.stores.filter(Boolean).length * (ORDNANCE[id].holds?.count ?? 1)) missed.push(`${aircraft} ${at + 1} ${fixture.name} ${id}`)
+          }
+      })
+    expect(tried).toBeGreaterThan(20)
+    expect(missed).toEqual([])
+  })
+
+  it("launches a HARM by hand, one a press, from either wing's launcher, with no fall worked out for it", () => {
+    const load = normalize({ 3: { fixture: 'launcher', stores: ['agm88'] }, 7: { fixture: 'launcher', stores: ['agm88'] } }, 'f16c52'), state = delivery.fresh()
+    expect(delivery.weapons(load)).toEqual(['agm88'])
+    expect(delivery.select(state, load, 'agm88')).toBe(true)
+    expect(delivery.current(state)).toMatchObject({ mode: 'manual', mechanical: 'off', electronic: 'instant', quantity: 1 })
+    expect(delivery.salvo(state, load, 1, 'f16c52')).toEqual([3])
+    expect(delivery.next(state, load, 'f16c52')).toEqual({ station: 3, name: 'agm883' })
+    expect(normalize({ 3: { fixture: 'launcher', stores: ['agm88'] } }, 'f16c52plus')['3'].stores).toEqual([]) // Pakistan has none
+  })
+
+  it('launches an anti-ship missile by hand, one a press, the outer pair first', () => {
+    const rack = { fixture: 'rack', stores: ['yj83k'] }, load = normalize({ 3: rack, 4: rack, 9: rack, 10: rack }, 'j15t'), state = delivery.fresh()
+    expect(delivery.weapons(load)).toEqual(['yj83k'])
+    expect(delivery.select(state, load, 'yj83k')).toBe(true)
+    expect(delivery.current(state)).toMatchObject({ mode: 'manual', mechanical: 'off', electronic: 'instant', quantity: 1 })
+    expect(delivery.valid(delivery.current(state)!, 'yj83k')).toBe(true)
+    expect(delivery.stations(load, 'yj83k', 'j15t')).toEqual([3, 10, 4, 9])
+    expect(delivery.salvo(state, load, 1, 'j15t')).toEqual([3])
   })
 
   it('releases from the order\'s first station, nothing with no weapon selected', () => {
@@ -89,6 +136,30 @@ describe('the release order', () => {
     expect(delivery.salvo(state, STRIKE, 6)).toEqual([3, 7, 2, 8]) // each station once
     expect(delivery.salvo(state, jettison(jettison(STRIKE, 2, 'stores'), 3, 'stores'), 2)).toEqual([8, 7]) // the stepped-to station gone, from the order's first left
     expect(delivery.salvo(delivery.fresh(), STRIKE, 2)).toEqual([]) // nothing selected
+  })
+})
+
+// A dispenser of flares lets them go one a press, and is a weapon while it has any.
+describe('the release of flares from dispensers', () => {
+  const PODS = normalize({ 3: { fixture: 'pylon', stores: ['suu25'] }, 9: { fixture: 'pylon', stores: ['suu25'] } }, 'a10c')
+  const names = [3, 9].map((station) => carried(station, PODS[String(station)], 'a10c')[0].name)
+  it('counts every flare, and turns from pod to pod', () => {
+    const state = delivery.fresh()
+    delivery.select(state, PODS, 'suu25')
+    expect(delivery.count(PODS, 'suu25', 'a10c')).toBe(16)
+    const order = delivery.order(PODS, 'suu25', 'a10c').map((e) => e.station)
+    expect(order).toHaveLength(16)
+    expect(new Set(order.slice(0, 2)).size).toBe(2)
+    expect(delivery.current(state)).toMatchObject({ mode: 'manual', quantity: 1, interval: 0 })
+  })
+  it('drops a pod with nothing left from the order, and the weapon with the last of them', () => {
+    let load = PODS
+    for (let k = 0; k < 8; k++) load = taken(load, 3, names[0], 'a10c')
+    expect(new Set(delivery.order(load, 'suu25', 'a10c').map((e) => e.station))).toEqual(new Set([9]))
+    expect(delivery.weapons(load)).toContain('suu25')
+    for (let k = 0; k < 8; k++) load = taken(load, 9, names[1], 'a10c')
+    expect(delivery.weapons(load)).toEqual([])
+    expect(delivery.count(load, 'suu25', 'a10c')).toBe(0)
   })
 })
 

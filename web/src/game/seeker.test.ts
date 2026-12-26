@@ -6,12 +6,14 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  SEEKERS,
   seeker_break,
   seeker_sight,
   seeker_steer,
   type Vector,
 } from './seeker'
+import { MISSILES } from './missiles'
+
+const { simple, infrared } = MISSILES['9m'] as Required<(typeof MISSILES)[string]>
 
 // The engine moves every aircraft for the WHOLE render frame and only then
 // sub-steps the missiles on their own 60 Hz accumulator. These tests replay
@@ -87,7 +89,7 @@ describe('the sight-line rate does not depend on the frame rate', () => {
   it('holds a 0.2 rad/s pass at 30 fps and still breaks a 0.4 one at any rate', () => {
     const verdict = (truth: number, frames: number) => {
       const rate = crossing(truth, frames).analytic
-      return rate > SEEKERS.heater.ceiling ? 'rate' : ''
+      return rate > infrared.track ? 'rate' : ''
     }
     expect(verdict(0.2, 30)).toBe('')
     expect(verdict(0.4, 30)).toBe('rate')
@@ -104,20 +106,20 @@ describe('what breaks a lock', () => {
     expect(sight.rate).toBeCloseTo(0, 9)
     expect(sight.bearing).toBeCloseTo(1, 9)
     expect(sight.closing).toBeCloseTo(700, 6)
-    expect(seeker_break(sight, SEEKERS.heater)).toBe('')
+    expect(seeker_break(sight, infrared)).toBe('')
   })
 
   it('breaks on the gimbal past forty degrees, and says so before the rate', () => {
     const wide: Vector = { x: 600, y: 0, z: 800 } // 53 degrees off the flight path
     const sight = seeker_sight({ x: 0, y: 0, z: 0 }, fast, wide, { x: 0, y: 0, z: 900 })
-    expect(seeker_break(sight, SEEKERS.heater)).toBe('gimbal')
+    expect(seeker_break(sight, infrared)).toBe('gimbal')
   })
 
   it('breaks on the rate when the target beams it', () => {
     const near: Vector = { x: 400, y: 0, z: 0 }
     const sight = seeker_sight({ x: 0, y: 0, z: 0 }, fast, near, { x: 0, y: 0, z: 200 })
     expect(sight.rate).toBeCloseTo(0.5, 6)
-    expect(seeker_break(sight, SEEKERS.heater)).toBe('rate')
+    expect(seeker_break(sight, infrared)).toBe('rate')
   })
 
   it('does not spike when the aim point swaps to a flare', () => {
@@ -131,7 +133,7 @@ describe('what breaks a lock', () => {
     const onFlare = seeker_sight(round, fast, flare, { x: 0, y: -45, z: 0 })
     expect(differenced(onTarget.unit, onFlare.unit)).toBeGreaterThan(2) // the control: a lock-breaking phantom
     expect(onFlare.rate).toBeLessThan(0.1)
-    expect(seeker_break(onFlare, SEEKERS.heater)).toBe('')
+    expect(seeker_break(onFlare, infrared)).toBe('')
   })
 })
 
@@ -143,7 +145,7 @@ describe('proportional navigation', () => {
       { x: 1000, y: 0, z: 0 },
       { x: 0, y: 0, z: 100 }
     )
-    const pull = seeker_steer(sight, 700)
+    const pull = seeker_steer(sight, 700, simple)
     expect(pull.z).toBeGreaterThan(0)
     expect(Math.abs(pull.x)).toBeLessThan(1e-9)
     // a = N * Vc * rate = 3.5 * 700 * 0.1
@@ -157,9 +159,9 @@ describe('proportional navigation', () => {
       { x: 300, y: 0, z: 0 },
       { x: 0, y: 0, z: 250 }
     )
-    expect(Math.hypot(...Object.values(seeker_steer(sight, 700)))).toBeCloseTo(35 * 9.81, 6)
-    expect(Math.hypot(...Object.values(seeker_steer(sight, 300)))).toBeCloseTo(35 * 9.81 * 0.5, 6)
-    expect(Math.hypot(...Object.values(seeker_steer(sight, 30)))).toBeCloseTo(35 * 9.81 * 0.15, 6)
+    expect(Math.hypot(...Object.values(seeker_steer(sight, 700, simple)))).toBeCloseTo(35 * 9.81, 6)
+    expect(Math.hypot(...Object.values(seeker_steer(sight, 300, simple)))).toBeCloseTo(35 * 9.81 * 0.5, 6)
+    expect(Math.hypot(...Object.values(seeker_steer(sight, 30, simple)))).toBeCloseTo(35 * 9.81 * 0.15, 6)
   })
 })
 
@@ -198,11 +200,11 @@ describe('the recorded head-on shot', () => {
         if (sight.distance < 12) return { fused: true, lost, least }
         if (flew > 0.6 && lost < 0) {
           const rate = measure === 'analytic' ? sight.rate : differenced(before, sight.unit)
-          if (sight.bearing < SEEKERS.heater.gimbal || rate > SEEKERS.heater.ceiling) lost = sight.distance
+          if (sight.bearing < infrared.gimbal || rate > infrared.track) lost = sight.distance
         }
         before = sight.unit
         let speed = Math.hypot(velocity.x, velocity.y, velocity.z)
-        if (flew > 0.6 && lost < 0) velocity = add(velocity, seeker_steer(sight, speed), STEP)
+        if (flew > 0.6 && lost < 0) velocity = add(velocity, seeker_steer(sight, speed, simple), STEP)
         speed = Math.hypot(velocity.x, velocity.y, velocity.z)
         if (burn > 0) {
           burn -= STEP
@@ -238,15 +240,16 @@ describe('the heater path in the engine', () => {
   const rest = source.slice(start)
   const body = rest.slice(0, /\n(?=\S)/.exec(rest.slice(1))!.index + 1)
 
-  it('hands every radar round to step_amraam first, and flies only heaters after', () => {
+  it('hands every round the core flies to step_guided first, and flies only the AIM-9M\'s kind after', () => {
     expect(start).toBeGreaterThan(0)
-    expect(body).toMatch(/^function step_missiles\(dt,behind=0\)\{ for\(const m of missiles\)\{ if\(!m\.active\)\{ continue; \}\n\tif\(m\.kind==="120c"\)\{ step_amraam\(m,dt,behind\); continue; \}\n/) // the radar round takes the step's time behind the frame with it
-    expect(body.match(/120c/g)).toHaveLength(1) // nothing after the hand-off asks what kind of round it is
-    expect(body).not.toMatch(/fox3/)
-    expect(body).toContain('seeker_break(sight,SEEKERS.heater)')
+    expect(body).toMatch(/^function step_missiles\(dt,behind=0\)\{ for\(const m of missiles\)\{ if\(!m\.active\)\{ continue; \}\n\tconst simple=m\.record\.simple, seeker=m\.record\.infrared;\n\tif\(!simple\)\{ step_guided\(m,dt,behind\); continue; \}\n/) // the core's round takes the step's time behind the frame with it
+    expect(body).not.toMatch(/120c|"9m"|fox3/) // nothing after the hand-off asks what kind of round it is
+    expect(body).toContain('seeker_break(sight,seeker)')
   })
 
-  it('has the one seeker it flies', () => {
-    expect(Object.keys(SEEKERS)).toEqual(['heater'])
+  it('flies the AIM-9M by the simple law, a missile with a body of its own by the core, and none by both', () => {
+    expect(MISSILES['9m'].simple).toBeDefined()
+    expect(MISSILES.pl10.body).toBeDefined()
+    for (const each of Object.values(MISSILES)) expect(!!each.simple, each.name).toBe(!each.body)
   })
 })

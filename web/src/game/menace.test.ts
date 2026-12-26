@@ -12,6 +12,7 @@ import {
   MENACE_HEATER,
   MENACE_BEATEN,
 } from './menace'
+import { MISSILES } from './missiles'
 
 const bandit = { name: 'bandit' }
 
@@ -19,7 +20,7 @@ function round(over: Partial<Round> = {}): Round {
   return {
     active: true,
     target: bandit,
-    kind: '9m',
+    record: MISSILES['9m'],
     px: 1,
     py: 2,
     pz: 3,
@@ -55,14 +56,14 @@ describe('phase', () => {
   // A radar round carries its real guidance phase, and its fate rides on that
   // phase rather than on these flags — the sentinels must never displace it.
   it('passes a radar round its guidance phase', () => {
-    expect(phase(round({ kind: '120c', phase: 2 }))).toBe(2)
-    expect(phase(round({ kind: '120c', phase: 0 }))).toBe(0)
-    expect(phase(round({ kind: '120c' }))).toBe(0)
+    expect(phase(round({ record: MISSILES['120c'], phase: 2 }))).toBe(2)
+    expect(phase(round({ record: MISSILES['120c'], phase: 0 }))).toBe(0)
+    expect(phase(round({ record: MISSILES['120c'] }))).toBe(0)
   })
 
   it('keeps a radar round on its phase even when its flags are set', () => {
     expect(
-      phase(round({ kind: '120c', phase: 3, loose: true, blind: 1.5 }))
+      phase(round({ record: MISSILES['120c'], phase: 3, loose: true, blind: 1.5 }))
     ).toBe(3)
   })
 })
@@ -70,7 +71,7 @@ describe('phase', () => {
 describe('words', () => {
   it('declares one record per round', () => {
     const out = words([round({ shot: 1, flew: 2.5 })], bandit)
-    expect(out).toEqual([1, 2, 3, 4, 5, 6, 0, MENACE_HEATER, 1, 2.5])
+    expect(out).toEqual([1, 2, 3, 4, 5, 6, 0, MENACE_HEATER, 1, 2.5, MISSILES['9m'].number])
     expect(out.length).toBe(MENACE_STRIDE)
   })
 
@@ -108,16 +109,26 @@ describe('words', () => {
   // with a full battery.
   it('declares no round whose time has run out', () => {
     for (const kind of ['9m', '120c']) {
-      expect(words([round({ kind, life: 0, loose: true })], bandit), kind).toEqual([])
-      expect(words([round({ kind, life: -2, enemy: true, target: null })], bandit), kind).toEqual([])
-      expect(words([round({ kind, life: 0.5 })], bandit).length, kind).toBe(MENACE_STRIDE)
+      const record = MISSILES[kind]
+      expect(words([round({ record, life: 0, loose: true })], bandit), kind).toEqual([])
+      expect(words([round({ record, life: -2, enemy: true, target: null })], bandit), kind).toEqual([])
+      expect(words([round({ record, life: 0.5 })], bandit).length, kind).toBe(MENACE_STRIDE)
     }
-    expect(words([round({ kind: '120c', life: Infinity, phase: 1 })], bandit)[7], 'an AMRAAM before its first step').toBe(1)
+    expect(words([round({ record: MISSILES['120c'], life: Infinity, phase: 1 })], bandit)[7], 'an AMRAAM before its first step').toBe(1)
+  })
+
+  // The bandit judges a round's reach, gimbal and battery by which missile it
+  // is: a J-15T's PL-15 read as an AIM-120C is met too late.
+  it('says which missile each round is, by the number its record carries', () => {
+    const out = words(['pl10', 'pl15', '9m'].map((name) => round({ record: MISSILES[name] })), bandit)
+    expect([0, 1, 2].map((k) => out[k * MENACE_STRIDE + 10])).toEqual([MISSILES.pl10.number, MISSILES.pl15.number, MISSILES['9m'].number])
+    expect([0, 1, 2].map((k) => out[k * MENACE_STRIDE + 7]), 'a PL-10 is a heater, a PL-15 a radar round').toEqual([MENACE_HEATER, 0, MENACE_HEATER])
   })
 
   it('caps the declaration rather than growing without bound', () => {
     const many = Array.from({ length: 20 }, () => round())
     expect(words(many, bandit).length).toBe(MENACE_MOST)
+    expect(MENACE_MOST / MENACE_STRIDE).toBe(7)
   })
 
   it('carries the beaten sentinel through to the wire', () => {

@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# вложенный} few {+# вложенных} many
 msgid "{0} created “{1}”"
 msgstr "{0} создал(а) «{1}»"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb сверх лимита асимметрии"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} сверх лимита асимметрии"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb сверх максимальной массы"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} сверх максимальной массы"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Настроить параметры вида"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Подтвердить"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Конформные топливные баки"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Прекратить постановку помех"
 msgid "Stop watching"
 msgstr "Прекратить отслеживание"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Удар по земле"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "КОНСТРУКЦИЯ"
@@ -5560,3 +5567,116 @@ msgstr "Приблизить"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Отдалить"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "присоединение разрешено"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "ждите у левого крыла"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "ждите сзади, заправщик в развороте"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "контакт разрешён"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "перейдите к правому крылу, передано {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "уход разрешён"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "медленнее сближение"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "вернитесь назад за заправщик"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Топливоприёмник сломан"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "разрешено занять место сзади, левый шланг"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "разрешено занять место сзади, правый шланг"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "разрешено занять место сзади, штанга"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "невозможно, левый шланг"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "невозможно, правый шланг"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "невозможно, штанга"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "срочно отойти, срочно отойти, срочно отойти"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "есть контакт"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "расцепитесь"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "так держать"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "вперёд {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "назад {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "вверх {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "вниз {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "влево {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "вправо {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Самолёты-заправщики"

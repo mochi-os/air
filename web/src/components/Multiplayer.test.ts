@@ -172,6 +172,21 @@ describe('the aircraft a match allows', () => {
   })
 })
 
+// So are the tankers (game/tanker.ts), by a gate of their own; a joust has none.
+describe('tankers', () => {
+  it('are sent and listed to developers alone', () => {
+    const counts = { drone: 0, novice: 0, intermediate: 0, expert: 0, superhuman: 0 }
+    const form = { mode: 'teams', tod: 'day', clouds: 'none', duel: 'bvr', cheats: {}, ground: false, tankers: true, bots: counts, blue: counts } as const
+    const open = { ...players, tankers: true }
+    expect(net.lobby_rules(form, open)).toMatchObject({ refuelling: true })
+    expect(net.lobby_rules({ ...form, mode: 'furball' }, open)).toMatchObject({ refuelling: true })
+    for (const [more, gate] of [[{}, players], [{ tankers: false }, open], [{ mode: 'joust' }, open]] as const) expect(net.lobby_rules({ ...form, ...more }, gate)).not.toHaveProperty('refuelling')
+    const sessions = [match({ session: 'a' }), match({ session: 't', parameters: { refuelling: true } })]
+    expect(net.lobby_listed(sessions, open).map((s) => s.session)).toEqual(['a', 't'])
+    expect(net.lobby_listed(sessions, players).map((s) => s.session)).toEqual(['a'])
+  })
+})
+
 // Air-to-ground is for developers until it is opened to every player
 // (game/ground.ts): only their create form offers it, only they see such a
 // match listed, and a match carries the rule only when it is on.

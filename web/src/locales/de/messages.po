@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# verschachtelt} other {+# verschachtelt}}"
 msgid "{0} created “{1}”"
 msgstr "{0} hat „{1}“ erstellt"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb über der Asymmetriegrenze"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} über der Asymmetriegrenze"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb über dem Höchstgewicht"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} über dem Höchstgewicht"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Ansichtseinstellungen konfigurieren"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Bestätigen"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Konforme Kraftstofftanks"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Stören beenden"
 msgid "Stop watching"
 msgstr "Nicht mehr beobachten"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Bodenangriff"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRUKTUR"
@@ -5560,3 +5567,116 @@ msgstr "Heranzoomen"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Herauszoomen"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "Anschluss frei"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "an der linken Tragfläche warten"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "dahinter warten, Tanker kurvt"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "Kontakt frei"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "zur rechten Tragfläche wechseln, {fuel} übergeben"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "Abflug frei"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "Annäherung verlangsamen"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "zurück hinter den Tanker"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Betankungssonde abgebrochen"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "Position dahinter frei, linker Schlauch"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "Position dahinter frei, rechter Schlauch"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "Position dahinter frei, Ausleger"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "nicht möglich, linker Schlauch"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "nicht möglich, rechter Schlauch"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "nicht möglich, Ausleger"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "sofort lösen, sofort lösen, sofort lösen"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "Kontakt"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "trennen"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "so halten"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "vor {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "zurück {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "hoch {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "runter {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "links {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "rechts {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tankflugzeuge"

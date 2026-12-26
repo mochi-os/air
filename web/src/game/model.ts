@@ -708,6 +708,35 @@ export function glazed(
   return [...copies.values()]
 }
 
+// tinted gives every pane under root its own copy for a canvas the page shows
+// through: it tints the page behind it as it does the jet, by holding back in
+// the canvas's alpha the share of light it keeps. The shared pane leaves alpha
+// alone, so its tint would show only where the jet is drawn behind it.
+export function tinted(root: THREE.Object3D): void {
+  const copies = new Map<THREE.Material, THREE.Material>()
+  const swap = (m: THREE.Material) => {
+    if (!m.userData.pane) return m
+    if (!copies.has(m)) {
+      const c = m.clone(), before = m.onBeforeCompile
+      c.blendSrcAlpha = THREE.OneFactor
+      c.blendDstAlpha = THREE.OneMinusSrcAlphaFactor
+      c.onBeforeCompile = function (this: THREE.Material, shader, renderer) {
+        before.call(this, shader, renderer)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <colorspace_fragment>',
+          '#include <colorspace_fragment>\ngl_FragColor.a = 1.0 - dot( gl_FragColor.rgb, vec3( 1.0 / 3.0 ) );' // as the page blends: in the screen's own encoding
+        )
+      }
+      copies.set(m, c)
+    }
+    return copies.get(m)!
+  }
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh
+    if (mesh.isMesh && mesh.material) mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material)
+  })
+}
+
 // casting has every paint under root drawn on its front alone cast its shadow
 // from both its sides, as one drawn on both does: three casts such a paint's
 // from its back alone, so a fairing whose back rests on the skin, or a plate

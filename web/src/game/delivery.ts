@@ -10,7 +10,8 @@
 // keeps one Delivery and draws the page from it.
 
 import { guided } from './jdam'
-import { carried, ORDNANCE, type Loadout } from './stores'
+import { airframe, STANDARD } from './airframes'
+import { left, ORDNANCE, stocked, type Loadout } from './stores'
 
 // A delivery program: the release mode, the mechanical and electronic fuzing,
 // the drag the tail gives, and the quantity, multiples, interval and manual
@@ -75,9 +76,10 @@ export const RETICLE = 270 // the most the manual reticle is depressed, mils (th
 // its tail fuze set electrically, INST (the guide's EFUZ for the JDAM), one a
 // press: its stations and targets are its own format's. A laser-guided bomb
 // is delivered as a general purpose one, on the guide's MFUZ OFF and EFUZ
-// INST for it: its seeker fills the nose well.
+// INST for it: its seeker fills the nose well. A missile is launched, not aimed
+// by its fall: MAN too, one a press; and so does a dispenser let its flares go.
 export function standard(kind = ''): Program {
-  if (guided(kind)) return { mode: 'manual', mechanical: 'off', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 }
+  if (guided(kind) || ORDNANCE[kind]?.missile || ORDNANCE[kind]?.holds) return { mode: 'manual', mechanical: 'off', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 }
   return { mode: 'ccip', mechanical: ORDNANCE[kind]?.guidance === 'laser' ? 'off' : 'nose', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 100, reticle: 0 }
 }
 
@@ -120,55 +122,61 @@ export function tone(state: Delivery): void {
 
 // weapons lists the air-to-ground stores aboard that can be released, one option
 // each, in the order their first station comes from port: at most five, the
-// page's top row. A rocket pod is none: its rockets do not fire yet.
+// page's top row. A rocket pod is none: its rockets do not fire yet. Nor is a
+// dispenser with nothing left in it.
 export function weapons(loadout: Loadout): string[] {
   const out: string[] = []
   for (const station of Object.keys(loadout).map(Number).sort((a, b) => a - b))
-    for (const id of loadout[String(station)]?.stores ?? [])
-      if (id in ORDNANCE && !ORDNANCE[id].rockets && !out.includes(id)) out.push(id)
+    for (const [place, id] of (loadout[String(station)]?.stores ?? []).entries())
+      if (id in ORDNANCE && !ORDNANCE[id].rockets && !out.includes(id) && left(loadout[String(station)], place) > 0) out.push(id)
   return out.slice(0, 5)
 }
 
-// RINGS: the stations in release order, outboard pair first, so a run of single
-// releases keeps the wings in balance (NATOPS 4.1.5 limits the asymmetry; it
-// gives the SMS's own sequence no further).
-const RINGS = [[2, 8], [3, 7], [4, 6], [5]]
+// rings are an aircraft's stations in release order, outboard pair first, so a run
+// of single releases keeps the wings in balance (NATOPS 4.1.5 limits the asymmetry;
+// it gives the SMS's own sequence no further). Every jet that carries air-to-ground
+// stores numbers its stations from one tip to the other, the first and the last a pair.
+function rings(aircraft: string): number[][] {
+  const last = airframe(aircraft).stores.stations.length
+  return Array.from({ length: Math.ceil(last / 2) }, (_, at) => [...new Set([at + 1, last - at])])
+}
 
 // order lists the entries carrying a weapon, in the order the stations release
 // them: ring by ring, each time from the ring's station with the most left, the
 // port one of two alike, so a pair of twin racks lets go side by side; and from
 // a station as entries() names its places, a rack's outer first.
 // Each is told by the store it carries (carried), so no weapon, and no empty
-// kind, takes another's entries by a prefix of their names.
-export function order(loadout: Loadout, kind: string): { station: number; name: string }[] {
+// kind, takes another's entries by a prefix of their names. aircraft is the jet
+// carrying them, whose stations and fixtures they are, here and in all below.
+export function order(loadout: Loadout, kind: string, aircraft: string = STANDARD): { station: number; name: string }[] {
   const out: { station: number; name: string }[] = []
-  for (const ring of RINGS) {
-    const left = ring.map((station) => {
+  for (const ring of rings(aircraft)) {
+    const lists = ring.map((station) => {
       const slot = loadout[String(station)]
-      return slot ? carried(station, slot).flatMap((e) => (e.store === kind ? [{ station, name: e.name }] : [])) : []
+      return slot ? stocked(station, slot, aircraft).flatMap((e) => (e.store === kind ? [{ station, name: e.name }] : [])) : []
     })
-    while (left.some((entries) => entries.length)) out.push(left.reduce((most, entries) => (entries.length > most.length ? entries : most)).shift()!)
+    while (lists.some((entries) => entries.length)) out.push(lists.reduce((most, entries) => (entries.length > most.length ? entries : most)).shift()!)
   }
   return out
 }
 
 // count is how many of a weapon are aboard.
-export function count(loadout: Loadout, kind: string): number {
-  return order(loadout, kind).length
+export function count(loadout: Loadout, kind: string, aircraft: string = STANDARD): number {
+  return order(loadout, kind, aircraft).length
 }
 
 // next is the entry the selected weapon releases next, and its station: the
 // first of the station a STEP chose while it still carries the weapon, else the
 // order's first; null with nothing selected or none left.
-export function next(state: Delivery, loadout: Loadout): { station: number; name: string } | null {
+export function next(state: Delivery, loadout: Loadout, aircraft: string = STANDARD): { station: number; name: string } | null {
   if (!state.selected) return null
-  const list = order(loadout, state.selected)
+  const list = order(loadout, state.selected, aircraft)
   return list.find((e) => e.station === state.station) ?? list[0] ?? null
 }
 
 // priority is the station that releases next, 0 with none.
-export function priority(state: Delivery, loadout: Loadout): number {
-  return next(state, loadout)?.station ?? 0
+export function priority(state: Delivery, loadout: Loadout, aircraft: string = STANDARD): number {
+  return next(state, loadout, aircraft)?.station ?? 0
 }
 
 // released tells the page a station let one go. A STEP chose the station of one
@@ -178,26 +186,26 @@ export function released(state: Delivery, station: number): void {
 }
 
 // stations lists the stations carrying a weapon, in release order.
-export function stations(loadout: Loadout, kind: string): number[] {
-  return [...new Set(order(loadout, kind).map((e) => e.station))]
+export function stations(loadout: Loadout, kind: string, aircraft: string = STANDARD): number[] {
+  return [...new Set(order(loadout, kind, aircraft).map((e) => e.station))]
 }
 
 // salvo lists the stations one release takes (#22): the next count of those
 // carrying the selected weapon, from the one releasing next round the release
 // order, so MULT 2 from the default order lets a pair go, port and starboard. A
 // station lets one go at a time, a twin rack's two on two releases.
-export function salvo(state: Delivery, loadout: Loadout, count: number): number[] {
-  const list = stations(loadout, state.selected), first = list.indexOf(priority(state, loadout))
+export function salvo(state: Delivery, loadout: Loadout, count: number, aircraft: string = STANDARD): number[] {
+  const list = stations(loadout, state.selected, aircraft), first = list.indexOf(priority(state, loadout, aircraft))
   if (first < 0) return []
   return Array.from({ length: Math.min(count, list.length) }, (_, k) => list[(first + k) % list.length])
 }
 
 // step moves the selected weapon's priority to the next station carrying it,
 // round the release order. STEP is offered with the weapon on more than one.
-export function step(state: Delivery, loadout: Loadout): boolean {
-  const list = stations(loadout, state.selected)
+export function step(state: Delivery, loadout: Loadout, aircraft: string = STANDARD): boolean {
+  const list = stations(loadout, state.selected, aircraft)
   if (list.length < 2) return false
-  state.station = list[(list.indexOf(priority(state, loadout)) + 1) % list.length]
+  state.station = list[(list.indexOf(priority(state, loadout, aircraft)) + 1) % list.length]
   return true
 }
 

@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# ichki} other {+# ichki}}"
 msgid "{0} created “{1}”"
 msgstr "{0} «{1}»ni yaratdi"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "Asimmetriya chegarasidan {0} ft·lb ortiq"
+msgid "{uneven} over asymmetry limit"
+msgstr "Asimmetriya chegarasidan {uneven} ortiq"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb maksimal vazndan ortiq"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} maksimal vazndan ortiq"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Koʻrinish sozlamalarini sozlash"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Tasdiqlash"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Korpusga yopishgan yoqilg'i baklari"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Xalaqit berishni toʻxtatish"
 msgid "Stop watching"
 msgstr "Kuzatishni toʻxtatish"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Yerga zarba"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "KONSTRUKSIYA"
@@ -5560,3 +5567,116 @@ msgstr "Yaqinlashtirish"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Uzoqlashtirish"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "qo'shilishga ruxsat"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "chap qanot yonida kuting"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "orqada kuting, tanker burilmoqda"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "ulanishga ruxsat"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "o'ng qanot yoniga o'ting, {fuel} berildi"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "ketishga ruxsat"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "yaqinlashishni sekinlating"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "orqaga qayting"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Yoqilg'i qabul qilgich sindi"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "orqaga o'tishga ruxsat, chap shlang"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "orqaga o'tishga ruxsat, o'ng shlang"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "orqaga o'tishga ruxsat, yoqilg'i shtangasi"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "imkonsiz, chap shlang"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "imkonsiz, o'ng shlang"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "imkonsiz, yoqilg'i shtangasi"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "darhol uzoqlashing, darhol uzoqlashing, darhol uzoqlashing"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "ulandi"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ajraling"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "shunday ushlang"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "oldinga {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "orqaga {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "yuqoriga {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "pastga {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "chapga {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "o'ngga {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tanker samolyotlar"

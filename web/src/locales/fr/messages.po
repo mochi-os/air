@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# imbriqué} other {+# imbriqués}}"
 msgid "{0} created “{1}”"
 msgstr "{0} a créé « {1} »"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb au-dessus de la limite d'asymétrie"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} au-dessus de la limite d'asymétrie"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb au-dessus de la masse maximale"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} au-dessus de la masse maximale"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Configurer les paramètres de la vue"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Confirmer"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Réservoirs de carburant conformes"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Arrêter le brouillage"
 msgid "Stop watching"
 msgstr "Arrêter de suivre"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Attaque au sol"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRUCTURE"
@@ -5560,3 +5567,116 @@ msgstr "Zoom avant"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Zoom arrière"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "autorisé à rejoindre"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "attendez à l'aile gauche"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "attendez derrière, le ravitailleur vire"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "contact autorisé"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "passez à l'aile droite, {fuel} transférées"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "autorisé à partir"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "ralentissez l'approche"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "retournez derrière"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Perche de ravitaillement cassée"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "autorisé derrière, tuyau gauche"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "autorisé derrière, tuyau droit"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "autorisé derrière, perche rigide"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "impossible, tuyau gauche"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "impossible, tuyau droit"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "impossible, perche rigide"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "dégagez, dégagez, dégagez"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "contact"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "déconnectez"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "maintenez"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "avant {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "arrière {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "haut {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "bas {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "gauche {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "droite {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Avions ravitailleurs"

@@ -771,18 +771,19 @@ export function lobby_wording(error: unknown): LobbyWording {
 }
 
 // LobbyOpen is what this page may use that players in general may not yet:
-// air-to-ground (ground.ts) and the aircraft not released (aircraft.ts), each
-// by a gate of its own.
+// air-to-ground (ground.ts), the tankers (tanker.ts) and the aircraft not
+// released (aircraft.ts), each by a gate of its own.
 export interface LobbyOpen {
   ground: boolean
+  tankers?: boolean
   aircraft: boolean
 }
 
-// lobby_listed is the matches the page lists: one with air-to-ground open, or
-// one that lists an aircraft not released, is listed only to a page that may
-// use it.
+// lobby_listed is the matches the page lists: one with air-to-ground open, one
+// with tankers, or one that lists an aircraft not released, is listed only to a
+// page that may use it.
 export function lobby_listed(sessions: WorldSession[], open: LobbyOpen): WorldSession[] {
-  return sessions.filter((s) => (open.ground || s.parameters?.ground !== true) && (open.aircraft || !closed(s.parameters)))
+  return sessions.filter((s) => (open.ground || s.parameters?.ground !== true) && (open.tankers || s.parameters?.refuelling !== true) && (open.aircraft || !closed(s.parameters)))
 }
 
 // lobby_row is one listed match's gates. closed is the one gate, shared by
@@ -891,6 +892,7 @@ interface LobbyMatch {
   duel: MissionConfig['duel'] // the engagement (#359), which sets the weapons and the start
   cheats: Record<string, boolean> // invulnerable (humans only), ammunition, fuel
   ground: boolean // air-to-ground open (ground.ts)
+  tankers?: boolean // a tanker behind each side, or one for everyone (tanker.ts); a joust has none
   aircraft?: string[] // the aircraft switched on (aircraft.ts), or none for every released one
   bots: Record<string, number> // server-flown aircraft per skill level; a teams match's red side
   blue: Record<string, number> // a teams match's blue side
@@ -909,11 +911,11 @@ export function lobby_fight(pending: LobbyPending): { parameters: Record<string,
 // bots by side, each with the aircraft it flies where one is chosen. No fuel (#221): every player, the creator included, brings
 // their own load in the join request, and the parameter survives on the
 // server as the default for bots and for clients that send none. The match
-// carries the air-to-ground rule only when a developer turned it on. It lists
+// carries the air-to-ground and refuelling rules only when a developer turned them on. It lists
 // its aircraft only where they are not every released one, which is what a
 // match without a list allows, and one not released only for a developer.
 export function lobby_rules(match: LobbyMatch, open: LobbyOpen): Record<string, unknown> {
-  const { mode, tod, clouds, duel, cheats, ground, bots, blue, flies } = match
+  const { mode, tod, clouds, duel, cheats, ground, tankers, bots, blue, flies } = match
   const rules = engaged(mode, duel)
   const names = (aircraft?: string[]) => allowed({ ...rules, aircraft }).map((a) => a.kind)
   const aircraft = names(match.aircraft?.filter((kind) => open.aircraft || !closed({ aircraft: [kind] })))
@@ -925,6 +927,7 @@ export function lobby_rules(match: LobbyMatch, open: LobbyOpen): Record<string, 
     bots: mode === 'teams' ? { red: side(bots, flies?.red), blue: side(blue, flies?.blue) } : side(bots, flies?.red),
     cheats,
     ...(ground && open.ground ? { ground: true } : {}),
+    ...(tankers && open.tankers && mode !== 'joust' ? { refuelling: true } : {}),
     ...(String(aircraft) !== String(names()) ? { aircraft } : {}),
   }
 }
@@ -1026,6 +1029,8 @@ export interface RemotePose {
   g: number // load factor, tenths (#164)
   beta: number // sideslip, degrees, whole, positive with the flow from the right — against the air, which the ground track cannot give
   wire: number // the arresting wire his hook holds, counted from 1 as the ship's wires are; 0 on none
+  bays?: number // a bit for each weapon bay called for, in his aircraft's order (bays.ts)
+  probe?: boolean // his refuelling probe is out, or his receptacle's door open
 }
 
 interface Snapshot {
@@ -1083,6 +1088,7 @@ export interface InputSample {
   visual: boolean // that trigger edge is a VISUAL shot (#155); a server that predates it refuses the shot without a lock
   track: number // the slot that trigger edge's TWS shot names, the L&S with no STT (#270); -1 for none. A server that predates it refuses the shot without a lock
   jammer: boolean // the jammer's ARMED state (#31): a level — the server judges when it radiates
+  bays?: number // the weapon bay doors' switch: 1 holds them open, -1 keeps them shut, 0 leaves them to the rounds
   solo: boolean // this flare edge releases the flare alone - BYPASS, or a programme step without chaff (#107); a server that predates it drops a chaff bundle too
   extinguish: boolean // the FIRE EXTGH pushbutton, an edge: the bottle into the secured engine's bay
   onspeed: boolean // the pitch trim alone back to on-speed, an edge; a server that predates it leaves the trim where it was
@@ -1128,6 +1134,7 @@ export interface Welcome {
     team?: string
     score?: Record<string, number>
     map?: { name: string; hash: string } // the match's map, served at <lobby>/maps/<name> (#28)
+    tankers?: { slot: number; team: string; track: number[][]; report: number[]; fuel: number }[] // the match's tankers as they stand (world refuel.go refuellers); their tanker events follow
     ship?: { into: number; track: number[][] } // the carrier's track: the heading into the wind, and each leg as [start, x, z, heading, speed, turn, change]
     wind?: [number, number, number] // the match's wind at the 10 m reference, the way the air moves (x east, z south); a server that predates it flies still air
     roster?: { slot: number; name: string; team: string; aircraft?: string; stores: Record<string, { fixture: string; stores: string[] }> | null }[] // every aircraft flying as we joined (Net.roster); later ones arrive as roster events
@@ -1478,7 +1485,7 @@ export class Net {
         // records — self first, then the nearest remotes, then the rotating
         // far tail. Byte 34 is the emitter state (#30), bytes 35-36 the gun
         // expenditure (#163), 37-38 his alpha and g (#164), and 39 the wire his
-        // hook holds. The protocol
+        // hook holds in three bits and his weapon bays in the next four. The protocol
         // check at the join gates the WIRE VERSION, not the stride, so this
         // parse trusts POSE_RECORD to match the server's own constant.
         const blob = message.blob as Uint8Array | undefined
@@ -1534,7 +1541,8 @@ export class Net {
             jamming: !!(flags & 64), // the jammer is radiating (#31): victims strobe and break locks on this
             burning: !!(flags & 32),
             reheat: view.getUint8(base + 27) / 255,
-            speedbrake: view.getUint8(base + 28) / 255,
+            speedbrake: (view.getUint8(base + 28) & 127) / 127,
+            probe: !!(view.getUint8(base + 28) & 128), // his refuelling probe is out, or his receptacle's door open
             burn: [
               (view.getUint8(base + 29) >> 4) / 15, // both engine fires share byte 29 in fifteenths, rounded up by the server so a small fire still reads as one
               (view.getUint8(base + 29) & 15) / 15,
@@ -1545,7 +1553,8 @@ export class Net {
             aoa: view.getInt8(base + 37), // #164: alpha in whole degrees, saturating
             g: view.getInt8(base + 38) / 10, // #164: the g meter at a tenth
             beta: view.getInt8(base + 30), // sideslip in whole degrees
-            wire: view.getUint8(base + 39), // the wire his hook holds, from 1; 0 on none
+            wire: view.getUint8(base + 39) & 7, // the wire his hook holds, from 1; 0 on none
+            bays: (view.getUint8(base + 39) >> 3) & 15, // a bit for each weapon bay called for, in his aircraft's order (bays.ts)
             kills: tally?.kills ?? 0,
             deaths: tally?.deaths ?? 0,
           }

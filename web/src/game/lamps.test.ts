@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import ts from 'typescript'
@@ -644,7 +644,13 @@ describe('the interior lights panel', () => {
   it('dims every warning, caution and advisory light by its colour with WARN/CAUT and NITE (2.6.2.1, 2.17.2.2)', () => {
     const colours = new Function(`${/\nconst PIT_LAMPS=[^\n]*\n/.exec(source)?.[0] ?? ''} return PIT_LAMPS;`)() as Record<string, number>
     const lighting = [...Object.values(points.cockpit.lamps).map((l) => l.colour), ...points.cockpit.legends.filter((l) => l.lamp).map((l) => l.colour ?? 'white')]
-    expect(Object.keys(colours).sort()).toEqual([...new Set([...lighting, 'white'])].sort()) // a glow for every colour the cockpit's lamps and push lights' legends light in, and white, a legend's where it names none (cockpit.ts fit)
+    // a glow for every colour the lamps and push lights' legends of any cockpit here light in, and white, a legend's where it names none (cockpit.ts fit): one the engine has no colour for lights black
+    const assets = new URL('../assets/', import.meta.url)
+    const others = readdirSync(assets).filter((f) => /cockpit.*\.json$/.test(f)).flatMap((f) => {
+      const { lamps = {}, legends = [] } = (JSON.parse(readFileSync(new URL(f, assets), 'utf8')) as Partial<typeof points>).cockpit ?? {}
+      return [...Object.values(lamps), ...legends.filter((l) => l.lamp)].map((l) => l.colour ?? 'white')
+    })
+    for (const colour of new Set([...lighting, ...others, 'white'])) expect(colour in colours || /^#[0-9a-f]{6}$/.test(colour), colour).toBe(true)
     const dimmed = lit_frame({ warn: 0.55 }).glows
     for (const [k, hex] of Object.entries(colours)) expect(dimmed[k], k).toBe(new THREE.Color(hex).multiplyScalar(0.55).getHex())
     expect(lit_frame({ warn: 1 }).glows).toEqual(colours)
@@ -743,7 +749,7 @@ describe('the lights test', () => {
     return new Function('c', 'countermeasures', 'shine', 'wired', 'points', 'lamps', 'legends', 'rests', `let lamps_testing=false, unpowered=!!c.unpowered, handle_lit=-1, lights_clicked=c.clicked??-Infinity; const playback=c.playback?{}:null, playback_alarm=null, playback_dispensing=false, playback_radiating=null;
       const keys=new Set(), key_of=(a)=>a==="lights.test"?"Shift+KeyL":"None", held=(a)=>keys.has(key_of(a));
       ${test}${stations}${down}${alarm}${disp}${jam}
-      const glow=()=>{ const m={ writes:0 }; let shown=false; Object.defineProperty(m,"visible",{ get:()=>shown, set:(v)=>{ shown=v; m.writes++; } }); return m; };
+      const glow=()=>{ const m={ writes:0, userData:{} }; let shown=false; Object.defineProperty(m,"visible",{ get:()=>shown, set:(v)=>{ shown=v; m.writes++; } }); return m; };
       const f={ points, lamps:new Map(lamps.map((n)=>[n,glow()])), lit:new Map(legends.map((n)=>[n,glow()])), values:{ ...rests } };
       const pit_new={ fitted:f, faces:true, inks:new Map(), glows:new Map() }, pit_shine=shine, pit_wired=wired, pit_lamps={}, pit_values={}, pit_station=null;
       const STATE={extension:0,speedbrake:1,cas:2,jam:3,gear_harm:12}, out=[], own_burn=[0,0], own_burning=false, caution_lamp=!!c.caution, suite=countermeasures.fresh(false), ASPJ_TEST=20, recording=()=>false, accumulator_low=()=>false, electrics={ tie:true }, apu_ready=()=>!!c.ready, ground_power=()=>false;

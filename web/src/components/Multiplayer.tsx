@@ -54,6 +54,7 @@ import {
   crossHost,
 } from '../game/net'
 import { available } from '../game/ground'
+import * as tanker from '../game/tanker'
 import * as fleet from '../game/aircraft'
 import { developer } from '../game/stores'
 import { type MissionConfig, engaged, fight_of } from '../lib/config'
@@ -80,6 +81,7 @@ function described(match: {
   const parameters = match.parameters ?? {}
   const out: string[] = [fight_of({ mode: match.mode, parameters })]
   if (parameters.ground === true) out.push('ground')
+  if (parameters.refuelling === true) out.push('tankers')
   if (Array.isArray(parameters.aircraft)) out.push('aircraft')
   if (parameters.tod === 'night') out.push('night')
   if (
@@ -109,6 +111,7 @@ const DESCRIPTIONS: Record<string, React.ReactNode> = {
   merge: <Trans>Missile dogfight</Trans>,
   bvr: <Trans>Beyond visual range combat</Trans>,
   ground: <Trans>Air-to-ground</Trans>,
+  tankers: <Trans>Tankers</Trans>,
   night: <Trans context='daytime'>Night</Trans>,
   cumulus: <Trans>Cumulus</Trans>,
   high_stratus: <Trans>High stratus</Trans>,
@@ -236,6 +239,7 @@ export function Multiplayer({
   }
   const [cheats, setCheats] = useState<Record<string, boolean>>({}) // invulnerable (humans only), ammunition, fuel
   const [ground, setGround] = useState(false) // air-to-ground open: offered to developers only, until it is opened to every player (game/ground.ts)
+  const [tankers, setTankers] = useState(false) // and the tankers, the same (game/tanker.ts)
   const [kinds, setKinds] = useState<string[]>(() => fleet.allowed(engaged('furball', 'bvr')).map((a) => a.kind)) // the aircraft switched on: every released one until the creator says otherwise (game/aircraft.ts)
   const [bots, setBots] = useState<Record<string, number>>({
     drone: 0,
@@ -263,8 +267,8 @@ export function Multiplayer({
   useEffect(() => {
     const handle = lobby_watch(address, 'air', pilot ?? undefined, (view) => {
       setStatus(view.status)
-      // A match with air-to-ground open is listed to developers alone.
-      setSessions(lobby_listed(view.sessions, { ground: available(), aircraft: fleet.developer() }))
+      // A match with air-to-ground open, or tankers, is listed to developers alone.
+      setSessions(lobby_listed(view.sessions, { ground: available(), tankers: tanker.available(), aircraft: fleet.developer() }))
       setFailure(view.failure ?? null)
     })
     watch.current = handle
@@ -322,10 +326,10 @@ export function Multiplayer({
 
   // The match's rules (net.ts lobby_rules): what the engagement sets, the
   // aircraft allowed where not every released one is, the bots per level and
-  // per side, the cheats, and air-to-ground for a developer who turned it on.
+  // per side, the cheats, and air-to-ground and tankers for a developer who turned them on.
   const parameters = lobby_rules(
-    { mode, tod, clouds, duel, cheats, ground, aircraft: kinds, bots, blue: blueBots, flies },
-    { ground: available(), aircraft: fleet.developer() }
+    { mode, tod, clouds, duel, cheats, ground, tankers, aircraft: kinds, bots, blue: blueBots, flies },
+    { ground: available(), tankers: tanker.available(), aircraft: fleet.developer() }
   )
 
   const create = async () => {
@@ -538,6 +542,15 @@ export function Multiplayer({
                 label={<Trans>Air-to-ground</Trans>}
                 checked={ground}
                 onChange={setGround}
+              />
+            )}
+            {tanker.available() && mode !== 'joust' && (
+              <SwitchRow
+                id='rule-tankers'
+                tight
+                label={<Trans>Tankers</Trans>}
+                checked={tankers}
+                onChange={setTankers}
               />
             )}
             {offered.length > 1 && (

@@ -355,7 +355,7 @@ describe("the pilot's hand on the pilot's clock", () => {
     const call = /\n\temergency_update\(([^,]+), ([^;]+)\);/.exec(source)
     expect(call).not.toBeNull()
     const groups = (rate: number, held: number, click = false) => new Function('rate', 'held', 'click', 'step', `
-      ${line(/\nconst EMERGENCY_PAIRS=[^\n]*\n/)}${line(/\nconst emergency=\{[^\n]*\n/)}${line(/\nconst EMERGENCY_HOLD=[^\n]*\n/)}
+      ${line(/\nconst EMERGENCY_PAIRS=[^\n]*\n/)}const emergency_steps=()=>EMERGENCY_PAIRS;${line(/\nconst emergency=\{[^\n]*\n/)}${line(/\nconst EMERGENCY_HOLD=[^\n]*\n/)}
       let glance=0, sim_time=0, released=0; const keys=new Set(), key_of=(a)=>a, world_rate=()=>rate, notice=()=>{}, translate=(t)=>t;
       const jettison_stations=()=>{ released++; return true; };
       ${lift('emergency_update')}

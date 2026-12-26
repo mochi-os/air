@@ -12,7 +12,8 @@
 //
 // Pure: the game says how the jet flies and gives a pen. Places are degrees off the
 // jet's own line, x right and y up.
-import { ALARMS, MODES, named, runs, say, SCANS } from './j15t-words'
+import { ALARMS, launch, MODES, named, runs, say, SCANS, SHIP } from './j15t-words'
+import { schedule, type Keys } from './joints'
 import { tangents, type Contact, type Field, type Flight, type Language, type Pen, type Vector } from './station'
 
 const D = Math.PI / 180
@@ -236,6 +237,7 @@ function weapon(pen: Pen, f: Flight, language: Language): void {
     if (at.ahead && inside(at.x, at.y, t(1))) for (let k = 0; k < 12; k += 2) pen.path([0, 1, 2].flatMap((i) => [at.x + t(1) * Math.sin((k + i / 2) * 30 * D), at.y + t(1) * Math.cos((k + i / 2) * 30 * D)]))
   }
   if (f.mode === 'gun') gun(pen, f)
+  if (f.mode === 'ground' && name === SHIP && f.armed && (!ready || flashing(f))) words(pen, say(launch(f), language), 0, -9.6, LARGE)
   if (ready && f.armed && f.mode !== 'ground' && flashing(f)) words(pen, language === 'english' ? 'SHOOT' : '允许发射', 0, -9.6, LARGE)
   f.rounds.filter((one) => one.time !== null).slice(0, 2).forEach((one, k) => words(pen, `${one.own ? 'A' : 'T'} ${Math.max(0, Math.round(one.time ?? 0))}`, 0, -11.6 - k * 0.9)) // s to go, A once its own seeker has the target
 }
@@ -260,11 +262,20 @@ export function draw(pen: Pen, f: Flight, language: Language, less = 0): void {
 export const SIGHT: Field = { left: t(-9), right: t(9), bottom: t(-9), top: t(9) }
 export const OFF = 17 * D
 
+// outside is whether the head points out of the cockpit: over the sill, the height
+// the view out begins at by the bearing off the nose, which the cockpit's build
+// measures (tools/j15t/interior.py), so nothing is drawn over the instruments.
+export function outside(f: Flight, sill: Keys): boolean {
+  const { forward } = f.head, along = (line: Vector) => forward.x * line.x + forward.y * line.y + forward.z * line.z
+  const ahead = along(f.body.forward)
+  if (Math.acos(within(ahead, -1, 1)) < OFF) return false
+  return !sill.length || Math.asin(within(along(f.body.up), -1, 1)) > schedule(sill, Math.atan2(Math.abs(along(f.body.right)), ahead))
+}
+
 // glance is the helmet's sight: a cross to aim by, the speed and the height, the target
 // boxed or an arrow toward it, and where the missile looks. Guessed: no photo shows one.
-export function glance(pen: Pen, f: Flight, language: Language): void {
-  const { forward } = f.head, nose = f.body.forward
-  if (Math.acos(within(forward.x * nose.x + forward.y * nose.y + forward.z * nose.z, -1, 1)) < OFF) return
+export function glance(pen: Pen, f: Flight, language: Language, sill: Keys = []): void {
+  if (!outside(f, sill)) return
   for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(pen, a * 0.4, b * 0.4, a * 1.2, b * 1.2)
   words(pen, String(Math.round(Math.max(0, f.airspeed) * HOURLY)), -5, 4)
   words(pen, String(Math.round(f.altitude / 10) * 10), 5, 4)

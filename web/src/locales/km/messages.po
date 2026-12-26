@@ -105,15 +105,13 @@ msgstr "{0, plural, other {+# ជាន់ក្នុង}}"
 msgid "{0} created “{1}”"
 msgstr "{0} បានបង្កើត «{1}»"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb លើសដែនកំណត់ភាពមិនស្មើគ្នា"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} លើសដែនកំណត់ភាពមិនស្មើគ្នា"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb លើសទម្ងន់អតិបរមា"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} លើសទម្ងន់អតិបរមា"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "កំណត់រចនាសម្ព័ន្ធការកំណត
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "បញ្ជាក់"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "ធុងប្រេងភ្ជាប់នឹងតួយន្តហោះ"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "បញ្ឈប់ការរំខាន"
 msgid "Stop watching"
 msgstr "បញ្ឈប់ការតាមដាន"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "វាយប្រហារដី"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "រចនាសម្ព័ន្ធ"
@@ -5560,3 +5567,116 @@ msgstr "ពង្រីក"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "បង្រួម"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "អនុញ្ញាតឱ្យចូលរួម"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "រង់ចាំនៅស្លាបឆ្វេង"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "រង់ចាំខាងក្រោយ យន្តហោះដឹកប្រេងកំពុងបត់"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "អនុញ្ញាតឱ្យភ្ជាប់"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "ផ្លាស់ទៅស្លាបស្ដាំ បានផ្ដល់ {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "អនុញ្ញាតឱ្យចាកចេញ"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "បន្ថយល្បឿនចូលជិត"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "ត្រឡប់ទៅខាងក្រោយ"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "បំពង់ទទួលប្រេងបាក់"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "អនុញ្ញាតឱ្យទៅខាងក្រោយ, ទុយោឆ្វេង"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "អនុញ្ញាតឱ្យទៅខាងក្រោយ, ទុយោស្ដាំ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "អនុញ្ញាតឱ្យទៅខាងក្រោយ, ដងបំពង់ប្រេង"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "មិនអាចទេ, ទុយោឆ្វេង"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "មិនអាចទេ, ទុយោស្ដាំ"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "មិនអាចទេ, ដងបំពង់ប្រេង"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "ចេញឆ្ងាយភ្លាម, ចេញឆ្ងាយភ្លាម, ចេញឆ្ងាយភ្លាម"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "បានភ្ជាប់"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ផ្ដាច់"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "រក្សាឱ្យនឹង"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ទៅមុខ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "ថយក្រោយ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "ឡើង {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "ចុះ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ឆ្វេង {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "ស្ដាំ {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "យន្តហោះដឹកប្រេង"

@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import aim9m from '../assets/aim9m.json'
 import aim120c from '../assets/aim120c.json'
+import { MISSILES } from './missiles'
 import {
   BACK,
-  ENDURANCE,
   BEHIND,
   HOLD,
   RISE,
@@ -287,20 +287,11 @@ describe('a spent round', () => {
     expect(spent({ name: 'AIM-120C', age: 100 })).toBe(true)
     expect(spent({ name: 'AIM-9M', age: 19.9 })).toBe(false)
     expect(spent({ name: 'AIM-9M', age: 20 })).toBe(true)
+    for (const [name, id] of [['PL-15', 'pl15'], ['PL-10', 'pl10'], ['Meteor', 'meteor'], ['MICA IR', 'mica-infrared']]) {
+      const { battery } = MISSILES[id] // each by its own
+      expect([battery - 0.1, battery].map((age) => spent({ name, age })), name).toEqual([false, true])
+    }
     expect(spent({ name: 'GBU-12', age: 500 }), 'a store with no known endurance').toBe(false)
     expect(spent({ age: 500 })).toBe(false)
-  })
-
-  const round = fileURLToPath(new URL('../../../../../world/games/air/round/round.go', import.meta.url))
-  it.skipIf(!existsSync(round))("knows the AIM-120's battery as round.go flies it", () => {
-    const battery = /\n\tBattery\s*=\s*([\d.]+)/.exec(readFileSync(round, 'utf8'))
-    expect(battery, 'Battery in round.go').not.toBeNull()
-    expect(ENDURANCE['AIM-120C']).toBe(Number(battery![1]))
-  })
-
-  it("knows the AIM-9M's life as launch_missile gives it", () => {
-    const life = /m\.life=([\d.]+); m\.kind="9m";/.exec(engine)
-    expect(life, 'the 9M life in launch_missile').not.toBeNull()
-    expect(ENDURANCE['AIM-9M']).toBe(Number(life![1]))
   })
 })

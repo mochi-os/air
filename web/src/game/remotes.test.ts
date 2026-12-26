@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
+import { MISSILES } from './missiles'
 import * as stores from './stores'
 import { acmi, channels, SPLASH_KIND, WRECK_KIND, type Recorded } from './acmi'
 import { identify, recorded as aircraft_recorded } from './aircraft'
@@ -191,6 +192,7 @@ describe('the weapon view', () => {
        const on_config=(p)=>saved.push(p), notice=(t)=>notices.push(t), translate=(t)=>t, view_note=()=>{}
        const set_view=(v)=>{ if(v!=="weapon") watch=null; cfg.view=v; }
        const camera={ fov:45, position:{ x:0, y:0, z:0, set(x,y,z){ eyes.push([x,y,z]); this.x=x; this.y=y; this.z=z; return this; } }, up:{ set(){} }, lookAt:(x,y,z)=>looked.push([x,y,z]) }
+       const words_of=(words,radar)=>words||{ name:radar?'AIM-120C':'AIM-9M' }, round_words=()=>undefined, amraam_departure=()=>({})
        const camera_floor=(p)=>p, drifted=(t)=>({ ...t.bloom })
        ${line('let watch=null, rewatch=false;')}
        ${line('const dart_seen=new Map();')}
@@ -208,7 +210,7 @@ describe('the weapon view', () => {
          state:()=>({ view:cfg.view, watch:watch&&watch.key, ended:watch&&watch.ended, notices, saved, looked, eyes }) }`
     )(views, missiles, darts, view, cfg, jets, fire) as Rig
   const bandit = { pos: { x: 5000, y: 3000, z: 0 }, velx: -200, vely: 0, velz: 0, group: { visible: true } }
-  const heater = (flew: number, extra: Round = {}): Round => ({ active: true, enemy: false, kind: '9m', flew, px: 0, py: 3000, pz: 0, vx: 300, vy: 0, vz: 0, target: bandit, loose: false, blind: 0, ...extra })
+  const heater = (flew: number, extra: Round = {}): Round => ({ active: true, enemy: false, kind: '9m', record: MISSILES['9m'], flew, px: 0, py: 3000, pz: 0, vx: 300, vy: 0, vz: 0, target: bandit, loose: false, blind: 0, ...extra })
 
   it("rides the oldest of the pilot's own rounds, never the bandit's", () => {
     const r = rig([heater(1), heater(4), heater(9, { enemy: true })])
@@ -238,7 +240,7 @@ describe('the weapon view', () => {
   })
   it("looks at the chaff an AMRAAM took for the cloud's hold, from the time the view sees it take it", () => {
     const target = { ...bandit, bloom: { x: 4900, y: 2950, z: 0 } }
-    const amraam = { ...heater(3), kind: '120c', target, took: 1 }
+    const amraam = { ...heater(3), kind: '120c', record: MISSILES['120c'], target, took: 1 }
     const r = rig([amraam])
     expect(r.flying()[0].aim).toEqual(bandit.pos) // a cloud taken before the view looked is history
     amraam.took = 2
@@ -320,7 +322,7 @@ describe('the weapon view', () => {
   // jet each was fired at, and for an AIM-120 the fire control's forecast,
   // never its seeker's state nor a decoy it has taken.
   const file = { position: { x: 5100, y: 2990, z: 30 }, velocity: { x: -190, y: 0, z: 0 } } // the trackfile, a little off the jet's truth
-  const amraam = (extra: Round = {}): Round => ({ ...heater(3), kind: '120c', track: 'bandit', ...extra })
+  const amraam = (extra: Round = {}): Round => ({ ...heater(3), kind: '120c', record: MISSILES['120c'], track: 'bandit', ...extra })
   const forecasting = { files: { bandit: file }, predict: () => ({ active: 12.3, impact: 40 }) }
   it("names each round, and marks only the radar's file on the jet it was fired at", () => {
     const first = (m: Round, fire: Fire = forecasting) => rig([m], 'hud', [], {}, {}, fire).flying()[0]
@@ -415,7 +417,7 @@ describe('the weapon view', () => {
   // A lost AIM-120, or one spent and falling (#302), guides on nothing: the
   // view follows its path down rather than looking at the jet it was fired at.
   it('looks along the path of an AIM-120 that is lost or spent, and of a dart whose seeker is', () => {
-    expect(rig([{ ...heater(3), kind: '120c', phase: 3 }]).flying()[0].aim).toBeNull()
+    expect(rig([{ ...heater(3), kind: '120c', record: MISSILES['120c'], phase: 3 }]).flying()[0].aim).toBeNull()
     const jet = { pos: { x: 9000, y: 3100, z: 50 }, velx: -250, vely: 0, velz: 5, group: { visible: true } }
     const dart = { position: [0, 3000, 0], velocity: [300, 0, 0], shooter: 3, radar: true, number: 7, target: 5, seeker: 3, chaff: false, spent: true }
     expect(rig([], 'hud', [dart], {}, { 5: jet }).flying()[0]).toMatchObject({ aim: null })
@@ -754,7 +756,7 @@ describe('a round low over the sea, far from the frame’s anchor', () => {
     expect([sunk(0, 1, 0), sunk(0, -1, 0)]).toEqual([false, true])
   })
   it('is how the AMRAAM, the 9M and a falling store meet the sea', () => {
-    expect(engine).toMatch(/\n\tconst wet=sunk\(m\.px,m\.py,m\.pz\);/) // step_amraam
+    expect(engine).toMatch(/\n\tconst wet=sunk\(m\.px,m\.py,m\.pz\);/) // step_guided
     expect(engine).toMatch(/\n\tif\(sunk\(m\.px,m\.py,m\.pz\)\)\{ m\.active=false; m\.mesh\.visible=false; post\("ocean"\); continue; \}/) // step_missiles
     expect(engine).toMatch(/if\(f\.age>15\|\|sunk\(f\.piece\.position\.x,f\.piece\.position\.y,f\.piece\.position\.z\)\)/) // falling_update
     expect(engine).not.toMatch(/m\.py<=0|f\.piece\.position\.y<0/)
@@ -1129,7 +1131,7 @@ describe('our own radar round', () => {
     const seen = { amraam: 2, msl: 4, sounds: 0, rails: 0, launched: [] as unknown[], remote: 3, fired: [] as unknown[] }
     new Function('events', 'seen', 'radar', `const target={ name:'viper', msl:2 }, net={ slot:2 }, remotes=new Map([[7,target],[8,{ name:'eagle' }]]), ownship={ get msl(){ return seen.msl; }, set msl(v){ seen.msl=v; }, get amraam(){ return seen.amraam; }, set amraam(v){ seen.amraam=v; } };
        const cheat=(n)=>n==="ammunition"&&${cheating}, audio_launch=()=>seen.sounds++, update_rails=()=>seen.rails++, launch_missile=(st,aim)=>{ seen.launched.push(aim&&aim.name); return true; };
-       const MULTIPLAYER=true, bandit=null, sim_time=4, RADAR={ stt:radar.stt??null, ls:radar.ls??null, silent:()=>!!radar.silent };
+       const amraam_departure=(st)=>({ name:'entry'+st.amraam }), round_words=(st,radar,entry)=>entry, MULTIPLAYER=true, bandit=null, sim_time=4, RADAR={ stt:radar.stt??null, ls:radar.ls??null, silent:()=>!!radar.silent };
        ${line('const dart_fired=new Map();')}
        ${lift('contact_jet')}
        ${lift('fired_on')}
@@ -1159,7 +1161,7 @@ describe('our own radar round', () => {
     const fired = (shooter: 'own' | 'bandit' | 'remote', radar: { stt?: number | null; ls?: number | null }, before?: unknown) =>
       new Function('THREE', 'radar', 'shooter', 'before', `const ownship={ fwd:{ x:1, y:0, z:0 }, pos:{ x:0, y:3000, z:0 }, speed:250 }, other={ fwd:{ x:-1, y:0, z:0 }, pos:{ x:5000, y:3000, z:0 }, speed:250 };
          const MULTIPLAYER=shooter==="remote", bandit=MULTIPLAYER?null:other, remotes=new Map([[9,other]]), RADAR={ stt:radar.stt??null, ls:radar.ls??null, silent:()=>false };
-         const missiles=[{ active:false, mesh:{ visible:false }, track:before }], local_offset=()=>({ x:0, y:3000, z:0 }), launch_puff=()=>{}, dress_round=()=>{}, airflow=(st)=>({ wind:{ x:0, y:0, z:0 }, speed:st.speed });
+         const missiles=[{ active:false, mesh:{ visible:false }, track:before }], local_offset=()=>({ x:0, y:3000, z:0 }), launch_puff=()=>{}, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'9m', simple:{ boost:3 }, infrared:{}, battery:20 }), missile_reach=()=>Infinity, airflow=(st)=>({ wind:{ x:0, y:0, z:0 }, speed:st.speed });
          ${lift('contact_jet')}
          ${lift('fired_on')}
          ${lift('launch_missile')}
@@ -1174,11 +1176,11 @@ describe('our own radar round', () => {
   // The fire control knows which trackfile it fired a round on (#309), and
   // nothing of what a VISUAL round's seeker later finds.
   it('notes the file each of our rounds was fired on, from what our radar held as it flew', () => {
-    expect(spent([{ kind: 'fox3', slot: 2, target: 7, number: 41 }], false, { stt: 7 }).fired).toEqual([['d41', { track: 7, at: 4 }]])
-    expect(spent([{ kind: 'fox3', slot: 2, target: 7, number: 41 }], false, { ls: 7 }).fired).toEqual([['d41', { track: 7, at: 4 }]])
-    expect(spent([{ kind: 'fox3', slot: 2, target: 7, number: 41 }], false, { ls: 8 }).fired).toEqual([['d41', { track: null, at: 4 }]]) // the seeker took a jet the radar did not hold
-    expect(spent([{ kind: 'fox3', slot: 2, target: -1, number: 41 }], false, { stt: 7 }).fired).toEqual([['d41', { track: null, at: 4 }]]) // a maddog after nothing
-    expect(spent([{ kind: 'fox3', slot: 2, target: 7, number: 41 }], false, { stt: 7, silent: true }).fired).toEqual([['d41', { track: null, at: 4 }]])
+    expect(spent([{ kind: 'fox3', slot: 2, target: 7, number: 41 }], false, { stt: 7 }).fired).toEqual([['d41', { track: 7, at: 4, words: 'entry2' }]])
+    expect(spent([{ kind: 'fox3', slot: 2, target: 7, number: 41 }], false, { ls: 7 }).fired).toEqual([['d41', { track: 7, at: 4, words: 'entry2' }]])
+    expect(spent([{ kind: 'fox3', slot: 2, target: 7, number: 41 }], false, { ls: 8 }).fired).toEqual([['d41', { track: null, at: 4, words: 'entry2' }]]) // the seeker took a jet the radar did not hold
+    expect(spent([{ kind: 'fox3', slot: 2, target: -1, number: 41 }], false, { stt: 7 }).fired).toEqual([['d41', { track: null, at: 4, words: 'entry2' }]]) // a maddog after nothing
+    expect(spent([{ kind: 'fox3', slot: 2, target: 7, number: 41 }], false, { stt: 7, silent: true }).fired).toEqual([['d41', { track: null, at: 4, words: 'entry2' }]])
   })
   // The same for a match's heater (#280): the server may refuse the press,
   // so its round, its launch visual after what the server's seeker took, its
@@ -1205,7 +1207,7 @@ describe('a kill by a wreck', () => {
       `const net={ slot:2, names:new Map([[7,'VIPER'],[4,'HORNET'],[2,'ME']]) }, remotes=new Map([[7,remote]]), fallen=seen.fallen, ownship=seen.own, hmd={}, helmet={ fresh:()=>({}) };
        let own_deaths=0, own_kills=0, net_waiting=false, own_killer='HORNET', ejected=true, eject_flag=true, crash_t=3;
        let seat_armed=false, canopy_gone=true, cranked=true, seat_lift=-1, seat_aim=-1; const SEAT_START=1/3;   // the last life's seat fired, its canopy gone by the crank and its bucket low
-       const wreck_look=(slot)=>({ look:slot }), wreck_end=(...a)=>seen.ended.push(a), splash_note=(p)=>seen.splashed.push(p), apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{ seen.pushed=[ownship.msl, ownship.amraam, ownship.loadout]; }, latch=()=>{}, systems_fresh=()=>{};
+       const wreck_look=(slot)=>({ look:slot }), wreck_end=(...a)=>seen.ended.push(a), splash_note=(p)=>seen.splashed.push(p), apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{ seen.pushed=[ownship.msl, ownship.amraam, ownship.loadout]; }, flight_tanker_broken=()=>{}, latch=()=>{}, systems_fresh=()=>{};
        const crash_ownship=(...a)=>seen.crashed.push(a), feed=(...a)=>seen.fed.push(a), notice=()=>{}, translate=(s)=>s;
        const theatre_point=(p)=>p, explosion_at=()=>seen.blasts++, fall_note=()=>{};
        const remote_racks=(st)=>{ if(seen.regranted) st.loadout=seen.regranted; }, remote_magazine=(st)=>st.loadout==null?2:st.loadout.length, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{};
@@ -1354,7 +1356,7 @@ describe('a wreck in the recording', () => {
     const wrecks: { number: number; group: THREE.Group }[] = []
     const step = new Function(
       'THREE', 'WRECK_KIND', 'drawn', 'wrecks', 'playback', 'identify',
-      `const playback_gone=new Set(), playback_number=(p,k,f)=>p[k]===undefined?f:+p[k], WRECK_PLAIN={ kind:'fa18c', team:'' };
+      `const playback_gone=new Set(), playback_number=(p,k,f)=>p[k]===undefined?f:+p[k], WRECK_PLAIN={ kind:'fa18c', team:'' }, TANKER_NAME='KC-30A';
        const wreck_build=(w,look)=>{ drawn.made++; drawn.looks.push(look); w.group=new THREE.Group(); }, apply_anim=()=>{}, lenses_update=()=>{}, burn_trail=()=>drawn.trails++, playback_attitude=(pose,q)=>q, explosion_at=(...a)=>drawn.blasts.push(a);
        ${lift('playback_wreck')}
        return (pose)=>playback_wreck(pose,0.1);`
@@ -1450,7 +1452,7 @@ function replay(text: string, view = 'chase') {
     theatre: { inward: { plain: true } }, cfg: { view }, STATE: new Proxy({}, { get: (_, k) => ({ position: 0, velocity: 3, attitude: 6 } as Record<string, number>)[String(k)] ?? 100 }), playback_out: new Float64Array(200),
     playback: null, playback_held: false, playback_ends: [], playback_ended: 0, playback_absent: false, playback_gone: new Set(), playback_jets: new Map(), playback_rounds: new Map(), playback_fired: new Map(), playback_counts: new Map(), playback_words: new Map(), wrecks: [],
     crash_t: 0, mission_done: false, own_killer: '', ejected: false, sim_time: 0,
-    playback_fired_on: new WeakMap(), forecasts: new Map(), FORECAST: 0.5, forecast_turn: 0, forecast_made: -1, round_predict: () => ({ active: 5, impact: 20 }),
+    playback_fired_on: new WeakMap(), forecasts: new Map(), FORECAST: 0.5, forecast_turn: 0, forecast_made: -1, stores_guidance: stores.guidance, round_predict: () => ({ active: 5, impact: 20 }),
     PLAYBACK_ASTRAY: new Function(`${/\nconst PLAYBACK_ASTRAY=[^;]*;/.exec(engine)![0]}\nreturn PLAYBACK_ASTRAY;`)(),
     sync_core: (o: Float64Array) => ownship.pos.set(o[0], o[1], o[2]),
     datum: (st: { pos: THREE.Vector3 }) => st.pos,

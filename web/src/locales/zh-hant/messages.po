@@ -105,15 +105,13 @@ msgstr "{0, plural, other {+# 個巢狀}}"
 msgid "{0} created “{1}”"
 msgstr "{0} 建立了「{1}」"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "超出不對稱限制 {0} ft·lb"
+msgid "{uneven} over asymmetry limit"
+msgstr "超出不對稱限制 {uneven}"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "超出最大重量 {0} lb"
+msgid "{heavy} over maximum weight"
+msgstr "超出最大重量 {heavy}"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "設定檢視"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "確認"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "適形油箱"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "停止干擾"
 msgid "Stop watching"
 msgstr "停止關注"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "對地攻擊"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "結構"
@@ -5560,3 +5567,116 @@ msgstr "放大"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "縮小"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "允許加入編隊"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "在左翼旁等待"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "在後方等待，加油機正在轉彎"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "允許對接"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "移至右翼，已加油 {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "允許離開"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "減慢接近速度"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "返回後方"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "受油管折斷"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "允許進入後方，左軟管"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "允許進入後方，右軟管"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "允許進入後方，伸縮桁桿"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "無法執行，左軟管"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "無法執行，右軟管"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "無法執行，伸縮桁桿"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "緊急脫離，緊急脫離，緊急脫離"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "已對接"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "脫開"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "保持住"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "向前 {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "向後 {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "向上 {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "向下 {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "向左 {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "向右 {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "加油機"

@@ -298,6 +298,7 @@ describe('the picture at a BVR start', () => {
       const ownship={ up:{ y:1 } }, uhf={ one:{ on:true }, panel:{ antenna:'auto' } }, buses={ essential:true }, fed=()=>true;
       ${/\nconst PICTURE_AFTER=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_HOLD=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_LEAST=[^\n]*\n/.exec(source)?.[0] ?? ''}
       ${lift('radio')}
+      ${lift('radio_beside')}
       ${lift('comm').replace(/ as any/g, '')}
       ${lift('picture_watch')}
       return { start(){ picture_due=sim_time+PICTURE_AFTER; }, tick(s){ now+=s*1000; sim_time+=s; picture_watch(); }, say(t){ comm(t,'#fff'); }, contact(){ contact=true; },
@@ -2043,7 +2044,7 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
        const round_ladder=(own,target)=>{ fed.launcher=own; fed.amraam=target; return { max:40000, escape:20000, minimum:800 }; };
        const heater_ladder=(own,target,swing,reheat)=>{ fed.shooter=own; fed.heater=target; fed.reheat=reheat; return { max:8000, escape:4000, minimum:500 }; };
        const flight_wind=()=>(${JSON.stringify(wind)}); // the air the jet flies, still unless a test blows it
-       ${lift('airflow')} ${lift('radar_target')} ${lift('amraam_departure')} ${lift('launch_zone')} ${lift('heat_zone')} ${lift('ranging')} ${lift('heat_lead')} ${lift('track_range')}
+       const heater_record=()=>({ name:'9m' }), radar_record=()=>({ name:'120c' }); ${lift('airflow')} ${lift('radar_target')} ${lift('amraam_departure')} ${lift('launch_zone')} ${lift('heat_zone')} ${lift('ranging')} ${lift('heat_lead')} ${lift('track_range')}
        return { RADAR, bandit, ownship, fed, launch_zone, heat_zone, ranging, heat_lead, track_range };`
     )(Radar, THREE, stores_amraams, stores_eject, sequence, departed) as { RADAR: Radar; bandit: { group: { visible: boolean } }; ownship: { velx: number; vely: number; velz: number; fwd: { x: number; y: number; z: number }; loadout: Record<string, { fixture: string; stores: string[] }>; amraam: number }; fed: { amraam: Fed | null; heater: Fed | null; reheat: number | null; shooter: Fed | null; launcher: Fed | null }; launch_zone(): { range: number; lead: { z: number } } | null; heat_zone(): { range: number } | null; ranging(): { range: number; closure: number } | null; heat_lead(): unknown; track_range(): number | null }
   }
@@ -2094,7 +2095,7 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
       'round_launch',
       'radar_fixes',
       `let sim_time=${clock}, radar_stamp=10;
-       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{};
+       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'120c' });
        const radar_own=()=>({ x:0, y:3000, z:0, heading:Math.PI/2 }); // the nose east, toward him
        ${lift('filed')}
        const stores_laden=()=>0;
@@ -2122,7 +2123,7 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
       'missiles',
       'RADAR',
       `let sim_time=10, radar_stamp=10;
-       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{}, round_launch=()=>{}, radar_fixes=()=>null;
+       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'120c' }), round_launch=()=>{}, radar_fixes=()=>null;
        const radar_own=()=>({ x:0, y:3000, z:0, heading:Math.PI/2 });
        ${lift('filed')}
        const stores_laden=()=>0;
@@ -2505,7 +2506,7 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
       `const RADAR=new Radar(), RADAR_FRAME=${FRAME}, RADAR_BARS=${JSON.stringify(BARS)}, D2R=Math.PI/180, RWR=new Rwr();
        const suite=countermeasures.fresh(true), tones={ paints:0, alarm:0 };
        const rwr_level=()=>1, audio_rwr_paint=()=>{ tones.paints++; }, audio_rwr=(alarm)=>{ tones.alarm=alarm; };
-       const buses={ ac:true }, fed=()=>true, ASPJ_TEST=2, sim_time=100;
+       const buses={ ac:true }, fed=()=>true, ASPJ_TEST=2, sim_time=100, jammer_aboard=()=>true;
        let playback_radiating=null, playback_dispensing=false, playback_symbols=[], playback_alarm=null;
        ${lift('rwr_alarm')}
        const MULTIPLAYER=false, has_enemy=false, net=null, playback={};

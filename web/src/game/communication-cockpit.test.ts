@@ -49,6 +49,7 @@ function cockpit<T>(body: string, o: Jet = {}): T {
     ${lift('volume_turn')}
     ${lift('comm_knob')}
     ${lift('radio')}
+    ${lift('radio_beside')}
     ${lift('backup_press')}
     ${lift('ddi_backup')}
     ${lift('mumi_press')}
@@ -190,7 +191,7 @@ describe("the carrier recovery's calls", () => {
     const yaw=85*Math.PI/180, CARRIER={ x:0, z:0 }, CARRIER_C=Math.cos(yaw), CARRIER_S=Math.sin(yaw);
     const SHIP={ landing:{ line:[[-100,0],[0,-15.838]] } }, nav={}, navigate={ shown:(n,a)=>a };
     const ownship={ pos:{ x:0, y:0, z:0 }, fuel:2722, external:0, groove:false, balled:false, trapped:false, grounded:false }, atc_on=false, atc_speed=null;
-    const on_ground=()=>ownship.grounded;
+    const on_ground=()=>ownship.grounded, aircraft_spoken=()=>"Hornet", own_aircraft=()=>"fa18c";
     const timer={ cd:{ seconds:0 }, shown:"", running:"" }, timer_run=(k,on)=>{ if(on) timer.running=k; };
     const mission_clock=()=>new Date(clock+(sim_time-100)*1000);
     const approach_deviation=()=>frame.needles??null;

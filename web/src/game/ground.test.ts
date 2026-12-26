@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CREDIT, credit } from './fate'
 import { develop } from '../lib/developer'
 import { available } from './ground'
+import { MISSILES } from './missiles'
 import { ranging, geometry, pick, Picture, Radar, COLUMNS, ROWS, LEVELS, NM, EXPANDS } from './radar'
 
 describe('available', () => {
@@ -81,7 +82,7 @@ function splashing(ground: boolean, verdicts: Record<number, Verdict>) {
      const ownship={ pos:{ x:0, y:3000, z:0 }, velx:250, vely:0, velz:0 };
      const bandit={ pos:{ x:10, y:3000, z:0 }, velx:-250, vely:0, velz:0, group:{ visible:true, quaternion:new THREE.Quaternion(), position:new THREE.Vector3(10, 3000, 0) } };
      const blasts=[], crashes=[], destroyed=[];
-     const cheat=()=>false, audio_hit=()=>{}, hit_sparks=()=>{ sparks++; }, battle_aim=(jet)=>jet, MULTIPLAYER=false, playback=null, jets_other=()=>[bandit];
+     const cheat=()=>false, audio_hit=()=>{}, hit_sparks=()=>{ sparks++; }, battle_aim=(jet)=>jet, MULTIPLAYER=false, playback=null, TANKER_HULK=29, jets_other=()=>[bandit];
      const battle_blast=(target,burst,aim,identity,tick,klass,closing)=>{ blasts.push({ target, identity, klass, closing }); return verdicts[target]; };
      const crash_ownship=(why,killer)=>crashes.push([why,killer]), bandit_destroy=(why)=>destroyed.push(why);
      ${['hulk_of', 'foes', 'jet_sparks', 'jet_destroy', 'splash'].map(lift).join('\n')}
@@ -255,11 +256,10 @@ describe('the gate in single player', () => {
 describe("single player's warheads", () => {
   it('carry the classes the server gives them', () => {
     const blast = readFileSync(fileURLToPath(new URL('../../../../../world/games/air/battle/blast.go', import.meta.url)), 'utf8')
-    const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
     const server = (name: string) => Number(new RegExp(`\\n\\t${name}\\s*=\\s*([0-9.]+)`).exec(blast)?.[1])
-    const client = /export const WARHEAD = \{ heater: ([0-9.]+), radar: ([0-9.]+) \}/.exec(flight)
-    expect(Number(client?.[1])).toBe(server('Heater'))
-    expect(Number(client?.[2])).toBe(server('Radar'))
+    expect(MISSILES['9m'].warhead).toBe(server('Heater'))
+    expect(MISSILES['120c'].warhead).toBe(server('Radar'))
+    for (const [name, each] of Object.entries(MISSILES)) expect(each.warhead, name).toBeGreaterThan(0)
     expect(server('Radar')).toBeGreaterThan(1)
   })
 

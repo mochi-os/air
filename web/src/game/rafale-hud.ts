@@ -252,8 +252,24 @@ function weapon(pen: Pen, f: Flight): void {
     if (at.ahead && inside(at.x, at.y, t(0.9))) for (let k = 0; k < 12; k += 2) pen.path([0, 1, 2].flatMap((i) => [at.x + t(0.95) * Math.sin((k + i / 2) * 30 * D), at.y + t(0.95) * Math.cos((k + i / 2) * 30 * D)]))
   }
   if (f.mode === 'gun') gun(pen, f)
+  if (f.mode === 'ground') bomb(pen, f)
   if (shoot && f.mode !== 'ground' && f.time % 0.5 < 0.36) say(pen, 'SHOOT', 0, -9.4, LARGE)
   f.rounds.filter((one) => one.time !== null).slice(0, 2).forEach((one, k) => say(pen, `${one.own ? 'A' : 'T'} ${Math.max(0, Math.round(one.time ?? 0))}`, 10.8, -14.2 - k)) // s to go, A once its own seeker has the target
+}
+
+// bomb marks where one let go now would fall: a cross in a ring, hung from the path by
+// a line that stops at the glass's foot while the place is still below it. The mark is
+// a guess at the real one's.
+function bomb(pen: Pen, f: Flight): void {
+  const at = f.weapon?.toward && tangents(f.body, f.weapon.toward), from = f.path && tangents(f.body, f.path)
+  if (!at || !at.ahead || !from || !from.ahead) return
+  const x = at.x - from.x, y = at.y - from.y, long = Math.hypot(x, y) || 1, low = FIELD.bottom + t(0.4), seen = at.y > low
+  const most = seen || y >= 0 ? long - t(0.45) : Math.min(long, ((low - from.y) / y) * long)
+  if (most > t(0.6)) pen.line(from.x + (x / long) * t(0.6), from.y + (y / long) * t(0.6), from.x + (x / long) * most, from.y + (y / long) * most)
+  if (!seen) return
+  pen.ring(at.x, at.y, t(0.45))
+  pen.line(at.x - t(0.2), at.y, at.x + t(0.2), at.y)
+  pen.line(at.x, at.y - t(0.2), at.x, at.y + t(0.2))
 }
 
 const ALARMS = { terrain: 'PULL UP', missile: 'MISSILE', gear: 'GEAR', stall: 'LOW SPEED' } as const // the last is a pilot's report's own words

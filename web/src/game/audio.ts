@@ -610,6 +610,7 @@ async function listen(): Promise<void> {
     })
   )
   await fetch_sounds()
+  await fetch_crew()
 }
 
 async function fetch_sounds(): Promise<void> {
@@ -1320,6 +1321,62 @@ export function audio_say(name: string): void {
   const log = (globalThis as any).dev_sounds
   if (log) log.push(`voice:${name}`)
   speak(sounds.get(name))
+}
+
+// audio_radio plays another crew's call over the radio, put together from
+// recordings audio_crew was given, one after another. A call waits for the one
+// before it; one pressed 0 is dropped instead, and one pressed 2 cuts it short.
+let crew: Readonly<Record<string, string>> = {}
+const calls = new Map<string, AudioBuffer>()
+let radio: { until: number; playing: AudioBufferSourceNode[] } = { until: 0, playing: [] }
+const BREATH = 0.05 // s between recordings
+
+export function audio_crew(set: Readonly<Record<string, string>>): void {
+  crew = set
+  calls.clear()
+  if (context) void fetch_crew()
+}
+
+async function fetch_crew(): Promise<void> {
+  const c = context as AudioContext
+  const set = crew
+  await Promise.all(
+    Object.entries(set).map(async ([name, url]) => {
+      try {
+        const buffer = await c.decodeAudioData((await carried(url)) ?? (await (await fetch(url)).arrayBuffer()))
+        if (set === crew) calls.set(name, buffer)
+      } catch {
+        // stays silent: the call is on the screen too
+      }
+    })
+  )
+}
+
+export function audio_radio(names: string[], pressed: 0 | 1 | 2 = 1): void {
+  const log = (globalThis as any).dev_sounds
+  if (log) log.push(`radio:${names.join(' ')}`)
+  if (!context || context.state !== 'running') return
+  const start = context.currentTime
+  if (pressed === 0 && radio.until > start) return
+  if (pressed === 2) {
+    for (const source of radio.playing) source.stop()
+    radio = { until: 0, playing: [] }
+  }
+  let at = Math.max(start, radio.until && radio.until + 0.3)
+  if (at <= start) radio.playing = []
+  for (const name of names) {
+    const buffer = calls.get(name)
+    if (!buffer) continue
+    const source = context.createBufferSource()
+    source.buffer = buffer
+    const gain = context.createGain()
+    gain.gain.value = 1.4 // under the jet's own voice alerts
+    source.connect(gain).connect(bus('alerts'))
+    source.start(at)
+    radio.playing.push(source)
+    at += buffer.duration + BREATH
+  }
+  radio.until = at
 }
 
 // audio_ring sounds a tone by its name: the aircraft's own recording of it, or

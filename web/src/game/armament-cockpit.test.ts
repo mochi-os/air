@@ -42,15 +42,15 @@ const press = /\nfunction pit_press\(action,direction\)\{ const d=[\s\S]*?\n\t\}
 // the panels' state and how a spawn leaves it, as the engine declares them
 const panels = /\nconst CODES=[\s\S]*?\nfunction arm_sense\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
 const modules = { armament, countermeasures, communication, identification, mids, stores, delivery, jdam }
-interface Jet { grounded?: boolean; handle?: number; gear?: number; rounds?: number; missiles?: number; amraams?: number; master?: string; pushed?: boolean[] }
+interface Jet { grounded?: boolean; handle?: number; gear?: number; rounds?: number; missiles?: number; amraams?: number; master?: string; pushed?: boolean[]; aircraft?: string; book?: { stores: { station: number; lateral: number }[] }; fixed?: number[] }
 // cockpit runs a body against the panels in a jet flying clean with the gear up, armed as an air start leaves it
 function cockpit<T>(body: string, o: Jet = {}): T {
   for (const [name, text] of [['pit_press', press], ['the panels', panels]]) if (!text) throw new Error(name + ' not found in engine.ts')
   return new Function('o', ...Object.keys(modules), `const SHIP={ channels:[305000,262500,275800,318500], icls:11 }, secured=o.pushed||[false,false], D2R=Math.PI/180;
     let sim_time=0, glance=0, master=o.master||"nav", playback=null, apu_accumulator=0.4, isolate_clicked=3, taping="off", ufc_dirty=false, ddi_dirty=false, recalled=0;
-    const ownship={ gearTarget:o.handle??1, gear:o.gear??1, rounds:o.rounds??578, msl:o.missiles??2, amraam:o.amraams??4, failures:[7], loadout:{} }, on_ground=()=>!!o.grounded;
-    const said=[], notice=(t)=>said.push(t), translate=(t)=>t, dropped=[], jettison_stations=(stations,what)=>{ dropped.push([stations,what]); return true; }, ddi_recall=()=>{ recalled++; };
-    ${line('EMERGENCY_HOLD')} ${line('EMERGENCY_PAIRS')} ${line('emergency')} ${lift('handle_down')} ${panels} ${lift('ddi_family')} ${lift('set_master')} ${lift('gun_acquisition')} const RADAR={ auto:false, acm:'bst' }; ${line('air_weapon')} ${lift('air_press')} ${lift('ground_press')} ${lift('next_master')} ${lift('jettison_press')} ${lift('emergency_update')} ${press}
+    const ownship={ gearTarget:o.handle??1, gear:o.gear??1, rounds:o.rounds??578, msl:o.missiles??2, amraam:o.amraams??4, failures:[7], loadout:{}, aircraft:o.aircraft }, on_ground=()=>!!o.grounded;
+    const said=[], notice=(t)=>said.push(t), translate=(t)=>t, dropped=[], EMERGENCY_KEEPS={ a10c:[1,11] }, stores_catalog=()=>o.book, stores_throws=(station)=>!(o.fixed||[]).includes(station), jettison_stations=(stations,what)=>{ dropped.push([stations,what]); return true; }, ddi_recall=()=>{ recalled++; };
+    ${line('EMERGENCY_HOLD')} ${line('EMERGENCY_PAIRS')} ${line('emergency')} ${lift('handle_down')} ${panels} ${lift('ddi_family')} ${lift('set_master')} ${lift('gun_acquisition')} const RADAR={ auto:false, acm:'bst' }; ${line('air_weapon')} ${lift('air_press')} ${lift('ground_press')} ${lift('next_master')} ${lift('jettison_press')} ${lift('emergency_steps')} ${lift('emergency_update')} ${press}
     systems_fresh(!o.grounded); ${body}`)(o, ...Object.values(modules)) as T
 }
 
@@ -189,7 +189,13 @@ describe('the A/G master mode button', () => {
     expect(cockpit('pit_press("mode.ground",0); return master;', { master: '9m' })).toBe('ag')
     expect(cockpit('pit_press("mode.ground",0); pit_press("mode.ground",0); return master;')).toBe('nav')
   })
-  it('recalls A/G\'s own displays, which start on NAV\'s layout and keep their own selections', () => {
+  it('opens on the stores page and the radar with the HSI between them, and on NAV\'s layout with air-to-ground closed', () => {
+    const shown = (surface: boolean, master: string) =>
+      new Function('SURFACE', 'master', `let ddi_dirty=false; const ddi_state={}; ${line('ddi_sets')} ${lift('ddi_family')} ${lift('ddi_recall')} ddi_recall(); return ["left","center","right"].map((d)=>ddi_state[d].page);`)(surface, master)
+    expect(shown(true, 'ag')).toEqual(['sms', 'hsi', 'rdr'])
+    expect([shown(false, 'ag'), shown(false, 'nav'), shown(true, 'nav')]).toEqual(Array(3).fill(['chklst', 'hsi', 'fuel']))
+  })
+  it('recalls A/G\'s own displays, which keep their own selections', () => {
     expect(cockpit('pit_press("mode.ground",0); return [recalled,ddi_family()];')).toEqual([1, 'ag'])
     expect(cockpit('pit_press("mode.ground",0); return ddi_family();', { master: '120c' })).toBe('ag')
   })
@@ -251,6 +257,12 @@ describe('the emergency jettison button', () => {
   })
   it('releases them a pair at a time, not all at once', () => {
     expect(clicked(1)).toEqual([[[2, 8], 'rack']])
+  })
+  it("clears another jet's own stations from one click, the outermost first, each with the one across from it", () => {
+    const pylons = [-5.83, -4.75, -3.66, -1.68, -0.58, 0, 0.58, 1.68, 3.66, 4.75, 5.83], book = { stores: pylons.map((lateral, k) => ({ station: k + 1, lateral })) }
+    const click = 'sim_time=10; glance=10; pit_press("jettison.emergency",0); for(let k=0;k<40;k++){ emergency_update(0.05, glance-emergency_clicked<EMERGENCY_HOLD); sim_time+=0.05; glance+=0.05; } return dropped;'
+    expect(cockpit(click, { aircraft: 'a10c', book })).toEqual([[2, 10], [3, 9], [4, 8], [5, 7], [6]].map((pair) => [pair, 'rack']))
+    expect(cockpit(click, { aircraft: 'f22', book: { stores: [{ station: 4, lateral: 0.5 }, { station: 9, lateral: -3 }, { station: 10, lateral: 3 }, { station: 10, lateral: 2.9 }] }, fixed: [4] })).toEqual([[[9, 10], 'rack']])
   })
   it('needs no MASTER ARM', () => {
     expect(clicked(40, 'arms.arm=false;')).toHaveLength(3)
@@ -508,6 +520,7 @@ describe('the STORES page in A/G', () => {
       { const SURFACE=o.surface??true, sms_delivery=real.fresh(), loadout=()=>({});
         const delivery={ ...real, weapons:()=>o.aboard??['blu111','mk83'], select:(s,lo,k)=>{ s.selected=s.selected===k?'':k; return true; } };
         sms_delivery.selected=o.selected??'';
+        const ship_search=()=>{};
         ${lift('ground_select')}
         const r=[]; for(let k=0;k<${presses};k++){ ground_select(); r.push([master,sms_delivery.selected]); } return r; }`, { ...o, master: o.master ?? 'nav' } as Jet)
     expect(keyed({}, 3)).toEqual([['ag', 'blu111'], ['ag', 'mk83'], ['ag', 'blu111']]) // the first aboard, then round the top row

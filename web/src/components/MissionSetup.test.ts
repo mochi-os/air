@@ -186,7 +186,7 @@ describe('the main menu', () => {
     const choice = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'AircraftChoice'))!
     const listed = (offered: unknown, value: string) => elements(probe(choice.type, { ...choice.props, offered, value })[0]).find((e) => named(e, 'Picker'))!.props as { value: string; options: { value: string; label: string }[] }
     const every = listed(CATALOGUE, 'su57')
-    expect(every.options.map((o) => o.label)).toEqual(['F-22A Raptor', 'F-35A Lightning II', 'F-35C Lightning II', 'F/A-18C Hornet', 'J-15T Flying Shark', 'J-35', 'Rafale EH', 'Su-57 Felon'])
+    expect(every.options.map((o) => o.label)).toEqual(['A-10C Thunderbolt II', 'F-16C Block 52+ Fighting Falcon', 'F-22A Raptor', 'F-35A Lightning II', 'F-35B Lightning II', 'F-35C Lightning II', 'F/A-18C Hornet', 'J-15T Flying Shark', 'J-20', 'J-35', 'KF-16C Block 52 Fighting Falcon', 'Rafale EH', 'Su-57 Felon'])
     expect(every.value).toBe('su57')
     expect(listed(CATALOGUE, 'no such jet').value).toBe(STANDARD) // the one flown for it (aircraft.ts asked), not the list's first
   })
@@ -293,7 +293,7 @@ describe('the main menu', () => {
       expect(String(columns.props.className)).toContain('lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]')
       expect((columns.props.children as Element[]).map((column) => elements(column).some((e) => named(e, 'Armed')))).toEqual([true, false])
       // each aircraft by name, those released on
-      expect(page.switches.map((e) => e.props.label)).toEqual(['F-22A Raptor', 'F-35A Lightning II', 'F-35C Lightning II', 'F/A-18C Hornet', 'J-15T Flying Shark', 'J-35', 'Rafale EH', 'Su-57 Felon'])
+      expect(page.switches.map((e) => e.props.label)).toEqual(['A-10C Thunderbolt II', 'F-16C Block 52+ Fighting Falcon', 'F-22A Raptor', 'F-35A Lightning II', 'F-35B Lightning II', 'F-35C Lightning II', 'F/A-18C Hornet', 'J-15T Flying Shark', 'J-20', 'J-35', 'KF-16C Block 52 Fighting Falcon', 'Rafale EH', 'Su-57 Felon'])
       expect(page.on).toEqual(CATALOGUE.filter((a) => a.released).map((a) => a.name))
       expect(page.switches.filter((e) => e.props.disabled).map((e) => e.props.label)).toEqual(['F/A-18C Hornet']) // the last one on stays on
       const two = drawn(flip('J-35'))
@@ -443,19 +443,20 @@ describe('the main menu', () => {
 // starting point there, in the air over Midway among the island's.
 describe('the start position', () => {
   // the fly page's two pickers for a config, as [value, options as value, label and icon], and the
-  // config each pick hands the menu
+  // config each pick hands the menu, and how the loadout beside them is told the jet leaves
   function position(config: MissionConfig) {
     develop(config.developer)
     const flown = menu(config, own(config))
     const panel = page(flown.renders[1]).props.children as Element
-    const start = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'StartPosition'))!
+    const parts = elements(probe(panel.type, panel.props)[0])
+    const start = parts.find((e) => named(e, 'StartPosition'))!, { launch } = parts.find((e) => named(e, 'Armed'))!.props
     const pickers = elements(probe(start.type, start.props)[0]).filter((e) => named(e, 'Picker'))
     const shown = pickers.map((p) => [p.props.value, (p.props.options as { value: string; label: ReactNode; icon: unknown }[]).map((o) => [o.value, text(o.label), /lucide-([\w-]+)/.exec(markup(createElement(o.icon as string)))?.[1]])])
     const pick = (k: number, value: string) => {
       ;(pickers[k].props.onChange as (value: string) => void)(value)
       return flown.changed.slice(-1)[0]
     }
-    return { shown, pick }
+    return { shown, pick, launch }
   }
   const midway = [
     ['runway:06', 'Runway 6', 'plane-takeoff'],
@@ -466,6 +467,7 @@ describe('the start position', () => {
     ['air', 'In air', 'plane'],
   ]
   const places = [['field', 'Midway Island', 'map-pin'], ['ship', 'USS Gerald R. Ford', 'ship']]
+  const tanker = ['tanker', 'KC-30A', 'fuel'] // for developers
 
   it('offers two places, the air over Midway last among the island’s starts', () => {
     for (const start of ['runway', 'apron', 'final', 'air'] as const)
@@ -475,6 +477,34 @@ describe('the start position', () => {
       ])
     const ship = position({ ...DEFAULT_CONFIG, task: 'free', start: 'carrier', cat: 2 }).shown
     expect([ship[0][0], ship[0][1], ship[1][0]]).toEqual(['ship', places, 'carrier:2'])
+  })
+
+  it('offers an aircraft that does not work from the carrier no start on her, and the runway in place of hers', () => {
+    const land: MissionConfig = { ...DEFAULT_CONFIG, developer: true, task: 'free', aircraft: 'su57', start: 'carrier', cat: 3, end: '06' }
+    const { shown, pick, launch } = position(land)
+    expect([shown.map(([value, options]) => [value, options]), launch]).toEqual([[['field', [places[0], tanker]], ['runway:06', midway]], 'runway'])
+    expect(pick(1, 'air').start).toBe('air')
+    expect(position({ ...land, start: 'case3' }).shown[1][0]).toBe('runway:06')
+    expect(position({ ...land, start: 'apron' }).shown[1][0]).toBe('apron')
+    // the saved start stands for an aircraft that can use it, and for the standard one a page without Development features flies
+    for (const config of [{ ...land, aircraft: 'fa18c' }, { ...land, developer: false }]) {
+      const hers = position(config)
+      expect([hers.shown.map(([value]) => value), hers.launch]).toEqual([['ship', 'carrier:3'], 'catapult'])
+    }
+  })
+
+  it('starts behind the tanker as a place of its own, for developers', () => {
+    const free: MissionConfig = { ...DEFAULT_CONFIG, developer: true, task: 'free', aircraft: 'fa18c', start: 'air' }
+    const { shown, pick } = position(free)
+    expect([shown[0][0], shown[0][1]]).toEqual(['field', [...places, tanker]])
+    expect(pick(0, 'tanker').start).toBe('tanker')
+    const behind = position({ ...free, start: 'tanker' })
+    expect([behind.shown.map(([value]) => value), behind.launch]).toEqual([['tanker'], 'air'])
+    expect(behind.pick(0, 'field').start).toBe('runway')
+    expect(position({ ...free, start: 'tanker', developer: false }).shown.map(([value, options]) => [value, options])).toEqual([
+      ['field', places],
+      ['air', midway],
+    ])
   })
 
   it('starts Midway on runway 06 and the carrier on her catapult, the air a pick within Midway', () => {
@@ -509,6 +539,20 @@ describe('the loadout presets', () => {
     expect(items.map((item) => text(item.props.children))).toEqual(['Gun only', 'Fox 2', 'Fox 3'])
   })
 
+  it('offers Strike where air-to-ground is open, to the aircraft that has it and in no gun fight', () => {
+    const offered = (config: Partial<MissionConfig>) => {
+      develop(!!config.developer)
+      return presets({ ...DEFAULT_CONFIG, ...config })
+    }
+    const names = (config: Partial<MissionConfig>) => offered(config).items.map((item) => text(item.props.children))
+    expect(names({ task: 'free', developer: true })).toEqual(['Gun only', 'Fox 2', 'Fox 3', 'Strike'])
+    expect(names({ task: 'joust', duel: 'guns', developer: true })).toEqual(['Gun only'])
+    expect(names({ task: 'free', developer: true, aircraft: 'f22' })).toEqual(['Gun only', 'Fox 2', 'Fox 3'])
+    const { flown, items } = offered({ task: 'free', armed: 'free', developer: true })
+    ;(items[3].props.onClick as () => void)()
+    expect(flown.changed.slice(-1)[0]).toMatchObject({ stores: PRESETS.strike, fuel: FUEL.strike, chaff: null })
+  })
+
   it('loads a copy of each preset with its fuel and the fight’s split, which the start keeps', () => {
     // a joust offers only what its engagement flies (#358)
     for (const [task, duel, names] of [['free', 'merge', ['gun', 'fox2', 'fox3']], ['joust', 'guns', ['gun']], ['joust', 'merge', ['gun', 'fox2']], ['joust', 'bvr', ['gun', 'fox2', 'fox3']]] as const) {
@@ -527,6 +571,35 @@ describe('the loadout presets', () => {
     ;(items[2].props.onClick as () => void)()
     const back = arm(arm(flown.changed.slice(-1)[0], 'merge'), 'free')
     expect([back.stores, back.fuel, back.chaff]).toEqual([PRESETS.fox3, FUEL.fox3, null])
+  })
+})
+
+// The fuel is set in what the aircraft's own cockpit reads it in and kept in pounds (game/units.ts).
+describe('the internal fuel', () => {
+  // the fly page's editor for an aircraft: its rows by their labels, and the configs they hand the menu
+  function rows(aircraft: string, fuel: number) {
+    develop(true)
+    const config = { ...DEFAULT_CONFIG, task: 'free', aircraft, fuel } as MissionConfig, flown = menu(config, own(config))
+    const panel = page(flown.renders[1]).props.children as Element
+    const armed = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'Armed'))!
+    // the aircraft given outright: the SR22 has a sheet and no place on the menu yet
+    const armament = probe(armed.type, { ...armed.props, aircraft })[0], all = elements(probe(armament.type, armament.props)[0])
+    return { flown, fuel: all.find((e) => e.props.label && text(e.props.label) === 'Internal fuel')!, menus: all.filter((e) => e.type === DropdownMenuTrigger).length, splits: all.filter((e) => e.type === SplitRow).length }
+  }
+
+  it('is set in kilograms or gallons where the aircraft reads them, and kept in pounds', () => {
+    for (const [aircraft, kept, least, most, unit, pounds] of [['fa18c', 6500, 1500, 10800, 'lb', 10800], ['j15t', 20944, 700, 9500, 'kg', 20944], ['sr22', 552, 12, 92, 'gal', 552]] as const) {
+      const { flown, fuel } = rows(aircraft, kept)
+      expect([fuel.props.min, fuel.props.max, fuel.props.suffix], aircraft).toEqual([least, most, ` ${unit}`])
+      expect(fuel.props.value, aircraft).toBe(aircraft === 'fa18c' ? 6500 : most)
+      ;(fuel.props.onChange as (value: number) => void)(most)
+      expect(flown.changed.slice(-1)[0].fuel, aircraft).toBe(pounds)
+    }
+  })
+
+  it('stands alone on an aircraft with neither stations nor cartridges', () => {
+    const { menus, splits } = rows('sr22', 552), fighter = rows('j15t', 20944)
+    expect([menus, splits, fighter.menus, fighter.splits]).toEqual([0, 0, 1, 1])
   })
 })
 
@@ -630,6 +703,11 @@ describe('the gross weight line', () => {
     expect(weight(30000, 26100, 'air').text).toBe('Gross weight 30,000 lb (asymmetry 26,100 ft·lb)100 ft·lb over asymmetry limit')
     // both past their limits: the weight's first, all on the one line
     expect(weight(52760, 26100, 'air')).toEqual({ text: 'Gross weight 52,760 lb (asymmetry 26,100 ft·lb)860 lb over maximum weight100 ft·lb over asymmetry limit', lines: 1 })
+  })
+
+  it("is in the aircraft's own unit, with no warning where its limits are not known", () => {
+    const line = (aircraft: string) => text(createElement(Weight, { aircraft, gross: 60000, moment: 30000, launch: 'catapult' }))
+    expect([line('j15t'), line('sr22')]).toEqual(['Gross weight 60,000 kg (asymmetry 30,000 kg·m)', 'Gross weight 60,000 lb (asymmetry 30,000 ft·lb)'])
   })
 
   it('judges a carrier or deck start as a catapult launch, a runway or apron start as a field takeoff, and every other start and every joust in flight', () => {

@@ -563,7 +563,7 @@ describe('a round in flight is drawn at its distance stage', () => {
       const ranges=[], burn=(group,exit,burning,range)=>ranges.push([group.userData.round,exit,burning,range]);
       const missiles=[round, { active:false, mesh:{ position:new THREE.Vector3() } }], darts_pool=[dart, { mesh:{ visible:false } }], fox3_pool=[];
       let running=true, game_paused=false, map_on=false, zoom_wheel=0, view_zoom=1, zoom_target=1, dt=0.05;
-      const cfg={ view:"weapon" }, forecast_frame=()=>{}, weapon_look=()=>{}, view_field=()=>45, sea_advance=()=>{}, menu_backdrop=()=>{};
+      const cfg={ view:"weapon" }, forecast_frame=()=>{}, weapon_look=()=>{}, view_field=()=>45, sea_advance=()=>{}, menu_backdrop=()=>{}, tankers_frame=()=>{};
       const update_camera=()=>camera.position.set(round.mesh.position.x-25,3000,0);
       ${['screen_size', 'stage_for', 'round_stage', 'rounds_frame', 'round_judge'].map(lift).join('\n')}
       round_stage(round.mesh,25); round_stage(dart.mesh,25);   // last frame: drawn whole, 25 m behind

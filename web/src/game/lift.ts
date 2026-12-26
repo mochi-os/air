@@ -45,9 +45,9 @@ const whole = (stages: Stages) => stages.doors + stages.clutch + stages.nozzle
 // read is the system of a jet whose state the core gives: the core keeps it in
 // the engine slots a jet with one engine leaves idle.
 export function read(words: ArrayLike<number>, layout: Layout, into: Lifted = stowed()): Lifted {
-  into.converted = words[layout.engine + 2]
-  into.vane = words[layout.engine + 3]
-  into.nozzle = words[layout.rundown + 1]
+  into.converted = words[layout.rundown + 1]
+  into.vane = words[layout.engine + 2]
+  into.nozzle = words[layout.engine + 3]
   into.swing = words[layout.engine + 7]
   return into
 }

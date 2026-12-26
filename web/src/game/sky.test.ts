@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { tangent } from './earth'
 import { DAY, NIGHT, OBSERVER } from './moon'
-import { decode, direction, light, moon, planet, seen, sidereal, tint, type Star } from './sky'
+import { decode, direction, light, moon, planet, PLANETS, precess, seen, sidereal, tint, type Star } from './sky'
 import { STAR_COUNT, STAR_DATA } from './stars'
 
 const DEGREE = Math.PI / 180
@@ -62,12 +62,31 @@ describe('sidereal time', () => {
   // map origin at 2018-09-25 12:04:36 UTC is JPL Horizons'.
   it("puts the night's moon where the night is lit from, by the stars' own clock and transform", () => {
     const moon: Star = { ascension: 7.820176 * DEGREE, declination: -1.993816 * DEGREE, magnitude: -12.7, colour: 0.9 }
-    const d = direction(moon, LATITUDE, sidereal(NIGHT.time) - 177.3668 * DEGREE)
-    const slot = [0, 0.866, 0.5].map((c) => c / Math.hypot(0, 0.866, 0.5))
-    const apart = Math.acos(d[0] * slot[0] + d[1] * slot[1] + d[2] * slot[2]) / DEGREE
-    expect(apart).toBeLessThan(0.4) // J2000 places by today's sidereal clock: precession's quarter degree, and the 0.1 the moment misses by
+    const apart = (star: Star, latitude: number, longitude: number, to: number[]) => {
+      const d = direction(star, latitude, sidereal(NIGHT.time) + longitude * DEGREE), size = Math.hypot(...to)
+      return Math.acos(Math.min(1, (d[0] * to[0] + d[1] * to[1] + d[2] * to[2]) / size)) / DEGREE
+    }
+    expect(apart(precess(moon, NIGHT.time), LATITUDE, -177.3668, [0, 0.866, 0.5])).toBeLessThan(0.15) // the 0.1 the moment misses the slot by
+    // and where Horizons saw it from the observer: a tenth of its own radius, so it hides the stars it hid. Left at their J2000 places they stand a radius off
+    expect(apart(precess(moon, NIGHT.time), OBSERVER.latitude, OBSERVER.longitude, NIGHT.direction)).toBeLessThan(0.026)
+    expect(apart(moon, OBSERVER.latitude, OBSERVER.longitude, NIGHT.direction)).toBeGreaterThan(0.2)
     const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
     expect(engine).toContain('const local=sky_sidereal(MOON_NIGHT.time)+longitude*Math.PI/180')
+  })
+})
+
+describe('precession', () => {
+  it("carries a star from its J2000 place to a date's equator and equinox", () => {
+    // Meeus, Astronomical Algorithms, example 21.b: theta Persei on 2028 November 13.19
+    const star = precess({ ascension: 41.054063 * DEGREE, declination: 49.22775 * DEGREE, magnitude: 4.1, colour: 0.5 }, new Date('2028-11-13T04:33:36Z'))
+    expect(star.ascension / DEGREE).toBeCloseTo(41.547214, 4)
+    expect(star.declination / DEGREE).toBeCloseTo(49.348483, 4)
+    expect(star.magnitude).toBe(4.1)
+  })
+  it('leaves J2000 where it is', () => {
+    const star = precess({ ascension: 6, declination: -1.2, magnitude: 0, colour: 0 }, new Date('2000-01-01T12:00:00Z'))
+    expect(star.ascension).toBeCloseTo(6, 9)
+    expect(star.declination).toBeCloseTo(-1.2, 9)
   })
 })
 
@@ -132,6 +151,16 @@ describe('how a star shows', () => {
     }
   })
 
+  it('widens only what outshines Sirius, by the light past white, and no star', () => {
+    const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+    expect(engine).toContain('float over=brightness>1.0?max(shown.g,1.0):1.0;')
+    for (const star of stars) expect(light(star.magnitude).brightness).toBeLessThanOrEqual(1)
+    const width = (magnitude: number) => light(magnitude).size * Math.sqrt(Math.max(light(magnitude).brightness, 1))
+    expect(width(-1.46)).toBeCloseTo(7, 6)
+    expect(width(-2.7)).toBeCloseTo(8.3, 1) // Jupiter
+    expect(width(-4.5)).toBeCloseTo(10.7, 1) // Venus
+  })
+
   it('tints hot stars blue and cool stars orange', () => {
     const [br, , bb] = tint(-0.3), [or, , ob] = tint(1.8)
     expect(bb).toBeGreaterThan(br)
@@ -139,7 +168,27 @@ describe('how a star shows', () => {
   })
 })
 
-// Mars by JPL's approximate elements, held to JPL Horizons' geocentric J2000 place and visual magnitude.
+describe('the stars as drawn', () => {
+  const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+  const shader = engine.slice(engine.indexOf('const stars=new THREE.Points('), engine.indexOf('stars.frustumCulled'))
+  it("hides those behind the moon's whole disc, its dark part too, wherever and whenever it stands", () => {
+    expect(shader).toContain('uniforms:{ ...atmosphere_uniforms,') // the very place and size the moon's face is drawn at (moon_place)
+    expect(shader).toContain('bool hidden=dot(d,u_moon_dir)>0.0&&length(cross(d,u_moon_dir))<u_moon_radius;')
+    expect(shader).toContain('v_light=hidden?vec3(0.0):')
+    expect(shader).toContain('gl_PointSize=v_light.g>0.0?size*sqrt(over)*u_scale:0.0;')
+  })
+  it("dims and reddens them by the air before them, and puts out those it leaves past the eye's reach", () => {
+    expect(shader).toContain('air=at_transmittance(AT_GROUND+u_altitude,d.y)/at_transmittance(AT_GROUND,1.0);')
+    expect(shader).toContain('float left=pow(brightness,1.0/0.3)*dot(air,vec3(0.2126,0.7152,0.0722));')
+    expect(shader).toContain('vec3 shown=brightness*pow(air,vec3(0.3));')
+    expect(shader).toContain('colour*shown/over*smoothstep(1.0/400.0,1.9/400.0,left)')
+    const left = (magnitude: number) => light(magnitude).brightness ** (1 / 0.3)
+    expect(left(5)).toBeGreaterThan(1.9 / 400) // the faintest of the catalogue, whole overhead
+    expect(left(5) * 10 ** -0.4).toBeCloseTo(1 / 400, 6) // and gone under a magnitude of air
+  })
+})
+
+// The planets by JPL's approximate elements, held to JPL Horizons' geocentric J2000 places and visual magnitudes.
 describe('a planet', () => {
   const apart = (a: Star, ascension: number, declination: number) =>
     Math.acos(Math.min(1, Math.sin(a.declination) * Math.sin(declination * DEGREE) + Math.cos(a.declination) * Math.cos(declination * DEGREE) * Math.cos(a.ascension - ascension * DEGREE))) / DEGREE * 60
@@ -157,6 +206,22 @@ describe('a planet', () => {
     }
   })
 
+  it('stands all five where Horizons has them, within a fifth of the moon\'s radius, and as bright', () => {
+    const places: Record<string, [number, number, number, number][]> = { // Julian date, right ascension, declination, magnitude
+      mercury: [[2451835, 222.265, -19.6458, 0.445], [2459500, 191.732, -6.0688, 4.088], [2468625, 214.77, -16.8239, 0.045]],
+      venus: [[2451835, 235.367, -20.6083, -3.935], [2459500, 242.676, -24.017, -4.325], [2468625, 190.044, -2.8737, -3.92]],
+      mars: [[2451835, 170.488, 5.48925, 1.709], [2459500, 196.521, -6.35847, 1.488], [2468625, 258.08, -24.6604, 0.671]],
+      jupiter: [[2451835, 69.237, 21.1147, -2.691], [2459500, 324.834, -15.244, -2.626], [2468625, 12.9423, 3.77719, -2.935]],
+      saturn: [[2451835, 58.2343, 17.8795, -0.159], [2459500, 309.184, -19.4192, 0.549], [2468625, 256.711, -21.6486, 0.497]],
+    }
+    expect([...PLANETS].sort()).toEqual(Object.keys(places).sort())
+    for (const name of PLANETS) for (const [day, ascension, declination, magnitude] of places[name]) {
+      const body = planet(name, new Date((day - 2440587.5) * 86400000))
+      expect(apart(body, ascension, declination), `${name} ${day}`).toBeLessThan(name === 'mars' ? 3 : 1.3)
+      expect(Math.abs(body.magnitude - magnitude), `${name} ${day}`).toBeLessThan(name === 'mars' ? 0.13 : 0.02)
+    }
+  })
+
   it("puts Mars low in the south-west at the night's moment, brighter than any star in the sky", () => {
     const mars = planet('mars', NIGHT.time)
     const d = direction(mars, LATITUDE, sidereal(NIGHT.time) - 177.3668 * DEGREE)
@@ -166,8 +231,11 @@ describe('a planet', () => {
     expect(azimuth).toBeGreaterThan(233)
     expect(azimuth).toBeLessThan(237)
     expect(mars.magnitude).toBeLessThan(Math.min(...stars.map((s) => s.magnitude)))
+    // and it alone of the five
+    const up = PLANETS.filter((name) => altitude(direction(precess(planet(name, NIGHT.time), NIGHT.time), LATITUDE, sidereal(NIGHT.time) - 177.3668 * DEGREE)) > 0)
+    expect(up).toEqual(['mars'])
     const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
-    expect(engine).toContain('const star_catalogue=[...sky_decode(STAR_DATA,STAR_COUNT), sky_planet("mars",MOON_NIGHT.time)]')
+    expect(engine).toContain('const star_catalogue=[...sky_decode(STAR_DATA,STAR_COUNT), ...SKY_PLANETS.map((p)=>sky_planet(p,MOON_NIGHT.time))].map((s)=>sky_precess(s,MOON_NIGHT.time))')
   })
 })
 

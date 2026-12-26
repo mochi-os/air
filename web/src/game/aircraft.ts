@@ -28,12 +28,17 @@ export interface Aircraft {
 export const CATALOGUE: readonly Aircraft[] = [
   { kind: STANDARD, name: 'F/A-18C Hornet', recorded: 'FA-18C', released: airframe(STANDARD).released, symbol: '18' },
   { kind: 'f22', name: 'F-22A Raptor', recorded: 'F-22A', released: airframe('f22').released, symbol: '22' },
+  { kind: 'f16c52', name: 'KF-16C Block 52 Fighting Falcon', recorded: 'F-16C-52', released: airframe('f16c52').released, symbol: '16' },
+  { kind: 'f16c52plus', name: 'F-16C Block 52+ Fighting Falcon', recorded: 'F-16C-52+', released: airframe('f16c52plus').released, symbol: '16' },
+  { kind: 'j20', name: 'J-20', recorded: 'J-20', released: airframe('j20').released, symbol: '20', lettered: true },
   { kind: 'su57', name: 'Su-57 Felon', recorded: 'Su-57', released: airframe('su57').released, symbol: '57', lettered: true },
   { kind: 'j15t', name: 'J-15T Flying Shark', recorded: 'J-15T', released: airframe('j15t').released, symbol: '15', lettered: true },
   { kind: 'f35a', name: 'F-35A Lightning II', recorded: 'F-35A', released: airframe('f35a').released, symbol: '35' },
   { kind: 'f35c', name: 'F-35C Lightning II', recorded: 'F-35C', released: airframe('f35c').released, symbol: '35' },
+  { kind: 'f35b', name: 'F-35B Lightning II', recorded: 'F-35B', released: airframe('f35b').released, symbol: '35' },
   { kind: 'j35', name: 'J-35', recorded: 'J-35', released: airframe('j35').released, symbol: 'J35', lettered: true },
   { kind: 'rafale', name: 'Rafale EH', recorded: 'Rafale', released: airframe('rafale').released, symbol: 'RF' },
+  { kind: 'a10c', name: 'A-10C Thunderbolt II', recorded: 'A-10C', released: airframe('a10c').released, symbol: 'A10' },
 ]
 
 // developer reports whether this page may fly the aircraft not yet released:
@@ -57,12 +62,9 @@ export interface Planned {
 }
 
 const PLANNED: readonly Planned[] = [
-  { kind: 'a10c', name: 'A-10C Thunderbolt II', gun: true },
   { kind: 'f16c52', name: 'KF-16C Block 52 Fighting Falcon', gun: true },
   { kind: 'f16c52plus', name: 'F-16C Block 52+ Fighting Falcon', gun: true },
-  { kind: 'f35b', name: 'F-35B Lightning II', gun: false },
   { kind: 'h125', name: 'H125', gun: false },
-  { kind: 'j20', name: 'J-20', gun: false },
   { kind: 'sr22', name: 'SR22', gun: false },
   { kind: 'sr22t', name: 'SR22T', gun: false },
   { kind: 'typhoon', name: 'Typhoon FGR4', gun: true },
@@ -143,14 +145,25 @@ export function symbol(kind: string | undefined, catalogue = CATALOGUE): string 
 
 // recorded is the name a recording gives an aircraft, and identify is it read
 // back: a name this build does not know is drawn as the standard aircraft.
+// The tanker, which nobody flies and no list offers, has its own.
+const TANKER = { kind: 'kc30a', recorded: 'KC-30A' }
 export function recorded(kind: string | undefined, catalogue = CATALOGUE): string {
+  if (kind === TANKER.kind) return TANKER.recorded
   return (catalogue.find((a) => a.kind === kind) ?? catalogue[0]).recorded
 }
 export function identify(name: string | undefined, catalogue = CATALOGUE): string {
-  return catalogue.find((a) => a.recorded === name)?.kind ?? STANDARD
+  return catalogue.find((a) => a.recorded === name)?.kind ?? (name === TANKER.recorded ? TANKER.kind : STANDARD)
 }
 
 // title is an aircraft's name, or the kind it was asked by.
 export function title(kind: string, catalogue = CATALOGUE): string {
   return catalogue.find((a) => a.kind === kind)?.name ?? kind
+}
+
+// spoken is what a pilot calls an aircraft on the radio, the same in every
+// language: its common name, "Lightning" for the F-35C Lightning II, or its
+// designation where it has none.
+export function spoken(kind: string, catalogue = CATALOGUE): string {
+  const name = title(kind, catalogue)
+  return /\d\S* (\D+?)(?: II)?$/.exec(name)?.[1] ?? name
 }

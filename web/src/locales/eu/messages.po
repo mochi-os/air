@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# habiaratu} other {+# habiaratu}}"
 msgid "{0} created “{1}”"
 msgstr "{0}(e)k «{1}» sortu du"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb asimetria-mugaren gainetik"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} asimetria-mugaren gainetik"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb gehienezko pisutik gora"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} gehienezko pisutik gora"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Konfiguratu ikuspegi ezarpenak"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Berretsi"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Erregai-tanga konformatuak"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Gelditu interferentziak"
 msgid "Stop watching"
 msgstr "Utzi ikusten"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Lurreko erasoa"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "EGITURA"
@@ -5560,3 +5567,116 @@ msgstr "Zooma handiagotu"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Zooma txikiagotu"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "elkartzeko baimena"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "itxaron ezkerreko hegalean"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "itxaron atzean, zisterna biratzen ari da"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontaktua egiteko baimena"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "joan eskuineko hegalera, {fuel} emanda"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "alde egiteko baimena"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "moteldu hurbiltzea"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "itzuli atzera"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Zunda hautsita"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "atzean jartzeko baimena, ezkerreko mahuka"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "atzean jartzeko baimena, eskuineko mahuka"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "atzean jartzeko baimena, pertika"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ezinezkoa, ezkerreko mahuka"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ezinezkoa, eskuineko mahuka"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ezinezkoa, pertika"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "aldendu, aldendu, aldendu"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontaktua"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "deskonektatu"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "eutsi hor"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "aurrera {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "atzera {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "gora {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "behera {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ezkerrera {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "eskuinera {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Hegazkin zisternak"

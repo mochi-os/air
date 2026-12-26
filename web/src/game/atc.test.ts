@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
+import { airframe } from './airframes'
 import { atc_step, cruise_step, ATC_ONSPEED, ATC_LEAST, ATC_MOST } from './atc'
 
 // A toy backside-of-the-power-curve surrogate: thrust above the drag-balance
@@ -40,6 +41,8 @@ describe('atc_step', () => {
 
   it('reduces power when fast (alpha below on-speed)', () => {
     expect(atc_step(0.5, ATC_ONSPEED - 2, 0, 1 / 60)).toBeLessThan(0.5)
+    expect(atc_step(0.5, 12.3, 0, 1 / 60, 12.3)).toBe(0.5) // another jet's own angle
+    expect(atc_step(0.5, 11, 0, 1 / 60, 12.3)).toBeLessThan(0.5)
   })
 
   it('damps against a rising alpha it is already correcting', () => {
@@ -126,10 +129,10 @@ describe('the ATC advisory', () => {
 
   // The engage: the FLAP switch (flap_select: 0 AUTO, 1 HALF, 2 FULL) and the trailing-edge flaps' travel, degrees:
   // 45 at FULL and 30 at HALF.
-  interface Jet { on?: boolean; flap?: number; tef?: number; grounded?: boolean; speed?: number; gearTarget?: number }
+  interface Jet { on?: boolean; flap?: number; tef?: number; grounded?: boolean; speed?: number; gearTarget?: number; approach?: { alpha: number; flap: number } }
   const switched = (j: Jet) =>
     new Function('j', `let atc_on=!!j.on, atc_flash=5, atc_alpha=0, atc_speed=null, atc_last=0, atc_seen=0; const glance=50, sim_time=50, D2R=Math.PI/180, STATE={ flap:0 }, last_out=[(j.tef??45)*D2R];
-      const flap_select=j.flap??1, ownship={ gearTarget:j.gearTarget??0, aoa:8, speed:j.speed??150 }, on_ground=()=>!!j.grounded, pad_levers={};
+      const flap_select=j.flap??1, ownship={ gearTarget:j.gearTarget??0, aoa:8, speed:j.speed??150 }, on_ground=()=>!!j.grounded, pad_levers={}, own_aircraft=()=>"own", airframe=()=>({ approach:j.approach });
       ${engage} switch("atc"){ ${press} } return { on:atc_on, flash:atc_flash, speed:atc_speed };`)(j) as { on: boolean; flash: number; speed: number | null }
 
   it('is silent when the switch disengages it, and clears on engage', () => {
@@ -142,6 +145,8 @@ describe('the ATC advisory', () => {
     for (const [flap, tef] of [[1, 30], [2, 45]]) expect(switched({ flap, tef }), `${flap}`).toEqual({ on: true, flash: -Infinity, speed: null }) // HALF and FULL
     expect(switched({ flap: 1, tef: 30, gearTarget: 1 })).toMatchObject({ on: true, speed: null }) // the gear is no condition
     expect(switched({ flap: 2, tef: 27.1 })).toMatchObject({ on: true }); expect(switched({ flap: 2, tef: 26.9 })).toMatchObject({ on: false }) // down 27° or more
+    const { approach } = airframe('f35c') // whose flaps never go down that far: its own sheet's
+    expect(switched({ approach, tef: 10 })).toMatchObject({ on: true }); expect(switched({ approach, tef: 8.9 })).toMatchObject({ on: false })
   })
 
   it('engages cruise mode with the FLAP switch at AUTO, holding the true airspeed of the moment (2.1.2.2)', () => {
@@ -159,7 +164,7 @@ describe('the ATC advisory', () => {
   // The drop-outs, run against a jet in either mode: approach (speed null) or cruise.
   interface Flight { cruise?: boolean; flap?: number; tef?: number; bank?: number; grounded?: boolean; throttling?: boolean; gearTarget?: number }
   const flown = (f: Flight) =>
-    new Function('f', `let atc_on=true, atc_flash=-Infinity, atc_alpha=8, atc_speed=f.cruise?300:null, atc_last=300, atc_seen=0; const glance=70, sim_time=70, dt=1/60, D2R=Math.PI/180, STATE={ flap:0 }, TEF_DOWN=27*D2R;
+    new Function('f', `let atc_on=true, atc_flash=-Infinity, atc_alpha=8, atc_speed=f.cruise?300:null, atc_last=300, atc_seen=0; const glance=70, sim_time=70, dt=1/60, D2R=Math.PI/180, STATE={ flap:0 }, TEF_DOWN=()=>27*D2R, onspeed=()=>8.1;
       const last_out=[(f.tef??45)*D2R], flap_select=f.flap??(f.cruise?0:1), throttling=!!f.throttling;
       const ownship={ gearTarget:f.gearTarget??0, aoa:8, throttle:0.5, speed:300/1.944, gauges:{ bank:(f.bank??0)*D2R } }, on_ground=()=>!!f.grounded, pad_levers={};
       let stepped=""; const atc_step=(t)=>{ stepped="approach"; return t; }, cruise_step=(t)=>{ stepped="cruise"; return t; };
@@ -198,7 +203,7 @@ describe('the ATC advisory', () => {
   // steps fall among the world's.
   const slowed = (alphas: number[], chunk: number, every: number) =>
     new Function('alphas', 'chunk', 'every', 'atc_step', 'cruise_step', `let atc_on=true, atc_flash=-Infinity, atc_alpha=alphas[0], atc_speed=null, atc_last=0, atc_seen=0, sim_time=0, glance=0, dt=chunk;
-      const D2R=Math.PI/180, STATE={ flap:0 }, TEF_DOWN=26*D2R*27/45, last_out=[26*D2R], flap_select=1, throttling=false, on_ground=()=>false, pad_levers={};
+      const D2R=Math.PI/180, STATE={ flap:0 }, TEF_DOWN=()=>26*D2R*27/45, onspeed=()=>8.1, last_out=[26*D2R], flap_select=1, throttling=false, on_ground=()=>false, pad_levers={};
       const ownship={ gearTarget:1, aoa:alphas[0], throttle:0.5, speed:70, gauges:{ bank:0 } };
       for(let k=1;k<alphas.length*every;k++){ sim_time+=chunk; if(k%every===0) ownship.aoa=alphas[k/every];
         ${drop} }

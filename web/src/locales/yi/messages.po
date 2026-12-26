@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# אײַנגענעסטיקט} other {+# אײַנגענ
 msgid "{0} created “{1}”"
 msgstr "{0} האָט באַשאַפֿן „{1}“"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb איבער דער אַסימעטריע גרענעץ"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} איבער דער אַסימעטריע גרענעץ"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb איבער דער מאַקסימאַלער וואָג"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} איבער דער מאַקסימאַלער וואָג"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "קאָנפֿיגורירן זעהן אײַנשטעלונגען"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "באַשטעטיקן"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "ברענשטאָף טאַנקען צוגעפּאַסט צום קערפּער"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "אויפֿהערן צו שטערן"
 msgid "Stop watching"
 msgstr "הער אויף נאָכקוקן"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "באדן־אַטאַקע"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "סטרוקטור"
@@ -5560,3 +5567,116 @@ msgstr "זום אַרײַן"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "זום אַרויס"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "דערלויבט זיך אָנצושליסן"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "וואַרט ביים לינקן פֿליגל"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "וואַרט פֿון הינטן, דער טאַנקער דרייט זיך"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "קאָנטאַקט דערלויבט"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "גייט צום רעכטן פֿליגל, {fuel} איבערגעגעבן"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "דערלויבט אַוועקצופֿליִען"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "דערנענטערט זיך פּאַמעלעכער"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "קערט זיך אום אַהינטער"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "דער ברענשטאָף־זאָנד איז צעבראָכן"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "דערלויבט צו שטיין הינטער, לינקער שלאַנג"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "דערלויבט צו שטיין הינטער, רעכטער שלאַנג"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "דערלויבט צו שטיין הינטער, ברענשטאָף־שטאַנג"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "נישט מעגלעך, לינקער שלאַנג"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "נישט מעגלעך, רעכטער שלאַנג"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "נישט מעגלעך, ברענשטאָף־שטאַנג"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "גלייך אַוועק, גלייך אַוועק, גלייך אַוועק"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "קאָנטאַקט"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "טיילט זיך אָפּ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "האַלט אַזוי"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "פֿאָרויס {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "צוריק {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "אַרויף {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "אַראָפּ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "לינקס {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "רעכטס {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "טאַנקער־עראָפּלאַנען"

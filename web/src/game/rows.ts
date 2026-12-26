@@ -6,7 +6,10 @@
 // entry in the engine's table (engine.ts AIRCRAFT_MODELS) or null where this
 // build has no model of it: what the setup pages picture (LoadoutPreview.tsx)
 // and the menu downloads (library.ts wanted).
+import { row as a10c } from './a10c'
+import { rows as falcons } from './falcon'
 import { row as j15t } from './j15t'
+import { row as j20 } from './j20'
 import { row as j35 } from './j35'
 import { rows as lightnings } from './lightning'
 import { row as rafale } from './rafale'
@@ -19,4 +22,4 @@ export interface Row {
   cockpit?: () => Promise<Cockpit | null> // null where it is not built
 }
 
-export const ROWS: Record<string, Row | null> = { ...lightnings, f22, j15t, j35, rafale, su57 }
+export const ROWS: Record<string, Row | null> = { ...lightnings, ...falcons, f22, j15t, j20, j35, rafale, su57, a10c }

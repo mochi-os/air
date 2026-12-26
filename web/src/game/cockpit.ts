@@ -405,6 +405,8 @@ export function fit(root: THREE.Object3D, points: Points, ink: (group: string) =
       mesh.name = `lit_${lamp}`
       mesh.visible = false
       f.lit.set(lamp, mesh)
+      const lens = f.lamps.get(lamp)
+      if (lens) lens.userData.worded = points.cockpit.lamps![lamp].colour === colours.get(lamp) // its words would vanish in it
     }
   }
   local(root)
@@ -439,19 +441,20 @@ export function wired(f: Fitted, lamp: Lamp): boolean {
 }
 
 // shine shows each lamp's glow, and each push light's lit legends, where
-// on(name, lamp) says it is lit (lamp undefined for a legend's, which has no
-// lens). Whether any changed.
+// on(name, lamp) says it is lit (lamp undefined for a legend's that has no
+// lens). A lamp whose words light in its own colour shows them alone, on a
+// dark lens. Whether any changed.
 export function shine(f: Fitted, on: (name: string, lamp?: Lamp) => boolean): boolean {
   let changed = false
   for (const [name, mesh] of f.lamps) {
-    const lit = on(name, f.points.cockpit.lamps![name])
+    const lit = !mesh.userData.worded && on(name, f.points.cockpit.lamps![name])
     if (mesh.visible !== lit) {
       mesh.visible = lit
       changed = true
     }
   }
   for (const [name, mesh] of f.lit) {
-    const lit = on(name)
+    const lit = on(name, f.points.cockpit.lamps?.[name])
     if (mesh.visible !== lit) {
       mesh.visible = lit
       changed = true
@@ -539,24 +542,60 @@ export function fly(f: Fitted, values: Record<string, number | undefined>): bool
 // The cockpit's own sun (decision: Sun and shadow): a shadow map fitted to a
 // box round the cockpit, so the canopy frame, the HUD and the cockpit's parts
 // shadow its panels sharply, where the world's sun spreads one map over
-// kilometres. REACH is the box's half size, metres; its map's texels are
-// 2 REACH / its size.
-export const REACH = 1.2
+// kilometres. What lies outside a shadow map is drawn lit, so the box holds the
+// whole cockpit, down the footwells and behind the seat. STANDOFF is how far up
+// the sun's rays its camera stands, metres, so that the airframe round the
+// cockpit casts on it too.
+export const STANDOFF = 4.8
 
-// shade places a directional light's shadow camera on the cockpit's centre
-// (world) looking along the sun's rays (toward: from the cockpit to the sun),
-// its box REACH each way.
-export function shade(light: THREE.DirectionalLight, centre: THREE.Vector3, toward: THREE.Vector3): void {
-  light.position.copy(centre).addScaledVector(toward.clone().normalize(), 4 * REACH)
-  light.target.position.copy(centre)
+// bounds is the box a cockpit's parts fill at rest, in its parent's frame. A
+// skinned mesh's own box is grown by what its bones may do (skins.ts), so it is
+// read off the geometry.
+export function bounds(root: THREE.Object3D): THREE.Box3 {
+  root.updateWorldMatrix(true, true)
+  const home = new THREE.Matrix4(), own = new THREE.Matrix4()
+  if (root.parent) home.copy(root.parent.matrixWorld).invert()
+  const all = new THREE.Box3()
+  root.traverse((o) => {
+    const { geometry } = o as THREE.Mesh
+    if (!(o as THREE.Mesh).isMesh || !geometry.attributes.position || o.name.startsWith('lamp_')) return // a lamp's glow neither casts nor takes a shadow, and that of a button the jet lacks stands far off with it
+    if (!geometry.boundingBox) geometry.computeBoundingBox()
+    all.union(geometry.boundingBox!.clone().applyMatrix4(own.multiplyMatrices(home, o.matrixWorld))) // in one step: a box turned into the world and back grows
+  })
+  return all
+}
+
+// shade places a directional light's shadow camera over the middle of the
+// cockpit's bounds, in the frame of jet (its matrix in the world), looking along
+// the sun's rays (toward: from the cockpit to the sun). The map is drawn just
+// wide enough to hold the bounds, turned to lie along the jet, whose cockpit is
+// longer than it is wide.
+export function shade(light: THREE.DirectionalLight, jet: THREE.Matrix4, box: THREE.Box3, toward: THREE.Vector3): void {
+  const centre = box.getCenter(light.target.position).applyMatrix4(jet)
+  light.position.copy(centre).addScaledVector(toward.clone().normalize(), STANDOFF)
   light.target.updateMatrixWorld()
-  const c = light.shadow.camera
-  c.left = c.bottom = -REACH
-  c.right = c.top = REACH
-  c.near = 0.5 * REACH
-  c.far = 8 * REACH
-  c.updateProjectionMatrix()
   light.updateMatrixWorld()
+  const c = light.shadow.camera
+  c.position.copy(light.position)
+  c.up.setFromMatrixColumn(jet, 0)
+  c.lookAt(centre) // as three will aim it when it draws the map
+  c.updateMatrixWorld()
+  const corner = new THREE.Vector3()
+  let wide = 0, tall = 0
+  for (const x of [box.min.x, box.max.x])
+    for (const y of [box.min.y, box.max.y])
+      for (const z of [box.min.z, box.max.z]) {
+        corner.set(x, y, z).applyMatrix4(jet).applyMatrix4(c.matrixWorldInverse)
+        wide = Math.max(wide, Math.abs(corner.x))
+        tall = Math.max(tall, Math.abs(corner.y))
+      }
+  c.right = 1.01 * wide // the map's edge texels clear of the outermost faces
+  c.top = 1.01 * tall
+  c.left = -c.right
+  c.bottom = -c.top
+  c.near = 0.6
+  c.far = 2 * STANDOFF
+  c.updateProjectionMatrix()
 }
 
 // GLASS_LIFT: how far a display's picture stands off its glass toward the

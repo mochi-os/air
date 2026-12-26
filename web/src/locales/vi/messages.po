@@ -105,15 +105,13 @@ msgstr "{0, plural, other {+# lồng nhau}}"
 msgid "{0} created “{1}”"
 msgstr "{0} đã tạo “{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb vượt giới hạn bất đối xứng"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} vượt giới hạn bất đối xứng"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb vượt trọng lượng tối đa"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} vượt trọng lượng tối đa"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Cấu hình chế độ xem"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Xác nhận"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Thùng nhiên liệu ôm thân"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Ngừng gây nhiễu"
 msgid "Stop watching"
 msgstr "Ngừng theo dõi"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Tấn công mặt đất"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "KẾT CẤU"
@@ -5560,3 +5567,116 @@ msgstr "Phóng to"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Thu nhỏ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "được phép nhập đội"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "chờ ở cánh trái"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "chờ phía sau, máy bay tiếp dầu đang rẽ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "được phép tiếp xúc"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "chuyển sang cánh phải, đã cấp {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "được phép rời đi"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "giảm tốc độ tiếp cận"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "quay lại phía sau"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Ống nhận dầu bị gãy"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "được phép vào phía sau, ống bên trái"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "được phép vào phía sau, ống bên phải"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "được phép vào phía sau, cần tiếp dầu"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "không thể, ống bên trái"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "không thể, ống bên phải"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "không thể, cần tiếp dầu"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "tách ra ngay, tách ra ngay, tách ra ngay"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "đã tiếp xúc"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ngắt kết nối"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "giữ nguyên"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "tiến {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "lùi {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "lên {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "xuống {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "trái {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "phải {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Máy bay tiếp dầu"

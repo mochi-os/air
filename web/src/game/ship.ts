@@ -224,24 +224,30 @@ export function meatball(
   }
 }
 
-// HOOK is where the tailhook's point rides from the jet's position, its
-// centre of gravity, metres, on-speed in the groove: the meatball flies the
+// HOOK is where the F/A-18C's tailhook's point rides from the jet's position,
+// its centre of gravity, metres, on-speed in the groove: the meatball flies the
 // hook onto the wire, and every reader of the lens (the drawn ball, the
-// needles, the LSO) measures from that position. It
+// needles, the LSO) measures from that position. Another jet's is in its sheet
+// (airframes.ts claw), and the lens is set for the jet that flies it, as a
+// ship's is for each type she recovers. It
 // is the flight core's hook, the one the wires catch: the points file's
 // pivot (fa18c.json hook) and its length hung 60° below the fuselage
 // (carrier.go hook), at the 5° of pitch on-speed AOA flies down the slope.
 // Taken at 4 m under and 9 m aft, the hook rode 1.5 m over the slope on a
 // centred ball and met the deck past the 3-wire.
-export const HOOK = { below: 2.7, aft: 5.5 }
+export const HOOK: Ride = { below: 2.7, aft: 5.5 }
+export interface Ride {
+  below: number
+  aft: number
+}
 // SLOPE is the lens's glideslope to the touchdown, degrees.
 const SLOPE = 3.5
 
 // glide is the hook's deviation off the glideslope to the touchdown, degrees,
 // high positive, for an eye `above` the deck and `along` astern of the
-// touchdown, metres.
-export function glide(above: number, along: number): number {
-  return (Math.atan2(above - HOOK.below, Math.max(along + HOOK.aft, 1)) * 180) / Math.PI - SLOPE
+// touchdown, metres, in a jet whose hook rides at `hook`.
+export function glide(above: number, along: number, hook: Ride = HOOK): number {
+  return (Math.atan2(above - hook.below, Math.max(along + hook.aft, 1)) * 180) / Math.PI - SLOPE
 }
 
 // view is what the lens shows an eye `along` astern of the touchdown, `across`
@@ -252,12 +258,13 @@ export function glide(above: number, along: number): number {
 export function view(
   along: number,
   across: number,
-  above: number
+  above: number,
+  hook: Ride = HOOK
 ): { lit: boolean; ball: { share: number; low: boolean } | null } {
   const distance = Math.hypot(along, across)
   const lit = along > 10 && distance < 7000 && Math.abs(across) < along * Math.tan((40 * Math.PI) / 180)
   if (distance <= 40 || distance >= 5000 || along <= 40 || above <= 0) return { lit, ball: null }
-  const deviation = glide(above, along)
+  const deviation = glide(above, along, hook)
   return { lit, ball: { share: Math.max(-1, Math.min(1, deviation / 0.8)), low: deviation < -0.7 } }
 }
 

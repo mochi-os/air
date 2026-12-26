@@ -10,6 +10,7 @@ import { AHEAD, drones, falling, LINGER, need, parted, posed, Route, standing, U
 import { attitude, between, HOME, point, theatre, vector } from './earth'
 import { surface } from './impact'
 import { within } from './helmet'
+import { angle } from './missiles'
 
 // The engine's half of free flight's drones (#371, #374): which it lays, how
 // the pilot's weapons, radar and eyes meet them, what becomes of one that is
@@ -58,6 +59,8 @@ interface Jet {
   velx: number
   vely: number
   velz: number
+  tanker?: boolean
+  downed?: boolean
   drone?: unknown
   group: THREE.Group
 }
@@ -114,7 +117,7 @@ function world(options: Record<string, unknown> = {}) {
     MULTIPLAYER: false, playback: null, net: null, has_enemy: false, battle_rigged: true, STRIKE: false, DEV_MODE: false, presenting: true, D2R: Math.PI / 180, SEA: 3,
     cfg: { task: 'free', callsign: 'CHRIS', shadows: false },
     CHART: { x: -18500, z: 7500 }, CARRIER: { x: 0, z: 0, deckY: 20 }, carrier_model: null, obstacles: { buildings: [], posts: [] }, ground_height: () => -1e9, homeward: (p: unknown) => p,
-    AIRCRAFT_MODELS: models, LAYER_MIRROR: 3, BATTLE: { explode: 4 },
+    AIRCRAFT_MODELS: models, LAYER_MIRROR: 3, BATTLE: { explode: 4 }, TANKER_ALONE: 127,
     ownship: { pos: new THREE.Vector3(8360, 3048, 9330), fwd: new THREE.Vector3(1, 0, 0), velx: 200, vely: 0, velz: 0, group: Object.assign(new THREE.Group(), { userData: { hasModel: 'fa18c' } }) },
     bandit: { harm: {}, pos: new THREE.Vector3(), group: Object.assign(new THREE.Group(), { visible: false }) },
     jets_stale: true, stage_dots: null, remotes: new Map<number, Jet>(), wrecks: [], falling: [], mirror_mats: [], scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(45),
@@ -136,11 +139,11 @@ function world(options: Record<string, unknown> = {}) {
     jet_worn: note('worn'), jet_owned: () => [{ dispose: note('disposed') }], jet_kind: (kind: string) => kind, own_aircraft: () => 'fa18c', model_release: note('release'),
     model_ready: function* (object: THREE.Object3D) { log.push(['ready', object.name, object.visible]); yield; yield },
     remote_drop: (slot: number) => { const st = (scope.remotes as Map<number, Jet>).get(slot); log.push(['drop', slot]); (scope.remotes as Map<number, Jet>).delete(slot); scope.jets_stale = true; if (st) { st.group.visible = false; (scope.scene as THREE.Scene).remove(st.group) } },
-    feed: note('feed'), notice: note('notice'), translate: (key: string) => key, explosion_at: (_x: number, _y: number, _z: number, kind: string) => log.push(['explosion', kind]), flight_debris_lay: note('debris'), hit_sparks: (x: number, y: number, z: number, _vx: number, _vy: number, _vz: number, st: Jet) => log.push(['sparks', st.name, Math.round(x), Math.round(y), Math.round(z)]),
+    tanker_fallen: note('tanker'), feed: note('feed'), notice: note('notice'), translate: (key: string) => key, explosion_at: (_x: number, _y: number, _z: number, kind: string) => log.push(['explosion', kind]), flight_debris_lay: note('debris'), hit_sparks: (x: number, y: number, z: number, _vx: number, _vy: number, _vz: number, st: Jet) => log.push(['sparks', st.name, Math.round(x), Math.round(y), Math.round(z)]),
     bandit_destroy: note('bandit'), crash_ownship: note('crash'), burn_trail: note('burn'), engine_smoke: note('smoke'), leak_trail: note('leaking'), audio_pass: note('pass'), audio_remote: note('roar'), audio_remote_drop: note('hush'),
     on_stop: (f: () => void) => { scope.stop = f },
     _v: new THREE.Vector3(), _seek_to: new THREE.Vector3(), crash_t: 0, designated: -1, contact_list: [], contact_records: [], stores_laden: () => 0, wrap_axis: (v: number) => v, carrier_start: () => false, look_ship: () => null,
-    RADAR: { silent: () => false, stt: null, ls: null }, VISUAL: (7.5 * Math.PI) / 180, TERMINAL: 9000, helmet: { within },
+    RADAR: { silent: () => false, stt: null, ls: null }, radar_record: () => ({ radar: { field: Math.cos((7.5 * Math.PI) / 180) } }), missile_angle: angle, helmet: { within },
     seeker_toward: (st: Jet, into: THREE.Vector3) => into.copy(st.pos).sub((scope.ownship as Jet).pos).normalize(), flight_debt: () => 0.01, bandit_acc: 0.02, cheat: () => false, hit_flash: 0, audio_hit: () => {}, posed: [], apply_anim: () => {}, world_up: new THREE.Vector3(0, 1, 0),
     ...options,
   }
@@ -252,9 +255,10 @@ describe('laying the drones', () => {
 })
 
 describe("the pilot's weapons and sensors on the drones", () => {
-  it('counts a body for the bandit while it fights and a drone, and for none in a match or a replay', () => {
+  it('counts a body for the bandit while it fights, a drone and the tanker, and for none in a match or a replay', () => {
     const w = world().seen()
-    expect([w.hulk_of(w.scope.bandit), w.hulk_of(w.jet('rafale')), w.hulk_of(null), w.hulk_of({})]).toEqual([null, 7, null, null])
+    const tanker = { tanker: true, group: { visible: true } }
+    expect([w.hulk_of(w.scope.bandit), w.hulk_of(w.jet('rafale')), w.hulk_of(tanker), w.hulk_of(null), w.hulk_of({})]).toEqual([null, 7, 29, null, null])
     w.scope.has_enemy = true
     expect(w.hulk_of(w.scope.bandit)).toBe(0)
     w.scope.MULTIPLAYER = true
@@ -298,7 +302,7 @@ describe("the pilot's weapons and sensors on the drones", () => {
     expect(w.amraam_prey(null, true)).toBeNull()
   })
   it('shows a hunting round the jet nearest its path of those it could take, before any beyond its reach', () => {
-    const w = world().seen(), m = { px: 0, py: 3000, pz: 0, vx: 900, vy: 0, vz: 0 }
+    const w = world().seen(), m = { px: 0, py: 3000, pz: 0, vx: 900, vy: 0, vz: 0, record: { radar: { field: Math.cos((7.5 * Math.PI) / 180), terminal: 9000 } } }
     w.jet('f22').pos.set(40000, 3000, 0); w.jet('rafale').pos.set(8000, 3000, 800); w.jet('j20').pos.set(2000, 3000, 2000)
     expect(w.hunted(m)).toBe(w.jet('rafale')) // 5.7 degrees off and near, before one dead ahead at 40 km
     w.jet('rafale').pos.set(-8000, 3000, 0)
@@ -313,9 +317,9 @@ describe("the pilot's weapons and sensors on the drones", () => {
     expect(w.of('blast')).toEqual([[-1, 0], [7, 0]])
     expect(w.up().map((st) => st.aircraft)).toEqual(['f22', 'j20'])
   })
-  it('steps a round with its drone at the frame\'s time', () => {
+  it('steps a round with its drone at the frame\'s time and the tanker at the pilot\'s core\'s', () => {
     const w = world().seen()
-    expect([w.ahead(w.jet('f22'), 0.03), w.ahead(w.scope.bandit, 0.03), w.ahead({}, 0.03)].map((s) => Math.round((s as number) * 1000))).toEqual([30, 10, 0])
+    expect([w.ahead(w.jet('f22'), 0.03), w.ahead({ tanker: true }, 0.03), w.ahead(w.scope.bandit, 0.03), w.ahead({}, 0.03)].map((s) => Math.round((s as number) * 1000))).toEqual([30, 20, 10, 0])
   })
   it('loses both jets of a midair with one', () => {
     const w = world().seen(), own = w.scope.ownship as Jet, st = w.jet('j20')
@@ -365,12 +369,27 @@ describe('a drone that is hit', () => {
       expect([w.of('explosion'), w.of('debris').length, w.of('feed').length]).toEqual([[['air']], 1, 1])
     }
   })
-  it('is destroyed by a missile that kills it, as the bandit is by its own end', () => {
+  it('is destroyed by a missile that kills it, as the bandit and the tanker are by their own ends', () => {
     const w = world().seen()
     w.jet_destroy(w.jet('f22'), 'verdict')
     expect([w.jet('f22'), w.of('feed').length]).toEqual([undefined, 1])
     w.jet_destroy(w.scope.bandit, 'verdict')
     expect(w.of('bandit')).toEqual([['verdict']])
+    const tanker = { tanker: true, name: 'KC-30A', downed: false }
+    w.jet_destroy(tanker, 'verdict')
+    expect([w.of('tanker'), w.of('feed').slice(-1)[0]]).toEqual([[[127]], ['battle', 'CHRIS', 'KC-30A']])
+    tanker.downed = true
+    w.jet_destroy(tanker, 'verdict')
+    expect(w.of('tanker')).toHaveLength(1)
+  })
+  it('takes the tanker down on what would leave a drone falling', () => {
+    for (const [wound, lost] of [[{ thrust: 1, wings: [0.4, 0] }, 0], [{ wings: [0, 0.75] }, 1], [{ killed: true }, 1], [{ mask: 4 }, 1]] as const) {
+      const w = world()
+      w.remotes.set(127, { tanker: true, name: 'KC-30A', downed: false, pos: new THREE.Vector3(), group: Object.assign(new THREE.Group(), { visible: true }) } as unknown as Jet)
+      w.wounds.set(29, wound as Wounds)
+      w.drones_harm()
+      expect(w.of('tanker'), JSON.stringify(wound)).toHaveLength(lost)
+    }
   })
   it('loses the outer half of the wing that is shot off, seen from afar: a piece falls, that wing alone is short, and it spirals down', () => {
     for (const [wings, side, sign] of [[[0.75, 0], 'left', -1], [[0, 0.75], 'right', 1]] as const) {
@@ -575,7 +594,7 @@ describe('the models a drone is drawn with', () => {
 describe('what a drone goes without', () => {
   it('draws no gun, vapour or pylons, and is not in the flight recording', () => {
     expect(engine).toMatch(/function gun_rig\(st\)\{ const g=st\.group; if\(!g\|\|!g\.userData\.hasModel\|\|st\.drone\) return null;/)
-    expect(engine).toMatch(/function vapour_rig\(st\)\{ const g=st\.group; if\(!g\|\|st\.drone\) return null;/)
+    expect(engine).toMatch(/function vapour_rig\(st\)\{ const g=st\.group; if\(!g\|\|st\.tanker\|\|st\.drone\) return null;/)
     const w = world().seen()
     expect(w.jet('f22').group.userData.stages.pieces.pylon.visible).toBe(false)
     const track = new Function('remotes', `${line(/const recorded_track=[^\n]*/).split('   //')[0]}; return recorded_track`)(new Map([[200, { drone: {} }], [3, {}]])) as (id: unknown) => unknown
@@ -595,9 +614,9 @@ describe('what a drone goes without', () => {
 })
 
 describe('the world step', () => {
-  it('flies the drones before the missiles, and dresses them on the frames shown', () => {
+  it('flies the drones after the tankers and before the missiles, and dresses them on the frames shown', () => {
     const step = lift('step_world'), at = (text: string) => step.indexOf(text)
-    expect(at('drones_step(dt); if(presenting) drones_dress();')).toBeGreaterThan(0)
+    expect(at('drones_step(dt); if(presenting) drones_dress();')).toBeGreaterThan(at('tankers_step(dt);'))
     expect(at('visuals(dt)')).toBeGreaterThan(at('drones_step(dt);'))
   })
   it('tells the core where they are before its rounds fly, and reads what struck them after', () => {

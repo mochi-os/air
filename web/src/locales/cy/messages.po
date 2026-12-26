@@ -105,15 +105,13 @@ msgstr "{0, plural, zero {+# nythog} one {+# nythog} two {+# nythog} few {+# nyt
 msgid "{0} created “{1}”"
 msgstr "Creodd {0} “{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb dros y terfyn anghymesuredd"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} dros y terfyn anghymesuredd"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb dros yr uchafswm pwysau"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} dros yr uchafswm pwysau"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Ffurfweddu gosodiadau golwg"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Cadarnhau"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Tanciau tanwydd cydffurfiol"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Stopio jamio"
 msgid "Stop watching"
 msgstr "Stopio gwylio"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Ymosod ar y ddaear"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRWYTHUR"
@@ -5560,3 +5567,116 @@ msgstr "Chwyddo i mewn"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Chwyddo allan"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "caniatâd i ymuno"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "arhoswch wrth yr adain chwith"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "arhoswch y tu ôl, y tancer yn troi"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "caniatâd i gysylltu"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "symudwch at yr adain dde, {fuel} wedi'i drosglwyddo"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "caniatâd i adael"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "arafwch eich dynesiad"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "dychwelwch y tu ôl"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Chwiliedydd tanwydd wedi torri"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "caniatâd i ddod y tu ôl, pibell chwith"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "caniatâd i ddod y tu ôl, pibell dde"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "caniatâd i ddod y tu ôl, bŵm"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ddim yn bosibl, pibell chwith"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ddim yn bosibl, pibell dde"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ddim yn bosibl, bŵm"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "torrwch i ffwrdd, torrwch i ffwrdd, torrwch i ffwrdd"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "cyswllt"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "datgysylltwch"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "daliwch yno"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ymlaen {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "yn ôl {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "i fyny {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "i lawr {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "i'r chwith {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "i'r dde {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Awyrennau tancer"

@@ -26,9 +26,9 @@ const POUND = 0.45359237, PSI = 1 / 6.894757
 // ---- words ----
 
 // NAMES are the store codes as the jet's displays write them.
-const NAMES: Record<string, string> = { '9m': 'A-9M', '9x': 'A-9X', '120c': '120C', tank: 'TK370', belly: 'TK300' }
+const NAMES: Record<string, string> = { '9m': 'A-9M', '9x': 'A-9X', '120c': '120C', tank: 'TK370', belly: 'TK300', agm88: pages.HARM }
 const named = (code: string) => NAMES[code] ?? code.toUpperCase()
-const RAILS: Record<string, string> = { rail: 'MRL' }
+const RAILS: Record<string, string> = { rail: 'MRL', launcher: 'LAU118' }
 const RACK = 'MAU' // the pylon's own, written over a bomb (guessed)
 // use is what a store is let go at: '' for a tank and an empty station.
 const use = (one: Load): pages.Store['use'] => (one.count === 0 || !CLASS[one.name] ? '' : CLASS[one.name] === 'ground' ? 'ground' : CLASS[one.name] === 'heater' || CLASS[one.name] === 'radar' ? 'air' : '')
@@ -58,15 +58,20 @@ export interface Own {
   oxygen: number // l
   emergency: number // share of the emergency unit's fuel
   running: boolean // that unit is
-  emitter: string // the one chosen on the targeting system's page
+  emitter: string // the one chosen on the targeting system's page or HARM's
   asked: number // when the autopilot was last asked for something, s of the game
   spun: number // when the starter's crank is next tried
+  cautioned: Set<string> // the caution lights lit last
+  alert: boolean // MASTER CAUTION, lit for one of them
 }
 const FULL = 5 // l of oxygen
-export const kept = (points: Pick<Points, 'joints'>, type = 'f16c52'): Own => ({
-  displays: pages.fresh(type !== 'f16c52plus'),
+// Its displays offer the page of HARM's own targeting pod to a jet that carries one
+// (`hunter`), which neither Korea's nor Pakistan's does.
+export const kept = (points: Pick<Points, 'joints'>, hunter = false): Own => ({
+  displays: pages.fresh(hunter),
   switches: Object.fromEntries(Object.entries(points.joints).flatMap(([name, joint]) => (joint.rest === undefined ? [] : [[name, joint.rest]]))),
   simulate: false, bright: { left: 1, right: 1 }, oxygen: FULL, emergency: 1, running: false, emitter: '', asked: -Infinity, spun: -Infinity,
+  cautioned: new Set(), alert: false,
 })
 
 // pass is a time gone by: the oxygen breathed, five hours' worth, and the emergency
@@ -253,6 +258,17 @@ export function lit(f: Flight, own: Own, down: boolean, all: Iterable<string>): 
   return on
 }
 
+// heed lights MASTER CAUTION when a caution light comes on, until it is pressed or
+// none is lit. The game's own follows the F/A-18C's captions, which leave out this
+// jet's engine fault and stores among others.
+export function heed(own: Own, on: Set<string>): Set<string> {
+  const now = new Set([...on].filter((name) => name.startsWith('caution_')))
+  if ([...now].some((name) => !own.cautioned.has(name))) own.alert = true
+  if (!now.size) own.alert = false
+  own.cautioned = now
+  return own.alert ? on.add('master_caution') : on
+}
+
 // ---- controls ----
 
 // perform does what a key of the displays asks of the jet, and says whether it could.
@@ -370,7 +386,7 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
   turned('heading_set', 'heading.right', 'heading.left')
   turned('course_set', 'course.right', 'course.left')
   if (theirs.standby_altimeter_set?.act) w.altitude_pressure = { act: theirs.standby_altimeter_set.act }
-  button('master_caution_reset', 'master_caution')
+  push('master_caution_reset', () => { own.alert = false; theirs.master_caution?.press?.() })
   button('horn_silence', 'gear_silence')
   button('stores_jettison', 'jettison_emergency')
   button('identify_key', 'upfront_identify') // IFF IDENT on the glare shield; the up-front panel's IFF is `identify`
@@ -453,7 +469,7 @@ const DIALS: readonly dials.Dial[] = ['airspeed', 'altitude', 'attitude', 'cours
 const SLOW = new Set<dials.Dial>(['oxygen', 'emergency_fuel', 'cabin_altitude', 'clock', 'fuel_quantity', 'hydraulic_a', 'hydraulic_b'])
 
 export function start(game: Game, points: Points): Station {
-  const own = kept(points, game.type)
+  const own = kept(points)
   let last: Flight | null = null, frame = 0
   // once keeps what a frame's state came to, for the several faces that read it.
   const once = <T>(make: (f: Flight, own: Own) => T) => {
@@ -478,8 +494,12 @@ export function start(game: Game, points: Points): Station {
     wires,
     faces,
     symbols: { field: hud.FIELD, draw: (on, f) => { if (f.power.main) hud.draw(on, glass(f, own), f.body) } },
-    lamps: (f) => lit(f, own, wires.gear?.read ? wires.gear.read() === 0 : f.gear > 0.5, Object.keys(points.cockpit.lamps ?? {})),
+    lamps: (f) => {
+      const on = lit(f, own, wires.gear?.read ? wires.gear.read() === 0 : f.gear > 0.5, Object.keys(points.cockpit.lamps ?? {}))
+      return f.lights.test ? on : heed(own, on)
+    },
     step: (f, seconds) => {
+      if (!last) own.switches.stores_category = f.loads.some((one) => one.name in HELD) ? 0 : 1 // set for what hangs on it before the flight
       last = f
       frame++
       pass(f, own, seconds)

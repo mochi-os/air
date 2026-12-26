@@ -7,8 +7,13 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
 import { aim, GRAVITY, length, MUZZLE } from './pipper'
-import { SEEKERS, seeker_break, seeker_sight, seeker_steer } from './seeker'
+import { FRAGMENT, GUST, OCTAVES, ROLLING } from './ocean'
+import { DAY, NIGHT } from './moon'
+import { MISSILES } from './missiles'
+import { seeker_break, seeker_sight, seeker_steer } from './seeker'
 import { FRAME } from './radar'
+import { amplitudes, bands, CASCADES, rough, ROUGH } from './spectrum'
+import { EVOLVE } from './waves'
 
 // The sea and the clouds follow the weather's wind: the wind sea and its foam
 // travel downwind, the long swell crosses them from the north-west, and the
@@ -24,8 +29,6 @@ const source = readFileSync(
 type V = { x: number; y: number }
 const DEGREE = Math.PI / 180
 const vec2 = (x: number, y: number): V => ({ x, y })
-const dot = (a: V, b: V) => a.x * b.x + a.y * b.y
-const normalize = (a: V) => vec2(a.x / Math.hypot(a.x, a.y), a.y / Math.hypot(a.x, a.y))
 // The compass bearing a world xz vector points toward: x east, z south.
 const bearing = (v: V) => (Math.atan2(v.x, -v.y) / DEGREE + 360) % 360
 // How far apart two bearings are, 0 to 180.
@@ -52,74 +55,43 @@ function block(name: string): string {
   return source.slice(start, source.indexOf('`;', start))
 }
 
-// A GLSL statement list run as JavaScript: float and vec2 declarations become
-// consts, and every name it reads is passed in.
-function glsl(code: string, names: string[]) {
-  const js = code.replace(/\b(?:float|vec2) /g, 'const ')
-  return new Function(...names, 'vec2', 'dot', 'normalize', js) as (...values: unknown[]) => V
-}
-
-const turning = block('SEA_TURN')
-const axis = (() => {
-  const m = /const vec2 AXIS=normalize\(vec2\(([-\d.]+),([-\d.]+)\)\);/.exec(turning)
-  expect(m, 'AXIS in SEA_TURN').not.toBeNull()
-  return normalize(vec2(Number(m![1]), Number(m![2])))
-})()
-function shader(name: string) {
-  const head = `vec2 ${name}(vec2 v){`
-  const start = turning.indexOf(head)
-  expect(start, `${name} in SEA_TURN`).toBeGreaterThan(0)
-  const run = glsl(turning.slice(start + head.length, turning.indexOf('}', start)), ['v', 'u_downwind', 'AXIS'])
-  return (v: V, downwind: V) => run(v, downwind, axis, vec2, dot, normalize)
-}
-const turn = shader('turn')
-const unturn = shader('unturn')
-
 // The weather the jet flies in, and the wind the sea and the clouds are set to.
 const weather = new Function(
-  'CLOUDS', 'cfg', 'DEV_MODE', 'D2R', 'WORLD_WRAP', 'cheat', 'MULTIPLAYER', 'match_wind',
+  'CLOUDS', 'cfg', 'DEV_MODE', 'D2R', 'WORLD_WRAP', 'cheat', 'MULTIPLAYER', 'match_wind', 'month',
   `${lift('weather')}\nreturn weather;`
-)({}, { clouds: 'none' }, false, DEGREE, 250000, () => false, false, () => null) as () => { wind: { x: number; z: number } }
+)({}, { clouds: 'none' }, false, DEGREE, 250000, () => false, false, () => null, () => 3) as () => { wind: { x: number; z: number }; month: number }
 function applied(wind: { x: number; z: number }, before: V) {
   const downwind = { value: { ...before, set(x: number, y: number) { this.x = x; this.y = y } } }
-  const ocean_mat = { uniforms: { u_slope: { value: 0 } } }
-  new Function('weather', 'downwind', 'ocean_mat', `${lift('apply_wind')}\napply_wind();`)(() => ({ wind }), downwind, ocean_mat)
+  const atmosphere_uniforms = { u_mean_square: { value: { set() {} } } }
+  let raised = 0
+  new Function('weather', 'downwind', 'atmosphere_uniforms', 'apply_waves', `${lift('apply_wind')}\napply_wind();`)(() => ({ wind }), downwind, atmosphere_uniforms, () => raised++)
+  expect(raised, 'the waves are raised by it').toBe(1)
   return vec2(downwind.value.x, downwind.value.y)
 }
 const trades = (() => { const w = weather().wind; return applied(w, vec2(0, 1)) })()
 
-// The ocean material, its two shaders as written: the fragment shader ends where the material does.
-const ocean = source.slice(source.indexOf('const ocean_mat'), source.indexOf('` });', source.indexOf('const ocean_mat')))
-const vertex = ocean.slice(ocean.indexOf('vertexShader:`'), ocean.indexOf('fragmentShader:`'))
-const fragment = ocean.slice(ocean.indexOf('fragmentShader:`'))
+// The ocean material as the engine makes it, and its fragment shader.
+const ocean = source.slice(source.indexOf('const ocean_mat'), source.indexOf(' }) });', source.indexOf('const ocean_mat')))
+const fragment = FRAGMENT({ shadow: '', atmosphere: '', sky: '', clock: '', wake: '' })
 
-// The way a wave train travels, from the vertex shader's own wave().
-function travel(train: V, downwind: V) {
-  const m = /float wave\(vec2 p,vec4 w,float amp,out vec2 grad\)\{ vec2 dir=([^;]+);/.exec(vertex)
-  expect(m, 'wave() in the vertex shader').not.toBeNull()
-  return glsl(`return ${m![1]};`, ['w', 'turn'])({ xy: train }, (v: V) => turn(v, downwind), vec2, dot, normalize)
+// The sea that wind raises: how much of its height runs along each wavevector, from the amplitudes the waves are drawn from.
+const SIZE = 128
+const table = amplitudes({ speed: 12.9, direction: Math.atan2(trades.y, trades.x), fetch: 200000 }, 1, SIZE)
+function running(low: number, high: number): { along: V; share: (degrees: number) => number } {
+  const parts: { v: V; energy: number }[] = []
+  for (let c = 0; c < CASCADES.length; c++)
+    for (let y = 0; y < SIZE; y++)
+      for (let x = 0; x < SIZE; x++) {
+        const v = vec2(((x - SIZE / 2) * 2 * Math.PI) / CASCADES[c], ((y - SIZE / 2) * 2 * Math.PI) / CASCADES[c])
+        const k = Math.hypot(v.x, v.y)
+        if (k < low || k >= high) continue
+        const o = (y * SIZE * CASCADES.length + c * SIZE + x) * 4
+        parts.push({ v, energy: table[o] ** 2 + table[o + 1] ** 2 })
+      }
+  const total = parts.reduce((sum, p) => sum + p.energy, 0)
+  const along = parts.reduce((sum, p) => vec2(sum.x + (p.v.x * p.energy) / Math.hypot(p.v.x, p.v.y), sum.y + (p.v.y * p.energy) / Math.hypot(p.v.x, p.v.y)), vec2(0, 0))
+  return { along, share: (degrees) => parts.reduce((sum, p) => sum + (apart(bearing(p.v), bearing(along)) < degrees ? p.energy : 0), 0) / total }
 }
-const trains = [...vertex.matchAll(/const vec4 (W\d)=vec4\(([-\d.]+),([-\d.]+),([\d.]+),([\d.]+)\);/g)].map(
-  (m) => ({ name: m[1], direction: vec2(Number(m[2]), Number(m[3])) })
-)
-
-// The fragment shader's frame: xz from the world, as the shader computes it,
-// and back. A pattern that moves m in that frame moves frame.back(m) in the world.
-// The chart's shift (u_chart, which keeps the patterns unbroken as the engine's
-// frame moves) is a translation, so a pattern's motion is the same without it.
-const frame = (() => {
-  const m = /vec2 xz=([^;]+);/.exec(fragment)
-  expect(m, 'xz in the fragment shader').not.toBeNull()
-  expect(m![1]).toContain('+u_chart')
-  const to = (world: V, downwind: V) =>
-    glsl(`return ${m![1].replace('+u_chart', '')};`, ['v_world', 'unturn'])({ xz: world }, (v: V) => unturn(v, downwind), vec2, dot, normalize)
-  const back = (v: V, downwind: V) => {
-    const a = to(vec2(1, 0), downwind), b = to(vec2(0, 1), downwind)
-    const det = a.x * b.y - b.x * a.y
-    return vec2((b.y * v.x - b.x * v.y) / det, (-a.y * v.x + a.x * v.y) / det)
-  }
-  return { to, back }
-})()
 
 describe('the wind the sea and the clouds follow', () => {
   it("is the weather's own, from 070 toward 250, as a unit vector", () => {
@@ -148,100 +120,90 @@ describe('the wind the sea and the clouds follow', () => {
   it('is one uniform, shared by the sea and every cloud material', () => {
     expect(ocean).toMatch(/u_downwind:downwind,/)
     expect(source).toMatch(/const cloud_field_uniforms=\{[^\n]*uDownwind:downwind,/)
-    expect(source).toMatch(/uniform vec2 uGate,uDownwind,uChart,uCurve;/)
+    expect(source).toMatch(/uniform vec2 uGate,uDownwind,uDrift,uChart,uCurve;/)
   })
 })
 
 describe('the waves', () => {
-  it('turn the sea axis onto the wind, and back', () => {
-    for (const degrees of [250, 180, 33, 300]) {
-      const downwind = toward(degrees)
-      expect(bearing(turn(axis, downwind))).toBeCloseTo(degrees, 6)
-      const v = vec2(0.3, -1.7)
-      const back = unturn(turn(v, downwind), downwind)
-      expect(back.x).toBeCloseTo(v.x, 9)
-      expect(back.y).toBeCloseTo(v.y, 9)
-    }
+  it('travel the way their wavevector points', () => {
+    // h0 e^(i(k.x - wt)): the phase stands still where k.x grows as wt
+    expect(EVOLVE(SIZE)).toMatch(/vec2 h=cmul\(h0\.xy,vec2\(e\.x,-e\.y\)\)\+cmul\(h0\.zw,e\);/)
   })
 
-  it('run downwind, the wind sea within 20 degrees of it', () => {
-    expect(trains.map((t) => t.name)).toEqual(['W0', 'W1', 'W2', 'W3'])
-    for (const t of trains.slice(1))
-      expect(apart(bearing(travel(t.direction, trades)), 250), t.name).toBeLessThan(20)
+  it('run downwind, most of them within 45 degrees of it', () => {
+    const chop = running((2 * Math.PI) / 100, (2 * Math.PI) / 10)
+    expect(apart(bearing(chop.along), 250)).toBeLessThan(8)
+    expect(chop.share(45)).toBeGreaterThan(0.6)
   })
 
   it('cross with the long swell from the north-west', () => {
-    const swell = bearing(travel(trains[0].direction, trades))
-    const from = (swell + 180) % 360
+    const swell = running((2 * Math.PI) / 420, (2 * Math.PI) / 280)
+    const from = (bearing(swell.along) + 180) % 360
     expect(from).toBeGreaterThan(292.5)
     expect(from).toBeLessThan(337.5)
-    expect(apart(swell, 250)).toBeGreaterThan(100)
-    expect(apart(swell, 250)).toBeLessThan(130)
+    expect(swell.share(30)).toBeGreaterThan(0.8)
+    expect(apart(bearing(swell.along), 250)).toBeGreaterThan(100)
+    expect(apart(bearing(swell.along), 250)).toBeLessThan(130)
   })
 
-  it("let the foam's crest gate read the displaced crest: the shading swell in the sea's frame is the vertex swell in the world", () => {
-    for (const p of [vec2(130, -4200), vec2(-9000, 77), vec2(512, 3333)])
-      for (const t of trains) {
-        const world = dot(travel(t.direction, trades), p)
-        const shading = dot(normalize(t.direction), frame.to(p, trades))
-        expect(shading).toBeCloseTo(world, 6)
-      }
+  it('turn with the wind, the slopes a pixel cannot show with them', () => {
+    const wind = (degrees: number) => ({ speed: 12.9, direction: Math.atan2(toward(degrees).y, toward(degrees).x), fetch: 200000 })
+    const last = ROUGH.count * 4 - 4
+    const east = rough(wind(90)), south = rough(wind(180))
+    expect(east[last] / south[last]).toBeCloseTo(1, 1) // along the wind, whichever way that lies
+    expect(bands(SIZE)).toHaveLength(CASCADES.length)
   })
 })
 
 describe("the sea's frame", () => {
-  it('turns the detail slopes back into the world', () => {
-    const m = /vec2 lean=([^;]+);/.exec(fragment)
-    expect(m, 'lean in the fragment shader').not.toBeNull()
-    expect(fragment).toMatch(/vec3 N=normalize\(vn\+vec3\(lean\.x,0\.0,lean\.y\)\);/)
-    const lean = (slope: V) =>
-      glsl(`return ${m![1]};`, ['slope', 'turn'])(slope, (v: V) => turn(v, trades), vec2, dot, normalize)
-    // A ridge field sampled in the sea's frame, and its slope there; the
-    // world's slope of the same field, taken by finite difference.
-    const ridge = vec2(0.02, -0.013)
-    const field = (world: V) => Math.sin(dot(ridge, frame.to(world, trades)))
-    for (const p of [vec2(40, 90), vec2(-700, 1300)]) {
-      const q = frame.to(p, trades), c = Math.cos(dot(ridge, q))
-      const slope = vec2(ridge.x * c, ridge.y * c)
-      const h = 1e-3
-      const world = vec2((field(vec2(p.x + h, p.y)) - field(vec2(p.x - h, p.y))) / (2 * h),
-        (field(vec2(p.x, p.y + h)) - field(vec2(p.x, p.y - h))) / (2 * h))
-      const shown = lean(slope)
-      expect(shown.x).toBeCloseTo(world.x, 6)
-      expect(shown.y).toBeCloseTo(world.y, 6)
-    }
+  it('lays the bubbles and the gusts in the wind\'s own axes, the gusts long along it', () => {
+    expect(fragment).toMatch(/vec2 windward=winded\(v_flat\), blown=\(windward\+u_gust_laid\)\/vec2\(52000\.0,17000\.0\);/)
+    expect(fragment).toMatch(/lay=\(windward\+u_foam_laid\)\/38\.0/)
+    expect(GUST[0]).toBeGreaterThan(2 * GUST[1])
   })
 
-  it('carries every detail texture and colour patch downwind', () => {
-    const octaves = Object.fromEntries(
-      [...fragment.matchAll(/vec2 (xr\d)=vec2\(([^()]*)\)/g)].map((m) => [m[1], m[2]])
-    )
-    const drifts = [
-      ...[...fragment.matchAll(/hexslope\((xr\d)\/[\d.]+, (-?)u_time\*sea_drift\(vec2\(([-\d.e]+),([-\d.e]+)\)\)\)/g)].map(
-        (m) => ({ uv: octaves[m[1]], sign: m[2] === '-' ? -1 : 1, d: vec2(Number(m[3]), Number(m[4])) })
-      ),
-      ...[...fragment.matchAll(/texture2D\(u_detail,xz\/[\d.]+([+-])u_time\*sea_drift\(vec2\(([-\d.e]+),([-\d.e]+)\)\)\)/g)].map(
-        (m) => ({ uv: 'xz.x, xz.y', sign: m[1] === '-' ? -1 : 1, d: vec2(Number(m[2]), Number(m[3])) })
-      ),
-    ]
-    expect(drifts).toHaveLength(5)   // three slope octaves, the colour patches and the cap clustering
-    for (const drift of drifts) {
-      expect(drift.uv, 'the octave the drift is fetched in').toBeDefined()
-      const uv = (xz: V) => new Function('xz', `return [${drift.uv}];`)(xz) as [number, number]
-      // A fetch at uv + sign*t*d carries the pattern along -sign*d in uv.
-      const a = uv(vec2(1, 0)), b = uv(vec2(0, 1)), det = a[0] * b[1] - b[0] * a[1]
-      const m = vec2(-drift.sign * drift.d.x, -drift.sign * drift.d.y)
-      const inframe = vec2((b[1] * m.x - b[0] * m.y) / det, (-a[1] * m.x + a[0] * m.y) / det)
-      expect(apart(bearing(frame.back(inframe, trades)), 250), drift.uv).toBeLessThan(25)
+  it('lays every pattern from the eye, where the disc stands on it', () => {
+    const laid = (x: number, z: number, chart: V, time = 0) => {
+      const place = () => ({ x: 0, y: 0, set(x: number, y: number) { this.x = x; this.y = y } })
+      const uniforms = { u_laid: { value: CASCADES.map(place) }, u_octave_laid: { value: OCTAVES.map(() => ({ x: 0, y: 0, z: 0, w: 0, set(x: number, y: number, z: number, w: number) { Object.assign(this, { x, y, z, w }) } })) }, u_wander_laid: { value: place() }, u_foam_laid: { value: place() }, u_gust_laid: { value: place() }, u_time: { value: time } }
+      new Function('ocean_mat', 'ocean', 'chart', 'downwind', 'CASCADES', 'OCTAVES', 'ROLLING', 'FOAM_TILE', 'GUST', 'waves', 'SEA_PERIOD', `${lift('sea_lay')}\nsea_lay();`)(
+        { uniforms }, { position: { x, z } }, { x: chart.x, z: chart.y }, { value: trades }, CASCADES, OCTAVES, ROLLING, 38, GUST, { wind: { speed: 12.9 } }, 131072)
+      return uniforms
     }
-  })
-
-  it('carries the foam downwind', () => {
-    const m = /vec2 aw=vec2\(([-\d.]+),([-\d.]+)\);/.exec(fragment)
-    expect(m, 'aw in the fragment shader').not.toBeNull()
-    expect(fragment).toMatch(/vec2 xzc=xz-u_time\*aw\*1\.1;/)
-    const aw = vec2(Number(m![1]), Number(m![2]))
-    expect(apart(bearing(frame.back(aw, trades)), 250)).toBeLessThan(0.1)
+    // a wave at a place on the sea is the same whichever way the eye and the frame's shift share it out
+    const near = laid(10, -20, vec2(0, 0)), far = laid(10 - 5e6, -20 + 3e6, vec2(5e6, -3e6))
+    CASCADES.forEach((length, c) => {
+      expect(far.u_laid.value[c].x).toBeCloseTo(near.u_laid.value[c].x, 6)
+      expect(far.u_laid.value[c].y).toBeCloseTo(near.u_laid.value[c].y, 6)
+      expect(far.u_laid.value[c].x).toBeGreaterThanOrEqual(0)
+      expect(far.u_laid.value[c].x).toBeLessThan(length)
+    })
+    // the far sea's waves lie where their tiles and their cells put them, and run downwind to meet themselves where the clock wraps
+    const whole = (v: number) => Math.abs(v - Math.round(v))
+    const later = laid(10, -20, vec2(0, 0), 100), wrapped = laid(10, -20, vec2(0, 0), 131072), ahead = laid(10 + trades.x * 7, -20 + trades.y * 7, vec2(0, 0))
+    OCTAVES.forEach(({ length, turn, speed }, n) => {
+      const here = near.u_octave_laid.value[n], there = far.u_octave_laid.value[n], on = ahead.u_octave_laid.value[n], then = later.u_octave_laid.value[n], end = wrapped.u_octave_laid.value[n]
+      expect(whole(there.x - here.x) + whole(there.y - here.y)).toBeLessThan(1e-6)
+      expect(whole((there.z - here.z) / ROLLING.cells) + whole((there.w - here.w) / ROLLING.cells)).toBeLessThan(1e-6)
+      expect(whole(end.x - here.x) + whole(end.y - here.y)).toBeLessThan(1e-6)
+      expect(whole(on.x - here.x - (7 * Math.cos(turn)) / length)).toBeLessThan(1e-6)
+      expect(whole(on.y - here.y - (7 * Math.sin(turn)) / length)).toBeLessThan(1e-6)
+      expect(whole(here.x - then.x - (100 * speed * Math.cos(turn)) / length)).toBeLessThan(0.001) // the pattern moves on, so the eye falls back over it
+      expect([then.z, then.w]).toEqual([here.z, here.w]) // through cells that stand still
+    })
+    // and the bubbles lie as the shader reads them: along the wind and across it
+    const step = laid(10 + trades.x * 3, -20 + trades.y * 3, vec2(0, 0))
+    const fold = (v: number) => ((v % 38) + 38) % 38
+    expect(fold(step.u_foam_laid.value.x - near.u_foam_laid.value.x)).toBeCloseTo(3, 6)
+    expect(Math.abs(Math.sin(((step.u_foam_laid.value.y - near.u_foam_laid.value.y) / 38) * Math.PI))).toBeLessThan(1e-6)
+    expect(source).toMatch(/ocean\.onBeforeRender=sea_lay;/)
+    // the gusts run downwind at the wind's speed, and meet themselves where the sea's clock wraps
+    const past = (time: number) => laid(10, -20, vec2(0, 0), time).u_gust_laid.value
+    const run = (((past(0).x - past(100).x) % GUST[0]) + GUST[0]) % GUST[0]
+    expect(run / 100).toBeGreaterThan(12.9 - 0.2)
+    expect(run / 100).toBeLessThan(12.9 + 0.2)
+    expect(past(100).y).toBeCloseTo(past(0).y, 6)
+    expect(Math.abs(Math.sin(((past(131072).x - past(0).x) / GUST[0]) * Math.PI))).toBeLessThan(1e-6)
   })
 })
 
@@ -249,20 +211,29 @@ describe('the clouds', () => {
   const field = block('CLOUD_FIELD')
 
   it('lay their streets along the wind', () => {
-    expect(field).toMatch(/vec4 cellfield\(vec2 xz\)\{ vec2 q=vec2\(dot\(xz,uDownwind\)\*0\.62, dot\(xz,vec2\(-uDownwind\.y,uDownwind\.x\)\)\);/)
+    expect(field).toMatch(/vec4 cellfield\(vec2 xz\)\{ xz-=uDrift; vec2 q=vec2\(dot\(xz,uDownwind\)\*0\.62, dot\(xz,vec2\(-uDownwind\.y,uDownwind\.x\)\)\);/)
   })
 
   it('comb a stratus deck along the wind', () => {
     expect(field).toMatch(/vec2 sw=vec2\(dot\(sp\.xz,uDownwind\), dot\(sp\.xz,vec2\(-uDownwind\.y,uDownwind\.x\)\)\); sw\.x\*=0\.32;/)
   })
 
-  it('drift downwind, the cells and the virga beneath them together', () => {
-    expect(field).toMatch(/vec3 sp=p-vec3\(uDownwind\.x,0\.0,uDownwind\.y\)\*\(uTime\*8\.54\);/)
-    expect(field).toMatch(/texture\(tNoise,\(p-vec3\(uDownwind\.x,0\.0,uDownwind\.y\)\*\(uTime\*8\.54\)\)\*1\.6667e-4\)/)
+  it('drift whole on the wind at their bases: the cells, what fills them, their towers and the rain beneath', () => {
+    expect(field).toMatch(/vec3 sp=p-vec3\(uDrift\.x,uTime\*0\.8\*\(1\.0-uFlat\),uDrift\.y\);/)
+    expect(field).toMatch(/vec3\(\(p\.xz-uDrift\)\*0\.75e-4, 0\.71\)/)
+    expect(field).toMatch(/texture\(tNoise,\(p-vec3\(uDrift\.x,-uTime\*2\.0,uDrift\.y\)\)\*1\.6667e-4\)/)
+    const u = { uTime: { value: 0 }, uDrift: { value: { x: 0, y: 0, set(x: number, y: number) { this.x = x; this.y = y } } } }
+    const asked: number[] = []
+    const carry = new Function('cloud_field_uniforms', 'flight_drift', 'CLOUDS', 'cfg', 'CLOUD_SPAN', `${lift('cloud_carry')}\nreturn cloud_carry;`)(
+      u, (base: number) => { asked.push(base); return { x: -16, z: 6 } }, { cumulus: { base: 600 } }, { clouds: 'cumulus' }, 2097152) as (time: number) => void
+    carry(100)
+    expect([u.uTime.value, u.uDrift.value.x, u.uDrift.value.y, asked[0]]).toEqual([100, -1600, 600, 600])
+    carry(200000) // past the span the field is laid on, folded back into it
+    expect(Math.abs(u.uDrift.value.x)).toBeLessThanOrEqual(2097152 / 2)
   })
 
   it('keep no fixed direction of their own', () => {
-    expect(field).not.toMatch(/0\.958|0\.286|uTime\*8\.0/)
+    expect(field).not.toMatch(/0\.958|0\.286|uTime\*8\./)
   })
 })
 
@@ -286,8 +257,8 @@ describe("a match's wind", () => {
 
   it('is the weather a match draws and records; single player keeps its own', () => {
     const weathered = (multiplayer: boolean, blown: unknown) =>
-      new Function('CLOUDS', 'cfg', 'DEV_MODE', 'D2R', 'WORLD_WRAP', 'cheat', 'MULTIPLAYER', 'match_wind', `${lift('weather')}\nreturn weather().wind;`)(
-        {}, { clouds: 'none' }, false, DEGREE, 250000, () => false, multiplayer, () => blown)
+      new Function('CLOUDS', 'cfg', 'DEV_MODE', 'D2R', 'WORLD_WRAP', 'cheat', 'MULTIPLAYER', 'match_wind', 'month', `${lift('weather')}\nreturn weather().wind;`)(
+        {}, { clouds: 'none' }, false, DEGREE, 250000, () => false, multiplayer, () => blown, () => 3)
     const trades = weathered(false, null)
     expect(weathered(true, { x: 1, y: 0, z: 2 })).toEqual({ x: 1, y: 0, z: 2 })
     expect(weathered(false, { x: 1, y: 0, z: 2 })).toEqual(trades)
@@ -295,10 +266,25 @@ describe("a match's wind", () => {
   })
 
   it("is the air a match's core flies, as the server's does", () => {
-    const world = (blown: unknown) => JSON.parse(JSON.stringify(new Function('MULTIPLAYER', 'net', 'own_aircraft', 'cheat', 'WORLD_WRAP', 'match_wind', `${lift('flight_world')}\nreturn flight_world();`)(
-      true, { welcome: { seed: 7 }, wrap: 250000, geometry: { sea: 3 } }, () => 'fa18c', () => false, 250000, () => blown)))
-    expect(world({ x: 1, y: 0, z: 2 }).environment.wind).toEqual({ x: 1, y: 0, z: 2 })
-    expect(world(null).environment.wind).toBeUndefined() // still air, as the older server flies
+    const world = (blown: unknown, spawn: unknown) => JSON.parse(JSON.stringify(new Function('MULTIPLAYER', 'net', 'own_aircraft', 'cheat', 'WORLD_WRAP', 'match_wind', `${lift('match_month')}\n${lift('flight_world')}\nreturn flight_world();`)(
+      true, { welcome: { seed: 7, spawn }, wrap: 250000, geometry: { sea: 3 } }, () => 'fa18c', () => false, 250000, () => blown)))
+    const match = world({ x: 1, y: 0, z: 2 }, { month: 9 }).environment
+    expect(match.wind).toEqual({ x: 1, y: 0, z: 2 })
+    expect(match.month).toBe(9)
+    const older = world(null, {}).environment
+    expect(older.wind).toBeUndefined() // still air, as the older server flies
+    expect(older.month).toBe(0) // and no month's winds over it
+  })
+
+  it("blows the month of the hour's own moment aloft in single player, and none under the dev wind", () => {
+    const moment = (preset: string) => new Function('tod_preset', 'TOD', 'MOON_DAY', 'MOON_NIGHT', `${lift('month')}\nreturn month();`)(
+      preset, { day: 'day', night: 'night' }, DAY, NIGHT)
+    expect([moment('day'), moment('night')]).toEqual([3, 9]) // the server's own two (air.go spring, autumn)
+    expect(weather().month).toBe(3)
+    const calm = new Function('CLOUDS', 'cfg', 'DEV_MODE', 'D2R', 'cheat', 'MULTIPLAYER', 'match_wind', 'month', 'location', `${lift('weather')}\nreturn weather();`)(
+      {}, { clouds: 'none' }, true, DEGREE, () => false, false, () => null, () => 3, { search: '?wind=0' })
+    expect(calm.month).toBe(0)
+    expect(Math.hypot(calm.wind.x, calm.wind.z)).toBe(0)
   })
 
   it('turns the sea once the core binds to the match', () => {
@@ -315,10 +301,10 @@ describe('the weapons fly through the air', () => {
       const missiles = [{ active: false, mesh: { visible: false } } as Record<string, number | object | boolean>]
       const dressed: unknown[][] = []
       const shooter = jet(wind)
-      const launch = new Function('THREE', 'missiles', 'local_offset', 'launch_puff', 'wrap_axis', 'airflow', 'dress_round', 'ownship', `${lift('launch_missile')}\nreturn launch_missile;`)(
+      const launch = new Function('THREE', 'missiles', 'local_offset', 'launch_puff', 'wrap_axis', 'airflow', 'dress_round', 'ownship', `const round_words=()=>undefined, round_record=()=>(${JSON.stringify(MISSILES['9m'])}), missile_reach=()=>Infinity;\n${lift('launch_missile')}\nreturn launch_missile;`)(
         THREE, missiles, () => ({ x: 0, y: 3000, z: 0 }), () => {}, (v: number) => v, airflow(wind), (...a: unknown[]) => dressed.push(a), shooter)
       expect(launch(shooter, null)).toBe(true)
-      expect(dressed).toEqual([[missiles[0].mesh, '9m', shooter]]) // drawn as the 9M's own model, or as the round his stations carry
+      expect(dressed).toEqual([[missiles[0].mesh, '9m', shooter, undefined]]) // drawn as the 9M's own model, or as the round his stations carry
       const m = missiles[0] as unknown as { vx: number; vy: number; vz: number }
       expect(m.vx - wind.x).toBeCloseTo(280, 9)
       expect(m.vz - wind.z).toBeCloseTo(0, 9)
@@ -363,7 +349,7 @@ describe('the weapons fly through the air', () => {
     const dressed: unknown[][] = []
     const bandit = { ...jet(gale), amraam: 2, msl: 2 }
     new Function('missiles', 'has_enemy', 'MULTIPLAYER', 'local_offset', 'launch_puff', 'airflow', 'round_launch', 'update_rails', 'bandit_remaining', 'bandit', 'ownship', 'WORLD_WRAP', 'dress_round', 'aim', 'hunting',
-      `${lift('launch_bandit_round')}\nlaunch_bandit_round(aim,hunting);`)(
+      `const amraam_departure=()=>({ name:'120c5' }), round_words=()=>undefined, round_record=()=>({ name:'120c' });\n${lift('launch_bandit_round')}\nlaunch_bandit_round(aim,hunting);`)(
       missiles, true, false, () => ({ x: 0, y: 3000, z: 0 }), () => {}, airflow(gale), (_slot: number, _at: W, velocity: W, given: Estimate, estimated: boolean, hunted?: boolean) => { launched = velocity; estimate = given; seeker = !estimated; boresight = hunted ?? false }, () => {}, () => 2, bandit,
       { pos: { x: 30000, y: 3000, z: 0 }, velx: -250, vely: 0, velz: 0 }, 0, (...a: unknown[]) => dressed.push(a), aim, hunting)
     return { missiles, launched: launched as W | null, estimate: estimate as Estimate | null, seeker, boresight: boresight as boolean | null, dressed, bandit }
@@ -377,7 +363,7 @@ describe('the weapons fly through the air', () => {
   it("leave the bandit's rail the same way", () => {
     const { missiles, launched, dressed } = rail(handed)
     expect(size(minus(minus(launched!, gale), { x: 280, y: 0, z: 0 }))).toBeLessThan(1e-9)
-    expect(dressed).toEqual([[missiles[0].mesh, '120c']]) // drawn as the AIM-120's own model
+    expect(dressed.map(([mesh, kind, , entry]) => [mesh, kind, entry])).toEqual([[missiles[0].mesh, '120c', '120c5']]) // drawn as the round of its class he carries there
   })
   it("hand the bandit's round what its brain's radar handed it, and nothing with its seeker live when it had nothing (#266)", () => {
     // the STT's look, a lock on memory's echo, or the search track on a jammer: the client adds nothing of its own, and never where we are
@@ -449,11 +435,12 @@ describe('the weapons fly through the air', () => {
 
   it("judge the BVR start's separation as the server does: the round off the rail, in still air", () => {
     // round_ladder's own parameters, so the call is read against the function it calls
-    expect(readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')).toMatch(/export function round_ladder\(\s*shooter: Aimed,\s*target: Aimed,\s*still = false[^)]*\)/)
+    expect(readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')).toMatch(/export function round_ladder\(\s*shooter: Aimed,\s*target: Aimed,\s*store: string,\s*still = false[^)]*\)/)
     let passed: unknown[] = []
     new Function('round_ladder', `let bvr_apart=0;\n${lift('bvr_separation')}\nbvr_separation();`)((...given: unknown[]) => { passed = given; return { max: 80000 } })
-    expect(passed.length).toBe(3)
-    expect(passed[2]).toBe(true) // still air
+    expect(passed.length).toBe(4)
+    expect(passed[2]).toBe('120c') // the round every match is set up for
+    expect(passed[3]).toBe(true) // still air
     const shooter = passed[0] as { velocity: { x: number; y: number; z: number } }
     expect(shooter.velocity).toEqual({ x: 302, y: 0, z: 0 }) // the block's 272 m/s and the rail's push
     const world = fileURLToPath(new URL('../../../../../world/games/air/air.go', import.meta.url))
@@ -495,7 +482,7 @@ describe('the weapons fly through the air', () => {
 
   it('are drawn pointing into the air they fly through', () => {
     expect(lift('step_missiles')).toContain('m.mesh.position.set(m.px,m.py,m.pz); round_steer(m,w);')
-    expect(lift('step_amraam')).toContain('round_steer(m,flight_wind(m.px,m.py,m.pz));')
+    expect(lift('step_guided')).toContain('round_steer(m,flight_wind(m.px,m.py,m.pz));')
     const steer = new Function('THREE', `${lift('_round_axis')}${lift('round_turn')}${lift('round_steer')}\nreturn round_steer;`)(THREE)
     const m = { shot: 1, vx: 300 + gale.x, vy: gale.y, vz: 400 + gale.z, mesh: { quaternion: new THREE.Quaternion() } }
     steer(m, gale)
@@ -507,24 +494,26 @@ describe('the weapons fly through the air', () => {
 // One step of the 9M as engine.ts flies it, from a state set through the air: in a wind it must do to
 // the round's velocity through the air exactly what it does in still air.
 describe("the heater's step through the air", () => {
-  const flies = new Function('THREE', 'seeker_sight', 'seeker_break', 'seeker_steer', 'SEEKERS', 'Math',
+  const flies = new Function('THREE', 'seeker_sight', 'seeker_break', 'seeker_steer', 'Math',
     `let blowing={ x:0, y:0, z:0 }, sim_time=10, crash_t=0, bandit_acc=0;
      const flight_wind=()=>blowing, flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } }, bandit={ group:{ visible:true } };
      const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, wrap_axis=(v)=>v, wrap_distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
-     const step_amraam=()=>{}, hulk_of=()=>null, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
+     const step_guided=()=>{}, hulk_of=()=>null, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
      const round_steer=()=>{};   // the round's turn is "are drawn pointing into the air they fly through"
      ${lift('ahead')}
      ${lift('stood')}
-     ${lift('MISSILE_COAST')}
+     ${lift('flare_takes')}
+     ${lift('near_pass')}
+     ${lift('burst_felt')}
      ${lift('seeing')}
      ${lift('step_missiles').replace(/ as any/g, '')}
      return { missiles, step_missiles, blow:(w)=>{ blowing=w; } };`)
   type Round = { vx: number; vy: number; vz: number; active: boolean; loose: boolean }
   const tick = (wind: W, state: { round: W; target: W; at: W; burn: number; loose?: boolean; blind?: number }) => {
-    const world = flies(THREE, seeker_sight, seeker_break, seeker_steer, SEEKERS, Object.assign(Object.create(Math), { random: () => 0.1 })) // the second look comes up good
+    const world = flies(THREE, seeker_sight, seeker_break, seeker_steer, Object.assign(Object.create(Math), { random: () => 0.1 })) // the second look comes up good
     world.blow(wind)
     const target = { pos: state.at, velx: state.target.x + wind.x, vely: state.target.y + wind.y, velz: state.target.z + wind.z, fwd: scale(state.target, 1 / size(state.target)), speed: size(state.target), group: { visible: true } }
-    const m = { active: true, kind: '9m', mesh: { visible: true, position: new THREE.Vector3(), quaternion: new THREE.Quaternion() }, px: 0, py: 3000, pz: 0,
+    const m = { active: true, kind: '9m', record: MISSILES['9m'], mesh: { visible: true, position: new THREE.Vector3(), quaternion: new THREE.Quaternion() }, px: 0, py: 3000, pz: 0,
       vx: state.round.x + wind.x, vy: state.round.y + wind.y, vz: state.round.z + wind.z, life: 10, flew: 2, target, burn: state.burn, loose: state.loose ?? false,
       blind: state.blind ?? 0, lx: state.at.x, ly: state.at.y - 30, lz: state.at.z, window: true, rejected: 0, least: 1e9, smoke_acc: 0, enemy: false }
     world.missiles.push(m)
@@ -556,7 +545,6 @@ describe("the heater's step through the air", () => {
         seeker_sight,
         seeker_break,
         seeker_steer,
-        SEEKERS,
         Object.assign(Object.create(Math), { random: () => 0.1 })
       ) // the second look comes up good
       const target = {
@@ -571,6 +559,7 @@ describe("the heater's step through the air", () => {
       const m = {
         active: true,
         kind: '9m',
+        record: MISSILES['9m'],
         mesh: {
           visible: true,
           position: new THREE.Vector3(),
@@ -639,23 +628,24 @@ describe('the rounds read the jets at their own time', () => {
     'seeker_sight',
     'seeker_break',
     'seeker_steer',
-    'SEEKERS',
     `let sim_time=10, crash_t=0, bandit_acc=0;
-     const flight_wind=()=>({ x:0, y:0, z:0 }), flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } };
+     const NINE=${JSON.stringify(MISSILES['9m'])}, flight_wind=()=>({ x:0, y:0, z:0 }), flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } };
      const bandit={ group:{ visible:true }, fwd:{ x:0, y:0, z:-1 }, speed:250, velx:0, vely:0, velz:-250, pos:{ x:0, y:0, z:0 } };
-     const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, WARHEAD={ heater:1, radar:1.4 };
-     const step_amraam=()=>{}, hulk_of=()=>null, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
+     const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false;
+     const step_guided=()=>{}, hulk_of=()=>null, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
      const round_steer=()=>{};   // the round's turn is "are drawn pointing into the air they fly through"
      ${lift('ahead')}
      ${lift('stood')}
-     ${lift('MISSILE_COAST')}
+     ${lift('flare_takes')}
+     ${lift('near_pass')}
+     ${lift('burst_felt')}
      ${lift('seeing')}
      ${lift('step_missiles').replace(/ as any/g, '')}
      return (at, round, behind)=>{ bandit.pos={ ...at };
-       const m={ active:true, kind:'9m', mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() }, px:0, py:3000, pz:0,
+       const m={ active:true, kind:'9m', record:NINE, mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() }, px:0, py:3000, pz:0,
          vx:round.x, vy:round.y, vz:round.z, life:10, flew:2, target:bandit, burn:1, loose:false, blind:0, window:false, rejected:0, least:1e9, smoke_acc:0, enemy:false };
        missiles.length=0; missiles.push(m); step_missiles(1/60, behind); return m; };`
-  )(THREE, seeker_sight, seeker_break, seeker_steer, SEEKERS)
+  )(THREE, seeker_sight, seeker_break, seeker_steer)
   const ticked = (p: W) => ({ x: p.x, y: p.y, z: p.z - 250 / 60 }) // the jet a tick on, crossing at 250 m/s
   it("steers a 9M at the jet as he stood at the round's time", () => {
     const at = { x: 1500, y: 3000, z: 300 },
@@ -687,17 +677,18 @@ describe('the rounds read the jets at their own time', () => {
     'THREE',
     'RADAR_FRAME',
     `let sim_time=10, crash_t=0, bandit_acc=0, debt=0, bandit_locked=true, bandit_fed=true, has_enemy=true, own_kills=0, battle_tick=0, next=null, radar_stamp=10;
-     const MULTIPLAYER=false, WARHEAD={ radar:1.4 }, remotes=new Map();
+     const MULTIPLAYER=false, remotes=new Map(), TWELVE=${JSON.stringify(MISSILES['120c'])}, burner=(st)=>st.reheat??0;
      const RADAR={ silent:()=>false, stt:7, time:50, tracks:[{ id:7, x:5000, y:3000, z:0, vx:-250, vy:0, vz:0, at:50 }] };   // painted this frame where he stands
      const ownship={ pos:{ x:0, y:3000, z:0 }, velx:250, vely:0, velz:0, fwd:{ x:1, y:0, z:0 }, up:{ x:0, y:1, z:0 }, right:{ x:0, y:0, z:1 } };
      const bandit={ pos:{ x:5000, y:3000, z:0 }, velx:-250, vely:0, velz:0, fwd:{ x:-1, y:0, z:0 }, up:{ x:0, y:1, z:0 }, right:{ x:0, y:0, z:-1 }, speed:250, group:{ visible:true } };
      const flight_debt=()=>debt, flight_wind=()=>({ x:0, y:0, z:0 }), cheat=()=>false, jammer_loud=()=>false, trail_puff=()=>true;
      const round_steer=()=>{};   // the round's turn is "are drawn pointing into the air they fly through"
      const handed=[], blasts=[], booms=[];
-     let distracted=0;
+     let distracted=0, hit_flash=0;
+     const audio_hit=()=>{}, jet_sparks=()=>{};
      const round_step=(_slot,_dt,support,truth,beacon)=>{ handed.push({ support, truth, beacon }); return next; };
      const stores_laden=()=>0, round_drop=()=>{}, round_distract=()=>{ distracted++; return false; }, post_round=()=>{}, crash_ownship=()=>{}, jet_destroy=()=>{}, splash=()=>{}, sunk=(x,y,z)=>y<=0;
-     const playback=null, jets_other=()=>[bandit], VISUAL=7.5*Math.PI/180;
+     const playback=null, TANKER_HULK=29, jets_other=()=>[bandit];
      const explosion_at=(x,y,z)=>booms.push({ x, y, z }), battle_aim=(st)=>({ position:{ ...st.pos } });
      const battle_blast=(target,burst)=>{ blasts.push({ target, burst }); return { judged:0, spot:null, mask:0, kill:false, impacts:[] }; };
      ${lift('drifted')}
@@ -705,16 +696,16 @@ describe('the rounds read the jets at their own time', () => {
      ${lift('stood')}
      ${lift('filed')}
      ${lift('radar_target')}
-     ${lift('TERMINAL')}
      ${lift('hulk_of')}
      ${lift('foes')}
      ${lift('hunted')}
-     ${lift('step_amraam')}
+     ${lift('burst_felt')}
+     ${lift('step_guided')}
      return { ownship, bandit, handed, blasts, booms, RADAR, distracted:()=>distracted, feed:(fed)=>{ bandit_fed=fed; }, enemy:(on)=>{ has_enemy=on; }, fly:(enemy, behind, own, state)=>{ debt=own; next=state;
-       const m={ active:true, kind:'120c', enemy, target:enemy?null:bandit, track:7, slot:0, smoke_acc:0, mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() } };
-       step_amraam(m, 1/60, behind); return m; },
-       hunt:(m, state)=>{ debt=0; next=state; m=m??{ active:true, kind:'120c', enemy:false, target:null, track:null, hunting:true, slot:0, smoke_acc:0, px:0, py:3000, pz:0, vx:800, vy:0, vz:0, mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() } };   // a VISUAL shot after nothing (#307)
-       step_amraam(m, 1/60, 0); return m; } };`
+       const m={ active:true, kind:'120c', record:TWELVE, enemy, target:enemy?null:bandit, track:7, slot:0, smoke_acc:0, mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() } };
+       step_guided(m, 1/60, behind); return m; },
+       hunt:(m, state)=>{ debt=0; next=state; m=m??{ active:true, kind:'120c', record:TWELVE, enemy:false, target:null, track:null, hunting:true, slot:0, smoke_acc:0, px:0, py:3000, pz:0, vx:800, vy:0, vz:0, mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() } };   // a VISUAL shot after nothing (#307)
+       step_guided(m, 1/60, 0); return m; } };`
   )
   const flying = {
     alive: true,
@@ -832,13 +823,13 @@ describe('the rounds read the jets at their own time', () => {
   })
   it("never makes the bandit's own round his, whatever a pooled slot left (#307)", () => {
     const world = radar(THREE, FRAME)
-    const m = world.hunt({ active: true, kind: '120c', enemy: true, target: null, track: null, hunting: true, slot: 0, smoke_acc: 0, mesh: { visible: true, position: new THREE.Vector3(), quaternion: new THREE.Quaternion() } }, { ...flying, searching: false })
+    const m = world.hunt({ active: true, kind: '120c', record: MISSILES['120c'], enemy: true, target: null, track: null, hunting: true, slot: 0, smoke_acc: 0, mesh: { visible: true, position: new THREE.Vector3(), quaternion: new THREE.Quaternion() } }, { ...flying, searching: false })
     expect(world.handed[0].truth.position.x).toBe(0) // it chases us
     expect(m.target).toBeNull()
   })
   it('shows a round after no one nothing when it is not hunting', () => {
     const world = radar(THREE, FRAME)
-    const m = world.hunt({ active: true, kind: '120c', enemy: false, target: null, track: null, hunting: false, slot: 0, smoke_acc: 0, mesh: { visible: true, position: new THREE.Vector3(), quaternion: new THREE.Quaternion() } }, { ...flying, searching: false })
+    const m = world.hunt({ active: true, kind: '120c', record: MISSILES['120c'], enemy: false, target: null, track: null, hunting: false, slot: 0, smoke_acc: 0, mesh: { visible: true, position: new THREE.Vector3(), quaternion: new THREE.Quaternion() } }, { ...flying, searching: false })
     expect(world.handed[0].truth).toBeNull()
     expect(m.target).toBeNull()
     world.enemy(false) // the bandit destroyed: a hunting round has nothing to find in his wreck
@@ -854,7 +845,7 @@ describe('the rounds read the jets at their own time', () => {
       'target',
       'track',
       `const missiles=[{ active:false, mesh:{ visible:false } }];
-       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:300, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{};
+       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:300, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'120c' });
        const filed=(id)=>id===7?{ position:{ x:20000, y:3000, z:0 }, velocity:{ x:-250, y:0, z:0 } }:null, sighted=()=>null;
        const round_launch=(...args)=>calls.push(args);
        ${lift('launch_amraam')}
@@ -882,6 +873,7 @@ describe("the radar round's dev log", () => {
       `${lift('post_round').replace(/ as any/g, '')}\nreturn post_round;`
     )(10, true, shelf)
     const round = {
+      record: MISSILES['120c'],
       flew: 2,
       phase: 2,
       mach: 2,
@@ -924,14 +916,14 @@ describe("the director gunsight's solution", () => {
     expect(calm).toBeLessThan(1)
     expect(Math.abs(miss(gale, true) - calm)).toBeLessThan(0.01)
     expect(miss(gale, false) - calm).toBeGreaterThan(0.3) // over the ground, the wind the rounds are carried by moves the burst off him: two thirds of a metre at 700 m in this gale
-    expect(source).toMatch(/const mw=flight_wind\(muz\.x,muz\.y,muz\.z\);\n\t\t\tconst solution=pipper_impact\(muz,ownship\.fwd,\{x:\(ownship\.velx\?\?ownship\.fwd\.x\*ownship\.speed\)-mw\.x,/)
+    expect(source).toMatch(/const mw=flight_wind\(muz\.x,muz\.y,muz\.z\);\n\t\t\tconst solution=pipper_impact\(muz,gun_line\(ownship,_hud_round\),\{x:\(ownship\.velx\?\?ownship\.fwd\.x\*ownship\.speed\)-mw\.x,/)
     expect(source).toMatch(/\{x:\(boxed\.velx\?\?boxed\.fwd\.x\*boxed\.speed\)-mw\.x,y:\(boxed\.vely\?\?boxed\.fwd\.y\*boxed\.speed\)-mw\.y,z:\(boxed\.velz\?\?boxed\.fwd\.z\*boxed\.speed\)-mw\.z\}/)
   })
 })
 
 // A 9M out of time (#302): its power out at 20 s, the seeker and the fins die
 // and the fuse goes safe, and it coasts on, falling, until its timed fuze blows
-// it up MISSILE_COAST seconds later, as the Sidewinder's does. It vanished in
+// it up its record's four seconds later, as the Sidewinder's does. It vanished in
 // mid-air before, and so did one whose guidance gave up on a target it could
 // not catch.
 describe('a 9M out of time', () => {
@@ -941,27 +933,28 @@ describe('a 9M out of time', () => {
     'seeker_sight',
     'seeker_break',
     'seeker_steer',
-    'SEEKERS',
     `let sim_time=10, crash_t=0, bandit_acc=0;
-     const flight_wind=()=>({ x:0, y:0, z:0 }), flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } }, booms=[];
+     const NINE=${JSON.stringify(MISSILES['9m'])}, flight_wind=()=>({ x:0, y:0, z:0 }), flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } }, booms=[];
      const bandit={ group:{ visible:true }, fwd:{ x:-1, y:0, z:0 }, speed:250, velx:-250, vely:0, velz:0, pos:{ x:600, y:3000, z:0 } };
-     const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, WARHEAD={ heater:1, radar:1.4 };
-     const step_amraam=()=>{}, hulk_of=()=>null, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0, explosion_at=(x,y,z)=>booms.push({ x, y, z });
+     const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false;
+     const step_guided=()=>{}, hulk_of=()=>null, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0, explosion_at=(x,y,z)=>booms.push({ x, y, z });
      const round_steer=()=>{};
      ${lift('ahead')}
      ${lift('stood')}
-     ${lift('MISSILE_COAST')}
+     ${lift('flare_takes')}
+     ${lift('near_pass')}
+     ${lift('burst_felt')}
      ${lift('seeing')}
      ${lift('seeker_word')}
      ${lift('step_missiles').replace(/ as any/g, '')}
      return (extra, seconds, target)=>{ if(target) Object.assign(bandit, target); booms.length=0;
-       const round={ active:true, kind:'9m', mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() }, px:0, py:3000, pz:0,
+       const round={ active:true, kind:'9m', record:NINE, mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() }, px:0, py:3000, pz:0,
          vx:400, vy:0, vz:0, life:10, flew:2, target:null, burn:0, loose:false, blind:0, window:false, rejected:0, least:1e9, smoke_acc:0, enemy:false, ...extra };
        if(extra.target==="bandit") round.target=bandit;
        missiles.length=0; missiles.push(round); const track=[];
        for(let k=0;k<seconds*60&&round.active;k++){ sim_time+=1/60; step_missiles(1/60,0); track.push({ y:round.py, loose:round.loose }); }
        return { round, track, booms, word:seeker_word(round) }; };`
-  )(THREE, seeker_sight, seeker_break, seeker_steer, SEEKERS) as (extra: Record<string, unknown>, seconds: number, target?: Record<string, unknown>) => Flown
+  )(THREE, seeker_sight, seeker_break, seeker_steer) as (extra: Record<string, unknown>, seconds: number, target?: Record<string, unknown>) => Flown
   it('coasts on, falling, and blows itself up four seconds after its time runs out', () => {
     const { round, track, booms } = sortie({ life: 0.5 }, 10)
     expect(round.active).toBe(false)

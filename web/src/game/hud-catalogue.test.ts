@@ -44,7 +44,7 @@ const translated = () => {
 
 // The deck code words, kept English on purpose and documented as such beside
 // the catalogue. This list is the ONLY licensed gap.
-const VERBATIM = ['auto', 'ball', 'Clara', 'Hornet']
+const VERBATIM = ['auto', 'ball', 'Clara']
 
 describe('HUD_MESSAGES', () => {
   it("hands the notice line no English of its own but a developer's", () => {

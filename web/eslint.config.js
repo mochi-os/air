@@ -24,13 +24,16 @@ export default configuration(
       // Attribution link labels in the credits: platform / data-source
       // proper nouns and a license identifier — brand names kept verbatim
       // (the glossary guard requires it), not translatable prose.
-      '^(Sketchfab|Copernicus|OpenStreetMap|NOAA NCCOS|NOAA NCEI|NASA SVS|NASA GMAO|GeographicLib|JPL Horizons|Unity Labs|CC BY 4\\.0)$',
+      '^(Sketchfab|Copernicus|OpenStreetMap|NOAA NCCOS|NOAA NCEI|NASA SVS|NASA GMAO|GeographicLib|JPL Horizons|Unity Labs|CC BY 4\\.0|SIL OFL 1\\.1)$',
       // Missile designations in the loadout summary, alone or with a
       // count ("AIM-9M", "2× AIM-120C") — military type numbers, printed
       // as the jet prints them, like the Reference dialog's V-speeds — and
       // after a dot the missile's name ("AIM-9M · Sidewinder", "AIM-9M +
       // AIM-120C · Sidewinder + AMRAAM"), a proper noun.
       '^(?:\\d+× )?AIM-\\d+[A-Z]?(?: \\+ AIM-\\d+[A-Z]?)?(?: · (?:Sidewinder|AMRAAM)(?: \\+ (?:Sidewinder|AMRAAM))?)?$',
+      // The other missiles the loadout lists, by their makers' designations
+      // and names, proper nouns alike.
+      '^(?:R-74M2 · Archer|R-77M · Adder|MICA (?:IR|RF)|Meteor)$',
       // The stores presets are named for the brevity call they arm
       // ("Fox 2"), and the mission summary appends a brevity acronym
       // after a separator (" · BVR"). Radio brevity, not prose.

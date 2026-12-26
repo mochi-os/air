@@ -125,7 +125,7 @@ describe('the AoA bracket rides the velocity vector', () => {
   const bracket = source.slice(source.indexOf('// ---- E bracket'), source.indexOf('// ---- ILS deviation bars'))
   const HH = 900, dpp = HH / 45, fpm = [400, 300]
   const offset = (aoa: number) => {
-    const moves = new Function('aoa', `const fpm=[${fpm}], pa=true, HH=${HH}, hs=1, ownship={ grounded:false, aoa };
+    const moves = new Function('aoa', `const fpm=[${fpm}], pa=true, HH=${HH}, hs=1, ownship={ grounded:false, aoa }, onspeed=()=>8.1;
       const THREE={MathUtils:{clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v))}};
       const moves=[]; const hctx=new Proxy({}, { get:(t,k)=>k==='moveTo'?(x,y)=>moves.push([x,y]):()=>{}, set:()=>true });
       ${bracket} return moves;`)(aoa) as [number, number][]

@@ -3,6 +3,9 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
+import { MISSILES } from './missiles'
+import { identity } from './stores'
+
 // The views' options (#260, #263). A view's key pressed again steps its major
 // option, and the same key with Shift its minor one: the HUD view's overlay
 // and the weapon view's weapon are majors; the weapon view has no minor, its
@@ -103,20 +106,14 @@ export function countdown(forecast: Countdown | null | undefined): string {
   return ''
 }
 
-// ENDURANCE is how long each round flies, by its designation, as known before
-// the shot (#310): the AIM-120's thermal battery (world round.go Battery) and
-// the AIM-9M's life (launch_missile in engine.ts).
-export const ENDURANCE: Readonly<Record<string, number>> = {
-  'AIM-120C': 100,
-  'AIM-9M': 20,
-}
-
-// spent says a round has flown its whole endurance (#310): its guidance and
+// spent says a round has flown its whole battery (#310): its guidance and
 // fuse are dead, and it falls on harmless. It is read from the time of flight
-// alone, which the pilot knows, never from the round's own state.
+// alone, which the pilot knows, against how long its missile's battery serves
+// (missiles.ts), never from the round's own state.
 export function spent(weapon: { name?: string; age: number }): boolean {
-  const life = ENDURANCE[weapon.name ?? '']
-  return life !== undefined && weapon.age >= life
+  const id = identity(weapon.name)
+  const battery = id === undefined ? undefined : MISSILES[id]?.battery
+  return battery !== undefined && weapon.age >= battery
 }
 
 // A weapon of the pilot's in flight. key names it while it flies; age is how

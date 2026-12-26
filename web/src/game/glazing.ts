@@ -49,16 +49,19 @@ export const GLAZING = {
   far: 6,
   // A reflected line of sight is followed this far (metres) in steps closer
   // together near the glass, and where it meets the cockpit found by halving
-  // the last step. Where the cockpit seen from the eye comes nearer across
-  // that last span by more than `jump` times its length and `slack` (metres),
-  // the line passed behind an edge (a surface the eye sees at a slant comes
-  // nearer by at most about one over the sine of the slant, 12 at 5 degrees:
-  // one seen flatter than that is a sliver of the cube's texels, too thin to
-  // read a reflection from).
-  reach: 3,
-  steps: 12,
+  // the last step. Between its texels a map of distances runs straight from
+  // the near side of an edge to the far one, a slope nothing in the cockpit
+  // has, on which a line would land anywhere: it lands only where, from
+  // `texels` of the map before that place to as many after it (`span` metres
+  // of the line at most), the distance changes by no more than `steep` times
+  // the way across and `slack` (metres), 6 being a surface seen at 10 degrees.
+  // Anywhere else it has passed behind an edge, and is followed on.
+  reach: 2,
+  steps: 20,
   halvings: 5,
-  jump: 12,
+  texels: 1.5,
+  span: 0.06,
+  steep: 6,
   slack: 0.005,
   // The plan covers the glass it is read for, as many of the cube's pixels
   // along the jet and across it as `plan` holds; on it a reflected line is
@@ -110,45 +113,53 @@ export function reflectance(cosine: number, index: number): number {
 
 // meet is where a line of sight reflected at p along d (a unit vector) meets
 // the cockpit, as seen from the cubes' centre, the cockpit lying `distance(v)`
-// from the centre in the direction v: the first point along the line no
-// nearer the centre than the cockpit in its direction, the step that reached
-// it halved to the surface. The direction to read the cube in, or null where
-// the line leaves the cockpit (the outside, which the cube holds black) or
-// where that span crosses an edge: the line has only passed behind something
-// the centre sees in front of it, and what it meets there the cube does not
-// hold (an edge's cube texels, stretched over the glass, would show as steps).
-export function meet(p: THREE.Vector3, d: THREE.Vector3, centre: THREE.Vector3, distance: (v: THREE.Vector3) => number, steps = GLAZING.steps, halvings = GLAZING.halvings): THREE.Vector3 | null {
+// from the centre in the direction v, on a map whose texels are `texel` apart
+// (radians): the first point along the line no nearer the centre than the
+// cockpit in its direction, the step that reached it halved to the surface.
+// Where that crosses an edge the line has only passed behind something the
+// centre sees in front of it, and it is followed on from where it comes out.
+// The direction to read the cube in, or null where the line leaves the cockpit
+// (the outside, which the cube holds black) or meets it behind something.
+export function meet(p: THREE.Vector3, d: THREE.Vector3, centre: THREE.Vector3, distance: (v: THREE.Vector3) => number, steps = GLAZING.steps, halvings = GLAZING.halvings, texel = 2 / (GLAZING.size[1] * GLAZING.fine)): THREE.Vector3 | null {
   const o = p.clone().sub(centre), at = new THREE.Vector3()
   const seen = (t: number) => distance(at.copy(o).addScaledVector(d, t))
   const beyond = (t: number) => at.copy(o).addScaledVector(d, t).length() >= distance(at)
-  let last = 0
+  let last = 0, behind = false
   for (let k = 1; k <= steps; k++) {
     let t = (GLAZING.reach * k * k) / (steps * steps)
     if (!beyond(t)) {
       last = t
+      behind = false
       continue
     }
+    if (behind) continue
     for (let h = 0; h < halvings; h++) {
       const middle = 0.5 * (last + t)
       if (beyond(middle)) t = middle
       else last = middle
     }
-    if (seen(last) - seen(t) > GLAZING.jump * (t - last) + GLAZING.slack) return null
-    return at.copy(o).addScaledVector(d, t)
+    const r = at.copy(o).addScaledVector(d, t).length(), across = at.cross(d).length() / r, span = Math.min((GLAZING.texels * texel * r) / Math.max(across, 0.001), GLAZING.span)
+    if (Math.abs(seen(t + span) - seen(Math.max(last - span, 0))) <= GLAZING.steep * (2 * span + t - last) * across + GLAZING.slack) return at.copy(o).addScaledVector(d, t)
+    behind = true
   }
   return null
 }
 
 // fall is where a line of sight reflected at p along d (a unit vector) comes
 // down on the cockpit as the plan shows it, the cockpit's highest point at
-// (x, z) standing at `height(x, z)`, all in the jet's frame: the first point
-// along the line no higher than the cockpit there, found as meet finds its
-// own. Where it passes in under something further than the lip below its top
-// (the canopy's frame, beside the glass), the plan does not hold what it meets
-// there, and it is followed on from where it comes out. Null where it comes
-// down nowhere within `before` (metres), where it has met what the cube holds.
-export function fall(p: THREE.Vector3, d: THREE.Vector3, height: (x: number, z: number) => number, before = GLAZING.drop, steps = GLAZING.steps, halvings = GLAZING.halvings): THREE.Vector3 | null {
-  const at = new THREE.Vector3()
+// (x, z) standing at `height(x, z)` on a map of texels `texel` metres across,
+// all in the jet's frame: the first point along the line no higher than the
+// cockpit there, found as meet finds its own. Where it passes in under
+// something further than the lip below its top (the canopy's frame, beside the
+// glass), the plan does not hold what it meets there, and it is followed on
+// from where it comes out. Where it then comes down nowhere, the first thing it
+// passed into is taken for a wall (`wall`), of the colour of its top just past
+// that place, for a line that meets nothing the cube holds either. Null where
+// it does neither within `before` (metres), where it has met what the cube
+// holds.
+export function fall(p: THREE.Vector3, d: THREE.Vector3, height: (x: number, z: number) => number, before = GLAZING.drop, steps = GLAZING.steps, halvings = GLAZING.halvings, texel = 0.004): { at: THREE.Vector3; wall: boolean } | null {
+  const at = new THREE.Vector3(), level = Math.hypot(d.x, d.z), span = Math.min((GLAZING.texels * texel) / Math.max(level, 0.001), GLAZING.span)
+  let wall: THREE.Vector3 | null = null
   const below = (t: number) => { at.copy(p).addScaledVector(d, t); return height(at.x, at.z) }
   const under = (t: number) => { const h = below(t); return at.y <= h }
   const step = (k: number) => (GLAZING.drop * k * k) / (steps * steps)
@@ -166,11 +177,15 @@ export function fall(p: THREE.Vector3, d: THREE.Vector3, height: (x: number, z: 
       if (under(middle)) t = middle
       else last = middle
     }
-    const beside = below(last), here = below(t)
-    if (here - beside <= GLAZING.jump * (t - last) + GLAZING.slack || here - at.y <= GLAZING.lip) return t < before ? at : null
+    const beside = below(last - span), there = below(t + span), here = below(t)
+    if (Math.abs(there - beside) <= GLAZING.steep * (2 * span + t - last) * level + GLAZING.slack || Math.max(here, there) - at.y <= GLAZING.lip) {
+      if (t < before) return { at, wall: false }
+      break
+    }
+    if (!wall && t < before) wall = p.clone().addScaledVector(d, t + span)
     inside = true
   }
-  return null
+  return wall && { at: wall, wall: true }
 }
 
 // phase is the dust's phase function for the cosine mu between the line of
@@ -255,7 +270,7 @@ function fragment(tone: string, shadows: string): string {
 	uniform float u_reflect,u_index,u_exposure,u_film; uniform int u_detail;
 	varying vec3 v_local; varying vec3 v_normal;
 	const float FAR=${literal(g.far)}, REACH=${literal(g.reach)}; const int STEPS=${g.steps}, HALVINGS=${g.halvings};
-	const float JUMP=${literal(g.jump)}, SLACK=${literal(g.slack)}, DROP=${literal(g.drop)}, LIP=${literal(g.lip)};
+	const float TEXELS=${literal(g.texels)}, SPAN=${literal(g.span)}, STEEP=${literal(g.steep)}, SLACK=${literal(g.slack)}, DROP=${literal(g.drop)}, LIP=${literal(g.lip)};
 	float seen(vec3 q){ return FAR*textureCube(u_distance,q).r; }
 	bool beyond(vec3 q){ return length(q)>=seen(q); }
 	vec2 placed(vec3 q){ return (q.zx-u_plan.xy)*u_plan.zw; }   // on the plan, the jet's nose up
@@ -276,22 +291,26 @@ function fragment(tone: string, shadows: string): string {
 		if(dot(n,v)>0.0) n=-n;   // the face toward the eye
 		float c=-dot(n,v);
 		vec3 light=vec3(0.0);
-		if(u_reflect>0.5){ vec3 d=reflect(v,n), o=p-u_centre; float last=0.0, t=-1.0; bool behind=false;
+		if(u_reflect>0.5){ vec3 d=reflect(v,n), o=p-u_centre; float last=0.0, t=-1.0, texel=2.0/float(textureSize(u_distance,0).x); bool behind=false, edge=false;
 			for(int k=1;k<=STEPS;k++){ float s=REACH*float(k*k)/float(STEPS*STEPS);   // meet: the first step past the cockpit
-				if(!beyond(o+d*s)){ last=s; continue; }
+				if(!beyond(o+d*s)){ last=s; behind=false; continue; }
+				if(behind) continue;   // not yet out from behind what it passed
 				for(int h=0;h<HALVINGS;h++){ float middle=0.5*(last+s); if(beyond(o+d*middle)) s=middle; else last=middle; }
-				if(seen(o+d*last)-seen(o+d*s)<=JUMP*(s-last)+SLACK) t=s; else behind=true;   // on a surface, or behind an edge
-				break; }
+				vec3 q=o+d*s; float r=length(q), across=length(cross(q,d))/r, span=min(TEXELS*texel*r/max(across,0.001),SPAN);
+				if(abs(seen(q+d*span)-seen(o+d*max(last-span,0.0)))<=STEEP*(2.0*span+s-last)*across+SLACK){ t=s; break; }   // on a surface
+				behind=edge=true; }   // or behind an edge
 			vec3 cockpit=vec3(0.0);
 			if(t>0.0) cockpit=textureCube(u_interior,o+d*t).rgb;   // where the reflected sight meets it
-			if(t>0.0||behind){ float before=behind?DROP:t-SLACK; bool inside=false; last=0.0;
+			if(t>0.0||edge){ float before=t>0.0?t-SLACK:DROP; bool inside=false, wall=false; last=0.0;
+				float level=length(d.xz), span=min(TEXELS/max(length(d.zx*u_plan.zw*vec2(textureSize(u_below,0))),0.001),SPAN);
 				for(int k=1;k<=STEPS;k++){ float s=DROP*float(k*k)/float(STEPS*STEPS);   // fall: what it comes down on first, on the plan
 					if(DROP*float((k-1)*(k-1))/float(STEPS*STEPS)>=before) break;
 					if(!under(p+d*s)){ last=s; inside=false; continue; }
 					if(inside) continue;   // not yet out from what it passed in under
 					for(int h=0;h<HALVINGS;h++){ float middle=0.5*(last+s); if(under(p+d*middle)) s=middle; else last=middle; }
-					vec3 at=p+d*s; float here=height(at);
-					if(here-height(p+d*last)<=JUMP*(s-last)+SLACK||here-at.y<=LIP){ if(s<before) cockpit=texture2D(u_above,placed(at)).rgb; break; }
+					vec3 at=p+d*s, past=at+d*span; float there=height(past);
+					if(abs(there-height(p+d*(last-span)))<=STEEP*(2.0*span+s-last)*level+SLACK||max(height(at),there)-at.y<=LIP){ if(s<before) cockpit=texture2D(u_above,placed(at)).rgb; break; }
+					if(t<0.0&&!wall){ cockpit=texture2D(u_above,placed(past)).rgb; wall=true; }   // into a wall, of its top's colour should it land nowhere
 					inside=true; } }
 			light+=returned(c,u_index,u_tint)*cockpit; }
 		vec3 beam=u_beam*u_film*smoothstep(0.0,0.05,-dot(n,u_sun))*(1.0-cloud_shadow_below(cameraPosition))*cloud_shadow_open(cameraPosition);   // the sun beyond the glass, not behind cloud

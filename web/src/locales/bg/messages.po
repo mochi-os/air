@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# вложен} other {+# вложени}}"
 msgid "{0} created “{1}”"
 msgstr "{0} създаде „{1}“"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb над лимита за асиметрия"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} над лимита за асиметрия"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb над максималното тегло"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} над максималното тегло"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Конфигурирайте настройките на изгледа"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Потвърди"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Конформни горивни резервоари"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Спиране на заглушаването"
 msgid "Stop watching"
 msgstr "Спри да следиш"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Удар по земя"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "КОНСТРУКЦИЯ"
@@ -5560,3 +5567,116 @@ msgstr "Приближаване"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Отдалечаване"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "разрешено присъединяване"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "изчакайте при лявото крило"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "изчакайте отзад, цистерната завива"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "контактът е разрешен"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "преминете при дясното крило, предадени {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "разрешено напускане"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "забавете сближаването"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "върнете се отзад"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Сондата за зареждане е счупена"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "разрешено заставане отзад, ляв маркуч"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "разрешено заставане отзад, десен маркуч"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "разрешено заставане отзад, щанга"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "невъзможно, ляв маркуч"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "невъзможно, десен маркуч"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "невъзможно, щанга"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "откъснете се, откъснете се, откъснете се"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "контакт"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "разкачете се"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "задръжте така"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "напред {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "назад {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "нагоре {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "надолу {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "наляво {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "надясно {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Самолети цистерни"

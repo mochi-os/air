@@ -35,6 +35,7 @@ function pose(options: {
   load?: number
   beta?: number
   wire?: number
+  brake?: number
   direction?: [number, number, number]
   speed?: number
 }): Uint8Array {
@@ -53,6 +54,7 @@ function pose(options: {
   if (options.jamming) flags |= 64 // #31: the radiating-jammer bit
   if (options.guiding) flags |= 128 // #241: his STT guiding a round at the slot he holds
   v.setUint8(26, flags)
+  v.setUint8(28, options.brake ?? 0) // the speed brake in seven bits, his refuelling probe in the eighth
   const fire = (level: number) => Math.ceil(level * 15) // rounded up, as the server does
   v.setUint8(29, (fire(options.fire?.[0] ?? 0) << 4) | fire(options.fire?.[1] ?? 0))
   v.setInt8(30, options.beta ?? 0) // sideslip, whole degrees
@@ -118,6 +120,14 @@ describe('a pilot who leaves', () => {
     leave(s, 7)
     expect([s.teams.has(7), s.statuses.has(7), s.names.has(7), s.racks.has(7), tallies.has(7)]).toEqual([false, false, false, false, false])
     expect([s.teams.has(8), s.statuses.has(8), s.names.has(8), s.racks.has(8), tallies.has(8)]).toEqual([true, true, true, true, true])
+  })
+})
+
+describe('a jet refuelling', () => {
+  it('shows its probe by the top bit of the speed brake, and the brake without it', () => {
+    const s = session(3)
+    feed(s, concat([pose({ slot: 3 }), pose({ slot: 7, brake: 127 }), pose({ slot: 8, brake: 128 }), pose({ slot: 9, brake: 255 })]))
+    expect([7, 8, 9].map((slot) => [s.remote(slot)?.probe, s.remote(slot)?.speedbrake])).toEqual([[false, 1], [true, 0], [true, 1]])
   })
 })
 

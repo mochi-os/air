@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-import { flown } from './hang'
+import { flown, rounds } from './hang'
 import { carriage, CONTACTS, row } from './rafale'
 
 describe('carriage', () => {
@@ -14,7 +14,7 @@ describe('carriage', () => {
   const parts = carriage({
     hardpoints: {
       1: { parts: [], rounds: { rail_left: seat('mica') } },
-      3: { parts: ['launcher_middle_left', 'pylon_middle_left'], rounds: { launcher_middle_left: seat('mica') } },
+      3: { parts: ['launcher_middle_left', 'pylon_middle_left'], rounds: { launcher_middle_left: seat('mica') }, store: { top: [0, 0, 0], forward: [1, 0, 0], up: [0, 1, 0] } },
       4: { parts: ['pylon_inner_left', 'tank_inner_left'] },
       5: { parts: ['ejector_rear_left'], rounds: { ejector_rear_left: seat('meteor') } },
       8: { parts: ['pylon_centre', 'tank_centre'] },
@@ -28,6 +28,16 @@ describe('carriage', () => {
   })
   it('shows a pylon with and without its tank, the middle line\'s the smaller', () => {
     expect([parts.pylon4, parts.tank4, parts.pylon8, parts['tank-small8']]).toEqual([{ parts: ['pylon_inner_left'] }, { parts: ['tank_inner_left'] }, { parts: ['pylon_centre'] }, { parts: ['tank_centre'] }])
+  })
+  it('hangs the triple rack from the middle pylon alone, a HAMMER at each of its places', () => {
+    expect([parts.pylon3, parts.at7303]).toEqual([{ parts: ['pylon_middle_left'] }, { round: { part: 'pylon_middle_left', kind: 'at730' } }])
+    expect(['a', 'b', 'c'].map((letter) => parts[`hammer3${letter}`].round?.rack)).toEqual((['centre', 'left', 'right'] as const).map((side) => ({ name: 'at7303', kind: 'at730', side })))
+    const slot = { fixture: 'at730', stores: ['hammer', 'hammer', 'hammer'] }
+    expect(rounds(3, slot, { aircraft: 'rafale', parts }).map((round) => round.kind)).toEqual(['at730', 'hammer', 'hammer', 'hammer']) // the rack before what it holds
+  })
+  it('hangs a SCALP from an inner pylon, and none from the middle line\'s', () => {
+    expect(parts.scalp4).toEqual({ round: { part: 'pylon_inner_left', kind: 'scalp' } })
+    expect(parts.scalp8).toBeUndefined()
   })
   it('hangs a Meteor or a radar MICA on the fuselage\'s ejector', () => {
     for (const kind of ['meteor', 'mica-radar']) expect(parts[`${kind}5`], kind).toEqual({ parts: ['ejector_rear_left'], round: { part: 'ejector_rear_left', kind } })

@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# vnorená} few {+# vnorené} many {+# vnorených} oth
 msgid "{0} created “{1}”"
 msgstr "{0} vytvoril(a) „{1}“"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb nad limitom asymetrie"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} nad limitom asymetrie"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb nad maximálnou hmotnosťou"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} nad maximálnou hmotnosťou"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Konfigurovať nastavenia zobrazenia"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Potvrdiť"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Konformné palivové nádrže"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Zastaviť rušenie"
 msgid "Stop watching"
 msgstr "Prestať sledovať"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Útok na zem"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "KONŠTRUKCIA"
@@ -5560,3 +5567,116 @@ msgstr "Priblížiť"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Oddialiť"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "pripojenie povolené"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "čakajte pri ľavom krídle"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "čakajte vzadu, tanker zatáča"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontakt povolený"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "prejdite k pravému krídlu, odovzdané {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "odlet povolený"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "spomaľte približovanie"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "vráťte sa dozadu"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Tankovacia sonda zlomená"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "zaradenie dozadu povolené, ľavá hadica"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "zaradenie dozadu povolené, pravá hadica"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "zaradenie dozadu povolené, tankovacie rameno"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "nie je možné, ľavá hadica"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "nie je možné, pravá hadica"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "nie je možné, tankovacie rameno"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "odpútajte sa, odpútajte sa, odpútajte sa"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontakt"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "odpojte sa"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "držte tak"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "dopredu {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "dozadu {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "hore {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "dole {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "vľavo {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "vpravo {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tankovacie lietadlá"

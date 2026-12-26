@@ -408,8 +408,8 @@ export class Wake {
 // the ship's reference point) for a pixel px metres across - the foam, the
 // churned water's pale green, how far the ripples are smoothed (slick), and
 // the Kelvin waves' slope, as the sea's lean (the minus gradient of height).
-// It reads the sea's own clock, chart and wind (u_time, u_chart and SEA_TURN's
-// u_downwind and sea_drift), so it follows SEA_TURN in the sea's shader.
+// It reads the sea's own clock, chart and wind (u_time, u_chart and SEA_CLOCK's
+// u_downwind and sea_drift), so it follows SEA_CLOCK in the sea's shader.
 export const WAKE = `uniform vec4 u_wake[${POINTS}]; uniform sampler2D u_trail; uniform float u_trail_step; uniform vec4 u_wake_group[${GROUPS}]; uniform float u_wake_count; uniform vec2 u_wake_origin; uniform vec4 u_wake_bounds;
 	uniform vec4 u_ship; uniform vec4 u_hull_span; uniform vec4 u_hull[${HULL}]; uniform float u_hull_beam,u_wake_sea,u_wake_travelled; uniform vec4 u_screws; uniform float u_screw; uniform vec2 u_bow;
 	vec2 trail_at(float along){   // how long ago her stern passed a place along metres astern on its way, and how fast she went

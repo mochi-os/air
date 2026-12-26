@@ -84,8 +84,7 @@ The catalogue (`../fa18c/photos.json`; format in `photos.py`) holds:
   among the F/A-18C's) names one of the `skyline` section's `variants`, and what that variant does not share with
   the model (the two-seater's longer canopy and the spine under it) goes unjudged in it. Three more set how its camera is solved:
   - `focal`: the lens in the photo's own pixels, the solve's prior in place of the EXIF's, or `false` for no
-    prior. A photo cropped and enlarged keeps an EXIF focal that no longer fits its pixels: the Ford's
-    dvids9167788 solved 34% longer than its EXIF 28 mm.
+    prior. A photo cropped and enlarged keeps an EXIF focal that no longer fits its pixels.
   - `horizon`: pixels along the sea's horizon. Each is held to the horizon's dip below level from the camera's
     height over the sea (1.76 minutes of arc times the root of the height in metres, with refraction). It fixes
     the pitch and roll of a low camera whose marks lie in one band, such as a deck edge seen from the water,
@@ -371,15 +370,39 @@ sketch to several inches. Say which in the facts table.
 
 What went wrong on the F/A-18C, each a rule now:
 
+- **Match a new tool's posing to the game's, node by node, before believing what it finds.** One turned about each
+  axis the wrong way, so the F-35's doors opened into the body; it reported faces missing from a clean-up that had
+  taken nothing seen. `np.cross(np.eye(3), axis)` is the turn's matrix as it stands, its sign not to be changed.
+- **Pose each joint at its real travel, and start a ray just behind its face, when looking for faces seen from
+  behind** (`ford/sides.py`, `stacks.py`). They pose a joint at the far end of its keys, which for a control
+  surface may lie half a turn away and stand the tail upside down; and they start 2 mm behind a face, already past
+  the skin that a thin lip lines: 767 finds on the F-35C fell to 180 when cast from 0.1 mm.
+- **Look for walls that face the wrong way from ahead and astern too, with what moves taken off.** Seen only from
+  above, below and the sides at rest, the F-35's tail booms passed with their aft ends inside out behind the
+  tailplane.
 - **Hold an interior inside the skin by sections, not by rays along the axes.** A point counts as enclosed when a
   ray each way along each axis meets the hull; points a fraction of an inch from the glass slip out through the
   seam where a canopy meets its windscreen's arch, or where two mirrored halves meet on the centreline, and a
   cockpit standing inside its canopy read as 63 points outside. Cut the hull and the interior at stations and
   compare their widths at each height.
+- **Settle ties in a check that looks for faces seen from behind.** Drawn onto a grid of pixels, a silhouette edge
+  that falls exactly on a line of pixel centres is covered by both its faces at one depth, and a closed part reads
+  as an opening along it. Give the tie to the face turned to the eye: a real opening has no such face there.
 - **Read the paint away from a part standing proud of the skin.** The bake draws a contact shadow along its edge,
   black under it and falling over a texel or two beside it, and a fastener row along the canopy frame's lower
   edge read its heads against that slope, not the paint. Cast in at neighbouring points round each read and
   refuse it where the depth jumps; a jump between neighbours is an edge, a change spread over the span a curve.
+- **Read the misses that pass too.** The J-20's humps over the engines stood 20 to 45 mm low in every photo that saw
+  them, each under the 50 mm limit, so the region passed. Where photos agree in sign and place, fit each camera
+  again without that stretch, solve the photos together with a small shift and tilt of each one's own, and move the
+  skin by what is left. Trees or a mask behind an edge keep the check silent there: read that edge by hand.
+- **The outline against the sky never sees an inner edge.** A panel's border, a boom's corner lines or a fairing's
+  foot can stand 0.1 m out with every region clean. Draw the model's own corner lines over each photo.
+- **Know which build a kept scene comes from before laying it beside a photo.** One saved before a fix read as a new
+  fault 130 mm deep.
+- **A stand-in model must carry every shape key the catalogue poses.** A drive whose key the mesh lacks does nothing and
+  says nothing: an unpainted J-20 without its nozzles' key was judged with them open against photos of them half shut,
+  up to 90 mm out at their tips and right at their roots.
 - **Compute the cause of a finding; never sort the photos by their readings and name the groups after.** The
   F/A-18C's lower side at FS 576-600 was noted as reading high "from below" and near nothing "level and high":
   the groups had been made from the readings, and the solved cameras put two of the "from below" photos 50 deg
@@ -452,6 +475,16 @@ What went wrong on the F/A-18C, each a rule now:
   (2026-11-08) 103 store marks over 17 photos pulled the main axles 2.2 in low and the wingtip corners 1.5 in off,
   past the gate. File them under the photo's `aside` (the match triangulates them on the solved cameras apart and
   reports each beside the model's), and judge each store by its outline (below).
+- **A mark on a body's outline is not on its axis or its middle plane.** Name in the features file the very point
+  the photo shows: a tail dome's middle, marked and then fitted as the end of the pod's axis 172 mm below it,
+  tilted the KC-30A's pod 1.5 degrees, and every mark on the pod missed by more the further aft it lay. From
+  below, a foot is hidden by the body's own curve (the pylon's stood 27 mm higher at the middle than where its
+  line met the pod's outline), and a box's lower edge is its far one. Read against the near face, the bottom of a
+  fairing 336 mm wide came out 90 mm low.
+- **A part whose pose is read through a camera must not also hold that camera.** Each keeps the other where it was,
+  and solving them by turns moves neither: the KC-30A's lowered boom held two photos from behind 0.2 degrees off
+  in pitch, the nose 250 mm low and the engines 110, with every fit looking fair. File its marks under `aside`.
+  The sign is misses that grow in a straight line along the body and stop at the posed part.
 - **Judge a part seen in front of the rest by its own outline.** An edge traced where a store stands before the
   fuselage is no edge of the whole model's silhouette: against it the F/A-18C's pylons and tanks read 9-40 in off,
   against their own parts' (an edge's `"parts"`) 0.2-1.4 in. A photo's pose shows the stores it carries
@@ -799,6 +832,10 @@ What went wrong on the F/A-18C, each a rule now:
   dvids7418477, whose sky places were the hangar's trusses: they read 2.4-2.6 in at every angle from 30 to 55.
   The outline itself sat on 30-32, as in the other three photos. Look at the cost over the whole range and at
   the overlay at the minimum before taking it.
+- **Say which stretch of the subject each mask leaves unjudged,** and judge that stretch another way. A mask drawn
+  over the horizon behind the J-20 also hid its belly in the side photo, so a 60 mm sag showed only in front
+  views and was put down to one camera. A miss belongs to a camera only when a second photo of that place clears
+  the model.
 - **A mask must move with what it hides.** The sky check's store boxes stood at their stations' rest mounts, so
   with the F/A-18C's wings folded the wingtip rounds stood unmasked and the walk read their light strips as
   the jet's edge, 2-3 in inside over FS 480-528. The boxes now ride the parts their hardpoints name.
@@ -878,6 +915,14 @@ What went wrong on the F/A-18C, each a rule now:
   line in their photos; they fitted 63 and 110 marks through the cockpit's depth at 5-9 px. A display jet may
   stand tilted, a wide lens bends its edges, and a tree line is not level. Check a camera by its marks'
   misses; a photo whose camera only a few marks hold (a pilot's snapshot) supports a fit, never decides it.
+- **A mesh given its own corner normals (`custom_normal`, FLOAT_VECTOR) loses them when its bake comes from the
+  cache.** Once `cache.py` has laid an entry's UVs on it, Blender 5.0.1 goes on reading its normals from memory freed
+  by the next `view_layer.update()`: the attribute stays right, `corner_normals` turns to zeros and NaNs, and the
+  exporter writes them. The J-20's rebuild put out 104 of its 108 nodes so, where the same build baked afresh was
+  right. Call `.data.update()` on every baked object straight after `cache.fetch()`, and read the written file's
+  normals back against those given (`j20/build.py`, `upheld`). Normals set by `normals_split_custom_set()` or a
+  modifier (INT16_2D) are not touched. The line belongs in `cache.restored()`, but any edit to `cache.py` makes every
+  model bake afresh: put it there, with a test, at the next change that does so anyway.
 
 ## Files
 

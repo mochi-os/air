@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# aniñado} other {+# aniñados}}"
 msgid "{0} created “{1}”"
 msgstr "{0} creou «{1}»"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb por riba do límite de asimetría"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} por riba do límite de asimetría"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb por riba do peso máximo"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} por riba do peso máximo"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Configurar axustes da vista"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Confirmar"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Depósitos de combustible conformados"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Deter interferencia"
 msgid "Stop watching"
 msgstr "Deixar de ver"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Ataque a terra"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "ESTRUTURA"
@@ -5560,3 +5567,116 @@ msgstr "Achegar"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Afastar"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "autorizado a unirse"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "agarde na á esquerda"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "agarde detrás, o cisterna está virando"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "contacto autorizado"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "pase á á dereita, {fuel} transferidas"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "autorizado a saír"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "reduza a aproximación"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "volva atrás"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sonda rota"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "autorizado a situarse detrás, mangueira esquerda"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "autorizado a situarse detrás, mangueira dereita"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "autorizado a situarse detrás, pértega"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "non é posible, mangueira esquerda"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "non é posible, mangueira dereita"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "non é posible, pértega"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "sepárese, sepárese, sepárese"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "contacto"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "desconecte"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "manteña"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "adiante {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "atrás {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "arriba {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "abaixo {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "esquerda {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "dereita {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Avións cisterna"

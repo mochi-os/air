@@ -58,7 +58,7 @@ function desk(type = 'f16c52'): Desk {
   return { game, held, done }
 }
 
-const own = (type?: string) => station.kept(points, type)
+const own = (hunter?: boolean) => station.kept(points, hunter)
 const lit = (f: Flight, mine = own(), down = false) => station.lit(f, mine, down, Object.keys(points.cockpit.lamps ?? {}))
 
 // a canvas that checks each number it is handed and keeps the words
@@ -288,10 +288,10 @@ describe.skipIf(!there)('the displays’ keys', () => {
     expect(done).toEqual([])
   })
 
-  it('offers the targeting system’s page only to the jet that carries its pod', () => {
-    const offered = (type: string) => { const d = own(type).displays; return [...d.left.pages, ...d.right.pages] }
-    expect(offered('f16c52')).toContain('HAD')
-    expect(offered('f16c52plus')).not.toContain('HAD')
+  it('offers the targeting system’s page only to a jet that carries its pod', () => {
+    const offered = (hunter?: boolean) => { const d = own(hunter).displays; return [...d.left.pages, ...d.right.pages] }
+    expect(offered(true)).toContain('HAD')
+    expect(offered()).not.toContain('HAD')
   })
 })
 
@@ -354,6 +354,18 @@ describe.skipIf(!there)('the state behind the displays', () => {
     expect(station.glass(flying({ weapon: { ...chosen.weapon!, name: '9x' } }), mine).aim).toBeNull()
   })
 
+  it('takes a HARM against the ground, from its own launcher, and marks no fall for it', () => {
+    const { game, done } = desk(), mine = own()
+    const loads = [{ station: 3, fixture: 'launcher', name: 'agm88', count: 0 }, { station: 7, fixture: 'launcher', name: 'agm88', count: 1 }]
+    const idle = flying({ mode: 'ground', loads, weapon: null }), chosen = flying({ mode: 'ground', loads, weapon: { name: 'agm88', station: 7, count: 1, ready: true, toward: null, time: null } as Flight['weapon'] })
+    expect(station.picture(idle, mine).stores.map((one) => [one.launcher, one.name, one.use])).toEqual([['LAU118', pages.HARM, ''], ['LAU118', pages.HARM, 'ground']])
+    station.tend(game, mine, idle)
+    expect(station.perform(game, mine, idle, `weapon ${pages.HARM}`)).toBe(true)
+    expect(done.splice(0)).toEqual(['select agm88', 'select agm88'])
+    expect(station.picture(chosen, mine)).toMatchObject({ mode: 'AG', weapon: pages.HARM, station: 7 })
+    expect(station.glass(chosen, mine)).toMatchObject({ aim: null, weapon: { name: pages.HARM, count: 1 } })
+  })
+
   it('shares the fuel out without losing any', () => {
     const mine = own(), f = flying({ fuel: { ...flying().fuel, inside: 3200, outside: 2000 }, loads: [{ station: 4, fixture: 'pylon', name: 'tank', count: 1 }, { station: 6, fixture: 'pylon', name: 'tank', count: 1 }] })
     const at = (select: number) => { mine.switches.fuel_select = select; return station.measured(f, mine) }
@@ -388,6 +400,37 @@ describe.skipIf(!there)('the lamps', () => {
     mine.switches.system_warning = 1
     const on = lit(flying(), mine)
     expect([...on].filter((name) => /^caution|fire|engine|hydraulic|oil|electrics|oxygen|flight_control|canopy|wheel|gear|approach|master/.test(name))).toEqual([])
+  })
+
+  it('light the master caution for each new one, until it is pressed or they go out', () => {
+    const mine = own(), hurt = flying({ cautions: [{ name: 'engine_left', level: 'caution' }] })
+    const shown = (f: Flight) => station.heed(mine, lit(f, mine)).has('master_caution')
+    expect(shown(flying())).toBe(false)
+    expect(lit(hurt, mine).has('caution_engine_fault')).toBe(true)
+    expect(shown(hurt)).toBe(true)
+    expect(shown(hurt)).toBe(true)
+    mine.alert = false // pressed
+    expect(shown(hurt)).toBe(false)
+    expect(shown(flying({ cautions: [...hurt.cautions, { name: 'antiskid', level: 'caution' }] }))).toBe(true)
+    expect(shown(flying())).toBe(false)
+  })
+
+  it('put the master caution out by its button, with the game’s own', () => {
+    const d = sat(), hurt = flying({ cautions: [{ name: 'engine_left', level: 'caution' }] })
+    d.fly(hurt)
+    expect([...d.s.lamps!(hurt)]).toContain('master_caution')
+    d.s.wires.master_caution_reset.press!()
+    expect(d.done.join()).toContain('master_caution')
+    expect([...d.s.lamps!(hurt)]).not.toContain('master_caution')
+  })
+
+  it('start with the stores switch set for what hangs on the jet', () => {
+    const tanks = flying({ loads: [{ station: 4, fixture: 'pylon', name: 'tank', count: 1 }] })
+    for (const f of [flying({ loads: [] }), tanks]) {
+      const d = sat()
+      d.fly(f)
+      expect([...d.s.lamps!(f)]).not.toContain('caution_stores_config')
+    }
   })
 
   it('show the legs down, the handle red while they move, and the approach', () => {

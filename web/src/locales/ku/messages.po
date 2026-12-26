@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# di nav de} other {+# di nav de}}"
 msgid "{0} created “{1}”"
 msgstr "{0} «{1}» çêkir"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb ji sînorê nehevsengiyê zêdetir"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} ji sînorê nehevsengiyê zêdetir"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb ji giraniya herî zêde bêtir"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} ji giraniya herî zêde bêtir"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Mîhengên dîtinê biguherîne"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Piştrast bike"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Tankên sotemeniyê yên bi laş ve"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Astengkirinê rawestîne"
 msgid "Stop watching"
 msgstr "Temaşekirinê rawestîne"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Êrîşa erdî"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRUKTUR"
@@ -5560,3 +5567,116 @@ msgstr "Nêzîk bike"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Dûr bike"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "destûra tevlîbûnê heye"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "li ber baskê çepê bisekine"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "li paş bisekine, tankêr dizivire"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "destûra têkiliyê heye"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "biçe ber baskê rastê, {fuel} hat dayîn"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "destûra çûnê heye"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "nêzîkbûnê hêdî bike"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "vegere paş"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Lûleya sotemeniyê şikest"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "destûra çûna paş heye, hortuma çepê"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "destûra çûna paş heye, hortuma rastê"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "destûra çûna paş heye, milê sotemeniyê"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ne mumkin e, hortuma çepê"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ne mumkin e, hortuma rastê"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ne mumkin e, milê sotemeniyê"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "tavilê dûr bikeve, tavilê dûr bikeve, tavilê dûr bikeve"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "têkilî"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "veqete"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "wisa bimîne"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "pêş {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "paş {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "jor {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "jêr {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "çep {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "rast {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Balafirên tankêr"

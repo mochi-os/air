@@ -263,10 +263,57 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   on: msg({ message: 'on', context: 'needle' }),
   'FLY YOUR NEEDLES': msg`fly your needles`,
   '¾ MILE, CALL THE BALL': msg`¾ mile, call the ball`,
-  // Hornet / ball / Clara / auto are deliberately absent, and are the ONLY
-  // deliberate absences: the type name and the ball-call code words are spoken
-  // verbatim on every deck, and it is the surrounding call that localises.
-  // Roger is never passed to translate(): it is spoken verbatim too.
+  // An air tanker's crew, over the radio, to a jet that comes to take fuel in
+  // flight. Each follows the crew's callsign and a colon, so it begins in lower
+  // case. A hose is one of the two that trail from the tanker's wings, each with
+  // a basket the jet flies its probe into; the boom is the rigid pipe under its
+  // tail, which the crew fly into the jet. Contact is the two joined.
+  // Come up beside the tanker
+  'CLEARED TO JOIN': msg`cleared to join`,
+  // Wait beside the tanker's left wing
+  'HOLD ON THE LEFT WING': msg`hold on the left wing`,
+  // Move to just behind the hose, or the boom, named
+  'CLEARED ASTERN, LEFT HOSE': msg`cleared astern, left hose`,
+  'CLEARED ASTERN, RIGHT HOSE': msg`cleared astern, right hose`,
+  'CLEARED ASTERN, BOOM': msg`cleared astern, boom`,
+  // Stay just behind it: the tanker is in a turn, or about to begin one
+  'HOLD ASTERN, TANKER TURNING': msg`hold astern, tanker turning`,
+  // You may now join
+  'CLEARED CONTACT': msg`cleared contact`,
+  // The jet and the hose, or the boom, have joined
+  CONTACT: msg({ message: 'contact', context: 'tanker crew' }),
+  // The jet is full: draw back out of the basket, or off the boom
+  DISCONNECT: msg({ message: 'disconnect', context: 'tanker crew' }),
+  // Cross to the tanker's right wing; {fuel} is how much fuel the jet has been given, with its unit: 8,400 lb
+  'MOVE TO THE RIGHT WING, {fuel} PASSED': msg({ message: 'move to the right wing, {fuel} passed' }),
+  'CLEARED TO LEAVE': msg`cleared to leave`,
+  // An emergency: get away from the tanker at once
+  'BREAKAWAY, BREAKAWAY, BREAKAWAY': msg`breakaway, breakaway, breakaway`,
+  // Which way the jet must move, from the crewman who flies the boom; {feet}
+  // is how many feet
+  'FORWARD {feet}': msg({ message: 'forward {feet}', context: 'tanker crew' }),
+  'BACK {feet}': msg({ message: 'back {feet}', context: 'tanker crew' }),
+  'UP {feet}': msg({ message: 'up {feet}', context: 'tanker crew' }),
+  'DOWN {feet}': msg({ message: 'down {feet}', context: 'tanker crew' }),
+  'LEFT {feet}': msg({ message: 'left {feet}', context: 'tanker crew' }),
+  'RIGHT {feet}': msg({ message: 'right {feet}', context: 'tanker crew' }),
+  // Stay exactly there
+  STEADY: msg({ message: 'steady', context: 'tanker crew' }),
+  // You are closing on the hose, or the boom, too fast
+  'SLOW YOUR CLOSURE': msg`slow your closure`,
+  // Go back to just behind the hose, or the boom, and try again
+  'RETURN ASTERN': msg`return astern`,
+  // It can give no more fuel, or is broken
+  'UNABLE, LEFT HOSE': msg`unable, left hose`,
+  'UNABLE, RIGHT HOSE': msg`unable, right hose`,
+  'UNABLE, BOOM': msg`unable, boom`,
+  // The jet's own probe has snapped off, so it can take no more fuel
+  // from a tanker
+  'PROBE BROKEN': msg`Probe broken`,
+  // ball / Clara / auto are deliberately absent, and are the ONLY deliberate
+  // absences: the ball-call code words are spoken verbatim on every deck, and it
+  // is the surrounding call that localises. The type name (aircraft.ts spoken)
+  // and Roger are never passed to translate(): they are spoken verbatim too.
   // Everything else the HUD passes to translate() belongs in this catalog --
   // cautions and configuration included (#109/#110). A comment here used to
   // claim the annunciators were deliberately absent while all four sat eleven

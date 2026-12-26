@@ -33,9 +33,9 @@ interface Result { lit: boolean[]; bypass: string; bands: { slow: boolean; donut
 // Steps the lines once per moment, by default on speed with the gear down and
 // flying, the hook down, and returns the lamps, where the switch ended up and
 // the bands the approach lights were given.
-function indexer(moments: Moment[]): Result[] {
+function indexer(moments: Moment[], at = 8.1): Result[] {
   if (!block) throw new Error('indexer lines not found in engine.ts')
-  const run = new Function('moments', `const D2R=Math.PI/180, STATE={alpha:0, extension:1}, INDEXER_TEST="", ownship={hook:1,grounded:false};
+  const run = new Function('moments', 'at', `const D2R=Math.PI/180, STATE={alpha:0, extension:1}, INDEXER_TEST="", ownship={hook:1,grounded:false}, onspeed=()=>at;
     let glance=0, hook_bypass="carrier", buses={}, knob=1, lamps_testing=false, given, pit_lamps={};
     const knob_level=(k)=>k==="indexer"?knob:NaN, approach_lights=(b)=>{ given=b; };
     return moments.map((m)=>{ const out=[(m.alpha??8.1)*D2R, m.extension??1]; pit_lamps={}; given=undefined;
@@ -43,7 +43,7 @@ function indexer(moments: Moment[]): Result[] {
       buses={ essential:m.essential??true, ac:m.ac??true }; knob=m.knob??1; lamps_testing=!!m.testing;
       ${block}
       return { lit:[pit_lamps.indexer_slow, pit_lamps.indexer_centre, pit_lamps.indexer_fast], bypass:hook_bypass, bands:given, lamps:Object.keys(pit_lamps) }; });`)
-  return run(moments) as Result[]
+  return run(moments, at) as Result[]
 }
 const on = (t: number) => Math.floor(t * 3) % 2 === 1 // the flash's lit half
 const dark = (t: number) => Math.floor(t * 3) % 2 === 0
@@ -154,6 +154,12 @@ function lenses(given: unknown, ac: boolean, warn: number): number[] {
 }
 
 describe('the approach lights on the nose strut', () => {
+  it('stand about the on-speed angle of the jet that wears them', () => {
+    const seen = (alpha: number) => { const b = indexer([{ alpha }], 12.3)[0].bands!; return [b.slow, b.donut, b.fast] }
+    expect([14, 13.2, 12.3, 11.5, 10].map(seen)).toEqual([[true, false, false], [true, true, false], [false, true, false], [false, true, true], [false, false, true]])
+    expect(source).toMatch(/\nfunction onspeed\(\)\{ return airframe\(own_aircraft\(\)\)\.approach\?\.alpha\?\?ONSPEED; \}/)
+  })
+
   it('take the indexer\'s bands whatever its knob, green for slow, amber on speed and red for fast', () => {
     expect(lenses(bands(12), true, 1)).toEqual([3, 0, 0])
     expect(lenses(bands(9), true, 1)).toEqual([3, 3, 0])

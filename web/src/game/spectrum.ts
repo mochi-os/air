@@ -3,21 +3,19 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// The wind sea as a spectrum, for the sea the high and ultra presets draw by
-// FFT (Tessendorf, "Simulating Ocean Water", 2001). The trades' wind over a
-// long fetch fixes how much energy each wavelength carries (JONSWAP) and how
-// it spreads about the wind (Donelan-Banner); each cascade is one 256 square
-// tile of the sea holding its own band of wavenumbers, so the three together
-// carry every wavelength from the fetch's peak down to centimetres without
-// counting any twice. The ground swell crossing the trades stays an analytic
-// train in the sea shader.
+// The open sea as a spectrum, drawn by FFT (Tessendorf, "Simulating Ocean Water",
+// 2001). The wind over a long fetch fixes how much energy each wavelength carries
+// (JONSWAP) and how it spreads about the wind (Donelan-Banner), and a
+// distant storm's swell crosses it. Each cascade is one square tile of the sea
+// holding its own band of wavenumbers, so the four together carry every wavelength
+// from the swell's down to centimetres without counting any twice.
 //
 // This half runs once on the CPU: the initial amplitudes, a gaussian random
 // pair per wavevector scaled by the spectrum. The GPU evolves them in time
 // and transforms them every frame (waves.ts).
 
-export const SIZE = 256
-export const CASCADES = [300, 57, 10.8] // m, each tile's side
+export const SIZES = [128, 128, 256, 256] // a tile's side in texels, by the effects setting
+export const CASCADES = [1820, 260, 37, 5.2] // m, each tile's side; the second divides the first, so the foam laid over the first (waves.ts) meets itself at the tile's edge
 const GRAVITY = 9.81
 const TENSION = 7.4e-5 // surface tension over density, m^3/s^2: capillary dispersion
 
@@ -28,24 +26,6 @@ export interface Wind {
 }
 
 const omega = (k: number) => Math.sqrt(GRAVITY * k + TENSION * k * k * k)
-const slope = (k: number) => (GRAVITY + 3 * TENSION * k * k) / (2 * omega(k)) // d omega / dk
-
-// JONSWAP (Hasselmann et al., 1973): energy per unit angular frequency.
-function jonswap(
-  w: number,
-  peak: number,
-  alpha: number,
-  gamma: number
-): number {
-  const sigma = w <= peak ? 0.07 : 0.09
-  const d = (w - peak) / (sigma * peak)
-  const q = peak / w
-  return (
-    ((alpha * GRAVITY * GRAVITY) / Math.pow(w, 5)) *
-    Math.exp(-1.25 * q * q * q * q) *
-    Math.pow(gamma, Math.exp(-0.5 * d * d))
-  )
-}
 
 // Donelan, Hamilton and Hui (1985) with Banner's (1990) tail: how the energy
 // at a frequency spreads in direction, narrowest at the peak.
@@ -70,28 +50,111 @@ export function peak(wind: Wind): number {
 const wrap = (a: number) =>
   a - 2 * Math.PI * Math.floor((a + Math.PI) / (2 * Math.PI))
 
-// The directional wavenumber spectrum, m^4: energy per unit area of k.
-function density(kx: number, kz: number, wind: Wind): number {
-  const k = Math.hypot(kx, kz)
-  if (k < 1e-6 || wind.speed < 0.1) return 0
-  const w = omega(k)
+// The swell crossing the wind sea: a distant storm's, long and narrow in frequency
+// and direction. The north Pacific's winter storms send Midway theirs from the
+// north-west.
+export const SWELL = {
+  height: 4,
+  length: 420,
+  from: 316,
+  width: 0.13,
+  spread: 0.2,
+} // m; m; degrees true; a share of its wavenumber; radians
+
+// JONSWAP (Hasselmann and others, 1973): energy per unit angular frequency.
+function jonswap(w: number, top: number, alpha: number): number {
+  const sigma = w <= top ? 0.07 : 0.09
+  const d = (w - top) / (sigma * top)
+  return (
+    ((alpha * GRAVITY * GRAVITY) / Math.pow(w, 5)) *
+    Math.exp(-1.25 * Math.pow(top / w, 4)) *
+    Math.pow(3.3, Math.exp(-0.5 * d * d))
+  )
+}
+
+// The directional wavenumber spectrum, m^4: the sea's energy per unit area of k, as
+// a function of k in the xz plane (x east, z south).
+export function spectrum(wind: Wind): (x: number, z: number) => number {
+  const calm = wind.speed < 0.1 // a calm raises no waves of its own
   const top = peak(wind)
   const alpha =
     0.076 * Math.pow((wind.speed * wind.speed) / (wind.fetch * GRAVITY), 0.22)
-  const theta = wrap(Math.atan2(kz, kx) - wind.direction)
-  const s = jonswap(w, top, alpha, 3.3) * spread(theta, w, top)
-  return (s * slope(k)) / k
+  const swell = (2 * Math.PI) / SWELL.length
+  const toward = Math.atan2(
+    Math.cos((SWELL.from * Math.PI) / 180),
+    -Math.sin((SWELL.from * Math.PI) / 180)
+  )
+  const energy =
+    Math.pow(SWELL.height / 4, 2) /
+    (2 * Math.PI * SWELL.width * swell * SWELL.spread)
+  return (x, z) => {
+    const k = Math.hypot(x, z)
+    if (k < 1e-6) return 0
+    const theta = Math.atan2(z, x)
+    const off = (k / swell - 1) / SWELL.width
+    const aside = wrap(theta - toward) / SWELL.spread
+    const storm =
+      off > 8 ? 0 : (energy * Math.exp(-0.5 * (off * off + aside * aside))) / k
+    if (calm) return storm
+    const w = omega(k)
+    const pace = (GRAVITY + 3 * TENSION * k * k) / (2 * w) // d omega / dk
+    return (
+      (jonswap(w, top, alpha) *
+        spread(wrap(theta - wind.direction), w, top) *
+        pace) /
+        k +
+      storm
+    )
+  }
+}
+
+// The slopes of every wave longer than each of ROUGH.count lengths, along the wind and across it: what
+// the sea's shader takes from the whole sea's (Cox and Munk) for the slopes a pixel cannot show. A row of
+// wavenumbers evenly spaced in their logarithm from ROUGH.low to ROUGH.high.
+export const ROUGH = { count: 64, low: 0.01, high: 1000 } // texels; rad/m
+export function rough(wind: Wind): Float32Array<ArrayBuffer> {
+  const out = new Float32Array(ROUGH.count * 4)
+  const density = spectrum(wind)
+  const angles = 48
+  const fine = 8
+  let along = 0
+  let across = 0
+  const step = Math.log(ROUGH.high / ROUGH.low) / ((ROUGH.count - 1) * fine)
+  for (let i = 0; i < ROUGH.count; i++) {
+    out[i * 4] = along
+    out[i * 4 + 1] = across
+    for (let j = 0; j < fine; j++) {
+      const k = ROUGH.low * Math.exp((i * fine + j + 0.5) * step)
+      for (let a = 0; a < angles; a++) {
+        const turn = ((a + 0.5) / angles) * 2 * Math.PI
+        const s =
+          density(
+            k * Math.cos(wind.direction + turn),
+            k * Math.sin(wind.direction + turn)
+          ) *
+          k *
+          k *
+          k *
+          k *
+          step *
+          ((2 * Math.PI) / angles)
+        along += s * Math.cos(turn) ** 2
+        across += s * Math.sin(turn) ** 2
+      }
+    }
+  }
+  return out
 }
 
 // The band each cascade owns: from where the larger tile's resolution ends
 // (six of its own cycles short of its Nyquist) to where the smaller begins.
-export function bands(): [number, number][] {
+export function bands(size: number): [number, number][] {
   return CASCADES.map((L, c) => {
     const low = c === 0 ? 0 : (2 * Math.PI * 6) / L
     const high =
       c < CASCADES.length - 1
         ? (2 * Math.PI * 6) / CASCADES[c + 1]
-        : ((Math.PI * SIZE) / L) * 0.98
+        : ((Math.PI * size) / L) * 0.98
     return [low, high]
   })
 }
@@ -107,18 +170,20 @@ function random(seed: number): () => number {
   }
 }
 
-// The initial amplitudes, RGBA per texel of a (SIZE * cascades) x SIZE strip:
+// The initial amplitudes, RGBA per texel of a (size * cascades) x size strip:
 // h0(k) in rg and conj(h0(-k)) in ba, so the GPU's evolution needs no second
 // lookup. Each is a complex gaussian scaled so the sea's height variance is
-// the spectrum's. Wavevector (n - SIZE/2) * 2 pi / L for texel n, the spectrum's
+// the spectrum's. Wavevector (n - size/2) * 2 pi / L for texel n, the spectrum's
 // centre in the middle of each tile.
 export function amplitudes(
   wind: Wind,
-  seed: number
+  seed: number,
+  size: number
 ): Float32Array<ArrayBuffer> {
-  const n = SIZE
+  const n = size
   const table = new Float32Array(n * CASCADES.length * n * 4)
-  const limits = bands()
+  const density = spectrum(wind)
+  const limits = bands(size)
   const next = random(seed)
   const gauss = () => {
     const u = Math.max(next(), 1e-12),
@@ -136,19 +201,28 @@ export function amplitudes(
       draws[i * 2] = a
       draws[i * 2 + 1] = b
     }
-    const amplitude = (kx: number, kz: number) => {
-      const k = Math.hypot(kx, kz)
-      if (k < low || k >= high) return 0
-      return Math.sqrt(Math.max(density(kx, kz, wind), 0) / 4) * dk // each wavevector's wave is 2 Re(h0 e^(i(kx - wt))), variance 2|h0|^2, and E|xi|^2 is 2
-    }
+    const scale = new Float32Array(n * n)
     for (let y = 0; y < n; y++)
       for (let x = 0; x < n; x++) {
         const kx = (x - n / 2) * dk,
           kz = (y - n / 2) * dk
+        const k = Math.hypot(kx, kz)
+        if (k < low || k >= high) continue
+        if (k * SWELL.length < 2 * Math.PI * 1.6) {
+          // so few waves carry the swell that chance could leave it at half its height: each has its own share, at a random phase
+          const o = (y * n + x) * 2
+          const size = Math.SQRT2 / Math.hypot(draws[o], draws[o + 1])
+          draws[o] *= size
+          draws[o + 1] *= size
+        }
+        scale[y * n + x] = Math.sqrt(density(kx, kz) / 4) * dk // each wavevector's wave is 2 Re(h0 e^(i(kx - wt))), variance 2|h0|^2, and E|xi|^2 is 2
+      }
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
         const mx = (n - x) % n,
           my = (n - y) % n
-        const a = amplitude(kx, kz),
-          b = amplitude(-kx, -kz)
+        const a = scale[y * n + x],
+          b = x && y ? scale[my * n + mx] : 0
         const o = (y * n * CASCADES.length + c * n + x) * 4
         table[o] = draws[(y * n + x) * 2] * a
         table[o + 1] = draws[(y * n + x) * 2 + 1] * a
@@ -162,9 +236,10 @@ export function amplitudes(
 // The sea's height variance the spectrum holds, m^2, summed over every
 // cascade's band: four times its root is the significant wave height. Read by
 // the tests alone, which hold the spectrum to the sea state it is built for.
-export function variance(wind: Wind): number {
-  const n = SIZE
-  const limits = bands()
+export function variance(wind: Wind, size: number): number {
+  const n = size
+  const density = spectrum(wind)
+  const limits = bands(size)
   let sum = 0
   for (let c = 0; c < CASCADES.length; c++) {
     const dk = (2 * Math.PI) / CASCADES[c]
@@ -175,17 +250,18 @@ export function variance(wind: Wind): number {
           kz = (y - n / 2) * dk
         const k = Math.hypot(kx, kz)
         if (k < low || k >= high) continue
-        sum += density(kx, kz, wind) * dk * dk
+        sum += density(kx, kz) * dk * dk
       }
   }
   return sum
 }
 
-// The slope variance each cascade's band holds (both components), for the
-// shader's account of the slopes a pixel cannot show.
-export function slopes(wind: Wind): number[] {
-  const n = SIZE
-  return bands().map(([low, high], c) => {
+// The slope variance each cascade's band holds (both components), for the foam's
+// share of the sea (waves.ts).
+export function slopes(wind: Wind, size: number): number[] {
+  const n = size
+  const density = spectrum(wind)
+  return bands(size).map(([low, high], c) => {
     const dk = (2 * Math.PI) / CASCADES[c]
     let sum = 0
     for (let y = 0; y < n; y++)
@@ -194,7 +270,7 @@ export function slopes(wind: Wind): number[] {
           kz = (y - n / 2) * dk
         const k = Math.hypot(kx, kz)
         if (k < low || k >= high) continue
-        sum += density(kx, kz, wind) * k * k * dk * dk
+        sum += density(kx, kz) * k * k * dk * dk
       }
     return sum
   })

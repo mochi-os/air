@@ -22,6 +22,7 @@ import { available } from '../game/ground'
 import { built, outfit, rounds, type Carriage, type Fittings, type Hardpoint, type Kind } from '../game/hang'
 import { pose, rig, stand, type Joint } from '../game/joints'
 import { model } from '../game/library'
+import { tinted } from '../game/model'
 import { ROWS, type Row } from '../game/rows'
 import { copy } from '../game/skins'
 import { normalize, ORDNANCE, setup } from '../game/stores'
@@ -92,7 +93,7 @@ function entered(kind: string, row: Row | null): [string, Drawn][] {
   if (!row) return []
   const { points, joints, preview } = row.exterior.points as { points: { stores?: string[]; hardpoints: Record<string, Hardpoint>; carriage: Carriage['parts'] }; joints: Record<string, Joint>; preview?: View }
   const parts = points.stores ?? Object.keys(joints).filter((name) => joints[name].drive === 'stores')
-  const fittings = { stores: parts, hardpoints: points.hardpoints, mounts: MOUNTS, carriage: { aircraft: kind, parts: points.carriage } }
+  const fittings = { stores: parts, hardpoints: points.hardpoints, mounts: MOUNTS, carriage: { aircraft: kind, parts: points.carriage }, joints }
   return [[kind, { url: row.exterior.url, fittings, joints, preview, fullest: setup(kind).presets.fox3 }]]
 }
 
@@ -135,12 +136,13 @@ async function fetch_models(aircraft: string, renderer: THREE.WebGLRenderer): Pr
 }
 
 // dressed is a jet as it stands here: what it wears only in flight or on a
-// catapult left off, and its weapon bays open.
+// catapult left off, its weapon bays open and their launchers lowered.
 function dressed(scene: THREE.Group, drawn: Drawn): THREE.Group {
   if (!drawn.joints) return scene
   const posed = rig(scene, drawn.joints)
+  for (const { object, position } of posed) object.userData.rest = position.toArray() // what outfit seats the rounds from
   stand(posed)
-  pose(posed, (drive) => (drive.startsWith('bay.') ? 1 : undefined))
+  pose(posed, (drive) => (/^(bay|launcher)\./.test(drive) ? 1 : undefined))
   return scene
 }
 
@@ -333,6 +335,7 @@ function Preview({
         sun.position.set(3, 4, 2)
         scene.add(sun)
         const jet = copy(airframe) as THREE.Group
+        tinted(jet) // the page shows through the canopy
         jet.traverse((node) => {
           if (node instanceof THREE.SkinnedMesh) node.computeBoundingBox() // as it stands here, without copy's room for what moves
         })

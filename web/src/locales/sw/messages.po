@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# iliyopachikwa} other {+# zilizopachikwa}}"
 msgid "{0} created “{1}”"
 msgstr "{0} ameunda “{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb zaidi ya kikomo cha ukosefu wa ulinganifu"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} zaidi ya kikomo cha ukosefu wa ulinganifu"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb zaidi ya uzito wa juu"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} zaidi ya uzito wa juu"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Sanidi mipangilio ya mwonekano"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Thibitisha"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Matangi ya mafuta yaliyoshikamana na mwili"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Acha kuzuia mawimbi"
 msgid "Stop watching"
 msgstr "Acha kufuatilia"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Shambulio la ardhini"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "MUUNDO"
@@ -5560,3 +5567,116 @@ msgstr "Kuza ndani"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Kuza nje"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "ruhusa kujiunga"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "subiri kwenye bawa la kushoto"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "subiri nyuma, ndege ya mafuta inageuka"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "ruhusa ya kuunganisha"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "nenda kwenye bawa la kulia, {fuel} zimetolewa"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "ruhusa kuondoka"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "punguza kasi ya kukaribia"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "rudi nyuma"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Bomba la kupokea mafuta limevunjika"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "ruhusa kwenda nyuma, bomba la kushoto"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "ruhusa kwenda nyuma, bomba la kulia"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "ruhusa kwenda nyuma, mkono wa mafuta"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "haiwezekani, bomba la kushoto"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "haiwezekani, bomba la kulia"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "haiwezekani, mkono wa mafuta"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "jitenge mara moja, jitenge mara moja, jitenge mara moja"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "imeunganishwa"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "tenganisha"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "shikilia hapo"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "mbele {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "nyuma {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "juu {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "chini {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "kushoto {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "kulia {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Ndege za kujaza mafuta"

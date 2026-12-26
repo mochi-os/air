@@ -8,7 +8,7 @@
 # material; each joint's grip and ring size, and its legends, in the points
 # file; and the comparison build's controls nodes of their own. Runs Blender.
 
-import collections, json, math, struct, subprocess, tempfile, unittest
+import collections, json, math, re, struct, subprocess, tempfile, unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -221,6 +221,12 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 		{"kind": "lever", "name": "striped_lever", "at": [3, 7.6], "length": 1.0, "rest": 90, "throw": 30, "finish": "red", "bands": 0.25},
 		{"kind": "knob", "name": "well_knob", "at": [5, 2.3], "radius": 0.4, "proud": 0.2, "sunk": 0.6, "rim": {"inner": 0.25, "height": 0.2}},
 		{"kind": "button", "name": "well_button", "at": [5, 2.3], "radius": 0.2, "proud": 0.3, "sunk": 0.6}]},
+	# a lever with a drum about its pivot and no panel under it, but a plate
+	# leaning 30 deg beside the drum, held by a bolt: its face level at WL 60,
+	# its across starboard and its down aft from FS 240, BL -62
+	"mount_trial": {"corners": [[240, 60, -62], [240, 60, -58], [244, 60, -58], [244, 60, -62]],
+		"mount": {"at": [2, 2], "lean": 30, "thickness": 0.2, "outline": [[-1, -0.5], [-1, 1], [-2, 1], [-2, -0.5]], "bolt": {"at": [-1.5, 0.5], "radius": 0.2, "proud": 0.15, "finish": "grey"}},
+		"parts": [{"kind": "lever", "name": "drum_lever", "at": [2, 2], "length": 3, "rest": 60, "throw": 45, "finish": "red", "hub": {"radius": 0.5, "width": 0.8}}]},
 	# the trial throttle's quadrant: a level face at WL 99.5 under its grip,
 	# its top forward at FS 266, its across starboard from BL 26; its
 	# legends 2 in apart along the slot under the stem, IDLE aft
@@ -624,6 +630,26 @@ class PanelTest(unittest.TestCase):
 		rim = [q for q in map(place, self.mesh("panels")[0]) if abs(math.hypot(q[1] - centre[1], q[2] - centre[2]) - 0.5) < 1e-3 and abs(abs(q[0] - centre[0]) - 0.2) < 1e-3]
 		self.assertGreaterEqual(len(rim), 48, "both faces of the wheel's rim")
 
+	def test_a_lever_with_no_panel_under_it_stands_on_its_drum_beside_its_mounts_plate_and_bolt(self):
+		positions = self.mesh("panels")[0]
+		pivot = seat(242, 60, -60)
+		off = [[a - b for a, b in zip(p, pivot)] for p in positions]
+		rim = [q for q in off if abs(math.hypot(q[0], q[1]) / INCH - 0.5) < 1e-3 and abs(abs(q[2]) / INCH - 0.4) < 1e-3]
+		self.assertGreaterEqual(len(rim), 48, "both faces of the drum's rim, square across the swing about the pivot")
+		self.assertFalse([q for q in off if abs(math.dist(q, [0, q[1], 0]) / INCH - 0.12 * 2.2) < 1e-3 and 0 <= q[1] < 0.07 * INCH], "and no boss on the face")
+		for corner in ([240, 60, -62], [240, 60, -58], [244, 60, -58], [244, 60, -62]):
+			self.assertFalse(self.near(positions, seat(*corner), 2e-4), ("no panel", corner))
+		lean = math.radians(30)
+		def on_plate(across, up, out):
+			# up the plate it leans forward, out of its front is aft and up
+			return seat(242 - up * math.sin(lean) + out * math.cos(lean), 60 + up * math.cos(lean) + out * math.sin(lean), -60 + across)
+		for corner in ((-1, -0.5), (-1, 1), (-2, 1), (-2, -0.5)):
+			for out in (0, -0.2):
+				self.assertTrue(self.near(positions, on_plate(*corner, out), 2e-4), ("the plate", corner, out))
+		for across in (-0.2, 0.2):
+			self.assertTrue(self.near(positions, on_plate(-1.5 + across, 0.5, 0.15), 2e-4), "the bolt's head standing on its front")
+		self.close(self.points["cockpit"]["grips"]["drum_lever"]["centre"], [3 * math.cos(math.radians(60)) * INCH, 3 * math.sin(math.radians(60)) * INCH, 0], 4, "its grip 3 in from its pivot, 60 deg up from forward")
+
 	def test_a_pull_handle_slides_out_along_the_normal_its_grip_on_its_stem(self):
 		slope = math.hypot(4, 8)
 		normal = [-8 / slope, 4 / slope, 0]
@@ -787,9 +813,10 @@ class PanelTest(unittest.TestCase):
 		self.assertEqual(set(grips), {n for n, j in self.points["joints"].items() if not j.get("flown")})
 		normal = [-8 / math.hypot(4, 8), 4 / math.hypot(4, 8), 0]
 		seated = {"seat_ejection", "seat_oxygen", "seat_safety", "seat_override"}   # the seat's handles stand on no face: their own test places their grips
+		level = {"drum_lever"}   # the lever on its drum stands over a level face: its own test places its grip
 		joints = self.points["joints"]
 		for name, grip in grips.items():
-			if name not in seated and joints[name]["parent"] == "fixed":   # a switch on a grip stands on the grip, not on a face: its own test places it
+			if name not in seated | level and joints[name]["parent"] == "fixed":   # a switch on a grip stands on the grip, not on a face: its own test places it
 				# a grip riding the panel (an outer knob's, on: fixed) is given in the cockpit's frame: from its hinge
 				centre = [g - h for g, h in zip(grip["centre"], self.nodes[name].get("translation", [0, 0, 0]))] if grip.get("on") == "fixed" else grip["centre"]
 				self.assertGreater(sum(a * b for a, b in zip(centre, normal)), 0, name)
@@ -4311,9 +4338,10 @@ class IndexerTest(unittest.TestCase):
 
 class SightTest(unittest.TestCase):
 	# The shipped cockpit from the seat (#337): from somewhere in the seat's travel the eye sees every control's grip,
-	# its sight line meeting nothing but the control's own parts, those of the joints sharing its grip, and the parts a
-	# hand reaches round (the stick, the throttles, the seat: cockpit.around), as the engine's pointer finds it. Each
-	# control it cannot see is named here with why; a newly hidden control, or one this names that is seen, fails
+	# wherever the control may be left standing, its sight line meeting nothing but the control's own parts, those of
+	# the joints sharing its grip, and the parts a hand reaches round (the stick, the throttles, the seat:
+	# cockpit.around), as the engine's pointer finds it. Each control it cannot see is named here with why; a newly
+	# hidden control, or one this names that is seen, fails
 	KNOWN = {
 		"canopy_crank": "turned by its handle's ring: the handle has no wire, so the engine makes them one family",
 		"chart_light_pan": "swung by its head's ring (chart_light_tilt): neither has a wire, one family",
@@ -4376,48 +4404,104 @@ class SightTest(unittest.TestCase):
 				bones.append(np.array([names[joints[j]] for j in read(primitive["attributes"]["JOINTS_0"])[:, 0][corners[:, 0]]]))
 				materials.append(np.full(len(corners), material))
 		cls.triangles, cls.bones, cls.materials = np.concatenate(triangles), np.concatenate(bones), np.concatenate(materials)
+		cls.eyes = {}   # clear's products, by eye
+		cls.joints, cls.riders = np.unique(cls.bones, return_inverse=True)   # each triangle's joint by number, for rides
+
+	def rides(self, joints):
+		# which triangles ride one of joints
+		return self.np.isin(self.joints, list(joints))[self.riders]
 
 	def grip(self, name):
 		grip = self.points["cockpit"]["grips"][name]
 		on = grip.get("on", name)
 		return self.np.array(grip["centre"]) + (self.place(self.names.index(on)) if on != "fixed" else 0)
 
-	def hidden(self):
+	def stands(self, name):
+		# where a control's grip may be left standing, its own joint alone moved: at each of its detents, at both ends of a
+		# travel without them, and at its rest where it springs back
+		np = self.np
+		joint, point = self.points["joints"][name], self.grip(name)
+		keys = joint["keys"]
+		if joint.get("momentary"):
+			drives = [joint.get("rest", 0)]
+		else:
+			drives = range(joint["positions"]) if joint.get("positions") else [keys[0][0], keys[-1][0]]
+		out = []
+		for drive in drives:
+			at = point
+			if joint["motion"] in ("rotate", "slide"):
+				value = np.interp(drive, [k[0] for k in keys], [k[1] for k in keys])
+				pivot, axis = self.place(self.names.index(name)), np.array(joint["axis"], float)
+				at = point + axis * value if joint["motion"] == "slide" else pivot + turned(point - pivot, axis, value)
+			if not any(np.linalg.norm(at - q) < 1e-4 for q in out):
+				out.append(np.asarray(at, float))
+		return out
+
+	def clear(self, start, point, passes, slack):
+		# nothing but the parts passed over lies on the sight line from start to point, short of it by slack: crossed,
+		# its products that hold for every line from one eye worked out once an eye
+		np = self.np
+		eye = tuple(start)
+		if eye not in self.eyes:
+			a = self.triangles[:, 0]
+			e1, e2, s = self.triangles[:, 1] - a, self.triangles[:, 2] - a, np.asarray(start, float) - a
+			q = np.cross(s, e1)
+			self.eyes[eye] = np.cross(e2, e1), np.cross(e2, s), q, (e2 * q).sum(1)
+		area, across, up, depth = self.eyes[eye]
+		d = np.asarray(point, float) - start
+		length = np.linalg.norm(d)
+		d = d / length
+		det = area @ d
+		ok = np.abs(det) > 1e-12
+		f = np.where(ok, 1 / np.where(ok, det, 1), 0)
+		u, v, t = f * (across @ d), f * (up @ d), f * depth
+		return not (ok & ~passes & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0) & (t < length - slack)).any()
+
+	def start(self):
+		# the seat's rise where a flight starts it (engine.ts SEAT_START), metres above the design eye
+		start = re.search(r"\bSEAT_START=(-?[\d.]+)(?:/(\d+))?;", (HERE.parent.parent / "web/src/game/engine.ts").read_text())
+		return float(start[1]) / float(start[2] or 1) * self.points["joints"]["seat_bucket"]["keys"][-1][1]
+
+	def hidden(self, lifts=None):
+		# the controls the eye does not see, somewhere they may be left standing, from any of the seat's rises given:
+		# its travel's bottom, middle and top without them
 		np = self.np
 		joints, grips = self.points["joints"], self.points["cockpit"]["grips"]
 		eye = np.array(self.points["cockpit"]["eye"], float)
 		rise = joints["seat_bucket"]["keys"][-1][1]
+		lifts = (-rise, 0.0, rise) if lifts is None else lifts
 		around = set(self.points["cockpit"]["around"])
 		at = {n: self.grip(n) for n in grips}
-		a, b, c = self.triangles[:, 0], self.triangles[:, 1], self.triangles[:, 2]
-		e1, e2 = b - a, c - a
 		out = set()
 		for name, point in at.items():
 			own = {name} | {m for m in at if np.linalg.norm(at[m] - point) < 1e-3} | around
 			parent = joints[name].get("parent")
 			if parent in at and np.linalg.norm(at[parent] - point) < 1e-3:
 				own.add(parent)
-			passes = np.isin(self.bones, list(own))
-			seen = False
-			for lift in (-rise, 0.0, rise):
-				start = eye + [0, lift, 0]
-				d = point - start
-				length = np.linalg.norm(d)
-				d = d / length
-				h = np.cross(d, e2)
-				det = (e1 * h).sum(1)
-				ok = np.abs(det) > 1e-12
-				f = np.where(ok, 1 / np.where(ok, det, 1), 0)
-				s = start - a
-				u = f * (s * h).sum(1)
-				q = np.cross(s, e1)
-				v = f * (q * d).sum(1)
-				t = f * (e2 * q).sum(1)
-				if not (ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0) & (t < length - 0.003) & ~passes).any():   # the engine's sight slack, 3 mm
-					seen = True
-					break
-			if not seen:
-				out.add(name)
+			passes = self.rides(own)
+			for stand in self.stands(name):
+				if not any(self.clear(eye + [0, lift, 0], stand, passes, 0.003) for lift in lifts):   # the engine's sight slack, 3 mm
+					out.add(name)
+		return out
+
+	def shown(self):
+		# each light's share the eye sees where a flight starts it (engine.ts SEAT_START): of 25 points over the light,
+		# 1 mm out from it, those no face stands before, the light where its part rests
+		np = self.np
+		joints, cockpit = self.points["joints"], self.points["cockpit"]
+		eye = np.array(cockpit["eye"], float) + [0, self.start(), 0]
+		out = {}
+		for name, lamp in cockpit["lamps"].items():
+			centre, normal, right, up = (np.array(lamp[k], float) for k in ("at", "normal", "right", "up"))
+			bone, passes = lamp["joint"], np.zeros(len(self.bones), bool)
+			if bone != "fixed":
+				joint, passes = joints[bone], self.rides({bone})
+				value = np.interp(joint.get("rest", 0), [k[0] for k in joint["keys"]], [k[1] for k in joint["keys"]])
+				if joint["motion"] == "rotate":
+					centre, normal, right, up = (np.array(turned(v, joint["axis"], value)) for v in (centre, normal, right, up))
+				centre = centre + self.place(self.names.index(bone))
+			points = [centre + normal * 0.001 + right * (lamp["size"][0] * x) + up * (lamp["size"][1] * y) for x in (-0.4, -0.2, 0, 0.2, 0.4) for y in (-0.4, -0.2, 0, 0.2, 0.4)]
+			out[name] = sum(self.clear(eye, p, passes, 0.0005) for p in points) / 25
 		return out
 
 	def camera(self):
@@ -4728,6 +4812,20 @@ class SightTest(unittest.TestCase):
 
 	def test_from_somewhere_in_the_seats_travel_the_eye_sees_every_control_but_those_named(self):
 		self.assertEqual(sorted(self.hidden()), sorted(self.KNOWN))
+
+	def test_from_where_a_flight_starts_the_eye_sees_every_control_but_those_named(self):
+		# beside those hidden from the whole of the seat's travel
+		moved = {
+			"fire_right_guard": "raised, behind the glareshield's lip until the seat is 1 in up",
+			"gear_override": "behind the canopy jettison handle's drum and its mount until the seat is well down",
+			"indicator_quantity": "under the left DDI's lower edge until the seat is 1.5 in down",
+			"louver_centre": "under the centre display's lower edge until the seat is down",
+		}
+		self.assertEqual(sorted(self.hidden([self.start()]) - set(self.KNOWN)), sorted(moved))
+
+	def test_from_where_a_flight_starts_the_eye_sees_every_light(self):
+		# at least a third of each light
+		self.assertEqual({n: share for n, share in self.shown().items() if share < 1 / 3}, {})
 
 	def test_the_shipped_rings_hold_no_grip_at_a_bound_and_the_displays_buttons_close(self):
 		# no grip near a bound, where a small change to it would move it to the next size, and a display's buttons,

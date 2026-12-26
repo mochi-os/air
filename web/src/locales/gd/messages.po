@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# neadaichte} two {+# neadaichte} few {+# neadaichte} 
 msgid "{0} created “{1}”"
 msgstr "Chruthaich {0} “{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb os cionn crìoch na neo-chothromachd"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} os cionn crìoch na neo-chothromachd"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb thar a' chuideim as motha"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} thar a' chuideim as motha"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Rèitich roghainnean seallaidh"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Dearbhaich"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Tancaichean connaidh co-chumadail"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Cuir stad air a' bhacadh"
 msgid "Stop watching"
 msgstr "Sguir a' coimhead"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Ionnsaigh talmhainn"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRUCTAR"
@@ -5560,3 +5567,116 @@ msgstr "Sùm a-steach"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Sùm a-mach"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "cead tighinn còmhla"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "fuirich aig an sgiath chlì"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "fuirich air a chùlaibh, tha an tancair a' tionndadh"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "cead ceangail"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "gluais chun na sgèithe deise, {fuel} air a thoirt seachad"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "cead falbh"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "slaodaich do theannadh"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "till air a chùlaibh"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Lorgair connaidh briste"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "cead a dhol air cùlaibh, pìob chlì"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "cead a dhol air cùlaibh, pìob dheas"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "cead a dhol air cùlaibh, bùm"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "cha ghabh dèanamh, pìob chlì"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "cha ghabh dèanamh, pìob dheas"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "cha ghabh dèanamh, bùm"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "bris air falbh, bris air falbh, bris air falbh"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "ceangailte"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "dì-cheangail"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "cùm ann"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "air adhart {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "air ais {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "suas {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "sìos {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "clì {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "deas {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tancairean-adhair"

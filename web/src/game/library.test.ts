@@ -318,7 +318,7 @@ describe('the wiring', () => {
       /const stocked=await model_stock\(e\.url, renderer\);/
     )
     expect(engine).toMatch(
-      /proto\.add\(stocked\.scene\.clone\(true\)\);/
+      /proto\.add\(skins_copy\(stocked\.scene\)\);/
     )
     expect(engine).toMatch(
       /async function load_split\(url\)\{ return \(await model_stock\(url, renderer\)\)\.scene\.clone\(true\); \}/

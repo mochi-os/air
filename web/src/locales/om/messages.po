@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# keessa} other {+# keessa}}"
 msgid "{0} created “{1}”"
 msgstr "{0} “{1}” uumeera"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb daangaa wal-madaalummaa dhabuu oli"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} daangaa wal-madaalummaa dhabuu oli"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb ulfaatina olaanaa caalaa"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} ulfaatina olaanaa caalaa"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Qindaa'ina mul'ataa sirreessi"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Mirkaneessi"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Taankiiwwan boba'aa qaama irratti maxxanan"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Danquu dhaabi"
 msgid "Stop watching"
 msgstr "Daawwannaa dhaabsisi"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Haleellaa lafaa"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "CAASAA"
@@ -5560,3 +5567,116 @@ msgstr "Guddisi"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Xiqqeessi"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "makamuuf hayyamameera"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "koola bitaa bira eegi"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "duubatti eegi, taankariin naannawaa jira"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "wal qunnamuuf hayyamameera"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "gara koola mirgaa deemi, {fuel} kennameera"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "deemuuf hayyamameera"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "suuta itti dhiyaadhu"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "duubatti deebi'i"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Ujummoon boba'aa cabeera"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "duubatti galuuf hayyamameera, ujummoo bitaa"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "duubatti galuuf hayyamameera, ujummoo mirgaa"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "duubatti galuuf hayyamameera, ulee boba'aa"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "hin danda'amu, ujummoo bitaa"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "hin danda'amu, ujummoo mirgaa"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "hin danda'amu, ulee boba'aa"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "hatattamaan fagaadhu, hatattamaan fagaadhu, hatattamaan fagaadhu"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "wal qunnameera"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "addaan ba'i"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "akkasumatti turi"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "fuulduratti {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "duubatti {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "ol {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "gadi {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "bitaatti {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "mirgatti {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Xiyyaarota taankaraa"

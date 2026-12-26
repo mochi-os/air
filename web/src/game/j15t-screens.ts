@@ -16,7 +16,7 @@
 // Pure: the game says how the jet stands and gives a context for each screen, and press
 // answers what a key asks of the jet.
 import { write } from './chinese'
-import { CAUTIONS, KINDS, LETTER, MODES, named, say, SCANS, type Words } from './j15t-words'
+import { CAUTIONS, KINDS, launch, LETTER, MODES, named, say, SCANS, SHIP, type Words } from './j15t-words'
 import type { Canvas, Contact, Entry, Flight, Language } from './station'
 
 const D = Math.PI / 180
@@ -364,12 +364,13 @@ function map(c: Canvas, own: Own, f: Flight, language: Language): void {
   corner([[['地速', 'GS'], digits(f.groundspeed * HOURLY, 1)], [['风', 'WIND'], `${compass(f.wind.from, f)}/${Math.round(f.wind.speed)}`]], 498, 570)
 }
 
-// contact is one on the plan: a square, a ring round a friend's or a diamond for the
-// unknown, its course a line, its height in kilometres beside it, corners round the
+// contact is one on the plan: a square, a ring round a friend's, a diamond for the
+// unknown or a hull for a ship, its course a line, its height in kilometres beside it, corners round the
 // one chosen.
 function contact(c: Canvas, f: Flight, one: Contact, at: Spot): void {
   const colour = KIND[one.kind], h = 9, off = one.heading - f.heading
-  if (one.kind === 'friend') ring(c, at.x, at.y, h, colour, 3)
+  if (one.ship) lines(c, [[at.x - 15, at.y - 5], [at.x + 15, at.y - 5], [at.x + 9, at.y + 7], [at.x - 9, at.y + 7]], colour, 3, true)
+  else if (one.kind === 'friend') ring(c, at.x, at.y, h, colour, 3)
   else if (one.kind === 'unknown') lines(c, [[at.x, at.y - 12], [at.x + 12, at.y], [at.x, at.y + 12], [at.x - 12, at.y]], colour, 3, true)
   else box(c, at.x - h, at.y - h, 2 * h, 2 * h, colour, 3)
   if (one.speed > 5) lines(c, [[at.x + 12 * Math.sin(off), at.y - 12 * Math.cos(off)], [at.x + 34 * Math.sin(off), at.y - 34 * Math.cos(off)]], colour, 3)
@@ -460,6 +461,14 @@ function stores(c: Canvas, f: Flight, language: Language): void {
     text(c, say(words, language), 6, 588 + k * 32, 23, GREEN)
     text(c, String(left), 126, 588 + k * 32, 26, left > 10 ? WHITE : AMBER, 'right')
   })
+  if (f.mode === 'ground' && f.weapon?.name === SHIP) { // the anti-ship missile: the station it goes from, the ship it goes at and what it waits for
+    const ship = f.target?.ship ? f.target : null, rows: [Words, string][] = [[['挂点', 'STA'], String(f.weapon.station || '--')], [['目标', 'KM'], ship ? kilometres(ship.range) : '---'], [['方位', 'BRG'], ship ? compass(Math.atan2(ship.east, ship.north), f) : '---']]
+    rows.forEach(([words, value], k) => {
+      text(c, say(words, language), 500, 540 + k * 27, 22, GREEN)
+      text(c, value, 630, 540 + k * 27, 24, WHITE, 'right')
+    })
+    text(c, say(launch(f), language), 630, 624, 27, f.weapon.ready ? WHITE : AMBER, 'right')
+  }
   f.rounds.slice(0, 4).forEach((one, k) => text(c, `${named(one.name, language)} ${one.time === null ? '--' : Math.max(0, Math.round(one.time))}${one.own ? (english ? ' A' : ' 主动') : ''}`, 630, 160 + k * 30, 23, GREEN, 'right'))
 }
 

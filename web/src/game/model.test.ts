@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { ADAPTATION, casting, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, hold, lined, once, pane, returned, RETURNED, shared as lend, SHEEN, sky, surfaced, textures, through, transcoder, type Source } from './model'
+import { ADAPTATION, casting, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, hold, lined, once, pane, returned, RETURNED, shared as lend, SHEEN, sky, surfaced, textures, through, tinted, transcoder, type Source } from './model'
 
 function material(name: string): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0.5, roughness: 0.4 })
@@ -317,6 +317,24 @@ describe('glazed', () => {
     const root = new THREE.Mesh(new THREE.BufferGeometry(), p)
     expect(glazed(root, new THREE.Texture())).toHaveLength(0)
     expect(root.material).toBe(p)
+  })
+})
+
+describe('tinted', () => {
+  it("gives a canvas the page shows through its own panes, each holding back in alpha the light it keeps, and leaves the shared ones and the rest alone", () => {
+    const shared = pane(material('glass')), paint = material('paint'), shine = glaze(material('glass'))
+    const canopy = new THREE.Mesh(new THREE.BufferGeometry(), [paint, shared]), windscreen = new THREE.Mesh(new THREE.BufferGeometry(), shared), reflection = new THREE.Mesh(new THREE.BufferGeometry(), shine)
+    tinted(new THREE.Group().add(canopy, windscreen, reflection))
+    const own = windscreen.material as THREE.Material
+    expect(own).not.toBe(shared)
+    expect(canopy.material).toEqual([paint, own]) // one for a finish, however many meshes share it
+    expect(reflection.material).toBe(shine)
+    expect([own.blendSrc, own.blendDst, own.blendSrcAlpha, own.blendDstAlpha]).toEqual([THREE.ZeroFactor, THREE.SrcColorFactor, THREE.OneFactor, THREE.OneMinusSrcAlphaFactor])
+    expect([shared.blendSrcAlpha, shared.blendDstAlpha]).toEqual([THREE.ZeroFactor, THREE.OneFactor])
+    const shader = { fragmentShader: THREE.ShaderLib.lambert.fragmentShader, uniforms: {} as Record<string, unknown> }
+    own.onBeforeCompile.call(own, shader as never, null as never)
+    expect(Object.keys(shader.uniforms).sort()).toEqual(['index', 'tint']) // the pane it was made from
+    expect(shader.fragmentShader).toContain('#include <colorspace_fragment>\ngl_FragColor.a = 1.0 - dot(')
   })
 })
 

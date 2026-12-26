@@ -6,7 +6,9 @@
 // The A-10C (claude/plans/air-a10.md) while it is made: what tools/a10 has built, by
 // file name, kept out of git beside the game's models, so a clone without them lists
 // none, and what the engine draws it by.
+import { airframe } from './airframes'
 import { STATE } from './flight'
+import { built as rounds, KINDS, type Carriage, type Kind, type Rack, type Side } from './hang'
 
 const files = import.meta.glob<string>(['../assets/a10c-new.glb', '../assets/a10c-cockpit-new.glb', '../assets/a10c-far-new.glb'], { query: '?url', import: 'default', eager: true })
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
@@ -96,12 +98,51 @@ export const CONTACTS = {
   right: { attach: [-0.62683, -2.6384, 2.65176], radius: 0.442, travel: 0.45, strut: 9e5, tyre: 1.2e6, limit: 0 },
 }
 
-type Document = { points: Record<string, unknown>; joints: unknown; motion?: unknown; stages?: Record<string, number> }
+// MODELS are the stores that hang here as another model than their code's own
+// (KINDS): the Air Force's guided bombs, on bodies without the Navy's coat, the
+// 600 gallon tank and the Sidewinders' twin launcher.
+const MODELS: Record<string, Kind> = { gbu12: 'gbu12_plain', gbu38: 'gbu38_plain', gbu54: 'gbu54_plain', gbu10: 'gbu10_plain', gbu31: 'gbu31_plain', tank: 'tank600', twin: 'lau105' }
+// SIDES is where on its rack or launcher each place the stations name by a letter is:
+// the triple rack's, the Mavericks' single launcher's, and their triple one's.
+const SIDES: Record<string, Side> = { a: 'centre', b: 'left', c: 'right', d: 'centre', e: 'centre', f: 'left', g: 'right' }
+
+// carriage is what each entry of the jet's stations (world games/air/aircraft/a10c
+// stations.go) hangs: a store or a rack from the station's pylon, which is part of
+// the airframe, or a store on the rack there. The twin launcher's outboard rail is
+// the first of its two places, to port on station 1 and to starboard on 11.
+export function carriage(points: Points): Carriage['parts'] {
+  const parts: Carriage['parts'] = {}
+  airframe('a10c').stores.stations.forEach((station, at) => {
+    const number = at + 1
+    const [part] = points.hardpoints[number]?.parts ?? []
+    if (!part) return
+    const add = (id: string, entry: string, rack?: Rack) => {
+      const kind = MODELS[id] ?? KINDS[id]
+      if (kind && (kind === 'aim9m' || rounds[kind])) parts[entry] = { round: { part, kind, ...(rack && { rack }) } }
+    }
+    for (const fixture of station.fixtures) {
+      const [name] = fixture.hardware ?? []
+      if (name) add(fixture.name, name)
+      const kind = parts[name]?.round?.kind
+      fixture.places?.forEach((place, index) => {
+        const outboard = (index === 0) === (number === 1) ? 'left' : 'right'
+        for (const [id, [entry]] of Object.entries(place)) add(id, entry, kind && { name, kind, side: fixture.name === 'twin' ? outboard : SIDES[entry.slice(-1)] })
+      })
+    }
+  })
+  return parts
+}
+
+// Points is what is read here of the model's points file (tools/a10 places.py),
+// metres in the jet's frame: x forward, y up, z to starboard.
+export interface Points {
+  hardpoints: Record<string, { parts: string[] }>
+  [name: string]: unknown
+}
+type Document = { points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }
 const [document] = Object.values(import.meta.glob<Document>('../assets/a10c-new.json', { import: 'default', eager: true })) as (Document | undefined)[]
 
-// What each entry of the jet's stations (a10c/stations.go) hangs: nothing drawn until
-// the Sidewinders' twin launcher is built. The pylons are part of the airframe.
-if (document) document.points.carriage = {}
+if (document) document.points.carriage = carriage(document.points)
 
 // row is the jet's entry in engine.ts AIRCRAFT_MODELS, or null in a clone without its
 // model.

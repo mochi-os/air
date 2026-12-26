@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# नेस्टेड} other {+# नेस्टे�
 msgid "{0} created “{1}”"
 msgstr "{0} ले “{1}” सिर्जना गर्नुभयो"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "असमानता सीमाभन्दा {0} ft·lb बढी"
+msgid "{uneven} over asymmetry limit"
+msgstr "असमानता सीमाभन्दा {uneven} बढी"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb अधिकतम तौलभन्दा बढी"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} अधिकतम तौलभन्दा बढी"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "दृश्य सेटिङ कन्फिगर गर्नुह
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "पुष्टि गर्नुहोस्"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "ढाँचासँग टाँसिएका इन्धन ट्यांकीहरू"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "ज्यामिङ रोक्नुहोस्"
 msgid "Stop watching"
 msgstr "हेर्न रोक्नुहोस्"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "जमिनी आक्रमण"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "संरचना"
@@ -5560,3 +5567,116 @@ msgstr "जुम इन"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "जुम आउट"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "सामेल हुन अनुमति छ"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "बायाँ पखेटामा पर्खनुहोस्"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "पछाडि पर्खनुहोस्, ट्यांकर मोडिँदै छ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "सम्पर्कको अनुमति छ"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "दायाँ पखेटामा जानुहोस्, {fuel} दिइयो"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "जान अनुमति छ"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "बिस्तारै नजिक आउनुहोस्"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "पछाडि फर्कनुहोस्"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "इन्धन प्रोब भाँचियो"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "पछाडि आउन अनुमति छ, बायाँ पाइप"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "पछाडि आउन अनुमति छ, दायाँ पाइप"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "पछाडि आउन अनुमति छ, बूम"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "सम्भव छैन, बायाँ पाइप"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "सम्भव छैन, दायाँ पाइप"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "सम्भव छैन, बूम"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "तुरुन्त टाढिनुहोस्, तुरुन्त टाढिनुहोस्, तुरुन्त टाढिनुहोस्"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "सम्पर्क भयो"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "छुट्टिनुहोस्"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "त्यसरी नै रहनुहोस्"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "अगाडि {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "पछाडि {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "माथि {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "तल {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "बायाँ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "दायाँ {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "ट्यांकर विमान"

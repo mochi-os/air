@@ -105,15 +105,13 @@ msgstr "{0, plural, zero {+# ligzdoti} one {+# ligzdots} other {+# ligzdoti}}"
 msgid "{0} created “{1}”"
 msgstr "{0} izveidoja „{1}“"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb virs asimetrijas robežas"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} virs asimetrijas robežas"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb virs maksimālā svara"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} virs maksimālā svara"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Konfigurē skata iestatījumus"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Apstiprināt"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Korpusam piegulošas degvielas tvertnes"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Pārtraukt traucēšanu"
 msgid "Stop watching"
 msgstr "Pārtraukt skatīšanos"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Trieciens zemei"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "KONSTRUKCIJA"
@@ -5560,3 +5567,116 @@ msgstr "Tuvināt"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Tālināt"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "pievienoties atļauts"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "gaidiet pie kreisā spārna"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "gaidiet aizmugurē, degvielas lidmašīna griežas"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontakts atļauts"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "pārejiet pie labā spārna, nodots {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "atļauts doties prom"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "palēniniet tuvošanos"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "atgriezieties aizmugurē"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Uzpildes zonde nolūzusi"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "atļauts nostāties aizmugurē, kreisā šļūtene"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "atļauts nostāties aizmugurē, labā šļūtene"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "atļauts nostāties aizmugurē, uzpildes stienis"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "nav iespējams, kreisā šļūtene"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "nav iespējams, labā šļūtene"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "nav iespējams, uzpildes stienis"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "attālinieties, attālinieties, attālinieties"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontakts"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "atvienojieties"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "turiet tā"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "uz priekšu {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "atpakaļ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "augšup {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "lejup {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "pa kreisi {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "pa labi {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Degvielas uzpildes lidmašīnas"

@@ -345,6 +345,8 @@ const CONTINUOUS = [
   'Lateral',
   'Pedal',
   'Surfaces',
+  'Hoses',
+  'Boom',
 ]
 
 // blend is a frame's properties with its continuous channels carried the

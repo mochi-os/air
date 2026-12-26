@@ -33,7 +33,7 @@ function flying(more: Partial<Flight> = {}): Flight {
     engines: [0, 1].map(() => ({ speed: 0.85, fan: 0.8, heat: 600, nozzle: 0.2, oil: 300, flow: 0.3, thrust: 0.6, reheat: false })), throttles: [0.6, 0.6],
     fuel: { inside: 6000, capacity: 8165, outside: 0, flow: 0.6, joker: 2000, bingo: 1500, dump: false }, hydraulics: [1, 1],
     mode: 'missile', armed: true, weapon: { name: '120c', station: 2, count: 6, ready: true, toward: { x: 0.995, y: 0, z: 0.1 }, time: 20 }, zone: { least: 2000, sure: 21000, most: 45000 },
-    loads: [1, 2, 3, 4, 5, 6, 7, 8].map((number) => ({ station: number, fixture: '', name: number === 1 || number === 8 ? '9m' : '120c', count: 1 })),
+    loads: [1, 2, 3, 4, 5, 6, 7, 8].map((number) => ({ station: number, fixture: '', name: number === 1 || number === 8 ? '9x' : '120c', count: 1 })),
     rounds: [{ name: '120c', time: 12, own: false }], gun: 480, contacts: [target, { ...target, name: 'two', range: 40000, north: 40000, kind: 'unknown', type: '', chosen: false }, { ...target, name: 'wing', type: 'f22', kind: 'friend', range: 9000, north: -9000, east: 0, chosen: false }], target,
     scan: { on: true, mode: 'track', half: 60 * D, middle: 0, elevation: 0, bars: 4, sweep: 5 * D, tilt: 1 * D, range: 40 * MILE }, cursor: { bearing: 0.2, range: 30000 },
     threats: [{ name: 'x', letters: '57', bearing: 0.3, level: 'lock', airborne: true, place: null }, { name: 'y', letters: '6', bearing: -0.3, level: 'search', airborne: false, place: { north: 30000, east: -9000 } }],
@@ -95,9 +95,9 @@ describe('the displays', () => {
     expect([colour('ALRN'), colour('NOZL'), colour('FLPN')]).toEqual(['#ffffff', '#ffffff', '#3fe070'])
   })
   it('hang a missile in each bay that holds one, and leave the others empty', () => {
-    const bays = (loads: Flight['loads']) => drawn(paging('SMS'), flying({ loads }), 'left').filter((one) => ['C', 'M'].includes(one.words)).map((one) => one.words)
-    expect(bays(flying().loads)).toEqual(['M', 'C', 'C', 'C', 'C', 'C', 'C', 'M'])
-    expect(bays(flying().loads.filter((one) => one.station !== 3 && one.station !== 8))).toEqual(['M', 'C', 'C', 'C', 'C', 'C'])
+    const bays = (loads: Flight['loads']) => drawn(paging('SMS'), flying({ loads }), 'left').filter((one) => ['C', 'X'].includes(one.words)).map((one) => one.words)
+    expect(bays(flying().loads)).toEqual(['X', 'C', 'C', 'C', 'C', 'C', 'C', 'X'])
+    expect(bays(flying().loads.filter((one) => one.station !== 3 && one.station !== 8))).toEqual(['X', 'C', 'C', 'C', 'C', 'C'])
   })
   it('give each surface its own way and angle, and hide one whose key is off', () => {
     const turns: Record<string, number> = { 'rudder.left': 17, 'rudder.right': -17, 'aileron.left': 12, 'aileron.right': -7, 'trailing.left': 21, 'stabilator.left': 15, 'stabilator.right': 9 }
@@ -214,8 +214,8 @@ describe('the controls', () => {
   })
   it('turn the modes, the sensors, the arming and the autopilot', () => {
     const at = seat()
-    at.ask('mode:navigation', 'mode:air', 'radar', 'jammer', 'arm', 'hold:barometric', 'throttle', 'target:1', 'step:1', 'step:-1', 'range:1', 'weapon:9m', 'clutter')
-    expect(at.done).toEqual(['act mode.air', 'hold barometric', 'throttle_automatic', 'choose two', 'steer 3', 'steer 1', 'act range.up', 'select 9m'])
+    at.ask('mode:navigation', 'mode:air', 'radar', 'jammer', 'arm', 'hold:barometric', 'throttle', 'target:1', 'step:1', 'step:-1', 'range:1', 'weapon:9x', 'clutter')
+    expect(at.done).toEqual(['act mode.air', 'hold barometric', 'throttle_automatic', 'choose two', 'steer 3', 'steer 1', 'act range.up', 'select 9x'])
     expect(at.held).toMatchObject({ sensor_radar: 1, jammer_mode: 4, master_arm: 1, symbology_reject: 1 })
   })
   it('do what the words beside each display key say', () => {
@@ -286,7 +286,7 @@ describe('the station', () => {
 })
 
 // IDLE are the controls that move and do nothing: what they work is not in the game.
-const IDLE = ['armrest', 'cabin_pressure', 'cabin_temperature', 'chute_manual', 'display_centre_contrast', 'display_front_left_select', 'display_front_right_select', 'display_lower_contrast', 'display_management_lateral', 'display_management_vertical', 'expand', 'gravity_suit', 'head_contrast', 'lock_release', 'mark', 'oxygen', 'oxygen_emergency', 'radio_channel', 'throttle_radio_lateral', 'throttle_radio_vertical', 'throttle_sensor_lateral', 'throttle_sensor_vertical', 'throttle_zoom', 'volume_data', 'volume_intercom', 'volume_landing', 'volume_secure', 'volume_voice', 'volume_warning']
+const IDLE = ['armrest', 'cabin_pressure', 'cabin_temperature', 'chute_manual', 'display_centre_contrast', 'display_front_left_select', 'display_front_right_select', 'display_left_contrast', 'display_lower_contrast', 'display_management_lateral', 'display_management_vertical', 'display_right_contrast', 'expand', 'gravity_suit', 'head_contrast', 'lock_release', 'mark', 'oxygen', 'oxygen_emergency', 'radio_channel', 'throttle_radio_lateral', 'throttle_radio_vertical', 'throttle_sensor_lateral', 'throttle_sensor_vertical', 'throttle_zoom', 'volume_data', 'volume_intercom', 'volume_landing', 'volume_secure', 'volume_voice', 'volume_warning']
 // OWN are those that work the cockpit alone: its displays' brightness, the guards the engine holds a switch by, and the pedals' reach.
 const OWN = ['controller_brightness', 'display_brightness', 'lighting_displays', ...['centre', 'left', 'right', 'lower', 'front_left', 'front_right'].map((one) => `display_${one}_bright`), 'cabin_pressure_guard', 'engine_left_guard', 'engine_right_guard', 'stores_jettison_guard', 'pedal_adjust', 'pedal_release']
 describe.skipIf(!there)('the model', () => {
@@ -298,6 +298,15 @@ describe.skipIf(!there)('the model', () => {
       expect(long(a, b) / long(a, d) / (one.width / one.height), one.glass).toBeCloseTo(1, 1)
     }
     expect([...made.lamps!(flying({ lights: { ...flying().lights, test: true } }))].sort()).toEqual(Object.keys(points.cockpit.lamps).sort())
+  })
+  // cockpit.ts lights a lamp's words alone where they light in its own colour, which on a red key would be red on red.
+  it('lights each fire light red, its words white on it', () => {
+    const lamps = Object.keys(points.cockpit.lamps).filter((name) => name.startsWith('fire_'))
+    expect(lamps).toHaveLength(4)
+    for (const name of lamps) {
+      expect(points.cockpit.lamps[name].colour, name).toBe('red')
+      expect([...new Set(points.cockpit.legends.filter((one: { lamp?: string }) => one.lamp === name).map((one: { colour?: string }) => one.colour))], name).toEqual(['white'])
+    }
   })
   it('is lettered in characters the painted face has', () => {
     expect(points.cockpit.legends.length).toBeGreaterThan(50)

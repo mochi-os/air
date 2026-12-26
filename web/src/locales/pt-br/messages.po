@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# aninhado} other {+# aninhados}}"
 msgid "{0} created “{1}”"
 msgstr "{0} criou “{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb acima do limite de assimetria"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} acima do limite de assimetria"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb acima do peso máximo"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} acima do peso máximo"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Configurar definições da visualização"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Confirmar"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Tanques de combustível conformais"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Parar bloqueio de radar"
 msgid "Stop watching"
 msgstr "Parar de observar"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Ataque ao solo"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "ESTRUTURA"
@@ -5560,3 +5567,116 @@ msgstr "Aproximar"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Afastar"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "autorizado a se juntar"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "aguarde na asa esquerda"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "aguarde atrás, o avião-tanque está em curva"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "contato autorizado"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "passe para a asa direita, {fuel} transferidas"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "autorizado a sair"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "reduza a aproximação"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "volte para trás"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sonda quebrada"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "autorizado a se posicionar atrás, mangueira esquerda"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "autorizado a se posicionar atrás, mangueira direita"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "autorizado a se posicionar atrás, lança"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "impossível, mangueira esquerda"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "impossível, mangueira direita"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "impossível, lança"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "afaste-se, afaste-se, afaste-se"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "contato"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "desconecte"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "mantenha"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "frente {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "trás {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "cima {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "baixo {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "esquerda {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "direita {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Aviões-tanque"

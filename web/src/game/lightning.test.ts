@@ -5,10 +5,11 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { fit, fly, point, rings, type Fitted, type Points } from './cockpit'
-import { carriage, CONTACTS, rows, value, type Points as Places } from './lightning'
+import { bounds, fit, fly, point, rings, type Fitted, type Points } from './cockpit'
+import { carriage, clean, CONTACTS, rows, value, type Points as Places } from './lightning'
 
 // The F-35's detailed cockpit (tools/f35/interior_build.py) as the game's own
 // reader takes it. The build stays out of git until it ships, so a clone
@@ -36,7 +37,7 @@ async function load(path: string): Promise<THREE.Group> {
   start.writeUInt32LE(head.length, 12)
   start.writeUInt32LE(0x4e4f534a, 16)
   const whole = Buffer.concat([start, head, rest])
-  return (await new GLTFLoader().parseAsync(whole.buffer.slice(whole.byteOffset, whole.byteOffset + whole.length) as ArrayBuffer, '')).scene
+  return (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(whole.buffer.slice(whole.byteOffset, whole.byteOffset + whole.length) as ArrayBuffer, '')).scene
 }
 
 describe.skipIf(!existsSync(`${at}.glb`))("the F-35's cockpit in the game's reader", () => {
@@ -53,6 +54,12 @@ describe.skipIf(!existsSync(`${at}.glb`))("the F-35's cockpit in the game's read
     expect([...f.legends.keys()].sort()).toEqual([...new Set(points.cockpit.legends.map((l) => l.group))].sort())
     expect([...f.lamps.keys()].sort()).toEqual(Object.keys(points.cockpit.lamps!).sort())
     expect(points.cockpit.around!.every((n) => HANDS.some((h) => n.startsWith(`${h}_`)))).toBe(true)
+  })
+
+  it('fits the sun’s shadow to the cockpit alone, not to a button this jet lacks, taken away with its lamp', () => {
+    const box = bounds(f.root)
+    expect(f.root.getObjectByName('lamp_conversion_button')!.getWorldPosition(new THREE.Vector3()).y).toBeGreaterThan(10)
+    expect([box.min.y, box.max.y].every((y) => y > -0.5 && y < 2)).toBe(true)
   })
 
   it('leaves no control out of the pointer’s reach, the head leaning as far as a shoulder strap lets it', () => {
@@ -126,6 +133,14 @@ describe('the F-35 as the game draws it', () => {
     expect([parts['9x1'].round?.part, parts.rail1]).toEqual(['pylon_left', { parts: ['pylon_left'] }])
   })
 
+  it('shows the pod its gun comes in while it hangs, and nothing there otherwise', () => {
+    const parts = carriage({ hardpoints: { 6: { parts: ['pod'], rounds: {} } } })
+    expect(parts).toEqual({ gpu86: { parts: ['pod'] }, gpu96: { parts: ['pod'] } })
+    const jet = new THREE.Group()
+    for (const name of ['airframe', 'pod', 'pylon_left']) jet.add(Object.assign(new THREE.Group(), { name }))
+    expect(clean(jet).children.filter((node) => node.visible).map((node) => node.name)).toEqual(['airframe'])
+  })
+
   // each built model's own points file, where this tree has one
   describe.skipIf(!Object.keys(rows).length)('from its points file', () => {
     it.each(Object.entries(rows))('%s stands over the physics\' contacts, with every light and one exit', (kind, row) => {
@@ -148,9 +163,10 @@ describe('the F-35 as the game draws it', () => {
 })
 
 // A wing torn off in a fight takes with it all that hangs outboard of where it
-// parts (engine.ts shed_panels): its lamps, and its outer pylon.
+// parts (engine.ts shed_panels): its lamps, and its outer pylon. AIR_LIGHTNING_JETS
+// names another folder to take the jets from.
 describe.each(['f35a', 'f35c', 'f35b'])('%s with a wing torn off', (kind) => {
-  const file = fileURLToPath(new URL(`../assets/${kind}-new`, import.meta.url))
+  const file = `${process.env.AIR_LIGHTNING_JETS ?? fileURLToPath(new URL('../assets', import.meta.url))}/${kind}-new`
   it.skipIf(!existsSync(`${file}.glb`))('loses what stands outboard of the tear', async () => {
     const { points } = JSON.parse(readFileSync(`${file}.json`, 'utf8')) as { points: Places & { sheds: Record<string, string>; lights: Record<string, { node: string }> } }
     const jet = await load(`${file}.glb`)

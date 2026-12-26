@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# imbricat} other {+# imbricats}}"
 msgid "{0} created “{1}”"
 msgstr "{0} ha creat «{1}»"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb per sobre del límit d'asimetria"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} per sobre del límit d'asimetria"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb per sobre del pes màxim"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} per sobre del pes màxim"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Configura les opcions de la vista"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Confirma"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Dipòsits de combustible conformes"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Atura la interferència"
 msgid "Stop watching"
 msgstr "Deixa de seguir"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Atac a terra"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "ESTRUCTURA"
@@ -5560,3 +5567,116 @@ msgstr "Apropa"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Allunya"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "autoritzat a unir-vos"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "espereu a l'ala esquerra"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "espereu darrere, l'avió cisterna està virant"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "contacte autoritzat"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "passeu a l'ala dreta, {fuel} transferides"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "autoritzat a marxar"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "reduïu l'aproximació"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "torneu darrere"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sonda trencada"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "autoritzat a situar-vos darrere, mànega esquerra"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "autoritzat a situar-vos darrere, mànega dreta"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "autoritzat a situar-vos darrere, perxa"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "no és possible, mànega esquerra"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "no és possible, mànega dreta"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "no és possible, perxa"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "allunyeu-vos, allunyeu-vos, allunyeu-vos"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "contacte"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "desconnecteu"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "manteniu"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "endavant {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "enrere {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "amunt {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "avall {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "esquerra {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "dreta {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Avions cisterna"

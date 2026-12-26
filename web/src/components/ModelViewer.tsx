@@ -48,6 +48,7 @@ import { pose, rig, type Joint, type Posed } from '../game/joints'
 import { model } from '../game/library'
 import * as lightning from '../game/lightning'
 import * as maverick from '../game/maverick'
+import * as munitions from '../game/a10c-stores'
 import * as warthog from '../game/a10c'
 import { dome, glazed } from '../game/model'
 import * as rafale from '../game/rafale'
@@ -197,6 +198,8 @@ const MODELS: Entry[] = [
   })),
   // Our own Mavericks and their launcher as tools/maverick builds them.
   ...Object.entries(maverick.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // The Air Force stores of tools/stores and tools/bombs.
+  ...Object.entries(munitions.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own KC-30A and its drogue as tools/kc30a builds them.
   ...Object.entries(tanker.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own F-35s as tools/f35 builds them, nothing hung under their wings, and
@@ -289,8 +292,18 @@ const MODELS: Entry[] = [
     },
     along: name.includes('cockpit') ? ([-1, 0.45, 0.15] as [number, number, number]) : undefined,
   })),
-  // Our own Typhoon and its missiles as tools/typhoon builds them.
-  ...Object.entries(typhoon.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Our own Typhoon, its missiles and its cockpit as tools/typhoon builds them,
+  // the cockpit seen as the pilot sees it.
+  ...Object.entries(typhoon.built).map(([name, url]) => ({
+    name,
+    url,
+    prepare: (gltf: GLTF) => {
+      const model = name.includes('cockpit') ? skinned(gltf.scene) : gltf.scene.clone(true)
+      model.updateMatrixWorld(true)
+      return model
+    },
+    along: name.includes('cockpit') ? ([-1, 0.45, 0.15] as [number, number, number]) : undefined,
+  })),
   // Our own Arleigh Burke as tools/burke builds her, in USS Ted Stevens' marks.
   ...Object.entries(burke.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // The same model as another ship of her class, by the marks she wears.

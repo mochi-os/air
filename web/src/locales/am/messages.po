@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# ውስጠኛ} other {+# ውስጠኛ}}"
 msgid "{0} created “{1}”"
 msgstr "{0} «{1}» ፈጥረዋል"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb ከአለመመጣጠን ገደብ በላይ"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} ከአለመመጣጠን ገደብ በላይ"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb ከከፍተኛው ክብደት በላይ"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} ከከፍተኛው ክብደት በላይ"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "የእይታ ቅንብሮችን አዋቅር"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "አረጋግጥ"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "ከአካሉ ጋር የተጣበቁ የነዳጅ ታንኮች"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "ማደናቀፍ አቁም"
 msgid "Stop watching"
 msgstr "መከታተል አቁም"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "የምድር ጥቃት"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "መዋቅር"
@@ -5560,3 +5567,116 @@ msgstr "አጉላ"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "አሳንስ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "ለመቀላቀል ተፈቅዷል"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "በግራ ክንፍ በኩል ጠብቅ"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "ከኋላ ጠብቅ፣ ነዳጅ ሰጪው እየዞረ ነው"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "ለመገናኘት ተፈቅዷል"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "ወደ ቀኝ ክንፍ ሂድ፣ {fuel} ተሰጥቷል"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "ለመሄድ ተፈቅዷል"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "አቀራረብህን ቀንስ"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "ወደ ኋላ ተመለስ"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "የነዳጅ መቀበያ ዘንግ ተሰብሯል"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "ከኋላ መግባት ተፈቅዷል፣ የግራ ቱቦ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "ከኋላ መግባት ተፈቅዷል፣ የቀኝ ቱቦ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "ከኋላ መግባት ተፈቅዷል፣ የነዳጅ ዘንግ"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "አልተቻለም፣ የግራ ቱቦ"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "አልተቻለም፣ የቀኝ ቱቦ"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "አልተቻለም፣ የነዳጅ ዘንግ"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "ራቅ፣ ራቅ፣ ራቅ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "ተገናኝቷል"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "ተላቀቅ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "ባለህበት ጽና"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "ወደፊት {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "ወደኋላ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "ወደ ላይ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "ወደ ታች {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "ወደ ግራ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "ወደ ቀኝ {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "ነዳጅ ሰጪ አውሮፕላኖች"

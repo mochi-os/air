@@ -10,7 +10,7 @@ import type { Jet as Other } from './raptor'
 // built is each model tools/typhoon has built, by its file's name, to its url.
 // A build sits beside the game as <name>-new.glb until it ships, kept out of
 // git, so a clone without one lists none.
-const files = import.meta.glob<string>(['../assets/typhoon-new.glb', '../assets/typhoon-cockpit-new.glb', '../assets/typhoon-far-new.glb', '../assets/meteor-new.glb', '../assets/asraam-new.glb'], {
+const files = import.meta.glob<string>(['../assets/typhoon-new.glb', '../assets/typhoon-cockpit-new.glb', '../assets/typhoon-far-new.glb', '../assets/typhoon-parachute-new.glb', '../assets/meteor-new.glb', '../assets/asraam-new.glb'], {
   query: '?url',
   import: 'default',
   eager: true,

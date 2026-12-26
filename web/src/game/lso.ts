@@ -54,6 +54,8 @@ export type Ending = 'trap' | 'bolter' | 'waveoff' | 'own' | 'foul'
 export type Grade =
   'PERFECT' | 'OK' | 'FAIR' | 'NO-GRADE' | 'CUT' | 'BOLTER' | 'WAVE OFF'
 
+// The F/A-18C's on-speed angle of attack, degrees; another jet's is its sheet's
+// (airframes.ts `approach`).
 export const ONSPEED = 8.1
 
 // Where each segment begins, in metres short of the touchdown. IW is the
@@ -117,7 +119,8 @@ export function pass_sample(
   deviation: number,
   lateral: number,
   alpha: number,
-  settle = 0
+  settle = 0,
+  onspeed = ONSPEED
 ): void {
   const segment = segment_of(along)
   if (!segment) return
@@ -131,7 +134,7 @@ export function pass_sample(
   // round-down instead (pass_ramp).
   if (segment !== 'AR') w.glideslope = worse(w.glideslope, deviation)
   w.lineup = worse(w.lineup, lineup)
-  w.speed = worse(w.speed, alpha - ONSPEED)
+  w.speed = worse(w.speed, alpha - onspeed)
   if (segment === 'IC' || segment === 'AR')
     w.settle = Math.max(w.settle, settle)
   pass.segments[segment] = w

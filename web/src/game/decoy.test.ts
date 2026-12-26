@@ -6,7 +6,10 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { decoy_aspect, decoy_chance, decoy_lure, FLARE } from './decoy'
+import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
+import { MISSILES, reach } from './missiles'
+
+const { reject } = MISSILES['9m'].infrared!
 
 // A jet flying north (-z), and a round on each side of it.
 const nose = { x: 0, y: 0, z: -1 }
@@ -23,21 +26,23 @@ describe('the flare roll', () => {
 
   it('gives a heater chasing a jet in burner the tail chance, halved for the flame', () => {
     // The case the bandit's heaters meet: dead astern of the pilot, burner lit.
-    expect(decoy_chance(decoy_aspect(astern, nose), 1)).toBeCloseTo(
-      0.35 * FLARE.reject * 0.5,
+    expect(decoy_chance(decoy_aspect(astern, nose), 1, reject)).toBeCloseTo(
+      0.35 * reject * 0.5,
       6
     )
     // The same geometry cold, and a flare met head-on.
-    expect(decoy_chance(1, 0)).toBeCloseTo(0.35 * FLARE.reject, 6)
-    expect(decoy_chance(0, 0)).toBeCloseTo(0.75 * FLARE.reject, 6)
+    expect(decoy_chance(1, 0, reject)).toBeCloseTo(0.35 * reject, 6)
+    expect(decoy_chance(0, 0, reject)).toBeCloseTo(0.75 * reject, 6)
     // A burner barely lit is not yet the brightest thing in view.
-    expect(decoy_chance(1, 0.05)).toBeCloseTo(0.35 * FLARE.reject, 6)
+    expect(decoy_chance(1, 0.05, reject)).toBeCloseTo(0.35 * reject, 6)
+    // A better seeker is fooled less often by the same flare.
+    expect(decoy_chance(1, 0, MISSILES.pl10.infrared!.reject)).toBeLessThan(decoy_chance(1, 0, reject))
   })
 
   it('sends a seduced round below the jet that dropped the flare', () => {
     expect(decoy_lure({ x: 120, y: 3000, z: -40 })).toEqual({
       x: 120,
-      y: 3000 - FLARE.drop,
+      y: 3000 - 30,
       z: -40,
     })
   })
@@ -55,6 +60,8 @@ describe("the engine's roll is the target's", () => {
   const start = source.indexOf('if(!m.window){ m.window=true;')
   const end = source.indexOf('} else if(!(t&&sim_time-(t.flared_at', start)
   const roll = source.slice(start, end)
+  const begun = source.indexOf('\nfunction flare_takes(')
+  const taking = source.slice(begun, source.indexOf('\n}\n', begun) > 0 ? source.indexOf('return false; }', begun) : begun)
 
   it('is found where the seeker meets a flare', () => {
     expect(start).toBeGreaterThan(0)
@@ -64,14 +71,15 @@ describe("the engine's roll is the target's", () => {
   it("reads the target's position, nose and burner, never the bandit's", () => {
     // at is the target as he stood at the round's time (stood), not where the frame left him
     expect(source).toMatch(/const t=m\.target, at=t\?stood\(t,behind\):null;/)
-    expect(roll).toMatch(
+    expect(roll).toMatch(/if\(flare_takes\(m,t,at\)\)/)
+    expect(taking).toMatch(
       /decoy_aspect\(\{ x:\(m\.px-at\.x\), y:m\.py-at\.y, z:\(m\.pz-at\.z\) \},t\.fwd\)/
     )
-    expect(roll).toMatch(
-      /decoy_chance\(tail,t===ownship\?Math\.max\(\.\.\.\(ownship\.reheats\|\|\[0\]\)\):\(t\.reheat\?\?0\)\)/
-    )
+    expect(taking).toMatch(/decoy_chance\(tail,burner\(t\),m\.record\.infrared\.reject\)/)
+    expect(source).toMatch(/\nfunction burner\(t\)\{ return t===ownship\?Math\.max\(\.\.\.\(ownship\.reheats\|\|\[0\]\)\):\(t\.reheat\?\?0\); \}\n/)
     expect(roll).toMatch(/decoy_lure\(at\)/)
     expect(roll).not.toMatch(/bandit\./)
+    expect(taking.split('\n').map((line) => line.split('//')[0]).join('\n')).not.toMatch(/bandit/)
   })
 })
 
@@ -110,9 +118,9 @@ describe("a heater fired at the pilot judges the plume its shooter fired on", ()
     const missiles = [{ active: false, mesh: { visible: false } } as Record<string, unknown>]
     const bandit = { pos: { x: 0, y: 3000, z: 0 }, fwd: { x: 1, y: 0, z: 0 }, speed: 250 }
     const launch_missile = new Function(
-      'THREE', 'missiles', 'local_offset', 'launch_puff', 'wrap_axis', 'airflow', 'dress_round', 'ownship',
-      `${launch}; return launch_missile`
-    )(THREE, missiles, () => ({ x: 0, y: 3000, z: 0 }), () => {}, (v: number) => v, (st: { speed: number }) => ({ wind: { x: 0, y: 0, z: 0 }, speed: st.speed }), () => {}, ownship) // still air; drawing the round is not this test's
+      'THREE', 'missiles', 'local_offset', 'launch_puff', 'wrap_axis', 'airflow', 'dress_round', 'ownship', 'round_record', 'missile_reach',
+      `const round_words=()=>undefined; ${launch}; return launch_missile`
+    )(THREE, missiles, () => ({ x: 0, y: 3000, z: 0 }), () => {}, (v: number) => v, (st: { speed: number }) => ({ wind: { x: 0, y: 0, z: 0 }, speed: st.speed }), () => {}, ownship, () => MISSILES['9m'], reach) // still air; drawing the round is not this test's
     expect(launch_missile(bandit, ownship)).toBe(true)
     return missiles[0]
   }

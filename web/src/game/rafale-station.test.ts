@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import type { Points } from './cockpit'
+import { span } from './legends'
 import * as hud from './rafale-hud'
 import * as screens from './rafale-screens'
 import * as station from './rafale-station'
@@ -16,8 +17,8 @@ const D = Math.PI / 180, KNOT = 0.514444, FOOT = 0.3048, MILE = 1852
 const file = fileURLToPath(new URL('../assets/rafale-cockpit-new.json', import.meta.url))
 const there = existsSync(file)
 const NAMES = ['data_select', 'panel_select', 'stores_select', 'light_landing', 'power', 'engine_left', 'engine_right', 'rudder_trim', 'rudder_adjust', 'bright_level', 'bright_side', 'bright_small']
-const points = (there ? JSON.parse(readFileSync(file, 'utf8')) : { joints: Object.fromEntries(NAMES.map((name) => [name, { positions: [0, 1, 2], rest: name === 'data_select' ? 2 : name.startsWith('rudder') ? 1 : 0 }])), cockpit: {} }) as Points & {
-  cockpit: { screens?: Record<string, unknown>; lamps?: Record<string, unknown> }
+const points = (there ? JSON.parse(readFileSync(file, 'utf8')) : { joints: Object.fromEntries(NAMES.map((name) => [name, { positions: [0, 1, 2], rest: ['data_select', 'stores_select'].includes(name) ? 2 : name.startsWith('rudder') ? 1 : 0 }])), cockpit: {} }) as Points & {
+  cockpit: { screens?: Record<string, unknown>; lamps?: Record<string, unknown>; legends: { text: string; strokes?: unknown }[] }
 }
 
 // flying is the jet of the photo at dusk, 300 knots at 8,870 feet heading 240 by the
@@ -103,6 +104,17 @@ describe('the head-up display', () => {
     expect(at('8870').x).toBeCloseTo(7.1, 1)
     for (const each of ['0.53', 'AOA  5.2', 'METEOR', 'SHOOT', 'T 12']) expect(at(each), each).toBeTruthy()
   })
+  it('hangs a bomb\'s fall from the path, off the foot of the glass while it is below', () => {
+    const drawn = (down: number) => {
+      const rings: number[] = [], lines: number[][] = [], none = () => {}
+      const f = flying({ mode: 'ground', path: { x: 1, y: 0, z: 0 }, body: { forward: { x: 1, y: 0, z: 0 }, right: { x: 0, y: 0, z: 1 }, up: { x: 0, y: 1, z: 0 } }, weapon: { name: 'hammer', station: 3, count: 6, ready: true, time: 9, toward: { x: Math.cos(down * D), y: -Math.sin(down * D), z: 0 } } })
+      hud.draw({ line: (...at) => void lines.push(at.map((v) => Math.atan(v) / D)), path: none, ring: (_x, y) => void rings.push(Math.atan(y) / D), dot: none, text: none }, f)
+      return { rings, foot: Math.min(...lines.filter(([a, , b]) => Math.abs(a) < 1e-9 && Math.abs(b) < 1e-9).map((one) => one[3])) }
+    }
+    expect(drawn(9).rings.some((y) => Math.abs(y + 9) < 0.01)).toBe(true)
+    expect(drawn(30).rings.some((y) => y < -16.6)).toBe(false)
+    expect(drawn(30).foot).toBeCloseTo(-16.2, 0)
+  })
   it('lays the ladder on the world', () => {
     const tens = glass(flying({ steer: null })).filter((one) => one.words === '10')
     expect(tens.map((one) => Math.round(one.y))).toEqual([-10, -10]) // the ten above is off the glass
@@ -149,7 +161,7 @@ describe('the controls', () => {
   it('keep the missiles when only the tanks are let go', () => {
     const at = seat()
     at.wires.jettison.press!()
-    at.own.switches.stores_select = 2
+    at.own.switches.stores_select = 0 // ST2, the lowest
     at.wires.jettison.press!()
     expect(at.done).toEqual(['act jettison.tanks', 'act jettison.emergency'])
   })
@@ -168,5 +180,12 @@ describe.runIf(there)('the built cockpit', () => {
     for (const one of ['level', 'left', 'right', 'keys', 'hold', 'standby', 'fuel']) expect(points.cockpit.screens, one).toHaveProperty(`display_${one}`)
     const moved = Object.keys(at.wires).filter((name) => !(name in points.joints))
     expect(moved).toEqual([])
+    expect([at.own.switches.stores_select, at.own.switches.voice]).toEqual([2, 2]) // A/A and ON, each the top of its throw
+  })
+  // a letter the engine's font lacks throws while the cockpit is fitted, and the old one is drawn with nothing said
+  it('has every legend in the font', () => {
+    const words = points.cockpit.legends.filter((legend) => !legend.strokes)
+    expect(words.length).toBeGreaterThan(100)
+    for (const { text } of words) expect(span(text), text).toBeGreaterThan(0)
   })
 })

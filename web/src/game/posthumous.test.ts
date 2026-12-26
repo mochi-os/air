@@ -324,7 +324,7 @@ describe('the fight without him', () => {
 })
 
 describe('his AMRAAM after he is shot down', () => {
-  // supported runs step_amraam for one of the pilot's rounds with his radar
+  // supported runs step_guided for one of the pilot's rounds with his radar
   // holding its track, and says whether the round was given support.
   const supported = (crash_t: number) => {
     const given: unknown[] = []
@@ -333,17 +333,18 @@ describe('his AMRAAM after he is shot down', () => {
       'RADAR_FRAME',
       `let crash_t = ${crash_t};
        const bandit = { group: { visible: true }, pos: { x: 0, y: 0, z: 0 }, fwd: { x: 1, y: 0, z: 0 }, speed: 200 };
-       const m = { target: bandit, track: 7, slot: 0, mesh: { visible: true } };
+       const m = { record: { radar: {}, warhead: 1.4 }, target: bandit, track: 7, slot: 0, mesh: { visible: true } };
        const RADAR = { silent: () => false, stt: 7, time: 5, tracks: [{ id: 7, x: 0, y: 0, z: 0, vx: 200, vy: 0, vz: 0, at: 5 }] };
        const MULTIPLAYER = false, has_enemy = true, remotes = new Map(), radar_stamp = 0, ownship = {}, bandit_acc = 0, flight_debt = () => 0;
        const stood = () => ({ x: 0, y: 0, z: 0 }), round_distract = () => false, round_drop = () => {}, post_round = () => {}, stores_laden = () => 0;
        const sim_time = 0, jammer_loud = () => false;
        const round_step = (slot, dt, support) => { given.push(support); return null; };
+       const burner = () => 0;
        ${lift('ahead')}
        ${lift('filed')}
        ${lift('radar_target')}
-       ${lift('step_amraam')}
-       step_amraam(m, 1 / 60);`
+       ${lift('step_guided')}
+       step_guided(m, 1 / 60);`
     )(given, FRAME)
     return given[0] !== null
   }
@@ -359,7 +360,7 @@ describe('his AMRAAM after he is shot down', () => {
 // reason or rate into the AMRAAM launched in it.
 describe("an AMRAAM's loose reason", () => {
   const stepped = (reason: string) => {
-    const m: Record<string, unknown> = { target: null, track: null, slot: 0, mesh: { visible: true, position: { set: () => {} } }, why: 'flare', rate: 0.4, smoke_acc: 0 }
+    const m: Record<string, unknown> = { record: { radar: {}, warhead: 1.4 }, target: null, track: null, slot: 0, mesh: { visible: true, position: { set: () => {} } }, why: 'flare', rate: 0.4, smoke_acc: 0 }
     new Function(
       'm',
       'reason',
@@ -371,8 +372,8 @@ describe("an AMRAAM's loose reason", () => {
        ${lift('ahead')}
        ${lift('filed')}
        ${lift('radar_target')}
-       ${lift('step_amraam')}
-       step_amraam(m, 1 / 60);`
+       ${lift('step_guided')}
+       step_guided(m, 1 / 60);`
     )(m, reason)
     return m.why
   }

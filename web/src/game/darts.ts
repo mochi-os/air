@@ -7,12 +7,14 @@
 // an UNTRUSTED server as an opaque byte string, so float fields are validated
 // here (the CBOR finite guard never sees floats packed inside a byte string)
 // and the record count is capped.
+import { numbered } from './missiles'
 
 export type Dart = {
   position: [number, number, number]
   velocity: [number, number, number]
   shooter: number // the firing slot, or -1 for a stray: its pilot gone, the slot's present jet did not fire it
-  radar: boolean // the round's kind (#27): an AIM-120 rather than a heater
+  store: string // which missile it is, by its store id
+  radar: boolean // radar-guided (#27), rather than a heat-seeker
   burning: boolean // the motor still burns: the flame drawn at its nozzle
   number: number // the round's own name (its launch count, low 16 bits): what keeps one RWR symbol per round as it closes (#253)
   // What the weapon view shows of the recipient's own AIM-120 (#298), sent on
@@ -30,28 +32,30 @@ export type Dart = {
 // Reasons name them and number them from 1: the wasm bridge's word 20 and a
 // dart's cause. It reached the chaff cloud it held, arrived active at an
 // estimate nothing occupies, lost its target from the truth in pitbull, was
-// beaten by the target past its look cone, or ran out of battery.
-export const REASONS = ['chaff', 'stale', 'lost', 'gimbal', 'battery']
+// beaten by the target past its look cone, or ran out of battery; and a
+// heat-seeker's reached the flare it held, or its target crossed faster than it
+// turns.
+export const REASONS = ['chaff', 'stale', 'lost', 'gimbal', 'battery', 'flare', 'rate']
 
 // DART_MOST caps the rendered darts: the server sends the nearest six, so a
 // hostile server that packs more must not grow the render/dead-reckoning work.
 export const DART_MOST = 6
 
 // DART_STRIDE is the wire size of one dart: position f32x3, velocity f32x3,
-// shooter u8 (its high bit the round's kind), flags u8 (bit 0 the motor
+// shooter u8, flags u8 (bit 0 the motor
 // burning, bit 1 a stray: a round the slot's present jet did not fire, its
 // pilot gone; bits 2-3 the seeker's phase and bit 4 a chaff hold, on his own
 // AIM-120s only; bit 5 its time run out; once its seeker is loose, bits 6-7 with
 // bit 4 as the third say why, its REASONS number, #345), number u16, target u8 (0xff for none, and on every round
 // not his own AIM-120; its high bit his round's datalink lost, #346, as the
-// server's slots stop at 127) — all little-endian, matching the server's
-// dart_record.
-export const DART_STRIDE = 29
+// server's slots stop at 127), which missile it is u8 (its record's number,
+// missiles.ts) — all little-endian, matching the server's dart_record.
+export const DART_STRIDE = 30
 
 // parseDarts decodes darts from the missile byte string. A length that is not a
 // whole number of records is a build/stride mismatch and yields no darts (show
-// nothing rather than garbage); any dart with a non-finite float is dropped;
-// at most DART_MOST are returned.
+// nothing rather than garbage); any dart with a non-finite float, or of a missile
+// this client has no record of, is dropped; at most DART_MOST are returned.
 export function parseDarts(missiles: Uint8Array): Dart[] {
   const list: Dart[] = []
   if (missiles.byteLength % DART_STRIDE !== 0) return list
@@ -77,15 +81,15 @@ export function parseDarts(missiles: Uint8Array): Dart[] {
     ]
     if (!position.every(Number.isFinite) || !velocity.every(Number.isFinite))
       continue
-    // The shooter byte carries the round's KIND in its high bit (#27): the
-    // server's slots stop at 127 (slot_most), so the bit is free.
-    const who = view.getUint8(base + 24)
+    const record = numbered(view.getUint8(base + 29))
+    if (!record) continue
     const flags = view.getUint8(base + 25)
     list.push({
       position,
       velocity,
-      shooter: flags & 2 ? -1 : who & 0x7f, // a stray is nobody's: the newcomer in its slot did not fire it
-      radar: (who & 0x80) !== 0,
+      shooter: flags & 2 ? -1 : view.getUint8(base + 24), // a stray is nobody's: the newcomer in its slot did not fire it
+      store: record.name,
+      radar: record.radar !== undefined,
       burning: (flags & 1) !== 0,
       number: view.getUint16(base + 26, true),
       target: view.getUint8(base + 28) === 0xff ? -1 : view.getUint8(base + 28) & 0x7f,

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import { airframe } from './airframes'
 import * as cockpit from './cockpit'
 
 // A remote jet's speed brake is animated from the target the wire carries,
@@ -159,7 +160,7 @@ type Step = [boolean, string, boolean, number]   // pedals, handle, HYD 2 up, se
 // accumulator's pressure after it.
 function run(steps: Step[], start?: number): { braked: boolean[]; psi: number[] } {
   if (!hydraulics) throw new Error('the brake hydraulics not found in engine.ts')
-  return new Function('steps', 'start', `let pulled=false, parking=false; const ownship={ gauges:{ spoolR:0.5 } }; ${hydraulics}
+  return new Function('steps', 'start', `let pulled=false, parking=false; const ownship={ gauges:{ spoolR:0.5 } }, airframe=()=>({}); ${hydraulics}
     if(start!==undefined) brake_accumulator=start;
     const braked=[], psi=[];
     for(const [pedals,handle,pump,dt] of steps){ pulled=handle==="emerg"; parking=handle==="park"; ownship.gauges.spoolR=pump?0.5:0; braked.push(brakes_step(pedals,dt)); psi.push(brake_accumulator); }
@@ -217,7 +218,10 @@ describe('the brake hydraulics', () => {
   })
 
   it('read HYD 2 from the right engine, as the gauges do', () => {
-    expect(hydraulics).toMatch(/function hydraulic\(\)\{ return \(\(ownship\.gauges\|\|\{\}\)\.spoolR\?\?1\)>0\.03; \}/)
+    const up = (aircraft: string, spoolL: number, spoolR: number) =>
+      new Function('airframe', 'ownship', `${hydraulics} return hydraulic();`)(airframe, { aircraft, gauges: { spoolL, spoolR } }) as boolean
+    expect([up('fa18c', 0, 0.5), up('fa18c', 0.5, 0)]).toEqual([true, false])
+    expect([up('a10c', 0, 0.5), up('a10c', 0.5, 0)]).toEqual([false, true]) // its left engine's system works its brakes
     expect(source).toMatch(/spoolL:gL, spoolR:gR,/)
   })
 

@@ -5,6 +5,7 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 
+import { airframe } from './airframes'
 import { flown } from './hang'
 import { carriage, CONTACTS, type Jet, type Nozzle, type Points, row, swing, value, vector } from './su57'
 
@@ -126,6 +127,12 @@ describe.skipIf(!row)('the built model', () => {
   it('has every light and nozzle the engine hangs something on', () => {
     for (const name of [...row!.lights.position, ...row!.lights.strobe, row!.lights.landing]) expect(points.lights, name).toHaveProperty(name)
     for (const side of ['left', 'right']) for (const key of ['exit', 'hinge', 'axis'] as const) expect(points.nozzles[side][key], `${side} ${key}`).toHaveLength(3)
+  })
+  it('has a drive for the doors and the rail of every bay the server opens, and no other bay', () => {
+    const joints = Object.values(row!.exterior.points.joints as Record<string, { drive?: string }>), drives = joints.flatMap((j) => (j.drive?.startsWith('bay.') ? [j.drive] : []))
+    const opened = (airframe('su57').bays ?? []).flatMap(({ name, extend }) => (extend ? [`bay.${name}.door`, `bay.${name}.rail`] : [`bay.${name}`]))
+    expect(opened).toHaveLength(6)
+    expect(new Set(drives)).toEqual(new Set(opened))
   })
   it('answers every drive of its own', () => {
     const own = Object.values(row!.exterior.points.joints as Record<string, { drive?: string }>).flatMap((j) => (j.drive && /^(vector|rudder|extension|bay|launcher|parachute)/.test(j.drive) ? [j.drive] : []))

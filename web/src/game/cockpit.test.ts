@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { CLICK, GLASS_LIFT, LAMP_LIFT, NOTCH, REACH, WINDOWS, disc, fit, fly, follow, glass, local, pane, pick, press, release, rings, shade, shine, sight, step, turn, wheel, wired, type Control, type Lamp, type Points, type Ring } from './cockpit'
+import { CLICK, GLASS_LIFT, LAMP_LIFT, NOTCH, STANDOFF, WINDOWS, bounds, disc, fit, fly, follow, glass, local, pane, pick, press, release, rings, shade, shine, sight, step, turn, type Control, type Lamp, type Points, type Ring, wheel, wired } from './cockpit'
 
 // A pilot's eye at the origin looking forward (+x), a 1000 x 500 screen.
 function camera(fov = 45): THREE.PerspectiveCamera {
@@ -407,6 +407,20 @@ describe('a fitted cockpit', () => {
     expect(shine(f, on)).toBe(false)
   })
 
+  it("lights a lamp's words alone where they are its own colour, and over its lens where they are not", () => {
+    for (const [colour, lens] of [['red', false], ['white', true]] as const) {
+      const { root, points } = built()
+      points.cockpit.legends.push({ text: 'ON', at: [-0.01, 0.03, 0], right: [0, 0, 1], up: [0, 1, 0], height: 0.004, group: 'panel', joint: 'toggle', lamp: 'fire', colour })
+      const f = fit(root, points, () => new THREE.MeshBasicMaterial(), (name) => new THREE.MeshBasicMaterial({ name }))
+      const on = (name: string, lamp?: Lamp) => name === 'fire' && lamp === points.cockpit.lamps!.fire
+      expect(shine(f, on)).toBe(true)
+      expect([f.lamps.get('fire')!.visible, f.lit.get('fire')!.visible, f.lamps.get('toggle_light')!.visible]).toEqual([lens, true, false])
+      expect(shine(f, on)).toBe(false)
+      expect(shine(f, () => false)).toBe(true)
+      expect([f.lamps.get('fire')!.visible, f.lit.get('fire')!.visible]).toEqual([false, false])
+    }
+  })
+
   it('holds a momentary control while pressed and lets it spring back', () => {
     const { root, points } = built()
     const f = fit(root, points, () => new THREE.MeshBasicMaterial())
@@ -473,16 +487,66 @@ describe('a fitted cockpit', () => {
 })
 
 describe('shade', () => {
-  it("fits the cockpit sun's shadow box round the cockpit, looking along the sun's rays", () => {
+  // the F-22's cockpit, the longest that shows its footwells: its bounds in the jet's frame
+  const box = new THREE.Box3(new THREE.Vector3(5.48, 0.1, -0.62), new THREE.Vector3(8.92, 1.32, 0.62))
+  const jet = (heading: number, pitch: number, roll: number) =>
+    new THREE.Matrix4().compose(new THREE.Vector3(1200, 340, -8000), new THREE.Quaternion().setFromEuler(new THREE.Euler(roll, heading, pitch, 'YZX')), new THREE.Vector3(1, 1, 1))
+  const suns = [[0, 1, 0], [0.7, 0.7, 0], [-0.7, 0.7, 0], [0, 0.3, 0.9], [0.98, 0.2, 0], [1, 0, 0], [0.4, 0.5, -0.6]].map(([x, y, z]) => new THREE.Vector3(x, y, z))
+  // where a point of the jet falls on the map as three draws it: within 1 each way on it, and in its depth
+  const mapped = (light: THREE.DirectionalLight, m: THREE.Matrix4, p: THREE.Vector3) => {
+    light.shadow.updateMatrices(light)
+    return p.clone().applyMatrix4(m).project(light.shadow.camera)
+  }
+  it('holds every corner of the cockpit on the map, however the jet and the sun lie', () => {
     const light = new THREE.DirectionalLight()
-    const centre = new THREE.Vector3(10, 2, -3)
-    shade(light, centre, new THREE.Vector3(0, 2, 0))
+    for (const m of [jet(0, 0, 0), jet(1.2, 0.6, 0), jet(-2, -0.4, 1.4), jet(0.3, 1.5, 3)])
+      for (const sun of suns) {
+        shade(light, m, box, sun)
+        for (const x of [box.min.x, box.max.x])
+          for (const y of [box.min.y, box.max.y])
+            for (const z of [box.min.z, box.max.z]) {
+              const q = mapped(light, m, new THREE.Vector3(x, y, z))
+              expect(Math.max(Math.abs(q.x), Math.abs(q.y), Math.abs(q.z))).toBeLessThan(1)
+            }
+      }
+  })
+  it("looks along the sun's rays, with room for the airframe to cast from outside the box", () => {
+    const light = new THREE.DirectionalLight(), m = jet(1.2, 0.6, 0), sun = new THREE.Vector3(0.2, 2, 0.1)
+    shade(light, m, box, sun)
+    const along = light.position.clone().sub(light.target.position)
+    expect(along.length()).toBeCloseTo(STANDOFF, 6)
+    expect(along.normalize().dot(sun.clone().normalize())).toBeCloseTo(1, 9)
+    const over = box.getCenter(new THREE.Vector3()).applyMatrix4(m).addScaledVector(sun.clone().normalize(), 3)
+    const q = over.project(light.shadow.camera)
+    expect(Math.abs(q.z)).toBeLessThan(1)
+  })
+  it('lays the map along the jet, as small as holds the cockpit', () => {
+    const light = new THREE.DirectionalLight(), m = jet(0.8, 0, 0)
+    shade(light, m, box, new THREE.Vector3(0, 1, 0))
     const c = light.shadow.camera
-    expect([c.left, c.right, c.bottom, c.top]).toEqual([-REACH, REACH, -REACH, REACH])
-    expect(light.position.toArray()).toEqual([10, 2 + 4 * REACH, -3])
-    expect(light.target.position.toArray()).toEqual([10, 2, -3])
-    expect(c.near).toBeLessThan(4 * REACH - REACH)
-    expect(c.far).toBeGreaterThan(4 * REACH + REACH)
+    expect(c.top).toBeCloseTo(1.01 * 1.72, 3)
+    expect(c.right).toBeCloseTo(1.01 * 0.62, 3)
+    expect([c.left, c.bottom]).toEqual([-c.right, -c.top])
+  })
+  it("reads the cockpit's bounds in the jet's frame, a skinned part's at rest", () => {
+    const group = new THREE.Group(), root = new THREE.Group()
+    group.position.set(900, 40, -300)
+    group.rotation.set(0.3, 1.1, -0.2)
+    group.add(root)
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(2, 1, 1))
+    plate.position.set(7, 0.5, 0)
+    const bone = new THREE.Bone(), skin = new THREE.SkinnedMesh(new THREE.BoxGeometry(0.2, 0.2, 2), new THREE.MeshBasicMaterial())
+    const { count } = skin.geometry.attributes.position
+    skin.geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(4 * count), 4))
+    skin.geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(Array.from({ length: 4 * count }, (_, k) => (k % 4 ? 0 : 1)), 4))
+    skin.add(bone)
+    skin.bind(new THREE.Skeleton([bone]))
+    skin.boundingBox = new THREE.Box3(new THREE.Vector3(-9, -9, -9), new THREE.Vector3(9, 9, 9)) // as skins.ts grows it
+    skin.position.set(7, 0, 0)
+    root.add(plate, skin)
+    const { min, max } = bounds(root)
+    for (const [got, want] of [[min, [6, -0.1, -1]], [max, [8, 1, 1]]] as const)
+      got.toArray().forEach((v, k) => expect(v).toBeCloseTo(want[k], 6))
   })
 })
 

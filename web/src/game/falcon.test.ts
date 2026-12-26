@@ -9,7 +9,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { fit, fly, point, rings, type Fitted, type Points } from './cockpit'
 import { carriage, CONTACTS, parked, rows, value, type Points as Places } from './falcon'
-import { seat } from './hang'
+import { built, seat } from './hang'
 
 // The F-16's detailed cockpit (tools/f16/cockpit) as the game's own reader takes
 // it. The build stays out of git until it ships, so a clone without it skips
@@ -183,6 +183,51 @@ describe('the F-16 as the game draws it', () => {
       expect(points.vapour.canopy).toHaveLength(10)
     })
 
+    it.skipIf(!built.mk82 || !built.mk84).each(Object.entries(rows))('%s hangs either plain bomb under each middle pylon', (_, row) => {
+      const points = read(row)
+      const parts = carriage(points)
+      for (const station of ['3', '7'])
+        for (const bomb of ['mk82', 'mk84'] as const) {
+          const { round } = parts[`${bomb}${station}`]
+          expect(round, `${bomb}${station}`).toEqual({ part: `pylon_${station}`, kind: bomb })
+          expect(seat(points.hardpoints[station] as never, { name: '', ...round! })?.mount[1], `${bomb}${station}`).toBeLessThan(-0.2)
+        }
+    })
+
+    it.skipIf(!built.agm88).each(Object.entries(rows))('%s hangs a HARM on its own launcher, nose first and clear of the pylon', (_, row) => {
+      const points = read(row)
+      const parts = carriage(points)
+      for (const station of ['3', '7']) {
+        expect(parts[`launcher${station}`]).toEqual({ parts: [`pylon_${station}`, `rail_${station}`] })
+        expect(parts[`rail${station}`]).toBeUndefined()
+        const { round, parts: shown } = parts[`agm88${station}`]
+        expect([round, shown]).toEqual([{ part: `rail_${station}`, kind: 'agm88' }, [`pylon_${station}`, `rail_${station}`]])
+        const at = seat(points.hardpoints[station] as never, { name: '', ...round! })!
+        expect(at.forward[0]).toBeGreaterThan(0.99)
+        expect(at.mount[1]).toBeLessThan(-0.6)
+      }
+    })
+
+    // engine.ts's shed_panels hides the node the points file names, and with it all that rides there
+    it.each(Object.entries(rows))("%s parts with a wing's outer piece and all that goes with it, and with nothing else", (kind, row) => {
+      const { sheds, lights, hardpoints } = read(row) as unknown as { sheds: Record<string, string>; lights: Record<string, { node?: string }>; hardpoints: Record<string, { parts: string[] }> }
+      const file = readFileSync(fileURLToPath(new URL(`../assets/${kind}-new.glb`, import.meta.url)))
+      const nodes = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString()).nodes as { name: string; mesh?: number; children?: number[] }[]
+      for (const [side, stations] of [['left', ['1', '2', '3']], ['right', ['9', '8', '7']]] as const) {
+        const torn = nodes.findIndex((node) => node.name === sheds[side])
+        expect(nodes[torn]?.mesh, side).toBeTypeOf('number')
+        const drawn: string[] = []
+        const walk = (index: number): void => {
+          if (nodes[index].mesh !== undefined) drawn.push(nodes[index].name)
+          nodes[index].children?.forEach(walk)
+        }
+        walk(torn)
+        const parts = stations.flatMap((station) => hardpoints[station].parts)
+        expect(drawn.sort()).toEqual([...['wing', 'flap_leading', 'flaperon'].map((part) => `${part}_outer_${side}`), ...parts].sort())
+        expect(drawn).toContain(lights[`position_tip_${side}`].node)
+      }
+    })
+
     it.each(Object.entries(rows))('%s has a node for every part and seat its stations name, and stands on its tyres', async (kind, row) => {
       const points = read(row)
       const scene = await load(fileURLToPath(new URL(`../assets/${kind}-new.glb`, import.meta.url)))
@@ -192,10 +237,7 @@ describe('the F-16 as the game draws it', () => {
       for (const [station, point] of Object.entries(points.hardpoints))
         for (const [kept, { kind: missile }] of Object.entries(point.rounds ?? {})) {
           const slot = Object.values(parts).find((p) => p.round?.part === kept)?.round
-          if (missile === 'agm88') { // HARM has its seats and is no weapon of the game's yet
-            expect(slot, `${station}: ${kept}`).toBeUndefined()
-            continue
-          }
+          if (missile === 'agm88' && !built.agm88) continue // a clone without the HARM's model hangs none
           expect(slot, `${station}: ${kept}`).toBeDefined()
           expect(seat(point as never, { name: '', ...slot! }), `${station}: ${kept}`).toBeDefined()
         }

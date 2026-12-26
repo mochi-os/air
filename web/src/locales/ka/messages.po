@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# ჩადგმული} other {+# ჩადგმ�
 msgid "{0} created “{1}”"
 msgstr "{0}-მა შექმნა „{1}“"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb ასიმეტრიის ზღვარზე მეტი"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} ასიმეტრიის ზღვარზე მეტი"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb მაქსიმალურ წონაზე მეტი"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} მაქსიმალურ წონაზე მეტი"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "ხედის პარამეტრების კონფიგ�
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "დადასტურება"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "კორპუსზე მორგებული საწვავის ავზები"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "ხელშეშლის შეწყვეტა"
 msgid "Stop watching"
 msgstr "ყურების შეწყვეტა"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "დარტყმა მიწაზე"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "კონსტრუქცია"
@@ -5560,3 +5567,116 @@ msgstr "მიახლოება"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "დაშორება"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "შეერთება ნებადართულია"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "დაელოდეთ მარცხენა ფრთასთან"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "დაელოდეთ უკან, ტანკერი უხვევს"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "კონტაქტი ნებადართულია"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "გადადით მარჯვენა ფრთასთან, გადმოცემულია {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "წასვლა ნებადართულია"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "შეანელეთ მიახლოება"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "დაბრუნდით უკან"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "საწვავის მიმღები გატყდა"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "უკან დადგომა ნებადართულია, მარცხენა შლანგი"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "უკან დადგომა ნებადართულია, მარჯვენა შლანგი"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "უკან დადგომა ნებადართულია, საწვავის შტანგა"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "შეუძლებელია, მარცხენა შლანგი"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "შეუძლებელია, მარჯვენა შლანგი"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "შეუძლებელია, საწვავის შტანგა"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "სასწრაფოდ მოშორდით, სასწრაფოდ მოშორდით, სასწრაფოდ მოშორდით"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "კონტაქტია"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "გამოეყავით"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "ასე გააჩერეთ"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "წინ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "უკან {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "ზემოთ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "ქვემოთ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "მარცხნივ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "მარჯვნივ {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "საჰაერო ტანკერები"

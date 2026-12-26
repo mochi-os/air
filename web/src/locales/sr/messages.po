@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# угнежден} few {+# угнеждена} many {
 msgid "{0} created “{1}”"
 msgstr "{0} је направио „{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb преко границе асиметрије"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} преко границе асиметрије"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb изнад максималне тежине"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} изнад максималне тежине"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Конфигуриши подешавања приказа"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Потврди"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Конформни резервоари горива"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Прекини ометање"
 msgid "Stop watching"
 msgstr "Престани да пратиш"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Напад на земљу"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "СТРУКТУРА"
@@ -5560,3 +5567,116 @@ msgstr "Приближи"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Удаљи"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "одобрено придруживање"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "чекајте код левог крила"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "чекајте иза, танкер скреће"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "одобрен контакт"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "пређите код десног крила, предато {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "одобрен одлазак"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "успорите приближавање"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "вратите се иза"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Сонда за гориво је сломљена"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "одобрено заузимање места иза, лево црево"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "одобрено заузимање места иза, десно црево"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "одобрено заузимање места иза, крута цев"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "није могуће, лево црево"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "није могуће, десно црево"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "није могуће, крута цев"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "одмах се удаљите, одмах се удаљите, одмах се удаљите"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "контакт"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "одвојите се"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "држите тако"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "напред {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "назад {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "горе {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "доле {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "лево {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "десно {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Авиони танкери"

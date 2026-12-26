@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# genest} other {+# genest}}"
 msgid "{0} created “{1}”"
 msgstr "{0} heeft “{1}” aangemaakt"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb boven de asymmetrielimiet"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} boven de asymmetrielimiet"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb boven het maximale gewicht"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} boven het maximale gewicht"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Weergave-instellingen configureren"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Bevestigen"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Conforme brandstoftanks"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Storen stoppen"
 msgid "Stop watching"
 msgstr "Stoppen met volgen"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Grondaanval"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRUCTUUR"
@@ -5560,3 +5567,116 @@ msgstr "Inzoomen"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Uitzoomen"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "toestemming om aan te sluiten"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "wacht bij de linkervleugel"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "wacht erachter, tanker draait"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "contact toegestaan"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "ga naar de rechtervleugel, {fuel} overgedragen"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "toestemming om te vertrekken"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "nader trager"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "ga terug erachter"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Tanksonde afgebroken"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "toestemming tot achter, linkerslang"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "toestemming tot achter, rechterslang"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "toestemming tot achter, tankgiek"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "niet mogelijk, linkerslang"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "niet mogelijk, rechterslang"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "niet mogelijk, tankgiek"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "wegbreken, wegbreken, wegbreken"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "contact"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "loskoppelen"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "vasthouden"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "vooruit {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "achteruit {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "omhoog {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "omlaag {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "links {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "rechts {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tankvliegtuigen"

@@ -24,11 +24,11 @@ export interface Own {
   switches: Record<string, number> // where each stands that the game does not hold
   feet: number // how far the pedals stand forward, -1 to 1
 }
-const RUNNING = ['computer_one', 'computer_two', 'voice', 'suit', 'bright_level', 'bright_small', 'bright_side'] // on in a jet that flies
+const RUNNING: Record<string, number> = { computer_one: 1, computer_two: 1, voice: 2, suit: 1, bright_level: 1, bright_small: 1, bright_side: 1 } // where each stands in a jet that flies
 export const kept = (points: Pick<Points, 'joints'>): Own => ({
   screens: screens.fresh(),
   switches: Object.fromEntries(
-    Object.entries(points.joints).flatMap(([name, joint]) => (joint.positions || joint.smooth ? [[name, RUNNING.includes(name) ? 1 : (joint.rest ?? 0)]] : []))
+    Object.entries(points.joints).flatMap(([name, joint]) => (joint.positions || joint.smooth ? [[name, RUNNING[name] ?? joint.rest ?? 0]] : []))
   ),
   feet: 0,
 })
@@ -151,7 +151,7 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
 
   // the port column
   turned('arm', 'master_arm', [1, 0]) // SAFE, ARM
-  push('jettison', () => game.act(s.stores_select === 2 ? 'jettison.emergency' : 'jettison.tanks')) // A/A and ST1 keep the missiles
+  push('jettison', () => game.act(s.stores_select === 0 ? 'jettison.emergency' : 'jettison.tanks')) // ST2, the lowest, throws off all; ST1 and A/A keep the missiles
   turned('gear', 'gear_handle', [1, 0]) // down, up
   push('gear_override', () => theirs.gear_handle?.pull?.())
   turned('hook', 'hook_handle', [0, 1]) // up, down

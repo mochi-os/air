@@ -78,7 +78,8 @@ class SwapTest(unittest.TestCase):
 		binary = colour + b"\0" * (-len(colour) % 4) + normal
 		js["buffers"] = [{"byteLength": len(binary)}]
 		js["asset"] = {"version": "2.0"}
-		# inside the project, where the sandboxed encoder can reach it (gitignored)
+		# inside the project (gitignored), which the sandbox holds read-only:
+		# the encoder works in a folder of its own
 		work = Path(tempfile.mkdtemp(dir=HERE / "ford" / "references"))
 		try:
 			texswap.save_glb(work / "in.glb", js, binary)
@@ -92,6 +93,19 @@ class SwapTest(unittest.TestCase):
 			self.assertEqual(found, {"paint": "srgb", "paint_normal": "linear"})
 		finally:
 			shutil.rmtree(work)
+
+	def test_quality_is_for_uastc_alone(self):
+		y, x = np.mgrid[:256, :256]   # soft shapes under a light grain, as a paint is: noise alone gets no smaller
+		tones = 128 + 50 * np.sin(x / 17)[..., None] * np.cos(y / 23)[..., None] + np.random.default_rng(1).normal(0, 4, (256, 256, 3))
+		out, sizes = io.BytesIO(), {}
+		Image.fromarray(tones.clip(0, 255).astype(np.uint8), "RGB").save(out, format="PNG")
+		with tempfile.TemporaryDirectory(prefix="texswap") as work:
+			shutil.copy(texswap.GLTFPACK, f"{work}/gltfpack")
+			for mode in ("uastc", "etc1s"):
+				sizes[mode] = [texswap.encode_ktx2(out.getvalue(), "image/png", "a", mode, "attrib", work, *q) for q in ((), (None,), (3,))]
+		self.assertEqual(sizes["uastc"][0], sizes["uastc"][1])
+		self.assertLess(len(sizes["uastc"][2]), 0.9 * len(sizes["uastc"][0]))
+		self.assertEqual(sizes["etc1s"][0], sizes["etc1s"][2])
 
 
 if __name__ == "__main__":

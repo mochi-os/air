@@ -314,6 +314,21 @@ def plate(c, face, depth, finish="black", outline=None):
 	c.piece("cockpit", slab(face.centre - face.normal * (depth * INCH), face.across, -face.down, face.normal, face.width * INCH, face.height * INCH, depth * INCH), finish=finish)
 
 
+def mount(c, face, spec, finish="black"):
+	# a lever's mount where no panel stands under it: a plate of `outline`
+	# ([across, up] inches from `at` on the face) thickness inches thick, its
+	# front turned lean degrees up from facing down the face, and the head of
+	# the bolt holding it
+	lean = math.radians(spec["lean"])
+	normal = face.down * math.cos(lean) + face.normal * math.sin(lean)
+	up = face.normal * math.cos(lean) - face.down * math.sin(lean)
+	centre, thick, bolt = face.at(*spec["at"]), spec["thickness"] * INCH, spec["bolt"]
+	points = [face.across * (u * INCH) + up * (v * INCH) for u, v in spec["outline"]]
+	c.piece("cockpit", prism(points, centre - normal * thick, normal, thick), finish=finish)
+	u, v = bolt["at"]
+	c.piece("cockpit", disc(centre + face.across * (u * INCH) + up * (v * INCH), face.across, up, normal, bolt["radius"] * INCH, bolt["proud"] * INCH, 12), finish=bolt["finish"])
+
+
 def key(c, name, face, at, width, height, proud, travel, drive, finish="black"):
 	# a momentary square key or pushbutton cap: pressed in along the face's
 	# normal by travel inches while held
@@ -708,7 +723,8 @@ def lever(c, name, face, at, length, rest, throw, drive, positions=2, grip=None,
 	# inches) a pull out along its shaft, each riding the last, and button
 	# (name, radius, travel) a pushbutton on its grip's end, riding them; lamp
 	# (name, colour) a light inside its grip, lit through the grip's rim toward
-	# the pilot (the gear handle's)
+	# the pilot (the gear handle's), and hub (radius, width) a drum about its
+	# pivot, square to its swing, in place of the boss on the face
 	extra = extra or {}
 	hinge = face.at(*at)
 	along = -face.down * math.cos(rest) + face.normal * math.sin(rest)
@@ -718,7 +734,11 @@ def lever(c, name, face, at, length, rest, throw, drive, positions=2, grip=None,
 		c.joint(name, hinge, "rotate", face.across, drive, [[k, s] for k, s in enumerate(steps)], **kind)
 	else:   # no detents: anywhere over its throw (a friction lever)
 		c.joint(name, hinge, "rotate", face.across, drive, [[0, 0], [1, throw]], smooth=True)
-	c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, shaft * 2.2 * INCH, 0.06 * INCH, 16))
+	hub = extra.get("hub")
+	if hub:
+		c.piece("cockpit", cylinder(hinge - face.across * (hub["width"] / 2 * INCH), face.across, hub["radius"] * INCH, hub["width"] * INCH, 24), name, finish)
+	else:
+		c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, shaft * 2.2 * INCH, 0.06 * INCH, 16))
 	grip = grip or {"shape": "ball", "size": 0.6}
 	end = hinge + along * (length * INCH)
 	bone = name
@@ -1556,6 +1576,8 @@ def panel(c, layout):
 				for u, v in w.get("screws", []):
 					c.piece("cockpit", disc(face.at(u, v, -w["depth"]), face.across, -face.down, face.normal, head["radius"] * INCH, head.get("proud", 0.02) * INCH, 10),
 						finish=head.get("finish", w.get("finish", "black")))
+		elif "mount" in spec:
+			mount(c, face, spec["mount"], spec.get("finish", "black"))
 		else:
 			plate(c, face, spec.get("depth", 0.25), spec.get("finish", "black"), spec.get("outline"))
 		prefix = name + "_" if "unit" in module else ""
@@ -1600,7 +1622,7 @@ def panel(c, layout):
 			elif kind == "lever":
 				lever(c, joint, face, part["at"], part["length"], math.radians(part.get("rest", 90)), math.radians(part["throw"]), drive,
 					part.get("positions", 2) if not part.get("smooth") else None, part.get("grip"), part.get("finish", "grey"), part.get("shaft", 0.12),
-					{k: part[k] for k in ("momentary", "twist", "pull", "button", "bands", "lamp") if k in part})
+					{k: part[k] for k in ("momentary", "twist", "pull", "button", "bands", "lamp", "hub") if k in part})
 			elif kind == "pull":
 				pull(c, joint, face, part["at"], part["stem"], part.get("travel", 1.0), drive, part["grip"], part.get("finish", "black"), part.get("radius", 0.12), part.get("twist"))
 			elif kind == "louver":

@@ -23,6 +23,7 @@ import {
   type Pass,
 } from './lso'
 import ford from '../assets/ford.json'
+import { airframe } from './airframes'
 import { type Contract, layout } from './ship'
 
 // A pass flown from the start to the wire with the given deviations per
@@ -117,6 +118,14 @@ describe('the write-up', () => {
       )
     ).toBe('(S) IC · S AR')
     expect(remarks(flown({ IC: [0, 0, ONSPEED, -3] }))).toBe('') // sinking slower than the slope is no settle
+  })
+
+  it('judges the speed about the on-speed angle of the jet that flies the pass', () => {
+    const pass = pass_start(), own = airframe('f35c').approach!.alpha
+    pass_sample(pass, 400, 0, 0, own, 0, own)
+    expect(remarks(pass)).toBe('')
+    pass_sample(pass, 300, 0, 0, own + 1.2, 0, own)
+    expect(remarks(pass)).toBe('SLO IC')
   })
 
   it("reads the ramp's glideslope from the hook at the round-down, not the lens geometry", () => {
@@ -373,7 +382,7 @@ describe("the engine's book", () => {
     const fly = (height: number) =>
       new Function(
         'height',
-        `const ramps=[], samples=[], D2R=Math.PI/180, GROOVE={ slope:3.5 }, HOOK_AFT=9, carrier_ols={ ramp:57 };
+        `const ramps=[], samples=[], onspeed=()=>8.1, D2R=Math.PI/180, GROOVE={ slope:3.5 }, hook_ride=()=>({ below:4, aft:9 }), carrier_ols={ ramp:57 };
         const pass_start=()=>({}), pass_sample=(...a)=>samples.push(a[5]), pass_ramp=(b,m)=>ramps.push(m);
         const ownship={ hook:1, vely:-4, aoa:8.1, pass:null, closing:null }; let sim_time=0;
         for(let along=120; along>=30; along-=1.2){ sim_time+=1.2/70;
@@ -504,11 +513,11 @@ describe("the LSO's wave-off call", () => {
     const world = new Function(
       'ownship',
       'calls',
-      `const carrier_ols = { ramp: 0 }, GROOVE = { slope: 3.5 }, D2R = Math.PI / 180, HOOK_AFT = 9, deck_closed = false
+      `const carrier_ols = { ramp: 0 }, GROOVE = { slope: 3.5 }, D2R = Math.PI / 180, hook_ride = () => ({ below: 4, aft: 9 }), deck_closed = false
        const abandoned = () => false // a pilot in his jet (midair.test.ts has the one who left)
        let sim_time = 0
        const ols_dev = () => ({ along: 900, lat: 0, dist: 900, dev: 0 })
-       const pass_start = () => ({}), pass_end = () => {}, pass_sample = () => {}, pass_ramp = () => {}
+       const onspeed = () => 8.1, pass_start = () => ({}), pass_end = () => {}, pass_sample = () => {}, pass_ramp = () => {}
        const radio = (line) => calls.push(line), translate = (s) => s, mission_start = () => 'case1'
        const ball_time = () => {} // the pilot's ball call (communication-cockpit.test.ts)
        return (dt) => { sim_time += dt; ${watch} }`

@@ -4,13 +4,12 @@
 # geometry, animations and materials are untouched - gltfpack never sees the
 # real model.
 #
-# usage: texswap.py SRC DST [MODE] [UASTC]. MODE (etc1s or uastc) encodes every
-# image; UASTC lists image indices encoded UASTC whatever MODE says. ETC1S's 4x4
+# usage: texswap.py SRC DST [MODE] [UASTC] [QUALITY]. MODE (etc1s or uastc) encodes
+# every image; UASTC lists image indices encoded UASTC whatever MODE says ("" for
+# none). QUALITY, 1 to 10, is how closely UASTC images are kept: gltfpack's own 8
+# if it is not given, and 3 is about 30% smaller with nothing to see. ETC1S's 4x4
 # blocks smear lettering a few texels tall, so an atlas carrying text keeps
-# UASTC. fa18c.glb is SRC = the JPEG model before #200 (git show
-# bdd7ebc63^:web/src/assets/fa18c.glb) repainted by fa18c/fresh.py (#147),
-# etc1s, UASTC 15,19,20,21,22: the cockpit's panel atlases and the lit
-# placards' emissive map (#121). See fa18c/README.md.
+# UASTC. How each model is encoded is in its own README.md.
 #
 # Each image is encoded as what the model's materials use it as, which the
 # wrapper tells gltfpack by the slot it puts the image in: a normal map linear
@@ -18,7 +17,7 @@
 # (base colour, emissive, unused) as a colour, sRGB. The KTX2 file carries that
 # transfer function, which a reader such as three's KTX2Loader trusts. An image
 # serving as two of those cannot be encoded for both, and is refused.
-import base64, json, os, struct, subprocess, sys
+import base64, json, os, shutil, struct, subprocess, sys, tempfile
 from pathlib import Path
 
 # Derived, never typed: these scripts are committed, so an absolute home path
@@ -85,7 +84,7 @@ def classes(js):
     return found
 
 
-def encode_ktx2(data, mime, tag, mode, kind, work):
+def encode_ktx2(data, mime, tag, mode, kind, work, quality=None):
     ext = "png" if "png" in mime else "jpg"
     img = f"{work}/tex_{tag}.{ext}"
     open(img, "wb").write(data)
@@ -113,10 +112,13 @@ def encode_ktx2(data, mime, tag, mode, kind, work):
     wrapper = f"{work}/wrap_{tag}.gltf"
     json.dump(gltf, open(wrapper, "w"))
     out = f"{work}/wrap_{tag}.glb"
-    mode = ["-tc", "-tu", "-tj", "8"] if mode == "uastc" else ["-tc", "-tq", "10", "-tj", "8"]
-    env = dict(os.environ, BWRAP_PROJECT=os.environ.get("BWRAP_PROJECT", str(ROOT)))
-    r = subprocess.run([os.path.expanduser("~/bin/bwrap-build"), GLTFPACK, "-i", wrapper, "-o", out] + mode,
-                      capture_output=True, text=True, env=env)
+    mode = ["-tc", "-tu", *(["-tq", str(quality)] if quality else []), "-tj", "8"] if mode == "uastc" else ["-tc", "-tq", "10", "-tj", "8"]
+    # the sandbox's workspace is `work` alone, the encoder copied into it
+    # (swap()): inside the repository it would be the pnpm workspace, which
+    # the sandbox holds read-only
+    env = dict(os.environ, BWRAP_PROJECT=work)
+    r = subprocess.run([os.path.expanduser("~/bin/bwrap-build"), f"{work}/gltfpack", "-i", wrapper, "-o", out] + mode,
+                      capture_output=True, text=True, env=env, cwd=work)
     if r.returncode != 0:
         raise RuntimeError(f"gltfpack failed for {tag}: {r.stderr[-300:]}")
     wjs, wbin = load_glb(out)
@@ -135,8 +137,13 @@ def transfer(ktx):
     return {1: "linear", 2: "srgb"}[ktx[dfd + 14]]
 
 
-def swap(src, dst, mode="etc1s", uastc=()):
-    work = os.path.dirname(os.path.abspath(dst))
+def swap(src, dst, mode="etc1s", uastc=(), quality=None):
+    with tempfile.TemporaryDirectory(prefix="texswap") as work:
+        shutil.copy(GLTFPACK, f"{work}/gltfpack")
+        swapped(src, dst, mode, uastc, work, quality)
+
+
+def swapped(src, dst, mode, uastc, work, quality=None):
     js, bin_ = load_glb(src)
     kinds = classes(js)
     views = js["bufferViews"]
@@ -146,7 +153,7 @@ def swap(src, dst, mode="etc1s", uastc=()):
         if bv["byteLength"] < MIN: continue
         data = bin_[bv.get("byteOffset", 0): bv.get("byteOffset", 0) + bv["byteLength"]]
         encoding, kind = "uastc" if i in uastc else mode, kinds.get(i, "color")
-        ktx = encode_ktx2(data, im["mimeType"], str(i), encoding, kind, work)
+        ktx = encode_ktx2(data, im["mimeType"], str(i), encoding, kind, work, quality)
         swaps[im["bufferView"]] = ktx
         im["mimeType"] = "image/ktx2"
         print(f"image {i}: {len(data)} -> {len(ktx)} bytes ({encoding}, {kind}, {transfer(ktx)})")
@@ -176,4 +183,5 @@ def swap(src, dst, mode="etc1s", uastc=()):
 
 if __name__ == "__main__":
     swap(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "etc1s",
-         {int(i) for i in sys.argv[4].split(",")} if len(sys.argv) > 4 else set())
+         {int(i) for i in sys.argv[4].split(",") if i} if len(sys.argv) > 4 else set(),
+         int(sys.argv[5]) if len(sys.argv) > 5 else None)

@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { along, draw as dial, SCALES, show, SIZE as WINDOWS, swift, type Dial, type State as Needles, type Window } from './falcon-dials'
-import { data, dispenser, draw, entry, fresh, PAGES, placed, press, shown, SIZE, span, strike, threats, type Contact, type Displays, type Edge, type State } from './falcon-screens'
+import { data, dispenser, draw, entry, fresh, HARM, PAGES, placed, press, shown, SIZE, span, strike, threats, type Contact, type Displays, type Edge, type State } from './falcon-screens'
 import type { Context } from './panorama'
 
 const D = Math.PI / 180, MILE = 1852, KNOT = 0.514444, FOOT = 0.3048
@@ -86,7 +86,7 @@ describe("the F-16's two displays", () => {
     expect(d.left.menu).toBe(true)
     press(d, s, 'left', 'right', 1) // SMS, which the right display had
     expect([shown(d.left), d.left.menu]).toEqual(['SMS', false])
-    expect(d.right.pages).toEqual(['HSD', 'FCR', '']) // and takes what it gave way to
+    expect(d.right.pages).toEqual(['HSD', 'FCR', 'WPN']) // and takes what it gave way to
     const all = [...d.left.pages, ...d.right.pages].filter(Boolean)
     expect(new Set(all).size).toBe(all.length)
   })
@@ -114,6 +114,9 @@ describe("the F-16's two displays", () => {
   it('answers what a button asks of the jet', () => {
     const d = fresh(), s = flying()
     expect([press(d, s, 'left', 'top', 4), press(d, s, 'left', 'top', 2)]).toEqual(['radar silent', 'radar mode'])
+    const ground = flying({ mode: 'AG', radar: { ...s.radar, mode: 'GM' } }) // the ground radar names itself alone, and its second button is bare
+    expect(page(d, ground).filter((w) => ['GM', 'CRM', 'TWS'].includes(w))).toEqual(['GM'])
+    expect(press(d, ground, 'left', 'top', 2)).toBe('')
     d.left.pages[0] = 'SMS'
     expect([press(d, s, 'left', 'left', 1), press(d, s, 'left', 'right', 1), press(d, s, 'left', 'bottom', 5)]).toEqual(['weapon gun', 'weapon A-9X', 'jettison'])
     expect(press(d, flying({ weapon: 'A-9X' }), 'left', 'right', 1)).toBe('weapon 120CP') // round again, past the bombs and the tank
@@ -123,6 +126,19 @@ describe("the F-16's two displays", () => {
     expect([press(d, s, 'left', 'right', 2), press(d, s, 'left', 'right', 3)]).toEqual(['emitter site', ''])
     d.left.pages[0] = 'TGP'
     expect([press(d, s, 'left', 'right', 1), press(d, bare(), 'left', 'right', 1)]).toEqual(['pod polarity', ''])
+  })
+
+  it("shows the HARMs left, the station the next goes from, and what is heard ahead on its bearing", () => {
+    const d = fresh(), stores: State['stores'] = [3, 7].map((station) => ({ station, launcher: 'LAU118', name: HARM, count: 1, use: 'ground' }))
+    d.left.pages[0] = 'WPN'
+    expect([press(d, flying(), 'left', 'top', 1), press(d, flying(), 'left', 'right', 2)]).toEqual(['', '']) // with none aboard
+    expect(page(d, flying())).toContain('OFF')
+    const s = flying({ mode: 'AG', weapon: HARM, station: 7, stores, emitters: [...flying().emitters, { name: 'behind', letters: '15', bearing: Math.PI, place: null, level: 'search', airborne: true, chosen: false }] })
+    expect([press(d, s, 'left', 'top', 1), press(d, s, 'left', 'right', 2)]).toEqual([`weapon ${HARM}`, 'emitter site'])
+    const said = drawn((c) => draw(c, 'left', d, s)), at = (letters: string) => said.filter((w) => w.words === letters && w.y === 500 && w.x < 900).map((w) => Math.round(w.x))
+    expect([at('SU'), at('10'), at('15')]).toEqual([[658], [183], []]) // on the scale to the right and to the left, and off it behind: the names beside the buttons are past 900
+    expect(said.map((w) => w.words)).toEqual(expect.arrayContaining([`2 ${HARM}`, 'STA 7', 'RDY']))
+    expect(page(d, { ...s, weapon: '', station: 0 })).toEqual(expect.arrayContaining(['STA 3', 'STBY']))
   })
 
   it('places what the radar sees by its bearing and range, and names the one locked', () => {

@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# ένθετο} other {+# ένθετα}}"
 msgid "{0} created “{1}”"
 msgstr "{0} δημιούργησε «{1}»"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb πάνω από το όριο ασυμμετρίας"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} πάνω από το όριο ασυμμετρίας"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb πάνω από το μέγιστο βάρος"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} πάνω από το μέγιστο βάρος"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Διαμόρφωση ρυθμίσεων προβολής"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Επιβεβαίωση"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Σύμμορφες δεξαμενές καυσίμου"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Διακοπή παρεμβολών"
 msgid "Stop watching"
 msgstr "Διακοπή παρακολούθησης"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Προσβολή εδάφους"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "ΔΟΜΗ"
@@ -5560,3 +5567,116 @@ msgstr "Μεγέθυνση"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Σμίκρυνση"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "ελεύθερος για ένταξη"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "αναμονή στην αριστερή πτέρυγα"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "αναμονή πίσω, το τάνκερ στρίβει"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "ελεύθερος για επαφή"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "μετακίνηση στη δεξιά πτέρυγα, δόθηκαν {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "ελεύθερος για αναχώρηση"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "μείωσε την προσέγγιση"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "επιστροφή πίσω"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Ο ανιχνευτής ανεφοδιασμού έσπασε"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "ελεύθερος για θέση πίσω, αριστερός σωλήνας"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "ελεύθερος για θέση πίσω, δεξιός σωλήνας"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "ελεύθερος για θέση πίσω, μπούμα"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "αδύνατο, αριστερός σωλήνας"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "αδύνατο, δεξιός σωλήνας"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "αδύνατο, μπούμα"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "απομακρύνσου, απομακρύνσου, απομακρύνσου"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "επαφή"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "αποσύνδεση"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "κράτα έτσι"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "εμπρός {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "πίσω {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "πάνω {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "κάτω {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "αριστερά {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "δεξιά {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Ιπτάμενα τάνκερ"

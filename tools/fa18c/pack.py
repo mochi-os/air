@@ -3,7 +3,7 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 """Packs a build of the jet for the game, so that it draws in fewer calls and takes less to download and hold:
 
-- A part that never moves is drawn with the others, one call a paint (MERGED); the gear's wells apart (WELLS), so
+- A part that never moves is drawn with the others, one call a paint (MERGED); the main gear's wells apart (WELLS), so
   that the engine can leave them out while the doors are shut. A part fixed to a moving one joins it.
 - The paints alike but for their names (white, chrome, red, hub, rubber, edge and team all show the one atlas) become
   one, unless the engine finds them by name (NAMED).
@@ -28,17 +28,18 @@ ford = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ford)
 
 MERGED, WELLS = "airframe", "wells"   # the nodes the merged parts are drawn from
-WELL = ("well_main_left", "well_main_right", "well_nose")   # behind the gear's doors
+WELL = ("well_main_left", "well_main_right")   # behind the main gear's doors; the nose well shows with its doors shut, through the gap behind the long one
 # Parts kept whole though they are no joints, for the engine finds them by name (engine.ts): the simple cockpit and
-# pilot, which first person hides, the speedbrake's well it leaves out while that is shut, and the nose strut's lamps
+# pilot, which first person hides, the speedbrake's well it leaves out while that is shut, the nose strut's lamps, and
+# the wingtips' rails, which it hangs the missiles beside (hang.ts)
 KEEP = ("cockpit_panels", "cockpit_combiner", "cockpit_canopy", "pilot", "well_speedbrake",
-	"lamp_gear_nose", "lamp_approach_green", "lamp_approach_amber", "lamp_approach_red")
+	"lamp_gear_nose", "lamp_approach_green", "lamp_approach_amber", "lamp_approach_red", "rail_1", "rail_9")
 # Paints the engine finds by name: the burners' and the formation strips' glow, the lenses' (engine.ts LENSES), and what
 # finish() leaves its sheen (model.ts SHEEN and its pattern)
 NAMED = re.compile("burner|lights|port|starboard|tail|strobe|metal|bare|bracket|wheel|.*(glass|screen|oleo|gear).*", re.I)
 # How each image is encoded: UASTC where it carries lettering, which ETC1S's 4x4 blocks smear, or a different number in
 # each channel (the pilot's roughness and metalness), which ETC1S moves together
-IMAGES = {"paint": "uastc", "stores": "uastc", "cockpit": "etc1s", "pilot": "etc1s", "pilot_surface": "uastc"}
+IMAGES = {"paint": "uastc", "stores": "uastc", "paint_surface": "uastc", "stores_surface": "uastc", "cockpit": "etc1s", "pilot": "etc1s", "pilot_surface": "uastc"}
 
 
 def images(gltf, m):
@@ -363,15 +364,16 @@ def turned(source, path):
 	path.write_bytes(ford.write(gltf, binary))
 
 
-def packed(source, out):
-	# The images in KTX2 and the geometry compressed, by encoders sandboxed in a folder of their own
+def packed(source, out, quality=None):
+	# The images in KTX2 and the geometry compressed, by encoders sandboxed in a folder of their own. quality: how closely the finely encoded
+	# images are kept (texswap.py), its own unless given
 	import texswap
 	with tempfile.TemporaryDirectory(prefix="fa18cpack") as folder:
 		work = Path(folder)
 		gltf, _ = ford.read(source)
 		(work / "merged.glb").write_bytes(source)
 		uastc = {i for i, image in enumerate(gltf.get("images", [])) if IMAGES[image["name"]] == "uastc"}
-		texswap.swap(str(work / "merged.glb"), str(work / "ktx.glb"), "etc1s", uastc)
+		texswap.swap(str(work / "merged.glb"), str(work / "ktx.glb"), "etc1s", uastc, quality)
 		left = [image.get("name") for image in ford.read((work / "ktx.glb").read_bytes())[0].get("images", []) if image["mimeType"] != "image/ktx2"]
 		assert not left, f"images texswap left as they were (it passes over small ones): {left}"
 		shutil.copy(ford.GLTFPACK, work / "gltfpack")

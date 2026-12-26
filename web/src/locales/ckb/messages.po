@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# ناوەکی} other {+# ناوەکی}}"
 msgid "{0} created “{1}”"
 msgstr "{0} «{1}»ی دروستکرد"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb سەرووی سنووری ناهاوسەنگی"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} سەرووی سنووری ناهاوسەنگی"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb زیاتر لە زۆرترین کێش"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} زیاتر لە زۆرترین کێش"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "ڕێکخستنی ڕوانگە ڕێک بخە"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "پشتڕاستکردنەوە"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "تانکییە سووتەمەنییە نووساوەکان بە لەشەوە"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "وەستاندنی تێکدانی شەپۆل"
 msgid "Stop watching"
 msgstr "وازبهێنە لە چاودێری"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "هێرشی زەمینی"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "پێکهاتە"
@@ -5560,3 +5567,116 @@ msgstr "نزیککردنەوە"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "دوورکردنەوە"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "ڕێگەت پێدرا بێیتە پاڵ"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "لای باڵی چەپ چاوەڕێ بکە"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "لە دواوە چاوەڕێ بکە، فڕۆکەی سووتەمەنی دەسوڕێتەوە"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "ڕێگەت پێدرا پەیوەست بیت"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "بڕۆ بۆ باڵی ڕاست، {fuel} درا"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "ڕێگەت پێدرا بڕۆیت"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "هێواشتر نزیک ببەرەوە"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "بگەڕێرەوە بۆ دواوە"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "لوولەی وەرگرتنی سووتەمەنی شکا"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "ڕێگەت پێدرا بچیتە دواوە، سۆندەی چەپ"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "ڕێگەت پێدرا بچیتە دواوە، سۆندەی ڕاست"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "ڕێگەت پێدرا بچیتە دواوە، باسکی سووتەمەنی"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ناتوانرێت، سۆندەی چەپ"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ناتوانرێت، سۆندەی ڕاست"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ناتوانرێت، باسکی سووتەمەنی"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "دوور بکەوەرەوە، دوور بکەوەرەوە، دوور بکەوەرەوە"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "پەیوەست بوو"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "جیا ببەرەوە"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "وا بمێنەرەوە"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "بۆ پێشەوە {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "بۆ دواوە {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "بۆ سەرەوە {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "بۆ خوارەوە {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "بۆ چەپ {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "بۆ ڕاست {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "فڕۆکەکانی سووتەمەنی"

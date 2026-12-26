@@ -12,6 +12,7 @@ import { built as rounds, type Carriage, type Hardpoint, type Kind } from './han
 import { stowed, value as lift, type Lifted, type Stages } from './lift'
 import type { Jet } from './raptor'
 import { copy } from './skins'
+import { PODS } from './stores'
 
 const files = import.meta.glob<string>(['../assets/f35[abc]-new.glb', '../assets/f35[abc]-far-new.glb', '../assets/f35-cockpit-new.glb'], {
   query: '?url',
@@ -22,13 +23,13 @@ const files = import.meta.glob<string>(['../assets/f35[abc]-new.glb', '../assets
 // built is each model tools/f35 has built, by its file's name, to its url.
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
-// clean is the jet as it flies with nothing hung outside: its outer pylons
-// stand hidden until a load shows them, and so do the radar reflectors, which
-// it wears only where it need not hide.
+// clean is the jet as it flies with nothing hung outside: its outer pylons and
+// its gun's pod stand hidden until a load shows them, and so do the radar
+// reflectors, which it wears only where it need not hide.
 export function clean(scene: Object3D): Object3D {
   const jet = copy(scene)
   jet.traverse((node) => {
-    if (/^(pylon_(left|right)|reflectors)$/.test(node.name)) node.visible = false
+    if (/^(pylon_(left|right)|pod|reflectors)$/.test(node.name)) node.visible = false
   })
   return jet
 }
@@ -77,10 +78,12 @@ const CODES: Partial<Record<Kind, string>> = { aim9x: '9x', aim120c: '120c' }
 // carriage is what each entry of the jet's stations (world games/air/aircraft/f35
 // stations.go) shows: a missile with the launcher it hangs from, on the outer
 // pylons (1 and 11) an AIM-9X, or the AIM-9M where that model is not built, and
-// those pylons alone once it has gone.
+// those pylons alone once it has gone, and the pod the C's or the B's gun comes
+// in on the middle line.
 export function carriage(points: Points): Carriage['parts'] {
   const parts: Carriage['parts'] = {}
-  for (const [number, point] of Object.entries(points.hardpoints))
+  for (const [number, point] of Object.entries(points.hardpoints)) {
+    if (point.parts.includes('pod')) for (const pod of Object.keys(PODS)) parts[`${pod}${number}`] = { parts: point.parts }
     for (const [part, seat] of Object.entries(point.rounds)) {
       const code = CODES[seat.kind as Kind]
       if (!code) continue
@@ -88,6 +91,7 @@ export function carriage(points: Points): Carriage['parts'] {
       parts[`${code}${number}`] = { parts: point.parts, round: { part, kind } }
       if (code === '9x') parts[`rail${number}`] = { parts: point.parts }
     }
+  }
   return parts
 }
 

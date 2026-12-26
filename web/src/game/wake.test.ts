@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import ford from '../assets/ford.json'
+import { FRAGMENT } from './ocean'
 import { type Contract, layout } from './ship'
 import {
   AGE,
@@ -984,18 +985,32 @@ describe("the engine's wake", () => {
     )
     const sea = source.slice(
       source.indexOf('const ocean_mat'),
-      source.indexOf('// The FFT sea (waves.ts)')
+      source.indexOf("// The sea's waves (waves.ts):")
     )
-    expect(sea).toContain('`+SEA_TURN+`\n\t\t`+WAKE+`')
-    expect(sea).toContain('vec2 wake_off=v_world.xz-u_wake_origin;') // turned into the axes her track is laid in
-    expect(sea).toContain('wake_at(wake_off,')
-    expect(sea).toContain('lean=lean*(1.0-0.8*wake_slick)+wake_lean;')
-    expect(sea).toContain('float foam=max(max(spill,caps*0.9),wake_foam);')
-    expect(sea).toContain('cover=max(cover,clamp(wake_foam,0.0,1.0));')
-    expect(sea).toContain('rw*=mix(1.0,0.55,wake_slick);')
-    expect(sea).toContain(
-      'body=mix(body,vec3(0.30,0.60,0.58)*(0.75+0.25*diff),wake_air*0.6);'
+    expect(sea).toContain('clock:SEA_CLOCK, wake:WAKE })')
+    const shader = FRAGMENT({
+      shadow: '',
+      atmosphere: '',
+      sky: '',
+      clock: '[clock]',
+      wake: '[wake]',
+    })
+    expect(shader.indexOf('[clock]')).toBeGreaterThan(0) // her wake reads the sea's clock and wind
+    expect(shader.indexOf('[clock]')).toBeLessThan(shader.indexOf('[wake]'))
+    expect(shader).toContain('wake_off=v_world.xz-u_wake_origin;') // turned into the axes her track is laid in
+    expect(shader).toContain('wake_at(wake_off,')
+    // her slick smooths the waves a pixel shows and those it does not, her own lean over them; it carries no
+    // whitecaps, her foam lies over the sea's, and the air beneath her pales the water
+    expect(shader).toMatch(
+      /calm=\(1\.0-0\.3\*v_calm\)\*\(1\.0-0\.8\*wake_slick\), swells=\(1\.0-0\.88\*v_calm\)\*\(1\.0-0\.8\*wake_slick\), glassy=\(1\.0-0\.3\*v_calm\)\*\(1\.0-0\.45\*wake_slick\);/
     )
-    expect(sea).toContain('exp(-dist/6000.0)*(1.0-wake_slick);')
+    expect(shader).toMatch(/lean\+=wake_lean-v_sag;/)
+    expect(shader).toMatch(
+      /foamed=rolling<1\.0\?slopes\(u_breakers,[^;]*\*\(1\.0-wake_slick\)/
+    )
+    expect(shader).toMatch(
+      /cover=clamp\(max\(caps,wake_foam\),0\.0,1\.0\)/
+    )
+    expect(shader).toMatch(/reflectance\+=[^;]*\*wake_air\*0\.8;/)
   })
 })

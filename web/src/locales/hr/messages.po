@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# ugniježđen} few {+# ugniježđena} other {+# ugnij
 msgid "{0} created “{1}”"
 msgstr "{0} je stvorio „{1}“"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb iznad granice asimetrije"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} iznad granice asimetrije"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb iznad najveće težine"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} iznad najveće težine"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Konfigurirajte postavke prikaza"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Potvrdi"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Konformni spremnici goriva"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Zaustavi ometanje"
 msgid "Stop watching"
 msgstr "Prestani pratiti"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Napad na zemlju"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "STRUKTURA"
@@ -5560,3 +5567,116 @@ msgstr "Približi"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Udalji"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "odobreno pridruživanje"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "čekajte kod lijevog krila"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "čekajte iza, tanker skreće"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "odobren kontakt"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "prijeđite kod desnog krila, predano {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "odobren odlazak"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "usporite približavanje"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "vratite se iza"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Sonda za gorivo je slomljena"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "odobreno zauzimanje mjesta iza, lijevo crijevo"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "odobreno zauzimanje mjesta iza, desno crijevo"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "odobreno zauzimanje mjesta iza, kruta cijev"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "nije moguće, lijevo crijevo"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "nije moguće, desno crijevo"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "nije moguće, kruta cijev"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "udaljite se, udaljite se, udaljite se"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontakt"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "odvojite se"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "držite tako"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "naprijed {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "natrag {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "gore {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "dolje {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "lijevo {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "desno {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Zrakoplovi tankeri"

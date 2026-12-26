@@ -105,15 +105,13 @@ msgstr "{0, plural, zero {+# متداخل} one {+# متداخل} two {+# متد�
 msgid "{0} created “{1}”"
 msgstr "{0} أنشأ «{1}»"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb فوق حد عدم التماثل"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} فوق حد عدم التماثل"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb فوق الحد الأقصى للوزن"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} فوق الحد الأقصى للوزن"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "تكوين إعدادات العرض"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "تأكيد"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "خزانات وقود ملاصقة للبدن"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "إيقاف التشويش"
 msgid "Stop watching"
 msgstr "إيقاف المتابعة"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "هجوم أرضي"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "هيكل"
@@ -5560,3 +5567,116 @@ msgstr "تكبير"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "تصغير"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "مسموح بالانضمام"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "انتظر عند الجناح الأيسر"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "انتظر في الخلف، الطائرة الصهريج تنعطف"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "مسموح بالاتصال"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "انتقل إلى الجناح الأيمن، تم تزويدك بـ {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "مسموح بالمغادرة"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "أبطئ اقترابك"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "عد إلى الخلف"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "انكسر مجس التزود"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "مسموح بالتمركز خلف، الخرطوم الأيسر"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "مسموح بالتمركز خلف، الخرطوم الأيمن"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "مسموح بالتمركز خلف، ذراع التزود"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "غير ممكن، الخرطوم الأيسر"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "غير ممكن، الخرطوم الأيمن"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "غير ممكن، ذراع التزود"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "ابتعد فورًا، ابتعد فورًا، ابتعد فورًا"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "تم الاتصال"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "افصل"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "اثبت مكانك"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "للأمام {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "للخلف {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "للأعلى {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "للأسفل {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "لليسار {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "لليمين {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "طائرات الصهريج"

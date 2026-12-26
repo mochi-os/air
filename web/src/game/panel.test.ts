@@ -441,14 +441,14 @@ describe('the start systems (#133)', () => {
       ['2A radar', /\tRADAR\.unpowered=!ac\|\|!fed\(2,"a"\); \}/],
       ['2A INS', /brake:parking, power:buses\.ac&&fed\(2,"a"\), computer:mc\(\)\.one,/],
       ['2B TACAN', /if\(!t\.on\|\|t\.air\|\|!fed\(2,"b"\)\|\|t\.channel!==SHIP\.tacan\.channel/],
-      ['2B UHF', /return uhf\.one\.on&&buses\.essential&&fed\(2,"b"\)&&/],
+      ['2B UHF', /return uhf\.one\.on&&buses\.essential&&fed\(2,"b"\)\?comm\(/],
       ['2B radar altimeter', /function radalt_inhibited\(\)\{ return emcon\|\|!radalt_on\|\|!buses\.ac\|\|!fed\(2,"b"\); \}/],
       ['2B data link and beacon', /link:!!o&&radios\.link\.on&&buses\.ac&&fed\(2,"b"\)&&!emcon, beacon:radios\.beacon\.on&&buses\.ac&&fed\(2,"b"\)&&!emcon,/],
       ['2B IFF', /identification\.step\(squawk,buses\.essential&&fed\(2,"b"\),/],
       ['2B IFF challenge', /identification\.challenging\(squawk,\{ power:buses\.ac&&fed\(2,"b"\), emission:emcon \}\)/],
       ['2B IFF reply', /identification\.replying\(squawk,\{ power:buses\.ac&&fed\(2,"b"\),/],
       ['2B Link 16', /function link_sense\(\)\{ return \{ power:buses\.ac&&fed\(2,"b"\),/],
-      ['3A jammer', /function jammer_armed\(\)\{ return buses\.ac&&fed\(3,"a"\)&&suite\.jammer==="transmit"; \}/],
+      ['3A jammer', /function jammer_armed\(\)\{ return buses\.ac&&fed\(3,"a"\)&&suite\.jammer==="transmit"&&jammer_aboard\(\); \}/],
       ['3A jammer radiating', /const alarm=rwr_alarm\(\); return countermeasures\.radiating\(suite,alarm\.lock\|\|alarm\.missile,buses\.ac&&fed\(3,"a"\),sim_time\)/],
       ['3A jammer lights', /const alarm=rwr_alarm\(\), j=countermeasures\.lamps\(suite,alarm\.lock\|\|alarm\.missile,buses\.ac&&fed\(3,"a"\),/],
       ['3A RWR AI light', /function rwr_ai\(\)\{ if\(!\(suite\.receiver\.power&&buses\.ac&&fed\(3,"a"\)\)\) return 0;/], // the light, and the HUD view's row that repeats it
@@ -646,7 +646,7 @@ describe('the display and lights knobs (#11, #23, #115)', () => {
     const lines = /\n\tconst glow=buses\.ac&&knob_level\("indexer"\)[\s\S]*?\n\tapproach_lights\(testing\?null:bands\);/.exec(source)?.[0] ?? '' // the close of update_gauges
     expect(lines).not.toBe('')
     const lamps = (ac: boolean, level: number) => new Function('ac', 'level', `const buses={ ac, essential:true }, knob_level=(k)=>k==="indexer"?level:1, INDEXER_TEST="", lamps_testing=false, STATE={ alpha:0, extension:1 }, D2R=Math.PI/180, glance=0;
-      const out=[8*D2R,1], ownship={ hook:1, grounded:false }, pit_lamps={}, approach_lights=()=>{}; let hook_bypass="carrier"; ${lines} return [pit_lamps.indexer_slow,pit_lamps.indexer_centre,pit_lamps.indexer_fast];`)(ac, level) as boolean[]
+      const out=[8*D2R,1], ownship={ hook:1, grounded:false }, pit_lamps={}, approach_lights=()=>{}, onspeed=()=>8.1; let hook_bypass="carrier"; ${lines} return [pit_lamps.indexer_slow,pit_lamps.indexer_centre,pit_lamps.indexer_fast];`)(ac, level) as boolean[]
     expect(lamps(true, 1)).toEqual([false, true, false]) // on speed: the donut alone
     expect(lamps(true, 0.2)).toEqual([false, true, false])
     expect(lamps(true, 0)).toEqual([false, false, false]) // the knob at its OFF stop

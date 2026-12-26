@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# vnořená} few {+# vnořené} many {+# vnořené} ot
 msgid "{0} created “{1}”"
 msgstr "{0} vytvořil(a) „{1}“"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb nad limitem asymetrie"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} nad limitem asymetrie"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb nad maximální hmotností"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} nad maximální hmotností"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Nakonfigurovat nastavení zobrazení"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Potvrdit"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Konformní palivové nádrže"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Ukončit rušení"
 msgid "Stop watching"
 msgstr "Přestat sledovat"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Útok na zem"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "KONSTRUKCE"
@@ -5560,3 +5567,116 @@ msgstr "Přiblížit"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Oddálit"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "připojení povoleno"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "čekejte u levého křídla"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "čekejte vzadu, tanker zatáčí"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "kontakt povolen"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "přejděte k pravému křídlu, předáno {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "odlet povolen"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "zpomalte přibližování"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "vraťte se dozadu"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Tankovací sonda zlomena"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "zařazení dozadu povoleno, levá hadice"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "zařazení dozadu povoleno, pravá hadice"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "zařazení dozadu povoleno, tankovací rameno"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "není možné, levá hadice"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "není možné, pravá hadice"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "není možné, tankovací rameno"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "okamžitě odpoutat, okamžitě odpoutat, okamžitě odpoutat"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "kontakt"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "odpojte se"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "držte tak"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "vpřed {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "vzad {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "nahoru {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "dolů {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "vlevo {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "vpravo {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Tankovací letouny"

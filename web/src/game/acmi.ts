@@ -101,6 +101,7 @@ interface Round {
   fate?: string // written once, on the last sample: fuse / energy / life / ocean / lost / battery; a bomb's burst / dud
   aloft?: boolean // with a bomb's fate: it met a jet it struck in the air, so a replay draws an air burst (#44)
   crater?: [number, number] // with a bomb's fate: the crater its burst dug, radius and depth in metres, which a replay lays
+  pieces?: number[] // with a cluster bomb's fate: where its pieces landed from where it opened, x and z in metres, and how long after, s, three words each
   killed?: boolean // the fuse's verdict, when it fused
 }
 
@@ -299,6 +300,10 @@ interface Flight {
   autothrottle?: boolean
   lights?: boolean // position, strobe and formation lights
   bar?: boolean // the LAUNCH BAR switch at EXTEND (#127): a replay lowers the bar before the shot from it
+  hoses?: number[] // a tanker's (refuelling.ts noted): each hose's length out and its drogue's place in the tanker's axes, metres, left then right
+  boom?: number[] // and its boom's pitch, roll and run, its nozzle's pitch and yaw, and its left and right ruddervators, radians and metres
+  lamps?: number[] // and its left and right pods' lights
+  bays?: number // a bit for each weapon bay called for, in the aircraft's order (bays.ts), whose doors a replay moves
   canopy?: number // 0 closed .. 1 open
   fold?: number // 0 spread .. 1 folded
   probe?: number // refuelling probe, 0 stowed .. 1 out
@@ -799,6 +804,10 @@ function writer(): (sample: Sample, out: string[]) => void {
           ['Fold', d.fold === undefined ? undefined : round(d.fold, 2)],
           ['Probe', d.probe === undefined ? undefined : round(d.probe, 2)],
           ['Bar', flag(d.bar)],
+          ['Bays', d.bays],
+          ['Hoses', d.hoses?.map((v) => round(v, 2)).join('|')],
+          ['Boom', d.boom?.map((v) => round(v, 3)).join('|')],
+          ['Lamps', d.lamps?.join('|')],
         ] as const) {
           if (value === undefined) continue
           const v = String(value)
@@ -956,6 +965,7 @@ function writer(): (sample: Sample, out: string[]) => void {
           guide += `,Fate=${field(r.fate)},Killed=${r.killed ? 1 : 0}`
           if (r.aloft) guide += ',Aloft=1'
           if (r.crater) guide += `,Crater=${round(r.crater[0], 1)}|${round(r.crater[1], 1)}`
+          if (r.pieces) guide += `,Pieces=${r.pieces.map((v) => round(v, 1)).join('|')}`
         }
         if (r.burst !== undefined) {
           guide += `,Burst=${round(r.burst, 1)},Closure=${round(r.closure ?? 0, 0)},When=${round(r.when ?? 0, 2)}`

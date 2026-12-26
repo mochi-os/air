@@ -3,7 +3,7 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # Tests the stores' paint (finish.py) on texels laid out by hand: a tank's
-# skin, its joint rings and its filler cap, on the side the photos show it.
+# skin, its nose off its photo and its filler cap, on the side the photos show it.
 #
 # usage: python3 -I test_finish.py
 import json, math, sys, unittest
@@ -17,11 +17,21 @@ import finish  # noqa: E402
 
 INCH = 0.0254
 LAYOUT = json.loads((HERE / "facts.json").read_text())["layout"]
-SPEC = LAYOUT["stores"]["paint"]
+SPEC = {k: {x: y for x, y in v.items() if x not in ("sheet", "face")} if isinstance(v, dict) else v for k, v in LAYOUT["stores"]["paint"].items()}   # the plain paint, without the photos the pylons, the tanks and the wingtip rails wear
 GREY = np.array(LAYOUT["paint"]["lower"]) / 255
+
+
+def nosed(sheet):
+	# a tank's nose's sheet with its image, as build.py passes it
+	from PIL import Image
+	with Image.open(HERE / sheet["file"]) as image:
+		return dict(sheet, image=np.asarray(image.convert("RGB"), np.float32))
+
+
+SPEC["tank"]["nose"] = {node: dict(nose, sheet=nosed(nose["sheet"])) for node, nose in SPEC["tank"]["nose"].items()}
 # a tank flying forward along Blender's x, level: its nose at the origin, its
 # axis aft (-x), its up z; Blender's y is the jet's left
-TANK = {"kind": "tank", "nose": [0.0, 0.0, 0.0], "axis": [-1.0, 0.0, 0.0], "up": [0.0, 0.0, 1.0]}
+TANK = {"name": "tank_3", "kind": "tank", "nose": [0.0, 0.0, 0.0], "axis": [-1.0, 0.0, 0.0], "up": [0.0, 0.0, 1.0]}
 RADIUS = 14.5
 
 
@@ -57,9 +67,9 @@ class AlongTest(unittest.TestCase):
 
 class ColourTest(unittest.TestCase):
 	def test_plain_paint_is_the_grey_under_its_shading_and_light_wear(self):
-		where = skin(np.linspace(20, 60, 80), np.linspace(-150, -60, 60))
+		where = skin(np.linspace(40, 80, 80), np.linspace(-150, -60, 60))
 		out = paint(where, occlusion=0.5)
-		shaded = GREY * (0.4 + 0.6 * 0.5)
+		shaded = GREY * finish.depth(0.5)
 		ratio = luminance(out) / luminance(shaded)
 		spread = np.abs(ratio - np.median(ratio))
 		np.testing.assert_allclose(np.median(out.reshape(-1, 3), 0), shaded * (1 + SPEC["wear"]["parts"] * finish.missile.shade(1)), rtol=0.03)
@@ -69,7 +79,7 @@ class ColourTest(unittest.TestCase):
 	def test_noise_finer_than_two_texels_fades(self):
 		# at the stores' half-inch texels the grain (0.15 in) is gone and the
 		# finer mottle (0.6 in) mostly: what is left varies on the scale of inches
-		where = skin(np.linspace(20, 60, 80), np.linspace(-150, -60, 60))
+		where = skin(np.linspace(40, 80, 80), np.linspace(-150, -60, 60))
 		shape = where.shape[:-1]
 		coarse = finish.colour(SPEC, GREY, np.ones(shape), where, np.ones(shape, int), [TANK], np.full(shape, 0.5))
 		fine = finish.colour(SPEC, GREY, np.ones(shape), where, np.ones(shape, int), [TANK], np.full(shape, 0.05))
@@ -77,21 +87,13 @@ class ColourTest(unittest.TestCase):
 		self.assertLess(step(coarse), 0.5 * step(fine))
 
 	def test_each_part_has_a_shade_of_its_own(self):
-		where = skin(np.linspace(20, 60, 40), np.linspace(-150, -60, 30))
+		where = skin(np.linspace(40, 80, 40), np.linspace(-150, -60, 30))
 		one, two = (np.median(luminance(paint(where, part=p))) for p in (1, 2))
 		self.assertGreater(abs(one - two) / one, 0.02)
 
-	def test_the_joints_ring_the_tank_darker_than_beside(self):
-		turns = np.linspace(-170, 170, 60)
-		for joint in SPEC["tank"]["joints"]:
-			on = luminance(paint(skin([joint], turns)))
-			beside = luminance(paint(skin([joint + 2.0], turns)))
-			self.assertLess(on.mean(), 0.8 * beside.mean(), joint)
-			self.assertTrue((on < beside).mean() > 0.9, joint)
-
 	def test_the_filler_cap_is_on_the_tanks_right_in_its_colour(self):
 		cap = SPEC["tank"]["cap"]
-		lid = np.asarray(cap["colour"]) / 255 * 0.4   # unlit: the shading's floor
+		lid = np.asarray(cap["colour"]) / 255 * finish.depth(0.0)   # unlit: the shading's floor
 		for side, expect in ((1, True), (-1, False)):
 			centre = paint(skin([cap["station"]], [side * cap["turn"]]), occlusion=0.0)[0, 0]
 			if expect:
@@ -104,11 +106,31 @@ class ColourTest(unittest.TestCase):
 		outside = luminance(paint(skin([cap["station"] + r + 1.0], [cap["turn"]])))[0, 0]
 		self.assertLess(ring, 0.8 * outside)
 
-	def test_a_pylon_wears_the_paint_alone(self):
-		# no layout for the pylons' lines yet: the plain paint, no ring at the tank's joint stations
-		joint = SPEC["tank"]["joints"][0]
-		on = luminance(paint(skin([joint], np.linspace(-170, 170, 60)), part=2))
-		beside = luminance(paint(skin([joint + 2.0], np.linspace(-170, 170, 60)), part=2))
+	def nose(self, name, station, turn):
+		# a tank's paint at a place on its nose, sRGB
+		where = skin([station], [turn])
+		return finish.colour(SPEC, GREY, np.ones((1, 1)), where, np.ones((1, 1), int), [dict(TANK, name=name)], np.full((1, 1), 0.1))[0, 0]
+
+	def test_each_tanks_nose_is_as_its_photo_shows(self):
+		left, right = SPEC["tank"]["nose"]["tank_3"], SPEC["tank"]["nose"]["tank_7"]
+		black, bare, dark = (np.array(c) / 255 for c in (left["colour"], left["tip"], right["tip"]))
+		for what, name, station, turn, wanted in (("its outboard side's black", "tank_3", 15, -100, black), ("the same on its cap", "tank_3", 3, -100, black), ("its cap worn on top", "tank_3", 4, -20, bare),
+				("the grey left at its joint", "tank_3", 8.5, -10, GREY), ("aft of the black's edge", "tank_3", 24, -100, GREY), ("and before it", "tank_3", 19.5, -115, black), ("aft of it all", "tank_3", 60, -100, GREY),
+				("the right one's cap", "tank_7", 1.5, 90, dark), ("the grey behind it", "tank_7", 8, 90, GREY), ("its cap further back on top", "tank_7", 4, 30, dark), ("than low down", "tank_7", 4, 100, GREY),
+				("the centre one's tip", "tank_5", 1.5, 90, GREY)):
+			with self.subTest(what):
+				np.testing.assert_allclose(self.nose(name, station, turn), wanted, atol=0.05)
+
+	def test_a_noses_sheet_ends_in_the_grey(self):
+		# a place past it reads its last column
+		for node, nose in SPEC["tank"]["nose"].items():
+			with self.subTest(node):
+				self.assertEqual(nose["sheet"]["image"][:, -1].max(), 0)
+				self.assertLessEqual(nose["sheet"]["image"][..., :2].sum(-1).max(), 256)
+
+	def test_a_pylon_wears_nothing_of_a_tanks(self):
+		on = luminance(paint(skin([15.0], np.linspace(-170, 170, 60)), part=2))
+		beside = luminance(paint(skin([40.0], np.linspace(-170, 170, 60)), part=2))
 		self.assertGreater(on.mean(), 0.95 * beside.mean())
 
 	def test_the_wingtip_rails_body_is_dark_between_its_light_ends(self):
@@ -464,22 +486,139 @@ class BleedTest(unittest.TestCase):
 			finish.BAND = band
 
 
+
+class GrainedTest(unittest.TestCase):
+	# The photos' detail laid on skin 20 in out either side of FS 0-40, WL 0-20:
+	# the right read from FS 10 to 30 with a dark mark at 20, the left not at all
+	near = {"box": [[0, 40], [0, 20]], "scale": 4}
+	spec = {"box": [[0, 40], [0, 20]], "scale": 8, "span": 1.0, "near": 2.5, "amount": 1.0}
+
+	def setUp(self):
+		self.sheet = np.full((160, 160, 3), 20, np.uint8)
+		self.grain = np.zeros((320, 320), np.uint8)
+		self.grain[:160, 80:240] = 128
+		self.grain[:160, 156:164] = 64
+
+	def lay(self, place, normal, **spec):
+		factor, seen = finish.grained([place], [normal], self.grain, dict(self.spec, **spec), self.sheet, self.near)
+		return float(factor[0]), float(seen[0])
+
+	def test_a_mark_lies_where_a_photo_read_it_and_nothing_where_none_did(self):
+		dark = math.exp(-64 / 127)
+		for what, place, normal, factor, seen in (("the mark", [20, 10, 20], [0, 0, 1], dark, 1), ("the paint beside it", [15, 10, 20], [0, 0, 1], 1, 1),
+				("skin no photo read", [5, 10, 20], [0, 0, 1], 1, 0), ("a wing's edge before it", [20, 10, 25], [0, 0, 1], 1, 0),
+				("skin facing up", [20, 10, 20], [0, 1, 0], 1, 0), ("over the box", [20, 25, 20], [0, 0, 1], 1, 0)):
+			with self.subTest(what):
+				got = self.lay(place, normal)
+				self.assertAlmostEqual(got[0], factor, delta=0.01)
+				self.assertAlmostEqual(got[1], seen, delta=0.01)
+
+	def test_a_side_no_photo_read_takes_the_others_and_its_own_first(self):
+		self.assertAlmostEqual(self.lay([20, 10, -20], [0, 0, -1])[0], math.exp(-64 / 127), delta=0.01)
+		self.grain[160:, 120:200] = 160
+		self.assertAlmostEqual(self.lay([20, 10, -20], [0, 0, -1])[0], math.exp(32 / 127), delta=0.01)
+		self.assertAlmostEqual(self.lay([20, 10, 20], [0, 0, 1])[0], math.exp(-64 / 127), delta=0.01)
+
+	def test_an_edge_of_what_was_read_is_no_mark(self):
+		# a pixel not read holds 0, which between it and its neighbour must not count
+		for station in np.arange(9.9, 10.3, 0.05):
+			with self.subTest(station):
+				self.assertAlmostEqual(self.lay([station, 10, 20], [0, 0, 1])[0], 1, delta=0.01)
+
+	def test_the_amount_scales_it(self):
+		self.assertAlmostEqual(self.lay([20, 10, 20], [0, 0, 1], amount=0.5)[0], math.exp(-32 / 127), delta=0.01)
+
+	def test_it_comes_in_from_the_edge_of_the_skin_read(self):
+		# a piece of skin from FS 10 to 30: nothing at its edge, half known an
+		# inch in, whole two inches in; two pieces side by side meet unbroken
+		piece = lambda s0, s1: {"face": "right", "points": [[s0, 0], [s1, 0], [s1, 20], [s0, 20]]}
+		self.grain[:160, 80:240] = 64
+		dark = 64 / 127
+		for what, station, share in (("at the edge", 10.3, 0.06), ("an inch in", 11, 0.5), ("two inches in", 12.5, 1), ("the middle", 20, 1)):
+			with self.subTest(what):
+				factor, seen = self.lay([station, 10, 20], [0, 0, 1], edge=2.0, skin=[piece(10, 30)])
+				self.assertAlmostEqual(seen, share, delta=0.09)
+				self.assertAlmostEqual(factor, math.exp(-dark * seen), delta=0.01)
+		self.assertLess(self.lay([20, 10, 20], [0, 0, 1], edge=2.0, skin=[piece(10, 20), piece(20, 30)])[1], 0.2)
+		self.assertAlmostEqual(self.lay([20, 10, 20], [0, 0, 1], edge=2.0, skin=[piece(10, 24), piece(16, 30)])[1], 1, delta=0.01)
+
+	def test_the_fins_inner_faces_wear_their_own_sheet_alike_on_both(self):
+		# an inner face 10 in out over FS 20-30, a dark mark at 25, looking inboard
+		inner = np.zeros((80, 80), np.uint8)
+		inner[:40], inner[:40, 36:44], inner[40:] = 128, 64, 10
+		spec = dict(self.spec, inner={"box": [[20, 30], [10, 15]], "scale": 8, "near": 1.5})
+		dark = math.exp(-64 / 127)
+		for what, place, normal, factor, seen in (("the right fin's mark", [25, 12, 10], [0, 0, -1], dark, 1), ("the left's", [25, 12, -10], [0, 0, 1], dark, 1),
+				("beside it", [22, 12, 10], [0, 0, -1], 1, 1), ("its outer face", [25, 12, 10], [0, 0, 1], 1, 0), ("what stands 2 in off it", [25, 12, 12], [0, 0, -1], 1, 0),
+				("off the sheet", [35, 12, 10], [0, 0, -1], 1, 0)):
+			with self.subTest(what):
+				got = finish.grained([place], [normal], self.grain, spec, self.sheet, self.near, inner)
+				self.assertAlmostEqual(float(got[0][0]), factor, delta=0.01)
+				self.assertAlmostEqual(float(got[1][0]), seen, delta=0.01)
+
+	def test_the_fins_inner_faces_wear_their_sheet_down_to_its_foot(self):
+		# the sheet dark in its upper half alone and in a bar near its foot,
+		# under which no photo read it; its skin read above WL 11
+		inner = np.zeros((80, 80), np.uint8)
+		inner[:20], inner[20:36], inner[30:34], inner[40:] = 64, 128, 64, 10
+		piece = {"face": "inner", "points": [[20, 11], [30, 11], [30, 15], [20, 15]]}
+		for what, own, height, factor, seen in (("its upper half", {}, 13.5, math.exp(-64 / 127), 1), ("its lower half", {}, 12, 1, 1), ("the bar near its foot", {}, 11, math.exp(-64 / 127), 1), ("under what was read", {}, 10.2, 1, 0),
+				("in the skin read", {"edge": 0.5, "skin": [piece]}, 12, 1, 1), ("under the skin read", {"edge": 0.5, "skin": [piece]}, 10.4, 1, 0)):
+			with self.subTest(what):
+				spec = dict(self.spec, inner={"box": [[20, 30], [10, 15]], "scale": 8, "near": 1.5, **own})
+				got = finish.grained([[25, height, 10]], [[0, 0, -1]], self.grain, spec, self.sheet, self.near, inner)
+				self.assertAlmostEqual(float(got[0][0]), factor, delta=0.01)
+				self.assertAlmostEqual(float(got[1][0]), seen, delta=0.01)
+
+
+class OutlineTest(unittest.TestCase):
+	def test_a_place_lies_inside_an_outline_or_not(self):
+		corner = [[0, 0], [10, 0], [10, 4], [4, 4], [4, 10], [0, 10]]   # an L
+		stations, heights = np.array([2, 8, 8, 2, -1, 11]), np.array([8, 2, 8, 2, 5, 2])
+		self.assertEqual(finish.within(corner, stations, heights).tolist(), [True, True, False, True, False, False])
+
+	def test_the_radome_caps_joint_leans_forward_going_up(self):
+		cap = {"station": 70.0, "waterline": 100.0, "lean": 0.1}
+		self.assertAlmostEqual(finish.ahead(cap, 70.0, 100.0), 0.0)
+		self.assertAlmostEqual(finish.ahead(cap, 69.5, 105.0), 0.0)
+		self.assertAlmostEqual(finish.ahead(cap, 65.0, 100.0), 5.0)
+
+	def test_how_deep_a_place_lies_in_the_skin_read(self):
+		spec = {"box": [[0, 20], [0, 10]], "skin": [{"face": "right", "points": [[2, 2], [18, 2], [18, 8], [2, 8]]}]}
+		deep = finish.depths(spec, ["right", "left"])
+		self.assertEqual(deep.shape, (2 * 10 * finish.PITCH, 20 * finish.PITCH))
+		at = lambda station, height: float(deep[int((10 - height) * finish.PITCH), int(station * finish.PITCH)])
+		for (station, height), want in (((10, 5), 3), ((3, 5), 1), ((10, 7.5), 0.5), ((1, 5), 0)):
+			self.assertAlmostEqual(at(station, height), want, delta=0.3)
+		self.assertEqual(float(deep[len(deep) // 2:].max()), 0)   # the left's, no piece of which is named
+
+
 class MarkingTest(unittest.TestCase):
 	# The markings drawn to MIL-STD-2161C's dimensions, at 10 pixels an inch
 	scale = 10
 
-	def test_the_insignia_is_its_circle_high_and_its_bars_a_radius_past_it(self):
+	def test_the_insignia_is_its_circle_and_outline_high_its_bars_a_radius_past(self):
 		ink = finish.insignia(12, self.scale)
 		h, w = ink.shape
-		self.assertEqual(h, 120)                               # the 12 in circle
-		self.assertEqual(w, round(2 * (2 * 60 + 60 / 8)))      # bars a radius long, an eighth-radius outline
-		cy, cx = h // 2, w // 2
-		self.assertLess(ink[cy, cx], 0.5)                       # the star, in the paint
+		self.assertEqual(h, 135)                               # the 12 in circle, an eighth-radius outline round it
+		self.assertEqual(w, 255)                               # bars a radius long and the same outline
+		cy, cx = h / 2, w // 2
+		self.assertLess(ink[int(cy), cx], 0.5)                  # the star, in the paint
 		a = math.radians(126)                                   # between two of the star's points
 		self.assertGreater(ink[round(cy - 54 * math.sin(a)), round(cx + 54 * math.cos(a))], 0.5)   # the circle
-		self.assertLess(ink[cy - 15, cx - 2 * 60 + 10], 0.5)    # the bar's inside, in the paint
-		self.assertGreater(ink[cy, cx - 2 * 60 + 10], 0.5)      # its stripe, in the grey
+		self.assertGreater(ink[4, cx], 0.5)                     # its outline over the star's top point
 		self.assertLess(ink[2, 2], 0.5)                         # past the bar's outline at a corner
+
+	def test_the_insignias_bars_stand_level_with_the_stars_arms(self):
+		ink = finish.insignia(12, self.scale)
+		cy, bar = ink.shape[0] / 2, 17                          # a column across the left bar
+		arms = cy - 60 * math.sin(math.radians(18))             # the top of the star's arms
+		self.assertGreater(ink[int(arms - 4), bar], 0.5)        # the bar's outline over them
+		self.assertLess(ink[int(arms + 5), bar], 0.5)           # its inside under them, in the paint
+		self.assertGreater(ink[int(arms + 15), bar], 0.5)       # the stripe along its middle
+		self.assertLess(ink[int(arms + 25), bar], 0.5)
+		self.assertGreater(ink[int(arms + 34), bar], 0.5)       # the outline under it
+		self.assertLess(ink[int(arms + 40), bar], 0.5)          # and past it the paint
 
 	def test_block_letters_are_six_blocks_high_with_a_block_between(self):
 		ink = finish.block_text("NAVY", 12, self.scale)
@@ -489,24 +628,37 @@ class MarkingTest(unittest.TestCase):
 		self.assertLess(ink[60, round(4.5 * block + block / 2)], 0.5)  # the gap after N
 		self.assertGreater(ink[119, round(5.5 * block + 0.5 * block)], 0.5)   # A's left foot
 
-	def test_the_intake_chevron_is_42_by_21_5_inches_with_its_point_right(self):
-		ink = finish.chevron(self.scale)
-		self.assertEqual(ink.shape, (215, 420))
-		self.assertGreater(ink[107, 415], 0.5)     # the point
-		self.assertGreater(ink[3, 2], 0.5)         # the upper arm's open end
-		self.assertLess(ink[50, 300], 0.5)         # between the arms, in the paint
-		self.assertGreater(ink[107, 50], 0.5)      # the DANGER box
+	def drawing(self, outlines, words, flat):
+		# traced() read at a place, inches right and up of the marking's middle
+		ink = finish.traced(outlines, words, flat, self.scale)
+		return ink, lambda x, y: ink[int(ink.shape[0] / 2 - y * self.scale), int(ink.shape[1] / 2 + x * self.scale)]
 
-	def test_the_right_sides_chevron_points_left_and_still_reads_left_to_right(self):
-		right, left = finish.chevron(self.scale), finish.chevron(self.scale, left=True)
-		self.assertEqual(left.shape, right.shape)
-		self.assertGreater(left[107, 4], 0.5)      # the point, at the left
-		self.assertGreater(left[3, 417], 0.5)      # the upper arm's open end, at the right
-		self.assertGreater(left[107, 370], 0.5)    # the DANGER box, at the open end
-		# the arms are the other's mirror; the lettering is not, so it reads as written
-		shapes, mirrored = finish.chevron(self.scale, text=False), finish.chevron(self.scale, text=False, left=True)
-		self.assertLess(np.abs(mirrored - shapes[:, ::-1]).mean(), 0.005)   # a pixel's rasterising on the edges apart
-		self.assertGreater(np.abs(left - right[:, ::-1]).sum(), 50)
+	def test_a_traced_marking_has_its_holes_and_its_words(self):
+		# a box 20 by 10 in with a hole, an I in the paint on the box and an
+		# inked one in the hole
+		box = [[[0, 0], [20, 0], [20, 10], [0, 10]], [[2, 2], [8, 2], [8, 8], [2, 8]]]
+		words = [{"text": "I", "from": [12, 3], "to": [13, 3], "height": 4}, {"text": "I", "from": [4, 3], "to": [5, 3], "height": 4, "inked": True}]
+		ink, at = self.drawing([box], words, lambda p: p - [10, 5])
+		self.assertEqual(ink.shape, (105, 205))                 # and a quarter inch clear of it
+		for what, x, y, inked in (("the box", -9, -4, True), ("the hole", -4, 0, False), ("its I", -5.5, 0, True), ("over that I", -5.5, 2.5, False),
+				("the box's I", 2.5, 0, False), ("over it", 2.5, 2.5, True), ("under it", 2.5, -2.5, True), ("clear of the box", -10.1, 0, False)):
+			with self.subTest(what):
+				self.assertEqual(at(x, y) > 0.5, inked)
+
+	def test_a_words_letters_fill_the_line_between_its_points(self):
+		# two strokes and the gap between them, 1, 0.8 and 1 blocks of 2.8
+		box = [[[0, 0], [28, 0], [28, 6], [0, 6]]]
+		_, at = self.drawing([box], [{"text": "II", "from": [0, 0], "to": [28, 0], "height": 6}], lambda p: p - [14, 3])
+		self.assertEqual([at(x - 14, 0) > 0.5 for x in (5, 9, 11, 14, 17, 19, 23, 27)], [False, False, True, True, True, False, False, False])
+
+	def test_a_word_on_the_right_side_reads_from_aft_forward(self):
+		# stations run right to left there: an L, its stem aft and its foot forward
+		box = [[[100, 50], [120, 50], [120, 60], [100, 60]]]
+		_, at = self.drawing([box], [{"text": "L", "from": [114, 52], "to": [106, 52], "height": 6}], lambda p: (p - [110, 55]) * [-1, 1])
+		self.assertLess(at(-3, 2), 0.5)       # the stem, at the left
+		self.assertGreater(at(3, 2), 0.5)     # nothing over the foot's end
+		self.assertLess(at(3, -2.6), 0.5)     # the foot, along the bottom
+		self.assertGreater(at(3, -3.4), 0.5)  # which stands on the line
 
 	def test_cells_find_every_point_near_a_segment_and_none_far(self):
 		rng = np.random.default_rng(5)
@@ -602,6 +754,30 @@ class WeatheringTest(unittest.TestCase):
 		row = lambda y: t[(np.abs(p[:, 1] - y) < 0.1) & (np.abs(p[:, 0] - 30) < 2)]
 		self.assertLess(float(np.abs(np.diff(row(33.0))).max()), 0.25 * across(20))
 		self.assertTrue(beyond.any())
+
+	def test_a_line_at_one_station_turns_one_way_whatever_its_last_digits(self):
+		# a frame's joint, its corners all at FS 300 but for a millionth or so,
+		# up one side of the jet: built and read back it runs the same way, and
+		# its step lies the same way round
+		rng = np.random.default_rng(3)
+		corners = np.array([[300.0, 80.0 + 4 * i, 30.0 - i] for i in range(6)])
+		for _ in range(20):
+			noisy = corners + np.c_[rng.uniform(-3e-6, 3e-6, 6), np.zeros((6, 2))]
+			segments = np.array([[a, b] if rng.random() < 0.5 else [b, a] for a, b in zip(noisy, noisy[1:])])[rng.permutation(5)]
+			turned = finish.oriented(segments)
+			self.assertTrue((turned[:, 1, 1] > turned[:, 0, 1]).all())
+
+	def test_a_coat_wears_through_in_patches_over_its_share(self):
+		x, y = np.meshgrid(np.arange(0, 120, 0.4), np.arange(0, 120, 0.4))
+		places = np.stack([x.ravel(), y.ravel(), 0.31 * x.ravel() + 0.17 * y.ravel()], -1)   # across the noise's own lattice, as a skin lies
+		for share in (0.1, 0.25, 0.5):
+			worn = finish.patches(places, 2.2, share)
+			self.assertTrue(worn.min() >= 0 and worn.max() <= 1)
+			self.assertAlmostEqual(float((worn > 0.5).mean()), share, delta=0.05)
+		self.assertLess(float(np.corrcoef(finish.patches(places, 2.2, 0.25), finish.patches(places, 2.2, 0.25, 192))[0, 1]), 0.2)   # each seed a scatter of its own
+		worn = finish.patches(places, 2.2, 0.25).reshape(x.shape)
+		self.assertLess(float(((worn > 0.1) & (worn < 0.9)).mean()), 0.25)   # their edges sharp: most of it one coat or the other
+		self.assertGreater(float((np.abs(np.diff(worn, axis=1)) < 0.2).mean()), 0.8)   # in patches, not grains
 
 	def test_a_door_s_closed_outline_is_one_line(self):
 		square = np.array([[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0]], float)
@@ -756,6 +932,432 @@ class BorderingTest(unittest.TestCase):
 		faces = self.BOX[1:]
 		lying = [0, 1, 0, 0, 0]
 		self.assertEqual(sorted(finish.bordering(faces, lying)), [(0, 4), (1, 5), (4, 5)])
+
+
+class SheetTest(unittest.TestCase):
+	# The fine sheet's texels placed on the faces that cover them (laid()) and
+	# the coarse maps read at them (between())
+	def quilt(self, across=12):
+		# a square of triangles, turned 23 degrees, every third wound the other way
+		line = np.linspace(-0.3, 0.3, across + 1)
+		grid = np.stack(np.meshgrid(line, line), -1) @ np.array([[0.92, -0.39], [0.39, 0.92]]) + 0.5
+		out = np.array([t for i in range(across) for j in range(across) for t in ((grid[i, j], grid[i, j + 1], grid[i + 1, j + 1]), (grid[i, j], grid[i + 1, j + 1], grid[i + 1, j]))])
+		out[::3] = out[::3][:, ::-1]
+		return out
+
+	def test_a_texel_takes_the_place_its_centre_has_on_the_face_over_it(self):
+		faces, size = self.quilt(), 256
+		row, column, face, share = finish.laid(faces, size, 0, size)
+		place = np.einsum("nk,nkj->nj", share, faces[face]) * size - 0.5
+		off = np.hypot(place[:, 0] - column, place[:, 1] - row)
+		edges = finish_edges(faces, size, row, column)
+		self.assertLess(float(off[edges > 1].max()), 1e-3)
+		self.assertLess(float(off.max()), 0.75)   # one an edge only crosses takes the edge's nearest point
+
+	def test_every_texel_whose_centre_is_covered_is_painted_once(self):
+		faces, size = self.quilt(), 256
+		row, column, _, _ = finish.laid(faces, size, 0, size)
+		self.assertEqual(len(np.unique(row * size + column)), len(row))
+		y, x = np.mgrid[0:size, 0:size]
+		inside = finish_edges(faces, size, y.ravel(), x.ravel()) > 0
+		found = np.zeros(size * size, bool)
+		found[row * size + column] = True
+		self.assertTrue(found[inside].all())
+		self.assertLess(int(found.sum()) - int(inside.sum()), 4 * 160 * 1.5)   # and past it only the texels its rim crosses
+
+	def test_bands_of_rows_give_what_the_whole_sheet_does(self):
+		faces, size = self.quilt(), 256
+		whole = finish.laid(faces, size, 0, size)
+		parts = [finish.laid(faces, size, k, min(k + 50, size)) for k in range(0, size, 50)]
+		for k in range(4):
+			np.testing.assert_array_equal(np.concatenate([p[k] for p in parts]), whole[k])
+
+	def test_a_strip_thinner_than_a_texel_is_painted_its_whole_length(self):
+		_, column, _, _ = finish.laid(np.array([[[0.1, 0.1], [0.9, 0.5], [0.9, 0.5005]]]), 256, 0, 256)
+		self.assertGreaterEqual(len(np.unique(column)), int(0.8 * 256))
+
+	def test_a_coarse_map_is_read_between_its_texels(self):
+		slope = np.add.outer(np.arange(8.0), 10 * np.arange(8.0))
+		rows, columns = np.array([5, 6, 9]), np.array([4, 7, 8])
+		np.testing.assert_allclose(finish.between(slope, rows, columns, 2), (rows + 0.5) / 2 - 0.5 + 10 * ((columns + 0.5) / 2 - 0.5), rtol=1e-6)
+		np.testing.assert_allclose(finish.between(np.stack([slope, -slope], -1), rows, columns, 2)[:, 1], -finish.between(slope, rows, columns, 2), rtol=1e-6)
+
+
+def finish_edges(faces, size, row, column):
+	# How far inside the quilt's square each texel's centre lies, in texels
+	# (negative: outside)
+	p = (np.stack([column, row], -1) + 0.5) / size - 0.5
+	back = p @ np.array([[0.92, -0.39], [0.39, 0.92]]).T / (0.92 ** 2 + 0.39 ** 2)
+	return (0.3 - np.abs(back).max(-1)) * size
+
+
+class LetteringTest(unittest.TestCase):
+	# The reference jet's lettering (word(), number(), star())
+	def test_marines_is_as_long_as_the_photos_measure_it(self):
+		ink = finish.word("MARINES", 10.0, 20)
+		self.assertEqual(ink.shape[0], 200)
+		self.assertAlmostEqual(ink.shape[1] / 20, 52.5, delta=0.6)   # FS 605.2 to 552.7
+
+	def test_a_words_uprights_are_a_block_wide_and_its_letters_stand_apart(self):
+		row = finish.word("II", 12.0, 10)[60] > 0.5
+		runs = np.diff(np.flatnonzero(np.diff(np.r_[0, row.astype(int), 0])))
+		np.testing.assert_allclose(runs, [20, 16, 20], atol=1)
+
+	def test_a_lean_carries_the_top_and_leaves_the_foot(self):
+		for lean in (-0.3, 0.3):
+			ink = finish.word("I", 12.0, 10, lean) > 0.5
+			middle = lambda k: float(np.flatnonzero(ink[k]).mean())
+			self.assertAlmostEqual(middle(5) - middle(-6), lean * 110, delta=3)
+
+	def test_letters_with_holes_keep_them(self):
+		for letter, at in (("A", (0.6, 0.5)), ("0", (0.5, 0.5)), ("4", (0.45, 0.48)), ("8", (0.3, 0.5)), ("R", (0.3, 0.45))):
+			ink = finish.word(letter, 12.0, 20)
+			self.assertLess(float(ink[int(at[0] * ink.shape[0]), int(at[1] * ink.shape[1])]), 0.1, letter)
+
+	def test_the_serial_number_is_as_long_as_the_photos_measure_it(self):
+		ink = finish.number("164718", 3.85, 40)
+		self.assertAlmostEqual(ink.shape[1] / 40, 14.4, delta=0.15)
+		# a stroke as wide as theirs: the first figure's
+		self.assertAlmostEqual(float((ink[ink.shape[0] // 2, :40] > 0.5).sum()) / 40, 0.64, delta=0.05)
+		# and its figures fill it from end to end, a gap between each two
+		ink = finish.number("164718", 6, 20).max(0) > 0.5
+		self.assertTrue(ink[:3].any() and ink[-3:].any())
+		self.assertEqual(int((np.diff(np.r_[0, ink.astype(int), 0]) == 1).sum()), 6)
+
+	def test_a_stars_point_is_up_and_an_outlined_one_is_hollow(self):
+		full, hollow = finish.star(10.0, 20), finish.star(10.0, 20, 0.7)
+		self.assertGreater(full[8, 100], 0.5)
+		self.assertLess(full[-8, 100], 0.5)
+		self.assertGreater(full[100, 100], 0.9)
+		self.assertLess(hollow[100, 100], 0.1)
+		# its line's width across the lower edge between the two feet
+		column = hollow[100:, 100] > 0.5
+		self.assertAlmostEqual(column.sum() / 20 * math.cos(math.radians(36)), 0.7, delta=0.1)
+
+
+class NozzleTest(unittest.TestCase):
+	# The nozzles' bare metal (layout.paint.nozzle): the flaps outside and in,
+	# the ring ahead of them and the brackets at the exit, on a nozzle of 12
+	# flaps from FS 690 to 713.3, its throat at 702 and its tabs at 707.7
+	RUNS = (690.0, 713.3, 702.0, 707.7, -0.25)
+
+	def setUp(self):
+		self.spec = json.loads(Path(__file__).with_name("facts.json").read_text())["layout"]["paint"]["nozzle"]
+		self.still = dict(self.spec, streaks={"amount": 0.0, "flap": 0.0, "ripple": 0.0}, ring=dict(self.spec["ring"], spread=0.0, soot=0.0))
+
+	def flaps(self, spec, station, turn, side=1, facing=1.0, aft=0.0, out=17.0):
+		station, turn = np.broadcast_arrays(np.asarray(station, float), np.asarray(turn, float))
+		one = np.ones(station.shape)
+		return finish.flaps(spec, 12, self.RUNS, (station, turn, side * one, out * one), facing * one, aft * one)
+
+	def ring(self, spec, station, turn, side=1):
+		station, turn = np.broadcast_arrays(np.asarray(station, float), np.asarray(turn, float))
+		return finish.fairing(spec, 690.0, station, turn, side * np.ones(station.shape), 17.5)
+
+	def dark(self, tone, turn):
+		# the middles of the dark runs along a line of texels
+		held = np.diff(np.r_[0, (tone < 0.55 * tone.max()).astype(int), 0])
+		return [turn[(a + b - 1) // 2] for a, b in zip(np.flatnonzero(held == 1), np.flatnonzero(held == -1))]
+
+	def test_a_seam_stands_between_every_two_flaps(self):
+		turn = np.arange(-179, 180, 0.05)
+		found = self.dark(self.flaps(self.still, 700.0, turn)[:, 0], turn)
+		np.testing.assert_allclose(found, np.arange(-165, 180, 30), atol=0.2)
+
+	def test_the_tabs_seams_step_round_anticlockwise_from_behind_on_both_engines(self):
+		# degrees run outboard: clockwise from behind on the right, anticlockwise on the left
+		turn = np.arange(-20, 40, 0.05)
+		for side, stepped in ((1, 7.5), (-1, 22.5)):
+			found = self.dark(self.flaps(self.still, 710.0, turn, side)[:, 0], turn)
+			self.assertTrue(any(abs(t - stepped) < 0.3 for t in found), (side, found))
+			self.assertFalse(any(abs(t - 15) < 0.3 for t in found), (side, found))
+
+	def test_the_shade_lies_clockwise_of_each_seam_from_behind(self):
+		for side in (1, -1):
+			clockwise, other = (self.flaps(self.still, [700.0], 15 + side * t, side)[0, 0] for t in (2.0, -2.0))
+			self.assertLess(clockwise, 0.9 * other)
+
+	def test_the_joint_with_the_ring_is_dark_on_both_sides_and_the_metal_past_it_is_not(self):
+		for tone in (self.flaps(self.still, [690.0, 692.0], 5.0), self.ring(self.still, [690.0, 688.0], 5.0)):
+			self.assertLess(tone[0, 0], 0.4 * tone[1, 0])
+
+	def test_the_lining_is_sooty_by_its_seams_and_its_throat(self):
+		middle, seam, throat = self.flaps(self.still, [709.0, 709.0, 702.2], [5.0, 14.5, 5.0], facing=-1.0, out=12.0)[:, 0]
+		self.assertLess(seam, 0.6 * middle)
+		self.assertLess(throat, 0.6 * middle)
+		# dark ahead of the throat
+		np.testing.assert_allclose(self.flaps(self.still, [700.0], 5.0, facing=-1.0)[0], np.array(self.spec["deep"]) / 255, atol=1e-6)
+
+	def test_four_slots_stand_down_each_linings_middle(self):
+		station, turn = np.meshgrid(np.arange(702.0, 713.3, 0.05), np.arange(-7, 7, 0.05), indexing="ij")
+		hole = np.abs(self.flaps(self.still, station.ravel(), turn.ravel(), facing=-1.0, out=12.0) - np.array(self.spec["deep"]) / 255).max(1).reshape(station.shape) < 1e-6
+		rows = np.diff(np.r_[0, hole.any(1).astype(int), 0])
+		starts = np.flatnonzero(rows == 1)
+		self.assertEqual(len(starts), 3)
+		counts = [int((np.diff(np.r_[0, hole[k + 1].astype(int), 0]) == 1).sum()) for k in starts]
+		self.assertEqual(counts, [2, 1, 1])   # from the throat to the exit
+
+	def test_brackets_stand_light_on_the_exits_dark_ring(self):
+		turn = np.arange(-15, 15, 0.05)
+		light = self.flaps(self.still, 713.3, turn, facing=0.0, aft=1.0, out=15.0)[:, 0] > 0.3
+		self.assertEqual(int((np.diff(np.r_[0, light.astype(int), 0]) == 1).sum()), 3)
+
+	def test_the_ring_is_thirty_six_panels_each_its_own_tone(self):
+		turn = np.arange(-179, 179, 0.05)
+		found = self.dark(self.ring(self.still, 686.0, turn)[:, 0], turn)
+		np.testing.assert_allclose(found, np.arange(-170, 180, 10), atol=0.2)
+		tones = self.ring(dict(self.spec, ring=dict(self.spec["ring"], soot=0.0)), 686.0, np.arange(-175, 180, 10))[:, 0]
+		self.assertGreater(len(set(tones.round(4))), 30)
+
+	def test_soot_streaks_the_rings_lower_half_alone(self):
+		turn = np.arange(-180, 180, 0.25)
+		share = self.ring(self.spec, 686.0, turn)[:, 0] / self.ring(dict(self.spec, ring=dict(self.spec["ring"], soot=0.0)), 686.0, turn)[:, 0]
+		low = np.abs(turn) > 130
+		self.assertLess(share[low].min(), 0.6)
+		self.assertGreater(share[np.abs(turn) < 75].min(), 0.999)
+
+	def test_the_metals_tone_is_even_but_for_its_streaks_and_ripples(self):
+		station, turn = (x.ravel() for x in np.meshgrid(np.arange(694, 706, 0.25), np.arange(-9, 9, 0.5), indexing="ij"))
+		still = self.flaps(self.still, station, turn)[:, 0]
+		for own in ("amount", "ripple"):
+			tone = self.flaps(dict(self.still, streaks=dict(self.still["streaks"], **{own: self.spec["streaks"][own]})), station, turn)[:, 0]
+			spread = (tone / still).std()
+			self.assertGreater(spread, 0.4 * self.spec["streaks"][own], own)
+			self.assertLess(spread, 0.06, own)
+
+
+class DepthTest(unittest.TestCase):
+	def test_open_skin_keeps_its_paint_and_a_wells_back_goes_dark(self):
+		self.assertAlmostEqual(float(finish.depth(np.array(1.0))), 1.0)
+		self.assertGreater(float(finish.depth(np.array(0.7))), 0.95)
+		self.assertAlmostEqual(float(finish.depth(np.array(0.0))), finish.FLOOR * (1 - finish.GROUND))
+		self.assertTrue((np.diff(finish.depth(np.linspace(0, 1, 50))) > 0).all())
+
+
+class SheetedTest(unittest.TestCase):
+	# A pylon's side wearing its photo (finish.sheeted(), lit()): a sheet of
+	# 40 by 10 pixels of 0.5 in, its top left 1 in ahead of the pylon's nose
+	# and 4 in over it, clean but for a dark spot 9-11 in aft of the nose and
+	# 1-2 in over it, and a red one at 14-16 in, 0-1 in under it
+	@classmethod
+	def setUpClass(cls):
+		image = np.full((10, 40, 3), 127.5, np.float32)
+		image[4:6, 20:24] = 25.5
+		image[8:10, 30:34] = [127.5, 63.75, 63.75]
+		cls.sheet = {"image": image, "corner": [-1.0, 4.0], "texel": 0.5}
+
+	def shares(self, *places):
+		# at [aft of the nose, above it, to the left] in inches, the nose away
+		# from the origin
+		nose = np.array([3.0, -2.0, 1.0])
+		return finish.sheeted(self.sheet, nose + np.array([[-aft, left, over] for aft, over, left in places], float) * INCH, nose)
+
+	def test_each_place_wears_what_the_photo_shows_there(self):
+		out = self.shares((10, 1.5, 3), (15, -0.5, 3), (5, 1.5, 3), (10, 3.5, 3))
+		np.testing.assert_allclose(out, [[0.2] * 3, [1, 0.5, 0.5], [1] * 3, [1] * 3], atol=1e-5)
+
+	def test_both_sides_and_the_bottom_wear_the_same(self):
+		np.testing.assert_allclose(self.shares((10, 1.5, -3), (10, 1.5, 0)), [[0.2] * 3] * 2, atol=1e-5)
+
+	def test_past_the_sheets_edges_its_edge_carries_on(self):
+		np.testing.assert_allclose(self.shares((15, -9, 3), (-30, 30, 3), (99, 1.5, 3)), [[1, 0.5, 0.5], [1] * 3, [1] * 3], atol=1e-5)
+
+	def test_a_share_is_of_the_paints_light_not_of_its_number(self):
+		# half the light of sRGB 0.6 is sRGB 0.4357, not 0.3; black stays black
+		np.testing.assert_allclose(finish.lit(np.array([0.6, 0.02, 0.0]), 0.5), [0.4357, 0.01, 0.0], atol=2e-4)
+		np.testing.assert_allclose(finish.lit(np.array([0.6]), 1.0), [0.6], atol=1e-6)
+
+	def test_only_the_kind_with_a_sheet_wears_it(self):
+		where = np.stack(np.meshgrid(np.arange(9.3, 10.7, 0.1), np.arange(1.3, 1.7, 0.1), indexing="ij"), -1)
+		where = np.stack([-where[..., 0], np.full(where.shape[:-1], 3.0), where[..., 1]], -1) * INCH
+		spec = dict(SPEC, pylon={"sheet": self.sheet})
+		mean = {kind: luminance(finish.colour(spec, GREY, np.ones(where.shape[:-1]), where, np.ones(where.shape[:-1], int), [dict(TANK, kind=kind)], np.full(where.shape[:-1], 0.1))).mean() for kind in ("pylon", "rack")}
+		self.assertAlmostEqual(mean["pylon"] / mean["rack"], luminance(finish.lit(GREY, 0.2)) / luminance(GREY), delta=0.03)
+
+	def test_a_round_parts_sheet_is_unrolled_from_its_belly(self):
+		# 60 in by the round, 8 pixels of 45 degrees: dark 20-22 in aft of the
+		# nose on its right side (turns 45 to 90), red on its left (-90 to -45)
+		image = np.full((8, 60, 3), 127.5, np.float32)
+		image[5, 20:22], image[2, 20:22] = 25.5, [127.5, 63.75, 63.75]
+		sheet = {"image": image, "texel": 1.0, "round": True}
+		at = lambda *places: finish.unrolled(sheet, *np.array(places, float).T)
+		np.testing.assert_allclose(at((21, 67.5), (21, -67.5), (21, 22.5), (10, 67.5)), [[0.2] * 3, [1, 0.5, 0.5], [1] * 3, [1] * 3], atol=1e-5)
+		# it closes on itself under the belly, and past its ends they carry on
+		image[0], image[7] = 100.0, 50.0
+		np.testing.assert_allclose(at((21, -180), (21, 180), (-9, 157.5), (99, 157.5)), np.array([[75] * 3, [75] * 3, [50] * 3, [50] * 3]) / 127.5, atol=1e-5)
+		# a tank wears it by its place round the tank's own axis
+		spec = dict(SPEC, tank={"sheet": sheet})
+		where = skin(np.linspace(20.8, 21.2, 20), np.linspace(66, 69, 20))
+		self.assertAlmostEqual(np.median(luminance(paint(where, spec))) / np.median(luminance(paint(where, dict(SPEC, tank={"joints": []})))), luminance(finish.lit(GREY, 0.2)) / luminance(GREY), delta=0.03)
+
+	def test_a_wingtip_rails_face_wears_its_photo_on_either_wing(self):
+		# a rail lying on its side, its up inboard, on a wing's end: the dark
+		# spot 9-11 in aft of its nose and 1-2 in over its axis as it stands
+		# on the jet, whichever wing it is on, and tilted with its axis
+		for name, up in (("left", [0.0, -1.0, 0.0]), ("right", [0.0, 1.0, 0.0])):
+			axis = np.array([-math.cos(0.1), 0.0, math.sin(0.1)])   # its nose 5.7 degrees down
+			frame = {"nose": [1.0, 2.0, 3.0], "axis": axis, "up": up}
+			over = np.array([math.sin(0.1), 0.0, math.cos(0.1)])
+			at = lambda *places: finish.faced(self.sheet, np.array(frame["nose"]) + np.array([a * axis + b * over - 1.5 * np.array(up) for a, b in places]) * INCH, frame)
+			with self.subTest(name):
+				np.testing.assert_allclose(at((10, 1.5), (15, -0.5), (10, -1.5), (5, 1.5)), [[0.2] * 3, [1, 0.5, 0.5], [1] * 3, [1] * 3], atol=1e-5)
+				# the half of it turned outboard takes the photo's paint, from
+				# `from` inches out, over whatever it wore; its other half none
+				spec = dict(SPEC, tip={"face": dict(self.sheet, **{"from": 0.5})})
+				where = np.array([[frame["nose"] + (a * axis + b * over + out * np.array(up)) * INCH for a in np.arange(9.4, 10.6, 0.1)] for b in np.arange(1.2, 1.8, 0.1) for out in (-1.5, -0.2, 1.5)], float)
+				out = luminance(finish.colour(spec, GREY, np.ones(where.shape[:-1]), where, np.ones(where.shape[:-1], int), [dict(frame, name="rail", kind="tip")], np.full(where.shape[:-1], 0.1)))
+				shares = [np.median(out[k::3]) / luminance(GREY) for k in range(3)]
+				np.testing.assert_allclose(shares, [luminance(finish.lit(GREY, 0.2)) / luminance(GREY), 1.0, 1.0], atol=0.12)
+
+	def test_the_rails_sheet_covers_it(self):
+		# from the end of its cap to its cone, and its body's whole height
+		from PIL import Image
+		tip = LAYOUT["stores"]["rails"]["tip"]
+		face = LAYOUT["stores"]["paint"]["tip"]["face"]
+		with Image.open(HERE / face["file"]) as image:
+			wide, high = image.size
+		long = float(np.linalg.norm(np.subtract(tip["aft"], tip["front"])))
+		self.assertLessEqual(face["corner"][0], tip["cap"])
+		self.assertGreaterEqual(face["corner"][0] + wide * face["texel"], long - tip["cone"])
+		self.assertGreaterEqual(face["corner"][1], 2.9)
+		self.assertLessEqual(face["corner"][1] - high * face["texel"], -2.9)
+
+	def test_the_tanks_sheet_covers_it(self):
+		# from its nose to its tail, a texel no coarser round it than along it,
+		# the paint clean (half of 255) under the pylon and where the star is
+		# painted, and marked on both sides
+		from PIL import Image
+		sheet, tank = LAYOUT["stores"]["paint"]["tank"]["sheet"], LAYOUT["stores"]["tank"]
+		with Image.open(HERE / sheet["file"]) as image:
+			shares = np.asarray(image.convert("L"), float) / 127.5
+		self.assertAlmostEqual(shares.shape[1] * sheet["texel"], float(np.linalg.norm(np.subtract(tank["tail"], tank["nose"]))), delta=0.5)
+		self.assertLessEqual(2 * math.pi * RADIUS / shares.shape[0], sheet["texel"] * 1.05)
+		at = lambda stations, turns: finish.unrolled({"image": np.repeat(shares[..., None] * 127.5, 3, -1).astype(np.float32), "texel": sheet["texel"]}, *(np.array(a, float).ravel() for a in np.meshgrid(stations, turns)))[..., 0]
+		star = LAYOUT["stores"]["paint"]["markings"][0]
+		for stations, turns in ((np.arange(90, 120, 1), np.arange(-8, 9, 4)), (star["station"] + np.arange(-5, 6), star["turn"] + np.arange(-15, 16, 5))):
+			np.testing.assert_allclose(at(stations, turns), 1.0, atol=0.02)
+		for side in (1, -1):
+			marked = at(np.arange(60, 170, 0.5), side * np.arange(35, 135, 1))
+			self.assertAlmostEqual(np.median(marked), 1.0, delta=0.05)
+			self.assertGreater(np.percentile(marked, 98) - np.percentile(marked, 2), 0.15)
+		# the tail cone's joint: a line, a darker band aft of it and a screw in that every 45 degrees
+		around = np.arange(-180, 180, 1)
+		line, band, ahead, aft = (np.median(at([station], around)) for station in (180.75, 181.4, 179.0, 183.5))
+		self.assertLess(line, 0.4)
+		self.assertTrue(0.45 < band < 0.75, band)
+		self.assertGreater(min(ahead, aft), 0.95)
+		screws = at([181.45], np.arange(21, 381, 45))
+		self.assertLess(screws.max(), 0.8 * band)
+
+	def test_the_tanks_profile_runs_smooth(self):
+		# no corner between its rounded ends for the outline to show: each two of its lines within 4 degrees
+		s, r = np.array(LAYOUT["stores"]["tank"]["profile"], float).T
+		slopes = np.degrees(np.arctan(np.diff(r) / np.diff(s)))
+		body = (s[1:-1] >= 5) & (s[1:-1] <= 184)
+		self.assertLess(np.abs(np.diff(slopes))[body].max(), 4.0)
+		self.assertGreater(slopes[0], 70)    # its tip and its end blunt
+		self.assertLess(slopes[-1], -70)
+
+	def test_the_pylons_sheets_cover_them(self):
+		# each sheet's file reaches from its pylon's nose to its tail and from
+		# its bottom to the wing over it
+		from PIL import Image
+		stores = LAYOUT["stores"]
+		pylon, middle = stores["pylon"], stores["centreline"]
+		for kind, long, tall in (("pylon", pylon["tail"][0] - pylon["nose"][0], pylon["back"][0][1] - pylon["nose"][1]), ("centreline", middle["back"] - 359.4, 6.0)):
+			sheet = stores["paint"][kind]["sheet"]
+			wide, high = Image.open(HERE / sheet["file"]).size
+			with self.subTest(kind):
+				self.assertLessEqual(sheet["corner"][0], 0.0)
+				self.assertGreaterEqual(sheet["corner"][0] + wide * sheet["texel"], long - 0.5)
+				self.assertGreaterEqual(sheet["corner"][1], tall)
+				self.assertLessEqual(sheet["corner"][1] - high * sheet["texel"], 0.0)
+
+
+class WornTest(unittest.TestCase):
+	# The photos' wear laid on the skin (finish.worn()): a sheet 100 by 60 in
+	# a side, all of its right read 20 in out but the last 20 in along it, of
+	# its left the first half only; a dark spot at FS 130, WL 100 on the
+	# right, and one at FS 170 on the left where nothing was read
+	SPEC = {"box": [[100, 200], [80, 140]], "scale": 2, "span": 0.35, "near": 2.5, "amount": 1.0, "fill": {"streak": 0.0, "wide": 1.5, "long": 20, "drift": 0.0, "slow": 14}}
+
+	@classmethod
+	def setUpClass(cls):
+		cls.sheet = np.zeros((240, 200, 3), np.uint8)
+		cls.sheet[..., 0], cls.sheet[..., 1] = 128, 20
+		cls.sheet[:120, :160, 2], cls.sheet[120:, :100, 2] = 255, 255
+		cls.sheet[74:86, 54:66, 0] = 55       # right: FS 127-133, WL 97-103
+		cls.sheet[120:, 0:100, 0] = 146       # left: a little lighter
+
+	def factor(self, place, normal=(0, 0, 1), **change):
+		return float(finish.worn(np.array([place], float), np.array([normal], float), self.sheet, dict(self.SPEC, **change))[0])
+
+	def test_the_skin_the_photos_read_wears_what_they_show(self):
+		self.assertAlmostEqual(self.factor((130, 100, 20)), np.exp(-73 / 127 * 0.35), places=3)
+		self.assertAlmostEqual(self.factor((115, 100, 20)), 1, places=3)
+		self.assertAlmostEqual(self.factor((130, 100, -20), (0, 0, -1)), np.exp(18 / 127 * 0.35), places=3)
+
+	def test_a_side_not_read_takes_the_others_at_its_mirror_image(self):
+		self.sheet[74:86, 134:146, 0] = 55   # right: FS 167-173, which the left's photos never saw
+		self.addCleanup(self.sheet.__setitem__, (slice(74, 86), slice(134, 146), 0), 128)
+		self.assertAlmostEqual(self.factor((170, 100, -20), (0, 0, -1)), np.exp(-73 / 127 * 0.35), places=3)
+
+	def test_skin_behind_or_turned_from_what_was_read_does_not_wear_it(self):
+		for what, place, normal in (("a fin behind it", (130, 100, 40), (0, 0, 1)), ("its top", (130, 100, 20), (0, 1, 0)), ("an inner wall", (130, 100, 20), (0, 0, -1))):
+			with self.subTest(what):
+				self.assertAlmostEqual(self.factor(place, normal), 1, places=3)
+
+	def top(self, **fill):
+		# the wear on a level top 120 in square, which no photo of a side reads
+		stations, across = np.meshgrid(np.arange(300, 420, 0.5), np.arange(-60, 60, 0.5))
+		places = np.stack([stations.ravel(), np.full(stations.size, 110.0), across.ravel()], -1)
+		return np.log(finish.worn(places, np.tile([0.0, 1.0, 0.0], (len(places), 1)), self.sheet, dict(self.SPEC, fill=dict(self.SPEC["fill"], **fill)))).reshape(stations.shape)
+
+	def test_skin_never_seen_wears_faint_streaks_along_the_stations(self):
+		out = self.top(streak=0.02)
+		self.assertAlmostEqual(float(out.std()), 0.02, delta=0.005)
+		along, over = (np.corrcoef(a.ravel(), b.ravel())[0, 1] for a, b in ((out[:, :-6], out[:, 6:]), (out[:-6], out[6:])))   # 3 in apart
+		self.assertGreater(along, 0.6)
+		self.assertLess(over, 0.2)
+
+	def test_a_slow_drift_lies_under_the_streaks(self):
+		out = self.top(drift=0.02)
+		self.assertAlmostEqual(float(out.std()), 0.02, delta=0.008)
+		self.assertGreater(np.corrcoef(out[:-6].ravel(), out[6:].ravel())[0, 1], 0.8)
+
+	def test_the_same_skin_wears_the_same_whatever_is_painted_with_it(self):
+		places = np.stack([np.linspace(300, 420, 2500), np.full(2500, 110.0), np.linspace(-60, 60, 2500)], -1).astype(np.float32)
+		spec = dict(self.SPEC["fill"], streak=0.02, drift=0.01)
+		np.testing.assert_array_equal(finish.streaked(places, spec)[2000:], finish.streaked(places[2000:], spec))
+
+
+class GrimedTest(unittest.TestCase):
+	# The dirt lodged along a seam (finish.grimed()): a sheet 60 in square,
+	# a line across it at station 30
+	SEAM = np.array([[[30.0, 0, 0], [30.0, 60, 0]]])
+	SPEC = {"amount": 0.2, "reach": 2.0}
+
+	def setUp(self):
+		self.points = sheet(0.25, 60.0)
+		self.out = finish.grimed(self.points, self.SEAM, self.SPEC)
+		self.off = np.abs(self.points[:, 0] - 30)
+
+	def test_dirt_lies_along_the_line_and_none_past_its_reach(self):
+		self.assertTrue((self.out[self.off >= 2.0] == 1).all())
+		self.assertGreaterEqual(float(self.out.min()), 0.8)
+		along = np.stack([np.arange(0, 6000, 0.5), np.zeros(12000), np.zeros(12000)], -1)   # half of `amount`, on a long line's mean
+		self.assertAlmostEqual(float(finish.grimed(along, np.array([[[0.0, 0, 0], [6000.0, 0, 0]]]), self.SPEC).mean()), 0.9, delta=0.01)
+
+	def test_it_fades_away_from_the_line(self):
+		means = [float(self.out[(self.off >= a) & (self.off < a + 0.5)].mean()) for a in (0.0, 0.5, 1.0, 1.5)]
+		self.assertEqual(means, sorted(means))
+		self.assertGreater(means[-1], 0.985)
+
+	def test_it_comes_and_goes_along_the_line(self):
+		self.assertGreater(float(self.out[self.off < 0.2].std()), 0.03)
+
+	def test_no_line_leaves_the_paint_clean(self):
+		self.assertTrue((finish.grimed(self.points, np.zeros((0, 2, 3)), self.SPEC) == 1).all())
 
 
 if __name__ == "__main__":

@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# a ciki} other {+# a ciki}}"
 msgid "{0} created “{1}”"
 msgstr "{0} ya ƙirƙiri “{1}”"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "{0} ft·lb sama da iyakar rashin daidaito"
+msgid "{uneven} over asymmetry limit"
+msgstr "{uneven} sama da iyakar rashin daidaito"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb sama da iyakar nauyi"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} sama da iyakar nauyi"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Saita saitunan view"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Tabbatar"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Tankunan mai manne da jiki"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Dakatar da hana sigina"
 msgid "Stop watching"
 msgstr "Daina kallo"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Harin ƙasa"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "TSARI"
@@ -5560,3 +5567,116 @@ msgstr "Kusata"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Nisanta"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "an yarda ka shigo"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "jira a gefen fiffiken hagu"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "jira a baya, tankar tana juyawa"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "an yarda a haɗu"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "koma gefen fiffiken dama, an ba da {fuel}"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "an yarda ka tafi"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "rage saurin kusantowa"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "koma baya"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Bututun karɓar mai ya karye"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "an yarda ka zo baya, bututun hagu"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "an yarda ka zo baya, bututun dama"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "an yarda ka zo baya, sandar mai"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "ba zai yiwu ba, bututun hagu"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "ba zai yiwu ba, bututun dama"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "ba zai yiwu ba, sandar mai"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "rabu nan take, rabu nan take, rabu nan take"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "an haɗu"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "rabu"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "tsaya haka"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "gaba {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "baya {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "sama {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "ƙasa {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "hagu {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "dama {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Jiragen tankar mai"

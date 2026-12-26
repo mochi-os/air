@@ -105,15 +105,13 @@ msgstr "{0, plural, one {+# үүрлэсэн} other {+# үүрлэсэн}}"
 msgid "{0} created “{1}”"
 msgstr "{0} «{1}»-ийг үүсгэлээ"
 
-#. placeholder {0}: formatNumber(moment - LIMIT)
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over asymmetry limit"
-msgstr "Тэгш бус байдлын хязгаараас {0} ft·lb илүү"
+msgid "{uneven} over asymmetry limit"
+msgstr "Тэгш бус байдлын хязгаараас {uneven} илүү"
 
-#. placeholder {0}: formatNumber(gross - MAXIMUM)
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum weight"
-msgstr "{0} lb хамгийн их жингээс хэтэрсэн"
+msgid "{heavy} over maximum weight"
+msgstr "{heavy} хамгийн их жингээс хэтэрсэн"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -1230,6 +1228,10 @@ msgstr "Харагдацын тохиргоог тохируулах"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Confirm"
 msgstr "Баталгаажуулах"
+
+#: src/components/MissionSetup.tsx
+msgid "Conformal fuel tanks"
+msgstr "Их биед нийлсэн түлшний савнууд"
 
 #: src/components/MissionSetup.tsx
 msgid "Connect"
@@ -4815,6 +4817,11 @@ msgstr "Саадлахыг зогсоох"
 msgid "Stop watching"
 msgstr "Үзэхээ зогсоох"
 
+#: src/components/MissionSetup.tsx
+msgctxt "loadout"
+msgid "Strike"
+msgstr "Газрын цохилт"
+
 #: src/components/GameCanvas.tsx
 msgid "STRUCTURE"
 msgstr "БҮТЭЦ"
@@ -5560,3 +5567,116 @@ msgstr "Ойртуулах"
 #: src/components/SettingsDialog.tsx
 msgid "Zoom out"
 msgstr "Холдуулах"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to join"
+msgstr "нэгдэхийг зөвшөөрөв"
+
+#: src/components/GameCanvas.tsx
+msgid "hold on the left wing"
+msgstr "зүүн далавчны дэргэд хүлээ"
+
+#: src/components/GameCanvas.tsx
+msgid "hold astern, tanker turning"
+msgstr "ард хүлээ, цэнэглэгч онгоц эргэж байна"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared contact"
+msgstr "холбогдохыг зөвшөөрөв"
+
+#: src/components/GameCanvas.tsx
+msgid "move to the right wing, {fuel} passed"
+msgstr "баруун далавч руу шилж, {fuel} өгсөн"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared to leave"
+msgstr "явахыг зөвшөөрөв"
+
+#: src/components/GameCanvas.tsx
+msgid "slow your closure"
+msgstr "ойртолтоо удаашруул"
+
+#: src/components/GameCanvas.tsx
+msgid "return astern"
+msgstr "ар руу буц"
+
+#: src/components/GameCanvas.tsx
+msgid "Probe broken"
+msgstr "Түлш хүлээн авагч хугарсан"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, left hose"
+msgstr "ард орохыг зөвшөөрөв, зүүн хоолой"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, right hose"
+msgstr "ард орохыг зөвшөөрөв, баруун хоолой"
+
+#: src/components/GameCanvas.tsx
+msgid "cleared astern, boom"
+msgstr "ард орохыг зөвшөөрөв, түлшний гар"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, left hose"
+msgstr "боломжгүй, зүүн хоолой"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, right hose"
+msgstr "боломжгүй, баруун хоолой"
+
+#: src/components/GameCanvas.tsx
+msgid "unable, boom"
+msgstr "боломжгүй, түлшний гар"
+
+#: src/components/GameCanvas.tsx
+msgid "breakaway, breakaway, breakaway"
+msgstr "яаралтай холд, яаралтай холд, яаралтай холд"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "contact"
+msgstr "холбогдлоо"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "disconnect"
+msgstr "сал"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "steady"
+msgstr "тэгээд барь"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "forward {feet}"
+msgstr "урагш {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "back {feet}"
+msgstr "хойш {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "up {feet}"
+msgstr "дээш {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "down {feet}"
+msgstr "доош {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "left {feet}"
+msgstr "зүүн {feet}"
+
+#: src/components/GameCanvas.tsx
+msgctxt "tanker crew"
+msgid "right {feet}"
+msgstr "баруун {feet}"
+
+#: src/components/Multiplayer.tsx
+msgid "Tankers"
+msgstr "Түлш цэнэглэгч онгоцууд"
