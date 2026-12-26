@@ -408,7 +408,7 @@ describe('distance stages in the engine', () => {
   })
 
   it('picks the stages every presented frame and poses only jets drawn in full', () => {
-    expect(source).toMatch(/\tupdate_stages\(\); update_papi\(ownship\.pos\);/)
+    expect(source).toMatch(/\tupdate_stages\(\); drones_light\(\); update_papi\(ownship\.pos\);/)
     expect(source).toMatch(
       /if\(presenting&&!\(st\.group&&st\.group\.userData\.stage>0\)\) apply_anim\(st,dt\);/
     )

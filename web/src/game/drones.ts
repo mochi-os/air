@@ -406,6 +406,31 @@ export function shows(lamp: Lamp, toward: Vec, away: number): { share: number; m
   return { share: share(1 - past / FADE) * share((FAINTEST - magnitude) / LOSING), magnitude }
 }
 
+// A light the eye sees on a drone: which way the eye lies from it, on the drone's own axes, how brightly it is drawn
+// (sky.ts light, 1 being white) and how wide that looks, in metres at the drone.
+export interface Seen {
+  lamp: Lamp
+  toward: Vec
+  level: number
+  width: number
+}
+
+// blended is the share of its brightness a light is drawn with among all those seen on its drone. Far off they run into
+// one, which is to look as one star giving all their light does, and not as the sum of several: a star's brightness
+// goes as the 0.3 power of its light (sky.ts).
+export function blended(one: Seen, all: Seen[]): number {
+  const { toward, width } = one, long = Math.hypot(toward.x, toward.y, toward.z)
+  let light = 0, sum = 0
+  for (const other of all) {
+    const x = other.lamp.place.x - one.lamp.place.x, y = other.lamp.place.y - one.lamp.place.y, z = other.lamp.place.z - one.lamp.place.z
+    const along = (x * toward.x + y * toward.y + z * toward.z) / long, apart = Math.sqrt(Math.max(x * x + y * y + z * z - along * along, 0))
+    const level = other.level * Math.max(1 - apart / width, 0)
+    light += Math.pow(level, 1 / 0.3)
+    sum += level
+  }
+  return Math.pow(light, 0.3) / sum
+}
+
 // Model is what the engine's table has of an aircraft (AIRCRAFT_MODELS): its
 // exterior, and its distant stages once they are built.
 interface Model {

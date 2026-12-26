@@ -40,7 +40,7 @@ import {
 import { battle_targets, battle_wounds, JETS, flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, flight_bomb_pieces, BOMB_FALLING, BOMB_BURST, BOMBS_TOLD, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_condition, flight_conditions, flight_leans, flight_ram, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_drift, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, round_launch, round_step, round_ladder, round_predict, round_distract, round_dazzle, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening, flight_voyages, flight_vessels } from './flight'
 import { audio_crew, audio_radio } from './audio'
 import { flight_tanker_behind, flight_tanker_broken, flight_tanker_drop, flight_tanker_kind, flight_tanker_lay, flight_tanker_others, flight_tanker_pilot, flight_tanker_said, flight_tanker_seat, flight_tanker_take, flight_tankers } from './flight'
-import { drones as drones_listed, falling as drone_falling, lamps as drone_lamps, shows as drone_shows, LINGER as DRONE_LINGER, need as drone_calls, parted as drone_parted, posed as drone_posed, Route as DroneRoute, standing as drones_standing, UNMEASURED } from './drones'
+import { drones as drones_listed, falling as drone_falling, lamps as drone_lamps, shows as drone_shows, blended as drone_blended, LINGER as DRONE_LINGER, need as drone_calls, parted as drone_parted, posed as drone_posed, Route as DroneRoute, standing as drones_standing, UNMEASURED } from './drones'
 import { journal_notes } from './journal'
 import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FLYING, SORTIE as CHECKPOINT_SORTIE } from './checkpoint'
 import { seeker_sight, seeker_break, seeker_steer } from './seeker'
@@ -13422,13 +13422,16 @@ function drones_light(){ let n=0;
 	if(cfg.tod!=="day"&&drones_up.length){ drone_lights??=drone_lights_build();
 		const g=drone_lights.geometry.attributes, wide=POINT_HEIGHT/(2*Math.tan(camera.fov*D2R/2));
 		for(const st of drones_up){ if(!st.group.visible||!jet_lit(st)) continue;
-			const flash=strobing(st.group.userData.late); _lamp_turn.copy(st.group.quaternion).invert();
-			for(const lamp of st.lamps){ if((lamp.flash&&!flash)||n>=LAMPS_MOST) continue;
+			const flash=strobing(st.group.userData.late), all=[]; _lamp_turn.copy(st.group.quaternion).invert();
+			for(const lamp of st.lamps){ if(lamp.flash&&!flash) continue;
 				_lamp_at.copy(lamp.place).applyQuaternion(st.group.quaternion).add(st.group.position); _lamp_way.subVectors(_stage_eye,_lamp_at);
 				const away=Math.max(_lamp_way.length(),1); _lamp_at.addScaledVector(_lamp_way,Math.min(0.2/away+0.001,0.5));
 				const seen=drone_shows(lamp,_lamp_way.applyQuaternion(_lamp_turn),away); if(seen.share<=0) continue;
-				const star=sky_light(seen.magnitude), over=Math.max(star.brightness,1), level=seen.share*Math.min(star.brightness,1), far=star.size*Math.sqrt(over)*POINT_HEIGHT/1080;   // what outshines white goes to its width, by its area, as a planet's does
-				_lamp_hue.setHex(LAMPS[lamp.colour]); g.position.setXYZ(n,_lamp_at.x,_lamp_at.y,_lamp_at.z); g.color.setXYZW(n,_lamp_hue.r,_lamp_hue.g,_lamp_hue.b,level); g.span.setX(n,Math.max(far,lamp.glow*wide/away)); n++; } }
+				const star=sky_light(seen.magnitude), size=star.size*POINT_HEIGHT/1080;
+				all.push({ lamp, at:_lamp_at.clone(), toward:{ x:_lamp_way.x, y:_lamp_way.y, z:_lamp_way.z }, away, size, level:seen.share*star.brightness, width:size*away/wide }); }
+			for(const one of all){ if(n>=LAMPS_MOST) break;
+				const level=one.level*drone_blended(one,all), far=one.size*Math.sqrt(Math.max(level,1));   // what outshines white goes to its width, by its area, as a planet's does
+				_lamp_hue.setHex(LAMPS[one.lamp.colour]); g.position.setXYZ(n,one.at.x,one.at.y,one.at.z); g.color.setXYZW(n,_lamp_hue.r,_lamp_hue.g,_lamp_hue.b,Math.min(level,1)); g.span.setX(n,Math.max(far,one.lamp.glow*wide/one.away)); n++; } }
 		g.position.needsUpdate=g.color.needsUpdate=g.span.needsUpdate=n>0; }
 	if(drone_lights){ drone_lights.geometry.setDrawRange(0,n); drone_lights.visible=n>0; } }
 function drone_lights_build(){ const g=new THREE.BufferGeometry(); for(const [name,size] of [["position",3],["color",4],["span",1]]) g.setAttribute(name,new THREE.BufferAttribute(new Float32Array(LAMPS_MOST*size),size).setUsage(THREE.DynamicDrawUsage));

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { AHEAD, drones, falling, lamps, LINGER, need, parted, posed, Route, shows, standing, UNMEASURED } from './drones'
+import { AHEAD, blended, drones, falling, lamps, LINGER, need, parted, posed, Route, shows, standing, UNMEASURED } from './drones'
 import { light as sky_light } from './sky'
 import { attitude, between, HOME, point, theatre, vector } from './earth'
 import { place } from './fleet'
@@ -119,7 +119,7 @@ function world(options: Record<string, unknown> = {}) {
   const places: { hulk: number; x: number; y: number; z: number }[] = []
   const loads = new Map<string, () => void>()
   const scope: Record<string, unknown> = {
-    THREE, JETS: 6, glance: 0, view_field: () => 45, DRONE_LINGER: LINGER, drones_listed: drones, drone_falling: falling, drone_calls: need, drone_parted: parted, drone_posed: posed, drone_lamps: lamps, drone_shows: shows, sky_light, DroneRoute: Route,
+    THREE, JETS: 6, glance: 0, view_field: () => 45, DRONE_LINGER: LINGER, drones_listed: drones, drone_falling: falling, drone_calls: need, drone_parted: parted, drone_posed: posed, drone_lamps: lamps, drone_shows: shows, drone_blended: blended, sky_light, DroneRoute: Route,
     LAMPS: { red: 0xff0000, green: 0x00ff00, white: 0xffffff }, POINT_HEIGHT: 1620, light_dot: null, screen_point: (m: THREE.PointsMaterial, size: number) => Object.assign(m, { size }), sim_time: 0.5, drones_standing: standing, UNMEASURED,
     CATALOGUE: [{ kind: 'fa18c', name: 'F/A-18C Hornet' }],
     aircraft_planned: (open: boolean) => (open ? [['f22', 'F-22A Raptor'], ['rafale', 'Rafale EH'], ['j20', 'J-20 Mighty Dragon']].map(([kind, name]) => ({ kind, name })) : []),
@@ -653,15 +653,22 @@ describe("a drone's lights", () => {
   })
   it('glow as wide as the light near by, and far off look as a star of their brightness does', () => {
     const w = world().seen(), st = w.jet('f22')
-    const [near] = night(w, st, 180, 60, dark(st)), [far] = night(w, st, 180, 6000, dark(st)), [, bright] = night(w, st, 180, 2000, flash(st))
+    const [near] = night(w, st, 180, 60, dark(st)), [far] = night(w, st, 180, 6000, dark(st)), [, bright] = night(w, st, 90, 300, flash(st))
     expect(near.span).toBeCloseTo((1.2 * 1620) / (2 * 52 * Math.tan(Math.PI / 8)), 0)
     expect(near.level).toBe(1)
     const star = (name: string, metres: number) => sky_light(shows(lamps({ [name]: { position: [0, 0, 0], colour: 'white' } })[0], { x: -1, y: 0, z: 0 }, metres).magnitude)
-    const faint = star('position_tail', 5992), strobe = star('strobe', 2000)
+    const faint = star('position_tail', 5992), strobe = star('strobe', 300)
     expect(faint.brightness).toBeLessThan(0.7)
     expect([far.level, far.span]).toEqual([expect.closeTo(faint.brightness, 2), expect.closeTo(faint.size * 1.5, 1)])
     expect(strobe.brightness, 'past white, so wider').toBeGreaterThan(1.5)
     expect([bright.level, bright.span]).toEqual([1, expect.closeTo(strobe.size * Math.sqrt(strobe.brightness) * 1.5, 1)])
+  })
+  it('run into one far off, as bright together as one star giving all their light', () => {
+    const w = world().seen(), st = w.jet('f22'), laid = night(w, st, 180, 12000, flash(st))
+    const magnitude = (name: string, metres: number) => shows(lamps({ [name]: { position: [0, 0, 0], colour: 'white' } })[0], { x: -1, y: 0, z: 0 }, metres).magnitude
+    const all = [magnitude('position_tail', 11992), magnitude('strobe', 12000)].reduce((sum, m) => sum + Math.pow(10, -0.4 * m), 0)
+    expect(laid.map((l) => l.hue)).toEqual([WHITE, RED])
+    expect(laid[0].level + laid[1].level).toBeCloseTo(sky_light(-2.5 * Math.log10(all)).brightness, 2)
   })
   it('are out by day, on one not yet drawn and on one shot down', () => {
     const w = world().seen(), st = w.jet('f22')

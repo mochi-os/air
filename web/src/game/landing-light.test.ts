@@ -131,13 +131,14 @@ describe('the exterior lights', () => {
     expect(build.match(/pos:\[[\s\S]*?\],/)?.[0].match(/mk\(0x(\w+)/g)).toEqual(['mk(0xff2020', 'mk(0x20ff20', 'mk(0xffffff', 'mk(0xff2020', 'mk(0x20ff20', 'mk(0xff2020', 'mk(0x20ff20'])
   })
 
-  it('light the ownship\'s formation strips on the FORMATION knob under the master switch, and other jets\' after dark', () => {
+  it('light the ownship\'s formation strips on the FORMATION knob under the master switch, and other jets\' but the bandit\'s after dark', () => {
     const block = /\n\tif\(g\.userData\.glow&&g\.userData\.glow\.length\)\{[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
     expect(block).not.toBe('')
-    const glow = (own: boolean, lights: boolean, formation: number, tod = 'night') => new Function('own', 'lights', 'formation', 'tod', `const ownship={ lights }, st=own?ownship:{}, exterior={ formation }, cfg={ tod };
-      const mm={ emissiveIntensity:-1, userData:{ glowmax:4 } }, g={ userData:{ glow:[mm] } }; ${block} return mm.emissiveIntensity;`)(own, lights, formation, tod) as number
+    const glow = (own: boolean, lights: boolean, formation: number, tod = 'night', other: 'mate' | 'bandit' | 'fallen' = 'mate') => new Function('own', 'lights', 'formation', 'tod', 'other', `${/\nfunction jet_lit\([^\n]*\n/.exec(source)![0]} const ownship={ lights }, bandit={}, st=own?ownship:other==="bandit"?bandit:{ fell:other==="fallen"?3:0 }, exterior={ formation }, cfg={ tod };
+      const mm={ emissiveIntensity:-1, userData:{ glowmax:4 } }, g={ userData:{ glow:[mm] } }; ${block} return mm.emissiveIntensity;`)(own, lights, formation, tod, other) as number
     expect([glow(true, true, 1), glow(true, true, 0.5), glow(true, false, 1)]).toEqual([4, 2, 0])
     expect([glow(false, false, 0, 'night'), glow(false, true, 1, 'day')]).toEqual([4, 0])
+    expect([glow(false, true, 1, 'night', 'bandit'), glow(false, true, 1, 'night', 'fallen')]).toEqual([0, 0])
   })
 
   it('replay the recorded master switch, the panel being the viewer\'s', () => {

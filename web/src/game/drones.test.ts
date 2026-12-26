@@ -6,9 +6,10 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { CATALOGUE, planned } from './aircraft'
-import { AHEAD, BREAK, drones, falling, FUJIAN, lamps, MIDWAY, need, parted, posed, Route, shows, standing, WALES, type Drone, type Fall, type Pose } from './drones'
+import { AHEAD, blended, BREAK, drones, falling, FUJIAN, lamps, MIDWAY, need, parted, posed, Route, shows, standing, WALES, type Drone, type Fall, type Pose } from './drones'
 import { HOME, rotate } from './earth'
 import { place } from './fleet'
+import { light as sky_light } from './sky'
 
 const FOOT = 0.3048, KNOT = 1852 / 3600
 const ford = place('free', 'ford') // where she sails as the flight begins
@@ -289,6 +290,20 @@ describe("an aircraft's lights at night", () => {
     expect(at(red, 3).magnitude).toBeCloseTo(1.1, 1)
     expect(at(red, 1).magnitude - at(red, 0.1).magnitude).toBeCloseTo(5 + 0.9 * 0.114, 2)
     expect([at(red, 0.1), at(red, 10), at(red, 20), at(strobe, 20), at(strobe, 40)].map((s) => s.share)).toEqual([1, 1, 0, 1, 0])
+  })
+  it('look as one star giving all their light where they run into one, and each as its own where the eye parts them', () => {
+    const lamp = (x: number, y: number) => ({ ...lamps({ strobe: { position: [x, y, 0], colour: 'red' } })[0] })
+    const share = (x: number, y: number, width = 10, level = 0.4) => {
+      const one = { lamp: lamp(0, 0), toward: { x: 500, y: 0, z: 0 }, level: 0.4, width }
+      return blended(one, [one, { ...one, lamp: lamp(x, y), level }])
+    }
+    const twice = sky_light(3 - 2.5 * Math.log10(2)).brightness / (2 * sky_light(3).brightness)
+    expect(share(0, 0)).toBeCloseTo(twice, 6)
+    expect(share(30, 0), 'one behind the other, however far').toBeCloseTo(twice, 6)
+    expect(share(0, 10)).toBe(1)
+    expect(share(0, 5)).toBeGreaterThan(twice)
+    expect(share(0, 5)).toBeLessThan(1)
+    expect(share(0, 0, 10, 0), 'one gone out').toBeCloseTo(1, 9)
   })
 })
 
