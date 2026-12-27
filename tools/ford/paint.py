@@ -49,7 +49,18 @@
 #     curving onto the track, turning onto each elevator, and turning off
 #     the landing area toward the parking and the bow's catapults.
 #
-# usage: python3 -I paint.py OUT.png [--facts PATH]
+# With --surface it also paints the deck's surface map, as glTF packs one: the
+# occlusion in its red (--occlusion, build.py's bake of what stands on the
+# deck; open to the sky without it), the roughness in its green and the
+# metalness in its blue, each marking over the ones before it as the colour is,
+# by layout.finish: "deck" the bare non-skid's roughness, "paint" that of
+# the paint over it, "steel" [roughness, metalness] of the plates and covers
+# let into it (the markings named by "covers", their names' ends), "fitting" the
+# tie-downs' [roughness, metalness]; then "rubber" the roughness the tyres'
+# rubber takes it toward and "fluid" the drips', each by how much of it lies
+# there.
+#
+# usage: python3 -I paint.py OUT.png [--surface SURFACE.png [--occlusion AO.npy]] [--facts PATH]
 import json, math, sys
 from pathlib import Path
 
@@ -57,6 +68,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from weather import settled  # noqa: E402
+
 SUPERSAMPLE = 3
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
@@ -122,17 +136,18 @@ def text(image, canvas, m, font):
 	ux, uz = m["up"]
 	turned = glyphs.resize(size, Image.Resampling.LANCZOS).rotate(math.degrees(math.atan2(-ux, -uz)), resample=Image.Resampling.BICUBIC, expand=True)
 	cx, cy = canvas.pixel(m["centre"])
-	image.paste(Image.new("RGB", turned.size, tuple(m["colour"])), (round(cx - turned.width / 2), round(cy - turned.height / 2)), turned)
+	colour = tuple(m["colour"]) if image.mode == "RGB" else m["colour"]
+	image.paste(Image.new(image.mode, turned.size, colour), (round(cx - turned.width / 2), round(cy - turned.height / 2)), turned)
 
 
-def circle(draw, canvas, m):
+def circle(draw, canvas, m, colour):
 	cx, cy = canvas.pixel(m["centre"])
 	r = canvas.metres(m["radius"])
 	if m.get("fill", True):
-		draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=tuple(m["colour"]))
+		draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=colour)
 	else:
 		w = canvas.metres(m["width"])
-		draw.ellipse([cx - r - w / 2, cy - r - w / 2, cx + r + w / 2, cy + r + w / 2], outline=tuple(m["colour"]), width=max(1, round(w)))
+		draw.ellipse([cx - r - w / 2, cy - r - w / 2, cx + r + w / 2, cy + r + w / 2], outline=colour, width=max(1, round(w)))
 
 
 def linear(srgb):
@@ -163,14 +178,17 @@ def stained(image, canvas, stains):
 	return Image.fromarray(encoded(lin), "RGB")
 
 
-def render(layout):
+def marked(layout, mode, base, colour_of):
+	# The deck's plain `base` with each marking over the ones before it in the
+	# colour colour_of() gives it, drawn SUPERSAMPLE finer than the texture and
+	# averaged down to it
 	texture = layout["deck"]["texture"]
 	canvas = Canvas(texture, SUPERSAMPLE)
-	image = Image.new("RGB", (canvas.width, canvas.height), tuple(layout["paint"]["deck"]))
+	image = Image.new(mode, (canvas.width, canvas.height), base)
 	draw = ImageDraw.Draw(image)
 	font = layout.get("lettering", {}).get("font", FONT)
 	for m in layout.get("markings", []):
-		colour = tuple(m["colour"])
+		colour = colour_of(m)
 		if m["kind"] == "area":
 			draw.polygon([canvas.pixel(p) for p in m["outline"]], fill=colour)
 		elif m["kind"] == "line":
@@ -178,15 +196,47 @@ def render(layout):
 			for piece in pieces:
 				stroke(draw, canvas, piece, m["width"], colour)
 		elif m["kind"] == "text":
-			text(image, canvas, m, font)
+			text(image, canvas, {**m, "colour": colour}, font)
 		elif m["kind"] == "circle":
-			circle(draw, canvas, m)
+			circle(draw, canvas, m, colour)
 		else:
 			raise ValueError(f"marking {m.get('name')}: unknown kind {m['kind']}")
-	image = image.resize(tuple(texture["pixels"]), Image.Resampling.BOX)
+	return image.resize(tuple(texture["pixels"]), Image.Resampling.BOX)
+
+
+def render(layout, layers=None):
+	# The deck's colour; into `layers`, where given, the wear's (worn())
+	texture = layout["deck"]["texture"]
+	image = marked(layout, "RGB", tuple(layout["paint"]["deck"]), lambda m: tuple(m["colour"]))
 	# the stains soft, so painted at the texture's own size, and the wear over them
 	image = stained(image, Canvas(texture, 1), layout.get("stains", []))
-	return worn(image, Canvas(texture, 1), layout)
+	return worn(image, Canvas(texture, 1), layout, layers)
+
+
+def surface(layout, layers, occlusion=None):
+	# The deck's surface map (layout.finish), from the markings and the wear's
+	# layers render() left: occlusion red, roughness green, metalness blue.
+	# `occlusion` what the sky's light reaches, of any size over the texture's
+	# extent, port at the top
+	finish = layout["finish"]
+	steel = lambda m: any(m.get("name", "").endswith(e) for e in finish["covers"])
+	bare = lambda m: list(m["colour"]) == list(layout["paint"]["deck"])
+	level = lambda v: int(round(v * 255))
+	roughness = lambda m: finish["steel"][0] if steel(m) else finish["deck"] if bare(m) else finish["paint"]
+	rough = np.asarray(marked(layout, "L", level(finish["deck"]), lambda m: level(roughness(m))), np.float32) / 255
+	metal = np.asarray(marked(layout, "L", 0, lambda m: level(finish["steel"][1]) if steel(m) else 0), np.float32) / 255
+	for kind in ("rubber", "fluid"):
+		if kind in layers:
+			rough += (finish[kind] - rough) * (1 - np.exp(-layers[kind] / finish["laden"]))
+	if "fittings" in layers:
+		share = layers["fittings"]
+		rough += (finish["fitting"][0] - rough) * share
+		metal += (finish["fitting"][1] - metal) * share
+	open_ = Image.new("L", (rough.shape[1], rough.shape[0]), 255)
+	if occlusion is not None:
+		occlusion = flat_settled(occlusion, layout)
+		open_ = Image.fromarray(np.clip(occlusion * 255 + 0.5, 0, 255).astype(np.uint8), "L").resize(open_.size, Image.Resampling.BICUBIC)
+	return Image.merge("RGB", [open_] + [Image.fromarray(np.clip(v * 255 + 0.5, 0, 255).astype(np.uint8), "L") for v in (rough, metal)])
 
 
 def noise(shape, cells, rng):
@@ -285,9 +335,25 @@ def tyre_density(layout, spec, cell=0.1, parts=("smear", "rollout", "forward")):
 	return density * spec.get("rubber", 1.0), ss, ts
 
 
-def worn(image, canvas, layout):
+def flat_settled(occlusion, layout):
+	# The deck's baked occlusion without its noise (weather.settled(), every
+	# texel on one level sheet)
+	(x0, x1), (z0, z1) = layout["deck"]["texture"]["x"], layout["deck"]["texture"]["z"]
+	rows, columns = occlusion.shape
+	place = np.zeros((rows, columns, 3), np.float32)
+	place[..., 0] = np.linspace(x0, x1, columns, dtype=np.float32)
+	place[..., 2] = np.linspace(z0, z1, rows, dtype=np.float32)[:, None]
+	up = np.broadcast_to(np.array([0, 1, 0], np.float32), place.shape)
+	texel = max((x1 - x0) / columns, (z1 - z0) / rows)
+	return settled(occlusion, place, up, np.ones((rows, columns), bool), texel, layout.get("weathering", {}).get("samples", 32))
+
+
+def worn(image, canvas, layout, layers=None):
 	# layout.wear over the painted deck, in linear light: the tone's wandering
-	# multiplied in, then each layer's optical density
+	# multiplied in, then each layer's optical density. Into `layers`, where
+	# given, the optical densities of the tyres' rubber ("rubber") and the drips
+	# ("fluid"), and the tie-downs' share of each texel ("fittings"), for the
+	# surface map
 	wear = layout.get("wear")
 	if not wear:
 		return image
@@ -329,6 +395,8 @@ def worn(image, canvas, layout):
 		part = np.zeros(x.shape, np.float32)
 		part[inside] = g[i0, j0] * (1 - a) * (1 - b) + g[i0 + 1, j0] * a * (1 - b) + g[i0, j0 + 1] * (1 - a) * b + g[i0 + 1, j0 + 1] * a * b
 		density[rows, cols] += part
+	if layers is not None:
+		layers["rubber"] = density * condition
 	# each blast deflector panel's soot, on the panel only
 	spec = wear.get("deflectors")
 	if spec:
@@ -377,10 +445,16 @@ def worn(image, canvas, layout):
 			draw.ellipse([u - r, v - r * rng.uniform(0.6, 1.0), u + r, v + r * rng.uniform(0.6, 1.0)], fill=int(255 * rng.uniform(*spots["darkening"])))
 			kept += 1
 		share = np.asarray(mask.filter(ImageFilter.GaussianBlur(canvas.metres(0.1))), np.float32) / 255
-		density += -np.log(np.clip(1 - share, 1e-3, 1))
+		drips = -np.log(np.clip(1 - share, 1e-3, 1))
+		density += drips
+		if layers is not None:
+			layers["fluid"] = drips * condition
 	# tyre tracks taxiing onto the catapults and the elevators
 	if wear.get("taxi"):
-		density += taxi_density(layout, wear["taxi"], canvas, (height, width))
+		tracks = taxi_density(layout, wear["taxi"], canvas, (height, width))
+		density += tracks
+		if layers is not None:
+			layers["rubber"] += tracks * condition
 	density *= condition
 	# the tie-down fittings, over everything but the track covers and the deflectors
 	ties = wear.get("tiedowns")
@@ -409,6 +483,8 @@ def worn(image, canvas, layout):
 					draw.ellipse([u - r, v - r, u + r, v + r], fill=value)
 		share = np.asarray(mask.filter(ImageFilter.GaussianBlur(canvas.metres(0.03))), np.float32) / 255
 		density += -np.log(np.clip(1 - share, 1e-3, 1))
+		if layers is not None:
+			layers["fittings"] = share / ties["darkening"]
 	lin *= np.exp(-density)[:, :, None]
 	return Image.fromarray(encoded(lin), "RGB")
 
@@ -514,7 +590,17 @@ def main():
 		i = args.index("--facts")
 		facts = Path(args[i + 1])
 		del args[i : i + 2]
-	render(json.loads(facts.read_text())["layout"]).save(args[0], optimize=True)
+	given = {}
+	for name in ("--surface", "--occlusion"):
+		if name in args:
+			i = args.index(name)
+			given[name] = args[i + 1]
+			del args[i : i + 2]
+	layout = json.loads(facts.read_text())["layout"]
+	layers = {} if "--surface" in given else None
+	render(layout, layers).save(args[0], optimize=True)
+	if layers is not None:
+		surface(layout, layers, np.load(given["--occlusion"]) if "--occlusion" in given else None).save(given["--surface"], optimize=True)
 
 
 if __name__ == "__main__":

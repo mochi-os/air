@@ -45821,7 +45821,7 @@
 				},
 				{
 					"name": "cannon_aft",
-					"weapon": "gun_20",
+					"weapon": "phalanx",
 					"kind": "phalanx",
 					"place": "fantail",
 					"foot": [
@@ -45841,7 +45841,7 @@
 				},
 				{
 					"name": "cannon_starboard",
-					"weapon": "gun_20",
+					"weapon": "phalanx",
 					"kind": "phalanx",
 					"place": "starboard_forward",
 					"foot": [
@@ -45850,7 +45850,13 @@
 						24.68
 					],
 					"train": 180,
-					"elevation": 0
+					"elevation": 0,
+					"travel": {
+						"train": [
+							-60,
+							240
+						]
+					}
 				},
 				{
 					"name": "gun_port",
@@ -45900,7 +45906,7 @@
 				},
 				{
 					"name": "cannon_port",
-					"weapon": "gun_20",
+					"weapon": "phalanx",
 					"kind": "phalanx",
 					"place": "port_amidships",
 					"foot": [
@@ -45910,7 +45916,13 @@
 					],
 					"train": 180,
 					"elevation": 0,
-					"pedestal": 0.42
+					"pedestal": 0.42,
+					"travel": {
+						"train": [
+							-240,
+							60
+						]
+					}
 				},
 				{
 					"name": "gun_port_forward",
@@ -45956,7 +45968,7 @@
 				}
 			],
 			"travel": {
-				"note": "How far each mount turns from its rest and lays from the horizon, degrees. The Phalanx's (Mk 15 block 1B) and the Mk 38's elevations and the Phalanx's train are as tools/stevens/facts.json cites them for the same mounts; the rest is guessed: no official source found gives the Mk 29's or the Mk 49's (an illustrator's page gives the Mk 49 -25 to 80 and all round, used for its elevation). A mount with a `travel` of its own stops short of what stands beside it, found by turning it through the kind's whole travel on the built ship (2026-12-25): the four 25 mm guns lay no lower than 12 degrees down, or their barrels pass through the rails round them; the port after one turns from 92 degrees forward of its beam to 138 aft of it, under the deck's slanting plate, and the port forward one from 150 to 108, short of the bow gun's gallery. The after Phalanx stops at 15 degrees down, where its tail clears the stern's rails; the after starboard and forward port 25 mm guns stop short of the sponson's edge and the catwalk behind them.",
+				"note": "How far each mount turns from its rest and lays from the horizon, degrees. The Phalanx's (Mk 15 block 1B) and the Mk 38's elevations and the Phalanx's train are as tools/stevens/facts.json cites them for the same mounts; the rest is guessed: no official source found gives the Mk 29's or the Mk 49's (an illustrator's page gives the Mk 49 -25 to 80 and all round, used for its elevation). A mount with a `travel` of its own stops short of what stands beside it, found by turning it through the kind's whole travel on the built ship (2026-12-25): the four 25 mm guns lay no lower than 12 degrees down, or their barrels pass through the rails round them; the port after one turns from 92 degrees forward of its beam to 138 aft of it, under the deck's slanting plate, and the port forward one from 150 to 108, short of the bow gun's gallery. The after Phalanx stops at 15 degrees down, where its tail clears the stern's rails; the port and the starboard one turn their 150 degrees either way about their own beam, which leaves the 60 they cannot reach over the ship (guessed: the photos show only that they rest facing aft; about that rest, no gun of hers would reach what comes from ahead); the after starboard and forward port 25 mm guns stop short of the sponson's edge and the catwalk behind them.",
 				"source": "guess",
 				"mk29": {
 					"train": [

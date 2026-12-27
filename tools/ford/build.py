@@ -19,9 +19,11 @@
 # (verify/photos.py) and the facts check.
 #
 # --facts PATH reads another facts file (the tests' small decks).
-# --draft leaves out the deck texture (paint.py's), for quick looks at the shape.
+# --draft leaves out the deck texture (paint.py's), for quick looks at the shape; with --lines it still measures the lines of fire, and with
+# --clean leaves out what nobody can see (clean_up()), as a full build does;
+# --whole keeps it there (the tests of the shapes).
 #
-# usage: blender -b --factory-startup --python-use-system-env -P build.py -- OUT.glb OUT.json [FEATURES.json] [--facts PATH] [--draft]
+# usage: blender -b --factory-startup --python-use-system-env -P build.py -- OUT.glb OUT.json [FEATURES.json] [--facts PATH] [--cache DIR] [--draft [--lines] [--clean] [--whole]]
 import itertools, json, math, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -33,6 +35,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from plates import framed as plate_frame, lamps as plate_lamps  # noqa: E402
 from depth import needed  # noqa: E402
+from arms import KINDS as ARMS  # noqa: E402
+from edge import antenna_house, rounded as eased  # noqa: E402
+from gallery import bracket as gallery_bracket, chained as gallery_chains, chassis as elevator_chassis, rail as gallery_rail, elevator as elevator_edge, nets as gallery_nets, parts as gallery_parts, perches as gallery_perches  # noqa: E402
+import tower
+from mast import disc as mast_disc, flood as floodlight, parts as mast_parts, tray as platform_tray
+from stern import parts as stern_parts
+from under import fittings as underwater_fittings, joints as underwater_joints
 FACTS, LAYOUT = {}, {}
 
 # Blender works z up; the glTF exporter turns its (x, y, z) into (x, z, -y).
@@ -60,29 +69,34 @@ def plan(point):
 MATERIALS = {}
 # Linear base colours, provisional until the photo match measures them; the
 # deck's and the lettering's come from their textures
-COLOURS = {"deck": (0.16, 0.16, 0.16, 1), "grey": (0.30, 0.32, 0.33, 1), "boot": (0.02, 0.02, 0.02, 1),
+COLOURS = {"deck": (0.16, 0.16, 0.16, 1), "grey": (0.30, 0.32, 0.33, 1), "rust": (0.429, 0.141, 0.031, 1), "mast": (0.336, 0.317, 0.307, 1), "boot": (0.02, 0.02, 0.02, 1),
 	"lettering": (0.8, 0.8, 0.8, 1), "glass": (0.03, 0.04, 0.05, 1), "dark": (0.03, 0.03, 0.03, 1),
 	# the radar faces' covers lighter than the haze grey round them, by eye
 	# in dvids9135541
 	"lights": (0.5, 0.5, 0.45, 1), "panel": (0.42, 0.44, 0.45, 1),
-	# the raft canisters white and the small ones blue, by eye in the overhead;
+	# the raft canisters the ship's grey a little lighter: in linear light they
+	# read 0.95 to 1.2 times the lit bulwark and post beside them in
+	# dvids9688120, 0.9 times the catwalk's sill in the shade of dvids7489972
+	# (they had been white, by eye in the overhead, which sees their lit
+	# tops); the small ones blue, by eye in the overhead;
 	# the nets' cord a dirty rust-brown, by eye at the hue of their brown
 	# pixels in dvids7694418 (chromaticity 0.41, 0.30, 0.28 under the shade's
 	# blue light, so warmer still in white light)
-	"raft": (0.62, 0.62, 0.6, 1), "blue": (0.13, 0.35, 0.52, 1), "net": (0.16, 0.09, 0.05, 1),
-	# what lies in shade: the band under the transom's catwalk (0.35-0.4 of
-	# the grey's brightness in the same light, as the transom's recess read
-	# in dvids7694418; the recesses, pits and grooves are the plating's grey,
-	# the weathering's occlusion their shade); the drop-light bar the deck's
-	# yellow
-	"recess": (0.11, 0.12, 0.12, 1), "yellow": (0.67, 0.39, 0.03, 1),
+	"raft": (0.33, 0.345, 0.34, 1), "blue": (0.13, 0.35, 0.52, 1), "net": (0.16, 0.09, 0.05, 1),
+	# the drop-light bar the deck's yellow (what lies in shade, the recesses,
+	# pits, grooves and the band under the transom's catwalk, is the plating's
+	# grey, the surface map's occlusion its shade)
+	"yellow": (0.67, 0.39, 0.03, 1),
 	# glass seen through: tinted, its alpha the share of light it stops; the
 	# rooms behind it painted, in their own shade. Together they read as the
 	# photos' windows do against their grey frames: about a quarter of the
 	# frame's brightness in sun, a tenth in shade (dvids7489972, 9405715)
 	"pane": (0.06, 0.07, 0.08, 0.45), "room": (0.06, 0.06, 0.065, 1),
-	# the Phalanx's radome, white
-	"radome": (0.7, 0.7, 0.68, 1),
+	# the radomes, a grey a little lighter than the ship's: in linear light
+	# the large one's cone reads 0.97 to 1.04 times the painted wall beside it
+	# in the 2026 photos (dvids9688120, dvids7949614, dvids9604043), and the
+	# deck edge's 1.9 times its pedestal in 2022's (dvids7107229)
+	"radome": (0.42, 0.44, 0.45, 1),
 	# the island's fittings: the windows' wiper motors white, the fire
 	# stations' valves and extinguishers red, the signal lamps' lenses, an
 	# electrical box brown (references/research/island4)
@@ -92,6 +106,11 @@ COLOURS = {"deck": (0.16, 0.16, 0.16, 1), "grey": (0.30, 0.32, 0.33, 1), "boot":
 	# tops near white with the sky's sheen), so 1.6 times the haze grey
 	"chock": (0.48, 0.51, 0.53, 1),
 	"brown": (0.15, 0.08, 0.04, 1),
+	# the generators' exhaust pipes, bare weathered metal (layout.notes.exhausts)
+	"exhaust": (0.115, 0.1, 0.085, 1),
+	# the screws' nickel-aluminium bronze, dulled by the sea (guessed: her
+	# photos show the blades in their covers)
+	"bronze": (0.40, 0.25, 0.11, 1),
 	# the deck edge's coaming a weathered tan: in dvids9478807 its sunlit face
 	# reads (0.84, 0.68, 0.47) of the deck's white lines in the same light,
 	# here of the white above
@@ -146,9 +165,6 @@ POST = 0.045
 # posts turned square to their run (at 0.04, 2.5 mm, and the posts square to
 # the ship, a run slanting across it laid a face in a post's)
 MIDDLE = 0.035
-# How far short of a face it would otherwise lie in a part's end stops (a
-# blister's ribs at its top and bottom)
-SHORT = 0.01
 # The paints drawn on both sides of their faces: sheets seen from either side,
 # the glazing's panes and the nets. Every other face is seen from its front
 # only, the side it is wound to face (the sides check, sides())
@@ -281,9 +297,10 @@ def tidy(data, smooth):
 						todo.append(g)
 		if all(len(e.link_faces) == 2 for f in piece for e in f.edges):
 			bmesh.ops.recalc_face_normals(bm, faces=piece)
+	unfold(bm, smooth)
 	if isinstance(smooth, list):
 		for e in bm.edges:
-			e.smooth = e.calc_face_angle(0.0) <= math.radians(30)
+			e.smooth = e.calc_face_angle(0.0) <= math.radians(31)   # a 12-sided bar round
 	bm.to_mesh(data)
 	bm.free()
 	if isinstance(smooth, list):
@@ -293,6 +310,25 @@ def tidy(data, smooth):
 		data.set_sharp_from_angle(angle=math.radians(30))
 	else:
 		data.shade_flat()
+
+
+def unfold(bm, smooth=False, limit=30):
+	# Cuts into triangles each flat face folded past `limit` degrees (a loft's
+	# face where one ring steps to the next, its corners far off one plane): it
+	# has one normal for all of it, and a triangle standing across that was lit
+	# as if it faced another way (2 m2 of the port quarter, 97 degrees). One
+	# bent less keeps it, so that no crease shows along a diagonal nobody drew
+	bm.normal_update()
+	least = math.cos(math.radians(limit))
+	folded = set()
+	for a, b, c in bm.calc_loop_triangles():
+		f = a.face
+		if len(f.verts) > 3 and f not in folded and smooth is not True and not f.smooth:
+			n = (b.vert.co - a.vert.co).cross(c.vert.co - a.vert.co)
+			if n.length > 2e-4 and n.normalized().dot(f.normal) < least:
+				folded.add(f)
+	if folded:
+		bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if f in folded])
 
 
 def unique(bm, paints, prefer=()):
@@ -483,9 +519,9 @@ def lathe(centre, profile, radome=None, segments=48, paint="grey"):
 
 def lamps(plate, cell, centre):
 	# The lamps round a lettering cell's shapes (plates.py), each a short
-	# cylinder standing out from the plate's face
-	spec = cell["lamps"]
-	return [shape({"kind": "cylinder", "base": list(foot), "axis": list(out), "length": spec["depth"], "radius": spec["diameter"] / 2,
+	# cylinder standing out from the plate's face, its foot in the wall behind
+	spec, sunk = cell["lamps"], 0.035
+	return [shape({"kind": "cylinder", "base": [f - o * sunk for f, o in zip(foot, out)], "axis": list(out), "length": spec["depth"] + sunk, "radius": spec["diameter"] / 2,
 		"segments": 6, "paint": "lights"}) for foot, out in plate_lamps(plate, cell, centre)]
 
 
@@ -523,69 +559,133 @@ def merge(pieces):
 
 
 def round_down(d):
-	# The round-down (deck.round): the deck curving down to its aft edge over
-	# `length`, `drop` at the edge, leaving the flat deck level (a parabola in
-	# the distance from the edge), and the edge plate's foot falling to
-	# `fascia` there. Returns the plan distance from the edge, the top's and the
-	# plate foot's heights at a plan point, and the cut distances
+	# The round-down (deck.round): the flat plates the deck folds down through
+	# to its aft edge, each a list of the named `points` ([x, y, z]) round it,
+	# and the edge plate and the underside folding down with the lowest of them
+	# (`fascia`: level under a deck `from` high, `foot` where it is `to` high).
+	# Returns the top's height and the edge plate's foot at a plan point, how
+	# far that foot has come down there (0 to 1), the folds to cut a flat deck
+	# along (those where it leaves the level first, then those between plates)
+	# and the points
 	r = d.get("round")
-	top, bottom = d["height"], d["height"] - d["thickness"]
 	if not r:
 		return None
-	(ax, az), (bx, bz) = r["edge"]
-	length = math.hypot(bx - ax, bz - az)
-	ex, ez = (bx - ax) / length, (bz - az) / length
-	# inward: toward the deck's middle
-	mx = sum(p[0] for p in d["outline"]) / len(d["outline"])
-	mz = sum(p[1] for p in d["outline"]) / len(d["outline"])
-	nx, nz = -ez, ex
-	if (mx - ax) * nx + (mz - az) * nz < 0:
-		nx, nz = -nx, -nz
-	span, drop = r["length"], r["drop"]
+	top, bottom = d["height"], d["height"] - d["thickness"]
+	points = r["points"]
+	plates = []
+	for names in r["plates"]:
+		ring = [Vector(points[n]) for n in names]
+		normal = Vector()
+		for a, b in zip(ring, ring[1:] + ring[:1]):
+			normal += a.cross(b)
+		normal.normalize()
+		off = max(abs((q - ring[0]).dot(normal)) for q in ring)
+		if off > 0.005:
+			raise ValueError(f"deck.round: the plate {names} is {off * 1000:.0f} mm from flat")
+		plates.append((ring, normal))
 
-	def distance(x, z):
-		return (x - ax) * nx + (z - az) * nz
-
-	def share(x, z):
-		# 1 at the edge, 0 where the round-down meets the flat deck
-		t = max(0.0, 1.0 - distance(x, z) / span)
-		return t * t
+	def over(ring, x, z):
+		# whether a plan point lies in a plate, or within a millimetre of it
+		within = False
+		for a, b in zip(ring, ring[1:] + ring[:1]):
+			dx, dz = b.x - a.x, b.z - a.z
+			t = max(0.0, min(1.0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)))
+			if math.hypot(x - a.x - dx * t, z - a.z - dz * t) < 1e-3:
+				return True
+			if (a.z > z) != (b.z > z) and x < a.x + (z - a.z) * dx / dz:
+				within = not within
+		return within
 
 	def height(x, z):
-		return top - drop * share(x, z)
+		for ring, normal in plates:
+			if over(ring, x, z):
+				a = ring[0]
+				return min(top, a.y - ((x - a.x) * normal.x + (z - a.z) * normal.z) / normal.y)
+		return top
+
+	f = r["fascia"]
+
+	def share(x, z):
+		return max(0.0, min(1.0, (f["from"] - height(x, z)) / (f["from"] - f["to"])))
 
 	def foot(x, z):
-		return bottom - (bottom - r.get("fascia", bottom - drop)) * share(x, z)
+		return bottom - (bottom - f["foot"]) * share(x, z)
 
-	steps = r.get("steps", 6)
-	cuts = [span * k / steps for k in range(1, steps + 1)]
-	return {"distance": distance, "height": height, "foot": foot, "share": share, "cuts": cuts, "inward": (nx, nz), "edge": (ax, az)}
+	lowest = [(ring, normal) for ring, normal in plates if min(q.y for q in ring) < f["to"] + 1e-6]
+
+	def under(x, z):
+		# the underside's height by the lowest plates carried on past their
+		# ends: what stands beneath the overhang runs across the notch between them
+		a, normal = lowest[0][0][0], lowest[0][1]
+		y = a.y - ((x - a.x) * normal.x + (z - a.z) * normal.z) / normal.y
+		return bottom - (bottom - f["foot"]) * max(0.0, (f["from"] - y) / (f["from"] - f["to"]))
+
+	owners = {}
+	for names in r["plates"]:
+		for a, b in zip(names, names[1:] + names[:1]):
+			owners[frozenset((a, b))] = owners.get(frozenset((a, b)), 0) + 1
+	outline = [Vector((x, z)) for x, z in d["outline"]]
+
+	def rim(a, b):
+		# whether a plate's edge is the deck's own
+		m = Vector(((points[a][0] + points[b][0]) / 2, (points[a][2] + points[b][2]) / 2))
+		for p, q in zip(outline, outline[1:] + outline[:1]):
+			t = max(0.0, min(1.0, (m - p).dot(q - p) / (q - p).length_squared))
+			if (p + (q - p) * t - m).length < 5e-3:
+				return True
+		return False
+	folds = sorted((count, sorted(pair)) for pair, count in owners.items())
+	folds = [(points[a], points[b], count > 1) for count, (a, b) in folds if not rim(a, b)]
+	return {"height": height, "foot": foot, "share": share, "under": under, "folds": folds, "points": points, "top": top}
 
 
 def rounded_ring(ring, shape):
-	# The deck's ring with a point wherever an edge crosses a round-down cut,
-	# so the edge plate follows the curve and not a slope between corners
+	# The deck's ring with a point wherever one of the round-down's lies on an
+	# edge between two corners, so the edge plate folds where the deck does
 	if not shape:
 		return ring
 	out = []
 	for a, b in zip(ring, ring[1:] + ring[:1]):
 		out.append(a)
-		da, db = shape["distance"](*a), shape["distance"](*b)
-		crossings = []
-		for c in shape["cuts"]:
-			if (da - c) * (db - c) < 0:
-				t = (c - da) / (db - da)
-				crossings.append((t, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]))
-		out += [q for _, q in sorted(crossings)]
+		dx, dz = b[0] - a[0], b[1] - a[1]
+		on = []
+		for x, _, z in shape["points"].values():
+			t = ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)
+			if 1e-4 < t < 1 - 1e-4 and math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < 5e-3:
+				on.append((t, [x, z]))
+		out += [q for _, q in sorted(on)]
 	return out
+
+
+def folded(bm, hinge, shape, level):
+	# A flat sheet of the deck cut along the round-down's folds and each of its
+	# points laid at level(x, z). The folds between two plates are cut in the
+	# plates alone: carried on, one ran the length of the flat deck
+	import bmesh
+	for a, b, between in shape["folds"]:
+		way = Vector((b[0] - a[0], -(b[2] - a[2]), 0)).normalized()
+		faces = list(bm.faces)
+		if between:
+			middle = lambda f: f.calc_center_median() + hinge
+			faces = [f for f in faces if shape["height"](middle(f).x, -middle(f).y) < shape["top"] - 1e-4]
+		edges = {e for f in faces for e in f.edges}
+		vertices = {v for f in faces for v in f.verts}
+		key = lambda e: tuple(round(c, 5) for v in sorted((tuple(v.co) for v in e.verts)) for c in v)
+		geometry = sorted(vertices, key=lambda v: tuple(v.co)) + sorted(edges, key=key) + faces
+		bmesh.ops.bisect_plane(bm, geom=geometry, plane_co=Vector((a[0], -a[2], 0)) - hinge, plane_no=way.cross(UP))
+		bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=1e-4)   # a cut through a point the ring already has there
+		bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3], quad_method="BEAUTY", ngon_method="BEAUTY")
+	for v in bm.verts:
+		p = v.co + hinge
+		v.co.z = level(p.x, -p.y) - hinge.z
 
 
 def flight_deck():
 	# The flight deck: its top (`deck`, the painted texture), its edge plate
 	# (`deck_skirt`) and the underside of its overhang (`deck_underside`). The
 	# elevators' platforms are their own nodes, so the outline leaves them out.
-	# Where the deck rounds down to its aft edge (deck.round) the top is cut
-	# along the edge at each step of the curve and lowered to it, and the edge
+	# Where the deck folds down to its aft edge (deck.round) the top and the
+	# underside are cut along the folds and laid down with them, and the edge
 	# plate follows
 	d = LAYOUT["deck"]
 	top, bottom = d["height"], d["height"] - d["thickness"]
@@ -614,18 +714,7 @@ def flight_deck():
 		inside = [f for f in bm.faces if 0 < middle(f).dot(edge) < width and 0 < middle(f).dot(aft) < depth]
 		bmesh.ops.delete(bm, geom=inside, context="FACES")
 	if shape:
-		# cut along the edge at each step, then each vertex to the curve
-		(ax, az), (nx, nz) = shape["edge"], shape["inward"]
-		hinge = HINGES["deck"]
-		for c in shape["cuts"]:
-			point = at(ax + nx * c, top, az + nz * c) - hinge
-			bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=point, plane_no=at(nx, 0, nz))
-		bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=1e-4)   # a cut through a point the ring already has there
-		bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3], quad_method="BEAUTY", ngon_method="BEAUTY")
-		for v in bm.verts:
-			p = v.co + hinge
-			x, z = p.x, -p.y
-			v.co.z = shape["height"](x, z) - hinge.z
+		folded(bm, HINGES["deck"], shape, shape["height"])
 	bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3], quad_method="BEAUTY", ngon_method="BEAUTY")
 	bm.to_mesh(data)
 	bm.free()
@@ -634,32 +723,16 @@ def flight_deck():
 	height = shape["height"] if shape else (lambda x, z: top)
 	foot = shape["foot"] if shape else (lambda x, z: bottom)
 	vertices = [at(x, height(x, z), z) for x, z in ring] + [at(x, foot(x, z), z) for x, z in ring]
-	# where the round-down's fascia hangs below the underside, a plate
-	# FASCIA thick: its inner face (the ring drawn in, facing inboard) from
-	# the underside down to its foot, and its lower edge. Drawn on one side
-	# only, a sheet there showed its back from under the overhang at the
-	# deck's aft corners, where nothing stands behind it
-	inward = []
-	for k, (x, z) in enumerate(ring):
-		normals = []
-		for a, b in ((ring[k - 1], ring[k]), (ring[k], ring[(k + 1) % n])):
-			dx, dz = b[0] - a[0], b[1] - a[1]
-			length = math.hypot(dx, dz)
-			normals.append((dz / length, -dx / length))   # area() negative, its inside on each side's right in (x, z)
-		mx, mz = normals[0][0] + normals[1][0], normals[0][1] + normals[1][1]
-		size = math.hypot(mx, mz)
-		mx, mz = mx / size, mz / size
-		scale = FASCIA / max(mx * normals[0][0] + mz * normals[0][1], 0.3)
-		inward.append((x + mx * scale, z + mz * scale))
-	hanging = [k for k in range(n) if foot(*ring[k]) < bottom - 1e-6 or foot(*ring[(k + 1) % n]) < bottom - 1e-6]
-	for k in hanging:
-		m = (k + 1) % n
-		base = len(vertices)
-		vertices += [at(inward[k][0], bottom, inward[k][1]), at(inward[k][0], foot(*ring[k]), inward[k][1]),
-			at(inward[m][0], bottom, inward[m][1]), at(inward[m][0], foot(*ring[m]), inward[m][1])]
-		sides += [(base + 2, base + 3, base + 1, base), (n + m, n + k, base + 1, base + 3)]
 	node("deck_skirt", mesh=(vertices, sides, ["grey"] * len(sides)))
 	node("deck_underside", mesh=([at(x, bottom, z) for x, z in ring[::-1]], [tuple(range(n))], ["grey"]))
+	if shape:
+		data = NODES["deck_underside"].data
+		bm = bmesh.new()
+		bm.from_mesh(data)
+		bmesh.ops.triangulate(bm, faces=bm.faces, quad_method="BEAUTY", ngon_method="BEAUTY")
+		folded(bm, HINGES["deck_underside"], shape, shape["foot"])
+		bm.to_mesh(data)
+		bm.free()
 	for name, (x, z) in d.get("marks", {}).items():
 		MARKS[f"deck_{name}"] = (at(x, height(x, z), z), "deck")
 	CURVES["deck_edge"] = ([at(x, height(x, z), z) for x, z in rounded_ring(outline, shape)], "deck")
@@ -691,7 +764,8 @@ def well(e):
 	# An elevator's well (layout.elevators' well: the rails the platform runs
 	# on, their x at the hull side), in plan as [x, |z|] corners from aft:
 	# its aft end at the deck's edge, the hull side between the rails along
-	# the platform's inboard edge (the mean |z| of its inboard corners), its
+	# the platform's inboard edge (the mean |z| of its inboard corners, or the
+	# wall's own, well.wall, where it stands clear of the platform), its
 	# forward end at the deck's edge; each end parallel to the platform's own,
 	# moved as far as its rail is from the platform's inboard corner, and on
 	# by half its rail's width (well.rail), the rail standing on the wall
@@ -701,7 +775,7 @@ def well(e):
 		return None
 	corners = sorted(e["outline"], key=lambda p: abs(p[1]))
 	inboard, outboard = sorted(corners[:2]), sorted(corners[2:])
-	z = sum(abs(p[1]) for p in inboard) / 2
+	z = w.get("wall", sum(abs(p[1]) for p in inboard) / 2)
 	half = w.get("rail", {}).get("width", 0.0) / 2
 	aft, forward = w["rails"][0] - half, w["rails"][1] + half
 	plan = [(outboard[0][0] + aft - inboard[0][0], abs(outboard[0][1])), (aft, z), (forward, z),
@@ -1079,7 +1153,8 @@ def hatches():
 	# degrees from forward toward starboard, `width` across), barrel hinges
 	# lying along its outboard edge at the shares `hinge.at` of its length,
 	# and a handle along its inboard edge at `handle.at`, standing
-	# `handle.height` on the deck; in `paint` (the node `hatches`)
+	# `handle.height` over the deck on two feet; in `paint` (the node
+	# `hatches`)
 	import numpy as np
 	k = LAYOUT.get("fittings", {}).get("hatch")
 	if not k:
@@ -1099,6 +1174,9 @@ def hatches():
 		middle = centre + along * c["length"] * (handle["at"] - 0.5) - out * (c["width"] / 2 - handle["inset"])
 		ends = [middle - along * handle["length"] / 2, middle + along * handle["length"] / 2]
 		pieces.append(bar(*[[e[0], deck + handle["height"], e[1]] for e in ends], handle["size"], paint))
+		for e, way in zip(ends, (1, -1)):
+			q = e + along * way * handle["size"] / 2
+			pieces.append(bar([q[0], deck - 0.005, q[1]], [q[0], deck + handle["height"], q[1]], handle["size"] * 0.9, paint))   # inside the bar's own faces
 	node("hatches", mesh=merge(pieces))
 
 
@@ -1189,7 +1267,9 @@ def shape(p, frame=None, posts=None):
 	# (x, y or z), radius}: a box its edges along that axis rounded; cylinder {base, axis and
 	# length, or end; radius; segments}; prism {outline, bottom, top, upper:
 	# its plan at the top, corner for corner, where its faces slope}; railing
-	# {path, height, posts}: a top and a mid rail and posts; dish {centre,
+	# {path, height, posts, drop: how far below the path its posts' feet are}:
+	# a top and a mid rail and posts; pane {corners, outward}: one sheet of
+	# glass, seen from both sides; dish {centre,
 	# diameter, facing}: a disc; dome {centre, radius, segments round it}: a sphere; lathe
 	# {centre [x, z], profile, radome}: turned about an upright axis (lathe());
 	# path {path, size, round, closed}: bars along a line, round ones as
@@ -1204,8 +1284,12 @@ def shape(p, frame=None, posts=None):
 	# (spun()); tyre: a wheel (tyre()); sweep {path, radius}: a round bar
 	# along a line (sweep()); rope {path, diameter}: a rope round its sheaves
 	# (reeved()); extrusion {plane, profile, along}: a polygon in one of the
-	# frame's planes drawn along the third axis. The vehicles' kinds keep the
-	# smooth marks the last five give their faces
+	# frame's planes drawn along the third axis; solid {rings, smooth, closed}:
+	# lofted ring to ring (lofted()); tray {outline, top, fascia}: a platform's
+	# floor within its fascia, open beneath (mast.tray()); flood {at, aim, hooded, size, wide}: a
+	# floodlight on its yoke (mast.flood()); pierced {origin, across, points,
+	# holes, thickness}: an upright plate with holes through it (section()). The vehicles' kinds and the
+	# island's fittings keep the smooth marks round ones give their faces
 	paint = p.get("paint", "rail" if p["kind"] in ("railing", "ladder") else "grey")
 	kind = p["kind"]
 	if kind == "box":
@@ -1225,8 +1309,8 @@ def shape(p, frame=None, posts=None):
 		u, w, a = Vector([0, 0, 0]), Vector([0, 0, 0]), Vector([0, 0, 0])
 		u[i], w[j], a[k] = s[i] / 2, s[j] / 2, s[k] / 2
 		foot = c - a
-		section = rounded([list(foot - u - w), list(foot + u - w), list(foot + u + w), list(foot - u + w)], p["radius"], p.get("steps", 3))
-		piece = sheet(section, list(a), s[k], paint)
+		round_section = rounded([list(foot - u - w), list(foot + u - w), list(foot + u + w), list(foot - u + w)], p["radius"], p.get("steps", 3))
+		piece = sheet(round_section, list(a), s[k], paint)
 	elif kind in ("cylinder", "dish"):
 		if kind == "dish":
 			radius, length = p["diameter"] / 2, 0.12
@@ -1242,9 +1326,14 @@ def shape(p, frame=None, posts=None):
 		place = Matrix.Translation((a + b) / 2) @ turn
 		vertices, faces = primitive(lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=p.get("segments", 12), radius1=radius,
 			radius2=radius, depth=(b - a).length, matrix=place))
-		piece = (vertices, faces, [paint] * len(faces))
+		piece = (vertices, faces, [paint] * len(faces), [len(f) == 4 for f in faces])
 	elif kind == "lathe":
 		piece = lathe(p["centre"], p["profile"], p.get("radome"), p.get("segments", 48), paint)
+	elif kind == "pane":
+		vertices = [at(*c) for c in p["corners"]]
+		if (vertices[1] - vertices[0]).cross(vertices[2] - vertices[1]).dot(at(*p["outward"]) - at(0, 0, 0)) < 0:
+			vertices = vertices[::-1]
+		piece = (vertices, [tuple(range(len(vertices)))], [paint])
 	elif kind == "plate":
 		piece = plate(p["corners"], p["outward"], p.get("thickness", 0.03), paint)
 	elif kind == "path":
@@ -1269,18 +1358,24 @@ def shape(p, frame=None, posts=None):
 			pieces.append(bar([x - ax * h, r, z - az * h], [x + ax * h, r, z + az * h], 0.035, paint))
 		piece = merge(pieces)
 	elif kind == "stair":
-		# a box girder under its middle, a tread every 0.2 m of rise, and a
-		# railing along either edge
+		# a plated stringer along either edge, flat treads every 0.23 m of rise
+		# let into them, and a railing on each stringer
 		a, b = Vector(p["bottom"]), Vector(p["top"])
 		run = Vector((b.x - a.x, 0, b.z - a.z)).normalized()
-		side = Vector((-run.z, 0, run.x)) * (p["width"] / 2)
-		pieces = [bar(list(a - Vector((0, 0.3, 0))), list(b - Vector((0, 0.3, 0))), 0.4, p.get("paint", "grey"))]
-		count = max(1, int((b.y - a.y) / 0.2))
-		for i in range(count + 1):
-			q = a + (b - a) * (i / count)
-			pieces.append(bar(list(q - side), list(q + side), 0.05, p.get("paint", "grey")))
+		out, half, under = Vector((-run.z, 0, run.x)), p["width"] / 2, Vector((0, 1, 0))
+		solid = lambda ends, near, far, low, high: shape({"kind": "solid", "paint": p.get("paint", "grey"),
+			"rings": [[list(c + out * u + under * v) for u, v in ((near, low), (far, low), (far, high), (near, high))] for c in ends]})
+		pieces = [solid((a, b), *sorted((k * half, k * (half - 0.04))), -0.25, 0.05) for k in (-1, 1)]
+		count = max(1, round((b.y - a.y) / 0.23))
+		for i in range(1, count + 1):
+			q = a + (b - a) * (i / count) - run * 0.02
+			pieces.append(solid((q - run * 0.11, q + run * 0.11), -half + 0.03, half - 0.03, -0.044, -0.004))   # the last a hair under the floor it meets
 		for k in (-1, 1):
-			pieces.append(shape({"kind": "railing", "path": [list(a + side * k), list(b + side * k)], "height": p.get("railing", 1.0)}, posts=posts))
+			# (one up to a deck stops where its top would stand over `ceiling`)
+			high = p.get("railing", 1.0)
+			end = a + (b - a) * min(1.0, (p.get("ceiling", b.y + high) - high - a.y) / (b.y - a.y))
+			line = [list(c + out * k * (half - 0.02)) for c in (a, end)]
+			pieces.append(shape({"kind": "railing", "path": line, "height": p.get("railing", 1.0), "rails": p.get("rails", 2)}, posts=posts))
 		piece = merge(pieces)
 	elif kind == "prism":
 		piece = prism(p["outline"], p["bottom"], p["top"], upper=p.get("upper"), paint=paint)
@@ -1290,25 +1385,41 @@ def shape(p, frame=None, posts=None):
 		c, r = at(*p["centre"]), p["radius"]
 		n = p.get("segments", 32)
 		vertices, faces = primitive(lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=n, v_segments=n // 2, radius=r, matrix=Matrix.Translation(c)))
-		piece = (vertices, faces, [paint] * len(faces))
+		piece = (vertices, faces, [paint] * len(faces), [True] * len(faces))
 	elif kind == "railing":
 		# rails along the path, posts evenly along each straight run from
 		# corner to corner, or, where the path is `bent` (one rail bent round a
 		# rounded corner's many short runs), evenly along the whole of it
-		height, rails, path = p["height"], [], p["path"]
+		height, rails, path, drop = p["height"], [], p["path"], p.get("drop", 0.0)
 		# each rail one bar along the whole path, mitred (swept()); the
 		# posts from a centimetre under the path to the top rail's underside,
 		# one at each corner (stand())
-		for rise, size in ((height, 0.05), (height / 2, MIDDLE)):
+		count = p.get("rails", 2)
+		for rise, size in [(height, 0.05)] + [(height * k / count, MIDDLE) for k in range(count - 1, 0, -1)]:
 			rails.append(swept([[v[0], v[1] + rise, v[2]] for v in path], size, paint))
 		mine = []
 		for run in ([path] if p.get("bent") else [[a, b] for a, b in zip(path, path[1:])]):
 			for q, d in along_line([[v[0], v[2]] for v in run], p.get("posts", 1.5)):
-				stand(mine, [q[0], level(run, q) - 0.01, q[1]], d, posts)
-		rails += [bar(foot, [foot[0], foot[1] + 0.01 + height - 0.025, foot[2]], POST, paint, facing=[d[0], 0, d[1]]) for foot, d in mine]
+				stand(mine, [q[0], level(run, q) - 0.01 - drop, q[1]], d, posts)
+		rails += [bar(foot, [foot[0], foot[1] + 0.01 + drop + height - 0.025, foot[2]], POST, paint, facing=[d[0], 0, d[1]]) for foot, d in mine]
 		piece = merge(rails)
 	elif kind == "turned":
 		piece = spun(p["centre"], p["axis"], p["profile"], p.get("segments", 24), paint, p.get("closed", False))
+	elif kind == "solid":
+		piece = outward(lofted(p["rings"], paint, p.get("smooth", False), p.get("closed", False)))
+	elif kind == "tray":
+		piece = shape({**platform_tray(p["outline"], p["top"], p["fascia"]), "paint": paint})
+	elif kind == "pierced" and "face" in p:
+		# in any plane: `face` its origin and the two directions its points are measured along
+		o, u, v = (Vector(w) for w in p["face"])
+		n = u.cross(v)
+		flat, faces, paints = section([0, 0], [1, 0], [0, 1], [tuple(q) for q in p["points"]], p["thickness"], paint, p["holes"])
+		piece = ([at(*(o + u * x + v * y + n * z)) for x, y, z in map(exported, flat)], faces, paints)
+	elif kind == "pierced":
+		a = p["across"]
+		piece = section(p["origin"], a, [-a[1], a[0]], [tuple(q) for q in p["points"]], p["thickness"], paint, p["holes"])
+	elif kind == "flood":
+		piece = merge_smooth([shape(q) for q in floodlight(p["at"], p["aim"], p.get("hooded", False), p.get("size", 0.35), p.get("wide"), p.get("to"))])
 	elif kind == "tyre":
 		piece = tyre(p, p.get("paint", "dark"))
 	elif kind == "sweep":
@@ -1325,9 +1436,9 @@ def shape(p, frame=None, posts=None):
 			v = [0.0, 0.0, 0.0]
 			v[i], v[j], v[k] = q[0], q[1], p["along"][0]
 			polygon.append(v)
-		outward = [0.0, 0.0, 0.0]
-		outward[k] = 1.0
-		piece = sheet(polygon, outward, p["along"][1] - p["along"][0], paint)
+		way = [0.0, 0.0, 0.0]
+		way[k] = 1.0
+		piece = sheet(polygon, way, p["along"][1] - p["along"][0], paint)
 	else:
 		raise ValueError(f"part {p.get('name')}: unknown kind {kind}")
 	if frame is not None:
@@ -1402,57 +1513,63 @@ def clipped(polygon, low, high):
 	return polygon
 
 
-def rails(xs, z, side, r, top):
-	# A well's two rails (well.rail), each a channel on its wall (the plane z,
-	# facing `side`) centred on its x: `width` wide, from its foot (`foot`, a
-	# bar 0.15 deep across its bottom) up to `top`, the platform's underside
-	# at the deck; a flange `flange` wide at each side standing `depth` out,
-	# a web `web` wide down its middle standing 0.1 less, and the slots
-	# between them closed at the wall, all the plating's grey (weathered
-	# with the hull, its occlusion the slots' shade)
-	outward = (at(0, 0, side) - at(0, 0, 0)).normalized()
-	along = at(1, 0, 0) - at(0, 0, 0)
-	width, depth, flange, web, foot = r["width"], r["depth"], r["flange"], r["web"], r["foot"]
-	slot = width / 2 - flange - web / 2
+def rails(xs, wall, side, r, top):
+	# A well's two rails (well.rail), each a pair of strips standing in the
+	# slot hull() cuts into the well's wall (|z| `wall`) round its x, `width`
+	# wide and `slot` deep: each `strip` wide, the two `apart`, standing out
+	# of the slot's back to the |z| `face` [at their foot, at their top], from
+	# `foot` up to `top`, the deck's underside. Their lowest `rust` metres, where
+	# given, wear the red of the rust there, the rest the plating's grey
+	foot, back = r["foot"], wall - r["slot"] - 0.02
+	out = lambda y: r["face"][0] + (r["face"][1] - r["face"][0]) * (y - foot) / (top - foot)
 	pieces = []
 	for x in xs:
-		pieces.append(box(at(x, foot - 0.15, z + side * depth / 2), along, outward, width, depth, 0.15))
-		pieces.append(box(at(x, foot, z + side * (depth - 0.1) / 2), along, outward, web, depth - 0.1, top - foot))
 		for s in (-1, 1):
-			pieces.append(box(at(x + s * (width - flange) / 2, foot, z + side * depth / 2), along, outward, flange, depth, top - foot))
-			pieces.append(box(at(x + s * (web + slot) / 2, foot, z + side * 0.01), along, outward, slot, 0.02, top - foot))
+			a, b = x + s * r["apart"] / 2, x + s * (r["apart"] / 2 + r["strip"])
+			levels, paints = [foot - 0.02, foot + r["rust"], top] if "rust" in r else [foot - 0.02, top], ["rust", "grey"] if "rust" in r else ["grey"]
+			n = len(levels) - 1
+			vertices = [at(u, y, side * z) for y in levels for u, z in ((a, back), (a, out(y)), (b, out(y)), (b, back))]
+			faces = [(3, 2, 1, 0), tuple(4 * n + i for i in range(4))] + [(4 * k + i, 4 * k + (i + 1) % 4, 4 * k + 4 + (i + 1) % 4, 4 * k + 4 + i) for k in range(n) for i in range(4)]
+			pieces.append(outward((vertices, faces, [paints[0], paints[-1]] + [paint for paint in paints for i in range(4)])))
 	return pieces
 
 
 def sill(s, x0, x1, top, z, side):
 	# What stands on a hangar doorway's wall under its sill (well.opening.sill):
-	# a `curb` from `bottom` up to the sill standing `out` from the wall along
-	# the doorway's width, `posts` square `width` standing `height` on it at
-	# each `x`, and a `comb`, its teeth's dark gaps `tooth` wide at `pitch`
-	# from x[0] to x[1], `depth` down from the sill (`top`)
+	# the `panel` the wall carries there and the `lip` over it, each from x[0]
+	# to x[1] and y[0] to y[1] standing `out`; a `comb`, its teeth `tooth`
+	# wide at `pitch` from x[0] to x[1], standing `out` [under the sill, at
+	# their foot] from the panel, their foot `depth` down from the sill
+	# (`top`); and a `fender`, a beam from x[0] to x[1] whose face leans out
+	# from out[0] at its foot to out[1] at its head, its forward end slanted
+	# back by `slant`, on small `knees` at each x
 	outward = (at(0, 0, side) - at(0, 0, 0)).normalized()
 	along = at(1, 0, 0) - at(0, 0, 0)
 	pieces = []
-	# the curb's and the comb's tops RESTING under the sill's: the platform,
-	# lowered, comes to rest over them at the sill's height, and level with
-	# it they fought it for the pixels
-	curb = s.get("curb")
-	if curb:
-		pieces.append(box(at((x0 + x1) / 2, curb["bottom"], z + side * curb["out"] / 2), along, outward, x1 - x0, curb["out"], top - RESTING - curb["bottom"]))
-	posts = s.get("posts")
-	if posts:
-		out = curb["out"] / 2 if curb else posts["width"] / 2
-		for x in posts["x"]:
-			pieces.append(box(at(x, top, z + side * out), along, outward, posts["width"], posts["width"], posts["height"]))
+	for q in (s.get("panel"), s.get("lip")):
+		if q:
+			(a, b), (low, high) = q["x"], q["y"]
+			pieces.append(box(at((a + b) / 2, low, z + side * (q["out"] - 0.05) / 2), along, outward, b - a, q["out"] + 0.05, high - low))
+	f = s.get("fender")
+	if f:
+		(a, b), (low, high), (foot, head) = f["x"], f["y"], f["out"]
+		ring = lambda x, slant: [[x - slant, low, z - side * 0.05], [x - slant, low, z + side * foot], [x, high, z + side * head], [x, high, z - side * 0.05]]
+		pieces.append(shape({"kind": "solid", "paint": "grey", "rings": [ring(a, 0.0), ring(b, f["slant"])]}))
+		for x in f["knees"]:
+			pieces.append(shape({"kind": "solid", "paint": "grey", "rings": [[[x + d, low + 0.02, z - side * 0.05], [x + d, low + 0.02, z + side * (foot + 0.06)], [x + d, low - 0.08, z + side * (foot + 0.06)],
+				[x + d, low - 0.42, z + side * 0.02], [x + d, low - 0.42, z - side * 0.05]] for d in (-0.08, 0.08)]}))
 	comb = s.get("comb")
 	if comb:
 		(a, b), pitch, tooth = comb["x"], comb["pitch"], comb["tooth"]
 		n = int((b - a - tooth) / pitch + 1e-9) + 1
 		start = (a + b) / 2 - (n - 1) * pitch / 2
 		for k in range(n):
-			# on the curb's face where there is one (inside it they lay in its top's plane)
-			front = curb["out"] if curb else 0.0
-			pieces.append(box(at(start + k * pitch, top - comb["depth"], z + side * (front + 0.01)), along, outward, tooth, 0.02, comb["depth"] - RESTING, "dark"))
+			front = s["panel"]["out"] if "panel" in s else 0.0
+			(high, low), foot = comb["out"], top - comb["depth"]
+			# (their tops RESTING under the sill's, where the platform, lowered,
+			# comes to rest over them: level with it they fought it for the pixels)
+			pieces.append(shape({"kind": "solid", "paint": "grey", "rings": [[[x, foot, z + side * (front - 0.01)], [x, foot, z + side * (front + low)],
+				[x, top - RESTING, z + side * (front + high)], [x, top - RESTING - 0.012, z + side * (front - 0.01)]] for x in (start + k * pitch - tooth / 2, start + k * pitch + tooth / 2)]}))
 	return pieces
 
 
@@ -1487,36 +1604,173 @@ def sheet(polygon, outward, thickness, paint):
 def mounted(m):
 	# A weapon's mount: its kind's parts carried to its foot, trained (its
 	# line of fire from the ship's +x toward +z) and elevated; on a pedestal
-	# from below its foot where it has one
-	frame = Matrix.Translation(at(*m["foot"])) @ Matrix.Rotation(-math.radians(m.get("train", 0)), 4, "Z") @ Matrix.Rotation(
-		-math.radians(m.get("elevation", 0)), 4, "Y")
-	pieces = [shape(p, frame) for p in LAYOUT["weapons"]["kinds"][m["kind"]]["parts"]]
+	# from below its foot where it has one. In three groups, what is bolted
+	# down, what trains and what elevates too, with its trunnion and its
+	# muzzles (ship frame; None where its kind has none)
+	frame = Matrix.Translation(at(*m["foot"])) @ Matrix.Rotation(-math.radians(m.get("train", 0)), 4, "Z")
+	kind = LAYOUT["weapons"]["kinds"][m["kind"]]
+	train, elevation, trunnion, muzzles = [], [], None, []
+	if "parts" in kind:
+		fixed = [shape(p, frame) for p in kind["parts"]]
+	else:
+		# drawn by arms.py from its kind's sizes, what elevates laid about its trunnion
+		drawn = ARMS[m["kind"]](kind)
+		place, lay = Matrix.Translation(at(*drawn["trunnion"])), Matrix.Rotation(-math.radians(m.get("elevation", 0)), 4, "Y")
+		laid = frame @ place @ lay @ place.inverted()
+		square = Matrix.Translation(at(*m["foot"])) @ Matrix.Rotation(-math.radians(90 * round(m.get("train", 0) / 90)), 4, "Z")   # its base stands square to the ship, whichever way it rests
+		fixed, train = [shape(p, square) for p in drawn["fixed"]], [shape(p, frame) for p in drawn["train"]]
+		elevation = [shape(p, laid) for p in drawn["elevation"]]
+		trunnion, muzzles = frame @ at(*drawn["trunnion"]), [laid @ at(*q) for q in drawn["muzzles"]]
 	if m.get("pedestal"):
 		x, y, z = m["foot"]
-		pieces.append(shape({"kind": "cylinder", "base": [x, y - m["pedestal"], z], "axis": [0, 1, 0], "length": m["pedestal"], "radius": 1.0}))
-	return pieces
+		fixed.append(shape({"kind": "cylinder", "base": [x, y - m["pedestal"], z], "axis": [0, 1, 0], "length": m["pedestal"], "radius": 1.0}))
+	return fixed, train, elevation, trunnion, muzzles
+
+
+MOUNTS = []   # the ship file's mounts (weapons())
+
+
+def weapons():
+	# The weapons: what is bolted to the ship one node, `weapons`, and each
+	# mount's turning part and the part it lays a node each, on its train axis
+	# and its trunnion (claude/plans/air-defences.md, Points file)
+	spec = LAYOUT.get("weapons", {})
+	still = []
+	for m in spec.get("mounts", []):
+		fixed, train, elevation, trunnion, muzzles = mounted(m)
+		still += fixed
+		if not train:
+			continue
+		name, heading, laid = m["name"], -m.get("train", 0), m.get("elevation", 0)
+		travel = {**spec["travel"][m["kind"]], **m.get("travel", {})}   # its own stops, where the ship about it is nearer than the kind's reach
+		fire = Vector((math.cos(math.radians(heading)), math.sin(math.radians(heading)), 0.0))
+		for part, parent, hinge, pieces, axis, want, (low, high) in (
+				("train", None, at(*m["foot"]), train, UP, UP.cross(fire), travel["train"]),
+				("elevation", f"{name}_train", trunnion, elevation, UP.cross(fire), UP, [v - laid for v in travel["elevation"]])):
+			vertices, faces, paints, smooth = marked(pieces)
+			node(f"{name}_{part}", parent=parent, hinge=hinge, mesh=(vertices, faces, paints), smooth=smooth)
+			joint(f"{name}_{part}", axis, fire, want, f"degrees from rest, positive {'to port' if part == 'train' else 'muzzle up'}",
+				[[v, round(math.radians(v), 6)] for v in (low, high)])
+		MOUNTS.append({"name": name, "weapon": m["weapon"], "train": f"{name}_train", "elevation": f"{name}_elevation", "pivot": m["foot"], "trunnion": exported(trunnion),
+			"heading": heading, "laid": laid, "muzzles": [exported(q) for q in muzzles],
+			"travel": {"train": travel["train"], "elevation": [v - laid for v in travel["elevation"]]}})
+	if still:
+		vertices, faces, paints, smooth = marked(still)
+		node("weapons", mesh=(vertices, faces, paints), smooth=smooth)
+
+
+def triangles(faces=False):
+	# The ship as built: every triangle (ship frame), and the node each is of;
+	# with `faces`, also the face of its node's mesh each is cut from
+	import numpy as np
+	places, owner, of = [], [], []
+	bpy.context.view_layer.update()
+	for obj in bpy.data.objects:
+		if obj.type != "MESH":
+			continue
+		data = obj.data
+		data.calc_loop_triangles()
+		of.append(np.empty(len(data.loop_triangles), np.int64))
+		data.loop_triangles.foreach_get("polygon_index", of[-1])
+		co = np.empty(len(data.vertices) * 3)
+		data.vertices.foreach_get("co", co)
+		m = np.array(obj.matrix_world)
+		co = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+		index = np.empty(len(data.loop_triangles) * 3, np.int64)
+		data.loop_triangles.foreach_get("vertices", index)
+		places.append(np.stack([co[:, 0], co[:, 2], -co[:, 1]], 1)[index].reshape(-1, 3, 3))
+		owner += [obj.name] * (len(index) // 3)
+	return (np.concatenate(places), np.array(owner)) + ((np.concatenate(of),) if faces else ())
+
+
+def firing_lines(places, owner):
+	# Each mount's clear lines of fire, measured on the ship as built
+	# (tools/firing.py): the lowest elevation it can fire at on each bearing
+	import numpy as np
+	import firing
+	floor = LAYOUT["weapons"]["floor"]
+	for m in MOUNTS:
+		others = ~np.isin(owner, [m["train"], m["elevation"]])
+		m["clear"], struck = raised(m, firing.mount_clear({**m, "tilt": m["laid"]}, firing.Ship(places[others], floor)), places, owner)
+		print(f"{m['name']}: clear on {len(m['clear'])} bearings" + (f"; STRIKES the ship at {struck}" if struck else ""))
+
+
+def raised(m, lines, places, owner, most=3.0):
+	# A mount's clear lines, each raised by up to `most` degrees until its barrel and body pass over what stands by it as well, not only its rounds
+	# (a rail inside its muzzle's circle); and the bearings where that is not enough, whose cure is a stop of its own (layout.weapons, `travel`)
+	import numpy as np
+	from mathutils.bvhtree import BVHTree
+	solid = lambda t: BVHTree.FromPolygons(t.reshape(-1, 3).tolist(), [(i, i + 1, i + 2) for i in range(0, 3 * len(t), 3)])
+	pivot, trunnion = np.array(m["pivot"], float), np.array(m["trunnion"], float)
+	own = places[owner == m["elevation"]] - trunnion
+	reach = np.linalg.norm(own.reshape(-1, 3), axis=1).max() + np.linalg.norm((trunnion - pivot)[[0, 2]])
+	near = places[~np.isin(owner, [m["train"], m["elevation"], "weapons"])]
+	near = near[(np.maximum(near.min(1) - trunnion, trunnion - near.max(1)).max(1) < reach)] - pivot
+	if not len(near):
+		return lines, []
+	own, t = solid(own), math.radians(m["heading"])
+	bore, right = np.array([math.cos(t), 0, -math.sin(t)]), np.array([math.sin(t), 0, math.cos(t)])
+	out, struck = [], []
+	for bearing, least in lines:
+		# the ship turned the other way about the mount, which stands as it rests
+		b = math.radians(bearing)
+		ahead, aside = near @ [math.cos(b), 0, -math.sin(b)], near @ [math.sin(b), 0, math.cos(b)]
+		arm = trunnion - pivot
+		ahead, aside, over = ahead - arm @ bore, aside - arm @ right, near[..., 1] - arm[1]
+		top = m["travel"]["elevation"][1] + m["laid"]
+		for lift in np.arange(0, most + 0.1, 0.5):
+			e = math.radians(min(least + lift, top) - m["laid"])
+			c, s = math.cos(e), math.sin(e)
+			if not own.overlap(solid((ahead * c + over * s)[..., None] * bore + (over * c - ahead * s)[..., None] * [0, 1, 0] + aside[..., None] * right)):
+				break
+		else:
+			struck.append(bearing)
+			lift = 0
+		out.append([bearing, min(least + float(lift), top)])
+	return out, struck
+
+
+def damage(places, owner, lines):
+	# What the simulation reads of her for damage (regions.py): the regions
+	# that fill her, her radar faces, with the lines each sees along where
+	# `lines` are measured, and how high her hull keeps water out
+	import firing
+	import regions
+	ship = firing.Ship(places, LAYOUT["weapons"]["floor"]) if lines else None
+	neat = lambda v: [neat(q) for q in v] if isinstance(v, (list, tuple)) else {k: neat(q) for k, q in v.items()} if isinstance(v, dict) else round(float(v), 3) + 0.0 if isinstance(v, float) else v
+	arrays = regions.arrays(LAYOUT, lambda centre, normal: firing.face_clear(centre, normal, ship, 0.33) if ship else [])
+	return neat({"arrays": arrays, "regions": regions.regions(LAYOUT, places, owner, MOUNTS), "tight": regions.tight(LAYOUT, places, owner)})
 
 
 def antennas():
 	# The deck-edge antennas: the whips that lower for flight operations, upright
 	# at rest, and the bow's mast, which stands through launches and is built
-	# fixed
+	# fixed. A whip's hinge stands in its `mount` at the deck's edge, or in the
+	# parts of its `housing`
 	fittings = LAYOUT["fittings"]
 	top = LAYOUT["deck"]["height"]
 	mounts = []
 	for a in LAYOUT.get("antennas", []):
 		name = f"antenna_{a['name']}"
 		base = plan(a["base"])
-		if a.get("width"):
-			# a square mast, with its fittings on it
-			(x, z), w = a["base"], a["width"]
-			pieces = [prism([[x - w / 2, z - w / 2], [x + w / 2, z - w / 2], [x + w / 2, z + w / 2], [x - w / 2, z + w / 2]], top, top + a["length"])]
+		if "details" in a:
+			# a fixed mast, its parts given one by one (a square one `width` across under them)
+			(x, z), w = a["base"], a.get("width", 0)
+			pieces = [prism([[x - w / 2, z - w / 2], [x + w / 2, z - w / 2], [x + w / 2, z + w / 2], [x - w / 2, z + w / 2]], top, top + a["length"])] if w else []
 			posts = []
-			pieces += [shape(p, posts=posts) for p in a.get("details", [])]
-			node(name, hinge=base, mesh=merge(pieces))
+			vertices, faces, paints, smooth = marked(pieces + [shape(p, posts=posts) for p in a["details"]])
+			node(name, hinge=base, mesh=(vertices, faces, paints), smooth=smooth)
 		else:
 			radius = fittings["antenna"]["radius"] * (1 if a.get("lowered") else 2.5)
-			node(name, hinge=base, mesh=pole(a["base"], top, top + a["length"], radius))
+			if "taper" in a:
+				# hinged at its own `height`, `taper` its radius along its length ([along, radius] ...)
+				(x, z), y = a["base"], a["height"]
+				base = at(x, y, z)
+				vertices, faces, paints, smooth = marked([shape({"kind": "turned", "centre": [x, y, z], "axis": [0.0, 1.0, 0.0], "profile": a["taper"], "segments": 12})])
+				node(name, hinge=base, mesh=(vertices, faces, paints), smooth=smooth)
+			else:
+				node(name, hinge=base, mesh=pole(a["base"], top, top + a["length"], radius))
+		mounts += [shape(p) for p in a.get("housing", [])]
 		if a.get("mount"):
 			# its hinge's housing at the deck's edge, which stays as the whip
 			# lowers: `sy` deep under the deck's height, and standing over it as
@@ -1540,36 +1794,32 @@ def island():
 	i = LAYOUT.get("island")
 	if not i:
 		return
-	blocks = [prism(p["outline"], p["bottom"], p["top"], p.get("upper")) for p in i.get("prisms", [])]
+	# a prism or pole marked `drawn` false stands for a part mast.py draws: its
+	# size for the ship file's crash box and its marks
+	drawn = [p for p in i.get("prisms", []) if p.get("drawn", True)]
+	blocks = [prism(p["outline"], p["bottom"], p["top"], p.get("upper")) for p in drawn]
 	extras = [lathe(d["centre"], d["profile"], d.get("radome")) if "profile" in d else dome(d["centre"], d["radius"], d.get("plinth", 0))
 		for d in i.get("domes", [])]
-	extras += [pole(p["base"], p["bottom"], p["top"], p["radius"]) for p in i.get("poles", [])]
-	glazing = []
-	if not i.get("cabs"):
-		node("island", mesh=merge(blocks + extras))
-	else:
-		# the glazed levels cut from the blocks alone, the domes and poles
-		# joined in after, which the cuts would otherwise trim where they meet
-		# the roof; their glass and fittings go with the details, which stand
-		# off the body (the engine's crash box is the body's)
-		node("island", mesh=merge(blocks))
-		glazing = glazed(NODES["island"], i["cabs"])
-		if extras:
-			node("island_extras", mesh=merge(extras))
-			joined("island", "island_extras")
-	# its windows (glass) and the radar's faces (panel), on its faces; a
-	# glazed level's windows are its cab's panes
+	extras += [pole(p["base"], p["bottom"], p["top"], p["radius"]) for p in i.get("poles", []) if p.get("drawn", True)]
+	# its blocks and glazed levels, and what stands on them (tower.py)
+	body, fittings = tower.parts(i["tower"]) if "tower" in i else ([], [])
+	blocks += [shape(p)[:3] for p in body]
+	node("island", mesh=merge(blocks + extras))
+	# the radar's faces (panel) and the lettering, on its faces
 	middle = [sum(c[0] for p in i.get("prisms", []) for c in p["outline"]) / max(1, sum(len(p["outline"]) for p in i.get("prisms", []))),
 		sum(c[1] for p in i.get("prisms", []) for c in p["outline"]) / max(1, sum(len(p["outline"]) for p in i.get("prisms", [])))]
 	cells = LAYOUT.get("lettering", {}).get("cells", {})
 	lit = [piece for p in LAYOUT.get("lettering", {}).get("plates", []) if p.get("on") == "island" and "lamps" in cells.get(p["cell"], {})
 		for piece in lamps(p, cells[p["cell"]], middle)]
-	if i.get("details") or lit or glazing:
-		# the mast's and the body's fittings, walkways and railings, the lamps
-		# round the numbers, and the glazed levels' glass and fittings
+	if i.get("details") or fittings or lit:
+		# the mast's and the body's fittings, walkways, glass and railings, and
+		# the lamps round the numbers
 		posts = []
-		node("island_details", mesh=merge([shape(p, posts=posts) for p in i.get("details", [])] + lit + glazing))
-	details = [face(w, middle, "glass") for w in i.get("windows", []) if "cab" not in w] + [face(f, middle, "panel") for f in i.get("panels", [])]
+		fitted = i.get("details", []) + fittings + (mast_parts(i["mast"]) if "mast" in i else [])
+		vertices, faces, paints, smooth = merge_smooth([shape(p, posts=posts) for p in fitted] + lit)
+		node("island_details", mesh=(vertices, faces, paints), smooth=[s or q in SMOOTHED for s, q in zip(smooth, paints)])
+	details = [face(f, middle, "panel") for f in i.get("panels", [])]
+	open_behind("island", [d[0] for d in details])
 	plates = [p for p in LAYOUT.get("lettering", {}).get("plates", []) if p.get("on") == "island"]
 	details += [face(p, middle, "lettering") for p in plates]
 	if details:
@@ -1594,16 +1844,37 @@ def island():
 	for d in i.get("details", []):
 		if "mark" in d:
 			MARKS[d["mark"]] = (at(*d["centre"]), "island_details")
+	if "mast" in i:
+		MARKS["pole_disc"] = (at(*mast_disc(i["mast"])), "island_details")
 
 
-def joined(name, other):
-	# Node `other`'s mesh joined into node `name`'s, `other` gone
-	bpy.ops.object.select_all(action="DESELECT")
-	NODES[other].select_set(True)
-	NODES[name].select_set(True)
-	bpy.context.view_layer.objects.active = NODES[name]
-	bpy.ops.object.join()
-	del NODES[other], HINGES[other]
+def tiled(lines, name=None):
+	# Triangles that fill an outline and leave its holes open: `lines` the outline and then each hole, flat; each triangle three places in all their
+	# corners end to end. Blender's own filler can lay some across a hole and leave others out, so its triangles are held to the area of a Delaunay
+	# fill that keeps every edge, and that fill's own taken where they differ
+	from mathutils.geometry import delaunay_2d_cdt, tessellate_polygon
+	corners = [q for line in lines for q in line]
+	covered = lambda triangles: sum(abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) for a, b, c in ([corners[k] for k in t] for t in triangles))
+	edges, start = [], 0
+	for line in lines:
+		edges += [(start + k, start + (k + 1) % len(line)) for k in range(len(line))]
+		start += len(line)
+	places, _, faces, origins, _, _ = delaunay_2d_cdt([Vector(q[:2]) for q in corners], edges, [], 0, 1e-7)
+
+	def inside(x, y):
+		hit = False
+		for i, j in edges:
+			(ax, ay), (bx, by) = corners[i][:2], corners[j][:2]
+			if (ay > y) != (by > y) and x < ax + (bx - ax) * (y - ay) / (by - ay):
+				hit = not hit
+		return hit
+	assert all(origins), f"hole {name}: its outline crosses itself, another's or the edge of the faces round it (a crease: raise its `within`)"
+	fair = [tuple(origins[k][0] for k in t) for t in faces if inside(*(sum(places[k][i] for k in t) / 3 for i in (0, 1)))]
+	found = [tuple(t) for t in tessellate_polygon([[(q[0], q[1], 0.0) for q in line] for line in lines])]
+	if abs(covered(found) - covered(fair)) <= 1e-4 * covered(fair):
+		return found
+	print(f"hole {name}: filled again, Blender's own triangles covering {covered(found) / 2:.3f} m2 of {covered(fair) / 2:.3f}")
+	return fair
 
 
 def pierce(obj, holes):
@@ -1629,7 +1900,7 @@ def pierce(obj, holes):
 	# each ring's region found in its own plane (`normal`), its walls square
 	# to that plane
 	import bmesh
-	from mathutils.geometry import tessellate_polygon
+	SHADED.setdefault(obj.name, shading(obj))
 	names = [m.name for m in obj.data.materials]
 	def slot(paint):
 		if paint not in names:
@@ -1672,31 +1943,43 @@ def pierce(obj, holes):
 				# within 15 cm of it, facing as it does within 18 degrees (a
 				# face drawn on a curve, as a bow face on its stem's, strays
 				# from its plane by a few centimetres), or as far as a ring's
-				# `within` allows (a long face the bow's shoulders twist)
+				# `within` allows (a long face the bow's flare twists)
 				if f not in seen and all(abs((v.co - ro).dot(rn)) < r.get("within", 0.15) for v in f.verts) and f.normal.dot(rn) > 0.95:
 					c = [rflat(v.co) for v in f.verts]
 					if min(q[0] for q in c) < high[0] and max(q[0] for q in c) > low[0] and min(q[1] for q in c) < high[1] and max(q[1] for q in c) > low[1]:
 						region.append(f)
 						seen.add(f)
 		assert region, f"no flat face round hole {hole.get('name')}"
-		paint = region[0].material_index
+		# only the faces of the paint the hole lies in: a band of another beside
+		# it (the boot-topping under a drain) keeps its own edge
+		under = {f.material_index for f in region for p in every if bmesh.geometry.intersect_face_point(f, p)}
+		if len(under) == 1:
+			region = [f for f in region if f.material_index in under]
+		paint, curved = region[0].material_index, any(f.smooth for f in region)
 		chosen = set(region)
-		# its edge, as the faces wind it, chained into loops
+		# its edge, as the faces wind it, chained into loops. Where faces meet
+		# at a corner alone the edge passes it twice: each round trip from
+		# there is a loop of its own
 		after = {}
 		for f in region:
 			for loop in f.loops:
 				other = [g for g in loop.edge.link_faces if g is not f]
 				if not other or other[0] not in chosen:
-					after[loop.vert] = loop.link_loop_next.vert
+					after.setdefault(loop.vert, []).append(loop.link_loop_next.vert)
 		loops = []
 		while after:
-			first = min(after, key=lambda v: tuple(v.co))
-			chain, v = [first], after.pop(first)
-			while v is not first:
-				chain.append(v)
-				assert v in after, f"hole {hole.get('name')}: its region's edge touches itself at a corner"
-				v = after.pop(v)
-			loops.append(chain)
+			chain = [min(after, key=lambda v: tuple(v.co))]
+			while chain:
+				ways = after[chain[-1]]
+				v = ways.pop(0)
+				if not ways:
+					del after[chain[-1]]
+				if v in chain:
+					start = chain.index(v)
+					loops.append(chain[start:])
+					chain = chain[:start + 1] if start else []
+				else:
+					chain.append(v)
 		# the hole inside the region, clear of its edge
 		edge = [flat(v.co) for chain in loops for v in chain]
 		reach = [(min(q[k] for q in edge), max(q[k] for q in edge)) for k in (0, 1)]
@@ -1761,8 +2044,11 @@ def pierce(obj, holes):
 					if run:
 						between[(loop[k], loop[end])] = run
 			everything = [v for loop in corners for v in loop]
+			def laid(vs):
+				face = bm.faces.new(vs)
+				face.material_index, face.smooth = index, curved and facing is n   # the plating as smooth as it was (settle())
 			lines = [[(*flat(v.co), 0.0) for v in loop] for loop in corners]
-			for tri in tessellate_polygon(lines):
+			for tri in tiled(lines, hole.get("name")):
 				vs = [everything[k] for k in tri]
 				if (vs[1].co - vs[0].co).cross(vs[2].co - vs[1].co).dot(facing) < 0:
 					vs = vs[::-1]
@@ -1771,23 +2057,25 @@ def pierce(obj, holes):
 					ring.append(a)
 					ring += between.get((a, b), [])[:] or between.get((b, a), [])[::-1]
 				if len(ring) == 3:
-					bm.faces.new(vs).material_index = index
+					laid(vs)
 					continue
 				middle = bm.verts.new(sum((v.co for v in vs), Vector()) / 3)
 				for a, b in zip(ring, ring[1:] + ring[:1]):
-					bm.faces.new((a, b, middle)).material_index = index
+					laid((a, b, middle))
 		fill(loops, openings, n, paint)
 		def walls(front, back_ring, floor_index, wall_index):
 			# from one loop to another behind it, facing into the recess; the
 			# floor along its lowest height (up, not the plane's w, which points
 			# down on an upright face)
 			bottom = min(v.co.z for v in front)
-			middle = sum((v.co for v in front), Vector()) / len(front)
+			# into the recess: to an edge's left as the outline runs anticlockwise
+			# (its middle lies outside some edges of one that steps in, whose
+			# walls turned toward that faced out of the recess)
+			turn = sum((a.co - front[0].co).cross(b.co - front[0].co).dot(n) for a, b in zip(front, front[1:] + front[:1]))
 			for k in range(len(front)):
 				a, b = front[k], front[(k + 1) % len(front)]
 				quad = [a, b, back_ring[(k + 1) % len(front)], back_ring[k]]
-				inward = middle - (a.co + b.co) / 2
-				inward -= n * inward.dot(n)
+				inward = n.cross(b.co - a.co) * math.copysign(1, turn)
 				if (quad[1].co - quad[0].co).cross(quad[2].co - quad[1].co).dot(inward) < 0:
 					quad = quad[::-1]
 				level = abs(a.co.z - bottom) < 1e-6 and abs(b.co.z - bottom) < 1e-6
@@ -1853,6 +2141,109 @@ def pierce(obj, holes):
 	bm.free()
 
 
+SHADED = {}   # each node cut into: its faces as they were before its first cut, the smooth ones and the flat (shading())
+
+
+def shading(obj):
+	# The mesh's smooth faces, and its flat ones, as triangles with the normal
+	# at each corner, to be looked up by place (settle()); None for none. Left
+	# out: a face under a hundredth of a millimetre across, on which rounding
+	# lays any point of its plane
+	import numpy as np
+	from mathutils.bvhtree import BVHTree
+	data, out = obj.data, []
+	data.calc_loop_triangles()
+	for smooth in (True, False):
+		wide = lambda t: 2 * t.area > 1e-5 * max((data.vertices[a].co - data.vertices[b].co).length for a, b in zip(t.vertices, (*t.vertices[1:], t.vertices[0])))
+		kept = [t for t in data.loop_triangles if data.polygons[t.polygon_index].use_smooth == smooth and wide(t)]
+		places = np.array([[data.vertices[v].co[:] for v in t.vertices] for t in kept])
+		ways = np.array([[data.corner_normals[k].vector[:] for k in t.loops] for t in kept])
+		out.append((BVHTree.FromPolygons([Vector(p) for p in places.reshape(-1, 3)], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(kept))]), places, ways) if kept else None)
+	return out
+
+
+LYING = 0.15   # metres off the closed skin within which a face cut from it lies (pierce() takes faces this far off an opening's plane)
+
+
+def settle():
+	# The light on every curved face cut into as it was on the closed skin: a
+	# corner a cut puts in the middle of a face has no neighbour to be smooth
+	# with, takes the flat normal and shows as a facet, a rectangle round each
+	# opening in the bow. Each corner of a smooth face takes the closed skin's
+	# normal there, read a little in from the corner toward its own face, so
+	# that by a sharp edge it reads its own side. A flat face left lying on the
+	# closed skin takes the normal of the flat face it was cut from: a plate a
+	# few centimetres out of true, cut round its openings, leaves slivers
+	# metres long and centimetres wide, which tip to 45 degrees and shone out
+	# as bright lines
+	import numpy as np
+	for name, (curved, flat) in sorted(SHADED.items()):
+		data = NODES[name].data
+		if flat:
+			settle_flat(data, *flat)
+		if curved is None:
+			continue
+		tree, places, ways = curved
+		data.calc_loop_triangles()
+		found = np.empty(len(data.loops) * 3, np.float32)
+		data.corner_normals.foreach_get("vector", found)
+		found, size = found.reshape(-1, 3), {}
+		for t in data.loop_triangles:
+			if not data.polygons[t.polygon_index].use_smooth or t.area < 1e-8:
+				continue
+			corners = [data.vertices[v].co for v in t.vertices]
+			middle = sum(corners, Vector()) / 3
+			for k, q in zip(t.loops, corners):
+				if size.get(k, 0) >= t.area:
+					continue   # read from the largest of the face's triangles there
+				inside = q + (middle - q) * min(0.3, 0.01 / max((middle - q).length, 1e-9))
+				near = [(far, i) for _, way, i, far in tree.find_nearest_range(inside, 0.1) if way.dot(t.normal) > 0.9] \
+					or [(far, i) for _, way, i, far in tree.find_nearest_range(inside, 0.1) if way.dot(t.normal) > 0.26]
+				if not near:
+					continue
+				size[k] = t.area
+				a, b, c = places[min(near)[1]]
+				g = np.linalg.lstsq(np.stack([b - a, c - a], 1), np.array(q[:]) - a, rcond=None)[0]
+				share = np.clip([1 - g.sum(), *g], 0, 1)
+				way = share @ ways[min(near)[1]]
+				found[k] = way / np.linalg.norm(way)
+		wear(data, found)
+
+
+def settle_flat(data, tree, places, ways):
+	import numpy as np
+	data.calc_loop_triangles()
+	found, largest = np.empty(len(data.loops) * 3, np.float32), {}
+	data.corner_normals.foreach_get("vector", found)
+	found = found.reshape(-1, 3)
+	for t in data.loop_triangles:
+		if not data.polygons[t.polygon_index].use_smooth and t.area > largest.get(t.polygon_index, (1e-8,))[0]:
+			largest[t.polygon_index] = (t.area, t)
+	for index, (_, t) in largest.items():
+		corners = [data.vertices[v].co for v in t.vertices]
+		if any(tree.find_nearest(q, LYING)[0] is None for q in corners):
+			continue
+		near = [(way.dot(t.normal), far, i) for _, way, i, far in tree.find_nearest_range(sum(corners, Vector()) / 3, LYING)]
+		square = [(facing, -far, i) for facing, far, i in near if facing > 0.95]
+		tipped = [(far, i) for facing, far, i in near if facing > 0.26]
+		if square or tipped:
+			# the plate it faces with, or for a sliver, whose own facing says
+			# little, the nearest one not across an edge
+			found[list(data.polygons[index].loop_indices)] = ways[max(square)[2] if square else min(tipped)[1]][0]
+	wear(data, found)
+
+
+def wear(data, ways):
+	# The mesh shaded by these corner normals just as they are:
+	# normals_split_custom_set() would average those a degree or two apart
+	import numpy as np
+	old = data.attributes.get("custom_normal")
+	if old:
+		data.attributes.remove(old)
+	data.attributes.new("custom_normal", "FLOAT_VECTOR", "CORNER").data.foreach_set("vector", np.asarray(ways, np.float32).ravel())
+	data.update()
+
+
 def notch(obj, cuts):
 	# Bays cut up through a side's plating to the deck edge's overhang
 	# (hull.notches, openings()): over x [aft, forward] on `side` (1
@@ -1865,6 +2256,7 @@ def notch(obj, cuts):
 	# back `back`. Cut by hand, as pierce(), so nothing else of the mesh
 	# changes; the hull's node stands at the origin
 	import bmesh
+	SHADED.setdefault(obj.name, shading(obj))
 	names = [m.name for m in obj.data.materials]
 	def slot(paint):
 		if paint not in names:
@@ -1898,6 +2290,9 @@ def notch(obj, cuts):
 		# (not quite level); everything of the plating under it goes
 		bm.normal_update()
 		upright = {f for f in bm.faces if between(f) and -side * f.normal.y > 0.98 and min(v.co.z for v in f.verts) > low + 0.5}
+		# (the plating's own short upright under the overhang, inboard of it, goes)
+		edge = max((outboard(v.co) for f in upright for v in f.verts), default=0.0)
+		upright = {f for f in upright if min(outboard(v.co) for v in f.verts) > edge - 0.5}
 		assert upright, f"notch {c['name']}: no deck edge over it"
 		feet = []
 		for f in upright:
@@ -1996,119 +2391,6 @@ def lip(centre, facing, outer, inner, height, paint, segments=32, steps=10, barr
 	return vertices, faces, [paint] * len(faces)
 
 
-def reveal(cab, ax, az, bx, bz, nx, nz):
-	# How deep a glazed opening's reveal is: how far in from the middle of its
-	# line (from a to b, its outward normal n) the room's wall stands, the
-	# first edge of the room's outline a ray straight in meets; at least 0.8
-	mx, mz = (ax + bx) / 2, (az + bz) / 2
-	dx, dz = -nx, -nz
-	cross = lambda ux, uz, vx, vz: ux * vz - uz * vx
-	best = None
-	room = cab["room"]
-	for (px, pz), (qx, qz) in zip(room, room[1:] + room[:1]):
-		ex, ez = qx - px, qz - pz
-		det = cross(dx, dz, ex, ez)
-		if abs(det) < 1e-12:
-			continue
-		wx, wz = px - mx, pz - mz
-		t, u = cross(wx, wz, ex, ez) / det, cross(wx, wz, dx, dz) / det
-		if t > 0 and -1e-9 <= u <= 1 + 1e-9:
-			best = t if best is None else min(best, t)
-	return max(0.8, best if best is not None else 0.8)
-
-
-def glazed(obj, cabs):
-	# The island's glazed levels (layout.island.cabs), seen through: each
-	# one's room cut out of the island's block (Blender's exact boolean) from
-	# its floor to its head inside its walls, and an opening through each
-	# glazed face from the sill to the head. The room's walls and ceiling take
-	# the room's paint and its floor the dark; the openings' reveals are the
-	# wall's grey. Returns what fills them: a pane in each opening leaning
-	# `lean` out at its head (in, where the face rakes back), a frame between
-	# bays about `mullions` apart and heavier bars at the sill and the head,
-	# all in the island's grey as the photos show them, a white wiper motor
-	# across each bay near its head where the opening has `wipers`, a conduit
-	# along the face `conduit` above the head where it gives one, and dark
-	# consoles along the glass inside
-	out = []
-	for cab in cabs:
-		sill, head = cab["sill"], cab["head"]
-		# outward: away from the room's own middle (the island's lies too near
-		# an aft face to tell)
-		middle = [sum(q[0] for q in cab["room"]) / len(cab["room"]), sum(q[1] for q in cab["room"]) / len(cab["room"])]
-		openings = []
-		for o in cab["openings"]:
-			(ax, az), (bx, bz) = o["from"], o["to"]
-			length = math.hypot(bx - ax, bz - az)
-			dx, dz = (bx - ax) / length, (bz - az) / length
-			nx, nz = -dz, dx
-			if ((ax + bx) / 2 - middle[0]) * nx + ((az + bz) / 2 - middle[1]) * nz < 0:
-				nx, nz = -nx, -nz   # outward
-			openings.append((ax, az, bx, bz, length, dx, dz, nx, nz, o.get("lean", cab.get("lean", 0.25)), o.get("conduit"), o.get("wipers", False)))
-		vertices, faces, paints = prism(cab["room"], cab["floor"], cab["head"], paint="room")
-		paints[1] = "dark"   # prism()'s second face is its bottom: the floor
-		cutters = [(vertices, faces, paints)]
-		for ax, az, bx, bz, length, dx, dz, nx, nz, lean, _, _ in openings:
-			reach = 0.6 + max(lean, 0.0)
-			# in through the wall and on into the room: cut on its own, one
-			# ending in the room's wall left that wall standing in the opening
-			inward = reveal(cab, ax, az, bx, bz, nx, nz) + 0.2
-			quad = [[ax - nx * inward, az - nz * inward], [bx - nx * inward, bz - nz * inward], [bx + nx * reach, bz + nz * reach], [ax + nx * reach, az + nz * reach]]
-			cutters.append(prism(quad, sill, head))
-		# one cut at a time, the room first: the cutters overlap (each
-		# opening's reaches into the room, and its neighbours' at a corner),
-		# and cut as one the exact boolean kept each one's faces inside the
-		# others, the room's wall standing across every opening and the
-		# openings' inner ends inside the room
-		for k, piece in enumerate(cutters):
-			cutter = node("cutter", mesh=piece)
-			cut = obj.modifiers.new(f"glazed {k}", "BOOLEAN")
-			cut.operation, cut.solver, cut.object = "DIFFERENCE", "EXACT", cutter
-			cut.use_self, cut.material_mode = True, "TRANSFER"
-			bpy.context.view_layer.objects.active = obj
-			bpy.ops.object.modifier_apply(modifier=cut.name)
-			bpy.data.objects.remove(cutter, do_unlink=True)
-			del NODES["cutter"], HINGES["cutter"]
-		for ax, az, bx, bz, length, dx, dz, nx, nz, lean, conduit, wipers in openings:
-			foot = lambda s: [ax + dx * s, sill, az + dz * s]
-			top = lambda s: [ax + dx * s + nx * lean, head, az + dz * s + nz * lean]
-			# the pane one sheet of glass, its paint drawn on both sides: a
-			# slab's two faces see-through and a little apart would be drawn
-			# through each other
-			glass = [at(*q) for q in (foot(0), foot(length), top(length), top(0))]
-			if (glass[1] - glass[0]).cross(glass[2] - glass[1]).dot(at(nx, 0, nz) - at(0, 0, 0)) < 0:
-				glass = glass[::-1]
-			out.append((glass, [(0, 1, 2, 3)], ["pane"]))
-			count = max(1, round(length / cab.get("mullions", 2.0)))
-			for k in range(count + 1):
-				out.append(bar(foot(length * k / count), top(length * k / count), 0.15))
-			out += [bar(foot(0), foot(length), 0.2), bar(top(0), top(length), 0.2)]
-			# the wipers 0.1 m out from the glass, 0.88 of the way up
-			rise, off = sill + 0.88 * (head - sill), lean * 0.88 + 0.1
-			half = min(0.3, length / count / 2 * 0.8)
-			for k in range(count if wipers else 0):
-				m = length * (k + 0.5) / count
-				out.append(bar([ax + dx * (m - half) + nx * off, rise, az + dz * (m - half) + nz * off],
-					[ax + dx * (m + half) + nx * off, rise, az + dz * (m + half) + nz * off], 0.14, "white"))
-			if conduit:
-				out.append(bar([ax + nx * 0.06, head + conduit, az + nz * 0.06], [bx + nx * 0.06, head + conduit, bz + nz * 0.06], 0.08))
-			# a console along it inside, below the sill
-			c = [[ax - nx * 0.4 + dx * 0.4, az - nz * 0.4 + dz * 0.4], [bx - nx * 0.4 - dx * 0.4, bz - nz * 0.4 - dz * 0.4],
-				[bx - nx * 1.0 - dx * 0.4, bz - nz * 1.0 - dz * 0.4], [ax - nx * 1.0 + dx * 0.4, az - nz * 1.0 + dz * 0.4]]
-			if length > 1.0:
-				out.append(prism(c, cab["floor"], min(sill, cab["floor"] + 1.0), paint="dark"))
-	# the cuts leave faces on the same vertices where they meet the block's
-	# own faces in their planes, or where two of its blocks meet inside a
-	# room: settled once all are made, so each cut works on the block as built,
-	# the room's paint kept where a copy of the grey lies on it
-	bm = bmesh.new()
-	bm.from_mesh(obj.data)
-	unique(bm, [m.name for m in obj.data.materials], prefer=("room",))
-	bm.to_mesh(obj.data)
-	bm.free()
-	return out
-
-
 def lettered(name, frames):
 	# UVs on a node's lettering faces, each from the plate frame nearest it:
 	# its cell of the lettering texture (letters.py) reads from outside, u to
@@ -2146,18 +2428,48 @@ def plate(corners, outward, thickness=0.03, paint="dark"):
 	# to STANDOFF; a larger plate needs the face behind it cut away instead. A
 	# cutout (the lettering) fights its face only along its marks, which need
 	# far less than its plate
-	size = min(max((base[0] - base[1]).length, (base[2] - base[3]).length), max((base[1] - base[2]).length, (base[3] - base[0]).length))
+	n = len(base)
+	middle = sum(base, Vector((0, 0, 0))) / n
+	size = min(max((base[0] - base[1]).length, (base[2] - base[3]).length), max((base[1] - base[2]).length, (base[3] - base[0]).length)) if n == 4 else 2 * min((v - middle).length for v in base)
 	if not (paint == "lettering" and LAYOUT.get("lettering", {}).get("cutout")):
 		thickness = max(thickness, min(1.1 * needed(size), STANDOFF))
 	out = at(*outward)
 	out = out.normalized() * thickness
 	# the corners round anticlockwise seen from outside, so every face winds
 	# outward (a plate welded to its neighbours is not turned by tidy())
-	if (base[1] - base[0]).cross(base[2] - base[1]).dot(out) < 0:
+	if sum((a.cross(b) for a, b in zip(base, base[1:] + base[:1])), Vector((0, 0, 0))).dot(out) < 0:
 		base = base[::-1]
 	vertices = base + [v + out for v in base]
-	faces = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
-	return vertices, faces, [paint] * 6
+	faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+	return vertices, faces, [paint] * len(faces)
+
+
+def open_behind(name, slabs):
+	# The node's wall opened behind each of `slabs` (plate()'s vertices: its
+	# foot's corners, then its front's) that stands off it by less than its size
+	# needs (depth.py): nothing of the wall shows there, and from afar it drew
+	# through the slab. The hole lies on the wall as built, 5 cm inside the
+	# slab's edges, and is open at the back
+	from mathutils.bvhtree import BVHTree
+	holes = []
+	for slab in slabs:
+		foot, front = slab[:4], slab[4:]
+		thick, sides = (front[0] - foot[0]).length, [(foot[k] - foot[k - 1]).length for k in range(4)]
+		if min(max(sides[0], sides[2]), max(sides[1], sides[3])) < 0.5 or thick >= 1.1 * needed(min(max(sides[0], sides[2]), max(sides[1], sides[3]))):
+			continue
+		bm = bmesh.new()
+		bm.from_mesh(NODES[name].data)
+		tree = BVHTree.FromBMesh(bm)
+		out, middle = (front[0] - foot[0]).normalized(), sum(foot, Vector()) / 4
+		hits = [tree.ray_cast(middle + (q - middle) * (1 - 0.07 / (q - middle).length) + out * 0.3, -out, 0.6) for q in foot]
+		bm.free()
+		if all(hit[0] is None for hit in hits):
+			continue   # it stands clear of the wall
+		assert all(hit[0] is not None for hit in hits), f"{name}: no wall behind a plate's corner"
+		corners, normal = [[round(c, 6) for c in exported(hit[0])] for hit in hits], hits[-1][1]
+		holes.append({"name": f"{name}_{len(holes)}", "outline": corners, "normal": list(exported(normal)), "depth": 0.3, "back": None})
+	if holes:
+		pierce(NODES[name], holes)
 
 
 def face(entry, centre, paint):
@@ -2255,22 +2567,25 @@ def section(origin, across, along, points, thickness, paint="grey", holes=()):
 	# A plate standing in the vertical plane through `origin` [x, z] across
 	# `across` (a plan direction [x, z]): its outline [[out, y], ...], `out`
 	# metres along `across`, made `thickness` thick along `along`; `holes`
-	# [[out, y, radius], ...] round holes through it, walled
-	from mathutils.geometry import tessellate_polygon
+	# round holes through it ([out, y, radius]) or of any outline ([[out, y],
+	# ...]), walled
 	o = Vector((across[0], across[1]))
 	a = Vector((along[0], along[1])).normalized() * (thickness / 2)
 	area = lambda pts: sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(pts, pts[1:] + pts[:1])) / 2
 	turning = area(points) > 0
 	loops = [list(points)]
-	for d, y, r in holes:
-		ring = [(d + r * math.cos(2 * math.pi * k / 24), y + r * math.sin(2 * math.pi * k / 24)) for k in range(24)]
-		loops.append(ring[::-1] if turning else ring)   # wound against the outline
+	for hole in holes:
+		if isinstance(hole[0], (int, float)):
+			d, y, r = hole
+			hole = [(d + r * math.cos(2 * math.pi * k / 24), y + r * math.sin(2 * math.pi * k / 24)) for k in range(24)]
+		ring = [tuple(q) for q in hole]
+		loops.append(ring[::-1] if (area(ring) > 0) == turning else ring)   # wound against the outline
 	flat = [p for loop in loops for p in loop]
 	m = len(flat)
 	vertices = [at(origin[0] + o.x * d + a.x * s, y, origin[1] + o.y * d + a.y * s) for s in (-1, 1) for d, y in flat]
 	if holes:
 		front = []
-		for tri in tessellate_polygon([[Vector((d, y, 0)) for d, y in loop] for loop in loops]):
+		for tri in tiled(loops, "in a plate"):
 			tri = list(tri)
 			if (area([flat[i] for i in tri]) > 0) != turning:
 				tri.reverse()
@@ -2462,72 +2777,17 @@ def swept(points, size, paint, closed=False):
 	return outward((vertices, faces, [paint] * len(faces)))
 
 
-def catwalk_runs():
-	# Each catwalk's deck-edge line, its outboard line and outward directions
-	spec = LAYOUT.get("catwalks")
-	runs = []
-	for r in (spec or {}).get("runs", []):
-		side = 1 if r["side"] == "starboard" else -1
-		inner = edge_line(side, *r["x"])
-		outer, directions = offset(inner, side, r["width"], square=True)
-		runs.append({"side": side, "x": r["x"], "inner": inner, "outer": outer, "net": r.get("net", False), "width": r["width"]})
-	return runs
-
-
-def catwalks():
-	# The catwalks under the deck's edge: a floor from the edge out, a toe
-	# board and railings along its outboard edge, plate knees under it to the
-	# band; and the platforms off them
-	spec = LAYOUT.get("catwalks")
-	if not spec:
-		return []
-	floor, k = spec["floor"], spec["knees"]
-	pieces = []
-	# the plate knees under the floors, every `spacing` along the deck's edge,
-	# as (side, point, direction, reach, foot): each from the floor's outer
-	# edge, `reach` outboard, down to `foot` at the edge, its inboard part
-	# running on into the hull so its foot meets whatever the edge has below
-	# it. One a place, the furthest reaching, where two runs meet or a
-	# platform's falls on a catwalk's (each run puts one at its ends, and two
-	# in one place lay in each other's faces)
-	braces = []
-	runs = catwalk_runs()
-	for r in runs:
-		inside, _ = offset(r["inner"], r["side"], -0.2, square=True)   # into the band, so the floor's edge never lies on it
-		pieces.append(prism(inside + r["outer"][::-1], floor - 0.1, floor))
-		pieces += railing(r["outer"], floor, spec)
-		braces += [(r["side"], p, d, r["width"], floor - 0.1 - k["depth"]) for p, d in along_line(r["inner"], k["spacing"])]
-	for pl in spec.get("platforms", []):
-		side = 1 if pl["side"] == "starboard" else -1
-		inner = edge_line(side, *pl["x"])
-		width = max([r["width"] for r in runs if r["side"] == side and r["x"][0] <= sum(pl["x"]) / 2 <= r["x"][1]], default=0.0)
-		# its inboard edge each catwalk's outboard edge along it, so it meets
-		# the floors edge to edge where they widen under it; its outboard
-		# edge the catwalk's at its middle and its width beyond
-		near = []
-		cuts = sorted({pl["x"][0], pl["x"][1]} | {x for r in runs if r["side"] == side for x in r["x"] if pl["x"][0] < x < pl["x"][1]})
-		for a, b in zip(cuts, cuts[1:]):
-			reach = max([r["width"] for r in runs if r["side"] == side and r["x"][0] <= (a + b) / 2 <= r["x"][1]], default=0.0)
-			near += [q for q in offset(edge_line(side, a, b), side, reach, square=True)[0] if not near or math.dist(q, near[-1]) > 1e-6]
-		far, _ = offset(inner, side, width + pl["width"], square=True)
-		pieces.append(prism(near + far[::-1], floor - 0.1, floor))
-		pieces += railing(far, floor, spec)
-		braces += [(side, p, d, width + pl["width"], floor - 0.1 - k["depth"] - 0.2 * pl["width"]) for p, d in along_line(inner, 2.0)]
-	kept = []
-	for b in sorted(braces, key=lambda b: -b[3]):
-		if not any(b[0] == c[0] and math.dist(b[1], c[1]) < 0.05 for c in kept):
-			kept.append(b)
-	for side, p, d, reach, foot in kept:
-		out = [-d[1] * side, d[0] * side]
-		pieces.append(section(p, out, d, [(-1.5, floor - 0.1), (reach, floor - 0.1), (0.0, foot), (-1.5, foot)], 0.04))
-	return pieces
-
-
 def domes_edge():
 	# The deck-edge domes, each on its platform, with knees under the
-	# platform's ends down to the deck's edge
+	# platform's ends down to the deck's edge. One on a platform of its own
+	# under the catwalk gives its `brackets` out from the hull's side
+	# (gallery.bracket) and its `rail`, and one on a pedestal how far its
+	# `skirt` runs down below the middle of its sphere, and the radius of its
+	# `stem` where that is a post with arms, or its `pedestal`'s at its foot and
+	# neck
 	pieces = []
-	runs = catwalk_runs()
+	walks = LAYOUT.get("gallery", {})
+	runs = [(1 if r["side"] == "starboard" else -1, r["outer"]) for r in walks.get("runs", []) if abs(r.get("floor", walks["floor"]) - walks["floor"]) < 0.5]
 	for d in LAYOUT.get("domes_edge", []):
 		r = d["diameter"] / 2
 		floor = d["floor"]
@@ -2539,9 +2799,9 @@ def domes_edge():
 		inmost = min(abs(p[1]) for p in d["platform"])
 		platform = []
 		for x, z in d["platform"]:
-			if abs(abs(z) - inmost) < 1e-6:
+			if abs(abs(z) - inmost) < 1e-6 and "brackets" not in d:
 				edge_z = abs(edge_line(side, x - 0.01, x + 0.01)[0][1])
-				catwalk = [q["outer"] for q in runs if q["side"] == side and q["x"][0] <= x <= q["x"][1]]
+				catwalk = [outer for s, outer in runs if s == side and outer[0][0] <= x <= outer[-1][0]]
 				if catwalk:
 					line = catwalk[0]
 					k = max(i for i in range(len(line) - 1) if line[i][0] <= x + 1e-9) if x >= line[0][0] else 0
@@ -2551,7 +2811,26 @@ def domes_edge():
 					z = side * min(abs(z), edge_z - 0.2)
 			platform.append([x, z])
 		pieces.append(prism(platform, floor - 0.3, floor))
-		pieces.append(dome([d["centre"][0], top - r, d["centre"][1]], r, top - r - floor))
+		x, z = d["centre"]
+		skirt = d.get("skirt", top - r - floor)
+		pieces.append(dome([x, top - r, z], r, skirt))
+		if "stem" in d:   # a post of this radius under a ring, on four arms
+			foot = top - r - skirt
+			pieces.append(shape({"kind": "cylinder", "base": [x, floor - 0.02, z], "axis": [0, 1, 0], "length": foot - floor - 0.25, "radius": d["stem"] * 0.7, "segments": 16}))
+			pieces.append(shape({"kind": "cylinder", "base": [x, foot - 0.28, z], "axis": [0, 1, 0], "length": 0.3, "radius": d["stem"], "segments": 20}))
+			pieces += [shape({"kind": "box", "centre": [x, foot - 0.32 - k * 0.002, z], "size": [r * 1.7, 0.1, 0.1] if k else [0.1, 0.1, r * 1.7]}) for k in (0, 1)]
+			pieces += [shape({"kind": "path", "path": [[x + a * d["stem"] * 0.6, floor + 0.12, z + b * d["stem"] * 0.6], [x + a * r * 0.78, foot - 0.32, z + b * r * 0.78]], "size": 0.06}) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+		elif "pedestal" in d:   # a flared foot, this radius at the floor and that at its neck
+			wide, neck, tall = *d["pedestal"], top - r - skirt - floor
+			pieces.append(shape({"kind": "turned", "centre": [x, floor - 0.02, z], "axis": [0, 1, 0], "segments": 16,
+				"profile": [[0.0, 0.0], [0.0, wide], [0.06, wide], [0.06, wide * 0.9], [tall * 0.7, neck], [tall + 0.06, neck], [tall + 0.06, 0.0]]}))
+		elif top - r - skirt > floor + 1e-6:
+			pieces.append(shape({"kind": "rounded", "centre": [x, (floor + top - r - skirt) / 2, z], "size": [r * 1.35, top - r - skirt - floor, r * 1.35], "along": "y", "radius": 0.08}))
+		if "rail" in d:
+			pieces.append(shape(gallery_rail(d["rail"], floor, 1.05, 1.1)))
+		if "brackets" in d:
+			pieces += [shape(p) for b in d["brackets"] for p in gallery_bracket(b)]
+			continue
 		x0, x1 = min(p[0] for p in d["platform"]), max(p[0] for p in d["platform"])
 		reach = max(abs(p[1]) for p in d["platform"])
 		for x in (x0 + 0.2, x1 - 0.2):
@@ -2561,6 +2840,12 @@ def domes_edge():
 			pieces.append(section([x, side * edge_z], [0, side], [1, 0], [(-1.5, floor - 0.3), (reach - edge_z, floor - 0.3), (0.0, foot),
 				(-1.5, foot)], 0.06))
 	return pieces
+
+
+def antennas_edge():
+	# The antenna house on the starboard deck edge (layout.antenna_house, edge.py)
+	h = LAYOUT.get("antenna_house")
+	return [shape(p) for p in antenna_house(h, LAYOUT["deck"]["height"])] if h else []
 
 
 def coamings():
@@ -2647,6 +2932,27 @@ def lens_housing():
 				k = min(range(len(faces)), key=lambda i: (sum((vertices[j] for j in faces[i]), Vector()) / len(faces[i]) - front).length)
 				paints[k] = p["face"]
 			pieces.append((vertices, faces, paints))
+		elif kind == "panel":
+			# an upright sheet between two places [t, d], its face the lights'
+			# side
+			(ta, da), (tb, db), (h0, h1) = p["from"], p["to"], p["h"]
+			run, thick = math.dist(p["from"], p["to"]), p["thickness"]
+			nt, nd = -(db - da) / run * thick, (tb - ta) / run * thick
+			outline = [[q[0], q[2]] for q in (point(ta, 0, da), point(tb, 0, db), point(tb + nt, 0, db + nd), point(ta + nt, 0, da + nd))]
+			vertices, faces, paints = prism(outline, origin.y + h0, origin.y + h1, paint=paint)
+			front = at(*point((ta + tb) / 2, (h0 + h1) / 2, (da + db) / 2))
+			k = min(range(len(faces)), key=lambda i: (sum((vertices[j] for j in faces[i]), Vector()) / len(faces[i]) - front).length)
+			paints[k] = p.get("face", paint)
+			pieces.append((vertices, faces, paints))
+		elif kind == "web":
+			# an upright plate over the line between two places [t, d], its
+			# outline [t, h]
+			(ta, da), (tb, db) = p["from"], p["to"]
+			depth = lambda t: da + (db - da) * (t - ta) / (tb - ta)
+			pieces.append(shape({"kind": "solid", "rings": [[point(t, h, depth(t) + k) for t, h in p["outline"]] for k in (0.0, p["thickness"])], "paint": paint}))
+		elif kind == "slab":
+			# a level plate, its outline [t, d], between two heights
+			pieces.append(prism([[q[0], q[2]] for q in (point(t, 0, d) for t, d in p["outline"])], origin.y + p["h"][0], origin.y + p["h"][1], paint=paint))
 		elif kind == "drum":
 			(t0, t1), h, d = p["t"], p["h"], p["d"]
 			pieces.append(shape({"kind": "cylinder", "base": point(t0, h, d), "end": point(t1, h, d), "radius": p["radius"], "segments": 16, "paint": paint}))
@@ -2680,64 +2986,34 @@ def lens_housing():
 def tubs():
 	# The gun tubs on the sponsons' outboard faces (layout.tubs): a floor, a
 	# railing round its outboard sides (the outline's open path, from the
-	# inboard aft corner round to the inboard forward corner), and a knee at
-	# its aft end from the floor's outer edge down to its foot on the face;
-	# the gun on the floor is a weapon's mount
+	# inboard aft corner round to the inboard forward corner; `chains` of
+	# them hung from its posts instead of rails), and a knee at its aft end
+	# (and at each of `knee.also`) from the floor's outer edge down to its
+	# foot on the face; the gun on the floor is a weapon's mount
 	pieces = []
 	for t in LAYOUT.get("tubs", []):
 		floor = t["floor"]
 		pieces.append(prism(t["outline"], floor - 0.2, floor))
-		pieces += railing(t["outline"], floor, {"railing": t["railing"], "posts": 1.5, "toe": 0.1})
+		if t.get("chains"):
+			pieces += [shape(p) for p in gallery_chains(t["outline"], floor, t["railing"], 2.0, t["chains"])]
+		else:
+			pieces += railing(t["outline"], floor, {"railing": t["railing"], "posts": 1.5, "toe": 0.1})
 		face, edge = t["outline"][0][1], t["outline"][1][1]
 		side = 1 if edge > face else -1
 		k = t["knee"]
 		# its lightening holes (knee.holes: each [out from the face, down
-		# from the floor's underside, radius]); its outer end upright for
-		# knee.toe under the floor before its edge slopes to the foot
-		holes = [(d, floor - 0.2 - down, r) for d, down, r in k.get("holes", [])]
+		# from the floor's underside, radius], or an outline of such corners,
+		# each rounded at its radius); its outer end upright for
+		# knee.toe under the floor before its edge slopes to the foot, which
+		# runs level for knee.heel out from the face
+		down = lambda q: (q[0], floor - 0.2 - q[1], q[2])
+		holes = [down(h) if isinstance(h[0], (int, float)) else eased([down(q) for q in h], 0.1, 3) for h in k.get("holes", [])]
 		width = abs(edge - face)
 		outer = [(width, floor - 0.2)] + ([(width, floor - 0.2 - k["toe"])] if k.get("toe") else [])
 		# its tail into the sponson rising from its foot: level with it, the
 		# tail's underside lay in the sponson's bottom where the foot is there
-		pieces.append(section([k["x"], face], [0, side], [1, 0], [(-0.5, floor - 0.2)] + outer + [(0.0, k["foot"]), (-0.5, k["foot"] + 0.1)], 0.06, holes=holes))
-	return pieces
-
-
-def racks():
-	# The raft canisters: each rack one canister lying fore and aft in each
-	# tier, on a cradle hung outboard of the catwalk's railing; and the rows
-	# of small canisters on the catwalks
-	spec = LAYOUT.get("racks")
-	if not spec:
-		return []
-	pieces = []
-	length, radius = spec["canister"]["length"], spec["canister"]["diameter"] / 2
-	tiers = spec["tiers"]
-	for g in spec["groups"]:
-		side = 1 if g["side"] == "starboard" else -1
-		(x0, x1), (z0, z1) = g["x"], sorted(g["z"], key=abs)
-		pitch = (x1 - x0) / g["count"]
-		zc = (z0 + z1) / 2
-		inboard = z0 - side * 0.6   # the cradles reach in to the railing
-		for k in range(g["count"]):
-			xc = x0 + pitch * (k + 0.5)
-			span = min(length, pitch - 0.1)
-			for bottom, upper in tiers:
-				pieces.append(cylinder([xc, (bottom + upper) / 2, zc], radius, span, "raft"))
-				for end in (-1, 1):
-					x = xc + end * span / 2
-					pieces.append(bar([x, bottom, inboard], [x, bottom, z1], 0.06))
-			for end in (-1, 1):
-				x = xc + end * span / 2
-				pieces.append(bar([x, tiers[0][0], z1], [x, tiers[-1][1], z1], 0.06))
-	small = spec.get("small")
-	for row in spec.get("rows", []):
-		(x0, x1), (z0, z1) = row["x"], row["z"]
-		count = max(1, int((x1 - x0) / (small["length"] + 0.05)))
-		pitch = (x1 - x0) / count
-		y = tiers[0][0] + small["diameter"] / 2
-		for k in range(count):
-			pieces.append(cylinder([x0 + pitch * (k + 0.5), y, (z0 + z1) / 2], small["diameter"] / 2, small["length"], "blue"))
+		pieces += [section([x, face], [0, side], [1, 0], [(-0.5, floor - 0.2)] + outer + [(k.get("heel", 0.0), k["foot"])] + ([(0.0, k["foot"])] if k.get("heel") else []) + [(-0.5, k["foot"] + 0.1)], 0.06, holes=holes)
+			for x in [k["x"]] + k.get("also", [])]
 	return pieces
 
 
@@ -2773,63 +3049,73 @@ def net_material():
 NET_TILE = 0.5   # metres of net in one repeat of its image: 12.5 cm meshes
 
 
-def nets():
-	# The safety nets: outboard of the catwalks that carry them (not where a
-	# rack or a platform stands) and across the bow, each a strip rising
-	# outward from the railing's top, on frames down to the catwalk's edge.
-	# The strips are their own node (`nets`, open, both faces drawn), mapped
-	# by plan so the net's meshes come out square
-	spec = LAYOUT.get("catwalks")
-	if not spec or "net" not in spec:
-		return
-	n = spec["net"]
-	floor, height = spec["floor"], spec["railing"]
-	blocked = [(g["x"], 1 if g["side"] == "starboard" else -1) for g in LAYOUT.get("racks", {}).get("groups", [])]
-	blocked += [(pl["x"], 1 if pl["side"] == "starboard" else -1) for pl in spec.get("platforms", [])]
-	lines = []
-	for r in catwalk_runs():
-		if not r["net"]:
-			continue
-		# the run split round whatever stands outboard of it
-		cuts = sorted((max(a, r["x"][0]), min(b, r["x"][1])) for (a, b), side in blocked if side == r["side"] and a < r["x"][1] and b > r["x"][0])
-		start = r["x"][0]
-		for a, b in cuts + [(r["x"][1], r["x"][1])]:
-			if a - start > 1.0:
-				inner = edge_line(r["side"], start, a)
-				outer, _ = offset(inner, r["side"], r["width"], square=True)
-				lines.append((outer, r["side"], floor))
-			start = max(start, b)
-	for extra in spec.get("nets", []):
-		# a strip hangs to the line's left as it runs (forward over the bow,
-		# from port to starboard), aft over the stern
-		lines.append(([extra["from"], extra["to"]], 1 if extra["side"] == "stern" else -1, extra.get("floor", floor)))
-	strips, frames = [], []
-	for line, side, base in lines:
-		y0, y1 = base + height, base + height + n["rise"]
-		# a frame every `frames` or so, evenly, and the net's outer edge
-		# hanging `sag` between each pair of them (its middle the lowest)
-		total = sum(math.dist(a, b) for a, b in zip(line, line[1:]))
-		count = max(1, round(total / n["frames"]))
-		points = along_line(line, total / (2 * count))
-		near = [p for p, _ in points]
-		far = [[p[0] - d[1] * side * n["width"], p[1] + d[0] * side * n["width"]] for p, d in points]
-		drop = [n.get("sag", 0.0) * (k % 2) for k in range(len(points))]
-		k = len(points)
-		vertices = [at(x, y0, z) for x, z in near] + [at(x, y1 - s, z) for (x, z), s in zip(far, drop)]
-		faces = [(i, i + 1, k + i + 1, k + i) for i in range(k - 1)]
-		strips.append((vertices, faces, ["net"] * len(faces)))
-		frames += [bar([a[0], y1 - sa, a[1]], [b[0], y1 - sb, b[1]], 0.05, "rail") for a, b, sa, sb in zip(far, far[1:], drop, drop[1:])]
-		for (p, _), q in list(zip(points, far))[::2]:
-			frames.append(bar([p[0], base, p[1]], [q[0], y1, q[1]], 0.05, "rail"))
-	if not strips:
-		return
+def netting(name, sheets, parent=None):
+	# A node of see-through nets: each {corners: its four corners, sag} a sheet
+	# hanging between its corners, lowest in its middle, mapped on its own
+	# plane so its meshes come out square
 	net_material()
-	obj = node("nets", mesh=merge(strips))
-	uv = obj.data.uv_layers.new(name="net")
-	for loop in obj.data.loops:
-		co = obj.data.vertices[loop.vertex_index].co + HINGES["nets"]
-		uv.data[loop.index].uv = (co.x / NET_TILE, co.y / NET_TILE)
-	node("net_frames", mesh=merge(frames))
+	vertices, faces, places = [], [], []
+	steps = 2
+	for sheet_ in sheets:
+		a, b, c, d = [Vector(q) for q in sheet_["corners"]]
+		wide, deep = (d - a).length, (b - a).length
+		start = len(vertices)
+		for i in range(steps + 1):
+			for j in range(steps + 1):
+				u, v = i / steps, j / steps
+				q = (a * (1 - v) + b * v) * (1 - u) + (d * (1 - v) + c * v) * u
+				q = q - Vector((0, sheet_["sag"] * 16 * u * (1 - u) * v * (1 - v), 0))
+				vertices.append(at(*q))
+				places.append((u * wide / NET_TILE, v * deep / NET_TILE))
+		faces += [(start + i * (steps + 1) + j, start + i * (steps + 1) + j + 1, start + (i + 1) * (steps + 1) + j + 1, start + (i + 1) * (steps + 1) + j)
+			for i in range(steps) for j in range(steps)]
+	obj = node(name, parent=parent, mesh=(vertices, faces, ["net"] * len(faces)))
+	# the mesh's vertices are welded and reordered: each found again by its place
+	hinge = HINGES[name]
+	found = {}
+	for v, uv in zip(vertices, places):
+		found.setdefault(tuple(round(c, 3) for c in v), []).append(uv)
+	layer = obj.data.uv_layers.new(name="net")
+	for polygon in obj.data.polygons:
+		corners = [found[tuple(round(c, 3) for c in obj.data.vertices[i].co + hinge)] for i in polygon.vertices]
+		# where two sheets share a corner, the one whose square is a tile's
+		for loop, options in zip(polygon.loop_indices, corners):
+			layer.data[loop].uv = options[0]
+	return obj
+
+
+def gallery():
+	# The gallery round the deck's edge (layout.gallery, gallery.py): a node of
+	# its own, its fixed nets, and on each elevator, riding it, its edge's
+	# plates, frames and nets
+	g = LAYOUT.get("gallery")
+	if not g:
+		return
+	deck = LAYOUT["deck"]["height"]
+	line = lambda side, x0, x1: edge_line(1 if side == "starboard" else -1, x0, x1)
+	rods, sheets = gallery_nets(g, deck, line)
+	balconies = [q for e in LAYOUT.get("elevators", []) if "perches" in g and well(e) for q in gallery_perches(well(e), e["side"], g["perches"])]
+	posts = []
+	vertices, faces, paints, smooth = marked([shape(p, posts=posts) for p in gallery_parts(g, deck, line) + rods + balconies])
+	node("gallery", mesh=(vertices, faces, paints), smooth=smooth)
+	if sheets:
+		netting("nets", sheets)
+	for e in g.get("elevators", []):
+		name = f"elevator_{e['number']}"
+		parts, sheets = elevator_edge(e, g, deck, line)
+		platform = next(p for p in LAYOUT["elevators"] if p["number"] == e["number"])
+		if "chassis" in platform:
+			parts += elevator_chassis(platform, deck)
+		vertices, faces, paints, smooth = marked([shape(p) for p in parts])
+		node(f"{name}_edge", parent=name, mesh=(vertices, faces, paints), smooth=smooth)
+		if sheets:
+			netting(f"{name}_net", sheets, parent=name)
+		# the station markers on its outer edge, riding it
+		plates = [p for p in LAYOUT.get("lettering", {}).get("plates", []) if p.get("on") == name]
+		if plates:
+			middle = [sum(q[k] for q in platform["outline"]) / 4 for k in (0, 1)]
+			node(f"{name}_lettering", parent=name, mesh=merge([face(p, middle, "lettering") for p in plates]))
+			lettered(f"{name}_lettering", [plate_frame(p, middle) for p in plates])
 
 
 def facing(points, outward, paint):
@@ -2845,137 +3131,140 @@ def facing(points, outward, paint):
 	return corners, [tuple(range(len(corners)))], [paint]
 
 
+def between(polygon, z0, z1):
+	# The part of a polygon ([[z, y], ...]) between two values of z
+	for value, keep in ((z0, 1), (z1, -1)):
+		out = []
+		for (za, ya), (zb, yb) in zip(polygon, polygon[1:] + polygon[:1]):
+			ina, inb = keep * (za - value) >= -1e-9, keep * (zb - value) >= -1e-9
+			if ina:
+				out.append([za, ya])
+			if ina != inb and min(abs(za - value), abs(zb - value)) > 1e-9:
+				out.append([value, ya + (yb - ya) * (value - za) / (zb - za)])
+		polygon = out
+	return polygon
+
+
 def upper_transom(x0, section):
 	# The transom above the walkway (layout.transom). The hull's last section
 	# above the walkway's floor ([z, y]: the port foot on the floor, up the
-	# port side, across under the deck, down the starboard side to its foot)
-	# carried aft from x0 to the face; the face round its stepped recess, the
-	# recess running in to its back wall (`transom`). The windows and the
-	# catwalk band on the face, the walkway with its railing and fascia, the
-	# post frame and its fenders, the drop-light bar and the Phalanx's raised
-	# deck (`transom_fittings`)
-	t = LAYOUT["transom"]
+	# port side, across under the deck, down the starboard side and out and in
+	# with it to its foot) carried aft from x0 to the face, which is flat at `face` and folds
+	# forward along `fold` ([[x, z], ...] from port to starboard) to either
+	# side, in line with the gun decks' aft edges; the
+	# opening in it, a lip in its plating, and the bay behind (`transom`). The
+	# windows, the pole and all that stands on and about the stern (stern.py)
+	# in `transom_fittings`
+	t, d = LAYOUT["transom"], LAYOUT["deck"]
 	x1, floor = t["face"], t["floor"]
-	hole, back = t["opening"]["outline"], t["opening"]["back"]
-	middle = [sum(q[0] for q in section) / len(section), sum(q[1] for q in section) / len(section)]
+	hole, room, back = t["opening"]["outline"], t["opening"]["room"], t["opening"]["back"]
+	lip = x1 + t["opening"].get("lip", 0.12)
+	deck = round_down(d)
+	folds = [[z, x] for x, z in t.get("fold", [])]
+
+	def face_at(z):
+		return min(interpolate(z, [q[0] for q in folds], [q[1] for q in folds]) if folds else x1, x0 - 0.02)
+
+	def top(z):
+		# the deck's underside over the face, a centimetre into it
+		return (deck["under"](face_at(z), z) if deck else d["height"] - d["thickness"]) + 0.01
 	shell = []
-	run = t.get("run")
-	if run:
-		# the face run on outboard of the section on one side (transom.run):
-		# from the section's side out to |z| `out`, from `bottom` up to the
-		# deck's underside, a solid forward to x `forward`. Its inboard side
-		# is the section's, from a point put in it at `bottom`, so its face
-		# and the transom's meet edge to edge in one plane; a box there,
-		# overlapping the section, lay a little behind the face wherever the
-		# section covered it, for the depth buffer to draw through
-		section = [list(q) for q in section]
-		sign = 1 if run["side"] == "starboard" else -1
-		upward = [5, 4, 3] if sign > 0 else [0, 1, 2]   # that side's corners from the floor up
-		for k in range(len(upward) - 1):
-			(za, ya), (zb, yb) = section[upward[k]], section[upward[k + 1]]
-			if ya - 1e-6 <= run["bottom"] <= yb + 1e-6:
-				f = (run["bottom"] - ya) / (yb - ya) if abs(yb - ya) > 1e-9 else 0.0
-				foot = [za + (zb - za) * f, run["bottom"]]
-				break
-		else:
-			raise ValueError(f"transom.run: its bottom {run['bottom']} lies outside the section's side")
-		place = max(upward[k], upward[k + 1])
-		if all(math.dist(foot, q) > 1e-6 for q in section):
-			section.insert(place, foot)
-			upward = [i + (i >= place) for i in upward]
-		above = [section[i] for i in upward if section[i][1] > run["bottom"] + 1e-6]
-		polygon = [foot] + above + [[sign * run["out"], above[-1][1]], [sign * run["out"], run["bottom"]]]
-		centre = [sum(q[0] for q in polygon) / len(polygon), sum(q[1] for q in polygon) / len(polygon)]
-		xf = run["forward"]
-		shell.append(facing([[x1, y, z] for z, y in polygon], [-1, 0, 0], "grey"))
-		shell.append(facing([[xf, y, z] for z, y in polygon], [1, 0, 0], "grey"))
-		for (za, ya), (zb, yb) in zip(polygon, polygon[1:] + polygon[:1]):
-			out = [0, zb - za, -(yb - ya)]
-			if out[1] * ((ya + yb) / 2 - centre[1]) + out[2] * ((za + zb) / 2 - centre[0]) < 0:
-				out = [0, -out[1], -out[2]]
-			shell.append(facing([[x1, ya, za], [xf, ya, za], [xf, yb, zb], [x1, yb, zb]], out, "grey"))
-	for (za, ya), (zb, yb) in zip(section, section[1:]):
+	profile = [list(q) for q in section]
+	level = max(q[1] for q in section)
+	# the sides and the soffits, from the hull to the face; nothing across the
+	# top, which the deck closes
+	middle = [sum(q[0] for q in profile) / len(profile), sum(q[1] for q in profile) / len(profile)]
+	stops = sorted({z for z, _ in folds})
+	for (za, ya), (zb, yb) in zip(profile, profile[1:]):
+		if ya > level - 1e-6 and yb > level - 1e-6:
+			continue
 		out = [0, zb - za, -(yb - ya)]   # across the edge, in (y, z)
 		if out[1] * ((ya + yb) / 2 - middle[1]) + out[2] * ((za + zb) / 2 - middle[0]) < 0:
 			out = [0, -out[1], -out[2]]
-		shell.append(facing([[x0, ya, za], [x1, ya, za], [x1, yb, zb], [x0, yb, zb]], [0, out[1], out[2]], "grey"))
-	# its underside where it overhangs the hull's last section, the whole
-	# width, under the recess's floor too (seen from the walkway below)
-	shell.append(facing([[x0, floor, section[0][0]], [x1, floor, section[0][0]], [x1, floor, section[-1][0]], [x0, floor, section[-1][0]]], [0, -1, 0], "grey"))
-	shell.append(facing([[x1, y, z] for z, y in [section[0]] + hole + section[:0:-1]], [-1, 0, 0], "grey"))
-	# the recess: its walls and floor face in, its back wall aft, in the ship's
-	# grey, the weathering's occlusion darkening it as the photos' shade does.
-	# In: to the left of each edge as the outline runs anticlockwise (its
-	# middle lies above the ledge where it steps in, so a wall turned toward
-	# that faced out of the recess)
-	turn = sum(za * yb - zb * ya for (za, ya), (zb, yb) in zip(hole, hole[1:] + hole[:1]))
-	for (za, ya), (zb, yb) in zip(hole, hole[1:] + hole[:1]):
-		inward = [0, (zb - za) * (1 if turn > 0 else -1), -(yb - ya) * (1 if turn > 0 else -1)]
-		shell.append(facing([[x1, ya, za], [back, ya, za], [back, yb, zb], [x1, yb, zb]], inward, "grey"))
-	shell.append(facing([[back, y, z] for z, y in hole], [-1, 0, 0], "grey"))
+		shares = [0.0] + sorted((z - za) / (zb - za) for z in stops if abs(zb - za) > 1e-6 and 1e-6 < (z - za) / (zb - za) < 1 - 1e-6) + [1.0]
+		points = [[za + (zb - za) * k, ya + (yb - ya) * k] for k in shares]
+		for (zc, yc), (ze, ye) in zip(points, points[1:]):
+			yc, ye = min(yc, top(zc)), min(ye, top(ze))
+			shell.append(facing([[x0, yc, zc], [face_at(zc), yc, zc], [face_at(ze), ye, ze], [x0, ye, ze]], [0, out[1], out[2]], "grey"))
+	# the face in upright bands, one between each two of its folds, its top cut
+	# to the deck's underside each metre
+	whole = [profile[0]] + hole + profile[:0:-1]
+	lines = sorted(z for z, _ in profile)
+	marks = [lines[0]] + [z for z in stops if lines[0] < z < lines[-1]] + [lines[-1]]
+	for za, zb in zip(marks, marks[1:]):
+		band = between(whole, za, zb)
+		cut = []
+		for p, q in zip(band, band[1:] + band[:1]):
+			cut.append(p)
+			if p[1] > level - 1e-6 and q[1] > level - 1e-6:
+				n = max(1, round(abs(q[0] - p[0])))
+				cut += [[p[0] + (q[0] - p[0]) * k / n, level] for k in range(1, n)]
+		shell.append(facing([[face_at(z), min(y, top(z)), z] for z, y in cut], [-1, 0, 0], "grey"))
+
+	def walls(outline, a, b):
+		# the faces round an outline (anticlockwise or not) from x a to b,
+		# looking in. In: to the left of each edge as it runs anticlockwise
+		# (its middle lies above the ledge where it steps in, so a wall turned
+		# toward that faced out of the recess)
+		turn = sum(za * yb - zb * ya for (za, ya), (zb, yb) in zip(outline, outline[1:] + outline[:1]))
+		for (za, ya), (zb, yb) in zip(outline, outline[1:] + outline[:1]):
+			inward = [0, (zb - za) * (1 if turn > 0 else -1), -(yb - ya) * (1 if turn > 0 else -1)]
+			shell.append(facing([[a, ya, za], [b, ya, za], [b, yb, zb], [a, yb, zb]], inward, "grey"))
+	walls(hole, x1, lip)
+	walls(room, lip, back)
+	shell.append(facing([[back, y, z] for z, y in room], [-1, 0, 0], "grey"))
+	# the plating's back, the bay's own fore side of it
+	ring = [room[0]] + hole + room[:0:-1]
+	shell.append(facing([[lip, y, z] for z, y in ring], [1, 0, 0], "grey"))
 	node("transom", mesh=merge(shell))
+	# the outlets (transom.outlets), each a square hole at its y and z on the
+	# face, its back dark, and low in it the mouth of its pipe
+	outlets, mouths = [], []
+	for o in t.get("outlets", []):
+		(w, height), y, z = o["size"], o["y"], o["z"]
+		corners = [[face_at(z + a * w / 2), y + b * height / 2, z + a * w / 2] for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+		(xa, _, za), (xb, _, zb) = corners[0], corners[1]
+		normal = Vector((-(zb - za), 0, xb - xa)).normalized()
+		outlets.append({"name": "outlet", "outline": corners, "normal": list(normal), "depth": o["depth"], "paint": "grey", "back": "dark"})
+		p, foot = o["pipe"], Vector((face_at(z), y - height / 2 + o["pipe"]["radius"] + 0.06, z))
+		mouths.append(shape({"kind": "ring", "centre": list(foot - normal * (o["depth"] - 0.01)), "facing": list(normal), "outer": p["radius"], "inner": p["radius"] - 0.04,
+			"thickness": o["depth"] - 0.01 - p["inset"], "segments": 20, "paint": "panel"}))
+	if outlets:
+		pierce(NODES["transom"], outlets)
 	# closed pieces, which tidy() turns outward
-	fittings = [face(w, [0, 0], "glass") for w in t["windows"]]
-	(zp, _), (zs, _) = section[2], section[3]
-	fittings.append(face({"plane": f"x={x1}", "z": sorted([zp, zs]), "y": t["catwalk"]["y"]}, [0, 0], "recess"))
-	rail = {"railing": t["walkway"]["railing"], "posts": t["walkway"]["posts"], "toe": 0.1}
+	fittings = [face(w, [0, 0], "glass") for w in t["windows"]] + mouths
 	posts = []
-	fittings += railing([[x1 - 0.1, zs - 0.3], [x1 - 0.1, zp + 0.3]], t["catwalk"]["y"][0], rail, posts=posts)
-	w = t["walkway"]
-	fittings.append(prism(w["plan"], floor - w["thickness"], floor))
-	# its railing one line, or several where the walkway is cut back
-	for line in (w["rail"] if isinstance(w["rail"][0][0], list) else [w["rail"]]):
-		fittings += railing(line, floor, rail, posts=posts)
-	# the fascia and the member under it along its aft edge (one line or
-	# several), each standing out from the walkway, one piece along the whole
-	# line mitred at its corners: a piece a run, each overlapped the next at
-	# its corners with their faces in one plane, for the depth buffer to draw
-	# through each other
-	lines = w["aft"] if isinstance(w["aft"][0][0], list) else [w["aft"]]
-	for line in lines:
-		# the side of the line the walkway lies on, which every run must agree on
-		sides = set()
-		for (ax, az), (bx, bz) in zip(line, line[1:]):
-			length = math.hypot(bx - ax, bz - az)
-			nx, nz = (bz - az) / length, -(bx - ax) / length   # offset()'s outward for side -1
-			sides.add(1 if inside([(ax + bx) / 2 + nx * 0.01, (az + bz) / 2 + nz * 0.01], w["plan"]) else -1)
-		if len(sides) != 1:
-			raise ValueError(f"transom walkway: its aft line {line} runs on both sides of the walkway")
-		side = sides.pop()
-		for (y0, y1), depth in ((w["fascia"], 0.1), (w["member"], 0.2)):
-			out, _ = offset(line, side, depth)
-			fittings.append(prism(line + out[::-1], y0, y1))
-	f = t["frame"]
-	(z0, z1) = f["z"]
-	for k in range(f["members"]):
-		z = z0 + (z1 - z0) * k / (f["members"] - 1)
-		fittings.append(bar([f["x"], f["bottom"], z], [f["x"], f["top"], z], f["size"], "dark"))
-	# the bar along their tops a centimetre larger than they are: as large,
-	# its faces lay in theirs where it crossed them
-	fittings.append(bar([f["x"], f["top"] - f["size"] / 2, z0], [f["x"], f["top"] - f["size"] / 2, z1], f["size"] + 0.01, "dark"))
-	for fender in t["fenders"]:
-		fittings.append(cylinder(fender["centre"], fender["diameter"] / 2, fender["length"], "dark", across=True))
 	# the drop-light pole, in two sections where it has a `gap`
-	d = t["drop"]
-	plan = [[d["x"] - d["depth"] / 2, d["z"] - d["width"] / 2], [d["x"] + d["depth"] / 2, d["z"] - d["width"] / 2],
-		[d["x"] + d["depth"] / 2, d["z"] + d["width"] / 2], [d["x"] - d["depth"] / 2, d["z"] + d["width"] / 2]]
-	ends = [d["bottom"], *d.get("gap", []), d["top"]]
+	p = t["drop"]
+	turn = math.radians(p.get("turn", 0.0))   # from dead aft toward starboard
+	plan = [[p["x"] + a * p["depth"] / 2 * math.cos(turn) + b * p["width"] / 2 * math.sin(turn),
+		p["z"] - a * p["depth"] / 2 * math.sin(turn) + b * p["width"] / 2 * math.cos(turn)] for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+	ends = [p["bottom"], *p.get("gap", []), p["top"]]
 	for y0, y1 in zip(ends[::2], ends[1::2]):
 		fittings.append(prism(plan, y0, y1, paint="yellow"))
-	# the Phalanx's raised deck: its plan at its foot, and at its top where
-	# its sides slope
-	pl = t["plinth"]
-	fittings.append(prism(pl["outline"], pl["bottom"], pl["top"], pl.get("upper")))
-	# the rest as photographed: the recess's mezzanine, doors, cabinet, lamps
-	# and life ring, the boat landing, the scuppers, pipe and chocks; a part
-	# that gives a `mark` is a landmark for the photo match at its centre; a
-	# `net` a panel of see-through net (net_panels())
-	fittings += [shape(d, posts=posts) for d in t.get("details", []) if d["kind"] != "net"]
-	for d in t.get("details", []):
-		if "mark" in d:
-			MARKS[d["mark"]] = (at(*d["centre"]), "transom_fittings")
-	node("transom_fittings", mesh=merge(fittings))
-	net_panels([d for d in t.get("details", []) if d["kind"] == "net"])
+	# the stern itself (stern.py): the raked lower transom, the platform, the
+	# frames, the landing, the gun deck, the bay's fittings and the chutes
+	points = LAYOUT["hull"]["transom"]["points"]
+	def half(y, side):
+		if y <= points[-1][0]:
+			return interpolate(y, [q[0] for q in points], [q[1] for q in points])
+		foot = abs(section[-1 if side > 0 else 0][0])
+		return foot - (foot - points[-1][1]) * max(0.0, floor - y) / max(1e-6, floor - points[-1][0])
+	ring = rounded_ring(d["outline"], deck)
+	edge = lambda z: min(a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) for a, b in zip(ring, ring[1:] + ring[:1]) if min(a[1], b[1]) <= z <= max(a[1], b[1]) and abs(b[1] - a[1]) > 1e-6)
+	if "rake" in t:
+		fittings += [shape(q, posts=posts) for q in stern_parts(t, half, x0, edge, deck["under"])]
+	# the rest as photographed: the recess's mezzanine and cabinet, the
+	# scuppers, pipe and chocks; a part that gives a `mark` is a landmark for
+	# the photo match at its centre; a `net` a panel of see-through net
+	# (net_panels())
+	fittings += [shape(q, posts=posts) for q in t.get("details", []) if q["kind"] != "net"]
+	for q in t.get("details", []):
+		if "mark" in q:
+			MARKS[q["mark"]] = (at(*q["centre"]), "transom_fittings")
+	vertices, faces, paints, smooth = marked(fittings)
+	node("transom_fittings", mesh=(vertices, faces, paints), smooth=smooth)
+	net_panels([q for q in t.get("details", []) if q["kind"] == "net"])
 
 
 def net_panels(panels):
@@ -3003,43 +3292,6 @@ def net_panels(panels):
 		for k in polygon.loop_indices:
 			co = obj.data.vertices[obj.data.loops[k].vertex_index].co + hinge
 			uv.data[k].uv = ((co - origin).dot(u) / NET_TILE, (co - origin).dot(v) / NET_TILE)
-
-
-def turned(origin, axis, profile, paints, flat=(), segments=32, shift=None, section=None):
-	# A closed surface of revolution about the line through `origin` along
-	# `axis`, which may lean any way (Blender vectors; lathe() turns about an
-	# upright one): profile [(radius, along), ...], a radius of 0 a point on
-	# the axis; paints[k] the band's from profile point k to k + 1, its faces
-	# smooth unless k is in `flat`; (vertices, faces, paints, smooth).
-	# section(angle), given, is the outline a radius of 1 traces instead of a
-	# circle (a vector square to the axis at each angle round it); shift(offset),
-	# given, moves the whole profile at each angle that far along the axis, from
-	# that angle's offset at a radius of 1 (a pipe's end cut on the slant)
-	axis = axis.normalized()
-	u = axis.cross(UP if abs(axis.dot(UP)) < 0.9 else FORWARD).normalized()
-	w = axis.cross(u)
-	angles = [2 * math.pi * k / segments for k in range(segments)]
-	directions = [section(t) if section else u * math.cos(t) + w * math.sin(t) for t in angles]
-	moved = [shift(d) if shift else 0.0 for d in directions]
-	vertices, rings = [], []
-	for r, s in profile:
-		if r < 1e-9:
-			rings.append([len(vertices)] * segments)
-			vertices.append(origin + axis * (s + sum(moved) / segments))
-			continue
-		rings.append(list(range(len(vertices), len(vertices) + segments)))
-		vertices += [origin + axis * (s + m) + d * r for d, m in zip(directions, moved)]
-	faces, painted, smooth = [], [], []
-	for i in range(len(profile) - 1):
-		for k in range(segments):
-			ring = (rings[i][k], rings[i][(k + 1) % segments], rings[i + 1][(k + 1) % segments], rings[i + 1][k])
-			face = tuple(v for j, v in enumerate(ring) if v != ring[j - 1])
-			if len(face) < 3:
-				continue
-			faces.append(face)
-			painted.append(paints[i])
-			smooth.append(i not in flat)
-	return vertices, faces, painted, smooth
 
 
 def cuboid(centre, axes, sizes, paint="grey"):
@@ -3111,19 +3363,84 @@ def chamfered(centre, axes, sizes, cut, paint="grey"):
 	return corners, faces, paints
 
 
+def hood(spec, place):
+	# A hawse pipe's end standing out of the plating (layout.anchors.hood): a
+	# barrel round the anchor's shank, its `columns` running round it, each
+	# [along, ahead, out] on its rim and [along, ahead] where it stands `base`
+	# inside, on a smooth closed curve, `steps` columns to each given one. The
+	# rim's height runs smoothly between the `corners` (columns by their place
+	# in the list), where it turns sharp. The rim is rolled round into the bore,
+	# `lip` inside the outside, which runs to a dark bottom at `bottom`; the
+	# barrel's inner end is closed inside the ship at `end`. `place` puts
+	# (along, ahead, out) in the scene
+	given, corners, steps = spec["columns"], spec["corners"], spec["steps"]
+	n, count = len(given), len(given) * spec["steps"]
+
+	def smooth(values):
+		# round the loop, a Catmull-Rom curve through the given columns'
+		out = []
+		for i in range(n):
+			p, q, r, t = (values[(i + k) % n] for k in (-1, 0, 1, 2))
+			for k in range(steps):
+				u = k / steps
+				out.append(q + 0.5 * u * (r - p + u * (2 * p - 5 * q + 4 * r - t + u * (3 * (q - r) + t - p))))
+		return out
+
+	heights = [0.0] * count
+	for start, stop in zip(corners, corners[1:] + [corners[0] + n]):
+		span = [i for i in range(start, stop + 1)]
+		for k in range((stop - start) * steps + 1):
+			heights[(start * steps + k) % count] = monotone(start + k / steps, span, [given[i % n][2] for i in span])
+	rim = list(zip(smooth([c[0] for c in given]), smooth([c[1] for c in given])))
+	base = list(zip(smooth([c[3] for c in given]), smooth([c[4] for c in given])))
+
+	def inset(ring, distance):
+		# a ring drawn in square to itself (it runs clockwise seen from outside)
+		out = []
+		for k, (x, y) in enumerate(ring):
+			(ax, ay), (bx, by) = ring[k - 1], ring[(k + 1) % count]
+			length = math.hypot(bx - ax, by - ay)
+			out.append((x + (by - ay) / length * distance, y - (bx - ax) / length * distance))
+		return out
+
+	lip, foot = spec["lip"], spec["base"]
+	middle = [sum(p[i] for p in base) / count for i in range(2)]
+	flat = lambda ring, height: [(x, y, height) for x, y in ring]
+	rings = [flat([[(p[i] + middle[i]) / 2 for i in range(2)] for p in base], spec["end"]), flat(base, foot)]
+	# up the outside, straight from the base to under the lip
+	edge = [(*p, h - lip / 2) for p, h in zip(rim, heights)]
+	rings += [[tuple(u + (v - u) * k / 3 for u, v in zip(p, q)) for p, q in zip(rings[1], edge)] for k in (1, 2, 3)]
+	for turn in (45, 90, 135, 180):
+		t = math.radians(turn)
+		rings.append([(*p, h - lip / 2 * (1 - math.sin(t))) for p, h in zip(inset(rim, lip / 2 * (1 - math.cos(t))), heights)])
+	rings.append(flat(inset(base, lip), spec["bottom"]))
+	vertices = [place(*p) for ring in rings for p in ring]
+	vertices += [place(*middle, spec["end"]), place(*middle, spec["bottom"])]
+	faces, paints, smoothed = [], [], []
+	for k in range(count):
+		j = (k + 1) % count
+		faces.append((len(rings) * count, j, k))
+		paints.append("grey")
+		for i in range(len(rings) - 1):
+			faces.append((i * count + k, i * count + j, (i + 1) * count + j, (i + 1) * count + k))
+			paints.append("grey")
+		faces.append((len(rings) * count + 1, (len(rings) - 1) * count + k, (len(rings) - 1) * count + j))
+		paints.append("dark")
+	smoothed = [paint == "grey" for paint in paints]
+	return vertices, faces, paints, smoothed
+
+
 def anchors():
 	# The bow's two anchors, housed (layout.anchors, the starboard one; the
 	# port one its mirror image). Each hawse pipe's end stands out of the
-	# plating as a grey hood: a pipe of rounded-square section along `axis`,
-	# from `length` inside its mouth (closed there by a dome `dome` deep, or
-	# flat) out to the mouth, which is cut on the slant to open toward
-	# `facing`, its lip rolling `lip` round into the bore, dark to `depth`
-	# inside. The anchor's crown sits below the mouth: its shank from the
-	# crown up into the bore, a block on the stock (its edges chamfered, a pin
-	# standing out of it), the frame (a loop of chamfered bar round a slot)
-	# reaching from the block away from the mouth, and the stock a round bar
-	# through the block, a knob at each end. The crown and the stock's ends
-	# are landmarks for the photo match
+	# plating as a grey hood(), the anchor's shank running up it and its flukes
+	# lying either side of that. What stays outside is the crown: a block on
+	# the stock (its edges chamfered, a pin standing out of its forward face)
+	# with a slotted plate as wide beyond it (a loop of chamfered bar), and the stock itself, a round bar through the block with round
+	# ends. All are placed in the anchor's own axes about its crown: along the
+	# stock toward its upper end, `ahead` square to it (forward), and out of
+	# the pipe. The crown's pin and the stock's ends are landmarks for the
+	# photo match
 	a = LAYOUT.get("anchors")
 	if not a:
 		return
@@ -3132,102 +3449,72 @@ def anchors():
 	vertices, faces, paints, smooth = [], [], [], []
 
 	def add(piece, flat=False):
+		# every piece a closed solid, turned to face outward by its volume
+		piece = outward((*piece, [False] * len(piece[1])) if flat else piece)
 		offset = len(vertices)
 		vertices.extend(piece[0])
 		faces.extend(tuple(i + offset for i in f) for f in piece[1])
 		paints.extend(piece[2])
-		smooth.extend([False] * len(piece[1]) if flat else piece[3])
+		smooth.extend(piece[3])
 
-	hawse, stock, block, frame = a["hawse"], a["stock"], a["block"], a["frame"]
-	lip, length, depth = hawse["lip"], hawse["length"], hawse["depth"]
-	wide, tall, power = hawse["width"], hawse["height"], hawse["power"]
-	# the pipe's section a rounded square (a superellipse of `power`, 2 a
-	# circle), `width` across (level and square to the axis, rolled `roll`
-	# round it) and `height`; its profile's radii in metres of the mean
-	# half-size R, the lip and the bore drawn in from it in proportion
-	R = (wide + tall) / 4
-	arc = [(R - lip + lip * math.cos(t), -lip + lip * math.sin(t)) for t in (math.pi * k / 8 for k in range(9))]
-	# along the pipe out of its mouth: its far end (a dome `dome` deep past
-	# `length`, or flat), its outside, the lip (from the outside round to the
-	# bore), the bore and its bottom
-	dome = hawse.get("dome", 0.0)
-	if dome > 0:
-		far = [(R * math.sin(t), -length - dome * math.cos(t)) for t in (math.pi / 2 * k / 8 for k in range(9))]
-	else:
-		far = [(0, -length), (R, -length)]
-	profile = far + arc + [(R - 2 * lip, -depth), (0, -depth)]
-	shades = ["grey"] * (len(far) + 8) + ["dark", "dark"]
-	flat = (len(profile) - 2,) if dome > 0 else (0, len(profile) - 2)
-	for side, name in ((1, "starboard"), (-1, "port")):
-		def mirrored(p):
-			return [p[0], p[1], side * p[2]]
-		mouth = at(*mirrored(hawse["mouth"]))
-		axis = at(*mirrored(hawse["axis"])).normalized()   # into the pipe from its mouth
-		facing = at(*mirrored(hawse["facing"])).normalized()   # the way the mouth opens
-		# the section's width runs level (axis x up) turned `roll` toward axis x
-		# level, its height square to both; the port one rolled the other way so
-		# it is the starboard one's mirror image, both wound as turned() winds a
-		# circle about -axis
-		level = axis.cross(UP).normalized()
-		roll = side * hawse.get("roll", 0.0)
-		across = level * math.cos(roll) + axis.cross(level) * math.sin(roll)
-		u, w = -across, axis.cross(across)
-		def section(t):
-			c, s = math.cos(t), math.sin(t)
-			return (u * (wide / 2 * math.copysign(abs(c) ** (2 / power), c)) + w * (tall / 2 * math.copysign(abs(s) ** (2 / power), s))) / R
-		# the mouth cut on the plane through its centre square to `facing`:
-		# the lip's crest on that plane all round, the pipe leaning past it
-		add(turned(mouth, -axis, profile, shades, flat=flat, section=section,
-			shift=lambda d: -(R - lip) * d.dot(facing) / -axis.dot(facing)))
-		crown = at(*mirrored(a["crown"]))
-		low, high = at(*mirrored(stock["ends"][0])), at(*mirrored(stock["ends"][1]))
-		along = (high - low).normalized()
-		add(tube(mirrored(stock["ends"][0]), mirrored(stock["ends"][1]), stock["diameter"] / 2, "anchor"))
-		for end in (low, high):
-			knob = primitive(lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=stock["knob"] / 2,
-				matrix=Matrix.Translation(end)))
-			add((knob[0], knob[1], ["anchor"] * len(knob[1]), [True] * len(knob[1])))
-		# the crown's frame of reference: along the stock, away from the
-		# mouth across it, and through both (out of the plating or into it)
-		toward = mouth - crown
-		away = -(toward - along * toward.dot(along)).normalized()
-		through = along.cross(away)
-		# the block, its edges chamfered, and the pin through it standing out of
-		# its outer face (the one away from the pipe's run into the hull)
-		cut = a["chamfer"]
-		add(chamfered(crown, (along, away, through), block, cut, "anchor"), flat=True)
-		outward = through if through.dot(-axis) > 0 else -through
-		pin = crown + outward * (block[2] / 2)
-		add(tube(exported(pin), exported(pin + outward * a["pin"]["length"]), a["pin"]["diameter"] / 2, "anchor", segments=12))
-		# the frame: one loop of bar `girth` across (in the loop's plane) and
-		# `deep` through it, round a slot from the block's edge out to `reach`
-		# from the crown and `width` along the stock; its edges chamfered, its
-		# corners mitred, rust outside and umber on the faces that look into the
-		# slot (the photos' shadowed insides)
-		start, reach, width = block[1] / 2, frame["reach"], frame["width"]
-		add(loop(crown + away * ((start + reach) / 2), (along, away, through), (width, reach - start), frame["bar"], frame["depth"], cut,
-			"rust", "umber"), flat=True)
-		# the shank: a square bar, chamfered, from the crown up into the bore,
-		# to half its depth on the crown's side of it (no nearer its wall than
-		# its own half and 0.1 m)
-		offset = crown - mouth
-		offset -= axis * offset.dot(axis)
-		room = max(0.0, min(wide, tall) / 2 * (R - 2 * lip) / R - a["shank"] / 2 - 0.1)
-		inside = mouth + axis * (depth / 2) + offset * min(1.0, room / max(offset.length, 1e-9))
-		run = inside - crown
-		square = run.cross(UP if abs(run.normalized().dot(UP)) < 0.9 else FORWARD).normalized()
-		add(chamfered((crown + inside) / 2, (run.normalized(), square, run.normalized().cross(square)), (run.length, a["shank"], a["shank"]), cut,
-			"anchor"), flat=True)
-		MARKS[f"anchor_crown_{name}"] = (crown, "anchors")
-		MARKS[f"anchor_stock_top_{name}"] = (high, "anchors")
-		MARKS[f"anchor_stock_bottom_{name}"] = (low, "anchors")
-	node("anchors", mesh=(vertices, faces, paints), smooth=smooth)
+	stock, block, plate, pin = a["stock"], a["block"], a["plate"], a["pin"]
+	low, high = (at(*p) for p in stock["ends"])
+	crown = at(*a["crown"])
+	along = (high - low).normalized()
+	out = at(*a["out"])
+	out = (out - along * out.dot(along)).normalized()
+	ahead = out.cross(along)
+	if ahead.dot(FORWARD) < 0:
+		ahead = -ahead
+	place = lambda u, v, w: crown + along * u + ahead * v + out * w
+	centre = lambda box: place(*[(p + q) / 2 for p, q in box])
+	size = lambda box: [q - p for p, q in box]
+	# right-handed axes for the boxes, whichever way the three above run
+	axes = (along, ahead, out) if along.cross(ahead).dot(out) > 0 else (along, -ahead, out)
+	add(hood(a["hood"], place))
+	add(tube(stock["ends"][0], stock["ends"][1], stock["diameter"] / 2, "anchor"))
+	for end in (low, high):
+		cap = primitive(lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=stock["diameter"] / 2,
+			matrix=Matrix.Translation(end) @ along.to_track_quat("Z", "Y").to_matrix().to_4x4()))
+		add((cap[0], cap[1], ["anchor"] * len(cap[1]), [True] * len(cap[1])))
+	cut = a["chamfer"]
+	add(chamfered(centre(block), axes, size(block), cut, "anchor"), flat=True)
+	face = place((block[0][0] + block[0][1]) / 2, block[1][1], (block[2][0] + block[2][1]) / 2)
+	add(tube(exported(face), exported(face + ahead * pin["length"]), pin["diameter"] / 2, "anchor", segments=12))
+	# the plate beyond the block: rust outside and umber on the faces that
+	# look into its slot (the photos' shadowed insides), its far end slanting
+	# from `out` at its front to `flare` further at its back
+	start, (back, front) = block[2][1], plate["ahead"]
+	beyond = [block[0], plate["ahead"], [start, plate["out"]]]
+	reach = size(beyond)
+	ring = loop(centre(beyond), (axes[0], axes[2], axes[0].cross(axes[2])), (reach[0], reach[2]), plate["bar"], reach[1], cut, "rust", "umber")
+	add(([p + out * (plate["flare"] * (front - (p - crown).dot(ahead)) / (front - back) * ((p - crown).dot(out) - start) / reach[2]) for p in ring[0]], *ring[1:]), flat=True)
+	# the shank, a square bar from the block to the bottom of the bore, and a
+	# fluke each side of it, a plate on its outline
+	bottom = a["hood"]["bottom"]
+	half = a["shank"] / 2
+	shank = [[-half, half], [-half, half], [bottom, block[2][0]]]
+	add(chamfered(centre(shank), axes, size(shank), cut, "anchor"), flat=True)
+	flukes = a["flukes"]
+	for side in (1, -1):
+		outline = [(side * u, w) for u, w in flukes["outline"]]
+		n = len(outline)
+		corners = [place(u, v, w) for v in flukes["ahead"] for u, w in outline]
+		skin = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)]
+		add((corners, skin, ["anchor"] * len(skin)), flat=True)
+	for name, side in (("starboard", 1), ("port", -1)):
+		for mark, p in (("crown", face), ("stock_top", high), ("stock_bottom", low)):
+			MARKS[f"anchor_{mark}_{name}"] = (Vector((p.x, side * p.y, p.z)), "anchors")
+	n = len(vertices)
+	vertices += [Vector((p.x, -p.y, p.z)) for p in vertices]
+	faces += [tuple(i + n for i in reversed(f)) for f in faces]
+	node("anchors", mesh=(vertices, faces, paints * 2), smooth=smooth * 2)
 
 
 def sides():
 	# What the hull carries outside its loft: the weapon sponsons and the small
 	# deck-edge sponsons with their domes, what hangs on the sides
-	# (hull.details), the catwalks and the raft racks (one fixed node); the
+	# (hull.details; one fixed node); the gallery round the deck's edge; the
 	# weapons on the sponsons; and the openings in the hull sides and
 	# transom, drawn dark a few centimetres proud of them
 	top = LAYOUT["deck"]["height"]
@@ -3244,16 +3531,65 @@ def sides():
 			for end in ("bottom", "top"):
 				y = s[end][k] if isinstance(s[end], list) else s[end]
 				MARKS[f"sponson_{s['name']}_{end}_{k + 1}"] = (at(x, y, z), "sponsons")
-	pieces += domes_edge() + catwalks() + racks() + tubs() + lens_housing() + coamings()
+	pieces += domes_edge() + antennas_edge() + tubs() + lens_housing() + coamings()
 	if pieces:
-		node("sponsons", mesh=merge(pieces))
-	nets()
-	weapons = [piece for m in LAYOUT.get("weapons", {}).get("mounts", []) for piece in mounted(m)]
-	if weapons:
-		node("weapons", mesh=merge(weapons))
+		vertices, faces, paints, smooth = marked(pieces)
+		node("sponsons", mesh=(vertices, faces, paints), smooth=smooth)
+		scored(NODES["sponsons"], [b for s in LAYOUT.get("sponsons", []) for b in [s] + s.get("details", []) if b.get("kind", "prism") == "prism"])
+	gallery()
+	weapons()
 	openings = [face(o, [0, 0], "dark") for o in LAYOUT.get("openings", [])]
 	if openings:
 		node("openings", mesh=merge(openings))
+
+
+def scored(obj, blocks):
+	# Upright blocks ({outline, bottom, top, upper} as prism() takes them)
+	# standing one on another: where one's foot and another's top lie at one
+	# level, each of the two faces is cut along the other's outline and loses
+	# the part the other covers, so the blocks are one. Kept for the strip
+	# that shows, a floor hidden under the next flickers through it from far
+	# off, and two parts on the same corners the exporter would settle
+	level = lambda v: v if isinstance(v, (int, float)) else None
+	cuts = []
+	for low in blocks:
+		for high in blocks:
+			y, foot = level(low["top"]), level(high["bottom"])
+			if low is high or y is None or foot is None or abs(y - foot) > 1e-6:
+				continue
+			a, b = low.get("upper") or low["outline"], high["outline"]
+			if all(max(min(p[k] for p in a), min(p[k] for p in b)) < min(max(p[k] for p in a), max(p[k] for p in b)) for k in (0, 1)):
+				cuts += [(y, 1, a, b), (y, -1, b, a)]
+	bm = bmesh.new()
+	bm.from_mesh(obj.data)
+	bm.normal_update()
+	for y, up, own, other in cuts:
+		(x0, x1), (z0, z1) = [(min(p[k] for p in own) - 1e-4, max(p[k] for p in own) + 1e-4) for k in (0, 1)]
+		faces = [f for f in bm.faces if f.normal.z * up > 0.999 and all(abs(v.co.z - y) < 1e-4 and x0 < v.co.x < x1 and z0 < -v.co.y < z1 for v in f.verts)]
+		for p, q in zip(other, other[1:] + other[:1]):
+			along = at(q[0] - p[0], 0, q[1] - p[1])
+			if along.length > 1e-6:
+				geometry = faces + list({e for f in faces for e in f.edges}) + list({v for f in faces for v in f.verts})
+				cut = bmesh.ops.bisect_plane(bm, geom=geometry, dist=1e-5, plane_co=at(p[0], y, p[1]), plane_no=along.cross(Vector((0, 0, 1))).normalized())
+				faces = [f for f in cut["geom"] if isinstance(f, bmesh.types.BMFace)]
+		# (a piece lies to one side of every line it was cut along, so its middle does too)
+		middles = [(f, f.calc_center_median()) for f in faces]
+		bmesh.ops.delete(bm, geom=[f for f, c in middles if inside((c.x, -c.y), other)], context="FACES_ONLY")
+	seam = lambda: [v for v in bm.verts if any(abs(v.co.z - y) < 1e-4 for y, *_ in cuts)]
+	bmesh.ops.remove_doubles(bm, verts=seam(), dist=1e-4)
+	# a corner one block's cuts left along the other's edge splits that edge
+	# too, or the two sides of it part by a hair
+	for v in seam():
+		for e in list(bm.edges):
+			a, b = (w.co for w in e.verts)
+			if v in e.verts or abs(a.z - v.co.z) > 1e-4 or abs(b.z - v.co.z) > 1e-4:
+				continue
+			t = (v.co - a).dot(b - a) / (b - a).length_squared
+			if 0 < t < 1 and (a.lerp(b, t) - v.co).length < 1e-4:
+				bmesh.utils.edge_split(e, e.verts[0], t)
+	bmesh.ops.remove_doubles(bm, verts=seam(), dist=1e-4)
+	bm.to_mesh(obj.data)
+	bm.free()
 
 
 def basis(axis):
@@ -3302,6 +3638,21 @@ def spun(centre, axis, profile, segments=24, paint="grey", closed=False, paints=
 	return vertices, faces, out, smooth
 
 
+def lofted(rings, paint="grey", smooth=False, closed=False):
+	# A solid through rings of as many points each (ship frame), corner for
+	# corner: its sides, smooth where asked, and a flat cap on either end, or
+	# with `closed` the last ring joined to the first. (vertices, faces,
+	# paints, smooth)
+	n, count = len(rings[0]), len(rings)
+	vertices = [at(*q) for ring in rings for q in ring]
+	faces = [(i * n + k, i * n + (k + 1) % n, (i + 1) % count * n + (k + 1) % n, (i + 1) % count * n + k) for i in range(count if closed else count - 1) for k in range(n)]
+	marks = [smooth] * len(faces)
+	if not closed:
+		faces += [tuple(range(n - 1, -1, -1)), tuple(range((count - 1) * n, count * n))]
+		marks += [False, False]
+	return vertices, faces, [paint] * len(faces), marks
+
+
 def sweep(path, radius, segments=8, paint="grey"):
 	# A round bar along a line of points (ship frame), `radius` across or one
 	# radius per point: a ring at every point, square to the line's mean
@@ -3327,7 +3678,7 @@ def sweep(path, radius, segments=8, paint="grey"):
 			for k in range(segments)]
 	faces = [(r + k, r + (k + 1) % segments, s + (k + 1) % segments, s + k) for r, s in zip(rings, rings[1:]) for k in range(segments)]
 	smooth = [True] * len(faces)
-	faces += [tuple(range(rings[0], rings[0] + segments)), tuple(range(rings[-1], rings[-1] + segments))]
+	faces += [tuple(range(rings[0] + segments - 1, rings[0] - 1, -1)), tuple(range(rings[-1], rings[-1] + segments))]
 	smooth += [False, False]
 	return vertices, faces, [paint] * len(faces), smooth
 
@@ -3388,7 +3739,8 @@ def tyre(p, paint="dark"):
 	# A wheel standing about its axle: `centre` the middle of the tyre's width,
 	# `axis` out from the vehicle; the tyre's carcass turned with rounded
 	# shoulders and a bulging sidewall, its lugs (lugs {count each side, depth,
-	# width, lean: how far round the tread a lug runs from the shoulder in, and
+	# width, lean: how far round the tread a lug runs from the shoulder in, the
+	# same way from either shoulder, so that they make chevrons, and
 	# reach: how far past the middle, of the half width}) standing on its tread
 	# alternately from either shoulder, and a dished rim (`rim` its lip's
 	# diameter, `dish` how far its disc sits in from the lip, `hub` the boss's
@@ -3417,7 +3769,7 @@ def tyre(p, paint="dark"):
 				vertices, rings = [], []
 				for along, low, high in stations:
 					t = (half * 0.99 - side * along) / (half * (0.99 + reach))
-					angle = centre + side * lean * t / R
+					angle = centre + lean * t / R
 					ring = []
 					for radius in (low, high):
 						for e in (-0.5, 0.5):
@@ -3484,6 +3836,12 @@ def merge_smooth(pieces):
 	vertices, faces, paints = merge(pieces)
 	smooth = [s for piece in pieces for s in (piece[3] if len(piece) > 3 else [False] * len(piece[1]))]
 	return vertices, faces, paints, smooth
+
+
+def marked(pieces):
+	# merge_smooth(), a radome smooth whether its piece says so or not
+	vertices, faces, paints, smooth = merge_smooth(pieces)
+	return vertices, faces, paints, [s or p in SMOOTHED for s, p in zip(smooth, paints)]
 
 
 def standing(p):
@@ -3556,30 +3914,175 @@ def posed(names):
 	# returns what puts them back. A joint's axis is the exported frame's,
 	# its node's parent's frame at rest; a follower's keys take its leader's
 	# value as their input
+	return stood({name: JOINTS[name]["keys"][-1][1] for name in names})
+
+
+def stood(values):
+	# Each named joint turned or slid to its value, the joints that follow
+	# one along with it; returns what puts them back
 	kept = []
 	for name, j in JOINTS.items():
-		leader = name if name in names else j.get("follows")
-		if leader not in names:
+		leader = name if name in values else j.get("follows")
+		if leader not in values:
 			continue
-		if j["motion"] != "rotate":
-			raise ValueError(f"{name}: only a turning joint is posed for the bake")
-		value = JOINTS[leader]["keys"][-1][1]
+		value = values[leader]
 		if name != leader:
 			xs, ys = zip(*j["keys"])
 			value = interpolate(value, xs, ys)
-		gx, gy, gz = j["axis"]
+		gx, gy, gz = j["axis"]   # the exported frame's (x, z, -y) back to Blender's
 		o = NODES[name]
-		kept.append((o, o.rotation_mode, tuple(o.rotation_axis_angle)))
-		o.rotation_mode = "AXIS_ANGLE"
-		o.rotation_axis_angle = (value, gx, -gz, gy)   # the exported frame's (x, z, -y) back to Blender's
+		kept.append((o, o.rotation_mode, tuple(o.rotation_axis_angle), tuple(o.location)))
+		if j["motion"] == "rotate":
+			o.rotation_mode = "AXIS_ANGLE"
+			o.rotation_axis_angle = (value, gx, -gz, gy)
+		else:
+			o.location = o.location + Vector((gx, -gz, gy)) * value
 	bpy.context.view_layer.update()
 
 	def undo():
-		for o, mode, angle in kept:
+		for o, mode, angle, place in kept:
 			o.rotation_axis_angle = angle
 			o.rotation_mode = mode
+			o.location = place
 		bpy.context.view_layer.update()
 	return undo
+
+
+# How she can stand, for clean_up(): the degrees her mounts are trained from
+# rest, and how far through its keys every other joint is
+STANDS = ((0, 0.0), (70, 1.0), (-70, 0.5), (140, 0.25), (-140, 0.75))
+# Left whole by clean_up(): what the checks and the damage's prisms read as
+# closed bodies, and what the engine reads by name
+WHOLE = {"hull", "hull_underwater", "hull_blisters", "wells", "deck", "deck_underside", "deck_skirt"}
+
+
+def clean_up(work, cache=None):
+	# Leaves out every face that shows to no line of sight from the open,
+	# however she stands (unseen.py looks), so that it costs neither
+	# triangles nor room on its sheet. The faces left keep the normals they
+	# had at their corners, which a smooth neighbour gone would turn
+	import numpy as np
+	stands = []
+	for turned, part in STANDS:
+		values = {}
+		for name, j in JOINTS.items():
+			first, last = j["keys"][0][1], j["keys"][-1][1]
+			if not j.get("follows"):
+				values[name] = math.radians(turned) if name.endswith("_train") else first + part * (last - first) if part or turned else 0.0
+		undo = stood(values)
+		places, owner, face = triangles(faces=True)
+		undo()
+		stands.append(places.astype(np.float32))
+	objs = [o for o in bpy.data.objects if o.type == "MESH"]
+	through = {m.name for m in bpy.data.materials if m.name in BOTH or m.diffuse_color[3] < 1 or m.name == "lettering" and LAYOUT.get("lettering", {}).get("cutout")}
+	clear = np.concatenate([np.array([o.data.materials[p.material_index].name in through if o.data.materials else False for p in o.data.polygons], bool)[face[owner == o.name]] for o in objs])
+	asked = ~clear & ~np.isin(owner, list(WHOLE))
+	with tempfile.TemporaryDirectory(dir=work) as folder:
+		np.savez(Path(folder) / "in.npz", stands=np.stack(stands), asked=asked, solid=~clear)
+		subprocess.run(["python3", "-I", str(HERE / "unseen.py"), str(Path(folder) / "in.npz"), str(Path(folder) / "out.npy")] + ([str(cache)] if cache else []), check=True)
+		show = np.load(Path(folder) / "out.npy") | ~asked
+	before, left = len(show), 0
+	for o in objs:
+		mine = owner == o.name
+		keep = np.zeros(len(o.data.polygons), bool)
+		keep[face[mine][show[mine]]] = True   # a face shows if any triangle of it does
+		if not keep.any():
+			print(f"clean up: nothing of {o.name} shows; left whole")
+			keep[:] = True
+		if not keep.all():
+			without(o, keep)
+		o.data.calc_loop_triangles()
+		left += len(o.data.loop_triangles)
+	print(f"clean up: {left} triangles, from {before}", flush=True)
+
+
+# Never moved by part(): the hull and the deck, which the checks measure and
+# others stand against
+STILL = {"hull", "hull_underwater", "deck", "deck_underside", "deck_skirt", "texture"}
+
+
+def part():
+	# Pieces that share a face's plane set apart (apart.py), those that move
+	# together at once: what never moves, and what rides each joint
+	import numpy as np
+	sys.path[:0] = [str(HERE)]
+	import apart
+	bpy.context.view_layer.update()
+	rides = {}
+	for o in sorted((o for o in bpy.data.objects if o.type == "MESH" and len(o.data.polygons)), key=lambda o: o.name):
+		joint = o
+		while joint and joint.name not in JOINTS:
+			joint = joint.parent
+		rides.setdefault(joint.name if joint else "", []).append(o)
+	moved = 0
+	for joint, objs in sorted(rides.items()):
+		places, faces, paint, edges, still, start = [], [], [], [], [], 0
+		for o in objs:
+			data = o.data
+			data.calc_loop_triangles()
+			index, slot = np.empty(len(data.loop_triangles) * 3, np.int64), np.empty(len(data.loop_triangles), np.int64)
+			data.loop_triangles.foreach_get("vertices", index)
+			data.loop_triangles.foreach_get("material_index", slot)
+			joined = np.empty(len(data.edges) * 2, np.int64)
+			data.edges.foreach_get("vertices", joined)
+			names = np.array([m.name if m else "" for m in data.materials] or [""])
+			places.append(placed(o))
+			faces.append(index.reshape(-1, 3) + start)
+			paint.append(names[np.minimum(slot, len(names) - 1)])
+			edges.append(joined.reshape(-1, 2) + start)
+			held = np.zeros(len(data.vertices), bool)
+			held[index.reshape(-1, 3)[paint[-1] == "deck"]] = True   # what is walked and landed on stays
+			still.append(held | (o.name in STILL))
+			start += len(data.vertices)
+		places, edges = np.concatenate(places), np.concatenate(edges)
+		piece, moves = apart.pieces(start, edges), 0
+		for again in range(2):   # a face let in can come level with a third
+			more, short = apart.apart(places + moves, np.concatenate(faces), piece, np.concatenate(paint), np.concatenate(still))
+			moves = moves + more
+			if not more.any():
+				break
+		moved += int(moves.any(1).sum())
+		for p, why in short:
+			print(f"part: {why}: two faces in one plane near {exported(Vector(places[p].tolist()))}")
+		at = 0
+		for o in objs:
+			some = moves[at:at + len(o.data.vertices)]
+			at += len(some)
+			if some.any():
+				co = np.empty(len(some) * 3, np.float32)
+				o.data.vertices.foreach_get("co", co)
+				o.data.vertices.foreach_set("co", (co.reshape(-1, 3) + some @ np.linalg.inv(np.array(o.matrix_world)[:3, :3]).T).astype(np.float32).ravel())
+				o.data.update()
+	print(f"part: {moved} corners of pieces lying in one plane set apart", flush=True)
+
+
+def without(obj, keep):
+	# The object's mesh with only the faces `keep` marks, each corner's
+	# normal as it was
+	import numpy as np
+	data = obj.data
+	corner = np.repeat(keep, [p.loop_total for p in data.polygons])
+	ways = np.empty(len(data.loops) * 3, np.float32)
+	data.corner_normals.foreach_get("vector", ways)
+
+	def corners():
+		at, index = np.empty(len(data.vertices) * 3, np.float32), np.empty(len(data.loops), np.int64)
+		data.vertices.foreach_get("co", at)
+		data.loops.foreach_get("vertex_index", index)
+		return at.reshape(-1, 3)[index]
+	was = corners()[corner]
+	bm = bmesh.new()
+	bm.from_mesh(data)
+	bm.faces.ensure_lookup_table()
+	bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.flatnonzero(~keep)], context="FACES_ONLY")
+	bmesh.ops.delete(bm, geom=[e for e in bm.edges if not e.link_faces], context="EDGES")
+	bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+	bm.to_mesh(data)
+	bm.free()
+	if not np.array_equal(corners(), was):
+		raise RuntimeError(f"{obj.name}: its faces left are not in the order they were")
+	if any(p.use_smooth for p in data.polygons):
+		wear(data, ways.reshape(-1, 3)[corner])
 
 
 def interpolate(x, xs, ys):
@@ -3654,23 +4157,54 @@ def earcut(points):
 	return triangles + [tuple(corners)]
 
 
-def zipped(vertices, top, bottom):
-	# Triangles between two runs of vertex indices, each forward to aft (from
-	# high x to low): a strip that advances along whichever run is behind in
-	# its share of its own length
-	def share(run, k):
-		x0, x1 = vertices[run[0]].x, vertices[run[-1]].x
-		return 1.0 if abs(x0 - x1) < 1e-9 else (x0 - vertices[run[k]].x) / (x0 - x1)
+def ribboned(on, back, width=0.03):
+	# Triangles (as pairs: which line, 0 or 1, and the place in it) filling the
+	# region between two lines of 2D points that run the same way (a section of
+	# the hull and the next, a centimetre along her), wound out along `on` and
+	# home along `back`. Where the two run together from either end, within
+	# `width`, a strip from corner to corner; what is left between them cut by
+	# earcut(). Cut whole, a strip of next to no width with its corners in line
+	# had no clean corner to cut first, and folded back over itself in two
+	# faces lying back to back (15 m2 under the port quarter)
+	lines, found, ends = (on, back), [], []
 
-	triangles, i, j = [], 0, 0
-	while i < len(top) - 1 or j < len(bottom) - 1:
-		if j == len(bottom) - 1 or (i < len(top) - 1 and share(top, i + 1) <= share(bottom, j + 1)):
-			triangles.append((top[i], top[i + 1], bottom[j]))
-			i += 1
-		else:
-			triangles.append((top[i], bottom[j + 1], bottom[j]))
-			j += 1
-	return triangles
+	def off(p, a, b):
+		# how far a point lies from a stretch
+		way = (b[0] - a[0], b[1] - a[1])
+		square = way[0] ** 2 + way[1] ** 2
+		t = max(0.0, min(1.0, ((p[0] - a[0]) * way[0] + (p[1] - a[1]) * way[1]) / square)) if square else 0.0
+		return math.dist(p, (a[0] + way[0] * t, a[1] + way[1] * t))
+
+	for step in (1, -1):
+		here = [ends[0][k] if ends else 0 for k in (0, 1)] if step > 0 else [len(line) - 1 for line in lines]
+		stop = [len(line) - 1 for line in lines] if step > 0 else ends[0]
+		if math.dist(on[here[0]], back[here[1]]) < width:
+			while True:
+				follow = []
+				for k in (0, 1):
+					if here[k] == stop[k]:
+						continue
+					there = here[1 - k] + (step if here[1 - k] != stop[1 - k] else 0)
+					p = lines[k][here[k] + step]
+					if off(p, lines[1 - k][here[1 - k]], lines[1 - k][there]) < width:
+						follow.append((math.dist(p, lines[k][here[k]]), k))
+				if not follow:
+					# the one that lags runs on past the other: up to its next
+					# corner, so what is left starts square across
+					follow = [(0, k) for k in (0, 1) if here[k] != stop[k] and math.dist(lines[k][here[k]], lines[1 - k][here[1 - k]]) >= width
+						and off(lines[1 - k][here[1 - k]], lines[k][here[k]], lines[k][here[k] + step]) < width]
+				if not follow:
+					break
+				k = min(follow)[1]
+				corners = [(k, here[k]), (k, here[k] + step), (1 - k, here[1 - k])]
+				found.append(tuple(corners if (k == 0) == (step > 0) else corners[::-1]))
+				here[k] += step
+		ends.append(here)
+	(a0, b0), (a1, b1) = ends
+	loop = [(0, q) for q in range(a0, a1 + 1)] + [(1, q) for q in range(b1, b0 - 1, -1)]
+	if len(loop) > 2:
+		found += [tuple(loop[q] for q in t) for t in earcut([lines[k][q] for k, q in loop])]
+	return found
 
 
 def edge(outlines, x, side):
@@ -3689,78 +4223,66 @@ def edge(outlines, x, side):
 	return best
 
 
-def bulb(b, stem, front, foul):
-	# The bulbous bow (hull.bulb): (vertices, faces, paints) of a loft of
-	# sections from its tail forward to its nose, drawn smooth. Head on its
-	# outline is b["outline"] ([y, half-breadth] from its foot up), carried on
-	# above its top by the stem's front (front(y)) to the waterline. From the
-	# side its forward edge is the stem's profile below the waterline (stem,
-	# [x, y]) through a monotone cubic. At each height it keeps the outline's
-	# half-breadth aft from where its nose begins, the nose a quarter ellipse
-	# in plan b["nose"] long where the bulb is widest and shorter in proportion
-	# above and below; aft of b["taper"][0] it narrows smoothly to nothing at
-	# b["taper"][1], within the forefoot. Anti-fouling below its top (foul),
-	# boot above.
-	outline = b["outline"]
+def bulb_form(b):
+	# The bulbous bow's shape (hull.bulb), as two functions of x: its section's
+	# foot, widest height and top, and its half-breadth at a height. Its full
+	# section is b["outline"] ([y, half-breadth] from its foot up), its top
+	# drawn up to b["nose"]["top"]. Ahead of b["nose"]["from"] its top, its
+	# foot and its breadth each close on the nose (x, y) as sqrt(1 - share **
+	# power), the share how far ahead, the power its own (b["nose"]["powers"]):
+	# 2 an ellipse, more a blunter nose, less a longer one; each section the
+	# full one drawn into that height, above and below its widest apart
+	outline, nose = b["outline"], b["nose"]
 	oy, oh = [p[0] for p in outline], [p[1] for p in outline]
-	widest = max(oh)
-	profile = sorted((y, x) for x, y in stem if y <= 0)
-	py, px = [p[0] for p in profile], [p[1] for p in profile]
-	bottom, top = oy[0], py[-1]
-	tip = max(range(len(px)), key=lambda k: px[k])
-	ny, nx = py[tip], px[tip]
-	(full, tail) = b["taper"]
+	widest = oy[max(range(len(oh)), key=lambda k: oh[k])]
+	start, tip, powers = nose["from"], nose["x"], nose["powers"]
 
-	def nose(y):
-		# the bulb's forward edge at a height
-		return monotone(y, py, px)
+	def close(x, power):
+		return math.sqrt(max(0.0, 1 - max(0.0, (x - start) / (tip - start)) ** power))
 
-	def solve(x, lo, hi):
-		# the height between lo and hi where the forward edge reaches x
-		for _ in range(60):
-			middle = (lo + hi) / 2
-			if (nose(middle) - x) * (nose(lo) - x) <= 0:
-				hi = middle
-			else:
-				lo = middle
-		return (lo + hi) / 2
-
-	def width(y):
-		return monotone(y, oy, oh) if y <= oy[-1] else front(y)
+	def ends(x):
+		# the section's foot, its widest height and its top
+		middle = nose["y"] + (widest - nose["y"]) * close(x, 2.0)
+		return middle - (middle - oy[0]) * close(x, powers["foot"]), middle, middle + (nose["top"] - middle) * close(x, powers["top"])
 
 	def breadth(x, y):
-		w = width(y)
-		length = b["nose"] * w / widest
-		if length <= 0:
-			return 0.0
-		u = max(0.0, min(1.0, (x - (nose(y) - length)) / length))
-		t = max(0.0, min(1.0, (x - tail) / (full - tail)))
-		return w * math.sqrt(1 - u * u) * t * t * (3 - 2 * t)
+		foot, middle, top = ends(x)
+		if y <= middle:
+			at_full = widest - (widest - oy[0]) * (middle - y) / max(middle - foot, 1e-9)
+		else:
+			at_full = widest + (oy[-1] - widest) * (y - middle) / max(top - middle, 1e-9)
+		return monotone(at_full, oy, oh) * close(x, powers["width"])
 
-	# sections every metre along the taper and every third of a metre ahead
-	# of it, each sampled down from its top to its bottom about a third of a
-	# metre apart where the bulb is deepest: so many above the anti-fouling's
-	# top and so many below, the paint's edge running along them; where a
-	# section lies wholly to one side its share on the other side meets at
-	# its end
-	along = sorted(set([tail + (full - tail) * k / math.ceil(full - tail) for k in range(math.ceil(full - tail) + 1)]
-		+ [full + (nx - full) * k / math.ceil((nx - full) * 3) for k in range(math.ceil((nx - full) * 3) + 1)]))
-	split = min(max(foul, bottom), top)
-	upper, lower = max(1, math.ceil((top - split) * 3)), max(1, math.ceil((split - bottom) * 3))
-	vertices, rings = [], []
+	return ends, breadth
+
+
+def bulb(b, join, shares, web, brow, half):
+	# The bulbous bow ahead of the stem's foot at x `join`, behind which the
+	# hull's own skin swells out to it (hull(), half()): its sections forward
+	# to its nose, each as the hull's rings are (port from its crown down to
+	# the keel, then starboard up to its crown) with a point at each of
+	# `shares` of its height, a metre apart up to where the nose starts, then
+	# closer and closer as it turns; and the tip, a point. Along the stem's toe
+	# (hull.bulb.toe) the stem runs down onto the crown, its top there brow(x)
+	# and the hull's half() the breadth of both together, a point at each of
+	# `web` of the way up it from the crown; past it these all lie on the crown
+	ends, breadth = bulb_form(b)
+	nose, turns, toe = b["nose"], 32, b.get("toe", {}).get("length", 0.0)
+	start, tip = nose["from"], nose["x"]
+	assert join <= start, "the bulb's nose starts ahead of the stem's foot"
+	straight = int(start - join)
+	along = [join + (start - join) * k / straight for k in range(1, straight + 1)] + [start + (tip - start) * math.sin(math.pi / 2 * k / turns) for k in range(1, turns)]
+	if toe:
+		bend = [join + toe * k / 12 for k in range(1, 13)]
+		along = bend + [x for x in along if x > bend[-1] + 0.05]
+	sections = []
 	for x in along:
-		low = bottom if nose(bottom) >= x else solve(x, bottom, ny)
-		high = top if nose(top) >= x else solve(x, ny, top)
-		middle = min(max(split, low), high)
-		heights = [high + (middle - high) * k / upper for k in range(upper)] + [middle + (low - middle) * k / lower for k in range(lower + 1)]
-		side = [(y, breadth(x, y)) for y in heights]
-		# starboard from the top down, then port back up
-		rings.append(len(vertices))
-		vertices += [at(x, y, z) for y, z in side] + [at(x, y, -z) for y, z in side[::-1]]
-	n = 2 * (upper + lower + 1)
-	faces = [(r + j, r + (j + 1) % n, r + n + (j + 1) % n, r + n + j) for r in rings[:-1] for j in range(n)]
-	paints = ["antifouling" if max(vertices[q].z for q in f) <= foul + 1e-6 else "boot" for f in faces]
-	return vertices, faces, paints
+		foot, _, top = ends(x)
+		width, head = (half, brow(x)) if x < join + toe - 1e-6 else (breadth, top)
+		heights = [foot + (top - foot) * s for s in shares] + [top + (head - top) * s for s in web]
+		side = [(y, width(x, y)) for y in heights[:-1]] + [(heights[-1], 0.0)]
+		sections.append([at(x, y, -z) for y, z in side[::-1]] + [at(x, foot, 0)] + [at(x, y, z) for y, z in side])
+	return sections, at(tip, nose["y"], 0.0)
 
 
 def hull():
@@ -3780,10 +4302,9 @@ def hull():
 	# read off the stations either side (the transom the first of them; under
 	# water each at the same share of its own depth, half()), and ahead of the
 	# last it narrows to the stem; the keel runs a monotone cubic through the
-	# stations' keels. The flare is flat between its
-	# creases: a section at every corner of the deck's edge and every knot of
-	# the knuckle and the gallery, and where hull.flare gives creases that
-	# slant, flat facets between them in place of the sections' strips.
+	# stations' keels. The flare is flat between its creases: a section at
+	# every corner of the deck's edge and every knot of the knuckle and the
+	# gallery.
 	# Painted red below the anti-fouling's top, boot to the boot top, grey
 	# above.
 	h = LAYOUT.get("hull")
@@ -3801,19 +4322,51 @@ def hull():
 	sx = [s["x"] for s in stations]
 	keels = [s["points"][0][0] for s in stations]
 	# the stem's leading edge from the deck down, held from creeping forward
-	# again below it (a bulb is its own part)
+	# again below it (the bulb runs on ahead of it)
 	stem, reach = [], float("inf")
 	for x, y in sorted(h["stem"], key=lambda p: -p[1]):
 		reach = min(reach, x)
 		stem.append((reach, y))
 	stem.sort(key=lambda p: p[1])
+	# the bow's flare (hull.flare): its plating above the waterline forward of
+	# `from`, as the photos measure it. The stem runs on a smooth curve through
+	# its points from the waterline up to the fold
+	flare = h.get("flare")
+	if flare:
+		crest = flare["fold"]["height"]
+		run = [p for p in stem if -1e-9 <= p[1] <= crest + 1e-9]
+		assert run[0][1] == 0 and run[-1][1] == crest, "the stem given on the waterline and at the fold"
+		curve = [(monotone(crest * k / 100, [y for x, y in run], [x for x, y in run]), crest * k / 100) for k in range(101)]
+		stem = [p for p in stem if p[1] < 0] + curve + [p for p in stem if p[1] > crest]
 	outlines = [d["outline"]] + [e["outline"] for e in LAYOUT.get("elevators", [])]
 	transom = sx[0]
 	bow = max(p[0] for p in d["outline"])
+	# the deck's front edge, its corner on each side (x, z): the last section
+	# stands on the line between them, which runs a little askew of the ship's
+	nose = {(1 if z > 0 else -1): (x, z) for x, z in sorted(d["outline"], key=lambda p: -p[0])[:2]}
+	nose = nose if len(nose) == 2 and abs(nose[1][0] - nose[-1][0]) < 1 else None
+
+	def upright(y):
+		# the stem's x at a height, but for its toe
+		return interpolate(y, [p[1] for p in stem], [p[0] for p in stem])
 
 	def ahead(y):
-		# the stem's x at a height
-		return interpolate(y, [p[1] for p in stem], [p[0] for p in stem])
+		# the stem's x at a height, running forward along its toe onto the bulb
+		return interpolate(y, [p[0] for p in hollow], [p[1] for p in hollow]) if toe and y < split else upright(y)
+
+	# the bulb (hull.bulb), which the hull's skin swells out to over its taper
+	# (from x to x) and runs on round, ahead of the stem's foot (join). The
+	# stem runs out onto the bulb's crown along a hollow curve (hull.bulb.toe,
+	# its rise over the crown and its length): `split` is the height it leaves
+	# the upright at, and brow(x) its height from there forward
+	form, toe = h.get("bulb"), 0.0
+	if form:
+		bulb_ends, bulb_breadth = bulb_form(form)
+		(tail, full_bulb), join, toe = form["taper"], upright(form["nose"]["top"]), form.get("toe", {}).get("length", 0.0)
+		brow = lambda x: bulb_ends(x)[2] + (form["toe"]["rise"] * max(0.0, 1 - (x - join) / toe) ** 5 if toe else 0.0)
+		split = brow(join)
+		assert split < 0, "the stem's toe under water"
+		hollow = sorted((brow(x), x) for x in (join + toe * k / 32 for k in range(33)))
 
 	def keel(x):
 		# the stations' keel line, a monotone cubic through their keels, so
@@ -3822,9 +4375,12 @@ def hull():
 
 	def low(x):
 		# the hull's lowest point at x: the stations' keel, or the stem once
-		# it has risen above it
+		# it has risen above it, which over the bow's face runs level to
+		# the front plate's foot
 		rising = sorted(stem)
-		return max(keel(x), interpolate(x, [p[0] for p in rising], [p[1] for p in rising]) if x > rising[0][0] else -1e9)
+		y = interpolate(x, [p[0] for p in rising], [p[1] for p in rising]) if x > rising[0][0] else -1e9
+		lowest = max(keel(x), min(y, h["face"]["top"][0]) if h.get("face") else y)
+		return min(lowest, bulb_ends(x)[0]) if form and tail < x <= join else lowest
 
 	def crease(y):
 		# the bow's forward edge's half-breadth at a height: the face's crease
@@ -3840,24 +4396,88 @@ def hull():
 		return interpolate(y, [p[0] for p in front], [p[1] for p in front]) if front else 0.0
 
 	fillet = h.get("fillet", 0.0)
-	fade = h.get("fade", 0.0)
 
 	def rounding(y):
 		# the radius the stem's front turns into the sides at a height (in
 		# plan, hull.fillet, or its whole half-width where that is less); the
-		# face above keeps its creases, the rounding easing out (smoothstep)
-		# over hull.fade below the face's bottom edge, so the stem's corners
-		# come to the face's creases with no step
+		# face above keeps its creases
 		face = h.get("face")
-		if face and y >= face["bottom"][0]:
-			return 0.0
-		radius = min(fillet, crease(y))
-		if face and fade > 0:
-			t = max(0.0, min(1.0, (face["bottom"][0] - y) / fade))
-			radius *= t * t * (3 - 2 * t)
-		return radius
+		return 0.0 if face and y >= face["bottom"][0] else min(fillet, crease(y))
 
-	def half(x, y, power=1.0):
+	def folded(y, heights, values, share):
+		# a value at a height on a smooth curve through values at heights, and
+		# as far as `share` one that folds at the fold's: a curve up to it and
+		# another on from it
+		whole = monotone(y, heights, values) if share < 1 else 0.0
+		if share <= 0:
+			return whole
+		k = heights.index(crest)
+		parted = monotone(y, heights[: k + 1], values[: k + 1]) if y <= crest else monotone(y, heights[k:], values[k:])
+		return whole * (1 - share) + parted * share
+
+	def rolled(y):
+		# the flare's rolled corner at a height, between the bow's front and
+		# its side: how far behind the front it ends, the half-breadth of the
+		# flat before it (none at the stem's foot, the face's above the fold)
+		# and the half-breadth where it ends
+		columns = list(zip(*flare["corner"]))
+		return [folded(y, list(columns[0]), list(c), 1.0) for c in columns[1:]]
+
+	def flared(x, y):
+		# the flare's half-breadth (hull.flare): at each height a smooth curve
+		# along the ship from the section at `from`, the stations' own, through
+		# the flare's stations to the end of the rolled corner, and round that
+		# on a quarter of an ellipse, drawn in along the side it leaves, to the
+		# flat of the front. The stations fold at the fold's height, fully
+		# forward of its second x, not at all aft of its first
+		aft, fore = flare["fold"]["x"]
+		first = next(s for s in stations if s["x"] == flare["from"])
+		back, flat, breadth = rolled(y)
+		front = ahead(y)
+		end = front - back
+		xs, values = [first["x"]], [interpolate(y, [p[0] for p in first["points"]], [p[1] for p in first["points"]])]
+		for s in flare["stations"]:
+			t = max(0.0, min(1.0, (s["x"] - aft) / (fore - aft)))
+			xs.append(s["x"])
+			values.append(folded(y, flare["heights"], s["breadths"], t * t * (3 - 2 * t)))
+		xs.append(end)
+		values.append(breadth)
+		if x <= end:
+			return monotone(x, xs, values)
+		slope = (values[-1] - values[-2]) / (xs[-1] - xs[-2])
+		control = max(flat, breadth + slope * back)
+		q, w = max(0.0, min(1.0, (front - x) / back)), math.sqrt(0.5)
+		# t along the quarter, where it stands q of the way back
+		a, b = 1 - q * (2 - 2 * w), q * (2 - 2 * w)
+		t = (-b + math.sqrt(b * b + 4 * a * q)) / (2 * a)
+		return (flat * (1 - t) ** 2 + control * 2 * w * t * (1 - t) + breadth * t * t) / (1 + (2 * w - 2) * t + (2 - 2 * w) * t * t)
+
+	def half(x, y):
+		# the hull's half-breadth at a height: the stations' (own()), and under
+		# water, over the bulb's length, whichever stands further out, that or
+		# the bulb's, the hollow where they cross filled over hull.bulb.blend
+		# metres of difference; the one eased into the other over the taper. The
+		# hollow narrows to half its toe's rise at the stem's foot, and to
+		# nothing at the toe's end, where the bulb runs on ahead by itself
+		value = own(x, y)
+		if flare and y >= 0 and x > flare["from"]:
+			# the flare, eased from the waterline's own half-breadth over its
+			# lowest `fade` metres
+			t = max(0.0, 1 - y / flare["fade"])
+			return flared(x, y) + ((own(x, 0) - flared(x, 0)) * t * t * (3 - 2 * t) if t > 0 else 0.0)
+		if not form or y >= 0 or not tail < x <= join + toe:
+			return value
+		foot, _, top = bulb_ends(x)
+		other = bulb_breadth(x, max(foot, min(top, y))) - 2 * max(0.0, foot - y, y - top)
+		mine = value if y > keel(x) else 2 * (y - keel(x))
+		t = max(0.0, min(1.0, (join - x) / 6))
+		least = form["toe"]["rise"] / 2 * min(1.0, 1 - (x - join) / toe) if toe else 0.0
+		blend = least + (form["blend"] - least) * t * t * (3 - 2 * t)
+		filled = max(0.0, blend - abs(mine - other)) ** 2 / (4 * blend) if blend > 1e-6 else 0.0
+		t = min(1.0, (x - tail) / (full_bulb - tail))
+		return value + (max(0.0, max(mine, other) + filled) - value) * t * t * (3 - 2 * t)
+
+	def own(x, y):
 		# below the waterline each station is read as far into its own depth
 		# as the height is into the hull's here: a height a share of the way
 		# from the keel line up to the waterline reads every station that
@@ -3869,19 +4489,20 @@ def hull():
 		bottom = keel(x)
 		share = max(0.0, (y - bottom) / -bottom) if y < 0 and bottom < 0 else None
 		reads = [y if share is None else k * (1 - share) for k in keels]
-		values = [interpolate(r, [p[0] for p in s["points"]], [p[1] for p in s["points"]]) for r, s in zip(reads, stations)]
+		# under water on a curve through the station's points, so that the
+		# bilge is round; above it straight between them
+		run = monotone if y < 0 else interpolate
+		values = [run(r, [p[0] for p in s["points"]], [p[1] for p in s["points"]]) for r, s in zip(reads, stations)]
 		value = interpolate(x, sx, values)
 		if x > sx[-1]:
 			# ahead of the last station each height runs straight to the bow's
 			# forward edge there: the stem, or the face's crease above it, whose
-			# sections take the face as their flat bottom (or, with a power over
-			# 1, the share of the way raised to it: holding out, then turning
-			# in). Below the face the stem's front turns into the sides round a
-			# quarter circle
+			# sections take the face as their flat bottom. Below the face the
+			# stem's front turns into the sides round a quarter circle
 			front, end, radius = ahead(y), crease(y), rounding(y)
 			start = front - radius
 			share = max(0.0, min(1.0, (x - sx[-1]) / (start - sx[-1]))) if start > sx[-1] else 1.0
-			value += (end - value) * share ** power
+			value += (end - value) * share
 			if radius > 0 and x > start:
 				u = min(1.0, (x - start) / radius)
 				value = end - radius + radius * math.sqrt(1 - u * u)
@@ -3897,7 +4518,6 @@ def hull():
 		return interpolate(x, [p[0] for p in line], [p[1] for p in line])
 
 	walls = h.get("walls", {})
-	flare = h.get("flare", {})
 	quarters = {name: sorted(q, key=lambda s: s["x"]) for name, q in h.get("quarters", {}).items()}
 	# the measured profiles (hull.profiles: on each side, stretches of
 	# sections as a quarter's, the side stepping out of the flare along them,
@@ -3905,12 +4525,20 @@ def hull():
 	profiles = {name: [sorted(q, key=lambda s: s["x"]) for q in stretches] for name, stretches in h.get("profiles", {}).items()}
 	# the elevators' wells (well()), each side's plans
 	wells = {"port": [], "starboard": []}
+	# and what is cut into their walls: each rail's slot (well.rail), as its
+	# ends and its depth, and between the two the gap under the wall's foot
+	# (well.gap: its heights and its depth), as its ends, heights and depth
+	slots, gaps = {"port": [], "starboard": []}, {"port": [], "starboard": []}
 	for e in LAYOUT.get("elevators", []):
 		plan = well(e)
 		if plan:
 			name = side_name(e)
 			wells[name].append(plan)
-			assert all(not plan[0][0] <= p[0] <= plan[-1][0] for c in flare.get(name, []) for p in c), "a well clear of the flare's creases"
+			r, gap = e["well"].get("rail"), e["well"].get("gap")
+			if r:
+				slots[name] += [(x - r["width"] / 2, x + r["width"] / 2, r["slot"]) for x in e["well"]["rails"]]
+			if gap:
+				gaps[name].append((slots[name][-2][1], slots[name][-1][0], gap["y"], gap["depth"]))
 
 	def inner(x, side):
 		# the |z| of a well's wall over x on a side: along the rails, or on
@@ -3923,6 +4551,13 @@ def hull():
 			if x2 < x <= x3:
 				return z2 + (z3 - z2) * (x - x2) / (x3 - x2)
 		return None
+
+	def cut_in(x, side):
+		# how far a rail's slot is cut into a well's wall at x, and the gap
+		# under the wall there (its heights and depth), or None
+		name = "starboard" if side > 0 else "port"
+		return (next((depth for a, b, depth in slots[name] if a < x < b), 0.0),
+			next(((y, depth) for a, b, y, depth in gaps[name] if a < x < b), None))
 	# every ring carries as many points between its knuckle and its foot as
 	# the longest quarter's or profile's section has (a shorter one's last
 	# point repeated); outside them they sit on the knuckle, where tidy()
@@ -3932,55 +4567,39 @@ def hull():
 	# and at least one where a crease runs (its point; creased())
 	K = max(K, 1 if any(h.get("crease", {}).values()) else 0)
 	for name, q in stretches.items():
-		creases = [p[0] for c in flare.get(name, []) for p in (c[0], c[-1])]
 		for stretch in q:
-			assert stretch[0]["x"] - 0.01 > transom, "a quarter ends forward of the transom"
-			assert not creases or stretch[-1]["x"] + 0.01 < min(creases) or stretch[0]["x"] - 0.01 > max(creases), "a quarter clear of the flare's creases"
-		for stretch in profiles.get(name, []):
-			assert all(stretch[-1]["x"] + 0.01 < plan[0][0] or stretch[0]["x"] - 0.01 > plan[-1][0] for plan in wells[name]), "a profile clear of the wells"
+			assert abs(stretch[0]["x"] - transom) < 1e-6 or stretch[0]["x"] - 0.01 > transom, "a quarter ends at the transom or forward of it"
 		spans = sorted((stretch[0]["x"], stretch[-1]["x"]) for stretch in q)
 		assert all(a[1] + 0.02 < b[0] for a, b in zip(spans, spans[1:])), "the profiles apart"
-	# the bow's shoulders (hull.shoulders): forward of full the flare between
-	# the knuckle and the gallery's foot follows the stations' points above the
-	# knuckle, aft of start it runs straight, and between the two it goes its
-	# share of the way from the straight line out to them. Ahead of the last
-	# station they run to the face's crease by the share raised to power.
-	# Every ring carries a point at each height those stations give above the
-	# knuckle (levels), after the quarter's; aft of start they sit on the
-	# point before, where tidy() welds them away
-	shoulders = h.get("shoulders")
-	levels = []
-	if shoulders:
-		start, full, power = shoulders["start"], shoulders["full"], shoulders.get("power", 1.0)
-		lowest = min(min([interpolate(start, [p[0] for p in line], [p[1] for p in line])] + [p[1] for p in line if p[0] >= start])
-			for line in (sorted(h["knuckle"][name]) for name in ("port", "starboard")))
-		levels = sorted({y for s in stations if s["x"] >= start for y, z in s["points"] if lowest < y < under})
+	# where one stretch follows on another within 10 cm nothing of the plain
+	# flare stands between them (it stood out of both as a fin)
+	seams = {name: [(a, b) for (_, a), (b, _) in zip(spans, spans[1:]) if b - a < 0.1] for name, spans in ((name, sorted((s[0]["x"], s[-1]["x"]) for s in q)) for name, q in stretches.items())}
+	# up the flare every ring carries J points between its knuckle and the
+	# gallery's foot, after the quarter's; aft of it they sit on the point
+	# before, where tidy() welds them away
+	J = 14 if flare else 0
+	# (and at least the three more a gap under a well's wall takes)
+	K = max(K, 3 - J if any(gaps.values()) else 0)
+	if flare:
 		for name in ("port", "starboard"):
-			assert all(p[0] < start for c in flare.get(name, []) for p in c), "the shoulders clear of the flare's creases"
-			assert all(w["wall"][-1][0] < start for w in walls.get(name, [])), "the shoulders clear of the walls"
-			assert all(stretch[-1]["x"] < start for stretch in stretches[name]), "the shoulders clear of the quarters and profiles"
-			assert all(plan[-1][0] < start for plan in wells[name]), "the shoulders clear of the wells"
-	J = len(levels)
+			assert all(w["wall"][-1][0] < flare["from"] for w in walls.get(name, [])), "the flare clear of the walls"
+			assert all(stretch[-1]["x"] < flare["from"] for stretch in stretches[name]), "the flare clear of the quarters and profiles"
+			assert all(plan[-1][0] < flare["from"] for plan in wells[name]), "the flare clear of the wells"
 
-	def shoulder(x, ky, kz, foot, z):
-		# the points at the shoulders' levels on a ring forward of their start,
-		# between its knuckle (ky, kz) and its foot (foot, z): the straight
-		# line's share of the way out to the stations' half-breadth, the share
-		# easing in and out (smoothstep) so the shoulders leave the straight
-		# flare level; a level at or below the knuckle sits on it, one at or
-		# above the foot on that
-		t = max(0.0, min(1.0, (x - start) / (full - start)))
-		share = t * t * (3 - 2 * t)
-		points = []
-		for y in levels:
-			if y <= ky:
-				points.append((ky, kz))
-			elif y >= foot:
-				points.append((foot, z))
-			else:
-				straight = kz + (z - kz) * (y - ky) / (foot - ky)
-				points.append((y, straight + (half(x, y, power) - straight) * share))
-		return points
+	def spaced(x, start, stop, count):
+		# heights up the flare's section at x from `start` (left out) to
+		# `stop`: evenly along it, each radian it turns counted as two metres,
+		# so they stand closest round the rolled corner
+		if stop - start < 1e-6:
+			return [stop] * count
+		heights = [start + (stop - start) * (k / 80) ** 2 for k in range(81)]
+		points = [(y, half(x, y)) for y in heights]
+		runs = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(points, points[1:])]
+		leans = [math.atan2(dz, dy) for dy, dz in runs]
+		total = [0.0]
+		for k, (dy, dz) in enumerate(runs):
+			total.append(total[-1] + math.hypot(dy, dz) + (2 * abs(leans[k] - leans[k - 1]) if k else 0.0))
+		return [interpolate(total[-1] * (j + 1) / count, total, heights) for j in range(count - 1)] + [stop]
 
 	def wall(x, side):
 		# where a wall stands under the deck's edge: its |z| and its foot's
@@ -3997,15 +4616,59 @@ def hull():
 		# sponson's bottom; hull.profiles: out from the knuckle to where its
 		# plating runs on to the gallery's foot; as [y, |z|], a short section's
 		# last point repeated to K), straight between its measured sections,
-		# and whether it is a profile's; (None, False) outside them
+		# and whether it is a profile's; (None, False) outside them. A point
+		# given as null is on the knuckle, and one whose height is "foot" at
+		# the gallery's foot, at every x between two sections that both say so
 		name = "starboard" if side > 0 else "port"
+		x = next((a if x - a < b - x else b for a, b in seams[name] if a < x < b), x)
 		for q in stretches[name]:
 			if q[0]["x"] <= x <= q[-1]["x"]:
-				along = [s["x"] for s in q]
-				points = [s["points"] + [s["points"][-1]] * (K - len(s["points"])) for s in q]
-				section = [(interpolate(x, along, [p[k][0] for p in points]), abs(interpolate(x, along, [p[k][1] for p in points]))) for k in range(K)]
+				i = max(j for j, s in enumerate(q) if s["x"] <= x)
+				a, b = q[i], q[min(i + 1, len(q) - 1)]
+				t = (x - a["x"]) / (b["x"] - a["x"]) if b is not a else 0.0
+				given = lambda s, k: s["points"][min(k, len(s["points"]) - 1)]
+				# the gallery's foot, no lower than the knuckle
+				foot = lambda x: max(under - gallery(x, side), knuckle(x, side)[0])
+				read = lambda p, x: knuckle(x, side) if p is None else (foot(x) if p[0] == "foot" else p[0], abs(p[1]))
+				section = []
+				for k in range(K):
+					p, r = given(a, k), given(b, k)
+					(y0, z0), (y1, z1) = read(p, a["x"]), read(r, b["x"])
+					y, z = y0 + (y1 - y0) * t, z0 + (z1 - z0) * t
+					if p is None and r is None:
+						y, z = knuckle(x, side)
+					elif p and r and p[0] == r[0] == "foot":
+						y = foot(x)
+					section.append((y, z))
 				return section, any(q is stretch for stretch in profiles.get(name, []))
 		return None, False
+
+	def raked(x, side):
+		# how far along the ship each point of a profile's section stands from
+		# x, for an end that leans: a station's `along`, its points' own
+		# distances (none where it gives none), run straight to its neighbours'
+		for q in profiles.get("starboard" if side > 0 else "port", []):
+			if q[0]["x"] <= x <= q[-1]["x"] and any("along" in s for s in q):
+				i = min(max(j for j, s in enumerate(q) if s["x"] <= x), len(q) - 2)
+				a, b = q[i], q[i + 1]
+				t = (x - a["x"]) / (b["x"] - a["x"])
+				given = lambda s, k: s["along"][min(k, len(s["along"]) - 1)] if "along" in s else 0.0
+				return [given(a, k) * (1 - t) + given(b, k) * t for k in range(K)]
+		return [0.0] * K
+
+	def cut(line, level=None, out=None):
+		# a line of plating (points [height, |z|] from the knuckle up) as far as
+		# a height or a |z|, every point past where it crosses drawn back to
+		# the crossing
+		k, value = (0, level) if out is None else (1, out)
+		points = []
+		for p, q in zip(line, line[1:]):
+			points.append(p)
+			if p[k] <= value <= q[k] and q[k] - p[k] > 1e-9:
+				t = (value - p[k]) / (q[k] - p[k])
+				crossing = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+				return points + [crossing] * (len(line) - len(points))
+		return points + [line[-1]] if line[-1][k] < value else [line[0]] * len(line)
 
 	def inboard(x, side):
 		# the inboard edge of a sponson standing over x on a side, as the |z|
@@ -4024,8 +4687,8 @@ def hull():
 
 	# the sections: every STEP, and at every x where a line the flare runs
 	# between turns (the deck's and elevators' corners, the knuckle's and the
-	# gallery's knots, the walls' ends, the creases' ends), so the flare is
-	# flat between them and creases only there
+	# gallery's knots, the walls' ends), so the flare is flat between them and
+	# creases only there
 	turns = {p[0] for o in outlines for p in o}
 	# and where the deck's edge steps out square (a side of its outline across
 	# the ship), a section either side of the step, so the hull steps square
@@ -4039,14 +4702,13 @@ def hull():
 		# the port aft sponson the hull steps out to the quarter's wall at the
 		# sponson's end, which a strip to the next section twisted across
 		turns |= {w["wall"][0][0] - 0.01 for w in walls.get(name, [])} | {w["wall"][-1][0] + 0.01 for w in walls.get(name, [])}
-		turns |= {c[e][0] for c in flare.get(name, []) for e in (0, -1)}
 		if h.get("crease", {}).get(name):
-			turns |= set(h["crease"][name]["x"])
+			turns |= {x for x, _ in h["crease"][name]["out"]}
 		# and at each of a quarter's sections, with a section a centimetre past
 		# either end, so it ends square: a face across the ship from its section
 		# to the hull's either side of it
 		for q in stretches[name]:
-			turns |= {s["x"] for s in q} | {q[0]["x"] - 0.01, q[-1]["x"] + 0.01}
+			turns |= {s["x"] for s in q} | {x for x in (q[0]["x"] - 0.01, q[-1]["x"] + 0.01) if not any(a < x < b for a, b in seams[name])}
 		# and at each corner of a well's plan, with a section a centimetre past
 		# an end that stands square across the ship, so it ends square there
 		for (x0, _), (x1, _), (x2, _), (x3, _) in wells[name]:
@@ -4055,30 +4717,45 @@ def hull():
 				turns.add(x1 - 0.01)
 			if x3 - x2 < 0.01:
 				turns.add(x2 + 0.01)
-	if shoulders:
-		# and where the shoulders start and come in full
-		turns |= {start, full}
+		# and either side of a rail's slot's ends, square into the wall (the
+		# gap under the wall runs from the one slot to the other)
+		turns |= {x + d for a, b, _ in slots[name] for x in (a, b) for d in (-0.005, 0.005)}
+		# and where an end's wall, running askew, crosses each corner of the
+		# profile or quarter it stands on, a section either side of it where
+		# that stands upright there: its foot follows the section
+		for (x0, z0), (x1, z1), (x2, z2), (x3, z3) in wells[name]:
+			for (xa, za), (xb, zb) in (((x0, z0), (x1, z1)), ((x2, z2), (x3, z3))):
+				section, _ = quarter((xa + xb) / 2, 1 if name == "starboard" else -1)
+				for y, z in section if section and abs(xb - xa) > 0.01 else []:
+					if min(za, zb) + 0.05 < z < max(za, zb) - 0.05:
+						turns |= {xa + (xb - xa) * (z + d - za) / (zb - za) for d in (-0.02, 0.02)}
 	if h.get("front"):
 		# and at each knot of the stem the front runs up, so its edges follow
 		# the stem's profile
 		top = h["face"]["bottom"][0] if h.get("face") else h["front"][-1][0]
-		turns |= {ahead(p[0]) for p in h["front"]} | {x for x, y in stem if h["front"][0][0] <= y <= top}
+		turns |= {upright(p[0]) for p in h["front"]} | {x for x, y in stem if h["front"][0][0] <= y <= top and not flare}
 		# and where it rises through the boot top, so the band's edge runs
 		# round the stem along a section rather than through faces
 		if h["front"][0][0] <= boot <= top:
 			turns.add(ahead(boot))
 		if fillet:
 			# and behind its foot, where the stem stands upright, at the
-			# quarter-angles of the fillet, so its front rounds there too
-			foot = ahead(h["front"][0][0])
-			turns |= {foot - fillet * (1 - math.cos(math.pi / 8 * k)) for k in range(1, 5)}
-			# and, where the rounding eases out under the face, at the front and
-			# the rounding's quarter-angles at each quarter of the fade, so it
-			# narrows smoothly
-			if h.get("face") and fade > 0:
-				for j in range(5):
-					y = h["face"]["bottom"][0] - fade * j / 4
-					turns |= {ahead(y) - rounding(y) * (1 - math.cos(math.pi / 8 * k)) for k in range(5)}
+			# fillet's sevenths of a quarter turn, so its front rounds there too
+			foot = upright(h["front"][0][0])
+			turns |= {foot - fillet * (1 - math.cos(math.pi / 14 * k)) for k in range(1, 8)}
+	if form:
+		# and every 0.75 m along the bulb, up to the stem's foot
+		turns |= {join - 0.75 * k for k in range(int((join - tail) / 0.75) + 1)}
+	if flare:
+		# and up the flare's stem, 10 cm apart or 40 cm up it, whichever is
+		# more, to the fold, and every metre from there up the face
+		last = 0
+		for k, (x, y) in enumerate(curve):
+			if k == 100 or (x - curve[last][0] >= 0.1 and y - curve[last][1] >= 0.4 and curve[-1][0] - x >= 0.1):
+				last = k
+				turns.add(x)
+		top = ahead(h["face"]["top"][0])
+		turns |= {curve[-1][0] + (top - curve[-1][0]) * k / math.ceil(top - curve[-1][0]) for k in range(1, math.ceil(top - curve[-1][0]))}
 	for v in h.get("face", {}).get("vents", []):
 		# and a section 10 cm above and below each vent on the face, so one
 		# flat strip of it holds the vent (a section crosses the raked face at
@@ -4089,32 +4766,60 @@ def hull():
 		rise = v["height"] / 2 / math.sqrt(1 + slope * slope) + 0.1
 		turns |= {ahead(v["y"] - rise), ahead(v["y"] + rise)}
 	turns = [x for x in turns if transom + 0.4 < x < bow - 0.4]
+	if h.get("face") and nose and ahead(h["face"]["top"][0]) < min(x for x, _ in nose.values()):
+		# and at the face's top, where the front plate stands on it: without a
+		# section there the plate's foot was drawn from the section behind it,
+		# lower and further aft, and the plate leant and narrowed toward it
+		turns.append(ahead(h["face"]["top"][0]))
+		if flare:
+			# and at sevenths of the rolled corner's quarter turn behind it:
+			# with none in its last metre the corner ran together in a fan of
+			# faces to one point, whose light broke off along its edges
+			head = h["face"]["top"][0]
+			turns += [ahead(head) - rolled(head)[0] * (1 - math.cos(math.pi / 14 * k)) for k in range(1, 7)]
 	count = max(2, int((bow - transom) / STEP) + 1)
 	grid = [transom + (bow - transom) * k / (count - 1) for k in range(count)]
 	xs = sorted(set([x for x in grid if all(abs(x - t) > 0.4 for t in turns)] + turns + [transom, bow]))
+	if form:
+		# one section at the stem's foot, where the hull runs on round the bulb
+		xs = sorted([x for x in xs if abs(x - join) > 1e-6] + [join])
 
 	def creased(x, side, ky, kz, foot):
 		# the crease's point (height, |z|) over the flare at x on a side
 		# (hull.crease), or None where none runs
 		c = h.get("crease", {}).get("starboard" if side > 0 else "port")
-		if not c or not c["x"][0] <= x <= c["x"][1] or not ky < c["height"] < foot:
+		if not c or not c["out"][0][0] <= x <= c["out"][-1][0] or not ky < c["height"] < foot:
 			return None
-		if c.get("hold") is not None and x < c["hold"]:
-			# aft of `hold` the bend keeps the |z| it has there, the plating
-			# straight from the knuckle up to it: under the island the
-			# plating stands as far out as at the slots forward of it, where
-			# the knuckle line narrows aft
-			hy = min(knuckle(c["hold"], side)[0], under - gallery(c["hold"], side))
-			return (c["height"], half(c["hold"], hy) + c["slope"] * (c["height"] - hy))
-		return (c["height"], kz + c["slope"] * (c["height"] - ky))
+		return (c["height"], interpolate(x, [p[0] for p in c["out"]], [p[1] for p in c["out"]]))
 
 	# the rings below the boot top: under the waterline at these shares of
-	# the depth from the keel up to it, closest where the bilge turns (a
-	# tenth of the way up at every station, half()), a ring on the waterline,
+	# the depth from the keel up to it, closest where the bilge turns (an
+	# eighth of the way up at every station, half()), a ring on the waterline,
 	# and two more to the boot top; above it UPPER more to the knuckle
-	SHARES, UPPER = (0.0, 0.04, 0.1, 0.18, 0.3, 0.5, 0.75, 1.0), 8
+	SHARES, UPPER = (0.0, 0.002, 0.007, 0.015, 0.025, 0.035, 0.047, 0.06, 0.085, 0.11, 0.135, 0.16, 0.2, 0.25, 0.31, 0.38, 0.45, 0.52, 0.59, 0.66, 0.72, 0.78, 0.83, 0.87, 0.94, 1.0), 8
+	if form:
+		# the bulb's crown one of them where it meets the stem, and the height
+		# the stem leaves the upright at, seven between them along its toe and
+		# five closer under the crown, which it turns over
+		low_bulb, _, high_bulb = bulb_ends(join)
+		share, parting = 1 - high_bulb / low_bulb, 1 - split / low_bulb
+		SHARES = tuple(sorted([s for s in SHARES if s in (0.0, 1.0) or s < share - 0.03 or s > parting + 0.03]
+			+ [share] + [share + (parting - share) * k / 8 for k in (-3, -2, -1, -0.45, -0.13, 1, 2, 3, 4, 5, 6, 7, 8) if toe]))
+		ridge = SHARES.index(share)
+		crown = ridge + (8 if toe else 0)   # where the ring at the stem's foot parts
+
+	def front(x, z):
+		# where the last section stands at a |z|: on the deck's front edge
+		if x < bow or not nose:
+			return x
+		(xa, za), (xb, zb) = nose[-1], nose[1]
+		t = max(0.0, min(1.0, (z - za) / (zb - za)))
+		return xa + (xb - xa) * t
+
 	rings = []
 	for x in xs:
+		# the deck's edge there; ahead of its front corner on one side, that corner
+		beam = lambda side: abs(nose[side][1]) if nose and x >= nose[side][0] else abs(edge(outlines, x, side))
 		# nothing of the hull reaches the deck-edge band: a stem or flare drawn
 		# up to the deck stops at the band's foot
 		feet = {side: under - gallery(x, side) for side in (-1, 1)}
@@ -4128,17 +4833,24 @@ def hull():
 		lower = min(k[0] for k in knuckles.values())
 		b = min(max(boot, y0), lower)
 		w = min(0.0, b)
-		if y0 < w:
+		if form and x > join:
+			# ahead of the bulb's crown, the stem alone: what is below it at
+			# the join runs on round the bulb
+			heights = [y0] * (crown + 1) + [y0 + (b - y0) * (j + 1) / (len(SHARES) + 1 - crown) for j in range(len(SHARES) + 1 - crown)]
+		elif y0 < w:
 			heights = [y0 + (w - y0) * s for s in SHARES] + [w + (b - w) * (j + 1) / 2 for j in range(2)]
 		else:
 			heights = [y0 + (b - y0) * j / (len(SHARES) + 1) for j in range(len(SHARES) + 2)]
-		heights += [b + (lower - b) * (j + 1) / UPPER for j in range(UPPER)]
+		heights += spaced(x, b, lower, UPPER) if flare and x >= flare["from"] else [b + (lower - b) * (j + 1) / UPPER for j in range(UPPER)]
 		sides = {}
 		for side in (-1, 1):
 			ky, kz = knuckles[side]
 			points = [(y, half(x, y)) for y in heights] + [(ky, kz)]
+			if form and x == join:
+				points[crown] = (points[crown][0], 0.0)
 			standing = wall(x, side)
 			section, profiled = quarter(x, side)
+			lean, base = {}, len(points)   # a raked end's points along the ship, by their place in the ring
 			# a quarter's or a profile's section starts at or above the knuckle:
 			# one starting under it folds the plating back down over the side
 			assert section is None or section[0][0] >= ky - 1e-6, f"the section at x {x:.2f} starts at {section[0][0]:.2f}, under the knuckle at {ky:.2f}"
@@ -4148,14 +4860,42 @@ def hull():
 				# foot and up it to the deck's underside, the deck overhanging any
 				# inboard of its edge
 				z, foot = standing
+				if profiled:
+					# out of a profile's plating: the plating up to the foot's
+					# height, level from there out to the wall
+					section = cut([(ky, kz)] + section, level=foot)[1:]
 				points += section or [(ky, kz)] * K
 				points += [points[-1]] * J + [(max(foot, ky), z), (under, z)]
+			elif recess is not None:
+				# a well: the plating from the knuckle (along a quarter or a
+				# profile, or over a crease) as far as the well's wall, which
+				# stands on it there and rises to the deck's underside, the
+				# platform over it; a wall inboard of the knuckle rising from it.
+				# In a rail's slot the wall stands as deep as the slot. Where a gap
+				# runs under the wall the side rises to it, runs in behind it (the
+				# wall's own `depth`, and behind the side) and out to the wall's foot
+				z = abs(edge(outlines, x, side))
+				foot = max(feet[side], ky)
+				bend = creased(x, side, ky, kz, foot)
+				into, gap = cut_in(x, side)
+				if gap:
+					(low_edge, high_edge), depth = gap
+					behind = min(recess - depth, kz - 0.2)
+					inside = [(low_edge, kz), (low_edge, behind), (high_edge, behind), (high_edge, recess)]
+					points += inside + [inside[-1]] * (K + J - 3) + [(under, recess)]
+				else:
+					recess -= into
+					line = section or [bend or (ky, kz)] * K
+					line = cut([(ky, kz)] + line + ([(ky, kz)] + line)[-1:] * J + [(foot, z)], out=recess)
+					points += line[1:-1] + [(line[-1][0], recess), (under, recess)]
 			elif section and profiled:
 				# a profile: along its section, then on to the gallery's foot at
 				# the deck's edge as the flare reaches it, and up to the deck
 				z = abs(edge(outlines, x, side))
 				foot = max(feet[side], ky)
 				points += section + [section[-1]] * J + [(foot, z), (under, z)]
+				offsets = raked(x, side)
+				lean = {base + k: offsets[min(k, K - 1)] for k in range(K + J)}
 			elif section:
 				# a quarter under a sponson: along its section, then in or out to
 				# the sponson's bottom at its inboard edge (the deck's edge at the
@@ -4164,39 +4904,20 @@ def hull():
 				z = abs(edge(outlines, x, side))
 				reach = inboard(x, side)
 				points += section + [section[-1]] * J + [(section[-1][0], z) if reach is None else (reach[1], reach[0]), (under, z)]
-			elif recess is not None:
-				# a well: the flare from the knuckle as far as the well's wall,
-				# which stands on it there and rises to the deck's underside, the
-				# platform over it; a wall inboard of the knuckle rising from it.
-				# Over a crease the flare is the creased one, the wall standing on
-				# whichever of its two strips reaches it
-				z = abs(edge(outlines, x, side))
-				foot = max(feet[side], ky)
-				bend = creased(x, side, ky, kz, foot)
-				if bend and bend[1] < recess:
-					share = 0.0 if z <= bend[1] else min(1.0, (recess - bend[1]) / (z - bend[1]))
-					points += [bend] * (K + J) + [(bend[0] + (foot - bend[0]) * share, recess), (under, recess)]
-				elif bend and recess > kz:
-					# the wall standing on the lower strip, the crease's points with
-					# its foot, so they run on from the bend where the wall meets it
-					wall_foot = (ky + (bend[0] - ky) * (recess - kz) / (bend[1] - kz), recess)
-					points += [wall_foot] * (K + J) + [wall_foot, (under, recess)]
-				else:
-					share = 0.0 if recess <= kz or z <= kz else min(1.0, (recess - kz) / (z - kz))
-					points += [(ky, kz)] * (K + J) + [(ky + (foot - ky) * share, recess), (under, recess)]
 			else:
-				# the flare: straight from the knuckle to the gallery's foot, or
-				# over the bow's shoulders, or over a crease (hull.crease: on a
+				# the flare: straight from the knuckle to the gallery's foot, or up
+				# the bow's own (hull.flare) to the foot's height and out under
+				# the gallery to it, or over a crease (hull.crease: on a
 				# side from x to x, the plating rising from the knuckle at
 				# `slope`, |z| per metre up, to `height`, the deck edge's
 				# overhang running out from there to the gallery's foot)
-				z = abs(edge(outlines, x, side))
+				z = beam(side)
 				foot = max(feet[side], ky)
 				bend = creased(x, side, ky, kz, foot)
 				if bend:
 					points += [bend] * (K + J)
 				else:
-					points += [(ky, kz)] * K + (shoulder(x, ky, kz, foot, z) if shoulders and x >= start - 1e-9 else [(ky, kz)] * J)
+					points += [(ky, kz)] * K + ([(y, half(x, y)) for y in spaced(x, ky, foot, J)] if flare and x >= flare["from"] else [(ky, kz)] * J)
 				points += [(foot, z), (under, z)]
 			# where the side comes up to the deck's edge under the round-down,
 			# whose fascia hangs below the underside there, its top drawn in by
@@ -4206,8 +4927,8 @@ def hull():
 			top, z = points[-1]
 			if rounding_down and top == under and abs(z - abs(edge(outlines, x, side))) < 1e-6 and rounding_down["foot"](x, side * z) < under - 1e-6:
 				points[-1] = (under, z - FASCIA * rounding_down["share"](x, side * z))
-			sides[side] = [at(x, y, side * z) for y, z in points]
-		rings.append(sides[-1][::-1] + [at(x, y0, 0)] + sides[1])
+			sides[side] = [at(front(x, side * z) + lean.get(k, 0.0), y, side * z) for k, (y, z) in enumerate(points)]
+		rings.append(sides[-1][::-1] + [at(front(x, 0), y0, 0)] + sides[1])
 	n = len(rings[0])
 	vertices = [v for ring in rings for v in ring]
 	faces, paints, smooth = [], [], []
@@ -4218,21 +4939,7 @@ def hull():
 		top = max(vertices[q].z for q in face)
 		return "antifouling" if top <= foul + 1e-6 else "boot" if top <= boot + 1e-6 else "grey"
 
-	# each side's knuckle and the gallery wall's foot above it, as indices in
-	# a ring: port first, reversed, then the keel, then starboard. Where they
-	# are used (the flare's facets, the transom) no quarter runs and the
-	# shoulders have not begun, so the K and J points sit on the knuckle and
-	# the index beside the foot stands for it
-	S = (n - 1) // 2
-	columns = {-1: (2, 1), 1: (2 * S - 2, 2 * S - 1)}
-	ring = {x: i for i, x in enumerate(xs)}
-	# the stretch the creases cover on each side, whose sections' strips of
-	# flare give way to the facets
-	covered = {}
-	for side, name in ((-1, "port"), (1, "starboard")):
-		if flare.get(name):
-			ends = [p[0] for c in flare[name] for p in (c[0], c[-1])]
-			covered[side] = (min(ends), max(ends))
+	S = (n - 1) // 2   # the keel's place in a ring: port first, reversed, then the keel, then starboard
 	# where two rings stand a centimetre or so apart (a quarter's or a
 	# profile's square end, a well's, a step in the deck's edge), the strip
 	# between them is a face across the ship from one section to the other.
@@ -4312,91 +5019,115 @@ def hull():
 		ends = [((first, i * n + first), (first, (i + 1) * n + first))] + crossings + [((last, i * n + last), (last, (i + 1) * n + last))]
 		for (a0, b0), (a1, b1) in zip(ends, ends[1:]):
 			# the lobe as the strip's quads run, ring i back and ring i + 1 on
-			polygon = [b0[1]] + run(i + 1, b0[0], b1[0]) + [b1[1], a1[1]] + run(i, a1[0], a0[0]) + [a0[1]]
-			for t in earcut([flat(q) for q in polygon]):
-				faces.append(tuple(polygon[k] for k in t))
+			lines = [b0[1]] + run(i + 1, b0[0], b1[0]) + [b1[1]], [a0[1]] + run(i, a0[0], a1[0]) + [a1[1]]
+			for t in ribboned(*([flat(q) for q in line] for line in lines)):
+				faces.append(tuple(lines[k][q] for k, q in t))
 				paints.append(paint(faces[-1]))
 				smooth.append(False)
+
+	if form:
+		# round the bulb: from its crown on one side of the ring at the
+		# stem's foot under the keel to its crown on the other, on through its
+		# own sections to its tip; and the stem's front over the crown
+		joined = xs.index(join)
+		centre = joined * n + S
+		before = list(range(centre - 1 - crown, centre + 2 + crown))
+		loops, tip = bulb(form, join, [s / share for s in SHARES[:ridge + 1]], [(s - share) / (parting - share) for s in SHARES[ridge + 1:crown + 1]], brow, half)
+		for section in loops:
+			after = list(range(len(vertices), len(vertices) + len(section)))
+			vertices += section
+			faces += [(before[j], after[j], after[j + 1], before[j + 1]) for j in range(len(before) - 1)]
+			before = after
+		vertices.append(tip)
+		faces += [(before[j], len(vertices) - 1, before[j + 1]) for j in range(len(before) - 1)]
+		faces.append((centre - 1 - crown, centre + n - 1, centre + n, centre + n + 1))
+		paints += [paint(f) for f in faces[len(paints):]]
+		smooth += [True] * (len(faces) - len(smooth))
+		replaced |= {(joined, j) for j in range(S - 1 - crown, S + 1 + crown)}
+
+	def bent(a, b, c, d):
+		# how far a panel's halves turn from one another, cut from a to c
+		across = vertices[c] - vertices[a]
+		return (vertices[b] - vertices[a]).cross(across).angle(across.cross(vertices[d] - vertices[a]), 0.0)
 
 	for i in range(len(rings) - 1):
 		for j in range(n - 1):
 			if (i, j) in replaced:
 				continue
-			skip = False
-			for side, (lo, hi) in covered.items():
-				knuckle_index, foot = columns[side]
-				if min(knuckle_index, foot) == j and xs[i] >= lo - 1e-6 and xs[i + 1] <= hi + 1e-6:
-					skip = True
 			a, b = i * n + j, i * n + j + 1
 			# nor a face lying wholly on the centreline: a fin of no thickness,
 			# from where the stem stands upright with a knife edge to the next
 			# section's foot ahead of it, built once from each side
-			if skip or all(abs(vertices[q].y) < 1e-4 for q in (a, a + n, b + n, b)):
+			if all(abs(vertices[q].y) < 1e-4 for q in (a, a + n, b + n, b)):
 				continue
 			# with any crossing on its edges (a lobe's beside it) a corner
 			faces.append(tuple([a, a + n] + run(i + 1, j, j + 1) + [b + n, b] + run(i, j + 1, j)))
 			paints.append(paint(faces[-1]))
-			# smooth from the keel up to the knuckles, and over the shoulders
-			# up to the gallery's foot
+			# smooth from the keel up to the knuckles, and up the bow's flare
+			# to under the gallery
 			lower = K + J + 2 <= j <= 2 * S - K - J - 3
-			flaring = bool(shoulders) and xs[i] >= start - 1e-9 and (1 <= j <= K + J + 1 or 2 * S - K - J - 2 <= j <= 2 * S - 2)
+			flaring = bool(flare) and xs[i] >= flare["from"] - 1e-9 and (2 <= j <= K + J + 1 or 2 * S - K - J - 2 <= j <= 2 * S - 3)
 			smooth.append(lower or flaring)
-	for side, (lo, hi) in covered.items():
-		# the facets between each crease and the next, forward to aft: each a
-		# polygon of the gallery's foot from one crease's top to the next's, the
-		# aft crease down, the knuckle back to the forward crease's foot and
-		# that crease up. A crease's own points (its middle) are new corners,
-		# and a facet with one fans from it; one without is zipped between its
-		# gallery foot and its knuckle
-		knuckle_index, foot = columns[side]
-		lines = [(ring[hi], [], ring[hi])]
-		for course in flare["starboard" if side > 0 else "port"]:
-			middle = []
-			for p in course[1:-1]:
-				vertices.append(at(*p))
-				middle.append(len(vertices) - 1)
-			lines.append((ring[course[0][0]], middle, ring[course[-1][0]]))
-		lines.append((ring[lo], [], ring[lo]))
-		for (t0, m0, b0), (t1, m1, b1) in zip(lines, lines[1:]):
-			assert t0 >= t1 and b0 >= b1, "hull.flare's creases cross"
-			top = [r * n + foot for r in range(t0, t1 - 1, -1)]
-			bottom = [r * n + knuckle_index for r in range(b0, b1 - 1, -1)]
-			polygon = top + m1 + bottom[::-1] + m0[::-1]
-			apex = (m1 + m0)[:1]
-			if apex:
-				k = polygon.index(apex[0])
-				polygon = polygon[k:] + polygon[:k]
-				triangles = [(polygon[0], polygon[q], polygon[q + 1]) for q in range(1, len(polygon) - 1)]
-			else:
-				triangles = zipped(vertices, top, bottom)
-			for t in triangles:
-				# the polygon runs forward along the top, so its turn is the
-				# starboard strips'; port's run the other way
-				t = t if side > 0 else t[::-1]
-				faces.append(t)
-				paints.append(paint(t))
+			# a smooth panel is drawn cut from its first corner to its third:
+			# begun at the corner whose cut bends it less (where the flare's
+			# sections close on the stem the other folded it by 78 degrees)
+			if smooth[-1] and len(faces[-1]) == 4 and bent(*faces[-1]) > bent(*faces[-1][1:], faces[-1][0]) + 1e-3:
+				faces[-1] = (*faces[-1][1:], faces[-1][0])
 	# the transom, facing aft: a strip from the keel up, port point to
 	# starboard point at each height, so it wears the same bands as the sides.
-	# Under an upper transom (layout.transom) the strip stops at the knuckles
-	# and a band runs up from them to its floor; upper_transom() closes the
-	# rest, carrying the section above the floor aft to its face
-	m = (n - 1) // 2
+	# Under an upper transom (layout.transom) the strip stops at the last
+	# height the two sides share (the lower knuckle) and one face runs up from
+	# there to its floor, along each side's own section; upper_transom()
+	# closes the rest, carrying the section above the floor aft to its face.
+	# On its `square` side the quarter ends square here instead: its ledge is
+	# closed facing aft, and the section carried on runs from the lower
+	# transom's own breadth at the floor straight up to where the ledge comes
+	# back in
+	m = S
 	above = LAYOUT.get("transom")
-	faces.append((m - 1, m, m + 1))
+	shared = m - K - J - 3 if above else m
+	faces.append((m - 1, m, m + 1, m + 2, m - 2))   # the lowest with the keel's own point on its foot
 	paints.append(paint(faces[-1]))
-	for k in range(m - 3 if above else m - 1):
+	for k in range(1, shared - 1):
 		faces.append((m - 1 - k, m + 1 + k, m + 2 + k, m - 2 - k))
 		paints.append(paint(faces[-1]))
 	if above:
-		cut = {}
-		for side, (knuckle_index, foot) in columns.items():
-			a, b = vertices[knuckle_index], vertices[foot]
-			t = min(max((above["floor"] - a.z) / (b.z - a.z), 0.0), 1.0) if abs(b.z - a.z) > 1e-9 else 0.0
-			vertices.append(a.lerp(b, t))
-			cut[side] = len(vertices) - 1
-		faces.append((columns[-1][0], columns[1][0], cut[1], cut[-1]))
-		paints.append("grey")
-		section = [vertices[i] for i in (cut[-1], columns[-1][1], 0, n - 1, columns[1][1], cut[1])]
+		level = above["floor"]
+
+		def crossing(column, over):
+			# a side's corners up to where it first passes a line, with a corner
+			# there, and those from there on
+			for k, (a, b) in enumerate(zip(column, column[1:])):
+				p, q = over(vertices[a]), over(vertices[b])
+				if p <= 1e-9 < q:
+					vertices.append(vertices[a].lerp(vertices[b], -p / (q - p)))
+					return column[:k + 1] + [len(vertices) - 1], [len(vertices) - 1] + column[k + 1:]
+			raise ValueError("the transom's floor lies outside the hull's side")
+
+		def once(loop):
+			# a loop's corners, none on the one before
+			return [q for k, q in enumerate(loop) if (vertices[q] - vertices[loop[k - 1]]).length > 1e-6]
+
+		def close(loop):
+			loop = once(loop)
+			for t in earcut([flat(q) for q in loop]):
+				faces.append(tuple(loop[k] for k in t))
+				paints.append(paint(faces[-1]))
+		sides, outer = {-1: list(range(m - shared, -1, -1)), 1: list(range(m + shared, n))}, {}
+		for side, column in sides.items():
+			sides[side], outer[side] = crossing(column, lambda v: v.z - level)
+		close(sides[-1][::-1] + sides[1])
+		square = {"port": -1, "starboard": 1}.get(above.get("square"))
+		if square:
+			# the ledge, from the floor out to where the section comes back in
+			# (its foot, the point before the deck's), and the lower transom's own
+			# breadth at the floor
+			vertices.append(at(transom, level, square * half(transom, level)))
+			breadth = len(vertices) - 1
+			loop = outer[square][:-1] + [breadth]
+			close(loop[::-1] if square < 0 else loop)
+			outer[square] = [breadth] + outer[square][-2:]
+		section = [vertices[q] for q in once(outer[-1])] + [vertices[q] for q in once(outer[1])[::-1]]
 		upper_transom(transom, [[-v.y, v.z] for v in section])
 	last = (len(rings) - 1) * n
 	faces.append(tuple(range(last + n - 1, last - 1, -1)))   # the bow's end, facing forward
@@ -4405,6 +5136,18 @@ def hull():
 	# flats, walls, facets and ends flat
 	smooth += [False] * (len(faces) - len(smooth))
 	node("hull", mesh=(vertices, faces, paints), smooth=smooth)
+	if flare:
+		# the flare's fold drawn sharp, though it turns by less than tidy()
+		# leaves smooth, from where the fold starts: begun part way along, it
+		# ends there in a step of shade
+		bm = bmesh.new()
+		bm.from_mesh(NODES["hull"].data)
+		sharp = at(flare["fold"]["sharp"], crest, 0) - HINGES["hull"]
+		for e in bm.edges:
+			if all(abs(v.co.z - sharp.z) < 1e-4 and v.co.x > sharp.x - 1e-4 for v in e.verts):
+				e.smooth = False
+		bm.to_mesh(NODES["hull"].data)
+		bm.free()
 	if foul > -1e8:
 		# the anti-fouling's edge cut along its top, level, and everything
 		# under it red: the rings stand at shares of the hull's depth, so its
@@ -4427,46 +5170,98 @@ def hull():
 	holes = []   # openings pierced in the hull's flat faces once its parts are made (pierce())
 	blisters = []
 	for b in h.get("blisters", []):
-		# a blister on the hull side (hull.blisters): its outline seen from
-		# the side, rounded at each end or square, standing `depth` out from
-		# the side and running on into it, so it follows the side's curve; a
-		# square one's `ribs` upright on its face, `width` wide standing
-		# `depth` out every `pitch`, as many as fit, centred along it, each
-		# stopping SHORT of its top and bottom: sunk into its face,
-		# a rib's ends lay in the blister's top and bottom for the depth
-		# buffer to draw through each other
+		# a blister on the hull side (hull.blisters), under an elevator: a flat
+		# face at |z| `face` [at its `corner`, at `top`] from its corner up to
+		# `top` (a ledge under the elevator's sill; elsewhere it runs up into
+		# the overhang; `raised` [x0, x1, top], a stretch that stands higher), a
+		# slope from the corner back into the side at `foot`. At an end with a
+		# `taper` (its length, aft and forward) the face draws in to `end` [aft,
+		# forward] of how far it stands out of the side and the slope closes up
+		# to the corner, each along a parabola; one without is square. In its
+		# `slots` [x0, x1] the elevator's rails stand, its top there at `sill`;
+		# in a `notch` (its `x` [x0, x1], its `top`) the slope is cut away under
+		# that height, level in to the side, for the side's mooring chock; and
+		# `ribs` run down the face and the slope at each x, `width` wide and
+		# standing `out`, from the top, or those forward of `short`'s x from its
+		# height
 		side = 1 if b["side"] == "starboard" else -1
-		(x0, x1), (y0, y1) = b["x"], b["y"]
-		if b.get("ends") == "round":
-			r = (y1 - y0) / 2
-			arc = [math.pi / 2 + math.pi * k / 8 for k in range(9)]
-			outline = [(x0 + r + r * math.cos(a), (y0 + y1) / 2 + r * math.sin(a)) for a in arc]
-			outline += [(x1 - r - r * math.cos(a), (y0 + y1) / 2 - r * math.sin(a)) for a in arc]
-		else:
-			outline = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-		m = len(outline)
-		corners = [at(x, y, side * (half(x, y) + b["depth"])) for x, y in outline] + [at(x, y, side * (half(x, y) - 0.4)) for x, y in outline]
-		walls = [(i, (i + 1) % m, m + (i + 1) % m, m + i) for i in range(m)]
-		blisters.append((corners, [tuple(range(m)), tuple(range(2 * m - 1, m - 1, -1))] + walls, ["grey"] * (m + 2)))
-		ribs = b.get("ribs")
-		if ribs and b.get("ends") != "round":
-			n = int((x1 - x0) / ribs["pitch"])
-			# the face between its corners, as its quad lies
-			face = lambda x, y: half(x0, y) + b["depth"] + (half(x1, y) - half(x0, y)) * (x - x0) / (x1 - x0)
-			for k in range(n):
-				x = (x0 + x1) / 2 + (k - (n - 1) / 2) * ribs["pitch"]
-				rib = [at(x + dx, y, side * (face(x + dx, y) + out)) for y in (y0 + SHORT, y1 - SHORT) for dx, out in ((-ribs["width"] / 2, -0.05), (ribs["width"] / 2, -0.05), (ribs["width"] / 2, ribs["depth"]), (-ribs["width"] / 2, ribs["depth"]))]
-				blisters.append((rib, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], ["grey"] * 6))
+		(x0, x1), corner, foot, top = b["x"], b["corner"], b["foot"], b["top"]
+
+		def line(x):
+			# the section at x: the face's |z| at a height, and the slope's foot
+			# (its height and |z|), on past the side by 15 cm along the slope
+			rest, end = 0.0, 1.0
+			for length, along, share in zip(b["taper"], (x - x0, x1 - x), b["end"]):
+				if along < length:
+					rest, end = 1 - max(0.0, along) / length, share
+			share = 1 - rest * rest
+			drawn = (b["face"][0] - half(x, corner)) * (1 - end) * (1 - share)
+			face = lambda y: b["face"][0] + (b["face"][1] - b["face"][0]) * (y - corner) / (top - corner) - drawn
+			low = corner - (corner - foot) * share
+			heel = half(x, low)
+			reach = math.hypot(face(corner) - heel, corner - low)
+			return face, low - (corner - low) * 0.15 / reach, heel - (face(corner) - heel) * 0.15 / reach
+
+		def ring(x, height, notch=None):
+			# the section at x, up to a height, cut away under a notch's top
+			face, low, heel = line(x)
+			back = heel - 0.3
+			if notch is not None:
+				low, heel = notch, heel + (face(corner) - heel) * (notch - low) / (corner - low)
+			return [at(x, y, side * z) for y, z in ((height, back), (height, face(height)), (corner, face(corner)), (low, heel), (low, back))]
+		steps = {x0, x1} | {x0 + (x1 - x0) * k / math.ceil((x1 - x0) / 3.0) for k in range(1, math.ceil((x1 - x0) / 3.0))}
+		for length, end, way in ((b["taper"][0], x0, 1), (b["taper"][1], x1, -1)):
+			if length:
+				steps = {x for x in steps if (x - end) * way >= length or x == end} | {end + way * length * k / 12 for k in range(1, 13)}
+		notch, raised = b.get("notch"), b.get("raised")
+		edges = sorted({x0, x1} | {x for slot in b.get("slots", []) for x in slot} | set(notch["x"] if notch else []) | ({x for x in raised[:2] if x0 < x < x1} if raised else set()))
+		for start, stop in zip(edges, edges[1:]):
+			middle = (start + stop) / 2
+			height = b["sill"] if any(p < middle < q for p, q in b.get("slots", [])) else raised[2] if raised and raised[0] < middle < raised[1] else top
+			under_notch = notch["top"] if notch and notch["x"][0] < middle < notch["x"][1] else None
+			rings = [ring(x, height, under_notch) for x in [start] + sorted(x for x in steps if start + 1e-6 < x < stop - 1e-6) + [stop]]
+			walls = [tuple(range(5)), tuple(range(5 * len(rings) - 1, 5 * len(rings) - 6, -1))] + [(5 * r + i, 5 * r + 5 + i, 5 * r + 5 + (i + 1) % 5, 5 * r + (i + 1) % 5) for r in range(len(rings) - 1) for i in range(5)]
+			blisters.append((sum(rings, []), walls if side < 0 else [w[::-1] for w in walls], ["grey"] * len(walls)))   # wound outward on either side
+		def rib(x):
+			# a rib: from just under the top down the face, round the corner and
+			# down the slope, running out at its foot
+			face, low, heel = line(x)
+			out, wide = b["ribs"]["out"], b["ribs"]["width"] / 2
+			fall, lean = corner - low, face(corner) - heel
+			slope = math.hypot(fall, lean)
+			down = lambda t, off: [side * (face(corner) - lean * t + off * fall / slope), corner - fall * t - off * lean / slope]   # a place down the slope, `off` out of it
+			ahead, short = b["ribs"].get("short", (math.inf, top))
+			head = short if x > ahead else top
+			profile = [[side * (face(head) - 0.05), head - 0.06], [side * (face(head) + 0.01), head - 0.06], [side * (face(head - 0.3) + out), head - 0.3], [side * (face(corner) + out), corner],
+				down(0.08, out), down(0.75, out), down(0.98, 0.0), down(0.9, -0.05), down(0.0, -0.05)]
+			return shape({"kind": "extrusion", "plane": "zy", "along": [x - wide, x + wide], "profile": profile, "paint": "grey"})
+		blisters += [rib(x) for x in b.get("ribs", {}).get("x", [])]
 	if blisters:
 		node("hull_blisters", mesh=merge(blisters))
-	if h.get("bulb"):
-		node("hull_bulb", parent="hull", mesh=bulb(h["bulb"], h["stem"], crease, foul), smooth=True)
+	if h.get("underwater"):
+		# the brackets and bilge keels, a node of their own (the hull's lowest
+		# and aftmost points are measured on the hull), and each screw with its
+		# shaft and each rudder on its own axis (under.py)
+		def bottom(x, z):
+			# the height of the hull's underside at a plan point: where its
+			# half-breadth reaches out to z
+			lowest, highest = low(x), 0.0
+			for _ in range(40):
+				middle = (lowest + highest) / 2
+				if half(x, middle) < abs(z):
+					lowest = middle
+				else:
+					highest = middle
+			return highest
+		for name, (hinge, (points, faces, paints, smooth)) in underwater_fittings(h["underwater"], bottom, half).items():
+			node(name, parent="hull", hinge=at(*hinge) if hinge else None, mesh=([at(*p) for p in points], faces, paints), smooth=smooth)
+		JOINTS.update(underwater_joints(h["underwater"]))
 	if h.get("face"):
 		# the face's corners, where its creases meet its bottom edge and the
 		# deck-edge band, for the photo match
 		for end, (y, w) in (("bottom", h["face"]["bottom"]), ("top", h["face"]["top"])):
 			for name, side in (("port", -1), ("starboard", 1)):
-				MARKS[f"hull_face_{end}_{name}"] = (at(ahead(y), y, side * w), "hull")
+				MARKS[f"hull_face_{end}_{name}"] = (at(ahead(y) - (rolled(y)[0] if flare and end == "bottom" else 0.0), y, side * w), "hull")
 		# its mooring openings (hull.face.chocks: each {y, z} on the face): a
 		# cast rim (lip()) from `inner` to `outer` radius standing `thickness`
 		# out of it at its crown, in its `paint`, and its throat cut `depth`
@@ -4523,7 +5318,7 @@ def hull():
 	# in square to it), and each deck-edge elevator's hangar doorway on its
 	# well's wall (well.opening: its outline on the wall with its corners'
 	# radius, `depth` through the wall, and the hangar behind it as a room
-	# `room.depth` deep, `room.beyond` past the doorway's ends and
+	# `room.depth` deep, `room.beyond` (or [aft, forward]) past the doorway's ends and
 	# `room.above` over its head): rooms cut from the hull, their walls,
 	# floors and a deck's back the plating's grey (or a deck's own `back`),
 	# for the weathering's occlusion to shade, and a doorway's back the
@@ -4560,7 +5355,7 @@ def hull():
 		outward = (at(0, 0, side) - at(0, 0, 0)).normalized()
 		along = at(1, 0, 0) - at(0, 0, 0)
 		if w.get("rail"):
-			fittings += rails(w["rails"], z, side, w["rail"], LAYOUT["deck"]["height"] - e["thickness"])
+			fittings += rails(w["rails"], abs(z), side, w["rail"], under - 0.005)
 		o = w.get("opening")
 		if not o:
 			continue
@@ -4569,7 +5364,13 @@ def hull():
 		doorway = rounded([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], o.get("radius", 0.0), steps=8)
 		# the room's floor 5 cm under the doorway's sill, so the doorway is a
 		# hole in its wall, clear of its edge
-		rx0, rx1, ry0, ry1 = x0 - r["beyond"], x1 + r["beyond"], y0 - 0.05, y1 + r["above"]
+		beyond = r["beyond"] if isinstance(r["beyond"], list) else [r["beyond"]] * 2
+		rx0, rx1, ry0, ry1 = x0 - beyond[0], x1 + beyond[1], y0 - 0.05, y1 + r["above"]
+		rail = w.get("rail")
+		if rail and rail["slot"] > o["depth"]:
+			# the slots the rails stand in are deeper than the plating: a room
+			# reaching round to one was open into it
+			assert rx0 > w["rails"][0] + rail["width"] / 2 and rx1 < w["rails"][1] - rail["width"] / 2, f"elevator {e['number']}'s hangar runs into its rails' slots"
 		room = [[rx0, ry0, z], [rx1, ry0, z], [rx1, ry1, z], [rx0, ry1, z]]
 		shut = o.get("door")
 		hole = {"name": f"hangar_{e['number']}", "outline": doorway, "normal": [0, 0, side], "depth": o["depth"], "paint": "grey", "floor": "grey",
@@ -4639,12 +5440,13 @@ def hull():
 		CURVES[f"hull_knuckle_{name}"] = ([at(x, knuckle(x, side)[0], side * knuckle(x, side)[1]) for x in [transom + (bow - transom) * k / 60 for k in range(61)]], "hull")
 		if quarters.get(name):
 			# a quarter's aft end, as the photos of the transom see it: its
-			# knuckle and its knee (its section's last point)
-			x = quarters[name][0]["x"]
+			# knuckle and its knee (its section's last point), or its `marks`
+			# where a part of the transom's stands on past it
+			x, given = quarters[name][0]["x"], quarters[name][0].get("marks", {})
 			ky, kz = knuckle(x, side)
 			y, z = quarter(x, side)[0][-1]
-			MARKS[f"hull_quarter_{name}_knuckle"] = (at(x, ky, side * kz), "hull")
-			MARKS[f"hull_quarter_{name}_knee"] = (at(x, y, side * z), "hull")
+			for point, place in (("knuckle", (x, ky, side * kz)), ("knee", (x, y, side * z))):
+				MARKS[f"hull_quarter_{name}_{point}"] = (at(*given.get(point, place)), "transom_fittings" if point in given else "hull")
 	front = ahead(0)
 	entrance = math.degrees(math.atan2(half(front - 10, 0), 10))
 	return {"draught": round(-min(keels), 3), "entrance": round(entrance, 2), "waterline": {"stern": round(waterline[0], 3), "stem": round(front, 3),
@@ -4673,6 +5475,95 @@ def collar(inner, outer, outward, proud, paint):
 	return vertices, faces, [paint] * len(faces)
 
 
+def pod(p, middle, facing):
+	# One of the fittings along the waterline that tugs make fast to
+	# (hull.pod): a pod standing out of the plating at `middle`, pointed
+	# forward. Its outlines are [forward, up] from its middle: its `foot`, sunk
+	# into the plating along its lean, and its upright `face`, `proud` of it,
+	# joined by sloping sides; and in the face its `slots`, `depth` deep to
+	# dark backs
+	out = Vector((facing.x, 0, facing.z)).normalized()
+	along = Vector((out.z, 0, -out.x)) * (1 if out.z > 0 else -1)
+	lean = lambda d, y: -(facing.dot(along) * d + facing.y * y) / facing.dot(out)
+	point = lambda d, y, off: at(*(middle + along * d + Vector((0, y, 0)) + out * off))
+	n = len(p["foot"])
+	assert len(p["face"]) == n, "a pod's outlines of as many points"
+	loops = [p["face"]] + p["slots"]
+	flat = [c for loop in loops for c in loop]
+	vertices = [point(d, y, lean(d, y) - 0.05) for d, y in p["foot"]] + [point(d, y, p["proud"]) for d, y in flat]
+	faces = [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)] + [tuple(range(n))[::-1]]
+	turn = lambda t: sum(flat[a][0] * flat[b][1] - flat[b][0] * flat[a][1] for a, b in zip(t, t[1:] + t[:1]))
+	way = 1 if turn(tuple(range(n))) > 0 else -1
+	for t in tiled(loops, "in a pod"):
+		faces.append(tuple(n + k for k in (t if turn(t) * way > 0 else t[::-1])))
+	paints = ["grey"] * len(faces)
+	start = n
+	for slot in p["slots"]:
+		m = len(slot)
+		ring = [n + start + k for k in range(m)]
+		if turn(tuple(k - n for k in ring)) * way < 0:
+			ring.reverse()
+		back = [len(vertices) + k for k in range(m)]
+		vertices += [point(*flat[k - n], p["proud"] - p["depth"]) for k in ring]
+		faces += [(ring[k], ring[(k + 1) % m], back[(k + 1) % m], back[k]) for k in range(m)] + [tuple(back)]
+		paints += ["grey"] * m + ["dark"]
+		start += m
+	return outward((vertices, faces, paints))
+
+
+def strap(bvh, s, holes):
+	# A doubler up the sides' flare (hull.straps), laid on the plating itself:
+	# `width` along the ship about `x` on its `side`, `proud` of the plate,
+	# from `heights`[0] up to `heights`[1] or to where the flare ends if that
+	# is lower, open over each of the `holes` [x0, x1, y0, y1] it meets. A
+	# list of shapes.
+	side, x, half = 1 if s["side"] == "starboard" else -1, s["x"], s["width"] / 2
+	low, high = s["heights"]
+	ship = lambda v: Vector((v.x, v.z, -v.y))
+	def reach(x, y):
+		hit = bvh.ray_cast(at(x, y, side * 80.0), at(0, 0, -side) - at(0, 0, 0))[0]
+		return None if hit is None else abs(ship(hit).z)
+	rows = []
+	for k in range(int(round((high - low) / 0.1)) + 1):
+		y = low + 0.1 * k
+		row = (y, reach(x - half, y), reach(x + half, y))
+		if None in row or rows and not all(0.02 < b - a < 0.25 for a, b in zip(rows[-1][1:], row[1:])):
+			break
+		rows.append(row)
+	assert len(rows) > 5, f"strap at x {x} {s['side']}: no flare there"
+	spans, start = [], rows[0][0]
+	for x0, x1, y0, y1 in sorted(holes, key=lambda h: h[2]):
+		if x0 < x + half and x1 > x - half and y1 > start and y0 < rows[-1][0]:
+			spans.append((start, y0))
+			start = y1
+	spans.append((start, rows[-1][0]))
+	out = []
+	for y0, y1 in spans:
+		part = [r for r in rows if y0 <= r[0] <= y1]
+		if len(part) < 3:
+			continue
+		def bends(a, b):
+			# the rows a straight run from a to b leaves by more than 4 mm
+			worst, most = None, 0.004
+			for k in range(a + 1, b):
+				t = (part[k][0] - part[a][0]) / (part[b][0] - part[a][0])
+				off = max(abs(part[k][i] - part[a][i] - t * (part[b][i] - part[a][i])) for i in (1, 2))
+				if off > most:
+					worst, most = k, off
+			return bends(a, worst) + [worst] + bends(worst, b) if worst else []
+		keep = [0, *bends(0, len(part) - 1), len(part) - 1]
+		rings = []
+		for k in keep:
+			y, *z = part[k]
+			a, b = part[max(k - 1, 0)], part[min(k + 1, len(part) - 1)]
+			slope = (b[1] - a[1]) / (b[0] - a[0])
+			n = Vector((0, -slope, side)).normalized()
+			q, r = Vector((x - half, y, side * z[0])), Vector((x + half, y, side * z[1]))
+			rings.append([list(q + n * s["proud"]), list(r + n * s["proud"]), list(r - n * 0.03), list(q - n * 0.03)])
+		out.append(shape({"kind": "solid", "rings": rings, "paint": "grey"}))
+	return out
+
+
 def openings():
 	# The small openings in the sides' plating the photos show (hull.openings,
 	# layout.notes.openings), each at its measured place `at` [x, height] on
@@ -4685,18 +5576,22 @@ def openings():
 	# occlusion to shade. By `kind`:
 	#   vent: open, its back dark;
 	#   window: glazed, its back the glass `depth` in, and round it a frame
-	#     standing `frame` [width, proud] out of the plating;
+	#     standing `frame` [width, proud] out of the plating, and under it a
+	#     ledge, `sill` [out, thickness];
 	#   chock: a closed chock as the bow face's (lip() round the throat, the
 	#     throat its size, cut `depth` in to a dark back), its rim `lip`
 	#     [outer across, outer up, thickness] in the chocks' paint;
 	#   recess: an opening whose outline is `outline` [[x, y], ...], each
 	#     corner on the face at that position along the ship and height, cut
-	#     level into the face `depth` deep (its floor flat), its back `back`
+	#     level into the face `depth` deep, or to an upright back at |z|
+	#     `wall` (its floor flat), its back `back`
 	#     (the plating's grey in its own shade unless given), with `rim`
 	#     [width, proud] a frame round it as a window's, `railing` its
 	#     height: a railing across its floor `inset` in from the face, and
 	#     `ledge` [out, thickness]: a shelf out from its floor's front edge on
 	#     `knees` brackets `drop` deep;
+	#   pod: no opening but a fitting on the plating, where tugs make fast,
+	#     every one hull.pod's (pod());
 	#   placard: a plate 5 mm proud of the plating, `size` and `paint`.
 	# Any opening's back may name its own paint (`back`).
 	# The frames, lips and plates are the node `frames`; openings on one face
@@ -4756,8 +5651,8 @@ def openings():
 		flare = lambda x, y: abs(q.z - (n.x * (x - q.x) + n.y * (y - q.y)) / n.z)
 		inside = flare(middle, foot) - 0.8
 		# where the flare stands outboard of the face: from the height they
-		# cross at
-		cross = q.y - (side * face - q.z) * n.z / n.y
+		# cross at; nowhere, for a face that stands proud of it to its top
+		cross = q.y - (side * face - q.z) * n.z / n.y if flare(middle, top) > face else math.inf
 		bay = over.get(b["name"])
 		if bay:
 			assert bay["side"] == side, f"box {b['name']}: its bay on the other side"
@@ -4807,6 +5702,17 @@ def openings():
 		trees.pop("hull", None)
 	if solids:
 		node("boxes", mesh=merge(solids))
+	# the straps up the flare (hull.straps), clear of the openings let into it
+	for s in h.get("straps", []):
+		holes = []
+		for o in h.get("openings", []):
+			if o.get("node", "hull") == "hull" and o.get("side", "starboard") == s["side"] and o["kind"] not in ("placard", "pod"):
+				if "outline" in o:
+					xs, ys = [c[0] for c in o["outline"]], [c[1] for c in o["outline"]]
+				else:
+					xs, ys = ([o["at"][i] + d * o["size"][i] / 2 for d in (-1, 1)] for i in (0, 1))
+				holes.append([min(xs) - 0.05, max(xs) + 0.05, min(ys) - 0.12, max(ys) + 0.12])
+		pieces += strap(tree("hull")[0], s, holes)
 	for o in h.get("openings", []):
 		name = o.get("node", "hull")
 		bvh, faces = tree(name)
@@ -4821,11 +5727,19 @@ def openings():
 		along = Vector((0, 1, 0)).cross(n).normalized()
 		up = n.cross(along).normalized()
 		kind = o["kind"]
+		if kind == "pod":
+			pieces.append(pod(h["pod"], q, n))
+			continue
 		if kind == "recess":
 			# the outline's corners on the face's plane, at their x and y
 			onto = lambda x, y: Vector((x, y, q.z - (n.x * (x - q.x) + n.y * (y - q.y)) / n.z))
-			outline = [onto(x, y) for x, y in o["outline"]]
-			if o.get("radius"):
+			if len(o["outline"]) > 4:
+				# a mouth of more corners, each [x, y, its own radius], rounded
+				# in the upright plane along the ship before it is laid on
+				outline = [onto(x, y) for x, y in eased(o["outline"], o.get("radius", 0.0))]
+			else:
+				outline = [onto(x, y) for x, y in o["outline"]]
+			if o.get("radius") and len(o["outline"]) == 4:
 				outline = [Vector(c) for c in rounded([list(c) for c in outline], o["radius"], steps=4)]
 		else:
 			a, b = o["size"][0] / 2, o["size"][1] / 2
@@ -4860,6 +5774,9 @@ def openings():
 			# sloping face, walls square to it would climb out through what
 			# stands over the face (the quarter's vents, under its ledge)
 			hole["out"] = [0, 0, 1 if n.z > 0 else -1]
+		if "wall" in o:
+			# its back upright, at the |z| given
+			hole["level"] = o["wall"]
 		if "within" in o:
 			hole["within"] = o["within"]
 		# its region only the faces it lies on and their neighbours within 15 cm
@@ -4901,12 +5818,22 @@ def openings():
 				corners = [q + along * i * (a + width) + up * j * (b + width) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
 				outer = [Vector(c) for c in rounded([list(c) for c in corners], o.get("radius", 0.0) + width, steps=4)]
 			pieces.append(collar([list(c) for c in outline], [list(c) for c in outer], list(n), proud, "grey"))
+		if o.get("sill"):
+			# a ledge under it, `sill` [out, thickness], as long as its frame
+			out_, thick = o["sill"]
+			foot = q - up * (b + thick / 2 + 0.01)
+			corner = lambda s, t: list(foot + along * (s * (a + 0.08)) + up * (t * thick / 2))
+			pieces.append(plate([corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)], list(n), out_, "grey"))
+		for k in range(o.get("bars", 0)):
+			# upright bars across it, evenly apart, halfway in
+			middle = q + along * (2 * a * (k + 1) / (o["bars"] + 1) - a) - n * (o["depth"] / 2)
+			pieces.append(bar(list(middle - up * b), list(middle + up * b), 0.05, "grey"))
 		if kind == "chock":
 			across, high, thickness = o["lip"]
 			pieces.append(lip(list(q), list(n), [across / 2, high / 2], [a, b], thickness, o.get("paint", "chock")))
 		if kind == "recess" and o.get("ledge"):
 			# a shelf out from its floor's front edge, `ledge` [depth out,
-			# thickness], on `knees` triangular brackets down to the face
+			# thickness]
 			out_, thick = o["ledge"]
 			side = 1 if n.z > 0 else -1
 			low = min(c.y for c in outline)
@@ -4914,13 +5841,21 @@ def openings():
 			x0, x1 = min(c.x for c in floor), max(c.x for c in floor)
 			face_z = lambda x, y: q.z - (n.x * (x - q.x) + n.y * (y - q.y)) / n.z
 			z0 = face_z((x0 + x1) / 2, low)
-			pieces.append(prism([[x0, z0 - side * 0.05], [x1, z0 - side * 0.05], [x1, z0 + side * out_], [x0, z0 + side * out_]], low - thick, low))
-			count, drop = o.get("knees", 0), o.get("drop", 0.4)
-			for k in range(count):
-				x = x0 + (x1 - x0) * (k + 0.5) / count
-				foot = face_z(x, low - thick - drop)
-				pieces.append(shape({"kind": "extrusion", "plane": "zy", "profile": [[z0 - side * 0.05, low - thick], [z0 + side * out_, low - thick],
-					[foot - side * 0.05, low - thick - drop]], "along": [x - 0.04, x + 0.04]}))
+			pieces.append(prism([[x0, z0 - side * 0.05], [x1, z0 - side * 0.05], [x1, z0 + side * out_], [x0, z0 + side * out_]], low - thick, low - 0.004))   # a hair under the floor it runs out from
+		if kind == "recess" and o.get("apron"):
+			# plates under its sill, steeper than the face behind them and closed
+			# below, `drop` deep, their feet `inset` in from the sill's edge,
+			# parted at the `gaps` (x)
+			apron = o["apron"]
+			side = 1 if n.z > 0 else -1
+			low = min(c.y for c in outline)
+			face_z = lambda x, y: q.z - (n.x * (x - q.x) + n.y * (y - q.y)) / n.z
+			top = low - (o["ledge"][1] if "ledge" in o else o["rim"][0])
+			ends = [min(c.x for c in outline)] + [x + s * 0.08 for x in apron["gaps"] for s in (-1, 1)] + [max(c.x for c in outline)]
+			for x0, x1 in zip(ends[::2], ends[1::2]):
+				sill, foot = (face_z((x0 + x1) / 2, y) for y in (low, low - apron["drop"]))
+				pieces.append(shape({"kind": "extrusion", "plane": "zy", "profile": [[face_z((x0 + x1) / 2, top) - side * 0.1, top], [sill, top],
+					[sill - side * apron["inset"], low - apron["drop"]], [foot - side * 0.08, low - apron["drop"]]], "along": [x0, x1]}))
 		if kind == "recess" and o.get("railing"):
 			# across its floor `inset` in from the face, from wall to wall
 			low = min(c.y for c in outline)
@@ -4975,18 +5910,54 @@ def lettering_texture(facts):
 
 def deck_texture(facts):
 	# The deck's paint (paint.py, run by the system's Python: Blender's has no
-	# Pillow) as the deck material's base colour
+	# Pillow) as the deck material's base colour, and with layout.finish its
+	# surface map (paint.surface())
+	import numpy as np
 	folder = Path(tempfile.mkdtemp())
-	png = folder / "deck.png"
-	subprocess.run(["python3", "-I", str(HERE / "paint.py"), str(png), "--facts", str(facts)], check=True)
+	png, surface, shade = folder / "deck.png", folder / "deck_surface.png", folder / "shade.npy"
+	command = ["python3", "-I", str(HERE / "paint.py"), str(png), "--facts", str(facts)]
+	finish = LAYOUT.get("finish")
+	if finish:
+		np.save(shade, deck_shade(finish["occlusion"]))
+		command += ["--surface", str(surface), "--occlusion", str(shade)]
+	subprocess.run(command, check=True)
 	image = bpy.data.images.load(str(png))
 	image.pack()
-	png.unlink()
-	folder.rmdir()
 	tree = material("deck").node_tree
 	texture = tree.nodes.new("ShaderNodeTexImage")
 	texture.image = image
 	tree.links.new(texture.outputs["Color"], tree.nodes["Principled BSDF"].inputs["Base Color"])
+	if finish:
+		image = bpy.data.images.load(str(surface))
+		image.colorspace_settings.name = "Non-Color"
+		image.pack()
+		surfaced(tree, image)
+	for path in folder.iterdir():
+		path.unlink()
+	folder.rmdir()
+
+
+def deck_shade(size):
+	# How open to the sky the deck lies (its ambient occlusion, as the
+	# weathered groups' is baked), `size` [columns, rows] over its texture's
+	# extent, port at the top: baked on a sheet laid 2 cm over the deck, which
+	# the rails, slots and sheaves let into it do not reach
+	d = LAYOUT["deck"]
+	(x0, x1), (z0, z1), y = d["texture"]["x"], d["texture"]["z"], d["height"] + 0.02
+	data = bpy.data.meshes.new("shade")
+	data.from_pydata([at(x0, y, z1), at(x1, y, z1), at(x1, y, z0), at(x0, y, z0)], [], [(0, 1, 2, 3)])
+	uv = data.uv_layers.new(name="shade")
+	for loop, corner in zip(uv.data, ((0, 0), (1, 0), (1, 1), (0, 1))):
+		loop.uv = corner
+	data.materials.append(material("deck"))
+	assert data.polygons[0].normal.z > 0.99, "the sheet faces the sky"
+	sheet = bpy.data.objects.new("shade", data)
+	bpy.context.scene.collection.objects.link(sheet)
+	bakeable()
+	open_ = baked([sheet], "AO", tuple(size), plain, float_buffer=False, samples=LAYOUT.get("weathering", {}).get("samples", 32))[..., 0]
+	bpy.data.objects.remove(sheet)
+	bpy.data.meshes.remove(data)
+	return open_.copy()
 
 
 # The ship frame's box, which the position bake encodes into [0, 1]
@@ -5138,13 +6109,36 @@ def regroup():
 					obj.data.materials[i] = target
 
 
+def bakeable():
+	# Cycles on the processor, its occlusion looking as far as
+	# layout.weathering.occlusion says, metres
+	scene = bpy.context.scene
+	scene.render.engine = "CYCLES"
+	scene.cycles.device = "CPU"
+	if scene.world is None:
+		scene.world = bpy.data.worlds.new("world")
+	scene.world.light_settings.distance = LAYOUT.get("weathering", {}).get("occlusion", 3.0)
+
+
+def plain(image):
+	# A plain material with the bake's target image node active
+	m = bpy.data.materials.new("bake")
+	m.use_nodes = True
+	target = m.node_tree.nodes.new("ShaderNodeTexImage")
+	target.image = image
+	m.node_tree.nodes.active = target
+	return m
+
+
 def baked(objs, kind, size, tree_of, space="TANGENT", float_buffer=True, samples=1):
-	# Bakes `kind` for the objects into a new image, each material slot of
-	# theirs swapped for the material tree_of(image) builds while it bakes, at
-	# `samples` a texel; returns the image's pixels, top row first (H, W, 4)
+	# Bakes `kind` for the objects into a new image `size` square, or (columns,
+	# rows), each material slot of theirs swapped for the material tree_of(image)
+	# builds while it bakes, at `samples` a texel; returns the image's pixels,
+	# top row first (H, W, 4)
 	import numpy as np
 	bpy.context.scene.cycles.samples = samples
-	image = bpy.data.images.new(f"bake_{kind}", size, size, alpha=True, float_buffer=float_buffer)
+	columns, rows = size if isinstance(size, tuple) else (size, size)
+	image = bpy.data.images.new(f"bake_{kind}", columns, rows, alpha=True, float_buffer=float_buffer)
 	image.colorspace_settings.name = "Non-Color"
 	temporary = tree_of(image)
 	kept = {}
@@ -5160,11 +6154,11 @@ def baked(objs, kind, size, tree_of, space="TANGENT", float_buffer=True, samples
 	for o in objs:
 		for i, m in enumerate(kept[o.name]):
 			o.data.materials[i] = m
-	pixels = np.empty(size * size * 4, np.float32)
+	pixels = np.empty(columns * rows * 4, np.float32)
 	image.pixels.foreach_get(pixels)
 	bpy.data.materials.remove(temporary)
 	bpy.data.images.remove(image)
-	return pixels.reshape(size, size, 4)[::-1]
+	return pixels.reshape(rows, columns, 4)[::-1]
 
 
 def emitting(source):
@@ -5327,9 +6321,9 @@ def fingerprint(group, objs, target, spec, inputs, scene):
 	# atlases those faces or their neighbours make re-bake when it changes)
 	shared = {k: v for k, v in spec.items() if k not in ("groups", "raised")}
 	add([CACHE, bpy.app.version_string, group, shared, read, list(FRAME_LOW), list(FRAME_SPAN)])
-	for f in (weathered, baked, emitting, fingerprint, placed, cycles, scene_faces, surface, near, face_uvs, restored, stored):
+	for f in (weathered, bakeable, baked, plain, emitting, fingerprint, placed, cycles, scene_faces, surface, near, face_uvs, restored, stored, surfaced):
 		add(inspect.getsource(f).encode())
-	for name in ("weather.py", "plates.py"):
+	for name in ("weather.py", "plates.py") + (("tower.py", "mast.py") if group["material"] == "island" else ()):
 		add((HERE / name).read_bytes())
 	own = []
 	for o in objs:
@@ -5378,9 +6372,9 @@ def face_uvs(o, target, uv=None):
 	return out
 
 
-def stored(entry, objs, target, colour_png, normals):
+def stored(entry, objs, target, pictures, normals):
 	# A group's atlas into the cache: its faces' UVs, each face by its cycle,
-	# its colour map's file and its normal map (8-bit, as baked); the three
+	# its colour and surface maps' files and its normal map (8-bit, as baked); the three
 	# newest of its entries kept
 	import shutil
 	import numpy as np
@@ -5397,7 +6391,8 @@ def stored(entry, objs, target, colour_png, normals):
 		uvs[o.name + "/cycles"] = np.array([v for f, _, _ in faces for v in f], np.int32)
 		uvs[o.name + "/uv"] = np.concatenate([u for _, _, u in faces]) if faces else np.zeros((0, 2), np.float32)
 	np.savez(partial / "uv.npz", **uvs)
-	shutil.copyfile(colour_png, partial / colour_png.name)
+	for picture in pictures:
+		shutil.copyfile(picture, partial / picture.name)
 	if normals is not None:
 		np.save(partial / "normal.npy", np.round(normals * 255).astype(np.uint8))
 	shutil.rmtree(entry, ignore_errors=True)
@@ -5438,22 +6433,41 @@ def restored(entry, objs, target):
 	return True
 
 
+def surfaced(tree, image, mapped=None):
+	# A material's surface map as glTF packs it: the occlusion from its red
+	# (through the exporter's own output group, which Blender's shading has no
+	# socket for), the roughness from its green, the metalness from its blue;
+	# read through the UVs `mapped` names, or the mesh's own
+	source = tree.nodes.new("ShaderNodeTexImage")
+	source.image = image
+	if mapped:
+		tree.links.new(mapped.outputs["UV"], source.inputs["Vector"])
+	split = tree.nodes.new("ShaderNodeSeparateColor")
+	tree.links.new(source.outputs["Color"], split.inputs["Color"])
+	bsdf = tree.nodes["Principled BSDF"]
+	tree.links.new(split.outputs["Green"], bsdf.inputs["Roughness"])
+	tree.links.new(split.outputs["Blue"], bsdf.inputs["Metallic"])
+	group = bpy.data.node_groups.get("glTF Material Output")
+	if group is None:
+		group = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+		group.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+	settings = tree.nodes.new("ShaderNodeGroup")
+	settings.node_tree = group
+	tree.links.new(split.outputs["Red"], settings.inputs["Occlusion"])
+
+
 def weathered(facts, out, cache=None):
 	# Each weathered group's atlas (weather.py): its meshes' faces in the
 	# group's material unwrapped and packed into one, each texel's position,
-	# normal and ambient occlusion baked, weather.py's colour and height maps
-	# drawn from them, and the height baked into a tangent-space normal map;
-	# the group's material wears the colour and the normal map
+	# normal and ambient occlusion baked, weather.py's colour, height and
+	# surface maps drawn from them, and the height baked into a tangent-space
+	# normal map; the group's material wears the colour, the surface map (its
+	# occlusion, roughness and metalness) and the normal map
 	import numpy as np
 	spec = LAYOUT.get("weathering")
 	if not spec:
 		return
-	scene = bpy.context.scene
-	scene.render.engine = "CYCLES"
-	scene.cycles.device = "CPU"
-	if scene.world is None:
-		scene.world = bpy.data.worlds.new("world")
-	scene.world.light_settings.distance = spec.get("occlusion", 3.0)   # how far the occlusion looks, metres
+	bakeable()
 	folder = Path(tempfile.mkdtemp(dir=Path(out).parent))
 	if cache:
 		# a group whose inputs a build has seen takes its atlas from the cache,
@@ -5492,6 +6506,7 @@ def weathered(facts, out, cache=None):
 		if entry is not None and (entry / "uv.npz").exists() and restored(entry, objs, target):
 			print(f"weathered {group['material']}: from the cache, {entry.name}", flush=True)
 			colour_png = entry / f"{group['material']}.png"   # the file's name the exported image's
+			surface_png = entry / f"{group['material']}_surface.png"
 			normals = None if group.get("flat") else np.load(entry / "normal.npy").astype(np.float32) / np.float32(255)
 		else:
 			print(f"weathered {group['material']}: baked", flush=True)
@@ -5555,18 +6570,13 @@ def weathered(facts, out, cache=None):
 				tree.links.new(geometry.outputs["Normal"], half.inputs[0])
 				return half.outputs["Vector"]
 
-			def plain(image):
-				m = bpy.data.materials.new("bake")
-				m.use_nodes = True
-				target_node = m.node_tree.nodes.new("ShaderNodeTexImage")
-				target_node.image = image
-				m.node_tree.nodes.active = target_node
-				return m
-
 			# each map into the ship frame as it comes (Blender's (x, y, z) is the
 			# ship's (x, -z, y)), dropping what it no longer needs before the next
 			where = baked(objs, "EMIT", size, emitting(position))
-			valid = where[..., 3] > 0.5
+			# the texels a face covers: the bake clears the rest to nothing, their
+			# alpha to 1 as a covered one's, and no place on the ship is all 0
+			# (the frame's own corner)
+			valid = where[..., :3].any(-1)
 			low, span = np.array(FRAME_LOW[:], np.float32), np.array(FRAME_SPAN[:], np.float32)
 			ship = np.empty(where.shape[:2] + (3,), np.float32)
 			ship[..., 0] = low[0] + where[..., 0] * span[0]
@@ -5584,9 +6594,9 @@ def weathered(facts, out, cache=None):
 			np.savez(maps, position=ship, normal=facing_ship, ao=ao, valid=valid,
 				texel=np.float32(math.sqrt(area / max(int(valid.sum()), 1))))
 			del ship, facing_ship, ao, valid
-			colour_png, height_png = folder / f"{group['material']}.png", folder / f"{group['material']}_height.png"
+			colour_png, height_png, surface_png = (folder / f"{group['material']}{kind}.png" for kind in ("", "_height", "_surface"))
 			subprocess.run(["python3", "-I", str(HERE / "weather.py"), str(maps), group["material"], str(colour_png), str(height_png),
-				"--facts", str(facts)], check=True)
+				str(surface_png), "--facts", str(facts)], check=True)
 			maps.unlink()
 			height = bpy.data.images.load(str(height_png))
 			height.colorspace_settings.name = "Non-Color"
@@ -5621,12 +6631,17 @@ def weathered(facts, out, cache=None):
 			bpy.data.images.remove(height)
 			height_png.unlink()
 			if entry is not None:
-				stored(entry, objs, target, colour_png, normals)
+				stored(entry, objs, target, (colour_png, surface_png), normals)
 		colour = bpy.data.images.load(str(colour_png))
 		colour.name = group["material"]
 		colour.pack()
+		surface = bpy.data.images.load(str(surface_png))
+		surface.name = f"{group['material']}_surface"
+		surface.colorspace_settings.name = "Non-Color"
+		surface.pack()
 		if colour_png.parent == folder:
 			colour_png.unlink()
+			surface_png.unlink()
 		tree = target.node_tree
 		bsdf = tree.nodes["Principled BSDF"]
 		base = tree.nodes.new("ShaderNodeTexImage")
@@ -5635,6 +6650,7 @@ def weathered(facts, out, cache=None):
 		mapped.uv_map = "atlas"
 		tree.links.new(mapped.outputs["UV"], base.inputs["Vector"])
 		tree.links.new(base.outputs["Color"], bsdf.inputs["Base Color"])
+		surfaced(tree, surface, mapped)
 		if normals is None:
 			continue
 		normal_image = bpy.data.images.new(f"{group['material']}_normal", size, size, alpha=False)
@@ -5651,9 +6667,10 @@ def weathered(facts, out, cache=None):
 	folder.rmdir()
 
 
-def ship_file(hulled):
+def ship_file(hulled, wounds):
 	# The ship file (the plan's Contract, ford.json): the deck layout the
-	# engine and the flight core read, and the points file
+	# engine and the flight core read, and the points file; `wounds` what
+	# damage() read off the built ship
 	d = LAYOUT["deck"]
 	out = {"frame": {"origin": "centreline, deployed waterline, midway along the flight deck",
 		"axes": "x forward, y up, z starboard, metres"}}
@@ -5678,6 +6695,11 @@ def ship_file(hulled):
 	for key in ("landing", "lens", "parking", "lights", "consoles", "antennas"):
 		if key in LAYOUT:
 			out[key] = LAYOUT[key]
+	if LAYOUT.get("takeoff"):
+		# the run a jet takes off along without a catapult: each start stands its run short of the deck's end
+		t = LAYOUT["takeoff"]
+		out["takeoff"] = {"line": t["line"], "width": t["width"], "starts": [
+			{"name": s["name"], "x": round(t["line"][1][0] - s["run"], 3), "lip": s["run"]} for s in t["starts"]]}
 	if LAYOUT.get("lens", {}).get("housing"):
 		# the model carries the lens's housing: the engine draws only its lights
 		out["lens"] = {**{k: v for k, v in LAYOUT["lens"].items() if k != "housing"}, "housed": True}
@@ -5697,9 +6719,16 @@ def ship_file(hulled):
 		out["hull"] = hulled
 		if LAYOUT["hull"].get("screws"):
 			out["hull"]["screws"] = LAYOUT["hull"]["screws"]   # each pair's offset from the centreline, and their diameter: the wake's races
+		if wounds:
+			out["hull"]["tight"] = wounds["tight"]   # how high above the waterline her hull keeps water out, along her
 	out["elevators"] = [{"number": e["number"], "side": e["side"], "outline": e["outline"]} for e in LAYOUT.get("elevators", [])]
 	out["texture"] = d["texture"]
 	out["joints"] = dict(sorted(JOINTS.items()))
+	if MOUNTS:
+		out["mounts"] = MOUNTS
+	for key in ("arrays", "regions"):
+		if wounds:
+			out[key] = wounds[key]
 	return out
 
 
@@ -5743,9 +6772,14 @@ def main():
 	hulled = hull()
 	openings()
 	print(f"hull lid: {lid()} faces where the deck leaves the hull's top open")
+	settle()
 	anchors()
 	vehicles()
 	regroup()
+	part()
+	built = triangles()   # the whole of her, for her lines of fire and her damage
+	if ("--draft" not in args or "--clean" in args) and "--whole" not in args:
+		clean_up(Path(out[0]).resolve().parent, cache)
 	if "--draft" not in args:
 		deck_texture(facts)
 		if "lettering" in MATERIALS:
@@ -5775,7 +6809,16 @@ def main():
 				raise RuntimeError(f"mesh {o.name} is not valid: the glTF exporter would change it")
 	bpy.ops.export_scene.gltf(filepath=out[0], export_format="GLB", export_yup=True, use_selection=False,
 		export_apply=False, export_animations=False, export_extras=False)
-	Path(out[1]).write_text(json.dumps({**ship_file(hulled), **measured("ford.json")}, indent="\t") + "\n")
+	sys.path[:0] = [str(HERE), str(HERE.parent)]
+	lines, wounds = "--draft" not in args or "--lines" in args, None
+	if MOUNTS or LAYOUT.get("regions"):
+		if MOUNTS and lines:
+			firing_lines(*built)
+		if LAYOUT.get("regions"):
+			wounds = damage(*built, lines)
+	Path(out[1]).write_text(json.dumps({**ship_file(hulled, wounds), **measured("ford.json")}, indent="\t") + "\n")
+	if "--draft" not in args and "--whole" not in args:   # every plate's edge given the corners along it, or what is behind shows through as dark points
+		subprocess.run(["python3", "-I", str(HERE / "sew.py"), out[0], out[1], out[0]], check=True)
 	if len(out) > 2:
 		features = {"about": "The model's named points and curves, each on the node it rides on, at rest in the ship frame (build.py).",
 			"landmarks": {name: {"at": exported(p), "node": n} for name, (p, n) in sorted(MARKS.items())},

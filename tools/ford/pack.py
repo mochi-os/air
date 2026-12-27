@@ -31,11 +31,10 @@ UNPACK = HERE / "unpack.mjs"
 # keeps drawing the full model's deck, its skirt and underside at every range (#36)
 KEEP = ("vehicles", "island_details", "deck", "deck_skirt", "deck_underside")
 MERGED = "ship"   # the node the merged parts are drawn from
-# Images encoded UASTC: the lettering (ETC1S's 4x4 blocks smear it), the three normal maps, every surface map
-# (its name's end), whose three channels ETC1S would move together, and the colours ETC1S steps too coarsely:
-# measured on the ship, it turned the deck's blue-grey green and left patches a metre across, 5 of 255 off in blue
-UASTC = ("lettering", "hull_normal", "island_normal", "domes_normal", "deck", "hull", "island", "domes", "masts", "panels",
-	"vehicles", "rafts", "trim", "corrosion", "tackle")
+# The normal maps with a relief in them, encoded UASTC as every colour and surface map is; the others, all but flat, ETC1S.
+# ETC1S steps a colour too coarsely: it turned the deck's blue-grey green and left patches a metre across, 5 of 255 off in
+# blue, and a grey on two sheets came out as two. It smears lettering, and moves a surface map's three channels together
+RELIEFS = ("hull_normal", "island_normal", "domes_normal")
 # How closely they are kept, 1 to 10 (../texswap.py)
 QUALITY = 3
 KIND = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
@@ -472,7 +471,7 @@ def main():
 	build = source.read_bytes()
 	(work / "merged.glb").write_bytes(merge(build, joints))
 	gltf, _ = read((work / "merged.glb").read_bytes())
-	uastc = ",".join(str(i) for i, image in enumerate(gltf.get("images", [])) if image.get("name", "") in UASTC or image.get("name", "").endswith("_surface"))
+	uastc = ",".join(str(i) for i, image in enumerate(gltf.get("images", [])) if not image.get("name", "").endswith("_normal") or image["name"] in RELIEFS)
 	subprocess.run([sys.executable, "-I", str(HERE.parent / "texswap.py"), str(work / "merged.glb"), str(work / "ktx.glb"), "etc1s", uastc, str(QUALITY)], check=True)
 	sandboxed([str(GLTFPACK), "-i", str(work / "ktx.glb"), "-o", str(work / "packed.glb"), "-cc", "-noq", "-kn", "-km", "-ke"])
 	game = names((work / "packed.glb").read_bytes())

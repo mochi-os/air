@@ -10,6 +10,7 @@ import json, sys, unittest
 from pathlib import Path
 
 import numpy as np
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paint  # noqa: E402
@@ -345,39 +346,35 @@ class Paint(unittest.TestCase):
 			self.assertGreater(ratio[inner].min(), 0.9, name)
 
 	def test_ramp_over_the_round_down(self):
-		# the ramp at the stern as the 2022-23 photos show it (facts.json): white over the round-down aft of the stripe
-		# to the deck's edge, light grey along the edge either side of it, the plain deck forward of that grey, and
-		# the centreline's yellow over the white to the edge
+		# the ramp at the stern as the 2022-23 photos show it (facts.json): white over the round-down's upper plate
+		# from the stripe to its knuckle, light grey on the plates either side of it and on the lower one down to the
+		# lip, the plain deck forward of it all, and the centreline's yellow down over the white onto the lower plate
 		layout = json.loads((Path(paint.HERE) / "facts.json").read_text())["layout"]
 		marks = {m["name"]: m for m in layout["markings"]}
+		points = layout["deck"]["round"]["points"]
 		canvas = paint.Canvas(layout["deck"]["texture"], 1)
 		image = np.asarray(paint.render(layout), np.float32)
-		(ax, az), (bx, bz) = layout["deck"]["round"]["edge"]
-		edge = lambda z: ax + (z - az) / (bz - az) * (bx - ax)
+		def on(a, b):
+			(ax, _, az), (bx, _, bz) = points[a], points[b]
+			return lambda z: ax + (z - az) / (bz - az) * (bx - ax)
+		crest, knuckle, lip = on("facet", "crest_starboard"), on("bend", "knuckle_starboard"), on("apex", "lip_starboard")
 		def wears(x, z, colour, name):
 			# the median of the texels within 0.15 m against the colour, in linear light, within the wear's spread
 			c, r = canvas.pixel((x, z)); patch = image[int(r) - 2:int(r) + 3, int(c) - 2:int(c) + 3].reshape(-1, 3)
 			got = np.median(paint.linear(patch), axis=0)
 			np.testing.assert_allclose(got / paint.linear(np.array(colour, np.float32)), 1.0, atol=0.3, err_msg=name)
 		white, light, deck = marks["ramp"]["colour"], marks["ramp_port"]["colour"], layout["paint"]["deck"]
-		for z in (10, 16):
-			wears(edge(z) + 0.4, z, white, f"the round-down at z {z}, between the stripe and the edge")
-		wears(edge(-10) + 1.0, -10, light, "the port strip")
-		wears(edge(-6) + 2.5, -6, deck, "forward of the port strip")
-		wears(edge(20.5) + 1.5, 20.5, light, "the starboard end")
-		# the outline traced on the 2023 overhead: the white out to z -5.2 and 19.9 a metre in from the edge, the
-		# starboard grey 4.55 deep and the plain deck beyond it
-		wears(edge(-5.1) + 1.0, -5.1, white, "the white's port end")
-		wears(edge(19.75) + 1.0, 19.75, white, "the white's starboard end")
-		wears(edge(21) + 4.0, 21, light, "the starboard grey, 4 m in")
-		wears(edge(21) + 5.2, 21, deck, "forward of the starboard grey")
-		# the gutters' grates at the edge, the light grey either side of the starboard one
-		wears(edge(20.6) + 0.05, 20.6, marks["grate_starboard"]["colour"], "the starboard grate")
-		wears(edge(-14.0) + 0.05, -14.0, marks["grate_port"]["colour"], "the port grate")
-		wears(edge(21.5) + 0.05, 21.5, light, "outboard of the starboard grate")
+		for z in (-3.5, 10, 16):
+			wears(crest(z) - 0.5, z, white, f"the upper plate at z {z}")
+			wears(knuckle(z) + 0.4, z, white, f"the upper plate at z {z}, over its knuckle")
+			wears((knuckle(z) + lip(z)) / 2, z, light, f"the lower plate at z {z}")
+		wears(-165.2, -10.0, light, "the port plate")
+		wears(crest(-4.0) + 3.8, -4.0, deck, "forward of the stripe")
+		wears((crest(21.5) + knuckle(21.5)) / 2, 21.5, light, "the starboard end")
+		wears(crest(21.5) + 1.5, 21.5, deck, "forward of the starboard end")
 		(cx, cz), (dx, dz) = marks["centreline"]["points"]
-		x = edge(cz) + 0.4
-		wears(x, cz + (x - cx) / (dx - cx) * (dz - cz), marks["centreline_yellow_1"]["colour"], "the centreline over the white")
+		for x, name in ((knuckle(cz) + 0.5, "over the white"), (knuckle(cz) - 0.35, "onto the lower plate")):
+			wears(x, cz + (x - cx) / (dx - cx) * (dz - cz), marks["centreline_yellow_1"]["colour"], f"the centreline {name}")
 
 	def test_scorch_forward_of_the_hinge(self):
 		# darkest just forward of the hinge on the track's line, none aft of it,
@@ -514,25 +511,31 @@ class Paint(unittest.TestCase):
 		near = np.asarray(I.fromarray((cats * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(41))) > 0   # 5 m either way at 4 px a metre
 		self.assertFalse((near & turns).any())
 
-	def test_round_down_white_from_where_photographed(self):
-		# the facts' ramp: the stripe white from z -5.293 to starboard (its ends where the 2022-23 photos' white ends),
-		# the round-down aft of it white from its aft corners, and light grey to either side, each strip meeting the
-		# stripe on the stripe's own end, square to it
+	def test_ramp_lies_on_the_round_downs_plates(self):
+		# the facts' ramp areas on the plates the deck folds down through, corner for corner: the port plate's grey, the
+		# upper's white with its starboard end grey, and the whole lower plate's grey; none overlapping the next
 		layout = json.loads((Path(paint.HERE) / "facts.json").read_text())["layout"]
 		ramps = {m["name"]: m for m in layout["markings"] if m["name"].startswith("ramp")}
-		self.assertEqual(set(ramps), {"ramp", "ramp_port", "ramp_aft", "ramp_starboard"})
-		(px, pz), (qx, qz) = ramps["ramp"]["points"]
-		self.assertAlmostEqual(pz, -5.293)
+		self.assertEqual(set(ramps), {"ramp", "ramp_port", "ramp_aft", "ramp_starboard", "ramp_lower", "ramp_chute_port", "ramp_chute_starboard"})
+		points = layout["deck"]["round"]["points"]
+		plan = lambda *names: [[points[n][0], points[n][2]] for n in names]
+		def area(outline):
+			return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(outline, outline[1:] + outline[:1]))) / 2
+		np.testing.assert_allclose(sorted(ramps["ramp_lower"]["outline"]), sorted(plan("bend", "knuckle_starboard", "lip_starboard", "apex")), atol=0.01)
+		upper = plan("facet", "crest_starboard", "knuckle_starboard", "bend")
+		for corner in upper:
+			self.assertLess(min(np.hypot(corner[0] - q[0], corner[1] - q[1]) for name in ("ramp_aft", "ramp_starboard", "ramp_port") for q in ramps[name]["outline"]), 0.01, corner)
+		cover = Image.new("L", (1000, 3200))
+		for name in ("ramp_port", "ramp_aft", "ramp_starboard", "ramp_lower"):
+			one = Image.new("L", cover.size)
+			ImageDraw.Draw(one).polygon([((x + 167) * 100, (z + 8) * 100) for x, z in ramps[name]["outline"]], fill=1, outline=0)
+			cover = Image.fromarray(np.asarray(cover) + np.asarray(one))
+		self.assertEqual(int(np.asarray(cover).max()), 1)
+		self.assertGreater(area(ramps["ramp_aft"]["outline"]), 45)   # 48.3: it ends on its neighbours' edges
 		self.assertEqual(ramps["ramp"]["colour"], layout["paint"]["white"])
 		self.assertEqual(ramps["ramp_aft"]["colour"], layout["paint"]["white"])
-		length = np.hypot(qx - px, qz - pz); u = np.array([qx - px, qz - pz]) / length
-		for name, end, along in (("ramp_port", (px, pz), 0.0), ("ramp_starboard", (qx, qz), length)):
+		for name in ("ramp_port", "ramp_starboard", "ramp_lower"):
 			self.assertLess(sum(ramps[name]["colour"]), sum(ramps["ramp"]["colour"]) * 0.9, name)
-			for point in ramps[name]["outline"][:2]:
-				self.assertAlmostEqual(float((np.array(point) - np.array([px, pz])) @ u), along, delta=0.002, msg=name)
-		# the white over the round-down starts at the stripe's aft corners
-		w = np.array([u[1], -u[0]]) * ramps["ramp"]["width"] / 2; w = w if w[0] > 0 else -w
-		np.testing.assert_allclose(ramps["ramp_aft"]["outline"][:2], [np.array([px, pz]) - w, np.array([qx, qz]) - w], atol=0.002)
 
 	def test_edge_stripes_meet_the_ramp(self):
 		# the landing area's four edge stripes start on the ramp stripe's centre line, so each runs into it as the 2022-23
@@ -554,6 +557,56 @@ class Paint(unittest.TestCase):
 			c, r = canvas.pixel((x, z)); patch = image[int(r) - 1:int(r) + 2, int(c) - 1:int(c) + 2].reshape(-1, 3)
 			got = np.median(paint.linear(patch), axis=0)
 			np.testing.assert_allclose(got / paint.linear(np.array(marks[name]["colour"], np.float32)), 1.0, atol=0.3, err_msg=name)
+
+	def surface(self, layout, occlusion=None):
+		layers = {}
+		paint.render(layout, layers)
+		return np.asarray(paint.surface(layout, layers, occlusion), np.float32) / 255
+
+	def test_surface_map(self):
+		# bare non-skid, paint over it, a steel cover let into it and paint over
+		# that, each with its own roughness and only the cover's metal showing
+		finish = {"deck": 0.95, "paint": 0.8, "steel": [0.6, 0.2], "fitting": [0.4, 0.5], "covers": ["_cover"], "rubber": 0.7, "fluid": 0.3, "laden": 0.4}
+		layout = {**LAYOUT, "finish": finish, "markings": [
+			{"name": "bare", "kind": "area", "outline": [[-9, -4], [-7, -4], [-7, 4], [-9, 4]], "colour": GREY},
+			{"name": "line", "kind": "line", "points": [[-5, -4], [-5, 4]], "width": 1.0, "colour": WHITE},
+			{"name": "hatch_cover", "kind": "area", "outline": [[0, -4], [4, -4], [4, 4], [0, 4]], "colour": RED},
+			{"name": "figure", "kind": "circle", "centre": [2, 0], "radius": 1.0, "colour": WHITE}]}
+		image = self.surface(layout)
+		texel = lambda x, z: image[int((z + 5) / 10 * 100), int((x + 10) / 20 * 200)]
+		for (x, z), wanted in (((8, 0), (1, 0.95, 0)), ((-8, 0), (1, 0.95, 0)), ((-5, 0), (1, 0.8, 0)), ((1, 3), (1, 0.6, 0.2)), ((2, 0), (1, 0.8, 0))):
+			np.testing.assert_allclose(texel(x, z), wanted, atol=0.005, err_msg=str((x, z)))
+
+	def test_surface_map_wears(self):
+		# the drips smooth the deck toward the fluid's roughness where they
+		# darken it and nowhere else, and each tie-down shows its metal; the
+		# colour the same whether or not the map is made
+		finish = {"deck": 0.95, "paint": 0.8, "steel": [0.6, 0.2], "fitting": [0.4, 0.5], "covers": [], "rubber": 0.7, "fluid": 0.3, "laden": 0.1}
+		layout = {**LAYOUT, "deck": {**LAYOUT["deck"], "outline": [[-10, -5], [10, -5], [10, 5], [-10, 5]]}, "finish": finish, "markings": [],
+			"wear": {"seed": 4, "spots": {"count": 12, "size": [0.8, 1.0], "darkening": [0.3, 0.4]}}}
+		layers = {}
+		paint.render(layout, layers)
+		image, colour = self.surface(layout), self.lin_green(layout)
+		# (a drip's faint rim darkens the paint by less than its colour can hold)
+		dark, plain = colour < 0.75, layers["fluid"] == 0
+		self.assertTrue(dark.any() and plain.any())
+		self.assertLess(image[..., 1][dark].max(), 0.6)
+		np.testing.assert_allclose(image[..., 1][plain], 0.95, atol=0.01)
+		ties = {**layout, "wear": {"tiedowns": {"origin": [0.0, 0.0], "along": 2.0, "across": 1.0, "diameter": 0.6, "darkening": 0.5, "clear_suffixes": []}}}
+		image = self.surface(ties)
+		np.testing.assert_allclose(image[50, 100], [1, 0.4, 0.5], atol=0.05)
+		np.testing.assert_allclose(image[50, 90], [1, 0.95, 0], atol=0.01)
+		self.assertEqual(paint.render(ties, {}).tobytes(), paint.render(ties).tobytes())
+
+	def test_surface_map_shade(self):
+		# the occlusion in the red, of whatever size it was baked, port at the top
+		finish = {"deck": 0.95, "paint": 0.8, "steel": [0.6, 0.2], "fitting": [0.4, 0.5], "covers": [], "rubber": 0.7, "fluid": 0.3, "laden": 0.4}
+		shade = np.ones((50, 100), np.float32)
+		shade[:20, 60:] = 0.4
+		image = self.surface({**LAYOUT, "finish": finish}, shade)
+		self.assertAlmostEqual(float(image[10, 180, 0]), 0.4, delta=0.01)
+		self.assertAlmostEqual(float(image[90, 180, 0]), 1.0, delta=0.01)
+		self.assertAlmostEqual(float(image[10, 20, 0]), 1.0, delta=0.01)
 
 	def test_unknown_kind(self):
 		with self.assertRaises(ValueError):

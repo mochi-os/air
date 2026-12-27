@@ -32,7 +32,7 @@ def wall(ao=None, base=DECK):
 def facts(windows=()):
 	return {"layout": {"deck": {"height": DECK, "outline": [[-50, -40], [50, -40], [50, 40], [-50, 40]], "thickness": 0.5},
 		"hull": {"boot": 1.0},
-		"island": {"windows": list(windows), "panels": [], "details": [], "prisms": []},
+		"island": {"panels": list(windows), "details": [], "prisms": []},
 		"weathering": {"grey": [0.30, 0.32, 0.33], "groups": [GROUP]}}}
 
 
@@ -87,7 +87,7 @@ class WeatherTest(unittest.TestCase):
 
 	def test_seams_are_darker_and_grooved(self):
 		maps = wall()
-		colour, height = weather.weather(maps, GROUP, facts())
+		colour, height, _ = weather.weather(maps, GROUP, facts())
 		# along the seam between the first two rows of plates, against the rows of
 		# texels 15 cm either side of it, which average the plates' tones out
 		seam = at(maps, 0, DECK + 1.8)[0]
@@ -96,7 +96,7 @@ class WeatherTest(unittest.TestCase):
 		self.assertLess(height[seam].mean(), (height[seam - 3].mean() + height[seam + 3].mean()) / 2 - 0.1)
 
 	def test_plates_differ_in_tone(self):
-		colour, _ = weather.weather(wall(), dict(GROUP, touchups=0.0), facts())   # no touch-ups, whose patches step too
+		colour, *_ = weather.weather(wall(), dict(GROUP, touchups=0.0), facts())   # no touch-ups, whose patches step too
 		# across each upright seam the grey steps from one plate's tone to the
 		# next's: texels 5 cm either side, down the plate's height, in the rows
 		# above the grime's 2.5 m (the mottling barely changes over 10 cm)
@@ -110,16 +110,16 @@ class WeatherTest(unittest.TestCase):
 		self.assertGreater(max(steps), 0.008)
 
 	def test_touchups_patch_some_plates(self):
-		plain, _ = weather.weather(wall(), dict(GROUP, touchups=0.0), facts())
-		patched, _ = weather.weather(wall(), dict(GROUP, touchups=0.5), facts())
+		plain, *_ = weather.weather(wall(), dict(GROUP, touchups=0.0), facts())
+		patched, *_ = weather.weather(wall(), dict(GROUP, touchups=0.5), facts())
 		changed = np.abs(patched - plain).sum(-1) > 1e-6
 		self.assertGreater(changed.mean(), 0.05)
 		self.assertLess(changed.mean(), 0.6)
 
 	def test_streaks_run_down_from_a_sill_only(self):
 		window = {"name": "w", "plane": "z=10", "x": [2.0, 4.0], "y": [DECK + 4.5, DECK + 5.5]}
-		plain, _ = weather.weather(wall(), GROUP, facts())
-		streaked, _ = weather.weather(wall(), GROUP, facts([window]))
+		plain, *_ = weather.weather(wall(), GROUP, facts())
+		streaked, *_ = weather.weather(wall(), GROUP, facts([window]))
 		change = np.abs(streaked - plain).sum(-1)
 		rows, columns = np.nonzero(change > 1e-6)
 		self.assertTrue(len(rows))
@@ -130,16 +130,69 @@ class WeatherTest(unittest.TestCase):
 		self.assertLessEqual(x.max(), 4.0 + 0.3)
 		self.assertLess(streaked[change > 1e-6].sum(), plain[change > 1e-6].sum())   # darker where they run
 
-	def test_occlusion_darkens(self):
+	def test_occlusion_in_the_surface_map_not_the_paint(self):
 		ao = np.ones((SIZE, SIZE), np.float32)
 		ao[:, : SIZE // 2] = 0.3
-		colour, _ = weather.weather(wall(ao), GROUP, facts())
-		dark = colour[:, : SIZE // 2].mean()
-		light = colour[:, SIZE // 2 :].mean()
-		self.assertAlmostEqual(dark / light, (0.3 + 0.7 * 0.3) / 1.0, delta=0.04)
+		open_sky, *_ = weather.weather(wall(), GROUP, facts())
+		colour, _, surface = weather.weather(wall(ao), GROUP, facts())
+		half = SIZE // 2 - 4
+		self.assertAlmostEqual(surface[:, :half, 0].mean(), 0.3, delta=0.01)
+		self.assertAlmostEqual(surface[:, -half:, 0].mean(), 1.0, delta=0.01)
+		# the paint there is no darker than its lodged dirt leaves it
+		self.assertAlmostEqual(colour[:, :half].mean() / open_sky[:, :half].mean(), 1 - 0.7 * weather.LODGED, delta=0.005)
+		np.testing.assert_allclose(colour[:, -half:], open_sky[:, -half:])
+
+	def test_occlusion_settled(self):
+		# the bake's ripple goes, a shadow's edge stays, and a stranger packed
+		# beside a face lends it nothing
+		rng = np.random.default_rng(1)
+		ao = np.full((SIZE, SIZE), 0.8, np.float32)
+		ao[:, SIZE // 2 :] = 0.2
+		noisy = ao + rng.normal(0, 0.05, ao.shape).astype(np.float32)
+		maps = wall()
+		args = maps["position"], maps["normal"], maps["valid"], float(maps["texel"]), 32
+		calm = weather.settled(noisy, *args)
+		inner = np.s_[4:-4, 4 : SIZE // 2 - 4]
+		self.assertLess(calm[inner].std(), noisy[inner].std() * 0.45)
+		self.assertAlmostEqual(calm[:, SIZE // 2 - 1].mean(), 0.8, delta=0.03)
+		self.assertAlmostEqual(calm[:, SIZE // 2].mean(), 0.2, delta=0.03)
+		turned = maps["normal"].copy()
+		turned[:, SIZE // 2 :] = (1.0, 0.0, 0.0)
+		near = np.where(np.arange(SIZE) < SIZE // 2, 0.80, 0.75).astype(np.float32)[None].repeat(SIZE, 0)
+		self.assertTrue(np.allclose(weather.settled(near, args[0], turned, *args[2:]), near, atol=1e-6))
+		self.assertFalse(np.allclose(weather.settled(near, *args), near, atol=1e-3))
+
+	def test_roughness_by_finish(self):
+		window = {"name": "w", "plane": "z=10", "x": [2.0, 4.0], "y": [DECK + 4.5, DECK + 5.5]}
+		colour, _, clean = weather.weather(wall(), GROUP, facts())
+		self.assertAlmostEqual(clean[..., 1].mean(), weather.ROUGH, delta=0.03)
+		self.assertTrue((clean[..., 2] == 0).all())
+		streaked, _, worn = weather.weather(wall(), GROUP, facts([window]))
+		run = np.abs(streaked - colour).sum(-1) > 0.05
+		self.assertTrue(run.any())
+		self.assertGreater(worn[run][:, 1].mean(), clean[run][:, 1].mean() + 0.02)   # dirt and rust rougher than the paint
+		maps = wall()
+		maps["normal"][:] = (0.0, 1.0, 0.0)
+		self.assertAlmostEqual(weather.weather(maps, GROUP, facts())[2][..., 1].mean(), weather.GRIT, delta=0.01)
+		own = weather.weather(wall(), dict(GROUP, rough=0.4, metal=0.75), facts())[2]
+		self.assertAlmostEqual(own[..., 1].mean(), 0.4, delta=0.03)
+		self.assertTrue(np.allclose(own[..., 2], 0.75))
+
+	def test_no_line_across_a_dome(self):
+		# a ball's paint changes smoothly from its side to its top: no row of
+		# texels steps from the next as a surface called level from a set angle does
+		maps = wall()
+		lean = np.linspace(0, np.pi / 2, SIZE)[::-1, None].repeat(SIZE, 1)
+		maps["normal"] = np.stack([np.zeros_like(lean), np.sin(lean), np.cos(lean)], -1).astype(np.float32)
+		maps["position"][:] = (3.0, DECK + 4.0, 10.0)
+		colour, _, surface = weather.weather(maps, dict(GROUP, touchups=0.0, plates={"height": 1000.0, "width": 1000.0, "origin": 0.0}), facts())
+		rows = colour.mean((1, 2))
+		self.assertLess(rows.min(), rows.max() * 0.85)   # the top is walked on
+		self.assertLess(np.abs(np.diff(rows)).max(), 0.03 * rows.mean())
+		self.assertLess(np.abs(np.diff(surface[..., 1].mean(1))).max(), 0.05)
 
 	def test_grime_toward_the_deck(self):
-		colour, _ = weather.weather(wall(), GROUP, facts())
+		colour, *_ = weather.weather(wall(), GROUP, facts())
 		low = colour[at(None, 0, DECK + 0.4)[0] - 2 : at(None, 0, DECK + 0.4)[0] + 2].mean()
 		high = colour[at(None, 0, DECK + 4.0)[0] - 2 : at(None, 0, DECK + 4.0)[0] + 2].mean()
 		self.assertLess(low, high * 0.96)
@@ -149,8 +202,8 @@ class WeatherTest(unittest.TestCase):
 		up = maps["normal"].copy()
 		up[:] = (0.0, 1.0, 0.0)
 		maps_up = dict(maps, normal=up)
-		upright, _ = weather.weather(maps, GROUP, facts())
-		floor, _ = weather.weather(maps_up, GROUP, facts())
+		upright, *_ = weather.weather(maps, GROUP, facts())
+		floor, *_ = weather.weather(maps_up, GROUP, facts())
 		self.assertLess(floor.mean(), upright.mean() * 0.9)
 
 	def test_the_same_every_time(self):
@@ -162,8 +215,8 @@ class WeatherTest(unittest.TestCase):
 		# a run drawn as measured: below its top for its length, nothing above
 		# or beside it, whatever the lot says of the fittings' streaks
 		run = {"top": [3.0, DECK + 5.0, 10.05], "length": 1.5, "width": 0.1}
-		plain, _ = weather.weather(wall(), GROUP, facts())
-		ran, _ = weather.weather(wall(), dict(GROUP, runs=[run]), facts())
+		plain, *_ = weather.weather(wall(), GROUP, facts())
+		ran, *_ = weather.weather(wall(), dict(GROUP, runs=[run]), facts())
 		change = np.abs(ran - plain).sum(-1) > 1e-6
 		rows, columns = np.nonzero(change)
 		x, y = columns / SIZE * 6.0, DECK + 6.0 - rows / SIZE * 6.0
@@ -178,15 +231,15 @@ class WeatherTest(unittest.TestCase):
 		# streak strength caps a weight of 1), as the wells' photographed rust
 		# needs
 		run = {"top": [3.0, DECK + 5.0, 10.05], "length": 1.5, "width": 0.1}
-		plain, _ = weather.weather(wall(), GROUP, facts())
-		light, _ = weather.weather(wall(), dict(GROUP, runs=[run]), facts())
-		heavy, _ = weather.weather(wall(), dict(GROUP, runs=[dict(run, weight=2.2)]), facts())
+		plain, *_ = weather.weather(wall(), GROUP, facts())
+		light, *_ = weather.weather(wall(), dict(GROUP, runs=[run]), facts())
+		heavy, *_ = weather.weather(wall(), dict(GROUP, runs=[dict(run, weight=2.2)]), facts())
 		change = np.abs(light - plain).sum(-1) > 1e-6
 		self.assertLess(heavy[change].sum(), light[change].sum())
 		redder = lambda c: (c[..., 0] - c[..., 2])[change].mean()
 		self.assertGreater(redder(heavy), redder(light))
 		# not capped at a run's full weight of 1: heavier still at its core
-		heavier, _ = weather.weather(wall(), dict(GROUP, runs=[dict(run, weight=3.0)]), facts())
+		heavier, *_ = weather.weather(wall(), dict(GROUP, runs=[dict(run, weight=3.0)]), facts())
 		core = np.unravel_index(np.argmax(np.abs(heavy - plain).sum(-1)), plain.shape[:2])
 		self.assertGreater(heavier[core][0] - heavier[core][2], heavy[core][0] - heavy[core][2] + 1e-4)
 
@@ -194,11 +247,11 @@ class WeatherTest(unittest.TestCase):
 		# a region with no streaks leaves the window's runs out of it; one with
 		# heavier streaks darkens them further
 		window = {"name": "w", "plane": "z=10", "x": [2.0, 4.0], "y": [DECK + 4.5, DECK + 5.5]}
-		plain, _ = weather.weather(wall(), GROUP, facts())
-		streaked, _ = weather.weather(wall(), GROUP, facts([window]))
+		plain, *_ = weather.weather(wall(), GROUP, facts())
+		streaked, *_ = weather.weather(wall(), GROUP, facts([window]))
 		box = [[0.0, DECK, 9.0], [3.0, DECK + 6.0, 11.0]]
-		clean, _ = weather.weather(wall(), dict(GROUP, regions=[{"box": box, "streaks": 0.0}]), facts([window]))
-		heavy, _ = weather.weather(wall(), dict(GROUP, regions=[{"box": box, "streaks": 2.0}]), facts([window]))
+		clean, *_ = weather.weather(wall(), dict(GROUP, regions=[{"box": box, "streaks": 0.0}]), facts([window]))
+		heavy, *_ = weather.weather(wall(), dict(GROUP, regions=[{"box": box, "streaks": 2.0}]), facts([window]))
 		left = np.s_[:, : int(3.0 / 6.0 * SIZE) - 1]
 		self.assertGreater(np.abs(streaked[left] - plain[left]).sum(), 0)
 		self.assertTrue(np.allclose(clean[left], plain[left]))
@@ -208,20 +261,20 @@ class WeatherTest(unittest.TestCase):
 
 	def test_a_group_wears_its_own_paint(self):
 		white = [0.7, 0.7, 0.68]
-		grey, _ = weather.weather(wall(), GROUP, facts())
-		own, _ = weather.weather(wall(), dict(GROUP, grey=white), facts())
+		grey, *_ = weather.weather(wall(), GROUP, facts())
+		own, *_ = weather.weather(wall(), dict(GROUP, grey=white), facts())
 		ratio = own.mean(axis=(0, 1)) / grey.mean(axis=(0, 1))
 		np.testing.assert_allclose(ratio, np.array(white) / [0.30, 0.32, 0.33], rtol=0.03)
 		maps = wall()
 		maps["valid"][:10] = False
-		outside, _ = weather.weather(maps, dict(GROUP, grey=white), facts())
+		outside, *_ = weather.weather(maps, dict(GROUP, grey=white), facts())
 		self.assertTrue(np.allclose(outside[:10], white))
 
 	def test_no_walking_surfaces_where_the_group_has_none(self):
 		maps = wall()
 		maps["normal"][:] = (0.0, 1.0, 0.0)
-		walked, _ = weather.weather(maps, GROUP, facts())
-		kept, _ = weather.weather(maps, dict(GROUP, walk=False), facts())
+		walked, *_ = weather.weather(maps, GROUP, facts())
+		kept, *_ = weather.weather(maps, dict(GROUP, walk=False), facts())
 		self.assertGreater(kept.mean(), walked.mean() / 0.85)
 
 	def test_sources_at_the_lamps_and_the_radomes_seams(self):
@@ -248,13 +301,13 @@ class WeatherTest(unittest.TestCase):
 		maps["normal"][:] = (0.0, 1.0, 0.0)
 		tan = [0.30, 0.25, 0.20]
 		deck = {"box": [[0.0, DECK, 9.0], [3.0, DECK + 6.0, 11.0]], "colour": tan}
-		plain, _ = weather.weather(maps, GROUP, facts())
-		decked, _ = weather.weather(maps, dict(GROUP, decks=[deck]), facts())
+		plain, *_ = weather.weather(maps, GROUP, facts())
+		decked, *_ = weather.weather(maps, dict(GROUP, decks=[deck]), facts())
 		left, right = np.s_[:, : int(3.0 / 6.0 * SIZE) - 1], np.s_[:, int(3.0 / 6.0 * SIZE) + 1 :]
 		ratio = decked[left].mean(axis=(0, 1)) / plain[left].mean(axis=(0, 1))
 		np.testing.assert_allclose(ratio, np.array(tan) / (np.array([0.30, 0.32, 0.33]) * 0.80), rtol=0.05)
 		self.assertTrue(np.allclose(decked[right], plain[right]))
-		upright, _ = weather.weather(wall(), dict(GROUP, decks=[deck]), facts())
+		upright, *_ = weather.weather(wall(), dict(GROUP, decks=[deck]), facts())
 		self.assertTrue(np.allclose(upright, weather.weather(wall(), GROUP, facts())[0]))
 
 	def test_a_dirty_deck(self):
@@ -266,8 +319,8 @@ class WeatherTest(unittest.TestCase):
 		tan = [0.30, 0.25, 0.20]
 		clean = {"box": box, "colour": tan}
 		dirty = dict(clean, dirt={"mottle": [[2.0, 0.12]], "patches": {"scale": 0.7, "share": 0.08, "darkening": 0.4}, "grain": 0.08})
-		a, ha = weather.weather(maps, dict(GROUP, touchups=0.0, decks=[clean]), facts())
-		b, hb = weather.weather(maps, dict(GROUP, touchups=0.0, decks=[dirty]), facts())
+		a, ha, _ = weather.weather(maps, dict(GROUP, touchups=0.0, decks=[clean]), facts())
+		b, hb, _ = weather.weather(maps, dict(GROUP, touchups=0.0, decks=[dirty]), facts())
 		left, right = np.s_[:, : int(3.0 / 6.0 * SIZE) - 1], np.s_[:, int(3.0 / 6.0 * SIZE) + 1 :]
 		spread = lambda c: np.std(c[left].mean(-1)) / c[left].mean()
 		self.assertGreater(spread(b), spread(a) + 0.08)
@@ -286,8 +339,8 @@ class WeatherTest(unittest.TestCase):
 		box = [[-1.0, DECK - 0.1, -1.0], [7.0, DECK + 0.1, 7.0]]
 		plain = {"box": box, "colour": [0.30, 0.25, 0.20], "dirt": {}}
 		seamed = dict(plain, dirt={"seams": {"along": 2.0, "across": 1.5, "width": 0.05, "lift": 0.2, "origin": [0.5, 0.25]}})
-		a, _ = weather.weather(maps, dict(GROUP, touchups=0.0, decks=[plain]), facts())
-		b, _ = weather.weather(maps, dict(GROUP, touchups=0.0, decks=[seamed]), facts())
+		a, *_ = weather.weather(maps, dict(GROUP, touchups=0.0, decks=[plain]), facts())
+		b, *_ = weather.weather(maps, dict(GROUP, touchups=0.0, decks=[seamed]), facts())
 		ratio = b.mean(-1) / a.mean(-1)
 		cell = lambda x, z: (int(round(z / 6.0 * SIZE)), int(round(x / 6.0 * SIZE)))
 		self.assertGreater(ratio[cell(2.5, 1.0)], 1.15)    # on a seam fore and aft of the plates (x 0.5, 2.5, 4.5)
@@ -325,14 +378,14 @@ class WeatherTest(unittest.TestCase):
 		return float((lum - mean).std())
 
 	def worn(self, wear, level, maps=None, **extra):
-		colour, _ = weather.weather(maps or wall(), dict(GROUP, touchups=0.0, level=level, wear=wear, **extra), facts())
+		colour, *_ = weather.weather(maps or wall(), dict(GROUP, touchups=0.0, level=level, wear=wear, **extra), facts())
 		return colour
 
 	def test_the_worn_wall_blotchier(self):
 		# the paint's tone wanders the more the more worn, nothing at no wear,
 		# its blotches longer up the wall than across it
 		wear = {"blotches": [[1.0, 0.05, 2.0], [0.35, 0.03, 3.0]]}
-		plain, _ = weather.weather(wall(), dict(GROUP, touchups=0.0), facts())
+		plain, *_ = weather.weather(wall(), dict(GROUP, touchups=0.0), facts())
 		clean, half, full = (self.worn(wear, level) for level in (0.0, 0.5, 1.0))
 		np.testing.assert_allclose(clean, plain)
 		# the spread the wear adds (the plates' own adds to it in quadrature),
@@ -436,7 +489,7 @@ class WeatherTest(unittest.TestCase):
 			X, Y = np.meshgrid(np.arange(x0, x1, step), np.arange(y1, y0, -step))
 			p = np.stack([X.ravel(), Y.ravel(), np.full(X.size, z)], 1)
 			n = np.tile([0.0, 0.0, np.sign(z)], (len(p), 1))
-			colour, _ = weather.texels(p, n, np.ones(len(p)), step, groups[material], facts, [])
+			colour, *_ = weather.texels(p, n, np.ones(len(p)), step, groups[material], facts, [])
 			lum = np.log(colour @ [0.2126, 0.7152, 0.0722]).reshape(X.shape)
 			sigma = scale / step / 2
 			r = int(3 * sigma)
@@ -519,7 +572,7 @@ class WeatherTest(unittest.TestCase):
 			(x0, y0, z0), (x1, y1, z1) = deck["box"]
 			X, Z = np.meshgrid(np.arange(x0 + 0.5, x1 - 0.5, 0.05), np.arange(z0 + 0.5, z1 - 0.5, 0.05))
 			p = np.stack([X.ravel(), np.full(X.size, (y0 + y1) / 2), Z.ravel()], 1)
-			colour, _ = weather.texels(p, np.tile([0.0, 1.0, 0.0], (len(p), 1)), np.ones(len(p)), 0.05, hull, real, [])
+			colour, *_ = weather.texels(p, np.tile([0.0, 1.0, 0.0], (len(p), 1)), np.ones(len(p)), 0.05, hull, real, [])
 			lum = colour @ [0.2126, 0.7152, 0.0722]
 			self.assertGreater(np.percentile(lum, 1), 0.9 * np.median(lum), deck["name"])
 
@@ -543,20 +596,20 @@ class WeatherTest(unittest.TestCase):
 
 	def test_well_rust_where_photographed(self):
 		# the facts' runs down the starboard well 2's sill face (z 20.4805,
-		# facing out) from the comb at the photographed x 3.43, 9.82 and 18.34,
+		# facing out) from the comb at the photographed x 3.46, 9.87 and 17.82,
 		# weighted past 1: rust down each, none between them
 		import json
 		real = json.loads((Path(weather.HERE) / "facts.json").read_text())
 		hull = next(g for g in real["layout"]["weathering"]["groups"] if g["material"] == "hull")
-		step = 0.05
-		X, Y = np.meshgrid(np.arange(2.0, 20.0, step), np.arange(7.4, 5.0, -step))
+		step = 0.02   # finer than the drips a run breaks into
+		X, Y = np.meshgrid(np.arange(2.0, 20.0, step), np.arange(7.85, 5.0, -step))
 		p = np.stack([X.ravel(), Y.ravel(), np.full(X.size, 20.4805)], 1)
 		n = np.tile([0.0, 0.0, 1.0], (len(p), 1))
 		rust, _ = weather.streaks(p, n, [], hull.get("streaks", {}), 1, hull["runs"])
 		rust = rust.reshape(X.shape)
 		column = lambda x: int(round((x - 2.0) / step))
-		for x in (3.43, 9.82, 18.34):
-			self.assertGreater(rust[:, column(x)].max(), 1.0, x)
+		for x in (3.46, 9.87, 17.82):
+			self.assertGreater(rust[:, column(x) - 2:column(x) + 3].max(), 1.0, x)   # over the run's own width
 		self.assertEqual(rust[:, column(12.3)].max(), 0.0)
 
 	def test_stains_rust_every_face_in_their_box(self):
@@ -578,8 +631,8 @@ class WeatherTest(unittest.TestCase):
 		edge = np.abs(p[:, 0] - 2.0) < 0.03
 		self.assertLess(rust[edge & middle.__or__(np.abs(p[:, 1] - (DECK + 3.0)) < 0.5)].max(), 2.0 * 0.6)
 		# and through the colour: the wall redder in the box, unchanged beyond
-		plain, _ = weather.weather(wall(), GROUP, facts())
-		stained, _ = weather.weather(wall(), dict(GROUP, stains=[stain]), facts())
+		plain, *_ = weather.weather(wall(), GROUP, facts())
+		stained, *_ = weather.weather(wall(), dict(GROUP, stains=[stain]), facts())
 		redness = lambda c: c[..., 0] - c[..., 2]
 		r, c = at(None, 3.0, DECK + 3.0)
 		self.assertGreater((redness(stained) - redness(plain))[r - 5 : r + 5, c - 5 : c + 5].mean(), 0.02)
@@ -593,16 +646,16 @@ class WeatherTest(unittest.TestCase):
 		import json
 		real = json.loads((Path(weather.HERE) / "facts.json").read_text())
 		groups = {g["material"]: g for g in real["layout"]["weathering"]["groups"]}
-		normal, up = np.array([0.611, -0.791, 0.0]), np.array([0.791, 0.611, 0.0])
+		normal, up = np.array([0.603, -0.797, 0.0]), np.array([0.797, 0.603, 0.0])
 		for z in (-2.2, 2.2):
-			centre = np.array([163.72, 13.4, z])
+			centre = np.array([163.75, 13.9, z])
 			wall = centre - normal * 0.5 - up * 0.14   # the throat's floor, halfway in
 			lip = centre - up * 0.2 + normal * 0.05   # the lip's foot at the slot
 			patch = np.stack(np.meshgrid(*[np.linspace(-0.05, 0.05, 5)] * 3), -1).reshape(-1, 3)
 			# at least the mottle's floor (a quarter of the weight) everywhere in it
 			for points, group in ((wall + patch, "hull"), (lip + patch, "chocks")):
 				self.assertGreater(weather.stains(points, groups[group]["stains"], 1).min(), 0.4, (z, group))
-		bullnose = np.array([[163.213, 13.01, 0.0]])
+		bullnose = np.array([[163.37, 13.4, 0.0]])
 		for group in ("hull", "chocks"):
 			self.assertEqual(weather.stains(bullnose, groups[group]["stains"], 1)[0], 0.0)
 
@@ -618,7 +671,7 @@ class WeatherTest(unittest.TestCase):
 	def test_texels_outside_the_atlas_are_the_grey(self):
 		maps = wall()
 		maps["valid"][:10] = False
-		colour, height = weather.weather(maps, GROUP, facts())
+		colour, height, _ = weather.weather(maps, GROUP, facts())
 		self.assertTrue(np.allclose(colour[:10], [0.30, 0.32, 0.33]))
 		self.assertTrue(np.allclose(height[:10], 0.5))
 

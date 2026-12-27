@@ -5,7 +5,7 @@
 # Weathers one atlas of the ship's paint (decision 17, amended 2026-11-03):
 # from the maps build.py bakes for a group of meshes (each texel's position
 # and normal in the ship frame, its ambient occlusion, and which texels the
-# atlas holds), the group's colour map and height map, by rule:
+# atlas holds), the group's colour map, height map and surface map, by rule:
 # - the haze grey, its tone shifting plate to plate, with touch-up patches of
 #   fresher paint and a faint mottling;
 # - the plates' seams and the frames behind them as grooves and a slight
@@ -19,7 +19,11 @@
 #   worn), from the group's zones, scaling the paint's blotching, its grime
 #   patches, rust and dirt weeping down the walls, the scum line above the
 #   boot top, and scuffs worn through dark paint;
-# - the baked occlusion multiplied in.
+# - the surface map, as glTF packs one: the baked occlusion in its red, the
+#   roughness in its green (the group's own, the walking surfaces' grit, more
+#   where rust and dirt lie) and the metalness in its blue. The colour carries
+#   no occlusion: the engine shades the sky's light by the map, and paint
+#   carrying it too stays dark in full sun.
 # Everything is seeded, so a build gives the same texture every time.
 #
 # layout.weathering: {"samples": n, "condition": the share of the photographed wear
@@ -33,13 +37,14 @@
 #   "decks": [{"box": [[x, y, z], [x, y, z]], "colour": [r, g, b] (linear), "dirt": {"mottle": [[scale, spread], ...],
 #   "patches": {"scale", "share", "darkening"}, "grain": relief, "seams": {"along", "across", "width", "lift", "origin": [x, z]}}}]:
 #   walking surfaces in a box their own non-skid, dirtied, its plates' seams lighter}],
+#   "rough": the paint's roughness (ROUGH where not given), "metal": its metalness (0),
 #   "flat": no normal map (build.py), "level": the wear where no zone says, "zones": [{"level", "box": [[x, y, z], [x, y, z]], "facing": "wall" | "under" |
 #   "up", "soft": metres}] (each later zone over the earlier, its box's edges blended over `soft`), "wear": {"blotches":
 #   [[scale, spread, stretch], ...], "patches": {"scale", "share", "tint": [r, g, b], "stretch"}, "weeps": {"spacing", "height",
 #   "share", "length": [min, max], "width": [min, max], "rust"}, "scum": {"height", "tint"}, "scuffs": {"scale",
 #   "share", "lift": [r, g, b]}}: each at full wear}]}
 #
-# usage: python3 -I weather.py MAPS.npz MATERIAL COLOUR.png HEIGHT.png [--facts PATH]
+# usage: python3 -I weather.py MAPS.npz MATERIAL COLOUR.png HEIGHT.png SURFACE.png [--facts PATH]
 #        python3 -I weather.py --inputs [--facts PATH]: the parts of the facts it reads, as JSON
 import json, sys
 from pathlib import Path
@@ -49,6 +54,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import tower  # noqa: E402
 from plates import lamps  # noqa: E402
 
 UP = np.array([0.0, 1.0, 0.0])
@@ -57,6 +63,10 @@ UP = np.array([0.0, 1.0, 0.0])
 # (test_weather checks that nothing else is read)
 INPUTS = (("layout", "weathering"), ("layout", "island"), ("layout", "lettering"), ("layout", "sponsons"), ("layout", "deck"),
 	("layout", "hull", "boot"))
+ROUGH = 0.6     # a ship's paint catches a little of the sky
+GRIT = 0.95     # a deck's non-skid catches none
+LODGED = 0.1    # how much darker the dirt leaves a corner that sees no sky
+RUSTED = 0.92   # rust, and paint under it
 NOISE = 0.371   # noise()'s own spread, which a dirt's spreads are given in units of
 
 
@@ -168,7 +178,8 @@ def fittings(facts, material):
 				out.append(((d["centre"][0] + (r + 0.02) * np.cos(a), y, d["centre"][1] + (r + 0.02) * np.sin(a)), 0.6))
 	elif material == "island":
 		island = layout.get("island", {})
-		for edges, spacing, weight in ((island.get("windows", []), 0.9, 1.0), (island.get("panels", []), 0.7, 1.6)):
+		levels = island.get("tower")
+		for edges, spacing, weight in ((tower.windows(levels), 0.9, 1.0), (island.get("panels", []), 0.7, 1.6)):
 			for f in edges:
 				a, b = sill(f)
 				count = max(1, int(np.linalg.norm(b - a) / spacing))
@@ -186,13 +197,12 @@ def fittings(facts, material):
 		for plate in layout.get("lettering", {}).get("plates", []):
 			if plate.get("on") == "island" and "lamps" in cells.get(plate["cell"], {}):
 				out += [(foot, 0.6) for foot, _ in lamps(plate, cells[plate["cell"]], middle)]
-		for prism in prisms:
-			outline = prism["outline"]
+		for outline, top in [(q["outline"], q["top"]) for q in prisms if q.get("drawn", True)] + tower.lips(levels):
 			for (x0, z0), (x1, z1) in zip(outline, outline[1:] + outline[:1]):
 				length = np.hypot(x1 - x0, z1 - z0)
 				for k in range(int(length / 2.2)):
 					s = (k + hashed(int(x0 * 10), int(z0 * 10), k)) / max(1, int(length / 2.2))
-					out.append(((x0 + (x1 - x0) * s, prism["top"], z0 + (z1 - z0) * s), 0.7))
+					out.append(((x0 + (x1 - x0) * s, top, z0 + (z1 - z0) * s), 0.7))
 	else:
 		for s in layout.get("sponsons", []):
 			outline = s["outline"]
@@ -364,9 +374,49 @@ def weeps(p, n, level, spec, seed):
 	return rust, dirt
 
 
+def eased(x, low, high):
+	# 0 at `low` and under, 1 at `high` and over, smooth between
+	t = np.clip((x - low) / (high - low), 0, 1)
+	return t * t * (3 - 2 * t)
+
+
+def settled(ao, position, normal, valid, texel, rays):
+	# The occlusion without the bake's noise, which `rays` a texel leave rippling
+	# and a fair surface in the shade shows as dents: each texel takes the mean
+	# of those within two of it that lie beside it on the ship and face its way
+	# (an atlas packs strangers side by side), the less the further one's value
+	# lies from its own beside what so few rays can tell apart, so that a
+	# shadow's edge stays. A band of rows at a time, to keep its arrays small
+	out = ao.astype(np.float32)
+	rows, band = out.shape[0], 512
+	for spread in (2.5, 1.5):
+		made = np.empty_like(out)
+		for start in range(0, rows, band):
+			low, high = max(0, start - 2), min(rows, start + band + 2)
+			value, place, face, held = out[low:high], position[low:high], normal[low:high].astype(np.float32), valid[low:high]
+			share = np.clip(value, 0.03, 0.97)
+			limit = 2 * spread ** 2 * share * (1 - share) / rays
+			total, weight = value.copy(), np.ones(value.shape, np.float32)
+			for j in range(-2, 3):
+				for i in range(-2, 3):
+					if not (i or j):
+						continue
+					near = tuple(slice(max(0, d), n + min(0, d)) for d, n in zip((j, i), value.shape))
+					here = tuple(slice(max(0, -d), n + min(0, -d)) for d, n in zip((j, i), value.shape))
+					apart = ((place[near] - place[here]) ** 2).sum(-1)
+					beside = held[near] & held[here] & (apart < (3 * texel) ** 2 * (i * i + j * j)) & ((face[near] * face[here]).sum(-1) > 0.9)
+					w = np.exp(-(value[near] - value[here]) ** 2 / limit[here] - (i * i + j * j) / 4.5) * beside
+					total[here] += w * value[near]
+					weight[here] += w
+			made[start : start + band] = (total / weight)[start - low : start - low + band]
+		out = made
+	return np.clip(out, 0, 1)
+
+
 def weather(maps, group, facts, chunk=1 << 20):
-	# The colour map (linear RGB) and the height map ([0, 1], 0.5 level) of one
-	# atlas, a chunk of its texels at a time; texels outside it the plain grey
+	# The colour map (linear RGB), the height map ([0, 1], 0.5 level) and the
+	# surface map (occlusion, roughness, metalness) of one atlas, a chunk of its
+	# texels at a time; texels outside it the plain grey, open to the sky
 	spec = facts["layout"]["weathering"]
 	valid = np.asarray(maps["valid"])
 	shape = valid.shape
@@ -376,20 +426,24 @@ def weather(maps, group, facts, chunk=1 << 20):
 	out_height = np.full(shape, 0.5, np.float32)
 	position = np.asarray(maps["position"]).reshape(-1, 3)
 	normal = np.asarray(maps["normal"]).reshape(-1, 3)
-	ao = np.asarray(maps["ao"]).reshape(-1)
+	ao = settled(np.asarray(maps["ao"]), np.asarray(maps["position"]), np.asarray(maps["normal"]), valid, float(maps["texel"]), spec.get("samples", 32))
+	out_surface = np.empty(shape + (3,), np.float32)
+	out_surface[:] = 1.0, group.get("rough", ROUGH), group.get("metal", 0.0)
+	out_surface[..., 0][valid] = ao[valid]
 	sources = fittings(facts, group["material"])
 	where = np.flatnonzero(valid)
 	for start in range(0, len(where), chunk):
 		i = where[start : start + chunk]
-		colour, height = texels(position[i], normal[i], ao[i], float(maps["texel"]), group, facts, sources)
+		colour, height, rough = texels(position[i], normal[i], ao.reshape(-1)[i], float(maps["texel"]), group, facts, sources)
 		out_colour.reshape(-1, 3)[i] = colour
 		out_height.reshape(-1)[i] = height
-	return out_colour, out_height
+		out_surface.reshape(-1, 3)[i, 1] = rough
+	return out_colour, out_height, out_surface
 
 
 def texels(position, normal, ao, texel, group, facts, sources):
-	# The colour (linear RGB) and height of texels at `position`, facing
-	# `normal`, with occlusion `ao`
+	# The colour (linear RGB), height and roughness of texels at `position`,
+	# facing `normal`, with occlusion `ao`, which only says where dirt lodges
 	spec = facts["layout"]["weathering"]
 	# the ship's condition: the dirt (each zone's wear, the decks' grime, the
 	# streaks and the grime toward the deck) at this share of the photographed
@@ -397,7 +451,6 @@ def texels(position, normal, ao, texel, group, facts, sources):
 	p = position.astype(np.float64)
 	n = normal.astype(np.float64)
 	n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
-	occlusion = ao.astype(np.float64)
 	seed = int(hashed(*[ord(c) for c in group["material"]]) * 1e6)
 	row, column, lines, u, v = plates(p, n, group["plates"], texel)
 	facing = np.where(n[:, 1] > 0.7, 1, np.where(n[:, 1] < -0.7, 2, 0))
@@ -476,14 +529,20 @@ def texels(position, normal, ao, texel, group, facts, sources):
 		cut = np.interp(scuffs["share"], [0.04, 0.08, 0.15, 0.25], [1.73, 1.44, 1.09, 0.72])
 		amount = level * np.clip((m - cut) / 0.4, 0, 1)
 		colour += amount[:, None] * np.array(scuffs["lift"])[None, :]
-	# walking surfaces: the non-skid's darker grey
-	walk = (n[:, 1] > 0.9) & group.get("walk", True) & ~decked
-	colour[walk] *= 0.78 + 0.04 * noise(p[walk], 0.25, seed + 9)[:, None]
+	# walking surfaces: the non-skid's darker grey, faded in by how level a face
+	# lies, as a curved one would show a line where it stopped
+	walk = eased(n[:, 1], 0.85, 0.97) * (group.get("walk", True) & ~decked)
+	i = np.flatnonzero(walk)
+	colour[i] *= 1 - walk[i, None] * (0.22 - 0.04 * noise(p[i], 0.25, seed + 9)[:, None])
 	# grime toward the deck (the island) or the waterline (the hull)
 	deck = facts["layout"]["deck"]["height"]
 	base = deck if group["material"] == "island" else facts["layout"].get("hull", {}).get("boot", 1.0)
-	rise = np.clip(1 - (p[:, 1] - base) / 2.5, 0, 1) * (np.abs(n[:, 1]) < 0.7)
+	upright = 1 - eased(np.abs(n[:, 1]), 0.6, 0.8)
+	rise = np.clip(1 - (p[:, 1] - base) / 2.5, 0, 1) * upright
 	colour *= (1 - 0.10 * condition * rise * (0.6 + 0.4 * noise(p * [1, 0.2, 1], 0.4, seed + 10)))[:, None]
+	# dirt lodged in the corners, which neither rain nor a brush reaches: a
+	# little, since the shade there is the surface map's
+	colour *= 1 - LODGED * condition * (1 - ao.astype(np.float64))[:, None]
 	# streaks
 	rust, dirt = streaks(p, n, sources, group.get("streaks", {}), seed, group.get("runs", []))
 	if wear.get("weeps"):
@@ -501,12 +560,16 @@ def texels(position, normal, ao, texel, group, facts, sources):
 	strength = condition * group.get("streaks", {}).get("strength", 0.45)
 	colour = colour * (1 - strength * rust)[:, None] + rusty[None, :] * (strength * rust)[:, None]
 	colour = colour * (1 - 0.6 * strength * dirt)[:, None] + dirty[None, :] * (0.6 * strength * dirt)[:, None]
-	# the occlusion
-	colour *= (0.3 + 0.7 * occlusion)[:, None]
+	# the roughness: the paint's own, wandering a little; the grit of what is
+	# walked on; rust, and dirt drying on the paint, rougher than it
+	rough = group.get("rough", ROUGH) + 0.03 * noise(p, 0.4, seed + 13) / NOISE
+	rough += (GRIT - rough) * np.maximum(walk, decked)
+	rough += (RUSTED - rough) * np.clip(strength * rust, 0, 1)
+	rough += (1 - rough) * 0.3 * np.clip(strength * dirt, 0, 1)
 	# the height map: seams as grooves, the plates dished between their frames
 	frames = group.get("frames", 0.7)
 	dish = 0.5 - 0.5 * np.cos(2 * np.pi * ((u / frames) % 1.0))
-	height = 0.5 - 0.35 * lines - 0.06 * dish * (np.abs(n[:, 1]) < 0.7) + 0.02 * noise(p, 0.15, seed + 12)
+	height = 0.5 - 0.35 * lines - 0.06 * dish * upright + 0.02 * noise(p, 0.15, seed + 12)
 	# the decks' non-skid grain in the relief
 	for k, d in enumerate(group.get("decks", [])):
 		grain = d.get("dirt", {}).get("grain", 0.0)
@@ -514,7 +577,7 @@ def texels(position, normal, ao, texel, group, facts, sources):
 			low, high = np.asarray(d["box"], float)
 			inside = np.all((p >= low) & (p <= high), axis=1) & (n[:, 1] > 0.9)
 			height[inside] += grain * noise(p[inside], 0.06, seed + 50 + k) / NOISE
-	return np.clip(colour, 0, 1), np.clip(height, 0, 1)
+	return np.clip(colour, 0, 1), np.clip(height, 0, 1), np.clip(rough, 0.2, 1)
 
 
 def inputs(facts):
@@ -545,9 +608,10 @@ def main():
 		return
 	maps = np.load(args[0])
 	group = next(g for g in facts["layout"]["weathering"]["groups"] if g["material"] == args[1])
-	colour, height = weather(maps, group, facts)
+	colour, height, surface = weather(maps, group, facts)
 	Image.fromarray((srgb(colour) * 255 + 0.5).astype(np.uint8)).save(args[2])
 	Image.fromarray((height * 65535 + 0.5).astype(np.uint16)).save(args[3])
+	Image.fromarray((surface * 255 + 0.5).astype(np.uint8)).save(args[4])
 
 
 if __name__ == "__main__":

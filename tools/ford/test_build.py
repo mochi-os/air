@@ -17,6 +17,10 @@ sys.path.insert(0, str(HERE.parent / "verify"))
 from model import Model, pose  # noqa: E402
 sys.path.insert(0, str(HERE))
 import depth  # noqa: E402
+sys.path.insert(0, str(HERE.parent))
+import shipcheck  # noqa: E402
+
+FACTS = json.loads((HERE / "facts.json").read_text())
 
 # A deck lopsided on purpose, so a flipped axis shows: it reaches 40 m to port
 # and 30 m to starboard, with a notch for one starboard elevator
@@ -24,19 +28,26 @@ DECK = {"height": 19.0, "thickness": 0.6,
 	"outline": [[-100, -40], [100, -40], [100, 30], [20, 30], [20, 20], [0, 20], [0, 30], [-100, 30]],
 	"texture": {"x": [-110, 110], "z": [-45, 35], "pixels": [220, 80]},
 	"marks": {"bow_port": [100, -40]},
-	# rounding down 0.6 m to its aft edge over 3 m, the edge plate's foot to 17.8
-	"round": {"edge": [[-100, -40], [-100, 30]], "length": 3.0, "drop": 0.6, "fascia": 17.8, "steps": 6}}
+	# folding down to its aft edge over two plates, 0.3 m over 1.5 and 0.6 over
+	# the next 1.5, its underside (18.4) with the second, down to 17.9
+	"round": {"points": {"crest_port": [-97, 19.0, -40], "crest_starboard": [-97, 19.0, 30], "knuckle_port": [-98.5, 18.7, -40], "knuckle_starboard": [-98.5, 18.7, 30],
+			"lip_port": [-100, 18.1, -40], "lip_starboard": [-100, 18.1, 30]},
+		"plates": [["crest_port", "crest_starboard", "knuckle_starboard", "knuckle_port"], ["knuckle_port", "knuckle_starboard", "lip_starboard", "lip_port"]],
+		"fascia": {"from": 18.7, "to": 18.1, "foot": 17.9}}}
 LAYOUT = {
 	"deck": DECK,
+	# its surface map: bare non-skid, paint, a steel cover, the tie-downs
+	"finish": {"deck": 0.95, "paint": 0.85, "steel": [0.6, 0.2], "fitting": [0.5, 0.5], "covers": ["_cover"], "rubber": 0.8, "fluid": 0.5, "laden": 0.4, "occlusion": [440, 160]},
 	# its well's rails half a metre aft of the platform and a metre forward,
 	# its hangar deck 8.5 m under the flight deck, a door on its wall
 	"elevators": [{"number": 1, "side": 1, "outline": [[0, 20], [20, 20], [20, 30], [0, 30]], "thickness": 0.9,
-		"well": {"rails": [-0.5, 21], "hangar": 10.5, "rail": {"width": 1.0, "depth": 0.4, "flange": 0.2, "web": 0.2, "foot": 8.0},
+		"well": {"rails": [-0.5, 21], "hangar": 10.5, "rail": {"width": 1.0, "slot": 0.4, "strip": 0.2, "apart": 0.2, "foot": 8.0, "face": [20.3, 20.8], "rust": 0.5}, "gap": {"y": [10.9, 11.2], "depth": 0.8},
 			"opening": {"x": [2, 18], "y": [12, 17], "radius": 1.0, "depth": 0.8,
-			"room": {"depth": 6.0, "beyond": 1.0, "above": 0.5, "floor": "recess", "beams": {"count": 2, "width": 0.25, "depth": 0.5}},
+			"room": {"depth": 6.0, "beyond": 1.0, "above": 0.5, "floor": "brown", "beams": {"count": 2, "width": 0.25, "depth": 0.5}},
 			"door": {"gap": [0.3, 0.5], "seam": 0.05, "fitting": {"height": 1.5, "size": [0.3, 0.3, 0.12], "paint": "white"}},
-			"sill": {"curb": {"bottom": 11.4, "out": 0.15}, "posts": {"x": [6, 14], "width": 0.12, "height": 1.0},
-				"comb": {"x": [4, 16], "pitch": 0.7, "tooth": 0.35, "depth": 0.4}}}}}],
+			"sill": {"panel": {"x": [2, 18], "y": [11.3, 11.9], "out": 0.06}, "lip": {"x": [1, 19], "y": [11.9, 11.98], "out": 0.12},
+				"fender": {"x": [5, 11], "y": [11.5, 11.98], "out": [0.15, 0.3], "slant": 0.4, "knees": [6.0, 10.0]},
+				"comb": {"x": [12, 17.3], "pitch": 0.7, "tooth": 0.35, "depth": 0.4, "out": [0.25, 0.05]}}}}}],
 	# a catapult on the bow, angled 5 degrees to port
 	"catapults": [{"number": 1, "track": [[0, -10], [90, -10 - 90 * np.tan(np.radians(5))]], "battery": [10, -10.875], "stroke": 90.0,
 		# its hinge skewed 0.5 m forward at the starboard end, square to neither track nor ship
@@ -58,8 +69,13 @@ LAYOUT = {
 				"profile": [[0.6, 0.07], [2.3, 0.06], [4.4, 0.005], [5.1, 0.004]], "head": {"shift": [-0.12, 0.05]}}}],
 		"supports": [{"wire": 1, "number": 1, "centre": [-61, -9]}],
 		"barricade": {"stanchions": [{"side": "port", "hinge": [-50, -30], "tip": [-58, -31]}]}},
+	# a run for a jet that needs no catapult, one start on it
+	"takeoff": {"line": [[-40, 3], [60, 3]], "width": 8, "starts": [{"name": "start_250", "run": 76.2}]},
 	# a whip that lowers aft and to port, and a fixed mast
 	"antennas": [{"name": "port_aft", "base": [-70, -39], "length": 6, "lowered": [-0.8, -0.6], "mount": [0.6, 0.7, 0.6]},
+		# one tapered, hinged under the deck in a housing of its own
+		{"name": "port_forward", "base": [-76, -39], "height": 18.0, "length": 8, "lowered": [0, -1], "taper": [[0, 0], [0, 0.1], [8, 0.04], [8, 0]],
+			"housing": [{"kind": "box", "centre": [-76.6, 18.0, -39.0], "size": [1.0, 0.3, 0.3]}]},
 		# a square mast with a box on its outboard side
 		{"name": "starboard_forward", "base": [80, 25], "length": 12, "width": 0.6,
 			"details": [{"name": "box", "kind": "box", "centre": [80, 28, 25.5], "size": [0.4, 0.4, 0.4]}]}],
@@ -97,13 +113,14 @@ LAYOUT = {
 			{"name": "acorn", "centre": [-16, 22], "profile": [[31.0, 0.6], [32.0, 0.6], [32.0, 0.8], [33.0, 1.0], [33.6, 0.7], [33.9, 0.0]], "radome": 32.01,
 				"mark": "dome_acorn"}],
 		"poles": [{"name": "mast", "base": [-12, 24], "bottom": 31.0, "top": 45.0, "radius": 0.5}],
-		# a window on its forward face and a radar face on its port face
-		"windows": [{"name": "bridge", "plane": "x=-5", "z": [21, 27], "y": [28, 29]},
-			# and one a glazed level's panes replace
-			{"name": "cabin_port", "plane": "z=20.4", "x": [-15, -9], "y": [23, 24], "cab": "cabin"}],
-		# a level glazed port and starboard, seen through
-		"cabs": [{"name": "cabin", "sill": 23.0, "head": 24.0, "floor": 22.0, "room": [[-14, 21.2], [-10, 21.2], [-10, 26.8], [-14, 26.8]],
-			"openings": [{"from": [-15, 20.4], "to": [-9, 20.4], "conduit": 0.3, "wipers": True}, {"from": [-15, 27.6], "to": [-9, 27.6]}]}],
+		# a hut aft of it with a glazed level on it (tower.py), its panes facing
+		# port, aft and starboard, a deck round it and a railing on that
+		"tower": {"middle": [-41, 24], "blocks": [{"name": "hut", "rings": [[22.0, [[-44, 21], [-38, 21], [-38, 27], [-44, 27]]], [19.0, [[-44, 21], [-38, 21], [-38, 27], [-44, 27]]]]}],
+			"decks": [{"name": "walk", "outline": [[-45, 20], [-38, 20], [-38, 28], [-45, 28]], "top": 22.0, "fascia": 0.3}], "walls": [],
+			"levels": [{"name": "cabin", "floor": 22.0, "sill": 23.0, "head": 24.0, "roof": 24.2, "lean": 0.25, "glass": [[-38, 21], [-44, 21], [-44, 27], [-38, 27]],
+				"mullions": [[3.0], [3.0], [3.0]], "back": [], "chairs": []}],
+			"railings": [{"path": [[-38, 20.05], [-44.95, 20.05]], "deck": 22.0}], "arrays": [], "housings": [], "aerials": [], "doors": [], "ribs": []},
+		# a radar face on its port face
 		"panels": [{"name": "radar", "plane": "z=20", "x": [-16, -12], "y": [24, 27]},
 			# and a thicker cover on the forward face
 			{"name": "cover", "plane": "x=-5", "z": [24.5, 26.5], "y": [24, 25], "thickness": 0.1}],
@@ -146,15 +163,24 @@ LAYOUT = {
 	# inboard aft corner round to the inboard forward one, a knee down to 14,
 	# its outer end upright for 0.3
 	"tubs": [{"name": "tub", "outline": [[-70, 30], [-70, 33], [-66, 33], [-66, 30]], "floor": 16.0, "railing": 1.1,
-		"knee": {"x": -69.9, "foot": 14.0, "toe": 0.3, "holes": [[1.0, 0.6, 0.5], [2.2, 0.25, 0.2]]}}],
+		"knee": {"x": -69.9, "foot": 14.0, "toe": 0.3, "holes": [[1.0, 0.6, 0.5], [2.2, 0.25, 0.2]]}},
+		# one to port with chains for rails, a knee at each end, its hole of
+		# four corners, 1.6 by 0.8, each rounded at 0.3
+		{"name": "chained", "outline": [[20, -40], [20, -44], [24, -44], [24, -40]], "floor": 16.0, "railing": 1.0, "chains": 3,
+			"knee": {"x": 20.1, "foot": 13.0, "holes": [[[0.4, 0.3, 0.3], [2.0, 0.3, 0.3], [2.0, 1.1, 0.3], [0.4, 1.1, 0.3]]], "also": [23.9]}}],
 	# a Phalanx trained to starboard, its barrels along its line of fire
 	"weapons": {"kinds": {"phalanx": {"parts": [{"name": "base", "kind": "cylinder", "base": [0, 0, 0], "axis": [0, 1, 0], "length": 0.6, "radius": 0.8},
 		{"name": "radome", "kind": "cylinder", "base": [0, 1.68, 0], "axis": [0, 1, 0], "length": 1.4, "radius": 0.5, "paint": "radome"},
 		{"name": "radome_top", "kind": "dome", "centre": [0, 3.08, 0], "radius": 0.5, "paint": "radome"},
-		{"name": "barrels", "kind": "cylinder", "base": [0.2, 1.25, 0], "axis": [1, 0, 0], "length": 2.0, "radius": 0.17}]}},
-		# and one elevated 30 degrees, facing forward, on a pedestal a metre tall
+		{"name": "barrels", "kind": "cylinder", "base": [0.2, 1.25, 0], "axis": [1, 0, 0], "length": 2.0, "radius": 0.17}]},
+		"gun": FACTS["layout"]["weapons"]["kinds"]["gun"]},
+		# and one facing forward, on a pedestal a metre tall
 		"mounts": [{"kind": "phalanx", "place": "quarter", "foot": [-85, 12.0, -16], "train": 90},
-			{"kind": "phalanx", "place": "raised", "foot": [-75, 10.0, -16], "train": 0, "elevation": 30, "pedestal": 1.0}]},
+			{"kind": "phalanx", "place": "raised", "foot": [-75, 10.0, -16], "train": 0, "pedestal": 1.0},
+			# and a gun that turns and elevates, on the sloped sponson clear of
+			# the wall behind it, facing to port
+			{"name": "gun_port", "weapon": "gun_25", "kind": "gun", "place": "sloped", "foot": [-65, 14.45, -36.6], "train": -90, "elevation": 10}],
+		"travel": {"gun": {"train": [-160, 160], "elevation": [-20, 40]}}, "floor": 4.0},
 	# a tractor parked fore and aft, and one turned to port: a white body with
 	# a blue cab at its front
 	"vehicles": {"kinds": {"tractor": {"size": [3.0, 1.6, 2.0], "parts": [{"name": "body", "kind": "box", "centre": [0, 0.5, 0], "size": [3.0, 1.0, 2.0], "paint": "white"},
@@ -166,28 +192,32 @@ LAYOUT = {
 		{"name": "step", "kind": "box", "centre": [1.25, 0.5, 1.15], "size": [0.5, 1.0, 0.3], "paint": "grey"}]}},
 		"parked": [{"kind": "tractor", "at": [40, 10], "heading": 0}, {"kind": "tractor", "at": [30, 10], "heading": 90}]},
 	"openings": [{"name": "hangar", "plane": "z=16.2", "x": [0, 20], "y": [5, 10]}],
-	# a port catwalk from x -50 to -30 with a net outboard of it, but for a
-	# platform off it at x -36 to -34; and a net across the bow
-	"catwalks": {"floor": 17.5, "railing": 1.0, "posts": 1.5, "toe": 0.1, "knees": {"spacing": 2.0, "depth": 0.8},
-		"net": {"width": 1.5, "rise": 0.4, "frames": 2.5, "sag": 0.2},
-		# a narrower run on from the first's forward end, and a platform across
-		# the two
-		"runs": [{"side": "port", "x": [-50, -30], "width": 1.5, "net": True}, {"side": "port", "x": [-30, -10], "width": 1.0, "net": False}],
-		"platforms": [{"side": "port", "x": [-36, -34], "width": 2.0}, {"side": "port", "x": [-31, -29], "width": 2.0}],
-		"nets": [{"side": "bow", "from": [100, -40], "to": [100, 30]}, {"side": "stern", "from": [-93, -10], "to": [-93, 10], "floor": 14.0}]},
-	# three racks of two canisters on the starboard edge, a row of small ones on the port catwalk
-	"racks": {"canister": {"length": 1.5, "diameter": 0.8}, "small": {"length": 0.8, "diameter": 0.5}, "tiers": [[17.0, 17.9], [18.0, 18.9]],
-		"groups": [{"side": "starboard", "x": [-60, -55], "count": 3, "z": [31.0, 32.5]}],
-		"rows": [{"side": "port", "x": [-44, -42], "z": [-41.2, -40.6]}]},
+	# a port catwalk 1.5 m wide from x -50 to -30, a narrower one on from its
+	# forward end to -10, a net off the edge forward of them and one round the
+	# stern's port corner; three canisters in two tiers and three drums; and
+	# the elevator's own nets and flaps, which ride it
+	"gallery": {"floor": 17.5, "sill": 0.35, "railing": {"height": 1.0, "posts": 1.5}, "bulwark": {"top": 18.6, "plate": 0.05, "flange": 0.16, "ribs": 2.45, "rib": 0.12, "depth": 0.12},
+		"knees": {"spacing": 2.0, "depth": 0.8}, "lamps": {"width": 0.42, "out": 0.22, "foot": 0.33, "top": 1.22, "hole": [0.24, 0.25], "pitch": 0.37, "head": [0.95, 0.45]},
+		"runs": [{"name": "aft", "side": "port", "outer": [[-50, -41.5], [-30, -41.5]], "lamps": [[-45, -41.5], [-35, -41.5, 0]]}, {"name": "forward", "side": "port", "outer": [[-30, -41.0], [-10, -41.0]]}],
+		"rafts": {"length": 1.5, "radius": 0.4, "ribs": 4, "tiers": [17.4, 18.4], "groups": [{"side": "starboard", "from": [-59, 31.0], "to": [-55, 31.0], "count": 3}]},
+		"drums": {"radius": 0.24, "height": 0.85, "rows": [{"from": [-44, -40.6], "to": [-43, -40.6], "count": 3}]},
+		"flaps": {"pitch": 0.5, "width": 0.42, "height": 0.86}, "net": {"pitch": 2.5, "width": 1.5, "hinge": 0.95, "rise": 0.75, "sag": 0.12},
+		"nets": [{"side": "port", "x": [10, 30]}],
+		"corners": [{"name": "stern", "hinge": 17.6, "arms": [0, 2], "inner": [[-96, -40], [-99.9, -40], [-100, -36]], "outer": [[-96, -41.8], [-101.5, -41.5], [-101.8, -36]]}],
+		"elevators": [{"number": 1, "side": "starboard", "x": [0.2, 19.8], "nets": [[0.3, 9.0], [11.0, 19.7]], "ramp": 10.0}]},
 	# a dome on a platform 1 m off the starboard edge, which is carried in to the edge
 	"domes_edge": [{"centre": [-46, 32.5], "diameter": 2.0, "floor": 17.5, "platform": [[-48, 31], [-44, 31], [-44, 34], [-48, 34]]},
 		# and one on the narrower port run, its platform reaching in over it
 		{"centre": [-20, -42.5], "diameter": 1.6, "floor": 17.5, "platform": [[-21, -40.6], [-19, -40.6], [-19, -44.0], [-21, -44.0]]}],
 	# an upper transom 2 m aft of the hull's at x -90, from its walkway at 7
-	# up: a recess 8 m wide and 3 high running in to x -88, a window to port,
-	# a walkway, a frame of four posts, a fender, the drop bar and a plinth
-	"transom": {"face": -92, "floor": 7.0, "opening": {"outline": [[-4, 7.0], [-4, 10.0], [4, 10.0], [4, 7.0]], "back": -88},
-		"windows": [{"plane": "x=-92", "z": [-8, -6], "y": [11, 12], "radius": 0.2, "frame": 0.1}], "catwalk": {"y": [15.6, 16.2]},
+	# up: an opening 8 m wide and 3 high through its plating into a bay 10 m
+	# wide and 4 high running in to x -88, its face folding 1 m forward to
+	# starboard from z 12 to 22 and half a metre to port from -26 to -36, a
+	# window to port and the drop bar (what else stands about the stern is
+	# stern.py's, tested in test_stern.py)
+	"transom": {"face": -92, "floor": 7.0, "opening": {"outline": [[-4, 7.0], [-4, 10.0], [4, 10.0], [4, 7.0]], "lip": 0.1, "back": -88,
+			"room": [[-5, 7.0], [-5, 11.0], [5, 11.0], [5, 7.0]]}, "fold": [[-91.5, -36], [-92, -26], [-92, 12], [-91, 22]],
+		"windows": [{"plane": "x=-92", "z": [-8, -6], "y": [11, 12], "radius": 0.2, "frame": 0.1}],
 		# the rest as parts: a life ring on the recess's back wall, a
 		# quarter of a deck circle on a deck sloping 0.1 m a metre aft, and a
 		# railing in the recess bent round a corner of radius 0.5 drawn in six
@@ -199,17 +229,13 @@ LAYOUT = {
 			{"name": "bend", "kind": "railing", "height": 1.0, "posts": 1.5, "bent": True, "path": [[-88.5, 8.0, -3.5]]
 				+ [[round(-90.5 + 0.5 * math.cos(math.radians(-90 - 15 * k)), 4), 8.0, round(-3.0 + 0.5 * math.sin(math.radians(-90 - 15 * k)), 4)] for k in range(7)]
 				+ [[-91.0, 8.0, 0.0]]},
+			# the walkway's end, the bay's floor inside it, which closes the stern from
+			# below (level with that floor, it was parted from it, part(), and the slit
+			# showed the floor's back)
+			{"name": "walkway", "kind": "prism", "outline": [[-90, -13.2], [-92.03, -13.2], [-92.03, 12], [-91.879, 13.51], [-90, 13.51]], "bottom": 6.6, "top": 7.05},
 			# a panel of see-through net standing on the recess's floor, 2 m by 1.5 m, facing aft
 			{"name": "cage_net", "kind": "net", "corners": [[-89.5, 7.0, 0.5], [-89.5, 7.0, 2.5], [-89.5, 8.5, 2.5], [-89.5, 8.5, 0.5]]}],
-		# the walkway cut back round the drop bar to a ledge at x -92.8 from
-		# z 1.5 to 2.5, its railing in two lines turning in along the cut
-		"walkway": {"plan": [[-92, -5], [-94, -5], [-94, 1.5], [-92.8, 1.5], [-92.8, 2.5], [-94, 2.5], [-94, 5], [-92, 5]], "thickness": 0.2,
-			"rail": [[[-92, -5], [-94, -5], [-94, 1.5], [-93.0, 1.5]], [[-93.0, 2.5], [-94, 2.5], [-94, 5]]],
-			"aft": [[[-94, -5], [-94, 1.5], [-92.8, 1.5]], [[-92.8, 2.5], [-94, 2.5], [-94, 5]]], "fascia": [6.0, 6.9], "member": [5.2, 5.8], "railing": 1.0, "posts": 1.8},
-		"frame": {"x": -95, "z": [-3, 3], "members": 4, "top": 5.8, "bottom": -1.0, "size": 0.3},
-		"fenders": [{"centre": [-95.5, 4.5, -1.5], "length": 1.5, "diameter": 0.8}],
-		"drop": {"x": -93, "z": 2, "width": 0.4, "depth": 0.3, "bottom": 2.6, "top": 18.4, "gap": [9.0, 12.0]},
-		"plinth": {"outline": [[-97.2, 6.8], [-94.8, 6.8], [-94.8, 9.2], [-97.2, 9.2]], "upper": [[-97, 7], [-95, 7], [-95, 9], [-97, 9]], "bottom": 6.9, "top": 9.2}},
+		"drop": {"x": -93, "z": 2, "width": 0.4, "depth": 0.3, "bottom": 2.6, "top": 18.4, "gap": [9.0, 12.0]}},
 	# a hull 8 m deep: 30 m on the waterline amidships, narrowing to 18 at
 	# x 60 and to its stem, which rises from x 70 below to the deck at 95; a
 	# transom from 2 m down at x -90; knuckles 6 m up to port, 5 to starboard
@@ -236,12 +262,13 @@ LAYOUT = {
 		"gallery": {"port": [[-100, 3]], "starboard": [[-100, 2]]},
 		# a wall standing in from the port deck edge (z -40) aft of amidships
 		"walls": {"port": [{"wall": [[-75, -36], [-55, -36]], "foot": 8.0}]},
-		# a blister rounded at each end to starboard, a square one to port
-		"blisters": [{"side": "starboard", "x": [-40, -20], "y": [1.5, 4.0], "depth": 1.0, "ends": "round"},
-			{"side": "port", "x": [-20, -10], "y": [2.0, 4.0], "depth": 0.5, "ends": "square", "ribs": {"pitch": 1.22, "width": 0.15, "depth": 0.15}}],
-		# port creases from the gallery's foot to the knuckle: one from x 50
-		# down to 30, one from 40 by a corner at (25, 10, -26) down to 10
-		"flare": {"port": [[[50, 15.4, -40], [30, 6, -16]], [[40, 15.4, -40], [25, 10, -26], [10, 6, -16]]]}},
+		# a blister drawn in at each end to starboard, a rail's slot in its
+		# face, which leans out, and a notch in its slope; and a square one to
+		# port, standing higher aft, a rib down it
+		"blisters": [{"side": "starboard", "x": [-40, -20], "corner": 3.0, "foot": 1.8, "top": 4.0, "sill": 3.4, "face": [16.5, 16.7], "end": [0.5, 0.25], "taper": [2.0, 4.0],
+				"slots": [[-32, -31]], "notch": {"x": [-28, -26], "top": 2.5}},
+			{"side": "port", "x": [-20, -10], "corner": 3.0, "foot": 1.8, "top": 4.0, "sill": 3.4, "face": [16.5, 16.5], "end": [1.0, 1.0], "taper": [0.0, 0.0],
+				"raised": [-20, -16, 4.6], "ribs": {"width": 0.2, "out": 0.1, "x": [-18]}}]},
 	# the weathering: the island and the hull each a small atlas, its relief
 	# exaggerated so a texel 30 cm across still tilts at a seam
 	"weathering": {"samples": 2, "occlusion": 3.0, "relief": 0.5, "grey": [0.30, 0.32, 0.33], "raised": ["catapult_1_deflector"],
@@ -280,7 +307,7 @@ def build(cls, layout):
 	(where / "facts.json").write_text(json.dumps({"layout": layout}))
 	out = [where / "ford.glb", where / "ford.json", where / "features.json"]
 	run = subprocess.run(["blender", "-b", "--factory-startup", "--python-use-system-env", "-P", str(HERE / "build.py"), "--",
-		*map(str, out), "--facts", str(where / "facts.json")], capture_output=True, text=True)
+		*map(str, out), "--facts", str(where / "facts.json"), "--whole"], capture_output=True, text=True)
 	if run.returncode or "Traceback" in run.stdout + run.stderr:
 		raise RuntimeError(run.stdout[-3000:] + run.stderr[-3000:])
 	cls.glb = out[0]
@@ -474,37 +501,41 @@ class BuildTest(unittest.TestCase):
 		skirt = self.model.parts()["deck_skirt"].reshape(-1, 3)
 		self.assertAlmostEqual(skirt[skirt[:, 0] > -97 + 1e-4][:, 1].min(), 18.4, places=3)
 
-	def test_deck_rounds_down_to_its_aft_edge(self):
-		# the top on its curve: level 3 m in, 0.6 m down at the edge, a
-		# parabola between, cut at each of its six steps right across the deck
-		deck = self.model.parts()["deck"].reshape(-1, 3)
-		curve = lambda x: 19.0 - 0.6 * max(0.0, 1 - (x + 100) / 3.0) ** 2
-		near = deck[deck[:, 0] < -97 + 1e-4]
-		np.testing.assert_allclose(near[:, 1], [curve(x) for x in near[:, 0]], atol=1e-4)
-		# and inside it, not just along its edges: the surface's height at plan
-		# points between the steps, within the chord's sag of the curve
-		tris = self.model.parts()["deck"]
-		def surface(x, z):
-			for t in tris:
-				(ax, ay, az), (bx, by, bz), (cx, cy, cz) = t
-				d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz)
-				l1 = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d
-				l2 = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d
-				if min(l1, l2, 1 - l1 - l2) >= -1e-9:
-					return l1 * ay + l2 * by + (1 - l1 - l2) * cy
-			return None
-		for x in (-99.75, -99.0, -98.25, -97.5):
+	def test_deck_folds_down_to_its_aft_edge(self):
+		# the top on its plates: level 3 m in, 0.3 m down at the knuckle, 0.9
+		# at the edge, flat between, right across the deck
+		deck = self.model.parts()["deck"]
+		line = lambda x: float(np.interp(x, [-100, -98.5, -97], [18.1, 18.7, 19.0]))
+		for x in (-99.75, -99.0, -98.25, -97.5, -96.5):
 			for z in (-35.0, -5.0, 25.0):
-				self.assertAlmostEqual(surface(x, z), curve(x), delta=0.01, msg=(x, z))
-		self.assertAlmostEqual(deck[:, 1].min(), 18.4, places=4)
-		# the edge plate: at the aft edge from 18.4 down to its foot at 17.8, along
-		# the sides on the curve, not a slope to the next corner
+				self.assertAlmostEqual(21.0 - reach(deck, [x, 21.0, z], [0, -1, 0]), line(x), places=4, msg=(x, z))
+		self.assertAlmostEqual(deck[:, :, 1].min(), 18.1, places=4)
+		# the edge plate: at the aft edge from 18.1 down to its foot at 17.9,
+		# along the sides folding with the deck, not a slope to the next corner
 		skirt = self.model.parts()["deck_skirt"].reshape(-1, 3)
 		edge = skirt[np.abs(skirt[:, 0] + 100) < 1e-4]
-		np.testing.assert_allclose([edge[:, 1].max(), edge[:, 1].min()], [18.4, 17.8], atol=1e-4)
+		np.testing.assert_allclose([edge[:, 1].max(), edge[:, 1].min()], [18.1, 17.9], atol=1e-4)
 		side = skirt[(np.abs(skirt[:, 2] + 40) < 1e-4) & (np.abs(skirt[:, 0] + 98.5) < 1e-3)]
-		self.assertAlmostEqual(side[:, 1].max(), curve(-98.5), places=4)
-		self.assertAlmostEqual(side[:, 1].min(), 18.4 - (18.4 - 17.8) * 0.25, places=4)
+		np.testing.assert_allclose([side[:, 1].max(), side[:, 1].min()], [18.7, 18.4], atol=1e-4)
+
+	def test_deck_underside_folds_with_it(self):
+		# the overhang's underside level to the knuckle and down half a metre
+		# with the second plate, facing down, and meeting the edge plate's foot
+		under = self.model.parts()["deck_underside"]
+		for x, y in ((-99.25, 18.15), (-98.0, 18.4), (-96.0, 18.4)):
+			for z in (-30.0, 0.0, 28.0):
+				self.assertAlmostEqual(10.0 + reach(under, [x, 10.0, z], [0, 1, 0]), y, places=4, msg=(x, z))
+				self.assertLess(facing(under, [x, 10.0, z], [0, 1, 0])[1], -0.9)
+		self.assertAlmostEqual(under[:, :, 1].min(), 17.9, places=4)
+
+	def test_round_down_refuses_a_bent_plate(self):
+		# a plate whose corners do not lie on one plane fails the build
+		layout = json.loads(json.dumps(LAYOUT))
+		layout["deck"]["round"]["points"]["lip_port"][1] = 17.9
+		for key in ("hull", "island", "gallery", "sponsons", "transom", "weathering", "lettering", "elevators", "weapons", "domes_edge", "tubs"):
+			layout.pop(key, None)
+		with self.assertRaisesRegex(RuntimeError, "from flat"):
+			build(type("Bent", (), {}), layout)
 
 	def test_wall_ends_square(self):
 		# the port wall (x -75 to -55, z -36, its foot at 8) steps out of the
@@ -514,31 +545,11 @@ class BuildTest(unittest.TestCase):
 		for x0, x1 in ((-75.01, -75.0), (-55.0, -54.99)):
 			square_end(self, hull, x0, x1, -1, np.arange(4.1371, 18.3, 0.2311), -np.arange(10.0713, 40.0, 0.2917))
 
-	def test_fascia_is_a_plate(self):
-		# below the underside (18.4) the fascia is a plate 0.03 thick, each
-		# face wound out of it: seen from inboard under the overhang, from
-		# below and from aft, at the middle of the aft edge and in the port
-		# corner, where nothing else stands behind it
-		skirt = self.model.parts()["deck_skirt"]
-		for z in (0.0, -39.9):
-			self.assertAlmostEqual(reach(skirt, [-99, 18.1, z], [-1, 0, 0]), 0.97, places=3)
-			self.assertGreater(facing(skirt, [-99, 18.1, z], [-1, 0, 0])[0], 0.99)   # its inner face, toward the deck's middle
-			self.assertLess(facing(skirt, [-99.985, 17.5, z], [0, 1, 0])[1], -0.99)    # its lower edge, down
-			self.assertLess(facing(skirt, [-101, 18.1, z], [1, 0, 0])[0], -0.99)       # its outer face, aft
-		# the port side's inner face at the corner, from inboard, facing inboard
-		self.assertAlmostEqual(reach(skirt, [-99.9, 18.1, -39], [0, 0, -1]), 0.97, places=3)
-		self.assertGreater(facing(skirt, [-99.9, 18.1, -39], [0, 0, -1])[2], 0.99)
-		# on the port side at x -98.5 (the skirt from 18.85 down to 18.25) the
-		# inner face below the underside only: above it the deck's own plate,
-		# out to its edge
-		self.assertAlmostEqual(reach(skirt, [-98.5, 18.3, -39], [0, 0, -1]), 0.97, places=3)
-		self.assertAlmostEqual(reach(skirt, [-98.5, 18.6, -39], [0, 0, -1]), 1.0, places=3)
-
 	def test_deck_area_leaves_out_the_elevator(self):
 		tris = self.model.parts()["deck"]
 		a = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
 		opening = 2.5 * np.hypot(0.5, 10)   # the deflector's
-		self.assertAlmostEqual(0.5 * np.abs(a[:, 1]).sum(), 200 * 70 - 20 * 10 - opening, places=1)   # in plan, the round-down's curve aside
+		self.assertAlmostEqual(0.5 * np.abs(a[:, 1]).sum(), 200 * 70 - 20 * 10 - opening, places=1)   # in plan
 		# and every face of the top faces up
 		self.assertTrue((a[:, 1] > 0).all())
 
@@ -621,7 +632,6 @@ class BuildTest(unittest.TestCase):
 		self.assertTrue(np.allclose(tops[:, :, 1], 19.0, atol=1e-4))
 		grooves = self.model.parts(materials=["deflectors"])["catapult_1_deflector"]
 		self.assertTrue((np.abs(grooves.mean(1)[:, 1] - (19.0 - 0.03)) < 0.03).any())
-		self.assertNotIn("catapult_1_deflector", self.model.parts(materials=["recess"]))
 
 	def test_deflector_rises_as_measured(self):
 		# its keys seconds into its raise against its angle: the layout's
@@ -799,6 +809,9 @@ class BuildTest(unittest.TestCase):
 		far = lowered[np.argmax(np.linalg.norm(lowered[:, [0, 2]] - [-70, -39], axis=1))][[0, 2]]
 		direction = (far - [-70, -39]) / np.linalg.norm(far - [-70, -39])
 		np.testing.assert_allclose(direction, [-0.8, -0.6], atol=0.02)
+		# the tapered one turns about its own hinge's height
+		tapered = self.posed(antenna_port_forward=np.pi / 2)["antenna_port_forward"].reshape(-1, 3)
+		np.testing.assert_allclose([tapered[:, 1].min(), tapered[:, 1].max(), tapered[:, 2].min(), np.ptp(tapered[tapered[:, 2] < -46.9, 1])], [17.9, 18.1, -47, 0.08], atol=2e-3)
 		self.assertNotIn("antenna_starboard_forward", self.ship["joints"])
 		mast = self.model.parts()["antenna_starboard_forward"].reshape(-1, 3)
 		self.assertAlmostEqual(mast[:, 1].max(), 31.0, places=3)
@@ -807,20 +820,24 @@ class BuildTest(unittest.TestCase):
 		# the whip's hinge housing stays at the deck's edge when it lowers,
 		# standing 2 cm over the deck: level with it, its top fought the deck's
 		housing = self.model.parts()["antenna_mounts"].reshape(-1, 3)
+		other = housing[:, 0] < -74
+		np.testing.assert_allclose(housing[other].mean(axis=0), [-76.6, 18, -39], atol=1e-4)
+		housing = housing[~other]
 		np.testing.assert_allclose([housing[:, 1].min(), housing[:, 1].max()], [18.3, 19.02], atol=1e-4)
 		np.testing.assert_allclose(housing[:, [0, 2]].mean(axis=0), [-70, -39], atol=1e-4)
 
 	def test_island_details(self):
-		details = self.model.parts()["island_details"].reshape(-1, 3)
+		forward = lambda points: points[points[:, 0] > -36]   # the tower stands aft
+		details = forward(self.model.parts()["island_details"].reshape(-1, 3))
 		rail = details[np.abs(details[:, 2] - 20) < 0.03]
 		self.assertAlmostEqual(rail[:, 1].max(), 32.025, places=3)   # the top rail over the path
 		self.assertAlmostEqual(rail[:, 0].min(), -20.0225, places=4)   # the end post's face, 4.5 cm square (build.POST)
 		# in the railings' material, which the photo checks leave out, and nothing else of the island in it
 		# but the ladder and the stair's railings
-		railed = self.model.parts(materials=["rail"])["island_details"].reshape(-1, 3)
+		railed = forward(self.model.parts(materials=["rail"])["island_details"].reshape(-1, 3))
 		self.assertAlmostEqual(railed[:, 1].max(), 32.025, places=3)
-		self.assertTrue(((np.abs(railed[:, 2] - 20) < 0.03) | (np.abs(railed[:, 2] - 28.5) < 0.04) | (np.abs(railed[:, 2] - 29.0) < 0.03)
-			| (np.abs(railed[:, 2] - 30.0) < 0.03)).all())
+		self.assertTrue(((np.abs(railed[:, 2] - 20) < 0.03) | (np.abs(railed[:, 2] - 28.5) < 0.04) | (np.abs(railed[:, 2] - 29.0) < 0.06)
+			| (np.abs(railed[:, 2] - 30.0) < 0.06)).all())
 		dish = details[np.abs(details[:, 0] + 20.5) < 0.07]
 		np.testing.assert_allclose([dish[:, 1].min(), dish[:, 1].max(), dish[:, 2].min(), dish[:, 2].max()], [24.5, 25.5, 23.5, 24.5], atol=0.02)
 		self.assertAlmostEqual(np.ptp(dish[:, 0]), 0.12, places=3)   # a disc facing aft
@@ -861,10 +878,15 @@ class BuildTest(unittest.TestCase):
 		heights = np.sort(rungs[:, :, 1].mean(1))
 		self.assertEqual(1 + (np.diff(heights) > 0.1).sum(), 10)
 		self.assertAlmostEqual(np.ptp(ladder[:, :, 0]), 0.56, places=2)
-		# the stair: a tread every 0.2 m of its rise, a girder under it, railed
+		# the stair: a flat tread every 0.23 m of its rise between two
+		# stringers, railed
 		stair = details[(np.abs(details[:, 2] - 29.5) < 1.3) & (details[:, 0] <= -13.9) & (details[:, 1] > 24.0)]
 		self.assertAlmostEqual(stair[:, 1].max(), 30.0, places=1)   # its railing a metre over the top
-		self.assertLess(stair[:, 1].min(), 24.8)   # the girder under its foot
+		self.assertLess(stair[:, 1].min(), 24.8)   # its stringers under its foot
+		treads = self.model.parts()["island_details"]
+		treads = treads[(np.ptp(treads[:, :, 1], axis=1) < 1e-4) & (np.ptp(treads[:, :, 2], axis=1) > 0.93) & (np.abs(treads[:, :, 2].mean(1) - 29.5) < 0.2) & (treads[:, :, 1].mean(1) > 25.1)]
+		heights = np.unique(treads[:, :, 1].mean(1).round(3))
+		self.assertEqual(len(heights), 2 * 17)   # each a top and an underside
 		# the slab standing 0.2 m forward of its corners
 		slab = details[(details[:, 0] > -4.6) & (details[:, 0] < -4.2)]
 		self.assertAlmostEqual(slab[:, 0].max(), -4.3, places=3)
@@ -878,7 +900,8 @@ class BuildTest(unittest.TestCase):
 		feet = plates.lamps(plate, cell, [-12.5, 24])
 		self.assertEqual(len(feet), 13)   # ten round the square's 4.8 m, three round the hole's 0.8
 		lit = self.model.parts(materials=["lights"])["island_details"].reshape(-1, 3)
-		self.assertAlmostEqual(lit[:, 0].min(), -3.97, places=3)
+		lit = lit[lit[:, 0] > -36]   # the tower's own stand aft
+		self.assertAlmostEqual(lit[:, 0].min(), -3.97 - 0.035, places=3)   # sunk 35 mm in the plate
 		self.assertAlmostEqual(lit[:, 0].max(), -3.82, places=3)
 		for (x, y, z), _ in feet:
 			near = lit[np.hypot(lit[:, 1] - y, lit[:, 2] - z) < 0.081]
@@ -893,8 +916,8 @@ class BuildTest(unittest.TestCase):
 		self.assertAlmostEqual(cat["heading"], 5, places=2)   # positive to port
 		self.assertEqual(cat["stroke"], 90.0)
 		self.assertEqual(self.ship["deck"]["outline"], DECK["outline"])
-		self.assertEqual(sorted(self.ship["joints"]), ["antenna_port_aft", "barricade_port", "catapult_1_deflector", "catapult_1_deflector_crank", "catapult_1_deflector_rod", "catapult_1_shuttle",
-			"catapult_console_bow", "catapult_console_waist", "elevator_1", "wire_1_sheave_port", "wire_1_sheave_starboard", "wire_1_support_1"])
+		self.assertEqual(sorted(self.ship["joints"]), ["antenna_port_aft", "antenna_port_forward", "barricade_port", "catapult_1_deflector", "catapult_1_deflector_crank", "catapult_1_deflector_rod", "catapult_1_shuttle",
+			"catapult_console_bow", "catapult_console_waist", "elevator_1", "gun_port_elevation", "gun_port_train", "wire_1_sheave_port", "wire_1_sheave_starboard", "wire_1_support_1"])
 		self.assertEqual(self.ship["consoles"], LAYOUT["consoles"])
 		self.assertEqual(self.ship["antennas"], LAYOUT["antennas"])
 		self.assertEqual(self.ship["joints"]["catapult_1_shuttle"]["keys"], [[0, 0], [1, 90.0]])
@@ -906,6 +929,7 @@ class BuildTest(unittest.TestCase):
 		self.assertAlmostEqual(deflector["width"], np.hypot(0.5, 10), places=3)
 		self.assertEqual(self.ship["lens"], LAYOUT["lens"])
 		self.assertEqual(self.ship["lights"], LAYOUT["lights"])
+		self.assertEqual(self.ship["takeoff"], {"line": [[-40, 3], [60, 3]], "width": 8, "starts": [{"name": "start_250", "x": -16.2, "lip": 76.2}]})
 
 	def test_deck_wears_its_paint(self):
 		# the deck material's base colour is paint.py's image, the texture's size
@@ -927,78 +951,76 @@ class BuildTest(unittest.TestCase):
 		start = 20 + length + 8 + view.get("byteOffset", 0)
 		png = raw[start : start + view["byteLength"]]
 		self.assertEqual((int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")), (64, 32))
-		self.assertEqual(len(gltf["images"]), 12)   # the deck's, the lettering's, the nets', the island's, hull's, radomes' and deflectors' colour and normal maps, and the boot top's colour
+		# the deck's colour and surface maps, the lettering's and the nets'; the island's, hull's, radomes' and deflectors' colour, normal and
+		# surface maps; and the boot top's colour and surface
+		self.assertEqual(len(gltf["images"]), 18)
 		# the lettering cut out: clear but for its text, so a plate shows the face behind it
 		self.assertEqual(lettering.get("alphaMode"), "MASK")
 		self.assertEqual(png[25], 6)   # colour type RGBA
 
-	def test_glazed_level_seen_through(self):
-		# its glass and fittings are details, which the engine's crash box
-		# leaves out: the body's sides stay where the blocks put them
-		body = self.model.parts()["island"].reshape(-1, 3)
-		self.assertGreaterEqual(body[:, 2].min(), 20 - 1e-4)
-		# a sight line across the block through both openings meets nothing of
-		# the island: the room is hollow and both walls open
-		tris = self.model.parts()["island"]
-		self.assertFalse(crosses(tris, [-12, 23.5, 19.0], [-12, 23.5, 29.0]))
-		self.assertTrue(crosses(tris, [-12, 21.0, 19.0], [-12, 21.0, 29.0]))   # below the room, the block as it was
-		# the panes: see-through, leaning out 0.25 m at the head
+	def test_every_painted_surface_has_its_surface_map(self):
+		# every textured material names its roughness and metalness's image and
+		# its occlusion's, one image for both, but the sheets cut out by their
+		# alpha
+		raw = self.glb.read_bytes()
+		gltf = json.loads(raw[20 : 20 + int.from_bytes(raw[12:16], "little")])
+		textured = [m for m in gltf["materials"] if "baseColorTexture" in m["pbrMetallicRoughness"] and m.get("alphaMode") != "MASK"]
+		self.assertIn("deck", {m["name"] for m in textured})
+		self.assertGreaterEqual(len(textured), 6)
+		for m in textured:
+			rough = m["pbrMetallicRoughness"].get("metallicRoughnessTexture")
+			self.assertIsNotNone(rough, m["name"])
+			self.assertIn("occlusionTexture", m, m["name"])
+			source = lambda t: gltf["textures"][t["index"]]["source"]
+			self.assertEqual(source(rough), source(m["occlusionTexture"]), m["name"])
+			self.assertEqual(m["pbrMetallicRoughness"].get("roughnessFactor", 1.0), 1.0, m["name"])
+			self.assertEqual(m["pbrMetallicRoughness"].get("metallicFactor", 1.0), 1.0, m["name"])
+
+	def test_deck_shaded_where_things_stand_on_it(self):
+		# the deck's surface map, port at the top and the bow to the right: open
+		# to the sky in the middle of the deck, shaded at the island's foot on
+		# every side, its roughness the non-skid's where nothing is painted
 		raw = self.glb.read_bytes()
 		length = int.from_bytes(raw[12:16], "little")
 		gltf = json.loads(raw[20 : 20 + length])
-		pane = next(m for m in gltf["materials"] if m["name"] == "pane")
+		deck = next(m for m in gltf["materials"] if m["name"] == "deck")
+		view = gltf["bufferViews"][gltf["images"][gltf["textures"][deck["occlusionTexture"]["index"]]["source"]]["bufferView"]]
+		start = 20 + length + 8 + view.get("byteOffset", 0)
+		image = Image.open(io.BytesIO(raw[start : start + view["byteLength"]]))
+		self.assertEqual(image.size, (220, 80))
+		at = lambda x, z: image.getpixel((int((x + 110) / 220 * 220), int((z + 45) / 80 * 80)))
+		self.assertGreaterEqual(at(-45, 0)[0], 250)
+		self.assertAlmostEqual(at(-45, 5)[1] / 255, 0.95, delta=0.01)
+		island = self.model.parts()["island"].reshape(-1, 3)
+		foot = island[(island[:, 1] < 19.5) & (island[:, 0] > -36)]   # the block's, the tower standing aft of it
+		x0, x1, z0 = foot[:, 0].min(), foot[:, 0].max(), foot[:, 2].min()
+		self.assertLess(at((x0 + x1) / 2, z0 - 0.6)[0], 205)
+		self.assertLess(at(x0 - 0.6, (z0 + foot[:, 2].max()) / 2)[0], 205)
+		self.assertGreater(at((x0 + x1) / 2, z0 - 4.5)[0], at((x0 + x1) / 2, z0 - 0.6)[0] + 20)
+
+	def gltf(self):
+		raw = self.glb.read_bytes()
+		return json.loads(raw[20 : 20 + int.from_bytes(raw[12:16], "little")])
+
+	def test_glazed_level_seen_through(self):
+		# the tower's body is the island's, its glass and fittings details, which
+		# the engine's crash box leaves out
+		island, details = self.model.parts()["island"], self.model.parts()["island_details"]
+		self.assertTrue(crosses(island, [-41.5, 20.5, 19.0], [-41.5, 20.5, 29.0]))   # the hut
+		self.assertTrue(crosses(island, [-41.5, 22.5, 19.0], [-41.5, 22.5, 29.0]))   # the band under the sill
+		# a sight line across the level through its panes meets nothing but them
+		self.assertFalse(crosses(island, [-42.5, 23.3, 19.0], [-42.5, 23.3, 29.0]))
+		solid = self.model.parts(materials=[m["name"] for m in self.gltf()["materials"] if m["name"] != "pane"])["island_details"]
+		self.assertFalse(crosses(solid, [-42.75, 23.3, 19.0], [-42.75, 23.3, 29.0]))
+		self.assertTrue(crosses(details, [-42.75, 23.3, 19.0], [-42.75, 23.3, 24.0]))
+		# the panes: see-through, leaning out 0.25 m for each metre up
+		pane = next(m for m in self.gltf()["materials"] if m["name"] == "pane")
 		self.assertEqual(pane.get("alphaMode"), "BLEND")
-		glass = self.model.parts(materials=["pane"])["island_details"].reshape(-1, 3)
-		port = glass[glass[:, 2] < 24]
-		self.assertAlmostEqual(port[port[:, 1] < 23.5][:, 2].max(), 20.4, places=3)          # its foot on the face
-		self.assertAlmostEqual(port[port[:, 1] > 23.5][:, 2].min(), 20.4 - 0.25, places=3)   # its head out (one face, no thickness)
-		# mullions every 1.5 m (five across 6 m), and consoles inside below the sill
-		# the cab's fittings among the details: within the level's own box
-		def cab(*materials):
-			q = self.model.parts(materials=list(materials))["island_details"].reshape(-1, 3)
-			return q[(q[:, 0] >= -15.6) & (q[:, 0] <= -8.4) & (q[:, 1] >= 21.9) & (q[:, 1] <= 24.5) & (q[:, 2] >= 19.9) & (q[:, 2] <= 28.1)]
-		# the frames in the island's grey, as the photos show them round the dark glass
-		grey = cab("grey", "island")   # the grey weathered into the island's atlas
-		heads = grey[(grey[:, 1] > 23.9) & (grey[:, 1] < 24.1) & (grey[:, 2] < 24)]
-		self.assertEqual(sorted(set(np.round(heads[:, 0] * 2) / 2)), [-15.0, -13.0, -11.0, -9.0])   # a frame every 2 m, at the heads
-		dark = cab("dark")
-		console = dark[(dark[:, 1] <= 23.0 + 1e-4) & (dark[:, 2] < 24) & (dark[:, 2] > 20.4)]
-		self.assertAlmostEqual(console[:, 1].min(), 22.0, places=3)
-		# a white wiper motor in each of the port opening's three bays, 0.1 m
-		# out from the glass 0.88 of the way up; none on the starboard one,
-		# which asks for none; a conduit 0.3 above the port head only
-		white = cab("white")
-		port = white[white[:, 2] < 24]
-		self.assertEqual(len(np.unique(np.round(port[:, 0], 1))), 6)         # three bars, two ends each
-		self.assertAlmostEqual(port[:, 1].mean(), 23.88, places=3)
-		self.assertAlmostEqual(port[:, 2].mean(), 20.4 - 0.25 * 0.88 - 0.1, places=3)
-		self.assertFalse((white[:, 2] > 24).any())
-		# the room behind the glass: its floor (y 22.0), which only the room's
-		# cut makes, dark; its ceiling (y 24.0) and walls the room's paint
-		def flat(triangles, y):
-			return triangles[(np.abs(triangles[:, :, 1] - y) < 1e-4).all(1)].mean(1)
-		def inside(middles, x0, x1, z0, z1):
-			return ((middles[:, 0] > x0) & (middles[:, 0] < x1) & (middles[:, 2] > z0) & (middles[:, 2] < z1)).any()
-		none = np.empty((0, 3, 3))
-		dark = self.model.parts(materials=["dark"]).get("island", none)
-		self.assertTrue(inside(flat(dark, 22.0), -14.1, -9.9, 21, 27))
-		room = self.model.parts(materials=["room"]).get("island", none)
-		self.assertTrue(inside(flat(room, 24.0), -14, -10, 21.2, 26.8))
-		end = room[(np.abs(room[:, :, 0] + 14) < 1e-4).all(1)].mean(1)                 # the room's aft wall
-		self.assertTrue(((end[:, 1] > 22) & (end[:, 1] < 24) & (end[:, 2] > 21.2) & (end[:, 2] < 26.8)).any())
-		# the openings' reveals the wall's grey: the port sill (y 23.0) from the
-		# face (z 20) in to the room (21.2), and nothing dark or the room's there
-		body = self.model.parts(materials=["grey", "island"])["island"]
-		self.assertTrue(inside(flat(body, 23.0), -15, -9, 20, 21.2))
-		for other in (dark, room):
-			self.assertFalse(inside(flat(other, 23.0), -15, -9, 20, 21.2))
-		# a conduit 0.3 above the port head, its only grey above the head
-		conduit = grey[grey[:, 1] > 24.15]
-		self.assertAlmostEqual(conduit[:, 1].mean(), 24.3, places=3)
-		self.assertTrue((conduit[:, 2] < 21).all())                            # the port head's alone
-		# the window it replaces drawn as no plate of its own
-		faces = self.model.parts(materials=["glass"])["island_faces"].reshape(-1, 3)
-		self.assertFalse(((faces[:, 1] > 22.9) & (faces[:, 1] < 24.1)).any())
+		glass = self.model.parts(materials=["pane"])["island_details"]
+		port = glass[(glass[:, :, 2] < 21.1).all(1)].reshape(-1, 3)
+		foot, head = port[port[:, 1] < 23.5], port[port[:, 1] > 23.5]
+		self.assertAlmostEqual((foot[:, 2].mean() - head[:, 2].mean()) / (head[:, 1].mean() - foot[:, 1].mean()), 0.25, places=2)
+		self.assertEqual(len(glass), 6 * 2)   # two panes to each side
 
 	def test_radomes_smooth(self):
 		# the island's sphere 48 round its equator, and drawn smooth: its
@@ -1194,7 +1216,6 @@ class BuildTest(unittest.TestCase):
 			np.testing.assert_allclose(marks[name]["at"], at, atol=1e-4, err_msg=name)
 			self.assertEqual(marks[name]["node"], node)
 
-
 	def faces(self, name, materials=None):
 		tris = self.model.parts(materials=materials)[name]
 		normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
@@ -1202,6 +1223,8 @@ class BuildTest(unittest.TestCase):
 
 	def test_island_block_leans_in(self):
 		tris, normals = self.faces("island")
+		block = (tris[:, :, 0] > -36).all(1)   # the tower stands aft of it
+		tris, normals = tris[block], normals[block]
 		points = tris.reshape(-1, 3)
 		self.assertAlmostEqual(points[:, 1].max(), 45.0, places=3)   # the mast's top
 		# the roof's own triangles (the mast and the dome's plinth stand on it)
@@ -1227,16 +1250,11 @@ class BuildTest(unittest.TestCase):
 
 	def test_sponson_and_its_phalanx(self):
 		sponson = self.model.parts()["sponsons"].reshape(-1, 3)
-		self.assertTrue(((sponson[:, 0] >= -90 - 1e-6) & (sponson[:, 0] <= -10 + 0.03)).all())   # the second run's last post half its width past its end
 		quarter = sponson[np.isclose(sponson[:, 0], -90) | np.isclose(sponson[:, 0], -80)]   # its corners
 		self.assertAlmostEqual(quarter[:, 1].min(), 8.0, places=4)
 		self.assertAlmostEqual(quarter[:, 1].max(), 12.0, places=4)
-		# the catwalk's floor at its height, its railing a metre above it (the
-		# first run's, short of the second's edge dome)
-		catwalk = sponson[(sponson[:, 0] >= -50 - 1e-6) & (sponson[:, 0] <= -30) & (sponson[:, 2] < -39)]
-		self.assertTrue(np.isclose(catwalk[:, 1], 17.5, atol=1e-4).any())
-		self.assertAlmostEqual(catwalk[:, 1].max(), 18.525, places=3)
 		weapons = self.model.parts()["weapons"].reshape(-1, 3)
+		weapons = weapons[weapons[:, 0] < -70]   # but for the gun's
 		self.assertAlmostEqual(weapons[:, 1].max(), 15.58, places=2)   # the radome's top
 		np.testing.assert_allclose(weapons[weapons[:, 1].argmax()][[0, 2]], [-85, -16], atol=0.05)
 		# trained to starboard: the barrels run out along +z from the axis, not along x
@@ -1245,11 +1263,11 @@ class BuildTest(unittest.TestCase):
 		self.assertLess(barrels[:, 0].max(), -85 + 0.81)
 		radome = self.model.parts(materials=["radome"])["weapons"].reshape(-1, 3)
 		self.assertAlmostEqual(radome[np.abs(radome[:, 0] + 85) < 1][:, 1].min(), 13.68, places=3)
-		# the elevated one: its barrels' muzzle raised forward of its axis, its pedestal down to 9
+		# the other: its barrels forward of its axis, its pedestal down to 9
 		raised = weapons[(weapons[:, 0] > -77) & (weapons[:, 0] < -72) & (np.abs(weapons[:, 2] + 16) < 0.9)]
 		muzzle = raised[raised[:, 0].argmax()]
-		self.assertAlmostEqual(muzzle[0], -75 + 1.365, places=2)
-		self.assertGreater(muzzle[1], 11.9)
+		self.assertAlmostEqual(muzzle[0], -75 + 2.2, places=2)
+		self.assertAlmostEqual(muzzle[1], 11.25, delta=0.18)
 		self.assertAlmostEqual(raised[:, 1].min(), 9.0, places=3)
 
 	def test_vehicles(self):
@@ -1378,6 +1396,38 @@ class BuildTest(unittest.TestCase):
 		self.assertTrue(through(14.55, 31.0))    # the edge 14.5 at 1 m out
 		self.assertFalse(through(14.45, 31.0))
 
+	def test_gun_tub_shaped_hole(self):
+		# both knees of the chained tub (x 20.1 and 23.9) holed through at the
+		# hole's middle, 1.2 out from the face (z -40) and 0.7 under the
+		# floor's underside (15.8), and near its sides, but solid in its
+		# square corner, which is rounded off, and beside it
+		sponson = self.model.parts()["sponsons"]
+		for x in (20.1, 23.9):
+			through = lambda y, z: crosses(sponson, [x + 0.2, y, z], [x - 0.2, y, z])
+			self.assertFalse(through(15.1, -41.2), x)
+			self.assertFalse(through(15.45, -41.2), x)
+			self.assertFalse(through(15.1, -40.45), x)
+			self.assertTrue(through(15.47, -40.43), x)   # the corner's rounding
+			self.assertTrue(through(15.6, -41.2), x)     # over the hole
+			self.assertTrue(through(15.1, -40.2), x)     # between the face and the hole
+
+	def test_gun_tub_chains(self):
+		# the chained tub's outboard side: a post at each corner and one
+		# between, 1 m high; three chains between each pair, each hanging
+		# 0.16 in its middle; and no rail
+		rail = self.model.parts(materials=["rail"])["sponsons"].reshape(-1, 3)
+		side = rail[(np.abs(rail[:, 2] + 44) < 0.04) & (rail[:, 0] > 19.9) & (rail[:, 0] < 24.1)]
+		self.assertAlmostEqual(side[:, 1].max(), 17.0, places=3)
+		tops = side[side[:, 1] > 16.99]
+		self.assertEqual(sorted({round(float(x)) for x in tops[:, 0]}), [20, 22, 24])
+		heights = lambda x: side[np.abs(side[:, 0] - x) < 0.02][:, 1]
+		middle = heights(21.0)
+		for k in range(3):
+			hung = 16.0 + (k + 1) / 3 - 0.04 - 0.16
+			near = middle[np.abs(middle - hung) < 0.03]
+			self.assertGreater(len(near), 0, k)
+		self.assertEqual((np.abs(middle[:, None] - (16.0 + np.array([1, 2, 3]) / 3 - 0.2)).min(1) > 0.03).sum(), 0)
+
 	def test_railing_mitred(self):
 		# the tub's railing (round its outboard sides: (-70, 30) to (-70, 33)
 		# to (-66, 33) to (-66, 30)): its top rail one bar mitred at both
@@ -1417,83 +1467,61 @@ class BuildTest(unittest.TestCase):
 		tail = tub[np.isclose(tub[:, 2], 29.5, atol=1e-4)]
 		self.assertAlmostEqual(tail[:, 1].min(), 14.1, places=3)
 
-	def test_catwalk_hangs_off_the_deck_edge(self):
-		# its floor out to 1.5 m past the port edge, a railing on its outer
-		# edge, knees under it whose feet meet the edge 0.8 m below the floor's
-		# underside; the platform off it 2 m further out
-		sponson = self.model.parts()["sponsons"].reshape(-1, 3)
-		run = sponson[(sponson[:, 0] > -50 - 1e-6) & (sponson[:, 0] < -37) & (sponson[:, 2] < -37)]
-		self.assertAlmostEqual(run[:, 2].min(), -41.5 - 0.05, places=3)   # the toe board's outer face
-		self.assertTrue((np.isclose(run[:, 1], 18.525, atol=1e-4) & np.isclose(run[:, 2], -41.5, atol=0.03)).any())   # the top rail's top
-		self.assertTrue((np.isclose(run[:, 1], 16.6, atol=1e-4) & np.isclose(run[:, 2], -40, atol=1e-4)).any())
-		self.assertAlmostEqual(run[:, 2].max(), -38.5, places=3)   # the knees run on 1.5 m into the band
-		self.assertTrue((np.isclose(run[:, 1], 17.5, atol=1e-4) & np.isclose(run[:, 2], -39.8, atol=1e-4)).any())   # the floor, from inside it
-		platform = sponson[(sponson[:, 0] > -36 - 1e-6) & (sponson[:, 0] < -34 + 1e-6)]
-		self.assertAlmostEqual(platform[:, 2].min(), -43.5 - 0.05, places=3)
+	def test_gun_trains_and_elevates(self):
+		# the gun's turning part and the part it lays each a node on its own
+		# axis: trained 90 degrees to port of its rest (which faces port) its
+		# muzzle points aft, elevated it rises, and the ship file has its place,
+		# its rest and how far it travels either way
+		mount = next(m for m in self.ship["mounts"] if m["name"] == "gun_port")
+		self.assertEqual((mount["train"], mount["elevation"], mount["weapon"], mount["heading"], mount["laid"]), ("gun_port_train", "gun_port_elevation", "gun_25", 90, 10))
+		self.assertEqual(mount["travel"], {"train": [-160, 160], "elevation": [-30, 30]})
+		self.assertEqual(mount["pivot"], [-65, 14.45, -36.6])
+		tip = lambda parts: parts["gun_port_elevation"].reshape(-1, 3)
+		rest = tip(self.model.parts())
+		self.assertLess(rest[:, 2].min(), -36.6 - 1.5)   # its barrel out to port
+		np.testing.assert_allclose(rest[rest[:, 2].argmin()], mount["muzzles"][0], atol=0.12)
+		trained = tip(self.posed(gun_port_train=90))
+		self.assertLess(trained[:, 0].min(), -65 - 1.5)   # aft
+		raised = tip(self.posed(gun_port_elevation=20))
+		self.assertGreater(raised[raised[:, 2].argmin()][1], rest[rest[:, 2].argmin()][1] + 0.4)
+		self.assertEqual(mount["clear"], [])   # its clear arcs only on a full build, or with --lines
 
-	def test_catwalk_runs_and_platforms_meet_edge_to_edge(self):
-		# where the runs meet at x -30, each floor cut square to the ship, so
-		# none lies over the other; the platform across them meeting each
-		# one's outer edge (from its middle's width, it lay over the narrower
-		# floor's edge or left a strip open); the dome's platform on the
-		# narrower run's outer edge (it reached in over the floor); each place
-		# on the floors' tops covered once
-		floors = self.model.parts()["sponsons"]
-		for x, z in ((-30.5, -41.25), (-29.5, -41.25), (-29.5, -40.8), (-30.5, -41.8), (-30.5, -40.8), (-20, -40.8), (-20, -41.2)):
-			self.assertEqual(covers_up(floors, x, z, 17.5), 1, (x, z))
-		# one knee where the runs meet, the wider's 1.5 m out: two there lay in
-		# each other's faces
-		knee = floors[(np.abs(floors[:, :, 0] + 30.02) < 1e-3).all(axis=1)]
-		self.assertAlmostEqual(face_area(knee), (3.0 + 1.5) / 2 * 0.8, places=3)
+	def test_gallery_stands_on_the_deck_edge(self):
+		# the catwalks' floors 1.5 and 1 m out from the port edge, their knees'
+		# feet on the ship's side, the rails a metre over them; where the two
+		# meet, each floor square to the ship, neither over the other; and the
+		# dome's platform on the narrower one's outer edge
+		gallery = self.model.parts()["gallery"]
+		for x, z in ((-40, -40.7), (-40, -41.3), (-20, -40.7)):
+			self.assertEqual(covers_up(gallery, x + 0.013, z + 0.007, 17.5), 1, (x, z))
+		self.assertEqual(covers_up(gallery, -20.013, -41.207, 17.5), 0)
+		points = gallery.reshape(-1, 3)
+		run = points[(points[:, 0] > -50.1) & (points[:, 0] < -30.1) & (points[:, 2] < -39)]
+		self.assertAlmostEqual(run[:, 1].max(), 17.5 + 1.22 + 0.23, delta=0.01)   # its lamps' tops
+		self.assertTrue(np.isclose(run[:, 1], 18.525, atol=1e-3).any())     # its top rail's
+		floors = np.concatenate([gallery, self.model.parts()["sponsons"]])
+		self.assertEqual(covers_up(floors, -20.013, -41.207, 17.5), 1)     # the platform's own
+		self.assertEqual(covers_up(floors, -20.013, -40.807, 17.5), 1)
 
-	def test_rafts_hang_in_tiers_outboard(self):
-		# three racks, a canister in each tier, lying fore and aft outboard of
-		# the starboard edge; the small ones on the port catwalk
-		rafts = self.model.parts(materials=["raft"])["sponsons"].reshape(-1, 3)
-		self.assertGreater(rafts[:, 0].min(), -60 - 1e-6)
-		self.assertLess(rafts[:, 0].max(), -55 + 1e-6)
-		self.assertGreater(rafts[:, 2].min(), 31.0 - 1e-6)   # outboard of the edge at 30
-		for low, high in ((17.0, 17.9), (18.0, 18.9)):
-			tier = rafts[(rafts[:, 1] > low - 1e-6) & (rafts[:, 1] < high + 1e-6)]
-			self.assertEqual(len(np.unique(np.round(tier[:, 0], 3))), 6)   # each canister's two ends
-		self.assertEqual(len(rafts[(rafts[:, 1] > 17.9 + 1e-6) & (rafts[:, 1] < 18.0 - 1e-6)]), 0)
-		small = self.model.parts(materials=["blue"])["sponsons"].reshape(-1, 3)
-		self.assertEqual(len(np.unique(np.round(small[:, 0], 3))), 4)   # two canisters' ends
-		self.assertLess(small[:, 2].max(), -40.6 + 1e-6)
+	def test_gallery_rafts_and_drums(self):
+		# three racks of two canisters off the starboard edge, three drums on the port catwalk
+		rafts = self.model.parts(materials=["raft"])["gallery"].reshape(-1, 3)
+		np.testing.assert_allclose([rafts[:, 0].min(), rafts[:, 0].max()], [-59.77, -54.23], atol=1e-3)   # their joints' rims 0.02 past each end
+		np.testing.assert_allclose([rafts[:, 1].min(), rafts[:, 1].max()], [17.4 - 0.39, 18.4 + 0.39], atol=0.01)   # 0.4 round, a flat side down
+		self.assertGreater(rafts[:, 2].min(), 30.5)
+		drums = self.model.parts(materials=["blue"])["gallery"].reshape(-1, 3)
+		np.testing.assert_allclose([drums[:, 0].min(), drums[:, 0].max(), drums[:, 1].max()], [-44.24, -42.76, 18.35], atol=1e-3)
 
-	def test_dome_platform_meets_the_edge(self):
-		# the platform carried in from 31 to inside the edge at 30, the dome on
-		# it, and knees from its outer edge down to the deck's edge
-		sponson = self.model.parts()["sponsons"].reshape(-1, 3)
-		dome = sponson[(sponson[:, 0] > -48 - 1e-6) & (sponson[:, 0] < -44 + 1e-6) & (sponson[:, 2] > 28)]
-		self.assertAlmostEqual(dome[:, 2].min(), 28.5, places=3)   # the knees' inboard run, 1.5 m into the hull
-		self.assertTrue((np.isclose(dome[:, 2], 29.8, atol=1e-4) & np.isclose(dome[:, 1], 17.5, atol=1e-4)).any())
-		self.assertAlmostEqual(dome[:, 1].max(), 19.8, places=2)   # the dome's top, 2.3 radii over the floor
-		self.assertTrue((np.isclose(dome[:, 2], 30, atol=1e-4) & np.isclose(dome[:, 1], 16.4, atol=1e-4)).any())
-
-	def test_nets_see_through_and_skip_the_platform(self):
-		nets = self.model.parts(materials=["net"])["nets"]
-		points = nets.reshape(-1, 3)
-		side = points[(points[:, 0] < 0) & (points[:, 0] > -90)]
-		self.assertAlmostEqual(side[:, 1].min(), 18.5, places=4)    # the railing's top
-		self.assertAlmostEqual(side[:, 1].max(), 18.9, places=4)
-		self.assertAlmostEqual(side[:, 2].min(), -43.0, places=4)   # 1.5 m out from the railing
-		# its outer edge hanging 0.2 m between the frames, at their tips at each frame
-		edge = side[np.isclose(side[:, 2], -43.0, atol=1e-4)]
-		self.assertEqual(sorted(set(np.round(edge[:, 1], 4))), [18.7, 18.9])
-		# none outboard of the platform, and the run's net either side of it
-		spans = [(t[:, 0].min(), t[:, 0].max()) for t in nets if t[:, 0].max() < 0]
-		self.assertFalse(any(a < -35 < b for a, b in spans))
-		inside = lambda x0, x1: any(a >= x0 - 1e-4 and b <= x1 + 1e-4 for a, b in spans)
-		self.assertTrue(inside(-50, -36) and inside(-34, -30))
-		bow = points[points[:, 0] > 99]
-		self.assertAlmostEqual(bow[:, 0].max(), 101.5, places=4)
-		# the stern's hung aft of its line, from its own floor's railing
-		stern = points[points[:, 0] < -90]
-		self.assertAlmostEqual(stern[:, 0].max(), -93.0, places=4)
-		self.assertAlmostEqual(stern[:, 0].min(), -94.5, places=4)
-		np.testing.assert_allclose([stern[:, 1].min(), stern[:, 1].max()], [15.0, 15.4], atol=1e-4)
-		# a cut-out material on both faces, its image mapped
+	def test_nets_hang_off_the_edge(self):
+		# the fixed nets: off the port edge from its hinge 0.95 under the deck
+		# out 1.5 and up 0.75, sagging between their frames, and round the
+		# stern's corner; a cut-out material on both faces, its image mapped
+		points = self.model.parts(materials=["net"])["nets"].reshape(-1, 3)
+		side = points[points[:, 0] > 0]
+		np.testing.assert_allclose([side[:, 2].min(), side[:, 1].max()], [-41.5, 18.8], atol=1e-3)
+		self.assertAlmostEqual(side[:, 1].min(), 18.08, delta=0.12)
+		corner = points[points[:, 0] < -90]
+		np.testing.assert_allclose([corner[:, 0].min(), corner[:, 2].min(), corner[:, 1].max()], [-101.8, -41.8, 17.6], atol=1e-3)
 		data = self.glb.read_bytes()
 		size = int.from_bytes(data[12:16], "little")
 		gltf = json.loads(data[20:20 + size])
@@ -1511,49 +1539,86 @@ class BuildTest(unittest.TestCase):
 		self.assertGreater(cord[1], 1.4 * cord[2])
 		mesh = gltf["meshes"][next(n["mesh"] for n in gltf["nodes"] if n["name"] == "nets")]
 		self.assertIn("TEXCOORD_0", mesh["primitives"][0]["attributes"])
-		# their frames in the railings' material, which the photo checks leave out with the nets
-		frames = self.model.parts()["net_frames"].reshape(-1, 3)
-		self.assertEqual(len(self.model.parts(materials=["rail"])["net_frames"].reshape(-1, 3)), len(frames))
+
+	def test_elevator_edge_rides_it(self):
+		# the elevator's flaps, net frames and nets go down with its platform
+		names = ("elevator_1", "elevator_1_edge", "elevator_1_net")
+		rest, down = self.model.parts(), self.posed(elevator_1=5)
+		for name in names:
+			np.testing.assert_allclose((down[name] - rest[name]).reshape(-1, 3).mean(0), [0, -5, 0], atol=1e-3, err_msg=name)
+		self.assertAlmostEqual(rest["elevator_1_net"].reshape(-1, 3)[:, 2].max(), 31.5, places=3)
+
+	def test_dome_platform_meets_the_edge(self):
+		# the platform carried in from 31 to inside the edge at 30, the dome on
+		# it, and knees from its outer edge down to the deck's edge
+		sponson = self.model.parts()["sponsons"].reshape(-1, 3)
+		dome = sponson[(sponson[:, 0] > -48 - 1e-6) & (sponson[:, 0] < -44 + 1e-6) & (sponson[:, 2] > 28)]
+		self.assertAlmostEqual(dome[:, 2].min(), 28.5, places=3)   # the knees' inboard run, 1.5 m into the hull
+		self.assertTrue((np.isclose(dome[:, 2], 29.8, atol=1e-4) & np.isclose(dome[:, 1], 17.5, atol=1e-4)).any())
+		self.assertAlmostEqual(dome[:, 1].max(), 19.8, places=2)   # the dome's top, 2.3 radii over the floor
+		self.assertTrue((np.isclose(dome[:, 2], 30, atol=1e-4) & np.isclose(dome[:, 1], 16.4, atol=1e-4)).any())
+
+	def test_net_frames_are_railings(self):
+		# the elevator's nets hang in frames of the railings' material, which
+		# the photo checks leave out with the nets: a bar of it at every corner
+		# of a net's edge
+		net = np.unique(self.model.parts()["elevator_1_net"].reshape(-1, 3).round(3), axis=0)
+		frame = self.model.parts(materials=["rail"])["elevator_1_edge"].reshape(-1, 3)
+		for z in (net[:, 2].min(), net[:, 2].max()):
+			for q in net[np.abs(net[:, 2] - z) < 1e-3][[0, -1]]:
+				self.assertLess(np.linalg.norm(frame - q, axis=1).min(), 0.12, q)
 
 	def test_blisters_stand_out_from_the_hull_side(self):
-		# the hull's side at y 2.75 midships: 15 at the waterline to 16 at y 6
-		side = 15 + 2.75 / 6
-		blisters = self.model.parts()["hull_blisters"].reshape(-1, 3)
-		starboard = blisters[blisters[:, 2] > 0]
-		np.testing.assert_allclose([starboard[:, 0].min(), starboard[:, 0].max(), starboard[:, 1].min(), starboard[:, 1].max()],
-			[-40, -20, 1.5, 4.0], atol=1e-4)
-		self.assertAlmostEqual(starboard[np.isclose(starboard[:, 1], 2.75, atol=1e-3)][:, 2].max(), side + 1.0, places=3)
-		self.assertAlmostEqual(starboard[:, 2].min(), 15 + 1.5 / 6 - 0.4, places=3)   # running on 0.4 into the side, at its foot
-		# rounded at each end: its end at mid-height, no corner at its foot
-		self.assertTrue((np.isclose(starboard[:, 0], -40, atol=1e-4) & np.isclose(starboard[:, 1], 2.75, atol=1e-3)).any())
-		self.assertFalse((np.isclose(starboard[:, 0], -40, atol=1e-3) & np.isclose(starboard[:, 1], 1.5, atol=1e-3)).any())
-		port = blisters[blisters[:, 2] < 0]
-		self.assertTrue((np.isclose(port[:, 0], -20, atol=1e-4) & np.isclose(port[:, 1], 2.0, atol=1e-4)).any())   # square
-		self.assertAlmostEqual(port[:, 2].min(), -(15 + 3.99 / 6 + 0.5 + 0.15), places=3)   # its ribs (test_blister_ribs) 1 cm under its top
+		# the hull's side midships, 15 out at the waterline to 16 at y 6: each
+		# blister's face at its own |z| at its corner (y 3) and at its top (4),
+		# straight between, and a slope from the corner back into the side
+		# (15.3 out) at 1.8
+		blisters = self.model.parts()["hull_blisters"]
+		def out(x, y, side):
+			far = reach(blisters, [x, y, side * 40], [0, 0, -side])
+			return None if far is None else 40 - far
+		for x, side, lean in ((-35, 1, 0.2), (-15, -1, 0.0), (-19.99, -1, 0.0), (-10.01, -1, 0.0)):   # square to its ends to port
+			self.assertAlmostEqual(out(x, 3.5, side), 16.5 + lean * 0.5, places=3, msg=x)
+			self.assertAlmostEqual(out(x, 2.4, side), (16.5 + 15.3) / 2, places=3, msg=x)
+		# to starboard drawing in at each end, to half of what it stands out of
+		# the side at its corner (1.0) aft and a quarter forward, the slope
+		# closing up to the corner
+		for x, end in ((-39.99, 0.5), (-20.01, 0.25)):
+			self.assertAlmostEqual(out(x, 3.5, 1), 15.6 + end, delta=0.02, msg=x)
+			self.assertIsNone(out(x, 2.6, 1), x)
+		for x, end in ((-39, 0.5), (-22, 0.25)):
+			self.assertAlmostEqual(out(x, 3.5, 1), 15.6 + end + (1 - end) * 0.75, places=3, msg=x)
+			# the slope's foot along a parabola: it meets the side (15.35 out) at 2.1 here
+			self.assertAlmostEqual(out(x, 2.1, 1), 15.35, places=3, msg=x)
+		# the rail's slot, open down to its sill
+		self.assertIsNone(out(-31.5, 3.5, 1))
+		self.assertAlmostEqual(out(-31.5, 3.3, 1), 16.56, places=3)
+		# the notch, its slope gone under 2.5, its ceiling level in to the side
+		self.assertIsNone(out(-27, 2.4, 1))
+		self.assertAlmostEqual(out(-27, 2.6, 1), 16.1, places=3)
+		for z in (15.5, 15.9):
+			self.assertAlmostEqual(reach(blisters, [-27, 1, z], [0, 1, 0]), 1.5, places=3, msg=z)
+		# the stretch that stands higher, and the rib down the face and the
+		# slope, 0.1 out of each
+		self.assertAlmostEqual(out(-17, 4.3, -1), 16.5, places=3)
+		self.assertIsNone(out(-15, 4.3, -1))
+		self.assertAlmostEqual(out(-18, 3.5, -1), 16.6, places=3)
+		self.assertAlmostEqual(out(-18, 2.4, -1), 15.9 + 0.1 * math.sqrt(2), places=3)
+		self.assertAlmostEqual(out(-18.15, 3.5, -1), 16.5, places=3)
+		# each piece whole, wound outward and running on into the side
+		points = blisters.reshape(-1, 3)
+		self.assertAlmostEqual(np.abs(points[:, 2]).min(), 15.3 - 0.3, delta=0.15)
+		self.assertGreater(np.einsum("ij,ij->i", blisters[:, 0], np.cross(blisters[:, 1], blisters[:, 2])).sum(), 0)
 
-	def test_flare_creases_make_facets(self):
+	def test_hull_whole(self):
 		tris = self.model.parts()["hull"]
 		points = tris.reshape(-1, 3)
-		# the crease's own corner is a corner of the hull
-		self.assertTrue((np.linalg.norm(points - [25, 10, -26], axis=1) < 1e-4).any())
 		# sections at the deck's corners (the elevator's notch), off the grid
 		for x in (0, 20):
 			self.assertTrue(np.isclose(points[:, 0], x, atol=1e-4).any(), x)
-		# between the creases' ends no section's strip of flare runs straight
-		# from the knuckle up to the gallery's foot; outside them they do
-		def strips(lo, hi):
-			found = []
-			for t in tris:
-				for a, b in ((0, 1), (1, 2), (2, 0)):
-					p, q = sorted((t[a], t[b]), key=lambda v: v[1])
-					if abs(p[0] - q[0]) < 1e-4 and lo < p[0] < hi and np.allclose([p[1], q[1], q[2]], [6, 15.4, -40], atol=1e-3):
-						found.append(p[0])
-			return found
-		self.assertEqual(strips(10.01, 49.99), [])
-		self.assertGreater(len(strips(-30, 9.99)), 0)
-		# and the hull stays whole and wound one way: each edge crossed once
-		# each way, but the deck underside's, which the deck closes, and the
-		# transom's section above its floor, which the upper transom closes
+		# the hull whole and wound one way: each edge crossed once each way,
+		# but the deck underside's, which the deck closes, and the transom's
+		# section above its floor, which the upper transom closes
 		edges = {}
 		for t in np.round(tris, 4):
 			for a, b in ((0, 1), (1, 2), (2, 0)):
@@ -1585,39 +1650,31 @@ class BuildTest(unittest.TestCase):
 					return True
 			return False
 		self.assertTrue(covers(hull, -90, 0, 6.5))       # the hull's own, from the knuckles up to the floor
-		self.assertTrue(covers(shell, -92, 0, 13))       # the face above the recess
+		self.assertTrue(covers(shell, -92, 0, 13))       # the face above the opening
+		self.assertTrue(covers(shell, -91.9, 0, 10.5))   # its plating's back over the opening, inside the bay
+		self.assertTrue(covers(shell, -88, 4.5, 10.5))   # the bay's back wall past the opening's edges
 		self.assertTrue(covers(shell, -92, -10, 8))      # and beside it
 		self.assertFalse(covers(shell, -92, 0, 8.5))     # the recess open
 		recess = self.model.parts(materials=["grey"])["transom"]
 		self.assertTrue(covers(recess, -88, 0, 8.5))     # its back wall, in the ship's grey for the weathering to shade
-		self.assertNotIn("transom", self.model.parts(materials=["recess"]))
 		points = shell.reshape(-1, 3)
 		self.assertAlmostEqual(points[:, 0].min(), -92, places=4)
 		self.assertAlmostEqual(points[:, 0].max(), -88, places=4)
-		self.assertAlmostEqual(points[:, 1].max(), 18.4, places=4)   # up to the deck's underside
+		self.assertAlmostEqual(points[:, 1].max(), 18.4, places=4)   # up to the deck's underside, where its section ends
 		self.assertAlmostEqual(points[:, 2].min(), -40, places=4)    # out to the deck's edges
 		self.assertAlmostEqual(points[:, 2].max(), 30, places=4)
-		# the section's sides carried aft from the hull's transom to the face
-		for z in (-40, 30):
+		# the section's sides carried aft from the hull's transom to the face,
+		# which to starboard has folded a metre forward by z 22 and to port
+		# half a metre by -36
+		for z, x in ((-40, -91.5), (30, -91)):
 			wall = shell[np.all(np.abs(shell[:, :, 2] - z) < 1e-4, axis=1)].reshape(-1, 3)
-			self.assertEqual((round(wall[:, 0].min(), 4), round(wall[:, 0].max(), 4)), (-92, -90), z)
-
-	def test_walkway_fascia_mitred(self):
-		# the fascia (0.1 out, 6.0-6.9) and the member under it (0.2 out,
-		# 5.2-5.8) each one strip along the aft line, mitred where it turns
-		# round the walkway's outer corners (-94, 1.5) and (-94, 2.5): a piece
-		# a run left the corner open there, and overlapped the next at a
-		# corner turning in
-		points = self.model.parts()["transom_fittings"].reshape(-1, 3)
-		for depth, heights in ((0.1, (6.0, 6.9)), (0.2, (5.2, 5.8))):
-			for z in (1.5 + depth, 2.5 - depth):
-				for y in heights:
-					self.assertTrue((np.linalg.norm(points - [-94 - depth, y, z], axis=1) < 1e-4).any(), (depth, y, z))
+			self.assertEqual((round(wall[:, 0].min(), 4), round(wall[:, 0].max(), 4)), (x, -90), z)
+		# over the section's sides, up to 15.4 at the deck's edge to port
+		for z, x in ((-38, -91.5), (-31, -91.75), (-20, -92), (11, -92), (17, -91.5), (25, -91)):
+			self.assertAlmostEqual(-100 + reach(shell, [-100, 16.0, z], [1, 0, 0]), x, places=4, msg=z)
+			self.assertLess(facing(shell, [-100, 16.0, z], [1, 0, 0])[0], -0.9)
 
 	def test_transom_fittings(self):
-		fittings = self.model.parts()["transom_fittings"].reshape(-1, 3)
-		walkway = fittings[(fittings[:, 0] < -92 + 1e-4) & (fittings[:, 0] > -94 - 1e-4) & (np.abs(fittings[:, 2]) < 5 + 1e-4)]
-		self.assertTrue(np.isclose(walkway[:, 1], 7.0, atol=1e-4).any() and np.isclose(walkway[:, 1], 6.8, atol=1e-4).any())
 		bar = self.model.parts(materials=["yellow"])["transom_fittings"].reshape(-1, 3)
 		np.testing.assert_allclose([bar[:, 0].min(), bar[:, 0].max(), bar[:, 2].min(), bar[:, 2].max(), bar[:, 1].min(), bar[:, 1].max()],
 			[-93.15, -92.85, 1.8, 2.2, 2.6, 18.4], atol=1e-4)
@@ -1625,50 +1682,6 @@ class BuildTest(unittest.TestCase):
 		heights = set(np.round(bar[:, 1], 4))
 		self.assertTrue({9.0, 12.0} <= heights, heights)
 		self.assertFalse(((bar[:, 1] > 9.0 + 1e-4) & (bar[:, 1] < 12.0 - 1e-4)).any())
-		# the walkway cut back round it: looking aft from the bar's aft face
-		# down past the walkway's floor, fascia and member, nothing in the way
-		walk = self.model.parts(materials=["grey", "rail"])["transom_fittings"]
-
-		def blocked(origin, direction):
-			# whether a ray meets a triangle (Moller-Trumbore)
-			a, b, c = walk[:, 0], walk[:, 1], walk[:, 2]
-			e1, e2 = b - a, c - a
-			p = np.cross(direction, e2)
-			det = np.einsum("ij,ij->i", e1, p)
-			ok = np.abs(det) > 1e-12
-			inv = np.where(ok, 1 / np.where(ok, det, 1), 0)
-			s = origin - a
-			u = np.einsum("ij,ij->i", s, p) * inv
-			q = np.cross(s, e1)
-			v = np.einsum("j,ij->i", direction, q) * inv
-			t = np.einsum("ij,ij->i", e2, q) * inv
-			return bool((ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-6) & (t < 3)).any())
-		for y in np.arange(5.25, 7.0, 0.1):
-			for z in (1.85, 2.0, 2.15):
-				self.assertFalse(blocked(np.array([-93.16, y, z]), np.array([-1.0, 0, 0])), (y, z))
-		self.assertTrue(blocked(np.array([-93.16, 6.5, 0.0]), np.array([-1.0, 0, 0])))   # beside the cut, the fascia
-		# the fascia along the cut's sides stands out into the cut, not into
-		# the walkway; none along the ledge's edge, where the bar stands
-		fascia = fittings[np.isclose(fittings[:, 1], 6.0, atol=1e-4) | np.isclose(fittings[:, 1], 6.9, atol=1e-4)]
-		for z in (1.6, 2.4):
-			self.assertTrue((np.abs(fascia[:, 2] - z) < 1e-4).any(), z)
-		for z in (1.4, 2.6):
-			self.assertFalse(((np.abs(fascia[:, 2] - z) < 1e-4) & (fascia[:, 0] > -93.9)).any(), z)
-		self.assertFalse(blocked(np.array([-93.5, 6.5, 2.0]), np.array([1.0, 0, 0])))   # none on the ledge's edge
-		# its railing in two lines: on both sides of the cut, none across it
-		rail = self.model.parts(materials=["rail"])["transom_fittings"].reshape(-1, 3)
-		rail = rail[(rail[:, 0] < -92.5) & (rail[:, 1] > 7.0)]
-		self.assertTrue((rail[:, 2] < 1.6).any() and (rail[:, 2] > 2.4).any())
-		self.assertFalse(blocked(np.array([-93.5, 7.5, 2.0]), np.array([1.0, 0, 0])))
-		dark = self.model.parts(materials=["dark"])["transom_fittings"].reshape(-1, 3)
-		self.assertAlmostEqual(dark[:, 1].min(), -1.0, places=4)   # the frame's posts into the water
-		self.assertEqual(len(np.unique(np.round(dark[dark[:, 1] < 0, 2], 2))), 8)   # four posts, two faces each
-		self.assertAlmostEqual(fittings[:, 1][np.abs(fittings[:, 0] + 96) < 1.01].max(), 9.2, places=4)   # the plinth
-		# its sides sloping: its top inside its upper plan, its foot out to its outline
-		plinth = fittings[(np.abs(fittings[:, 0] + 96) < 1.3) & (np.abs(fittings[:, 2] - 8) < 1.3) & (fittings[:, 1] > 6.8)]
-		top = plinth[np.isclose(plinth[:, 1], 9.2, atol=1e-4)]
-		self.assertLessEqual(np.abs(top[:, 0] + 96).max(), 1.0 + 1e-4)
-		self.assertTrue((np.linalg.norm(plinth - [-97.2, 6.9, 6.8], axis=1) < 1e-4).any())
 		glass = self.model.parts(materials=["glass"])["transom_fittings"].reshape(-1, 3)
 		self.assertAlmostEqual(glass[:, 0].min(), -92.03, places=4)
 		# the window's corners rounded at 0.2 m, its frame 0.1 m round it and
@@ -1793,10 +1806,10 @@ class BuildTest(unittest.TestCase):
 		self.assertAlmostEqual(outside[outside[:, 2] < 0][:, 2].min(), -40, places=4)
 
 	def test_faces_stand_proud_and_face_out(self):
-		# the opening on the hull's starboard side, the window forward on the
-		# island and the radar face on its port side: each a thin plate a few
+		# the opening on the hull's starboard side and the radar face on the
+		# island's port side: each a thin plate a few
 		# centimetres out from its face, in its material
-		for name, axis, value, outward, paint in (("openings", 2, 16.2, 1, "dark"), ("island_faces", 0, -5, 1, "glass"), ("island_faces", 2, 20, -1, "panel")):
+		for name, axis, value, outward, paint in (("openings", 2, 16.2, 1, "dark"), ("island_faces", 2, 20, -1, "panel")):
 			parts = self.model.parts(materials=[paint])
 			self.assertIn(name, parts, paint)
 			plate = parts[name].reshape(-1, 3)
@@ -1840,15 +1853,23 @@ class BuildTest(unittest.TestCase):
 		# the knuckle (5, 15 + 5/6) only as far as the well's wall at the
 		# platform's inboard edge (z 20), standing on the flare there (the
 		# flare rising to the gallery's foot, 16.4 at z 30) and up to the
-		# deck's underside; nothing of the hull outboard of it
-		points = self.model.parts()["hull"].reshape(-1, 3)
-		ring = points[np.abs(points[:, 0] - points[np.argmin(np.abs(points[:, 0] - 10))][0]) < 1e-4]
-		starboard = ring[ring[:, 2] > 0]
+		# deck's underside; nothing of the hull outboard of it. Between the
+		# rails' slots a gap runs under the wall instead: the side up to its
+		# lower edge (10.9), in behind it (0.2 inboard of the side), and out to
+		# the wall's foot (11.2). In a rail's slot the wall stands 0.4 in
+		hull = self.model.parts()["hull"]
+		points = hull.reshape(-1, 3)
 		kz = 15 + 5 / 6
-		meet = 5 + (16.4 - 5) * (20 - kz) / (30 - kz)
-		for y, z in ((5, kz), (meet, 20), (18.4, 20)):
-			self.assertTrue((np.linalg.norm(starboard[:, 1:] - [y, z], axis=1) < 1e-3).any(), (y, z))
-		self.assertAlmostEqual(starboard[:, 2].max(), 20, places=4)
+		meet = lambda z: 5 + (16.4 - 5) * (z - kz) / (30 - kz)
+		for x, line in ((10, ((5, kz), (10.9, kz), (10.9, kz - 0.2), (11.2, kz - 0.2), (11.2, 20), (18.4, 20))),
+				(-0.995, ((5, kz), (meet(19.6), 19.6), (18.4, 19.6))), (0.005, ((5, kz), (11.2, 20)))):
+			ring = points[np.abs(points[:, 0] - (section(points, x) if x == 10 else x)) < 1e-4]
+			starboard = ring[ring[:, 2] > 0]
+			for y, z in line:
+				self.assertTrue((np.linalg.norm(starboard[:, 1:] - [y, z], axis=1) < 1e-3).any(), (x, y, z))
+			self.assertAlmostEqual(starboard[:, 2].max(), max(z for _, z in line), places=4, msg=x)
+		for x, y, z in ((10, 11.05, kz - 0.2), (10, 11.25, 20), (10, 10.8, kz), (-0.5, 12, 19.6), (21, 12, 19.6), (0.05, 12, 20)):
+			self.assertAlmostEqual(reach(hull, [x, y, 25], [0, 0, -1]), 25 - z, places=3, msg=(x, y))
 
 	def test_well_ends_square_at_its_rails(self):
 		# the platform's ends square across the ship, so the well's are, half a
@@ -1935,11 +1956,11 @@ class BuildTest(unittest.TestCase):
 
 	def test_well_room(self):
 		# behind the doorway's plating (0.8 here) a rectangular room, its walls
-		# the hull's grey and its floor the recess's dark (the hangar deck), so
+		# the hull's grey and its floor a paint of its own (the hangar deck), so
 		# the space runs on behind the doorway's rounded corners; two beams
 		# 0.25 wide and 0.5 deep under its ceiling (17.5) a third and two thirds
 		# of the way through it (z 17.2 and 15.2), its whole length (x 1 to 19)
-		hull, recess = self.model.parts(materials=["hull"])["hull"], self.model.parts(materials=["recess"])["hull"]
+		hull, recess = self.model.parts(materials=["hull"])["hull"], self.model.parts(materials=["brown"])["hull"]
 		self.assertAlmostEqual(reach(recess, [10, 14.5, 16], [0, -1, 0]), 2.55, places=3)   # the floor
 		self.assertIsNone(reach(recess, [10, 14.5, 16], [0, 1, 0]))   # not the ceiling
 		self.assertAlmostEqual(reach(hull, [10, 14.5, 16], [0, 1, 0]), 3, places=3)
@@ -1959,64 +1980,46 @@ class BuildTest(unittest.TestCase):
 			self.assertIsNone(reach(wells, [10, 14, z], [0, 1, 0]), z)
 
 	def test_well_rails(self):
-		# each rail a channel on the wall (z 20) centred on its x, 1.0 wide from
-		# its foot (8, a bar 0.15 deep under it) up to the platform's underside
-		# (19 - 0.9): flanges 0.2 wide standing 0.4 out, a web 0.2 wide standing
-		# 0.3, the slots between them closed at the wall in the plating's grey
-		wells = self.model.parts()["wells"]
-		grey = self.model.parts(materials=["grey"])["wells"]
+		# each rail two strips 0.2 wide and 0.2 apart in its slot in the wall
+		# (0.4 deep, its back at 19.6), standing out to 20.3 at their foot (8)
+		# and 20.8 at their top, just under the deck's underside (18.4), their
+		# lowest half metre rusty; the slot's back open between and beside them
+		wells, hull = self.model.parts()["wells"], self.model.parts()["hull"]
+		grey, rust = (self.model.parts(materials=[m])["wells"] for m in ("grey", "rust"))
+		out = lambda y: 20.3 + 0.5 * (y - 8) / (18.395 - 8)
 		for rail in (-0.5, 21):
-			for dx, out in ((-0.4, 0.4), (0.4, 0.4), (0.0, 0.3)):
-				self.assertAlmostEqual(reach(grey, [rail + dx, 12, 25], [0, 0, -1]), 5 - out, places=3, msg=(rail, dx))
-			for dx in (-0.2, 0.2):
-				self.assertAlmostEqual(reach(grey, [rail + dx, 12, 25], [0, 0, -1]), 4.98, places=3, msg=(rail, dx))
-			for dx in (-0.52, 0.52):
-				self.assertIsNone(reach(wells, [rail + dx, 12, 25], [0, 0, -1]), (rail, dx))
-			self.assertAlmostEqual(reach(wells, [rail - 0.4, 25, 20.2], [0, -1, 0]), 25 - 18.1, places=3)
-			self.assertAlmostEqual(reach(wells, [rail - 0.4, 5, 20.2], [0, 1, 0]), 3 - 0.15, places=3)
-			self.assertAlmostEqual(reach(wells, [rail - 0.2, 5, 20.01], [0, 1, 0]), 3 - 0.15, places=3)   # the foot under the slot
+			for dx in (-0.29, -0.11, 0.11, 0.29):
+				self.assertAlmostEqual(reach(grey, [rail + dx, 15, 25], [0, 0, -1]), 25 - out(15), places=3, msg=(rail, dx))
+				self.assertAlmostEqual(reach(rust, [rail + dx, 8.4, 25], [0, 0, -1]), 25 - out(8.4), places=3, msg=(rail, dx))
+				self.assertIsNone(reach(rust, [rail + dx, 8.6, 25], [0, 0, -1]), (rail, dx))
+			for dx in (-0.4, 0.0, 0.4):
+				self.assertIsNone(reach(wells, [rail + dx, 15, 25], [0, 0, -1]), (rail, dx))
+				self.assertAlmostEqual(reach(hull, [rail + dx, 15, 25], [0, 0, -1]), 5.4, places=3, msg=(rail, dx))
+			self.assertAlmostEqual(reach(wells, [rail - 0.2, 25, 20.2], [0, -1, 0]), 25 - 18.395, places=3)
+			self.assertAlmostEqual(reach(wells, [rail - 0.2, 5, 20.2], [0, 1, 0]), 2.98, places=3)
 
 	def test_well_sill(self):
-		# under the doorway's sill (12): a curb from 11.4 standing 0.15 out
-		# along the doorway (x 2 to 18), posts 0.12 square and 1.0 tall on it
-		# at x 6 and 14, and a comb's dark teeth 0.35 wide every 0.7 from x
-		# 4.4 to 15.6, 0.4 down from the sill, on the curb's face
+		# under the doorway's sill (12): the wall's panel from 11.3 to 11.9
+		# standing 6 cm out, x 2 to 18, and a lip over it standing 12, a metre
+		# past it either end; a fender from x 5 to 11, its face leaning out
+		# from 15 cm at 11.5 to 30 at its head, its forward end slanted back
+		# 0.4, on two knees; and a comb's teeth 0.35 wide every 0.7 from x 12.2
+		# to 17.1, 0.4 down from the sill, on the panel's face, standing 0.25
+		# out from it at their top and 0.05 at their foot
 		wells = self.model.parts()["wells"]
-		dark = self.model.parts(materials=["dark"])["wells"]
-		self.assertAlmostEqual(reach(wells, [10, 11.6, 25], [0, 0, -1]), 4.85, places=3)
-		for x, y in ((1.9, 11.6), (10, 11.3)):
+		for x, y, out in ((11.6, 11.4, 0.06), (1.2, 11.94, 0.12), (18.8, 11.94, 0.12), (8, 11.74, 0.225), (10.8, 11.52, 0.06), (10.5, 11.52, 0.15 + 0.15 * 0.02 / 0.48), (6, 11.45, 0.21), (10, 11.45, 0.21)):
+			self.assertAlmostEqual(reach(wells, [x, y, 25], [0, 0, -1]), 5 - out, places=3, msg=(x, y))
+		for x, y in ((1.9, 11.6), (11.6, 11.2), (0.9, 11.94)):
 			self.assertIsNone(reach(wells, [x, y, 25], [0, 0, -1]), (x, y))
-		for x in (6, 14):
-			self.assertAlmostEqual(reach(wells, [x, 12.5, 25], [0, 0, -1]), 5 - 0.075 - 0.06, places=3, msg=x)
-			self.assertAlmostEqual(reach(wells, [x, 14, 20.075], [0, -1, 0]), 1.0, places=3, msg=x)
-			self.assertIsNone(reach(wells, [x + 0.1, 12.5, 25], [0, 0, -1]), x)
-		for x in (4.4, 5.1, 10.0, 15.6):
-			self.assertAlmostEqual(reach(dark, [x, 11.8, 25], [0, 0, -1]), 25 - 20.17, places=3, msg=x)
-		for x, y in ((4.75, 11.8), (4.0, 11.8), (16.0, 11.8), (10.0, 11.55)):
-			self.assertIsNone(reach(dark, [x, y, 25], [0, 0, -1]), (x, y))
-		# the curb's top and the teeth's 2 cm under the sill, where the platform,
-		# lowered, comes to rest at the sill's height over them
-		self.assertAlmostEqual(reach(wells, [10, 12.5, 20.075], [0, -1, 0]), 12.5 - 11.98, places=3)
-		self.assertAlmostEqual(reach(dark, [4.4, 12.5, 20.16], [0, -1, 0]), 12.5 - 11.98, places=3)
-
-	def test_blister_ribs(self):
-		# the square port blister's ribs, 0.15 wide standing 0.15 out of its
-		# face (15.5 + 0.5 at y 3) every 1.22, eight centred along it
-		blisters = self.model.parts()["hull_blisters"]
-		for k in range(8):
-			x = -15 + (k - 3.5) * 1.22
-			self.assertAlmostEqual(reach(blisters, [x, 3, -25], [0, 0, 1]), 25 - 16.15, places=3, msg=k)
-		for x in (-15, -19.27 - 0.61, -10.73 + 0.61):
-			self.assertAlmostEqual(reach(blisters, [x, 3, -25], [0, 0, 1]), 25 - 16.0, places=3, msg=x)
-		# each stopping 1 cm short of the blister's top and bottom (y 2 and 4):
-		# to them, its ends lay in the blister's for the depth buffer to draw
-		# through each other. The side there is 15 + y / 6 out
-		x = -15 - 0.5 * 1.22
-		for y, out in ((2.005, 0.5), (2.015, 0.65), (3.985, 0.65), (3.995, 0.5)):
-			self.assertAlmostEqual(reach(blisters, [x, y, -25], [0, 0, 1]), 25 - (15 + y / 6 + out), places=3, msg=y)
-		# none on the round one: nothing past its face at its top
-		starboard = blisters.reshape(-1, 3)
-		self.assertAlmostEqual(starboard[starboard[:, 2] > 0][:, 2].max(), 15 + 4.0 / 6 + 1.0, places=3)
+		for x in (12.2, 12.9, 17.1):
+			self.assertAlmostEqual(reach(wells, [x, 11.79, 25], [0, 0, -1]), 5 - 0.06 - 0.15, places=3, msg=x)
+		for x, y in ((12.55, 11.8), (11.8, 11.8), (17.5, 11.8), (12.9, 11.55)):
+			self.assertAlmostEqual(reach(wells, [x, y, 25], [0, 0, -1]), 4.94, places=3, msg=(x, y))
+		# their tops 2 cm under the sill, where the platform, lowered, comes to
+		# rest at the sill's height over them (a few millimetres lower where they
+		# are parted from a neighbour's face in the same plane, part())
+		for x, z in ((8, 20.2), (12.2, 20.2), (1.2, 20.05)):
+			self.assertAlmostEqual(reach(wells, [x, 12.5, z], [0, -1, 0]), 12.5 - 11.98, delta=0.01, msg=x)
 
 	def test_well_rails_marked(self):
 		# each rail's foot at the hangar deck, a landmark on the hull
@@ -2082,7 +2085,7 @@ class BuildTest(unittest.TestCase):
 			self.assertTrue(near(-30.5 + share, deck + 0.03, -20.0 - 0.32, 0.12), share)
 		self.assertTrue(near(-30.5 + 0.85, deck + 0.05, -20.0 + 0.27, 0.1))
 		self.assertFalse(near(-30.5 + 0.85, deck + 0.05, -20.0 - 0.27, 0.1))   # not on the outboard edge
-		self.assertAlmostEqual(hatch[:, 1].min(), deck, places=3)
+		self.assertAlmostEqual(hatch[:, 1].min(), deck - 0.005, places=3)   # its feet sunk 5 mm
 		self.assertLess(hatch[:, 1].max(), deck + 0.07)
 
 	def test_sheave_triangle(self):
@@ -2269,11 +2272,9 @@ class QuarterTest(unittest.TestCase):
 		hull = layout["hull"]
 		hull["walls"]["port"] = [{"wall": [[-80, -36], [-55, -36]], "foot": 8.0}]
 		hull["quarters"] = {"port": [{"x": -55, "points": [[7, -20], [8, -30]]}, {"x": -89, "points": [[7, -13], [7.5, -16]]}]}
-		# and the bow's shoulders (ShoulderTest's), so every section carries
-		# their points, under the wall and along the quarter on the last point
-		# before the foot
-		hull["stations"][-1]["points"] += [[10, 22], [14, 26]]
-		hull["shoulders"] = {"start": 52, "full": 58}
+		# and the bow's flare (FlareTest's), so every section carries its points,
+		# under the wall and along the quarter on the last point before the foot
+		FlareTest.laid(layout)
 		build(cls, layout)
 
 	@classmethod
@@ -2386,6 +2387,11 @@ class ProfileTest(unittest.TestCase):
 		# an open deck cut 2 m into the first's face, its aft end raked; and
 		# its mirror image to port, whose recess winds the other way
 		layout["hull"]["profiles"]["port"] = [layout["hull"]["profiles"]["starboard"][0]]
+		# and to port a box's face whose forward end leans aft toward its foot
+		layout["hull"]["profiles"]["port"].append([{"x": 30, "points": [[7, 22], [8.5, 22.38]]}, {"x": 40, "points": [[7, 22], [8.5, 22.38]], "along": [-1.5, 0]}])
+		# and to port two of the first's section 3 cm apart
+		for a, b in ((5, 8), (8.03, 11)):
+			layout["hull"]["profiles"]["port"].append([{"x": x, "points": [[6.8, 20], [7, 20], [11, 20]]} for x in (a, b)])
 		layout["hull"]["decks"] = [{"name": "test", "side": side, "face": [[-35, 20], [-25, 20]],
 			"outline": [[-33, 7.05], [-27, 7.05], [-28, 10.5], [-32, 10.5]], "depth": 2.0} for side in ("starboard", "port")]
 		build(cls, layout)
@@ -2403,6 +2409,15 @@ class ProfileTest(unittest.TestCase):
 	def has(self, ring, y, z):
 		return bool((np.linalg.norm(ring[:, 1:] - [y, z], axis=1) < 1e-3).any())
 
+	def test_no_fin_between_two_profiles(self):
+		# the plain flare stands 3.33 m outboard of the profiles' face at 9: none
+		# of it in the 3 cm between the two to port
+		tris = self.model.parts()["hull"]
+		between = [reach(tris, (x, 9, -40), (0, 0, 1)) for x in (7.98, 8.015, 8.05)]
+		for run in between:
+			self.assertAlmostEqual(run, 20, delta=0.01)
+		self.assertLess(reach(tris, (11.5, 9, -40), (0, 0, 1)), 18)
+
 	def test_section_along_a_profile(self):
 		# the knuckle, the profile's points, and up the gallery to the deck's
 		# underside; nothing between the knuckle and the ledge but the step
@@ -2417,6 +2432,19 @@ class ProfileTest(unittest.TestCase):
 		x, ring = self.ring(35)
 		for y, z in ((7, 22), (16.4, 30), (18.4, 30)):
 			self.assertTrue(self.has(ring, y, z), (y, z))
+
+	def test_an_end_that_leans(self):
+		# its foot's corner 1.5 m aft of its head's, a third as far back along
+		# it half a metre, its after end upright; nothing of the face ahead of
+		# the slanting edge
+		points = self.model.parts()["hull"].reshape(-1, 3)
+		near = lambda q: np.linalg.norm(points - q, axis=1).min()
+		for q in ((38.5, 7, -22), (40, 8.5, -22.38), (30, 7, -22), (30, 8.5, -22.38)):
+			self.assertLess(near(q), 1e-3, q)
+		self.assertGreater(near((40, 7, -22)), 0.5)
+		out = lambda x, y: 60 - reach(self.model.parts()["hull"], [x, y, -60], [0, 0, 1])
+		self.assertAlmostEqual(out(38.4, 7.05), 22.0 + 0.05 * 0.38 / 1.5, places=3)
+		self.assertLess(out(39.2, 7.3), 21.9)
 
 	def test_profiles_end_square(self):
 		# a centimetre past each end the flare again: nothing of the profile's
@@ -2542,13 +2570,13 @@ class MeasuredEndTest(unittest.TestCase):
 
 class HoldTest(unittest.TestCase):
 	# the fixture with a starboard crease from x -85 to -62 (the hull
-	# narrowing aft of -60 toward the transom), its bend at 14 rising at 1.0
-	# from the knuckle, held aft of -65: there the bend keeps the |z| it has
-	# at -65, the plating straight from each section's knuckle up to it
+	# narrowing aft of -60 toward the transom), its bend at 14 standing at one
+	# |z|, 24, aft of -65 and running out from there to 24.5: the plating
+	# straight from each section's knuckle up to it
 	@classmethod
 	def setUpClass(cls):
 		layout = json.loads(json.dumps(LAYOUT))
-		layout["hull"]["crease"] = {"starboard": {"x": [-85, -62], "height": 14, "slope": 1.0, "hold": -65}}
+		layout["hull"]["crease"] = {"starboard": {"height": 14, "out": [[-85, 24.0], [-65, 24.0], [-62, 24.5]]}}
 		build(cls, layout)
 
 	@classmethod
@@ -2567,13 +2595,48 @@ class HoldTest(unittest.TestCase):
 				knuckles.append(ring[ring[:, 1] < 13.9][:, 2].max())
 		self.assertGreater(len(bends), 3)
 		self.assertGreater(max(knuckles) - min(knuckles), 0.5)        # the hull narrows aft there
-		self.assertLess(max(bends) - min(bends), 1e-3)                  # and the bend holds its line
-		# at -65's |z|: forward of the hold the bend follows the knuckle again,
-		# continuous with it
-		ring = points[(np.abs(points[:, 0] - section(points, -64)) < 1e-4) & (points[:, 2] > 1e-3)]
-		forward = ring[np.abs(ring[:, 1] - 14) < 1e-3][:, 2].max()
-		self.assertGreater(forward, bends[0] - 1e-3)
-		self.assertLess(forward - bends[0], 0.25)
+		np.testing.assert_allclose(bends, 24.0, atol=1e-3)              # and the bend holds its line
+		x = section(points, -64)
+		ring = points[(np.abs(points[:, 0] - x) < 1e-4) & (points[:, 2] > 1e-3)]
+		self.assertAlmostEqual(ring[np.abs(ring[:, 1] - 14) < 1e-3][:, 2].max(), 24 + 0.5 * (x + 65) / 3, places=3)
+
+
+class PinchTest(unittest.TestCase):
+	# Two openings in flat faces that meet at a corner alone, the plate's other
+	# two quarters folded away: the region's edge passes that corner twice
+
+	SCRIPT = """
+import sys, importlib.util
+import bpy
+spec = importlib.util.spec_from_file_location("build", sys.argv[sys.argv.index("--") + 1])
+build = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(build)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+points = [(x, y, 0) for y in (0, 1, 2) for x in (0, 1, 2)]
+points[2], points[6] = (2, 0, 1.5), (0, 2, 1.5)
+mesh = bpy.data.meshes.new("plate")
+mesh.from_pydata(points, [], [(0, 1, 4, 3), (1, 2, 4), (2, 5, 4), (4, 5, 8, 7), (3, 4, 6), (4, 7, 6)])
+plate = bpy.data.objects.new("plate", mesh)
+bpy.context.collection.objects.link(plate)
+mesh.materials.append(build.material("grey"))
+ring = lambda name, x, y: {"name": name, "outline": [(x + i * 0.2, 0, -y - j * 0.2) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
+	"normal": [0, 1, 0], "depth": 0.1, "paint": "grey", "back": "dark", "margin": 0.5}
+build.pierce(plate, [{"name": "both", "normal": [0, 1, 0], "rings": [ring("a", 0.5, 0.5), ring("b", 1.5, 1.5)]}])
+flat = [f for f in mesh.polygons if f.normal.z > 0.99 and abs(f.center.z) < 1e-6]
+print("FLAT", sum(f.area for f in flat), sum(f.area for f in flat if f.center.x < 1))
+"""
+
+	def test_region_meeting_at_a_corner(self):
+		with tempfile.TemporaryDirectory() as folder:
+			script = Path(folder) / "pinch.py"
+			script.write_text(self.SCRIPT)
+			run = subprocess.run(["blender", "-b", "--factory-startup", "--python-use-system-env", "--python-exit-code", "1", "-P", str(script), "--", str(HERE / "build.py")],
+				capture_output=True, text=True)
+		found = re.search(r"^FLAT (\S+) (\S+)$", run.stdout, re.M)
+		self.assertIsNotNone(found, run.stdout[-2000:] + run.stderr[-2000:])
+		# each quarter a square metre less its own hole
+		self.assertAlmostEqual(float(found[1]), 2 * 0.84, places=4)
+		self.assertAlmostEqual(float(found[2]), 0.84, places=4)
 
 
 class CreaseTest(unittest.TestCase):
@@ -2595,13 +2658,17 @@ class CreaseTest(unittest.TestCase):
 		e["outline"] = [[0, 20], [20, 20], [22, 30], [-2, 30]]
 		e["well"]["rails"] = [0.5, 21]
 		hull = layout["hull"]
-		hull["crease"] = {"starboard": {"x": [-24, 30], "height": 14, "slope": 1.0}}
+		hull["crease"] = {"starboard": {"height": 14, "out": [[-24, 24 + 5 / 6], [30, 24 + 5 / 6]]}}
+		hull["pod"] = {"foot": [[-0.6, 0.3], [-0.6, -0.4], [0.3, -0.4], [0.7, 0], [0.3, 0.3]], "face": [[-0.5, 0.2], [-0.5, -0.3], [0.2, -0.3], [0.3, 0], [0.2, 0.2]],
+			"proud": 0.4, "slots": [[[-0.4, -0.2], [-0.25, -0.2], [-0.25, 0.15], [-0.4, 0.15]]], "depth": 0.3}
 		hull["openings"] = [
 			{"name": "vent", "kind": "vent", "at": [-15, 10], "size": [1.0, 0.5], "radius": 0.1, "depth": 0.4},
-			{"name": "window", "kind": "window", "at": [-10, 10], "size": [0.8, 0.6], "radius": 0.1, "depth": 0.1, "frame": [0.07, 0.04]},
+			{"name": "window", "kind": "window", "at": [-10, 10], "size": [0.8, 0.6], "radius": 0.1, "depth": 0.1, "frame": [0.07, 0.04], "sill": [0.12, 0.07]},
 			{"name": "chock", "kind": "chock", "at": [-5, 9], "size": [0.6, 0.24], "round": True, "lip": [1.1, 0.8, 0.2], "depth": 1.0},
 			{"name": "deck", "kind": "recess", "at": [-20, 8], "outline": [[-22, 7], [-18, 7], [-18, 9], [-22, 9]], "depth": 2.0,
-				"rim": [0.15, 0.1], "railing": 1.0, "inset": 0.4, "ledge": [0.3, 0.08], "knees": 2},
+				"rim": [0.15, 0.1], "railing": 1.0, "inset": 0.4, "ledge": [0.3, 0.08], "apron": {"drop": 0.6, "inset": 0.2, "gaps": [-20.5]}},
+			{"name": "bitts", "kind": "pod", "at": [34, 3]},
+			{"name": "bitts_port", "kind": "pod", "at": [34, 3], "side": "port"},
 			{"name": "plate", "kind": "placard", "at": [-2.5, 11], "size": [0.6, 0.4], "paint": "red"},
 			{"name": "box_window", "kind": "window", "node": "boxes", "at": [-12.7, 11], "size": [0.4, 0.6], "radius": 0.1, "depth": 0.1,
 				"frame": [0.05, 0.03]},
@@ -2610,6 +2677,8 @@ class CreaseTest(unittest.TestCase):
 			# and one a metre and a half square on the other box, its marks
 			# as large as its plate can hold
 			{"name": "boxed_sign", "kind": "placard", "node": "boxes", "at": [26.25, 12.9], "size": [1.5, 1.5], "cell": "square", "mark": "boxed_sign"}]
+		# a strap up the flare through the vent, told to go on past its top
+		hull["straps"] = [{"side": "starboard", "x": -15, "heights": [6.0, 20.0], "width": 0.6, "proud": 0.03}]
 		# the bow face's vent's bars bowed 4 cm out at their middles
 		hull["face"]["vents"][0]["grille"]["bow"] = 0.04
 		# a box whose face (20.5) crosses the flare at 9 2/3: proud below it,
@@ -2689,6 +2758,17 @@ class CreaseTest(unittest.TestCase):
 			if not creased:
 				self.assertAlmostEqual(40 - at10, straight, delta=0.01, msg=x)
 
+	def test_pod(self):
+		# a pod 0.4 proud of the side (15.5 out at y 3) on each side of the
+		# ship, pointed forward, its slot cut 0.3 into its face to a dark back,
+		# its foot sunk into the side all round
+		tris = np.concatenate([self.model.parts()[name] for name in ("hull", "frames")])
+		dark = self.model.parts(materials=["dark"])["frames"]
+		for side in (1, -1):
+			for x, y, z in ((34.0, 3, 15.9), (33.675, 3, 15.6), (34.8, 3, 15.5), (33.3, 3, 15.5), (34.5, 3, 15.675), (34.5, 2.65, 15.5 - 0.35 / 6)):
+				self.assertAlmostEqual(40 - reach(tris, [x, y, side * 40], [0, 0, -side]), z, delta=0.005, msg=(side, x, y))
+			self.assertAlmostEqual(40 - reach(dark, [33.675, 3, side * 40], [0, 0, -side]), 15.6, delta=0.001)
+
 	def test_well_stands_on_the_crease(self):
 		# across the well's aft end its wall's foot on the creased flare
 		points = self.model.parts()["hull"].reshape(-1, 3)
@@ -2698,6 +2778,8 @@ class CreaseTest(unittest.TestCase):
 				continue
 			z = 30 + (20 - 30) * (x + 2.0) / 2
 			ring = points[(np.abs(points[:, 0] - x) < 1e-4) & (points[:, 2] > 0)]
+			if len(ring) < 10:
+				continue   # a corner some cut left, not a section
 			y = 5 + (z - self.KZ) if z <= 24 + 5 / 6 else 14 + (16.4 - 14) * (z - 24 - 5 / 6) / (30 - 24 - 5 / 6)
 			self.assertTrue((np.linalg.norm(ring[:, 1:] - [y, z], axis=1) < 1e-3).any(), (x, y, z))
 			checked += 1
@@ -2714,6 +2796,21 @@ class CreaseTest(unittest.TestCase):
 		# beside it, the flare
 		self.assertAlmostEqual(reach(hull, [-15, 10.6, 40], [0, 0, -1]), 40 - self.flare(10.6), delta=0.01)
 
+	def test_strap(self):
+		# laid on the flare all the way up, 0.03 proud and as wide as it is
+		# told, stopping where the flare does; open over the vent it crosses
+		frames = self.model.parts()["frames"]
+		n = np.array([0, -1, 1]) / np.sqrt(2)   # out of the flare (rising 1 in 1)
+		on = lambda x, y: reach(frames, np.array([x, y, self.flare(y)]) + n * 2, -n)
+		for x in (-15.25, -14.75):
+			for y in (7.0, 8.5, 11.5, 12.5):
+				self.assertAlmostEqual(on(x, y), 2 - 0.03, delta=0.005, msg=(x, y))
+			for y in (9.9, 10.1):
+				self.assertTrue(on(x, y) is None or on(x, y) > 2, (x, y))
+		for x in (-15.35, -14.65):
+			self.assertIsNone(on(x, 8.5), x)
+		self.assertLess(frames[(np.abs(frames[:, :, 0] + 15) < 0.31).all(1)][:, :, 1].max(), 16.5)
+
 	def test_window(self):
 		# its glass 0.1 behind the face; its frame 0.04 proud round it
 		glass = self.model.parts(materials=["glass"])["hull"]
@@ -2724,6 +2821,16 @@ class CreaseTest(unittest.TestCase):
 		rim = face + np.array([0.43, 0, 0])
 		self.assertAlmostEqual(reach(frames, rim + n * 2, -n), 2 - 0.04, delta=0.01)
 		self.assertIsNone(reach(frames, rim + np.array([0.15, 0, 0]) + n * 2, -n))
+
+	def test_window_sill(self):
+		# a ledge under its frame, 12 cm out of the plating, as long as the frame
+		frames = self.model.parts()["frames"]
+		n = np.array([0, -1, 1]) / math.sqrt(2)   # out of the flare there
+		up = np.array([0, 1, 1]) / math.sqrt(2)
+		foot = np.array([-10, 10, self.flare(10)]) - up * (0.3 + 0.035 + 0.01)
+		for x, met in ((-10.45, True), (-9.55, True), (-10.6, False), (-9.4, False)):
+			got = reach(frames, foot + [x + 10, 0, 0] + n, -n)
+			(self.assertAlmostEqual(got, 1 - 0.12, delta=0.002, msg=x) if met else self.assertTrue(got is None or got > 0.95, x))
 
 	def test_chock(self):
 		# its cast lip in the chocks' paint round the throat
@@ -2736,13 +2843,17 @@ class CreaseTest(unittest.TestCase):
 	def test_recess(self):
 		# cut level into the flare: its floor flat at 7, its back 2 m in
 		# along the ship's z, a railing across its floor 0.4 in from the face
-		# and a ledge out from it on knees
+		# and a ledge out from it, under it two plates parted at -20.5, their
+		# feet 0.2 in from the sill at 0.6 below it, clear of the flare there
 		hull, frames = self.model.parts()["hull"], self.model.parts()["frames"]
 		self.assertAlmostEqual(reach(hull, [-20, 8.0, 40], [0, 0, -1]), 40 - (self.flare(8.0) - 2), delta=0.01)
 		self.assertAlmostEqual(reach(hull, [-20, 8.0, self.flare(7) - 1], [0, -1, 0]), 1.0, delta=0.01)
 		rail = np.array([-20, 8.0, self.flare(7) - 0.4])
 		self.assertIsNotNone(reach(frames, rail + [0, 0, 0.5], [0, 0, -1]))
 		self.assertAlmostEqual(reach(frames, [-20, 6.5, self.flare(7) + 0.2], [0, 1, 0]), 7 - 0.08 - 6.5, delta=0.01)
+		for x in (-21.5, -19):
+			self.assertAlmostEqual(40 - reach(frames, [x, 6.41, 40], [0, 0, -1]), self.flare(7) - 0.2, delta=0.02, msg=x)
+		self.assertIsNone(reach(frames, [-20.5, 6.6, 40], [0, 0, -1]))
 
 	def test_placard(self):
 		# 5 mm proud of the plating and 1 cm thick, along the flare's normal
@@ -2813,6 +2924,92 @@ class CreaseTest(unittest.TestCase):
 		self.assertAlmostEqual(reach(hull, [26, 15, 26], [0, 1, 0]), 1.4, delta=0.01)
 
 
+class PlatingTest(unittest.TestCase):
+	# the fixture with a profile of straight plating from each side's knuckle
+	# (a point given as null) to the gallery's foot (a height given as "foot"),
+	# as the Ford's overhang: to starboard from x -10 to 45, past the
+	# elevator's well; to port from -80 to -50, past the wall that stands from
+	# -75 to -55 on a foot 8 up. And a recess to starboard with an upright back
+	@classmethod
+	def setUpClass(cls):
+		layout = json.loads(json.dumps(LAYOUT))
+		plating = lambda start, stop, out: [{"x": x, "points": [None, ["foot", out]]} for x in (start, stop)]
+		layout["hull"]["profiles"] = {"starboard": [plating(-10, 45, 30)], "port": [plating(-80, -50, 40)]}
+		del layout["elevators"][0]["well"]["gap"]   # the plating comes up to the well's wall, no gap under it
+		layout["hull"]["openings"] = [{"name": "bay", "kind": "recess", "at": [36, 9], "outline": [[34, 8], [38, 8], [38, 10], [34, 10]], "depth": 4.0, "wall": 17.0},
+			{"name": "stepped", "kind": "recess", "at": [28, 9], "outline": [[25, 8, 0], [31, 8, 0], [31, 12, 0.5], [27, 12, 0.3], [26.8, 10, 0.3], [25, 10, 0.3]], "depth": 4.0, "wall": 17.0, "rim": [0.08, 0.04]}]
+		build(cls, layout)
+
+	@classmethod
+	def tearDownClass(cls):
+		cls.folder.cleanup()
+
+	def out(self, x, y, side):
+		return 60 - reach(self.model.parts()["hull"], [x, y, side * 60], [0, 0, -side])
+
+	def ring(self, x, side):
+		# the section nearest x: its x, its points on a side, and the |z| of its knuckle (5 up to starboard, 6 to port)
+		points = self.model.parts()["hull"].reshape(-1, 3)
+		x = section(points, x)
+		ring = points[(np.abs(points[:, 0] - x) < 1e-4) & (points[:, 2] * side > 0)]
+		return x, ring, np.abs(ring[np.abs(ring[:, 1] - (5 if side > 0 else 6)) < 1e-3][:, 2]).max()
+
+	def test_runs_straight_from_the_knuckle_to_the_foot(self):
+		# from the knuckle, 5 up, to (16.4, 30) at every height between, clear
+		# of the two openings
+		for x in (-8, 32.5, 43):
+			x, _, knuckle = self.ring(x, 1)
+			for y in (5.5, 9, 13, 16):
+				self.assertAlmostEqual(self.out(x, y, 1), knuckle + (30 - knuckle) * (y - 5) / 11.4, delta=0.005, msg=(x, y))
+
+	def test_stops_at_the_wells_wall(self):
+		# by the elevator as far as the well's wall (z 20), 8.35 up, the wall
+		# standing on it to the deck's underside
+		crossing = 5 + (20 - 15 - 5 / 6) / (30 - 15 - 5 / 6) * 11.4
+		self.assertAlmostEqual(self.out(10, crossing - 0.5, 1), 20 - 0.5 * (30 - 15 - 5 / 6) / 11.4, delta=0.005)
+		ring = self.ring(10, 1)[1]
+		for y in (crossing, 18.4):
+			self.assertTrue((np.linalg.norm(ring[:, 1:] - [y, 20], axis=1) < 1e-3).any(), y)
+		self.assertLess(ring[:, 2].max(), 20.001)
+
+	def test_stops_at_a_walls_foot(self):
+		# to port up to the wall's foot, level from there out to the wall
+		# (z -36) and up it
+		x, ring, knuckle = self.ring(-65, -1)
+		slope = (40 - knuckle) / 9.4
+		self.assertAlmostEqual(self.out(x, 7.5, -1), knuckle + 1.5 * slope, delta=0.005)
+		self.assertAlmostEqual(self.out(x, 9, -1), 36, places=3)
+		x, _, past = self.ring(-52, -1)   # past its end the plating again
+		self.assertAlmostEqual(self.out(x, 9, -1), past + 3 * (40 - past) / 9.4, delta=0.005)
+		for z in (-knuckle - 2 * slope, -36):
+			self.assertTrue((np.linalg.norm(ring[:, 1:] - [8, z], axis=1) < 1e-3).any(), z)
+
+	def test_a_mouth_with_a_step(self):
+		# open under its step and beside it, the plating standing in the
+		# corner over the step, and in its rounded corner
+		for x, y in ((25.5, 9), (28, 11), (28, 8.5), (30.5, 11.5)):
+			self.assertAlmostEqual(self.out(x, y, 1), 17.0, places=3, msg=(x, y))
+		for x, y in ((25.5, 11), (30.93, 11.93)):
+			self.assertGreater(self.out(x, y, 1), 20, (x, y))
+		# every wall facing into it, the ceiling under the step too (turned
+		# toward the outline's middle, which lies over it, it faced up)
+		tris = self.model.parts()["hull"]
+		lie = lambda axis, value, low, high: tris[(np.abs(tris[:, :, axis] - value) < 1e-3).all(1) & (tris >= np.array(low) - 1e-3).all((1, 2)) & (tris <= np.array(high) + 1e-3).all((1, 2))]
+		for axis, value, low, high, way in ((1, 10, (25, 9, 17), (26.8, 11, 25), -1), (1, 8, (25, 7, 17), (31, 9, 25), 1),
+				(1, 12, (27, 11, 17), (31, 13, 25), -1), (0, 31, (30, 8, 17), (32, 12, 25), -1), (0, 25, (24, 8, 17), (26, 10, 25), 1)):
+			walls = lie(axis, value, low, high)
+			self.assertGreater(len(walls), 0, (axis, value))
+			self.assertTrue((np.cross(walls[:, 1] - walls[:, 0], walls[:, 2] - walls[:, 0])[:, axis] * way > 0).all(), (axis, value))
+
+	def test_recess_with_an_upright_back(self):
+		# its back at 17 at every height, its floor level
+		for y in (8.2, 9, 9.8):
+			self.assertAlmostEqual(self.out(36, y, 1), 17.0, places=3, msg=y)
+		tris = self.model.parts()["hull"]
+		for z in (17.5, 19):
+			self.assertAlmostEqual(reach(tris, [36, 9, z], [0, -1, 0]), 1.0, places=3, msg=z)
+
+
 class WellTest(unittest.TestCase):
 	# the fixture with its elevator's ends slanting out 2 m to the deck's edge,
 	# as the Ford's do, the deck notched round it: the well's plan from its aft
@@ -2850,6 +3047,8 @@ class WellTest(unittest.TestCase):
 			else:
 				continue
 			ring = points[(np.abs(points[:, 0] - x) < 1e-4) & (points[:, 2] > 0)]
+			if len(ring) < 10:
+				continue   # a corner some cut left, not a section
 			meet = 5 + (16.4 - 5) * (z - kz) / (30 - kz)
 			for y in (meet, 18.4):
 				self.assertTrue((np.linalg.norm(ring[:, 1:] - [y, z], axis=1) < 1e-3).any(), (x, y, z))
@@ -2878,60 +3077,91 @@ class WellTest(unittest.TestCase):
 		self.assertTrue(open_ and all((e[0][1] == 18.4 and e[1][1] == 18.4) or (e[0][0] == -90 and e[1][0] == -90) for e in open_))
 
 
-class RunTest(unittest.TestCase):
-	# the fixture's transom face run on to starboard (transom.run: out to 31,
-	# from 10 up, forward to -89), and its round-down 30 m long, so the hull's
-	# side comes up to the deck's edge under it
+class TransomTest(unittest.TestCase):
+	# the fixture with a quarter either side from the transom itself: to
+	# starboard a sloping side carried on aft with the upper transom, to port
+	# (transom.square) one that ends square, closed facing aft; and its
+	# round-down 30 m long, so the hull's side comes up to the deck's edge
+	# under it
 	@classmethod
 	def setUpClass(cls):
 		layout = json.loads(json.dumps(LAYOUT))
 		layout.pop("weathering")
-		layout["transom"]["run"] = {"side": "starboard", "out": 31.0, "bottom": 10.0, "forward": -89.0}
-		layout["deck"]["round"]["length"] = 30.0
+		layout["sponsons"] = []   # none standing over the ledge, which comes back in at its own height
+		outline = layout["deck"]["outline"]
+		assert outline[0] == [-100, -40]
+		layout["deck"]["outline"] = [[-100, -12], [-76, -12], [-76, -40]] + outline[1:]   # the port deck edge over the ledge's inboard end
+		layout["transom"]["square"] = "port"
+		layout["hull"]["quarters"] = {"starboard": [{"x": -90, "points": [[5, 11], [10, 15]]}, {"x": -70, "points": [[5, 14.5], [10, 18]]}],
+			"port": [{"x": -90, "points": [[6.5, -12], [10, -20]]}, {"x": -77, "points": [[6.5, -15], [10, -23]]}]}
+		points = layout["deck"]["round"]["points"]
+		for side in ("port", "starboard"):
+			points[f"crest_{side}"][0], points[f"knuckle_{side}"][0] = -70, -85
 		build(cls, layout)
 
 	@classmethod
 	def tearDownClass(cls):
 		cls.folder.cleanup()
 
-	def test_run_meets_the_face_edge_to_edge(self):
-		# in the face's plane (x -92) every point of the face and the run
-		# covered once, the run's from the section's side out to 31 and from
-		# 10 up: built as a box over the section, it lay a little behind the
-		# face wherever the section covered it
-		shell = self.model.parts()["transom"]
-		face = shell[(np.abs(shell[:, :, 0] + 92) < 1e-4).all(axis=1)]
-		face = face[np.cross(face[:, 1] - face[:, 0], face[:, 2] - face[:, 0])[:, 0] < -1e-9]
+	def test_cap_follows_the_quarters(self):
+		# the hull's own transom (x -90) covered once below the floor (7) out to
+		# each side's own section, and above it only over the port ledge, whose
+		# inboard side runs from the lower transom's breadth (10) at the floor
+		# to the deck's edge (12) at the ledge's height (10)
+		hull = self.model.parts()["hull"]
+		cap = hull[np.all(np.abs(hull[:, :, 0] + 90) < 1e-4, axis=1)]
+		self.assertTrue((np.cross(cap[:, 1] - cap[:, 0], cap[:, 2] - cap[:, 0])[:, 0] < 0).all())   # facing aft
 
 		def over(z, y):
 			count = 0
-			for t in face:
+			for t in cap:
 				a, b, c = t[:, [2, 1]]
 				d = lambda p, q, r: (p[0] - r[0]) * (q[1] - r[1]) - (q[0] - r[0]) * (p[1] - r[1])
 				e = [d((z, y), a, b), d((z, y), b, c), d((z, y), c, a)]
 				count += min(e) > 1e-9 or max(e) < -1e-9
 			return count
-		counts = [over(z, y) for z in np.arange(20.05, 31.0, 0.25) for y in np.arange(7.05, 18.4, 0.25)]
-		self.assertLessEqual(max(counts), 1)
-		self.assertEqual([over(30.5, y) for y in (10.5, 14, 18)], [1, 1, 1])
-		self.assertEqual([over(30.5, 9.5), over(31.5, 14)], [0, 0])
-		# a solid forward to -89, its forward face facing forward
-		ahead = shell[(np.abs(shell[:, :, 0] + 89) < 1e-4).all(axis=1)]
-		self.assertTrue((np.cross(ahead[:, 1] - ahead[:, 0], ahead[:, 2] - ahead[:, 0])[:, 0] > 1e-9).any())
+		starboard = lambda y: 11 + 4 * (y - 5) / 5
+		port = lambda y: 12 + 8 * (y - 6.5) / 3.5
+		line = lambda y: 10 + 2 * (y - 7) / 3
+		for y in (5.3, 5.9, 6.6, 6.93):
+			for z in np.arange(-22.03, 22, 0.5):
+				inside = z < starboard(y) if z > 0 else -z < (port(y) if y > 6.5 else 10)
+				self.assertEqual(over(z, y), int(inside), (z, y))
+		for y in (7.05, 8.1, 9.7):
+			for z in np.arange(-22.03, 22, 0.5):
+				self.assertEqual(over(z, y), int(z < 0 and line(y) < -z < port(y)), (z, y))
+
+	def test_side_carried_on_aft(self):
+		# aft of the hull's transom the upper transom's side to starboard runs
+		# on in the quarter's own slope, to port straight up to the ledge's end
+		shell = self.model.parts()["transom"]
+		for y in (7.5, 9.5):
+			self.assertAlmostEqual(25 - reach(shell, [-90.5, y, 25], [0, 0, -1]), 11 + 4 * (y - 5) / 5, places=3, msg=y)
+			self.assertAlmostEqual(45 - reach(shell, [-90.5, y, -45], [0, 0, 1]), 10 + 2 * (y - 7) / 3, places=3, msg=y)
 
 	def test_hull_top_drawn_in_under_the_round_down(self):
-		# where the round-down's fascia hangs below the underside (18.4) and
-		# the side comes up to the deck's edge (30 to starboard), the side's
-		# top drawn in by the fascia's 3 cm times the round-down's share (1 at
-		# the aft edge, x -100, to 0 30 m in): level with the edge, it lay in
-		# the fascia's face
+		# where the deck's edge plate hangs below the underside (18.4) with the
+		# round-down and the side comes up to the deck's edge (30 to
+		# starboard), the side's top drawn in by 3 cm times how far the plate's
+		# foot has come down (all at the aft edge, x -100, none from the
+		# knuckle, 15 m in): level with the edge, it lay in the plate's face
 		hull = self.model.parts()["hull"].reshape(-1, 3)
 		top = hull[np.isclose(hull[:, 1], 18.4, atol=1e-4) & (hull[:, 2] > 29)]
 		self.assertGreater(len(top), 0)
-		share = lambda x: max(0.0, 1 - (x + 100) / 30) ** 2
+		share = lambda x: max(0.0, 1 - (x + 100) / 15)
 		for x, _, z in top:
 			if x < -70:
 				self.assertAlmostEqual(z, 30 - 0.03 * share(x), places=4, msg=x)
+
+
+def curve(x, xs, ys):
+	# The monotone cubic through three or more knots (Fritsch-Carlson), its end
+	# slopes its end runs', worked out here apart from the build's own
+	h, d = np.diff(xs), np.diff(ys) / np.diff(xs)
+	m = np.concatenate([[d[0]], (h[:-1] + h[1:]) * 3 / ((2 * h[1:] + h[:-1]) / d[:-1] + (h[1:] + 2 * h[:-1]) / d[1:]), [d[-1]]])
+	k = int(np.clip(np.searchsorted(xs, x) - 1, 0, len(h) - 1))
+	t = (x - xs[k]) / h[k]
+	return np.dot([(1 + 2 * t) * (1 - t) ** 2, h[k] * t * (1 - t) ** 2, t * t * (3 - 2 * t), h[k] * t * t * (t - 1)], [ys[k], m[k], ys[k + 1], m[k + 1]])
 
 
 class SternTest(unittest.TestCase):
@@ -2965,17 +3195,17 @@ class SternTest(unittest.TestCase):
 		# their own keels, blended along the run: the flat bottom and its turn
 		# carried between them, not one station's keel strip against the
 		# other's bilge at the same height (the rings stand at the bilge's
-		# share, a tenth of the way up, and its run to the waterline is
-		# straight at both stations, so the sections are exact there)
+		# share, a tenth of the way up; under water each station is a monotone
+		# cubic through its points)
 		hull = self.model.parts()["hull"]
-		profile = lambda points, y: np.interp(y, [p[0] for p in points], [p[1] for p in points])
+		profile = lambda points, y: curve(y, *zip(*points))
 		for x in (-85.5, -79.5, -73.5, -67.5):
 			t = (x + 90) / 30
 			keel = self.keel(x)
 			for share in (0.1, 0.3, 0.6):
 				want = (1 - t) * profile(self.TRANSOM, -2 * (1 - share)) + t * profile(self.STATION, -8 * (1 - share))
 				got = reach(hull, [x, keel * (1 - share), 0.0], [0, 0, 1])
-				self.assertAlmostEqual(got, want, delta=0.25, msg=(x, share))
+				self.assertAlmostEqual(got, want, delta=0.2, msg=(x, share))
 
 	def test_keel_bends_smoothly_through_a_station(self):
 		# the keel line rising from the station to the transom without a kink
@@ -2990,11 +3220,10 @@ class SternTest(unittest.TestCase):
 class BowTest(unittest.TestCase):
 	# the fixture with its stem's front rounded at a half-metre fillet, the
 	# front 0.3 m in half-width at the waterline (from a knife edge 2 m down,
-	# to 1 at y 5), and a bulb: below the waterline the stem's profile runs
-	# from (75, 0) out to a nose at (76, -4) and back down to the keel at (60,
-	# -8); head on the bulb is 2 m in half-breadth from y -6 to -4, 1 at -8 and
-	# -2, 0.2 at -1; its nose 3 m long in plan where it is widest, its taper
-	# from x 66 to 60
+	# to 1 at y 5), and a bulb: head on 2 m in half-breadth from y -6 to -4, 1
+	# at -8 and -2, 0.2 at -1; ahead of x 78 closing by quarter ellipses on its
+	# nose at (84, -4), swelling out of the hull from x 60 to 66, the stem
+	# running out onto its crown from half a metre over it to x 76
 	@classmethod
 	def setUpClass(cls):
 		layout = json.loads(json.dumps(LAYOUT))
@@ -3002,7 +3231,8 @@ class BowTest(unittest.TestCase):
 		hull["stem"] = [[60, -8], [70, -7.5], [74, -6], [76, -4], [75.5, -2], [75, 0], [95, 19.5]]
 		hull["front"] = [[-2, 0.0], [0, 0.3], [5, 1.0]]
 		hull["fillet"] = 0.5
-		hull["bulb"] = {"outline": [[-8, 1.0], [-6, 2.0], [-4, 2.0], [-2, 1.0], [-1, 0.2]], "nose": 3.0, "taper": [66, 60]}
+		hull["bulb"] = {"outline": [[-8, 1.0], [-6, 2.0], [-4, 2.0], [-2, 1.0], [-1, 0.2]], "nose": {"x": 84, "y": -4, "from": 78, "top": -1, "powers": {"top": 2, "foot": 2, "width": 2}},
+			"taper": [60, 66], "blend": 0.5, "toe": {"rise": 0.5, "length": 1.0}}
 		build(cls, layout)
 
 	@classmethod
@@ -3043,87 +3273,106 @@ class BowTest(unittest.TestCase):
 	def test_stem_round_where_it_stands_upright(self):
 		# from the waterline down the stem stands upright at x 75, its front
 		# 0.3 in half-width at the waterline (a ring's height) and so wholly
-		# round: sections behind it at the fillet's quarter-angles draw the
-		# round there
+		# round: sections behind it at sevenths of the fillet's quarter turn
+		# draw the round there
 		hull = self.model.parts()["hull"].reshape(-1, 3)
 		for k in (1, 2):
-			x = 75 - 0.5 * (1 - math.cos(math.pi / 8 * k))
+			x = 75 - 0.5 * (1 - math.cos(math.pi / 14 * k))
 			ring = np.unique(np.round(hull[(np.abs(hull[:, 0] - x) < 1e-3) & (np.abs(hull[:, 1]) < 1e-3) & (hull[:, 2] > 0)], 5), axis=0)
 			self.assertEqual(len(ring), 1, k)
 			u = (x - (75 - 0.3)) / 0.3
 			self.assertAlmostEqual(ring[0, 2], 0.3 * math.sqrt(1 - u * u), places=3, msg=k)
 
+	def test_bulb_and_hull_are_one_closed_skin(self):
+		# under the waterline ahead of x 58 no edge stands alone, all of it one
+		# piece from the hull's sides to the bulb's tip
+		alone, pieces, turn, at = shipcheck.seams(self.model.parts()["hull"], 58, -0.05)
+		self.assertGreater(len(turn), 500)
+		self.assertEqual((len(alone), pieces), (0, 1))
+
+	def test_stem_runs_out_onto_the_bulb(self):
+		# the profile over the bulb's crown (-1): upright at x 75 down to half a
+		# metre over it, then falling away along its toe to the crown at x 76
+		points = self.model.parts()["hull"].reshape(-1, 3)
+		points = points[(np.abs(points[:, 2]) < 1e-4) & (points[:, 1] < 0) & (points[:, 1] > -1.5)]
+		for x, height in ((75, -0.5), (75.25, -1 + 0.5 * 0.75 ** 5), (75.5, -1 + 0.5 * 0.5 ** 5), (76, -1)):
+			here = points[np.abs(points[:, 0] - x) < 1e-3]
+			self.assertTrue(len(here), x)
+			self.assertAlmostEqual(np.abs(here[:, 1] - height).min(), 0, places=3, msg=x)
+
 	def test_bulb_section_is_its_outline(self):
-		# at x 68, ahead of the taper and behind the nose, the section is the
-		# outline head on: 2 m from y -6 to -4, from the forefoot's edge
-		# (about -7.6) up to the waterline
-		ring = self.ring("hull_bulb", 68)
-		self.assertGreater(len(ring), 0)
+		# at x 77, ahead of the stem's foot and behind the nose, the section is
+		# the outline head on: 2 m from y -6 to -4, from its foot at -8 to its top
+		points = self.model.parts()["hull"].reshape(-1, 3)
+		x = points[np.argmin(np.abs(points[:, 0] - 77))][0]
+		self.assertTrue(76 < x < 78, x)
+		ring = self.ring("hull", x)
+		ring = ring[ring[:, 1] < 0]
 		self.assertAlmostEqual(np.abs(ring[:, 2]).max(), 2.0, places=3)
 		flat = ring[(ring[:, 1] > -5.9) & (ring[:, 1] < -4.1)]
 		self.assertGreater(len(flat), 4)
 		self.assertTrue(np.allclose(np.abs(flat[:, 2]), 2.0, atol=1e-3))
-		self.assertAlmostEqual(ring[:, 1].max(), 0.0, places=4)
-		self.assertTrue(-7.7 < ring[:, 1].min() < -7.5)
-		# above the outline's top (y -1) the stem's front carries it up to the
-		# waterline: 0.3 m there, from its knife edge at -2
-		fin = ring[(ring[:, 1] > -0.9) & (np.abs(ring[:, 2]) > 1e-6)]
-		self.assertGreater(len(fin), 1)
-		self.assertTrue(np.allclose(np.abs(fin[:, 2]), 0.3 * (fin[:, 1] + 2) / 2, atol=1e-3))
+		for height, breadth in ((ring[:, 1].min(), 1.0), (ring[:, 1].max(), 0.2)):
+			self.assertAlmostEqual(np.abs(ring[np.abs(ring[:, 1] - height) < 1e-4][:, 2]).max(), breadth, places=3)
+		self.assertAlmostEqual(ring[:, 1].min(), -8, places=4)
+		self.assertAlmostEqual(ring[:, 1].max(), -1, places=4)
 
-	def test_bulb_nose_on_the_profile(self):
-		# its forward edge is the stem's profile below the waterline, the nose
-		# at (76, -4) on the centreline, and nothing ahead of it
-		points = self.model.parts()["hull_bulb"].reshape(-1, 3)
-		tip = points[np.argmax(points[:, 0])]
-		np.testing.assert_allclose(tip, [76, -4, 0], atol=1e-3)
-		# in plan a quarter ellipse 3 m long at its widest, from x 73: a metre
-		# back from the nose, two thirds of the way along it
-		ring = self.ring("hull_bulb", 75)
-		self.assertGreater(len(ring), 0)
-		at = ring[np.abs(ring[:, 1] + 4) < 0.2]
-		self.assertGreater(len(at), 0)
-		self.assertLess(np.abs(np.abs(at[:, 2]).max() - 2.0 * math.sqrt(1 - (2 / 3) ** 2)), 0.05)
+	def test_bulb_closes_on_its_nose(self):
+		points = self.model.parts()["hull"].reshape(-1, 3)
+		points = points[points[:, 1] < -0.5]
+		np.testing.assert_allclose(points[np.argmax(points[:, 0])], [84, -4, 0], atol=1e-3)
+		# half way from where the nose starts, each quarter ellipse is at 0.866
+		# of itself: the widest height between -6 and the nose's -4, the top
+		# and the foot that share of the way out from it
+		x = points[np.argmin(np.abs(points[:, 0] - 81))][0]
+		ring = self.ring("hull", x)
+		ring = ring[ring[:, 1] < 0]
+		share = math.sqrt(1 - ((x - 78) / 6) ** 2)
+		middle = -4 - 2 * share
+		self.assertAlmostEqual(ring[:, 1].max(), middle + (-1 - middle) * share, places=3)
+		self.assertAlmostEqual(ring[:, 1].min(), middle - (middle + 8) * share, places=3)
+		self.assertLess(abs(np.abs(ring[:, 2]).max() - 2 * share), 0.03)
 
-	def test_bulb_profile_has_no_kinks(self):
-		# from the side its forward edge runs through the profile's knots
-		# without turning at them: its slope just below the knot at y -6 and
-		# just above it alike (straight between the knots it would run 2.67
-		# m/m below and 1 above)
-		points = self.model.parts()["hull_bulb"].reshape(-1, 3)
-		edge = points[(np.abs(points[:, 2]) < 1e-6) & (points[:, 1] > -7.2) & (points[:, 1] < -4.8) & (points[:, 0] > 70)]
-		edge = edge[np.argsort(edge[:, 1])]
-		below = edge[(edge[:, 1] > -6.8) & (edge[:, 1] < -6.0)]
-		above = edge[(edge[:, 1] > -6.0) & (edge[:, 1] < -5.2)]
-		self.assertGreater(len(below), 2)
-		self.assertGreater(len(above), 2)
-		slope = lambda p: np.polyfit(p[:, 1], p[:, 0], 1)[0]
-		self.assertLess(abs(slope(below) / slope(above) - 1), 0.3)
+	def test_bulb_nose_turns_evenly(self):
+		# the profile seen from the side turns no more than 12 degrees from one
+		# section to the next, all the way round the nose
+		points = np.unique(np.round(self.model.parts()["hull"].reshape(-1, 3), 4), axis=0)
+		points = points[points[:, 1] < -0.5]
+		# (the paint's edge crosses the skin between sections, a pair of points at a height)
+		stations = [x for x in np.unique(points[:, 0]) if x >= 78 and (x == points[:, 0].max() or (points[:, 0] == x).sum() > 20)]
+		self.assertGreater(len(stations), 12)
+		for pick in (np.max, np.min):
+			line = np.array([(x, pick(points[points[:, 0] == x][:, 1])) for x in stations])
+			way = np.degrees(np.arctan2(*np.diff(line, axis=0).T[::-1]))
+			self.assertLess(np.abs(np.diff(way)).max(), 12)
 
-	def test_bulb_tapers_into_the_forefoot(self):
-		# half its breadth halfway along the taper (smoothstep), none at its end
-		self.assertAlmostEqual(np.abs(self.ring("hull_bulb", 63)[:, 2]).max(), 1.0, places=3)
-		end = self.ring("hull_bulb", 60)
-		self.assertGreater(len(end), 0)
-		self.assertLess(np.abs(end[:, 2]).max(), 1e-6)
-		self.assertAlmostEqual(self.model.parts()["hull_bulb"][:, :, 0].min(), 60, places=4)
+	def test_bulb_swells_out_of_the_forefoot(self):
+		# behind its taper the hull's own section, which at y -4 has no more
+		# than its stations give; within it wider, and never wider than both
+		# together, with the hollow between them filled
+		def breadth(x, height):
+			far = reach(self.model.parts()["hull"], [x, height, 30], [0, 0, -1])
+			return 0.0 if far is None else 30 - far
+		wide = [breadth(x, -5) for x in (59.5, 62, 64, 66, 70, 74)]
+		self.assertGreater(wide[-1], 1.9)
+		self.assertLess(max(abs(b - a) for a, b in zip(wide, wide[1:])), 2.5)
+		self.assertGreaterEqual(min(wide), 1.9)
 
 	def test_bulb_smooth_and_painted(self):
-		tris, normals = self.corners("hull_bulb")
+		tris, normals = self.corners("hull")
+		nose = (tris[:, :, 0] > 78.1).all(1) & (tris[:, :, 1] < -0.5).all(1)
+		self.assertGreater(nose.sum(), 100)
 		# smooth: most triangles' corners turn with the surface
 		turning = np.abs(normals - normals[:, :1]).max(axis=(1, 2)) > 1e-3
-		self.assertGreater(turning.mean(), 0.5)
+		self.assertGreater(turning[nose].mean(), 0.5)
 		# outward: on the starboard flank at its widest, the normals point to starboard
-		flank = (np.abs(tris[:, :, 0] - 68) < 0.5).all(1) & (np.abs(tris[:, :, 1] + 5) < 0.8).all(1) & (tris[:, :, 2] > 1.9).all(1)
+		flank = (np.abs(tris[:, :, 0] - 76.8) < 1.3).all(1) & (np.abs(tris[:, :, 1] + 5) < 0.8).all(1) & (tris[:, :, 2] > 1.9).all(1)
 		self.assertTrue(flank.any() and (normals[flank][:, :, 2] > 0.9).all())
 		# anti-fouling below its top (-3), boot above, the edge along a height
-		# in every section that spans it (all behind the nose's last 0.5 m)
-		red = self.corners("hull_bulb", ["antifouling"])[0]
-		black = self.corners("hull_bulb", ["boot"])[0]
-		self.assertGreater(len(red), 0)
+		red, black = (self.corners("hull", [m])[0] for m in ("antifouling", "boot"))
+		red, black = (t[(t[:, :, 0] > 75.5).all(1) & (t[:, :, 0] < 83).all(1) & (t[:, :, 1] < 0).all(1)] for t in (red, black))
+		self.assertTrue(len(red) and len(black))
 		self.assertLessEqual(red[:, :, 1].max(), -3 + 1e-4)
-		black = black[(black[:, :, 0] <= 75.5).all(1)]
-		self.assertGreater(len(black), 0)
 		self.assertGreaterEqual(black[:, :, 1].min(), -3 - 1e-4)
 
 	def test_hull_smooth_below_its_knuckles(self):
@@ -3180,159 +3429,125 @@ class BowTest(unittest.TestCase):
 			for e in open_))
 
 
-class StemJoinTest(unittest.TestCase):
-	# the fixture's stem upright under the face as the Ford's is (from (75, 0)
-	# to (76.5, 10), the face's bottom), the face leaning on above it to the
-	# deck (95, 19.5), its front rounded at half a metre and the rounding
-	# easing out over the metre under the face
+class FlareTest(unittest.TestCase):
+	# the fixture with a measured flare (hull.flare) forward of x 40: sections
+	# at 50, 60 and 70 folding at y 10, half-way at x 50 and wholly from 55,
+	# crisp from 58; the stem from (75, 0) curving out to the fold at (81, 10)
+	# and straight on up the face, whose corner is rolled, the flat before it
+	# from 0.2 wide at the fold to 8.5 at y 18. The deck's edge at z 30 to
+	# starboard, 40 to port, the gallery's foot 16.4 and 15.4
+	FLARE = {"from": 40, "heights": [0, 4, 8, 10, 12, 16.4],
+		"stations": [{"x": 50, "breadths": [12, 13.5, 15.6, 17, 19, 25]}, {"x": 60, "breadths": [9, 10, 12, 13.5, 17, 24]}, {"x": 70, "breadths": [4, 5, 7, 8.5, 12.5, 20]}],
+		"corner": [[0, 0.3, 0, 0.3], [5, 0.6, 0.3, 1.2], [10, 1.5, 0.2, 2.6], [18, 1.0, 8.5, 9.8]],
+		"fold": {"height": 10, "x": [45, 55], "sharp": 58}, "fade": 2.0}
+
+	@classmethod
+	def laid(cls, layout):
+		# the flare laid into a layout's hull
+		hull = layout["hull"]
+		next(s for s in hull["stations"] if s["x"] == 40)["points"].append([16.4, 27])
+		hull["stem"] = [[70, -8], [75, 0], [76.5, 4], [78.8, 8], [81, 10], [95, 19.5]]
+		hull["front"] = [[-2, 0.0], [0, 0.3]]
+		hull["knuckle"] = {"port": [[-90, 6, -16], [40, 6, -16], [50, 10, -17]], "starboard": [[-90, 5, 16], [40, 5, 16], [50, 10, 17]]}
+		hull["flare"] = cls.FLARE
+
 	@classmethod
 	def setUpClass(cls):
 		layout = json.loads(json.dumps(LAYOUT))
-		hull = layout["hull"]
-		hull["stem"] = [[70, -8], [75, 0], [76.5, 10], [95, 19.5]]
-		hull["front"] = [[-2, 0.0], [0, 0.3], [5, 1.0]]
-		hull["fillet"] = 0.5
-		hull["fade"] = 1.0
+		cls.laid(layout)
 		build(cls, layout)
 
 	@classmethod
 	def tearDownClass(cls):
 		cls.folder.cleanup()
 
-	def test_rounding_eases_out_under_the_face(self):
-		# the section where the stem reaches a quarter of the fade under the
-		# face's bottom (y 9.75, x 75 + 0.15 y): its lowest point, on the stem's
-		# front, within the rounding's smoothstep share (0.156 of 0.5) of the
-		# front's whole half-width there (1 + (y - 5) / 5)
-		y = 9.75
-		x = 75 + 0.15 * y
-		points = self.model.parts()["hull"].reshape(-1, 3)
-		ring = points[(np.abs(points[:, 0] - x) < 1e-3) & (points[:, 2] > 0)]
-		self.assertGreater(len(ring), 0)
-		low = ring[np.isclose(ring[:, 1], ring[:, 1].min(), atol=1e-3)]
-		self.assertAlmostEqual(low[:, 1].min(), y, places=3)
-		self.assertAlmostEqual(low[:, 2].max(), 1 + (y - 5) / 5 - 0.5 * 0.15625, places=2)
+	def cut(self, axis, at, tris=None):
+		# the segments in which the hull crosses a plane across an axis
+		tris = self.model.parts()["hull"] if tris is None else tris
+		found = []
+		for t in tris[(tris[:, :, axis].min(1) < at) & (tris[:, :, axis].max(1) > at)]:
+			ends = [t[a] + (t[b] - t[a]) * (at - t[a][axis]) / (t[b][axis] - t[a][axis]) for a, b in ((0, 1), (1, 2), (2, 0)) if (t[a][axis] - at) * (t[b][axis] - at) < 0]
+			if len(ends) == 2:
+				found.append(ends)
+		return np.array(found)
 
-	def test_stem_meets_the_face_without_a_dent(self):
-		# just under the face's bottom edge each level's outline widens aft
-		# from the stem's front, never pinching in behind it, as the rounding
-		# eases out into the face's sharp creases
+	def reach(self, x, y, side=1):
+		# the hull's outermost half-breadth at a point of its side
+		found = [p[2] + (q[2] - p[2]) * (y - p[1]) / (q[1] - p[1]) for p, q in self.cut(0, x) if (p[1] - y) * (q[1] - y) <= 0 and p[1] != q[1]]
+		return max(side * z for z in found)
+
+	def test_runs_through_its_stations(self):
+		# each side alike, from where it has eased out of the waterline
+		for s in self.FLARE["stations"]:
+			for y, z in zip(self.FLARE["heights"], s["breadths"]):
+				if 2 <= y < 15:
+					for side in (1, -1):
+						self.assertAlmostEqual(self.reach(s["x"] + 1e-3, y + 1e-3, side), z, delta=0.06, msg=(s["x"], y, side))
+
+	def test_folds_forward_only(self):
+		# the lean just over the fold less the lean just under it: a turn past
+		# 20 degrees at x 65, next to none at 43
+		def turn(x):
+			lean = lambda y: math.degrees(math.atan2(self.reach(x, y + 0.4) - self.reach(x, y), 0.4))
+			return lean(10.05) - lean(9.55)
+		self.assertGreater(turn(65.01), 20)
+		self.assertLess(abs(turn(43.01)), 5)
+
+	def test_panels_cut_along_the_flare(self):
+		# no two faces of the side over the fold turn far from one another,
+		# close round the stem too, as far as the face's first opening
 		tris = self.model.parts()["hull"]
-		for y in (9.0, 9.3, 9.5, 9.7, 9.8, 9.9, 9.95):
-			points = []
-			for t in tris[(tris[:, :, 1].min(axis=1) <= y) & (tris[:, :, 1].max(axis=1) >= y)]:
-				for a, b in ((0, 1), (1, 2), (2, 0)):
-					ya, yb = t[a][1] - y, t[b][1] - y
-					if (ya < 0) != (yb < 0):
-						points.append(t[a] + ya / (ya - yb) * (t[b] - t[a]))
-			points = np.array(points)
-			points = points[points[:, 2] > 0]
-			front = points[:, 0].max()
-			near = points[points[:, 0] > front - 1.0]
-			# the outline: the widest point at each x, from the front aft
-			xs = np.unique(np.round(near[:, 0], 3))[::-1]
-			widths = np.array([near[np.abs(near[:, 0] - x) < 6e-4][:, 2].max() for x in xs])
-			self.assertGreater(len(widths), 3, y)
-			self.assertGreaterEqual(np.diff(widths).min(), -0.01, (y, list(zip(xs, widths.round(3)))))
+		middle = tris.mean(1)
+		tris = tris[(middle[:, 0] > 60) & (tris[..., 0].max(1) < 83.9) & (middle[:, 1] > 10.05) & (middle[:, 1] < 14.5) & (tris[..., 1].min(1) > 10 - 1e-3)]
+		normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+		lengths, edges = np.linalg.norm(normals, axis=1), {}
+		for t, corners_ in enumerate(tris.round(3).tolist()):
+			if lengths[t] > 1e-4:
+				for k in range(3):
+					edges.setdefault(tuple(sorted((tuple(corners_[k]), tuple(corners_[(k + 1) % 3])))), []).append(t)
+		turns = [math.degrees(math.acos(min(1, normals[a] @ normals[b] / lengths[a] / lengths[b]))) for a, b in (e for e in edges.values() if len(e) == 2)]
+		self.assertGreater(len(turns), 200)
+		self.assertLess(max(turns), 30)
 
-
-class ShoulderTest(unittest.TestCase):
-	# the fixture with the bow's shoulders from x 52, in full from 58, running
-	# ahead of the last station by the share squared, and the station at x 60
-	# carried on above the knuckles to (10, 22) and (14, 26):
-	# the deck's edge at z 30 to starboard (the gallery's foot 16.4), -40 to
-	# port (15.4); knuckles 5 to starboard, 6 to port. The shoulders' levels
-	# are the station's heights above the lower knuckle: 6, 10 and 14
-	@classmethod
-	def setUpClass(cls):
-		layout = json.loads(json.dumps(LAYOUT))
-		hull = layout["hull"]
-		assert hull["stations"][-1]["x"] == 60
-		hull["stations"][-1]["points"] += [[10, 22], [14, 26]]
-		hull["shoulders"] = {"start": 52, "full": 58, "power": 2}
-		build(cls, layout)
-
-	@classmethod
-	def tearDownClass(cls):
-		cls.folder.cleanup()
-
-	def ring(self, x):
-		# the hull's section nearest x, and its x
-		points = self.model.parts()["hull"].reshape(-1, 3)
-		x = section(points, x)
-		return x, np.unique(np.round(points[np.abs(points[:, 0] - x) < 1e-4], 4), axis=0)
-
-	def has(self, ring, y, z):
-		return bool((np.linalg.norm(ring[:, 1:] - [y, z], axis=1) < 1e-3).any())
-
-	def test_shoulders_follow_the_station(self):
-		# at x 60 the flare runs from each knuckle through the station's
-		# points at the levels above it to the gallery's foot
-		x, ring = self.ring(60)
-		self.assertAlmostEqual(x, 60, places=3)
-		for y, z in ((5, 11.5), (6, 12), (10, 22), (14, 26), (16.4, 30), (6, -12), (10, -22), (14, -26), (15.4, -40)):
-			self.assertTrue(self.has(ring, y, z), (y, z))
-
-	def test_shoulders_ease_in(self):
-		# halfway along the shoulders' start (x 55) the starboard flare at
-		# each level lies the eased share (smoothstep) of the way from the
-		# straight line, knuckle to foot, out to the stations' half-breadth
-		x, ring = self.ring(55)
-		self.assertTrue(52.5 < x < 57.5)
-		t = (x - 52) / 6
-		share = t * t * (3 - 2 * t)
-		along = (x - 40) / 20   # between the stations at 40 and 60
-		knuckle = 15 + 5 / 6 + along * (11.5 - 15 - 5 / 6)
-		for y, station in ((10, 16 + along * 6), (14, 16 + along * 10)):
-			straight = knuckle + (30 - knuckle) * (y - 5) / (16.4 - 5)
-			self.assertTrue(self.has(ring, y, straight + share * (station - straight)), y)
-		self.assertTrue(self.has(ring, 5, knuckle))
-		# a section where they start, its levels on the straight line, and one
-		# where they come in full, its levels on the stations'
-		for x, share in ((52, 0.0), (58, 1.0)):
-			at, ring = self.ring(x)
-			self.assertAlmostEqual(at, x, places=3)
-			along = (x - 40) / 20
-			knuckle = 15 + 5 / 6 + along * (11.5 - 15 - 5 / 6)
-			for y, station in ((10, 16 + along * 6), (14, 16 + along * 10)):
-				straight = knuckle + (30 - knuckle) * (y - 5) / (16.4 - 5)
-				self.assertTrue(self.has(ring, y, straight + share * (station - straight)), (x, y))
-
-	def test_shoulders_hold_out_ahead_of_the_last_station(self):
-		# near x 70 each level runs from the station at 60 toward the face's
-		# crease at the stem there (the stem leaning from (75, 0) to (95,
-		# 19.5); the face 2 wide at y 10, 10 at 18) by the share squared
-		x, ring = self.ring(70)
-		self.assertTrue(60 < x < 75)
-		for y, station, crease in ((10, 22, 2), (14, 26, 6)):
-			share = (x - 60) / (75 + y * 20 / 19.5 - 60)
-			self.assertTrue(self.has(ring, y, station + (crease - station) * share ** 2), y)
-
-	def test_flare_straight_aft_of_them(self):
-		# aft of x 52 nothing stands between the knuckle and the gallery's
-		# foot: the flare runs straight
-		x, ring = self.ring(48)
-		self.assertLess(x, 52)
-		starboard = ring[ring[:, 2] > 1e-6]
-		self.assertEqual(len(starboard[(starboard[:, 1] > 5 + 1e-3) & (starboard[:, 1] < 16.4 - 1e-3)]), 0)
-
-	def test_shoulders_smooth(self):
-		# over the shoulders the flare is shaded smooth, one normal at each
-		# point; aft of them flat
+	def test_fold_drawn_crisp(self):
+		# forward of its crisp start two normals meet at the fold; aft of it,
+		# and everywhere between fold and gallery, one
 		tris, normals = corners(self.model, "hull")
-		forward = (tris[:, :, 0] >= 58 - 1e-4).all(1) & (tris[:, :, 0] <= 60 + 1e-4).all(1) & (tris[:, :, 1] > 6.5).all(1) & (tris[:, :, 1] < 15).all(1) & (tris[:, :, 2] > 0).all(1)
-		self.assertGreater(forward.sum(), 0)
 		seen = {}
-		for p, n in zip(np.round(tris[forward].reshape(-1, 3), 4), normals[forward].reshape(-1, 3)):
-			seen.setdefault(tuple(p), []).append(n)
-		shared = [v for v in seen.values() if len(v) > 1]
-		self.assertGreater(len(shared), 0)
-		self.assertTrue(all(np.abs(np.array(v) - v[0]).max() < 1e-3 for v in shared))
-		self.assertTrue((np.abs(normals[forward] - normals[forward][:, :1]).max(axis=(1, 2)) > 1e-3).any())
-		aft = ((tris[:, :, 0] > 42).all(1) & (tris[:, :, 0] < 50).all(1) & (tris[:, :, 1] >= 5 - 1e-4).all(1) & (tris[:, :, 1] <= 16.4 + 1e-4).all(1)
-			& (tris[:, :, 1] > 5.5).any(1) & (tris[:, :, 2] > 0).all(1))
-		self.assertGreater(aft.sum(), 0)
-		self.assertTrue((np.abs(normals[aft] - normals[aft][:, :1]).max(axis=(1, 2)) < 1e-4).all())
+		for p, n in zip(tris.reshape(-1, 3), normals.reshape(-1, 3)):
+			if 41 < p[0] < 74 and p[2] > 0 and 6 < p[1] < 15:
+				seen.setdefault(tuple(np.round(p, 3)), []).append(n)
+		apart = lambda found: max(np.degrees(np.arccos(np.clip(found[0] @ n, -1, 1))) for n in found)
+		fold = {p: apart(n) for p, n in seen.items() if abs(p[1] - 10) < 1e-3}
+		self.assertTrue(all(a > 10 for p, a in fold.items() if p[0] > 60))
+		self.assertGreater(len([p for p in fold if p[0] > 60]), 3)
+		self.assertLess(max(a for p, a in fold.items() if p[0] < 57), 1)
+		self.assertLess(max(a for p, a in {p: apart(n) for p, n in seen.items() if p[1] > 10.01}.items()), 1)
+
+	def test_corner_rolls_into_the_face(self):
+		# level at y 14: the face flat to 4.35 out (half-way from 0.2 to 8.5),
+		# the corner ending 1.25 behind it 6.2 out, and turning the whole way
+		# between them, never by more than 25 degrees at once (from outside the
+		# bullnose's mouth, 0.5 round the stem at that height)
+		y = 14 + 1e-3
+		front = 81 + 4 * 14 / 9.5
+		segments = [s for s in self.cut(1, y) if s[:, 2].min() > -1e-6 and s[:, 0].max() > 70]
+		points = np.array(segments).reshape(-1, 3)
+		flat = points[np.abs(points[:, 0] - front) < 0.02]
+		self.assertAlmostEqual(flat[:, 2].max(), 4.35, delta=0.35)
+		self.assertAlmostEqual(self.reach(front - 1.25, y), 6.2, delta=0.06)
+		headings = sorted((min(s[0][2], s[1][2]), math.degrees(math.atan2(abs(s[1][0] - s[0][0]), abs(s[1][2] - s[0][2])))) for s in segments if np.linalg.norm(s[1] - s[0]) > 0.02 and s[:, 2].min() > 0.503)
+		turns = np.diff([a for z, a in headings])
+		self.assertGreater(headings[-1][1] - headings[0][1], 50)
+		self.assertLess(np.abs(turns).max(), 25)
+
+	def test_straight_aft_of_it(self):
+		# aft of x 40 nothing stands between the knuckle and the gallery's
+		# foot: the side runs straight
+		points = self.model.parts()["hull"].reshape(-1, 3)
+		x = section(points, 30)
+		ring = points[(np.abs(points[:, 0] - x) < 1e-4) & (points[:, 2] > 0)]
+		self.assertEqual(len(ring[(ring[:, 1] > 5 + 1e-3) & (ring[:, 1] < 16.4 - 1e-3)]), 0)
 
 	def test_hull_stays_closed(self):
 		edges = {}
@@ -3348,20 +3563,19 @@ class ShoulderTest(unittest.TestCase):
 
 class AnchorTest(unittest.TestCase):
 	# the fixture with its anchors: the starboard one's crown at (72, 4, 10),
-	# its stock 0.2 across from (71, 2, 8) to (73, 6, 12) with a knob 0.3
-	# across at each end, the crown's block 0.6 along the stock, 0.5 across and
-	# 0.4 deep, chamfered 0.02, a pin 0.1 across standing 0.08 out of it, its
-	# frame reaching 1.2 from the crown and 0.8 wide, a loop of bar 0.1 across
-	# and 0.2 deep (chamfered alike); the hawse pipe a rounded square (power 4) 1.6
-	# across and 1.2 high, rolled 0.3 rad, running up and aft (-0.6, 0.8, 0)
-	# from its mouth at (73, 4.6, 9.4), cut level (opening straight down),
-	# closed 3 m in by a dome 0.4 deep, its lip 0.1 round, its bore dark 1 m
-	# in; the port one its mirror image
-	SPEC = {"crown": [72, 4, 10], "stock": {"ends": [[71, 2, 8], [73, 6, 12]], "diameter": 0.2, "knob": 0.3},
-		"block": [0.6, 0.5, 0.4], "frame": {"reach": 1.2, "width": 0.8, "bar": 0.1, "depth": 0.2}, "shank": 0.3, "chamfer": 0.02,
-		"pin": {"diameter": 0.1, "length": 0.08},
-		"hawse": {"mouth": [73, 4.6, 9.4], "axis": [-0.6, 0.8, 0], "facing": [0, -1, 0], "width": 1.6, "height": 1.2, "power": 4,
-			"roll": 0.3, "lip": 0.1, "length": 3.0, "dome": 0.4, "depth": 1.0},
+	# its stock 0.2 across from (71, 2, 8) to (73, 6, 12), out of its pipe
+	# along (-0.6, 0, 0.3) and so forward square to both; the crown's block
+	# 0.6 along the stock, 0.5 forward and 0.4 out of the pipe, chamfered
+	# 0.02, a pin 0.1 across standing 0.08 out of its front; the slotted plate
+	# beyond it out to 0.7 at its front and 0.2 more at its back; the hood a
+	# barrel of eight columns, its rim highest (furthest out) at two corners
+	SPEC = {"crown": [72, 4, 10], "out": [-0.6, 0, 0.3], "stock": {"ends": [[71, 2, 8], [73, 6, 12]], "diameter": 0.2},
+		"block": [[-0.3, 0.3], [-0.2, 0.3], [-0.2, 0.2]], "plate": {"out": 0.7, "bar": 0.1, "ahead": [-0.1, 0.3], "flare": 0.2},
+		"pin": {"diameter": 0.1, "length": 0.08}, "chamfer": 0.02, "shank": 0.3,
+		"flukes": {"outline": [[0.2, -0.3], [0.6, -0.4], [0.4, -1.2], [0.2, -1.2]], "ahead": [-0.2, 0.0]},
+		"hood": {"columns": [[0, 1, -0.2, 0, 1.2], [0.8, 0.8, -0.4, 1, 1], [1, 0, -0.5, 1.3, 0], [0.8, -0.8, -0.4, 1, -1],
+			[0, -1, -0.1, 0, -1.2], [-0.8, -0.8, -0.6, -1, -1], [-1, 0, -0.9, -1.3, 0], [-0.8, 0.8, -0.7, -1, 1]],
+			"corners": [0, 4], "steps": 4, "lip": 0.1, "base": -1.6, "bottom": -1.4, "end": -2.0},
 		"colour": {"anchor": [190, 168, 131], "rust": [165, 115, 55], "umber": [115, 75, 30]}}
 
 	@classmethod
@@ -3369,181 +3583,105 @@ class AnchorTest(unittest.TestCase):
 		layout = json.loads(json.dumps(LAYOUT))
 		layout["anchors"] = cls.SPEC
 		build(cls, layout)
+		cls.along = np.array([2, 4, 4.0]) / 6
+		out = np.array([-0.6, 0, 0.3])
+		out -= cls.along * (out @ cls.along)
+		cls.out = out / np.linalg.norm(out)
+		ahead = np.cross(cls.out, cls.along)
+		cls.ahead = ahead * np.sign(ahead[0])
 
 	@classmethod
 	def tearDownClass(cls):
 		cls.folder.cleanup()
 
-	def points(self, paint):
+	def faces(self, paint):
+		# the starboard anchor's triangles in a paint, in its crown's own axes
 		tris, normals = corners(self.model, "anchors", [paint])
-		points = tris.reshape(-1, 3)
-		return points[points[:, 2] > 0], tris, normals
-
-	def crown(self):
-		# the crown's frame of reference: along the stock, away from the
-		# mouth across it, and through both
-		crown, mouth = np.array([72, 4, 10.0]), np.array([73, 4.6, 9.4])
-		along = np.array([2, 4, 4.0]) / 6
-		toward = mouth - crown
-		away = -(toward - along * (toward @ along))
-		away /= np.linalg.norm(away)
-		return crown, along, away, np.cross(along, away)
+		mine = tris[:, :, 2].min(1) > 0
+		local = lambda p: np.stack([p @ self.along, p @ self.ahead, p @ self.out], -1)
+		return local(tris[mine] - [72, 4, 10]), local(normals[mine])
 
 	def test_landmarks(self):
+		# the pin's foot, on the middle of the block's front, and the stock's
+		# ends
 		marks = self.features["landmarks"]
+		pin = np.array([72, 4, 10]) + self.ahead * 0.3
 		for name, side in (("starboard", 1), ("port", -1)):
-			for mark, p in (("crown", [72, 4, 10]), ("stock_top", [73, 6, 12]), ("stock_bottom", [71, 2, 8])):
+			for mark, p in (("crown", pin), ("stock_top", [73, 6, 12]), ("stock_bottom", [71, 2, 8])):
 				self.assertEqual(marks[f"anchor_{mark}_{name}"]["node"], "anchors")
 				np.testing.assert_allclose(marks[f"anchor_{mark}_{name}"]["at"], [p[0], p[1], side * p[2]], atol=1e-4)
 
-	def test_stock_round_with_a_knob_at_each_end(self):
-		# the stock's ends: its rim 0.1 from the end's centre, square to the
-		# stock, and its knob's surface 0.15 round the end
-		starboard, tris, normals = self.points("anchor")
-		far = starboard[np.linalg.norm(starboard - [72, 4, 10], axis=1) > 1.6]
-		along = np.array([2, 4, 4.0]) / 6
-		for end in ([71, 2, 8], [73, 6, 12]):
-			near = far[np.linalg.norm(far - end, axis=1) < 0.2]
-			found = set(np.round(np.linalg.norm(near - end, axis=1), 3))
-			self.assertEqual(found, {0.1, 0.15}, end)
-			rim = near[np.abs(np.linalg.norm(near - end, axis=1) - 0.1) < 1e-3]
-			self.assertTrue(np.allclose((rim - end) @ along, 0, atol=1e-3))
-		# the port anchor the starboard one's mirror image
-		every = tris.reshape(-1, 3)
-		port = np.unique(np.round(every[every[:, 2] < 0] * [1, 1, -1], 4), axis=0)
-		self.assertTrue(np.array_equal(port, np.unique(np.round(starboard, 4), axis=0)))
-		# the knobs smooth: their corners' normals turn across a face
-		knob = (np.linalg.norm(tris - [73, 6, 12], axis=2) > 0.149).all(1) & (np.linalg.norm(tris - [73, 6, 12], axis=2) < 0.151).all(1)
-		self.assertTrue(knob.any())
-		self.assertTrue((np.abs(normals[knob] - normals[knob][:, :1]).max(axis=(1, 2)) > 1e-3).any())
+	def test_port_mirrors_starboard(self):
+		for paint in ("grey", "dark", "anchor", "rust", "umber"):
+			every = corners(self.model, "anchors", [paint])[0].reshape(-1, 3)
+			port, starboard = (np.unique(np.round(every[every[:, 2] * side > 0] * [1, 1, side], 4), axis=0) for side in (-1, 1))
+			self.assertGreater(len(starboard), 0)
+			np.testing.assert_allclose(port, starboard, atol=2e-4)
 
-	def test_crown_block_and_frame(self):
-		crown, along, away, through = self.crown()
-		local = lambda p: np.stack([(p - crown) @ along, (p - crown) @ away, (p - crown) @ through], -1)
-		anchor = np.round(local(self.points("anchor")[0]), 3)
-		def found(points, p):
-			return (np.abs(points - p) < 1e-3).all(1).any()
+	def test_stock_round_ended(self):
+		# 0.2 across all along, its ends hemispheres
+		tris, _ = self.faces("anchor")
+		points = tris.reshape(-1, 3)
+		far = points[np.abs(points[:, 0]) > 1.6]
+		beyond = np.maximum(np.abs(far[:, 0]) - 3, 0)
+		reach = np.sqrt(far[:, 1] ** 2 + far[:, 2] ** 2 + beyond ** 2)
+		self.assertAlmostEqual(reach.max(), 0.1, delta=1e-3)
+		np.testing.assert_allclose([far[:, 0].min(), far[:, 0].max()], [-3.1, 3.1], atol=1e-3)
+
+	def test_crown(self):
+		points = np.round(self.faces("anchor")[0].reshape(-1, 3), 3)
+		found = lambda p: (np.abs(points - p) < 1.5e-3).all(1).any()
 		# the block: each corner cut back 0.02 on its three faces, the corner
 		# itself gone
 		for i, j, k in itertools.product((-1, 1), repeat=3):
 			for p in ((0.3, 0.23, 0.18), (0.28, 0.25, 0.18), (0.28, 0.23, 0.2)):
-				self.assertTrue(found(anchor, [i * p[0], j * p[1], k * p[2]]), (i, j, k, p))
-			self.assertFalse(found(anchor, [i * 0.3, j * 0.25, k * 0.2]))
-		# the pin: 0.1 across, out of the block's outer face (away from the
-		# pipe's run into the hull) to 0.08 past it
-		outward = 1 if through @ -np.array([-0.6, 0.8, 0]) > 0 else -1
-		rim = anchor[np.abs(anchor[:, 2] - outward * 0.28) < 1e-3]
+				self.assertTrue(found([i * p[0], 0.05 + j * p[1], k * p[2]]), (i, j, k, p))
+			self.assertFalse(found([i * 0.3, 0.05 + j * 0.25, k * 0.2]))
+		rim = points[np.abs(points[:, 1] - 0.38) < 1.5e-3]
 		self.assertGreaterEqual(len(rim), 12)
-		np.testing.assert_allclose(np.linalg.norm(rim[:, :2], axis=1), 0.05, atol=1e-3)
-		# the frame: from the block's edge out to 1.2, 0.8 wide, 0.2 deep
-		rust, tris, normals = self.points("rust")
-		umber, inner, _ = self.points("umber")
-		r = local(np.concatenate([rust, umber]))
-		np.testing.assert_allclose([r[:, 0].min(), r[:, 0].max(), r[:, 1].min(), r[:, 1].max(), r[:, 2].min(), r[:, 2].max()],
-			[-0.4, 0.4, 0.25, 1.2, -0.1, 0.1], atol=1e-3)
-		# open in its middle: no face of it across the slot's centre
-		middle = (0.25 + 1.2) / 2
-		every = np.concatenate([tris, inner])
-		t = local(every[every[:, :, 2].min(1) > 0].reshape(-1, 3)).reshape(-1, 3, 3)[:, :, :2] - [0, middle]
+		np.testing.assert_allclose(np.linalg.norm(rim[:, [0, 2]], axis=1), 0.05, atol=1.5e-3)
+		# the plate: as wide as the block, 0.5 out at its front and 0.7 at its
+		# back, and seen through from ahead
+		plate = np.concatenate([self.faces("rust")[0], self.faces("umber")[0]])
+		p = plate.reshape(-1, 3)
+		np.testing.assert_allclose([p[:, 0].min(), p[:, 0].max(), p[:, 1].min(), p[:, 1].max(), p[:, 2].min()], [-0.3, 0.3, -0.1, 0.3, 0.2], atol=1.5e-3)
+		self.assertAlmostEqual(p[p[:, 1] > 0.299][:, 2].max(), 0.68, delta=2e-3)
+		self.assertAlmostEqual(p[p[:, 1] < -0.099][:, 2].max(), 0.87, delta=0.01)
+		t = plate[:, :, [0, 2]] - [0, 0.45]
 		cross = lambda u, v: u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]
 		signs = np.stack([cross(t[:, (k + 1) % 3] - t[:, k], -t[:, k]) for k in range(3)], 1)
-		covered = (signs > 1e-9).all(1) | (signs < -1e-9).all(1)
-		self.assertFalse(covered.any())
-		# a loop of bar 0.1 across: umber on the faces that look into the slot,
-		# rust outside and on its flat faces
-		def on(faces, p):
-			# whether point p (crown-local) lies on one of the starboard triangles
-			faces = local(faces[faces[:, :, 2].min(1) > 0].reshape(-1, 3)).reshape(-1, 3, 3)
-			n = np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])
-			n /= np.linalg.norm(n, axis=1)[:, None]
-			flat = np.abs(((p - faces[:, 0]) * n).sum(1)) < 1e-4
-			sides = [((np.cross(faces[:, (k + 1) % 3] - faces[:, k], p - faces[:, k])) * n).sum(1) for k in range(3)]
-			return bool((flat & (np.stack(sides, 1) >= -1e-9).all(1)).any())
-		for p in ((-0.3, middle, 0), (0.3, middle, 0), (0, 0.35, 0), (0, 1.1, 0)):
-			self.assertTrue(on(inner, np.array(p)), p)
-			self.assertFalse(on(tris, np.array(p)), p)
-		for p in ((-0.4, middle, 0), (0.4, middle, 0), (0, 0.25, 0), (0, 1.2, 0), (-0.35, middle, 0.1), (0, 0.3, -0.1)):
-			self.assertTrue(on(tris, np.array(p)), p)
-			self.assertFalse(on(inner, np.array(p)), p)
-		# the shank, 0.3 square and chamfered, from the crown up into the bore,
-		# half its depth (1 m) in, on the crown's side of it as far as leaves the
-		# shank's half and 0.1 m inside the bore (0.6 high, its bore 5/7 of
-		# that): 0.179 off the axis toward the crown
-		mouth, axis = np.array([73, 4.6, 9.4]), np.array([-0.6, 0.8, 0])
-		offset = crown - mouth
-		offset -= axis * (offset @ axis)
-		end = mouth + axis * 0.5 + offset * ((0.6 * 5 / 7 - 0.15 - 0.1) / np.linalg.norm(offset))
-		run = (end - crown) / np.linalg.norm(end - crown)
-		anchor = np.unique(np.round(self.points("anchor")[0], 4), axis=0)
-		near = anchor[np.linalg.norm(anchor - end, axis=1) < 0.25]
-		self.assertEqual(len(near), 12)
-		self.assertEqual(set(np.round((near - end) @ run, 3)), {0.0, -0.02})
-		across = near - end - np.outer((near - end) @ run, run)
-		np.testing.assert_allclose(np.sort(np.round(np.linalg.norm(across, axis=1), 3)), [0.184] * 4 + [0.198] * 8, atol=1e-3)
+		self.assertFalse(((signs > 1e-9).all(1) | (signs < -1e-9).all(1)).any())
 
-	def test_hawse_hood_cut_on_the_slant(self):
-		mouth, axis, facing = np.array([73, 4.6, 9.4]), np.array([-0.6, 0.8, 0.0]), np.array([0, -1.0, 0])
-		# the section's frame: across level (axis x up) turned 0.3 rad toward
-		# axis x level, the height square to both
-		level = np.cross(axis, [0, 1, 0])
-		level /= np.linalg.norm(level)
-		across = level * math.cos(0.3) + np.cross(axis, level) * math.sin(0.3)
-		high = np.cross(axis, across)
-		def radial(p):
-			# the superellipse's radius in metres of the mean half-size (0.7):
-			# 0.7 on the pipe's outside, 0.5 on the bore
-			v = p - mouth
-			return 0.7 * ((np.abs(v @ across) / 0.8) ** 4 + (np.abs(v @ high) / 0.6) ** 4) ** 0.25
-		grey = self.points("grey")[0]
-		self.assertGreater(len(grey), 0)
-		r = radial(grey)
-		# the pipe a rounded square outside, 1.6 across and 1.2 high, the lip
-		# rolling in to the bore
-		self.assertAlmostEqual(r.max(), 0.7, places=3)
-		self.assertTrue(np.isclose(r, 0.7, atol=1e-3).any() and np.isclose(r, 0.5, atol=1e-3).any())
-		outside = grey[np.isclose(r, 0.7, atol=1e-3)] - mouth
-		np.testing.assert_allclose([np.abs(outside @ across).max(), np.abs(outside @ high).max()], [0.8, 0.6], atol=1e-3)
-		# square-shouldered, not an ellipse: near 45 degrees round it stands
-		# well out past the ellipse through the same ends
-		ellipse = np.sqrt((outside @ across / 0.8) ** 2 + (outside @ high / 0.6) ** 2)
-		self.assertGreater(ellipse.max(), 1.15)
-		# the lip's crest (0.6 out) all on the level plane through the mouth:
-		# the mouth opens straight down, though the pipe leans
-		crest = grey[np.isclose(r, 0.6, atol=1e-3)]
-		self.assertGreaterEqual(len(crest), 32)
-		self.assertTrue(np.allclose((crest - mouth) @ facing, 0, atol=1e-3))
-		# the lip rolled: its crest 0.1 out of the mouth past the end of the
-		# pipe's outside and the bore's mouth on the same side
-		def direction(p):
-			v = p - mouth
-			v = v - np.outer(v @ axis, axis)
-			return v / np.linalg.norm(v, axis=1)[:, None]
-		for edge in (0.7, 0.5):
-			ring = grey[np.isclose(r, edge, atol=1e-3)]
-			same = direction(crest) @ direction(ring).T > 1 - 1e-6
-			out = (crest[:, None] - ring[None]) @ -axis
-			rise = np.where(same, np.abs(out), np.inf).min(1)
-			np.testing.assert_allclose(rise, 0.1, atol=1e-3)
-		# closed 3 m in by a dome 0.4 deep: each angle's line slid along the
-		# axis as the mouth's slant slides it, its section shrinking on a
-		# quarter ellipse to a tip on the axis 3.4 in
-		v = grey - mouth
-		radius = v - np.outer(v @ axis, axis)
-		slide = -0.6 * (radius @ facing) / np.maximum(r, 1e-9) / -(axis @ facing)
-		inward = v @ axis + slide
-		dome = (inward > 3 + 1e-6) & (r > 1e-3)
-		self.assertGreater(dome.sum(), 32)
-		np.testing.assert_allclose((r[dome] / 0.7) ** 2 + ((inward[dome] - 3) / 0.4) ** 2, 1, atol=1e-3)
-		self.assertTrue((np.linalg.norm(grey - (mouth + axis * 3.4), axis=1) < 1e-3).any())
-		# the bore dark, 0.5 round, to its bottom 1 m in along the pipe
-		dark = self.points("dark")[0]
-		self.assertEqual(set(np.round(radial(dark), 3)), {0.0, 0.5})
-		bottom = dark[radial(dark) < 1e-3]
-		np.testing.assert_allclose(bottom, [mouth + axis * 1.0] * len(bottom), atol=1e-3)
-		# the port hood the starboard one's mirror image
-		every = corners(self.model, "anchors", ["grey"])[0].reshape(-1, 3)
-		port = np.unique(np.round(every[every[:, 2] < 0] * [1, 1, -1], 4), axis=0)
-		self.assertTrue(np.array_equal(port, np.unique(np.round(grey, 4), axis=0)))
+	def test_hood(self):
+		spec = self.SPEC["hood"]
+		tris, normals = self.faces("grey")
+		points = tris.reshape(-1, 3)
+		found = lambda p: (np.abs(points - p) < 2e-3).all(1).any()
+		for u, v, w, bu, bv in spec["columns"]:
+			# each given column: its outside under the lip and at the base, and
+			# the lip's crest half its thickness in from it
+			self.assertTrue(found([u, v, w - 0.05]), (u, v))
+			self.assertTrue(found([bu, bv, -1.6]), (u, v))
+			crest = points[np.abs(np.linalg.norm(points[:, :2] - [u, v], axis=1) - 0.05) < 4e-3]
+			self.assertAlmostEqual(crest[:, 2].max(), w, delta=2e-3, msg=(u, v))
+		# closed: every edge of the hood and its dark bottom shared by two faces
+		whole = np.round(np.concatenate([tris, self.faces("dark")[0]]), 3)
+		edges = {}
+		for t in whole:
+			for k in range(3):
+				key = tuple(sorted((tuple(t[k]), tuple(t[(k + 1) % 3]))))
+				edges[key] = edges.get(key, 0) + 1
+		self.assertEqual({n for n in edges.values()}, {2})
+		# and facing outward: its volume that of a wall round a bore
+		volume = np.einsum("ij,ij->i", whole[:, 0], np.cross(whole[:, 1], whole[:, 2])).sum() / 6
+		hand = np.sign(np.cross(self.along, self.ahead) @ self.out)
+		self.assertGreater(volume * hand, 0.5)
+		# the bore's bottom dark, on its own plane
+		dark = self.faces("dark")[0].reshape(-1, 3)
+		np.testing.assert_allclose(dark[:, 2], -1.4, atol=2e-3)
+		# smooth round the barrel: a face's corners take different normals
+		side = tris[:, :, 2].min(1) < -1.59
+		self.assertTrue((np.abs(normals[side] - normals[side][:, :1]).max(axis=(1, 2)) > 1e-2).any())
 
 
 class RepeatTest(unittest.TestCase):
@@ -3694,6 +3832,13 @@ for k in range(60):
 	kept += build["outward"]((v, f, paints))[1] == [tuple(q) for q in f]
 	turned += build["outward"]((v, [tuple(reversed(q)) for q in f], paints))[1] == [tuple(q) for q in f]
 out["outward"] = {"kept": kept, "turned": turned}
+# an L of six corners, 3 m2 and 0.1 m thick, given round either way and from each corner: its volume
+out["cornered"] = []
+for ring in ([[0, 5, 0], [2, 5, 0], [2, 5, 1], [1, 5, 1], [1, 5, 2], [0, 5, 2]],):
+	for turn in range(6):
+		for way in (1, -1):
+			v, f, _ = build["plate"]((ring[turn:] + ring[:turn])[::way], [0, 1, 0], 0.1, "white")
+			out["cornered"].append(sum(v[q[0]].dot(v[q[k]].cross(v[q[k + 1]])) / 6 for q in f for k in range(1, len(q) - 1)))
 # a plate 2 m square and one 0.2 m square asked for 3 cm: the large one stood
 # off as far as its size needs, the small one as asked
 thick = []
@@ -3721,6 +3866,13 @@ out["tidied"] = {"faces": len(mesh.polygons), "between": len(between)}
 shapes = {"l": [[0, 0], [2, 0], [2, 1], [1, 1], [1, 3], [0, 3]], "c": [[0, 0], [3, 0], [3, 1], [1, 1], [1, 2], [3, 2], [3, 3], [0, 3]],
 	"twice": [[0, 0], [2, 0], [2, 2], [1, 1], [0, 2], [0, 0]], "back": [[0, 0], [0, 3], [1, 1], [3, 0]]}
 out["earcut"] = {name: {"points": q, "triangles": build["earcut"](q)} for name, q in shapes.items()}
+# two sections of a side a centimetre apart, seen along the ship: together up
+# a slope with a corner in line on it and out along a ledge, then up two walls
+# 0.3 apart; the same meeting again at the top; and apart from end to end
+lines = {"walls": ([[0, 0], [1, 1], [3, 3], [6, 3], [6, 9]], [[0, 0], [1, 1], [3, 3], [5.7, 3], [5.7, 9]]),
+	"closed": ([[0, 0], [1, 1], [3, 3], [6, 3], [6, 9], [2, 9]], [[0, 0], [2, 2], [3, 3], [5.7, 3], [5.7, 9], [2, 9]]),
+	"apart": ([[1, 0], [1, 5], [2, 9]], [[0, 0], [0, 4], [0, 9]])}
+out["ribboned"] = {name: {"lines": pair, "triangles": build["ribboned"](*pair)} for name, pair in lines.items()}
 # a bar 0.1 across along an L turning at (1, 0, 0), and round a closed
 # square 2 m a side: their rings and faces
 v, f, p = build["swept"]([[0, 0, 0], [1, 0, 0], [1, 0, 1]], 0.1, "grey")
@@ -3765,6 +3917,10 @@ for poly in obj.data.polygons:
 	if all(abs(q.z) < 1e-6 for q in vs):
 		plane.append([ship(q) for q in vs])
 out["pierced"] = plane
+# a plate 1 m by 2 on the plane x 1, with a hole 0.5 m square through it
+v, f = build["shape"]({"kind": "pierced", "face": [[1, 2, 3], [0, 1, 0], [0, 0, 1]], "points": [[0, 0], [1, 0], [1, 2], [0, 2]],
+	"holes": [[[0.25, 0.5], [0.75, 0.5], [0.75, 1.0], [0.25, 1.0]]], "thickness": 0.1, "paint": "grey"})[:2]
+out["pierced_plate"] = {"points": [ship(q) for q in v], "faces": [list(q) for q in f]}
 # a hull's top edge at the deck's underside running from 0.5 m inside the
 # deck's edge (z -10) to 1 m outside it: closed only where it lies outside
 build["LAYOUT"].clear()
@@ -3777,6 +3933,72 @@ bpy.context.scene.collection.objects.link(obj)
 build["NODES"]["hull"], build["HINGES"]["hull"] = obj, Vector()
 build["lid"]()
 out["lid"] = [[ship(obj.data.vertices[i].co) for i in poly.vertices] for poly in obj.data.polygons if all(abs(obj.data.vertices[i].co.z) < 1e-6 for i in poly.vertices)]
+# a side curved to a 20 m radius about the ship's length, in faces 4 degrees tall,
+# with an opening 0.4 m square in the middle one; and one flat face folded 60 degrees
+# across its diagonal beside one bent 10
+ring = [(20 * math.sin(math.radians(a)), 20 * math.cos(math.radians(a))) for a in range(-14, 15, 4)]
+mesh = bpy.data.meshes.new("side")
+mesh.from_pydata([tuple(at(x, y, z)) for y, z in ring for x in (0, 1.5, 3)], [], [(3 * i + k, 3 * i + k + 1, 3 * i + k + 4, 3 * i + k + 3) for i in range(7) for k in (0, 1)])
+mesh.shade_smooth()
+obj = bpy.data.objects.new("side", mesh)
+bpy.context.scene.collection.objects.link(obj)
+build["NODES"]["side"], build["HINGES"]["side"] = obj, Vector()
+build["SHADED"].clear()
+face = 20 * math.cos(math.radians(2))
+build["pierce"](obj, [{"name": "drain", "outline": [[0.5, -0.2, face], [0.9, -0.2, face], [0.9, 0.2, face], [0.5, 0.2, face]], "normal": [0, 0, 1], "depth": 0.3, "margin": 0.1}])
+turn = lambda: max(math.degrees(Vector((0, c.y, c.z)).angle(n))
+	for p in obj.data.polygons if p.use_smooth for k, c, n in ((k, obj.data.vertices[obj.data.loops[k].vertex_index].co, obj.data.corner_normals[k].vector) for k in p.loop_indices) if abs(c.z) < 4)   # clear of its free edges, which turn no further
+out["shaded"] = {"cut": turn(), "smooth": sum(p.use_smooth for p in obj.data.polygons)}
+build["settle"]()
+out["shaded"]["settled"] = turn()
+out["shaded"]["walls"] = max(math.degrees(p.normal.angle(obj.data.corner_normals[k].vector)) for p in obj.data.polygons if not p.use_smooth for k in p.loop_indices)
+# a flat plate 12 m long, an opening cut in it whose outline stands 5 cm proud beside its
+# long edge, and the ledge under it, square to it
+mesh = bpy.data.meshes.new("plate")
+mesh.from_pydata([tuple(at(*q)) for q in ((0, 0, 0), (12, 0, 0), (12, 4, 0), (0, 4, 0), (0, 0, -2), (12, 0, -2))], [], [(0, 1, 2, 3), (1, 0, 4, 5)])
+obj = bpy.data.objects.new("plate", mesh)
+bpy.context.scene.collection.objects.link(obj)
+build["NODES"]["plate"], build["HINGES"]["plate"] = obj, Vector()
+build["SHADED"].clear()
+build["pierce"](obj, [{"name": "vent", "outline": [[5, 0.1, 0.05], [5.4, 0.1, 0.05], [5.4, 0.5, 0.05], [5, 0.5, 0.05]], "normal": [0, 0, 1], "depth": 0.3}])
+lean = lambda: max(max(math.degrees(Vector((0, -1, 0)).angle(obj.data.corner_normals[k].vector)) for k in p.loop_indices)
+	for p in obj.data.polygons if all(-0.06 < obj.data.vertices[v].co.y < 0.01 for v in p.vertices))
+out["plate"] = {"cut": lean()}
+build["settle"]()
+out["plate"].update(settled=lean(), walls=max(math.degrees(p.normal.angle(obj.data.corner_normals[k].vector)) for p in obj.data.polygons if abs(p.normal.y) < 0.2 for k in p.loop_indices),
+	ledge=[round(c, 3) for p in obj.data.polygons if min(obj.data.vertices[v].co.y for v in p.vertices) > -0.01 and max(obj.data.vertices[v].co.y for v in p.vertices) > 1.9 for c in obj.data.corner_normals[p.loop_start].vector])
+out["unfolded"] = []
+for bend in (60, 10):
+	h = 2 ** 0.5 * math.tan(math.radians(bend))
+	mesh = bpy.data.meshes.new("bent")
+	mesh.from_pydata([(0, 0, 0), (2, 0, 0), (2, 2, h), (0, 2, 0)], [], [(0, 1, 2, 3)])
+	build["tidy"](mesh, False)
+	out["unfolded"].append(len(mesh.polygons))
+# a plate with four slots, whose corners Blender's own filler lays triangles wrongly between
+from mathutils.geometry import tessellate_polygon
+plate = [[(-5.887958, 1.181328), (-4.764456, -0.81377), (10.573569, -0.866343), (10.375737, 1.2339)],
+	[(-3.889535, 0.428912), (-4.409541, 0.488915), (-4.469537, -0.40109), (-3.949531, -0.461093)],
+	[(-2.698749, 0.424832), (-3.218755, 0.484835), (-3.278751, -0.405169), (-2.758745, -0.465173)],
+	[(-1.507972, 0.420747), (-2.027979, 0.48075), (-2.087975, -0.409254), (-1.567969, -0.469257)],
+	[(4.46936, 0.403355), (3.949354, 0.463359), (3.889358, -0.426646), (4.409364, -0.486649)]]
+out["tiled"] = {"lines": plate, "own": [list(t) for t in tessellate_polygon([[(*q, 0.0) for q in line] for line in plate])], "ours": [list(t) for t in build["tiled"](plate)]}
+# a block on another, reaching out past it
+# (and the forward sponson's pit and deck, each with a notch of its own, which no cut leaves in the same pieces)
+out["scored"] = {}
+for name, first, second in (("past", [[0, 0], [4, 0], [4, 4], [0, 4]], [[1, 1], [5, 1], [5, 3], [1, 3]]),
+		("notched", [[0, 0], [0, 15], [5, 14.6], [5, 13.4], [7, 13.4], [7, 14.5], [9.5, 14.4], [14, 11], [14, 0]], [[0, 0], [0, 15], [5, 14.6], [5, 13.4], [7, 13.4], [7, 10.7], [10, 10.7], [10, 13.4], [11, 13.2], [14, 11], [14, 0]])):
+	blocks = [{"outline": first, "bottom": 0, "top": 1}, {"outline": second, "bottom": 1.0, "top": 2.0}]
+	vertices, faces, _ = build["merge"]([build["prism"](b["outline"], b["bottom"], b["top"]) for b in blocks])
+	mesh = bpy.data.meshes.new("blocks")
+	mesh.from_pydata(vertices, [], faces)
+	stack = bpy.data.objects.new("blocks", mesh)
+	build["scored"](stack, blocks)
+	shared = {}
+	for f in mesh.polygons:
+		for e in f.edge_keys:
+			shared[e] = shared.get(e, 0) + 1
+	level = [f for f in mesh.polygons if abs(f.normal.z) > 0.5 and all(abs(mesh.vertices[k].co.z - 1) < 1e-6 for k in f.vertices)]
+	out["scored"][name] = {"valid": not mesh.copy().validate(), "left": [sum(f.area for f in level if f.normal.z * up > 0) for up in (1, -1)], "open": sum(n % 2 for n in shared.values())}
 print("GEOMETRY " + json.dumps(out))
 """
 
@@ -3796,9 +4018,8 @@ class NamesTest(unittest.TestCase):
 class CraneTest(unittest.TestCase):
 	# The crash crane's wheels where the photos put them, read from the
 	# facts: references/research/vehicles/model's bundle sets each hub on its
-	# rim's disc and the bumper's left end at the tyre's outer face
-	# (dvids8484982), the outer faces 2.21 m either side of the middle (+-0.1);
-	# a 3.2 m track left them 0.14 m a side inside
+	# rim's disc, the outer faces 2.21 m either side of the middle (+-0.1); a
+	# 3.2 m track left them 0.14 m a side inside
 	def setUp(self):
 		crane = json.loads((HERE / "facts.json").read_text())["layout"]["vehicles"]["kinds"]["crane"]
 		names = [p["name"] for p in crane["parts"]]
@@ -3812,8 +4033,13 @@ class CraneTest(unittest.TestCase):
 		for outer in self.outer:
 			self.assertAlmostEqual(outer, 2.21, delta=0.1)
 
-	def test_bumper_flush_with_the_tyres(self):
-		self.assertAlmostEqual(self.parts["bumper"]["size"][2] / 2, max(self.outer), delta=0.02)
+	def test_rear_beam_between_the_tyres(self):
+		# dvids8484982 and 5712079 see its ends inside the rear tyres
+		wheel, inner = self.parts["wheel_rear"], self.outer[0] - 1.03 * self.wheels[0]["width"]
+		for name in ("bumper", "bumper_end", "chassis_rear"):
+			beam = self.parts[name]
+			self.assertLess(abs(beam["centre"][0] - wheel["centre"][0]), wheel["diameter"] / 2, name)
+			self.assertLess(abs(beam["centre"][2]) + beam["size"][2] / 2, inner, name)
 
 	def test_footprint_as_wide_as_the_tyres(self):
 		# the server's collision across the tyres' bulging sidewalls (tyre():
@@ -4021,6 +4247,29 @@ class GeometryTest(unittest.TestCase):
 		for x, z in ((ax, az), (bx, bz)):
 			self.assertAlmostEqual(abs(x * d[1] - z * d[0]), 1.25, places=6)
 
+	def test_a_curved_side_keeps_its_light_round_an_opening(self):
+		# cut, the plating round the opening takes its flat normal at the opening's corners,
+		# half a face's turn off the curve; settled, every corner has the curve's own again,
+		# and the opening's walls stay flat
+		found = self.out["shaded"]
+		self.assertGreater(found["smooth"], 14)
+		self.assertGreater(found["cut"], 0.5)
+		self.assertLess(found["settled"], 0.05)
+		self.assertLess(found["walls"], 0.05)
+
+	def test_a_flat_plate_keeps_its_light_round_an_opening(self):
+		# the opening's outline 5 cm off the plate leaves slivers along the plate's edge
+		# tipped far over; settled, they take the plate's own light, its walls and the
+		# ledge beside it theirs
+		found = self.out["plate"]
+		self.assertGreater(found["cut"], 20)
+		self.assertLess(found["settled"], 0.05)
+		self.assertLess(found["walls"], 0.05)
+		self.assertAlmostEqual(abs(found["ledge"][2]), 1.0, places=3)
+
+	def test_a_folded_face_is_cut_in_two(self):
+		self.assertEqual(self.out["unfolded"], [2, 1])
+
 	def test_an_opening_fills_each_outline_on_its_own(self):
 		# two plates in one plane 2 cm apart and an opening 0.5 m square in
 		# the first: the plane between them filled once, the gap and the
@@ -4041,6 +4290,14 @@ class GeometryTest(unittest.TestCase):
 			return count
 		self.assertEqual([over(1.5, 1.0), over(2.01, 1.0), over(0.5, 0.5), over(3, 1)], [0, 0, 1, 1])
 
+	def test_a_pierced_plate_stands_in_the_plane_it_is_given(self):
+		points, faces = np.array(self.out["pierced_plate"]["points"]), self.out["pierced_plate"]["faces"]
+		self.assertTrue(np.allclose(points[:, 1:].min(0), [2, 3]) and np.allclose(points[:, 1:].max(0), [3, 5]))
+		self.assertAlmostEqual(np.ptp(points[:, 0]), 0.1, places=6)
+		self.assertLess(abs(points[:, 0] - 1).max(), 0.1001)
+		volume = sum(np.dot(points[f[0]], np.cross(points[f[k]], points[f[k + 1]])) / 6 for f in faces for k in range(1, len(f) - 1))
+		self.assertAlmostEqual(volume, (2 - 0.25) * 0.1, places=6)
+
 	def test_a_lid_closes_only_outside_the_deck(self):
 		# a hull's top edge from inside the deck's edge (z -10) to outside it:
 		# split where it crosses, the stretch outside closed to the edge, a
@@ -4057,6 +4314,53 @@ class GeometryTest(unittest.TestCase):
 		# measured from the ship's origin in single precision, was lost in the
 		# rounding)
 		self.assertEqual(self.out["outward"], {"kept": 60, "turned": 60})
+
+	def test_a_plate_of_many_corners(self):
+		# a plate with more than four corners closed round them all, faces out,
+		# whichever corner it starts from and way it is given
+		self.assertEqual(np.round(self.out["cornered"], 4).tolist(), [0.3] * 12)
+
+	def test_tiled(self):
+		# a plate filled round its holes once, no triangle over a hole and none
+		# left out, where Blender's own filler does both
+		plate = self.out["tiled"]
+		lines = [np.array(line) for line in plate["lines"]]
+		corners = np.concatenate(lines)
+		area = lambda q: abs(np.sum(q[:, 0] * np.roll(q[:, 1], -1) - q[:, 1] * np.roll(q[:, 0], -1))) / 2
+		whole = area(lines[0]) - sum(map(area, lines[1:]))
+		covered = lambda triangles: sum(area(corners[t]) for t in triangles)
+		self.assertGreater(abs(covered(plate["own"]) - whole), 1.0)
+		self.assertAlmostEqual(covered(plate["ours"]), whole, places=5)
+
+	def test_scored(self):
+		# a block standing on another and past its side: what each covers of
+		# the other, 6 m2, gone, the rest kept, one closed and valid mesh; and
+		# two with a notch each, where only the upper's notch and corner show
+		# the lower's top
+		for name, top, foot in (("past", 10.0, 2.0), ("notched", 11.575, 0.0)):
+			with self.subTest(name):
+				got = self.out["scored"][name]
+				self.assertEqual(got["open"], 0)
+				self.assertTrue(got["valid"])
+				self.assertAlmostEqual(got["left"][0], top, places=4)
+				self.assertAlmostEqual(got["left"][1], foot, places=4)
+
+	def test_ribboned(self):
+		# the region filled once: triangles wound one way, their areas its own,
+		# and each stretch of either line an edge of one of them
+		for name, area in (("walls", 1.8), ("closed", 1.8), ("apart", 11.0)):
+			with self.subTest(name):
+				lines, triangles = self.out["ribboned"][name]["lines"], self.out["ribboned"][name]["triangles"]
+				turns = []
+				for t in triangles:
+					a, b, c = (lines[k][q] for k, q in t)
+					turns.append(((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2)
+				self.assertGreater(min(turns), -1e-9)
+				self.assertAlmostEqual(sum(turns), area, places=6)
+				edges = [{tuple(t[k]), tuple(t[(k + 1) % 3])} for t in triangles for k in range(3)]
+				for k, line in enumerate(lines):
+					for q in range(len(line) - 1):
+						self.assertEqual(edges.count({(k, q), (k, q + 1)}), 1, (k, q))
 
 	def test_earcut(self):
 		# each polygon filled once: the triangles' areas sum to its own, each
@@ -4161,44 +4465,6 @@ class GeometryTest(unittest.TestCase):
 	def test_extrusion_in_its_plane(self):
 		v = np.array(self.out["extrusion"])
 		np.testing.assert_allclose(sorted(map(tuple, np.round(v, 6))), sorted([(x, y, z) for x in (2, 3) for z, y in ((0, 0), (1, 0), (0, 2))]), atol=1e-6)
-
-
-class CoincidentTest(unittest.TestCase):
-	# The island built from two blocks side by side that meet at x -12, inside
-	# its glazed level's room: the exact boolean leaves the wall where they
-	# meet as faces on the same vertices, which the exporter's mesh.validate()
-	# would halve, leaving one face of it standing across the room
-	@classmethod
-	def setUpClass(cls):
-		layout = json.loads(json.dumps(LAYOUT))
-		layout["island"]["prisms"] = [{"name": "aft", "bottom": 19.0, "top": 31.0, "outline": [[-20, 20], [-12, 20], [-12, 28], [-20, 28]]},
-			{"name": "forward", "bottom": 19.0, "top": 31.0, "outline": [[-12, 20], [-5, 20], [-5, 28], [-12, 28]]}]
-		cls.folder = tempfile.TemporaryDirectory()
-		where = Path(cls.folder.name)
-		(where / "facts.json").write_text(json.dumps({"layout": layout}))
-		run = subprocess.run(["blender", "-b", "--factory-startup", "--python-use-system-env", "-P", str(HERE / "build.py"), "--",
-			str(where / "ford.glb"), str(where / "ford.json"), "--facts", str(where / "facts.json"), "--draft"], capture_output=True, text=True)
-		cls.log = run.stdout + run.stderr
-		if run.returncode or "Traceback" in cls.log:
-			raise RuntimeError(cls.log[-3000:])
-		cls.model = Model(where / "ford.glb")
-
-	@classmethod
-	def tearDownClass(cls):
-		cls.folder.cleanup()
-
-	def test_exported_as_built(self):
-		self.assertNotIn("is not valid", self.log)
-
-	def test_room_clear_where_the_blocks_meet(self):
-		tris = self.model.parts()["island"]
-		# along the room through x -12, and across it through both openings either side of it
-		self.assertFalse(crosses(tris, [-13.8, 23.5, 24.0], [-10.2, 23.5, 24.0]))
-		for x in (-13, -11):
-			self.assertFalse(crosses(tris, [x, 23.5, 19.0], [x, 23.5, 29.0]))
-		# below the room the blocks stand as built
-		self.assertTrue(crosses(tris, [-13, 21.0, 19.0], [-13, 21.0, 29.0]))
-		self.assertTrue(crosses(tris, [-11, 21.0, 19.0], [-11, 21.0, 29.0]))
 
 
 class LensTest(unittest.TestCase):
@@ -4345,7 +4611,7 @@ class CacheTest(unittest.TestCase):
 		where.mkdir()
 		(where / "facts.json").write_text(json.dumps({"layout": layout}))
 		run = subprocess.run(["blender", "-b", "--factory-startup", "--python-use-system-env", "-P", str(HERE / "build.py"), "--",
-			str(where / "ford.glb"), str(where / "ford.json"), "--facts", str(where / "facts.json"), "--cache", str(self.cache)],
+			str(where / "ford.glb"), str(where / "ford.json"), "--facts", str(where / "facts.json"), "--cache", str(self.cache), "--whole"],   # (the clean-up samples what shows: a face that barely does comes and goes with an edit far off)
 			capture_output=True, text=True)
 		if run.returncode or "Traceback" in run.stdout + run.stderr:
 			raise RuntimeError(run.stdout[-3000:] + run.stderr[-3000:])

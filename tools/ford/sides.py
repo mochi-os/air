@@ -31,6 +31,7 @@ RAYS = 12        # rays a side from each point
 LARGE = 0.5      # m2: a face this large is tried from four points
 SMALL = 1e-4     # m2: a face this small (a sliver) can't be seen from behind at any range, and isn't tried
 REACH = 5000.0   # metres a ray runs
+OFF = (2e-3, 2e-4)   # metres a ray starts off its face: past a mark laid on the next, and again nearer from a face that fails (a stem drawn to a point is under a millimetre through beside its edge)
 PLANE = 2e-3     # metres: a face this near another's plane lies in it (stacks.py's EDGE)
 BUCKET = 0.25    # metres: the step twins() files faces' planes at
 
@@ -117,7 +118,7 @@ def twins(others):
 	return covered
 
 
-def seen(tris, cast, rays=None, covered=None):
+def seen(tris, cast, rays=None, covered=None, off=OFF[0]):
 	# For each triangle, how many rays from it get away in front of it and
 	# how many behind it (none from a point a twin covers behind, twins())
 	rays = hemisphere() if rays is None else rays
@@ -138,7 +139,7 @@ def seen(tris, cast, rays=None, covered=None):
 			for p, twin in zip(points, hidden):
 				if side < 0 and twin:
 					continue
-				origin = p + side * n * 2e-3
+				origin = p + side * n * off
 				for d in rays:
 					count[i] += not cast(origin, d[0] * u + d[1] * w + d[2] * side * n)
 	return front, back, area
@@ -155,6 +156,9 @@ def failing(tris, names, sides, cast_from=caster):
 	front, back, area = seen(tris[one], cast, covered=twins(tris[clear]))
 	where = np.flatnonzero(one)
 	bad = back > 0
+	if bad.any():
+		again = seen(tris[one][bad], cast, covered=twins(tris[clear]), off=OFF[1])[1]
+		bad[np.flatnonzero(bad)[again == 0]] = False
 	return [(int(i), int(b), int(f)) for i, b, f in zip(where[bad], back[bad], front[bad])], area
 
 

@@ -50,6 +50,16 @@ class SidesTest(unittest.TestCase):
 		# but for its letters) shows what lies past it from behind, as paint does
 		self.assertEqual(bad([(square(0, 2, 0, 2, 0), "mark")], dict(ONE, mark=(False, True)))[0], [])
 
+	def test_a_wedge_drawn_to_an_edge(self):
+		# a solid under 2 mm through beside its edge is not seen through there
+		ring = [[0, 0], [0.005, -0.0006], [0.4, -0.05], [0.4, 0.05], [0.005, 0.0006]]
+		tris = [[[*ring[0], z], [*ring[k], z], [*ring[k + 1], z]][::1 if z else -1] for z in (0, 0.5) for k in (1, 2, 3)]
+		for p, q in zip(ring, ring[1:] + ring[:1]):
+			tris += [[[*p, 0], [*q, 0], [*q, 0.5]], [[*p, 0], [*q, 0.5], [*p, 0.5]]]
+		tris = np.array(tris, float)
+		self.assertGreater(np.einsum("ij,ij", tris[:, 0], np.cross(tris[:, 1], tris[:, 2])), 0)   # wound outward
+		self.assertEqual(bad([(tris, "grey")])[0], [])
+
 	def test_a_crack(self):
 		# a box with its top left off: its walls' backs show through the gap
 		box = slab(0, 2, 0, 2, 0, 1)

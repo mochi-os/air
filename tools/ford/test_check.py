@@ -3,17 +3,18 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # Tests for check.py: every facts.json entry is measured or exempt, and the
-# entries it must account for are found.
+# entries it must account for are found; and every guess is in its ledger.
 #
 # usage: python3 -I test_check.py
-import math, re, sys, unittest
+import ast, math, re, sys, unittest
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE.parent / "verify")]
 import check  # noqa: E402
+from test_verify import guess_counts  # noqa: E402
 
 
 class EntriesTest(unittest.TestCase):
@@ -34,27 +35,66 @@ class EntriesTest(unittest.TestCase):
 			self.assertIn(fact, check.entries(check.FACTS), f"{fact}: exempt but not in facts.json")
 			self.assertNotIn(fact, measured, f"{fact}: both measured and exempt")
 
+	def test_every_guess_is_in_the_ledger(self):
+		counts = guess_counts(check.FACTS)
+		self.assertEqual(sorted(set(counts) - set(check.GUESSES)), [], "says it is guessed, and check.GUESSES has no entry for it")
+		self.assertEqual(sorted(set(check.GUESSES) - set(counts)), [], "in check.GUESSES, and no longer says it is guessed")
+		self.assertEqual({p: n for p, n in counts.items() if n != check.GUESSES[p][0]}, {}, "holds another number of guesses than its entry covers")
+
+	def test_every_paint_is_one_the_build_knows(self):
+		# a part naming another stops the build at that part, long after it
+		# started
+		tree = ast.parse((HERE / "build.py").read_text())
+		colours = next(n.value for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "COLOURS")
+		known, found = {k.value for k in colours.keys}, []
+
+		def walk(o, path):
+			if isinstance(o, dict):
+				if "kind" in o:
+					found.extend((path, o[k]) for k in ("paint", "face", "back") if isinstance(o.get(k), str))
+				for k, v in o.items():
+					walk(v, f"{path}.{k}")
+			elif isinstance(o, list):
+				for i, v in enumerate(o):
+					walk(v, f"{path}[{i}]")
+		walk(check.FACTS["layout"], "layout")
+		self.assertGreater(len(found), 100)
+		self.assertEqual([(p, c) for p, c in found if c not in known], [])
+
+	def test_unworn(self):
+		groups = [{"material": "hull"}, {"material": "rails", "from": "rail"}, {"material": "boot", "from": "boot"}, {"material": "panels", "from": "panel"}]
+		self.assertEqual(check.unworn(groups, {"rails": ["sponsons"], "boot": ["hull"], "glass": ["bridge"], "panel": ["hatches"]}), [])
+		self.assertEqual(check.unworn(groups, {"rail": ["frames"], "panel": ["hatches", "doors"]}), [("panel", "doors"), ("rail", "frames")])
+
 	def test_area(self):
 		self.assertEqual(check.area([[0, 0], [4, 0], [4, 3], [0, 3]]), 12)
 		self.assertEqual(check.area([[0, 0], [0, 3], [4, 3], [4, 0]]), 12)
 
 	def test_round_down(self):
-		# a deck 10 m wide whose aft 3 m drop 0.6 m on the parabola: strips cut
-		# every 0.25 m across the curve, then the flat deck to x 10
-		r = {"edge": [[0, -5], [0, 5]], "length": 3.0, "drop": 0.6}
-		height, inward = 18.0, (1.0, 0.0)
-		def deck(fall):
-			xs = [k * 0.25 for k in range(13)] + [10.0]
+		# a deck 10 m wide folding down over two plates, 0.5 m over 2.5 and 0.7
+		# over the next 1.0: the deck laid on them passes, a flat one, one that
+		# misses the lower fold and one with a hole in it do not
+		line = lambda x: 18.0 - (0.0 if x > 3.5 else (3.5 - x) * 0.2 if x > 1.0 else 0.5 + (1.0 - x) * 0.7)
+		plates = [[[x, line(x), z] for x, z in ((a, -5), (b, -5), (b, 5), (a, 5))] for a, b in ((0, 1.0), (1.0, 3.5))]
+		def deck(height, knots=(0, 1.0, 3.5, 10.0)):
 			tris = []
-			for a, b in zip(xs, xs[1:]):
-				ya, yb = fall(a), fall(b)
+			for a, b in zip(knots, knots[1:]):
+				ya, yb = height(a), height(b)
 				tris += [[[a, ya, -5], [b, yb, -5], [b, yb, 5]], [[a, ya, -5], [b, yb, 5], [a, ya, 5]]]
 			return np.array(tris, float)
-		curve = lambda x: height - 0.6 * max(0.0, 1 - x / 3.0) ** 2
-		self.assertLess(check.rounding_miss(deck(curve), r, height, inward), 0.02)        # chords 0.25 m apart: under 2 cm
-		self.assertGreater(check.rounding_miss(deck(lambda x: height), r, height, inward), 0.4)    # flat: no round-down
-		straight = lambda x: height - 0.6 * max(0.0, 1 - x / 3.0)                         # a ramp, not the parabola
-		self.assertGreater(check.rounding_miss(deck(straight), r, height, inward), 0.1)
+		self.assertLess(check.rounding_miss(deck(line), plates), 1e-6)
+		self.assertGreater(check.rounding_miss(deck(lambda x: 18.0), plates), 1.0)
+		self.assertGreater(check.rounding_miss(deck(line, (0, 3.5, 10.0)), plates), 0.2)   # one plate from the edge to the level deck
+		self.assertEqual(check.rounding_miss(deck(line)[1:], plates), np.inf)
+
+	def test_folded(self):
+		# which plan points the facts' round-down covers
+		deck = check.FACTS["layout"]["deck"]
+		points = deck["round"]["points"]
+		knuckle, lip = points["bend"], points["apex"]
+		middle = [(knuckle[0] + lip[0]) / 2 + 0.3, (knuckle[2] + lip[2]) / 2 + 2]
+		self.assertEqual(check.folded(deck, [middle, [0, 0], [lip[0] - 1, lip[2]]]).tolist(), [True, False, False])
+		self.assertFalse(check.folded({"round": None}, [middle]).any())
 
 	def test_hits(self):
 		# a 10 m triangle on the plane y = 1, met from above and below, within
@@ -81,32 +121,6 @@ class EntriesTest(unittest.TestCase):
 			self.assertTrue(check.inside(outline, 3, 0.5))
 			self.assertFalse(check.inside(outline, 3, 3))
 			self.assertFalse(check.inside(outline, -1, 0.5))
-
-	def test_outline_reach(self):
-		# a unit square of two triangles: from its middle it reaches 0.5 on,
-		# from a point past it back to its far edge, whichever way it winds;
-		# a second square beside it carries the reach on; a triangle seen edge
-		# on, or shrunk to a point, covers nothing
-		square = np.array([[[0, 0], [1, 0], [1, 1]], [[0, 0], [1, 1], [0, 1]]], float)
-		for s in (square, square[:, ::-1]):
-			self.assertAlmostEqual(check.outline_reach(s, (0.5, 0.5), (1, 0)), 0.5)
-			self.assertAlmostEqual(check.outline_reach(s, (2, 0.5), (1, 0)), -1)
-			self.assertAlmostEqual(check.outline_reach(s, (0.5, 0.5), (-1, -1)), math.sqrt(2) / 2, places=2)
-		self.assertAlmostEqual(check.outline_reach(np.concatenate([square, square + [1, 0]]), (0.5, 0.5), (1, 0)), 1.5)
-		self.assertEqual(check.outline_reach(square, (5, 5), (1, 0)), -math.inf)
-		flat = np.array([[[0, 3], [4, 3], [8, 3]], [[0, 3], [0, 3], [0, 3]]], float)
-		self.assertAlmostEqual(check.outline_reach(np.concatenate([square, flat]), (0.5, 0.5), (1, 0)), 0.5)
-
-	def test_rounding_inward(self):
-		# toward the deck's middle, whichever way the edge runs
-		r = dict(check.FACTS["layout"]["deck"]["round"])
-		nx, nz = check.rounding_inward(r)
-		mx, mz = np.mean(np.array(check.FACTS["layout"]["deck"]["outline"], float), axis=0)
-		(ax, az), _ = r["edge"]
-		self.assertGreater((mx - ax) * nx + (mz - az) * nz, 0)
-		r["edge"] = r["edge"][::-1]
-		self.assertGreater((mx - r["edge"][0][0]) * check.rounding_inward(r)[0] + (mz - r["edge"][0][1]) * check.rounding_inward(r)[1], 0)
-		self.assertAlmostEqual(float(check.rounding_distance(r, np.array([[mx, mz]]))[0]), (mx - r["edge"][0][0]) * check.rounding_inward(r)[0] + (mz - r["edge"][0][1]) * check.rounding_inward(r)[1])
 
 
 if __name__ == "__main__":
