@@ -2,10 +2,10 @@
 # This file is part of Mochi, licensed under the GNU AGPL v3 with the
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
-# Builds the rocket and the pod with Blender and tests what check.py does not:
-# solids turned outward, the contact arms over their tubes, the paint where
-# the model's own UVs show it, what the materials hold, the same bytes from
-# the same inputs, and what the bakes' cache hangs on (on rockets at a
+# Builds the rockets and their pods with Blender and tests what check.py does
+# not: solids turned outward, the arms over or beside the tubes, the paint
+# where the model's own UVs show it, what the materials hold, the same bytes
+# from the same inputs, and what the bakes' cache hangs on (on rockets at a
 # smaller atlas).
 #
 # usage: python3 /home/alistair/mochi/claude/scripts/heavy.py 4 -- timeout 1800 python3 -I test_build.py
@@ -26,6 +26,7 @@ import paint  # noqa: E402
 INCH = 0.0254
 FACTS = json.loads((HERE / "facts.json").read_text())
 LAYOUT = {kind: {k: check.value(v) for k, v in table.items()} for kind, table in FACTS["layout"].items()}
+PODS = [kind for kind in LAYOUT if "tubes" in LAYOUT[kind]]
 BUILT = {}
 
 
@@ -60,12 +61,12 @@ def bakes(kind):
 
 
 def setUpModule():
-	# both as they ship, painted, and again to compare; and both with every
-	# part a closed solid (drafts that keep the faces no view can see)
+	# each as it ships, painted, and again to compare; and with every part a
+	# closed solid (a draft that keeps the faces no view can see)
 	BUILT["folder"] = tempfile.TemporaryDirectory()
 	ways = lambda kind: {"whole": ("--draft", "--whole"), "painted": ("--bakes", str(bakes(kind))), "again": ()}
-	with ThreadPoolExecutor(2) as pool:   # one of each kind at a time: a pod's bakes take over 2 GB
-		for built in pool.map(lambda kind: {(kind, how): build(f"{kind}-{how}", kind, *options) for how, options in ways(kind).items()}, LAYOUT):
+	with ThreadPoolExecutor(2) as pool:   # one pod at a time, beside a rocket: a pod's bakes take over 2 GB
+		for built in pool.map(lambda kinds: {(kind, how): build(f"{kind}-{how}", kind, *options) for kind in kinds for how, options in ways(kind).items()}, (PODS, [kind for kind in LAYOUT if kind not in PODS])):
 			BUILT.update(built)
 
 
@@ -93,7 +94,7 @@ class Shape(unittest.TestCase):
 	def at(self, station, across, up):
 		return np.array([self.centre - station, up, across]) * INCH
 
-	def test_the_checker_passes_both(self):
+	def test_the_checker_passes_each(self):
 		for kind in LAYOUT:
 			for how in ("whole", "painted"):
 				rows = check.measure(kind, *BUILT[kind, how][:2])
@@ -101,55 +102,120 @@ class Shape(unittest.TestCase):
 				self.assertEqual(check.unaccounted(kind, rows), [])
 				self.assertEqual(sum(r["fact"].endswith(".atlas") for r in rows), 2 if how == "painted" else 0)
 
-	def test_the_rocket_is_solid_and_turned_outward(self):
-		parts, _ = self.model("hydra70", open=1.0)
-		for station in (1.0, 5.0, 14.0, 40.0, 50.2):
-			self.assertEqual(winding(parts["body"], self.at(station, 0.3, 0.2)), 1, station)
-			self.assertEqual(winding(parts["body"], self.at(station, 1.5, 0.2)), 0, station)
-		# its nozzle is open behind, down to its throat
-		self.assertEqual(winding(parts["body"], self.at(54.5, 0, 0)), 0)
-		self.assertEqual(winding(parts["body"], self.at(51.0, 0.1, 0)), 1)
-		for name in ("fin_1", "fin_2", "fin_3"):
-			fin = parts[name]
-			middle = fin.reshape(-1, 3)
-			middle = middle[np.argmax(np.hypot(middle[:, 1], middle[:, 2]))]   # the open fin's tip
-			self.assertGreater(np.hypot(*middle[1:]), 3.0 * INCH, name)
-			self.assertEqual(max(winding(fin, middle * [1, k, k] + [dx, 0, 0]) for k in (0.995, 0.99, 0.985) for dx in (-0.005, 0.005)), 1, name)
+	def test_a_rocket_is_solid_and_turned_outward(self):
+		# stations inside its body, a point off the axis outside it, how far off
+		# the axis an open fin's tip reaches at the least, and how many it has
+		for kind, stations, clear, reach, fins in (("hydra70", (1.0, 5.0, 14.0, 40.0, 50.2), 1.5, 3.0, 3), ("zuni", (1.0, 4.0, 15.0, 24.0, 60.0, 86.5), 2.7, 5.0, 4)):
+			parts, points = self.model(kind, open=1.0)
+			tail, deep = self.centre - points["tail"][0] / INCH, LAYOUT[kind]["exit"]["depth"]
+			for station in stations:
+				self.assertEqual(winding(parts["body"], self.at(station, 0.3, 0.2)), 1, f"{kind} {station}")
+				self.assertEqual(winding(parts["body"], self.at(station, clear, 0.2)), 0, f"{kind} {station}")
+			# its nozzle is open behind, down to its throat
+			for station, solid in ((tail - 0.6, 0), (tail - deep + 0.2, 0), (tail - deep - 0.8, 1)):
+				self.assertEqual(winding(parts["body"], self.at(station, 0.1, 0)), solid, f"{kind} {station}")
+			self.assertEqual([name for name in parts if name.startswith("fin")], [f"fin_{k + 1}" for k in range(fins)])
+			for name in (f"fin_{k + 1}" for k in range(fins)):
+				fin = parts[name]
+				middle = fin.reshape(-1, 3)
+				middle = middle[np.argmax(np.hypot(middle[:, 1], middle[:, 2]))]   # the open fin's tip
+				self.assertGreater(np.hypot(*middle[1:]), reach * INCH, f"{kind} {name}")
+				self.assertEqual(max(winding(fin, middle * [1, k, k] + [dx, 0, 0]) for k in (0.995, 0.99, 0.985) for dx in (-0.005, 0.005)), 1, f"{kind} {name}")
 
-	def test_the_nozzles_mouth_is_lobed_and_its_foil_pressed_into_it(self):
+	def test_the_zunis_folded_fins_lie_between_its_rings_and_clear_of_each_other(self):
+		parts, points = self.model("zuni")
+		tail, lay = self.centre - points["tail"][0] / INCH, LAYOUT["zuni"]
+		for station in (tail - 0.12, tail - lay["tail"]["joint"] + 0.12):   # the rings before and behind them
+			self.assertEqual(winding(parts["body"], self.at(station, 2.4, 0.0)), 1, station)
+		self.assertEqual(winding(parts["body"], self.at(tail - 3.5, 2.0, 0.0)), 0)
+		fins = [parts[f"fin_{k}"] for k in range(1, 5)]
+		for k, fin in enumerate(fins):
+			corners = np.unique(fin.reshape(-1, 3).round(6), axis=0)
+			self.assertLessEqual(np.hypot(corners[:, 1], corners[:, 2]).max(), points["diameter"] / 2 + 1e-5)
+			for other in [f for j, f in enumerate(fins) if j != k] + [parts["body"]]:
+				# its own hinge pin runs into the rings, and nothing else of it into anything
+				self.assertLess(np.mean([winding(other, p) != 0 for p in corners[:: max(1, len(corners) // 120)]]), 0.02 if other is not parts["body"] else 0.25, f"fin_{k + 1}")
+
+	def test_a_nozzles_mouth_is_lobed(self):
+		for kind in ("hydra70", "zuni"):
+			parts, points = self.model(kind)
+			mouth, exit = LAYOUT[kind]["mouth"], LAYOUT[kind]["exit"]
+			tail = self.centre - points["tail"][0] / INCH
+			between = (mouth["land"] + mouth["crest"]) / 2
+			past = mouth["land"] - (mouth["land"] - exit["throat"]) * (exit["run"] + 0.1) / exit["depth"] + 0.08   # just outside the bore ahead of its flutes
+			for k in range(mouth["lobes"]):
+				land = math.radians(mouth["roll"] + 360 * k / mouth["lobes"])
+				for bearing, solid in ((land, 1), (land + math.pi / mouth["lobes"], 0)):
+					line = np.array([math.cos(bearing), math.sin(bearing)])   # up, right
+					up, across = line * between
+					self.assertEqual(winding(parts["body"], self.at(tail - 0.02, across, up)), solid, f"{kind} lobe {k}")
+					up, across = line * past
+					self.assertEqual(winding(parts["body"], self.at(tail - exit["run"] - 0.1, across, up)), 1, f"{kind} past flute {k}")
+
+	def test_the_hydras_foil_is_pressed_into_its_lobes(self):
+		# the foil's two faces: lying on the nozzle's end over a land, pressed off
+		# it in a lobe, and level at their floor further in
 		parts, points = self.model("hydra70", hung=1.0)
 		mouth, exit = LAYOUT["hydra70"]["mouth"], LAYOUT["hydra70"]["exit"]
 		tail = self.centre - points["tail"][0] / INCH
 		aft, face, floor, deep = (self.at(tail + d, 0, 0)[0] for d in (0.05, -0.03, 0.03 - exit["dent"], -0.03 - exit["dent"]))
-		between = (mouth["land"] + mouth["crest"]) / 2
-		past = mouth["land"] - (mouth["land"] - exit["throat"]) * (exit["run"] + 0.1) / exit["depth"] + 0.08   # just outside the bore ahead of its flutes
 		for k in range(mouth["lobes"]):
 			land = math.radians(mouth["roll"] + 360 * k / mouth["lobes"])
-			lobe = land + math.pi / mouth["lobes"]
-			for bearing, solid in ((land, 1), (lobe, 0)):
-				line = np.array([math.cos(bearing), math.sin(bearing)])   # up, right
-				up, across = line * between
-				self.assertEqual(winding(parts["body"], self.at(tail - 0.02, across, up)), solid, f"lobe {k}")
-				up, across = line * past
-				self.assertEqual(winding(parts["body"], self.at(tail - exit["run"] - 0.1, across, up)), 1, f"past flute {k}")
-				# the foil's two faces: lying on the nozzle's end over a land,
-				# pressed off it in a lobe, and level at their floor further in
-				self.assertEqual(check.crossings(parts["seal"], line * between * INCH, aft, face), 2 * solid, f"foil over {k}")
+			for bearing, solid in ((land, 1), (land + math.pi / mouth["lobes"], 0)):
+				line = np.array([math.cos(bearing), math.sin(bearing)])
+				self.assertEqual(check.crossings(parts["seal"], line * (mouth["land"] + mouth["crest"]) / 2 * INCH, aft, face), 2 * solid, f"foil over {k}")
 				self.assertEqual([check.crossings(parts["seal"], line * mouth["land"] * 0.7 * INCH, a, b) for a, b in ((aft, face), (floor, deep))], [0, 2], f"foil in {k}")
 
-	def test_the_pod_is_solid_round_its_open_tubes(self):
-		parts, points = self.model("lau61")
-		body = parts["body"]
-		tubes = np.array([t["place"][1:] for t in points["tubes"]])   # up, right
-		for up, across in tubes / INCH:
-			for station in (0.2, 5.0, 30.0, 56.5):
-				self.assertEqual(winding(body, self.at(station, across, up)), 0)
-		pitch = LAYOUT["lau61"]["tubes"]["pitch"]
-		self.assertEqual(winding(body, self.at(30.0, pitch / 2, pitch / 2 / math.sqrt(3))), 1)   # between three tubes
-		self.assertEqual(winding(body, self.at(30.0, 0.0, 7.9)), 1)
-		self.assertEqual(winding(body, self.at(30.0, 0.0, 8.2)), 0)
+	def test_the_zunis_plug_fills_its_mouth_and_stands_clear_of_it(self):
+		parts, points = self.model("zuni", hung=1.0)
+		mouth, plug = LAYOUT["zuni"]["mouth"], LAYOUT["zuni"]["plug"]
+		tail = self.centre - points["tail"][0] / INCH
+		middle = tail - plug["depth"] - plug["thick"] / 2
+		lean = math.tan(math.radians(LAYOUT["zuni"]["exit"]["cant"])) * (tail - middle) / mouth["land"]
+		for k in range(mouth["lobes"]):
+			land = math.radians(mouth["roll"] + 360 * k / mouth["lobes"]) + lean
+			for bearing, reach in ((land, mouth["land"] - 0.08), (land + math.pi / mouth["lobes"], mouth["crest"] - 0.1)):
+				up, across = reach * math.cos(bearing), reach * math.sin(bearing)
+				self.assertEqual([winding(parts["seal"], self.at(station, across * share, up * share)) for station, share in ((middle, 1), (middle, 0.3), (tail - plug["depth"] / 2, 1), (tail - plug["depth"] - plug["thick"] - 0.05, 0.3))], [1, 1, 0, 0], f"plug at {k}")
+		corners = np.unique(parts["seal"].reshape(-1, 3).round(6), axis=0)
+		self.assertEqual(sum(winding(parts["body"], p) for p in corners), 0)
 
-	def test_every_tube_has_its_contact_arm_over_it(self):
+	def test_a_pod_is_solid_round_its_open_tubes(self):
+		# stations down a tube, from its mouth to its end; then, half way down,
+		# points (right, up) in the solid between its tubes and in its skin, and
+		# one outside it
+		pitch = LAYOUT["lau61"]["tubes"]["pitch"]
+		for kind, stations, within, outside in (("lau61", (0.2, 5.0, 30.0, 56.5), ((pitch / 2, pitch / 2 / math.sqrt(3)), (0.0, 7.9)), (0.0, 8.2)), ("lau10", (0.9, 5.0, 45.0, 93.7), ((0.0, 0.0), (0.0, 6.85)), (0.0, 7.2))):
+			parts, points = self.model(kind)
+			body = parts["body"]
+			tubes = np.array([t["place"][1:] for t in points["tubes"]])   # up, right
+			for up, across in tubes / INCH:
+				for station in stations:
+					self.assertEqual(winding(body, self.at(station, across, up)), 0, f"{kind} {station}")
+			for across, up in within:
+				self.assertEqual(winding(body, self.at(30.0, across, up)), 1, f"{kind} {across} {up}")
+			self.assertEqual(winding(body, self.at(30.0, *outside)), 0, kind)
+		# the LAU-10's bulkheads stand back from the ends of its rings
+		front, aft = LAYOUT["lau10"]["faces"]["front"], LAYOUT["lau10"]["faces"]["aft"]
+		self.assertEqual([winding(body, self.at(station, 0.0, -4.5)) for station in (front - 0.1, front + 0.1, aft - 0.1, aft + 0.1)], [0, 1, 1, 0])
+
+	def test_every_lau10_tube_has_its_arm_beside_it(self):
+		# from its pin to the tube's edge, one to each tube, and none past the pin
+		parts, points = self.model("lau10")
+		lay = LAYOUT["lau10"]
+		reach, bore = lay["latches"]["arm"][0], lay["tubes"]["bore"]
+		ahead, face = self.at(-1, 0, 0)[0], self.at(lay["faces"]["front"] - 0.03, 0, 0)[0]
+		tubes = {t["number"]: np.array(t["place"][1:]) / INCH for t in points["tubes"]}
+		held = []
+		for across, up, bearing in lay["latches"]["pins"]:
+			pin, way = np.array([up, across]), np.array([math.sin(math.radians(bearing)), math.cos(math.radians(bearing))])
+			self.assertEqual([check.crossings(parts["body"], (pin + way * d) * INCH, face, ahead) > 0 for d in (reach - 0.05, 0.0, -0.5)], [True, True, False], f"arm at {across}, {up}")
+			number = min(tubes, key=lambda n: np.hypot(*(pin + way * reach - tubes[n])))
+			self.assertLess(abs(np.hypot(*(pin + way * reach - tubes[number])) - bore), 0.2)
+			held.append(number)
+		self.assertEqual(sorted(held), [1, 2, 3, 4])
+
+	def test_every_lau61_tube_has_its_contact_arm_over_it(self):
 		parts, points = self.model("lau61")
 		numbers = [n for row in LAYOUT["lau61"]["tubes"]["numbers"] for n in row]
 		bearings = [b for row in LAYOUT["lau61"]["arms"]["pivots"] for b in reversed(row)]   # rows from the pod's left, the numbers' from its right
@@ -209,7 +275,7 @@ class Painted(unittest.TestCase):
 		np.testing.assert_allclose(got / got.sum(), want / want.sum(), atol=0.04, err_msg=f"{message}: {got} for {want}")
 		self.assertLess(abs(got.sum() / want.sum() - 1), 0.15, f"{message}: {got} for {want}")
 
-	def test_the_rockets_paint_lies_where_the_photos_show_it(self):
+	def test_the_hydras_paint_lies_where_the_photos_show_it(self):
 		lay = LAYOUT["hydra70"]
 		finishes = lay["finishes"]
 		for roll in (45, 180, 315):   # clear of the lettering
@@ -217,7 +283,26 @@ class Painted(unittest.TestCase):
 				(16.8, lay["brown"], "the brown band"), (21.0, finishes["white"], "the motor"), (54.5, finishes["metal"], "the nozzle's rim"), (54.9, finishes["gold"], "the nozzle's lip")):
 				self.close(self.seen("hydra70", station, roll, 3.0), want, f"{name} at roll {roll}")
 
-	def test_the_pods_paint_lies_where_the_photos_show_it(self):
+	def test_the_zunis_paint_lies_where_the_photos_show_it(self):
+		lay = LAYOUT["zuni"]
+		finishes = lay["finishes"]
+		for roll in (45, 180, 315):
+			for station, want, name in ((0.4, finishes["tip"], "the fuze's tip"), (1.95, finishes["fuze"], "the fuze"), (3.5, lay["yellowed"], "the yellow band"), (9.0, finishes["paint"], "the warhead"), (19.75, finishes["gold"], "the contact band"),
+				(22.0, lay["brown"], "the brown band"), (30.0, finishes["white"], "the motor"), (87.2, finishes["metal"], "the ring ahead of its fins"), (94.35, finishes["metal"], "the ring behind them")):
+				self.close(self.seen("zuni", station, roll, 4.0), want, f"{name} at roll {roll}")
+
+	def test_the_lau10s_paint_lies_where_the_photos_show_it(self):
+		finishes = LAYOUT["lau10"]["finishes"]
+		for roll in (30, 90, 180, 262):
+			self.close(self.seen("lau10", 60.0, roll, 12.0), finishes["paint"], f"the skin at roll {roll}")
+		for station in (1.0, 93.7):   # between two bayonet slots
+			self.close(self.seen("lau10", station, 320, 12.0), finishes["metal"], f"the ring at {station}")
+		self.close(self.seen("lau10", -5.0, 180, 4.5, way=1), finishes["dark"], "the front bulkhead")
+		self.close(self.seen("lau10", 100.0, 180, 4.5, way=-1), finishes["pale"], "the aft bulkhead")
+		for across in (-1.7, 1.8):   # the two fields either side of its switch
+			self.close(self.seen("lau10", 100.0, math.degrees(math.atan2(across, 5.75)), math.hypot(across, 5.75), way=-1), finishes["red"], f"the red field at {across}")
+
+	def test_the_lau61s_paint_lies_where_the_photos_show_it(self):
 		lay = LAYOUT["lau61"]
 		finishes = lay["finishes"]
 		for roll in (30, 90, 180, 262):
@@ -227,19 +312,20 @@ class Painted(unittest.TestCase):
 		self.close(self.seen("lau61", -5.0, 75, 7.2, way=1), finishes["dark"], "the front bulkhead")
 		self.close(self.seen("lau61", 65.0, 55, 6.9, way=-1), finishes["pale"], "the aft bulkhead")
 
-	def test_the_lettering_is_on_the_left_alone(self):
-		stencil = LAYOUT["lau61"]["stencils"][0]
-		(s0, s1), (a0, a1) = stencil["station"], stencil["arc"]
-		coat = paint.linear(LAYOUT["lau61"]["finishes"]["paint"]).sum()
-		dark = {}
-		for side in ("left", "right"):
-			looks = [self.seen("lau61", s, 270 + math.degrees(a / 8) if side == "left" else 90 - math.degrees(a / 8), 12.0) for s in np.linspace(s0, s1, 40) for a in np.linspace(a0, a1, 24)]
-			dark[side] = float(np.mean([paint.linear(c).sum() < 0.6 * coat for c in looks]))
-		self.assertGreater(dark["left"], 0.05)
-		self.assertLess(dark["right"], 0.005)
+	def test_the_lettering_is_on_its_own_side_alone(self):
+		for kind, index, radius in (("lau61", 0, 8.0), ("lau10", 0, 6.95), ("lau10", 1, 6.95)):
+			stencil = LAYOUT[kind]["stencils"][index]
+			(s0, s1), (a0, a1), (side,) = stencil["station"], stencil["arc"], stencil["sides"]
+			coat = paint.linear(LAYOUT[kind]["finishes"]["paint"]).sum()
+			dark = {}
+			for way in ("left", "right"):
+				looks = [self.seen(kind, s, 270 + math.degrees(a / radius) if way == "left" else 90 - math.degrees(a / radius), 12.0) for s in np.linspace(s0, s1, 40) for a in np.linspace(a0, a1, 24)]
+				dark[way == side] = float(np.mean([paint.linear(c).sum() < 0.6 * coat for c in looks]))
+			self.assertGreater(dark[True], 0.05, f"{kind} {index}")
+			self.assertLess(dark[False], 0.005, f"{kind} {index}")
 
 	def test_each_wears_one_material_with_a_surface_of_its_own(self):
-		for kind, normal in (("hydra70", False), ("lau61", True)):
+		for kind, normal in (("hydra70", False), ("lau61", True), ("zuni", False), ("lau10", False)):
 			document, images, *_ = self.models[kind]
 			materials = {m["name"]: m for m in document["materials"]}
 			self.assertEqual(set(materials), {"paint"})

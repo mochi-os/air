@@ -2,12 +2,12 @@
 # This file is part of Mochi, licensed under the GNU AGPL v3 with the
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
-# The rocket's and its pod's paint (claude/plans/air-ground.md, Model files):
+# The rockets' and their pods' paint (claude/plans/air-ground.md, Model files):
 # what each texel of an atlas shows and how it shines, and the normal map of the
-# pod's thermal coating, from the bakes build.py makes (each texel's finish, ambient
+# LAU-61's thermal coating, from the bakes build.py makes (each texel's finish, ambient
 # occlusion, place, normal and part) and the layout (facts.json
-# layout.<kind>): the finishes' colours, the coatings' mottle, the rocket's
-# coloured bands, the stencils, the lettering on the pod's plates and on its
+# layout.<kind>): the finishes' colours, the coatings' mottle, a rocket's
+# coloured bands, the stencils, the lettering on a pod's plates and on its
 # two bulkheads, and light service wear. Plain numpy and Pillow, so it runs
 # and is tested outside Blender.
 #
@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw, ImageFont
 INCH = 0.0254
 DENSITY = 60   # pixels per inch a marking is drawn at before it is sampled
 # the parts build.py tells apart (each object's pass index)
-PARTS = {"body": 1, "seal": 2, "fin_1": 3, "fin_2": 4, "fin_3": 5}
+PARTS = {"body": 1, "seal": 2, "fin_1": 3, "fin_2": 4, "fin_3": 5, "fin_4": 6}
 # how light a tube's wall stays far down it, against its mouth
 DEEP = 0.1
 
@@ -223,7 +223,8 @@ def bulkhead(layout, face, across, up, texel):
 		if mark.get("dot"):
 			ink = np.maximum(ink, cover(wide / 2 - np.hypot(x, y), texel))
 		else:
-			drawn = lettered([mark["text"]], wide * DENSITY * FINE, tall * DENSITY * FINE, 0.95, 0.0 if face == "aft" else 0.03, True)   # the aft one's is cut into the metal
+			text = mark["text"]
+			drawn = lettered(text if isinstance(text, list) else [text], wide * DENSITY * FINE, tall * DENSITY * FINE, 0.95, 0.0 if face == "aft" else 0.03, True)   # the aft one's is cut into the metal
 			ink = np.maximum(ink, sample(softened(drawn, DENSITY * FINE, texel), x / wide + 0.5, 0.5 - y / tall))
 	for a, u in layout[face]["holes"]:
 		hole = np.maximum(hole, cover(layout["fittings"]["hole"] - np.hypot(across - a, up - u), texel))
@@ -321,11 +322,11 @@ def colour(layout, centre, finish, occlusion, where, normal, part, texel):
 		if "marks" not in layout:
 			break
 		level = np.abs(station - layout["faces"][face]) < 0.09
-		here = level & (normal[..., 0] * way > 0.7) & np.isin(finish, [number[name], number["arm"]])
+		here = level & (normal[..., 0] * way > 0.7) & np.isin(finish, [number[n] for n in (name, "arm", "label", "red") if n in number])
 		if not here.any():
 			continue
 		ink, hole = bulkhead(layout, face, across[here], up[here], texel)
-		over(here, linear([214, 212, 204]) if face == "front" else black, ink * 0.9)
+		over(here, linear(layout["inks"][face]), ink * 0.9)
 		over(here, linear([10, 10, 10]), hole, [0.9, 0])
 	# the maker's tag, lettered along its length
 	if "tag" in layout:

@@ -2,7 +2,7 @@
 # This file is part of Mochi, licensed under the GNU AGPL v3 with the
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
-# The painter against the rocket's and the pod's own layouts (facts.json),
+# The painter against the rockets' and the pods' own layouts (facts.json),
 # their mottle, grain, fading and stains left out unless a test is about them.
 #
 # usage: python3 -I test_paint.py
@@ -26,6 +26,11 @@ def plain(entry):
 
 
 FACTS = {k: plain(v) for k, v in json.loads((HERE / "facts.json").read_text())["layout"].items()}
+
+
+PODS = [kind for kind in FACTS if "tubes" in FACTS[kind]]
+# how far off the axis each kind's stencils lie, inches
+RADII = {"hydra70": 1.375, "lau61": 8.0, "zuni": 2.53, "lau10": 6.95}
 
 
 def layout(kind, **changes):
@@ -122,16 +127,17 @@ class Plain(unittest.TestCase):
 
 class Rocket(Plain):
 	def test_the_bands_and_their_edges(self):
-		lay = layout("hydra70")
-		for key, finish, tint in (("yellow", "paint", "yellowed"), ("band", "white", "brown")):
-			s0, s1 = lay[key]
-			where, normal = skin([s0 - 0.1, s0, s0 + 0.1, s1 - 0.1, s1 + 0.1], [200.0], 1.3)
-			out = painted(lay, finish, where, normal)[:, 0]
-			under, over = self.tone(lay, finish), paint.linear(lay[tint])
-			for got, want in zip(out, (under, (under + over) / 2, over, over, under)):
-				np.testing.assert_allclose(got, want, atol=1e-9, err_msg=key)
-			# another finish at the same stations keeps its own
-			np.testing.assert_allclose(painted(lay, "fuze", where, normal)[2, 0], self.tone(lay, "fuze"), atol=1e-9)
+		for kind, other in (("hydra70", "fuze"), ("zuni", "graphite")):
+			lay = layout(kind)
+			for key, finish, tint in (("yellow", "paint", "yellowed"), ("band", "white", "brown")):
+				s0, s1 = lay[key]
+				where, normal = skin([s0 - 0.1, s0, s0 + 0.1, s1 - 0.1, s1 + 0.1], [200.0], 1.3)
+				out = painted(lay, finish, where, normal)[:, 0]
+				under, over = self.tone(lay, finish), paint.linear(lay[tint])
+				for got, want in zip(out, (under, (under + over) / 2, over, over, under)):
+					np.testing.assert_allclose(got, want, atol=1e-9, err_msg=f"{kind} {key}")
+				# another finish at the same stations keeps its own
+				np.testing.assert_allclose(painted(lay, other, where, normal)[2, 0], self.tone(lay, other), atol=1e-9)
 
 	def test_the_foils_three_holes(self):
 		lay = layout("hydra70")
@@ -155,7 +161,7 @@ class Stencils(Plain):
 	def box(self, marking, kind, side, n=60):
 		# a grid over a marking's box on a side: (texels' places, normals), its
 		# rows from the box's top and columns as read
-		radius = {"hydra70": 1.375, "lau61": 8.0}[kind]
+		radius = RADII[kind]
 		(s0, s1), (a0, a1) = marking["station"], marking["arc"]
 		s = np.linspace(s0, s1, n + 2)[1:-1]
 		arc = np.degrees(np.linspace(a1, a0, n + 2)[1:-1] / radius)
@@ -166,7 +172,7 @@ class Stencils(Plain):
 		for kind in FACTS:
 			for marking in FACTS[kind]["stencils"]:
 				lay = layout(kind, stencils=[marking])
-				finish = "white" if marking["station"][0] > 13 and kind == "hydra70" else "fuze" if marking["station"][1] < 2.4 else "groove" if marking["station"][1] < 3.1 and kind == "hydra70" else "paint"
+				finish = "white" if marking["station"][0] > {"hydra70": 13, "zuni": 18}.get(kind, 1000) else "paint" if kind != "hydra70" else "fuze" if marking["station"][1] < 2.4 else "groove" if marking["station"][1] < 3.1 else "paint"
 				tone, tint = self.tone(lay, finish), paint.linear(marking["colour"])
 				for side in ("left", "right"):
 					where, normal = self.box(marking, kind, side, 160)
@@ -259,22 +265,23 @@ class Stencils(Plain):
 
 
 class Plates(Plain):
-	def spot(self, name, radius=8.0, n=120, spread=0.0):
-		plate = next(p for p in FACTS["lau61"]["plates"] if p["name"] == name)
+	def spot(self, name, radius=8.0, n=120, spread=0.0, kind="lau61"):
+		plate = next(p for p in FACTS[kind]["plates"] if p["name"] == name)
 		(s0, s1), (r0, r1) = plate["station"], plate["roll"]
 		wide = math.degrees(spread / 8.0)
 		where, normal = skin(np.linspace(s0 - spread, s1 + spread, n + 2)[1:-1], np.linspace(r1 + wide, r0 - wide, n + 2)[1:-1], radius)
 		return where.swapaxes(0, 1), normal.swapaxes(0, 1)   # rows down, columns aft, as it is read
 
 	def test_each_plate_is_lettered_on_its_own_colour(self):
-		lay = layout("lau61")
-		tone = self.tone(lay, "decal")
-		for plate in lay["plates"]:
-			where, normal = self.spot(plate["name"], 8.03)
-			dark = ink(painted(lay, "decal", where, normal), tone) > 0.3
-			self.assertGreater(dark.mean(), 0.02, plate["name"])
-			self.assertLess(dark.mean(), 0.5, plate["name"])
-			np.testing.assert_allclose(painted(lay, "decal", where, normal)[~dark].max(0), tone, atol=1e-9)
+		for kind in PODS:
+			lay = layout(kind)
+			tone = self.tone(lay, "decal")
+			for plate in lay["plates"]:
+				where, normal = self.spot(plate["name"], RADII[kind] + 0.03, kind=kind)
+				dark = ink(painted(lay, "decal", where, normal), tone) > 0.3
+				self.assertGreater(dark.mean(), 0.02, f"{kind} {plate['name']}")
+				self.assertLess(dark.mean(), 0.5, f"{kind} {plate['name']}")
+				np.testing.assert_allclose(painted(lay, "decal", where, normal)[~dark].max(0), tone, atol=1e-9)
 
 	def test_a_plate_reads_as_it_is_drawn(self):
 		lay = layout("lau61")
@@ -337,17 +344,24 @@ class Bulkheads(Plain):
 		return ink(out, self.tone(lay, finish)).swapaxes(0, 1)
 
 	def test_every_mark_shows_on_its_own_bulkhead(self):
-		for side, marks in FACTS["lau61"]["marks"].items():
-			if side == "tag":
-				continue
-			for mark in marks:
-				lay = layout("lau61")
+		# on whichever of its fittings it stands
+		for kind, side, finish in (("lau61", "front", "dark"), ("lau61", "aft", "pale"), ("lau10", "front", "label"), ("lau10", "aft", "red"), ("lau10", "aft", "pale")):
+			for mark in FACTS[kind]["marks"][side]:
+				lay, name = layout(kind), f"{kind} {side} {mark} on {finish}"
 				lay["marks"][side] = [mark]
 				lay[side]["holes"] = []
-				self.assertGreater((self.read(side, mark, lay=lay) > 0.15).sum(), 10, f"{side} {mark}")
-				self.assertEqual(self.read(side, mark, lay=lay, station=30.0).max(), 0, f"{side} {mark} half way along")
+				self.assertGreater((self.read(side, mark, lay=lay, finish=finish) > 0.1).sum(), 10, name)
+				self.assertEqual(self.read(side, mark, lay=lay, finish=finish, station=30.0).max(), 0, f"{name} half way along")
 				lay["marks"][side] = []
-				self.assertEqual(self.read(side, mark, lay=lay).max(), 0, f"{side} {mark} left out")
+				self.assertEqual(self.read(side, mark, lay=lay, finish=finish).max(), 0, f"{name} left out")
+
+	def test_a_word_in_lines_stands_letter_over_letter(self):
+		lay = layout("lau10")
+		mark = {"place": [2.0, 1.0], "size": [0.5, 1.0], "text": ["I", " "]}
+		lay["marks"]["front"], lay["front"]["holes"] = [mark], []
+		dark = self.read("front", mark, spread=0.5, lay=lay) > 0.1
+		self.assertGreater(dark[5:35].any(1).mean(), 0.9)
+		self.assertEqual(dark[42:].sum(), 0)
 
 	def test_every_tube_has_its_number_beside_it(self):
 		tubes, marks = FACTS["lau61"]["tubes"], [m for m in FACTS["lau61"]["marks"]["front"] if m.get("text", "").isdigit()]
@@ -375,8 +389,8 @@ class Bulkheads(Plain):
 			self.assertGreater(dark[-10:-4, columns.min() : columns.max()].mean(), 0.8, side)
 
 	def test_the_small_holes(self):
-		for side in ("front", "aft"):
-			lay = layout("lau61")
+		for kind, side in ((kind, side) for kind in PODS for side in ("front", "aft")):
+			lay = layout(kind)
 			for a, u in lay[side]["holes"]:
 				where, normal = face(lay["faces"][side], [a, a + 0.2], [u], 1 if side == "front" else -1)
 				out = painted(lay, {"front": "dark", "aft": "pale"}[side], where, normal)[:, 0].max(-1)

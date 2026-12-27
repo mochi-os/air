@@ -1,5 +1,5 @@
 {
-	"about": "Air's folding-fin rocket and its launcher pod (claude/plans/air-ground.md, Model files): cited sizes by kind, each with its source (references.json) and where in it, in the unit the source gives. `layout` holds what no source states: placements measured on the photos (\"photo match\", with what was measured) and guesses, each saying what from. Stations are inches aft of the rocket's fuze tip, or of the front face of the pod's front ring; rolls are degrees from the top (the pod's lugs) toward the right; across is inches to the right and up toward the lugs.",
+	"about": "Air's folding-fin rockets and their launcher pods (claude/plans/air-ground.md, Model files): cited sizes by kind, each with its source (references.json) and where in it, in the unit the source gives. `layout` holds what no source states: placements measured on the photos (\"photo match\", with what was measured) and guesses, each saying what from. Stations are inches aft of the rocket's fuze tip, or of the front face of the pod's front ring; rolls are degrees from the top (the pod's lugs) toward the right; across is inches to the right and up toward the lugs.",
 	"hydra70": {
 		"about": "2.75 in Hydra 70 folding-fin rocket: M423 fuze (the Navy's Mk 352 Mod 2 is of its form), M151 high-explosive warhead, Mk 66 Mod 4 motor",
 		"length": {
@@ -164,6 +164,94 @@
 				"unit": "in",
 				"source": "ms3314b",
 				"where": "fig 1: R.203 +-.015"
+			}
+		}
+	},
+	"zuni": {
+		"about": "5 in Zuni folding-fin rocket: Mk 188 Mod 0 point-detonating fuze (the later FMU-90/B and Mk 352 with its adapter make the same length), Mk 24 Mod 0 general-purpose warhead, Mk 71 Mod 1 wrap-around-fin motor",
+		"length": {
+			"value": 94.48,
+			"unit": "in",
+			"source": "ntsp",
+			"where": "rocket table, 5.0 in, Mk 71 motor, Mk 24 warhead with Mk 188, FMU-90/B or Mk 352"
+		},
+		"diameter": {
+			"value": 5.12,
+			"unit": "in",
+			"source": "ntsp",
+			"where": "rocket motor table, Mk 71 Mod 1"
+		},
+		"weight": {
+			"value": 125.2,
+			"unit": "lb",
+			"source": "ntsp",
+			"where": "rocket table, the same round"
+		},
+		"fuze": {
+			"length": {
+				"value": 2.07,
+				"unit": "in",
+				"source": "navedtra14313ch2",
+				"where": "fig 2-8, the Mk 24 with its fuze: the fuze 183 of the 1,620 px ahead of the motor, which the table's lengths make 18.17 in"
+			}
+		},
+		"warhead": {
+			"value": 16.1,
+			"unit": "in",
+			"source": "notstp2244",
+			"where": "fig 5: 17.850 in overall less its threaded end, 1.74 in at the drawing's own scale"
+		},
+		"motor": {
+			"value": 76.31,
+			"unit": "in",
+			"source": "ntsp",
+			"where": "rocket motor table, Mk 71 Mod 1: length"
+		},
+		"fins": {
+			"value": 4,
+			"unit": "count",
+			"source": "navedtra14313ch2",
+			"where": "p2-3 and fig 2-4: four wrap-around fins"
+		}
+	},
+	"lau10": {
+		"about": "LAU-10C/A rocket launcher: four tubes for the 5 in Zuni, painted light grey with no thermal coating; the pod the Navy's rocket training plan gives the F/A-18, photographed on a VMFA(AW)-225 F/A-18D's twin rack",
+		"length": {
+			"value": 94.92,
+			"unit": "in",
+			"source": "ntsp",
+			"where": "launcher table, LAU-10C/A"
+		},
+		"diameter": {
+			"value": 13.9,
+			"unit": "in",
+			"source": "ntsp",
+			"where": "launcher table, LAU-10C/A"
+		},
+		"weight": {
+			"value": 113,
+			"unit": "lb",
+			"source": "ntsp",
+			"where": "launcher table, LAU-10C/A empty"
+		},
+		"capacity": {
+			"value": 4,
+			"unit": "count",
+			"source": "ntsp",
+			"where": "the LAU-10 launchers (4 rounds)"
+		},
+		"calibre": {
+			"value": 5,
+			"unit": "in",
+			"source": "ntsp",
+			"where": "5.0 inch rocket launchers"
+		},
+		"lugs": {
+			"spacing": {
+				"value": 14.0,
+				"unit": "in",
+				"source": "navedtra14313ch2",
+				"where": "p2-17: 14- or 30-inch suspension; the twin rack takes the 14"
 			}
 		}
 	},
@@ -2024,6 +2112,1423 @@
 				"grain": 0.02,
 				"fade": 0.15,
 				"where": "the dark sealer round the plates, the rust stains on them (dvids2007994) and the dirt specked over the aft bulkhead (dvids3145484) by eye; the coating's mottle and grain and the stencils' fading guessed as ../bombs' paint"
+			},
+			"rocket": {
+				"value": "hydra70",
+				"source": "ntsp",
+				"where": "2.75 inch rocket launchers: the round every tube takes"
+			},
+			"inks": {
+				"front": [
+					214,
+					212,
+					204
+				],
+				"aft": [
+					34,
+					33,
+					32
+				]
+			}
+		},
+		"zuni": {
+			"atlas": 1024,
+			"fuze": {
+				"value": [
+					[
+						0,
+						0.55
+					],
+					[
+						0.05,
+						0.6
+					],
+					[
+						0.84,
+						0.6
+					],
+					[
+						0.88,
+						0.66
+					],
+					[
+						1.8,
+						1.26
+					],
+					[
+						1.86,
+						1.33
+					],
+					[
+						2.07,
+						1.33
+					]
+				],
+				"source": "photo match",
+				"where": "[station, radius]: navedtra14313ch2 fig 2-8 traced (its cylinder 0.84 in long and 0.63 in off the axis, then its cone); the flange flush with the warhead's nose, as wikizuni shows. The two wrench slots in the cone are left out"
+			},
+			"tipped": {
+				"value": 0.86,
+				"source": "photo match",
+				"where": "where the fuze's brass-coloured tip gives way to bare metal: the loaded pods in militaryleak-lau10ca"
+			},
+			"ogive": {
+				"value": [
+					[
+						0,
+						1.38
+					],
+					[
+						0.12,
+						1.45
+					],
+					[
+						0.33,
+						1.49
+					],
+					[
+						1.0,
+						1.61
+					],
+					[
+						2.0,
+						1.77
+					],
+					[
+						3.2,
+						1.95
+					],
+					[
+						4.4,
+						2.12
+					],
+					[
+						5.6,
+						2.29
+					],
+					[
+						6.5,
+						2.4
+					],
+					[
+						7.4,
+						2.46
+					],
+					[
+						9.4,
+						2.5
+					]
+				],
+				"source": "photo match",
+				"where": "[inches aft of the fuze, radius]: navedtra14313ch2 fig 2-8 traced at its 99 px/in across, the 5.0 in of notstp2244 fig 5, whose own outline agrees: a nearly straight taper from the nose, eased into the body"
+			},
+			"yellow": {
+				"value": [
+					2.95,
+					3.95
+				],
+				"source": "layout",
+				"where": "the warhead's yellow band just behind the fuze: navedtra14313ch2 p2-6 (olive drab with a narrow yellow band round the nose); its width guessed"
+			},
+			"head": {
+				"value": {
+					"bare": 2.1,
+					"groove": [
+						0.55,
+						0.9
+					],
+					"contact": [
+						1.3,
+						1.85
+					],
+					"depth": 0.08
+				},
+				"source": "layout",
+				"where": "the motor's front end, inches aft of the warhead's shoulder: bare metal, the groove the launcher's detent holds and the contact band the firing pin rests on, just aft of it (navedtra14313ch2 p2-19). Their places are guessed from wikizuni, whose older Mk 16 motor shows 2.1 in of bare metal with three rings"
+			},
+			"band": {
+				"value": [
+					21.2,
+					22.8
+				],
+				"source": "layout",
+				"where": "the brown band that marks a live motor: navedtra14313ch2 p2-6; where along the motor is guessed, near its head as the Hydra 70's"
+			},
+			"tail": {
+				"value": {
+					"joint": 7.44,
+					"flange": 0.22,
+					"radius": 1.83,
+					"rim": 0.25,
+					"lip": 0.04
+				},
+				"source": "photo match",
+				"where": "inches ahead of the nozzle's end: the nozzle's joint with the motor tube, a full-width ring behind it, the body the fins wrap round and the full-width flange at its end: navedtra14313ch2 fig 2-4 at 96.5 px/in on its 5.12 in"
+			},
+			"mouth": {
+				"value": {
+					"lobes": 17,
+					"crest": 1.83,
+					"land": 1.6,
+					"roll": 0
+				},
+				"source": "photo match",
+				"where": "the nozzle's mouth, 17 round lobes with a sharp land between each two: navedtra14313ch2 fig 2-4's view from behind, 97.7 px/in"
+			},
+			"exit": {
+				"value": {
+					"throat": 0.83,
+					"depth": 7.0,
+					"run": 1.85,
+					"cant": 20
+				},
+				"source": "photo match",
+				"where": "inside the mouth: navedtra14313ch2 fig 2-4's section, its flutes 1.85 in long and its throat 7.0 in ahead of the end; the flutes' cant, which spins the rocket, by eye off fig 2-5"
+			},
+			"fins": {
+				"value": {
+					"station": [
+						87.36,
+						94.2
+					],
+					"inner": 2.26,
+					"outer": 2.47,
+					"span": 83,
+					"roll": 0,
+					"turn": -1,
+					"hinge": 2.21,
+					"bevel": 0.45,
+					"knuckles": [
+						1.6,
+						1.1
+					],
+					"barrel": 0.2,
+					"spring": 0.17
+				},
+				"source": "photo match",
+				"where": "four curved plates lying round the nozzle between its ring and its flange, each on a pin 2.21 in off the axis at the top, right, bottom and left, its plate lying to the left of its pin as seen from behind and turning right to open; the knuckles at the pin's two ends, the coil spring between them, and the bevel along the front edge: navedtra14313ch2 fig 2-4"
+			},
+			"open": {
+				"value": 132,
+				"source": "photo match",
+				"where": "deg each fin turns about its pin to stand its chord straight out: navedtra14313ch2 fig 2-4's open fin, its tip 3.16 in past the pin and 4 deg off straight"
+			},
+			"plug": {
+				"value": {
+					"depth": 0.15,
+					"thick": 0.6,
+					"clear": 0.012
+				},
+				"source": "photo match",
+				"where": "the foam closure that fills the nozzle's mouth and that firing blows out, set 0.15 in inside its end: navedtra14313ch2 figs 2-4 and 2-5; only its last 0.6 in is built"
+			},
+			"gravity": {
+				"value": 53.5,
+				"source": "layout",
+				"where": "in ahead of the nozzle's end, the centre of gravity before firing: guessed from the parts, no source giving it: the head and fuze's 45.7 lb near their middle and the motor's 79.5 lb a little aft of its own"
+			},
+			"finishes": {
+				"paint": [
+					84,
+					84,
+					62
+				],
+				"tip": [
+					196,
+					160,
+					92
+				],
+				"fuze": [
+					172,
+					174,
+					174
+				],
+				"white": [
+					214,
+					216,
+					214
+				],
+				"metal": [
+					168,
+					169,
+					170
+				],
+				"gold": [
+					176,
+					146,
+					92
+				],
+				"graphite": [
+					44,
+					43,
+					42
+				],
+				"spring": [
+					104,
+					106,
+					108
+				],
+				"plug": [
+					214,
+					206,
+					182
+				],
+				"where": "sRGB. navedtra14313ch2 p2-6 names the warhead's olive drab, taken as the Hydra 70's; the fuze's metal and brass-coloured tip and the motor's near-white by militaryleak-lau10ca and wikizuni; the plug's pale foam is guessed"
+			},
+			"surfaces": {
+				"value": {
+					"paint": [
+						0.5,
+						0
+					],
+					"tip": [
+						0.35,
+						0.6
+					],
+					"fuze": [
+						0.4,
+						0.6
+					],
+					"white": [
+						0.4,
+						0
+					],
+					"metal": [
+						0.45,
+						0.6
+					],
+					"gold": [
+						0.35,
+						0.6
+					],
+					"graphite": [
+						0.8,
+						0
+					],
+					"spring": [
+						0.5,
+						0.6
+					],
+					"plug": [
+						0.9,
+						0
+					]
+				},
+				"source": "layout",
+				"where": "how each finish shines, [roughness, metalness]. The levels are guessed, as the Hydra 70's"
+			},
+			"yellowed": [
+				206,
+				184,
+				24
+			],
+			"brown": [
+				118,
+				72,
+				38
+			],
+			"stencils": {
+				"value": [
+					{
+						"station": [
+							7.6,
+							15.6
+						],
+						"arc": [
+							-0.9,
+							0.9
+						],
+						"aft": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							206,
+							190,
+							40
+						],
+						"height": 0.62,
+						"text": [
+							"WARHEAD 5.0 INCH ROCKET",
+							"MK 24 MOD 0  COMP B",
+							"LOT NO MA-88C003-012"
+						]
+					},
+					{
+						"station": [
+							23.6,
+							33.6
+						],
+						"arc": [
+							-0.95,
+							0.95
+						],
+						"aft": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							40,
+							40,
+							42
+						],
+						"height": 0.6,
+						"text": [
+							"5.0 IN ROCKET MOTOR MK 71 MOD 1",
+							"DO NOT USE IF DROPPED",
+							"LOT NO IH-88D001-004"
+						]
+					}
+				],
+				"source": "layout",
+				"where": "guessed after wikizuni's older motor, whose lines read the motor's mark, a drawing, a contract and a lot number near its head, and the Hydra 70's own; the types' names by ntsp"
+			},
+			"wear": {
+				"mottle": 0.02,
+				"grain": 0.012,
+				"fade": 0.12,
+				"where": "the paint's mottle and grain and the lettering's fading, guessed as the Hydra 70's"
+			}
+		},
+		"lau10": {
+			"rocket": {
+				"value": "zuni",
+				"source": "ntsp",
+				"where": "5.0 inch rocket launchers: the round every tube takes"
+			},
+			"atlas": 2048,
+			"ring": {
+				"value": {
+					"width": 2.1,
+					"radius": 6.75,
+					"wall": 0.11
+				},
+				"source": "photo match",
+				"where": "the bare end rings: 1.5 to 2.9 in long at four places on militaryleak-lau10ca, a camera solved on the pod's own length, width and end rings (1.0 px, 0.13 in; its lugs then fall 14.04 in apart); a little under the skin's radius; the wall as thin as notstp2244 fig 21 draws it, the tubes all but touching it"
+			},
+			"edge": {
+				"value": 0.06,
+				"source": "layout",
+				"where": "the skin's rounded end edges: guessed as the LAU-61's"
+			},
+			"slots": {
+				"value": {
+					"roll": 275,
+					"count": 4,
+					"span": 12,
+					"length": 0.8,
+					"depth": 0.08
+				},
+				"source": "photo match",
+				"where": "the fairings' bayonet slots in each ring, four round, one 5 deg off the left side's middle and 12 deg wide: militaryleak-lau10ca, a camera solved on the pod's own length, width and end rings (1.0 px, 0.13 in; its lugs then fall 14.04 in apart), at the aft ring; notstp2244 fig 21 has the front's in the same places; their depth is guessed"
+			},
+			"faces": {
+				"value": {
+					"front": 0.8,
+					"aft": 93.9
+				},
+				"source": "layout",
+				"where": "the bulkheads' stations: guessed about an inch inside the rings' edges, as the LAU-61's; navedtra14313ch2 fig 2-3 and dvids433194 show both set in"
+			},
+			"tubes": {
+				"value": {
+					"rows": [
+						2,
+						2
+					],
+					"pitch": 5.6,
+					"rise": 5.6,
+					"bore": 2.59,
+					"mouth": 2.62,
+					"flare": 0.08,
+					"sides": 48,
+					"numbers": [
+						[
+							1,
+							3
+						],
+						[
+							4,
+							2
+						]
+					]
+				},
+				"source": "photo match",
+				"where": "rows top to bottom, each a tube's number from the pod's right to its left: notstp2244 fig 21, a square of four 5.7 in apart and 2.65 in off their axes at 13.9 in across, drawn in 0.1 in to stand clear of the ring; the order they fire in is guessed, no source found giving it"
+			},
+			"seated": {
+				"value": -13.8,
+				"source": "photo match",
+				"where": "how far a loaded rocket's tip sits aft of the front face, so 13.8 in ahead of it: the four loaded tips stand 12.9 in ahead on militaryleak-lau10ca, a camera solved on the pod's own length, width and end rings (1.0 px, 0.13 in; its lugs then fall 14.04 in apart), with a smoke warhead that makes the round 0.90 in shorter (ntsp)"
+			},
+			"lug": {
+				"value": 27.92,
+				"source": "photo match",
+				"where": "the forward lug's station (the aft 14 in behind): militaryleak-lau10ca, a camera solved on the pod's own length, width and end rings (1.0 px, 0.13 in; its lugs then fall 14.04 in apart), 27.90 and 41.94 in"
+			},
+			"lugsink": {
+				"value": 0.4,
+				"source": "layout",
+				"where": "how far the lugs' legs run under their plates: guessed, hidden inside the pod"
+			},
+			"lugplate": {
+				"value": {
+					"across": 2.45,
+					"thick": 0.2,
+					"well": 0.93
+				},
+				"source": "photo match",
+				"where": "the six-sided plate each lug, insert and receptacle stands in, a corner forward and one aft: notstp2244 fig 15; its size as the LAU-61's, and 0.2 in thick on militaryleak-lau10ca, a camera solved on the pod's own length, width and end rings (1.0 px, 0.13 in; its lugs then fall 14.04 in apart)"
+			},
+			"inserts": {
+				"value": [
+					19.92,
+					34.92,
+					49.92
+				],
+				"source": "photo match",
+				"where": "the three empty wells on the top line, for 30 in lugs and a single one, which the twin rack does not use: notstp2244 fig 15, 15 in either side of the 14 in lugs' middle and there; the aft one shows at 50.3 on militaryleak-lau10ca, a camera solved on the pod's own length, width and end rings (1.0 px, 0.13 in; its lugs then fall 14.04 in apart)"
+			},
+			"receptacles": {
+				"value": [
+					{
+						"station": 25.0,
+						"opening": 0.72,
+						"connector": 0.4
+					},
+					{
+						"station": 55.6,
+						"opening": 0.72,
+						"connector": 0.4
+					}
+				],
+				"source": "photo match",
+				"where": "the two electrical receptacles: the aft at 55.9 in on militaryleak-lau10ca, a camera solved on the pod's own length, width and end rings (1.0 px, 0.13 in; its lugs then fall 14.04 in apart), the forward by notstp2244 fig 15's spacing from the lugs"
+			},
+			"breaker": {
+				"value": {
+					"station": 84.5,
+					"base": [
+						2.0,
+						2.2,
+						0.12
+					],
+					"body": [
+						1.2,
+						1.4,
+						0.72
+					],
+					"pin": 0.13,
+					"screws": 0.15
+				},
+				"source": "photo match",
+				"where": "the safety breaker's box on the top line between the aft receptacle and the end: 84.8 and 84.2 in on the two pods in militaryleak-lau10ca; its form as the LAU-61's, whose pin and flag are left out"
+			},
+			"seam": {
+				"value": {
+					"station": 77.8,
+					"width": 0.35,
+					"rise": 0.04
+				},
+				"source": "photo match",
+				"where": "the raised seam round the pod, under the middle of the access panel: militaryleak-lau10ca, a camera solved on the pod's own length, width and end rings (1.0 px, 0.13 in; its lugs then fall 14.04 in apart)"
+			},
+			"panel": {
+				"value": {
+					"station": [
+						71.95,
+						83.72
+					],
+					"roll": [
+						250.6,
+						293.3
+					],
+					"corner": 0.6,
+					"rise": 0.06,
+					"rivets": 0.14,
+					"columns": [
+						72.95,
+						74.45,
+						81.45,
+						82.91
+					],
+					"rows": [
+						258.4,
+						267.2,
+						276.0,
+						284.8
+					]
+				},
+				"source": "photo match",
+				"where": "the riveted access panel on the left side, two columns of four rivets at each end: militaryleak-lau10ca, a camera solved on the pod's own length, width and end rings (1.0 px, 0.13 in; its lugs then fall 14.04 in apart)"
+			},
+			"plates": {
+				"value": [
+					{
+						"name": "lock",
+						"station": [
+							2.7,
+							3.7
+						],
+						"roll": [
+							336,
+							350
+						]
+					},
+					{
+						"name": "data",
+						"station": [
+							43.9,
+							48.3
+						],
+						"roll": [
+							-21,
+							21
+						]
+					}
+				],
+				"source": "photo match",
+				"where": "the lock mark behind the front ring and the data plate on the top line aft of the lugs: notstp2244 fig 15 and navedtra14313ch2 fig 2-3, their places by the marks they leave on militaryleak-lau10ca, a camera solved on the pod's own length, width and end rings (1.0 px, 0.13 in; its lugs then fall 14.04 in apart)"
+			},
+			"front": {
+				"value": {
+					"rivets": [],
+					"screws": [],
+					"holes": []
+				},
+				"source": "photo match",
+				"where": "the front bulkhead has no fittings but those below: notstp2244 fig 21"
+			},
+			"aft": {
+				"value": {
+					"rivets": [],
+					"screws": [
+						[
+							0,
+							0.72
+						],
+						[
+							0,
+							-0.02
+						],
+						[
+							0,
+							-0.76
+						],
+						[
+							-4.94,
+							0.07
+						],
+						[
+							4.94,
+							0.07
+						],
+						[
+							-1.2,
+							5.6
+						],
+						[
+							1.35,
+							5.6
+						],
+						[
+							0,
+							3.75
+						]
+					],
+					"holes": [
+						[
+							-5.65,
+							1.8
+						],
+						[
+							5.65,
+							1.8
+						],
+						[
+							-5.68,
+							-1.63
+						],
+						[
+							5.68,
+							-1.63
+						]
+					]
+				},
+				"source": "photo match",
+				"where": "[across, up] of the aft bulkhead's fittings: dvids433194 (a blurred close-up, a camera solved on its tubes), its left half, the right taken alike; the four holes and the screw under the switch by notstp2244 fig 17"
+			},
+			"fittings": {
+				"value": {
+					"rivet": 0.155,
+					"crown": 0.05,
+					"screw": 0.17,
+					"proud": 0.03,
+					"hole": 0.18
+				},
+				"source": "photo match",
+				"where": "the screws 0.34 in across in dvids433194; the holes by notstp2244 fig 17; how far they stand proud is guessed"
+			},
+			"switch": {
+				"value": {
+					"place": [
+						0.05,
+						5.35
+					],
+					"opening": 0.36,
+					"collar": 0.78,
+					"thick": 0.08,
+					"lever": [
+						0.09,
+						0.4
+					],
+					"lean": 25
+				},
+				"source": "photo match",
+				"where": "the RIPPLE and SINGLE switch in its round collar at the top of the aft face, its lever leaning to SINGLE: dvids433194 and notstp2244 fig 17"
+			},
+			"fields": {
+				"value": {
+					"outlines": [
+						[
+							[
+								0.92,
+								6.38
+							],
+							[
+								1.6,
+								6.24
+							],
+							[
+								2.3,
+								6.02
+							],
+							[
+								2.9,
+								5.76
+							],
+							[
+								2.8,
+								5.62
+							],
+							[
+								2.3,
+								5.55
+							],
+							[
+								1.8,
+								5.39
+							],
+							[
+								1.4,
+								5.18
+							],
+							[
+								1.05,
+								4.93
+							],
+							[
+								0.92,
+								4.93
+							]
+						],
+						[
+							[
+								-0.82,
+								6.4
+							],
+							[
+								-1.6,
+								6.24
+							],
+							[
+								-2.3,
+								6.02
+							],
+							[
+								-2.9,
+								5.76
+							],
+							[
+								-2.8,
+								5.62
+							],
+							[
+								-2.3,
+								5.55
+							],
+							[
+								-1.8,
+								5.39
+							],
+							[
+								-1.4,
+								5.18
+							],
+							[
+								-1.05,
+								4.93
+							],
+							[
+								-0.82,
+								4.93
+							]
+						]
+					],
+					"thick": 0.02
+				},
+				"source": "photo match",
+				"where": "the red plate either side of the switch, between the upper tubes and the ring: dvids433194"
+			},
+			"cover": {
+				"value": {
+					"outline": [
+						[
+							1.35,
+							6.22
+						],
+						[
+							1.35,
+							5.33
+						],
+						[
+							1.2,
+							5.12
+						],
+						[
+							0.74,
+							4.62
+						],
+						[
+							0.44,
+							4.14
+						],
+						[
+							0.3,
+							3.8
+						],
+						[
+							0.15,
+							3.62
+						],
+						[
+							-0.15,
+							3.62
+						],
+						[
+							-0.3,
+							3.8
+						],
+						[
+							-0.44,
+							4.14
+						],
+						[
+							-0.74,
+							4.62
+						],
+						[
+							-1.2,
+							5.12
+						],
+						[
+							-1.35,
+							5.33
+						],
+						[
+							-1.35,
+							6.22
+						]
+					],
+					"thick": 0.1,
+					"screws": [
+						[
+							0.1,
+							6.0
+						],
+						[
+							1.1,
+							5.92
+						],
+						[
+							-0.92,
+							5.92
+						],
+						[
+							0.96,
+							5.4
+						],
+						[
+							-0.83,
+							5.4
+						],
+						[
+							0.4,
+							5.0
+						],
+						[
+							0.05,
+							4.45
+						],
+						[
+							0.05,
+							3.92
+						]
+					]
+				},
+				"source": "photo match",
+				"where": "the intervalometer's plate on the front face, narrowing between the upper tubes, and its screws: notstp2244 fig 17, at 52 px/in on its rim's twin, fig 21, and navedtra14313ch2 fig 2-3"
+			},
+			"latches": {
+				"value": {
+					"pins": [
+						[
+							5.7,
+							1.8,
+							220
+						],
+						[
+							-5.7,
+							1.8,
+							320
+						],
+						[
+							5.65,
+							-1.6,
+							140
+						],
+						[
+							-5.65,
+							-1.6,
+							40
+						]
+					],
+					"radius": 0.32,
+					"proud": 0.35,
+					"arm": [
+						0.95,
+						0.14,
+						0.12
+					]
+				},
+				"source": "photo match",
+				"where": "the four detent-lift arms on the front face, one beside each tube, [across, up, the way each points in degrees from the right as drawn in these axes]: notstp2244 fig 21; how far they stand proud is guessed"
+			},
+			"placards": {
+				"value": {
+					"places": [
+						[
+							5.45,
+							0
+						],
+						[
+							-5.45,
+							0
+						]
+					],
+					"radius": 0.9,
+					"thick": 0.02
+				},
+				"source": "photo match",
+				"where": "the round LOAD and FIRE decals at the front face's two sides: notstp2244 fig 21"
+			},
+			"gravity": {
+				"value": {
+					"empty": 47.0
+				},
+				"source": "layout",
+				"where": "the empty pod's centre of gravity: guessed 0.5 in ahead of its middle, no source giving it; loaded, it is this and four rockets at theirs"
+			},
+			"finishes": {
+				"paint": [
+					190,
+					194,
+					198
+				],
+				"metal": [
+					168,
+					168,
+					166
+				],
+				"lug": [
+					140,
+					128,
+					108
+				],
+				"arm": [
+					128,
+					130,
+					130
+				],
+				"dark": [
+					184,
+					188,
+					192
+				],
+				"bore": [
+					104,
+					74,
+					60
+				],
+				"pale": [
+					188,
+					191,
+					196
+				],
+				"box": [
+					196,
+					198,
+					198
+				],
+				"decal": [
+					186,
+					188,
+					186
+				],
+				"red": [
+					168,
+					44,
+					46
+				],
+				"label": [
+					222,
+					222,
+					216
+				],
+				"black": [
+					30,
+					30,
+					31
+				],
+				"where": "sRGB. The skin's light grey against a white sticker in the same light on the hung pod in militaryleak-lau10ca (0.76 of it); the aft face, its red and the tubes' brown insides by dvids433194; the front face (dark) taken as the aft one's; the rest guessed as the LAU-61's"
+			},
+			"surfaces": {
+				"value": {
+					"paint": [
+						0.5,
+						0
+					],
+					"metal": [
+						0.45,
+						0.6
+					],
+					"lug": [
+						0.45,
+						0.6
+					],
+					"arm": [
+						0.5,
+						0.6
+					],
+					"dark": [
+						0.55,
+						0
+					],
+					"bore": [
+						0.6,
+						0
+					],
+					"pale": [
+						0.55,
+						0
+					],
+					"box": [
+						0.5,
+						0
+					],
+					"decal": [
+						0.5,
+						0
+					],
+					"red": [
+						0.5,
+						0
+					],
+					"label": [
+						0.5,
+						0
+					],
+					"black": [
+						0.5,
+						0
+					]
+				},
+				"source": "layout",
+				"where": "how each finish shines, [roughness, metalness]. The levels are guessed; the skin a satin paint, a broad light along it in the sun (militaryleak-lau10ca)"
+			},
+			"inks": {
+				"front": [
+					34,
+					33,
+					32
+				],
+				"aft": [
+					34,
+					33,
+					32
+				]
+			},
+			"stencils": {
+				"value": [
+					{
+						"station": [
+							13.75,
+							25.1
+						],
+						"arc": [
+							-1.98,
+							2.22
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							38,
+							38,
+							42
+						],
+						"height": 0.72,
+						"weight": 0.03,
+						"text": [
+							"LAUNCHER ROCKET LAU-10C/A",
+							"30003ASSY1380540",
+							"CONTRACT NO:",
+							"NSN/NALC: 1340-00-097-1372/H145",
+							"LOT NO: SA-88J001-001",
+							"SHIPPING WEIGHT EMPTY: 138 LBS"
+						]
+					},
+					{
+						"station": [
+							11.6,
+							22.6
+						],
+						"arc": [
+							2.3,
+							6.5
+						],
+						"sides": [
+							"right"
+						],
+						"colour": [
+							38,
+							38,
+							42
+						],
+						"height": 0.72,
+						"weight": 0.03,
+						"text": [
+							"LAUNCHER ROCKET LAU-10C/A",
+							"30003ASSY1380540",
+							"CONTRACT NO:",
+							"NSN/NALC: 1340-00-097-1372/H145",
+							"LOT NO: SA-88J001-001",
+							"SHIPPING WEIGHT EMPTY: 138 LBS"
+						]
+					},
+					{
+						"station": [
+							68.7,
+							73.8
+						],
+						"arc": [
+							4.15,
+							4.95
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							30,
+							30,
+							34
+						],
+						"height": 0.95,
+						"weight": 0.05,
+						"text": [
+							"AAC-812"
+						]
+					},
+					{
+						"station": [
+							85.7,
+							91.1
+						],
+						"arc": [
+							-0.45,
+							0.5
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							30,
+							30,
+							34
+						],
+						"height": 0.95,
+						"weight": 0.05,
+						"text": [
+							"AWB-354"
+						]
+					},
+					{
+						"station": [
+							83.2,
+							89.1
+						],
+						"arc": [
+							-3.75,
+							-2.7
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							30,
+							30,
+							34
+						],
+						"height": 0.95,
+						"weight": 0.04,
+						"text": [
+							"AAB-719"
+						]
+					},
+					{
+						"station": [
+							83.2,
+							92.6
+						],
+						"arc": [
+							-4.75,
+							-4.4
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							70,
+							70,
+							76
+						],
+						"height": 0.8,
+						"text": [
+							"INSPECTED WEAPONS DEPT"
+						]
+					}
+				],
+				"source": "photo match",
+				"where": "six lines forward on the left side, on militaryleak-lau10ca, a camera solved on the pod's own length, width and end rings (1.0 px, 0.13 in; its lugs then fall 14.04 in apart), and the same high on the right side, on militaryleak-lau10ca, the pod hung on the jet's twin rack, a camera solved the same way (1.0 px), the pod canted there; the drawing and stock numbers' last digits, the lot and the weight are not all legible and are guessed. The three inspection codes aft are in the places and sizes of that example's own, their numbers made up"
+			},
+			"lettering": {
+				"value": {
+					"lock": [
+						{
+							"polygon": [
+								[
+									0.12,
+									0.5
+								],
+								[
+									0.4,
+									0.2
+								],
+								[
+									0.4,
+									0.4
+								],
+								[
+									0.88,
+									0.4
+								],
+								[
+									0.88,
+									0.6
+								],
+								[
+									0.4,
+									0.6
+								],
+								[
+									0.4,
+									0.8
+								]
+							]
+						}
+					],
+					"data": [
+						{
+							"frame": [
+								0.03,
+								0.03,
+								0.97,
+								0.97
+							]
+						},
+						{
+							"box": [
+								0.08,
+								0.08,
+								0.92,
+								0.2
+							],
+							"text": [
+								"LAUNCHER ROCKET LAU-10C/A"
+							]
+						},
+						{
+							"box": [
+								0.08,
+								0.28,
+								0.92,
+								0.62
+							],
+							"text": [
+								"CONTRACT NO. N00104-88-C",
+								"DWG NO. 30003-1380540",
+								"NSN 1340-00-097-1372"
+							]
+						},
+						{
+							"box": [
+								0.08,
+								0.7,
+								0.92,
+								0.9
+							],
+							"text": [
+								"USE 14 OR 30 INCH LUGS",
+								"NAVAL AIR SYSTEMS COMMAND"
+							]
+						}
+					]
+				},
+				"source": "layout",
+				"where": "the lock mark's arrow by navedtra14313ch2 fig 2-3; the data plate's lines are guessed after the LAU-61's, no photo reading them"
+			},
+			"marks": {
+				"value": {
+					"aft": [
+						{
+							"place": [
+								-1.75,
+								5.93
+							],
+							"size": [
+								1.0,
+								0.22
+							],
+							"text": "RIPPLE"
+						},
+						{
+							"place": [
+								1.85,
+								5.93
+							],
+							"size": [
+								1.0,
+								0.22
+							],
+							"text": "SINGLE"
+						},
+						{
+							"place": [
+								-1.2,
+								0.05
+							],
+							"size": [
+								1.5,
+								0.2
+							],
+							"text": "LAU-10C/A"
+						}
+					],
+					"front": [
+						{
+							"place": [
+								5.8,
+								0
+							],
+							"size": [
+								0.24,
+								1.1
+							],
+							"text": [
+								"L",
+								"O",
+								"A",
+								"D"
+							]
+						},
+						{
+							"place": [
+								5.12,
+								0
+							],
+							"size": [
+								0.24,
+								1.1
+							],
+							"text": [
+								"F",
+								"I",
+								"R",
+								"E"
+							]
+						},
+						{
+							"place": [
+								-5.8,
+								0
+							],
+							"size": [
+								0.24,
+								1.1
+							],
+							"text": [
+								"L",
+								"O",
+								"A",
+								"D"
+							]
+						},
+						{
+							"place": [
+								-5.12,
+								0
+							],
+							"size": [
+								0.24,
+								1.1
+							],
+							"text": [
+								"F",
+								"I",
+								"R",
+								"E"
+							]
+						}
+					]
+				},
+				"source": "photo match",
+				"where": "[across, up] of the bulkheads' lettering: notstp2244 figs 17 and 21; the dark label at the aft face's middle by dvids433194, its words guessed"
+			},
+			"stain": [
+				120,
+				96,
+				70
+			],
+			"wear": {
+				"seal": 0.0,
+				"stain": 0.1,
+				"speckle": 0.25,
+				"mottle": 0.02,
+				"grain": 0.012,
+				"fade": 0.15,
+				"where": "the skin's mottle and grain, the lettering's fading and the dirt on the aft face, guessed as the LAU-61's and lighter, the photographed pods being clean"
 			}
 		}
 	}
