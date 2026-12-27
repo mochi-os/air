@@ -1,0 +1,9578 @@
+{
+	"about": "Every dimension the J-20 build uses, with its source (an id in references.json) and where in it. Values are in metres, kilograms, newtons and degrees unless a unit is given. Stations (x) are metres aft of the nose tip, heights (z) metres above the fuselage reference line, widths (y) metres from the centreline, positive to starboard. The model is the standard single-seat J-20 with WS-10C engines, tail number 63106 (claude/plans/air-j20.md). China has published three dimensions and a top speed, no more; what no source states is under layout, each entry saying what it was fitted to or guessed from.",
+	"overall": {
+		"length": {
+			"value": 21.2,
+			"unit": "m",
+			"source": "board-j20-2021",
+			"where": "the maker's exhibition board, as reported",
+			"also": "gs-specs (21.26 m); vt2011 slide 3 (21.49 m, prototype drawings); csis2020 (20.3 to 20.5 m, satellite pictures); mitchell (20.4 m)",
+			"note": "measured independently at 21.2 m, +/- 0.26 m, on j20-main-bay-below (references/research/scale-2026-12-21/scale.md), which rules out the satellite figures"
+		},
+		"span": {
+			"value": 13.01,
+			"unit": "m",
+			"source": "board-j20-2021",
+			"where": "the maker's exhibition board, as reported",
+			"also": "gs-specs (12.88 m); vt2011 slide 3 (12.98 m); mitchell (13.5 m)",
+			"note": "length over span is 1.6295 by the board; five aircraft seen from overhead read 1.609 to 1.651 (scale.md)"
+		},
+		"height": {
+			"value": 4.69,
+			"unit": "m",
+			"source": "board-j20-2021",
+			"where": "the maker's exhibition board, as reported",
+			"also": "csis2020 (4.45 m)",
+			"note": "standing on its wheels, to the fin tips"
+		}
+	},
+	"reference": {
+		"area": {
+			"value": 73.4,
+			"unit": "m2",
+			"source": "photo match",
+			"where": "layout.planform, the panel's edges carried in to the centreline (plan.py)",
+			"also": "vt2011 slide 3 (77.1 m2, prototype drawings); wiki-en (73 m2, unsourced); sdf-size (78 to 81 m2)",
+			"note": "root chord 9.86 m, tip 1.45 m, aspect ratio 2.29, taper 0.15"
+		}
+	},
+	"planform": {
+		"about": "The Virginia Tech students' readings of drawings of the prototype: starting values for the photo match, not limits on it.",
+		"wing": {
+			"sweep": {
+				"value": 49.9,
+				"unit": "deg",
+				"source": "vt2011",
+				"where": "slide 3, leading edge"
+			},
+			"trailing": {
+				"value": -8.4,
+				"unit": "deg",
+				"source": "vt2011",
+				"where": "slide 3, trailing edge"
+			},
+			"taper": {
+				"value": 0.15,
+				"source": "vt2011",
+				"where": "slide 3"
+			},
+			"anhedral": {
+				"value": 3.9,
+				"unit": "deg",
+				"source": "vt2011",
+				"where": "slide 3"
+			}
+		},
+		"canard": {
+			"area": {
+				"value": 4.46,
+				"unit": "m2",
+				"source": "vt2011",
+				"where": "slide 3 (48.0 sq ft), each"
+			},
+			"dihedral": {
+				"value": 10.7,
+				"unit": "deg",
+				"source": "vt2011",
+				"where": "slide 3"
+			}
+		},
+		"fin": {
+			"area": {
+				"value": 4.97,
+				"unit": "m2",
+				"source": "vt2011",
+				"where": "slide 3 (53.5 sq ft), each"
+			}
+		}
+	},
+	"mass": {
+		"about": "No official figure exists for any of these.",
+		"empty": {
+			"value": 17000,
+			"unit": "kg",
+			"source": "gs-specs",
+			"where": "specifications table",
+			"also": "mitchell (19,390 kg); vt2011 (15,680 kg)",
+			"note": "unsourced where it is given"
+		},
+		"fuel": {
+			"value": 12000,
+			"unit": "kg",
+			"source": "csis2020",
+			"where": "dimensions and performance"
+		},
+		"maximum": {
+			"value": 37000,
+			"unit": "kg",
+			"source": "mitchell",
+			"where": "specifications",
+			"also": "csis2020 (34,000 to 37,000 kg)"
+		}
+	},
+	"engine": {
+		"reheat": {
+			"value": 142000,
+			"unit": "N",
+			"source": "janes2021",
+			"where": "the WS-10C, understood to deliver about 142 kN"
+		},
+		"dry": {
+			"value": 90000,
+			"unit": "N",
+			"source": "wiki-zh",
+			"where": "WS-10C, dry",
+			"note": "unsourced where it is given"
+		}
+	},
+	"speed": {
+		"value": 2.0,
+		"unit": "Mach",
+		"source": "board-j20-2021",
+		"where": "the maker's exhibition board, as reported"
+	},
+	"layout": {
+		"planform": {
+			"about": "Corners as [metres aft of the nose tip, metres out from the centreline], the mean of the two sides.",
+			"value": {
+				"intake_outer": [
+					5.58,
+					1.68
+				],
+				"intake_inner": [
+					6.02,
+					1.13
+				],
+				"canard_root_front": [
+					6.41,
+					1.94
+				],
+				"canard_tip_front": [
+					8.49,
+					3.91
+				],
+				"canard_tip_rear": [
+					9.4,
+					3.91
+				],
+				"canard_root_rear": [
+					9.08,
+					2.0
+				],
+				"strake_front": [
+					9.47,
+					2.05
+				],
+				"wing_root_front": [
+					12.25,
+					2.68
+				],
+				"wing_tip_front": [
+					16.55,
+					6.49
+				],
+				"wing_tip_rear": [
+					18.0,
+					6.49
+				],
+				"wing_root_rear": [
+					18.6,
+					2.88
+				],
+				"slat_inner": [
+					12.73,
+					2.76
+				],
+				"slat_outer": [
+					16.31,
+					5.86
+				],
+				"flap_hinge_outer": [
+					17.1,
+					6.13
+				],
+				"flap_hinge_inner": [
+					17.84,
+					2.47
+				],
+				"flap_split_rear": [
+					18.3,
+					4.86
+				],
+				"nozzle_exit": [
+					19.95,
+					0.7
+				],
+				"nozzle_root": [
+					19.16,
+					0.71
+				],
+				"boom_tip": [
+					21.2,
+					1.91
+				],
+				"boom_inner": [
+					20.0,
+					1.31
+				],
+				"fin_root_front": [
+					16.99,
+					2.04
+				]
+			},
+			"stations": {
+				"radome_joint": 1.58,
+				"canopy_front": 2.55,
+				"canopy_rear": 6.04
+			},
+			"unit": "m",
+			"source": "photo match",
+			"where": "j20-plan-parked-three, the left-hand aircraft (references/research/planform-2026-12-21/plan.py), scaled on overall.length along and overall.span across",
+			"uncertainty": 0.05,
+			"note": "One photo, no camera solved and no heights taken out; the sides agree to 0.02 m on most corners, strake_front to 0.11 m. An earlier aircraft than 63106: its nozzles are not the WS-10C's saw-toothed ones, so nozzle_exit waits for a photo of those. The cameras' solve replaces these."
+		},
+		"fin_tips_seen_from_above": {
+			"value": {
+				"fin_tip_front": [
+					19.34,
+					3.32
+				],
+				"fin_tip_rear": [
+					20.68,
+					3.37
+				]
+			},
+			"unit": "m",
+			"source": "photo match",
+			"where": "as planform",
+			"uncertainty": 0.3,
+			"note": "The tips stand some 2.5 m above the wing and lean outward in the picture with the camera's height, which is not known: a starting value only."
+		},
+		"crew": {
+			"source": "photo match",
+			"eye": [
+				4.315,
+				1.14
+			],
+			"seat": [
+				4.33,
+				0.52
+			],
+			"note": "The pilot's eye and hip, aft and up. The eye is taken from the helmet's middle, which pit-gmw-changchun-side-2025 puts at 4.40, 1.146; the hip is guessed from the seat's back and pan (cockpit.seat)."
+		},
+		"strobes": {
+			"source": "guess",
+			"at": {
+				"above": [
+					8.3,
+					0.9,
+					0.0
+				],
+				"below": [
+					13.95,
+					-1.05,
+					0.0
+				]
+			},
+			"note": "No photo shows an anti-collision lamp alight or a fitting for one: put where the F/A-18C's and J-10's stand, on the spine and the belly"
+		},
+		"motion": {
+			"source": "guess",
+			"note": "No source times any of it. The gear's and the lid's from the F/A-18C's; each bay's door and rail from the F-22's, whose doors are near the same size; the side rail swings out before its door shuts again above the missile",
+			"value": {
+				"seconds": {
+					"canopy": 9.0,
+					"probe": 5.0,
+					"parachute": 0.4,
+					"gear": 7.0
+				},
+				"bay": {
+					"main": {
+						"open": 0.9,
+						"shut": 1.2
+					},
+					"side": {
+						"open": 0.6,
+						"extend": 0.6,
+						"shut": 0.8
+					}
+				},
+				"gear": {
+					"up": {
+						"nose": [
+							0.0,
+							0.72
+						],
+						"main": [
+							0.05,
+							0.8
+						],
+						"doors": [
+							0.8,
+							1.0
+						]
+					},
+					"down": {
+						"doors": [
+							0.0,
+							0.2
+						],
+						"nose": [
+							0.2,
+							0.92
+						],
+						"main": [
+							0.2,
+							1.0
+						]
+					}
+				}
+			}
+		},
+		"travel": {
+			"source": "guess",
+			"note": "How far the surfaces turn, degrees, trailing edge down (leading edge down for the flap at the front, trailing edge left for the fins): no source gives it. The canard's come from two photos of 2025: leading edge up 20 as it stands parked, near upright as it brakes on the runway, leading edge down. The rest are the F/A-18C's kind of travel, held to what a fighter's surfaces do. The trailing edge's stops where the flap's inner corner would reach the fin under the boom.",
+			"canard": [
+				-80,
+				25
+			],
+			"fin": [
+				-25,
+				25
+			],
+			"trailing": [
+				-25,
+				30
+			],
+			"aileron": [
+				-25,
+				25
+			],
+			"slat": [
+				0,
+				30
+			]
+		}
+	},
+	"body": {
+		"about": "The body's lines as knots [metres aft of the nose tip, out from the centreline, up from the nose tip, rounding share (0 a sharp corner, 1 a smooth curve between its neighbours' middles)]. shared: over the whole length. nose: the side of the hull between bilge and chine, on into the duct as its inner wall. cowl: the outside behind the intake's lips, corner, wall and edge, the edge carrying the strake, the wing's root and the booms. Behind the lips the hull's belly runs on between the cowls to a point ahead of the bay's teeth, standing 40 to 60 mm proud of them: bilge is its edge there, sharp from 6.15 to 7.58, cast from j20-plan-below on both sides (they agree within 0.01 m) at heights read in j20-63106-static-port. The lower corner of the mouth is sharp at the lips (j20-63106-static-stbd-front-high, -static-port) and rounds behind them by a guess. Behind 7.72, where the hull's tail has run out into the belly (j20-main-bay-below, j20-below-behind), its two lower lines go over to the belly's low ridge half a metre out; the ridge grows from there at an even slope, up to 10 mm above what the outlines gave at 7.9. The wall ahead of 6.65: the lip runs straight from its upper corner to its lower one in j20-63106-static-stbd-front-high, -stbd-front-low, -stbd-front, -port-front and both sides of -head-on, and the fore corner of the mesh panel lies at 6.106 (five photos, within 6 mm).",
+		"source": "photo match: fit.py, on the solved points and eight outlines (references/research)",
+		"mouth": {
+			"corners": {
+				"top_outer": [
+					5.71,
+					1.68,
+					0.27
+				],
+				"top_inner": [
+					6.15,
+					1.11,
+					0.46
+				],
+				"bottom_outer": [
+					6.02,
+					1.21,
+					-0.65
+				],
+				"bottom_inner": [
+					6.63,
+					0.37,
+					-0.7
+				]
+			},
+			"note": "the intake lips lie in one plane to 0.02 m (photo match, 9 to 13 photos)"
+		},
+		"shared": {
+			"keel": {
+				"at": [
+					[
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					],
+					[
+						0.12,
+						0.0,
+						-0.0416,
+						1.0
+					],
+					[
+						0.3,
+						0.0,
+						-0.1039,
+						1.0
+					],
+					[
+						0.55,
+						0.0,
+						-0.1881,
+						1.0
+					],
+					[
+						0.9,
+						0.0,
+						-0.2992,
+						1.0
+					],
+					[
+						1.35,
+						0.0,
+						-0.4231,
+						1.0
+					],
+					[
+						1.8,
+						0.0,
+						-0.5197,
+						1.0
+					],
+					[
+						2.3,
+						0.0,
+						-0.614,
+						1.0
+					],
+					[
+						2.8,
+						0.0,
+						-0.6868,
+						1.0
+					],
+					[
+						3.3,
+						0.0,
+						-0.7342,
+						1.0
+					],
+					[
+						3.9,
+						0.0,
+						-0.7832,
+						1.0
+					],
+					[
+						4.5,
+						0.0,
+						-0.8371,
+						1.0
+					],
+					[
+						5.1,
+						0.0,
+						-0.8804,
+						1.0
+					],
+					[
+						5.6,
+						0.0,
+						-0.8875,
+						1.0
+					],
+					[
+						6.15,
+						0.0,
+						-0.8913,
+						1.0
+					],
+					[
+						6.65,
+						0.0,
+						-0.8926,
+						1.0
+					],
+					[
+						7.1,
+						0.0,
+						-0.892,
+						1.0
+					],
+					[
+						7.37,
+						0.0,
+						-0.896,
+						1.0
+					],
+					[
+						7.58,
+						0.0,
+						-0.903,
+						1.0
+					],
+					[
+						7.72,
+						0.0,
+						-0.907,
+						1.0
+					],
+					[
+						7.9,
+						0.0,
+						-0.9175,
+						1.0
+					],
+					[
+						8.8,
+						0.0,
+						-0.9314,
+						1.0
+					],
+					[
+						10.0,
+						0.0,
+						-0.9499,
+						1.0
+					],
+					[
+						11.3,
+						0.0,
+						-0.9699,
+						1.0
+					],
+					[
+						12.6,
+						0.0,
+						-0.99,
+						1.0
+					],
+					[
+						13.9,
+						0.0,
+						-0.892,
+						1.0
+					],
+					[
+						15.2,
+						0.0,
+						-0.7995,
+						1.0
+					],
+					[
+						16.4,
+						0.0,
+						-0.6485,
+						1.0
+					],
+					[
+						17.5,
+						0.0,
+						-0.4993,
+						1.0
+					],
+					[
+						18.43,
+						0.0,
+						-0.3703,
+						1.0
+					]
+				]
+			},
+			"belly": {
+				"at": [
+					[
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					],
+					[
+						0.12,
+						0.018,
+						-0.0379,
+						1.0
+					],
+					[
+						0.3,
+						0.045,
+						-0.0948,
+						1.0
+					],
+					[
+						0.55,
+						0.0842,
+						-0.1716,
+						1.0
+					],
+					[
+						0.9,
+						0.1374,
+						-0.2711,
+						1.0
+					],
+					[
+						1.35,
+						0.1915,
+						-0.3855,
+						1.0
+					],
+					[
+						1.8,
+						0.2259,
+						-0.4767,
+						1.0
+					],
+					[
+						2.3,
+						0.2386,
+						-0.5649,
+						1.0
+					],
+					[
+						2.8,
+						0.2463,
+						-0.6278,
+						1.0
+					],
+					[
+						3.3,
+						0.2522,
+						-0.6651,
+						1.0
+					],
+					[
+						3.9,
+						0.2545,
+						-0.703,
+						1.0
+					],
+					[
+						4.5,
+						0.254,
+						-0.756,
+						1.0
+					],
+					[
+						5.1,
+						0.252,
+						-0.811,
+						1.0
+					],
+					[
+						5.6,
+						0.2425,
+						-0.817,
+						1.0
+					],
+					[
+						6.15,
+						0.2305,
+						-0.832,
+						1.0
+					],
+					[
+						6.65,
+						0.215,
+						-0.867,
+						1.0
+					],
+					[
+						6.9,
+						0.175,
+						-0.872,
+						1.0
+					],
+					[
+						7.1,
+						0.135,
+						-0.876,
+						1.0
+					],
+					[
+						7.37,
+						0.075,
+						-0.887,
+						1.0
+					],
+					[
+						7.58,
+						0.03,
+						-0.899,
+						1.0
+					],
+					[
+						7.72,
+						0.02,
+						-0.906,
+						1.0
+					],
+					[
+						7.76,
+						0.3385,
+						-0.9075,
+						0.8
+					],
+					[
+						7.9,
+						0.3385,
+						-0.9125,
+						0.6
+					],
+					[
+						8.8,
+						0.3689,
+						-0.9285,
+						0.6
+					],
+					[
+						10.0,
+						0.3966,
+						-0.9498,
+						0.6
+					],
+					[
+						11.3,
+						0.408,
+						-0.9729,
+						0.6
+					],
+					[
+						12.6,
+						0.3991,
+						-0.996,
+						0.732
+					],
+					[
+						13.9,
+						0.3648,
+						-1.0,
+						1.0
+					],
+					[
+						15.2,
+						0.3205,
+						-0.987,
+						1.0
+					],
+					[
+						16.4,
+						0.2885,
+						-0.9987,
+						1.0
+					],
+					[
+						17.5,
+						0.2713,
+						-0.908,
+						1.0
+					],
+					[
+						18.43,
+						0.2579,
+						-0.8179,
+						1.0
+					]
+				]
+			},
+			"bilge": {
+				"at": [
+					[
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					],
+					[
+						0.12,
+						0.0327,
+						-0.0244,
+						1.0
+					],
+					[
+						0.3,
+						0.0817,
+						-0.061,
+						1.0
+					],
+					[
+						0.55,
+						0.1531,
+						-0.1122,
+						1.0
+					],
+					[
+						0.9,
+						0.2498,
+						-0.1816,
+						1.0
+					],
+					[
+						1.35,
+						0.3481,
+						-0.2612,
+						1.0
+					],
+					[
+						1.8,
+						0.4107,
+						-0.3231,
+						1.0
+					],
+					[
+						2.3,
+						0.4338,
+						-0.3638,
+						1.0
+					],
+					[
+						2.8,
+						0.4478,
+						-0.395,
+						1.0
+					],
+					[
+						3.3,
+						0.4585,
+						-0.4242,
+						1.0
+					],
+					[
+						3.9,
+						0.4676,
+						-0.4542,
+						1.0
+					],
+					[
+						4.5,
+						0.4734,
+						-0.4743,
+						1.0
+					],
+					[
+						5.1,
+						0.4762,
+						-0.4958,
+						1.0
+					],
+					[
+						5.6,
+						0.4558,
+						-0.5398,
+						0.5
+					],
+					[
+						6.15,
+						0.405,
+						-0.6122,
+						0.0
+					],
+					[
+						6.65,
+						0.368,
+						-0.7,
+						0.0
+					],
+					[
+						6.9,
+						0.304,
+						-0.768,
+						0.0
+					],
+					[
+						7.1,
+						0.243,
+						-0.82,
+						0.0
+					],
+					[
+						7.37,
+						0.145,
+						-0.862,
+						0.0
+					],
+					[
+						7.58,
+						0.07,
+						-0.89,
+						0.0
+					],
+					[
+						7.72,
+						0.05,
+						-0.9045,
+						0.3
+					],
+					[
+						7.76,
+						0.504,
+						-0.9075,
+						0.5
+					],
+					[
+						7.9,
+						0.504,
+						-0.9125,
+						0.6
+					],
+					[
+						8.8,
+						0.5479,
+						-0.9285,
+						0.6
+					],
+					[
+						10.0,
+						0.6306,
+						-0.9498,
+						0.6
+					],
+					[
+						11.3,
+						0.7499,
+						-0.9729,
+						0.6
+					],
+					[
+						12.6,
+						0.8742,
+						-0.996,
+						0.699
+					],
+					[
+						13.9,
+						0.9408,
+						-1.028,
+						0.9
+					],
+					[
+						15.2,
+						0.9724,
+						-1.019,
+						0.9
+					],
+					[
+						16.4,
+						1.0162,
+						-1.0119,
+						0.9
+					],
+					[
+						17.5,
+						1.0774,
+						-0.9062,
+						0.9
+					],
+					[
+						18.43,
+						1.1394,
+						-0.7807,
+						0.9
+					]
+				]
+			},
+			"chine": {
+				"at": [
+					[
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					[
+						0.12,
+						0.0513,
+						0.008,
+						0.0
+					],
+					[
+						0.3,
+						0.1281,
+						0.0201,
+						0.0
+					],
+					[
+						0.55,
+						0.2365,
+						0.0394,
+						0.0
+					],
+					[
+						0.9,
+						0.3812,
+						0.0697,
+						0.0
+					],
+					[
+						1.35,
+						0.5295,
+						0.1086,
+						0.0
+					],
+					[
+						1.8,
+						0.6369,
+						0.1462,
+						0.0
+					],
+					[
+						2.3,
+						0.7005,
+						0.1837,
+						0.0
+					],
+					[
+						2.8,
+						0.7474,
+						0.2202,
+						0.0
+					],
+					[
+						3.3,
+						0.7921,
+						0.2605,
+						0.0
+					],
+					[
+						3.9,
+						0.838,
+						0.3085,
+						0.0
+					],
+					[
+						4.5,
+						0.8681,
+						0.3437,
+						0.0
+					],
+					[
+						5.1,
+						0.9006,
+						0.3765,
+						0.0
+					],
+					[
+						5.6,
+						0.9887,
+						0.4092,
+						0.0
+					],
+					[
+						6.15,
+						1.09,
+						0.4531,
+						0.0
+					],
+					[
+						6.65,
+						1.1183,
+						0.5158,
+						0.0
+					],
+					[
+						7.2,
+						1.1299,
+						0.5983,
+						0.5
+					],
+					[
+						7.9,
+						1.0921,
+						0.6776,
+						0.9
+					],
+					[
+						8.8,
+						1.0109,
+						0.7491,
+						0.9
+					],
+					[
+						10.0,
+						1.0309,
+						0.7377,
+						0.9
+					],
+					[
+						11.3,
+						1.1223,
+						0.6789,
+						0.9
+					],
+					[
+						12.6,
+						1.2747,
+						0.6486,
+						0.9
+					],
+					[
+						13.9,
+						1.4214,
+						0.5466,
+						0.9
+					],
+					[
+						15.2,
+						1.5327,
+						0.4665,
+						0.9
+					],
+					[
+						16.4,
+						1.6055,
+						0.3998,
+						0.9
+					],
+					[
+						17.5,
+						1.6547,
+						0.3369,
+						0.9
+					],
+					[
+						18.43,
+						1.6883,
+						0.2783,
+						0.9
+					]
+				]
+			},
+			"brow": {
+				"at": [
+					[
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					],
+					[
+						0.12,
+						0.041,
+						0.0215,
+						1.0
+					],
+					[
+						0.3,
+						0.1025,
+						0.0538,
+						1.0
+					],
+					[
+						0.55,
+						0.1892,
+						0.1,
+						1.0
+					],
+					[
+						0.9,
+						0.3049,
+						0.167,
+						1.0
+					],
+					[
+						1.35,
+						0.4236,
+						0.2523,
+						1.0
+					],
+					[
+						1.8,
+						0.5095,
+						0.3318,
+						1.0
+					],
+					[
+						2.3,
+						0.5604,
+						0.4001,
+						1.0
+					],
+					[
+						2.8,
+						0.5979,
+						0.4642,
+						1.0
+					],
+					[
+						3.3,
+						0.6337,
+						0.5362,
+						1.0
+					],
+					[
+						3.9,
+						0.6704,
+						0.6072,
+						1.0
+					],
+					[
+						4.5,
+						0.6945,
+						0.6302,
+						1.0
+					],
+					[
+						5.1,
+						0.7205,
+						0.6305,
+						1.0
+					],
+					[
+						5.6,
+						0.7909,
+						0.6169,
+						1.0
+					],
+					[
+						6.15,
+						0.872,
+						0.6117,
+						1.0
+					],
+					[
+						6.65,
+						0.8946,
+						0.6469,
+						1.0
+					],
+					[
+						7.2,
+						0.8808,
+						0.716,
+						1.0
+					],
+					[
+						7.9,
+						0.8563,
+						0.7579,
+						1.0
+					],
+					[
+						8.8,
+						0.7617,
+						0.7763,
+						1.0
+					],
+					[
+						10.0,
+						0.7469,
+						0.7871,
+						1.0
+					],
+					[
+						11.3,
+						0.8418,
+						0.7972,
+						1.0
+					],
+					[
+						12.6,
+						0.9961,
+						0.7071,
+						1.0
+					],
+					[
+						13.9,
+						1.1026,
+						0.5977,
+						1.0
+					],
+					[
+						15.2,
+						1.1959,
+						0.593,
+						1.0
+					],
+					[
+						16.4,
+						1.2483,
+						0.578,
+						1.0
+					],
+					[
+						17.5,
+						1.2917,
+						0.4611,
+						1.0
+					],
+					[
+						18.43,
+						1.3182,
+						0.2951,
+						1.0
+					]
+				]
+			},
+			"shoulder": {
+				"at": [
+					[
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					],
+					[
+						0.12,
+						0.0282,
+						0.034,
+						1.0
+					],
+					[
+						0.3,
+						0.0705,
+						0.0849,
+						1.0
+					],
+					[
+						0.55,
+						0.1301,
+						0.1555,
+						1.0
+					],
+					[
+						0.9,
+						0.2096,
+						0.2541,
+						1.0
+					],
+					[
+						1.35,
+						0.2912,
+						0.3737,
+						1.0
+					],
+					[
+						1.8,
+						0.3503,
+						0.4815,
+						1.0
+					],
+					[
+						2.3,
+						0.3853,
+						0.5734,
+						1.0
+					],
+					[
+						2.8,
+						0.4111,
+						0.6588,
+						1.0
+					],
+					[
+						3.3,
+						0.4356,
+						0.7591,
+						1.0
+					],
+					[
+						3.9,
+						0.4609,
+						0.8608,
+						1.0
+					],
+					[
+						4.5,
+						0.4774,
+						0.8912,
+						1.0
+					],
+					[
+						5.1,
+						0.4953,
+						0.8818,
+						1.0
+					],
+					[
+						5.6,
+						0.5438,
+						0.8357,
+						1.0
+					],
+					[
+						6.15,
+						0.5995,
+						0.7854,
+						1.0
+					],
+					[
+						6.65,
+						0.615,
+						0.7822,
+						1.0
+					],
+					[
+						7.2,
+						0.5888,
+						0.8249,
+						1.0
+					],
+					[
+						7.9,
+						0.5716,
+						0.8274,
+						1.0
+					],
+					[
+						8.8,
+						0.5246,
+						0.8064,
+						1.0
+					],
+					[
+						10.0,
+						0.5366,
+						0.7879,
+						1.0
+					],
+					[
+						11.3,
+						0.5586,
+						0.7865,
+						1.0
+					],
+					[
+						12.6,
+						0.6789,
+						0.7266,
+						1.0
+					],
+					[
+						13.9,
+						0.7494,
+						0.6256,
+						1.0
+					],
+					[
+						15.2,
+						0.8069,
+						0.6514,
+						1.0
+					],
+					[
+						16.4,
+						0.8314,
+						0.6251,
+						1.0
+					],
+					[
+						17.5,
+						0.8777,
+						0.5956,
+						1.0
+					],
+					[
+						18.43,
+						0.861,
+						0.5603,
+						1.0
+					]
+				]
+			},
+			"sill": {
+				"at": [
+					[
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					],
+					[
+						0.12,
+						0.0144,
+						0.0419,
+						1.0
+					],
+					[
+						0.3,
+						0.0359,
+						0.1048,
+						1.0
+					],
+					[
+						0.55,
+						0.0662,
+						0.1909,
+						1.0
+					],
+					[
+						0.9,
+						0.1067,
+						0.3076,
+						1.0
+					],
+					[
+						1.35,
+						0.1483,
+						0.4413,
+						1.0
+					],
+					[
+						1.8,
+						0.1783,
+						0.5589,
+						1.0
+					],
+					[
+						2.3,
+						0.1961,
+						0.6619,
+						1.0
+					],
+					[
+						2.8,
+						0.2093,
+						0.7577,
+						1.0
+					],
+					[
+						3.3,
+						0.2218,
+						0.8749,
+						1.0
+					],
+					[
+						3.9,
+						0.2346,
+						1.0037,
+						1.0
+					],
+					[
+						4.5,
+						0.2431,
+						1.0565,
+						1.0
+					],
+					[
+						5.1,
+						0.2522,
+						1.0647,
+						1.0
+					],
+					[
+						5.6,
+						0.2768,
+						1.0123,
+						1.0
+					],
+					[
+						6.15,
+						0.3052,
+						0.9351,
+						1.0
+					],
+					[
+						6.65,
+						0.3131,
+						0.8879,
+						1.0
+					],
+					[
+						7.2,
+						0.3074,
+						0.8731,
+						1.0
+					],
+					[
+						7.9,
+						0.2635,
+						0.8435,
+						1.0
+					],
+					[
+						8.8,
+						0.2493,
+						0.8238,
+						1.0
+					],
+					[
+						10.0,
+						0.2533,
+						0.8055,
+						1.0
+					],
+					[
+						11.3,
+						0.2689,
+						0.797,
+						1.0
+					],
+					[
+						12.6,
+						0.3419,
+						0.7561,
+						1.0
+					],
+					[
+						13.9,
+						0.3692,
+						0.7279,
+						1.0
+					],
+					[
+						15.2,
+						0.4157,
+						0.7097,
+						1.0
+					],
+					[
+						16.4,
+						0.4205,
+						0.6908,
+						1.0
+					],
+					[
+						17.5,
+						0.4363,
+						0.5885,
+						1.0
+					],
+					[
+						18.43,
+						0.3641,
+						0.4879,
+						1.0
+					]
+				]
+			},
+			"spine": {
+				"at": [
+					[
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					],
+					[
+						0.12,
+						0.0,
+						0.0445,
+						1.0
+					],
+					[
+						0.3,
+						0.0,
+						0.1113,
+						1.0
+					],
+					[
+						0.55,
+						0.0,
+						0.2024,
+						1.0
+					],
+					[
+						0.9,
+						0.0,
+						0.3238,
+						1.0
+					],
+					[
+						1.35,
+						0.0,
+						0.4584,
+						1.0
+					],
+					[
+						1.8,
+						0.0,
+						0.5759,
+						1.0
+					],
+					[
+						2.3,
+						0.0,
+						0.681,
+						1.0
+					],
+					[
+						2.8,
+						0.0,
+						0.7789,
+						1.0
+					],
+					[
+						3.3,
+						0.0,
+						0.9006,
+						1.0
+					],
+					[
+						3.9,
+						0.0,
+						1.0405,
+						1.0
+					],
+					[
+						4.5,
+						0.0,
+						1.1094,
+						1.0
+					],
+					[
+						5.1,
+						0.0,
+						1.1412,
+						1.0
+					],
+					[
+						5.6,
+						0.0,
+						1.1038,
+						1.0
+					],
+					[
+						6.15,
+						0.0,
+						1.0244,
+						1.0
+					],
+					[
+						6.65,
+						0.0,
+						0.9389,
+						1.0
+					],
+					[
+						7.2,
+						0.0,
+						0.9094,
+						1.0
+					],
+					[
+						7.9,
+						0.0,
+						0.8872,
+						1.0
+					],
+					[
+						8.8,
+						0.0,
+						0.8729,
+						1.0
+					],
+					[
+						10.0,
+						0.0,
+						0.8391,
+						1.0
+					],
+					[
+						11.3,
+						0.0,
+						0.8239,
+						1.0
+					],
+					[
+						12.6,
+						0.0,
+						0.7881,
+						1.0
+					],
+					[
+						13.9,
+						0.0,
+						0.7313,
+						1.0
+					],
+					[
+						15.2,
+						0.0,
+						0.6138,
+						1.0
+					],
+					[
+						16.4,
+						0.0,
+						0.4529,
+						1.0
+					],
+					[
+						17.5,
+						0.0,
+						0.2767,
+						1.0
+					],
+					[
+						18.43,
+						0.0,
+						0.1187,
+						1.0
+					]
+				]
+			}
+		},
+		"nose": {
+			"lower": {
+				"at": [
+					[
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					[
+						0.12,
+						0.0394,
+						-0.0139,
+						0.6
+					],
+					[
+						0.3,
+						0.0985,
+						-0.0348,
+						0.6
+					],
+					[
+						0.55,
+						0.1834,
+						-0.0631,
+						0.6
+					],
+					[
+						0.9,
+						0.2977,
+						-0.1,
+						0.6
+					],
+					[
+						1.35,
+						0.4144,
+						-0.1408,
+						0.6
+					],
+					[
+						1.8,
+						0.4932,
+						-0.1701,
+						0.6
+					],
+					[
+						2.3,
+						0.5317,
+						-0.1857,
+						0.6
+					],
+					[
+						2.8,
+						0.5589,
+						-0.1954,
+						0.6
+					],
+					[
+						3.3,
+						0.5808,
+						-0.2014,
+						0.6
+					],
+					[
+						3.9,
+						0.5981,
+						-0.2034,
+						0.6
+					],
+					[
+						4.5,
+						0.6037,
+						-0.201,
+						0.6
+					],
+					[
+						5.1,
+						0.609,
+						-0.2008,
+						0.6
+					],
+					[
+						5.6,
+						0.6283,
+						-0.2205,
+						0.6
+					],
+					[
+						6.15,
+						0.6524,
+						-0.2595,
+						0.6
+					],
+					[
+						6.65,
+						0.6693,
+						-0.3055,
+						0.6
+					],
+					[
+						7.2,
+						0.9448,
+						-0.2932,
+						0.6
+					]
+				]
+			},
+			"upper": {
+				"at": [
+					[
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					[
+						0.12,
+						0.0456,
+						-0.0031,
+						0.6
+					],
+					[
+						0.3,
+						0.114,
+						-0.0077,
+						0.6
+					],
+					[
+						0.55,
+						0.2112,
+						-0.0125,
+						0.6
+					],
+					[
+						0.9,
+						0.3415,
+						-0.0162,
+						0.6
+					],
+					[
+						1.35,
+						0.4748,
+						-0.0176,
+						0.6
+					],
+					[
+						1.8,
+						0.5686,
+						-0.0137,
+						0.6
+					],
+					[
+						2.3,
+						0.6207,
+						-0.0032,
+						0.6
+					],
+					[
+						2.8,
+						0.6587,
+						0.0097,
+						0.6
+					],
+					[
+						3.3,
+						0.692,
+						0.0268,
+						0.6
+					],
+					[
+						3.9,
+						0.7216,
+						0.0509,
+						0.6
+					],
+					[
+						4.5,
+						0.7353,
+						0.0716,
+						0.6
+					],
+					[
+						5.1,
+						0.7505,
+						0.09,
+						0.6
+					],
+					[
+						5.6,
+						0.8059,
+						0.0958,
+						0.6
+					],
+					[
+						6.15,
+						0.8731,
+						0.0956,
+						0.6
+					],
+					[
+						6.65,
+						0.9012,
+						0.1009,
+						0.6
+					],
+					[
+						7.2,
+						1.2724,
+						-0.0379,
+						0.6
+					]
+				]
+			}
+		},
+		"cowl": {
+			"corner": {
+				"at": [
+					[
+						5.6,
+						1.1237,
+						-0.5488,
+						0.0
+					],
+					[
+						6.15,
+						1.2191,
+						-0.7028,
+						0.03
+					],
+					[
+						6.65,
+						1.2906,
+						-0.8278,
+						0.1
+					],
+					[
+						7.2,
+						1.3259,
+						-0.9006,
+						0.2
+					],
+					[
+						7.9,
+						1.33,
+						-0.9077,
+						0.3
+					],
+					[
+						8.8,
+						1.348,
+						-0.9252,
+						0.35
+					],
+					[
+						10.0,
+						1.3457,
+						-0.9485,
+						0.35
+					],
+					[
+						11.3,
+						1.3487,
+						-0.9737,
+						0.35
+					],
+					[
+						12.6,
+						1.3568,
+						-0.999,
+						0.4985
+					],
+					[
+						13.9,
+						1.3313,
+						-0.972,
+						0.8
+					],
+					[
+						15.2,
+						1.3017,
+						-0.9245,
+						0.8
+					],
+					[
+						16.4,
+						1.287,
+						-0.8745,
+						0.8
+					],
+					[
+						17.5,
+						1.3229,
+						-0.8158,
+						0.8
+					],
+					[
+						18.43,
+						1.3806,
+						-0.7676,
+						0.8
+					]
+				]
+			},
+			"wall": {
+				"at": [
+					[
+						5.6,
+						1.481,
+						-0.0127,
+						0.0
+					],
+					[
+						5.798,
+						1.549,
+						-0.006,
+						0.0
+					],
+					[
+						6.106,
+						1.65,
+						0.004,
+						0.0
+					],
+					[
+						6.65,
+						1.7687,
+						0.0312,
+						0.0
+					],
+					[
+						7.2,
+						1.8187,
+						0.0696,
+						0.0
+					],
+					[
+						7.9,
+						1.862,
+						0.105,
+						0.0
+					],
+					[
+						8.8,
+						1.8687,
+						0.0748,
+						0.0001
+					],
+					[
+						10.0,
+						1.8568,
+						0.048,
+						0.0009
+					],
+					[
+						11.3,
+						1.8274,
+						0.0152,
+						0.314
+					],
+					[
+						11.9,
+						1.8106,
+						-0.0027,
+						0.3854
+					],
+					[
+						12.4,
+						1.7943,
+						-0.0346,
+						0.9
+					],
+					[
+						12.9,
+						1.7804,
+						0.0169,
+						0.6788
+					],
+					[
+						13.4,
+						1.7449,
+						0.1129,
+						0.3579
+					],
+					[
+						13.9,
+						1.7388,
+						0.1805,
+						0.3992
+					],
+					[
+						15.2,
+						1.7509,
+						0.2008,
+						0.4
+					],
+					[
+						16.4,
+						1.767,
+						0.2161,
+						0.0
+					],
+					[
+						17.5,
+						1.7381,
+						0.1679,
+						0.0
+					],
+					[
+						18.43,
+						1.7189,
+						0.121,
+						0.0
+					]
+				]
+			},
+			"edge": {
+				"at": [
+					[
+						5.6,
+						1.661,
+						0.2535,
+						0.0
+					],
+					[
+						6.15,
+						1.8368,
+						0.3335,
+						0.0
+					],
+					[
+						6.65,
+						1.9647,
+						0.4157,
+						0.0
+					],
+					[
+						7.2,
+						2.05,
+						0.4654,
+						0.0
+					],
+					[
+						7.9,
+						2.0796,
+						0.4659,
+						0.0
+					],
+					[
+						8.8,
+						2.0295,
+						0.3982,
+						0.0
+					],
+					[
+						9.28,
+						2.0,
+						0.36,
+						0.0
+					],
+					[
+						9.45,
+						2.0329,
+						0.3554,
+						0.0
+					],
+					[
+						10.0,
+						2.1579,
+						0.345,
+						0.0
+					],
+					[
+						10.6,
+						2.2942,
+						0.3276,
+						0.0
+					],
+					[
+						11.3,
+						2.4532,
+						0.305,
+						0.0
+					],
+					[
+						12.0,
+						2.6122,
+						0.2827,
+						0.0
+					],
+					[
+						12.11,
+						2.64,
+						0.28,
+						0.0
+					],
+					[
+						13.0,
+						2.64,
+						0.2655,
+						0.0
+					],
+					[
+						13.9,
+						2.64,
+						0.2508,
+						0.0
+					],
+					[
+						15.2,
+						2.64,
+						0.2296,
+						0.0
+					],
+					[
+						16.4,
+						2.64,
+						0.21,
+						0.0
+					],
+					[
+						17.3,
+						2.64,
+						0.1953,
+						0.0
+					],
+					[
+						17.8582,
+						2.64,
+						0.1862,
+						0.0
+					],
+					[
+						17.8622,
+						2.476,
+						0.1783,
+						0.0
+					],
+					[
+						18.43,
+						2.428,
+						0.178,
+						0.0
+					]
+				],
+				"held": 9.0,
+				"source": "photo match",
+				"note": "From 9.28 to the wing's root the edge is one straight line in plan, 0.2272 out for each metre aft, within 20 mm in five photos and nine sides, at the heights first fitted."
+			}
+		},
+		"soft": {
+			"source": "photo match",
+			"note": "The cowl's upper corner is rounded: how far back from it, down the wall and in over the top, its curve starts at stations from the lips on, metres. Read across the bright band along it in j20-63106-static-stbd-front-high and -static-stbd-side at 6.0, 6.4 and 6.8 (they agree within 0.015); ahead of 6.0 and behind 6.8, where the canard's root covers it, eased off by eye.",
+			"at": [
+				[
+					5.6,
+					0.03
+				],
+				[
+					6.0,
+					0.045
+				],
+				[
+					6.4,
+					0.052
+				],
+				[
+					6.8,
+					0.058
+				],
+				[
+					7.1,
+					0.045
+				],
+				[
+					7.5,
+					0.0
+				]
+			]
+		},
+		"reach": {
+			"most": 0.82,
+			"about": "The most of the belly inboard of the cowl's lower corner that its rounding share is taken of, metres: as wide as the run there is aft of 7.76, so that the corner's size runs on smoothly where the hull's lower corner leaves the belly",
+			"source": "guess"
+		},
+		"plate": {
+			"source": "photo match",
+			"about": "The belly from the main bay's front to its rear (7.9 to 12.6) and the start of the housings behind it (13.9, 15.2): keel, belly, bilge and corner.",
+			"note": "Fitted to the lower outline in j20-63106-static-port, -static-stbd-side, -static-port-front, -static-head-on, -static-stbd-front-low and j20-78232-port-level and to the bay doors' centre and fold lines in the three front views, each photo allowed a height of its own (4 to 25 mm): 9 mm in the middle of all its readings, where the curved belly it replaces hung 40 to 100 mm too low between 9 and 15.2. The fold lines run straight in every view. Where the hull's tail runs out into it (7.72, 7.76) the lines stand up to 3 mm higher than first fitted, so that the belly arrives without a step."
+		}
+	},
+	"wing": {
+		"source": "photo match (points.json); the aerofoil is guessed",
+		"leading": [
+			[
+				12.11,
+				2.64
+			],
+			[
+				16.55,
+				6.505
+			]
+		],
+		"trailing": [
+			[
+				18.8,
+				2.88
+			],
+			[
+				18.06,
+				6.505
+			]
+		],
+		"leading_height": [
+			[
+				2.0,
+				0.36
+			],
+			[
+				2.64,
+				0.28
+			],
+			[
+				4.0,
+				0.184
+			],
+			[
+				5.2,
+				0.092
+			],
+			[
+				6.0,
+				0.018
+			],
+			[
+				6.505,
+				-0.036
+			]
+		],
+		"trailing_height": [
+			[
+				2.88,
+				0.17
+			],
+			[
+				4.6,
+				0.12
+			],
+			[
+				6.505,
+				0.12
+			]
+		],
+		"thickness": [
+			[
+				2.0,
+				0.045
+			],
+			[
+				4.2,
+				0.045
+			],
+			[
+				5.4,
+				0.0435
+			],
+			[
+				6.505,
+				0.0425
+			]
+		],
+		"slat_hinge": [
+			[
+				12.615,
+				2.64
+			],
+			[
+				16.365,
+				5.88
+			]
+		],
+		"slat_ends": [
+			2.76,
+			5.755
+		],
+		"flap_hinge": [
+			[
+				17.915,
+				2.47
+			],
+			[
+				17.105,
+				6.505
+			]
+		],
+		"split": 4.88,
+		"tip": 6.505,
+		"note": "thickness over chord at the root fits the stars' heights above and below (points.json wing_star: 0.166 m at 69% of a 5.06 m chord) with the crest guessed at 42% of the chord. Heights, camber and the outer thickness fit the wing's outline in the level views on the ground and flying (ten photos, thirteen sides, each with its own flap and aileron angle; medians within 10 mm but for j20-63106-static-stbd-side, 22, and -gear-transit-port, 19). The tip light's own top (points.json tip_light_top, wing_light_upper) stands about 25 mm over the skin and wing_tip_aft's height above every photo's corner: neither gives the wing's surface. join is where the wing is taken over from the body, metres aft and out. camber: how far the wing's middle stands over the straight line between its edges half way along the chord. trailing: the root's station fits the trailing edge in every photo that shows it, 18.775 to 18.80. inner: the flap's inner end. The body's edge steps in at the flap's cove, where j20-underside-aft shows the skin running unbroken to the hinge and the flap's end lying along the boom behind it. step: half the thickness of the body's edge behind that step, the full section's own at that width, drawn in to the boom's band.",
+		"join": [
+			[
+				9.28,
+				2.0
+			],
+			[
+				12.11,
+				2.64
+			],
+			[
+				17.8582,
+				2.64
+			],
+			[
+				17.8622,
+				2.476
+			],
+			[
+				17.915,
+				2.47
+			],
+			[
+				18.43,
+				2.43
+			]
+		],
+		"crest": 0.42,
+		"camber": [
+			[
+				2.64,
+				0
+			],
+			[
+				4.2,
+				0
+			],
+			[
+				5.4,
+				0.004
+			],
+			[
+				6.505,
+				0.02
+			]
+		],
+		"step": [
+			[
+				17.8622,
+				0.0788
+			],
+			[
+				18.43,
+				0.04
+			]
+		],
+		"break": {
+			"source": "guess",
+			"at": 4.86,
+			"note": "Where a wing that is shot through parts, metres out: just inboard of the join between the flap and the aileron, so that the outer half goes with its aileron, that one's fairing, the slat's outer part and the tip's lamp, and the outer pylon stays."
+		},
+		"bend": {
+			"from": 2.64,
+			"rise": 0.013,
+			"source": "layout",
+			"note": "How far the tip rises for each g, metres, growing with the square of the way out: guessed from the F/A-18C's and the F-22's, no loaded photo measured"
+		},
+		"inner": {
+			"at": [
+				[
+					17.84,
+					2.476
+				],
+				[
+					18.43,
+					2.455
+				],
+				[
+					18.79,
+					2.455
+				],
+				[
+					18.862,
+					2.575
+				]
+			],
+			"source": "photo match",
+			"where": "j20-port-above, j20-underside-aft, j20-astern-flight, j20-63106-tow-port-rear and -takeoff-stbd-rear, by eye on the drawn lines",
+			"uncertainty": 0.03,
+			"note": "The flap's inner end, metres aft and out: beside the boom from the hinge to the back, its rear corner cut off."
+		},
+		"slat_end": {
+			"at": [
+				[
+					15.98,
+					6.0
+				],
+				[
+					16.24,
+					5.755
+				]
+			],
+			"source": "photo match",
+			"where": "j20-plan-below and j20-port-above, both sides, j20-main-bay-below and j20-below-behind to starboard, laid flat",
+			"uncertainty": 0.015,
+			"note": "The slat's outer end, metres aft and out: cut at a slant, from the wing's edge back to the lip. Its rear edge lies 0.08 to 0.10 behind the line first fitted for its hinge, above and below, in the same photos: the hinge is set so that the lip falls there."
+		},
+		"flap_hinge_note": "photo match: the joint ahead of the flap and the aileron lies 0.055 behind the line first fitted at the root and 0.01 at the tip, above and below (j20-plan-below, j20-underside-aft and j20-port-above laid flat); the joint is the cove's lip, 0.025 ahead of the hinge."
+	},
+	"canard": {
+		"source": "photo match, plan pose",
+		"root_front": [
+			6.54,
+			0.32,
+			2.0
+		],
+		"root_aft": [
+			9.27,
+			0.45,
+			2.02
+		],
+		"tip_front": [
+			8.72,
+			0.78,
+			3.86
+		],
+		"cut_tip": [
+			9.48,
+			0.86,
+			3.84
+		],
+		"cut_rear": [
+			9.62,
+			0.84,
+			3.72
+		],
+		"thickness": 0.04,
+		"pivot": {
+			"at": [
+				8.04,
+				0.47,
+				2.0
+			],
+			"axis": [
+				0.011,
+				0.163,
+				0.987
+			],
+			"source": "photo match: the one turn between the static pose (leading edge up 20.4 deg) and the flight pose; corners agree to 5-11 mm",
+			"static": 20.4,
+			"note": "axis as x forward, y up, z starboard"
+		}
+	},
+	"fin": {
+		"source": "photo match, climb pose",
+		"stub_front": [
+			17.08,
+			0.33,
+			2.04
+		],
+		"stub_apex": [
+			17.46,
+			0.69,
+			2.21
+		],
+		"root_front": [
+			17.51,
+			0.72,
+			2.23
+		],
+		"foot_bend": [
+			18.38,
+			0.33,
+			2.09
+		],
+		"root_aft": [
+			19.65,
+			0.37,
+			2.08
+		],
+		"tip_front": [
+			19.54,
+			2.49,
+			3.17
+		],
+		"cut_upper": [
+			20.68,
+			2.46,
+			3.17
+		],
+		"cut_lower": [
+			20.81,
+			2.22,
+			3.06
+		],
+		"thickness": 0.045,
+		"spindle": {
+			"at": 0.598,
+			"source": "photo match",
+			"note": "The fin turns whole about a line across it, square to its root, 18.79 aft at its foot: solved from both fins' edges in j20-63106-taxi-rear-right and -tow-port-rear, where all four stand turned 15 degrees, trailing edge out (1 px at worst but for one mark, 0.02 either way; 18.77 to 18.82 from any two of the four)"
+		},
+		"foot": {
+			"source": "photo match",
+			"note": "The moving fin's lower edge, [aft, up along its plane from the boom's top]: from the front corner straight to a kink, steeply down to where it rests on the boom, then a notch behind that runs out at the rear corner. Read off j20-63106-fin-number laid flat on the fin by its number (24 mm at worst), and seen to fit both faces in j20-78232-port-level, j20-63106-gear-transit-port, -gear-transit-stbd and -takeoff-stbd-rear, all with the fin straight, to about 40 mm; the notch's front is from the last three.",
+			"front": [
+				[
+					18.275,
+					0.163
+				],
+				[
+					18.29,
+					0.155
+				],
+				[
+					18.31,
+					0.138
+				],
+				[
+					18.42,
+					0.055
+				],
+				[
+					18.48,
+					0.0
+				]
+			],
+			"notch": [
+				[
+					18.84,
+					0.0
+				],
+				[
+					18.955,
+					0.07
+				],
+				[
+					18.98,
+					0.092
+				],
+				[
+					19.0,
+					0.099
+				],
+				[
+					19.03,
+					0.098
+				]
+			]
+		},
+		"ridge": {
+			"source": "photo match",
+			"note": "The thin fixed tail the fin leaves standing on the boom's fairing behind its shaft, under the notch: top and aft edge, [aft, up along the fin's plane from the boom's top]. Read off j20-63106-fin-number and j20-port-above; its top is held 9 mm under the fin's own edge",
+			"top": [
+				[
+					18.9,
+					-0.004
+				],
+				[
+					19.64,
+					0.022
+				]
+			],
+			"foot": [
+				19.562,
+				-0.12
+			]
+		}
+	},
+	"ventral": {
+		"source": "photo match",
+		"root_front": [
+			17.7,
+			0.03,
+			2.21
+		],
+		"root_aft": [
+			20.18,
+			-0.04,
+			2.22
+		],
+		"tip_front": [
+			18.7,
+			-0.95,
+			2.69
+		],
+		"tip_aft": [
+			19.72,
+			-0.78,
+			2.59
+		],
+		"thickness": 0.04
+	},
+	"canopy": {
+		"source": "photo match: outline of j20-63106-static-stbd-side cast on the centre plane, corners from points.json, front edge from j20-63106-canopy-front",
+		"crown": [
+			[
+				2.685,
+				0.751
+			],
+			[
+				2.766,
+				0.783
+			],
+			[
+				2.876,
+				0.843
+			],
+			[
+				3.044,
+				0.923
+			],
+			[
+				3.333,
+				1.067
+			],
+			[
+				3.632,
+				1.217
+			],
+			[
+				3.817,
+				1.306
+			],
+			[
+				3.941,
+				1.351
+			],
+			[
+				4.066,
+				1.382
+			],
+			[
+				4.318,
+				1.396
+			],
+			[
+				4.575,
+				1.387
+			],
+			[
+				4.906,
+				1.349
+			],
+			[
+				5.246,
+				1.275
+			],
+			[
+				5.599,
+				1.194
+			],
+			[
+				5.766,
+				1.146
+			],
+			[
+				5.85,
+				1.123
+			],
+			[
+				5.945,
+				1.101
+			]
+		],
+		"frame": [
+			[
+				2.685,
+				0,
+				0.751
+			],
+			[
+				2.752,
+				0.08,
+				0.762
+			],
+			[
+				2.837,
+				0.16,
+				0.768
+			],
+			[
+				2.928,
+				0.24,
+				0.764
+			],
+			[
+				3.018,
+				0.32,
+				0.75
+			],
+			[
+				3.107,
+				0.4,
+				0.722
+			],
+			[
+				3.2,
+				0.48,
+				0.679
+			],
+			[
+				3.3,
+				0.562,
+				0.622
+			],
+			[
+				3.6,
+				0.585,
+				0.653
+			],
+			[
+				3.9,
+				0.598,
+				0.684
+			],
+			[
+				4.2,
+				0.608,
+				0.703
+			],
+			[
+				4.5,
+				0.612,
+				0.722
+			],
+			[
+				4.8,
+				0.607,
+				0.744
+			],
+			[
+				5.1,
+				0.593,
+				0.765
+			],
+			[
+				5.353,
+				0.573,
+				0.79
+			],
+			[
+				5.457,
+				0.453,
+				0.862
+			],
+			[
+				5.579,
+				0.346,
+				0.94
+			],
+			[
+				5.674,
+				0.274,
+				0.99
+			],
+			[
+				5.815,
+				0.165,
+				1.055
+			],
+			[
+				5.945,
+				0,
+				1.101
+			]
+		],
+		"glass": [
+			[
+				2.876,
+				0,
+				0.845
+			],
+			[
+				2.98,
+				0.09,
+				0.872
+			],
+			[
+				3.09,
+				0.18,
+				0.879
+			],
+			[
+				3.22,
+				0.295,
+				0.848
+			],
+			[
+				3.3,
+				0.392,
+				0.783
+			],
+			[
+				3.5,
+				0.44,
+				0.801
+			],
+			[
+				3.7,
+				0.471,
+				0.818
+			],
+			[
+				3.9,
+				0.495,
+				0.836
+			],
+			[
+				4.1,
+				0.51,
+				0.853
+			],
+			[
+				4.3,
+				0.512,
+				0.871
+			],
+			[
+				4.5,
+				0.507,
+				0.888
+			],
+			[
+				4.7,
+				0.495,
+				0.9
+			],
+			[
+				4.9,
+				0.479,
+				0.913
+			],
+			[
+				5.1,
+				0.456,
+				0.925
+			],
+			[
+				5.3,
+				0.424,
+				0.937
+			],
+			[
+				5.418,
+				0.347,
+				0.995
+			],
+			[
+				5.559,
+				0.222,
+				1.075
+			],
+			[
+				5.67,
+				0.113,
+				1.13
+			],
+			[
+				5.745,
+				0,
+				1.151
+			]
+		],
+		"section": [
+			[
+				0,
+				0
+			],
+			[
+				0.05,
+				0.32
+			],
+			[
+				0.155,
+				0.474
+			],
+			[
+				0.26,
+				0.559
+			],
+			[
+				0.368,
+				0.635
+			],
+			[
+				0.473,
+				0.696
+			],
+			[
+				0.578,
+				0.772
+			],
+			[
+				0.79,
+				0.893
+			],
+			[
+				1,
+				1
+			]
+		],
+		"note": "section: share of the way down from crown to sill against share of the half width, read off j20-63106-canopy-front; arch: the glass's height falls with the 2.33rd power of the way out, fitted to section within 0.02 of the half width. frame and glass: outer line of the canopy frame and the edge of its glass, as aft, out, up. Their sides bow out: both sides traced on j20-nose-plan, and the frame's on j20-63106-canopy-open-front too, within 10 mm of it (references/research/lid-2026-12-25). The frame's front edge between apex and corner: where j20-nose-plan and j20-63106-canopy-open-front, which look along it from opposite sides, both see it. The aft edges: j20-nose-plan through a camera solved on 13 marks (20 mm), read at the lid's own heights, within 0.03 m; the frame's ends where j20-63106-static-stbd-side and -static-port show the lid's step. references/research/hump-2026-12-23",
+		"arch": 2.33,
+		"open": {
+			"hinge": [
+				6.103,
+				0.938
+			],
+			"angle": 25.5,
+			"source": "photo match",
+			"note": "The whole lid turns about one line across the body, aft and up. Fitted to the frame's apex, both front corners and an aft one on j20-63106-static-stbd-canopy-open, whose camera is solved from 15 fixed points to 2 px (references/research/fittings-2026-12-23/lidcam.py): within 8 px at the corners, about 40 mm."
+		},
+		"bow": {
+			"foot": [
+				3.97,
+				0.84,
+				0.48
+			],
+			"top": [
+				3.86,
+				1.32,
+				0.0
+			],
+			"wide": 0.06,
+			"deep": 0.007,
+			"source": "photo match",
+			"note": "points.json bow_foot, bow_top. A band against the glass and a lighter lip along its aft edge: 78 mm together on j20-63106-cockpit-stbd through a camera solved on the hatch, the triangle, the frame's fasteners and the cords, 70 to 74 on j20-nose-plan; the lip a fifth of it. Seen edge on, j20-63106-canopy-open-front shows it no more than 25 mm deep; its depth and its lip's within that are guessed",
+			"lip": [
+				0.016,
+				0.005
+			]
+		},
+		"cord": {
+			"source": "photo match",
+			"note": "The two cords that break the glass, mirrored, under the glass aft of the bow: (aft, out) along one, cast from j20-63106-canopy-open-front through a camera solved on the lid's own corners, the two sides' mean, which agree within 15 mm from 4.3 aft; ahead of that from pit-cctv-canopy-front, within about 0.05 m. Their thickness from the first.",
+			"path": [
+				[
+					4.1,
+					0
+				],
+				[
+					4.05,
+					0.06
+				],
+				[
+					4.03,
+					0.145
+				],
+				[
+					4.165,
+					0.165
+				],
+				[
+					4.2,
+					0.09
+				],
+				[
+					4.235,
+					0.047
+				],
+				[
+					4.27,
+					0.075
+				],
+				[
+					4.302,
+					0.165
+				],
+				[
+					4.423,
+					0.168
+				],
+				[
+					4.45,
+					0.084
+				],
+				[
+					4.488,
+					0.047
+				],
+				[
+					4.52,
+					0.066
+				],
+				[
+					4.556,
+					0.165
+				],
+				[
+					4.72,
+					0.162
+				],
+				[
+					4.752,
+					0.064
+				],
+				[
+					4.78,
+					0.038
+				],
+				[
+					4.811,
+					0.052
+				],
+				[
+					4.838,
+					0.106
+				],
+				[
+					5.072,
+					0.1
+				],
+				[
+					5.101,
+					0.059
+				],
+				[
+					5.125,
+					0.048
+				],
+				[
+					5.151,
+					0.063
+				],
+				[
+					5.161,
+					0.118
+				],
+				[
+					5.173,
+					0.191
+				],
+				[
+					5.186,
+					0.258
+				],
+				[
+					5.19,
+					0.32
+				],
+				[
+					5.179,
+					0.37
+				],
+				[
+					5.163,
+					0.415
+				]
+			],
+			"radius": 0.0045
+		},
+		"seal": [
+			[
+				2.885,
+				0,
+				0.61
+			],
+			[
+				2.9,
+				0.117,
+				0.61
+			],
+			[
+				3.03,
+				0.234,
+				0.612
+			],
+			[
+				3.157,
+				0.328,
+				0.625
+			],
+			[
+				3.31,
+				0.41,
+				0.65
+			],
+			[
+				3.5,
+				0.45,
+				0.665
+			],
+			[
+				3.7,
+				0.479,
+				0.682
+			],
+			[
+				4.1,
+				0.504,
+				0.708
+			],
+			[
+				4.6,
+				0.501,
+				0.749
+			],
+			[
+				5.1,
+				0.466,
+				0.801
+			],
+			[
+				5.26,
+				0.449,
+				0.823
+			],
+			[
+				5.44,
+				0.424,
+				0.858
+			],
+			[
+				5.591,
+				0.366,
+				0.898
+			],
+			[
+				5.685,
+				0.287,
+				0.924
+			],
+			[
+				5.745,
+				0.161,
+				0.941
+			],
+			[
+				5.765,
+				0,
+				0.947
+			]
+		],
+		"opening": [
+			[
+				2.925,
+				0,
+				0.62
+			],
+			[
+				2.935,
+				0.1,
+				0.62
+			],
+			[
+				3.01,
+				0.2,
+				0.625
+			],
+			[
+				3.14,
+				0.28,
+				0.64
+			],
+			[
+				3.285,
+				0.35,
+				0.657
+			],
+			[
+				3.5,
+				0.391,
+				0.674
+			],
+			[
+				3.7,
+				0.421,
+				0.69
+			],
+			[
+				4.1,
+				0.443,
+				0.716
+			],
+			[
+				4.6,
+				0.453,
+				0.76
+			],
+			[
+				5.1,
+				0.408,
+				0.815
+			],
+			[
+				5.175,
+				0.4,
+				0.83
+			],
+			[
+				5.402,
+				0.375,
+				0.864
+			],
+			[
+				5.55,
+				0.318,
+				0.905
+			],
+			[
+				5.66,
+				0.215,
+				0.935
+			],
+			[
+				5.71,
+				0.1,
+				0.948
+			],
+			[
+				5.72,
+				0,
+				0.95
+			]
+		],
+		"lining": {
+			"source": "photo match",
+			"note": "The lid's underside and inside, every place cast from j20-63106-canopy-open-front (references/research/lid-2026-12-25/cast.py), forms from pit-headon-open-2022. canopy.seal and canopy.opening: the seal's ridge and the opening's lower edge (aft, out, up), both sides' mean within 5 mm along the sides; the front ones are drawn up to 40 mm ahead of the photo's, to clear the hood; the aft ones' heights are guessed, since one side alone is seen. The band stands upright from the opening's edge to the glass's height; its top's shelf is guessed. deep: how far the channel's roof stands over the frame's foot, guessed. Stations along the side, metres aft: pins, the points of the frame's five fasteners a side, in from the frame's foot; ribs, guessed between them; loops, each its fore and aft ends (aft, share of the band's height); stubs, the hanging cylinders the same way; hose, its clips. front: the cream pipe's middle and its turn, the hexagon and the clips of the leads (aft, up, out), the pipe at the height where both sides' lines of sight agree and it clears the frame's edge and the seal's wall; 72 mm thick on the photo, drawn 64 to pass between them. back: the leads' clips and the hexagon on the aft wall (aft, up, out). What each does is not known",
+			"deep": 0.035,
+			"pins": [
+				3.467,
+				3.861,
+				4.319,
+				4.61,
+				4.97
+			],
+			"in": 0.079,
+			"ribs": [
+				3.39,
+				3.555,
+				3.7,
+				3.78,
+				3.95,
+				4.075,
+				4.21,
+				4.375,
+				4.5,
+				4.555,
+				4.73,
+				4.88,
+				5.07,
+				5.18,
+				5.29
+			],
+			"loops": {
+				"left": [
+					[
+						[
+							3.891,
+							1.0
+						],
+						[
+							3.985,
+							0.62
+						]
+					],
+					[
+						[
+							3.957,
+							0.66
+						],
+						[
+							4.077,
+							0.06
+						]
+					]
+				],
+				"right": [
+					[
+						[
+							3.945,
+							0.55
+						],
+						[
+							4.19,
+							0.12
+						]
+					]
+				],
+				"off": 0.046,
+				"radius": 0.0085
+			},
+			"stubs": {
+				"left": [
+					[
+						[
+							4.645,
+							0.72
+						],
+						[
+							4.68,
+							0.14
+						]
+					]
+				],
+				"right": [
+					[
+						[
+							4.523,
+							0.62
+						],
+						[
+							4.556,
+							0.04
+						]
+					],
+					[
+						[
+							4.637,
+							0.62
+						],
+						[
+							4.688,
+							0.04
+						]
+					]
+				],
+				"radius": 0.0145
+			},
+			"hose": {
+				"ends": [
+					3.538,
+					4.96
+				],
+				"clips": [
+					3.585,
+					3.808,
+					4.075,
+					4.513
+				],
+				"radius": 0.0105
+			},
+			"wedge": [
+				4.471,
+				0.25
+			],
+			"pipe": {
+				"radius": 0.032,
+				"middle": [
+					2.837,
+					0.0,
+					0.715
+				],
+				"turn": [
+					2.982,
+					0.228,
+					0.722
+				]
+			},
+			"clips": [
+				[
+					3.12,
+					0.694,
+					0.339
+				],
+				[
+					3.03,
+					0.748,
+					0.277
+				],
+				[
+					2.915,
+					0.764,
+					0.161
+				]
+			],
+			"back": {
+				"hexagon": [
+					5.7,
+					0.978,
+					0.073
+				],
+				"lead": [
+					[
+						5.4,
+						0.905,
+						0.352
+					],
+					[
+						5.504,
+						0.912,
+						0.285
+					],
+					[
+						5.589,
+						0.934,
+						0.212
+					],
+					[
+						5.64,
+						0.95,
+						0.15
+					],
+					[
+						5.664,
+						0.985,
+						0.118
+					],
+					[
+						5.672,
+						1.028,
+						0.108
+					],
+					[
+						5.65,
+						1.085,
+						0.116
+					],
+					[
+						5.628,
+						1.112,
+						0.085
+					],
+					[
+						5.612,
+						1.122,
+						0.02
+					]
+				],
+				"clips": [
+					1,
+					2,
+					5
+				]
+			},
+			"hexagon": [
+				3.185,
+				0.652,
+				0.369
+			]
+		}
+	},
+	"hump": {
+		"source": "photo match",
+		"about": "The rise behind the lid, on the fitted body: crest, [aft, up] on the middle line; width, [aft, out] where it runs out; flat, the power of its cross-section, (1 - share^flat)^2; spine, [aft, metres] what the back is lifted by on the middle line, gone at reach out. window: the pane let into its top, [aft, up, out].",
+		"where": "crest, width and flat: its outline against the sky fitted in six views together (j20-63106-static-port, -static-stbd-side, -gear-transit-stbd, -takeoff-stbd-rear, -taxi-rear-right, j20-78232-port-level), the back held at its measured level: median miss 5 mm or less in each; the crest moves by 20 mm as the cameras are let shift by 1 to 5 pixels. The waist behind the lid is the pair of hollows j20-nose-plan shows either side of the middle at 6.09. window: j20-nose-above, j20-nose-plan and j20-port-above, within 0.02 m. spine: the outline from 6.6 to 11 m in three side views, within 0.01 m. references/research/hump-2026-12-23",
+		"crest": [
+			[
+				5.353,
+				1.249
+			],
+			[
+				5.6,
+				1.194
+			],
+			[
+				5.766,
+				1.146
+			],
+			[
+				5.85,
+				1.123
+			],
+			[
+				5.945,
+				1.101
+			],
+			[
+				6.0,
+				1.086
+			],
+			[
+				6.05,
+				1.071
+			],
+			[
+				6.1,
+				1.062
+			],
+			[
+				6.15,
+				1.056
+			],
+			[
+				6.2,
+				1.048
+			],
+			[
+				6.25,
+				1.032
+			],
+			[
+				6.3,
+				1.011
+			],
+			[
+				6.35,
+				0.992
+			],
+			[
+				6.4,
+				0.979
+			],
+			[
+				6.45,
+				0.968
+			],
+			[
+				6.5,
+				0.959
+			],
+			[
+				6.56,
+				0.952
+			],
+			[
+				6.64,
+				0.948
+			]
+		],
+		"width": [
+			[
+				5.353,
+				0.573
+			],
+			[
+				5.6,
+				0.5
+			],
+			[
+				5.83,
+				0.37
+			],
+			[
+				5.95,
+				0.24
+			],
+			[
+				6.03,
+				0.185
+			],
+			[
+				6.09,
+				0.2
+			],
+			[
+				6.16,
+				0.265
+			],
+			[
+				6.24,
+				0.265
+			],
+			[
+				6.35,
+				0.2
+			],
+			[
+				6.48,
+				0.15
+			],
+			[
+				6.62,
+				0.05
+			]
+		],
+		"flat": 2.6,
+		"spine": [
+			[
+				6.2,
+				0.0
+			],
+			[
+				6.6,
+				0.02
+			],
+			[
+				7.0,
+				0.03
+			],
+			[
+				8.0,
+				0.028
+			],
+			[
+				9.2,
+				0.028
+			],
+			[
+				10.4,
+				0.012
+			],
+			[
+				11.6,
+				0.0
+			]
+		],
+		"reach": 0.7,
+		"window": [
+			[
+				6.148,
+				0.03
+			],
+			[
+				6.237,
+				0.085
+			]
+		]
+	},
+	"boom": {
+		"source": "photo match (points.json boom_*, ventral_*). outer, shoulder, brow, flank: bent lines solved from marks read along them in up to ten views of nine photos (j20-63106-taxi-rear-right, -tow-port-rear, -gear-transit-port, -gear-transit-stbd, -takeoff-stbd-rear, j20-port-above, j20-plan-below, j20-underside-aft, j20-78232-port-level, j20-78038-port-gear-down): within 3 px in each and 10 mm each way, but for flank ahead of 18.4, 30 mm. high: the same marks. low: solved as one bent line from 61 places read along it in six views of four photos (j20-underside-aft and j20-astern-flight both sides, j20-below-behind, j20-63106-taxi-rear-right): within 2 px in each, 20 mm with any one left out. foot: the sky's edge under the boom in j20-63106-static-stbd-front-high, -static-stbd-front, -static-stbd-front-low and -tow-port-rear, within 20 mm. fairing: its outer foot and top edge solved from three photos, its inner foot laid on the boom's top from j20-port-above, its inner edge by the stub, the fin and the ridge it runs up to in j20-63106-tow-port-rear; top's fall from 19.0 to its end by eye. high's fore end from both booms in j20-port-above, 40 mm. references/research/flank-2026-12-23, boom-2026-12-25",
+		"about": "corner lines of the tail boom, each a list of [aft, up, out]: outer, its sharpest edge, between the steep outer face above and the flank below; shoulder, that face's top; high and low, the inner wall's top and foot; foot, the ridge of the underside; flank, the flank's foot. brow: the stations where the fold across the top leaves the shoulder and reaches the inner edge, the end falling away behind it. fairing: the low one along the top that the fin turns over, outer its foot and top its edge outboard, back its edge inboard, by the stub's foot, under the fin's and up to the ridge's top, inner [aft, out] its foot inboard on the boom's top. begin: where the body's edge at the flap's cove has run into outer and shoulder",
+		"outer": [
+			[
+				18.1,
+				0.148,
+				2.446
+			],
+			[
+				18.4,
+				0.138,
+				2.44
+			],
+			[
+				19.2,
+				0.123,
+				2.44
+			],
+			[
+				20.0,
+				0.113,
+				2.435
+			],
+			[
+				20.62,
+				0.101,
+				2.435
+			],
+			[
+				21.2,
+				0.108,
+				1.908
+			]
+		],
+		"shoulder": [
+			[
+				18.1,
+				0.219,
+				2.428
+			],
+			[
+				18.4,
+				0.217,
+				2.415
+			],
+			[
+				19.0,
+				0.228,
+				2.415
+			],
+			[
+				19.4,
+				0.228,
+				2.42
+			],
+			[
+				19.81,
+				0.229,
+				2.418
+			],
+			[
+				20.62,
+				0.101,
+				2.435
+			],
+			[
+				21.2,
+				0.108,
+				1.908
+			]
+		],
+		"brow": [
+			19.81,
+			20.5
+		],
+		"high": [
+			[
+				16.5,
+				0.4,
+				1.45
+			],
+			[
+				17.4,
+				0.31,
+				1.45
+			],
+			[
+				18.43,
+				0.256,
+				1.27
+			],
+			[
+				19.94,
+				0.253,
+				1.325
+			],
+			[
+				20.5,
+				0.24,
+				1.525
+			],
+			[
+				21.2,
+				0.113,
+				1.902
+			]
+		],
+		"low": [
+			[
+				18.43,
+				-0.127,
+				1.488
+			],
+			[
+				19.9,
+				0.014,
+				1.478
+			],
+			[
+				20.35,
+				0.02,
+				1.593
+			],
+			[
+				20.8,
+				0.022,
+				1.781
+			],
+			[
+				21.2,
+				0.098,
+				1.917
+			]
+		],
+		"foot": [
+			[
+				18.43,
+				-0.088,
+				2.05
+			],
+			[
+				18.9,
+				-0.094,
+				2.06
+			],
+			[
+				19.4,
+				-0.085,
+				2.07
+			],
+			[
+				20.18,
+				-0.045,
+				2.1
+			],
+			[
+				20.62,
+				0.0,
+				2.05
+			],
+			[
+				21.2,
+				0.095,
+				1.912
+			]
+		],
+		"flank": [
+			[
+				18.2,
+				0.02,
+				2.325
+			],
+			[
+				18.6,
+				-0.073,
+				2.352
+			],
+			[
+				19.2,
+				-0.086,
+				2.36
+			],
+			[
+				19.8,
+				-0.06,
+				2.348
+			],
+			[
+				20.62,
+				0.098,
+				2.433
+			],
+			[
+				21.2,
+				0.104,
+				1.91
+			]
+		],
+		"fairing": {
+			"outer": [
+				[
+					16.5,
+					0.36,
+					2.1
+				],
+				[
+					16.8,
+					0.359,
+					2.1
+				],
+				[
+					17.4,
+					0.307,
+					2.14
+				],
+				[
+					18.0,
+					0.268,
+					2.172
+				],
+				[
+					18.6,
+					0.241,
+					2.159
+				],
+				[
+					19.2,
+					0.2355,
+					2.095
+				],
+				[
+					19.5,
+					0.2367,
+					2.055
+				],
+				[
+					19.57,
+					0.2374,
+					2.031
+				]
+			],
+			"top": [
+				[
+					16.8,
+					0.359,
+					2.075
+				],
+				[
+					17.2,
+					0.353,
+					2.12
+				],
+				[
+					17.4,
+					0.342,
+					2.134
+				],
+				[
+					17.8,
+					0.321,
+					2.153
+				],
+				[
+					18.4,
+					0.318,
+					2.15
+				],
+				[
+					19.0,
+					0.319,
+					2.129
+				],
+				[
+					19.2,
+					0.302,
+					2.093
+				],
+				[
+					19.3,
+					0.288,
+					2.07
+				],
+				[
+					19.5,
+					0.254,
+					2.039
+				],
+				[
+					19.57,
+					0.24,
+					2.029
+				]
+			],
+			"back": [
+				[
+					16.8,
+					0.359,
+					2.06
+				],
+				[
+					17.1,
+					0.352,
+					2.04
+				],
+				[
+					17.3,
+					0.352,
+					2.015
+				],
+				[
+					17.7,
+					0.355,
+					1.998
+				],
+				[
+					18.2,
+					0.355,
+					1.996
+				],
+				[
+					18.45,
+					0.353,
+					2.003
+				],
+				[
+					18.85,
+					0.349,
+					2.016
+				],
+				[
+					18.95,
+					0.352,
+					2.032
+				],
+				[
+					19.27,
+					0.354,
+					2.057
+				],
+				[
+					19.5,
+					0.35,
+					2.074
+				],
+				[
+					19.565,
+					0.245,
+					2.028
+				],
+				[
+					19.57,
+					0.245,
+					2.028
+				]
+			],
+			"inner": [
+				[
+					16.8,
+					2.045
+				],
+				[
+					17.43,
+					1.964
+				],
+				[
+					18.03,
+					1.936
+				],
+				[
+					18.44,
+					1.879
+				],
+				[
+					18.67,
+					1.863
+				],
+				[
+					18.87,
+					1.881
+				],
+				[
+					19.13,
+					1.929
+				],
+				[
+					19.44,
+					1.988
+				],
+				[
+					19.55,
+					2.02
+				],
+				[
+					19.565,
+					2.026
+				],
+				[
+					19.57,
+					2.026
+				]
+			]
+		}
+	},
+	"bump": {
+		"source": "photo match: its outline against the red covers in j20-63106-static-head-on, -static-stbd-front, -static-stbd-front-high and -static-stbd-front-low, mean miss 0.006 to 0.015 m; its front edge in -static-stbd-side, -static-stbd-front and -static-port, within 0.03 m",
+		"apex": [
+			4.83,
+			0.13,
+			0.78
+		],
+		"top": [
+			4.96,
+			0.37,
+			0.91
+		],
+		"foot": [
+			6.63,
+			-0.7,
+			0.37
+		],
+		"band": 0.2,
+		"height": 0.2359,
+		"skew": 1.767,
+		"start": 1.204,
+		"end": 6.778,
+		"note": "the swelling on the hull's side at the intake: height over the hull, out and down at lean degrees below the level, one direction all along so that nothing in the hull under it can wave it; skew puts its crest above the middle of the side, toe (a share of the side) flattens its foot above the lower corner. apex, top and foot (aft, up, out) are the front edge of its paint, straight in the side view on either side of the apex; the swelling starts band inside it, over a flat margin, soft rounds the line it starts from, start shapes its rise and end is where it is full.",
+		"soft": 0.1327,
+		"toe": 0.16,
+		"lean": 27.95
+	},
+	"duct": {
+		"source": "guess",
+		"lip": 0.012,
+		"face": {
+			"at": [
+				14.6,
+				-0.12,
+				0.76
+			],
+			"radius": 0.46
+		},
+		"note": "no photo sees past the covers. The engine's face is guessed 4.4 m ahead of its nozzle's root, as long as the WS-10's published 4.95 m less its nozzle. Between, the passage goes where the bays leave it room: over the main bay's roof, inboard of the side bay and of the stowed main leg.",
+		"bounds": [
+			[
+				7.9,
+				-0.46,
+				0.47,
+				0.4,
+				1.22,
+				3.4
+			],
+			[
+				8.4,
+				-0.37,
+				0.49,
+				0.34,
+				1.18,
+				3.2
+			],
+			[
+				9.2,
+				-0.345,
+				0.5,
+				0.3,
+				1.13,
+				3.0
+			],
+			[
+				10.4,
+				-0.345,
+				0.5,
+				0.28,
+				1.04,
+				2.8
+			],
+			[
+				12.3,
+				-0.345,
+				0.48,
+				0.28,
+				1.02,
+				2.6
+			],
+			[
+				13.4,
+				-0.5,
+				0.42,
+				0.28,
+				1.06,
+				2.2
+			],
+			[
+				14.6,
+				-0.58,
+				0.34,
+				0.3,
+				1.22,
+				2.0
+			]
+		]
+	},
+	"sensor": {
+		"source": "photo match (points.json sensor_*), form from j20-63106-chin-sensor-front and -stbd",
+		"front": [
+			1.798,
+			-0.508,
+			0
+		],
+		"high": [
+			2.214,
+			-0.543,
+			0.217
+		],
+		"rib": [
+			2.161,
+			-0.747,
+			0
+		],
+		"low": [
+			2.339,
+			-0.769,
+			0.082
+		],
+		"bottom": [
+			2.41,
+			-0.783,
+			0
+		],
+		"tip": [
+			2.543,
+			-0.592,
+			0.219
+		],
+		"aft": [
+			2.648,
+			-0.654,
+			0
+		],
+		"side": [
+			0.41,
+			0.4
+		],
+		"bolt": [
+			2.41,
+			-0.622
+		],
+		"note": "The corners stand on the skin; the build carries each pane on inside it along the pane's own edges. glass: the corners of the glass if they were square, read through each pane's own corners in j20-63106-chin-sensor-stbd and -front, which agree within 7 mm (16 mm at the front corner); a shoulder 28 to 50 mm deep is left above the front panes and 8 to 15 mm of frame elsewhere. round: the corners' radius, off -stbd, within 3 mm. side: how far aft the side pane's frame is drawn along the housing's upper and lower edges, the cheek behind it lying in the same plane; bolt: the screw in the cheek (aft, up), within 0.015 m. The panes' coating, gold by reflection, reads 3 to 4 times the skin beside it on the stand and no brighter than it in flight.",
+		"glass": {
+			"front": [
+				[
+					1.888,
+					-0.5555,
+					0.0125
+				],
+				[
+					2.213,
+					-0.561,
+					0.201
+				],
+				[
+					2.324,
+					-0.762,
+					0.082
+				],
+				[
+					2.169,
+					-0.744,
+					0.0065
+				]
+			],
+			"side": [
+				[
+					2.237,
+					-0.558,
+					0.211
+				],
+				[
+					2.327,
+					-0.57,
+					0.212
+				],
+				[
+					2.401,
+					-0.705,
+					0.13
+				],
+				[
+					2.343,
+					-0.753,
+					0.092
+				]
+			],
+			"foot": [
+				[
+					2.215,
+					-0.756,
+					0
+				],
+				[
+					2.31,
+					-0.7675,
+					0.045
+				]
+			],
+			"round": 0.008
+		}
+	},
+	"nacelle": {
+		"source": "photo match: the body's fitted sections and points.json nozzle_root_*, nozzle_middle",
+		"about": "the engine's housing, an ellipse: [aft, up of its middle, out, half width, half height]",
+		"at": [
+			[
+				15.0,
+				-0.175,
+				0.7,
+				0.7,
+				0.805
+			],
+			[
+				16.5,
+				-0.1605,
+				0.74,
+				0.67,
+				0.7945
+			],
+			[
+				17.4,
+				-0.156,
+				0.755,
+				0.64,
+				0.755
+			],
+			[
+				18.0,
+				-0.14,
+				0.761,
+				0.6175,
+				0.712
+			],
+			[
+				18.43,
+				-0.1255,
+				0.753,
+				0.619,
+				0.6665
+			],
+			[
+				18.922,
+				-0.1145,
+				0.745,
+				0.621,
+				0.621
+			],
+			[
+				19.01,
+				-0.1135,
+				0.7445,
+				0.621,
+				0.614
+			]
+		],
+		"fillet": [
+			[
+				15.5,
+				0.4
+			],
+			[
+				16.5,
+				0.3
+			],
+			[
+				17.4,
+				0.12
+			],
+			[
+				18.43,
+				0.02
+			]
+		],
+		"wedge": {
+			"tip": [
+				19.141,
+				-0.041,
+				-0.06
+			],
+			"tooth": [
+				18.9,
+				0.2225
+			],
+			"slope": [
+				-0.155,
+				0.129
+			],
+			"sunk": 0.004,
+			"soft": 0.02
+		},
+		"note": "wedge: the valley carried on behind the skin's end. tip [aft, top, bottom], triangulated in j20-63106-tow-port-rear and j20-port-above; tooth [aft, out], where the skin's last tooth stands on the housing (j20-port-above, both housings: 57 degrees inboard of its top) and its edge leaves for the tip, the same below (j20-underside-aft); slope: how the floors fall where the skin ends, the fitted lines' own; soft: how gently its sides ease onto the housings, chosen The housings' tops from 15 to 18.43 m: the back's edge against the sky in j20-63106-tow-port-rear, -taxi-rear-right, -gear-transit-port, -static-port and j20-78232-port-level, each camera fitted again without that stretch, the five solved together with a shift and a tilt of each photo's own: within 0.013 m of all five, uncertain by 0.01 (references/research/back-2026-12-26).",
+		"valley": {
+			"own": 0.26,
+			"floor": 0.055,
+			"source": "photo match: the parachute lid standing open (j20-63106-tow-port-rear, j20-63106-taxi-rear-right) gives the valley's section at 17.5, 0.115 up at 0.255 out; j20-underside-aft its level floor below",
+			"about": "how far out from the middle line the fitted section is the skin's own before it is drawn onto the housing, and half the level floor's breadth below"
+		},
+		"flank": {
+			"source": "photo match",
+			"about": "The body's side from the main wheel's door to the nozzle's skirt, and the underside from there to the wing: at, [aft, out] at the crease between the two; crease, [aft, up] its height; in, [aft, metres] how much the fitted section is drawn in below it; under, [aft, up 0.1 outboard of the crease, up at 2.05 out]; bend, [out, up] the soft bend where the wing's own underside begins.",
+			"where": "at: traced by brightness on both sides of j20-underside-aft, the two sides' mean (within 10 mm; ahead of 14.6 the port side alone, a shadow lying along the other); the star's thirteen corners on it, each in 4 to 7 of six photos (within 10 mm). crease: static-stbd-side and static-port, which agree within 15 mm from 13.4 to 17.2, and tow-port-rear from 17.2 on. under, bend: the panel lines both sides of j20-underside-aft show, by how far apart they read (within 40 mm, with 60 mm added to all of them, which brings that photo's crease, flap end and canoe to their heights in the others). references/research/flank-2026-12-23",
+			"at": [
+				[
+					12.8,
+					1.77
+				],
+				[
+					13.1,
+					1.732
+				],
+				[
+					13.4,
+					1.698
+				],
+				[
+					13.8,
+					1.661
+				],
+				[
+					14.2,
+					1.634
+				],
+				[
+					14.8,
+					1.61
+				],
+				[
+					15.4,
+					1.597
+				],
+				[
+					16.0,
+					1.584
+				],
+				[
+					16.4,
+					1.574
+				],
+				[
+					16.8,
+					1.561
+				],
+				[
+					17.2,
+					1.542
+				],
+				[
+					17.6,
+					1.519
+				],
+				[
+					18.0,
+					1.486
+				],
+				[
+					18.2,
+					1.463
+				],
+				[
+					18.43,
+					1.432
+				],
+				[
+					18.7,
+					1.392
+				],
+				[
+					18.93,
+					1.359
+				]
+			],
+			"in": [
+				[
+					12.8,
+					0.0
+				],
+				[
+					14.6,
+					0.006
+				],
+				[
+					15.6,
+					0.014
+				],
+				[
+					16.1,
+					0.018
+				],
+				[
+					18.43,
+					0.018
+				]
+			],
+			"crease": [
+				[
+					12.8,
+					-0.16
+				],
+				[
+					13.4,
+					-0.148
+				],
+				[
+					14.2,
+					-0.138
+				],
+				[
+					15.0,
+					-0.147
+				],
+				[
+					15.4,
+					-0.166
+				],
+				[
+					16.0,
+					-0.19
+				],
+				[
+					16.6,
+					-0.208
+				],
+				[
+					17.2,
+					-0.216
+				],
+				[
+					17.6,
+					-0.207
+				],
+				[
+					17.9,
+					-0.187
+				],
+				[
+					18.2,
+					-0.157
+				],
+				[
+					18.43,
+					-0.127
+				]
+			],
+			"under": [
+				[
+					12.8,
+					-0.045,
+					0.057
+				],
+				[
+					13.4,
+					-0.045,
+					0.054
+				],
+				[
+					14.2,
+					-0.055,
+					0.045
+				],
+				[
+					15.4,
+					-0.09,
+					0.024
+				],
+				[
+					16.5,
+					-0.105,
+					0.0
+				],
+				[
+					17.3,
+					-0.113,
+					-0.018
+				],
+				[
+					17.7,
+					-0.116,
+					-0.036
+				],
+				[
+					18.1,
+					-0.117,
+					-0.068
+				],
+				[
+					18.43,
+					-0.116,
+					-0.088
+				]
+			],
+			"bend": [
+				2.47,
+				0.112
+			]
+		},
+		"tooth": {
+			"source": "photo match",
+			"note": "The underside's pointed end between the body's side and the boom's inner wall, where the gap beside the nozzle begins: its tip's station and its thickness. The tip read in j20-underside-aft, both sides, within 20 mm; the thickness a guess, from the skin's teeth beside it.",
+			"tip": 18.67,
+			"thick": 0.012
+		}
+	},
+	"nozzle": {
+		"source": "photo match: rings, tips and teeth marked in 12 views and solved together (rms 1.2 to 1.5 px); j20-nozzles-cb0370, j20-61122-nozzles-chute-doors and j20-nozzle-interior for the petals' form",
+		"petals": 18,
+		"skin_end": 18.922,
+		"skin_teeth": 22,
+		"seal": [
+			18.8,
+			19.258
+		],
+		"seal_radius": [
+			0.612,
+			0.607
+		],
+		"seal_teeth": 54,
+		"hinge": [
+			19.21,
+			0.594
+		],
+		"tip": 19.731,
+		"open": 0.56,
+		"shut": 0.4,
+		"throat": [
+			19.18,
+			0.445
+		],
+		"inner_tip": 19.575,
+		"inner_open": 0.512,
+		"inner_shut": 0.32,
+		"middle": [
+			-0.1145,
+			0.745
+		],
+		"lean": [
+			-0.165,
+			0.752
+		],
+		"note": "skin_end, the seal ring's end and the tips' ring: 18.922 +- 0.003, 19.258 +- 0.004 and 19.786 aft, their middles falling from 0.1145 to 0.168 below the axis: every ring stands square to that line, its top slope metres aft for each metre up (measured 0.074, 0.074 and 0.043, each +- 0.005 to 0.01); from level aft. 22 teeth in the skin's end, 0.088 deep, one point at the very top (teeth's phase over all views); 18 petals, each with a pointed tip and a notched strip set back beside it (petal_point; notch: the strip's corners past its end and how deep the notch); the seal's fine teeth 55 +- 1. The tips' radius reads 0.47 in flight at low power and 0.55 to 0.57 on the ground (j20-63106-static-port, -taxi-rear-right), taken for idle and reheat alike; the inner petals' ends 0.455 and 0.512, at 19.58. The shut radii are read off j20-nozzle-interior, whose petals are nearly shut, by ratio to its seal ring; the inner petals' end reads 0.27 to 0.3 there and 0.455 in the middle of the travel, which one key cannot both meet: 0.32 shares the miss, 35 mm each way. The petals' roots and the shut throat are guessed.",
+		"skin_depth": 0.088,
+		"petal_point": 0.055,
+		"root": [
+			18.98,
+			0.5
+		],
+		"throat_shut": 0.325,
+		"slope": 0.0615,
+		"level": 17.6,
+		"notch": [
+			0.03,
+			0.06
+		],
+		"inner_point": 0.004
+	},
+	"burner": {
+		"source": "guess",
+		"about": "the flame holder inside the pipe: rings [radius, width], struts, and the cone in the middle",
+		"at": 17.35,
+		"rings": [
+			[
+				0.2,
+				0.03
+			],
+			[
+				0.37,
+				0.03
+			]
+		],
+		"struts": 18,
+		"cone": [
+			0.15,
+			0.3
+		],
+		"note": "j20-astern-flight and j20-61122-nozzles-chute-doors show a ring, a second round it, spokes between them and a round middle, through flame and in shade; the sizes are guessed from that"
+	},
+	"gear": {
+		"about": "The landing gear, metres [aft of the nose tip, up, out], starboard. Each leg is given as it hangs in flight; `static` is how far its oleo stands in on the display aircraft.",
+		"source": "photo match",
+		"main": {
+			"axle": [
+				13.215,
+				-1.905,
+				1.859
+			],
+			"static": 0.218,
+			"travel": 0.3,
+			"along": [
+				0.0,
+				-1.0,
+				0.1655
+			],
+			"centre": [
+				13.2,
+				-1.22,
+				1.403
+			],
+			"radius": 0.475,
+			"loaded": 0.404,
+			"width": 0.32,
+			"rim": 0.25,
+			"hub": 0.11,
+			"holes": 15,
+			"collar": -1.2,
+			"cylinder": -1.415,
+			"foot": -1.98,
+			"link": {
+				"upper": [
+					-1.285,
+					0.095
+				],
+				"lower": [
+					-1.79,
+					0.088
+				],
+				"lengths": [
+					0.31,
+					0.306
+				],
+				"toward": [
+					-0.88,
+					0.0,
+					0.48
+				],
+				"note": "each pivot: its height with the leg hanging, and how far ahead of the strut's line it stands"
+			},
+			"brace": {
+				"top": [
+					12.529,
+					-0.181,
+					1.627
+				],
+				"elbow": [
+					12.793,
+					-0.562,
+					1.549
+				],
+				"foot": [
+					13.028,
+					-0.976,
+					1.492
+				],
+				"strap": {
+					"above": 0.193,
+					"below": -0.012,
+					"proud": 0.066,
+					"links": [
+						0.119,
+						0.11
+					],
+					"note": "the lock ahead of the elbow: its hanger's pin along the upper link, the strap's pin below the elbow and ahead of it, and the two links' lengths, from the heights of the three pins in j20-63106-main-gear-stbd, -stbd-long and -port"
+				},
+				"pin": [
+					0.47,
+					0.1456,
+					0.88
+				],
+				"note": "The foot and elbow from the three close-ups; the pins square to the brace and to the strut, 28 degrees aft and 8 up as they go outboard, as they show them. The two links run in one line in both views and the lock ahead of the elbow can only close, so they fold with the elbow going aft, toward the leg. The top is laid within 4 degrees of that line, 0.47 m up it: a guess, the place found where the folded links clear the leg's trunk and yoke, the jack and the bay (references/research/gear-2026-12-23/bracesearch5.py). The leg's hinge is skewed to the brace's pins, so its top is hung in a universal joint, also a guess: the outer axis lies this many degrees from the brace's own line toward its front. The lower link turns about itself under its band, this far below the elbow, to keep its foot on the leg's pin: a guess too, for the pins part by some 60 degrees as the leg swings.",
+				"cardan": 96.0,
+				"swivel": 0.262
+			},
+			"jack": {
+				"lug": [
+					13.075,
+					-0.65,
+					1.25
+				],
+				"root": [
+					12.65,
+					0.2,
+					1.12
+				],
+				"note": "the lug and the way the rod runs from the close-ups, the root a guess within 5 degrees of that line, where the duct, the skin and the folding brace leave room"
+			},
+			"stow": {
+				"hinge": [
+					13.478,
+					-0.121,
+					1.45
+				],
+				"axis": [
+					0.6603,
+					0.5335,
+					0.5286
+				],
+				"angle": -110.0,
+				"wheel": [
+					11.67,
+					0.22,
+					1.64
+				],
+				"source": "photo match",
+				"note": "One skewed hinge, fitted to the four tyre outlines of the two photos taken with the gear moving (j20-63106-gear-transit-stbd and -port; swing.py): it runs 51 degrees aft and 32 up as it goes outboard (2.5 and 0.9), its place good to about 0.1 m, the outlines met to 1 or 2 pixels from four starts. It lays the wheel flat. How far it swings no photo shows: 110 degrees is a guess that puts the wheel level at 11.20 to 12.15, over the door the photos show at 11.21 to 12.40 and under the wing root where that door bulges."
+			},
+			"note": "Three close-ups of 63106 (j20-63106-main-gear-stbd, -stbd-long, -port) solved together on the points they share, the wheel's outline and the marks of the distant photos (references/research/gear-2026-12-22/bundle3.py: 137 for 207 readings), good to about 20 mm along the leg and 30 mm in depth; the strut's line and wheel from seven photos (tyre.py, lean.py), the hanging axle from j20-63106-takeoff-stbd-rear and j20-78038-port-gear-down. The yoke faces ahead, turned 10 degrees outboard, its outline cast onto that plane from both sides within 17 mm. The jack's root is a guess. loaded: the axle's height over the ground the photos show standing (points.json ground_main, and the chocks' feet in two photos stand on that plane), within 0.03 m. track: how far out the wheel's middle stands: the built tyre's both edges lie on the photo's within 15 mm on both sides in j20-63106-static-head-on, -static-port-front, -static-stbd-front-high and -tow-port-rear.",
+			"shoulder": 3.0,
+			"piston": 0.0635,
+			"housing": 0.072,
+			"yoke": {
+				"place": [
+					13.13,
+					-0.7,
+					1.38
+				],
+				"turn": 10.0,
+				"outline": [
+					[
+						1.555,
+						-0.3
+					],
+					[
+						1.549,
+						-0.425
+					],
+					[
+						1.518,
+						-0.584
+					],
+					[
+						1.502,
+						-0.639
+					],
+					[
+						1.477,
+						-0.751
+					],
+					[
+						1.455,
+						-0.85
+					],
+					[
+						1.42,
+						-0.89
+					],
+					[
+						1.34,
+						-0.89
+					],
+					[
+						1.31,
+						-0.85
+					],
+					[
+						1.303,
+						-0.751
+					],
+					[
+						1.301,
+						-0.682
+					],
+					[
+						1.286,
+						-0.643
+					],
+					[
+						1.266,
+						-0.627
+					],
+					[
+						1.241,
+						-0.642
+					],
+					[
+						1.209,
+						-0.632
+					],
+					[
+						1.162,
+						-0.56
+					],
+					[
+						1.068,
+						-0.482
+					],
+					[
+						1.04,
+						-0.45
+					],
+					[
+						1.063,
+						-0.42
+					],
+					[
+						1.113,
+						-0.374
+					],
+					[
+						1.182,
+						-0.35
+					],
+					[
+						1.3,
+						-0.3
+					]
+				],
+				"bosses": [
+					[
+						1.483,
+						-0.463,
+						0.022
+					],
+					[
+						1.201,
+						-0.486,
+						0.043
+					]
+				],
+				"hole": [
+					1.497,
+					-0.38,
+					0.03
+				],
+				"rib": [
+					[
+						1.434,
+						-0.33
+					],
+					[
+						1.436,
+						-0.5
+					],
+					[
+						1.446,
+						-0.562
+					],
+					[
+						1.468,
+						-0.583
+					],
+					[
+						1.492,
+						-0.562
+					],
+					[
+						1.51,
+						-0.5
+					],
+					[
+						1.522,
+						-0.33
+					]
+				],
+				"bar": [
+					[
+						1.182,
+						-0.45
+					],
+					[
+						1.445,
+						-0.421
+					]
+				],
+				"placard": [
+					[
+						1.405,
+						-0.634
+					],
+					[
+						1.333,
+						-0.8
+					]
+				]
+			},
+			"tyre": {
+				"size": "950 x 320 mm, moulded on the tyre and printed on the leg's placard",
+				"pressure": "1.8 and 2.0 MPa up to a take-off weight of 28 t (the last digit is not crisp: 28 or 29), 2.2 MPa above it",
+				"source": "j20-63106-main-gear-stbd-long, j20-63106-main-gear-stbd"
+			},
+			"ears": 0.122,
+			"track": 1.823
+		},
+		"nose": {
+			"axle": [
+				6.438,
+				-1.978,
+				0.0
+			],
+			"static": 0.18,
+			"travel": 0.26,
+			"pivot": [
+				6.52,
+				-0.5,
+				0.0
+			],
+			"slope": 0.0597,
+			"radius": 0.285,
+			"loaded": 0.272,
+			"width": 0.226,
+			"rim": 0.155,
+			"collar": -1.13,
+			"cylinder": -1.29,
+			"crown": -1.55,
+			"piston": 0.046,
+			"column": 0.066,
+			"fork": {
+				"outer": 0.18,
+				"inner": 0.125
+			},
+			"link": {
+				"upper": [
+					6.548,
+					-1.205
+				],
+				"lower": [
+					6.54,
+					-1.593
+				],
+				"lengths": [
+					0.241,
+					0.197
+				]
+			},
+			"lamps": {
+				"station": 6.32,
+				"height": -1.008,
+				"side": 0.068,
+				"width": 0.122,
+				"tall": 0.24
+			},
+			"jack": {
+				"lug": [
+					6.66,
+					-1.0
+				],
+				"root": [
+					7.54,
+					-0.73
+				],
+				"radius": 0.046,
+				"front": 6.73
+			},
+			"stowed": [
+				5.04,
+				-0.47
+			],
+			"panel": {
+				"open": [
+					[
+						6.59,
+						-1.135
+					],
+					[
+						7.44,
+						-0.91
+					]
+				],
+				"shut": [
+					[
+						6.56,
+						-0.845
+					],
+					[
+						7.38,
+						-0.875
+					]
+				]
+			},
+			"note": "The standing leg from j20-63106-static-port on the centreline's plane, head-on and port-front; the hanging axle from j20-78038-port-gear-down; the pivot from where j20-63106-gear-transit-stbd shows the leg part way up, 25 degrees forward (within 0.1 m). One wheel in a fork. The scissors from j20-63106-nose-wheel by the wheel's size and the solved leg: knee 0.27 m behind the piston and 0.46 m over the axle as it stands, within 20 mm. The stowed place is a guess: the wheel 0.03 m over the skin. loaded: the same from ground_nose, within 0.015 m. The lamps' height and size from j20-63106-static-head-on and -static-port, within 0.015 m, their lenses from j20-63106-nose-gear-front.",
+			"track": 0.0
+		}
+	},
+	"fairings": {
+		"about": "What stands proud of the skin. Stations metres aft of the nose tip, up, out to starboard; the photos' triangulated points in points.json (root_fairing, boom_blister, fairing_inner, fairing_outer, belly_pod, belly_lamp).",
+		"root": {
+			"source": "photo match",
+			"note": "The blister under the wing's root the stowed main wheel lies in, both sides: its plan from j20-below-behind, its depth from j20-63106-static-stbd-side and j20-78232-port-level, and the port one of that pair, whose readings of its floor agree within 0.02 m.",
+			"low": [
+				[
+					10.27,
+					0.29
+				],
+				[
+					10.33,
+					0.24
+				],
+				[
+					10.45,
+					0.185
+				],
+				[
+					10.6,
+					0.13
+				],
+				[
+					10.83,
+					0.072
+				],
+				[
+					11.07,
+					0.03
+				],
+				[
+					11.4,
+					0.006
+				],
+				[
+					11.8,
+					0.003
+				],
+				[
+					12.04,
+					0.022
+				],
+				[
+					12.2,
+					0.05
+				],
+				[
+					12.35,
+					0.1
+				],
+				[
+					12.45,
+					0.165
+				],
+				[
+					12.53,
+					0.225
+				],
+				[
+					12.58,
+					0.29
+				]
+			],
+			"outer": [
+				[
+					10.26,
+					1.97
+				],
+				[
+					10.4,
+					2.11
+				],
+				[
+					10.6,
+					2.21
+				],
+				[
+					10.9,
+					2.285
+				],
+				[
+					11.4,
+					2.295
+				],
+				[
+					11.9,
+					2.285
+				],
+				[
+					12.12,
+					2.26
+				],
+				[
+					12.3,
+					2.215
+				],
+				[
+					12.44,
+					2.16
+				],
+				[
+					12.58,
+					2.09
+				]
+			],
+			"flat": 0.5,
+			"inner": [
+				[
+					12.02,
+					1.7
+				],
+				[
+					12.15,
+					1.84
+				],
+				[
+					12.3,
+					1.97
+				],
+				[
+					12.44,
+					2.03
+				],
+				[
+					12.58,
+					2.05
+				]
+			],
+			"base": 0.36
+		},
+		"boom": {
+			"source": "photo match",
+			"note": "The lens under each boom, from j20-underside-aft, j20-63106-static-port and -static-port-front; within 0.03 m.",
+			"middle": [
+				18.755,
+				1.85
+			],
+			"half": [
+				0.345,
+				0.145
+			],
+			"depth": 0.082
+		},
+		"flap": {
+			"source": "photo match",
+			"note": "The fairings over the flaps' and ailerons' actuators, parted at the hinge: j20-underside-aft for the inner one's plan, both sides within 0.02 m, and for the section, whose foot flares into the skin and whose ridge is narrow, read from what each face reflects; the outer one's plan is the inner one's at 0.93. Their depth is each one's lower edge traced in j20-63106-static-port, the outer one's on the sky, and fitted through the section as that camera sees it to 0.01 m; the ends rise to the wing's skin.",
+			"inner": {
+				"front": [
+					16.86,
+					2.704
+				],
+				"aft": [
+					18.235,
+					2.981
+				],
+				"low": [
+					[
+						0.0,
+						0.088
+					],
+					[
+						0.05,
+						0.073
+					],
+					[
+						0.11,
+						0.054
+					],
+					[
+						0.19,
+						0.02
+					],
+					[
+						0.3,
+						-0.048
+					],
+					[
+						0.42,
+						-0.074
+					],
+					[
+						0.54,
+						-0.083
+					],
+					[
+						0.65,
+						-0.084
+					],
+					[
+						0.75,
+						-0.054
+					],
+					[
+						0.83,
+						0.003
+					],
+					[
+						0.9,
+						0.055
+					],
+					[
+						0.95,
+						0.094
+					],
+					[
+						1.0,
+						0.134
+					]
+				],
+				"half": [
+					[
+						0.0,
+						0.012
+					],
+					[
+						0.015,
+						0.062
+					],
+					[
+						0.04,
+						0.108
+					],
+					[
+						0.08,
+						0.146
+					],
+					[
+						0.15,
+						0.2
+					],
+					[
+						0.3,
+						0.238
+					],
+					[
+						0.45,
+						0.243
+					],
+					[
+						0.6,
+						0.216
+					],
+					[
+						0.735,
+						0.168
+					],
+					[
+						0.83,
+						0.11
+					],
+					[
+						0.92,
+						0.052
+					],
+					[
+						1.0,
+						0.004
+					]
+				]
+			},
+			"outer": {
+				"front": [
+					16.39,
+					4.958
+				],
+				"aft": [
+					17.71,
+					5.224
+				],
+				"low": [
+					[
+						0.0,
+						0.036
+					],
+					[
+						0.05,
+						0.03
+					],
+					[
+						0.11,
+						0.022
+					],
+					[
+						0.19,
+						0.002
+					],
+					[
+						0.3,
+						-0.067
+					],
+					[
+						0.42,
+						-0.095
+					],
+					[
+						0.54,
+						-0.104
+					],
+					[
+						0.65,
+						-0.097
+					],
+					[
+						0.75,
+						-0.073
+					],
+					[
+						0.83,
+						-0.024
+					],
+					[
+						0.9,
+						0.02
+					],
+					[
+						0.95,
+						0.049
+					],
+					[
+						1.0,
+						0.077
+					]
+				],
+				"half": [
+					[
+						0.0,
+						0.011
+					],
+					[
+						0.015,
+						0.058
+					],
+					[
+						0.04,
+						0.1
+					],
+					[
+						0.08,
+						0.136
+					],
+					[
+						0.15,
+						0.186
+					],
+					[
+						0.3,
+						0.221
+					],
+					[
+						0.45,
+						0.226
+					],
+					[
+						0.6,
+						0.201
+					],
+					[
+						0.735,
+						0.156
+					],
+					[
+						0.83,
+						0.102
+					],
+					[
+						0.92,
+						0.048
+					],
+					[
+						1.0,
+						0.004
+					]
+				]
+			}
+		},
+		"pod": {
+			"source": "photo match",
+			"note": "The faceted housing under the starboard side with a window ahead (amber) and one behind (red): plan, facets and windows from j20-underside-aft, within 0.01 m; its lowest point 0.07 m under the skin and its corners 0.04 m, from its outline in j20-63106-static-port, -static-stbd-side, -static-stbd-front, -tow-port-rear and -taxi-rear-right, each against the belly's edge beside it, within 0.015 m; the height of its walls from j20-63106-main-gear-stbd-long. How far the glass is set back is a guess from the shade in its corners.",
+			"middle": 0.842,
+			"tips": [
+				12.85,
+				13.7
+			],
+			"corners": [
+				13.055,
+				13.485
+			],
+			"half": 0.172,
+			"crest": 0.149,
+			"ridge": [
+				13.262,
+				-1.077
+			],
+			"corner": -1.048,
+			"skin": [
+				-1.002,
+				-1.015
+			],
+			"end": 0.1,
+			"windows": [
+				[
+					0.153,
+					0.107,
+					0.089
+				],
+				[
+					0.163,
+					0.123,
+					0.092
+				]
+			],
+			"depth": 0.012
+		},
+		"post": {
+			"source": "photo match",
+			"note": "The six-sided box under the port side, seen in j20-underside-aft, j20-63106-taxi-rear-right and -gear-transit-port, not on the display stand, so it may draw in; what it holds is not known.",
+			"middle": [
+				13.243,
+				0.885
+			],
+			"half": [
+				0.143,
+				0.077
+			],
+			"shoulder": 0.082,
+			"low": -1.172
+		}
+	},
+	"vitals": {
+		"about": "What a round can hit inside, for the server's damage model (world/games/air/aircraft/j20 vitals.go, tested against the points file): capsules, each its axis's two ends [aft, up, out] and its radius. The engines run from their faces (duct.face) to the flame holders (burner.at); the legs, from where each turns down to its axle, come from gear.",
+		"source": "guess",
+		"unit": "m",
+		"body": [
+			[
+				[
+					6.4,
+					0.45,
+					0
+				],
+				[
+					8.4,
+					0.55,
+					0
+				],
+				0.34
+			],
+			[
+				[
+					8.6,
+					0.52,
+					0
+				],
+				[
+					12.2,
+					0.52,
+					0
+				],
+				0.24
+			],
+			[
+				[
+					13.8,
+					0.1,
+					0
+				],
+				[
+					15.8,
+					0.1,
+					0
+				],
+				0.29
+			]
+		],
+		"sides": [
+			[
+				[
+					9.4,
+					0.27,
+					1.5
+				],
+				[
+					10.9,
+					0.35,
+					1.42
+				],
+				0.2
+			],
+			[
+				[
+					15.2,
+					0.25,
+					1.9
+				],
+				[
+					16.9,
+					0.25,
+					1.9
+				],
+				0.1
+			],
+			[
+				[
+					13.6,
+					0.23,
+					2.9
+				],
+				[
+					15.8,
+					0.13,
+					4.7
+				],
+				0.055
+			]
+		],
+		"legs": {
+			"nose": 0.15,
+			"main": 0.2
+		},
+		"panel": 400,
+		"note": "No source shows where the fuel lies: guessed from the room the built jet has free: behind the cockpit, along the spine over the main bay, between the engines, over each side bay beside the duct, in each boom and in each wing between its spars. panel: kg that go with a wing's outer half, by its area against the F/A-18C's 300."
+	},
+	"wells": {
+		"about": "The landing gear's openings, doors and bays. Outlines are the doors' own edges shut, [aft, up, out] starboard, or in plan [aft, out].",
+		"nose": {
+			"source": "photo match",
+			"note": "The door's outline and hinge from rays alone, within 0.02 m: open, its corners stand in the points file (moving.static, three or more photos); shut, its port side lies 0.29 to 0.31 m out in j20-plan-below, j20-63106-static-port, j20-63106-static-port-front and j20-78038-port-gear-down and its starboard side 0.29 to 0.30 m out in j20-below-behind. The one turn that carries the shut corners to the open ones is 88.5 degrees about a line 5 mm inboard of the hinged edge and 59 mm above the skin, reached by the gooseneck arms j20-63106-nose-gear-front shows. Its fittings are read as it hangs there, metres inboard of the open hinged edge and below it, from j20-63106-static-head-on, and stations from j20-63106-static-port, to about 0.02 m, their forms from j20-63106-nose-door-inner and j20-63106-nose-gear-front: its inner skin, a pan 65 mm behind the outer one with a white slope round it and a bare olive rim, the pierced web and the clevis the jack is pinned in, the black plate that stands out level from the web's foot, the two latches with their rollers and switches, the leads. The bay's depth is a guess: the room its stowed leg needs. So are its walls past the opening, drawn out round the leg's trunnion and back to the jack's root, and where the door's jack is pinned above.",
+			"outline": [
+				[
+					4.545,
+					0.0
+				],
+				[
+					4.87,
+					-0.297
+				],
+				[
+					6.41,
+					-0.297
+				],
+				[
+					6.71,
+					0.0
+				],
+				[
+					6.41,
+					0.297
+				],
+				[
+					4.9,
+					0.297
+				]
+			],
+			"hinge": [
+				[
+					4.9,
+					-0.671,
+					0.295
+				],
+				[
+					6.41,
+					-0.698,
+					0.295
+				]
+			],
+			"angle": 88.5,
+			"roof": [
+				[
+					4.44,
+					-0.16
+				],
+				[
+					5.52,
+					-0.16
+				],
+				[
+					5.66,
+					-0.05
+				],
+				[
+					5.92,
+					-0.05
+				],
+				[
+					6.02,
+					-0.24
+				],
+				[
+					6.45,
+					-0.27
+				],
+				[
+					6.62,
+					-0.52
+				],
+				[
+					7.3,
+					-0.56
+				],
+				[
+					7.58,
+					-0.57
+				]
+			],
+			"port": [
+				[
+					4.44,
+					-0.05
+				],
+				[
+					4.87,
+					-0.332
+				],
+				[
+					6.42,
+					-0.332
+				],
+				[
+					6.6,
+					-0.27
+				],
+				[
+					6.68,
+					-0.15
+				],
+				[
+					7.4,
+					-0.15
+				],
+				[
+					7.57,
+					-0.06
+				],
+				[
+					7.58,
+					-0.05
+				]
+			],
+			"starboard": [
+				[
+					4.44,
+					0.05
+				],
+				[
+					4.9,
+					0.332
+				],
+				[
+					6.42,
+					0.332
+				],
+				[
+					6.52,
+					0.29
+				],
+				[
+					6.6,
+					0.27
+				],
+				[
+					6.68,
+					0.15
+				],
+				[
+					7.4,
+					0.15
+				],
+				[
+					7.57,
+					0.06
+				],
+				[
+					7.58,
+					0.05
+				]
+			],
+			"jack": {
+				"frame": [
+					5.6,
+					-0.16,
+					0.28
+				]
+			},
+			"web": {
+				"station": 5.6,
+				"eye": [
+					0.188,
+					0.142
+				],
+				"clevis": [
+					[
+						0.112,
+						0.066
+					],
+					[
+						0.15,
+						0.095
+					],
+					[
+						0.195,
+						0.117
+					],
+					[
+						0.214,
+						0.142
+					],
+					[
+						0.2,
+						0.166
+					],
+					[
+						0.15,
+						0.19
+					],
+					[
+						0.115,
+						0.214
+					],
+					[
+						0.1,
+						0.2
+					],
+					[
+						0.124,
+						0.15
+					]
+				],
+				"foot": 0.43,
+				"upper": [
+					[
+						0.075,
+						0.08
+					],
+					[
+						0.125,
+						0.09
+					],
+					[
+						0.15,
+						0.112
+					]
+				],
+				"lower": [
+					[
+						0.15,
+						0.165
+					],
+					[
+						0.134,
+						0.176
+					],
+					[
+						0.1,
+						0.202
+					],
+					[
+						0.066,
+						0.248
+					],
+					[
+						0.048,
+						0.304
+					],
+					[
+						0.03,
+						0.37
+					],
+					[
+						0.022,
+						0.415
+					]
+				],
+				"holes": [
+					[
+						[
+							0.024,
+							0.108
+						],
+						[
+							0.074,
+							0.103
+						],
+						[
+							0.09,
+							0.122
+						],
+						[
+							0.082,
+							0.178
+						],
+						[
+							0.057,
+							0.175
+						],
+						[
+							0.026,
+							0.145
+						]
+					],
+					[
+						[
+							0.024,
+							0.188
+						],
+						[
+							0.062,
+							0.219
+						],
+						[
+							0.028,
+							0.238
+						],
+						[
+							0.024,
+							0.217
+						]
+					],
+					[
+						[
+							0.026,
+							0.265
+						],
+						[
+							0.067,
+							0.263
+						],
+						[
+							0.042,
+							0.339
+						],
+						[
+							0.024,
+							0.337
+						],
+						[
+							0.024,
+							0.3
+						]
+					]
+				],
+				"ribs": [
+					[
+						[
+							0.0,
+							0.158
+						],
+						[
+							0.054,
+							0.226
+						]
+					],
+					[
+						[
+							0.0,
+							0.249
+						],
+						[
+							0.054,
+							0.226
+						]
+					]
+				],
+				"ties": [
+					[
+						[
+							0.054,
+							0.226
+						],
+						[
+							0.092,
+							0.15
+						],
+						[
+							0.125,
+							0.095
+						]
+					],
+					[
+						[
+							0.054,
+							0.226
+						],
+						[
+							0.11,
+							0.18
+						],
+						[
+							0.15,
+							0.15
+						]
+					]
+				],
+				"head": 0.09
+			},
+			"plate": {
+				"along": [
+					5.51,
+					6.12
+				],
+				"inboard": [
+					0.022,
+					0.168
+				],
+				"below": 0.405
+			},
+			"latches": [
+				4.965,
+				6.25
+			],
+			"gussets": {
+				"at": [
+					5.09,
+					6.15
+				],
+				"upper": [
+					[
+						-0.004,
+						0.09
+					],
+					[
+						0.062,
+						0.08
+					],
+					[
+						0.135,
+						0.036
+					]
+				],
+				"lower": [
+					[
+						-0.004,
+						0.16
+					],
+					[
+						0.138,
+						0.066
+					]
+				]
+			}
+		},
+		"slot": {
+			"source": "photo match",
+			"note": "The panel under the nose leg's jack, from j20-63106-nose-gear-lamps and j20-plan-below: its front is notched to the door's point; the aft end is a guess to 0.05 m. It hangs from the jack's barrel on two bracket pairs.",
+			"outline": [
+				[
+					6.585,
+					-0.12
+				],
+				[
+					6.71,
+					0.0
+				],
+				[
+					6.585,
+					0.12
+				],
+				[
+					7.28,
+					0.12
+				],
+				[
+					7.38,
+					0.0
+				],
+				[
+					7.28,
+					-0.12
+				]
+			]
+		},
+		"leg": {
+			"source": "photo match",
+			"note": "The door aft of the wheel's. Its outline is cast on the skin from j20-underside-aft, both sides' mean (within about 30 mm). Its hinge line and how far it opens are fitted to its corners in j20-63106-taxi-rear-right and -tow-port-rear (leg down) and -gear-transit-port and -stbd (leg moving), 34 to 43 mm rms, the line held 30 mm inside the skin so that its pins are hidden. Its jack: the door's pin is triangulated; its other end shows at one place in three photos, on the frame aft of the opening, set 70 mm from there so that the shut door clears it and a single jack reaches (a guess). The latch past its fore edge is triangulated from the two static side photos. Its two arms are guessed.",
+			"axis": [
+				-0.9619,
+				0.1015,
+				0.2538
+			],
+			"origin": [
+				12.9,
+				-0.04,
+				1.79
+			],
+			"angle": 57.7,
+			"swing": 65.1,
+			"arms": [
+				12.68,
+				12.98
+			],
+			"pin": [
+				13.101,
+				-0.81,
+				1.261
+			],
+			"frame": [
+				13.46,
+				-0.56,
+				1.43
+			],
+			"latch": [
+				12.317,
+				-0.462,
+				1.5345
+			],
+			"beam": [
+				12.47,
+				13.4
+			],
+			"outline": [
+				[
+					12.5675,
+					-0.0725,
+					1.8744
+				],
+				[
+					12.4091,
+					-0.1887,
+					1.769
+				],
+				[
+					12.3645,
+					-0.245,
+					1.7247
+				],
+				[
+					12.4004,
+					-0.299,
+					1.6873
+				],
+				[
+					12.3549,
+					-0.3655,
+					1.6475
+				],
+				[
+					12.3929,
+					-0.4258,
+					1.6155
+				],
+				[
+					12.355,
+					-0.5052,
+					1.5766
+				],
+				[
+					12.3796,
+					-0.5542,
+					1.5538
+				],
+				[
+					12.343,
+					-0.6281,
+					1.5194
+				],
+				[
+					12.3953,
+					-0.6944,
+					1.4887
+				],
+				[
+					12.9901,
+					-0.9687,
+					1.2878
+				],
+				[
+					13.4363,
+					-0.9922,
+					1.2161
+				],
+				[
+					13.5232,
+					-0.938,
+					1.2913
+				],
+				[
+					13.4555,
+					-0.8524,
+					1.3593
+				],
+				[
+					13.5364,
+					-0.7087,
+					1.4305
+				],
+				[
+					13.4546,
+					-0.5239,
+					1.508
+				],
+				[
+					13.52,
+					-0.305,
+					1.584
+				],
+				[
+					13.4652,
+					-0.1672,
+					1.6375
+				]
+			]
+		},
+		"wheel": {
+			"source": "photo match",
+			"note": "The door over the wheel, carrying half the wing root's blister: open only while the leg moves. Its outline is cast on the skin from j20-underside-aft, both sides' mean (within about 30 mm). It turns about a line 60 mm above its low edge, held 30 mm inside the skin; how far is fitted to its corners and edges in j20-63106-gear-transit-port and -stbd (2.2 to 7.3 pixels, 20 to 67 mm). The first photo shows a brace of two members in one line from its fore edge into the well, 0.55 and 0.27 m long: taken for a rod and a crank that fold as the door shuts (a guess). The crank's shaft is placed for room beside the stowed wheel, up to 0.13 m from where the photo puts it; its drive and the door's three arms are guessed.",
+			"origin": [
+				11.7797,
+				-0.671,
+				1.4655
+			],
+			"angle": 120.3,
+			"arms": [
+				11.31,
+				11.8,
+				12.25
+			],
+			"lug": [
+				11.245,
+				-0.36,
+				1.59
+			],
+			"crank": [
+				11.245,
+				-0.07,
+				1.4
+			],
+			"round": -1,
+			"top": [
+				[
+					12.4053,
+					0.0528,
+					2.0982
+				],
+				[
+					12.1113,
+					0.1781,
+					2.3592
+				],
+				[
+					11.2805,
+					0.2261,
+					2.357
+				],
+				[
+					11.1812,
+					0.1864,
+					2.2753
+				]
+			],
+			"aft": [
+				[
+					12.4053,
+					0.0528,
+					2.0982
+				],
+				[
+					12.3449,
+					0.0327,
+					2.0426
+				],
+				[
+					12.4057,
+					-0.0047,
+					1.9846
+				],
+				[
+					12.3393,
+					-0.0351,
+					1.9301
+				],
+				[
+					12.4034,
+					-0.0833,
+					1.8751
+				],
+				[
+					12.3471,
+					-0.1328,
+					1.8185
+				],
+				[
+					12.4091,
+					-0.1887,
+					1.769
+				],
+				[
+					12.3645,
+					-0.245,
+					1.7247
+				],
+				[
+					12.4004,
+					-0.299,
+					1.6873
+				],
+				[
+					12.3549,
+					-0.3655,
+					1.6475
+				],
+				[
+					12.3929,
+					-0.4258,
+					1.6155
+				],
+				[
+					12.355,
+					-0.5052,
+					1.5766
+				],
+				[
+					12.3796,
+					-0.5542,
+					1.5538
+				],
+				[
+					12.343,
+					-0.6281,
+					1.5194
+				]
+			],
+			"low": [
+				[
+					12.3812,
+					-0.7531,
+					1.4615
+				],
+				[
+					11.7797,
+					-0.7309,
+					1.4621
+				],
+				[
+					11.1784,
+					-0.7154,
+					1.4624
+				]
+			],
+			"fore": [
+				[
+					11.1812,
+					0.1864,
+					2.2753
+				],
+				[
+					11.2159,
+					0.1556,
+					2.2249
+				],
+				[
+					11.1606,
+					0.1043,
+					2.1707
+				],
+				[
+					11.2271,
+					0.0513,
+					2.1191
+				],
+				[
+					11.1671,
+					0.0302,
+					2.0699
+				],
+				[
+					11.2334,
+					0.0217,
+					2.0189
+				],
+				[
+					11.1681,
+					0.0229,
+					1.9685
+				],
+				[
+					11.2363,
+					0.0142,
+					1.9181
+				],
+				[
+					11.1678,
+					0.0119,
+					1.8685
+				],
+				[
+					11.218,
+					-0.0269,
+					1.8218
+				],
+				[
+					11.1732,
+					-0.1146,
+					1.7641
+				],
+				[
+					11.2196,
+					-0.1954,
+					1.7229
+				],
+				[
+					11.1657,
+					-0.3006,
+					1.6705
+				],
+				[
+					11.2208,
+					-0.4069,
+					1.6171
+				],
+				[
+					11.156,
+					-0.5106,
+					1.565
+				],
+				[
+					11.204,
+					-0.6004,
+					1.5202
+				]
+			],
+			"lining": {
+				"note": "The door's inside as j20-63106-gear-transit-port shows it, [station, place along the slant from 0.6 up to 0.8 out], cast on the open door: a pale shelf, the hub's arch and the tyre's bowl under it, a lip, and the seal line with its rollers, each within about 20 mm. The depths are guesses from the shadows, held to the room beside the stowed wheel.",
+				"bowl": [
+					[
+						11.1,
+						1.111
+					],
+					[
+						11.366,
+						1.11
+					],
+					[
+						11.526,
+						1.111
+					],
+					[
+						11.52,
+						1.016
+					],
+					[
+						11.468,
+						0.925
+					],
+					[
+						11.564,
+						0.857
+					],
+					[
+						11.698,
+						0.846
+					],
+					[
+						11.816,
+						0.875
+					],
+					[
+						11.858,
+						0.921
+					],
+					[
+						11.811,
+						1.02
+					],
+					[
+						11.89,
+						1.126
+					],
+					[
+						12.119,
+						1.144
+					],
+					[
+						12.134,
+						1.176
+					],
+					[
+						12.019,
+						1.255
+					],
+					[
+						11.821,
+						1.291
+					],
+					[
+						11.552,
+						1.274
+					],
+					[
+						11.288,
+						1.214
+					],
+					[
+						11.1,
+						1.16
+					]
+				],
+				"seal": [
+					[
+						12.14,
+						0.42
+					],
+					[
+						12.146,
+						0.581
+					],
+					[
+						12.168,
+						0.722
+					],
+					[
+						12.189,
+						0.877
+					],
+					[
+						12.2,
+						1.007
+					],
+					[
+						12.214,
+						1.127
+					],
+					[
+						12.224,
+						1.214
+					],
+					[
+						12.232,
+						1.299
+					],
+					[
+						12.21,
+						1.384
+					],
+					[
+						12.106,
+						1.461
+					],
+					[
+						11.968,
+						1.511
+					],
+					[
+						11.664,
+						1.533
+					],
+					[
+						11.42,
+						1.549
+					],
+					[
+						11.322,
+						1.552
+					],
+					[
+						11.293,
+						1.476
+					],
+					[
+						11.276,
+						1.403
+					]
+				],
+				"rollers": [
+					[
+						12.158,
+						0.627
+					],
+					[
+						12.189,
+						0.879
+					],
+					[
+						12.214,
+						1.128
+					],
+					[
+						12.232,
+						1.299
+					],
+					[
+						12.21,
+						1.384
+					],
+					[
+						11.965,
+						1.511
+					],
+					[
+						11.663,
+						1.533
+					],
+					[
+						11.285,
+						1.433
+					]
+				],
+				"placard": [
+					[
+						11.582,
+						0.729
+					],
+					[
+						11.672,
+						0.721
+					]
+				],
+				"fore": 11.245,
+				"shelf": 0.04,
+				"lip": 0.028,
+				"deep": 0.006
+			}
+		},
+		"tray": {
+			"source": "guess",
+			"note": "The bay behind both doors: no photo sees its back. Its walls stand clear of the intake's passage, the wing's upper skin and the leg on its way: over the hinge the inboard one is drawn in (pocket: how far out, the heights it turns at, and where along the bay). Over the leg its upper edge stands 20 mm above the opening's own, worked out from the door's outline; top is the least it may be, where the opening's corner meets the wheel's.",
+			"stations": [
+				11.1,
+				11.17,
+				11.28,
+				11.6,
+				11.9,
+				12.1,
+				12.25,
+				12.4,
+				12.47,
+				12.56,
+				12.62,
+				12.66,
+				12.7,
+				12.9,
+				13.1,
+				13.3,
+				13.49,
+				13.58,
+				13.64
+			],
+			"low": [
+				[
+					11.1,
+					-0.9
+				],
+				[
+					12.4,
+					-0.92
+				],
+				[
+					12.55,
+					-0.93
+				],
+				[
+					13.0,
+					-1.015
+				],
+				[
+					13.64,
+					-1.02
+				]
+			],
+			"inner": [
+				[
+					11.1,
+					1.235
+				],
+				[
+					11.5,
+					1.185
+				],
+				[
+					11.9,
+					1.15
+				],
+				[
+					12.3,
+					1.11
+				],
+				[
+					12.9,
+					1.085
+				],
+				[
+					13.64,
+					1.085
+				]
+			],
+			"above": [
+				[
+					11.1,
+					1.06
+				],
+				[
+					12.9,
+					1.06
+				],
+				[
+					13.3,
+					1.075
+				],
+				[
+					13.64,
+					1.105
+				]
+			],
+			"pocket": {
+				"out": 0.965,
+				"heights": [
+					-0.66,
+					-0.62,
+					-0.45,
+					-0.32,
+					-0.22
+				],
+				"deep": [
+					[
+						11.1,
+						0
+					],
+					[
+						12.78,
+						0
+					],
+					[
+						12.87,
+						1
+					],
+					[
+						13.24,
+						1
+					],
+					[
+						13.31,
+						0
+					],
+					[
+						13.64,
+						0
+					]
+				]
+			},
+			"roof": [
+				[
+					11.1,
+					0.52
+				],
+				[
+					12.4,
+					0.52
+				],
+				[
+					12.56,
+					0.44
+				],
+				[
+					13.64,
+					0.42
+				]
+			],
+			"edge": [
+				[
+					11.1,
+					2.27
+				],
+				[
+					11.17,
+					2.31
+				],
+				[
+					11.28,
+					2.395
+				],
+				[
+					12.1,
+					2.395
+				],
+				[
+					12.25,
+					2.27
+				],
+				[
+					12.4,
+					2.12
+				]
+			],
+			"top": [
+				[
+					12.47,
+					0.12
+				],
+				[
+					12.56,
+					0.105
+				],
+				[
+					12.7,
+					0.0
+				],
+				[
+					13.64,
+					-0.52
+				]
+			]
+		}
+	},
+	"bays": {
+		"about": "The weapon bays: outlines are the doors' own edges shut, starboard, [aft, out] in plan or [aft, up, out].",
+		"main": {
+			"source": "photo match",
+			"note": "Both ends' teeth from j20-plan-below, j20-underside-aft and points.json bay_*, within 0.02 m. Each door is in two: the outer two thirds turn on the belly's edge, the inner third on the outer's free edge. Drawn on j20-main-bay-below, 140 degrees lays both leaves within 0.02 m of the photo's, the inner one level as it is shut (j20-bays-open-front agrees), so a rod beside the outer leaf holds it so.",
+			"front": [
+				[
+					7.915,
+					0.0
+				],
+				[
+					7.667,
+					0.245
+				],
+				[
+					7.815,
+					0.386
+				],
+				[
+					7.665,
+					0.53
+				],
+				[
+					7.815,
+					0.672
+				],
+				[
+					7.668,
+					0.793
+				],
+				[
+					8.02,
+					1.1
+				]
+			],
+			"aft": [
+				[
+					12.62,
+					0.0
+				],
+				[
+					12.848,
+					0.217
+				],
+				[
+					12.637,
+					0.388
+				],
+				[
+					12.848,
+					0.563
+				],
+				[
+					12.763,
+					0.624
+				],
+				[
+					12.907,
+					0.739
+				],
+				[
+					12.477,
+					1.097
+				]
+			],
+			"hinge": 1.1,
+			"angle": 140,
+			"ribs": [
+				8.21,
+				8.51,
+				8.78,
+				9.06,
+				9.54,
+				9.87,
+				10.34,
+				10.64,
+				11.26,
+				11.6,
+				12.1
+			],
+			"brackets": [
+				8.51,
+				9.06,
+				9.87,
+				10.64,
+				11.6
+			],
+			"latches": [
+				8.16,
+				8.68,
+				9.23,
+				9.97,
+				10.74,
+				11.69,
+				12.42
+			],
+			"depth": 0.026
+		},
+		"room": {
+			"source": "guess",
+			"note": "The main bay behind its doors. The missiles' place, 0.31 m over the doors at 0.30 and 0.78 m out, 8.265 to 12.245 m aft, is read off j20-main-bay-below, where the two sides' offsets give the height. The roof is a guess: room for a launcher over them, under the duct. The front's box, the ramp behind and the middle beam are the same photo's.",
+			"shelf": 7.84,
+			"box": 8.1,
+			"back": 12.285,
+			"ramp": 0.12,
+			"beam": 0.045,
+			"roof": [
+				[
+					8.1,
+					-0.52
+				],
+				[
+					8.6,
+					-0.44
+				],
+				[
+					9.2,
+					-0.4
+				],
+				[
+					12.285,
+					-0.4
+				]
+			],
+			"missiles": {
+				"out": [
+					0.3,
+					0.78
+				],
+				"up": -0.665,
+				"from": 8.265,
+				"to": 12.245
+			},
+			"wall": 1.085
+		},
+		"side": {
+			"source": "photo match",
+			"note": "The door's edge and its three notches, the marks of up to six photos each cast on the skin (points.json side_bay_* and bay_cover* hold what they triangulated to); the notches' depth from j20-side-bay-pl10. It hinges along its top. j20-bays-open-front has it at 63 degrees with the rail out; 124, all the way, is a guess: the least that lets the missile's fins by.",
+			"outline": [
+				[
+					7.929,
+					-0.074,
+					1.768
+				],
+				[
+					10.967,
+					-0.143,
+					1.751
+				],
+				[
+					11.054,
+					-0.28,
+					1.681
+				],
+				[
+					10.862,
+					-0.588,
+					1.525
+				],
+				[
+					7.933,
+					-0.525,
+					1.532
+				],
+				[
+					7.8,
+					-0.277,
+					1.66
+				]
+			],
+			"covers": [
+				[
+					[
+						9.092,
+						-0.468,
+						1.585
+					],
+					[
+						9.271,
+						-0.469,
+						1.585
+					],
+					[
+						9.314,
+						-0.557,
+						1.538
+					],
+					[
+						9.048,
+						-0.551,
+						1.541
+					]
+				],
+				[
+					[
+						9.843,
+						-0.484,
+						1.577
+					],
+					[
+						10.122,
+						-0.493,
+						1.573
+					],
+					[
+						10.165,
+						-0.574,
+						1.53
+					],
+					[
+						9.8,
+						-0.567,
+						1.533
+					]
+				],
+				[
+					[
+						10.547,
+						-0.501,
+						1.569
+					],
+					[
+						10.911,
+						-0.506,
+						1.567
+					],
+					[
+						10.862,
+						-0.588,
+						1.525
+					],
+					[
+						10.504,
+						-0.581,
+						1.528
+					]
+				]
+			],
+			"angle": 124,
+			"proud": 0.026
+		},
+		"rail": {
+			"source": "photo match",
+			"note": "The missile out on its rail, from its nose and tail in j20-underside-side-bays, one camera seeing both sides: 3.04 m long, within 1 px, stood 25 mm (2.5 px) further aft so that its nose passes the opening's pointed front; its fins level and upright, the rail between two of them, up and in. The rail's length and depth from j20-side-bay-pl10. The arms are goosenecks turning just inside the sill: their hook and the notches' plates they carry are read off j20-underside-side-bays, and the pivot and turn are the ones, of all tried, that put the plates within 0.06 m of it, carry the 0.54 m fins through the 0.49 m opening and leave the hubs room inside the skin at all three arms; a tail fin's tip brushes the door's edge by about 25 mm for a moment (0.14 to 0.18 of the swing) and a cover plate at its hinge by about 6 mm, which no swing tried avoids. For that the rail turns on the arms (`rock`), a guess. plates: how far the notches' plates have turned in all with the rail out, from their place shut: hung on the arms' ribs by their narrow upper edge (hinge, shut), which lays the wide one outboard as j20-underside-side-bays shows. The ribs stand clear of the missile's strakes and fins, ahead of them, between them and behind them. fold: when the plates turn, so that they pass the missile's aft fins; a guess.",
+			"nose": [
+				7.844,
+				-0.947,
+				1.793
+			],
+			"tail": [
+				10.886,
+				-1.003,
+				1.8
+			],
+			"radius": 0.08,
+			"pivot": [
+				-0.6901,
+				1.4245
+			],
+			"angle": 136.4,
+			"pin": [
+				-0.8274,
+				1.6343
+			],
+			"rock": [
+				[
+					0,
+					0
+				],
+				[
+					0.08,
+					0
+				],
+				[
+					0.3,
+					-22.5
+				],
+				[
+					0.5,
+					-37.74
+				],
+				[
+					0.78,
+					-56.56
+				],
+				[
+					0.82,
+					-55
+				],
+				[
+					0.86,
+					-47
+				],
+				[
+					0.9,
+					-40
+				],
+				[
+					0.95,
+					-31.5
+				],
+				[
+					1,
+					-28.07
+				]
+			],
+			"from": 8.1,
+			"to": 10.62,
+			"depth": 0.17,
+			"width": 0.1,
+			"arms": [
+				9.165,
+				9.96,
+				10.68
+			],
+			"stays": [
+				9.085,
+				10.005,
+				10.856
+			],
+			"path": [
+				[
+					0,
+					0
+				],
+				[
+					0.075,
+					0
+				],
+				[
+					0.135,
+					6
+				],
+				[
+					0.19,
+					17
+				],
+				[
+					0.2165,
+					32
+				],
+				[
+					0.218,
+					55
+				],
+				[
+					0.2185,
+					80
+				],
+				[
+					0.228,
+					104
+				],
+				[
+					0.2507,
+					123.2
+				]
+			],
+			"thick": [
+				0.029,
+				0.029,
+				0.024,
+				0.019,
+				0.0175,
+				0.0175,
+				0.018,
+				0.02,
+				0.022
+			],
+			"stay": 0.2146,
+			"hinge": [
+				-0.491,
+				1.546
+			],
+			"plates": -66.9,
+			"half": [
+				0.027,
+				0.027,
+				0.011
+			],
+			"round": {
+				"source": "photo match",
+				"note": "The PL-10's own sizes, metres aft of its nose and out from its axis, as the J-15T's tools measured them on three photos within 12 mm (apps/air/tools/j15t/missiles/facts.json, layout.pl10): its strakes, its tail fins and the leading edges of its three shoes.",
+				"strake": [
+					[
+						1.242,
+						0.08
+					],
+					[
+						1.302,
+						0.148
+					],
+					[
+						2.121,
+						0.148
+					],
+					[
+						2.121,
+						0.08
+					]
+				],
+				"fin": [
+					[
+						2.781,
+						0.08
+					],
+					[
+						2.727,
+						0.253
+					],
+					[
+						2.934,
+						0.272
+					],
+					[
+						2.936,
+						0.202
+					],
+					[
+						2.991,
+						0.202
+					],
+					[
+						2.95,
+						0.08
+					]
+				],
+				"shoes": [
+					1.019,
+					1.794,
+					2.414
+				]
+			},
+			"fold": [
+				[
+					0,
+					0
+				],
+				[
+					0.09,
+					0.19
+				],
+				[
+					0.45,
+					0.26
+				],
+				[
+					0.62,
+					0.2
+				],
+				[
+					0.7,
+					0.3
+				],
+				[
+					0.9,
+					0.78
+				],
+				[
+					1,
+					1
+				]
+			]
+		},
+		"pocket": {
+			"source": "guess",
+			"note": "The side bay's inside, which no photo sees: what the missile, its rail and its arms take up shut and as they swing, clear of the duct. shoulder is the inner wall's reach under its roof, 12 mm clear of the intake's duct.",
+			"floor": [
+				[
+					7.8,
+					-0.62
+				],
+				[
+					8.85,
+					-0.62
+				],
+				[
+					8.98,
+					-0.875
+				],
+				[
+					11.0,
+					-0.875
+				],
+				[
+					11.06,
+					-0.62
+				]
+			],
+			"inner": [
+				[
+					7.8,
+					1.24
+				],
+				[
+					8.3,
+					1.2
+				],
+				[
+					8.9,
+					1.12
+				],
+				[
+					10.3,
+					1.1
+				],
+				[
+					11.06,
+					1.1
+				]
+			],
+			"top": [
+				[
+					10.3,
+					0.05
+				],
+				[
+					10.45,
+					0.09
+				],
+				[
+					10.87,
+					0.09
+				],
+				[
+					10.98,
+					0.05
+				]
+			],
+			"shoulder": [
+				[
+					7.8,
+					1.24
+				],
+				[
+					8.3,
+					1.2
+				],
+				[
+					8.5,
+					1.184
+				],
+				[
+					8.9,
+					1.16
+				],
+				[
+					9.3,
+					1.132
+				],
+				[
+					9.6,
+					1.11
+				],
+				[
+					11.06,
+					1.1
+				]
+			]
+		}
+	},
+	"fittings": {
+		"source": "photo match (points.json; casts of j20-port-above, j20-probe-out-stbd and j20-official-probe-drogue through cameras solved on the airframe's own marks)",
+		"note": "measured to about 30 mm: the door's outline (j20-63106-static-stbd-side and -front laid flat), the nozzle's place out (two photos), the lid's toothed edges, its opened tips, box and canister, the vents, probes, housings, strips and lamps. Guessed: the arm's three stages and their lengths, chosen so that the arm fits the bay behind the door and the door, fixed to the middle stage, lands where both photos show it; the bays' linings; the parachute lid's hinge, under the skin ahead of it so that its edge clears the hole's, with the angle that then lays its aft corners where two rear photos show them; its drum empty, as it only opens once the parachutes have gone; the nozzle's form, a common probe's; how deep the vents are. The housing beside the intake: the window's corners triangulated from nine views of 63106's two sides (within half a pixel, 3 mm), the face's outline cast onto their plane from four (they agree within 6 mm), the foot's upper line from three; guessed: its lower line, as the upper one's mirror",
+		"probe": {
+			"outline": [
+				[
+					4.48,
+					0.343,
+					0.867
+				],
+				[
+					4.54,
+					0.423,
+					0.823
+				],
+				[
+					4.47,
+					0.522,
+					0.758
+				],
+				[
+					3.63,
+					0.471,
+					0.716
+				],
+				[
+					3.59,
+					0.389,
+					0.757
+				],
+				[
+					3.63,
+					0.288,
+					0.819
+				]
+			],
+			"pivot": [
+				4.47,
+				0.38,
+				0.725
+			],
+			"along": [
+				3.7,
+				0.335,
+				0.685
+			],
+			"tip": [
+				3.25,
+				0.969,
+				1.171
+			],
+			"nozzle": 0.2,
+			"length": 0.62,
+			"slides": [
+				0.36
+			],
+			"lead": 2.0,
+			"deep": [
+				0.27,
+				0.2
+			],
+			"radii": [
+				0.05,
+				0.041,
+				0.031
+			]
+		},
+		"parachute": {
+			"fore": [
+				[
+					16.692,
+					0.0
+				],
+				[
+					16.779,
+					0.085
+				],
+				[
+					16.721,
+					0.17
+				],
+				[
+					16.833,
+					0.247
+				]
+			],
+			"aft": [
+				[
+					17.611,
+					0.0
+				],
+				[
+					17.736,
+					0.163
+				],
+				[
+					17.592,
+					0.247
+				]
+			],
+			"hinge": [
+				16.6,
+				0.492
+			],
+			"angle": 21.3,
+			"half": 0.2455,
+			"floor": -0.03,
+			"wall": 17.475,
+			"foot": 0.04,
+			"canister": [
+				17.46,
+				0.175,
+				0.03
+			],
+			"radius": 0.165,
+			"arm": 0.195
+		},
+		"data": {
+			"root": [
+				2.945,
+				-0.22,
+				0.546
+			],
+			"tip": [
+				2.78,
+				-0.228,
+				0.662
+			],
+			"plate": [
+				0.055,
+				0.03
+			]
+		},
+		"housing": {
+			"middle": [
+				6.785,
+				-0.53,
+				1.511
+			],
+			"face": [
+				[
+					6.8337,
+					-0.4904,
+					1.5702
+				],
+				[
+					6.8126,
+					-0.4792,
+					1.5662
+				],
+				[
+					6.7896,
+					-0.4712,
+					1.5596
+				],
+				[
+					6.7676,
+					-0.4686,
+					1.5505
+				],
+				[
+					6.7465,
+					-0.4698,
+					1.5398
+				],
+				[
+					6.7255,
+					-0.4735,
+					1.5277
+				],
+				[
+					6.7073,
+					-0.4805,
+					1.5152
+				],
+				[
+					6.6929,
+					-0.4909,
+					1.5028
+				],
+				[
+					6.6853,
+					-0.5052,
+					1.4914
+				],
+				[
+					6.6834,
+					-0.5224,
+					1.4811
+				],
+				[
+					6.6882,
+					-0.5383,
+					1.4748
+				],
+				[
+					6.7006,
+					-0.554,
+					1.4723
+				],
+				[
+					6.7208,
+					-0.5711,
+					1.4726
+				],
+				[
+					6.7457,
+					-0.5866,
+					1.4762
+				],
+				[
+					6.7725,
+					-0.5989,
+					1.4823
+				],
+				[
+					6.7974,
+					-0.6047,
+					1.4911
+				],
+				[
+					6.8176,
+					-0.6033,
+					1.5014
+				],
+				[
+					6.8338,
+					-0.5969,
+					1.5127
+				]
+			],
+			"foot": [
+				[
+					6.9184,
+					-0.4683,
+					1.5263
+				],
+				[
+					6.8696,
+					-0.4483,
+					1.5314
+				],
+				[
+					6.8298,
+					-0.4367,
+					1.533
+				],
+				[
+					6.7999,
+					-0.4344,
+					1.5306
+				],
+				[
+					6.7701,
+					-0.4416,
+					1.523
+				],
+				[
+					6.7433,
+					-0.4516,
+					1.5141
+				],
+				[
+					6.7185,
+					-0.4643,
+					1.5038
+				],
+				[
+					6.6987,
+					-0.4798,
+					1.4925
+				],
+				[
+					6.6858,
+					-0.4966,
+					1.4815
+				],
+				[
+					6.6819,
+					-0.5165,
+					1.47
+				],
+				[
+					6.6869,
+					-0.5353,
+					1.4606
+				],
+				[
+					6.7008,
+					-0.5521,
+					1.4538
+				],
+				[
+					6.7255,
+					-0.5686,
+					1.4487
+				],
+				[
+					6.7553,
+					-0.5837,
+					1.4452
+				],
+				[
+					6.785,
+					-0.5935,
+					1.4444
+				],
+				[
+					6.8198,
+					-0.5973,
+					1.4473
+				],
+				[
+					6.8644,
+					-0.5892,
+					1.4576
+				],
+				[
+					6.9182,
+					-0.5742,
+					1.472
+				]
+			],
+			"tail": [
+				6.999,
+				-0.5241,
+				1.5056
+			],
+			"window": [
+				[
+					6.7005,
+					-0.5129,
+					1.4945
+				],
+				[
+					6.7662,
+					-0.4823,
+					1.5424
+				],
+				[
+					6.8207,
+					-0.5495,
+					1.532
+				],
+				[
+					6.7556,
+					-0.5812,
+					1.4838
+				]
+			]
+		},
+		"lamp": {
+			"middle": [
+				16.915,
+				0.055,
+				5.957
+			],
+			"half": [
+				0.09,
+				0.067
+			],
+			"stands": 0.03,
+			"source": "photo match",
+			"where": "j20-plan-below and j20-port-above for its outline, j20-63106-static-stbd-front, -static-port and -static-stbd-side for its heights",
+			"uncertainty": 0.01,
+			"note": "The position light at each wing's tip: two like domes, one over the wing and one under it: the upper one's top stands at 0.15 and the lower one's foot at -0.007, and with the wing 0.097 thick there each comes 0.030 out of it. Its middle is within the wing."
+		},
+		"strips": [
+			{
+				"line": [
+					[
+						3.235,
+						0.158,
+						0.748
+					],
+					[
+						3.466,
+						0.176,
+						0.769
+					]
+				],
+				"half": 0.0135
+			},
+			{
+				"line": [
+					[
+						3.62,
+						0.187,
+						0.776
+					],
+					[
+						3.849,
+						0.205,
+						0.796
+					]
+				],
+				"half": 0.0135
+			}
+		],
+		"windows": [
+			{
+				"outline": [
+					[
+						1.878,
+						-0.147,
+						0.511
+					],
+					[
+						1.966,
+						-0.029,
+						0.581
+					],
+					[
+						2.058,
+						-0.203,
+						0.503
+					],
+					[
+						2.013,
+						-0.27,
+						0.464
+					],
+					[
+						1.933,
+						-0.269,
+						0.459
+					]
+				],
+				"finish": "glass_amber"
+			}
+		],
+		"vents": {
+			"hexagon.right": {
+				"outline": [
+					[
+						14.355,
+						0.671,
+						0.601
+					],
+					[
+						14.424,
+						0.663,
+						0.646
+					],
+					[
+						14.553,
+						0.668,
+						0.632
+					],
+					[
+						14.645,
+						0.681,
+						0.571
+					],
+					[
+						14.591,
+						0.69,
+						0.519
+					],
+					[
+						14.464,
+						0.687,
+						0.531
+					]
+				],
+				"deep": 0.05
+			},
+			"hexagon.left": {
+				"outline": [
+					[
+						14.357,
+						0.683,
+						-0.546
+					],
+					[
+						14.437,
+						0.691,
+						-0.512
+					],
+					[
+						14.574,
+						0.691,
+						-0.516
+					],
+					[
+						14.651,
+						0.683,
+						-0.563
+					],
+					[
+						14.585,
+						0.674,
+						-0.605
+					],
+					[
+						14.447,
+						0.674,
+						-0.594
+					]
+				],
+				"deep": 0.05
+			},
+			"slot": {
+				"outline": [
+					[
+						15.665,
+						0.597,
+						-0.061
+					],
+					[
+						15.705,
+						0.588,
+						0.012
+					],
+					[
+						15.757,
+						0.583,
+						-0.014
+					],
+					[
+						15.763,
+						0.589,
+						-0.079
+					],
+					[
+						15.748,
+						0.61,
+						-0.166
+					],
+					[
+						15.705,
+						0.61,
+						-0.153
+					]
+				],
+				"deep": 0.05
+			},
+			"hole": {
+				"outline": [
+					[
+						15.535,
+						0.659,
+						-0.278
+					],
+					[
+						15.572,
+						0.652,
+						-0.258
+					],
+					[
+						15.634,
+						0.657,
+						-0.291
+					],
+					[
+						15.601,
+						0.667,
+						-0.324
+					]
+				],
+				"deep": 0.05
+			},
+			"grille.right": {
+				"outline": [
+					[
+						16.992,
+						0.573,
+						0.425
+					],
+					[
+						17.035,
+						0.54,
+						0.288
+					],
+					[
+						17.27,
+						0.507,
+						0.288
+					],
+					[
+						17.283,
+						0.541,
+						0.42
+					]
+				],
+				"deep": 0.04,
+				"slats": 5
+			},
+			"grille.left": {
+				"outline": [
+					[
+						16.972,
+						0.499,
+						-1.054
+					],
+					[
+						16.982,
+						0.422,
+						-1.171
+					],
+					[
+						17.212,
+						0.405,
+						-1.156
+					],
+					[
+						17.24,
+						0.48,
+						-1.049
+					]
+				],
+				"deep": 0.04,
+				"slats": 5
+			},
+			"port": {
+				"outline": [
+					[
+						7.253,
+						-0.624,
+						-1.448
+					],
+					[
+						7.228000000000001,
+						-0.56745,
+						-1.448
+					],
+					[
+						7.178,
+						-0.56745,
+						-1.448
+					],
+					[
+						7.1530000000000005,
+						-0.624,
+						-1.448
+					],
+					[
+						7.178,
+						-0.68055,
+						-1.448
+					],
+					[
+						7.228000000000001,
+						-0.68055,
+						-1.448
+					]
+				],
+				"deep": 0.05
+			}
+		},
+		"painted": {
+			"note": "Formation strips laid in the paint: the fin's on its outer face, straight along its leading band, read off j20-63106-gear-transit-port laid flat, the fin at rest (the display's photos have it turned, which stood it 0.1 m aft); the wing tip's from the official head-on photo, along the leading edge's top and underside (tip_strip_*), and j20-port-above laid flat agrees within 0.02 m",
+			"fin": {
+				"node": "fin",
+				"line": [
+					[
+						18.785,
+						1.531,
+						2.674
+					],
+					[
+						19.41,
+						2.084,
+						2.964
+					]
+				],
+				"half": 0.023
+			},
+			"wing": {
+				"node": "body",
+				"line": [
+					[
+						16.295,
+						0.052,
+						5.876
+					],
+					[
+						16.625,
+						0.039,
+						6.167
+					]
+				],
+				"half": 0.03
+			}
+		}
+	},
+	"paint": {
+		"note": "Linear light. Levels are shares of the white diamond on the intake's side housing in j20-63106-static-stbd-front-high, taken as 0.65, each read on a face turned the same way beside it (the flank 0.128 to 0.158 against 0.572, the pale panels 0.515, the intake's lip 0.37 to 0.42); hues against the same white. The gear, wells, nozzles and lamps are by eye from the photos of each part. The auxiliary power unit's panel is 1.7, 1.4 and 1.2 times the dark camouflage beside it in j20-port-above, in the sun, and 2.6, 2.3 and 2.2 in j20-rear-above, under cloud: it leans to the second, where the dark paint does not glint; the nozzles' outer petals are 0.05 to 0.07 of the white van behind them in j20-63106-taxi-rear-right, in the sun. The aerials' pale panels read 0.515 on the starboard nose in j20-63106-static-stbd-front-high and 0.27 on the port side in j20-63106-static-port: they take the middle. The fins' dark patch (blob) is 0.4 of the paint beside it in j20-63106-fin-number and 0.5 to 0.6 in four others, darker than the back's, which is 0.71 to 0.79 as built. The dark panels (lens) round the tail booms' outer edges are 0.45, 0.54 and 0.6 of the pale paint beside them in the two sunlit readings (j20-port-above starboard, j20-plan-below port), and 0.24 to 0.35, 0.3 to 0.53 and 0.38 to 0.72 in six shaded ones. The dark filler round the doors is as wide as j20-underside-aft and j20-63106-static-port show it, half its depth to half: 64 mm down the main bay's middle, 40 across its aft teeth, 18 across the fore ones, 20 to 40 round the wheels' doors, 15 to 39 round the side bays'. On the back, from j20-port-above (the one photo that looks down on it): the pale patches at 14.5, 14.9 and 16.3 (patch) read 1.2 to 1.3 of the dark paint and 0.88 of the skin, one neutral paint between them. The greens on the back (pane) are one paint: in j20-nose-above and j20-rear-above, both under cloud, those at 6.9, 7.5 and 9.0 are as bright as each other to 8 in 100, and read 1.3 to 2.4 and 2.4 to 3.3 of the dark paint; that paint takes the middle, in the hue of the pale edges. In j20-port-above, in the sun, the skin beside them glints and they read no more than 1.0 to 1.3 of it. The radome is greener than the skin and hardly brighter: across its own border it reads 0.9, 1.07 and 1.19 of it (red, green, blue), the middle of the sides in the five photos of 63106 from ahead (0.85 to 1.5 in green), where the pale edges read 2.3 to 3.5. The front of the wing's upper skin, which the lowered slat bares, wears an amber strip (seal) 30 mm wide, 1.4, 1.03 and 0.5 times the pale tip beside it in j20-port-above; it shows on the sunlit wing in j20-plan-above and, with the slat up, as a broken line in j20-78232-port-level. The bare panel beside each nozzle's hump (skirt) reads 0.95 of the nozzle's own ring, in its hue, on both sides in j20-port-above.",
+		"colours": {
+			"source": "photo match",
+			"value": {
+				"skin": [
+					0.163,
+					0.168,
+					0.172
+				],
+				"shade": [
+					0.108,
+					0.108,
+					0.106
+				],
+				"light": [
+					0.235,
+					0.243,
+					0.245
+				],
+				"edge": [
+					0.33,
+					0.385,
+					0.371
+				],
+				"seam": [
+					0.42,
+					0.44,
+					0.44
+				],
+				"white": [
+					0.65,
+					0.66,
+					0.65
+				],
+				"strip": [
+					0.6,
+					0.6,
+					0.33
+				],
+				"stencil": [
+					0.3,
+					0.31,
+					0.31
+				],
+				"star": [
+					0.25,
+					0.255,
+					0.255
+				],
+				"black": [
+					0.022,
+					0.022,
+					0.024
+				],
+				"red": [
+					0.42,
+					0.03,
+					0.022
+				],
+				"yellow": [
+					0.55,
+					0.36,
+					0.03
+				],
+				"bare": [
+					0.255,
+					0.22,
+					0.2
+				],
+				"dark": [
+					0.045,
+					0.047,
+					0.05
+				],
+				"aerial": [
+					0.38,
+					0.445,
+					0.43
+				],
+				"window": [
+					0.19,
+					0.235,
+					0.23
+				],
+				"radome": [
+					0.15,
+					0.182,
+					0.204
+				],
+				"grille": [
+					0.07,
+					0.072,
+					0.074
+				],
+				"pane": [
+					0.3,
+					0.35,
+					0.337
+				],
+				"blob": [
+					0.087,
+					0.086,
+					0.084
+				],
+				"lens": [
+					0.148,
+					0.2,
+					0.212
+				],
+				"patch": [
+					0.142,
+					0.142,
+					0.138
+				],
+				"seal": [
+					0.48,
+					0.4,
+					0.17
+				],
+				"skirt": [
+					0.228,
+					0.219,
+					0.208
+				]
+			}
+		},
+		"wear": {
+			"value": {
+				"cloud": 0.035,
+				"streak": 0.03,
+				"under": 0.08,
+				"grain": 0.02,
+				"rough": 0.62
+			}
+		},
+		"finishes": {
+			"source": "photo match",
+			"note": "colour, roughness, metalness. The slats of the two vents over the engines (slat) are flat paint, browner than the skin: with the dark between them they read 0.77 of the skin beside them in j20-port-above. The intakes' passages (duct) are black from a sharp line behind the lips: under a hundredth of the lip beside them in j20-taxi-front-chinamil, j20-official-head-on, j20-78130-head-on-canards and j20-63106-taxi-stbd-front. They lie in their own shade there, so the paint's level is a black paint's, not a reading.",
+			"value": {
+				"petal": [
+					[
+						0.052,
+						0.053,
+						0.057
+					],
+					0.42,
+					0.35
+				],
+				"duct": [
+					[
+						0.02,
+						0.021,
+						0.024
+					],
+					0.7,
+					0
+				],
+				"dark": [
+					[
+						0.012,
+						0.012,
+						0.013
+					],
+					0.8,
+					0
+				],
+				"chrome": [
+					[
+						0.6,
+						0.6,
+						0.61
+					],
+					0.15,
+					1
+				],
+				"black": [
+					[
+						0.02,
+						0.02,
+						0.022
+					],
+					0.6,
+					0
+				],
+				"white": [
+					[
+						0.7,
+						0.7,
+						0.68
+					],
+					0.5,
+					0
+				],
+				"yellow": [
+					[
+						0.55,
+						0.36,
+						0.03
+					],
+					0.6,
+					0
+				],
+				"bare": [
+					[
+						0.45,
+						0.43,
+						0.41
+					],
+					0.4,
+					0.7
+				],
+				"orange": [
+					[
+						0.55,
+						0.13,
+						0.02
+					],
+					0.7,
+					0
+				],
+				"skin": [
+					[
+						0.163,
+						0.168,
+						0.172
+					],
+					0.62,
+					0
+				],
+				"edge": [
+					[
+						0.33,
+						0.385,
+						0.371
+					],
+					0.6,
+					0
+				],
+				"radome": [
+					[
+						0.15,
+						0.182,
+						0.204
+					],
+					0.5,
+					0
+				],
+				"frame": [
+					[
+						0.17,
+						0.176,
+						0.182
+					],
+					0.55,
+					0
+				],
+				"aerial": [
+					[
+						0.38,
+						0.445,
+						0.43
+					],
+					0.55,
+					0
+				],
+				"sensor": [
+					[
+						0.55,
+						0.44,
+						0.33
+					],
+					0.12,
+					0.85
+				],
+				"window": [
+					[
+						0.17,
+						0.21,
+						0.205
+					],
+					0.6,
+					0
+				],
+				"petal_inner": [
+					[
+						0.34,
+						0.3,
+						0.255
+					],
+					0.65,
+					0.1
+				],
+				"seal": [
+					[
+						0.24,
+						0.232,
+						0.22
+					],
+					0.5,
+					0.25
+				],
+				"burner": [
+					[
+						0.05,
+						0.046,
+						0.042
+					],
+					0.7,
+					0.4
+				],
+				"well": [
+					[
+						0.62,
+						0.63,
+						0.6
+					],
+					0.55,
+					0
+				],
+				"leg": [
+					[
+						0.6,
+						0.62,
+						0.62
+					],
+					0.45,
+					0
+				],
+				"tyre": [
+					[
+						0.022,
+						0.022,
+						0.024
+					],
+					0.85,
+					0
+				],
+				"wheel": [
+					[
+						0.5,
+						0.52,
+						0.53
+					],
+					0.45,
+					0.2
+				],
+				"metal": [
+					[
+						0.33,
+						0.32,
+						0.31
+					],
+					0.45,
+					0.7
+				],
+				"red": [
+					[
+						0.42,
+						0.03,
+						0.022
+					],
+					0.5,
+					0
+				],
+				"green": [
+					[
+						0.035,
+						0.16,
+						0.09
+					],
+					0.6,
+					0
+				],
+				"blue": [
+					[
+						0.03,
+						0.3,
+						0.45
+					],
+					0.5,
+					0
+				],
+				"glass": [
+					[
+						0.03,
+						0.03,
+						0.028
+					],
+					0.05,
+					0
+				],
+				"glass_amber": [
+					[
+						0.2,
+						0.115,
+						0.03
+					],
+					0.08,
+					0.2
+				],
+				"glass_red": [
+					[
+						0.13,
+						0.025,
+						0.03
+					],
+					0.08,
+					0.2
+				],
+				"lens": [
+					[
+						0.45,
+						0.5,
+						0.55
+					],
+					0.08,
+					0.3
+				],
+				"strip": [
+					[
+						0.6,
+						0.6,
+						0.33
+					],
+					0.5,
+					0
+				],
+				"lamp_red": [
+					[
+						0.4,
+						0.018,
+						0.014
+					],
+					0.12,
+					0
+				],
+				"lamp_green": [
+					[
+						0.012,
+						0.26,
+						0.085
+					],
+					0.12,
+					0
+				],
+				"lamp_white": [
+					[
+						0.66,
+						0.66,
+						0.6
+					],
+					0.15,
+					0
+				],
+				"store": [
+					[
+						0.17,
+						0.185,
+						0.182
+					],
+					0.55,
+					0.0
+				],
+				"pit": [
+					[
+						0.033,
+						0.034,
+						0.036
+					],
+					0.6,
+					0
+				],
+				"satin": [
+					[
+						0.047,
+						0.049,
+						0.053
+					],
+					0.38,
+					0
+				],
+				"cloth": [
+					[
+						0.017,
+						0.017,
+						0.018
+					],
+					0.95,
+					0
+				],
+				"leather": [
+					[
+						0.02,
+						0.02,
+						0.022
+					],
+					0.55,
+					0
+				],
+				"webbing": [
+					[
+						0.05,
+						0.062,
+						0.055
+					],
+					0.9,
+					0
+				],
+				"label": [
+					[
+						0.5,
+						0.51,
+						0.5
+					],
+					0.6,
+					0
+				],
+				"screen": [
+					[
+						0.008,
+						0.01,
+						0.012
+					],
+					0.18,
+					0
+				],
+				"suit": [
+					[
+						0.055,
+						0.07,
+						0.045
+					],
+					0.9,
+					0
+				],
+				"vest": [
+					[
+						0.045,
+						0.055,
+						0.036
+					],
+					0.9,
+					0
+				],
+				"helmet": [
+					[
+						0.42,
+						0.44,
+						0.44
+					],
+					0.45,
+					0
+				],
+				"visor": [
+					[
+						0.014,
+						0.012,
+						0.014
+					],
+					0.08,
+					0
+				],
+				"mask": [
+					[
+						0.02,
+						0.02,
+						0.022
+					],
+					0.6,
+					0
+				],
+				"hose": [
+					[
+						0.2,
+						0.21,
+						0.21
+					],
+					0.6,
+					0
+				],
+				"glove": [
+					[
+						0.03,
+						0.032,
+						0.03
+					],
+					0.8,
+					0
+				],
+				"cover": [
+					[
+						0.02,
+						0.02,
+						0.02
+					],
+					0.95,
+					0
+				],
+				"combiner": [
+					[
+						0.03,
+						0.16,
+						0.06
+					],
+					0.05,
+					0
+				],
+				"lens_blue": [
+					[
+						0.02,
+						0.03,
+						0.35
+					],
+					0.06,
+					0.2
+				],
+				"olive": [
+					[
+						0.2,
+						0.185,
+						0.1
+					],
+					0.6,
+					0
+				],
+				"slat": [
+					[
+						0.2,
+						0.185,
+						0.165
+					],
+					0.65,
+					0
+				],
+				"housing": [
+					[
+						0.165,
+						0.148,
+						0.135
+					],
+					0.5,
+					0
+				],
+				"cream": [
+					[
+						0.66,
+						0.63,
+						0.52
+					],
+					0.45,
+					0
+				]
+			}
+		},
+		"sheen": {
+			"source": "photo match",
+			"note": "The skin and its darker paints mirror part of the sun, as paint with metal in it does; the pale paints do not. In the sun its crests carry bright streaks (j20-plan-above) and the pale edges read 0.8 to 1 of the skin beside them where it glints (j20-port-above), and 2.3 to 3.5 on the sides of 63106 in six photos that see them away from the glint (j20-63106-static-head-on, -port-front, -stbd-front-high, -stbd-front-low, -stbd-front and -stbd-side). With the sun's way, its strength, the sky and the ground fitted to each photo, a sheen fits the skin better than a matte paint in nine photos of ten and as well in the tenth, by three tenths and a fifth in the two it helps most (references/research/sheen-2026-12-25). Half is guessed, from renders through the cameras of j20-plan-above, j20-port-above and j20-63106-static-stbd-front-high beside the photos: with none the crests stay dull, and at 0.7 the wing burns white: metal is the share of the colour that mirrors, and the colours above are what each paint scatters.",
+			"value": {
+				"metal": 0.5,
+				"paints": [
+					"skin",
+					"shade",
+					"patch",
+					"blob"
+				]
+			}
+		}
+	},
+	"stores": {
+		"source": "photo match",
+		"note": "Places from arm-dsa-j20-tanks-plan (27 px a metre, both sides) and j20-external-tanks (51 px a metre), cameras solved on the airframe's marks, the second again with the tanks' noses in it (references/research/stores-2026-12-23): the pylons' lines within 0.02 m, the tanks' ends within 0.1 m, their heights and radius within 0.04 m, the fins' corners within 0.06 m. The tank hangs a degree nose down. Its joints and panel read alike on both starboard tanks; that the port ones are the same part, not mirrored, is a guess. Its size holds about 2,250 litres, near the 2,400 the Chinese Wikipedia gives without a source. The pylon's aft edge is j20-external-tanks'; its fore edge, its thickness and the inner one's edges, set as far from its tank as the outer's, are guessed. Eight missiles two to a pylon, 0.49 m apart, and their noses' places are from arm-163-j20-eight within 0.2 m. No photo shows a rack's own shape: it is guessed from the room and the load, as is how far under the wing the missiles hang.",
+		"inner": {
+			"numbers": [
+				2,
+				9
+			],
+			"out": 3.235,
+			"nose": 9.42,
+			"foot": [
+				12.6,
+				15.68
+			],
+			"head": [
+				13.4,
+				15.32
+			],
+			"round": 13.6
+		},
+		"outer": {
+			"numbers": [
+				1,
+				10
+			],
+			"out": 4.64,
+			"nose": 10.92,
+			"foot": [
+				14.1,
+				17.18
+			],
+			"head": [
+				15.05,
+				16.82
+			],
+			"round": 15.2
+		},
+		"tank": {
+			"height": [
+				-0.755,
+				-0.645
+			],
+			"profile": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					0.12,
+					0.06
+				],
+				[
+					0.63,
+					0.236
+				],
+				[
+					1.13,
+					0.336
+				],
+				[
+					1.64,
+					0.385
+				],
+				[
+					2.15,
+					0.402
+				],
+				[
+					2.66,
+					0.402
+				],
+				[
+					3.16,
+					0.39
+				],
+				[
+					3.67,
+					0.371
+				],
+				[
+					4.17,
+					0.353
+				],
+				[
+					4.68,
+					0.331
+				],
+				[
+					5.19,
+					0.306
+				],
+				[
+					5.7,
+					0.276
+				],
+				[
+					6.2,
+					0.24
+				],
+				[
+					6.71,
+					0.18
+				],
+				[
+					6.85,
+					0.155
+				]
+			],
+			"fins": {
+				"half": 0.007,
+				"cant": 26,
+				"corners": [
+					[
+						5.78,
+						0.2
+					],
+					[
+						6.26,
+						0.67
+					],
+					[
+						6.83,
+						0.67
+					],
+					[
+						6.76,
+						0.1
+					]
+				]
+			},
+			"marks": {
+				"joints": [
+					1.88,
+					3.54
+				],
+				"panel": {
+					"along": [
+						1.03,
+						1.8
+					],
+					"angle": [
+						-32,
+						11
+					]
+				},
+				"cap": {
+					"along": 2.56,
+					"angle": -2,
+					"radius": 0.05
+				},
+				"slots": [
+					[
+						2.76,
+						-28,
+						0.045,
+						0.012
+					],
+					[
+						3.46,
+						-26,
+						0.012,
+						0.05
+					]
+				]
+			}
+		},
+		"pylon": {
+			"half": 0.07,
+			"foot": -0.33
+		},
+		"rack": {
+			"apart": 0.49,
+			"length": 2.4,
+			"beam": -0.45,
+			"yokes": 0.62,
+			"rail": [
+				-0.5,
+				-0.585
+			],
+			"reach": 1.0,
+			"feet": 0.36
+		}
+	},
+	"cockpit": {
+		"source": "photo match",
+		"note": "Places cast from two side views on planes at each part's distance out: j20-63106-cockpit-stbd (closed, empty; camera on eight flank marks and the canopy's silhouette, its range from a standing eye) and pit-gmw-changchun-side-2025 (the pilot in it; camera on 29 nose marks and the bow). They agree within 0.05 m along and 0.02 m up. Widths off pit-headon-open-2022 against the lid's own, 1232 px a metre. The panel, consoles, stick and throttle are guessed (interior.json); so are the tub's inside, the deck behind the seat and everything below the sill. references/research/cockpit-2026-12-23 sill: the ledge runs from the opening's edge to just under the lid's seal (canopy.seal); its wall below runs straight where the edge bows out; the gutter ahead, where the lid's pipe hangs, is guessed from the pipe; the lid's eyes stand where the points of its fasteners come down (canopy.lining). seat.travel: how far the seat rides up and down its tubes from where the photos have it, guessed, as no source gives it: 53 mm down puts the pan on the floor, 70 mm up puts the box against the lid's cords.",
+		"floor": 0.03,
+		"front": 2.95,
+		"deck": [
+			5.02,
+			0.74
+		],
+		"sill": {
+			"wide": 0.05,
+			"straight": [
+				[
+					3.3,
+					0.562
+				],
+				[
+					5.353,
+					0.573
+				]
+			],
+			"eyes": 0.074,
+			"locks": [
+				3.62,
+				4.02,
+				4.42,
+				4.66,
+				4.92
+			],
+			"gutter": [
+				[
+					2.6,
+					3.05,
+					3.35,
+					5.2,
+					5.4,
+					6.0
+				],
+				[
+					0.03,
+					0.03,
+					0.006,
+					0.006,
+					0.0,
+					0.0
+				]
+			]
+		},
+		"seat": {
+			"at": [
+				4.395,
+				0.405
+			],
+			"lean": 19.0,
+			"foot": 0.08,
+			"half": 0.135,
+			"handle": -0.36,
+			"travel": 0.045,
+			"box": [
+				[
+					4.955,
+					1.205
+				],
+				[
+					4.935,
+					1.222
+				],
+				[
+					4.66,
+					1.252
+				],
+				[
+					4.6,
+					1.245
+				],
+				[
+					4.59,
+					1.0
+				],
+				[
+					4.74,
+					0.985
+				],
+				[
+					4.85,
+					1.013
+				],
+				[
+					4.905,
+					1.075
+				]
+			],
+			"rest": [
+				[
+					4.655,
+					1.262,
+					0.985,
+					0.168,
+					5
+				],
+				[
+					4.625,
+					1.262,
+					0.97,
+					0.174,
+					4.5
+				],
+				[
+					4.595,
+					1.252,
+					0.962,
+					0.174,
+					4.2
+				],
+				[
+					4.562,
+					1.225,
+					0.962,
+					0.17,
+					3.9
+				],
+				[
+					4.533,
+					1.178,
+					0.97,
+					0.162,
+					3.6
+				],
+				[
+					4.511,
+					1.128,
+					0.985,
+					0.146,
+					3.3
+				],
+				[
+					4.497,
+					1.085,
+					1.01,
+					0.112,
+					3.0
+				]
+			],
+			"bar": [
+				4.645,
+				1.283
+			],
+			"fin": [
+				[
+					4.72,
+					1.262
+				],
+				[
+					4.705,
+					1.272
+				],
+				[
+					4.69,
+					1.262
+				],
+				[
+					4.672,
+					1.15
+				],
+				[
+					4.66,
+					1.118
+				],
+				[
+					4.675,
+					1.112
+				],
+				[
+					4.715,
+					1.15
+				],
+				[
+					4.728,
+					1.2
+				]
+			],
+			"flask": {
+				"top": [
+					4.905,
+					1.197
+				],
+				"foot": [
+					4.738,
+					1.062
+				],
+				"radius": 0.0175
+			},
+			"strut": {
+				"top": [
+					4.815,
+					1.185
+				],
+				"foot": [
+					4.69,
+					1.082
+				],
+				"radius": 0.013
+			},
+			"web": [
+				[
+					4.755,
+					1.03
+				],
+				[
+					4.7,
+					1.085
+				],
+				[
+					4.655,
+					1.098
+				],
+				[
+					4.63,
+					1.05
+				],
+				[
+					4.65,
+					0.995
+				],
+				[
+					4.72,
+					0.985
+				]
+			],
+			"tube": {
+				"top": [
+					4.815,
+					1.02
+				],
+				"foot": [
+					4.5,
+					0.1
+				],
+				"out": 0.173
+			}
+		},
+		"hood": {
+			"note": "Lines fore to aft as aft, up, out. ridge: the top's outer edge; inner: its edge beside the display's box, from the collar's corner; shoulder: where the flank turns upright; foot. On the middle line rim and collar are the top and foot of the collar round the box's fore end, brow and nose the shoulder and foot carried round the front; corner is the rim's outer end. Cast from j20-63106-canopy-open-front, its camera solved on the hatch, the nose's frame and the opening's corners together with five marks j20-63106-cockpit-stbd sees too, each mark with its mirror image: 3 px, about 10 mm along and 5 mm up and out (references/research/lid-2026-12-25/joint.py). The skin hides the front and the flank's fore half below 0.78, and what stands there is guessed; so is how far the front bows ahead of its corners, from how the light turns across it",
+			"ridge": [
+				[
+					3.17,
+					0.828,
+					0.138
+				],
+				[
+					3.25,
+					0.846,
+					0.168
+				],
+				[
+					3.4,
+					0.881,
+					0.221
+				],
+				[
+					3.605,
+					0.929,
+					0.27
+				],
+				[
+					3.774,
+					0.97,
+					0.262
+				]
+			],
+			"inner": [
+				[
+					3.17,
+					0.828,
+					0.138
+				],
+				[
+					3.325,
+					0.864,
+					0.0925
+				],
+				[
+					3.4,
+					0.88,
+					0.0925
+				],
+				[
+					3.605,
+					0.926,
+					0.0925
+				],
+				[
+					3.774,
+					0.963,
+					0.0925
+				]
+			],
+			"shoulder": [
+				[
+					3.158,
+					0.752,
+					0.146
+				],
+				[
+					3.25,
+					0.757,
+					0.232
+				],
+				[
+					3.4,
+					0.768,
+					0.306
+				],
+				[
+					3.605,
+					0.8,
+					0.368
+				],
+				[
+					3.812,
+					0.855,
+					0.385
+				]
+			],
+			"foot": [
+				[
+					3.14,
+					0.6,
+					0.158
+				],
+				[
+					3.25,
+					0.6,
+					0.248
+				],
+				[
+					3.4,
+					0.6,
+					0.318
+				],
+				[
+					3.605,
+					0.61,
+					0.372
+				],
+				[
+					3.862,
+					0.62,
+					0.385
+				]
+			],
+			"rim": [
+				3.133,
+				0.864
+			],
+			"collar": [
+				3.126,
+				0.814
+			],
+			"corner": [
+				3.152,
+				0.879,
+				0.108
+			],
+			"brow": [
+				3.104,
+				0.752
+			],
+			"nose": [
+				3.084,
+				0.6
+			],
+			"seam": 3.4,
+			"screws": [
+				[
+					3.655,
+					0.942,
+					0.23
+				],
+				[
+					3.661,
+					0.943,
+					0.152
+				],
+				[
+					3.65,
+					0.94,
+					0.132
+				],
+				[
+					3.533,
+					0.913,
+					0.135
+				],
+				[
+					3.422,
+					0.887,
+					0.142
+				],
+				[
+					3.34,
+					0.868,
+					0.138
+				],
+				[
+					3.709,
+					0.914,
+					0.292
+				],
+				[
+					3.411,
+					0.833,
+					0.264
+				],
+				[
+					3.389,
+					0.825,
+					0.255
+				],
+				[
+					3.741,
+					0.78,
+					0.387
+				]
+			]
+		},
+		"box": {
+			"half": 0.0915,
+			"top": [
+				[
+					3.665,
+					0.978
+				],
+				[
+					3.165,
+					0.884
+				]
+			],
+			"camera": [
+				3.172,
+				0.896,
+				0.0
+			],
+			"second": [
+				3.176,
+				0.892,
+				-0.034
+			],
+			"plunger": [
+				3.387,
+				0.928,
+				-0.016
+			]
+		},
+		"combiner": {
+			"top": [
+				3.775,
+				1.21
+			],
+			"foot": [
+				3.635,
+				0.975
+			],
+			"rim": 0.011,
+			"glass": [
+				[
+					1.198,
+					0
+				],
+				[
+					1.198,
+					0.07
+				],
+				[
+					1.19,
+					0.092
+				],
+				[
+					1.165,
+					0.116
+				],
+				[
+					1.135,
+					0.13
+				],
+				[
+					1.1,
+					0.133
+				],
+				[
+					1.06,
+					0.128
+				],
+				[
+					1.025,
+					0.114
+				],
+				[
+					1.0,
+					0.096
+				],
+				[
+					0.985,
+					0.078
+				]
+			],
+			"arm": [
+				[
+					1.195,
+					3.768,
+					3.815,
+					0.12
+				],
+				[
+					1.175,
+					3.757,
+					3.832,
+					0.134
+				],
+				[
+					1.14,
+					3.735,
+					3.828,
+					0.144
+				],
+				[
+					1.1,
+					3.712,
+					3.788,
+					0.15
+				],
+				[
+					1.06,
+					3.688,
+					3.762,
+					0.148
+				],
+				[
+					1.025,
+					3.667,
+					3.772,
+					0.14
+				],
+				[
+					0.99,
+					3.646,
+					3.82,
+					0.128
+				],
+				[
+					0.966,
+					3.634,
+					3.858,
+					0.123
+				]
+			]
+		},
+		"helmet": [
+			4.398,
+			1.146
+		],
+		"hands": {
+			"right": [
+				3.935,
+				0.632,
+				0.326
+			],
+			"left": [
+				4.125,
+				0.572,
+				-0.335
+			]
+		}
+	},
+	"parachute": {
+		"about": "The braking parachutes: metres, a panel's side the unit across the cloth. Counted in j20-61025-drag-parachutes and j20-front-drag-parachutes: each canopy a cross of two strips 7 panels wide and 21 long (its middle 7 by 7, each arm 7 more), black tapes round every panel and up the middle, each arm split down its middle as far as the cross's own square, eight lines to an arm, a round vent half a panel across under two crossed tapes. A panel is 0.33, from the filled canopy's 4.1 across (j20-61025-drag-parachutes, its camera solved on twelve points of the jet, by the hems' four sides and the vent) and the 12.5 panels that spans in j20-front-drag-parachutes, where one is seen square on. Hung side by side their vents are 4.5 apart, 13.6 behind the drum, at 7 to 22 degrees about their own lines and up to a metre apart in height.",
+		"source": "photo match",
+		"photos": [
+			"j20-61025-drag-parachutes",
+			"j20-front-drag-parachutes",
+			"j20-quarter-drag-parachutes"
+		],
+		"uncertainty": 0.3,
+		"panel": 0.328,
+		"wide": 7,
+		"long": 21,
+		"vent": 0.084,
+		"tape": 0.02,
+		"tie": 0.012,
+		"turn": [
+			0,
+			4,
+			11,
+			34,
+			64,
+			90,
+			100
+		],
+		"hem": 0.74,
+		"split": 0.25,
+		"scallop": 0.2,
+		"rope": 2.3,
+		"strap": 3.9,
+		"reach": 11.8,
+		"line": 0.009,
+		"webbing": [
+			0.06,
+			0.009
+		],
+		"bag": 1.1,
+		"canopies": [
+			{
+				"aside": 2.27,
+				"rise": -0.18,
+				"roll": -8
+			},
+			{
+				"aside": -2.27,
+				"rise": 0.18,
+				"roll": -16
+			}
+		],
+		"note": "Guessed: how the cloth turns between its vent and its hem (turn, degrees from square across the line at 0, 1.5, 3.5, 5, 6.5, 8 and 10.5 panels), held to the filled width and drawn over the side photo; where the rope ends and the straps with it, to about half a metre, since the fin hides most; the straps' and lines' thickness; the bag behind each, of which the photo shows a dark corner through a split; how they fill."
+	}
+}
