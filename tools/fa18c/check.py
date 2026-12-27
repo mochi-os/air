@@ -53,7 +53,12 @@ GUESSES = {
 	"layout.nacelle.cheek.slot.note": (1, "user, 2026-11-17: the cheek box's slot's depth estimated as its width along the jet (3.5 in), its floor in shadow in every photo that sees into it; 2026-11-18: sunk inboard, its walls level, its floor up to 1.4 in inside the nacelle's side line, the station running on inside the side round it"),
 	"layout.nacelle.cheek.section.note": (1, "user, 2026-11-18: the cheek station's section between the measured lines estimated: the box's top corner rounded over 0.15 in, its top meeting the nacelle's skin turned 30 deg into it, the fairing over the box flattening onto its top below 2 in of height, the curve from the face's top to the skin with end slopes 0.4 of its chord, the block's face on the face's plane up to the box's top's height, the fairing over the box leaving its foot upright, the bottom corner rounded as the front edge's 0.45 in band, and the ramp's sections the front edge's scaled to its line and drawn in"),
 	"layout.nacelle.cheek.sweep.note": (1, "user, 2026-11-18: the cheek box's aft face sweeping from the skin out to the aft edge on a quarter ellipse, leaving the skin along it, the face rounding into it over its last 1.5 in, the edge at least 0.1 in thick; dvids9393266 shows the aft face only as a band of shade softening forward"),
-	"layout.inlet.duct.note": (3, "user, 2026-11-17: the duct's path and area between the mouth and the engine face, fitted for room over the stowed main gear; user, 2026-11-19: its section at FS 460 raised 2.5 in for the refitted side brace's knee; the F404 hub's 5 in radius and 7 in length; the engine's axis level, the face's centre at the nozzles' waterline"),
+	"layout.burner.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the casing's radius ahead of the liner and the station of the wall behind the turbine's blades, both behind what the photos see"),
+	"layout.burner.holder.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the spray bars' and the mixer's plates' stations, the bars' reach and width and the depth of the rings' walls, fitted by look to the photos up the pipe"),
+	"layout.burner.turbine.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the last stage's blades' lean and its sense and the frame's struts' width, in shadow in every photo"),
+	"layout.burner.finish.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): how much light reaches each part, held lighter than the daylight photos so the blades show, and how brightly each glows in reheat"),
+	"layout.inlet.fan.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the first stage's count, its lean, and the vanes' and blades' stations and thickness, fitted by look to the one photo of the fan's face"),
+	"layout.inlet.duct.note": (2, "user, 2026-11-17: the duct's path and area between the mouth and the engine face, between the ends (its floor and, with tm103703's figures, its path since read from dvids5135414, 2026-12-26); the engine's axis level, the face's centre at the nozzles' waterline"),
 	"layout.pitot.note": (1,"user, 2026-11-17: the pitot strut 0.5 in thick at its root and 0.35 at the tube, a symmetric section; every photo sees its face, none its edge, and it is under an inch, as the blades' 0.4"),
 	"layout.nacelle.cheek.note": (1, "user, 2026-11-17: the cheek box's front below its photographed top corner, which the LAU-116's fitting and the round hide in both photos that show it, unseen; 2026-11-18: the block's face runs on into the box's there, one loft"),
 	"layout.stores.lau116.hooks.note": (1, "user, 2026-11-17: the LAU-116's hooks built as each hanger's footprint running up into the airframe; the round hides them closed in every photo of a loaded station, and dvids9393257's shadow hints the forward one stands about 1.5 in lower"),
@@ -97,7 +102,7 @@ GUESSES = {
 	"layout.motion.scoop.note": (2, "user, 2026-11-12: the FCS ram air scoop hinged at its cap's aft edge, swinging 90 deg in 1 s until its mouth faces forward; no photo shows it deployed"),
 	"layout.gear.where": (4, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the planing linkage's upper rod telescoping so that it reaches its clamp with the arm hanging, no photo showing it in flight; and what stands out of the photos' planes, the idler's and the rods' buttlines and the arm's width, estimated from dvids9820808 and what clears the leg pushed fully in (2026-12-24); and the outer doors' path between closed and open, on arms or links no photo shows (2026-12-25)"),
 	"layout.gear.note": (15, "permission 2026-12-07: how far the drawn oleos go in past standing (4.3 in of the mains' shock, 4.0 in of the nose's), no source giving the nose's stroke and the real mains' 0.3 in leaving the tyres to squash, which the drawn ones do not; user, 2026-11-16: the nose holdback folding evenly with the oleo's stroke from out to standing, its fold between estimated; user, 2026-11-16: the main pivot nut's 0.8 in thickness; the nose post's eye rings' 0.6 in stock; the nose post's port wiring, read by eye; user, 2026-11-16: the main wheels' 0.6 in web, their holes' 2 in reach, the cap plate's 0.2 in thickness and the sidewall widest 0.45 of the way to the tread; the main lower casting's 1 in pocket over half its length; the nose leg's two hydraulic hoses, their bearings, the waterline they leave the bay at and their fittings, read by eye; user, 2026-11-14: the main shock turning about the boss dvids8678626 shows where it meets the skin, its white upper cylinder running on up its line into the bay as far as the piston's travel needs, so the 12 in stroke and the approach photos' droop hold with the eye where three solved photos put it; user, 2026-11-14: the planing rod riding the arm from a pin on the pivot's axis to the axle's fitting"),
-	"layout.motion.stowed.note": (2, "user, 2026-11-13: the main gear as the source has its mechanism (no turn about the post, the shrink link, the axle's quarter turn) in a bay as deep as that needs; user, 2026-11-14: the trunnion axis, swing and axle turn fitted to the take-off photos, the bay deepened to WL 107.4 and out to BL 42.7 to hold it, the stowed wheel left 27.8 deg off flat"),
+	"layout.motion.stowed.note": (2, "user, 2026-11-13: the main gear as the source has its mechanism (no turn about the post, the shrink link, the axle's quarter turn) in a bay as deep as that needs; the user, 2026-12-26: folded again in place of the path of 2026-11-16, and standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the last fifth of the way up, which no photo shows, and the stowed leg standing up to 5 in through the bay's roof into the duct there, hidden behind the shut doors"),
 	"layout.pilot.gear.seams.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the seams, zips and rows of webbing the pilot's atlas paints, their places, widths and shades, the photos showing them but no measure of them (2026-12-21)"),
 	"layout.pilot.note": (1,"standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the pilot's pouches, the straps' and hoses' routes, his clothes' folds, his fingers' curl and the joints' places in the trunk, the photos showing them but no measure of them (2026-12-21)"),
 	"layout.panel.finishes.where": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the pilot's gloves, boots, skin and steel fittings by their kinds in the photos (2026-12-21)"),
@@ -107,9 +112,9 @@ GUESSES = {
 	"layout.panel.glareshield.note": (1, "user, 2026-12-04: as recommended: the glareshield's top drawn straight from the lip to the windscreen's base, hidden by the lip from the seat and covered by the exterior from outside"),
 	"layout.panel.surfaces.note": (4, "user, 2026-12-06: dark floor, no pedals, as recommended: the knee well's floor and front and the walls below the consoles plain dark surfaces below everything the photos see, every photo looking there showing black shadow; the pedals left out until a photo shows them; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the corner walls closing the space outboard of the knee well and the panel's outboard modules under the glareshield's feet, plain dark surfaces where no photo looks (#346); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the bulkhead, deck and partition behind the seat, plain dark surfaces closing the fuselage under the canopy, the deck's height and the bulkheads' places, no source giving them (2026-12-21)"),
 	"layout.panel.equipment.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the deck's equipment as plain blocks, their outlines read from above in dvids7487366 and their heights, the photo seeing them from above only (2026-12-21)"),
-	"layout.panel.stick.note": (3, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the stick's pivot 12 in below its floor fitting, its fore and aft travel and its boot, no photo or source showing them (NATOPS 11.1.7 gives only the lateral travel) (2026-12-07); and of the grip measured off the replica's scan (2026-12-13), the paddle's place low on the column's front, no photo seeing the jet's own"),
+	"layout.panel.stick.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the stick's fore and aft travel (NATOPS 11.1.7 gives only the lateral) and how deep the box, tube, lug and yoke under its grip stand, read off their proportions to the grip's in the photos (2026-12-26)"),
 	"layout.panel.studs.note": (3, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the consoles' Dzus studs' head height, rim and slot, and the slot's lie across each console, no photo seeing a head's profile or into its slot at a known scale (2026-12-17)"),
-	"layout.panel.seat.note": (3, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the seat's cushion behind its measured front corner, the notch, bucket, side plates, back pad, the headbox's depth, width and bottom, the headrest and its edges' radius (2026-12-13), the canopy breakers' size (2026-12-13), the ejection handle loop's size and bands, and the emergency oxygen, SAFE/ARMED and manual override handles' places, the photos fixing only the cushion's corner and the headbox's front and top, and the handle's top bar read off c1715390 against that corner (0.4 in under it); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the bucket's travel about its built height, the backpad handle's place and every new handle's, switch's and tab's place and size (2026-12-07); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the main beams', the catapult's and the mechanisms' sizes and places under the headbox, the photos showing a dark column, a mass and hoses there but no measure of them (2026-12-21)"),
+	"layout.panel.seat.note": (3, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the seat's cushion behind its measured front corner, the notch, bucket, side plates, back pad, the headbox's depth, width and bottom, the headrest and its edges' radius (2026-12-13), the canopy breakers' size (2026-12-13), the ejection handle loop's size, and the emergency oxygen, SAFE/ARMED and manual override handles' places, the photos fixing only the cushion's corner and the headbox's front and top, and the handle's top bar read off c1715390 against that corner (0.4 in under it); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the bucket's travel about its built height, the backpad handle's place and every new handle's, switch's and tab's place and size (2026-12-07); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the main beams', the catapult's and the mechanisms' sizes and places under the headbox, the photos showing a dark column, a mass and hoses there but no measure of them (2026-12-21)"),
 	"layout.panel.arch.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the inner face's rise toward the glass at the crown, its blend over the arch's inward and its 0.15 in under the glass there (c129590 asks the corner to reach the glass or above it), its run there measured, the bolts' size and the foot's casting left out (2026-12-16, #29)"),
 	"layout.panel.modules.symbology.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): SYM BRT's and BAL's flutes, 40 round each cap, the photo's teeth seen at a slant bounding them at 46 (2026-12-17)"),
 	"layout.panel.paint.surface.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the cockpit panels' surface map's roughness for the red button, the display glass, the helmet, the visor, the skin and the fabrics, and the rubbed edges' 0.5, no source measuring a sheen (2026-12-16)"),
@@ -117,7 +122,7 @@ GUESSES = {
 	"layout.panel.canopy.frame.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the canopy bow frame's wall and seal thickness, its lip's depth, its feet's 0.1 in over the sill, the bars of the webs at its feet, the cable bundle's height off the skin and its clamps' size and pitch, and the left foot's web taken as the right's, the photos of the raised canopy giving the seal's and wall's depth, the webs' holes and the cable's run (2026-12-14)"),
 	"layout.panel.canopy.note": (1,"standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the bow fittings' places read along the arch from three photos of the raised canopy (2026-12-12), but the mirrors' heights and the side ones' length, their frames, depths and stalks, the hand-holds' reach and bar and the lights' box's size, no photo measuring them; the mirrors' corners, the side ones' three links and the centre one's arms and block placed along the mirror and the arch (2026-12-13, #1), the photos showing their number but not their sizes"),
 	"layout.panel.pedals.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the rudder pedals' places, plates, arms and travel, no photo seeing them in the knee well; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the pedal reach adjustment's 4 in range"),
-	"layout.panel.modules.console_left_front.note": (4, "user, 2026-12-07: as recommended: the throttle quadrant's legend strips ending 0.3 in ahead of their first screws, as the FRICTION strip ends past its last; the MAX/MIL/IDLE strip's and the outboard slot's aft ends, under the grips in every photo, level with the FRICTION strip's and the inboard slot's; and the friction lever's arm (0.15 in wide) and knob (0.15 by 0.3 in, 0.5 in proud) on its root and tip; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the POSITION knob, STROBE and INTR WING switches, the PROBE and GAIN guards and the friction lever's swing (2026-12-07); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): FIRE TEST's switch and legends 0.6 in aft, clear of the left vertical panel's refitted foot (#319); STROBE's and WING's rings, both behind the throttles in every photo, from every plain bat toggle the photos show ringed (2026-12-17)"),
+	"layout.panel.modules.console_left_front.note": (4, "user, 2026-12-07: as recommended: the throttle quadrant's legend strips ending 0.3 in ahead of their first screws, as the FRICTION strip ends past its last; the MAX/MIL/IDLE strip's and the outboard slot's aft ends, under the grips in every photo, level with the FRICTION strip's and the inboard slot's; and the friction lever's arm (0.15 in wide) and knob (0.15 by 0.3 in, 0.5 in proud) on its root and tip; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the POSITION knob, STROBE and INTR WING switches, the GAIN guard's swing and the friction lever's swing (2026-12-07); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): FIRE TEST's switch and legends 0.6 in aft, clear of the left vertical panel's refitted foot (#319); STROBE's and WING's rings, both behind the throttles in every photo, from every plain bat toggle the photos show ringed (2026-12-17)"),
 	"layout.panel.paint.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the cockpit panels' mottle, dust and wear, the occlusion's floor, the cushions' weave groove and depth and the head's lean for what the seat sees, the photos showing dust, worn edges and the weave but no measure of them (2026-12-11, #347)"),
 	"layout.panel.compass.note": (1, "standing permission (user, 2026-12-07: research exhausted, guess without asking): the standby compass flange's depth, its bowl's size, its top plate's overhang, its bracket's reach and web, and its card's size, no photo showing them"),
 	"layout.panel.modules.anchor.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the strap's anchor's slot, its plate's thickness and what the strap hides of its foot (2026-12-21)"),
@@ -144,12 +149,12 @@ GUESSES = {
 	"layout.panel.modules.console_right_front.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the INS knob's IFA detent midway between NAV's and GYRO's, its legend not cast; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): a knob's flange square (1.4 in, so it stays on the panel) and its proud"),
 	"layout.panel.rests.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the rests NATOPS does not give: the canopy switch at HOLD, the video recorder mode at OFF, the strobe at OFF, the rudder trim centred, the external power switch at NORM, the ground power switches at AUTO, the speedbrake switch at OFF, the HDG switch centred and sprung as the CRS switch"),
 	"layout.panel.modules.spin.note": (3, "user, 2026-12-07: as recommended: the spin recovery switch's guard hinged on a barrel along its top edge, opening 100 deg toward the pilot, 0.5 in deep, and the switch under it level with the SPN RCVY light, every photo showing the guard closed; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the SPN RCVY light amber, NATOPS not giving its colour"),
-	"layout.panel.throttles.note": (6, "user, 2026-12-07: as recommended: each throttle lever swinging its grip about a pivot below its slot at the cockpit floor (WL 118.5), the grip square on its lever, no photo or public source showing the lever; the photos' pose OFF (parked jets) and IDLE a tenth of the IDLE to MAX travel forward of it; each lever a flat bar 0.25 in thick rising from its slot, turning outboard under the grips to the drawing's bracket in the gap and up into its grip; and the left grip's crest at mid-length, its forward face meeting its top's curve at 2.12 in and its connector centred under its base, no photo seeing its front; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): which of the right grip's photographed switches is which beyond the TDC, its ATC button's place, and the left grip's switches and finger lifts; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the left grip's ATC and RAID/FLIR FOV buttons' places and the finger lifts' size and swing on the grips' fronts (2026-12-07)"),
+	"layout.panel.throttles.note": (5, "user, 2026-12-07: as recommended: each throttle lever swinging its grip about a pivot below its slot at the cockpit floor (WL 118.5), the grip square on its lever, no photo or public source showing the lever; the photos' pose OFF (parked jets) and IDLE a tenth of the IDLE to MAX travel forward of it; each lever a flat bar 0.25 in thick rising from its slot, turning outboard under the grips to the drawing's bracket in the gap and up into its grip; and the left grip's crest at mid-length, its forward face meeting its top's curve at 2.12 in and its connector centred under its base, no photo seeing its front; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the left grip's switches' places along its faces, NATOPS figure 2-2 giving only which face and in what order, and the finger lifts' size and swing (2026-12-26)"),
 	"layout.panel.hud.where": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the HUD video camera's clamp's depth forward of its aft face and the thumbscrew's height, the three photos of the camera seeing the clamp from aft and above only (2026-12-15, #26)"),
 	"layout.panel.modules.camera.where": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the recess's depth in the box above the UFC, the two photos of it seeing its outline and screws but not its floor's step (2026-12-15, #26)"),
 	"layout.panel.hud.note": (1,"user, 2026-12-04: as recommended: the HUD glass plates' lower edges, behind the box above the UFC from the eye and in every photo, drawn as their sides carried straight down to the box; and the combiner's blue taken equal to its green, clipped in the one photo that reads its tint"),
 	"layout.panel.note": (1, "user, 2026-12-04: as recommended: the toggles' throw (20 deg either side), the knobs' turn (270 deg) and the DDI selector's three positions' spread, which no photo or NATOPS figure gives"),
-	"layout.panel.modules.canopy_handle.note": (3, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the jettison handle's mount plate's outline, lean and bolt, T grip and 45 deg aft pull (the lower-left helper's estimates) and its unlock button's size, no photo showing them; the stripes' band length"),
+	"layout.panel.modules.canopy_handle.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the jettison handle's mount plate's outline, lean and bolt, and its 45 deg aft pull (the lower-left helper's estimates), and its unlock button's size, no photo showing them"),
 	"layout.panel.modules.gear.note": (3, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the gear handle's axle height, arm pivot, UP 50 deg above DN and wheel size, the DOWN LOCK ORIDE button's place, some legends and stripes (the lower-left helper's estimates), and the emergency twist's direction"),
 	"layout.panel.modules.louver_left.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the louver's opening, its three slats and their 30 deg swing"),
 	"layout.panel.modules.pedestal.note": (8, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the ECM mode knob, AUX REL switch and centre louver, the clock on the blank cover plate every photographed jet carries there, its knobs, and the pedal adjust lever (FO-5's places), no photo showing them; AUDIO's and DMR's pointers, their tops turned away in both photos, DIS TYPE's white dot (2026-12-17)"),
@@ -158,19 +163,18 @@ GUESSES = {
 	"layout.panel.modules.standby.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the standby attitude indicator's TEST button, the azimuth indicator's INT knob and the standby altimeter's set knob, at their cases' corners, no photo showing them; the altimeter set knob's pointer, end on in every photo, none, as a barometric set knob carries none (2026-12-17)"),
 	"layout.panel.modules.starter.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the APU panel's place on the left wall, inboard of #317's points outside the skin, and its switches' places"),
 	"layout.panel.modules.station.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the HALF, FULL and FLAPS lamps (unlit in every photo, at the measured row pitch), the keys' and lamps' sizes and the keys' lit colour"),
-	"layout.panel.modules.vertical_left.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the brake handle's stem, pull and T's depth, and the brake pressure gauge laid on the plate (its depth undetermined by three near-parallel views); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the SELECT JETT knob's well radius and depth and its rim's height, the photos fixing only the JETT button's top (#320)"),
+	"layout.panel.modules.vertical_left.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the brake handle's stem, pull and its bar's depth, and the brake pressure gauge laid on the plate (its depth undetermined by three near-parallel views); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the SELECT JETT knob's well radius and depth and its rim's height, the photos fixing only the JETT button's top (#320)"),
 	"layout.panel.modules.upfront.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the UFC's body 6 in deep behind its face, no photo or source seeing behind it (#346)"),
 	"layout.panel.modules.vertical_right.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the plate's upper slanted outline (FO-5's shape), the hook handle's pivot, swing and grip, the wing fold handle's paddle, pull and detent, the louver's slats and the static source lever's place"),
 	"layout.details.stencils.arch.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the arch stencil's wording, three or four words of it legible"),
 	"layout.details.rivets.right.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the right sill's rivet row, the left one's mirror, no photo seeing the right wall aft of the breakers clear"),
 	"layout.details.cords.lead.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the lead's bracket, behind its connector in both photos"),
-	"layout.details.bands.override.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the override handle plate's width and run on the model's round tube"),
 }
 
 EXEMPT = {
 	"layout.around": "the joints the cockpit's pointer reaches round (the stick, the throttles, the seat), the user's decision of 2026-12-09 (#337): names built into fa18c-cockpit.json's cockpit.around and tested in test_cockpit.py, not a dimension",
 	"layout.panel": "the detailed cockpit's instrument panel, built into fa18c-cockpit.glb by cockpit.py from these numbers and tested there (test_cockpit.py), not part of the exterior this check measures",
-	"layout.details": "the detailed cockpit's small fittings (placards, stencils, rivets, the coiled lead, the override handle's plate), built into fa18c-cockpit.glb by details.py and tested there (test_cockpit.py), not part of the exterior this check measures",
+	"layout.details": "the detailed cockpit's small fittings (placards, stencils, rivets, the coiled lead), built into fa18c-cockpit.glb by details.py and tested there (test_cockpit.py), not part of the exterior this check measures",
 	"overall.span.missiles": "needs the wingtip launchers and missiles (step 5, stores)",
 	"nose.junction": "the radome's joint is a paint line, not a shape",
 	"fittings.probe": "the research jet's probe doors (FS 128.5 to 188); the reference airframe has two doors there (layout.probe, checked there)",
@@ -551,7 +555,7 @@ TRAY = "gear_nose_door_brace"
 # the finishes a leg's parts may show beside white and chrome, by its name
 # less its side: hoses, seals, brackets and hollow pins' bores (layout.gear
 # legs castings), the main shock's black body and its red label
-_beside = {"strut": ("hub", "rubber"), "oleo": ("rubber",), "shock": ("red",), "shock_piston": ("rubber",), "brace_fittings": ("hub",)}
+_beside = {"strut": ("hub", "rubber"), "oleo": ("rubber",), "shock": ("red",), "shock_piston": ("rubber",), "brace_fittings": ("hub",), "axle": ("rubber",)}
 LEG_FINISHES = {f"gear_{piece}": ("white", "chrome", *extra) for piece, extra in _beside.items()}
 LEG_FINISHES.update({"gear_nose_strut": ("white", "chrome", "hub", "rubber"), "gear_nose_block": ("white", "hub", "rubber"), "gear_nose_brace_rod": ("white", "chrome", "hub", "rubber"),
 	"gear_nose_brace": ("white", "chrome", "rubber"), "gear_nose_lamps": ("white", "hub"), "gear_nose_latch": ("white", "hub"), "gear_door_pad": ("white", "rubber"), "gear_door_lip": ("edge",), "gear_nose_aerial": ("white", "hub", "rubber", "paint"), "launch_bar": ("white", "hub", "rubber")})
@@ -594,16 +598,17 @@ WELLS["probe"] = (["probe_door", "probe_door_forward"], ["probe", "probe_brace_u
 # swing, up inside the skin (clearance(): each seat taken stowed, the swing's
 # at a stop); the canopy's actuator's foot on its pin in the deck's bracket;
 # the planing linkage's upper rod's foot against the bell crank's boss, on one
-# bracket, and its lower rod's eye on the bracket's pin
+# bracket, its lower rod's eye on the bracket's pin, and that rod's far bracket
+# round the arm's end, where the axle's housing turns
 JOINED = [(f"gear_{side}_{a}", f"gear_{side}_{b}") for side in ("left", "right") for a, b in (("casting", "brace"), ("casting", "spool"), ("spool", "brace"), ("crank", "link"), ("crank", "tie"), ("casting", "crank"),
-	("casting", "oleo"), ("shock_can", "oleo"), ("shock_can", "axle"), ("casting", "tie"), ("casting", "rod"), ("tie", "tie_rod"), ("rod", "tie_rod"))] + [("gear_nose_strut", "gear_nose_brace_rod"), ("gear_nose_strut", "gear_nose_block")] + [
+	("casting", "oleo"), ("shock_can", "oleo"), ("shock_can", "axle"), ("casting", "tie"), ("casting", "rod"), ("tie", "tie_rod"), ("rod", "tie_rod"), ("rod", "axle"))] + [("gear_nose_strut", "gear_nose_brace_rod"), ("gear_nose_strut", "gear_nose_block")] + [
 	("gear_nose_lamps", lens) for lens in ("lamp_gear_nose", "lamp_approach_green", "lamp_approach_amber", "lamp_approach_red")] + [
 	("speedbrake_lug", "speedbrake_actuator_inner")] + [("hook_rod", "hook_swing"), ("hook_rod", "fuselage"), ("hook_rod", "hook_piston"),
 	("hook_piston", "hook_swing"), ("hook_piston", "fuselage"), ("hook_swing", "fuselage")] + [("canopy_actuator", "cockpit_panels"), ("probe_brace_upper", "probe_brace_lower")]
 # a joint not made at its sweep's first pose, and the drive's value where it
-# is: the lower rod's eye leaves the bracket's pin as the arm hangs in flight,
-# and comes back on it as the leg stands and stows (clearance())
-MADE = {frozenset((f"gear_{side}_casting", f"gear_{side}_rod")): 0.0 for side in ("left", "right")}
+# is: the lower rod's eye stands off the bracket's pin as the arm hangs in
+# flight, and comes on it only while the arm is drawn up part-way (clearance())
+MADE = {frozenset((f"gear_{side}_casting", f"gear_{side}_rod")): 0.35 for side in ("left", "right")}
 # designed contacts whose crossing stays put in the named part's frame rather
 # than the moving part's: the hook's damper's piston sliding in its cylinder,
 # out through the skin and its pivot fitting (clearance())
@@ -628,6 +633,73 @@ OVERLAPS = {frozenset((f"gear_{side}_{a}", f"gear_{side}_link")): f"gear_{side}_
 # count as its, by how far down the foot's bolt they lie, along the spool's own
 # line
 FOOTED = {frozenset((f"gear_{side}_casting", other)): f"gear_{side}_spool" for side in ("left", "right") for other in (f"gear_door_inner_{side}", "fuselage")}
+# and, since the leg was folded again (2026-12-26), the spool's body on that
+# bolt, between the clevis's lugs, passes through the open inner door from
+# 0.8 in short of the lower lug on
+FOOTED.update({frozenset((f"gear_{side}_spool", f"gear_door_inner_{side}")): f"gear_{side}_spool" for side in ("left", "right")})
+# how far short of the lower lug each part's crossing may start, in
+SHORT = {"casting": 0.2, "spool": 0.9}
+
+
+def afoot(pair, down, lower):
+	# Whether each hit of a FOOTED pair, `down` the foot's bolt from the
+	# spool's hinge (in), is the crossing signed off: from its part's own
+	# start on, `lower` where the lower lug begins
+	part = next(p for p in SHORT if any(name.endswith("_" + p) for name in pair))
+	return np.asarray(down) >= lower - SHORT[part]
+
+
+# The main legs stand up through their bays' roofs into the inlet ducts, out of
+# sight (layout.inlet duct over, which bounds how far at rest): what a leg's
+# part meets of its own side's bay and duct counts only under the roof, less
+# this, in
+ROOFED = 0.3
+
+
+def roofs(points):
+	# A main bay's roof by station, from its points (FS, WL, BL): the highest
+	# at each ring over the leg's place, clear of the walls
+	inside = points[(np.abs(points[:, 2]) > 8.0) & (np.abs(points[:, 2]) < 34.0)]
+	stations = np.unique(inside[:, 0].round(2))
+	return stations, np.array([inside[np.abs(inside[:, 0] - s) < 0.02][:, 1].max() for s in stations])
+
+
+def overhead(pair, hits, tops):
+	# Whether each hit (FS, WL, BL) of a pair of parts is a main leg's part
+	# meeting its own side's bay or duct over the bay's roof; `tops` each
+	# side's roofs()
+	for side, (stations, heights) in tops.items():
+		leg = [n for n in pair if n.startswith(f"gear_{side}_")]
+		if leg and set(pair) - set(leg) <= {f"well_main_{side}", f"inlet_{side}"} and len(leg) == 1:
+			return hits[:, 1] > np.interp(hits[:, 0], stations, heights) - ROOFED
+	return np.zeros(len(hits), bool)
+
+
+def ducted(name, points, hull, tops):
+	# Which points (FS, WL, BL) of a part, outside the airframe, stand in the
+	# inlet duct, open only ahead: a main leg's, over its own bay's roof, the
+	# airframe over, under and to each side of them (layout.inlet duct over);
+	# `tops` each side's roofs()
+	side = re.match("gear_(left|right)_", name)
+	if not side:
+		return np.zeros(len(points), bool)
+	stations, heights = tops[side[1]]
+	return (points[:, 1] > np.interp(points[:, 0], stations, heights) - ROOFED) & enclosed(points, hull, (1, 2))
+
+
+# how near a gear joint's keys read its turn, deg (build.py KEYED)
+KEYED = math.degrees(0.0005)
+
+
+def paced(rows, up, swing):
+	# How far a part's turn may read off its schedule, `rows` of [share of the
+	# leg's swing up, deg], at the row at `up`, deg: what it turns, at the
+	# faster of its paces either side, in the slack two joints' keys leave in
+	# the leg's own swing, deg, that says which share it is at
+	paces = [abs(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(rows, rows[1:]) if up in (a[0], b[0])]
+	return max(paces) * 2 * KEYED / swing
+
+
 # how far from its hinge line a door's crossings of the skin round it are the
 # hinge's own (its fittings, and the relief the skin is cut back by): the
 # inner main doors turn about axes 1-2 in inside the skin (layout.gear doors),
@@ -637,12 +709,12 @@ FOOTED = {frozenset((f"gear_{side}_casting", other)): f"gear_{side}_spool" for s
 HINGE = 2.5
 
 
-def enclosed(points, tris):
+def enclosed(points, tris, axes=(0, 1, 2)):
 	# Whether each point (N, 3) is enclosed by the triangles (M, 3, 3): a ray
-	# along each axis, both ways, meets one of them
+	# along each of the axes, both ways, meets one of them
 	out = np.ones(len(points), bool)
 	lo, hi = tris.min(1), tris.max(1)
-	for axis in range(3):
+	for axis in axes if len(points) else ():
 		u, v = [i for i in range(3) if i != axis]
 		# the triangles that can lie across this part's rays at all
 		box = (lo[:, u] <= points[:, u].max()) & (hi[:, u] >= points[:, u].min()) & (lo[:, v] <= points[:, v].max()) & (hi[:, v] >= points[:, v].min())
@@ -1676,9 +1748,10 @@ def own_colours(jet):
 	# The parts with a colour of their own (layout.paint parts), read off the
 	# paint's atlas at the middles of their faces turned up or out: red over
 	# blue and the lightness, the middle of each, against the colour's (a
-	# worn coat's patches cover too little to move the middle), and the worn
-	# share itself; then the soot in the gun's vents, black at its start and
-	# gone at its end (layout.paint parts gun soot)
+	# worn coat's patches cover too little to move the middle, a stained end is
+	# left out and read by itself at its start), and the worn share itself; then
+	# the soot in the gun's vents, black at its start and gone at its end
+	# (layout.paint parts gun soot)
 	paint = FACTS["layout"]["paint"]
 	colour = atlas(jet.path, colour=True)
 	if colour is None:
@@ -1708,6 +1781,12 @@ def own_colours(jet):
 					raise ValueError(f"no paint on {name}'s vents' ramps")
 				rubber = float(np.array(paint["gear"]["rubber"], float) @ luma / (want @ luma))
 				yield result("paint.parts", f"{name}'s soot at its start against its clean metal", round(rubber, 3), middle(rgb[black] @ luma, area[black]) / middle(rgb[clean] @ luma, area[clean]), 0.3, "share")
+				rgb, area = rgb[clean], area[clean]
+			if "stain" in spec:
+				clean, start = points[:, 0] > spec["stain"]["to"], points[:, 0] < spec["stain"]["from"] + 0.8
+				if not clean.any() or not start.any():
+					raise ValueError(f"no paint on {name}'s stained end, or none past it")
+				yield result("paint.parts", f"{name}'s stain at its start, its lightness", round(float(np.array(spec["stain"]["colour"], float) @ luma) / 255, 3), middle(rgb[start] @ luma, area[start]), 0.06, "share")
 				rgb, area = rgb[clean], area[clean]
 			yield result("paint.parts", f"{name}'s paint, red over blue, the middle one", round(want[0] / want[2], 3), middle(rgb[:, 0] / np.maximum(rgb[:, 2], 1e-3), area), 0.05, "share")
 			yield result("paint.parts", f"{name}'s paint, its lightness", round(float(want @ luma) / 255, 3), middle(rgb @ luma, area), 0.06, "share")
@@ -2373,6 +2452,30 @@ def slot_open(tris, ends, side, outboard=4.0, above=6.0):
 	return min(drops), max(beside)
 
 
+def speckle(tris, uvs, image):
+	# How far the paint down a duct stands apart round one stretch of it: the
+	# atlas's brightness where rays square from its axis (layout.inlet duct
+	# sections) meet its walls, 48 round it every 2 in, the 5th to 95th in a
+	# hundred over each 8 in, the widest, and where. The light fades evenly down
+	# a duct; a bake with a sample or none finding the sky speckles it
+	run = np.array(FACTS["layout"]["inlet"]["duct"]["sections"], float)
+	side = np.sign(tris[..., 2].mean())
+	widest = (0.0, None)
+	for start in range(470, 534, 8):
+		seen = []
+		for station in range(start, start + 8, 2):
+			centre = np.array([station, np.interp(station, run[:, 0], run[:, 2]), side * np.interp(station, run[:, 0], run[:, 1])])
+			for turn in np.linspace(0, 2 * math.pi, 48, endpoint=False):
+				k, at = hits(tris, centre[None], np.array([0.0, math.cos(turn), math.sin(turn)]))
+				if k[0] >= 0:
+					uv = uvs[k[0]]
+					seen.append(float(sample(image, (uv[0] + at[0] @ (uv[1:] - uv[0]))[None])[0]))
+		if len(seen) < 96:
+			raise ValueError(f"only {len(seen)} of 192 rays meet the duct's walls at FS {start}-{start + 8}")
+		widest = max(widest, (float(np.ptp(np.percentile(seen, [5, 95]))), start), key=lambda w: w[0])
+	return widest
+
+
 def hits(tris, origins, direction):
 	# Where rays from each origin (N, 3) along one direction first meet the
 	# triangles: (triangle index, barycentric (u, v)) per ray, index -1 for a miss
@@ -2432,14 +2535,80 @@ def head_on(tris, origin, direction):
 	return float(FRAME.source(point[None])[0, 0]), bool(abs(n[0]) > 0.8 * np.linalg.norm(n))
 
 
-def strays(jet, name, stations, count=24):
-	# Rays from a duct's axis meeting another part, or nothing, before the
+def axial(points):
+	# Points by their engine's axis (engine.buttline, engine.angle;
+	# layout.nozzle waterline): their stations, how far each lies off it, in,
+	# and its turn round it, degrees clockwise from the top seen from behind
+	engine = FACTS["engine"]
+	axis = value(engine["buttline"]) * 12 - (points[:, 0] - value(FACTS["reference"]["station"])) * math.tan(math.radians(value(engine["angle"])))
+	up, out = points[:, 1] - FACTS["layout"]["nozzle"]["waterline"], points[:, 2] - np.sign(points[:, 2]) * axis
+	return points[:, 0], np.hypot(up, out), np.degrees(np.arctan2(out, up)) % 360
+
+
+def spokes(turns, gap=0.5):
+	# How many groups turns round an axis make, a group's neighbours more than
+	# `gap` degrees from it
+	a = np.sort(np.asarray(turns, float))
+	return int((np.append(np.diff(a), a[0] + 360 - a[-1]) > gap).sum()) if len(a) else 0
+
+
+def works(jet, side):
+	# What a tailpipe shows from behind (layout.burner holder, turbine): the
+	# flameholder's rings, open between and inside; the spray bars and the
+	# mixer's plates; the cone, the frame's struts and the last stage's blades
+	b = FACTS["layout"]["burner"]
+	h, t, casing = b["holder"], b["turbine"], b["liner"][1]
+	row = lambda label, want, have, within, unit="in": result("layout.burner", f"{side} engine's {label}", want, float(have), within, unit)
+	station, off, turn = axial(jet.points([f"turbine_{side}"]))
+	at = lambda want: np.abs(station - want) < 0.02
+	ring = off[at(b["flameholder"]) & (off > h["outer"][0] - 0.05)]
+	yield row("flameholder's outer ring's inner radius", h["outer"][0], ring.min(), 0.05)
+	yield row("flameholder's outer ring's outer radius", h["outer"][1], ring.max(), 0.05)
+	inner = (station > h["aft"] - 2 * (h["inner"][1] - h["inner"][0])) & (off < h["inner"][1] + 0.05) & (off > h["inner"][0] - 0.05)
+	yield row("flameholder's inner ring's inner radius", h["inner"][0], off[inner].min(), 0.05)
+	yield row("flameholder's inner ring's outer radius", h["inner"][1], off[inner].max(), 0.05)
+	yield row("flameholder's inner ring's aft face", h["aft"], station[inner].max(), 0.05, "FS in")
+	bars, plates, blades = h["bars"], h["lobes"], t["blades"]
+	yield row("spray bars", bars["count"], spokes(turn[at(bars["station"]) & (np.abs(off - bars["reach"]) < 0.05)]), 0, "bars")
+	yield row("mixer's plates", plates["count"], spokes(turn[at(plates["station"]) & (np.abs(off - plates["radius"]) < 0.05)], 2.0), 0, "plates")
+	yield row("turbine blades", blades["count"], spokes(turn[at(blades["stations"][1]) & (np.abs(off - casing) < 0.05)]), 0, "blades")
+	yield row("turbine frame's struts", t["frame"]["struts"], spokes(turn[at(t["frame"]["stations"][0]) & (np.abs(off - casing) < 0.05)]), 0, "struts")
+	yield row("exhaust cone's tip", t["cone"][2], station[off < 0.1].max(), 0.05, "FS in")
+	# up the pipe along the axis, 72 rays at each radius: inside the inner ring
+	# and between the two nothing stands across at the flameholder but the link
+	# and the braces (4 parts in 100 of the way round at the radius, and 8), and
+	# every ray ends on the pipe's own parts
+	names = sorted(jet.parts())
+	owner = np.concatenate([np.full(len(p), i) for i, p in enumerate(jet.tris([n]) for n in names)])
+	every = jet.tris(names)
+	sign = 1 if side == "right" else -1
+	slope = math.tan(math.radians(value(FACTS["engine"]["angle"])))
+	aft = b["liner"][0] + 20
+	axis = value(FACTS["engine"]["buttline"]) * 12 - (aft - value(FACTS["reference"]["station"])) * slope
+	direction = FRAME.axes @ np.array([-1.0, 0.0, sign * slope])
+	direction /= np.linalg.norm(direction)
+	allowed = {names.index(n) for n in (f"turbine_{side}", "fuselage")}
+	beside = 0
+	for label, radius, least in (("inside the flameholder's inner ring", h["inner"][0] - 0.6, 1.0), ("between the flameholder's rings", (h["inner"][1] + h["outer"][0]) / 2, 0.8)):
+		a = np.radians(np.arange(72) * 5.0 + 1.3)
+		origins = FRAME.model(np.c_[np.full(72, aft), FACTS["layout"]["nozzle"]["waterline"] + radius * np.cos(a), sign * axis + radius * np.sin(a)])
+		k, _ = hits(every, origins, direction)
+		beside += sum(int(i < 0 or owner[i] not in allowed) for i in k)
+		past = [i >= 0 and FRAME.source(every[i]).max(0)[0] < b["flameholder"] - 3 for i in k]
+		yield row(f"share of rays {label} that pass it, short of {least:g}", 0.0, max(0.0, least - float(np.mean(past))), 0.0, "of the rays")
+	yield row("rays up the pipe meeting another part or none", 0, beside, 0, "rays")
+
+
+def strays(jet, name, stations, count=24, beyond=(), without=()):
+	# Rays from a duct's axis meeting another part (but one of `beyond`, what
+	# stands at its end), or nothing, before the
 	# duct's own faces, or meeting those from behind (turned away from the
 	# duct, the bake shades them from outside it, at the occlusion's floor):
 	# from the middle of its section at each station (the cut's loop smallest
 	# across, inside an outer skin's), `count` of them aft and sideways; a
-	# station the duct does not reach counts every ray
-	names = sorted(jet.parts())
+	# station the duct does not reach counts every ray. The parts named in
+	# `without` stop none
+	names = [n for n in sorted(jet.parts()) if n not in without]
 	tris = [jet.tris([n]) for n in names]
 	owner = np.concatenate([np.full(len(t), i) for i, t in enumerate(tris)])
 	every = np.concatenate(tris)
@@ -2466,8 +2635,79 @@ def strays(jet, name, stations, count=24):
 	for direction in directions:
 		met = hits(every, origins, direction / np.linalg.norm(direction))[0]
 		k = np.maximum(met, 0)
-		stray += int(((met < 0) | (owner[k] != names.index(name)) | (normals[k] @ direction > 0)).sum())
+		stray += int(((met < 0) | ~np.isin(owner[k], [names.index(n) for n in (name, *beyond)]) | (normals[k] @ direction > 0)).sum())
 	return stray
+
+
+def undrawn(names):
+	# The parts named that the game leaves undrawn while the gear's doors are
+	# shut (web/src/game/joints.ts bays()): the stowed legs and what they
+	# carry, their doors and strips drawn
+	return tuple(n for n in names if n.startswith("gear_") and not n.startswith("gear_door"))
+
+
+def glimpsed(jet, view, face, middle, radius):
+	# What the camera of `view` (layout.inlet duct view) sees of the engine's
+	# face up the right duct: the share of 144 points over the face (its
+	# station, its middle as (WL, BL), its radius) it sees, the fan standing in
+	# it, and how far the duct's floor's edge across it stands under where the
+	# photo has it at each of its points (down the picture), inches at the face
+	names = [n for n in sorted(jet.parts()) if n not in undrawn(jet.parts())]
+	tris = [FRAME.source(jet.tris([n]).reshape(-1, 3)).reshape(-1, 3, 3) for n in names]
+	owner = np.concatenate([np.full(len(t), i) for i, t in enumerate(tris)])
+	every = np.concatenate(tris)
+	eye = np.array(view["eye"], float)
+	near = (every[..., 0].max(1) > eye[0]) & (every[..., 0].min(1) < face + 10) & (every[..., 2].max(1) > 0) & (every[..., 2].min(1) < 60)
+	every, owner = every[near], owner[near]
+	fan = names.index("fan_right")
+	seen = lambda aim: (lambda k: k >= 0 and owner[k] == fan)(int(hits(every, eye[None], aim / np.linalg.norm(aim))[0][0]))
+	points = [(face, middle[0] + r * math.sin(t), middle[1] + r * math.cos(t)) for r in radius * np.sqrt((np.arange(6) + 0.5) / 6) for t in np.arange(24) * math.pi / 12]
+	share = float(np.mean([seen(np.array(p) - eye) for p in points]))
+	# the picture's axes, ahead of the camera, to its right and up, worked out
+	# as (FS, BL, WL), then in this frame's order
+	across, above, roll = np.radians(view["turn"])
+	ahead = np.array([math.cos(above) * math.cos(across), math.cos(above) * math.sin(across), math.sin(above)])
+	right = np.array([ahead[1], -ahead[0], 0.0]) / math.hypot(ahead[0], ahead[1])
+	up = np.cross(right, ahead)
+	right, up = right * math.cos(roll) + up * math.sin(roll), up * math.cos(roll) - right * math.sin(roll)
+	ahead, right, up = (v[[0, 2, 1]] for v in (ahead, right, up))
+	(u0, v0), (u1, v1, wide) = view["middle"], view["ring"]
+	aim = lambda u, v: ahead + right * (u - u0) / view["focal"] + up * (v0 - v) / view["focal"]
+	# the fan with nothing before it: where it ends of itself, by its rim, no
+	# floor hides it, so the photo's edge is judged there no lower than that
+	alone = every[owner == fan]
+	bare = lambda aim: int(hits(alone, eye[None], aim / np.linalg.norm(aim))[0][0]) >= 0
+	def foot(sees, u):
+		low, high = v1, v1 + math.sqrt(max(wide ** 2 - (u - u1) ** 2, 0.0))   # down the column, from the circle's middle to its foot
+		if not sees(aim(u, low)):
+			return -math.inf
+		for _ in range(9):
+			between = (low + high) / 2
+			low, high = (between, high) if sees(aim(u, between)) else (low, between)
+		return low
+	off = [(foot(seen, u) - min(v, foot(bare, u))) * radius / wide for u, v in view["floor"]]
+	return share, off
+
+
+def overlap(jet, name, parts, stations):
+	# How far the corners of the parts named stand over the floor of a duct
+	# they reach into, at most, inches: at each station, those within 2 in of
+	# it that lie inside its section (the cut's loop smallest across), over the
+	# section's lowest point; none inside, zero
+	corners = np.unique(jet.points(list(parts)).round(3), axis=0)
+	most = 0.0
+	for station in stations:
+		q = jet.cut([name], [station, 100, 0], [1, 0, 0])
+		loop = min((l for l in loops(q[:, 1:].reshape(-1, 2, 2)) if len(l) > 8), key=lambda l: float(np.ptp(l, axis=0).sum()))
+		at = corners[np.abs(corners[:, 0] - station) <= 2][:, 1:]
+		a, b = loop, np.roll(loop, -1, 0)
+		crossed = (a[None, :, 0] > at[:, None, 0]) != (b[None, :, 0] > at[:, None, 0])
+		with np.errstate(divide="ignore", invalid="ignore"):
+			where = a[None, :, 1] + (at[:, None, 0] - a[None, :, 0]) * (b - a)[None, :, 1] / (b - a)[None, :, 0]
+		inside = (crossed & (at[:, None, 1] < where)).sum(1) % 2 == 1
+		if inside.any():
+			most = max(most, float(at[inside, 0].max() - loop[:, 0].min()))
+	return most
 
 
 def shades(jet, image, name, eyes, aims, keep):
@@ -3746,7 +3986,7 @@ def clearance(jet, drive="gear", steps=41, held=None):
 	seats, found = {}, {}
 	# each overlap's shock: its pin (the node's hinge) and its line toward
 	# the eye in its own frame, from the can's far end at rest
-	shock_axes, foot_axes, lower = {}, {}, 0.0
+	shock_axes, foot_axes, lower, tops = {}, {}, 0.0, {}
 	if drive == "gear":
 		rest_worlds = model.worlds(verify.pose(jet.joints, {}))
 		rest_parts = model.parts(verify.pose(jet.joints, {}))
@@ -3759,6 +3999,7 @@ def clearance(jet, drive="gear", steps=41, held=None):
 		# each foot's bolt, down from the spool's hinge, and where its lower lug begins
 		foot_axes = {n: np.asarray(jet.joints[n]["axis"], float) / np.linalg.norm(jet.joints[n]["axis"]) for n in set(FOOTED.values())}
 		lower = FACTS["layout"]["motion"]["braces"]["value"]["side"]["foot"]["lugs"][1][0]
+		tops = {side: roofs(FRAME.source(jet.tris([f"well_main_{side}"]).reshape(-1, 3))) for side in ("left", "right") if f"well_main_{side}" in jet.parts()}
 	values = STROKES[drive](jet, steps) if drive in STROKES else np.linspace(1, 0, steps)
 
 	def seated_(pair, i, worlds, hits):
@@ -3803,7 +4044,9 @@ def clearance(jet, drive="gear", steps=41, held=None):
 			if len(hits) and pair in FOOTED:
 				w = worlds[model.index[FOOTED[pair]]]
 				bolt = w[:3, :3] @ foot_axes[FOOTED[pair]]
-				hits = hits[(hits - w[:3, 3]) @ bolt < (lower - 0.2) * inch]
+				hits = hits[~afoot(pair, (hits - w[:3, 3]) @ bolt / inch, lower)]
+			if len(hits) and tops:
+				hits = hits[~overhead((a, b), FRAME.source(hits).reshape(-1, 3), tops)]
 			for door, other in ((i, k), (k, i)):
 				if len(hits) and door in doors and (other not in moving or other in doors):
 					if np.allclose(worlds[door], model.rest[door], atol=1e-9):
@@ -4049,24 +4292,24 @@ def checks(jet, only=(), seen=None):
 		burner = jet.points(["burner_left", "burner_right"])
 		yield result("layout.nozzle", "burner's faces short of the nozzles' exit", 0.0, max(0.0, burner[:, 0].max() - F["layout"]["nozzle"]["exit"] + 1.0), 0.01, "FS in")
 		yield result("layout.nozzle", "burner inside the nozzle's exit", 0.0, max(0.0, F["layout"]["nozzle"]["waterline"] - F["layout"]["nozzle"]["radius"][1] - burner[:, 1].min()), 0.01, "WL in")
-		# the afterburners' liners (layout.burner): the fuselage's faces in the
-		# burner's finish, a tunnel along each engine's axis from the fuselage's
-		# closed end, where the burner's ring meets it, forward to the
-		# flameholder, as wide as the open throat
+		# the tailpipes (layout.burner): the fuselage's faces in the burner's
+		# finish, a tunnel along each engine's axis from the fuselage's closed
+		# end, where the burner's ring meets it, forward as the liner and then
+		# the casing to the wall behind the turbine's blades
 		end = F["layout"]["nozzle"]["start"] + F["layout"]["nacelle"]["end"]["lip"]
 		yield result("layout.burner", "burner's forward ring on the fuselage's closed end", end, burner[:, 0].min(), 0.05, "FS in")
 		liner = jet.model.parts(None, materials=("burner",)).get("fuselage")
 		if liner is None:
-			raise KeyError("no afterburner liner in the fuselage")
+			raise KeyError("no tailpipe in the fuselage")
 		liner = FRAME.source(liner.reshape(-1, 3))
-		engine = F["engine"]
+		pipe, (front, casing) = F["layout"]["petals"]["tailpipe"], F["layout"]["burner"]["liner"]
 		for side, name in ((-1, "left"), (1, "right")):
-			mine = liner[np.sign(liner[:, 2]) == side]
-			yield result("layout.burner", f"{name} afterburner liner's flameholder", F["layout"]["burner"]["flameholder"], float(mine[:, 0].min()), 0.1, "FS in")
-			yield result("layout.burner", f"{name} afterburner liner's aft end, the fuselage's closed end", end, float(mine[:, 0].max()), 0.05, "FS in")
-			axis = value(engine["buttline"]) * 12 - (mine[:, 0] - value(F["reference"]["station"])) * math.tan(math.radians(value(engine["angle"])))
-			off = np.hypot(mine[:, 1] - F["layout"]["nozzle"]["waterline"], np.abs(mine[:, 2]) - axis)
-			yield result("layout.burner", f"{name} afterburner liner's radius round the engine's axis, the open throat's", F["layout"]["petals"]["throat"][1], float(off.max()), 0.05, "in")
+			station, off, _ = axial(liner[np.sign(liner[:, 2]) == side])
+			yield result("layout.burner", f"{name} tailpipe's forward end, the wall behind the turbine", F["layout"]["burner"]["back"], float(station.min()), 0.05, "FS in")
+			yield result("layout.burner", f"{name} tailpipe's aft end, the fuselage's closed end", end, float(station.max()), 0.05, "FS in")
+			yield result("layout.burner", f"{name} liner's radius round the engine's axis, the tailpipe's", pipe, float(off[station > front + 0.1].max()), 0.05, "in")
+			yield result("layout.burner", f"{name} casing's radius round the engine's axis, ahead of the liner", casing, float(off[station < front - 0.1].max()), 0.05, "in")
+			yield from works(jet, name)
 		# the outer flaps: twelve a side, closing on the drive to tm100159's exit, the burner as wide as the open throat
 		petals = F["layout"]["petals"]
 		for side in ("left", "right"):
@@ -4144,6 +4387,8 @@ def checks(jet, only=(), seen=None):
 		glow = jet.points(["burner_right"])
 		ring = glow[glow[:, 0] > glow[:, 0].max() - 1.0][:, 1:]   # the near end, square to the converging axis
 		yield result("layout.petals", "burner's radius, the open throat's", petals["throat"][1], np.linalg.norm(ring - ring.mean(0), axis=1).max(), 0.1)
+		ring = glow[glow[:, 0] < glow[:, 0].min() + 1.0][:, 1:]
+		yield result("layout.petals", "burner's radius at its forward end, the tailpipe's", petals["tailpipe"], np.linalg.norm(ring - ring.mean(0), axis=1).max(), 0.1)
 
 	yield from guard("overall", "overall", overall)
 
@@ -5034,15 +5279,28 @@ def checks(jet, only=(), seen=None):
 		# (layout.inlet duct face, engine.inlet), its hub ahead of it
 		face = lip["top"][0] + place["duct"]["face"] * value(F["engine"]["inlet"])
 		hub = place["duct"]["hub"][1]
-		yield result("layout.inlet", "inlet duct's end, the engine face's station", face, float(jet.points(["inlet_left"])[:, 0].max()), 0.3, "FS in")
+		fan = place["fan"]
+		yield result("layout.inlet", "inlet duct's end, the fan's casing behind the engine face", face + fan["depth"], float(jet.points(["inlet_left"])[:, 0].max()), 0.3, "FS in")
+		# the fan at its end (layout.inlet fan): the bullet ahead of the face, the
+		# guide vanes and the first stage's blades behind it
+		for side in ("left", "right"):
+			station, off, turn = axial(jet.points([f"fan_{side}"]))
+			at = lambda behind: np.abs(station - face - behind) < 0.02
+			outer = off > value(F["engine"]["face"]) / 2 - 0.05
+			yield result("layout.inlet", f"{side} fan's bullet's tip ahead of the engine face", hub, float(face - station.min()), 0.3)
+			yield result("layout.inlet", f"{side} fan's bullet's radius at the engine face", place["duct"]["hub"][0], float(off[at(0.0)].max()), 0.05)
+			yield result("layout.inlet", f"{side} fan's inlet guide vanes", fan["vanes"]["count"], spokes(turn[at(fan["vanes"]["stations"][1]) & outer]), 0, "vanes")
+			yield result("layout.inlet", f"{side} fan's first stage's blades", fan["blades"]["count"], spokes(turn[at(fan["blades"]["stations"][0]) & outer]), 0, "blades")
 		# the duct as deep as dvids8025511 sees into it: each sight line through
-		# the far edge of its lit floor and walls ends on the left inlet's duct,
-		# nothing else ahead of it, at least 30 in past the lip, on its walls
+		# the far edge of its lit floor and walls ends on the left inlet's duct
+		# or, right through it, on the engine's fan,
+		# nothing else the game draws ahead of it (undrawn()), at least 30 in past
+		# the lip, on its walls
 		# (a face across the duct short of the engine face, a cap, meets the
 		# line head on: its normal within 37 deg of the jet's axis)
 		sight = place["duct"]["sight"]
 		eye = np.array(sight["eye"], float)
-		every, own = jet.tris(sorted(jet.parts())), jet.tris(["inlet_left"])
+		every, own = jet.tris(sorted(set(jet.parts()) - set(undrawn(jet.parts())))), jet.tris(["inlet_left", "fan_left"])
 		for k, far in enumerate(sight["far"]):
 			direction = FRAME.axes @ (np.array(far, float) - eye)
 			direction /= np.linalg.norm(direction)
@@ -5057,15 +5315,33 @@ def checks(jet, only=(), seen=None):
 			met = head_on(own, start, direction)
 			across = met is not None and met[1] and met[0] < face - hub - 0.5
 			yield result("layout.inlet", f"dvids8025511's sight line {k + 1} into the left duct ending on a face across it short of the engine face", 0, int(across), 0, "lines")
+		# the engine's face as dvids5135414 sees it from ahead of the right
+		# mouth, over the duct's floor (layout.inlet duct view)
+		view = place["duct"]["view"]
+		(_, _, across_), low_ = view["ring"], np.array(view["floor"], float)
+		drop = lambda u: float(np.interp(u, low_[:, 0], low_[:, 1]))
+		cut_ = [(u, v) for u in np.linspace(-1, 1, 81) for v in np.linspace(-1, 1, 81) if u * u + v * v < 1]
+		shown = float(np.mean([view["ring"][1] + v * across_ < drop(view["ring"][0] + u * across_) if low_[0, 0] <= view["ring"][0] + u * across_ <= low_[-1, 0] else True for u, v in cut_]))
+		turned = math.radians(value(F["engine"]["angle"]))
+		middle = (F["layout"]["nozzle"]["waterline"], value(F["engine"]["buttline"]) * 12 - (face - value(F["reference"]["station"])) * math.tan(turned))
+		share, off = glimpsed(jet, view, face, middle, value(F["engine"]["face"]) / 2)
+		yield result("layout.inlet", "engine's face in view up the right duct from dvids5135414's eye", shown, share, 0.07, "share")
+		yield result("layout.inlet", f"right duct's floor's edge across the engine's face against dvids5135414's, the furthest off of {len(off)}, at the face", 0.0, max(off, key=abs), 0.6)
+		# the stowed main gear stands up through that floor (layout.inlet duct
+		# over), no higher than its note says
+		legs = [n for n in undrawn(jet.parts()) if n.startswith("gear_right")]
+		yield result("layout.inlet", "stowed right main gear over its duct's floor", place["duct"]["over"], overlap(jet, "inlet_right", legs, np.arange(468.0, 536.0, 4.0)), 0.5)
 		# nothing else of the jet inside the ducts: rays from each duct's axis
 		# (the middle of its section, the inner loop ahead of where the outer
 		# skin ends), every 6 in from 20 in behind the lip to the hub, aft and
 		# sideways, meet its own walls or engine face first and from the front:
 		# another part met first stands in the duct, none at all leaves through
-		# a hole, and a face met from behind is turned away from the duct
+		# a hole, and a face met from behind is turned away from the duct. The
+		# stowed legs, which the game does not draw, are left out: how far they
+		# reach into the duct is measured above
 		stations = np.arange(lip["top"][0] + 20, face - hub - 1, 6.0)
 		for side in ("left", "right"):
-			count = strays(jet, f"inlet_{side}", stations)
+			count = strays(jet, f"inlet_{side}", stations, beyond=(f"fan_{side}",), without=undrawn(jet.parts()))
 			yield result("layout.inlet", f"rays from the {side} duct's axis, aft and sideways, 24 from each of {len(stations)} points, meeting another part or none before its walls and engine face, or those from behind", 0, count, 0, "rays")
 
 	yield from guard("layout.inlet", "inlet", inlet)
@@ -5541,9 +5817,9 @@ def checks(jet, only=(), seen=None):
 			return np.c_[p[:, 1] - nozzle["waterline"], p[:, 2] - axis]
 
 		skin_ = round_axis(["fuselage"])
-		# the skin, not the afterburner's liner within the open throat's radius (layout.burner)
+		# the skin, not the tailpipe (layout.burner)
 		reach = np.hypot(skin_[:, 0], skin_[:, 1])
-		skin_ = skin_[(reach < F["layout"]["nacelle"]["end"]["radius"] + 1.0) & (reach > F["layout"]["petals"]["throat"][1] + 0.5)]
+		skin_ = skin_[(reach < F["layout"]["nacelle"]["end"]["radius"] + 1.0) & (reach > F["layout"]["petals"]["tailpipe"] + 0.5)]
 		least = lip(skin_, round_axis(sorted(n for n in jet.parts() if n.startswith("nozzle_right_petal_"))), range(-60, 96, 2))
 		if np.isnan(least):
 			raise KeyError("no lip over the right nozzle's flaps")
@@ -6353,9 +6629,9 @@ def checks(jet, only=(), seen=None):
 			white = jet.model.parts(verify.pose(jet.joints, down), materials=("white",)).get(f"gear_{side}_oleo")
 			if white is None:
 				raise KeyError(f"no white metal on gear_{side}_oleo")
-			facts_pivot = np.array(m["pivot"], float) * [1, 1, sgn]
+			facts_root = np.array(m["arm"]["root"], float) * [1, 1, sgn]
 			facts_tip = np.array(m["arm"]["tip"], float) * [1, 1, sgn]
-			along_ = (facts_tip - facts_pivot) / np.linalg.norm(facts_tip - facts_pivot)
+			along_ = (facts_tip - facts_root) / np.linalg.norm(facts_tip - facts_root)
 			upward_ = np.array([0.0, 1.0, 0.0]) - along_ * along_[1]
 			upward_ /= np.linalg.norm(upward_)
 			outboard_ = np.array([0.0, 0.0, float(sgn)]) - along_ * along_[2] * sgn
@@ -6363,16 +6639,16 @@ def checks(jet, only=(), seen=None):
 			rows_ = np.array(mc["arm"]["sections"], float)
 			centres = []
 			for s_ in (5.0, 8.0):
-				q = FRAME.source(verify.cut(white, FRAME.model((facts_pivot + along_ * s_)[None])[0], FRAME.axes @ along_).reshape(-1, 3))
+				q = FRAME.source(verify.cut(white, FRAME.model((facts_root + along_ * s_)[None])[0], FRAME.axes @ along_).reshape(-1, 3))
 				if not len(q):
 					raise KeyError(f"no {side} main arm {s_} in aft of its pivot")
 				# the middle of the cut, less how far the facts stand it off
-				# the line from the pivot to the tip there
+				# the line from the root to the tip there
 				high, low, off_ = (float(np.interp(s_, rows_[:, 0], rows_[:, i])) for i in (1, 2, 3))
-				v = q - facts_pivot
+				v = q - facts_root
 				up_, out_ = v @ upward_, v @ outboard_
-				centres.append(facts_pivot + along_ * s_ + upward_ * ((up_.max() + up_.min() - high - low) / 2) + outboard_ * ((out_.max() + out_.min()) / 2 - off_))
-			pivot = centres[0] + (centres[0] - centres[1]) * (5.0 / 3.0)
+				centres.append(facts_root + along_ * s_ + upward_ * ((up_.max() + up_.min() - high - low) / 2) + outboard_ * ((out_.max() + out_.min()) / 2 - off_))
+			root_ = centres[0] + (centres[0] - centres[1]) * (5.0 / 3.0)
 			# the side brace gear down: its knee (the lower half's hinge) where
 			# the photos last see the brace before it enters the bay, its lower
 			# half's axis on from there to its foot at the bolt, and the knee's
@@ -6386,7 +6662,7 @@ def checks(jet, only=(), seen=None):
 			tube = lower_[((lower_ - knee) @ line > 3.0)]
 			off = np.linalg.norm((tube - knee) - np.outer((tube - knee) @ line, line), axis=1)
 			foot = knee + line * float(((tube - knee) @ line).max())
-			for label, want, got, axes_ in (("post at the photos' top", m["top"], top, (("FS", 0), ("BL", 2))), ("arm's pivot end", m["pivot"], pivot, axes),
+			for label, want, got, axes_ in (("post at the photos' top", m["top"], top, (("FS", 0), ("BL", 2))), ("arm's root, in its barrel", m["arm"]["root"], root_, axes),
 					("side brace's knee where the photos last see the brace", m["brace"][0], knee, axes), ("side brace's foot at its bolt", m["brace"][1], foot, axes)):
 				for unit, i in axes_:
 					yield result("layout.gear", f"{side} main {label}", want[i], abs(got[i]) if i == 2 else got[i], 1.0, f"{unit} in")
@@ -7137,7 +7413,7 @@ def checks(jet, only=(), seen=None):
 		for leg, sgn in (("left", -1), ("right", 1)):
 			top = np.array(m["top"], float) * [1, 1, sgn]
 			pivot = np.array(m["pivot"], float) * [1, 1, sgn]
-			fork = pivot + [0.0, 1.5, -sgn * 3.0]
+			fork = np.array(m["foot"], float) * [1, 1, sgn]
 			length = float(np.linalg.norm(fork - top))
 			post = (fork - top) / length
 			strut = [f"gear_{leg}_strut"]
@@ -7202,16 +7478,24 @@ def checks(jet, only=(), seen=None):
 				raise KeyError(f"no bore nor hose on gear_{leg}_strut")
 			black = np.unique(FRAME.source(black.reshape(-1, 3)), axis=0) - pivot
 			for name_, face_ in (("outer", 1), ("inner", -1)):
-				_, b0_, t0_, _, _ = fk["arms"][name_][0]
-				reach_ = np.hypot(metal_ @ fore_, metal_ @ post)
-				on_ = (np.abs(metal_ @ side_ - b0_) < t0_ + 0.02) & (metal_ @ post > 1.0)
+				h0_, b0_, t0_, _, f0_ = fk["arms"][name_][0]
+				ahead_, under_ = metal_ @ fore_ - f0_, metal_ @ post + h0_   # from the lug's own middle
+				reach_ = np.hypot(ahead_, under_)
+				on_ = (np.abs(metal_ @ side_ - b0_) < t0_ + 0.02) & (under_ > 1.0)
 				yield result("layout.gear", f"{leg} main fork's {name_} lug, its round under the pivot", fk["lug"], float(reach_[on_ & (reach_ < fk["lug"] + 1.0)].max()) if on_.any() else 0.0, 0.1)
 				rim = (metal_ @ side_) * face_ - (b0_ * face_ + t0_)
 				ring_ = (np.abs(rim - fk["bush"]["proud"]) < 0.03) & (reach_ < 2.6)
 				yield result("layout.gear", f"{leg} main fork's {name_} bush across", fk["bush"]["diameter"], 2 * float(reach_[ring_].max()) if ring_.any() else 0.0, 0.1)
 				rim = (black @ side_) * face_ - (b0_ * face_ + t0_)
-				hole = (np.abs(rim) < 0.2) & (np.hypot(black @ fore_, black @ post) < 1.6)
-				yield result("layout.gear", f"{leg} main fork's {name_} bush's bore across", fk["bush"]["bore"], 2 * float(np.hypot(black @ fore_, black @ post)[hole].max()) if hole.any() else 0.0, 0.15)
+				ahead_, under_ = black @ fore_ - f0_, black @ post + h0_
+				hole = (np.abs(rim) < 0.2) & (np.hypot(ahead_, under_) < 1.6)
+				yield result("layout.gear", f"{leg} main fork's {name_} bush's bore across", fk["bush"]["bore"], 2 * float(np.hypot(ahead_, under_)[hole].max()) if hole.any() else 0.0, 0.15)
+			# the eye off its aft inboard edge: its face's middle and its round
+			ey_ = fk["eye"]
+			middle_ = side_ * ey_["at"][1] - post * ey_["at"][0] + fore_ * ey_["at"][2]
+			face_ = metal_[(np.abs((metal_ - middle_) @ side_) < 0.03) & (np.linalg.norm(metal_ - middle_, axis=1) < ey_["diameter"] / 2 + 0.3)]
+			yield result("layout.gear", f"{leg} main fork's eye's face off its place", 0.0, float(np.linalg.norm((face_.max(0) + face_.min(0)) / 2 - middle_)) if len(face_) else 9.0, 0.15)
+			yield result("layout.gear", f"{leg} main fork's eye across", ey_["diameter"], 2 * float(np.linalg.norm(face_ - middle_, axis=1).max()) if len(face_) else 0.0, 0.1)
 			run_ = np.array(fk["hose"]["points"], float)
 			yield result("layout.gear", f"{leg} main fork's hose's reach under the pivot", run_[:, 1].max() + fk["hose"]["diameter"] / 2, float((black @ post).max()), 0.3)
 			# both arms, cut across at each of their sections: their faces
@@ -7232,8 +7516,8 @@ def checks(jet, only=(), seen=None):
 			# the arm, standing: from the pivot to its tip, where the axle's stub
 			# begins; the shock's eye on the lug on its top
 			tip = np.array(m["arm"]["tip"], float) * [1, 1, sgn]
-			reach = float(np.linalg.norm(tip - pivot))
-			arm = (tip - pivot) / reach
+			root = np.array(m["arm"]["root"], float) * [1, 1, sgn]
+			arm = (tip - root) / float(np.linalg.norm(tip - root))
 			eye = np.array(m["shock"]["ends"][1], float) * [1, 1, sgn]
 			metal = jet.points([f"gear_{leg}_oleo"], down)
 			yield result("layout.gear", f"{leg} main arm's lug at the shock's eye, its nearest metal", 0.0, max(0.0, float(np.linalg.norm(metal - eye, axis=1).min()) - 1.2), 0.0, "in over 1.2")
@@ -7243,57 +7527,61 @@ def checks(jet, only=(), seen=None):
 			a_ = mc["arm"]
 			rows_ = np.array(a_["sections"], float)
 			white = jet.model.parts(verify.pose(jet.joints, down), materials=("white",)).get(f"gear_{leg}_oleo")
-			upward = np.array([0.0, 1.0, 0.0]) - arm * arm[1]
-			upward /= np.linalg.norm(upward)
 			outboard = np.array([0.0, 0.0, float(sgn)]) - arm * arm[2] * sgn
 			outboard /= np.linalg.norm(outboard)
+			upward = np.cross(arm, outboard)
+			upward *= math.copysign(1.0, upward[1])
 
 			def across(s_):
-				v = FRAME.source(verify.cut(white, FRAME.model((pivot + arm * s_)[None])[0], FRAME.axes @ arm).reshape(-1, 3)) - (pivot + arm * s_)
+				v = FRAME.source(verify.cut(white, FRAME.model((root + arm * s_)[None])[0], FRAME.axes @ arm).reshape(-1, 3)) - (root + arm * s_)
 				if not len(v):
-					raise KeyError(f"no {leg} main arm {s_:.1f} in aft of its pivot")
+					raise KeyError(f"no {leg} main arm {s_:.1f} in aft of its root")
 				return v @ upward, v @ outboard
-			for s_ in (6.0, 11.0, 19.5):
+			# past its front end the tube, as deep and wide as at its clamp,
+			# stands round the neck that runs on to the barrel
+			full_ = np.array([np.interp(a_["clamp"]["at"] + 0.6, rows_[:, 0], rows_[:, i]) for i in (1, 2, 3, 4)])
+			for s_ in (6.0, a_["front"][0] + a_["front"][1] + 0.8, 19.5):
 				up_, out_ = across(s_)
 				high, low, off_, half = (float(np.interp(s_, rows_[:, 0], rows_[:, i])) for i in (1, 2, 3, 4))
-				yield result("layout.gear", f"{leg} main arm's top, {s_:.0f} in aft of its pivot", high, float(up_.max()), 0.15)
-				yield result("layout.gear", f"{leg} main arm's bottom, {s_:.0f} in aft of its pivot", low, float(up_.min()), 0.15)
-				yield result("layout.gear", f"{leg} main arm's half width, {s_:.0f} in aft of its pivot", half, float(np.ptp(out_)) / 2, 0.15)
-			# where it narrows to its neck behind the deep casting, its underside
-			# alone (the shock's lug stands on its top there)
-			for s_ in (14.5, 16.4, 17.4):
-				yield result("layout.gear", f"{leg} main arm's bottom, {s_:.1f} in aft of its pivot", float(np.interp(s_, rows_[:, 0], rows_[:, 2])), float(across(s_)[0].min()), 0.15)
-			# its barrel on the pivot, whose pin runs straight outboard: how far its
-			# round face stands ahead of the pivot, and its two ends
-			v_ = (FRAME.source(np.asarray(white, float).reshape(-1, 3)) - pivot) * [1, 1, sgn]
-			aft_ = arm * [1, 1, 0] / np.linalg.norm(arm[:2])
-			ahead = v_[(v_ @ aft_ < 0) & (np.hypot(v_[:, 0], v_[:, 1]) < 4.0)]
-			yield result("layout.gear", f"{leg} main arm's barrel across", a_["barrel"]["diameter"], -2 * float((ahead @ aft_).min()) if len(ahead) else 0.0, 0.1)
-			rim_ = ahead[np.hypot(ahead[:, 0], ahead[:, 1]) > a_["barrel"]["diameter"] / 2 - 0.1]
-			yield result("layout.gear", f"{leg} main arm's barrel's inboard end, off the pivot", a_["barrel"]["across"][0], float(rim_[:, 2].min()) if len(rim_) else 0.0, 0.1)
-			yield result("layout.gear", f"{leg} main arm's barrel's outboard end, off the pivot", a_["barrel"]["across"][1], float(rim_[:, 2].max()) if len(rim_) else 0.0, 0.1)
-			ss = np.arange(7.5, 11.5, 0.05)
-			deep = np.array([np.ptp(across(s_)[0]) for s_ in ss])
-			proud = ss[deep > (rows_[3, 1] - rows_[3, 2]) + 0.15]
-			yield result("layout.gear", f"{leg} main arm's clamp, aft of its pivot", a_["clamp"]["at"], float(proud.mean()) if len(proud) else 0.0, 0.1)
+				if a_["front"][0] < s_ < a_["clamp"]["at"]:
+					high, low, half = max(high, full_[0]), min(low, full_[1]), max(half, full_[3])
+				yield result("layout.gear", f"{leg} main arm's top, {s_:.0f} in aft of its root", high, float(up_.max()), 0.15)
+				yield result("layout.gear", f"{leg} main arm's bottom, {s_:.0f} in aft of its root", low, float(up_.min()), 0.15)
+				yield result("layout.gear", f"{leg} main arm's half width, {s_:.0f} in aft of its root", half, float(np.ptp(out_)) / 2, 0.15)
+			# the tube's blunt front end: nothing of it ahead of there, outboard
+			# of the neck
+			met = [float(across(s_)[1].max()) for s_ in (a_["front"][0] - 0.4, a_["front"][0] + 0.4)]
+			yield result("layout.gear", f"{leg} main arm's tube's blunt front end, how far out of the neck's outboard side it steps", 0.5, met[1] - met[0], 0.35)
+			# under the shock's lug, at its shoulder and where it narrows to the
+			# axle's housing, its underside alone
+			for s_ in (14.5, 17.6, 22.0):
+				yield result("layout.gear", f"{leg} main arm's bottom, {s_:.1f} in aft of its root", float(np.interp(s_, rows_[:, 0], rows_[:, 2])), float(across(s_)[0].min()), 0.15)
+			# its barrel on the pin between the fork's lugs: how far its round
+			# face stands ahead of the pin, and the gap at each lug
+			(ho_, bo_, to_, _, fo_), (hi_, bi_, ti_, _, fi_) = (fk["arms"][k_][0] for k_ in ("outer", "inner"))
+			outer_, inner_ = (pivot + side_ * b_ - post * h_ + fore_ * f_ for h_, b_, f_ in ((ho_, bo_, fo_), (hi_, bi_, fi_)))
+			pin_ = (inner_ - outer_) / np.linalg.norm(inner_ - outer_)
+			v_ = FRAME.source(np.asarray(white, float).reshape(-1, 3)) - outer_
+			t_ = v_ @ pin_
+			round_ = v_ - np.outer(t_, pin_)
+			barrel_ = (np.linalg.norm(round_, axis=1) < a_["barrel"]["diameter"] / 2 + 0.6) & (round_[:, 0] < -1.0)   # ahead of the pin, clear of the arm
+			yield result("layout.gear", f"{leg} main arm's barrel across", a_["barrel"]["diameter"], 2 * float(np.linalg.norm(round_[barrel_], axis=1).max()) if barrel_.any() else 0.0, 0.1)
+			yield result("layout.gear", f"{leg} main arm's barrel short of the fork's outboard lug", a_["barrel"]["gap"], float(t_[barrel_].min()) - to_ if barrel_.any() else 9.0, 0.1)
+			yield result("layout.gear", f"{leg} main arm's barrel short of the fork's inboard lug", a_["barrel"]["gap"], float(np.linalg.norm(inner_ - outer_)) - ti_ - float(t_[barrel_].max()) if barrel_.any() else 9.0, 0.1)
+			ss = np.arange(a_["clamp"]["at"] - 1.0, a_["clamp"]["at"] + 1.5, 0.05)
+			deep = np.array([-across(s_)[0].min() for s_ in ss])   # its underside, the neck standing over it at its top
+			proud = ss[deep > -full_[1] + 0.08]
+			yield result("layout.gear", f"{leg} main arm's clamp, aft of its root", a_["clamp"]["at"], float(proud.mean()) if len(proud) else 0.0, 0.1)
 			yield result("layout.gear", f"{leg} main arm's clamp's width", a_["clamp"]["width"], float(np.ptp(proud)) if len(proud) else 0.0, 0.12)
 			# the lower planing rod riding the arm: its front eye beside the
 			# pivot, out past it; its far end over the arm's tip and outboard of
 			# it; across its thin front, its bellows and its tube; and the clamp
-			# (its places are the facts' as the arm hangs in flight, carried from
-			# there by the arm)
 			ro = mc["rod"]
 			i = jet.model.index[f"gear_{leg}_oleo"]
-			w0, w1 = (jet.model.worlds(verify.pose(jet.joints, d_))[i] for d_ in (down, {"gear": 1}))
+			w0 = jet.model.worlds(verify.pose(jet.joints, down))[i]
 			moved = lambda p, a, b: FRAME.source((b @ np.linalg.inv(a) @ np.append(FRAME.model(p[None])[0], 1.0))[:3][None])[0]
-			low_ = moved(tip, w0, w1)
-			hangs = (low_ - pivot) / np.linalg.norm(low_ - pivot)
-			up_ = np.array([0.0, 1.0, 0.0]) - hangs * hangs[1]
-			up_ /= np.linalg.norm(up_)
-			across_ = np.cross(hangs, up_)
-			across_ *= math.copysign(1.0, across_[2] * sgn)
-			front_ = moved(pivot + np.array([0.0, 0.0, sgn * ro["front"]]) + hangs * ro["eye"][0] + up_ * ro["eye"][1], w1, w0)
-			back_ = moved(low_ + up_ * ro["back"][0] + across_ * ro["back"][1], w1, w0)
+			front_ = pivot + np.array([0.0, 0.0, sgn * ro["front"]]) + arm * ro["eye"][0] + upward * ro["eye"][1]
+			back_ = tip + upward * ro["back"][0] + outboard * ro["back"][1]
 			span_ = float(np.linalg.norm(back_ - front_))
 			way = (back_ - front_) / span_
 			rod = np.unique(jet.points([f"gear_{leg}_rod"], down), axis=0)
@@ -7311,8 +7599,7 @@ def checks(jet, only=(), seen=None):
 			# every stance, the arm hanging, standing and fully in: its outer
 			# half's end on the foot, its inner half's in the clamp's eye and its two
 			# halves one within the other; and, standing, the halves across
-			lift = moved(low_ + up_, w1, w0) - moved(low_, w1, w0)
-			lift = lift - way * float(lift @ way)
+			lift = upward - way * float(upward @ way)
 			lift /= np.linalg.norm(lift)
 			full = jet.document["points"]["gear"][leg]["full"]
 			for stance, drives in (("hanging", {"gear": 1}), ("standing", down), ("fully in", {"gear": 1, f"oleo.{leg}": full})):
@@ -7642,9 +7929,11 @@ def checks(jet, only=(), seen=None):
 				yield result("shape.attached", f"{seat['kind']} off {name}, at its nearest", 0.0, apart(round_, jet.points([name], shown).reshape(-1, 3, 3)), 0.1)
 		# (the gap behind the long nose door, which nothing closes, as closed)
 		hull = np.concatenate([jet.points(HULL), FRAME.source(lid(jet).reshape(-1, 3))]).reshape(-1, 3, 3)
+		tops = {side: roofs(jet.points([f"well_main_{side}"])) for side in ("left", "right")}
 		for name in STOWED:
 			corners = np.unique(jet.points([name]), axis=0)
-			yield result("shape.stowed", f"{name}'s corners outside the airframe at rest", 0, int(escaped(corners, hull).sum()), 0, "corners")
+			corners = corners[escaped(corners, hull)]
+			yield result("shape.stowed", f"{name}'s corners outside the airframe at rest", 0, int((~ducted(name, corners, hull, tops)).sum()), 0, "corners")
 		skin = jet.points(["fuselage"]).reshape(-1, 3, 3)
 		# each fin, with its rudder's lower end, stands on the skin all along
 		# its root: no daylight under it (the user saw the background through
@@ -7961,12 +8250,13 @@ def checks(jet, only=(), seen=None):
 
 	# The nacelles' shoulders aft (SHOULDER), round in every photo from behind,
 	# carry no hard line: the loft's columns take them in turns past the angle
-	# the skin is shaded sharp at, and slide round them ahead of the tail
+	# the skin is shaded sharp at, and slide round them ahead of the tail. The
+	# tailpipes inside them, the same mesh's, step where the liner starts
 	def shoulder():
 		tris, normals = jet.shaded("fuselage")
 		middle = FRAME.source(tris.mean(1))
 		(f0, f1), low, out = SHOULDER
-		inside = (middle[:, 0] > f0) & (middle[:, 0] < f1) & (middle[:, 1] > low) & (np.abs(middle[:, 2]) > out)
+		inside = (middle[:, 0] > f0) & (middle[:, 0] < f1) & (middle[:, 1] > low) & (np.abs(middle[:, 2]) > out) & (axial(middle)[1] > FACTS["layout"]["petals"]["tailpipe"] + 0.5)
 		if not inside.any():
 			raise KeyError("no fuselage skin on the nacelles' shoulders")
 		length, sharpest, where = hard(tris[inside], normals[inside])
@@ -9147,7 +9437,7 @@ def checks(jet, only=(), seen=None):
 			for a, b in zip(j["keys"], j["keys"][1:]) if abs(b[1] - a[1]) > math.pi)
 		yield result("layout.motion", "sampled schedules' turns of over a half turn between neighbouring keys", 0, wraps, 0, "keys")
 		for leg in ("left", "right"):
-			yield result("layout.motion", f"{leg} main axle's turn, stowed", 90.0, math.degrees(last(f"gear_{leg}_axle")), 0.05, "deg")
+			yield result("layout.motion", f"{leg} main axle's turn, stowed", m["stowed"]["main"]["schedule"]["wheel"][-1][1], math.degrees(last(f"gear_{leg}_axle")), 0.05, "deg")
 		for k in ("canopy", "probe", "bar", "fold", "hook", "scoop", "cabin", "swing"):
 			yield result("layout.motion", f"{k}'s stroke time in the points file", m[k]["seconds"], told["seconds"][k], 0.001, "s")
 		for k in ("unlatch", "fall", "lock"):
@@ -9263,7 +9553,7 @@ def checks(jet, only=(), seen=None):
 			# to the eye on the arm, the leg hanging in flight, standing as the
 			# photos show it, and stowed, each end carried by its own part from
 			# where the photos put it standing; out in flight by the stroke over
-			# standing, and the shrink link drawing it back in to standing
+			# standing
 			lug, eye = (np.array(p, float) * [1, 1, side] for p in g["main"]["shock"]["ends"])
 			hidden = g["main"]["shock"]["hidden"]   # the upper cylinder's top, up its line from the pin
 			def length(drives):
@@ -9273,9 +9563,22 @@ def checks(jet, only=(), seen=None):
 					w0, w1 = jet.model.worlds(verify.pose(jet.joints, down))[i], jet.model.worlds(verify.pose(jet.joints, drives))[i]
 					ends.append(FRAME.source((w1 @ np.linalg.inv(w0) @ np.append(FRAME.model(p[None])[0], 1.0))[:3][None])[0])
 				return float(np.linalg.norm(ends[1] - ends[0])), ends[1]
-			standing, flying, stowed_ = length(down), length({"gear": 1}), length({})
+			standing, flying = length(down), length({"gear": 1})
 			yield result("layout.motion", f"{leg} main shock absorber's stroke, out in flight over standing", main["shrink"], flying[0] - standing[0], 0.1, "in")
-			yield result("layout.motion", f"{leg} main shock absorber drawn in, stowed, off its standing length", 0.0, stowed_[0] - standing[0], 0.1, "in")
+			# the arm's turn up from hanging and the wheel's about the arm, by the
+			# leg's swing (layout.motion stowed schedule)
+			def turned(child, parent, gear):
+				i, j = jet.model.index[child], jet.model.index[parent]
+				w0, w1 = (jet.model.worlds(verify.pose(jet.joints, {own: g_})) for g_ in (1, gear))
+				R = (np.linalg.inv(w1[j]) @ w1[i])[:3, :3] @ (np.linalg.inv(w0[j]) @ w0[i])[:3, :3].T
+				return math.degrees(math.acos(max(-1.0, min(1.0, (np.trace(R) - 1) / 2))))
+			for what, part, child, parent in (("arm drawn up from hanging", "arm", "oleo", "strut"), ("wheel turned about the arm", "wheel", "axle", "oleo")):
+				# at the gear's drive that has the leg that share of its swing up
+				keys, own = (jet.joints[f"gear_{leg}_strut"][k] for k in ("keys", "drive"))
+				rows = main["schedule"][part]
+				for up, want in rows[1:]:
+					gear = float(np.interp((1 - up) * keys[-1][1], [k[1] for k in keys], [k[0] for k in keys]))
+					yield result("layout.motion", f"{leg} main {what}, {up:.2f} of the way up", want, turned(f"gear_{leg}_{child}", f"gear_{leg}_{parent}", gear), round(0.2 + paced(rows, up, main["swing"]), 2), "deg")
 			# the drawn shock absorber holds together through both drives (the
 			# gear's, flying, and the oleo's from hanging to the points file's
 			# full): the can's closed end on the arm's eye and both pieces on the
@@ -9477,10 +9780,8 @@ def checks(jet, only=(), seen=None):
 			# the bolt and the bell crank's boss each on the post's own metal,
 			# gear down: the nearest vertex of the post or its casting to each,
 			# within the radius of the arm's pivot boss (2 in) and a half inch
-			# the crank's boss is its end away from the link
-			c, e = ends(f"gear_{side}_crank", {"gear": 1})
-			g_, h = ends(f"gear_{side}_link", {"gear": 1})
-			boss = c if min(np.linalg.norm(c - g_), np.linalg.norm(c - h)) > min(np.linalg.norm(e - g_), np.linalg.norm(e - h)) else e
+			# the crank's boss is at its own hinge
+			boss = FRAME.source(jet.model.worlds(verify.pose(jet.joints, {"gear": 1}))[jet.model.index[f"gear_{side}_crank"]][:3, 3][None])[0]
 			metal = jet.points([f"gear_{side}_strut", f"gear_{side}_casting"], {"gear": 1})
 			# and the metal unbroken from each back to the post: the post's
 			# axis through its sections, the pivot boss's along BL through the
@@ -9633,7 +9934,17 @@ def checks(jet, only=(), seen=None):
 			cavity = FRAME.source(np.concatenate([box, plug, opened[((opened.max(1) >= lo) & (opened.min(1) <= hi)).all(1)], cover]).reshape(-1, 3)).reshape(-1, 3, 3)
 			for m in members:
 				corners = np.unique(jet.points([m]), axis=0)
-				yield result("layout.wells", f"{m}'s corners outside the {well} well at rest", 0, int(escaped(corners, cavity).sum()), 0, "corners")
+				corners = corners[escaped(corners, cavity)]
+				# the main legs stand up through their bay's roof into the
+				# inlet duct (layout.inlet duct over), out of sight: a corner
+				# that the most they may stands inside once lowered is counted
+				# there, by the depth
+				if well.startswith("main") and len(corners):
+					for down in np.arange(0.5, F["layout"]["inlet"]["duct"]["over"] + 3.01, 0.5):
+						corners = corners[escaped(corners - np.array([0.0, down, 0.0]), cavity)]
+						if not len(corners):
+							break
+				yield result("layout.wells", f"{m}'s corners outside the {well} well at rest", 0, len(corners), 0, "corners")
 			# four points over each face, its middle and halfway from it to each
 			# corner, a few hundredths off it so that none lies on the plane of
 			# an opening's edge; one an axis ray finds outside is judged again by
@@ -10017,8 +10328,8 @@ def checks(jet, only=(), seen=None):
 		yield from guard("paint.parts", "the parts with colours of their own", lambda: own_colours(jet))
 
 	# The inlet ducts' walls in view keep the airframe's greys, shaded by the
-	# occlusion alone, never darker than its floor, 0.4 of the upper grey
-	# (build.py paint(); the engine face's own colour aside): rays from
+	# occlusion alone, never darker than the paint keeps at the back of the
+	# deepest opening (finish.depth(); the engine face's own colour aside): rays from
 	# dvids8025511's eye and from 80 in ahead of the left mouth, across it,
 	# meeting the left duct's walls first, the darkest twentieth of them
 	def ducts():
@@ -10035,9 +10346,9 @@ def checks(jet, only=(), seen=None):
 		values, points = shades(jet, image, "inlet_left", eyes, aims, lambda p: depth(p) >= 3 and p[0] <= face - place["duct"]["hub"][1] - 1)
 		if len(values) < 20:
 			raise ValueError(f"only {len(values)} rays meet the left duct's walls")
-		dark = float(np.percentile(values / upper, 5))
+		dark, floor = float(np.percentile(values / upper, 5)), float(finishing().depth(0.0))
 		reach = depth(points)
-		yield result("layout.inlet", f"left duct's walls in view, {len(values)} rays {reach.min():.0f}-{reach.max():.0f} in past the lip, their darkest twentieth below the occlusion's floor (0.4 of the upper grey), of the grey", 0.0, max(0.0, 0.4 - dark), 0.05, "share")
+		yield result("layout.inlet", f"left duct's walls in view, {len(values)} rays {reach.min():.0f}-{reach.max():.0f} in past the lip, their darkest twentieth below what the paint keeps at the deepest ({floor:.2f} of the upper grey), of the grey", 0.0, max(0.0, floor - dark), 0.02, "share")
 		# and light near the lip, darkening with depth: their median within 10
 		# in of the lip at least 0.08 of the grey over theirs past 40 in (all at
 		# the floor, as when the inlet's faces turned away from the duct and
@@ -10046,6 +10357,17 @@ def checks(jet, only=(), seen=None):
 		if not len(near) or not len(far):
 			raise ValueError("no rays meet the left duct's walls near the lip or past 40 in")
 		yield result("layout.inlet", f"left duct's walls in view darkening with depth: their median within 10 in of the lip ({len(near)} rays) short of 0.08 of the upper grey over theirs past 40 in ({len(far)})", 0.0, max(0.0, 0.08 - float(np.median(near) - np.median(far))), 0.0, "share")
+		# the fan at its end stands out from them (layout.inlet fan colour, light):
+		# the lighter quarter of what shows of it from ahead, its bullet and its
+		# vanes, at least half as light again as the walls round it
+		disc = [np.array([face, F["layout"]["nozzle"]["waterline"] + r * math.sin(t), -(value(F["engine"]["buttline"]) * 12 - (face - value(F["reference"]["station"])) * math.tan(math.radians(value(F["engine"]["angle"])))) + r * math.cos(t)])
+			for r in (2, 5, 8, 11, 13) for t in np.arange(24) * math.pi / 12]
+		lit, _ = shades(jet, image, "fan_left", [eyes[1]], disc, lambda p: True)
+		if len(lit) < 20:
+			raise ValueError(f"only {len(lit)} of {len(disc)} rays from ahead meet the left fan")
+		yield result("layout.inlet", f"left fan's bullet and vanes from ahead, the lighter quarter of {len(lit)} rays, short of 1.5 times the walls' median past 40 in", 0.0, max(0.0, 1.5 - float(np.percentile(lit, 75) / upper / np.median(far))), 0.0, "times")
+		spread, station = speckle(*jet.textured(names=["inlet_left"]), image)
+		yield result("layout.inlet", f"left duct's walls behind FS 470, their paint's spread round the duct, 5th to 95th in a hundred in any 8 in of it, the widest at FS {station}, of the upper grey", 0.0, spread / upper, 0.2, "share")
 
 	yield from guard("paint", "inlet ducts' paint", ducts)
 

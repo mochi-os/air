@@ -34,6 +34,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FACTS = json.loads((HERE / "facts.json").read_text())
+sys.path.insert(0, str(HERE))
+import burner  # noqa: E402
+import finish  # noqa: E402
 
 
 def gltf(glb):
@@ -432,24 +435,55 @@ class DuctTest(unittest.TestCase):
 	# The inlets' ducts (build.py duct_ring(), faced(), bay_roof(), without
 	# Blender): each duct raked as the lip at its mouth and square from its
 	# first fitted section, running to the engine face's circle on the
-	# engine's axis at X/D 6.5; the paint picks out the engine face's disc and
-	# hub alone, never the walls; and the main bay's roof stands under the
+	# engine's axis at X/D 6.5; the paint picks out the fan in its casing and
+	# its hub alone, never the walls; and the main bay's roof stands under the
 	# duct
 	@classmethod
 	def setUpClass(cls):
 		tree = ast.parse((HERE / "build.py").read_text())
 		wanted = ("value", "mouth", "mouth_ring", "engine_buttline", "smooth", "ease", "duct_run", "duct_start", "duct_ring", "duct_stations",
-			"engine_face", "faced", "bay_roof", "enclosing", "softened", "first_exit")
-		constants = ("MOUTH_SIDES", "MOUTH_LIP", "MOUTH_END", "PLATE", "DUCT_NEAR", "DUCT_STEP", "HUB")
+			"engine_face", "faced", "bay_roof", "enclosing", "softened", "first_exit", "ducted")
+		constants = ("MOUTH_SIDES", "MOUTH_LIP", "MOUTH_END", "PLATE", "DUCT_NEAR", "DUCT_STEP", "HUB", "ORIGIN", "INCH")
 		found = [n for n in tree.body if (isinstance(n, ast.FunctionDef) and n.name in wanted)
 			or (isinstance(n, ast.Assign) and any(getattr(t, "id", None) in constants for t in n.targets))]
-		space = {"np": __import__("numpy"), "math": math, "FACTS": FACTS, "LAYOUT": FACTS["layout"]}
+		space = {"np": __import__("numpy"), "math": math, "FACTS": FACTS, "LAYOUT": FACTS["layout"], "finish": finish, "BAKED": 64}
 		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
 		space["MOUTH"] = space["mouth"]()
 		cls.space = space
 		cls.np = space["np"]
 		inlet = FACTS["layout"]["inlet"]
 		cls.face = inlet["lip"]["top"][0] + inlet["duct"]["face"] * FACTS["engine"]["inlet"]["value"]
+
+	def test_the_walls_the_light_hardly_reaches_are_picked_by_the_way_they_face(self):
+		# ducted(): a face each side of each duct's wall, one on a fan and one
+		# on the fuselage inside a duct, each on a patch of its own; one inside
+		# the lip but ahead of its aftmost corner stays the skin's
+		np, s, inch = self.np, self.space, 0.0254
+		faces, wanted = [], []
+		def face(name, station, side, angle, out, picked):
+			run = np.array(s["duct_run"]())
+			bl, wl, r = (np.interp(station, run[:, 0], run[:, k]) for k in (1, 2, 4))
+			turn = np.array([math.cos(angle), math.sin(angle)])
+			at = np.array([456 - station, side * (bl + r * turn[0]), wl - 105 + r * turn[1]])
+			along = np.array([0, -side * turn[1], turn[0]])
+			faces.append((name, np.array([at, at + [1, 0, 0], at + along * 0.5]) * inch, np.array([0, side * turn[0], turn[1]]) * (1 if out else -1)))
+			wanted.append(picked)
+		for name, side in (("inlet_left", 1), ("inlet_right", -1)):
+			for station in (420, 450, 500, 555):
+				for angle in (0.5, 2.5, 4.5):
+					face(name, station, side, angle, False, True)
+					face(name, station, side, angle, True, False)
+			face(name, 413, side, 0.5, False, False)
+		face("fan_left", 564, 1, 1.0, True, True)
+		face("fuselage", 500, 1, 1.0, False, False)
+		names = ["fan_left", "fuselage", "inlet_left", "inlet_right"]
+		across = 8
+		corner = np.array([[k % across, k // across] for k in range(len(faces))], float)
+		mesh = {"corners": np.array([f[1] for f in faces], np.float32), "normals": np.repeat(np.array([f[2] for f in faces], np.float32)[:, None], 3, 1),
+			"parts": np.array([names.index(f[0]) for f in faces]), "uvs": (corner[:, None] + np.array([[0.2, 0.2], [0.8, 0.2], [0.2, 0.8]])) / across}
+		deep = s["ducted"](mesh, names)
+		read = [bool(deep[int((b + 0.35) * 8), int((a + 0.35) * 8)]) for a, b in corner]
+		self.assertEqual(read, wanted)
 
 	def test_raked_at_the_mouth_and_square_behind(self):
 		s = self.space
@@ -513,16 +547,31 @@ class DuctTest(unittest.TestCase):
 		self.assertLess(self.np.mean([p[2] for p in ring]), mouth[:, 2].mean() - 5.0)
 		self.assertGreater(self.np.mean([p[1] for p in ring]), mouth[:, 1].mean() + 5.0)
 
+	def test_its_floor_stands_where_the_photo_from_ahead_has_it(self):
+		# dvids5135414: near WL 92 from FS 480 to FS 510, highest there, its
+		# area growing all the way from the first section to the engine
+		s, np = self.space, self.np
+		floor = {station: min(p[1] for p in s["duct_ring"](station)) for station in range(450, 563, 4)}
+		for station in range(482, 511, 4):
+			self.assertAlmostEqual(floor[station], 91.5, delta=1.0)
+		self.assertLess(max(floor.values()), 92.5)
+		areas = []
+		for station in range(448, 563, 6):
+			ring = np.array(s["duct_ring"](station))[:, 1:]
+			after = np.roll(ring, -1, 0)
+			areas.append(abs(float((ring[:, 0] * after[:, 1] - after[:, 0] * ring[:, 1]).sum())) / 2)
+		self.assertGreater(min(b - a for a, b in zip(areas, areas[1:])), -1.0)
+
 	def test_the_paint_marks_the_engine_face_alone(self):
 		s = self.space
-		face, (bl, wl), radius, hub, length = s["engine_face"]()
-		disc = [(face, wl + r * math.cos(t), bl + r * math.sin(t)) for r in (0.0, 6.0, radius - 0.1) for t in (0.3, 2.0, 4.1)]
+		face, (bl, wl), radius, hub, length, depth = s["engine_face"]()
+		disc = [(face + f, wl + r * math.cos(t), bl + r * math.sin(t)) for f in (0.3, depth) for r in (0.0, 6.0, radius) for t in (0.3, 2.0, 4.1)]
 		nose = [(face - length * u, wl + hub * math.sqrt(1 - u * u) * math.cos(t), bl + hub * math.sqrt(1 - u * u) * math.sin(t)) for u in self.space["HUB"] + [0.0] for t in (0.5, 3.0)]
 		near, deep = s["duct_stations"]()
 		walls = [p for st in [s["duct_start"]()] + near + deep if st < face - length - 0.5 for p in s["duct_ring"](st, 2)]
 		for side in (1, -1):
 			on = self.np.array([(f, w, side * b) for f, w, b in disc + nose])
-			off = self.np.array([(f, w, side * b) for f, w, b in walls] + [(420.0, 100.0, side * 12.0), (face + 1.0, wl, side * bl)])
+			off = self.np.array([(f, w, side * b) for f, w, b in walls] + [(420.0, 100.0, side * 12.0), (face + depth + 1.0, wl, side * bl), (face + 1.0, wl + radius + 1.0, side * bl)])
 			self.assertTrue(s["faced"](on[:, 0], on[:, 1], on[:, 2]).all())
 			self.assertFalse(s["faced"](off[:, 0], off[:, 1], off[:, 2]).any())
 		# a grid of texels keeps its shape, each judged alone
@@ -549,6 +598,163 @@ class DuctTest(unittest.TestCase):
 		self.assertFalse(enclosing(square, (5.0, 5.0), 0.5))
 
 
+class EngineTest(unittest.TestCase):
+	# What stands in the engines (fans(), turbines(), layout.inlet fan,
+	# layout.burner) and the pipe behind them (liners()), built alone: each
+	# corner by its engine's axis, [station, radius, turn], the turn in degrees
+	# clockwise from the top seen from behind; each face with its normal's
+	# share forward and its places on the burner's sheet
+	SCRIPT = """
+def about(p, side):
+	station, wl, bl = placed(p)
+	up, out = wl - NOZZLE["waterline"], bl - side * engine_buttline(station)
+	return [station, math.hypot(up, out), math.degrees(math.atan2(out, up)) % 360]
+
+def read(name, side):
+	o = NODES[name]
+	mesh, layer = o.data, o.data.uv_layers.active
+	return [{"corners": [about(mesh.vertices[v].co + HINGES[name], side) for v in p.vertices], "forward": p.normal.x, "places": [list(layer.data[l].uv) for l in p.loop_indices] if layer else None} for p in mesh.polygons]
+
+NOZZLE_WAIST.append(699.5)
+fans()
+turbines()
+rim = 690.0
+vertices = [at(rim, w, b) for w, b in ((80, -50), (125, -50), (125, 50), (80, 50))]
+found = liners(vertices, range(4), rim)
+node("fuselage", mesh=(vertices, [f for f, _ in found]))
+mesh = NODES["fuselage"].data
+mesh.materials.clear()
+for name in ("paint", "burner"):
+	mesh.materials.append(material(name))
+for polygon, (_, finish) in zip(mesh.polygons, found):
+	polygon.material_index = ("paint", "burner").index(finish)
+edges = {}
+for f, _ in found:
+	for a, b in zip(f, f[1:] + f[:1]):
+		edges[tuple(sorted((a, b)))] = edges.get(tuple(sorted((a, b))), 0) + 1
+for side in ("left", "right"):
+	node(f"burner_{side}", mesh=boxes([[700, 100, -30], [701, 101, -29]]), paint="burner")
+sheeted()
+shader = material("burner").node_tree.nodes["Principled BSDF"].inputs
+layer = mesh.uv_layers.active.data
+pipe = [{"corners": [about(mesh.vertices[v].co, 1) for v in p.vertices], "places": [list(layer[l].uv) for l in p.loop_indices]} for p in mesh.polygons if p.material_index in lined(mesh) and mesh.vertices[p.vertices[0]].co.y < 0]
+print("result " + json.dumps({"fans": {n: read(f"fan_{n}", s) for n, s in (("left", -1), ("right", 1))}, "turbines": {n: read(f"turbine_{n}", s) for n, s in (("left", -1), ("right", 1))},
+	"open": sum(n != 2 for k, n in edges.items() if min(k) > 3), "pipe": pipe, "strength": shader["Emission Strength"].default_value, "images": [shader[k].links[0].from_node.image.name for k in ("Base Color", "Emission Color")],
+	"glowing": sorted(o.name for o in glowing())}))
+"""
+
+	@classmethod
+	def setUpClass(cls):
+		cls.result = loaded(cls.SCRIPT)
+		cls.burner, cls.fan = FACTS["layout"]["burner"], FACTS["layout"]["inlet"]["fan"]
+		inlet = FACTS["layout"]["inlet"]
+		cls.face = inlet["lip"]["top"][0] + inlet["duct"]["face"] * FACTS["engine"]["inlet"]["value"]
+
+	@staticmethod
+	def turns(faces, station, radius):
+		# the turns of the faces' corners at a station and a radius, each once
+		near = [c[2] for f in faces for c in f["corners"] if abs(c[0] - station) < 0.01 and abs(c[1] - radius) < 0.06]
+		return sorted({round(t, 1) % 360 for t in near})
+
+	def test_the_fans_vanes_and_blades(self):
+		bore = FACTS["engine"]["face"]["value"] / 2
+		vanes, blades = self.fan["vanes"], self.fan["blades"]
+		for side in ("left", "right"):
+			faces = self.result["fans"][side]
+			trail = self.turns(faces, self.face + vanes["stations"][1], bore + 0.05)
+			np.testing.assert_allclose(trail, [vanes["from"] + 20 * k for k in range(18)], atol=0.11)
+			self.assertEqual(len(self.turns(faces, self.face + blades["stations"][0], bore)), blades["count"])
+
+	def test_the_fans_blades_and_bullet_face_ahead(self):
+		for side in ("left", "right"):
+			faces = [f for f in self.result["fans"][side] if min(c[0] for c in f["corners"]) > self.face + 3.5 or max(c[0] for c in f["corners"]) < self.face - 0.01]
+			self.assertGreater(len(faces), 2 * self.fan["blades"]["count"])
+			self.assertGreater(min(f["forward"] for f in faces), 0)
+
+	def test_the_turbines_blades(self):
+		blades, casing = self.burner["turbine"]["blades"], self.burner["liner"][1]
+		first, last = burner.BANDS["blade"]
+		for side in ("left", "right"):
+			faces = self.result["turbines"][side]
+			self.assertEqual(len(self.turns(faces, blades["stations"][1], casing)), blades["count"])
+			mine = [f for f in faces if max(c[0] for c in f["corners"]) < blades["stations"][1] + 0.01]
+			self.assertEqual(len(mine), blades["count"])
+			for f in mine:
+				self.assertLess(f["forward"], 0)   # seen from behind
+				for c, (u, v) in zip(f["corners"], f["places"]):
+					self.assertTrue(first <= (1 - v) * burner.HEIGHT <= last)
+					# lighter at the trailing edge: the blade's own width across the sheet
+					self.assertEqual(u * burner.TILES % 1 > 0.5, abs(c[0] - blades["stations"][1]) < 0.01)
+
+	def test_the_flameholder_stands_open(self):
+		# no face at or behind it reaches over the gaps inside the inner ring and between the two, but the link and the braces
+		holder, station = self.burner["holder"], self.burner["flameholder"]
+		(i0, i1), (o0, _) = holder["inner"], holder["outer"]
+		for side in ("left", "right"):
+			near = [f for f in self.result["turbines"][side] if max(c[0] for c in f["corners"]) > station - 1]
+			self.assertGreaterEqual(min(c[1] for f in near for c in f["corners"]), i0 - 0.01)
+			across = [f for f in near if min(c[1] for c in f["corners"]) < i1 + 0.5 and max(c[1] for c in f["corners"]) > o0 - 0.6]
+			self.assertEqual(len(across), 2 * holder["braces"]["count"] + 3)   # the link's gutter, its bottom and its two walls
+
+	def test_the_tailpipe_is_closed_and_as_wide_as_the_facts(self):
+		self.assertEqual(self.result["open"], 0)
+		corners = np.array([c for f in self.result["pipe"] for c in f["corners"]])
+		self.assertAlmostEqual(corners[:, 0].min(), self.burner["back"], places=3)
+		front, casing = self.burner["liner"]
+		np.testing.assert_allclose(corners[corners[:, 0] > front + 0.1][:, 1], FACTS["layout"]["petals"]["tailpipe"], atol=1e-3)
+		np.testing.assert_allclose(corners[corners[:, 0] < front - 0.1][:, 1], casing, atol=1e-3)
+
+	def test_the_pipe_draws_the_sheet_by_its_place(self):
+		# down the liner's band by station; the walls across the pipe on the dark one
+		first, last = burner.BANDS["liner"]
+		front, back = 700, self.burner["back"]
+		walls = 0
+		for f in self.result["pipe"]:
+			rows = [(1 - v) * burner.HEIGHT for _, v in f["places"]]
+			if np.ptp([c[0] for c in f["corners"]]) < 1e-3:
+				walls += 1
+				self.assertTrue(all(burner.BANDS["dark"][0] <= r <= burner.BANDS["dark"][1] for r in rows))
+				continue
+			for c, r in zip(f["corners"], rows):
+				self.assertAlmostEqual(r, first + (last - first) * (front - c[0]) / (front - back), delta=0.05)
+			self.assertAlmostEqual(np.ptp([u for u, _ in f["places"]]), 10 / 60, places=3)   # ten degrees of a sixth of a turn
+		self.assertEqual(walls, 36 + 1)
+
+	def test_the_glow_waits_on_the_engine(self):
+		self.assertEqual(self.result["strength"], 0)
+		self.assertEqual(self.result["images"], ["burner", "burner_glow"])
+
+	def test_the_parts_in_the_burners_finish_alone(self):
+		self.assertEqual(self.result["glowing"], ["burner_left", "burner_right", "turbine_left", "turbine_right"])
+
+
+class BurnerTest(unittest.TestCase):
+	# The burner's sheet (burner.py), without Blender
+	@classmethod
+	def setUpClass(cls):
+		cls.colour, cls.glow = burner.pictures(FACTS["layout"]["burner"], (700, FACTS["layout"]["burner"]["back"]))
+
+	def band(self, sheet, name):
+		first, last = burner.BANDS[name]
+		half = burner.HEIGHT // len(sheet)
+		return sheet[first // half : last // half].astype(float)
+
+	def test_the_bands_do_not_touch(self):
+		spans = sorted(burner.BANDS.values())
+		self.assertTrue(all(b[0] - a[1] >= 8 for a, b in zip(spans, spans[1:])))
+		self.assertLessEqual(spans[-1][1], burner.HEIGHT)
+
+	def test_the_rings_glow_and_the_wall_behind_the_blades_does_not(self):
+		light = {name: self.band(self.glow, name).mean() for name in burner.BANDS}
+		self.assertGreater(light["ring"], light["blade"] + 80)   # of 255, encoded
+		self.assertLess(light["dark"], light["blade"])
+
+	def test_a_blade_shows_against_the_next(self):
+		# its trailing edge lighter than its leading one, which the next blade's edge lies beside
+		blade = self.band(self.colour, "blade").mean((0, 2)).reshape(burner.TILES, -1)
+		self.assertTrue((blade[:, -8:-2].mean(1) > 1.4 * blade[:, 2:8].mean(1)).all())
+
+
 class ShadeTest(unittest.TestCase):
 	# The occlusion bake's noise smoothed within each island (finish.py
 	# soften()), without Blender: python3 -I test_build.py ShadeTest
@@ -556,7 +762,6 @@ class ShadeTest(unittest.TestCase):
 	def setUpClass(cls):
 		import sys
 		sys.path.insert(0, str(HERE))
-		import finish
 		cls.soften = staticmethod(finish.soften)
 
 	def atlas(self, step=0.012):
@@ -674,7 +879,6 @@ class TexelTest(unittest.TestCase):
 	def setUpClass(cls):
 		import sys
 		sys.path.insert(0, str(HERE))
-		import finish
 		cls.texel_size = staticmethod(finish.texel_size)
 
 	def test_a_margin_repeating_its_edge_takes_the_usual_step(self):
@@ -783,7 +987,6 @@ class PanelsTest(unittest.TestCase):
 	# without Blender: python3 -I test_build.py PanelsTest
 	def test_a_line_fades_where_a_photo_read_the_skin_and_a_seam_stays(self):
 		sys.path.insert(0, str(HERE))
-		import finish
 		from types import SimpleNamespace
 		tree = ast.parse((HERE / "build.py").read_text())
 		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("covering", "panels")]
@@ -901,7 +1104,6 @@ class MuzzleTest(unittest.TestCase):
 		tree = ast.parse((HERE / "build.py").read_text())
 		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("ease", "eased", "stepped", "inside", "panes", "tints", "owned", "tinted", "capped", "gun_rise", "gun_cover_outline", "clocked")]
 		sys.path.insert(0, str(HERE))
-		import finish
 		cls.space = {"math": math, "np": np, "INCH": 0.0254, "LAYOUT": FACTS["layout"], "ORIGIN": {"station": 456, "waterline": 105}, "finish": finish,
 			"greys": lambda points, facing: np.full((len(points), 3), 0.5, np.float32),
 			"skin": lambda station, theta, out=0.0: (20 * math.sin(theta) + (station - 129) / 10, 100 + 20 * math.cos(theta))}
@@ -2557,7 +2759,6 @@ print("result " + json.dumps({"flag": flag, "left": sorted(str(p.relative_to(fol
 		self.assertGreater(self.tone("pylon_5", (0, -1, 0), light=True), 0.95 * self.tone("pylon_5", (0, 0, 1), light=True))
 		import sys
 		sys.path.insert(0, str(HERE))
-		import finish
 		# the shade in the surface map, and of it in the paint only what finish.depth() keeps of a gap this narrow
 		kept = [float(finish.depth(np.array([self.tone("tank_5", facing, light=True)]))[0]) for facing in ((0, 1, 0), (0, -1, 0))]
 		self.assertAlmostEqual(self.tone("tank_5", (0, 1, 0)) / self.tone("tank_5", (0, -1, 0)), kept[0] / kept[1], delta=0.12)
@@ -2744,6 +2945,7 @@ class KeyTest(unittest.TestCase):
 		"pilot": (lambda l: l["pilot"]["gear"]["mask"].update(radius=1.9), None),   # under the canopy, out of the stores' reach
 		"margin": (None, ("STENCIL_MARGIN = 1.5    #", "STENCIL_MARGIN = 2.0    #")),
 		"nozzles": (None, ("			NOZZLE_PARTS.append(petal)\n", "			NOZZLE_PARTS.append(petal) if k else None\n")),
+		"engine": (lambda l: l["burner"]["turbine"]["blades"].update(count=82), None),   # up the tailpipes, in the burner's finish
 		"baking": (None, ("		mesh.transform(o.matrix_world)\n", "		mesh.transform(o.matrix_world)   # changed\n")),
 		"headrest": (lambda l: l["panel"]["seat"]["headbox"]["headrest"].update(finish="cushion"), None),   # its faces the same, their finish another
 		"visor": (None, ("		finishes += [finish] * len(fs)\n", '		finishes += [("cushion" if finish == "visor" else finish)] * len(fs)\n')),   # a finish none of its neighbours wears, so its seams and faces stay as they were
@@ -2897,6 +3099,10 @@ class KeyTest(unittest.TestCase):
 	def test_the_nozzles_flaps_count_in_the_jets_key_alone(self):
 		self.assertEqual(self.moved("nozzles"), {"paint": True, "stores": False})
 
+	def test_what_stands_in_the_tailpipes_counts_in_the_jets_key_alone(self):
+		# no texel of the atlas is theirs, but they shade the skin round them
+		self.assertEqual(self.moved("engine"), {"paint": True, "stores": False})
+
 	def test_the_joined_copy_both_bake_on_counts_in_both_keys(self):
 		self.assertEqual(self.moved("baking"), {"paint": True, "stores": True})
 
@@ -2956,7 +3162,8 @@ class CacheTest(unittest.TestCase):
 	# The painted build over a cache, its sheets a quarter of their size across
 	# and its bakes a ray a texel: what the cache gives back does not depend on
 	# either, and at full size its four builds took hours. The stores' sheet and
-	# the pilot's, whose sizes the facts give, are a quarter too: a build takes
+	# the pilot's, whose sizes the facts give, are a quarter too, and the gap
+	# between the pilot's islands with them, or they do not fit: a build takes
 	# 2 GB so, and over 10 with those two at their own
 	CHANGES = [("\nATLAS = 8192", "\nATLAS = 2048"), ("\nBAKED = 4096", "\nBAKED = 1024"), ("\nSTENCIL_TEXEL = 0.1 ", "\nSTENCIL_TEXEL = 9.0 ")]
 	SMALL = """
@@ -2986,6 +3193,7 @@ exec(compile(source, path, "exec"), {{"__name__": "__main__", "__file__": path}}
 		small = json.loads(json.dumps(facts))
 		small["layout"]["stores"]["paint"]["atlas"] //= 4
 		small["layout"]["pilot"]["paint"]["atlas"] //= 4
+		small["layout"]["pilot"]["paint"]["margin"] /= 4
 		small["layout"]["pilot"]["paint"]["surface"] //= 4
 		(where / "facts.json").write_text(json.dumps(small))
 		options = ["--cache", str(self.cache), "--facts", str(where / "facts.json")]

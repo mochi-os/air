@@ -105,9 +105,14 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   its leading edge into the duct with no gap or step between them (`splitter()`, `aft` and `turn`), the lip running round from the
   plate's top to its lower edge and thinning out over `runout` as it comes down to it. Its duct runs from the mouth's D through
   the nacelle to the engine face at X/D 6.5 (TM-103703), the F404's 28 in circle on the engine's axis
-  (`engine.face`): its sections, fitted for room, rise over the stowed main gear, and each main bay's roof stands
-  under the duct (`layout.inlet` duct, `bay_roof()`). The face's disc and hub close it, painted the engine's bare
-  metal (`faced()`); the walls keep the airframe's greys, shaded by the occlusion alone, whose reach (Cycles' 10 m
+  (`engine.face`): its sections hold the floor dvids5135414 shows from ahead of the mouth (`layout.inlet` duct,
+  `view`), and each main bay's roof stands under it (`bay_roof()`). Behind the crest that photo
+  sees the floor rises as high as its sight line lets it, for the stowed wheel. The stowed main gear still stands up
+  to 8.4 in through both (`over`): its leg's path is measured to 81% of the way up and carried on from there, and neither
+  the game nor the model viewer draws it or its wells while the doors are shut (`joints.ts` `bays()`). Past the face the duct runs on as the fan's casing, a wall
+  closing it behind the fan (`fans()`, `layout.inlet` fan): the bullet, 18 inlet guide vanes and the first stage's
+  blades, one still node a side, painted its own metal and held light enough for the vanes and blades to read (`faced()`, `colour`, `light`);
+  the walls keep the airframe's greys, shaded by the occlusion alone, whose reach (Cycles' 10 m
   with no world) takes in the whole duct. Behind the lip its outer skin rides the
   nacelle as it grows (`target()`), carrying the mouth's D as it stands off the nacelle at the lip, that
   difference fading out by `JOIN` (FS 440), where it hands over to the rear fuselage on one ring, round the
@@ -197,7 +202,13 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   surface), so the visor shines and the cloth does not. `layout.cockpit` holds what the exterior's photos see of
   them, which the check holds the two photo sets to. Each nozzle is twelve flaps, each its own joint
   (`layout.petals`): a curved outer flap with its stepped tab, and inside it the divergent and
-  convergent flaps of the gas path, closing together; the burner's dark duct lies beyond the throat, and the
+  convergent flaps of the gas path, closing together. Beyond the throat the tailpipe runs forward as part of the
+  fuselage's closed shell (`liners()`, `layout.burner`), and in it stands what the photos show up a Hornet's
+  tailpipe (`turbines()`, one still node a side): the flameholder's two rings with the gutter and braces that join
+  them, the mixer's plates, the spray bars, and past them the exhaust cone, the turbine frame's struts and the last
+  stage's 83 blades. These and the pipe draw a sheet of their own (`burner.py`, `layout.burner` finish), laid by
+  place, not by the atlas's unwrap (`sheeted()`): its colour, and how brightly each part glows, which the engine
+  turns up in reheat. The
   paint (`finish.flaps()`, `finish.fairing()`, `layout.paint.nozzle`) gives the flaps brushed bare metal
   outside, each its own tone, its seams dark and shaded on one side; ahead of them the ring of 36 bare panels,
   sooted in streaks below; inside, the divergent flaps pale with sooty seams and four slots each; and light
@@ -253,12 +264,12 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   the cull's own split would lay flat again). The cull then judges the triangles exported. The
   cut is made last, after everything that drapes on or casts at the closed skin. Parts that stow inside it
   (the gear) are placed by ray casts on the built parts (`built()`). The gear stands where the photos put it (`layout.gear` legs and
-  doors): each main leg a post down to a trailing arm's pivot, the arm carrying the wheel (its turn about the
-  pivot the leg's compression), a shock absorber, a side brace folding at a knee and the planing mechanism's
+  doors): each main leg a post down to a fork, a trailing arm turning on the pin between the fork's two lugs and running
+  aft and 24 deg outboard to the axle's housing and the wheel (its turn about the pin the leg's compression), a shock absorber, a side brace folding at a knee and the planing mechanism's
   connecting link and bell crank (the side brace's knee gear down where the photos last see the brace, at the
-  bay's edge, as dvids4642471 shows it with its boss and downlock spring; its structure pin placed for room
-  and the inlet duct over it raised for the boss to fold clear); the leg swings aft about one trunnion axis, its shock drawn in and its axle
-  turned a quarter so the wheel lies flat in the bay (`layout.motion.stowed`, `main_members()`). The main leg
+  bay's edge, as dvids4642471 shows it with its boss and downlock spring; its structure pin placed for room);
+  the leg swings aft and inboard about one trunnion axis while the arm draws up and the wheel turns about the arm's end, each by its
+  own schedule over the swing (`settled()`), fitted to four take-off photos and, past the last of them, to the room (`layout.motion.stowed`, `main_members()`). The main leg
   too rests as it hangs in flight: the arm drooped below its standing angle by the shock's 12 in stroke, which
   the oleo drive takes back up to the stance the photos show (the points file's `static`). The shock turns
   about the boss the side close-up (dvids8678626, its camera solved from its EXIF focal length) shows where it
@@ -268,8 +279,9 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   `shock_turn`/`shock` pairs). Its castings are traced from the close-ups (`layout.gear` legs main castings:
   the post's head and clamp bands, the lower casting ending in a fork whose two arms lean out round the arm's
   barrel to a bushed lug each (`fork_arms()`), the clevis holding the shock's top (its outboard cheek a lug
-  round the pin, the connecting link passing outboard of the casting), the trailing arm lofted through its own
-  sections with its clamp and its brake line in a coiled guard (`trailing_arm()`), the shock's white cap with its
+  round the pin, the connecting link passing outboard of the casting), the trailing arm, a tube with a blunt
+  front end over its neck, lofted through its own sections with its clamp, the knob under its end and its brake line in a coiled guard
+  (`trailing_arm()`), the axle's housing on its end (`axle_housing()`), the round eye off the fork's inner arm, the shock's white cap with its
   red label over the black body and the can's ribbed collar, the can narrowing to its neck; the crank on a
   bracket out of the casting with the idler hung from it (`crank_mount()`); the planing linkage's lower rod with
   its bellows, riding the arm (`planing_rod()`), and its upper rod from the idler to a clamp on the lower, which
@@ -360,16 +372,19 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   static checks, and a door keeps its seat wherever it stands as it rests), each moving part pulled in by a
   seam first (`clearance()`, `shrunk()`, `through()`: designed contacts, `JOINED`, are judged by where they
   meet at the sweep's first pose, gear down, a door's crossings near its hinge are its hinge's, a closed door's seat is the wells'
-  check's, and two crossings are signed off: the main shock's upper cylinder past its pin, hidden in the bay,
+  check's, two crossings are signed off: the main shock's upper cylinder past its pin, hidden in the bay,
   and the piston in it with the connecting link (`OVERLAPS`), and the side brace's foot's clevis from its lower lug down passing
-  through the open inner door and the bay's edge mid-stroke (`FOOTED`, by depth down the foot's bolt)); each
+  through the open inner door and the bay's edge mid-stroke, the spool on that bolt just into the door with it (`FOOTED`, by depth down the bolt, `afoot()`)), and a main leg's
+  parts count against their own bay and duct only under the bay's roof (`overhead()`), since they stand up through it out of sight; each
   linkage's shared pin, carried by both its members' nodes at 81 steps, within 0.05 in (the side brace's foot,
   the connecting link's end, the nose drag brace's eye, the speedbrake actuator's eye on its lug, `pinned()`:
   the keys are thinned to each joint's own motion,
   `thinned()`, so linked members keyed alike cannot drift apart between keys); each inlet's duct holding nothing
-  else of the jet, rays from its axis meeting its own walls or engine face first and from the front (`strays()`),
-  and dvids8025511's sight lines into it ending on its walls, never on a face across it short of the engine face
-  (`head_on()`); the fuselage's store mounts on the skin; each fin, its rudder's lower end and its root piece standing on the skin all along the root, each
+  else of the jet but the stowed legs the game does not draw (`undrawn()`), rays from its axis meeting its own walls
+  or its fan first and from the front (`strays()`), how far those legs stand over its floor measured apart
+  (`overlap()`), dvids8025511's sight lines into it ending on its walls, never on a face across it short of the
+  engine face (`head_on()`), and as much of the engine's face showing over its floor from dvids5135414's eye as in
+  that photo (`glimpsed()`); the fuselage's store mounts on the skin; each fin, its rudder's lower end and its root piece standing on the skin all along the root, each
   face's foot (its lowest corners along the fin's span, either side of its mid-plane) on or in the skin
   (`shape.seated`); no crease in the skin away from its real edges (`shape.bend`: fixed lines on the skin seen from
   above, below and outboard, and over the LEX from above, each bend over 4 in either side
@@ -393,7 +408,7 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   the door and skin beside it (each read on the face nearest it by distance, `face()`: by its nearest
   centre, a flap's end face 3 in off read a line on its top sideways), as is the LEX's root slot against the LEX
   beside it, and the left duct's walls in view no darker than the occlusion's floor, light near the lip and
-  darkening with depth (`shades()`). The lines marked in the photos are read apart from those cast by hand, and each
+  darkening with depth (`shades()`), and the fan's bullet and vanes at least half as light again as those walls. The lines marked in the photos are read apart from those cast by hand, and each
   fastener row's heads against the paint half way between them, over the panels' tones laid there, held to the
   shade the build draws at those reads: each read's texels darkened by the row's heads as the build darkens
   them and read between texels, each texel sized as the build sizes it by its longer step (`phased()`,
@@ -493,8 +508,8 @@ sheets beside OUT.glb: `paint.jpg`, the colour (`ATLAS`, 8192 a side, painted `B
 `paint_surface.jpg` at `BAKED`, the occlusion in its red, the roughness in its green and the metalness in its blue
 (`layout.paint.surface`), which the engine reads from one image (`game/model.ts` `surfaced()`). A texel of the colour
 is about 0.11 in on the skin: the skin under each stencil gets its own island `STENCIL_DENSITY` times as dense
-(`stencil_islands()`), the inlets' ducts behind their first fitted section, dark, islands 0.3 as dense
-(`coarsened()`: at the rest's density they pushed the stencils' coarsest texel past its limit), and the panel
+(`stencil_islands()`), the tailpipes' walls, which draw the burner's sheet, islands `PIPE_DENSITY` as dense
+(`coarsened()`), and the panel
 lines, 0.4 in wide, shade each texel by the share of it they cover. A door's seam runs along an island's edge
 on both sides, where the edge texel's centre lies anywhere up to a texel in: by area the deep ones went bare and
 the seam broke into dots, so every texel within a texel of a seam takes at least a line's share of it
@@ -701,17 +716,18 @@ Both are cut from our own models in their own frames, so the engine hangs them w
 
 ```
 python3 -I stages.py OUT.glb OUT.json PARTS.glb POSE.json                      # the jet's coloured parts, posed
-python3 -I stages.py rounds ROUNDS.glb ../../web/src/assets/aim{9m,9x,120c}.glb
+python3 -I stages.py rounds ROUNDS.glb BUILT/aim{9m,9x,120c}.glb          # the missiles' own builds, before their pictures were packed (../missiles/README.md)
 blender -b --factory-startup --python-exit-code 1 -P decimate.py -- PARTS.glb FAR.glb      # through heavy.py
 blender -b --factory-startup --python-exit-code 1 -P decimate.py -- ROUNDS.glb ROUNDSFAR.glb
-python3 -I farcheck.py -v FAR.glb POSE.json --rounds ROUNDSFAR.glb ../../web/src/assets/aim{9m,9x,120c}.glb
+python3 -I farcheck.py -v FAR.glb POSE.json --rounds ROUNDSFAR.glb BUILT/aim{9m,9x,120c}.glb
 cp FAR.glb far-unpacked.glb; cp ROUNDSFAR.glb rounds-unpacked.glb             # gltfpack runs sandboxed, seeing only this repository
 ~/bin/bwrap-build ../gltfpack-native -i far-unpacked.glb -o ../../web/src/assets/fa18c-far.glb -cc -kn
 ~/bin/bwrap-build ../gltfpack-native -i rounds-unpacked.glb -o ../../web/src/assets/rounds-far.glb -cc -kn
 rm far-unpacked.glb rounds-unpacked.glb
 ```
 
-- **`stages.py`** - poses our model gear up and gear down through its points file, every store part shown, and
+- **`stages.py`** - poses our model gear up and gear down through its points file, every store part shown but not
+  what stands inside the engines (`WORKS`), and
   colours every corner from its material's own image. It splits the airframe, what moves with the gear, the
   nozzles' glow, and each store part (named as its "show" joint: `pylon_2`, `tank_5` ...), and drops the faces
   a voxel flood from outside never reaches; a store part is flooded with the airframe round it alone, since
@@ -778,15 +794,17 @@ It builds the cockpit from `layout.panel` (#305):
   buttons, knobs, toggles, rockers, dials, lenses, blocks) placed on it, unnamed ones fixed; its legends printed on
   the face or on a control's cap, and its `rules` (the painted lines between groups, a switch's leaders, a dial's
   ticks) drawn with them in the stroke of capitals of a height. A toggle may sit in a `bezel`, its first position up (or, thrown across, left), its
-  `bushing` dark or coloured; a `rocker` is an oblong cap rocking about its middle on a shaft under the face, a
+  collar round a seal dark or coloured (`bushing`), over a hexagon `nut` where given, its `bat` one of `BATS` (a plain
+  baton, a lock's ball or cone, a cap, a tab, a paddle); a `fence` is two plates standing either side of a switch; a
+  button's `cup` a striped tube it stands at the bottom of; a `rocker` is an oblong cap rocking about its middle on a shaft under the face, a
   diamond painted along its top, its first position pressing in the end it runs toward; a block or
   a `guard` (a switch's cover, hinged on a barrel along its top or bottom edge, lifting toward the pilot) may carry
   black warning `stripes`. A `lever` stands from its pivot with a wheel, ball or T grip and swings toward the face's
-  down; a `pull` handle (a T or a D-ring) slides straight out; a `vent` is an eyeball outlet; a `lamp` is a warning
-  light's lens, recorded with its colour (`cockpit.lamps`) for the engine to light, and a key carrying a `lamp` is a
+  down, its `blade` a flat lettered bar in place of its shaft; a `pull` handle (a T, a flat bar or a D-ring) slides straight out; a `vent` is an eyeball outlet; a `lamp` is a warning
+  light's lens (a `dome` a round one in a collar, its record `round`), recorded with its colour (`cockpit.lamps`) for the engine to light, and a key carrying a `lamp` is a
   push light whose own top is the lens. Compound controls ride one another: a knob's `slide` pulls or pushes it
   (momentary or held), its `centre` is a button in its cap, its `inner` a second knob on its shaft, its `crank` a
-  handle shown only when fitted and its `paddle` a grip turning with it; a guard's `bars` make it an open frame; a
+  handle shown only when fitted and its `paddle` a grip turning with it; a guard's `bars` make it an open frame and `cover` a hollow cap; a
   pull's `twist` turns it about its stem; a lever's `twist`, `pull` and `button` ride it in turn and `momentary`
   springs it back; a `louver`'s slats turn together; a `slider` runs along its slot; a block's `show` hides or shows
   it (a stowed handle); a strip's `swing` makes it a lever lying on the face. Every joint takes the name the rig
@@ -816,7 +834,7 @@ It builds the cockpit from `layout.panel` (#305):
 - `seat`: the ejection seat's thigh pads round their notch, bucket, side plates, back pad and headbox (its
   headrest a cushion, its front edges rounded all round, and a canopy breaker rising at each top front corner) standing
   on the main beams and catapult over the mechanisms' block (`structure()`, fixed, behind the back pad and clear of
-  its frame through the bucket's travel), and its handles on joints: the ejection handle's banded loop pulled up, the emergency oxygen ring and its reset, SAFE/ARMED
+  its frame through the bucket's travel), and its handles on joints: the ejection handle's loop, its bands winding up it, pulled up, the emergency oxygen ring and its reset, SAFE/ARMED
   and its locking lever, the manual override and its thumb button, the harness handle lifted then moved, the bucket
   switch and the snubber tabs; all but the headbox ride the bucket's flown slide (`seat_bucket`), the back pad its
   handle's three detents;
@@ -851,16 +869,19 @@ It builds the cockpit from `layout.panel` (#305):
   its glass, and its video `camera` lying across on its clamp, the camera's
   corners and rims written to the points file (`cockpit.camera`): the engine cuts their outline on the screen out of
   the glass's clip, hiding the symbology behind the camera and not beside it, and the window (`cockpit.window`)
-  looks past it), `stick` (pitch and roll joints about a pivot below its fitting, flown from the hands, and
-  its grip's `switches`, each placed by its share up the grip and its side), and `throttles`, each grip a cast body lofted from its side, end and plan
-  outlines on its stem (`hull`). A grip's `lever` makes it the joint `throttle_<name>`, swung through its
+  looks past it), `stick` (pitch and roll joints about a pivot below its grip, flown from the hands) and `throttles`, each
+  grip's body one `casting`: solids (`casting.py`: limbs through sections, plates cut to an outline, rods, bowls, swells) joined
+  by distance with a blend where they meet, some cutting, meshed and thinned to `faces`, in a frame of the grip's own.
+  Its `switches` (a throttle's `parts`) stand where a line leaves the casting, or at a `place`, and its `fittings` round and under it, each made
+  of `shapes` (`shaped()`: profiles turned about an axis, outlines carried from one height to another, ribs, teeth, screws, lettering, a
+  casting), `still` ones staying on the grip as the switch moves. A grip's `lever` makes it the joint `throttle_<name>`, swung through its
   `slot` about a pivot below where it crosses at `rest` (a stop's drive value), the grip square on it; each
   stop lies level with its legend along the slot (`swing` solves its turn from where the lever crosses the
   face), and the lever's `bar` rises through the slot, runs under the grip to its bracket and up into it. A module's parts include
   `strip` (a raised bar with screw heads, a quadrant's legend strip), `brush` (a slot's brushes), `boss` (a round
   fitting in `steps`, each a disc or a ring), `plaque` (a raised plate of any outline) and `tab` (an upright slotted
   plate, a strap's anchor), and a module legend can stand `out` on such a part. A grip's named part is a switch on a joint riding its lever
-  (`press`, `rock` or `wheel`; `hat`, two rocking joints springing back to the middle; `slew`, two smooth turns and
+  (`press`, `rock`, `slide` or `wheel`; `hat`, two rocking joints springing back to the middle; `slew`, two smooth turns and
   a press; `squeeze`, a trigger or paddle swung into the grip about its top edge; `lift`, a finger lift swung out
   of it). A throttle is `flown`: no grip
   ring, its drive set each frame from the engine's lever travel (`fly` in `game/cockpit.ts`).

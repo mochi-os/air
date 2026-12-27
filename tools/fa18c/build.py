@@ -39,6 +39,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import cache  # noqa: E402
+import burner  # noqa: E402
 import finish  # noqa: E402
 import hidden  # noqa: E402
 import cockpit as detailed  # noqa: E402  (the detailed cockpit's pieces, for the simple one)
@@ -1246,6 +1247,14 @@ def smooth(knots, x):
 		+ ys[i + 1] * (-2 * t ** 3 + 3 * t ** 2) + m[i + 1] * h * (t ** 3 - t ** 2))
 
 
+def settled(knots, x):
+	# smooth(), at rest at both ends: what a mechanism does as it starts and stops
+	knots = sorted(map(tuple, knots))
+	first, last = knots[0], knots[-1]
+	reach = last[0] - first[0]
+	return smooth([(first[0] - reach, first[1]), *knots, (last[0] + reach, last[1])], x)
+
+
 def faired(knots, slack):
 	# The knots (x, value) moved within their slack (one per knot, in the
 	# value's units; 0 holds a knot) to bend least: the smallest sum, over
@@ -1856,25 +1865,36 @@ def lined(mesh):
 	return {i for i, m in enumerate(mesh.materials) if m is not None and m.name == "burner"}
 
 
+PIPE = 36   # the tailpipes' sides
+
+
+def tailpipe(station):
+	# The rings of each engine's tailpipe from the fuselage's closed end (at
+	# `station`) forward: (station, radius), the liner's, the casing's ahead of
+	# it and the wall that closes it behind the turbine (layout.burner)
+	b, pipe = LAYOUT["burner"], LAYOUT["petals"]["tailpipe"]
+	front, casing = b["liner"]
+	return [(station, pipe), (front, pipe), (front, casing), (b["back"], casing)]
+
+
 def liners(vertices, cap, station):
 	# The fuselage's aft cap (a loft's end face, its corners' indices into
 	# `vertices`, all at one station) with a hole round each engine's axis
-	# the open throat's size (layout.petals throat), and through each the
-	# afterburner's liner, a tunnel along the axis forward to the flameholder
-	# (layout.burner), closed there: (face, finish) pairs, the cap's in the
-	# paint, the liners' in the burner's. The holes' corners are the nozzles'
-	# burner rings' (nozzles()), ten round from the top. The shell stays
-	# closed, so it still hides what lies inside it (hidden.py)
-	throat, front, sides = LAYOUT["petals"]["throat"][1], LAYOUT["burner"]["flameholder"], 10
+	# the tailpipe's size, and through each the tailpipe itself (tailpipe()),
+	# closed at its forward end: (face, finish) pairs, the cap's in the paint,
+	# the pipes' in the burner's. The holes' corners are the nozzles' burner
+	# rings' (nozzles()), PIPE round from the top. The shell stays closed, so
+	# it still hides what lies inside it (hidden.py)
+	rings, sides = tailpipe(station), PIPE
 	out, holes = [], []
-
-	def ring(s, side):
-		return [at(s, NOZZLE["waterline"] + throat * math.cos(2 * math.pi * i / sides), side * (engine_buttline(s) + throat * math.sin(2 * math.pi * i / sides))) for i in range(sides)]
 	for side in (-1, 1):
-		back, ahead = len(vertices), len(vertices) + sides
-		vertices.extend(ring(station, side) + ring(front, side))
-		holes.append(list(range(back, back + sides)))
-		out += [((back + i, back + (i + 1) % sides, ahead + (i + 1) % sides, ahead + i), "burner") for i in range(sides)]
+		first = len(vertices)
+		for s, r in rings:
+			vertices.extend(at(s, NOZZLE["waterline"] + r * math.cos(2 * math.pi * i / sides), side * (engine_buttline(s) + r * math.sin(2 * math.pi * i / sides))) for i in range(sides))
+		holes.append(list(range(first, first + sides)))
+		for k in range(len(rings) - 1):
+			back, ahead = first + k * sides, first + (k + 1) * sides
+			out += [((back + i, back + (i + 1) % sides, ahead + (i + 1) % sides, ahead + i), "burner") for i in range(sides)]
 		out.append((tuple(range(ahead, ahead + sides)), "burner"))
 	# the cap filled round the holes, in its own plane (one station: x fixed)
 	loops = [list(cap)] + holes
@@ -4339,26 +4359,28 @@ def duct_stations():
 def engine_face():
 	# The engine face closing each duct: its station, centre (BL outboard,
 	# WL), radius, and the hub's radius and length ahead of it, round the
-	# engine's axis (engine.face, layout.inlet duct hub)
+	# engine's axis (engine.face, layout.inlet duct hub), and how far behind it
+	# the fan's casing runs (layout.inlet fan)
 	face, bl, wl, r, _, _ = duct_run()[-1]
 	radius, length = LAYOUT["inlet"]["duct"]["hub"]
-	return face, (bl, wl), r, radius, length
+	return face, (bl, wl), r, radius, length, LAYOUT["inlet"]["fan"]["depth"]
 
 
 HUB = [0.45, 0.75, 0.93]   # the hub's rings, as shares of its length ahead of the face
 
 
 def faced(station, waterline, buttline):
-	# Whether each point (arrays of FS, WL, BL) lies on an engine face: on its
-	# disc, within a quarter inch of its plane, or on its hub (engine_face())
-	face, (bl, wl), r, radius, length = engine_face()
+	# Whether each point (arrays of FS, WL, BL) lies on an engine's face: in
+	# its fan's casing, whose vanes, blades and walls are the engine's own
+	# (fans()), or on the hub ahead of it (engine_face())
+	face, (bl, wl), r, radius, length, depth = engine_face()
 	shape = np.shape(station)
 	station, waterline, buttline = np.ravel(station), np.ravel(waterline), np.abs(np.ravel(buttline))
 	off = np.hypot(buttline - bl, waterline - wl)
 	ahead = np.clip((face - station) / length, 0, 1)
-	disc = (station > face - 0.25) & (station < face + 0.25) & (off < r + 0.25)
-	hub = (station > face - length - 0.25) & (station <= face) & (off < radius * np.sqrt(1 - ahead ** 2) + 0.25)
-	return (disc | hub).reshape(shape)
+	fan = (station > face + 0.05) & (station < face + depth + 0.25) & (off < r + 0.25)
+	hub = (station > face - length - 0.25) & (station <= face + 0.05) & (off < radius * np.sqrt(1 - ahead ** 2) + 0.25)
+	return (fan | hub).reshape(shape)
 
 
 def inlet_slice(station):
@@ -4388,13 +4410,14 @@ def inlets():
 	# Each inlet: an open duct from the lip and the splitter plate's end aft
 	# through the nacelle to the engine face, its lip rounded (duct_ring(), layout.inlet duct): round
 	# every point of the mouth to its first fitted section, every other point
-	# behind it, where it is dark, then the engine face's disc and hub
-	# (engine_face()); behind the lip its outer surface eases from the mouth's
+	# behind it, where it is dark, then on past the engine's face as the fan's
+	# casing (fans() stand in it), closed behind the blades (engine_face());
+	# behind the lip its outer surface eases from the mouth's
 	# D into the rear fuselage at JOIN, where the fuselage's nacelle takes
 	# over, open there
 	wall = MOUTH["wall"]
 	near, deep = duct_stations()
-	face, (bl, wl), _, radius, length = engine_face()
+	face, (bl, wl), bore, _, _, depth = engine_face()
 	turns = MOUTH["turns"][::2]
 	for side in (-1, 1):
 		name = side_name(side)
@@ -4421,13 +4444,14 @@ def inlets():
 		rings += [ring(depth, 0, outer_blend(depth)) for depth in INLET_OUTER[1:] + [JOIN - MOUTH["station"]]]
 		vertices, faces = loft(rings)
 		faces = faces[:-2]
-		# from the hub's tip aft: its rings, the disc's inner edge, the duct's
-		# rings round every other point, then into the first fitted section's
-		back = [circle(face - length * u, radius * math.sqrt(1 - u * u)) for u in reversed(HUB)] + [circle(face, radius)]
+		# from the casing's closed end forward: the casing's ring there, the
+		# duct's rings round every other point, then into the first fitted
+		# section's
+		back = [circle(face + depth, bore)]
 		back += [duct(st, 2) for st in reversed(deep)]
 		half = MOUTH_SIDES // 2
 		base = len(vertices)
-		vertices += [at(face - length, wl, side * bl)] + [v for r in back for v in r]
+		vertices += [at(face + depth, wl, side * bl)] + [v for r in back for v in r]
 		faces += [(base, base + 1 + (i + 1) % half, base + 1 + i) for i in range(half)]
 		for k in range(len(back) - 1):
 			a, b = base + 1 + k * half, base + 1 + (k + 1) * half
@@ -4622,6 +4646,19 @@ def rows_between(knots, count):
 	return [[x] + [smooth([(k[0], k[i]) for k in knots], x) for i in range(1, len(knots[0]))] for x in places]
 
 
+def fork_frame(down, out):
+	# A main post's fork's own directions square to the post: ahead and outboard
+	fore = out.cross(down).normalized()
+	return fore if fore.dot(FORWARD) > 0 else -fore, (out - down * out.dot(down)).normalized()
+
+
+def fork_pin(pivot, down, out, fork):
+	# The middles of a main fork's two lugs, the outboard and the inboard, which
+	# the trailing arm's pin runs between: the first row of each arm (fork_arms())
+	fore, side = fork_frame(down, out)
+	return [pivot + (side * b - down * h + fore * f) * INCH for h, b, _, _, f in (fork["arms"][name][0] for name in ("outer", "inner"))]
+
+
 def fork_arms(pivot, down, out, fork):
 	# The fork at the foot of a main post (layout.gear legs main castings
 	# fork): an arm either side of the trailing arm's barrel, forged out of the
@@ -4629,23 +4666,29 @@ def fork_arms(pivot, down, out, fork):
 	# standing proud of the lug's outer face. arms: rows of [inches above the
 	# pivot along the post, its middle outboard of the pivot's point, its half
 	# thickness, its half depth fore and aft, its middle forward of the pivot]
-	fore = out.cross(down).normalized()
-	fore = fore if fore.dot(FORWARD) > 0 else -fore
-	side = (out - down * out.dot(down)).normalized()
+	fore, side = fork_frame(down, out)
 	radius = fork["lug"]
 	pieces = []
-	for name in ("outer", "inner"):
+	for name, foot in zip(("outer", "inner"), fork_pin(pivot, down, out, fork)):
 		rows = rows_between(fork["arms"][name], 9)
 		rings = [oval(pivot + (side * b - down * h + fore * f) * INCH, fore * (d * INCH), side * (t * INCH), 2.6) for h, b, t, d, f in rows[::-1]]
 		_, b, t, _, _ = rows[0]
 		for h in (0.35, 0.62, 0.82, 0.94, 0.995):
-			rings.append(oval(pivot + (side * b + down * (radius * h)) * INCH, fore * (radius * math.sqrt(1 - h * h) * INCH), side * (t * (1 - 0.3 * h ** 4) * INCH), 2.6))
+			rings.append(oval(foot + down * (radius * h * INCH), fore * (radius * math.sqrt(1 - h * h) * INCH), side * (t * (1 - 0.3 * h ** 4) * INCH), 2.6))
 		pieces.append(outward(loft(rings)))
 		s = 1 if name == "outer" else -1
 		bush = fork["bush"]
-		face = pivot + side * ((b + s * t) * INCH)
+		face = foot + side * (s * t * INCH)
 		pieces += [tube(face - side * (s * 0.4 * INCH), face + side * (s * bush["proud"] * INCH), bush["diameter"] / 2, bush["bore"] / 2, sides=24),
 			finished(cylinder(face - side * (s * 0.2 * INCH), face + side * (s * 0.12 * INCH), bush["bore"] / 2 + 0.05, sides=24), "rubber")]
+	# the eye on a web off its aft inboard edge (dvids9393266, c33266359),
+	# its hollow pin's end facing inboard
+	eye = fork["eye"]
+	h, b, f = eye["at"]
+	middle = pivot + (side * b - down * h + fore * f) * INCH
+	inner = middle + side * (eye["thickness"] / 2 * INCH)
+	pieces += [cylinder(middle, middle + side * (eye["thickness"] * INCH), eye["diameter"] / 2, sides=24), hollow(middle, -side, eye["pin"]),
+		filleted(slab([inner - down * (eye["diameter"] * 0.46 * INCH), inner + down * (eye["diameter"] * 0.46 * INCH), inner + (fore * 3.4 + down * 2.4) * INCH, inner + (fore * 3.4 - down * 2.0) * INCH], eye["thickness"] * 0.6), 0.2)]
 	return pieces
 
 
@@ -4659,27 +4702,53 @@ def serrated_run(p0, p1, diameter, pitch):
 	return outward(loft([oval(p0 + run * (x * INCH), u * (r * INCH), v * (r * INCH), 2.0, sides=10) for x, r in rows]))
 
 
-def trailing_arm(pivot, tip, out, arm):
+def trailing_arm(root, tip, out, arm):
 	# A main leg's trailing arm (layout.gear legs main castings arm), one deep
-	# casting from the pivot's barrel aft to the axle: sections, rows of
-	# [inches aft of the pivot, its top and its bottom above the line from the
-	# pivot to the tip, its middle outboard of that line, its half width]
-	along = (tip - pivot).normalized()
+	# tube from inside the pivot's barrel aft and outboard to the axle's
+	# housing: sections, rows of [inches from its root, its top and its bottom
+	# above the line from its root to its tip, its middle outboard of that
+	# line, its half width]
+	along = (tip - root).normalized()
 	side = (out - along * out.dot(along)).normalized()
 	upward = along.cross(side)
 	upward = upward if upward.dot(UP) > 0 else -upward
 	def ring_(x, high, low, b, half, grow=0.0):
-		return oval(pivot + (along * x + upward * ((high + low) / 2) + side * b) * INCH, upward * (((high - low) / 2 + grow) * INCH), side * ((half + grow) * INCH), 2.4, sides=32)
+		return oval(root + (along * x + upward * ((high + low) / 2) + side * b) * INCH, upward * (((high - low) / 2 + grow) * INCH), side * ((half + grow) * INCH), 2.1, sides=32)
 	rows = rows_between(arm["sections"], 13)
 	pieces = [outward(loft([ring_(*r) for r in rows]))]
+	# the tube's blunt front end, outboard of the neck that runs on to the
+	# barrel (dvids8025511, dvids9820782): rounded over its edge
+	front, blunt = arm["front"]
+	first = min(rows, key=lambda r: abs(r[0] - arm["clamp"]["at"]))
+	w_ = (first[1] - first[2]) / 2
+	pieces.append(outward(loft([ring_(front + blunt * (1 - math.cos(a)), *first[1:], grow=-w_ * share * (1 - math.sin(a))) for a, share in ((0.0, 0.5), (0.35, 0.5), (0.7, 0.5), (1.05, 0.5), (math.pi / 2, 0.5))] + [ring_(first[0], *first[1:], grow=-0.02)])))
 	# its clamp: a band round it part-way, in two halves drawn together by a
 	# bolt on its face
 	x = arm["clamp"]["at"]
 	row = min(rows, key=lambda r: abs(r[0] - x))
 	w = arm["clamp"]["width"]
 	pieces.append(outward(loft([ring_(q, *row[1:], grow=g) for q, g in ((x - w / 2, 0.02), (x - w / 2, 0.16), (x + w / 2, 0.16), (x + w / 2, 0.02))])))
-	lug = pivot + (along * x + upward * ((row[1] + row[2]) / 2 + 0.6) + side * (row[3] + row[4] + 0.2)) * INCH
+	lug = root + (along * x + upward * ((row[1] + row[2]) / 2 + 0.6) + side * (row[3] + row[4] + 0.2)) * INCH
 	pieces.append(cylinder(lug - upward * (0.45 * INCH), lug + upward * (0.45 * INCH), 0.32, sides=10))
+	# the knob under its end (dvids9393266, dvids8842278), its foot rounded
+	knob = arm["knob"]
+	middle, w = root + along * (knob["at"] * INCH), knob["diameter"] / 2
+	pieces.append(outward(loft([oval(middle - upward * (d * INCH), along * (w * k * INCH), side * (w * k * INCH), 2.0, sides=16) for d, k in ((1.5, 1.0), (knob["down"] - 0.5, 1.0), (knob["down"] - 0.15, 0.8), (knob["down"], 0.4))])))
+	return pieces
+
+
+def axle_housing(tip, along, face, out, housing):
+	# The axle's housing past a trailing arm's end (layout.gear legs main
+	# castings arm housing), turning with the wheel: a collar on the arm's
+	# line, on to an elbow, and the axle's stub from there into the wheel's hub
+	elbow = tip + along * (housing["length"] * INCH)
+	end = face + out * (2.0 * INCH)
+	w = housing["diameter"] / 2
+	pieces = [cylinder(tip - along * (0.6 * INCH), tip + along * (0.7 * INCH), w + 0.25, sides=28), cylinder(tip, elbow, w, sides=28), cylinder(elbow, end, housing["stub"] / 2, sides=24)]
+	# the elbow rounded: rings closing over the corner on the collar's line
+	u = along.orthogonal().normalized()
+	v = along.cross(u)
+	pieces.append(outward(loft([oval(elbow + along * (w * math.sin(a) * 0.8 * INCH), u * (w * math.cos(a) * INCH), v * (w * math.cos(a) * INCH), 2.0, sides=28) for a in (0.0, 0.35, 0.7, 1.05, 1.35)])))
 	return pieces
 
 
@@ -6239,13 +6308,15 @@ def planing(leg, name, pivot, foot, arm_, strut_undo, rod):
 	# lower rod, which rides the arm: it turns and leans about the foot to
 	# follow the clamp, its inner half drawing out of its outer as the arm
 	# hangs in flight. `arm_`: the arm's turn from hanging, as it is built, to
-	# standing, that turn's axis, its reach, and the lower rod's ends
-	shrink, lever, reach, front, back, up = arm_
+	# standing, that turn's axis, its reach, the lower rod's ends and up, and
+	# the arm's turn at a share of the swing up with the gear's steps it is told at
+	shrink, lever, reach, front, back, up, risen, knots = arm_
 	tie = clamped(front, back, up, rod)   # the clamp's eye, the arm hanging
 	clamp = lambda turn: pivot + Matrix.Rotation(turn, 3, lever) @ (tie - pivot) - foot   # from the foot
 	flat = lambda v: v - lever * v.dot(lever)
 	still = strut_undo.to_3x3()
-	arm = clamp(shrink)   # standing, as it stows and as its two halves are built
+	drawn = lambda g: clamp(risen(1 - g))   # by the gear's drive
+	arm = drawn(0.0)   # stowed, as its two halves are built
 	run, length, reaches = arm.normalized(), arm.length / INCH, (clamp(0.0).length - arm.length) / INCH
 	tilt = flat(arm).cross(lever).normalized()   # the lean's axis, square to the turn's and to the rod
 
@@ -6265,30 +6336,31 @@ def planing(leg, name, pivot, foot, arm_, strut_undo, rod):
 	top = FULLS[leg] / reach   # the arm's turn from hanging to fully in
 	mouth = reaches + 0.8 + inner / 2 + length - clamp(top).length / INCH
 	hinge = strut_undo @ foot
-	# the gear's drive takes it from standing, as it stows, to hanging, the
+	# the gear's drive takes it from stowed, along the arm's schedule, to hanging, the
 	# oleo's back to standing and on: each a turn about the arm's axis and a
 	# lean across it, and the same of the inner half's slide
-	steps = [k / 20 for k in range(21)]
+	steps, gears = [k / 20 for k in range(21)], sorted({k / 20 for k in range(21)} | set(knots))
 	node(f"{leg}_tie_aim", parent=f"{leg}_strut", hinge=hinge)
-	joint(f"{leg}_tie_aim", still @ lever, still @ arm, still @ -lever.cross(arm), "gear", [[g, round(-turn(arm, clamp(shrink * (1 - g))), 4)] for g in steps])
+	joint(f"{leg}_tie_aim", still @ lever, still @ arm, still @ -lever.cross(arm), "gear", [[g, round(-turn(arm, drawn(g)), 4)] for g in gears])
 	node(f"{leg}_tie_turn", parent=f"{leg}_tie_aim", hinge=hinge)
 	joint(f"{leg}_tie_turn", still @ lever, still @ arm, still @ lever.cross(arm), f"oleo.{name}", [[round(top * reach * k, 4), round(turn(clamp(0.0), clamp(top * k)), 4)] for k in steps])
 	node(f"{leg}_tie_lean", parent=f"{leg}_tie_turn", hinge=hinge)
-	joint(f"{leg}_tie_lean", still @ tilt, still @ arm, still @ lever, "gear", [[g, round(lean(clamp(shrink * (1 - g))) - lean(arm), 4)] for g in steps])
+	joint(f"{leg}_tie_lean", still @ tilt, still @ arm, still @ lever, "gear", [[g, round(lean(drawn(g)) - lean(arm), 4)] for g in gears])
 	node(f"{leg}_tie", parent=f"{leg}_tie_lean", hinge=hinge, paint="white",
 		mesh=rested(merge([bar([(0.5, inner), (1.4, inner), (2.6, outer), (mouth - 0.1, outer), (mouth, outer - 0.12)]), cylinder(foot - lever * (0.62 * INCH), foot + lever * (0.62 * INCH), inner / 2 + 0.45, sides=16)]), strut_undo))
 	joint(f"{leg}_tie", still @ tilt, still @ arm, still @ lever, f"oleo.{name}", [[round(top * reach * k, 4), round(lean(clamp(top * k)) - lean(clamp(0.0)), 4)] for k in steps])
 	node(f"{leg}_tie_sleeve", parent=f"{leg}_tie", hinge=hinge)
-	joint(f"{leg}_tie_sleeve", still @ run, still @ run, still @ run, "gear", [[g, round(clamp(shrink * (1 - g)).length - arm.length, 4)] for g in steps], motion="slide")
+	joint(f"{leg}_tie_sleeve", still @ run, still @ run, still @ run, "gear", [[g, round(drawn(g).length - arm.length, 4)] for g in gears], motion="slide")
 	node(f"{leg}_tie_rod", parent=f"{leg}_tie_sleeve", hinge=hinge, mesh=rested(bar([(mouth - reaches - 0.8, inner), (length + 0.2, inner)]), strut_undo), paint="white")
 	joint(f"{leg}_tie_rod", still @ run, still @ run, still @ run, f"oleo.{name}", [[round(top * reach * k, 4), round(clamp(top * k).length - clamp(0.0).length, 4)] for k in steps], motion="slide")
 
 
-def main_members(skin, leg, name, side, out, pivot, trunnion, fork, axis, swing, strut_undo, arm_):
+def main_members(skin, leg, name, side, out, pivot, trunnion, turning, fork, axis, swing, strut_undo, arm_):
 	# A main leg's side brace and connecting link (layout.gear legs main,
 	# layout.motion braces), each between a pin in the structure and a point
 	# riding the leg, at each of the gear's steps. The leg turns about the
-	# trunnion's axis by the swing times one less the gear; the brace's halves,
+	# trunnion's axis, through `turning`, by the swing times one less the gear
+	# (`trunnion` is the post's own top); the brace's halves,
 	# the link and the bell crank hinge about axes along it, so that turn
 	# keeps each in its plane square to the axis and their ends meet exactly
 	m, b = LAYOUT["gear"]["legs"]["main"], LAYOUT["motion"]["braces"]["value"]
@@ -6299,7 +6371,7 @@ def main_members(skin, leg, name, side, out, pivot, trunnion, fork, axis, swing,
 	n = axis.normalized()
 
 	def carry(p, t):
-		return trunnion + Matrix.Rotation(swing * (1 - t), 3, n) @ (p - trunnion)
+		return turning + Matrix.Rotation(swing * (1 - t), 3, n) @ (p - turning)
 
 	def flat(v):
 		return v - n * v.dot(n)
@@ -6446,16 +6518,15 @@ def main_members(skin, leg, name, side, out, pivot, trunnion, fork, axis, swing,
 	length, height = flat(top - crank_pin).length, (top - crank_pin).dot(n)
 
 	def held(t, guess):
-		# the crank's turn that holds the link's length at gear t, near a guess
-		def gap(phi):
-			return flat(carry(centre + Matrix.Rotation(phi, 3, n) @ (crank_pin - centre), t) - top).length - length
-		lo, hi = guess - 1.0, guess + 1.0
-		if gap(lo) * gap(hi) > 0:
+		# the crank's turn that holds the link's length at gear t: of the two,
+		# the one nearer a guess
+		reach = flat(carry(centre, t) - top)
+		crank = Matrix.Rotation(swing * (1 - t), 3, n) @ flat(crank_pin - centre)
+		share = (length ** 2 - reach.length_squared - crank.length_squared) / (2 * reach.length * crank.length)
+		if abs(share) > 1:
 			raise SystemExit(f"{leg} connecting link: the crank cannot hold its length at gear {t}")
-		while hi - lo > 1e-7:
-			mid = (lo + hi) / 2
-			lo, hi = (lo, mid) if gap(lo) * gap(mid) <= 0 else (mid, hi)
-		return (lo + hi) / 2
+		turns = [angle(crank, reach) + sign * math.acos(share) for sign in (1, -1)]
+		return min((guess + math.remainder(phi - guess, 2 * math.pi) for phi in turns), key=lambda phi: abs(phi - guess))
 	phis = [0.0]
 	for t in reversed(steps[:-1]):
 		phis.append(held(t, phis[-1]))
@@ -6482,7 +6553,7 @@ def main_members(skin, leg, name, side, out, pivot, trunnion, fork, axis, swing,
 	# rest turned as with the gear stowed
 	rest_pin = centre + Matrix.Rotation(phis[0], 3, n) @ (crank_pin - centre)
 	node(f"{leg}_crank", parent=f"{leg}_strut", hinge=strut_undo @ centre,
-		mesh=rested(merge([outward(loft([oval(centre.lerp(rest_pin, f_), n * (t_ * INCH), n.cross(rest_pin - centre).normalized() * (w_ * INCH), 2.4, sides=16) for f_, t_, w_ in ((-0.12, 0.45, 0.7), (0.0, 0.55, 0.95), (0.3, 0.5, 0.75), (0.75, 0.42, 0.62), (1.0, 0.45, 0.75), (1.14, 0.35, 0.5))])),
+		mesh=rested(merge([outward(loft([oval(centre.lerp(rest_pin, f_), n * (t_ * INCH), n.cross(rest_pin - centre).normalized() * (w_ * INCH), 2.4, sides=16) for f_, t_, w_ in ((-0.12, 0.45, 0.7), (0.0, 0.55, 0.95), (0.3, 0.5, 0.7), (0.75, 0.42, 0.5), (1.0, 0.45, 0.65), (1.14, 0.35, 0.5))])),
 			cylinder(centre - n * (0.8 * INCH), centre + n * (0.8 * INCH), 1.1, sides=20)] +
 			[stud(q + n * (k * e * INCH), n * k, fit["bolt"]) for q, e in ((centre, 0.8), (rest_pin, 0.5)) for k in (-1, 1)]), strut_undo), paint="white")
 	arm = strut_undo.to_3x3() @ flat(rest_pin - centre)
@@ -6515,7 +6586,7 @@ def main_members(skin, leg, name, side, out, pivot, trunnion, fork, axis, swing,
 	dome = [(n1 - 0.1, 1.0), (n1 + (ft["end"][1] - n1) * 0.55, 1.0), (n1 + (ft["end"][1] - n1) * 0.8, 0.82), (n1 + (ft["end"][1] - n1) * 0.95, 0.45), (ft["end"][1], 0.1)]
 	ends_ += [cylinder(along(b1), along(n0), ft["spool"] / 2 - 0.4, sides=20), serrated(along(n0), along(n1), across / 2 - 0.15, across / 2 + 0.05, teeth=14),
 		outward(loft([oval(along(x), side_ * (r * ft["end"][0] / 2 * INCH), over_ * (r * ft["end"][0] / 2 * INCH), 2.0, sides=16) for x, r in dome]))]
-	shrink, lever, _, front, _, _ = arm_
+	shrink, lever, _, front, _, _, _, _ = arm_
 	mount, foot = crank_mount(centre, pivot, fork, trunnion, out, pivot + Matrix.Rotation(shrink, 3, lever) @ (front - pivot), m["castings"])
 	node(f"{leg}_casting", parent=f"{leg}_strut", hinge=strut_undo @ centre, mesh=rested(merge(ends_ + mount), strut_undo), paint="white")
 	planing(leg, name, pivot, foot, arm_, strut_undo, m["castings"]["rod"])
@@ -6544,16 +6615,16 @@ def gear():
 		top = at(m["top"][0], m["top"][1], side * m["top"][2])
 		pivot = at(m["pivot"][0], m["pivot"][1], side * m["pivot"][2])
 		# the post runs from where the photos see it leave the airframe down to
-		# the fork round the pivot boss's inboard end; it retracts about a
-		# point 8 in further up its axis, inside the nacelle
-		fork = pivot - out * (3.0 * INCH) + UP * (1.5 * INCH)
+		# the middle of the fork, and 8 in further up its axis, inside the nacelle
+		fork = at(m["foot"][0], m["foot"][1], side * m["foot"][2])
 		extended = (fork - top).normalized()
 		trunnion = top - extended * (8.0 * INCH)
 		# Stowed as Grandmont 2009 has the mechanism (layout.motion stowed):
-		# the whole leg turns about one trunnion axis, never about its post;
-		# the shrink link draws the shock absorber in, turning the trailing
-		# arm up about its pivot; the axle and wheel turn a quarter about an
-		# axis at the arm's end. The facts give the left leg in stations,
+		# the whole leg turns about one trunnion axis, never about its post,
+		# through a point the facts give; the shrink link draws the shock
+		# absorber in, turning the trailing arm up about its pivot; the axle
+		# and wheel turn about the arm's own tube at its end, both on the
+		# schedules the take-off photos show. The facts give the left leg in stations,
 		# waterlines and buttlines, the right its mirror; the model's frame
 		# reflects them, so an axis (a, b, c) there is (a, c, -b) here
 		stow = LAYOUT["motion"]["stowed"]["value"]["main"]
@@ -6561,14 +6632,15 @@ def gear():
 		def turned(v):
 			x, w, b = v if side < 0 else (-v[0], -v[1], v[2])
 			return Vector((x, b, -w)).normalized()
+		turning = at(stow["trunnion"][0], stow["trunnion"][1], side * stow["trunnion"][2])   # the point the leg turns about
 		face = axle - out * (g["tyres"]["main"]["width"] / 2 * INCH)
 		shock = m["shock"]
 		# the shock turns about its top pin, the boss on the post's top casting
 		# where it meets the skin (layout.gear legs main shock ends)
 		shock_top, eye = (at(f, w, side * b) for f, w, b in shock["ends"])
-		# the arm's tip, where the axle's stub begins, the shock's eye on a lug
-		# on the arm's top short of it
-		tip = at(m["arm"]["tip"][0], m["arm"]["tip"][1], side * m["arm"]["tip"][2])
+		# the arm's ends: its root inside the pivot's barrel and its tip, where
+		# the axle's housing begins, the shock's eye on a lug on its top
+		tip, root = (at(m["arm"][k][0], m["arm"][k][1], side * m["arm"][k][2]) for k in ("tip", "root"))
 		reach = (face - pivot).length
 		lever = out if out.cross(face - pivot).dot(UP) > 0 else -out
 		# The leg hangs in flight with the shock absorber out by its whole
@@ -6578,8 +6650,8 @@ def gear():
 		# (layout.gear legs main droop). The leg is built drooped, as it rests
 		# relative to the post; the oleo drive pushes the arm back up onto the
 		# ground (the stance the photos show is the droop's worth of it), and
-		# the shrink link draws the shock in by its stroke as the leg retracts,
-		# so it stows with the arm at its standing angle
+		# the shrink link draws the shock in as the leg retracts, as far as its
+		# schedule has it
 		length, lo, hi = (eye - shock_top).length, 0.0, 1.6
 		for _ in range(60):
 			mid = (lo + hi) / 2
@@ -6588,16 +6660,21 @@ def gear():
 		DROOPS[leg] = (shrink, reach)
 		hang = Matrix.Rotation(-shrink, 3, lever)
 		standing = eye
-		eye, tip, face, axle = (pivot + hang @ (v - pivot) for v in (eye, tip, face, axle))
+		eye, tip, root, face, axle = (pivot + hang @ (v - pivot) for v in (eye, tip, root, face, axle))
 		hanging = (eye - shock_top).length   # the shock absorber's length in flight
-		drawn = Matrix.Rotation(shrink, 3, lever)
-		swing, quarter = math.radians(stow["swing"]), math.pi / 2
+		swing = math.radians(stow["swing"])
+		# the arm's turn up from hanging and the wheel's about the arm, at a
+		# share of the swing up
+		risen, turned_ = ((lambda up, rows=stow["schedule"][k]: math.radians(settled(rows, up))) for k in ("arm", "wheel"))
+		knots = sorted({k / 40 for k in range(41)} | {round(1 - row[0], 4) for k in ("arm", "wheel") for row in stow["schedule"][k]})   # on the gear's drive, stowed to down
+		drawn = Matrix.Rotation(risen(1.0), 3, lever)
 		# the axle's turn axis, which the facts give with the arm at its
 		# standing angle, as it lies with the arm hanging
 		turn_axis = hang @ turned(stow["turn"])
-		frames = chain([(trunnion, turned(stow["axis"]), -swing), (pivot, lever, -shrink), (tip, turn_axis, -quarter)])
+		frames = chain([(turning, turned(stow["axis"]), -swing), (pivot, lever, -risen(1.0)), (tip, turn_axis, -turned_(1.0))])
 		strut_undo, shrink_undo, axle_undo = (f[2] for f in frames)
-		boss = cylinder(pivot - out * (3.4 * INCH), pivot + out * (1.4 * INCH), 2.0, sides=20)
+		lugs = fork_pin(pivot, extended, out, m["castings"]["fork"])   # the arm's pin's two ends, outboard and inboard
+		boss = cylinder(*lugs, 1.9, sides=20)
 		# The post's castings (layout.gear legs main castings, read off the
 		# close-ups dvids8678626 and dvids8678629): the head where it leaves
 		# the airframe, wider than the post and chamfered to it; two clamp
@@ -6651,29 +6728,36 @@ def gear():
 		across_ring, stock = td["ring"]
 		eye_ = base + ahead * ((reach_lug - 0.5) * INCH)
 		pieces.append(ring(eye_ + extended * ((across_ring / 2 - stock / 2) * INCH), ahead.cross(extended), across_ring / 2 - stock / 2, stock))
-		node(f"{leg}_strut", hinge=trunnion, mesh=rested(merge(pieces), strut_undo), paint="white")
+		node(f"{leg}_strut", hinge=turning, mesh=rested(merge(pieces), strut_undo), paint="white")
 		stowed_post = strut_undo.to_3x3() @ extended
 		joint(f"{leg}_strut", frames[0][1], stowed_post, extended, "gear", [[0, 0], [1, round(swing, 4)]])
 		# the shrink link's turn of the arm, and the leg's own compression on
 		# the ground (the oleo drive's metres over the arm's length) below it
 		node(f"{leg}_shrink", parent=f"{leg}_strut", hinge=frames[1][0])
 		rest_turn = shrink_undo.to_3x3()
-		joint(f"{leg}_shrink", frames[1][1], rest_turn @ (tip - pivot), strut_undo.to_3x3() @ (tip - pivot), "gear", [[0, 0], [1, round(shrink, 4)]])
+		joint(f"{leg}_shrink", frames[1][1], rest_turn @ (tip - pivot), strut_undo.to_3x3() @ (tip - pivot), "gear", [[g_, round(risen(1.0) - risen(1 - g_), 4)] for g_ in knots])
 		# the trailing arm: its sleeve round the pivot boss between the fork's
 		# cheeks, the tapered arm aft to the eye with a flange part-way, and
 		# the brake line along its top, in its coiled guard over its aft part
 		a_ = c["arm"]
-		along = (tip - pivot).normalized()
-		upward = (UP - along * UP.dot(along)).normalized()
-		arm_pieces = [cylinder(pivot + out * (a_["barrel"]["across"][0] * INCH), pivot + out * (a_["barrel"]["across"][1] * INCH), a_["barrel"]["diameter"] / 2, sides=24)] + trailing_arm(pivot, tip, out, a_)
+		# its own directions, square to it: outboard, and up as it stands on the
+		# ground (the leg hangs about a lateral pin and the arm runs outboard, so
+		# hanging, the way nearest up is rolled round it from that)
+		along = (tip - root).normalized()
+		across = (out - along * out.dot(along)).normalized()
+		upward = along.cross(across)
+		upward = upward if upward.dot(UP) > 0 else -upward
+		run_ = (lugs[1] - lugs[0]).normalized()   # its barrel, on the pin between the fork's lugs
+		clear = [(c["fork"]["arms"][k][0][2] + a_["barrel"]["gap"]) * INCH for k in ("outer", "inner")]
+		arm_pieces = [cylinder(lugs[0] + run_ * clear[0], lugs[1] - run_ * clear[1], a_["barrel"]["diameter"] / 2, sides=24)] + trailing_arm(root, tip, out, a_)
 		# the brake line in its coiled guard along the arm's outboard shoulder
 		line_ = c["line"]
-		guard = [pivot + along * (x * INCH) + (upward * line_["up"] + out * line_["outboard"]) * INCH for x in line_["from"]]
+		guard = [root + along * (x * INCH) + (upward * line_["up"] + across * line_["outboard"]) * INCH for x in line_["from"]]
 		arm_pieces.append(finished(serrated_run(guard[0], guard[1], line_["diameter"], line_["pitch"]), "rubber"))
 		# the lug on the arm's top that carries the shock's eye: a plate from
 		# the arm up to the eye, square to the axis the shock turns about, and
 		# the eye's boss on it
-		below = pivot + along * (eye - pivot).dot(along)
+		below = root + along * (eye - root).dot(along)
 		arm_pieces.append(filleted(slab([below - along * (1.8 * INCH), below + along * (1.8 * INCH), eye + along * (1.1 * INCH), eye - along * (1.1 * INCH)], 1.0), min(fit["round"], 0.4)))
 		arm_pieces.append(cylinder(eye - lug_axis * (1.2 * INCH), eye + lug_axis * (1.2 * INCH), 1.1, sides=12))
 		node(f"{leg}_oleo", parent=f"{leg}_shrink", hinge=frames[1][0], mesh=rested(merge(arm_pieces), shrink_undo), paint="white")
@@ -6684,18 +6768,18 @@ def gear():
 		# 2026-11-14: so the arm's droop never parts it from either end); an
 		# eye round each pin
 		r_ = c["rod"]
-		across = along.cross(upward).normalized()
-		if across.dot(out) < 0:
-			across = -across   # outboard, square to the arm and to its up
 		front = pivot + out * (r_["front"] * INCH) + (along * r_["eye"][0] + upward * r_["eye"][1]) * INCH
 		back = tip + upward * (r_["back"][0] * INCH) + across * (r_["back"][1] * INCH)
 		node(f"{leg}_rod", parent=f"{leg}_oleo", hinge=frames[1][0], mesh=rested(merge(planing_rod(front, back, upward, r_) +
 			[cylinder(front - out * (0.45 * INCH), front + out * (0.45 * INCH), r_["diameters"][0] / 2 + 0.3, sides=14), stud(front + out * (0.45 * INCH), out, 0.6),
-			cylinder(back - out * (0.4 * INCH), back + out * (0.4 * INCH), r_["diameters"][0] / 2 + 0.3, sides=14)]), shrink_undo), paint="white")
-		# the axle's stub, from the arm's end out to the wheel's inboard face,
-		# turning a quarter with the wheel on it
-		node(f"{leg}_axle", parent=f"{leg}_oleo", hinge=frames[2][0], mesh=rested(cylinder(tip, face, a_["stub"] / 2, 2.0, sides=20), axle_undo), paint="white")
-		joint(f"{leg}_axle", frames[2][1], axle_undo.to_3x3() @ (axle - tip), shrink_undo.to_3x3() @ (axle - tip), "gear", [[0, 0], [1, round(quarter, 4)]])
+			cylinder(back - out * (0.4 * INCH), back + out * (0.4 * INCH), r_["diameters"][0] / 2 + 0.3, sides=14),
+			# the bracket up from the arm's end that holds its far end (dvids9820782)
+			outward(loft([oval((tip - along * (1.2 * INCH)).lerp(back, k), along * (a * INCH), across * (b * INCH), 3.0, sides=16) for k, a, b in ((0.0, 1.5, 1.0), (0.3, 1.2, 0.7), (0.8, 0.75, 0.45), (1.0, 0.8, 0.45), (1.1, 0.4, 0.3))]))]), shrink_undo), paint="white")
+		# the axle's housing, from the arm's end round an elbow into the wheel,
+		# dark beside the arm (dvids8842278, dvids9393266), turning with the
+		# wheel on it
+		node(f"{leg}_axle", parent=f"{leg}_oleo", hinge=frames[2][0], mesh=rested(finished(merge(axle_housing(tip, along, face, out, a_["housing"])), "rubber"), axle_undo), paint="white")
+		joint(f"{leg}_axle", frames[2][1], axle_undo.to_3x3() @ (axle - tip), shrink_undo.to_3x3() @ (axle - tip), "gear", [[g_, round(turned_(1.0) - turned_(1 - g_), 4)] for g_ in knots])
 		wheel_turn = axle_undo.to_3x3()
 		node(f"{leg}_wheel", parent=f"{leg}_axle", hinge=axle_undo @ axle,
 			mesh=rested(tyre(axle, out, main_r, g["tyres"]["main"]["width"], g["tyres"]["main"]["hub"], "hub", grooves=g["tyres"]["main"]["grooves"],
@@ -6722,10 +6806,11 @@ def gear():
 		aim_in = Matrix.Translation(shock_top) @ Matrix.Rotation(toward(drawn_eye, arm, bend_in), 4, bend_in) @ Matrix.Translation(-shock_top)
 		body_undo = strut_undo @ aim_in
 		body_turn = body_undo.to_3x3()
-		steps = [k / 40 for k in range(41)]
-		eyes_in = [pivot + Matrix.Rotation(shrink * (1 - g_), 3, lever) @ (eye - pivot) for g_ in steps]
+		steps = sorted({k / 40 for k in range(41)} | set(knots))
+		eyes_in = [pivot + Matrix.Rotation(risen(1 - g_), 3, lever) @ (eye - pivot) for g_ in steps]
 		node(f"{leg}_shock_aim", parent=f"{leg}_strut", hinge=strut_undo @ shock_top)
-		aim_keys = [[g_, round(abs(toward(e, drawn_eye - shock_top, bend_in)), 4)] for g_, e in zip(steps, eyes_in)]
+		aims = [toward(e, drawn_eye - shock_top, bend_in) for e in eyes_in]
+		aim_keys = [[g_, round(math.copysign(1.0, aims[-1]) * a_k, 4)] for g_, a_k in zip(steps, aims)]
 		joint(f"{leg}_shock_aim", strut_undo.to_3x3() @ bend_in, body_turn @ arm, strut_undo.to_3x3() @ arm, "gear", aim_keys)
 		# the eye swings round the arm's pivot, out of the plane square to that
 		# turn's axis (the pin stands to one side of the arm), so after each
@@ -6783,7 +6868,8 @@ def gear():
 		u_ = down_.orthogonal().normalized()
 		v_ = down_.cross(u_)
 		wide_, slim_ = sc["cap"][0] / 2, sc["cap"][0] / 2 - 0.5
-		shock_cap = [(crown, slim_), (cap_end - down_ * ((sc["cap"][2] + 0.6) * INCH), slim_), (cap_end - down_ * (sc["cap"][2] * INCH), wide_),
+		# (its hidden top's rim rounded, clear of the skin with the leg stowed)
+		shock_cap = [(crown, slim_ - 0.7), (crown + down_ * (0.2 * INCH), slim_ - 0.25), (crown + down_ * (0.6 * INCH), slim_), (cap_end - down_ * ((sc["cap"][2] + 0.6) * INCH), slim_), (cap_end - down_ * (sc["cap"][2] * INCH), wide_),
 			(cap_end - down_ * (0.45 * INCH), wide_), (cap_end - down_ * (0.12 * INCH), wide_ - 0.18), (cap_end, wide_ - 0.5)]
 		top_pieces = [cylinder(shock_top - lug_axis * (1.25 * INCH), shock_top + lug_axis * (1.25 * INCH), 1.6, sides=12),
 			outward(loft([oval(q_, u_ * (r_ * INCH), v_ * (r_ * INCH), 2.0, sides=32) for q_, r_ in shock_cap]))]
@@ -6831,8 +6917,8 @@ def gear():
 			[[d, round(max(0.0, stopped - (pivot + Matrix.Rotation(d / reach, 3, lever) @ (eye - pivot) - shock_top).length), 4)] for d in sorted({*travel, round(pushed(stopped), 4)})], motion="slide")
 		# the side brace and the planing mechanism's connecting link, solved
 		# once the whole airframe is built (main_members())
-		BRACES.append(lambda skin, leg=leg, name=name, side=side, out=out, pivot=pivot, trunnion=trunnion, fork=fork, axis=turned(stow["axis"]), swing=swing, strut_undo=strut_undo, arm=(shrink, lever, reach, front, back, upward):
-			main_members(skin, leg, name, side, out, pivot, trunnion, fork, axis, swing, strut_undo, arm))
+		BRACES.append(lambda skin, leg=leg, name=name, side=side, out=out, pivot=pivot, trunnion=trunnion, turning=turning, fork=fork, axis=turned(stow["axis"]), swing=swing, strut_undo=strut_undo, arm=(shrink, lever, reach, front, back, upward, risen, knots):
+			main_members(skin, leg, name, side, out, pivot, trunnion, turning, fork, axis, swing, strut_undo, arm))
 	# The nose leg (layout.gear legs nose): a vertical post on a trunnion aft
 	# of it, the polished piston below with the axle's fork trailing aft to the
 	# twin wheels, the drag brace a telescopic actuator from a pin in the
@@ -9258,6 +9344,184 @@ def pilot():
 	HIPS[:] = [info["hips"]]
 
 
+class Sheets:
+	# Faces laid one by one round an engine's axis, each turned to the side it
+	# is seen from: open sheets, whose outside tidy() can only guess. A corner
+	# is (station, radius, turn), the turn in degrees clockwise from the top
+	# seen from behind, on both engines alike, as the same engine stands on
+	# either side
+	def __init__(self, side):
+		self.side = side
+		self.vertices, self.faces, self.places, self.normals = [], [], [], []
+
+	def point(self, station, radius, turn):
+		a = math.radians(turn)
+		return at(station, NOZZLE["waterline"] + radius * math.cos(a), self.side * engine_buttline(station) + radius * math.sin(a))
+
+	def face(self, corners, seen, places=None):
+		# one face, seen from the point `seen` (a corner's terms), its corners'
+		# places on the burner's sheet with it (burner.place())
+		points, eye = [self.point(*c) for c in corners], self.point(*seen)
+		normal = sum(((b - points[0]).cross(c - points[0]) for b, c in zip(points[1:], points[2:])), Vector())
+		if normal.dot(eye - sum(points, Vector()) / len(points)) < 0:
+			points, places, normal = points[::-1], places and places[::-1], -normal
+		base = len(self.vertices)
+		self.vertices += points
+		self.faces.append(tuple(range(base, base + len(points))))
+		self.places.append(places)
+		self.normals.append(normal.normalized())
+
+	def band(self, a, b, seen, sides, place=None):
+		# a band of faces round the axis between two rings, each (station,
+		# radius); `seen` gives where a face at a turn is seen from; `place` the
+		# sheet's place of a point of either ring (0 or 1) at a turn
+		step = 360 / sides
+		for i in range(sides):
+			t, u = i * step, (i + 1) * step
+			corners = [(*a, t), (*a, u), (*b, u), (*b, t)] if a[1] > 1e-6 else [(*a, t), (*b, u), (*b, t)]
+			ends = [0, 0, 1, 1] if len(corners) == 4 else [0, 1, 1]
+			turns = [t, u, u, t] if len(corners) == 4 else [(t + u) / 2, u, t]
+			self.face(corners, seen((t + u) / 2), place and [place(e, v) for e, v in zip(ends, turns)])
+
+	def node(self, name, paint, crease):
+		# The node of these faces, each turned as it was laid and on its place on
+		# the sheet, shaded smooth but over creases sharper than `crease` deg
+		o = node(name, paint=paint, mesh=(self.vertices, self.faces))
+		mesh, hinge = o.data, HINGES[name]
+		if len(mesh.polygons) != len(self.faces):
+			raise SystemExit(f"{name}: {len(self.faces)} faces laid, {len(mesh.polygons)} built")
+		for polygon, normal in zip(mesh.polygons, self.normals):
+			if polygon.normal.dot(normal) < 0:
+				polygon.flip()
+		mesh.update()
+		mesh.set_sharp_from_angle(angle=math.radians(crease))
+		if self.places[0] is not None:
+			layer = mesh.uv_layers.new(name="UVMap")
+			for polygon, face, places in zip(mesh.polygons, self.faces, self.places):
+				for loop in polygon.loop_indices:
+					corner = mesh.vertices[mesh.loops[loop].vertex_index].co + hinge
+					layer.data[loop].uv = places[min(range(len(face)), key=lambda k: (self.vertices[face[k]] - corner).length)]
+		return o
+
+
+def fans():
+	# Each engine's fan as the duct shows it (layout.inlet fan), in the casing
+	# behind the engine's face (inlets()): the bullet, the guide vanes, wedges
+	# from their leading edges' width to nothing behind, and the first stage's
+	# blades, one sheet each, twisted, on their hub
+	face, _, bore, radius, length, depth = engine_face()
+	fan = LAYOUT["inlet"]["fan"]
+	vanes, blades = fan["vanes"], fan["blades"]
+	for side in (-1, 1):
+		s = Sheets(side)
+		ahead = lambda turn: (face - 60, 20.0, turn)
+		rings = [(face - length, 0.0)] + [(face - length * u, radius * math.sqrt(1 - u * u)) for u in reversed(HUB)] + [(face, radius)]
+		for a, b in zip(rings, rings[1:]):
+			s.band(a, b, ahead, 24)
+		s.band((face, radius), (face + depth, fan["root"]), ahead, 24)
+		(lead, trail), half = (face + v for v in vanes["stations"]), vanes["thickness"] / 2
+		for k in range(vanes["count"]):
+			turn = vanes["from"] + 360 / vanes["count"] * k
+			inner, outer = radius - 0.1, bore + 0.05
+			wide = {r: math.degrees(half / r) for r in (inner, outer)}
+			s.face([(lead, r, turn + e * wide[r]) for r, e in ((inner, -1), (outer, -1), (outer, 1), (inner, 1))], (lead - 10, bore / 2, turn))
+			for e in (-1, 1):
+				s.face([(lead, inner, turn + e * wide[inner]), (lead, outer, turn + e * wide[outer]), (trail, outer, turn), (trail, inner, turn)], ((lead + trail) / 2, bore / 2, turn + e * 30))
+		lead, trail = (face + v for v in blades["stations"])
+		for k in range(blades["count"]):
+			turn = 360 / blades["count"] * k
+			spans = [(fan["root"] - 0.4 + (bore - fan["root"] + 0.4) * f, blades["lean"][0] + (blades["lean"][1] - blades["lean"][0]) * f) for f in (0.0, 0.5, 1.0)]
+			for (r0, l0), (r1, l1) in zip(spans, spans[1:]):
+				s.face([(lead, r0, turn), (lead, r1, turn), (trail, r1, turn + l1), (trail, r0, turn + l0)], (lead - 40, (r0 + r1) / 2, turn + (l0 + l1) / 4))
+		s.node(f"fan_{side_name(side)}", "paint", 35)
+
+
+def turbines():
+	# What each tailpipe shows from behind (layout.burner), in the burner's
+	# finish: the flameholder, two rings joined by a gutter and six braces;
+	# ahead of it the mixer's plates and the spray bars; the turbine's exhaust
+	# cone, its frame's struts and the last stage's blades, their platform the
+	# cone's foot carried forward. The wall behind them is the pipe's own
+	# (liners())
+	b = LAYOUT["burner"]
+	h, t, casing = b["holder"], b["turbine"], b["liner"][1]
+	hold, place = b["flameholder"], burner.place
+	around = lambda turn: turn / 60   # the sheet is a sixth of a turn across
+	for side in (-1, 1):
+		s = Sheets(side)
+		behind = lambda turn: (hold + 200, 1.0, turn)
+		(o0, o1), (i0, i1) = h["outer"], h["inner"]
+		wall = lambda e, turn: place("gutter", around(turn), 0.1 + 0.3 * e)
+		s.band((hold, o1), (hold, o0), behind, 48, lambda e, turn: place("ring", around(turn - PANEL), e))
+		s.band((hold, o1), (hold - h["depth"], o1), lambda turn: (hold - 1, 40.0, turn), 48, wall)
+		s.band((hold, o0), (hold - h["depth"] / 2, o0), lambda turn: (hold - 1, 0.0, turn), 48, wall)
+		# the inner ring: half a round from its outer edge to its inner one
+		middle, half = (i0 + i1) / 2, (i1 - i0) / 2
+		gutter = [(h["aft"] - 2 * half + 2 * half * math.sin(math.pi * k / 4), middle + half * math.cos(math.pi * k / 4)) for k in range(5)]
+		for k, (p, q) in enumerate(zip(gutter, gutter[1:])):
+			out = math.cos(math.pi * (k + 0.5) / 4)
+			s.band(p, q, lambda turn: (h["aft"] + 20, middle + 20 * out, turn), 36, lambda e, turn: place("gutter", around(turn), (k + e) / 4))
+		# the gutter that joins them, flared at its ends
+		link = h["link"]
+		steps = [(hold + 0.02, o0 + 0.1, 0.85), (hold + 0.3, o0 - 0.5, 0.5), (h["aft"] - 0.6, i1 + 0.4, 0.5), (h["aft"] - 0.7, i1 - 0.2, 0.75)]
+		steps = [(st, r, math.degrees(link["width"] * w / r)) for st, r, w in steps]
+		for k, ((s0, r0, w0), (s1, r1, w1)) in enumerate(zip(steps, steps[1:])):
+			spot = [place("gutter", x, y) for x, y in ((0.0, 0.3), (0.1, 0.3), (0.1, 0.7), (0.0, 0.7))]
+			s.face([(s0, r0, link["at"] - w0), (s0, r0, link["at"] + w0), (s1, r1, link["at"] + w1), (s1, r1, link["at"] - w1)], (hold + 100, r0, link["at"]), spot)
+			for e in (-1, 1):
+				s.face([(s0, r0, link["at"] + e * w0), (s1, r1, link["at"] + e * w1), (s1 - 1.8, r1, link["at"] + e * w1), (s0 - 1.8, r0, link["at"] + e * w0)], (hold, r0, link["at"] + e * 60), spot)
+		# the braces, each a V from the outer ring's inner edge
+		dull = [place("strut", x, y) for x, y in ((0.0, 0.2), (0.2, 0.2), (0.2, 0.8), (0.0, 0.8))]
+		for k in range(h["braces"]["count"]):
+			turn = h["braces"]["from"] + 360 / h["braces"]["count"] * k
+			for e in (-1, 1):
+				foot = turn + e * h["braces"]["spread"]
+				s.face([(hold - 0.6, o0 + 0.1, turn + e * 0.1), (hold - 0.6, o0 + 0.1, turn + e * 1.7), (hold - 0.6, i1 - 0.2, foot + 1.1), (hold - 0.6, i1 - 0.2, foot - 1.1)], (hold + 100, o0, turn), dull)
+		# the mixer's plates, between the outer ring and the casing
+		lobes = h["lobes"]
+		for k in range(lobes["count"]):
+			step = 360 / lobes["count"]
+			t0, t1 = step * k + 0.6, step * (k + 1) - 0.6
+			corners = [(lobes["station"], o1 - 0.1, t0), (lobes["station"], o1 - 0.1, t1), (lobes["station"], lobes["radius"], t1), (lobes["station"], lobes["radius"], t0)]
+			s.face(corners, behind(t0), [place("lobe", around(step * k + u * step), v) for u, v in ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))])
+		# the spray bars, each a V open forward
+		bars = h["bars"]
+		for k in range(bars["count"]):
+			turn = 360 / bars["count"] * (k + 0.5)
+			for e in (-1, 1):
+				wide = [math.degrees(bars["width"] / 2 / r) for r in (bars["reach"], casing)]
+				s.face([(bars["station"], bars["reach"], turn), (bars["station"], casing, turn), (bars["station"] - 0.4, casing, turn + e * wide[1]), (bars["station"] - 0.4, bars["reach"], turn + e * wide[0])],
+					(bars["station"] + 50, 10.0, turn + e * 40), dull)
+		# the cone, a rounded nose, and the platform ahead of its foot
+		foot, base, tip = t["cone"]
+		blades = t["blades"]
+		(lead, trail), platform = blades["stations"], blades["radius"]
+		rings = [(tip, 0.0)] + [(base + (tip - base) * u, foot * math.sqrt(1 - u * u)) for u in (0.95, 0.8, 0.5)] + [(base, foot), (lead, platform + (platform - foot) * (trail - lead) / (base - trail))]
+		reach = [0.0]
+		for p, q in zip(rings, rings[1:]):
+			reach.append(reach[-1] + math.dist(p, q))
+		for k, (p, q) in enumerate(zip(rings, rings[1:])):
+			s.band(p, q, lambda turn: (tip + 60, 60.0, turn), 24, lambda e, turn: place("cone", around(turn), reach[k + e] / reach[-1]))
+		frame = t["frame"]
+		(s0, s1), step = frame["stations"], 360 / frame["struts"]
+		within = lambda station: foot + (platform - foot) * (base - station) / (base - trail) - 0.15 if station < base else foot * math.sqrt(1 - ((station - base) / (tip - base)) ** 2) - 0.15
+		for k in range(frame["struts"]):
+			turn, (r0, r1) = step * (k + 0.5), (within(s0), within(s1))
+			w = {r: math.degrees(frame["width"] / 2 / r) for r in (r0, r1, casing)}
+			s.face([(s1, r1, turn - w[r1]), (s1, r1, turn + w[r1]), (s1, casing, turn + w[casing]), (s1, casing, turn - w[casing])], (s1 + 100, 10.0, turn), dull)
+			for e in (-1, 1):
+				s.face([(s1, r1, turn + e * w[r1]), (s1, casing, turn + e * w[casing]), (s0, casing, turn), (s0, r0, turn)], ((s0 + s1) / 2, 10.0, turn + e * 40), dull)
+		lean = blades["lean"]
+		for k in range(blades["count"]):
+			turn, tile = 360 / blades["count"] * k, k * 5 % burner.TILES
+			spot = [place("blade", (tile + x) / burner.TILES, y) for x, y in ((0.02, 1.0), (0.02, 0.0), (0.98, 0.0), (0.98, 1.0))]
+			s.face([(lead, platform - 0.1, turn + lean[0]), (lead, casing, turn + lean[1]), (trail, casing, turn), (trail, platform - 0.1, turn)], (trail + 60, 11.0, turn), spot)
+		s.node(f"turbine_{side_name(side)}", "burner", 50)
+
+
+PANEL = 11.0   # deg: the outer ring's first seam, clockwise from the top seen from behind (cc160409fa50)
+
+
 def nozzles():
 	# Each nozzle's twelve flaps (layout.petals), round the engine axis from
 	# their hinges at the start to the exit, each its own joint,
@@ -9353,18 +9617,69 @@ def nozzles():
 			CURVES[f"nozzle_{key}_{name}"] = (ring + ring[:1], bottom)
 			MARKS[f"nozzle_{key}_bottom_{name}"] = (round_at(station, radius, math.pi), bottom)
 		# the burner (the Contract's burner_left/right): the faces that glow in
-		# the nozzle, the afterburner's duct seen through the throat, from the
-		# throat forward, as wide as the throat at full reheat (layout.petals),
-		# open at both ends: forward on the fuselage's closed end, where its
-		# ring is the hole through which the liner runs on to the flameholder
-		# (liners(), layout.burner). Dark until the engine sets their glow and
-		# draws the flames. Ten sides keep the distant stage's burner within
-		# its 80 triangles
+		# the nozzle, the tailpipe carried through it to the throat: at its
+		# forward end, on the fuselage's closed end, as wide as the tailpipe,
+		# whose hole its ring is (liners(), layout.burner), narrowing with the
+		# convergent flaps to the throat at full reheat (layout.petals), its end
+		# CLOSE out against them, so no daylight shows between; open at both
+		# ends. Dark until the engine sets their glow and draws the flames
 		near, far = waist - 0.5, TAIL_END
-		ring = lambda station: [round_at(station, throat, 2 * math.pi * i / 10) for i in range(10)]
-		vertices = ring(far) + ring(near)
-		faces = [(i, (i + 1) % 10, 10 + (i + 1) % 10, 10 + i) for i in range(10)]
+		ring = lambda station, r: [round_at(station, r, 2 * math.pi * i / PIPE) for i in range(PIPE)]
+		vertices = ring(far, pipe) + ring(near, throat + CLOSE)
+		faces = [(i, (i + 1) % PIPE, PIPE + (i + 1) % PIPE, PIPE + i) for i in range(PIPE)]
 		node(f"burner_{name}", paint="burner", mesh=(vertices, faces))
+
+
+CLOSE = 0.08   # in: how far outside the open throat the burner's ring ends
+
+
+def lossless(pixels, name):
+	# An image of pixels (rows from the image's top, 0-255 RGB) as PNG, packed
+	# into the model: a small one is under the size at which the game's file
+	# has its images compressed (texswap.py) as JPEG
+	h, w, _ = pixels.shape
+	image = bpy.data.images.new(name, w, h, alpha=False)
+	image.pixels.foreach_set((np.dstack([pixels[::-1], np.full((h, w), 255, np.uint8)]) / 255).astype(np.float32).ravel())
+	image.file_format = "PNG"
+	image.pack()
+	return image
+
+
+def sheeted():
+	# The burner's finish given its sheet (burner.py) once the paint is done:
+	# its colour, and its glow at no strength, which the engine turns up in
+	# reheat; the tailpipes' walls and the burners' rings laid on it by their
+	# place along the axis and round it, over what the atlas's unwrap gave them
+	# (the turbines' faces took theirs as they were laid)
+	b, run = LAYOUT["burner"], (math.ceil(NOZZLE_WAIST[0]), LAYOUT["burner"]["back"])
+	m = material("burner")
+	nodes, links = m.node_tree.nodes, m.node_tree.links
+	shader = nodes["Principled BSDF"].inputs
+	colour, glow = burner.pictures(b, run)
+	for image, target in ((lossless(colour, "burner"), "Base Color"), (lossless(glow, "burner_glow"), "Emission Color")):
+		texture = nodes.new("ShaderNodeTexImage")
+		texture.image = image
+		links.new(texture.outputs["Color"], shader[target])
+	shader["Emission Strength"].default_value = 0.0
+	shader["Roughness"].default_value = 0.85
+	for name in ("fuselage", "burner_left", "burner_right"):
+		o = NODES[name]
+		mesh, slots = o.data, lined(o.data)
+		layer = mesh.uv_layers.active or mesh.uv_layers.new(name="UVMap")
+		for polygon in mesh.polygons:
+			if polygon.material_index not in slots:
+				continue
+			places, first = [], None
+			for v in polygon.vertices:
+				p = mesh.vertices[v].co + HINGES[name]
+				station, up, out = ORIGIN["station"] - p.x / INCH, p.z / INCH + ORIGIN["waterline"] - NOZZLE["waterline"], -p.y / INCH
+				turn = math.degrees(math.atan2(out - math.copysign(engine_buttline(station), out), up))
+				first = turn if first is None else first
+				places.append(burner.place("liner", (first + (turn - first + 180) % 360 - 180) / 60, (run[0] - station) / (run[0] - run[1])))
+			if abs(polygon.normal.x) > 0.9:   # a wall across the pipe: the liner's forward end, the back
+				places = [burner.place("dark", 0.5, 0.5)] * len(places)
+			for loop, place in zip(polygon.loop_indices, places):
+				layer.data[loop].uv = place
 
 
 NOZZLE_PARTS = []   # the flaps the paint gives the nozzles' colours (layout.paint.nozzle)
@@ -9376,16 +9691,23 @@ GUTTER = 6 / ATLAS   # between two islands: at 16 texels it left three quarters 
 STRIP = 0.03   # the atlas's share, along its right side, left free for faces unfolded after packing
 
 
+def glowing():
+	# The meshes in the burner's finish alone: the turbines and the burners' rings
+	return [o for o in bpy.data.objects if o.type == "MESH" and o.material_slots and all(s.material and s.material.name == "burner" for s in o.material_slots)]
+
+
 def painted_parts():
 	# The meshes the paint covers, as the bakes see them: the stores, which
 	# take an atlas of their own, and the rest; the simple cockpit (SIMPLE)
-	# takes neither, its finishes its own swatches. In the rest, faces of more
-	# than four corners in triangles (as the export writes them): a long,
+	# takes neither, its finishes its own swatches, nor do the turbines and the
+	# burners' rings, which draw the burner's sheet (sheeted()). In the rest,
+	# faces of more than four corners in triangles (as the export writes them): a long,
 	# bent cap (a loft's end, fin_root's over the fin's root chord) laid flat
 	# in one piece overlapped itself, wherever it was put. No vertex is
 	# added, so a mesh's shape keys (the wing's flex) stand as they were
 	stored = [o for o in bpy.data.objects if o.type == "MESH" and o.material_slots and all(s.material and s.material.name == "stores" for s in o.material_slots)]
-	parts = [o for o in bpy.data.objects if o.type == "MESH" and o not in stored and o.name not in SIMPLE]
+	alight = glowing()
+	parts = [o for o in bpy.data.objects if o.type == "MESH" and o not in stored and o not in alight and o.name not in SIMPLE]
 	for o in parts:
 		if any(len(f.vertices) > 4 for f in o.data.polygons):
 			mesh = bmesh.new()
@@ -9403,11 +9725,12 @@ def jet_key(parts, frames):
 	# joints and drives, the glass and the code that unwraps and bakes; and
 	# the simple cockpit's and the pilot's faces (SIMPLE), which the bake's
 	# rays meet under the canopy, so the walls round the cockpit's opening
-	# shade by what stands in it
+	# shade by what stands in it, and the burners' (glowing()), which they
+	# meet behind the nozzles' flaps
 	key = cache.Key("paint")
 	key.meshes(parts)
-	key.meshes([o for o in bpy.data.objects if o.name in SIMPLE])
-	key.add([[spec, list(c), list(a), list(u), list(n)] for spec, c, a, u, n in frames], [ATLAS, BAKED, GUTTER, STRIP, STENCIL_DENSITY, STENCIL_TEXEL, STENCIL_MARGIN, DUCT_DENSITY, duct_run()[0][0]], sorted(NOZZLE_PARTS))
+	key.meshes([o for o in bpy.data.objects if o.name in SIMPLE] + glowing())
+	key.add([[spec, list(c), list(a), list(u), list(n)] for spec, c, a, u, n in frames], [ATLAS, BAKED, GUTTER, STRIP, STENCIL_DENSITY, STENCIL_TEXEL, STENCIL_MARGIN, PIPE_DENSITY], sorted(NOZZLE_PARTS))
 	key.add(list(ATLASED), sorted(OPENED.items()), OPEN_REACH, sorted([n, j] for n, j in JOINTS.items() if j.get("drive") in OPENED), sorted(o.name for o in parts if exposed(o.name)))
 	# the glass the occlusion's rays pass through (its see-through share, its
 	# colour and its index), which lights what lies under the canopy
@@ -9673,11 +9996,16 @@ def atlas(baked, lent):
 	del encoded
 	placed = baked.pop("where")
 	size = finish.texel_size(placed, covered)
-	shade = finish.soften(baked.pop("shade"), placed, covered, size, lent=lent)[covered].astype(np.float32)
+	shade = finish.shaded(baked.pop("shade"), placed, covered, size, lent, ducted(mesh, names))[covered].astype(np.float32)
 	coarse = size[covered]
 	del size
 	where = placed[covered].astype(np.float64)
 	del placed
+	# the fan at each duct's end, where the bake finds next to no sky, held
+	# light enough for its vanes and blades to read (layout.inlet fan light)
+	spots = ORIGIN["station"] - where[:, 0] / INCH, ORIGIN["waterline"] + where[:, 2] / INCH, -where[:, 1] / INCH
+	fan = faced(*spots)
+	shade[fan] = np.maximum(shade[fan], LAYOUT["inlet"]["fan"]["light"])
 	lines = panel_lines()
 	surface = baked["finish"][covered]
 	nozzle = baked["nozzle"][covered]
@@ -9697,8 +10025,7 @@ def atlas(baked, lent):
 	table = LAYOUT["paint"]["surface"]["finishes"]
 	sheen = np.array([table[name] for name in ("paint",) + ATLASED], np.float32)[surface]
 	sheen[nozzle] = table["nozzle"]
-	spots = ORIGIN["station"] - where[:, 0] / INCH, ORIGIN["waterline"] + where[:, 2] / INCH, -where[:, 1] / INCH
-	sheen[faced(*spots) | ringed(*spots)] = table["nozzle"]
+	sheen[fan | ringed(*spots)] = table["nozzle"]
 	uneven = np.clip(rubbed.mean(1) - 1, -0.25, 0.25) * LAYOUT["paint"]["surface"]["uneven"]
 	map_ = np.zeros(covered.shape + (3,), np.float32)
 	map_[covered] = np.stack([shade, np.clip(sheen[:, 0] + np.where(surface <= 1, uneven, 0), 0.05, 1), sheen[:, 1]], -1)
@@ -9789,6 +10116,23 @@ def greys(where, normal):
 def tints():
 	# The colours parts wear of their own (layout.paint parts), its note left out
 	return [spec for spec in LAYOUT["paint"].get("parts", {}).values() if isinstance(spec, dict)]
+
+
+def ducted(mesh, names):
+	# The bake's texels on the inlets' ducts' inside, from the lip's aftmost
+	# corner in, and on the fans at their ends (BAKED, BAKED), by the faces that
+	# turn to the duct's axis (duct_run())
+	run = np.array(duct_run())
+	lip = max(p[0] for p in LAYOUT["inlet"]["lip"].values() if isinstance(p, list))
+	middle, normal = mesh["corners"].mean(1) / INCH, mesh["normals"].mean(1)
+	station = ORIGIN["station"] - middle[:, 0]
+	axis = np.stack([np.interp(station, run[:, 0], run[:, 1]) * np.sign(middle[:, 1]), np.interp(station, run[:, 0], run[:, 2]) - ORIGIN["waterline"]], -1)
+	inward = ((axis - middle[:, 1:]) * normal[:, 1:]).sum(1) > 0
+	inlet, fan = (np.array([n.startswith(kind) for n in names])[mesh["parts"]] for kind in ("inlet_", "fan_"))
+	deep = np.zeros((BAKED, BAKED), bool)
+	row, column, _, _ = finish.laid(mesh["uvs"][fan | inlet & inward & (station > lip)], BAKED, 0, BAKED)
+	deep[row, column] = True
+	return deep
 
 
 def owned(names):
@@ -9911,13 +10255,18 @@ def metals(points, normals, flap):
 	# The nozzles' flaps (flap: whose texels are theirs), the ring ahead of
 	# them (ringed()) and the engine faces at the ducts' ends (faced()), the
 	# engines' bare metal: the colour of each texel of theirs, and which those
-	# are (layout.paint.nozzle; finish.flaps(), finish.fairing())
+	# are (layout.paint.nozzle, layout.inlet fan; finish.flaps(), finish.fairing())
 	n, petals = LAYOUT["paint"]["nozzle"], LAYOUT["petals"]
 	station, waterline, buttline = ORIGIN["station"] - points[:, 0] / INCH, ORIGIN["waterline"] + points[:, 2] / INCH, -points[:, 1] / INCH
 	face = faced(station, waterline, buttline) & ~flap
 	ring = ringed(station, waterline, buttline) & ~flap
 	on = flap | face | ring
 	out = np.repeat((np.array(n["outer"], np.float32) / 255)[None], int(on.sum()), 0)
+	# the fan its own metal, its blades and what lies behind them in the guide
+	# vanes' shade
+	fan = LAYOUT["inlet"]["fan"]
+	out[face[on]] = np.array(fan["colour"], np.float32) / 255
+	out[(face & (station > engine_face()[0] + fan["vanes"]["stations"][1] + 0.1))[on]] *= fan["blades"]["shade"]
 	for which in (flap, ring):
 		if not which.any():
 			continue
@@ -11083,7 +11432,7 @@ QUALITY = 98
 # coarsest texel is within STENCIL_TEXEL
 STENCIL_DENSITY = 1.5   # the stencils' skin's texels per inch, against the rest's, packing first
 STENCIL_TEXEL = 0.1   # inches: the stencils' coarsest texel the atlas is packed to, inside layout.stencils' 0.15
-DUCT_DENSITY = 0.3   # the inlets' ducts' texels per inch behind their first fitted section, against the rest's
+PIPE_DENSITY = 0.05   # the tailpipes' texels per inch against the rest's: they draw the burner's sheet and no texel of the atlas
 STENCIL_MARGIN = 1.5    # inches round each stencil its own island reaches
 
 
@@ -11167,15 +11516,13 @@ def stencil_texel(faces):
 
 
 def coarsened(parts):
-	# The inlets' ducts behind their first fitted section, dark and seen only
-	# down the mouth, on islands DUCT_DENSITY as dense as the rest, each
-	# island wholly there scaled about its middle before the atlas is packed:
-	# at the rest's density their 150 in took so much of the atlas that the
-	# stencils' coarsest texel passed its limit
-	first = duct_run()[0][0]
+	# The tailpipes' walls (liners()), which draw a sheet of their own
+	# (sheeted()), on islands PIPE_DENSITY as dense as the rest, each island
+	# wholly there scaled about its middle before the atlas is packed
 	for o in parts:
-		if not o.name.startswith("inlet_"):
+		if o.name != "fuselage":
 			continue
+		pipes = lined(o.data)
 		bm = bmesh.new()
 		bm.from_mesh(o.data)
 		bm.faces.ensure_lookup_table()
@@ -11199,14 +11546,13 @@ def coarsened(parts):
 		islands = {}
 		for f in bm.faces:
 			islands.setdefault(find(f.index), []).append(f)
-		world = o.matrix_world
 		for faces in islands.values():
-			if min(ORIGIN["station"] - (world @ f.calc_center_median()).x / INCH for f in faces) < first:
+			if not all(f.material_index in pipes for f in faces):
 				continue
 			loops = [l for f in faces for l in f.loops]
 			middle = sum((l[layer].uv for l in loops), Vector((0.0, 0.0))) / len(loops)
 			for l in loops:
-				l[layer].uv = middle + (l[layer].uv - middle) * DUCT_DENSITY
+				l[layer].uv = middle + (l[layer].uv - middle) * PIPE_DENSITY
 		bm.to_mesh(o.data)
 		bm.free()
 
@@ -12883,7 +13229,9 @@ def main():
 	MARKS["gun_port"] = (top_at(gun), "fuselage")
 	MARKS["radome_top"] = (top_at(NOSE), "fuselage")
 	inlets()
+	fans()
 	nozzles()
+	turbines()
 	gear()
 	mechanisms()
 	fittings()
@@ -12927,6 +13275,7 @@ def main():
 	if "--draft" not in args:
 		cache.temporary(Path(out[0]).resolve().parent)
 		paint(Path(out[0]).parent, folder)
+	sheeted()
 	bpy.ops.export_scene.gltf(filepath=out[0], export_format="GLB", export_yup=True, use_selection=False,
 		export_apply=False, export_animations=False, export_extras=True)   # extras: the paint's lining (LINING)
 	# the mechanisms' stroke times (the hook's swing from centre to either

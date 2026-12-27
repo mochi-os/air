@@ -1397,6 +1397,21 @@ def softened(shade, where, covered, size, sigma, reach, buried, lent):
 	return np.where(covered & (weight > 0), total / np.maximum(weight, 1e-12), shade)
 
 
+def shaded(shade, where, covered, size, lent, deep):
+	# soften() over the atlas, the texels down an open duct (`deep`) apart from
+	# the rest: a sample or none of the bake's 48 finds the sky from there, so
+	# black is the light they get, not a sample lost inside another part. Left
+	# out as buried, the black ones took the shade of the few that found the
+	# sky, and those with none near stayed black among them: a speckle of 0
+	# and 0.16 down the inlets. They are smoothed over a wider patch among
+	# themselves, black and all
+	out = soften(shade, where, covered, size, lent=lent)
+	deep = deep & covered
+	if deep.any():
+		out[deep] = soften(shade, where, deep, size, sigma=2.0, reach=4, buried=0.0)[deep]
+	return out
+
+
 def texel_size(where, covered):
 	# Each texel's size on the jet (metres): the largest step to a neighbour
 	# across the atlas on the same island (one no more than three times the

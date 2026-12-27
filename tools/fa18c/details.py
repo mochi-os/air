@@ -6,8 +6,7 @@
 # The detailed cockpit's small fittings (layout.details), laid by cockpit.py's
 # panel() once everything they stand on is built: placards (a plate lettered
 # in the legends' face), stencils (lettering on a surface), rows of rivet
-# heads, a coiled cord hanging from its connector, and a striped band on a
-# seat handle. Each finds the surface it stands on by a ray from its given
+# heads, and a coiled cord hanging from its connector. Each finds the surface it stands on by a ray from its given
 # place (FS, WL, BL) against its facing (the surface's outward direction, FS,
 # WL and BL components), so it sits on the panels as built. A part whose ray
 # meets nothing, whose footing is not flat enough for it (a plate over a
@@ -17,7 +16,7 @@
 # cockpit module itself comes in as `cockpit` (it runs as Blender's script,
 # so importing it here would load it twice)
 
-import json, math, types
+import json, math
 from pathlib import Path
 
 import numpy
@@ -46,8 +45,6 @@ def laid(c, spec, cockpit):
 		parts += rivets(c, cockpit, tree, name, item)
 	for name, item in sorted(spec.get("cords", {}).items()):
 		parts += cord(c, cockpit, tree, name, item)
-	for name, item in sorted(spec.get("bands", {}).items()):
-		parts += band(c, cockpit, name, item)
 	clear(c, face, parts, before)
 	return parts
 
@@ -281,40 +278,6 @@ def cord(c, cockpit, tree, name, item):
 	c.piece("cockpit", cockpit.swept(path, thickness, 6), "fixed", finish)
 	out.append(Box(name, foot + axis * (run / 2), axis, across, beside, (run / 2 + thickness, turn + thickness, turn + thickness)))
 	return out
-
-
-def band(c, cockpit, name, item):
-	# a plate along the top of one of the seat's handles (layout.panel seat,
-	# `handle`), riding its joint, from one share of the way from its pivot to
-	# its tip to another: `width` across, its top `proud` over the tube's, its
-	# underside down inside the tube at its edges; black stripes across each
-	# end, `stripes` length long
-	inch = cockpit.INCH
-	handle = cockpit.FACTS["layout"]["panel"]["seat"][item["handle"]]
-	joint = item["joint"]
-	if joint not in c.hinges:
-		raise ValueError(f"layout.details {name}: no joint {joint} to ride")
-	pivot, tip = cockpit.at(*handle["pivot"]), cockpit.at(*handle["tip"])
-	axis = (tip - pivot).normalized()
-	lift = (cockpit.UP - axis * cockpit.UP.dot(axis)).normalized()
-	side = lift.cross(axis).normalized()   # axis x side = lift
-	tube, width, proud = handle["tube"], item["width"], item["proud"]
-	if width >= 2 * tube:
-		raise ValueError(f"layout.details {name}: {width} in wide, past its handle's {2 * tube} in")
-	floor = math.sqrt(tube * tube - width * width / 4) - SINK   # inside the tube at the plate's edges
-	start, stop = item["from"], item["to"]
-	length = (tip - pivot).length * (stop - start)
-	base = pivot.lerp(tip, (start + stop) / 2) + lift * (floor * inch)
-	depth = (tube + proud - floor) * inch
-	c.piece("cockpit", cockpit.slab(base, axis, side, lift, length, width * inch, depth), joint, item.get("finish", "yellow"))
-	stripes = item.get("stripes")
-	if stripes:
-		face = types.SimpleNamespace(across=axis, down=-side, normal=lift)
-		zone = stripes["length"] * inch
-		for end in (-1, 1):
-			middle = base + lift * depth + axis * (end * (length - zone) / 2)
-			cockpit.stripes(c, face, middle, stripes["length"], width, stripes, joint)
-	return [Box(name, base + lift * (depth / 2), axis, side, lift, (length / 2, width / 2 * inch, depth / 2))]
 
 
 def clear(c, face, parts, legends):

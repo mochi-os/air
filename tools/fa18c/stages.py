@@ -58,6 +58,9 @@ LINEAR = linear(np.arange(256) / 255.0).astype(np.float32)   # each 8-bit sRGB l
 # wear the seat's and the panels' light colours through it. Left out instead, the tub would leave the cockpit open,
 # and the flood would run into the fuselage.
 INSIDE = ("cockpit", "pilot", "display")
+# What stands inside the engines, seen from near alone: the turbines, which would take the burner's stage's few
+# triangles from the pipe that glows, and the fans at the ducts' ends
+WORKS = ("turbine_", "fan_")
 
 
 def sample(image, uv):
@@ -208,6 +211,8 @@ def atlases(path):
 		pbr = m.get("pbrMetallicRoughness", {})
 		texture = pbr.get("baseColorTexture", {}).get("index")
 		source = gltf["textures"][texture].get("source") if texture is not None else None
+		if texture is not None and source is None:
+			raise ValueError(f"{path}: {m.get('name')}'s picture is packed for the graphics card and cannot be read here: give the build it was packed from")
 		out[m.get("name")] = (image(source) if source is not None else None, np.array(pbr.get("baseColorFactor", [1, 1, 1, 1])[:3], float))
 	return out
 
@@ -288,6 +293,8 @@ def build(model_path, points_path, parts_path, pose_path):
 			if np.abs(tu - td).max() > 1e-5:
 				raise ValueError(f"stages: store part {store} moves with the gear")
 			stores.setdefault(store, []).append((tu, cu))
+		elif name.startswith(WORKS):
+			continue
 		elif material == "burner":
 			groups["burner"].append((tu, cu))
 		elif np.abs(tu - td).max() > 1e-5:

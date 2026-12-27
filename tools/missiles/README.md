@@ -87,6 +87,12 @@ The points file gives `nose`, `exit`, `gravity`, `mount` (the top of the body at
 Copy `OUT.glb` and `OUT.json` to `../../web/src/assets/<missile>.glb` and `.json`. A committed copy adds the whole
 file to the public repository's history every time.
 
+Last of all, pack the pictures for the graphics card, which changes nothing else in the file:
+
+    python3 -B ../texswap.py OUT.glb PACKED.glb uastc "" 3
+
+Keep `OUT.glb`: `../fa18c/stages.py` reads its pictures for the rounds' distant models and cannot read packed ones.
+
 ## Tests
 
     python3 -I test_measure.py

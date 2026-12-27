@@ -6,7 +6,7 @@
 # skin, its nose off its photo and its filler cap, on the side the photos show it.
 #
 # usage: python3 -I test_finish.py
-import json, math, sys, unittest
+import ast, json, math, sys, unittest
 from pathlib import Path
 
 import numpy as np
@@ -485,6 +485,53 @@ class BleedTest(unittest.TestCase):
 		finally:
 			finish.BAND = band
 
+
+
+class NamesTest(unittest.TestCase):
+	def test_no_name_is_defined_twice(self):
+		# in any of these tools' files: the second silently takes the first's
+		# place wherever it is called
+		for path in sorted(Path(__file__).resolve().parent.glob("*.py")):
+			tree = ast.parse(path.read_text())
+			for where in [tree, *(n for n in tree.body if isinstance(n, ast.ClassDef))]:
+				names = [n.name for n in where.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
+				self.assertEqual(sorted({n for n in names if names.count(n) > 1}), [], path.name)
+
+
+class ShadedTest(unittest.TestCase):
+	# The occlusion's bake down an open duct (shaded()): a sheet of texels
+	# 0.01 apart, its right half down a duct, where three in ten found the sky
+	# once (0.155), black the rest; the left lit, but for one sample lost
+	# inside another part
+	def setUp(self):
+		rng = np.random.default_rng(8)
+		k, j = np.meshgrid(np.arange(80), np.arange(60))
+		self.where = np.stack([k * 0.01, j * 0.01, 0.0 * j], -1)
+		self.deep = k >= 40
+		self.covered = np.ones(self.deep.shape, bool)
+		self.lost = (np.array([30]), np.array([20]))
+		self.shade = np.where(self.deep, np.where(rng.random(self.deep.shape) < 0.3, 0.155, 0.0), 0.8)
+		self.shade[self.lost] = 0.0
+
+	def test_its_black_counts_and_the_speckle_goes(self):
+		out = finish.shaded(self.shade, self.where, self.covered, 0.01, None, self.deep)
+		inner = out[5:-5, 45:75]
+		self.assertAlmostEqual(float(inner.mean()), 0.3 * 0.155, delta=0.006)
+		self.assertLess(float(np.ptp(np.percentile(inner, [5, 95]))), 0.045)
+		speckled = finish.soften(self.shade, self.where, self.covered, 0.01)[5:-5, 45:75]
+		self.assertGreater(float(np.ptp(np.percentile(speckled, [1, 95]))), 0.15)
+
+	def test_the_skin_beside_it_is_softened_as_before(self):
+		out = finish.shaded(self.shade, self.where, self.covered, 0.01, None, self.deep)
+		before = finish.soften(self.shade, self.where, self.covered, 0.01)
+		np.testing.assert_array_equal(out[:, :40], before[:, :40])
+		self.assertAlmostEqual(float(out[self.lost][0]), 0.8, places=6)
+		np.testing.assert_array_equal(finish.shaded(self.shade, self.where, self.covered, 0.01, None, self.deep & False), before)
+
+	def test_a_duct_s_texel_the_bake_missed_stays_missed(self):
+		self.covered[30, 60] = False
+		self.shade[30, 60] = 0.9
+		self.assertEqual(finish.shaded(self.shade, self.where, self.covered, 0.01, None, self.deep)[30, 60], finish.soften(self.shade, self.where, self.covered, 0.01)[30, 60])
 
 
 class GrainedTest(unittest.TestCase):

@@ -7,10 +7,11 @@
 # lays a part where another belongs, and passes one that does not.
 #
 # usage: python3 -m unittest discover -s . -p test_stages.py
-import json, struct, sys, tempfile, unittest
+import io, json, struct, sys, tempfile, unittest, unittest.mock
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -124,6 +125,32 @@ class FarcheckTest(unittest.TestCase):
 		self.assertTrue(any(f.startswith("pylon_2: 72 triangles, over") for f in self.check(staged(pylon_2=many))))
 
 
+class AtlasesTest(unittest.TestCase):
+	# Each paint's picture as stages.py reads it (atlases()): one packed for the
+	# graphics card (texswap.py) is refused, not taken for a paint without one
+	def read(self, texture):
+		buffer = io.BytesIO()
+		Image.new("RGB", (4, 4), (255, 0, 0)).save(buffer, "PNG")
+		picture = buffer.getvalue() + b"\0" * (-len(buffer.getvalue()) % 4)
+		text = json.dumps({"asset": {"version": "2.0"}, "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": len(picture)}], "buffers": [{"byteLength": len(picture)}],
+			"images": [{"bufferView": 0, "mimeType": "image/png"}], "textures": [texture],
+			"materials": [{"name": "paint", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}}}, {"name": "plain"}]}).encode()
+		text += b" " * (-len(text) % 4)
+		with tempfile.TemporaryDirectory() as folder:
+			path = Path(folder) / "m.glb"
+			path.write_bytes(struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(picture)) + struct.pack("<II", len(text), 0x4E4F534A) + text + struct.pack("<II", len(picture), 0x004E4942) + picture)
+			return stages.atlases(path)
+
+	def test_a_plain_picture_is_read(self):
+		found = self.read({"source": 0})
+		self.assertEqual([round(float(v), 3) for v in found["paint"][0][0, 0]], [1, 0, 0])
+		self.assertIsNone(found["plain"][0])
+
+	def test_a_packed_picture_is_refused(self):
+		with self.assertRaisesRegex(ValueError, "paint's picture is packed"):
+			self.read({"extensions": {"KHR_texture_basisu": {"source": 0}}})
+
+
 class RoundsTest(unittest.TestCase):
 	def check(self, stage):
 		with tempfile.TemporaryDirectory() as folder:
@@ -184,6 +211,21 @@ class StagesTest(unittest.TestCase):
 		wall = (np.abs(centre[:, 0]) < 0.9) & (np.abs(centre[:, 1:]) < 0.25).all(axis=1)
 		self.assertGreater(wall.sum(), 100)
 		self.assertTrue((np.einsum("ij,ij->i", normals[wall][:, 1:], centre[wall][:, 1:]) < 0).all())
+
+	def test_what_stands_inside_the_engines_is_left_out(self):
+		# the turbine's triangles in no part, the pipe's round it in the burner's
+		def soup(name, tris, material):
+			return (name, tris, np.zeros((len(tris), 3, 3)), material, None)
+		turbine = box((-3, -0.1, -0.1), (-2.9, 0.1, 0.1))
+		parts = [soup("fuselage", JET["body"], "paint"), soup("burner_left", BURNER, "burner"), soup("turbine_left", turbine, "burner"), soup("fan_left", turbine, "paint")]
+		written = {}
+		with tempfile.TemporaryDirectory() as folder, unittest.mock.patch.multiple(stages, atlases=lambda path: {}, posed=lambda *a: parts, owners=lambda *a: None, hull=lambda tris, size: tris,
+				write=lambda path, parts: written.update(parts), create=True), unittest.mock.patch.object(stages.mod, "Model", lambda path: None), unittest.mock.patch.object(stages.mod, "joints", lambda points: {}):
+			points = Path(folder) / "points.json"
+			points.write_text("{}")
+			stages.build("model.glb", points, Path(folder) / "parts.glb", Path(folder) / "pose.json")
+		self.assertEqual(len(written["burner"][0]), len(BURNER))
+		self.assertLessEqual(len(written["airframe"][0]), len(JET["body"]))
 
 	def test_a_hidden_show_joint_hides_what_hangs_under_it(self):
 		model = Model(self.TREE)

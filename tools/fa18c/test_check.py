@@ -418,6 +418,51 @@ class BuriedTest(unittest.TestCase):
 			self.assertEqual(check.buried(jet, "lamp_position_lex_right", "lex_right", np.array([0.0, 0.0, 1.0])), 0.0)
 
 
+class LegTest(unittest.TestCase):
+	# The main legs' crossings signed off (check.afoot(), check.overhead())
+	def test_the_feet_cross_from_their_own_starts(self):
+		casting = frozenset(("gear_left_casting", "gear_door_inner_left"))
+		spool = frozenset(("gear_door_inner_right", "gear_right_spool"))
+		self.assertEqual(check.afoot(casting, [3.9, 4.1, 7.6], 4.2).tolist(), [False, True, True])
+		self.assertEqual(check.afoot(spool, [3.2, 3.4, 4.1], 4.2).tolist(), [False, True, True])
+
+	def test_only_the_foots_own_parts_and_door_may_cross(self):
+		for side in ("left", "right"):
+			self.assertEqual({p for p in check.FOOTED if f"gear_{side}_spool" in p}, {frozenset((f"gear_{side}_spool", f"gear_door_inner_{side}"))})
+		self.assertNotIn(frozenset(("gear_left_strut", "gear_door_inner_left")), check.FOOTED)
+
+	def test_a_leg_counts_under_its_bays_roof_only(self):
+		ring = [(s, w, b) for s, top in ((460.0, 86.0), (530.0, 92.0)) for w, b in ((74.0, 3.0), (top, 10.0), (top, 30.0), (top + 5.0, 41.0))]
+		tops = {"left": check.roofs(np.array(ring) * [1, 1, -1]), "right": check.roofs(np.array(ring))}
+		self.assertEqual([v.tolist() for v in tops["left"]], [[460.0, 530.0], [86.0, 92.0]])
+		hits = np.array([(495.0, 88.6, -20.0), (495.0, 88.8, -20.0), (460.0, 85.8, -20.0), (530.0, 87.0, -33.0)])
+		for other in ("inlet_left", "well_main_left"):
+			self.assertEqual(check.overhead(("gear_left_strut", other), hits, tops).tolist(), [False, True, True, False])
+		for pair in (("gear_left_strut", "fuselage"), ("gear_left_strut", "inlet_right"), ("gear_right_wheel", "well_main_left"), ("gear_left_strut", "gear_left_brace")):
+			self.assertFalse(check.overhead(pair, hits, tops).any(), pair)
+
+	def test_a_fast_turn_reads_looser_off_the_legs_share(self):
+		rows = [[0, 0.0], [0.65, 13.0], [0.8, 16.0], [0.9, 76.0], [1.0, 66.0]]
+		slack = 2 * math.degrees(0.0005) / 120.0
+		for up, pace in ((0.65, 20.0), (0.8, 600.0), (0.9, 600.0), (1.0, 100.0)):
+			self.assertAlmostEqual(check.paced(rows, up, 120.0), pace * slack, 6)
+		self.assertLess(check.paced(rows, 0.8, 120.0), 0.3)
+
+	def test_a_leg_in_the_duct_is_open_only_ahead(self):
+		# a bay's hull open at its front: what stands in it over the roof
+		# passes, for a main leg's part alone, and nothing past a side of it
+		(a, b), (c, d), (e, f) = (400.0, 560.0), (70.0, 105.0), (-45.0, 0.0)
+		quad = lambda p, q, r, s: [(p, q, r), (p, r, s)]
+		hull = np.array(quad((a, c, e), (b, c, e), (b, c, f), (a, c, f)) + quad((a, d, e), (b, d, e), (b, d, f), (a, d, f)) +
+			quad((a, c, e), (b, c, e), (b, d, e), (a, d, e)) + quad((a, c, f), (b, c, f), (b, d, f), (a, d, f)) + quad((b, c, e), (b, c, f), (b, d, f), (b, d, e)))
+		tops = {side: (np.array([440.0, 540.0]), np.array([90.0, 90.0])) for side in ("left", "right")}
+		points = np.array([(500.0, 96.0, -20.0), (500.0, 85.0, -20.0), (500.0, 106.0, -20.0), (500.0, 96.0, -46.0), (500.0, 96.0, 1.0)])
+		self.assertFalse(check.enclosed(points, hull).any())
+		self.assertEqual(check.ducted("gear_left_wheel", points, hull, tops).tolist(), [True, False, False, False, False])
+		self.assertFalse(check.ducted("gear_nose_strut", points, hull, tops).any())
+		self.assertEqual(check.ducted("gear_left_wheel", points[:0], hull, tops).tolist(), [])
+
+
 class CastEdgeTest(unittest.TestCase):
 	# A closed door's free edge against the photos' casts (check.cast_edge):
 	# a flat door from FS 233 to 280, hinged at BL 6, its free edge at BL
@@ -1286,6 +1331,40 @@ def painted(path, nodes, image):
 	Path(path).write_bytes(b"glTF" + (2).to_bytes(4, "little") + (12 + len(body)).to_bytes(4, "little") + body)
 
 
+class SpeckleTest(unittest.TestCase):
+	# The paint round a duct (speckle()): a tube round the left duct's axis from
+	# FS 460 to 545, its sheet's rows along it and its columns round it
+	def tube(self, stop=545):
+		run = np.array(check.FACTS["layout"]["inlet"]["duct"]["sections"], float)
+		def at(station, turn):
+			middle = [np.interp(station, run[:, 0], run[:, k]) for k in (2, 1)]
+			return [station, middle[0] + 10 * math.cos(turn), -middle[1] + 10 * math.sin(turn)], [turn / (2 * math.pi), (station - 460) / 85]
+		tris, uvs = [], []
+		for station in range(460, stop, 5):
+			for k in range(24):
+				a, b, c, d = (at(station + s, (k + t) * math.pi / 12) for s, t in ((0, 0), (5, 0), (5, 1), (0, 1)))
+				for f in ((a, b, c), (a, c, d)):
+					tris.append([p for p, _ in f])
+					uvs.append([q for _, q in f])
+		return np.array(tris), np.array(uvs)
+
+	def test_a_speckled_stretch_stands_out_and_an_even_fade_does_not(self):
+		even = np.repeat(np.linspace(0.3, 0.16, 128)[:, None], 128, 1).astype(np.float32)
+		self.assertLess(check.speckle(*self.tube(), even)[0], 0.03)
+		rng = np.random.default_rng(4)
+		spotted = even.copy()
+		rows = slice(int(128 * 42 / 85), int(128 * 50 / 85))   # FS 502 to 510
+		spotted[rows] = np.where(rng.random(spotted[rows].shape) < 0.5, 0.15, 0.3)
+		spread, station = check.speckle(*self.tube(), spotted)
+		self.assertGreater(spread, 0.12)
+		self.assertEqual(station, 502)
+
+	def test_a_duct_with_walls_missing_is_not_passed(self):
+		even = np.full((128, 128), 0.2, np.float32)
+		with self.assertRaises(ValueError):
+			check.speckle(*self.tube(stop=500), even)
+
+
 class DuctTest(unittest.TestCase):
 	# The inlet ducts' checks (layout.inlet): what a sight line ends on
 	# (head_on()), rays from a duct's axis meeting its own faces first
@@ -1330,6 +1409,79 @@ class DuctTest(unittest.TestCase):
 		with tempfile.TemporaryDirectory() as d:
 			self.assertEqual(check.strays(self.jet(d, tube(turned=True)), "inlet_left", stations, count=12), 36)
 
+	def test_strays_beyond(self):
+		# what stands at the duct's end counts as its own, but only when named
+		stations = [440.0, 460.0, 480.0]
+		i = 0.0254
+		stage = {"name": "fan_left", "mesh": box(((456 - 495) * i, (84 - 105) * i, -46 * i), ((456 - 490) * i, (116 - 105) * i, -14 * i))}
+		with tempfile.TemporaryDirectory() as d:
+			jet = self.jet(d, tube(), stage)
+			self.assertGreater(check.strays(jet, "inlet_left", stations), 0)
+			self.assertEqual(check.strays(jet, "inlet_left", stations, beyond=("fan_left",)), 0)
+
+	def test_what_the_game_leaves_undrawn(self):
+		self.assertEqual(check.undrawn(["fuselage", "gear_door_inner_left", "gear_left_strut", "gear_nose_strut", "well_main_left"]), ("gear_left_strut", "gear_nose_strut"))
+
+	def test_strays_without(self):
+		i = 0.0254
+		leg = {"name": "gear_left_strut", "mesh": box(((456 - 475) * i, (88 - 105) * i, -34 * i), ((456 - 465) * i, (104 - 105) * i, -26 * i))}
+		with tempfile.TemporaryDirectory() as d:
+			jet = self.jet(d, tube(), leg)
+			self.assertGreater(check.strays(jet, "inlet_left", [440.0, 460.0]), 0)
+			self.assertEqual(check.strays(jet, "inlet_left", [440.0, 460.0], without=("gear_left_strut",)), 0)
+
+	def test_overlap(self):
+		# a leg up through the floor (WL 90) by 6 in; one lying under it; one
+		# beside the duct, higher than its floor
+		i = 0.0254
+		leg = lambda low, high, bl=-30: {"name": "gear_left_strut", "mesh": box(((456 - 462) * i, (low - 105) * i, (bl - 2) * i), ((456 - 458) * i, (high - 105) * i, (bl + 2) * i))}
+		beside = dict(leg(80, 110, -50), name="gear_left_wheel")
+		for parts, over in (([leg(80, 96)], 6.0), ([leg(80, 89)], 0.0), ([beside], 0.0), ([leg(80, 96), beside], 6.0)):
+			with tempfile.TemporaryDirectory() as d:
+				self.assertAlmostEqual(check.overlap(self.jet(d, tube(), *parts), "inlet_left", [p["name"] for p in parts], np.arange(440.0, 480.0, 4.0)), over, places=2)
+
+	def test_glimpsed(self):
+		# a fan at the end of a right duct, a sill across it hiding the fan's
+		# lower part, seen by a camera turned every way: the sill's edge where
+		# the camera's own arithmetic puts it, then a sill an inch higher
+		i = 0.0254
+		b = lambda name, f0, f1, w0, w1, b0, b1: {"name": name, "mesh": box(((456 - f1) * i, (w0 - 105) * i, b0 * i), ((456 - f0) * i, (w1 - 105) * i, b1 * i))}
+		eye, focal, middle = np.array([380.0, 101.0, 31.0]), 2000.0, [500.0, 400.0]
+		az, el, roll = 1.5, -2.0, 25.0
+		def seen(p):
+			# turned one axis at a time: about up, about right, about ahead
+			d, r, u = p[0] - eye[0], -(p[2] - eye[2]), p[1] - eye[1]
+			a, e, t = np.radians([az, el, roll])
+			d, r = d * math.cos(a) - r * math.sin(a), r * math.cos(a) + d * math.sin(a)
+			d, u = d * math.cos(e) + u * math.sin(e), u * math.cos(e) - d * math.sin(e)
+			r, u = r * math.cos(t) + u * math.sin(t), u * math.cos(t) - r * math.sin(t)
+			return [middle[0] + focal * r / d, middle[1] - focal * u / d]
+		face, radius = 499.0, 9.0
+		at = seen([face, 100.0, 30.0])
+		view = {"eye": eye.tolist(), "turn": [az, el, roll], "focal": focal, "middle": middle, "ring": [*at, focal * radius / (face - eye[0])], "floor": [seen([470.0, 96.0, bl]) for bl in (27.0, 30.0, 33.0)]}
+		def look(top, *parts, fan=85):
+			with tempfile.TemporaryDirectory() as d:
+				path = Path(d) / "m.glb"
+				painted(path, [dict(b("inlet_right", 465, 470, 85, top, 15, 45)), b("fan_right", 499, 505, fan, 115, 15, 45), *parts], np.array([[255, 128, 0]] * 2, np.uint8))
+				(Path(d) / "m.json").write_text(json.dumps({"joints": {}, "points": {}}))
+				return check.glimpsed(check.Jet(path, Path(d) / "m.json"), view, face, (100.0, 30.0), radius)
+		share, off = look(96.0)
+		self.assertLess(max(map(abs, off)), 0.1)
+		self.assertTrue(0.6 < share < 0.95, share)
+		higher, raised = look(97.0)
+		self.assertLess(higher, share)
+		for o in raised:
+			self.assertAlmostEqual(o, -1.0 * (face - eye[0]) / (470 - eye[0]) / math.cos(math.radians(roll)), delta=0.1)
+		# a fan that ends above the photo's edge of itself, nothing hiding it, is
+		# not the floor's miss; a floor over that fan's foot is
+		self.assertLess(max(map(abs, look(90.0, fan=97)[1])), 0.1)
+		self.assertLess(max(look(99.0, fan=97)[1]), -0.5)
+		# a stowed leg in the way is not drawn; a door, or no sight of the fan at all, counts
+		self.assertEqual(look(96.0, b("gear_right_strut", 440, 445, 90, 110, 20, 40))[0], share)
+		blocked, none = look(96.0, b("gear_door_inner_right", 440, 445, 80, 120, 10, 50))
+		self.assertEqual(blocked, 0.0)
+		self.assertEqual(none, [-math.inf] * 3)
+
 	def test_shades(self):
 		# the atlas a gradient along the tube, light at its mouth: the walls
 		# met deeper read darker, and a ray another part stops is left out
@@ -1344,6 +1496,68 @@ class DuctTest(unittest.TestCase):
 			blocker = box(((456 - 410) * 0.0254, -10 * 0.0254, -40 * 0.0254), ((456 - 405) * 0.0254, 0.0, -20 * 0.0254))
 			blocked, _ = check.shades(self.jet(d, tube(), {"name": "fuselage", "mesh": blocker}), image, "inlet_left", [eye], aims, lambda p: p[0] < 499.0)
 			self.assertLess(len(blocked), len(values))
+
+
+class WorksTest(unittest.TestCase):
+	# What a tailpipe shows from behind (works(), axial(), spokes()), on a
+	# model of flat pieces at the facts' own places: rings, and a spoke for
+	# each bar, plate, strut and blade
+	B = check.FACTS["layout"]["burner"]
+
+	@staticmethod
+	def point(station, radius, turn):
+		# a corner by the left engine's axis, in the model frame
+		engine = check.FACTS["engine"]
+		axis = check.value(engine["buttline"]) * 12 - (station - check.value(check.FACTS["reference"]["station"])) * math.tan(math.radians(check.value(engine["angle"])))
+		a = math.radians(turn)
+		return check.FRAME.model(np.array([[station, check.FACTS["layout"]["nozzle"]["waterline"] + radius * math.cos(a), -axis + radius * math.sin(a)]]))[0]
+
+	def ring(self, station, r0, r1, sides=72):
+		v = [self.point(station, r, 360 * k / sides) for r in (r0, r1) for k in range(sides)]
+		return np.array(v), np.array([t for k in range(sides) for t in ((k, (k + 1) % sides, sides + k), ((k + 1) % sides, sides + (k + 1) % sides, sides + k))])
+
+	def spoke(self, station, inner, outer, count, ahead=0.5):
+		v = [self.point(*p) for k in range(count) for p in ((station, inner, 360 / count * k), (station, outer, 360 / count * k), (station - ahead, inner, 360 / count * (k + 0.02)))]
+		return np.array(v), np.arange(3 * count).reshape(-1, 3)
+
+	def rows(self, d, blades=None, lid=False):
+		b, h, t = self.B, self.B["holder"], self.B["turbine"]
+		casing = b["liner"][1]
+		tip = self.ring(t["cone"][2], 0.0, 1.0)
+		pieces = [self.ring(b["flameholder"], *h["outer"]), self.ring(h["aft"], *h["inner"]), tip, self.spoke(h["bars"]["station"], h["bars"]["reach"], casing, h["bars"]["count"]),
+			self.spoke(h["lobes"]["station"], h["outer"][1], h["lobes"]["radius"], h["lobes"]["count"]), self.spoke(t["blades"]["stations"][1], t["blades"]["radius"], casing, blades or t["blades"]["count"]),
+			self.spoke(t["frame"]["stations"][0], t["cone"][0], casing, t["frame"]["struts"])]
+		if lid:
+			pieces.append(self.ring(b["flameholder"], 0.0, h["outer"][0]))
+		path = Path(d) / "m.glb"
+		painted(path, [{"name": "turbine_left", "mesh": merged(pieces)}, {"name": "fuselage", "mesh": self.ring(b["back"], 0.0, casing)}], np.array([[255, 128, 0]] * 2, np.uint8))
+		(Path(d) / "m.json").write_text(json.dumps({"joints": {}, "points": {}}))
+		return {r["what"]: r for r in check.works(check.Jet(path, Path(d) / "m.json"), "left")}
+
+	def bad(self, **change):
+		with tempfile.TemporaryDirectory() as d:
+			return [k for k, r in self.rows(d, **change).items() if check.failed(r)]
+
+	def test_the_parts_at_their_places_pass(self):
+		self.assertEqual(self.bad(), [])
+
+	def test_a_blade_short_fails(self):
+		self.assertEqual(self.bad(blades=self.B["turbine"]["blades"]["count"] - 1), ["left engine's turbine blades"])
+
+	def test_a_lid_over_the_flameholder_fails(self):
+		found = self.bad(lid=True)
+		self.assertEqual(sum("share of rays" in k for k in found), 2)
+
+	def test_spokes(self):
+		self.assertEqual(check.spokes([0.1, 0.2, 90, 180.1, 180.3, 270, 359.9]), 4)   # the first and the last one group across the top
+		self.assertEqual(check.spokes([]), 0)
+
+	def test_axial(self):
+		station, off, turn = check.axial(check.FRAME.source(np.array([self.point(650.0, 9.0, t) for t in (0.0, 90.0, 225.0)])))
+		np.testing.assert_allclose(station, 650.0, atol=1e-6)
+		np.testing.assert_allclose(off, 9.0, atol=1e-6)
+		np.testing.assert_allclose(turn[1:], [90, 225], atol=1e-6)
+		self.assertLess(min(turn[0], 360 - turn[0]), 1e-6)
 
 
 def triangles(lo, hi):
@@ -2559,8 +2773,10 @@ class OwnedTest(unittest.TestCase):
 		for i, name in enumerate(names):
 			key = next(k for k, spec in parts.items() if isinstance(spec, dict) and name in spec["names"])
 			sheet[:, 64 * i:64 * (i + 1)] = np.array(paint(key, name), np.float32) / 255
-			# eight strips side by side, each two faces, over the middle of its patch
-			corner = lambda a, b: ([126 + a / 8, 121, b], [(i + 0.1 + 0.1 * a) * wide, 0.1 + 0.8 * b])
+			# eight strips side by side, each two faces, over the middle of its patch,
+			# an inch each on a part whose end is stained, most of them there
+			start, step = (parts[key]["stain"]["from"] - 2, 1) if "stain" in parts[key] else (126, 1 / 8)
+			corner = lambda a, b: ([start + a * step, 121, b], [(i + 0.1 + 0.1 * a) * wide, 0.1 + 0.8 * b])
 			faces = [[corner(a, 0), corner(a + 1, 0), corner(a, 1)] for a in range(8)] + [[corner(a + 1, 0), corner(a + 1, 1), corner(a, 1)] for a in range(8)]
 			tris[name], uvs[name] = [[c[0] for c in f] for f in faces], [[c[1] for c in f] for f in faces]
 			if key == "gun":
@@ -2573,9 +2789,25 @@ class OwnedTest(unittest.TestCase):
 		with mock.patch.object(check, "atlas", lambda path, colour=False: sheet):
 			return [r for r in check.own_colours(jet)]
 
+	def stained(self, stain, clean):
+		# a patch of the cream fairings, `stain` at its forward end fading into `clean`
+		spec = check.FACTS["layout"]["paint"]["parts"]["cream"]["stain"]
+		station = spec["from"] - 2 + ((np.arange(64) + 0.5) / 64 - 0.1) * 10
+		fade = np.clip((spec["to"] - station) / (spec["to"] - spec["from"]), 0, 1)[None, :, None]
+		return np.tile(np.array(clean, float) * (1 - fade) + np.array(stain, float) * fade, (64, 1, 1))
+
+	def test_a_stained_end_and_the_paint_past_it_are_each_read_by_themselves(self):
+		parts = check.FACTS["layout"]["paint"]["parts"]
+		stain, clean = np.array(parts["cream"]["stain"]["colour"], float), np.array(parts["cream"]["colour"], float)
+		for front, back, wrong in ((stain, clean, []), (stain - 20, clean, ["stain at its start, its lightness"]), (clean, clean, ["stain at its start, its lightness"]),
+			(stain, clean - 20, ["paint, its lightness"]), (stain * 0.95, clean * 0.95, [])):
+			rows = self.rows(lambda key, name: self.stained(front, back) if key == "cream" else parts["gun" if key == "soot" else key]["colour"])
+			self.assertEqual([r["what"].split("'s ")[1] for r in rows if r["what"].startswith("fairing_upper_left") and check.failed(r)], wrong, (front, back))
+
 	def test_each_part_in_its_own_colour_passes_and_in_the_jet_s_grey_does_not(self):
 		facts = check.FACTS["layout"]["paint"]
-		right = lambda key, name: facts["gear"]["rubber"] if key == "soot" else facts["parts"][key]["colour"]
+		cream = facts["parts"]["cream"]
+		right = lambda key, name: facts["gear"]["rubber"] if key == "soot" else self.stained(cream["stain"]["colour"], cream["colour"]) if key == "cream" else facts["parts"][key]["colour"]
 		rows = self.rows(right)
 		self.assertEqual([r["what"] for r in rows if check.failed(r) and "worn through" not in r["what"]], [])   # a whole coat shows no patches
 		self.assertEqual(len([r for r in rows if check.failed(r)]), 2)
