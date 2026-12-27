@@ -41,7 +41,7 @@ function flying(more: Partial<Flight> = {}): Flight {
 const SWITCHES = {
   master_arm: 1, gear_handle: 0, hook_handle: 0, sensor_laser: 1, brake_skid: 0, brake_handle: 0, brake_handle_twist: 0, lights_landing: 1, lights_strobe: 1, lights_position: 0, lights_warning: 1, lights_console: 0.5, lights_instrument: 0.5, lights_flood: 0,
   lights_formation: 0, lights_test: 1, dispenser_mode: 1, jammer_mode: 0, battery: 0, generator_left: 0, generator_right: 0, fuel_probe: 1, sensor_radar: 2, sensor_inertial: 3, antenna_radio: 1, antenna_identification: 1, symbology_mode: 0, symbology_brightness: 0.8,
-  auxiliary_power: 1, engine_crank: 1, seat_safety: 1, canopy_switch: 1,
+  auxiliary_power: 1, engine_crank: 1, seat_safety: 1, canopy_switch: 1, stick_paddle: 0,
 }
 type Held = Record<keyof typeof SWITCHES, number>
 interface Desk { game: Game; held: Held; done: string[] }
@@ -203,6 +203,16 @@ describe.skipIf(!there)('the switches', () => {
     expect(at({ throttles: [0] }, 'throttle')).toBe(0)
     expect(at({ throttles: [1] }, 'throttle')).toBe(0.75)
     expect(at({ throttles: [2] }, 'throttle')).toBe(1)
+  })
+
+  it('holds the manual pitch override while its switch is held, and shows the key holding it', () => {
+    const { s, held, done } = sat()
+    expect(s.wires.pitch_override.read?.()).toBe(1)
+    s.wires.pitch_override.set?.(0)
+    s.wires.pitch_override.set?.(1)
+    expect(done).toEqual(['act override 1', 'act override -1'])
+    held.stick_paddle = 1
+    expect(s.wires.pitch_override.read?.()).toBe(0)
   })
 
   it('asks the autopilot for what the two switches say, and falls off with it', () => {

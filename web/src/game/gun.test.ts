@@ -45,6 +45,7 @@ function seeded(seed: number) {
 interface Rig {
   gas: number
   flash: { visible: boolean; scale: { x: number; y: number; z: number; set(x: number, y: number, z: number): void }; rotation: { x: number } }
+  bloom: { visible: boolean }
   plume: { visible: boolean; material: { opacity: number } }
   light: { intensity: number } | null
 }
@@ -57,6 +58,7 @@ function rig(light = true): Rig {
   return {
     gas: 0,
     flash: { visible: false, scale: { x: 1, y: 1, z: 1, set(x, y, z) { this.x = x; this.y = y; this.z = z } }, rotation: { x: 0 } },
+    bloom: { visible: false },
     plume: { visible: false, material: { opacity: 0 } },
     light: light ? { intensity: 0 } : null,
   }
@@ -66,10 +68,10 @@ const jet = (rigged = true, light = true): Jet => ({ burst: 0, gun: rigged ? rig
 // effects builds gun_effects over stand-in jets: gun_rig hands back the jet's
 // own rig (null for one whose model is not measured yet).
 function effects(ownship: Jet, bandit: Jet, remotes: Map<number, Jet>) {
-  const streaks = { offset: { x: 0 } }
-  const run = new Function('gas_streaks', 'ownship', 'bandit', 'remotes', 'gun_rig', `const jets_all=()=>[...new Set([ownship,bandit,...remotes.values()])];\n${lift('gun_effects')}\nreturn gun_effects;`)(
-    streaks, ownship, bandit, remotes, (st: Jet) => st.gun) as (dt: number) => void
-  return { run, streaks }
+  const streaks = { offset: { x: 0 } }, blooms: number[] = [], cfg = { view: 'chase' }
+  const run = new Function('gas_streaks', 'ownship', 'bandit', 'remotes', 'gun_rig', 'cfg', 'gun_port', 'fires', `const jets_all=()=>[...new Set([ownship,bandit,...remotes.values()])];\n${lift('gun_effects')}\nreturn gun_effects;`)(
+    streaks, ownship, bandit, remotes, (st: Jet) => st.gun, cfg, (st: Jet) => ({ x: st === ownship ? 1 : 2, y: 0, z: 0 }), { once: (x: number) => blooms.push(x) }) as (dt: number) => void
+  return { run, streaks, blooms, cfg }
 }
 const dt = 1 / 60
 
@@ -150,6 +152,19 @@ describe('the muzzle flash, nose light and gas streak', () => {
     expect(own.gun!.flash.visible).toBe(false)
   })
 
+  it('blooms over the clouds, and from its own seat over the nose instead', () => {
+    vi.spyOn(Math, 'random').mockImplementation(() => 0.5)
+    const own = jet(), bandit = jet(true, false)
+    const { run, blooms, cfg } = effects(own, bandit, new Map())
+    own.burst = bandit.burst = 2
+    run(dt)
+    expect([blooms, own.gun!.bloom.visible, bandit.gun!.bloom.visible]).toEqual([[1, 2], false, false])
+    cfg.view = 'cockpit'
+    own.burst = bandit.burst = 2
+    run(dt)
+    expect([blooms, own.gun!.bloom.visible, bandit.gun!.bloom.visible]).toEqual([[1, 2, 2], true, false])
+  })
+
   it('runs the streaks aft', () => {
     const { run, streaks } = effects(jet(), jet(), new Map())
     run(0.1)
@@ -158,7 +173,7 @@ describe('the muzzle flash, nose light and gas streak', () => {
 
   it('is a flame with a hot core and a bloom facing every camera, and the nose light rides the ownship alone, above the skin', () => {
     expect(source).toMatch(/flash\.add\(new THREE\.Mesh\(flash_geo,flash_mat\),new THREE\.Mesh\(flash_core_geo,flash_core_mat\),bloom\);/)
-    expect(source).toMatch(/bloom=new THREE\.Sprite\(flash_glow\); bloom\.position\.x=0\.2; bloom\.scale\.set\(1\.1,1\.1,1\);/)
+    expect(source).toMatch(/bloom=new THREE\.Sprite\(flash_glow\); bloom\.position\.x=0\.2; bloom\.scale\.set\(1\.1,1\.1,1\); bloom\.visible=false;/)
     expect(source).toMatch(/\n\tif\(st===ownship\)\{ light=new THREE\.PointLight\(0xffb060,0,5,2\); light\.position\.copy\(flash\.position\); light\.position\.y\+=0\.35; g\.add\(light\); \}/)
   })
 })
@@ -182,47 +197,40 @@ describe('the gas streak over the skin', () => {
 })
 
 describe('the trail behind the jet', () => {
-  afterEach(() => vi.restoreAllMocks())
-  interface Pool { [field: string]: Float32Array | number; count: number; max: number }
-  function pool(max = 4000): Pool {
-    const field = () => new Float32Array(max)
-    return { px: field(), py: field(), pz: field(), vx: field(), vy: field(), vz: field(), life: field(), ttl: field(), r: field(), g: field(), b: field(), sz: field(), gr: field(), spin: field(), seed: field(), count: 0, max }
-  }
-  const spawn = (p: Pool) => (p.count < p.max ? p.count++ : -1)
-  const trail = (smoke: Pool, spawner = spawn) =>
-    new Function('pool_spawn', 'smoke', `${lift('gun_trail')}\nreturn gun_trail;`)(spawner, smoke) as (st: unknown, port: unknown, fired: number, dt: number) => void
-  const flying = { fwd: { x: 1, y: 0, z: 0 }, velx: 200, vely: 0, velz: 0 }
+  const flying = { velx: 200, vely: 0, velz: 0 }
   const port = { x: 1000, y: 500, z: -20 }
-  const f = (p: Pool, name: string, k: number) => (p[name] as Float32Array)[k]
-
-  it('leaves one puff a round along the path the port flew this frame, born visible and left behind', () => {
-    vi.spyOn(Math, 'random').mockImplementation(seeded(1))
-    const smoke = pool()
-    trail(smoke)(flying, port, 3, dt)
-    expect(smoke.count).toBe(3)
-    const travel = flying.velx * dt
-    const behind = [0, 1, 2].map((k) => port.x - f(smoke, 'px', k))
-    expect(Math.max(...behind)).toBeGreaterThan(travel * 0.5) // spread along the frame's path, not bunched at the port
-    expect(Math.min(...behind)).toBeLessThan(travel * 0.5)
-    for (let k = 0; k < 3; k++) {
-      expect(behind[k]).toBeGreaterThan(-0.2)
-      expect(behind[k]).toBeLessThan(travel + 0.2)
-      expect(Math.abs(f(smoke, 'py', k) - port.y)).toBeLessThan(0.2)
-      expect(Math.abs(f(smoke, 'pz', k) - port.z)).toBeLessThan(0.2)
-      expect(Math.hypot(f(smoke, 'vx', k), f(smoke, 'vy', k), f(smoke, 'vz', k))).toBeLessThan(0.15 * flying.velx) // the gas stops in the air almost at once
-      expect(f(smoke, 'ttl', k)).toBeGreaterThanOrEqual(1.2)
-      expect(f(smoke, 'ttl', k)).toBeLessThanOrEqual(2)
-      expect(f(smoke, 'ttl', k) - f(smoke, 'life', k)).toBeCloseTo(0.12, 5) // past the pool's fade-in at birth
-      const shades = [f(smoke, 'r', k), f(smoke, 'g', k), f(smoke, 'b', k)]
-      expect(Math.max(...shades) - Math.min(...shades)).toBeLessThan(0.1) // grey
-      expect(Math.max(...shades)).toBeLessThan(0.7) // burnt propellant, darker than the launch cloud
+  interface Held { smoke: { last: number } | null; motor: { size: number; light: string } }
+  const firing = (aloft = 0) => {
+    const laid: { held: Held; fresh: boolean; at: number[] }[] = []
+    const lay = (held: Held, _: boolean, ...at: number[]) => {
+      laid.push({ held, fresh: !held.smoke, at: at.slice(0, 6) })
+      held.smoke = { last: clock.now }
     }
+    const clock = { now: 0 }
+    const trail = new Function(
+      'round_smoke', 'clock', 'trails',
+      `const FLARE_TRAILS=160, grey_light='grey'; const smokes_held=new WeakMap();\n${lift('smoke_held')}\n${lift('GUN_SMOKE')}\n${lift('gun_trail').replace(/sim_time/g, 'clock.now')}\nreturn gun_trail;`
+    )(lay, clock, { size: aloft }) as (st: unknown, port: unknown, fired: number, dt: number) => void
+    return { trail, laid, clock }
+  }
+
+  it('is one thin grey thread from the port for as long as it fires, and a new one after a pause', () => {
+    const { trail, laid, clock } = firing()
+    const other = { ...flying }
+    for (const [now, jet, fired] of [[0, flying, 2], [0.02, flying, 1], [0.03, flying, 0], [0.04, flying, 2], [0.05, other, 2], [1, flying, 2]] as const) {
+      clock.now = now
+      trail(jet, port, fired, dt)
+    }
+    expect(laid.map((l) => l.fresh)).toEqual([true, false, false, true, true])
+    expect(laid[0].at).toEqual([1000, 500, -20, 200, 0, 0])
+    expect(laid[0].held.motor.light).toBe('grey')
+    expect(laid[0].held.motor.size).toBeLessThan(0.5)
   })
 
-  it("stops at the pool's quality limit", () => {
-    const smoke = pool()
-    expect(() => trail(smoke, () => -1)(flying, port, 3, dt)).not.toThrow()
-    expect(smoke.count).toBe(0)
+  it('is not begun with as many trails in the air as there may be', () => {
+    const { trail, laid } = firing(160)
+    trail(flying, port, 3, dt)
+    expect(laid).toEqual([])
   })
 })
 
@@ -287,7 +295,7 @@ describe('the port', () => {
     const { rigged, effects: run } = new Function(
       'THREE', 'fleet', 'ownship', 'cfg',
       `const GUN_WITHIN=${/\bGUN_WITHIN=([\d.]+);/.exec(source)![1]}, flash_glow=undefined, flash_geo=undefined, flash_mat=undefined, flash_core_geo=undefined, flash_core_mat=undefined, gas_streaks={ offset:{ x:0 } }, layer_own_group=()=>{}, jets_all=()=>[ownship];
-       ${lift('plume_path')}\n${lift('plume_geometry')}\n${lift('gun_rig')}\n${lift('gun_effects')}\nreturn { rigged:gun_rig, effects:gun_effects };`,
+       ${lift('plume_path')}\n${lift('plume_geometry')}\n${lift('gun_rig')}\n${lift('gun_effects')}\nconst gun_port=()=>({ x:0, y:0, z:0 }), fires={ once(){} };\nreturn { rigged:gun_rig, effects:gun_effects };`,
     )(THREE, fleet, ownship, cfg) as { rigged: (st: object) => typeof ownship.gun; effects: (dt: number) => void }
     ownship.group.userData.hasModel = 'nose'
     const first = rigged(ownship)!

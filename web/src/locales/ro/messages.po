@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} era pe {1}, care este acum nealocat."
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "Referință {aircraft}"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "Curs final estimat {bearing}, ora de apropiere estimată {time}"
 msgid "Expert"
 msgstr "Expert"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "Animație de explozie <0>“Explosion02HD”</0> de <1>Unity Technologies</1> (secvențe de imagini VFX Unity Labs), lansată sub <2>CC0</2>. Modificat: recomprimată pentru web."
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "Exportă"
@@ -2076,10 +2076,6 @@ msgstr "URL extern"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "Extra mare"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "Referință F/A-18C"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "Întrerupe aterizarea"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "Aterizare abandonată la ordin: punte ocupată"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "suntem loviți, părăsim poziția"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

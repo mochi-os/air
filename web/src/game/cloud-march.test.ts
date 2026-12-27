@@ -4,6 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 
 // The cloud raymarch's stride schedule, taken from the shader source in
@@ -115,7 +116,7 @@ describe('the history a cloud pixel keeps', () => {
       expect(1 - kept(1 - opacity, 1, 1e9, 0), `${opacity}`).toBeLessThan(0.02)
       expect(1 - kept(1 - opacity, 1, 700), `${opacity}`).toBeLessThan(0.02)
     }
-    expect(source).toMatch(/if\(met<=0\.0&&!alone\)\{[^\n]*\n[^\n]*met\+=1\.0; inverse\+=1\.0\/\(reach\*100000\.0\);/)
+    expect(source).toMatch(/if\(met<=0\.0&&!alone\)\{[^\n]*\n[^\n]*\n[^\n]*met\+=1\.0; inverse\+=1\.0\/\(reach\*100000\.0\);/)
   })
   it('is dropped, thin cloud or not, where fog about the eye has just cleared, for its picture is the fog and not the cloud beyond', () => {
     for (const opacity of [0.1, 0.3, 0.5]) expect(1 - kept(1 - opacity, 1, 4000, 1, 1), `${opacity}`).toBeLessThan(0.02)
@@ -126,9 +127,34 @@ describe('the history a cloud pixel keeps', () => {
     expect(lost(0.05 * solid(50), 0), 'a thin wisp come and gone').toBeLessThan(0.05)
     expect(source).toMatch(/size_rt\(\); march_turn\(\);/)
   })
+  it('is none where a jet close by hid the cloud a frame ago, or hides it now: it leaves no outline in the cloud behind it', () => {
+    const text = /bool other\(float was,float here,float t\)\{ float nearer=min\(was,here\); return ([^;]*); \}/.exec(source)![1]
+    const other = (was: number, here: number, cloud: number) => new Function('min', 'max', 'was', 'here', 't', 'nearer', `return ${text}`)(Math.min, Math.max, was, here, cloud, Math.min(was, here)) as boolean
+    expect([other(22, 9000, 4000), other(22, 130000, 4000)], 'the jet gone from before it').toEqual([true, true])
+    expect([other(9000, 22, 30000), other(130000, 22, 30000)], 'the jet come before it').toEqual([true, true])
+    expect([other(22, 23, 30000), other(9000, 9100, 4000), other(20000, 130000, 30000)], 'the same jet, the same sea, the horizon').toEqual([false, false, false])
+    expect(other(22, 9000, 10), 'cloud between the eye and the jet').toBe(false)
+    expect(source).toContain('if(whole<0.05) w=0.0; else if(whole<0.999) hist=kept/whole;')
+    expect(source).toMatch(/const past=rt_past; rt_past=rt; rt=past; acc_mat\.uniforms\.tPast\.value=rt_past\.depthTexture; acc_mat\.uniforms\.uPast\.value=past_drawn\?1:0; past_drawn=true;/)
+    expect(source).toMatch(/t\.depthTexture\.needsUpdate=true; \} past_drawn=false;/)
+  })
   it('is looked for at one distance, that of the cloud the marches about the pixel met', () => {
     expect(source).toContain('if(reach.r>0.0){ close=min(close,100.0/max(reach.b,1.0e-4)); float k=agree*exp(-0.6*dot(off,off))*(reach.g+0.001); met+=k; inverse+=k*reach.a*0.01; }')
     expect(source).toContain('float t=met>0.0?met/max(inverse,met*1.0e-5):30000.0;')
+  })
+})
+
+describe('the depth pictures the clouds are marched against', () => {
+  // Each frame's depth picture is read by the next, so one may be read before
+  // it is drawn at a new size: laid at its old one then, the card refused it,
+  // and every other frame had no clouds.
+  it('both take the frame\'s size as soon as it changes', () => {
+    const body = /\nfunction size_rt\(\)\{[\s\S]*?\n(?=const fs_scene)/.exec(source)![0]
+    const size = new Function('THREE', `let _buf={ x:640, y:360 }, cloud_stride=2, rt=null, rt_past=null, rt_march=null, rt_was=null, past_drawn=true; const rt_hist=[null,null], cloud_side=()=>2, frame_size=()=>{}, hist_resize=()=>{};
+      ${body}
+      return (x,y)=>{ _buf={ x, y }; size_rt(); return [rt,rt_past].map(t=>[t.width,t.height,t.depthTexture.image.width,t.depthTexture.image.height]); };`)(THREE)
+    expect(size(640, 360)).toEqual([[640, 360, 640, 360], [640, 360, 640, 360]])
+    expect(size(800, 450)).toEqual([[800, 450, 800, 450], [800, 450, 800, 450]])
   })
 })
 

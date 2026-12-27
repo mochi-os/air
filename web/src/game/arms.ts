@@ -48,6 +48,16 @@ export interface Decoy {
   time: number
   at: Point // chart metres, where its cloud opens
   bloom: number // and when
+  hover?: { way: Point; lasts: number } // one that then stays, or moves off by itself: its speed along the chart's axes, m/s, and for how long
+}
+
+// Signal is what a ship's radars and her jammer do from a time on, until the next
+export interface Signal {
+  time: number
+  searching: boolean
+  followed: number[] // the jets a radar of hers is locked on to, by slot
+  jammed: number[] // and those she jams
+  hides: number // m within which the standard fighter's radar sees her past that
 }
 
 export interface Arms {
@@ -58,6 +68,7 @@ export interface Arms {
   burst: Burst[]
   decoys: Decoy[]
   gone: [group: string, number: number][] // covers that have left, told to a newcomer
+  radar?: Signal
 }
 
 const MOST = 256 // of anything in one event
@@ -72,7 +83,7 @@ function rows(
   v: unknown,
   names: number,
   numbers: number
-): { name: string; n: number[] }[] {
+): { name: string; n: number[]; more: number[] }[] {
   if (!Array.isArray(v)) return []
   return v.slice(0, MOST).flatMap((r) => {
     if (!Array.isArray(r) || r.length < names + numbers) return []
@@ -80,8 +91,33 @@ function rows(
     if (!n.every(real)) return []
     if (names && (typeof r[0] !== 'string' || !r[0] || r[0].length > 64))
       return []
-    return [{ name: names ? (r[0] as string) : '', n: n as number[] }]
+    const more = r.slice(names + numbers) // what some carry past that
+    return [
+      {
+        name: names ? (r[0] as string) : '',
+        n: n as number[],
+        more: more.every(real) ? (more as number[]) : [],
+      },
+    ]
   })
+}
+
+// signal is what is said of her radars, or null for something that is none
+function signal(v: unknown): Signal | null {
+  if (!Array.isArray(v) || v.length < 5) return null
+  const [time, searching, followed, jammed, hides] = v as unknown[]
+  if (!real(time) || !real(hides)) return null
+  const slots = (list: unknown) =>
+    Array.isArray(list)
+      ? list.slice(0, MOST).filter((n) => Number.isInteger(n) && n >= 0)
+      : []
+  return {
+    time,
+    searching: searching === 1,
+    followed: slots(followed),
+    jammed: slots(jammed),
+    hides: held(hides, 0, FAR),
+  }
 }
 
 // read takes what is said of a ship's weapons as it comes from the core or over the network, or
@@ -91,6 +127,7 @@ export function read(value: unknown): Arms | null {
   const v = value as Record<string, unknown>
   if (!Number.isInteger(v.ship) || (v.ship as number) < 0) return null
   const place = (n: number[]) => n.map((k) => held(k, -FAR, FAR)) as Point
+  const radar = signal(v.radar)
   return {
     ship: v.ship as number,
     aim: rows(v.aim, 1, 5).map(
@@ -123,15 +160,22 @@ export function read(value: unknown): Arms | null {
       charge: held(charge, 0, 1000),
     })),
     decoys: rows(v.decoys, 1, 6).map(
-      ({ name, n: [number, time, x, y, z, bloom] }) => ({
+      ({ name, n: [number, time, x, y, z, bloom], more }) => ({
         from: name,
         number,
         time,
         at: place([x, y, z]),
         bloom: Math.max(time + 0.1, bloom),
+        ...(more.length >= 4 && {
+          hover: {
+            way: more.slice(0, 3).map((v) => held(v, -100, 100)) as Point,
+            lasts: held(more[3], 0, AFLOAT),
+          },
+        }),
       })
     ),
     gone: rows(v.gone, 1, 1).map(({ name, n: [number] }) => [name, number]),
+    ...(radar && { radar }),
   }
 }
 
@@ -154,6 +198,7 @@ export interface Battery {
   decoys: Kept<Decoy>[]
   launched: Map<string, number> // when a missile last left each cell
   gone: Set<string> // covers that had left before she was first told of
+  radar: Signal | null // what was last said of her radars
 }
 
 export const quiet = (): Battery => ({
@@ -164,6 +209,7 @@ export const quiet = (): Battery => ({
   decoys: [],
   launched: new Map(),
   gone: new Set(),
+  radar: null,
 })
 
 const CARRIED = 1 // s a report's rates are carried on for
@@ -173,6 +219,7 @@ const HOLDING = 2 // s it then stands open
 const SHUTTING = 3 // s it takes to shut
 export const CLOUD = 40 // s a decoy's cloud is seen: a guess
 const KEPT = 60 // s anything told of is kept
+const AFLOAT = 4 * 3600 // s, more than any decoy floats, or hovers, for
 const LATE = 0.5 // s: a flash or a round older than this when it is heard of is not drawn
 
 // told adds what is said of her weapons at a time to what is kept
@@ -189,19 +236,26 @@ export function told(battery: Battery, arms: Arms, now: number): void {
     })
   }
   // each its own, since what is drawn is marked on it, and a replay is told it again
-  const fresh = <T extends { time: number }>(list: T[], more: T[]): T[] =>
-    [
-      ...list.filter((v) => now - v.time < KEPT),
-      ...more.map((v) => ({ ...v })),
-    ].slice(-4 * MOST)
+  const fresh = <T extends { time: number }>(
+    list: T[],
+    more: T[],
+    kept = (v: T) => now - v.time < KEPT
+  ): T[] =>
+    [...list.filter(kept), ...more.map((v) => ({ ...v }))].slice(-4 * MOST)
   battery.launch = fresh(battery.launch, arms.launch)
   battery.fire = fresh(battery.fire, arms.fire)
   battery.burst = fresh(battery.burst, arms.burst)
-  battery.decoys = fresh(battery.decoys, arms.decoys)
+  battery.decoys = fresh(
+    battery.decoys,
+    arms.decoys,
+    (v) => now - v.time < KEPT || !!hovers(v, now)
+  )
   for (const l of arms.launch)
     battery.launched.set(named('cells', l.from, l.number), l.time)
   for (const [group, number] of arms.gone)
     battery.gone.add(named('cells', group, number))
+  if (arms.radar && !(battery.radar && battery.radar.time > arms.radar.time))
+    battery.radar = arms.radar
 }
 
 function carried(
@@ -286,21 +340,40 @@ export function shot(fire: Fire, now: number): number {
 }
 
 // flies is where a decoy is on its way from its tube to where its cloud opens: a lob, up and over
-// under gravity, met at both ends. Both places in one frame, y up
+// under gravity, met at both ends, or straight for one that hovers there. Both places in one frame, y up
 export function flies(
-  { time, bloom }: Pick<Decoy, 'time' | 'bloom'>,
+  { time, bloom, hover }: Pick<Decoy, 'time' | 'bloom' | 'hover'>,
   from: Point,
   to: Point,
   now: number
 ): Point {
   const whole = bloom - time
   const f = held((now - time) / whole, 0, 1)
-  const lob = (9.81 / 2) * whole * whole * f * (1 - f)
+  const lob = hover ? 0 : (9.81 / 2) * whole * whole * f * (1 - f)
   return [
     from[0] + (to[0] - from[0]) * f,
     from[1] + (to[1] - from[1]) * f + lob,
     from[2] + (to[2] - from[2]) * f,
   ]
+}
+
+// floats reports whether a decoy is one that floats on the sea, by the launcher it left
+export function floats(
+  ship: { launchers: Launcher[] },
+  { from }: Pick<Decoy, 'from'>
+): boolean {
+  return ship.launchers.find((l) => l.name === from)?.weapon === 'float'
+}
+
+// hovers is where a decoy that moves off by itself, or floats, is once it is out, chart metres,
+// or null for one that is not yet, or no longer, or is a cloud
+export function hovers(
+  { at, bloom, hover }: Pick<Decoy, 'at' | 'bloom' | 'hover'>,
+  now: number
+): Point | null {
+  const since = now - bloom
+  if (!hover || since < 0 || since > hover.lasts) return null
+  return at.map((v, i) => v + hover.way[i] * since) as Point
 }
 
 // Due is what has happened since it was last asked: the rounds that left each gun, the missiles
@@ -335,7 +408,7 @@ export function due(battery: Battery, now: number): Due {
   once(battery.burst, out.burst)
   once(battery.decoys, out.thrown)
   for (const decoy of battery.decoys) {
-    if (decoy.drawn === 2 || now < decoy.bloom) continue
+    if (decoy.drawn === 2 || decoy.hover || now < decoy.bloom) continue
     decoy.drawn = 2
     if (now - decoy.bloom < CLOUD) out.clouds.push(decoy)
   }
@@ -429,8 +502,9 @@ export function leaves(
     : null
 }
 
-// standing is how her weapons stand at a time, without what has been: each mount's last report
-// and the cells whose missiles have left, whose covers are gone if they have no hinge
+// standing is how her weapons stand at a time, without what has been: each mount's last report,
+// the decoys still out, and the cells whose missiles have left, whose covers are gone if they
+// have no hinge
 export function standing(battery: Battery, ship: number, now: number): Arms {
   const left = [...battery.launched].flatMap(([name, at]) =>
     at <= now ? [name] : []
@@ -444,7 +518,7 @@ export function standing(battery: Battery, ship: number, now: number): Arms {
     launch: [],
     fire: [],
     burst: [],
-    decoys: [],
+    decoys: battery.decoys.filter((v) => hovers(v, now)),
     gone,
   }
 }
@@ -492,6 +566,9 @@ export function written(list: readonly Arms[], now: number): string {
         when(v.time),
         ...v.at.map((n) => tidy(n, 1)),
         when(v.bloom),
+        ...(v.hover
+          ? [...v.hover.way.map((n) => tidy(n, 2)), v.hover.lasts]
+          : []),
       ])
     ),
     gone: list.flatMap((a) => a.gone),

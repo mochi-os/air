@@ -5,8 +5,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
-import { describe, expect, it } from 'vitest'
-import { blank, carry, copied, cue, CUES, FLOOD, flooded, LAMP, NODES, noted, phrase, PIECES, pressing, quit, read, REEL, replayed, spoken, Tanker, WORDS, type Kit, type Points, type State } from './refuelling'
+import { describe, expect, it, vi } from 'vitest'
+import { blank, carry, copied, cue, CUES, FLOOD, flooded, kit, LAMP, NODES, noted, phrase, PIECES, pressing, quit, read, REEL, replayed, spoken, Tanker, WORDS, type Kit, type Points, type State } from './refuelling'
 import PHRASES from './tanker-calls.json'
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url))
@@ -205,6 +205,124 @@ describe('a tanker drawn', () => {
     draw(tanker, s)
     expect(tanker.fall(0)).toEqual([])
     expect(tanker.group.children.filter((o) => o.type === 'Group' && o.name === '' && o.children.length === 2).map((o) => o.visible)).toEqual([false, false]) // neither hose is left hanging
+  })
+
+  // The same with a far model, whose boom rides two nodes of the whole one.
+  const distant = (stages = { tanker: 40, drogue: 30 }) => {
+    const root = airframe()
+    const mast = root.getObjectByName('boom_node')!
+    mast.name = 'boom_mast'
+    mast.position.set(-12, 0, 0)
+    const slide = new THREE.Group()
+    slide.name = 'boom_tube'
+    mast.add(slide)
+    const far = new THREE.Group()
+    for (const name of ['airframe', 'boom', 'tube', 'drogue']) {
+      const part = new THREE.Mesh()
+      part.name = name
+      far.add(part)
+    }
+    const boom = { cable: { anchor: [0, 0, 0], fitting: [0, -5, 0], node: 'boom_rider', radius: 0.01 } }
+    const joints = { boom_mast: { motion: 'rotate', axis: [0, 0, 1], drive: 'boom.pitch', keys: [[0, 0], [1, 1]] }, boom_tube: { motion: 'slide', axis: [-1, 0, 0], drive: 'boom.extend', keys: [[0, 0], [6, 6]] } }
+    const sheds = Object.fromEntries(PIECES.map((piece) => [piece, piece === 'boom' ? 'boom_mast' : `${piece}_node`]))
+    const drogue = new THREE.Group()
+    drogue.name = 'whole_drogue'
+    return new Tanker({ airframe: root, drogue, far, spec: { ...spec, stages: { far: stages.drogue } }, points: { joints, stages: { far: stages.tanker }, points: { ...POINTS.points, boom, sheds, lights: {} } }, flood: { value: 0 } } as unknown as Kit)
+  }
+  const shown = (tanker: Tanker) => {
+    const names: string[] = []
+    tanker.group.traverseVisible((o) => {
+      if (['body', 'airframe', 'boom', 'tube', 'drogue', 'whole_drogue'].includes(o.name)) names.push(o.name)
+    })
+    return names
+  }
+
+  it('is drawn in full, by its far model, or by neither, as it is told to be', () => {
+    const tanker = distant()
+    expect(tanker.stages).toBe(true)
+    expect(whole().stages).toBe(false)
+    const at = [0, 1, 2, 3, 0].map((stage) => {
+      tanker.show(stage)
+      draw(tanker, told())
+      return shown(tanker)
+    })
+    const near = ['body', 'whole_drogue']
+    const far = ['airframe', 'boom', 'tube', 'drogue']
+    expect(at).toEqual([near, far, far, [], near]) // its right hose is wound in
+    const none = whole()
+    none.show(1)
+    draw(none, told())
+    expect(seen(none, 'body')).toBe(true) // it has no far model to be drawn by
+  })
+
+  it('has the far boom stand where the whole one does', () => {
+    const tanker = distant()
+    tanker.show(1)
+    draw(tanker, told())
+    for (const [part, rider] of [['boom', 'boom_mast'], ['tube', 'boom_tube']]) {
+      const [a, b] = [part, rider].map((name) => tanker.group.getObjectByName(name)!.updateWorldMatrix(true, false) ?? tanker.group.getObjectByName(name)!.matrixWorld.toArray())
+      a.forEach((v, k) => expect(v).toBeCloseTo(b[k], 6))
+    }
+    const mast = tanker.group.getObjectByName('boom_mast')!
+    expect(tanker.group.getObjectByName('boom_tube')!.getWorldPosition(new THREE.Vector3()).distanceTo(mast.getWorldPosition(new THREE.Vector3()))).toBeCloseTo(3, 6) // as far out as the core has it
+  })
+
+  it('has the far boom in place on the very frame that it is first shown', () => {
+    const tanker = distant()
+    draw(tanker, told())
+    tanker.pair('tanker').show(1)
+    tanker.group.updateMatrixWorld()
+    for (const [part, rider] of [['boom', 'boom_mast'], ['tube', 'boom_tube']]) {
+      const [a, b] = [part, rider].map((name) => tanker.group.getObjectByName(name)!.matrixWorld.toArray())
+      a.forEach((v, k) => expect(v).toBeCloseTo(b[k], 6))
+    }
+  })
+
+  it('comes back in full once it has lost a piece, which its far model has on', () => {
+    const tanker = distant()
+    tanker.show(1)
+    const s = told()
+    s.lost = 1 << 2
+    draw(tanker, s)
+    expect([seen(tanker, 'body'), seen(tanker, 'fin_rider'), shown(tanker).includes('airframe')]).toEqual([true, false, false])
+  })
+
+  it('draws a drogue by its far model below the size measured for it, and in full again only past a margin', () => {
+    const tanker = distant()
+    const s = told()
+    const end = () => tanker.group.getObjectByName('whole_drogue')!.getWorldPosition(new THREE.Vector3())
+    draw(tanker, s)
+    const at = (size: number) => {
+      // where an eye has 2.3 m cover so many pixels, each 1 mm at a metre
+      tanker.draw(s, 0, 0.01, end().add(new THREE.Vector3(0, 2300 / size, 0)), 0.002, 1, 0.001)
+      return shown(tanker).filter((name) => name.includes('drogue'))
+    }
+    expect([31, 29, 31, 34, 35].map(at)).toEqual([['whole_drogue'], ['drogue'], ['drogue'], ['drogue'], ['whole_drogue']])
+    const never = distant({ tanker: 40, drogue: 0 })
+    never.draw(s, 0, 0.01, new THREE.Vector3(1e6, 0, 0), 0.002, 1, 0.001)
+    expect(shown(never)).toContain('whole_drogue') // none measured
+  })
+
+  it('wears one set of paints near and far, and goes without a far model that asks for another', async () => {
+    const file = (names: Record<string, string>) => {
+      const scene = new THREE.Group()
+      for (const [name, paint] of Object.entries(names)) {
+        const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ name: paint }))
+        mesh.name = name
+        scene.add(mesh)
+      }
+      return scene
+    }
+    const load = (far: Record<string, string>) => async (url: string) => ({ scene: { near: file({ body: 'paint', pod: 'pods' }), hook: file({ drogue: 'canopy' }), far: file(far) }[url]! }) as never
+    const files = { airframe: 'near', drogue: 'hook', far: 'far', points: POINTS, spec: { hose: { radius: 0.03, bands: { first: 1, length: 0.3, pitch: 3 }, stripe: { width: 0.01, roll: 90 } } } as never }
+    const paint = (root: THREE.Object3D, name: string) => (root.getObjectByName(name) as THREE.Mesh).material
+    const both = await kit(files, load({ airframe: 'paint', drogue: 'canopy' }))
+    expect([paint(both.far!, 'airframe') === paint(both.airframe, 'body'), paint(both.far!, 'drogue') === paint(both.drogue, 'drogue')]).toEqual([true, true])
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const odd = await kit(files, load({ airframe: 'chrome' }))
+    expect([odd.far, warn.mock.calls.length]).toEqual([null, 1])
+    warn.mockRestore()
+    expect((await kit({ ...files, far: undefined }, load({}))).far).toBeNull()
   })
 
   it('has a stopped engine stand still beside one that turns', () => {

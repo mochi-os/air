@@ -65,6 +65,15 @@ describe("a trail's marks", () => {
     }
   })
 
+  it("hangs a motor's smoke as long as the motor's own, whatever wind it drifts on, and ends where the motor did", () => {
+    const t = new Trail('motor', new THREE.Color(1, 1, 1), 64, 0.04), left = { half: { x: 1, y: 0, z: 0 }, port: 0.4, starboard: 0, life: 12 }
+    for (let k = 0; k <= 50; k++) t.lay(k * 0.041, mark(k * 24, left))
+    expect(t.marks).toBe(51)
+    expect(t.end).toBeGreaterThanOrEqual(2 + 12)
+    t.lay(2.06, { ...t.mark(), middle: { x: 1206, y: 9500, z: 0 }, port: 0 })
+    expect(t.mark().port).toBe(0)
+  })
+
   it('is carried whole into another frame, and cleared whole', () => {
     const t = contrail(8)
     for (let k = 0; k < 11; k++) t.lay(k * 0.16, mark(k * 40))

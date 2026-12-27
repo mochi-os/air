@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} karqan {1} patapi, chaypas kunanqa mana watasqachu."
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "{aircraft} referencia"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "Suyakusqa puchukay ñan {bearing}, suyakusqa asuykuy pacha {time}"
 msgid "Expert"
 msgstr "Yachaq"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "Toqyay kuyuchisqa siq'i <0>“Explosion02HD”</0>, <1>Unity Technologies</1>pa ruwasqan (Unity Labs VFX siq'i qatinakuna), <2>CC0</2> ukhupi lluqsichisqa. Hukchasqa: webpaq musuqmanta ñit'isqa."
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "Exportay"
@@ -2076,10 +2076,6 @@ msgstr "Hawa URL"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "Sinchi hatun"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "F/A-18C referencia"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "Ama uraykuychu"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "Wamp'up patan mana ch'usaq kaptin kutichisqa"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "takawarqanku, kaymanta ripushayku"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

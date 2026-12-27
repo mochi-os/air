@@ -616,7 +616,7 @@ function Armament({
             store.pounds ? `${store.pounds}lb` : '',
             guidance,
             // a pod is known by what it holds, its rockets' calibre in inches
-            rockets ? `${t({ message: plural(rockets, { one: '# rocket', other: '# rockets' }), context: 'rocket pod' })} 2.75in` : '',
+            rockets ? `${t({ message: plural(rockets, { one: '# rocket', other: '# rockets' }), context: 'rocket pod' })} ${ORDNANCE[store.holds!.store].calibre}in` : '',
           ]
             .filter(Boolean)
             .join(' ')
@@ -926,32 +926,6 @@ function CreditsDialog() {
           </ResponsiveDialogTitle>
         </ResponsiveDialogHeader>
         <div className='text-muted-foreground space-y-3 text-sm'>
-          <p className='leading-relaxed'>
-            <Trans>
-              Explosion animation <b>“Explosion02HD”</b> by{' '}
-              <b>Unity Technologies</b> (Unity Labs VFX image sequences),
-              released under <b>CC0</b>. Modified: recompressed for the web.
-            </Trans>{' '}
-            <a
-              className='text-primary hover:underline'
-              href='https://unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks'
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              {/* jsx-text-ok: brand name */}
-              Unity Labs
-            </a>{' '}
-            ·{' '}
-            <a
-              className='text-primary hover:underline'
-              href='https://creativecommons.org/publicdomain/zero/1.0/'
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              {/* jsx-text-ok: licence name */}
-              CC0
-            </a>
-          </p>
           <p className='leading-relaxed'>
             <Trans>
               Midway Atoll map — imagery contains modified{' '}

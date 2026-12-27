@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} {1} पर था, जो अब असंबद्ध है।"
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "{aircraft} संदर्भ"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "अपेक्षित अंतिम दिशा {bearing}, अप�
 msgid "Expert"
 msgstr "विशेषज्ञ"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "विस्फोट एनिमेशन <0>“Explosion02HD”</0>, <1>Unity Technologies</1> द्वारा (Unity Labs VFX छवि अनुक्रम), <2>CC0</2> के तहत जारी। संशोधित: वेब के लिए फिर से संपीड़ित।"
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "निर्यात"
@@ -2076,10 +2076,6 @@ msgstr "बाहरी URL"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "अतिरिक्त बड़ा"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "F/A-18C संदर्भ"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "गो अराउंड"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "डेक खाली न होने से लैंडिंग रद्द करवाई गई"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "हम पर वार हुआ है, स्थान छोड़ रहे हैं"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

@@ -20,14 +20,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@mochi/web/components/ui/tooltip'
+import { title } from '../game/aircraft'
+import { airframe } from '../game/airframes'
 import { reading, SPEEDS } from '../game/speeds'
+import { MASS } from '../game/units'
 
 // The jet the reference is read for, as the engine gives it (GameHandle.reference)
 export type Flown = { aircraft: string; mass: number; altitude: number }
-
-const TITLES: Record<string, ReactNode> = {
-  fa18c: <Trans>F/A-18C reference</Trans>,
-}
 
 const LABELS: Record<string, ReactNode> = {
   'vx-mil': <Trans>Steepest climb (Vx, 100% thrust)</Trans>,
@@ -62,8 +61,10 @@ export function ReferenceTable({ flown }: { flown: Flown }) {
   const altitude = formatNumber(
     Math.max(0, Math.round((flown.altitude * 3.28084) / 10) * 10)
   )
-  // the gross weight as the loadout editor reads it, to the ten pounds
-  const weight = formatNumber(Math.round((flown.mass * 2.2046) / 10) * 10)
+  // the gross weight as the loadout editor reads it, to the ten pounds or
+  // kilograms, in the unit the aircraft is flown by
+  const unit = airframe(flown.aircraft).units.weight
+  const weight = formatNumber(Math.round(flown.mass / MASS[unit] / 10) * 10)
   return (
     <table className='w-full text-sm'>
       <thead>
@@ -73,7 +74,7 @@ export function ReferenceTable({ flown }: { flown: Flown }) {
             <Trans>{altitude} AMSL</Trans>
             {' · '}
             {/* jsx-text-ok: cockpit unit annunciation, as on the loadout editor's gross weight */}
-            {weight} lb
+            {weight} {unit}
           </th>
         </tr>
       </thead>
@@ -119,6 +120,7 @@ export function ReferenceDialog({
   flown: Flown
   onClose: () => void
 }) {
+  const aircraft = title(flown.aircraft)
   return (
     <ResponsiveDialog
       open
@@ -131,7 +133,9 @@ export function ReferenceDialog({
         aria-describedby={undefined}
       >
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>{TITLES[flown.aircraft]}</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>
+            <Trans>{aircraft} reference</Trans>
+          </ResponsiveDialogTitle>
         </ResponsiveDialogHeader>
         <div className='overflow-x-auto'>
           <ReferenceTable flown={flown} />

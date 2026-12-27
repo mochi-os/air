@@ -7,6 +7,7 @@
 // (DDG-125) in her own marks (claude/plans/air-burke.md).
 
 import * as THREE from 'three'
+import { shared } from './model'
 
 // built is each model tools/burke has built, by its file's name, to its url.
 // A build sits beside the game as <name>-new.glb until it ships, kept out of
@@ -22,14 +23,15 @@ export const built: Record<string, string> = Object.fromEntries(Object.entries(f
 // model's marks sheet, which carries the hull number, the name, the badge and
 // the gun house's back, by its file's name, to its url. The model wears Ted
 // Stevens' own.
-const sheets = import.meta.glob<string>('../assets/burke-*-new.jpg', { query: '?url', import: 'default', eager: true })
+const sheets = import.meta.glob<string>('../assets/burke-*-new.{ktx2,jpg}', { query: '?url', import: 'default', eager: true })
 export const marks: Record<string, string> = Object.fromEntries(Object.entries(sheets).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
 // wear dresses a clone of the model in another ship's marks, and is done once
 // their picture is there: until then the marks would draw black. The materials
 // it changes are copied first, as every clone shares them.
-export async function wear(ship: THREE.Object3D, url: string): Promise<THREE.Object3D> {
-  const picture = await new THREE.TextureLoader().loadAsync(url).catch(() => {
+export async function wear(ship: THREE.Object3D, url: string, renderer: THREE.WebGLRenderer): Promise<THREE.Object3D> {
+  const load = (): Promise<THREE.Texture> => (url.includes('.ktx2') ? shared(renderer, (ktx2) => ktx2.loadAsync(url)) : new THREE.TextureLoader().loadAsync(url))
+  const picture = await load().catch(() => {
     throw new Error('her marks did not load')
   })
   picture.colorSpace = THREE.SRGBColorSpace

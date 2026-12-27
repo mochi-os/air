@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} በ{1} ላይ ነበር፣ አሁን አልተሳሰረም።"
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "የ{aircraft} ማጣቀሻ"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "የሚጠበቅ የመጨረሻ አቅጣጫ {bearing}፣ የሚጠበ�
 msgid "Expert"
 msgstr "ባለሙያ"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "የፍንዳታ እነማ <0>“Explosion02HD”</0> በ<1>Unity Technologies</1> (የUnity Labs VFX ምስል ቅደም ተከተሎች)፣ በ<2>CC0</2> የተለቀቀ። የተሻሻለ፦ ለድር እንደገና ተጨምቋል።"
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "ላክ"
@@ -2076,10 +2076,6 @@ msgstr "ውጫዊ URL"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "በጣም ትልቅ"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "የF/A-18C ማጣቀሻ"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "ጎ አራውንድ"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "ወለሉ ክፍት ስላልነበረ ማረፊያው እንዲቋረጥ ታዘዘ"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "ተመትተናል፣ ከቦታችን እየወጣን ነው"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

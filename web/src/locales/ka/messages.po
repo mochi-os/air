@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} იყო {1}-ზე, რომელიც ახლა მიუბმელია."
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "{aircraft} საცნობარო"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "მოსალოდნელი საბოლოო კურსი 
 msgid "Expert"
 msgstr "ექსპერტი"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "აფეთქების ანიმაცია <0>“Explosion02HD”</0> <1>Unity Technologies</1>-ისგან (Unity Labs VFX გამოსახულებათა მიმდევრობები), გამოშვებული <2>CC0</2>-ით. შეცვლილია: ხელახლა შეკუმშულია ვებისთვის."
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "ექსპორტი"
@@ -2076,10 +2076,6 @@ msgstr "გარე URL"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "ძალიან დიდი"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "F/A-18C საცნობარო"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "შეწყვიტე დაფრენა"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "დაფრენა შეწყდა ბრძანებით: გემბანი თავისუფალი არ არის"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "მოგვხვდა, ვტოვებთ პოზიციას"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

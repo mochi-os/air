@@ -110,7 +110,7 @@ function world(options: Record<string, unknown> = {}) {
       flown.forEach((w, k) => into.set(w, k * WORDS))
       return flown.length
     },
-    explosion_at: note('explosion'),
+    explosion_at: (...a: unknown[]) => note('explosion')(...a.slice(0, 4)),
     falling: [] as Record<string, number>[],
     separate_debris: (_: Seen, names: string[], more: unknown[]) => {
       log.push(['debris', names, more])
@@ -138,6 +138,47 @@ function world(options: Record<string, unknown> = {}) {
   const of = (name: string) => log.filter((l) => l[0] === name).map((l) => l.slice(1))
   return { ...run, scope, remotes, flown, saying, log, of }
 }
+
+// staged is the engine's choice of what to draw a tanker by, of a size on the
+// screen, its stages as tanker_build gives them.
+function staged(limits = [40, 2, 2]) {
+  const lift = (name: string) => new RegExp(`\nfunction ${name}\\([^]*?\n(?=\\S)`).exec(engine)![0]
+  const group = Object.assign(new THREE.Group(), { userData: { stage: 0 } as Record<string, unknown> })
+  const shown: number[] = []
+  const animated: unknown[] = []
+  group.userData.stages = { length: 58.8, limits, reach: 80000, albedo: new THREE.Color(1, 1, 1), show: (i: number) => shown.push(i) }
+  const st = { group, tanker: true, told: { lost: 0 } }
+  const dots = { setXYZ: () => {}, setXYZW: () => {} }
+  const run = new Function('scope', `with (scope) { ${/\nconst STAGES=[^\n]*/.exec(engine)![0]}\n${/\nconst DOT_SIZE=[^\n]*/.exec(engine)![0]}\n${['screen_size', 'stage_for', 'stage_show', 'stage_pass'].map(lift).join('\n')}\n return stage_pass }`)({
+    THREE, D2R: Math.PI / 180, camera: { fov: 60 }, AIRCRAFT_MODELS: { fa18c: { length: 17 } }, stage_limits: () => [], presenting: true, apply_anim: (o: unknown) => animated.push(o), stage_dots: {},
+    _stage_eye: new THREE.Vector3(), _stage_light: new THREE.Color(1, 1, 1),
+  }) as (list: unknown[], n: number, pos: unknown, col: unknown) => number
+  const at = (size: number) => {
+    group.position.set((58.8 * 1080) / (2 * size * Math.tan(Math.PI / 6)), 0, 0)
+    return [run([st], 0, dots, dots), group.userData.stage]
+  }
+  return { at, st, shown, animated }
+}
+
+describe('the stage a tanker is drawn at', () => {
+  it('goes by its own length, and tells it only when that changes', () => {
+    const w = staged()
+    expect([100, 41, 39, 45, 47, 3, 1.9, 2.2, 2.4].map(w.at)).toEqual([[0, 0], [0, 0], [0, 1], [0, 1], [0, 0], [0, 1], [1, 3], [1, 3], [0, 1]]) // and 1.9 pixels long it is a dot, past where a jet's is gone
+    expect(w.shown).toEqual([1, 0, 1, 3, 1])
+    expect(w.animated).toEqual([]) // it is no jet, to have its surfaces posed afresh
+  })
+
+  it('is the whole one while a piece is missing', () => {
+    const w = staged()
+    w.at(10)
+    w.st.told.lost = 1
+    expect(w.at(10)).toEqual([0, 0])
+  })
+
+  it('is the whole one at every range where none is measured', () => {
+    expect([100, 5, 0.5].map(staged([0, 2, 2]).at)).toEqual([[0, 0], [0, 0], [0, 0]])
+  })
+})
 
 // match is a session's side of it: this pilot is slot 4, on the blue side.
 const match = (extra: Record<string, unknown> = {}) => ({

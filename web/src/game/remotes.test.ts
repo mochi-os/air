@@ -437,7 +437,7 @@ describe('the weapon view', () => {
   function heard(darts: Record<string, unknown>[]) {
     const seen = { seekers: [] as { id: string }[] }
     new Function('darts', 'seen', `const MULTIPLAYER=true, running=true, presenting=false, net={ slot:2, darts, emitters:new Map() }, remotes=new Map(), lost=()=>false;
-       const ownship={ pos:{ x:0, y:3000, z:0 } }, theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v;
+       const ownship={ pos:{ x:0, y:3000, z:0 } }, theatre={ inward:null, frame:{ altitude:(p)=>p.y } }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v, ships_heard=()=>[], ship_radars=()=>[];
        const RWR={ step:(dt,own,emitters,random,seekers)=>{ seen.seekers=seekers; return { fresh:0 }; } };
        let rwr_fresh=0;
        ${lift('rwr_step')}
@@ -1219,7 +1219,7 @@ describe('a kill by a wreck', () => {
        let seat_armed=false, canopy_gone=true, cranked=true, seat_lift=-1, seat_aim=-1; const SEAT_START=1/3;   // the last life's seat fired, its canopy gone by the crank and its bucket low
        const wreck_look=(slot)=>({ look:slot }), wreck_end=(...a)=>seen.ended.push(a), splash_note=(p)=>seen.splashed.push(p), apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{ seen.pushed=[ownship.msl, ownship.amraam, ownship.loadout]; }, flight_tanker_broken=()=>{}, latch=()=>{}, systems_fresh=()=>{};
        const rack_jam=(stations)=>seen.racks.push(stations), crash_ownship=(...a)=>seen.crashed.push(a), feed=(...a)=>seen.fed.push(a), notice=()=>{}, translate=(s)=>s;
-       const theatre_point=(p)=>p, explosion_at=()=>seen.blasts++, fall_note=()=>{};
+       const theatre_point=(p)=>p, explosion_at=()=>seen.blasts++, fall_note=()=>{}, wrecks=[], wreck_flown=()=>({});
        const remote_racks=(st)=>{ if(seen.regranted) st.loadout=seen.regranted; }, remote_magazine=(st)=>st.loadout==null?2:st.loadout.length, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{};
        const belt=()=>578, magazine=()=>6, stores_amraams=()=>[1,2,3,4], loadout=()=>seen.granted, stores_normalize=(lo)=>lo, assign_loadout=(st,lo)=>{ st.loadout=lo; };
        ${lift('regrant')}
@@ -1374,6 +1374,7 @@ describe('a wreck in the recording', () => {
       'THREE', 'WRECK_KIND', 'drawn', 'wrecks', 'playback', 'identify',
       `const playback_gone=new Set(), playback_number=(p,k,f)=>p[k]===undefined?f:+p[k], WRECK_PLAIN={ kind:'fa18c', team:'' }, TANKER_NAME='KC-30A';
        const wreck_build=(w,look)=>{ drawn.made++; drawn.looks.push(look); w.group=new THREE.Group(); }, apply_anim=()=>{}, lenses_update=()=>{}, burn_trail=()=>drawn.trails++, playback_attitude=(pose,q)=>q, explosion_at=(...a)=>drawn.blasts.push(a);
+       ${lift('wreck_flown')}
        ${lift('playback_wreck')}
        return (pose)=>playback_wreck(pose,0.1);`
     )(THREE, WRECK_KIND, drawn, wrecks, { information: { Match_multiplayer: '1' } }, identify) as (pose: unknown) => void
@@ -1411,7 +1412,7 @@ describe('a wreck in the recording', () => {
   it('draws no fireball in a replay for a pilot whose jet flew on, and one for any other death', () => {
     const blasts = (properties: Record<string, string>, id: number) => {
       const seen: unknown[] = []
-      new Function('seen', 'end', `const playback={ own:1 }, theatre={ inward:{ plain:true } }; const explosion_at=(...a)=>seen.push(a); ${lift('playback_death')}\n playback_death(end)`)(seen, { id, time: 0, x: 0, y: 0, z: 0, properties })
+      new Function('seen', 'end', `const playback={ own:1 }, ownship={}, playback_jets=new Map(), theatre={ inward:{ plain:true } }; const explosion_at=(...a)=>seen.push(a); ${lift('playback_death')}\n playback_death(end)`)(seen, { id, time: 0, x: 0, y: 0, z: 0, properties })
       return seen.length
     }
     for (const id of [1, 17]) expect([blasts({ Fate: 'eject', Intact: '1' }, id), blasts({ Fate: 'eject' }, id), blasts({ Fate: 'wreck', Intact: '0' }, id)], String(id)).toEqual([0, 1, 1])
@@ -1713,9 +1714,9 @@ describe('the deaths in a replay', () => {
 
   it('are drawn where they happened, in the engine’s frame', () => {
     const blasts: number[][] = [], end = { id: 17, time: 0, ...point(theatre.outward, { x: 100, y: 3000, z: -50 }), properties: { Fate: 'battle' } }
-    new Function('theatre', 'earth_point', 'explosion_at', 'end', `const playback={ own:1 }; ${lift('playback_death')}\n playback_death(end)`)(theatre, point, (...a: number[]) => blasts.push(a), end)
+    new Function('theatre', 'earth_point', 'explosion_at', 'end', `const playback={ own:1 }, playback_jets=new Map(); ${lift('playback_death')}\n playback_death(end)`)(theatre, point, (...a: number[]) => blasts.push(a), end)
     expect(theatre.inward.plain).toBeFalsy()
-    expect(blasts).toEqual([[expect.closeTo(100, 3), expect.closeTo(3000, 3), expect.closeTo(-50, 3), undefined]])
+    expect(blasts).toEqual([[expect.closeTo(100, 3), expect.closeTo(3000, 3), expect.closeTo(-50, 3), undefined, undefined, {}]])
   })
 
   // recorded runs net_event over a match seen by slot 2, slot 7 a red remote
@@ -1738,7 +1739,7 @@ describe('the deaths in a replay', () => {
        const add=(s,id,label,colour,mode,data)=>list.push({ id, label, colour, x:s.pos.x+1000, y:s.pos.y, z:s.pos.z, name:'FA-18C', kind:'Air+FixedWing', data });
        ${/\nconst SPLASH_OBJECT=[^\n]*\n/.exec(engine)?.[0] ?? ''}${/\nconst falls=[^\n]*\n/.exec(engine)?.[0] ?? ''}${/\nconst wrecks=[^\n]*\n/.exec(engine)?.[0] ?? ''}
        wrecks.push({ number:5, recorded:4200, team:'red', group:{ quaternion:new THREE.Quaternion() } });
-       ${['jet_named', 'remote_identity', 'remote_data', 'fall_note', 'falls_record', 'basis', 'wreck_object', 'wreck_end', 'wreck_ends_record', 'splash_note', 'splashes_record', 'wreck_drop', 'wrecks_clear', 'welcome_mode', 'net_finish', 'net_event'].map(lift).join('\n')}
+       ${['jet_named', 'remote_identity', 'remote_data', 'fall_note', 'falls_record', 'basis', 'wreck_object', 'wreck_flown', 'wreck_end', 'wreck_ends_record', 'splash_note', 'splashes_record', 'wreck_drop', 'wrecks_clear', 'welcome_mode', 'net_finish', 'net_event'].map(lift).join('\n')}
        return steps.map((s)=>{ for(const e of s.events||[]) net_event(e); if(s.end) net_finish('over'); if(s.visible!==undefined) st.group.visible=s.visible; list=[]; ${loop} wreck_ends_record(list,attitude); splashes_record(list); falls_record(list,attitude); return list; });`
     )(THREE, channels, WRECK_KIND, SPLASH_KIND, aircraft_recorded, st, steps, record) as Recorded[][]
     return { lists, loop }

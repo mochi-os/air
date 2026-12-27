@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import aim9m from '../assets/aim9m.json'
 import aim120c from '../assets/aim120c.json'
+import { MOTOR_GLARE } from './fire'
 import { MISSILES } from './missiles'
 import {
   BACK,
@@ -158,7 +157,6 @@ describe('following the weapon', () => {
 // The weapon view's one camera (#315): behind the weapon and above its line,
 // looking at what it goes for, the weapon in the foreground some 6 degrees
 // below the centre and its flame clear of that centre.
-const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 type P = { x: number; y: number; z: number }
 // angle is the angle at from between a and b
 function angle(from: P, a: P, b: P): number {
@@ -184,10 +182,9 @@ describe("the weapon view's camera place", () => {
       expect(place.anchor.y, 'below the line of sight').toBeLessThan(place.eye.y + ((place.look.y - place.eye.y) * (place.anchor.x - place.eye.x)) / (place.look.x - place.eye.x))
     }
   })
-  // The flame (#205) is a glow drawn as a square sprite centred on the nozzle
-  // and turned to the eye: from behind, its top edge must stay below the
-  // centre, or it covers what the weapon goes for.
-  const flame = Number(/flame=new THREE\.Sprite\(motor_glow\); flame\.scale\.set\(([\d.]+),/.exec(engine)?.[1])
+  // The motor's glare is drawn as a square turned to the eye, about the nozzle: from behind, its top edge must stay below
+  // the centre, or it covers what the weapon goes for.
+  const flame = MOTOR_GLARE
   it("keeps either round's flame off the centre of the look", () => {
     expect(flame).toBeGreaterThan(0)
     for (const [name, exit] of [['AIM-9M', aim9m.points.exit[0]], ['AIM-120C', aim120c.points.exit[0]]] as const)

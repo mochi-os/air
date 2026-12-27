@@ -101,7 +101,7 @@ function raise(root: THREE.Object3D) {
 interface Entry {
   name: string // the asset's file name: the bundle serves it under a content-hashed one
   url: string
-  prepare: (gltf: GLTF) => THREE.Object3D | Promise<THREE.Object3D> // a clone: the library's stock is shared and never changed in place
+  prepare: (gltf: GLTF, renderer: THREE.WebGLRenderer) => THREE.Object3D | Promise<THREE.Object3D> // a clone: the library's stock is shared and never changed in place
   along?: [number, number, number] // where the camera first looks from, about the model's centre: three-quarters from ahead and above unless given
 }
 
@@ -126,7 +126,7 @@ const LOADOUTS: { name: string; stores: Loadout }[] = [
   { name: 'heavy strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [station === 3 || station === 7 ? 'blu117' : 'blu110'] }]))) },
   // pairs on their BRU-33s
   { name: 'pairs', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: Array(2).fill(station === 3 || station === 7 ? 'gbu12' : 'blu111') }]))) },
-  { name: 'rockets', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: station === 3 || station === 7 ? ['lau61', ''] : ['lau61', 'lau61'] }]))) },
+  { name: 'rockets', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: station === 3 || station === 7 ? ['lau10', 'lau61'] : ['lau61', 'lau61'] }]))) },
 ]
 
 // The detailed cockpit (tools/fa18c/cockpit.py), the pilot's in first person,
@@ -208,7 +208,7 @@ const MODELS: Entry[] = [
   // Our own missiles as tools/missiles/build.py builds them, at rest.
   { name: 'aim120c.glb', url: amraam_model_url, prepare: (gltf: GLTF) => gltf.scene.clone(true) },
   { name: 'aim9m.glb', url: aim9m_model_url, prepare: (gltf: GLTF) => gltf.scene.clone(true) },
-  // Our own bombs, rocket, rocket pod and bomb rack as tools/bombs, tools/rockets
+  // Our own bombs, rockets, rocket pods and bomb rack as tools/bombs, tools/rockets
   // and tools/racks build them, hung, while each sits beside the game as
   // <kind>-new.glb (hang.ts built).
   ...Object.entries(built).map(([kind, model]) => ({ name: `${kind}-new.glb`, url: model.url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
@@ -356,9 +356,11 @@ const MODELS: Entry[] = [
   // The same model as another ship of her class, by the marks she wears.
   ...Object.entries(burke.marks)
     .filter(() => 'burke-new.glb' in burke.built)
-    .map(([name, url]) => ({ name, url: burke.built['burke-new.glb'], prepare: (gltf: GLTF) => burke.wear(gltf.scene.clone(true), url) })),
+    .map(([name, url]) => ({ name, url: burke.built['burke-new.glb'], prepare: (gltf: GLTF, renderer: THREE.WebGLRenderer) => burke.wear(gltf.scene.clone(true), url, renderer) })),
   // Our own HMS Defender and her missiles as tools/type45 builds them.
   ...Object.entries(type45.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // The Gerald R. Ford's missiles as tools/ford/missiles builds them.
+  ...Object.entries(ford.missiles).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own HMS Prince of Wales as tools/wales builds her.
   ...Object.entries(wales.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own Type 055 destroyer as tools/type055 builds her, in Zhuhai's marks.
@@ -366,7 +368,7 @@ const MODELS: Entry[] = [
   // The same model as Anqing, by the marks she wears.
   ...Object.entries(type055.marks)
     .filter(() => 'type055-new.glb' in type055.built)
-    .map(([name, url]) => ({ name, url: type055.built['type055-new.glb'], prepare: (gltf: GLTF) => burke.wear(gltf.scene.clone(true), url) })),
+    .map(([name, url]) => ({ name, url: type055.built['type055-new.glb'], prepare: (gltf: GLTF, renderer: THREE.WebGLRenderer) => burke.wear(gltf.scene.clone(true), url, renderer) })),
   // Our own Fujian as tools/fujian builds her.
   ...Object.entries(fujian.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own F/A-18C as tools/fa18c/build.py builds it, at rest: gear up, every
@@ -448,16 +450,18 @@ function opening(name: string) {
 }
 
 // A ship's points file, loaded when her Motion button is first pressed: copied
-// beside her model as <ship>-new.json, whichever ship of her class is shown.
+// beside her model as <ship>.json, or <ship>-new.json until she ships,
+// whichever ship of her class is shown.
 // The Ford's comes with her, less the parts her own button or the viewer has
 // already moved. A distant model has no moving parts.
-const SHIPS = import.meta.glob<cycle.Ship>('../assets/{burke,fujian,type055,type45,wales}-new.json', { import: 'default' })
+const SHIPS = import.meta.glob<cycle.Ship>('../assets/{burke,fujian,type055,type45,wales}{,-new}.json', { import: 'default' })
 type Moving = { joints: Record<string, Joint>; motion: cycle.Motion }
 function vessel(name: string): (() => Promise<Moving>) | undefined {
   if (name.includes('-far')) return undefined
   const moving = (ship: cycle.Ship) => ({ joints: ship.joints, motion: cycle.ship(ship) })
   if (!(name in FORDS)) {
-    const points = SHIPS[`../assets/${name.split('-')[0]}-new.json`]
+    const model = name.split(/[-.]/)[0]
+    const points = SHIPS[`../assets/${model}.json`] ?? SHIPS[`../assets/${model}-new.json`]
     return points && (() => points().then(moving))
   }
   const still = new Set([...Object.keys(stations(FORDS[name].joints)), ...Object.keys(deflectors(FORDS[name], 0))])
@@ -466,14 +470,15 @@ function vessel(name: string): (() => Promise<Moving>) | undefined {
 }
 
 // An aircraft moves by its points file and a file of its own, by its model's
-// name: game/motion/<name>.ts for <name>-new.glb, exporting motion(points)
+// name: game/motion/<name>.ts for <name>-new.glb, or <name>.glb once it has
+// shipped, exporting motion(points)
 // (cycle.ts aircraft). One without that file has no Motion button yet.
 const AIRCRAFT = import.meta.glob<(points: cycle.Aircraft) => cycle.Motion>(['../game/motion/*.ts', '!../game/motion/*.test.ts'], { import: 'motion' })
-const POINTS = import.meta.glob<cycle.Aircraft>('../assets/*-new.json', { import: 'default' })
+const POINTS = import.meta.glob<cycle.Aircraft>(['../assets/*-new.json', '../assets/{aster30,ceptor}.json'], { import: 'default' })
 function flying(name: string): (() => Promise<Moving>) | undefined {
-  const model = name.match(/^(.+)-new\.glb/)?.[1]
+  const model = name.match(/^(.+?)(?:-new)?\.glb/)?.[1]
   const own = AIRCRAFT[`../game/motion/${model}.ts`]
-  const file = POINTS[`../assets/${model}-new.json`]
+  const file = POINTS[`../assets/${model}.json`] ?? POINTS[`../assets/${model}-new.json`]
   return own && file && (() => Promise.all([own(), file()]).then(([motion, points]) => ({ joints: points.joints, motion: motion(points) })))
 }
 
@@ -793,7 +798,7 @@ export function ModelViewer({
     setCount(null)
     setLoaded(null)
     const abandoned = () => !wanted || view.current !== current
-    model(entry.url, current.renderer).then((gltf) => (abandoned() ? null : entry.prepare(gltf))).then(
+    model(entry.url, current.renderer).then((gltf) => (abandoned() ? null : entry.prepare(gltf, current.renderer))).then(
       (shown) => {
         if (!shown || abandoned()) return
         if (current.shown) current.scene.remove(current.shown)

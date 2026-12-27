@@ -797,7 +797,7 @@ export function GameCanvas({
                     <Trans>Flew into the sea</Trans>
                   ) : over.fate === 'midair' ? (
                     <Trans>Midair collision</Trans>
-                  ) : over.fate === 'missile' ? (
+                  ) : over.fate === 'battle' || over.fate === 'missile' ? (
                     <Trans>Shot down</Trans>
                   ) : over.fate === 'self' ? (
                     <Trans>Destroyed by your own weapon</Trans>

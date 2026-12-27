@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} nằm trên {1}, hiện không được gán."
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "Tham chiếu {aircraft}"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "Hướng cuối dự kiến {bearing}, giờ tiếp cận dự kiến {t
 msgid "Expert"
 msgstr "Chuyên gia"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "Hoạt ảnh vụ nổ <0>“Explosion02HD”</0> của <1>Unity Technologies</1> (chuỗi hình ảnh VFX của Unity Labs), phát hành theo <2>CC0</2>. Đã sửa đổi: nén lại cho web."
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "Xuất"
@@ -2076,10 +2076,6 @@ msgstr "URL bên ngoài"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "Rất lớn"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "Tham chiếu F/A-18C"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "Bay vòng lại"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "Được lệnh hủy hạ cánh: boong chưa trống"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "chúng tôi trúng đạn, đang rời vị trí"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} ezen volt: {1}, ami most nincs hozzárendelve."
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "{aircraft} referencia"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "Várható végső irány {bearing}, várható megközelítési idő {tim
 msgid "Expert"
 msgstr "Szakértő"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "Robbanásanimáció <0>“Explosion02HD”</0> a <1>Unity Technologies</1>-tól (Unity Labs VFX képsorozatok), <2>CC0</2> alatt kiadva. Módosítva: újratömörítve a webre."
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "Exportálás"
@@ -2076,10 +2076,6 @@ msgstr "Külső URL"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "Extra nagy"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "F/A-18C referencia"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "Átstartolás"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "Utasításra megszakítva: a fedélzet nem volt szabad"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "találatot kaptunk, elhagyjuk a körzetet"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

@@ -5,10 +5,9 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { ShaderLib } from 'three'
 import { describe, expect, it } from 'vitest'
 import ford from '../assets/ford.json'
-import { chance, CLOUD, cloud, crowd, FLAME, FINISH, flames, GLOW, grid, HEAD, inside, PAINT, type Puff, type Region, roof, smoke, SMOKE, spray, stain, veil, vents, worn, BREADTH } from './damage'
+import { chance, CLOUD, cloud, crowd, FINISH, flames, GLOW, grid, HEAD, inside, PAINT, type Puff, type Region, roof, smoke, SMOKE, spray, stain, veil, vents, worn, BREADTH } from './damage'
 
 // a hull of three regions with a house on it and a small radar on that
 const block = (x0: number, x1: number, z: number, bottom: number, top: number): Region['prisms'][0] => ({ outline: [[x0, -z], [x1, -z], [x1, z], [x0, z]], bottom, top })
@@ -193,8 +192,6 @@ describe('smoke and flame follow from the clock alone', () => {
     const young = out[out.length - 1]
     expect(young.glow).toBeGreaterThan(0.3) // the newest: still in the fire's light
     expect(young.wide).toBeLessThan(1.3 * big.wide)
-    expect(engine).toContain('diffuseColor.rgb+=puff_glow*exp(-7.0*dot(puff_low,puff_low))')
-    expect(engine).toContain('g.glow.array[n]=fire?0:p.glow;') // a flame has its own colour
   })
 
   it('left behind a ship that steams on, and ending where the sea closed over the place', () => {
@@ -206,14 +203,21 @@ describe('smoke and flame follow from the clock alone', () => {
     expect(Math.min(...list.map((p) => p.x))).toBeLessThan(4950) // let go when she was half a kilometre back, and only blown on since
   })
 
+  it('each keeps a number of its own while it lasts, and says how much of its time is over', () => {
+    const [then, now] = [puffs(500), puffs(501)]
+    const same = now.filter((p) => then.some((q) => q.seed === p.seed && p.gone > q.gone && Math.abs(p.gone - q.gone - 1 / SMOKE) < 1e-9))
+    expect(same.length).toBeGreaterThan(90)
+    for (const p of now) expect(p.gone >= 0 && p.gone <= 1).toBe(true)
+  })
+
   it('and its flames are short, over the fire, and gone when it is', () => {
     const out: Puff[] = []
     flames(source, 5, 0.6, 500, [0, 12, 0], { x: 8, z: 0 }, 1, out)
     expect(out.length).toBeGreaterThan(4)
     for (const p of out) {
-      expect(p.y).toBeGreaterThanOrEqual(12)
-      expect(p.y).toBeLessThan(12 + 10 * FLAME * 2)
-      expect(p.alpha).toBeLessThanOrEqual(1)
+      expect(Math.hypot(p.x, p.y - 12, p.z)).toBeLessThan(source.wide) // standing on it, whatever the wind, which it leans on
+      expect(p.wind).toEqual({ x: 8, z: 0 })
+      expect(p.alpha >= 0 && p.alpha <= 1 && p.gone >= 0 && p.gone <= 1).toBe(true)
     }
   })
 
@@ -227,7 +231,7 @@ describe('smoke and flame follow from the clock alone', () => {
   })
 
   it('and hides a lamp behind it, not one before it or beside it', () => {
-    const puff = (x: number, z: number, alpha = 0.9): Puff => ({ x, y: 10, z, wide: 20, shade: 0, glow: 0, alpha, spin: 0 })
+    const puff = (x: number, z: number, alpha = 0.9): Puff => ({ x, y: 10, z, wide: 20, shade: 0, glow: 0, alpha, spin: 0, seed: 0, gone: 0 })
     const eye: [number, number, number] = [0, 10, 0]
     expect(veil([], eye, [500, 10, 0])).toBe(1)
     expect(veil([puff(300, 0)], eye, [500, 10, 0])).toBeCloseTo(0.1)
@@ -319,13 +323,7 @@ describe('the engine', () => {
     for (const line of shaded) expect(line).toContain('ship_harm_receive(mm);')
   })
 
-  it('draws a puff as far across through every field of view, and her lamps after the smoke, dimmed by it', () => {
-    expect(engine).toContain('g.grow.array[n]=p.wide*(fire?HARM_FLARE:HARM_BREADTH);')
-    expect(engine).toContain('mvPosition.xy+=corner*(puff_near>0.0?grow:0.0);') // in metres before the eye, which a zoom then widens as it does the ship
-    for (const [chunk, text] of [['vertexShader', '#include <uv_vertex>'], ['vertexShader', '#include <project_vertex>'], ['fragmentShader', 'vec4 diffuseColor = vec4( diffuse, opacity );']] as const) {
-      expect(ShaderLib.basic[chunk], `three still has ${text}`).toContain(text)
-      expect(engine).toContain(`"${text}"`)
-    }
+  it('draws her lamps after the smoke, dimmed by it', () => {
     expect(engine).toContain('ols_follow(); lamps_shared(); if(hand!==home) return;')
     expect(engine).toContain('if(running) ships_each(b=>lamps_veil(b,harm_billows,')
   })
@@ -360,18 +358,18 @@ describe('the engine', () => {
     expect([...a.shares, ...b.shares].every((v) => v === 1)).toBe(true)
   })
 
-  it('gives a magazine that goes up her own cloud, let go where it stood in her, in place of the pale smoke of a burst', () => {
+  it('gives a magazine that goes up a fireball and her own cloud, let go where it stood in her', () => {
     const lift = (name: string) => engine.slice(engine.indexOf(`function ${name}(`), engine.indexOf('\nfunction ', engine.indexOf(`function ${name}(`)))
     const blow = (state: object | null) =>
       new Function(
         'state',
-        `const SHIP={ regions:${JSON.stringify(SHIP)} }, CARRIER={ height:19 }, hand={ under:false, state }, soot_queue=[{ x:1 }], bursts=[], carrier_time=77;
-        const ship_point_at=([x,y,z])=>({ x:x+1000, y, z }), explosion_at=(x,y,z,kind,charge)=>{ bursts.push([x,y,z,kind,charge]); soot_queue.push({ x }); };
+        `const SHIP={ regions:${JSON.stringify(SHIP)} }, CARRIER={ height:19 }, hand={ under:false, state }, bursts=[], carrier_time=77;
+        const ship_point_at=([x,y,z])=>({ x:x+1000, y, z }), explosion_at=(...a)=>bursts.push(a);
         ${lift('ship_blown')}
-        ship_blown(1); ship_blown(4); return { bursts, soot:soot_queue };`
-      )(state) as { bursts: unknown[]; soot: unknown[] }
+        ship_blown(1); ship_blown(4); return bursts;`
+      )(state) as unknown[]
     const state = { clouds: [] as object[] }
-    expect(blow(state)).toEqual({ bursts: [[1030, 19, 0, 'air', 3000], [1010, 26, 0, 'air', 250]], soot: [{ x: 1 }] })
+    expect(blow(state)).toEqual([[1030, 19, 0, 'air', 3000, {}], [1010, 26, 0, 'air', 250, {}]]) // full of fuel, standing still
     expect(state.clouds).toEqual([{ since: 77, at: [30, 19, 0], charge: 3000 }, { since: 77, at: [10, 26, 0], charge: 250 }])
     expect(() => blow(null)).not.toThrow()
     expect(engine).toContain('clouds:last?.clouds??[]')

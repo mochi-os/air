@@ -720,7 +720,7 @@ describe('the carrier under way in the engine', () => {
     expect(lift('apply_effects')).toMatch(/^function apply_effects\(\)\{ renderer\.shadowMap\.enabled=true; sun\.castShadow=cfg\.shadows;/)
     // her light lies on her layer alone, so no other pass's camera gathers it, nor lights anything by it
     expect(h.ship_sun.layers.mask).toBe(1 << layer)
-    expect(source).toMatch(/camera\.layers\.set\(0\); if\(!pit\) camera\.layers\.enable\(LAYER_OWN\); camera\.layers\.enable\(LAYER_PLUME\);/)
+    expect(source).toMatch(/camera\.layers\.set\(0\); if\(!pit\) camera\.layers\.enable\(LAYER_OWN\);/)
     expect([1, 2, 3]).not.toContain(layer)
     // a pass that fails leaves her casting into no map, and the frame's target and matrices as they were; the next
     // frame draws afresh, keeping nothing from it
@@ -842,7 +842,7 @@ describe.skipIf(!built)('the carrier speed developer code sets', () => {
     core = g.air_flight as Core
   }, 30000)
 
-  const input = new Float64Array(16), out = new Float64Array(129)
+  const input = new Float64Array(16), out = new Float64Array(134)
   const sent = new Uint8Array(input.buffer), read = new Uint8Array(out.buffer)
   const knots = 0.514444, steerage = 2.6
   let sequence = 0

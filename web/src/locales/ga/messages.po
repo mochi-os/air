@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "Bhí {0} ar {1}, atá gan cheangal anois."
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "Tagairt {aircraft}"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "Treo deiridh ionchasach {bearing}, am druidte ionchasach {time}"
 msgid "Expert"
 msgstr "Saineolaí"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "Beochan phléasctha <0>“Explosion02HD”</0> le <1>Unity Technologies</1> (seichimh íomhánna VFX Unity Labs), eisithe faoi <2>CC0</2>. Athraithe: athchomhbhrúite don ghréasán."
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "Easpórtáil"
@@ -2076,10 +2076,6 @@ msgstr "URL seachtrach"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "Breise mór"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "Tagairt F/A-18C"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "Éirigh as an tuirlingt"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "Ar ceal mar nach raibh an deic glan"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "buaileadh muid, ag fágáil an láthair"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

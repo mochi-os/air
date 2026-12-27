@@ -58,6 +58,7 @@ describe('a twin rack', () => {
     ])
     expect(rounds(8, pair).map((r) => r.rack?.side)).toEqual([undefined, 'right', 'left'])
     expect(rounds(3, { fixture: 'bru33', stores: ['', 'lau61'] })).toEqual([{ name: 'bru333', part: 'ejector_3', kind: 'bru33' }, { name: 'lau613d', part: 'ejector_3', kind: 'lau61', rack: { name: 'bru333', kind: 'bru33', side: 'right' } }])
+    expect(rounds(7, { fixture: 'bru33', stores: ['lau10', ''] })[1]).toEqual({ name: 'lau107c', part: 'ejector_7', kind: 'lau10', rack: { name: 'bru337', kind: 'bru33', side: 'right' } })
   })
   it('shows its pylon and the BRU-32 it hangs from, whose pads close on its top', () => {
     for (const station of [2, 3, 7, 8]) {
@@ -818,7 +819,7 @@ describe('the engine hands the cores what each jet carries', () => {
 describe('what a dispenser lets go', () => {
   it('has its model among the built, wherever its file is', () => {
     const let_go = Object.values(ORDNANCE).flatMap((store) => (store.holds ? [store.holds.store] : []))
-    expect(let_go.sort()).toEqual(['hydra70', 'luu2'])
+    expect(let_go.sort()).toEqual(['hydra70', 'luu2', 'zuni'])
     for (const store of let_go) {
       const file = fileURLToPath(new URL(`../assets/${KINDS[store]}-new.glb`, import.meta.url))
       expect(Boolean(models[KINDS[store]]), store).toBe(existsSync(file))

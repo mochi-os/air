@@ -63,7 +63,7 @@ export type Kit = Ship &
 // it as <name>-new, kept out of git, so a clone without it has no such ship.
 const files = import.meta.glob<Any>('../assets/{ford,fujian,wales,type45,type055,burke}{,-new}.json', { import: 'default', eager: true })
 const models = import.meta.glob<string>('../assets/{ford,fujian,wales,type45,type055,burke}{,-far}{,-new}.glb', { query: '?url', import: 'default', eager: true })
-const images = import.meta.glob<string>('../assets/{ford,fujian,wales,type45,type055,burke}-*.jpg', { query: '?url', import: 'default', eager: true })
+const images = import.meta.glob<string>('../assets/{ford,fujian,wales,type45,type055,burke}-*.{ktx2,jpg}', { query: '?url', import: 'default', eager: true })
 
 function found<T>(list: Record<string, T>, name: string, kind: string): T | undefined {
   return list[`../assets/${name}.${kind}`] ?? list[`../assets/${name}-new.${kind}`]
@@ -89,7 +89,7 @@ export function kit(key: string): Kit | null {
           carrier: entry.carrier ?? '',
           url,
           far: found(models, `${entry.model}-far`, 'glb'),
-          markings: entry.markings && found(images, `${entry.model}-${entry.markings}`, 'jpg'),
+          markings: entry.markings && (found(images, `${entry.model}-${entry.markings}`, 'ktx2') ?? found(images, `${entry.model}-${entry.markings}`, 'jpg')),
           length: LENGTHS[entry.model],
           beam: BEAMS[entry.model],
           stages: file.stages as Record<string, number> | undefined,

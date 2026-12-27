@@ -855,7 +855,7 @@ it('wires the override switch and Stress from the flight core into the recorded 
     /stress:out\[STATE\.stress\]\|\|0,\s*\/\/ \(#33 debrief\)/
   )
   expect(source).toMatch(
-    /override:!!\(last_controls&&last_controls\.override\),/
+    /override:\(last_out\?\.\[STATE\.paddle\]\?\?0\)>0\.5\|\|own_aircraft\(\)!=="fa18c"&&!!\(last_controls&&last_controls\.override\),/
   )
 })
 

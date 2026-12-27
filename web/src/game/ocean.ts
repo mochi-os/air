@@ -162,10 +162,10 @@ export const FRAGMENT = (chunks: {
 					if(rolling>0.0) leant+=unwinded(rolled-fine_part+(textureLod(u_detail,likeliest+TURNED[1]*winded(at-v_flat)/OCTAVE[1],log2(max(512.0*facet_print/OCTAVE[1],1.0))).rg-0.5)*2.0*TURNED[1]*steep.y)*share.y;   // the shortest of the far sea's waves alone, read finer
 					density+=leaned(winded(own-leant*steeper),finer)/float(u_facets); } }
 			col+=u_beam*u_glitter*level*(1.0-u_cloud_flat)*fresnel(max(dot(H,V),0.0))*density*tilt*tilt/(4.0*max(shows,0.03))*clear_of(L.y,length(L.xz),sqrt(0.5*(u_mean_square.x+u_mean_square.y)));
-			// Parachute flares over the sea: what the water gives back of each one's light, and its glint on the slopes that mirror it
+			// Parachute flares over the sea: what the water gives back of each one's light, evened out close about a fire on the sea, which is no point, and its glint on the slopes that mirror it
 			float flares=0.0;
 			for(int i=0;i<2;i++) if(u_flares[i].w>0.0){ vec3 to=u_flares[i].xyz-v_world; float far=dot(to,to), lit=u_flares[i].w/max(far,1.0); vec3 l=to/sqrt(max(far,1.0)), h=normalize(l+V); vec2 leant=h.xz/max(h.y,0.05); float slant=1.0+dot(leant,leant);
-				flares+=lit*max(l.y,0.0); col+=u_flare_colour*lit*(reflectance*max(l.y,0.0)*0.3183+u_glitter*fresnel(max(dot(h,V),0.0))*leaned(winded(leant-lean),hidden+0.0006)*slant*slant/(4.0*max(shows,0.03))); }
+				float even=lit/(1.0+lit*(1.0-smoothstep(20.0,80.0,to.y))); flares+=even*max(l.y,0.0); col+=u_flare_colour*(even*reflectance*max(l.y,0.0)*0.3183+lit*u_glitter*fresnel(max(dot(h,V),0.0))*leaned(winded(leant-lean),hidden+0.0006)*slant*slant/(4.0*max(shows,0.03))); }
 			// Foam: a cover the waves laid (waves.ts), its edge as soft as that lies and the water showing through its
 			// bubble pattern, white by the light on it. A cap is lost to the eye from the air, so none pepper the sea there.
 			float squeeze=(1.0+d.z)*(1.0+d.w), spill=smoothstep(0.30,0.02,squeeze)*(1.0-v_calm)*0.4;   // the short crests' own, at the eye's own detail

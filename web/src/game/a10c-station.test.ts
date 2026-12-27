@@ -174,6 +174,11 @@ describe.skipIf(!there)('the A-10C’s cockpit', () => {
     expect([...lit(flying({ armed: false }))]).toEqual([])
     expect([...lit(flying())]).toEqual(['gun_ready'])
     expect([...lit(flying({ gear: 1, alpha: station.ONSPEED * D, armed: false }), own(), true)].sort()).toEqual(['approach_right', 'gear_left', 'gear_nose', 'gear_right'])
+    const mine = own(), ready = (trim: Flight['trim']) => lit(flying({ grounded: true, trim }), mine).has('takeoff_trim')
+    expect(ready({ pitch: 0, roll: 0, yaw: 0 })).toBe(false) // until its button is pressed
+    mine.trimmed = true
+    expect(ready({ pitch: 0, roll: 0, yaw: 0 })).toBe(true)
+    for (const off of ['pitch', 'roll', 'yaw'] as const) expect(ready({ pitch: 0, roll: 0, yaw: 0, [off]: -0.1 }), off).toBe(false)
   })
 
   it('holds its gun with the gun arm switch at SAFE alone, which the engine asks before the trigger', () => {

@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} je bilo na {1}, ki zdaj ni dodeljeno."
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "Referenca {aircraft}"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "Pričakovani končni kurz {bearing}, pričakovani čas prileta {time}"
 msgid "Expert"
 msgstr "Strokovnjak"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "Animacija eksplozije <0>“Explosion02HD”</0> podjetja <1>Unity Technologies</1> (Unity Labs VFX slikovna zaporedja), izdana pod <2>CC0</2>. Spremenjeno: znova stisnjena za splet."
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "Izvozi"
@@ -2076,10 +2076,6 @@ msgstr "Zunanji URL"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "Zelo veliko"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "Referenca F/A-18C"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "Prekini pristanek"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "Prekinitev zaradi zasedenega krova"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "zadeti smo, zapuščamo območje"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

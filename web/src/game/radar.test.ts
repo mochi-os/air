@@ -1001,6 +1001,57 @@ describe('the ground picture', () => {
     expect(p.bricks).toEqual([])
   })
 
+  // A ship's jammer (claude/plans/air-defences.md): she is seen past it only inside
+  // the range her echo beats it at, and gives away her bearing.
+  it('shows noise along the bearing of a ship that jams it, and no ship, until near enough to see past it', () => {
+    const picture = (z: number, hides: number | undefined, mode: 'sea' | 'map' | 'gmt' | 'ta' = 'sea', aircraft?: string) => {
+      const p = new Picture()
+      p.mode = mode
+      p.scale = 20
+      p.step(0.1, { ...high, aircraft }, sea, [{ ...building(z, 'ship'), hides, vz: 15 }], even)
+      return p
+    }
+    const hidden = picture(-20000, 12000)
+    expect(hidden.bricks).toEqual([])
+    expect(painted(hidden), 'her column, and the one the beam reaches too').toContain(32)
+    expect(painted(hidden).every((c) => c <= 33)).toBe(true)
+    expect(column(hidden, 32).every((v) => v === 4), 'from the jet out to the scale: her range does not show').toBe(true)
+    expect(picture(-11000, 12000).bricks, 'inside it').toHaveLength(1)
+    expect(painted(picture(-11000, 12000))).toEqual([])
+    for (const hides of [undefined, 0]) expect(picture(-20000, hides).bricks, 'not jamming').toHaveLength(1)
+    expect(column(picture(-20000, 12000, 'map'), 32)).not.toContain(7)
+    expect(picture(-20000, 12000, 'gmt').bricks).toEqual([])
+    expect(column(picture(-20000, 12000, 'ta'), 32).every((v) => v === 0), 'no noise over the terrain').toBe(true)
+    const under = new Picture()
+    under.mode = 'sea'
+    under.scale = 40
+    under.step(0.1, { ...high, y: 100 }, sea, [{ ...building(-65000, 'ship'), hides: 12000 }], even)
+    expect(painted(under), 'under the horizon').toEqual([])
+  })
+
+  it('loses the ship it tracks once she jams, and hides her in an expanded picture', () => {
+    const ship = building(-20000, 'ship')
+    const p = new Picture()
+    p.mode = 'sea'
+    p.scale = 20
+    p.step(0.1, high, sea, [ship], even)
+    expect(p.lock('ship')).toBe(true)
+    p.step(0.1, high, sea, [{ ...ship, hides: 25000 }], even)
+    expect(p.track, 'near enough to see past it').not.toBeNull()
+    p.step(0.1, high, sea, [{ ...ship, hides: 12000 }], even)
+    expect(p.track).toBeNull()
+    const expanded = (hides: number) => {
+      const e = new Picture()
+      e.expand(1)
+      e.place(0, -20000)
+      e.step(60, high, sea, [{ ...ship, hides }], even)
+      return Array.from(e.cells)
+    }
+    expect(expanded(0)).toContain(7)
+    expect(expanded(12000)).not.toContain(7)
+    expect(expanded(12000)).toContain(4)
+  })
+
   it('tracks the ship a SEA brick shows, follows her, and loses her past the gimbal, SEA\'s longest scale or the horizon', () => {
     const tracked = (moved: Reflector, own = high) => {
       const p = new Picture()

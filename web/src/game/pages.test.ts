@@ -604,11 +604,12 @@ describe('the fuel low BIT', () => {
 
 // The FCS status display against figure 2-16 (C/D) and 2.8.4.7. The core's words:
 // STAB 0/1, AIL 2/3, RUD 4, LEF 5, the flap readout 6, TEF 7/8, the rudders' toe-in 9,
-// jams from 10 in the harness's layout.
-function fcspage(words: number[], o: { gross?: number; fuel?: number; aoa?: number; jams?: number[]; reference?: string; fold?: string } = {}): Drawn {
+// jams from 10 and the leading edges' difference 13 in the harness's layout.
+function fcspage(words: number[], o: { gross?: number; fuel?: number; aoa?: number; jams?: number[]; reference?: string; fold?: string; lead?: number } = {}): Drawn {
   const out = [...words.map((w) => w * Math.PI / 180), 0, 0, 0]
+  out[13] = (o.lead ?? 0) * Math.PI / 180
   for (const j of o.jams ?? []) out[10 + j] = 0.9
-  return page('ddi_fcs', `const STATE={ stabilator:0, aileron:2, rudder:4, slat:5, flap:6, trailing:7, toe:9, jam:10 }, last_out=${JSON.stringify(out)}; ${lift('rudder_angle')}
+  return page('ddi_fcs', `const STATE={ stabilator:0, aileron:2, rudder:4, slat:5, flap:6, trailing:7, toe:9, jam:10, lead:13 }, last_out=${JSON.stringify(out)}; ${lift('rudder_angle')}
     const ownship={ aoa:${o.aoa ?? 4.2}, gauges:{ fuelRaw:${o.fuel ?? 9000}, externalRaw:0 } }, gross_weight=()=>${o.gross ?? 30000}, reference=${JSON.stringify(o.reference ?? 'auto')}, fold_handle=${JSON.stringify(o.fold ?? 'lock')};`)
 }
 describe('the FCS status display', () => {
@@ -646,6 +647,30 @@ describe('the FCS status display', () => {
     expect(line(d, [176, 50, 176, 62])).toBe(true) // LEF leading edge down: down
     expect(line(d, [182, 152, 170, 152])).toBe(true) // RUD trailing edge left: left
     expect(line(fcspage([0, 0, 0, 0, -5, 0, 0]), [170, 152, 182, 152])).toBe(true) // and right
+  })
+
+  // The two leading edges part by up to 3 degrees each way to help the jet roll (NATOPS 2.8.2.2).
+  it('reads each leading edge\'s own angle as they part', () => {
+    const lef = (lead: number) => { const d = fcspage(words, { lead }); return { text: [190, 314].map((x) => d.text.find((t) => t[1] === x && t[2] === 56)?.[0]), d } }
+    expect(lef(0).text).toEqual(['1', '1'])
+    const right = lef(3) // rolling right: the right one down, the left one up past neutral
+    expect(right.text).toEqual(['2', '4'])
+    expect(line(right.d, [176, 62, 176, 50])).toBe(true)
+    expect(line(right.d, [300, 50, 300, 62])).toBe(true)
+    expect(lef(-3).text).toEqual(['4', '2'])
+    const joint = (name: string, s: object) => new Function('s', 'name', `const THREE={ MathUtils:{ clamp:(v,a,b)=>Math.min(b,Math.max(a,v)) } }, _pose={ st:{}, s, x:{}, down:0, toe:0, hook:0, open:0, load:0 };
+      ${lift('exterior_value')}
+      return exterior_value('slat',name);`)(s, name) as number
+    expect(joint('flap_leading_inner_left', { slat: 0.1, lead: 0.05 })).toBeCloseTo(0.05)
+    expect(joint('flap_leading_outer_right', { slat: 0.1, lead: 0.05 })).toBeCloseTo(0.15)
+    expect(joint('flap_leading_outer_right', { slat: 0.1 })).toBe(0.1)
+  })
+
+  it('raises G-LIM OVRD while the g limiter is overridden (2.8.2.3)', () => {
+    const caution = /\n\tif\(core&&core\[STATE\.paddle\]>0\.5\) captions\.push\("G-LIM OVRD"\);[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(caution).not.toBe('')
+    const raised = (core: number[] | null) => new Function('core', `const STATE={ paddle:0 }, captions=[]; ${caution} return captions;`)(core) as string[]
+    expect([raised([1]), raised([0]), raised(null)]).toEqual([['G-LIM OVRD'], [], []])
   })
 
   // The core flies the rudders' toe-in on the wheels in the takeoff and landing modes: the airframe is drawn
@@ -710,7 +735,10 @@ describe('the FCS status display', () => {
     expect(at(light, 'G-LIM 7.5G')).toEqual([20, 290])
     expect(cross(light)).toBe(false)
     const heavy = fcspage(words, { gross: 46000 })
-    expect(texts(heavy)).toContain('G-LIM 5.3G') // 7.5 x 32,357 / 46,000
+    expect(texts(heavy)).toContain('G-LIM 5.5G') // past 44,000 lb (NATOPS 2.8.2.3)
+    expect(texts(fcspage(words, { gross: 43900 }))).toContain('G-LIM 5.5G') // 7.5 x 32,357 / 43,900
+    expect(texts(fcspage(words, { gross: 40000 }))).toContain('G-LIM 6.1G')
+    expect(texts(fcspage(words, { gross: 60000 }))).toContain('G-LIM 5.5G') // and no less, however heavy
     expect(cross(heavy)).toBe(true)
     expect(cross(fcspage(words, { fuel: 2800 }))).toBe(true)
   })

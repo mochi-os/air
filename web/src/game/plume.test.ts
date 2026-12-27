@@ -269,9 +269,10 @@ describe('the flames in the engine', () => {
     for (const v of [material(frame, '').vertexShader, point_material(frame, '').vertexShader]) expect(v).toMatch(/v_height=\(modelMatrix\*vec4\(position,1\.0\)\)\.y;/)
   })
 
-  it('draws the flames in the world pass and leaves them out of the clouds’ depth', () => {
-    expect(source).toMatch(/camera\.layers\.set\(0\); if\(!pit\) camera\.layers\.enable\(LAYER_OWN\); camera\.layers\.enable\(LAYER_PLUME\);/)
-    expect(source).toMatch(/scene\.overrideMaterial=depth_override; camera\.layers\.disable\(LAYER_PLUME\); renderer\.setRenderTarget\(rt\); renderer\.render\(scene,camera\);\n\t\tscene\.overrideMaterial=null; camera\.layers\.enable\(LAYER_PLUME\);/)
+  it('leaves the flames to the pass that draws over the clouds, and out of every other', () => {
+    expect(source).toMatch(/camera\.layers\.set\(0\); if\(!pit\) camera\.layers\.enable\(LAYER_OWN\);/)
+    expect(source.match(/layers\.enable\(LAYER_PLUME\)/g)).toHaveLength(1)
+    expect(lift('air_pass')).toContain('view.layers.enable(LAYER_PLUME)')
     expect(lift('visuals')).toMatch(/if\(!presenting\) return;\n\tplumes_frame\(\);/)
     expect(lift('jet_owned')).toMatch(/plume\.flames\.map\(m=>m\.material\),plume\.point\.material,plume\.point\.geometry/)
   })

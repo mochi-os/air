@@ -3,9 +3,9 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// The trails a jet leaves in the air: its contrails, where the air is cold
-// enough, and in humid air the thin lines off its wingtips and its flaps'
-// edges (vapour.ts decides when). A trail is a ring of marks, one each side of
+// The trails left in the air: a jet's contrails, where the air is cold enough,
+// in humid air the thin lines off its wingtips and its flaps' edges (vapour.ts
+// decides when), and the smoke of a rocket motor. A trail is a ring of marks, one each side of
 // the jet at a time, each keeping the air it was left in, the wind it drifts
 // with and how strong it was. A mark is written once: the chip works out from
 // its age where it has drifted, how far it has spread and how much is left.
@@ -49,6 +49,7 @@ export const air = {
   uSun: { value: new THREE.Vector3(0, 1, 0) }, // towards the sun, in the world
   uPixel: { value: 0.001 }, // a pixel's width a metre off
   tNoise: { value: null as THREE.Texture | null }, // the clouds' own noise (build_cloud_noise)
+  tSmooth: { value: null as THREE.Texture | null }, // and three that wander smoothly, with none of its cells
   // The depth of what the pass draws (vapour_held), and a pixel of it, across
   // and up, with its camera's near and far planes: 0 where it has none.
   tSurface: { value: null as THREE.Texture | null },
@@ -91,6 +92,15 @@ float veil(float far){
 // SPREAD is how a mark looks at an age: its width across, how thick it is (the
 // optical depth through its middle), how far it has sunk, and how much of the
 // way apart its two sides, out_ metres from its middle, still are.
+const MOTOR = `
+void spread(float age,float life,float ragged,float out_,out float width,out float thick,out float sink,out float apart){
+	width=out_*(0.5+2.0*(1.0-exp(-age/0.35))+2.6*(1.0-exp(-age/5.0))+0.16*min(age,60.0));
+	float going=life*(0.15+0.6*ragged);
+	float left=clamp(1.0-(age-going)/max(life-going,0.01),0.0,1.0);
+	thick=clamp(age/0.03,0.0,1.0)*left*(0.75+2.6*exp(-age/2.5));
+	sink=0.0;
+	apart=0.0;
+}`
 const SPREAD = {
   contrail: `
 void spread(float age,float life,float ragged,float out_,out float width,out float thick,out float sink,out float apart){
@@ -110,8 +120,25 @@ void spread(float age,float life,float ragged,float out_,out float width,out flo
 	sink=2.0*age;
 	apart=1.0;
 }`,
+  // One line of smoke, not two: out_ is how large the motor is, 1 a fighter's
+  // missile. The jet's own rush spreads it at once, the air it stirred up after
+  // that, and it goes in patches.
+  motor: MOTOR,
+  thread: MOTOR, // what is a metre or two wide, a flare's or a burnt piece's: its lumps are as much smaller, and there from the first
 }
 export type Kind = keyof typeof SPREAD
+
+// CLOUDY is what a kind that grows into a cloud has of its lumps: the seconds
+// over which they come, and then over which it tears; how long its large and its
+// small ones are along it and across, m; how small on the screen each is let go;
+// the reach of its winding, m, and how much of its width that is, soon and late.
+const CLOUDY = {
+  contrail: { old: '4.0,70.0', torn: '50.0,260.0', wide: '640.0', across: '400.0', fine: '170.0', round: '95.0', large: '18.0,60.0', small: '4.0,15.0', wind: '3100.0', sway: '0.35+1.1' },
+  motor: { old: '-0.3,1.6', torn: '3.0,20.0', wide: '48.0', across: '24.0', fine: '20.0', round: '8.0', large: '1.8,6.0', small: '0.6,2.2', wind: '260.0', sway: '0.15+0.9' },
+  thread: { old: '-0.4,0.7', torn: '1.0,6.0', wide: '24.0', across: '13.0', fine: '7.0', round: '4.2', large: '1.0,3.5', small: '0.25,1.0', wind: '110.0', sway: '0.25+1.1' },
+}
+const cloudy = (kind: Kind) => (kind === 'line' ? null : CLOUDY[kind])
+const REACH = (kind: Kind) => (kind === 'line' ? '1.25' : '1.6') // how far past its edge its lumps may stand, in its half widths
 
 const VERTEX = (kind: Kind) => `
 // Sixteen attributes at most, three of them the position, normal and uv three declares in every shader: Chrome counts
@@ -139,9 +166,9 @@ vec2 strong(float both){ return vec2(floor(both)/${STEPS}.0,fract(both)*2.0); }
 vec3 stand(vec4 middle,vec3 wind,vec3 half_,float reach,vec3 along,float width,float sink,float apart,out vec4 swayed){
 	swayed=vec4(0.0);
 ${
-  kind === 'contrail'
-    ? `	vec3 sway=textureLod(tNoise,vec3(reach/3100.0,uSeed+position.x*0.21,(uTime-middle.w)*0.0006),0.0).gba-0.5, level=normalize(vec3(along.z,0.0,-along.x)+vec3(1e-5,0.0,0.0)), up=cross(along,level);   // its two halves wind about each other, never evenly
-	swayed=vec4((level*sway.y+(up.y<0.0?-up:up)*sway.x)*width*(0.35+1.1*smoothstep(4.0,70.0,uTime-middle.w)),sway.z);`
+  cloudy(kind)
+    ? `	vec3 sway=textureLod(tNoise,vec3(reach/${cloudy(kind)!.wind},uSeed+position.x*0.21,(uTime-middle.w)*0.0006),0.0).gba-0.5, level=normalize(vec3(along.z,0.0,-along.x)+vec3(1e-5,0.0,0.0)), up=cross(along,level);   // its two halves wind about each other, never evenly
+	swayed=vec4((level*sway.y+(up.y<0.0?-up:up)*sway.x)*width*(${cloudy(kind)!.sway}*smoothstep(${cloudy(kind)!.old},uTime-middle.w)),sway.z);`
     : ''
 }
 	return middle.xyz+wind*(uTime-middle.w)+half_*apart*position.x-vec3(0.0,sink,0.0);
@@ -171,7 +198,7 @@ void main(){
 	at+=sway.xyz;
 	vec3 level=normalize(vec3(along.z,0.0,-along.x)+vec3(1e-5,0.0,0.0)), up=cross(along,level);
 	up*=up.y<0.0?-1.0:1.0;
-	float old=smoothstep(4.0,70.0,age);
+	float old=smoothstep(${cloudy(kind)?.old ?? '4.0,70.0'},age);
 	width*=1.0+1.1*old*sway.w;
 	vec3 look=cameraPosition-at; float far=length(look);
 	vec3 side=cross(along,look); float across=length(side); side=across<1e-4?level:side/across;
@@ -179,7 +206,7 @@ void main(){
 	float least=far*uPixel*1.8; vRadius=0.5*width;
 	if(width<least){ thick*=width/least; width=least; vRadius=0.5*least; }   // under a pixel and a half it would break into dots: held there, and as much thinner
 	vGraze=far/max(across,1e-3); vCalm=1.0/(1.0+0.10*(vGraze-1.0)*(vGraze-1.0)); vPixel=far*uPixel*min(vGraze,30.0); vGraze=min(vGraze,4.0);   // seen along it, its lumps close up into teeth
-	vAlong=way.w; vAcross=position.z*${kind === 'contrail' ? '1.6' : '1.25'}; vThick=thick; vAge=age; vSeed=uSeed+position.x*0.37;
+	vAlong=way.w; vAcross=position.z*${REACH(kind)}; vThick=thick; vAge=age; vSeed=uSeed+position.x*0.37;
 	vTurn=vec4(dot(side,level),dot(side,up),dot(toward,level),dot(toward,up));
 	vLight=vec2(dot(side,uSun),dot(toward,uSun));
 	vec3 mvAt=at+side*vRadius*vAcross;
@@ -198,23 +225,23 @@ varying vec2 vLight;
 #include <fog_pars_fragment>
 ${VEIL}
 void main(){
-	float x=vAcross*vRadius, reach=${kind === 'contrail' ? '1.6' : '1.25'}*vRadius, room=reach*reach-x*x;
+	float x=vAcross*vRadius, reach=${REACH(kind)}*vRadius, room=reach*reach-x*x;
 	if(vThick<0.003||room<=0.0) discard;
-	float deep=sqrt(room), step_=2.0*deep/${kind === 'contrail' ? '7.0' : '3.0'}, pixel=vPixel;   // the metres along it under a pixel
+	float deep=sqrt(room), step_=2.0*deep/${cloudy(kind) ? '7.0' : '3.0'}, pixel=vPixel;   // the metres along it under a pixel
 ${
-  kind === 'contrail'
-    ? `	float old=smoothstep(4.0,70.0,vAge), torn=smoothstep(50.0,260.0,vAge);
-	float large=(1.0-smoothstep(18.0,60.0,pixel))*vCalm, small=(1.0-smoothstep(4.0,15.0,pixel))*vCalm;   // lumps finer than the pixels are left out, or they would sparkle`
+  cloudy(kind)
+    ? `	float old=smoothstep(${cloudy(kind)!.old},vAge), torn=smoothstep(${cloudy(kind)!.torn},vAge);
+	float large=(1.0-smoothstep(${cloudy(kind)!.large},pixel))*vCalm, small=(1.0-smoothstep(${cloudy(kind)!.small},pixel))*vCalm;   // lumps finer than the pixels are left out, or they would sparkle`
     : `	float small=1.0-smoothstep(0.6,2.5,pixel);`
 }
 	float through=1.0, sunlit=0.0;
-	for(int k=0;k<${kind === 'contrail' ? '7' : '3'};k++){
+	for(int k=0;k<${cloudy(kind) ? '7' : '3'};k++){
 		float z=deep-step_*(float(k)+0.5);
 		vec2 round_=x*vTurn.xy+z*vTurn.zw;
 		float edge=length(vec2(x,z))/vRadius, sun=(x*vLight.x+z*vLight.y)/vRadius;
 ${
-  kind === 'contrail'
-    ? `		vec4 wide=texture(tNoise,vec3(vAlong/640.0,round_/400.0+vSeed)), fine=texture(tNoise,vec3(vAlong/170.0,round_/95.0+vSeed*1.7+vAge*0.0015));
+  cloudy(kind)
+    ? `		vec4 wide=texture(tNoise,vec3(vAlong/${cloudy(kind)!.wide},round_/${cloudy(kind)!.across}+vSeed)), fine=texture(tNoise,vec3(vAlong/${cloudy(kind)!.fine},round_/${cloudy(kind)!.round}+vSeed*1.7+vAge*0.0015));
 		float lump=(wide.g*0.6+wide.b*0.4-0.5)*large, curl=(fine.r*0.35+fine.g*0.35+fine.b*0.3-0.52)*small;
 		float body=1.0-edge+old*(1.5*lump+1.1*curl)-0.35*torn*(1.0-0.6*lump);
 		float dense=smoothstep(0.0,mix(0.9,0.55,old),body)*(1.0+old*2.0*curl);

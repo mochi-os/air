@@ -32,6 +32,7 @@
 			"seat": true,
 			"pump": 1,
 			"dry": true,
+			"elevator": true,
 			"stores": {
 				"stations": [
 					{
@@ -1204,6 +1205,7 @@
 			"seat": true,
 			"engines": 1,
 			"boost": 0.635,
+			"load": true,
 			"stores": {
 				"stations": [
 					{
@@ -1645,13 +1647,13 @@
 						"2": {
 							"fixture": "rail",
 							"stores": [
-								"9m"
+								"120c"
 							]
 						},
 						"8": {
 							"fixture": "rail",
 							"stores": [
-								"9m"
+								"120c"
 							]
 						},
 						"9": {
@@ -1756,6 +1758,7 @@
 			"seat": true,
 			"engines": 1,
 			"boost": 0.635,
+			"load": true,
 			"stores": {
 				"stations": [
 					{
@@ -2163,13 +2166,13 @@
 						"2": {
 							"fixture": "rail",
 							"stores": [
-								"9m"
+								"120c"
 							]
 						},
 						"8": {
 							"fixture": "rail",
 							"stores": [
-								"9m"
+								"120c"
 							]
 						},
 						"9": {
@@ -3719,6 +3722,7 @@
 			"refuel": "probe",
 			"seat": true,
 			"boost": 0.609,
+			"load": true,
 			"stores": {
 				"stations": [
 					{
@@ -3846,6 +3850,9 @@
 										"gbu12": [
 											"gbu122c"
 										],
+										"lau10": [
+											"lau102c"
+										],
 										"lau61": [
 											"lau612c"
 										]
@@ -3862,6 +3869,9 @@
 										],
 										"gbu12": [
 											"gbu122d"
+										],
+										"lau10": [
+											"lau102d"
 										],
 										"lau61": [
 											"lau612d"
@@ -3976,6 +3986,9 @@
 										"gbu12": [
 											"gbu123c"
 										],
+										"lau10": [
+											"lau103c"
+										],
 										"lau61": [
 											"lau613c"
 										]
@@ -3992,6 +4005,9 @@
 										],
 										"gbu12": [
 											"gbu123d"
+										],
+										"lau10": [
+											"lau103d"
 										],
 										"lau61": [
 											"lau613d"
@@ -4168,6 +4184,9 @@
 										"gbu12": [
 											"gbu127c"
 										],
+										"lau10": [
+											"lau107c"
+										],
 										"lau61": [
 											"lau617c"
 										]
@@ -4184,6 +4203,9 @@
 										],
 										"gbu12": [
 											"gbu127d"
+										],
+										"lau10": [
+											"lau107d"
 										],
 										"lau61": [
 											"lau617d"
@@ -4305,6 +4327,9 @@
 										"gbu12": [
 											"gbu128c"
 										],
+										"lau10": [
+											"lau108c"
+										],
 										"lau61": [
 											"lau618c"
 										]
@@ -4321,6 +4346,9 @@
 										],
 										"gbu12": [
 											"gbu128d"
+										],
+										"lau10": [
+											"lau108d"
 										],
 										"lau61": [
 											"lau618d"
@@ -7475,6 +7503,7 @@
 		"hammer": "ground",
 		"kh58": "ground",
 		"kh69": "ground",
+		"lau10": "ground",
 		"lau61": "ground",
 		"meteor": "radar",
 		"mica-infrared": "heater",

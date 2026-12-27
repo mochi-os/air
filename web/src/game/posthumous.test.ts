@@ -45,6 +45,7 @@ interface World {
   flown?: object
   progress?: number[]
   credit?: typeof credit
+  recent?: typeof recent
   strike?: boolean
   harmed?: object | null
 }
@@ -237,8 +238,8 @@ describe('the fight without him', () => {
     world(
       ['bandit_struck', 'bandit_decide', 'bandit_harm', 'bombs_harm', 'battle_after'],
       'battle_after(1 / 60); w.calls = calls;',
-      { own_aloft: 9, flown, progress, credit, ...set },
-      `const calls = [], flown = w.flown, progress = w.progress, credit = w.credit;
+      { own_aloft: 9, flown, progress, credit, recent, ...set },
+      `const calls = [], flown = w.flown, progress = w.progress, credit = w.credit, recent = w.recent;
        let hit_flash = 0;
        const flight_bomb_harm = (dt, invulnerable, aim) => { calls.push(['bombs', invulnerable, aim === bandit]); return w.harmed ?? null; };
        const audio_hit = () => {}, crash_ownship = (why) => calls.push(['crash', why]);
@@ -248,7 +249,7 @@ describe('the fight without him', () => {
        const battle_progress = (throttle, tick) => { calls.push(['progress', throttle, tick]); return progress; };
        const battle_aim = (st) => st, bandit_racks = () => calls.push(['racks']), cooked = () => {}, hit_sparks = () => {};
        const bandit_destroy = (why) => { w.destroyed.push(why); bandit_decide(why); has_enemy = false; };
-       const recent = () => false, ship_called = () => '', ships_standing = (flying) => ({ flying });
+       const ship_called = (number) => (number === 6 ? 'Zhuhai' : ''), ships_standing = (flying) => ({ flying });
        const _v = { set: () => _v, applyQuaternion: () => _v, add: () => _v };`
     ) as World & { calls: unknown[][] }
 
@@ -294,9 +295,11 @@ describe('the fight without him', () => {
     expect(w.destroyed).toEqual(['verdict'])
     expect(w.own_kills).toBe(1)
     expect(w.calls.some((c) => c[0] === 'crash'), 'no second death').toBe(false)
-    const plain = after(quiet, new Array(66).fill(0), { harmed, bandit: bandit() })
-    expect(plain.calls.some((c) => c[0] === 'bombs'), 'no bombs judged in a mission closed to air-to-ground').toBe(false)
-    expect(plain.destroyed).toEqual([])
+    const shelled = { ...harmed, bandit: { ...harmed.bandit, ship: 6 } }
+    const plain = after(quiet, new Array(66).fill(0), { harmed: shelled, bandit: bandit() })
+    expect(plain.calls, "a ship's shells judged in a mission closed to air-to-ground too").toContainEqual(['bombs', true, true])
+    expect(plain.destroyed, 'a bandit they down is not his kill').toEqual(['battle'])
+    expect(plain.own_kills).toBe(0)
   })
 
   it('reads every step of the cascade into the bandit while he still flies', () => {
@@ -368,7 +371,7 @@ describe("an AMRAAM's loose reason", () => {
       `const crash_t = 0, MULTIPLAYER = false, has_enemy = false, bandit = null, ownship = {}, sim_time = 0;
        const RADAR = { silent: () => true };
        const stood = () => ({ x: 0, y: 0, z: 0 }), round_distract = () => false, round_drop = () => {}, post_round = () => {}, stores_laden = () => 0;
-       const round_steer = () => {}, flight_wind = () => ({ x: 0, y: 0, z: 0 }), sunk = () => false, trail_puff = () => true, jammer_loud = () => false;
+       const round_steer = () => {}, flight_wind = () => ({ x: 0, y: 0, z: 0 }), sunk = () => false, round_smoke=()=>{}, jammer_loud = () => false;
        const round_step = () => ({ alive: true, phase: 3, x: 0, y: 3000, z: 0, vx: 300, vy: 0, vz: 0, range: 0, stale: 0, time: 30, life: 70, fused: false, mach: 1, least: 0, struck: { x: 0, y: 0, z: 0 }, burning: false, searching: false, reason });
        ${lift('ahead')}
        ${lift('filed')}

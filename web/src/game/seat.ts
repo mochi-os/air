@@ -247,7 +247,7 @@ export function blank(): Flight {
 
 // NAMED is each of the game's own cautions, warnings and advisories, by the words the
 // F/A-18C shows it in, as every cockpit knows it. The advisories that are that jet's
-// alone are left out.
+// alone are left out, and its one caution that is, its latched g limiter's, names none.
 export const NAMED: Readonly<Record<string, readonly Caution[]>> = {
   'L ENG FIRE': ['engine_fire_left'], 'R ENG FIRE': ['engine_fire_right'], 'FUEL FIRE': ['fuel_fire'],
   FLAMEOUT: ['flameout_left', 'flameout_right'], 'L FLAMEOUT': ['flameout_left'], 'R FLAMEOUT': ['flameout_right'],
@@ -260,7 +260,7 @@ export const NAMED: Readonly<Record<string, readonly Caution[]>> = {
   'WING UNLK': ['wing_unlocked'], CANOPY: ['canopy'], 'PROBE UNLK': ['probe'], 'PARK BRK': ['brake_parking'], 'PARK BRAKE': ['brake_parking'],
   SKID: ['antiskid'], 'CHECK SEAT': ['seat'], 'AUTO PILOT': ['autopilot'], 'MC 1': ['computer_one'], 'MC 2': ['computer_two'],
   'INS ATT': ['inertial'], 'POS/ADC': ['position'], 'GPS DEGD': ['satellite'], 'IFF 4': ['identification'], IFFAI: ['identification'],
-  HMD: ['helmet'], 'D LOW': ['countermeasures'], 'LIFT FAN': ['lift'],
+  HMD: ['helmet'], 'D LOW': ['countermeasures'], 'LIFT FAN': ['lift'], 'G-LIM OVRD': [],
 }
 
 // cautioned refills a list with the cautions some words stand for, each once, in the

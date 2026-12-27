@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "Το {0} ήταν στο {1}, το οποίο δεν είναι πλέον αντιστοιχισμένο."
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "Αναφορά {aircraft}"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "Αναμενόμενη τελική πορεία {bearing}, αναμεν
 msgid "Expert"
 msgstr "Ειδικός"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "Κινούμενη έκρηξη <0>“Explosion02HD”</0> από την <1>Unity Technologies</1> (ακολουθίες εικόνων VFX της Unity Labs), κυκλοφορεί υπό <2>CC0</2>. Τροποποιήθηκε: επανασυμπιέστηκε για το διαδίκτυο."
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "Εξαγωγή"
@@ -2076,10 +2076,6 @@ msgstr "Εξωτερικό URL"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "Πολύ μεγάλο"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "Αναφορά F/A-18C"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "Επανακύκλωση"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "Ματαίωση κατ' εντολή: κατάστρωμα μη ελεύθερο"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "χτυπηθήκαμε, αποχωρούμε από τη θέση μας"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

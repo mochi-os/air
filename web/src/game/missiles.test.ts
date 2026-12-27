@@ -96,7 +96,7 @@ function world(): World {
      const round_launch=(...a)=>calls.launch.push(a), round_step=(_slot,_dt,support,truth)=>{ calls.step.push({ support, truth }); return next; };
      const round_dazzle=(...a)=>{ calls.dazzle.push(a); return true; }, round_distract=()=>{ calls.distract++; return false; }, round_drop=()=>{};
      const stood=(st)=>({ x:st.pos.x, y:st.pos.y, z:st.pos.z }), ahead=()=>0, drifted=()=>({ x:0, y:0, z:0 }), stores_laden=()=>0, radar_target=()=>({}), filed=()=>({ position:{ x:1, y:2, z:3 }, velocity:{ x:0, y:0, z:0 } });
-     const jammer_loud=()=>false, round_steer=()=>{}, flight_wind=()=>({ x:0, y:0, z:0 }), trail_puff=()=>true, sunk=()=>false, cheat=()=>false, splash=()=>{}, explosion_at=()=>{}, battle_aim=(st)=>st, crash_ownship=()=>{}, bandit_destroy=()=>{};
+     const jammer_loud=()=>false, round_steer=()=>{}, flight_wind=()=>({ x:0, y:0, z:0 }), round_smoke=()=>{}, sunk=()=>false, cheat=()=>false, splash=()=>{}, explosion_at=()=>{}, wreck_round=()=>{}, battle_aim=(st)=>st, crash_ownship=()=>{}, bandit_destroy=()=>{};
      const battle_blast=(...a)=>{ calls.blasts.push(a); return { judged:3, spot:null, mask:0, kill:false, impacts:[{ x:0, y:0, z:0 }] }; };
      const audio_hit=()=>calls.felt.push('thud'), hit_sparks=()=>calls.felt.push('sparks'), audio_flyby=()=>calls.felt.push('pass'), hulk_of=(st)=>st===bandit?0:null, jet_destroy=()=>{}, jet_sparks=()=>calls.felt.push('sparks');
      ${['round_record', 'launch_missile', 'step_guided', 'post_round', 'flare_takes', 'burner', 'burst_felt', 'near_pass'].map(lift).join('\n')}

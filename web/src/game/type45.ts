@@ -6,9 +6,7 @@
 // HMS Defender, the Type 45 destroyer, and her missiles (claude/plans/air-type45.md).
 
 // built is each model tools/type45 has built, by its file's name, to its url.
-// A build sits beside the game as <name>-new.glb until it ships, kept out of
-// git, so a clone without one lists none.
-const files = import.meta.glob<string>(['../assets/{aster30,ceptor,type45}-new.glb', '../assets/{aster30,ceptor,type45}-far-new.glb'], {
+const files = import.meta.glob<string>('../assets/{aster30,ceptor,type45}{,-far}{,-new}.glb', {
   query: '?url',
   import: 'default',
   eager: true,

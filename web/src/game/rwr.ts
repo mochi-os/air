@@ -28,6 +28,7 @@ export type RwrEmitter = {
   locked: boolean // STT with US as the target
   guiding?: boolean // that STT is guiding a round of his in flight at us (#241)
   launched?: number // how many radar rounds he has fired at us, a running count (#257): a rise while his STT holds us is a launch the set hears
+  symbol?: string // what the set shows for it, where it is no jet
 }
 export type RwrContact = {
   id: number | string
@@ -36,7 +37,29 @@ export type RwrContact = {
   missile?: boolean
   engaged?: boolean // actively engaging us: guiding a round at us, or a round's own seeker (#241)
   launched?: number // his launch count when last heard (#257)
+  symbol?: string
   at: number
+}
+
+// SHIP is the symbol of a ship's radar: a guess, no public source showing the ALR-67's.
+export const SHIP = 'S'
+const MAST = 25 // m over the sea a ship's radars stand: a guess
+const HORIZON = 4122 // a radar is heard to this times the sum of the square roots of both heights, m: four thirds of the earth
+
+// ships_heard is each ship's radars as the set hears them: they look all round, so
+// she always faces us, out to where the sea hides them. y is the height over it.
+export function ships_heard(
+  own: { x: number; y: number; z: number },
+  ships: { id: string; x: number; z: number; searching: boolean; locked: boolean }[]
+): RwrEmitter[] {
+  const reach = HORIZON * (Math.sqrt(MAST) + Math.sqrt(Math.max(0, own.y)))
+  return ships.flatMap((s) => {
+    const dx = own.x - s.x
+    const dz = own.z - s.z
+    const range = Math.hypot(dx, dz) || 1
+    if ((!s.searching && !s.locked) || range > reach) return []
+    return [{ id: s.id, x: s.x, z: s.z, nosex: dx / range, nosez: dz / range, mode: s.locked ? 2 : 1, locked: s.locked, symbol: SHIP }]
+  })
 }
 
 // band is the azimuth indicator's ring a contact is drawn in: 0 a search
@@ -232,7 +255,7 @@ export class Rwr {
       const range = Math.hypot(dx, dz) || 1
       const bearing = toward(own, e.x, e.z)
       if (e.locked) {
-        fresh += this.heard(e.id, bearing, true, !!e.guiding, e.launched ?? 0)
+        fresh += this.heard(e.id, bearing, true, !!e.guiding, e.launched ?? 0, e.symbol)
         continue
       }
       const facing = (-dx * e.nosex + -dz * e.nosez) / range // him toward us, against his nose
@@ -241,7 +264,7 @@ export class Rwr {
       if (this.time < due) continue
       this.next.set(e.id, this.time + REVISIT + random() * JITTER)
       this.paints++
-      fresh += this.heard(e.id, bearing, false, false, e.launched ?? 0)
+      fresh += this.heard(e.id, bearing, false, false, e.launched ?? 0, e.symbol)
     }
     this.contacts = this.contacts.filter((c) => this.time - c.at < AGE)
     return { fresh, missile: this.warned() }
@@ -275,7 +298,8 @@ export class Rwr {
     bearing: number,
     locked: boolean,
     engaged = false,
-    launched = 0
+    launched = 0,
+    symbol?: string
   ): number {
     const existing = this.contacts.find((c) => c.id === id)
     if (existing) {
@@ -288,7 +312,7 @@ export class Rwr {
       existing.at = this.time
       return moved || fired ? 1 : 0
     }
-    this.contacts.push({ id, bearing, locked, engaged, launched, at: this.time })
+    this.contacts.push({ id, bearing, locked, engaged, launched, at: this.time, ...(symbol && { symbol }) })
     return 1
   }
 

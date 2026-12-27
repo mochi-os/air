@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { describe, expect, it } from 'vitest'
-import { Rwr, NM, incoming, threats, live, arrived, band } from './rwr'
+import { Rwr, NM, SHIP, incoming, ships_heard, threats, live, arrived, band } from './rwr'
 
 const own = { x: 0, z: 0 }
 const steady = () => 0 // no jitter: his sweep revisits every 2.2 s exactly
@@ -299,6 +299,32 @@ describe('missile warning', () => {
     rwr.step(1 / 60, own, [{ ...facing, mode: 2, locked: true }], steady)
     expect(rwr.locked()).toBe(true)
     expect(rwr.warned()).toBe(false)
+  })
+})
+
+describe('a ship\'s radars', () => {
+  const ship = { id: 'ship:burke', x: 0, z: -20000, searching: true, locked: false }
+  const high = { x: 0, y: 3000, z: 0 }
+  it('are heard searching from every side, under a symbol of their own', () => {
+    for (const [x, z] of [[0, -20000], [20000, 0], [-14000, 14000]]) {
+      const rwr = new Rwr()
+      run(rwr, ships_heard(high, [{ ...ship, x, z }]), 3)
+      expect(rwr.contacts).toHaveLength(1)
+      expect(rwr.contacts[0]).toMatchObject({ id: 'ship:burke', symbol: SHIP, locked: false })
+      expect(rwr.alarm()).toBe(0)
+    }
+  })
+  it('warn of a lock while one follows us, and are still while they are off or follow another', () => {
+    const rwr = new Rwr()
+    run(rwr, ships_heard(high, [{ ...ship, searching: false, locked: true }]), 1)
+    expect(rwr.alarm()).toBe(1)
+    expect(rwr.contacts[0].symbol).toBe(SHIP)
+    expect(ships_heard(high, [{ ...ship, searching: false }])).toEqual([])
+  })
+  it('are heard no further than the sea hides them, a low jet the sooner', () => {
+    const far = (z: number, y: number) => ships_heard({ ...high, y }, [{ ...ship, z: -z }]).length
+    expect([far(40000, 30), far(45000, 30), far(45000, 3000)]).toEqual([1, 0, 1]) // 43.2 km at 30 m
+    expect(far(10000, -5)).toBe(1)
   })
 })
 

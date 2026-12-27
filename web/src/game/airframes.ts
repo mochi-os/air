@@ -127,6 +127,8 @@ export interface Airframe {
   approach?: { alpha: number; flap: number } // how it is flown to land, degrees: its on-speed angle of attack, and the least its flaps are down for the automatic throttle to hold it
   claw?: { below: number; aft: number } // where the hook's point rides on a carrier's glideslope, as ship.ts HOOK, which is the F/A-18C's; none for a jet that does not land on one
   rollout?: boolean // it has a braking parachute
+  load?: boolean // with the stick released it holds 1 g, which the pitch trim adds to in flight
+  elevator?: boolean // its pitch trim sets the elevator, and so the speed it holds
   refuel: '' | 'probe' | 'receptacle'
   engines?: number // given for a jet with one
   pump?: number // the engine, counted from 1, whose pump works its legs and wheel brakes; none for the last one's

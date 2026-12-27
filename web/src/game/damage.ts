@@ -224,6 +224,9 @@ export interface Puff {
   glow: number // how far the fire under it lights it, or how hot a flame is, 0 to 1
   alpha: number
   spin: number
+  seed: number // its own, 0 to 1, the same as long as it lasts
+  gone: number // how much of its time is over, 0 to 1
+  wind?: { x: number; z: number } // what a flame leans on
 }
 
 export const SMOKE = 60 // s: how long a billow lasts
@@ -236,8 +239,8 @@ export function crowd(blazes: readonly (Blaze | null | undefined)[], time: numbe
   return Math.max(1, sum)
 }
 export const BILLOWS = 100 // of them from one source at once, at full detail
-export const FLAME = 0.9 // s: a tongue's life
-const TONGUES = 18
+export const FLAME = 1.1 // s: a tongue's life
+const TONGUES = 16
 
 // smoke is a source's billows at a time. Each was let go at a whole step of the clock,
 // from where the source was then (from, in the frame drawn in, null where she had
@@ -268,10 +271,12 @@ export function smoke(source: Source, number: number, fire: number, blaze: Blaze
       y: at[1] + (6 + 4 * c) * strength * age ** 0.85,
       z: at[2] + wind.z * carried + wander * Math.cos(6.3 * c + 0.31 * age),
       wide: (Math.max(gap, source.wide * (1.5 + 0.7 * a) * (0.45 + 0.55 * Math.min(1, age / 2))) + (4.5 + 2 * b) * strength * age ** 0.8) / Math.sqrt(detail), // fewer of them are each wider, so that together they cover as much; no wider than the flames at first
-      shade: 0.02 + 0.2 * (age / SMOKE) ** 0.8,
+      shade: 0.02 + 0.12 * (age / SMOKE) ** 0.8,
       glow: fire * Math.exp(-age / 0.8),
       alpha: kept * Math.min(1, age / 0.4) * left * Math.min(0.95, 0.5 + 0.55 * strength),
       spin: 6.3 * a + 0.12 * (c - 0.5) * age,
+      seed: b,
+      gone: age / SMOKE,
     })
   }
 }
@@ -313,31 +318,36 @@ export function cloud(one: Cloud, number: number, time: number, at: Point, wind:
       y: at[1] + high * up + roll * Math.cos(6.3 * a + 0.35 * age) + 0.35 * age,
       z: at[2] + reach * Math.sin(turn) + wind.z * carried + roll * Math.sin(6.3 * c + 0.3 * age),
       wide: (size * (0.05 + (head ? 0.16 : 0.12) * (0.6 + 0.8 * d) * open) * (1 + 0.5 * (age / CLOUD))) / Math.sqrt(detail),
-      shade: (0.03 + 0.1 * d) * (1 + 2.2 * (age / CLOUD)),
+      shade: (0.03 + 0.06 * d) * (1 + 1.6 * (age / CLOUD)),
       glow: Math.exp(-age / (0.8 + 1.4 * c)),
       alpha: 0.92 * Math.min(1, age / 0.25) * Math.min(1, 1.8 * left),
       spin: 6.3 * b + 0.16 * (c - 0.5) * age,
+      seed: d,
+      gone: age / CLOUD,
     })
   }
 }
 
-// flames is a source's tongues of fire at a time, each from where the source is now
+// flames is a source's tongues of fire at a time, each standing on the source where it is now, and leant over by the
+// wind across it (wind, the ship's own way taken off)
 export function flames(source: Source, number: number, fire: number, time: number, at: Point, wind: { x: number; z: number }, detail: number, out: Puff[]): void {
-  const every = FLAME / Math.max(1, Math.round(TONGUES * detail * Math.max(0.35, fire)))
+  const every = FLAME / Math.max(2, Math.round(TONGUES * detail * Math.max(0.35, fire)))
   for (let k = Math.ceil((time - FLAME) / every); k <= Math.floor(time / every); k++) {
     const age = time - k * every
     const seed = number * 131 + source.region + 40000
     const [a, b, c] = [chance(k, seed), chance(k, seed + 7919), chance(k, seed + 15838)]
-    const left = 1 - age / FLAME
     out.push({
-      x: at[0] + (a - 0.5) * source.wide + wind.x * age * 0.4,
-      y: at[1] + (3 + 7 * c) * Math.sqrt(fire) * age * Math.min(2, source.wide / 2),
-      z: at[2] + (b - 0.5) * source.wide + wind.z * age * 0.4,
-      wide: source.wide * (0.5 + 0.6 * b) * (0.35 + 0.65 * left),
+      x: at[0] + (a - 0.5) * 0.7 * source.wide,
+      y: at[1] - 0.05 * source.wide,
+      z: at[2] + (b - 0.5) * 0.7 * source.wide,
+      wide: source.wide * (0.75 + 0.5 * c) * (0.4 + 0.6 * fire),
       shade: 0,
-      glow: left,
-      alpha: Math.min(1, age / 0.1) * left,
-      spin: 6.3 * b,
+      glow: 1,
+      alpha: Math.min(1, age / 0.15, (FLAME - age) / 0.35),
+      spin: 0,
+      seed: c,
+      gone: age / FLAME,
+      wind,
     })
   }
 }
@@ -361,15 +371,16 @@ export function spray(edge: readonly Point[], number: number, strength: number, 
       glow: 0,
       alpha: 0.5 * strength * Math.min(1, age / 0.3) * (1 - age / life),
       spin: 6.3 * c,
+      seed: b,
+      gone: age / life,
     })
   }
 }
 
-// BREADTH is how far across a billow is drawn, as a share of its width: its picture fades
-// out toward its edge, so that it takes more than its width to fill it. FLARE is the same
-// for a tongue of flame, which stands apart from the next
-export const BREADTH = 1.3
-export const FLARE = 0.8
+// BREADTH is how far across a billow's picture is, as a share of the billow's width, for its
+// smoke does not reach the edge of it. FLARE is the same for a tongue of flame
+export const BREADTH = 1.45
+export const FLARE = 2.9
 
 // veil is how much of a lamp's light comes through the smoke before it, 1 none of it
 // lost: each billow nearer the eye than the lamp takes its share from a line of sight

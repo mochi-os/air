@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { describe, expect, it, vi } from 'vitest'
+import { SPEEDS } from '../game/speeds'
 
 // The reference's table rendered on its own, as MissionSetup.test.ts renders the
 // menu: no page for lib/web's theme provider to read.
@@ -20,6 +21,30 @@ vi.mock('@mochi/web/components/ui/tooltip', () => ({
   TooltipTrigger: ({ children }: { children: ReactNode }) => children,
   TooltipContent: ({ children }: { children: ReactNode }) => createElement('span', { 'data-hover': '' }, children),
 }))
+// The F/A-18C's table as these tests read it, their own: a survey changes the game's.
+vi.mock('../game/speeds', async (original) => {
+  const real = await original<typeof import('../game/speeds')>()
+  const fa18c: import('../game/speeds').Table = {
+    weights: [11200, 15600],
+    altitudes: [30, 4572, 9144],
+    rows: [
+      { id: 'vx-mil', cells: [[186, 318], [270, 337], [284, 343]] },
+      { id: 'vx-ab', cells: ['vertical', [229, 219], [192, 259]] },
+      { id: 'vy-mil', cells: [[562, 576], [445, 387], [342, 348]] },
+      { id: 'vy-ab', cells: [[600, 530], [463, 475], [354, 273]] },
+      { id: 'vyse', cells: [[359, 433], [366, 232], [178, 199]] },
+      { id: 'glide', cells: [[223, 263], [225, 266], [229, 274]] },
+      { id: 'corner', cells: [[339, 386], [337, 392], [336, 340]] },
+      { id: 'sustained', cells: [[373, 470], [408, 437], [326, 328]] },
+      { id: 'tightest', cells: [[167, 196], [173, 197], [186, 201]] },
+      { id: 'vs1', cells: [[159, 186], [159, 187], [161, 191]] },
+      { id: 'vs0', cells: [[110, 126], [108, 126], null] },
+      { id: 'vapp', cells: [[126, 148], [126, 147], null] },
+      { id: 'vne', cells: [[739, 739], [777, 777], [804, 804]] },
+    ],
+  }
+  return { ...real, SPEEDS: { ...real.SPEEDS, fa18c } }
+})
 const { referable, ReferenceTable } = await import('./Reference')
 
 i18n.load('en', {})
@@ -54,6 +79,15 @@ describe('the speeds reference', () => {
     const read = cells(table({ aircraft: 'fa18c', mass: 11200, altitude: 9144 }))
     expect(table({ aircraft: 'fa18c', mass: 11200, altitude: 9144 })).toMatch(/<th[^>]*>30,000 AMSL · 24,690 lb<\/th>/)
     expect(read.slice(20, 24)).toEqual(['Stall, landing config (Vs0)', '—', 'Approach, on-speed (Vapp)', '—'])
+  })
+
+  it.skipIf(!SPEEDS.rafale)('reads the weight in the unit the aircraft is flown by, and names the one flown', () => { // until its table is in
+    const shown = table({ aircraft: 'rafale', mass: 12000, altitude: 30 })
+    expect(shown).toMatch(/<th[^>]*>100 AMSL · 12,000 kg<\/th>/)
+    expect(cells(shown)).toHaveLength(26)
+    const source = readFileSync(fileURLToPath(new URL('./Reference.tsx', import.meta.url)), 'utf8')
+    expect(source).toContain('const aircraft = title(flown.aircraft)')
+    expect(source).toContain('<Trans>{aircraft} reference</Trans>')
   })
 
   it('offers a reference only for an aircraft the survey has flown, and none in a replay', () => {

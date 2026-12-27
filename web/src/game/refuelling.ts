@@ -329,6 +329,7 @@ interface Light {
 
 export interface Points {
   joints: Record<string, Joint>
+  stages?: Stages
   points: {
     hoses: Record<'left' | 'right', { exit: Vector; node: string }>
     boom: { cable: { anchor: Vector; fitting: Vector; node: string; radius: number } }
@@ -338,7 +339,16 @@ export interface Points {
   }
 }
 
+// Stages is the size a far model stands in unseen below (claude/scripts/air/stagemeasure.py),
+// in the engine's reference pixels of the whole one's length. None measured: always in full.
+export interface Stages {
+  far?: number
+}
+export const LENGTHS = { tanker: 58.8, drogue: 2.3 } // m
+const MARGIN = 1.15 // how far past it the whole one comes back, as the engine's STAGE_MARGIN
+
 export interface Drogue {
+  stages?: Stages
   points: { swivel: Vector }
   boot: { length: number; radius: number }
   hose: { radius: number; bands: { first: number; length: number; pitch: number }; stripe: { width: number; roll: number } }
@@ -451,11 +461,13 @@ class Line {
   private readonly basket: THREE.Object3D | null
   private readonly bent: { mesh: THREE.Mesh; rest: Float32Array; normals: Float32Array | null }[] = []
   private readonly locals: THREE.Vector3[] = Array.from({ length: NODES }, () => new THREE.Vector3())
+  private far = false
 
   constructor(
     drogue: THREE.Object3D,
     private readonly spec: Drogue,
-    paint: THREE.Material
+    paint: THREE.Material,
+    private readonly distant: THREE.Object3D | null = null
   ) {
     const geometry = new THREE.BufferGeometry()
     const count = (RINGS + 1) * (SIDES + 1)
@@ -495,6 +507,28 @@ class Line {
       if (rest) this.bent.push({ mesh, rest, normals: spread('normal') })
     })
     this.group.add(this.tube, drogue)
+    if (distant) this.group.add(distant)
+    this.afar(false)
+  }
+
+  // afar has its drogue drawn by the far model of it, or in full.
+  afar(far: boolean) {
+    this.far = far && !!this.distant
+    this.end.visible = !this.far
+    if (this.distant) this.distant.visible = this.far
+  }
+
+  // small says whether its drogue is small enough for that, from an eye in the
+  // tanker's own axes, where a reference pixel covers so much of a metre at a
+  // metre's range.
+  small(eye: THREE.Vector3, reference: number): boolean {
+    const size = LENGTHS.drogue / Math.max(1e-6, this.end.position.distanceTo(eye) * reference)
+    return size < (this.spec.stages?.far ?? 0) * (this.far ? MARGIN : 1)
+  }
+
+  // drogue is what is drawn in full of it, for its size to be measured.
+  get drogue(): THREE.Object3D {
+    return this.end
   }
 
   // draw lays the hose along its places, whose tanker stands at a pose, and hangs
@@ -542,7 +576,13 @@ class Line {
       this.basket.quaternion.setFromUnitVectors(_up.set(1, 0, 0), _side.normalize())
       this.basket.visible = true
     }
-    if (!close) return
+    if (this.distant) {
+      // One shape from afar, which lies as most of it does: along the basket's axis.
+      this.distant.position.copy(this.end.position)
+      this.distant.quaternion.copy(this.end.quaternion)
+      if (this.basket) this.distant.quaternion.multiply(this.basket.quaternion)
+    }
+    if (!close || this.far) return
     const origin = _point.clone()
     for (const { mesh, rest, normals: flat } of this.bent) {
       const to = mesh.geometry.getAttribute('position') as THREE.BufferAttribute
@@ -637,9 +677,14 @@ class Lamp {
 const FLASH = 2.5 // Hz, a flashing row or pod: a guess
 const lit = (seconds: number, rate: number, share: number, phase = 0) => (seconds * rate + phase) % 1 < share
 
-// Tanker is one tanker drawn.
+// Tanker is one tanker drawn: in full, or where it is small by its far model
+// (tools/kc30a/far.py), one shape for each paint, with its boom in two parts
+// that go with the nodes they stand for.
 export class Tanker {
   readonly group = new THREE.Group()
+  private readonly airframe: THREE.Object3D
+  private readonly distant: { all: THREE.Object3D[]; rides: { holder: THREE.Object3D; node: THREE.Object3D }[] } | null = null
+  private stage = 0
   private readonly posed: Posed[]
   private readonly lines: Line[]
   private readonly cable: THREE.Mesh
@@ -660,12 +705,28 @@ export class Tanker {
   constructor(kit: Kit) {
     this.flood = kit.flood
     const airframe = kit.airframe.clone(true)
+    this.airframe = airframe
     airframe.updateMatrixWorld(true)
     this.group.add(airframe)
+    const far = (name: string) => kit.far?.getObjectByName(name)?.clone(true) ?? null
+    const body = far('airframe')
+    if (body) {
+      const rides = Object.entries(RIDES).flatMap(([name, rider]) => {
+        const part = far(name)
+        const node = airframe.getObjectByName(rider)
+        if (!part || !node) return []
+        const holder = new THREE.Group().add(part)
+        holder.matrixAutoUpdate = false
+        return [{ holder, node }]
+      })
+      this.distant = { all: [body, ...rides.map((r) => r.holder)], rides }
+      this.group.add(...this.distant.all)
+    }
     this.posed = rig(airframe, kit.points.joints)
     stow(bays(airframe, this.posed), () => 0) // it is never seen to land, and nothing outside sees its gear behind the doors
-    this.lines = [0, 1].map(() => new Line(kit.drogue.clone(true), kit.spec, kit.paint))
+    this.lines = [0, 1].map(() => new Line(kit.drogue.clone(true), kit.spec, kit.paint, far('drogue')))
     for (const line of this.lines) this.group.add(line.group)
+    this.show(0)
     this.pieces = PIECES.map((name) => airframe.getObjectByName(kit.points.points.sheds[name]) ?? null)
     this.fans = ['fan_left', 'fan_right'].map((name) => airframe.getObjectByName(name) ?? null)
 
@@ -699,6 +760,29 @@ export class Tanker {
     return -1
   }
 
+  // stages is whether there is a far model to draw it by.
+  get stages(): boolean {
+    return !!this.distant
+  }
+
+  // show has it drawn in full (0), by its far model (1 or 2), or by nothing but
+  // its lights (3), as the engine's stages have it.
+  show(stage: number) {
+    this.stage = this.distant ? stage : 0
+    this.airframe.visible = this.stage === 0
+    for (const o of this.distant?.all ?? []) o.visible = this.stage === 1 || this.stage === 2
+    for (const line of this.lines) line.afar(this.stage > 0)
+  }
+
+  // pair is the whole tanker, or a drogue of its, and how to show it in full (0)
+  // or from afar (1), for what the change shows to be measured.
+  pair(model: 'tanker' | 'drogue') {
+    const { stage } = this
+    const drogue = model === 'drogue'
+    const show = (i: number) => (drogue ? this.lines.forEach((line) => line.afar(i === 1)) : this.show(i))
+    return { object: drogue ? this.lines[0].drogue : this.airframe, length: LENGTHS[model], show, done: () => this.show(stage) }
+  }
+
   // fall is what is drawn of the pieces of `lost` as it stands, for each to fall
   // as a copy of itself: a wing's half, and the hose that was out of its pod.
   fall(lost: number): THREE.Object3D[] {
@@ -722,8 +806,10 @@ export class Tanker {
 
   // draw poses it as the core has it. eye is where it is seen from, pixel how
   // much of a metre a pixel covers at a metre's range, and dark how far from day
-  // it is, 0 to 1, which its lamps stand out by.
-  draw(s: State, seconds: number, dt: number, eye: THREE.Vector3, pixel: number, dark: number) {
+  // it is, 0 to 1, which its lamps stand out by. reference is pixel on a screen
+  // 1080 pixels high, which sizes are judged on.
+  draw(s: State, seconds: number, dt: number, eye: THREE.Vector3, pixel: number, dark: number, reference = pixel) {
+    if (s.lost && this.stage) this.show(0) // its far model has every piece on
     this.group.position.copy(s.position)
     this.group.quaternion.copy(s.attitude)
     this.inverse.copy(s.attitude).invert()
@@ -753,18 +839,26 @@ export class Tanker {
       if (quit(s.lost, side)) fan?.quaternion.identity()
     })
     this.group.updateMatrixWorld(true)
+    for (const { holder, node } of this.distant?.rides ?? []) {
+      // in full too: it may be shown from afar before it is next posed
+      holder.matrix.copy(this.group.matrixWorld).invert().multiply(node.matrixWorld)
+      holder.matrixWorldNeedsUpdate = true
+    }
 
     this.eye.copy(eye).sub(s.position).applyQuaternion(this.inverse)
     const range = this.eye.length()
     this.lines.forEach((line, side) => {
-      if (gone(side)) line.group.visible = false
-      else line.draw(s.hoses[side], s.position, this.inverse, range < 80)
+      if (gone(side) || this.stage === 3) line.group.visible = false
+      else {
+        line.afar(this.stage > 0 || line.small(this.eye, reference))
+        line.draw(s.hoses[side], s.position, this.inverse, range < 80)
+      }
     })
 
     if (this.fitting) {
       _side.copy(this.tie).applyMatrix4(this.fitting.matrixWorld).sub(s.position).applyQuaternion(this.inverse).sub(this.anchor)
       const length = _side.length()
-      this.cable.visible = length > 0.12 && !gone(MAST)
+      this.cable.visible = length > 0.12 && !gone(MAST) && this.stage === 0
       this.cable.position.copy(this.anchor).addScaledVector(_side, 0.5)
       this.cable.quaternion.setFromUnitVectors(UP, _side.normalize())
       this.cable.scale.set(1, length, 1)
@@ -826,6 +920,7 @@ export function flooded(material: THREE.Material, level: { value: number }, part
 export interface Kit {
   airframe: THREE.Object3D
   drogue: THREE.Object3D
+  far?: THREE.Object3D | null // the far models of both, where there is one
   points: Points
   spec: Drogue
   paint: THREE.Material
@@ -833,10 +928,38 @@ export interface Kit {
   flood: { value: number } // how far the floodlights are up, 0 to 1
 }
 
+// RIDES are the parts of the far model that go with the boom, each by the node
+// of the whole one that it goes with (tools/kc30a/far.py).
+const RIDES = { boom: 'boom_mast', tube: 'boom_tube' }
+
+// painted_as gives a far model the paints of the whole ones, which it is laid out
+// for: it has none of its own.
+function painted_as(far: THREE.Object3D, whole: THREE.Object3D[]): THREE.Object3D {
+  const paints = new Map<string, THREE.Material>()
+  const each = (root: THREE.Object3D, tell: (mesh: THREE.Mesh, material: THREE.Material) => void) =>
+    root.traverse((o) => {
+      const { material } = o as THREE.Mesh
+      if (material && !Array.isArray(material)) tell(o as THREE.Mesh, material)
+    })
+  for (const root of whole) each(root, (_, material) => paints.set(material.name, material))
+  each(far, (mesh, material) => {
+    const paint = paints.get(material.name)
+    if (!paint) throw new Error(`no paint ${material.name}`)
+    mesh.material = paint
+  })
+  return far
+}
+
 // kit fetches the models and their points. load reads one model from its url and
 // dresses its materials as the engine's others are.
-export async function kit(files: { airframe: string; drogue: string; points: Points; spec: Drogue }, load: (url: string) => Promise<GLTF>, dress: (material: THREE.Material) => void = () => {}): Promise<Kit> {
+export async function kit(files: { airframe: string; drogue: string; far?: string; points: Points; spec: Drogue }, load: (url: string) => Promise<GLTF>, dress: (material: THREE.Material) => void = () => {}): Promise<Kit> {
   const [airframe, drogue] = await Promise.all([load(files.airframe), load(files.drogue)])
+  let far: THREE.Object3D | null = null
+  try {
+    if (files.far) far = painted_as((await load(files.far)).scene, [airframe.scene, drogue.scene])
+  } catch (e) {
+    console.warn('[kc30a] no far model, so drawn in full at every range', e)
+  }
   const paint = new THREE.MeshStandardMaterial({ map: painted(files.spec.hose), roughness: 0.75, metalness: 0 })
   const wire = new THREE.MeshStandardMaterial({ color: 0x55585c, roughness: 0.5, metalness: 0.6 })
   dress(paint)
@@ -853,5 +976,5 @@ export async function kit(files: { airframe: string; drogue: string; points: Poi
   light(airframe.scene, 'airframe')
   light(drogue.scene, 'drogue')
   flooded(paint, flood, 'airframe')
-  return { airframe: airframe.scene, drogue: drogue.scene, points: files.points, spec: files.spec, paint, wire, flood }
+  return { airframe: airframe.scene, drogue: drogue.scene, far, points: files.points, spec: files.spec, paint, wire, flood }
 }

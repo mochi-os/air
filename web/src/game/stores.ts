@@ -93,7 +93,13 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // which has no charge or weight class of its own: its label counts its rockets,
 // `LAU-61 · 19 rockets 2.75in`. The guide's page writes the seven-round LAU-68 68S,
 // so this is 61S. hydra70 is one of them in flight, which no station takes: rocket
-// marks what flies on a motor and is aimed at where it comes down.
+// marks what flies on a motor and is aimed at where it comes down, and is the
+// furthest it is worth firing at a point, m of slant range, which IN RNG and SHOOT
+// show: the 2.75 in rocket's maximum range as the Navy's makers of it give it (Hawley,
+// Naval Surface Warfare Center, 2003), some 6 km. It flies on past that, too scattered
+// to aim. calibre is its size in inches, as the setup writes it.
+// lau10 is the LAU-10C/A pod of four 5 in Zunis, 10S by the same rule, and zuni one of
+// them in flight, whose range is given as 5 miles (Designation-Systems).
 // yj83k is the J-15T's and J-35's anti-ship missile, let go as these are and
 // without its own flight as yet; missile marks one launched by hand and not aimed by
 // its fall, ship one that goes only with a ship held on the radar (engine.ts
@@ -110,7 +116,7 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // illumination flares: holds is what a dispenser lets go one at a time, staying on
 // the jet, and how many it is filled with (world/games/air/battle/flare.go
 // Magazines). luu2 is one of them on its way down, which no station takes.
-export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge?: number; diameter: number; name: string; pounds?: number; ship?: boolean; guidance?: 'gps' | 'laser' | 'dual'; rocket?: boolean; missile?: boolean; captive?: boolean; holds?: { store: string; count: number }; cluster?: 'burst' | 'plate' }> = {
+export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge?: number; diameter: number; name: string; pounds?: number; ship?: boolean; guidance?: 'gps' | 'laser' | 'dual'; rocket?: number; calibre?: number; missile?: boolean; captive?: boolean; holds?: { store: string; count: number }; cluster?: 'burst' | 'plate' }> = {
   blu111: { mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   bsu86: { mnemonic: '82XT', retard: true, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   gbu38: { mnemonic: 'J-82', retard: false, charge: 89, diameter: 0.273, name: 'GBU-38', pounds: 500, guidance: 'gps' },
@@ -125,7 +131,9 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   mk82: { mnemonic: 'MK82', retard: false, charge: 87, diameter: 0.274, name: 'Mk 82', pounds: 500 },
   mk84: { mnemonic: 'MK84', retard: false, charge: 429, diameter: 0.457, name: 'Mk 84', pounds: 2000 },
   lau61: { mnemonic: '61S', retard: false, diameter: 0.406, name: 'LAU-61', holds: { store: 'hydra70', count: 19 } },
-  hydra70: { mnemonic: 'RKT', retard: false, charge: 1.04, diameter: 0.07, name: 'Hydra 70', rocket: true },
+  hydra70: { mnemonic: 'RKT', retard: false, charge: 1.04, diameter: 0.07, name: 'Hydra 70', rocket: 6000, calibre: 2.75 },
+  lau10: { mnemonic: '10S', retard: false, diameter: 0.353, name: 'LAU-10', holds: { store: 'zuni', count: 4 } },
+  zuni: { mnemonic: 'RKT', retard: false, charge: 4.31, diameter: 0.13, name: 'Zuni', rocket: 8000, calibre: 5 },
   yj83k: { mnemonic: 'YJ83', retard: false, charge: 90, diameter: 0.36, name: 'YJ-83K', pounds: 1600, ship: true, missile: true },
   hammer: { mnemonic: 'AASM', retard: false, charge: 89, diameter: 0.273, name: 'HAMMER', pounds: 500 },
   agm88: { mnemonic: 'AG88', retard: false, charge: 23, diameter: 0.254, name: 'AGM-88', pounds: 800, missile: true },
@@ -146,6 +154,12 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
 export function rockets(id: string): number {
   const holds = ORDNANCE[id]?.holds
   return holds && ORDNANCE[holds.store]?.rocket ? holds.count : 0
+}
+
+// reach is the furthest a pod's rockets are worth firing, m of slant range; 0 for a
+// store that is no pod.
+export function reach(id: string): number {
+  return ORDNANCE[ORDNANCE[id]?.holds?.store ?? '']?.rocket ?? 0
 }
 
 // MISSILES is how the game's own furniture writes each missile, by loadout id:

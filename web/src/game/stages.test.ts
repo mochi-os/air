@@ -606,9 +606,9 @@ describe('a round in flight is drawn at its distance stage', () => {
   })
 
   it('stages every round the engine flies, at the range its flame is drawn at', () => {
-    expect(lift('round_judge')).toContain('const range=camera.position.distanceTo(group.position); burn(group,exit,burning,range); round_stage(group,range);')
+    expect(lift('round_judge')).toContain('const range=camera.position.distanceTo(group.position); if(burning) round_flame(group,exit,motor_seen(range)); round_stage(group,range);')
     expect(source.match(/round_stage\(/g)).toHaveLength(2) // its own head and round_judge's: nothing judges a round as it steps (#314)
-    expect(source.match(/[^_\w]burn\(\w/g)).toHaveLength(1)
+    expect(source.match(/round_flame\(/g)).toHaveLength(2)
   })
 
   // The weapon view (#315) rides 25 m behind a round, and a frame's steps carry an AIM-120 at 1,000 m/s a whole 50 ms
@@ -630,7 +630,7 @@ describe('a round in flight is drawn at its distance stage', () => {
       const camera={ fov:45, position:new THREE.Vector3(-25,3000,0), updateProjectionMatrix:()=>{} }, cockpit_cam={ fov:45, updateProjectionMatrix:()=>{} }, D2R=Math.PI/180;
       const MISSILE_POINTS={ aim9m:{ points:{ length:2.8702 }, stages:rounds.aim9m }, aim120c:{ points:{ length:3.6576 }, stages:rounds.aim120c } }, MOTOR_EXIT={ "9m":-1.4732, "120c":-1.63576 };
       const held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; }, rounds_far={ aim9m:held("aim9m"), aim120c:held("aim120c") };
-      const ranges=[], burn=(group,exit,burning,range)=>ranges.push([group.userData.round,exit,burning,range]);
+      const ranges=[], bombs=new Map(), motor_seen=(range)=>range, round_flame=(group,exit,range)=>ranges.push([group.userData.round,exit,range]), billows_fill=()=>0, streaks_fill=n=>n, wreckage={ draw:()=>{} }; let _live_particles=0;
       const missiles=[round, { active:false, mesh:{ position:new THREE.Vector3() } }], darts_pool=[dart, { mesh:{ visible:false } }], fox3_pool=[];
       let running=true, game_paused=false, zoom_wheel=0, view_zoom=1, zoom_target=1, dt=0.05;
       const cfg={ view:"weapon" }, forecast_frame=()=>{}, weapon_look=()=>{}, view_field=()=>45, sea_advance=()=>{}, menu_backdrop=()=>{}, tankers_frame=()=>{};
@@ -646,11 +646,10 @@ describe('a round in flight is drawn at its distance stage', () => {
     round.mesh.position.set(0, 3000, 0)
     dart.mesh.position.set(-5, 3000, 0)
     dart.mesh.visible = true
-    const ranges = run(THREE, round, dart, rounds) as [string, number, boolean, number][]
+    const ranges = run(THREE, round, dart, rounds) as [string, number, number][]
     expect(shown(round.mesh)).toEqual([true, false])
     expect(ranges).toEqual([
-      ['aim120c', -1.63576, true, 25],
-      ['aim9m', -1.4732, false, 30],
+      ['aim120c', -1.63576, 25], // the other's motor is out
     ])
   })
 })

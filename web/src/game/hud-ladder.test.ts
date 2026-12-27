@@ -159,7 +159,7 @@ describe('the landing symbology gate', () => {
   const section = source.slice(start, end)
   const landing = /\nfunction hud_landing\(\)\{[^\n]*\n/.exec(source)?.[0]   // the gate's one-line helper, lifted with the section that calls it
   if (!landing) throw new Error('hud_landing not found in engine.ts')
-  const gate = (states: { gear: number; speed: number }[]) => new Function('states', `const HH=900, camera={ fov:60 }, trim_law=()=>0;
+  const gate = (states: { gear: number; speed: number }[]) => new Function('states', `const HH=900, camera={ fov:60 }, trim_law=()=>0, airframe=()=>({});
     let trim_manual=0, hud_pa=false;
     return states.map((s)=>{ const ownship={ gear:s.gear, cas:s.speed, speed:s.speed }; ${landing} ${section} return pa; });`)(states) as boolean[]
 

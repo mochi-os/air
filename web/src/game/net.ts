@@ -242,6 +242,7 @@ function hex(bytes: Uint8Array): string {
 const UNIT: [number, number] = [0, 1]
 const FLAPS: [number, number] = [-0.79, 0.79] // the trailing edge, rad: 45 degrees either way, for those that pitch the jet as well
 const CANARDS: [number, number] = [-1.6, 1.6] // rad: a quarter turn either way
+const FLOW: [number, number] = [-3.2768, 3.2767] // an angle of attack, rad: a ten-thousandth a step, so that 0, not known, lands on one
 export const WIRE_TAIL: Record<number, [number, number]> = {
   [STATE.loss]: [0, 8000], // shed mass, kg
   [STATE.loss + 4]: [-1.5, 1.5], // the pitch damper's washout, rad/s
@@ -255,6 +256,10 @@ export const WIRE_TAIL: Record<number, [number, number]> = {
   [STATE.canard]: CANARDS,
   [STATE.canard + 1]: CANARDS,
   [STATE.ship]: [-1, 65534], // the ship that holds the jet: a whole number a step
+  [STATE.flow]: FLOW,
+  [STATE.flow + 1]: FLOW,
+  [STATE.pace]: [0, 6.5535], // a Mach number
+  [STATE.lead]: [-0.065536, 0.065534], // the leading-edge flaps' difference, rad: 3 degrees either way, and 0 lands on a step
 }
 
 // wire_expand re-expands a snapshot's wire core to the flight core's SIZE

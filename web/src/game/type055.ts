@@ -19,5 +19,5 @@ export const built: Record<string, string> = Object.fromEntries(Object.entries(f
 // marks is what another ship of her class wears instead, by its file's name, to
 // its url: the picture of the model's marks sheet, which carries the number on
 // her bows and flight deck (burke.ts wear). The model wears Zhuhai's own.
-const sheets = import.meta.glob<string>('../assets/type055-*-new.jpg', { query: '?url', import: 'default', eager: true })
+const sheets = import.meta.glob<string>('../assets/type055-*-new.{ktx2,jpg}', { query: '?url', import: 'default', eager: true })
 export const marks: Record<string, string> = Object.fromEntries(Object.entries(sheets).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))

@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} era a {1}, que ara no té assignació."
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "Referència {aircraft}"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "Rumb final previst {bearing}, hora d’aproximació prevista {time}"
 msgid "Expert"
 msgstr "Expert"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "Animació d'explosió <0>“Explosion02HD”</0> de <1>Unity Technologies</1> (seqüències d'imatges VFX d'Unity Labs), publicada sota <2>CC0</2>. Modificat: recomprimida per al web."
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "Exporta"
@@ -2076,10 +2076,6 @@ msgstr "URL externa"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "Extra gran"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "Referència F/A-18C"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "Avorta l'aterratge"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "Aterratge avortat per ordre: coberta ocupada"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "ens han tocat, abandonem la posició"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

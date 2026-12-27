@@ -387,7 +387,7 @@ export function lit(f: Flight, own: Own, down: boolean, all: Iterable<string>): 
   when('steering_engaged', f.steering)
   when('canopy_unlocked', f.drive('canopy') > 0.02)
   when('refuel_ready', f.drive('receptacle') > 0.98)
-  when('takeoff_trim', f.grounded && own.trimmed && Math.abs(f.trim.roll) + Math.abs(f.trim.yaw) < 0.02)
+  when('takeoff_trim', f.grounded && own.trimmed && Math.abs(f.trim.pitch) + Math.abs(f.trim.roll) + Math.abs(f.trim.yaw) < 0.02)
   when('missile_launch', s.dispenser_receiver > 0 && f.threats.some((one) => one.level === 'launch') && f.time % 0.5 < 0.3)
   when('camera_recording', s.camera_power === 2 && f.power.main)
   for (const name of ['elevator', 'aileron']) {

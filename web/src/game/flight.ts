@@ -22,7 +22,7 @@ import type { Fitment } from './stores'
 import type { Core as InfraredCore } from './infrared'
 
 // Encoded state layout (float64 words).
-export const SIZE = 129 // 57 base + 40 element losses + 8 channel jams + lost mass + 3 gear-leg damages (#78) + pitch-damper washout + PA trim datum + buffet + roll-trim datum + wing and centreline external fuel + the spin recovery latch + the inflight IDLE stop's latch + each engine's rundown below idle + the trailing-edge flaps and the rudder toe-in + the canards and their two jams + the ship that holds the jet (each appended LAST so no earlier index moved)
+export const SIZE = 134 // 57 base + 40 element losses + 8 channel jams + lost mass + 3 gear-leg damages (#78) + pitch-damper washout + PA trim datum + buffet + roll-trim datum + wing and centreline external fuel + the spin recovery latch + the inflight IDLE stop's latch + each engine's rundown below idle + the trailing-edge flaps and the rudder toe-in + the canards and their two jams + the ship that holds the jet + the two parts of the airflow that trail the angle of attack + the g limiter's override and its Mach number of a moment ago + the leading edge flaps' difference (each appended LAST so no earlier index moved)
 export const STATE = {
   position: 0, // x y z
   velocity: 3,
@@ -36,6 +36,7 @@ export const STATE = {
   slat: 27,
   flap: 28, // the trailing-edge flaps' commanded schedule, rad (a readout)
   speedbrake: 29,
+  trim: 31, // the pitch law's own trim; in an aircraft whose pitch trim sets the elevator, that, rad, trailing edge down
   demand: 33,
   normal: 34,
   extension: 35,
@@ -67,20 +68,24 @@ export const STATE = {
   canard: 124, // the canards, left right, rad, + trailing edge down: 0 on an airframe without them
   canard_jam: 126, // their restriction 0..1, left right, as the jams'
   ship: 128, // the ship whose catapult or wire holds the jet, by its number in the fleet, -1 on none
+  flow: 129, // the angle of attack two parts of the air have got to, rad: the separation over the wing, and the wing's wash at the tail; 0 not known
+  paddle: 131, // the g limiter overridden by a paddle switch that latches, 0 or 1 (NATOPS 2.8.2.3)
+  pace: 132, // the Mach number of a moment ago, which tells the g limiter the jet is slowing
+  lead: 133, // the leading-edge flaps' difference, rad each side of the slat word: + the right down and the left up
   // Instrument tail appended by frame()/get() — starts at flight.Size (encode.go),
   // so it moves whenever the encoded state grows. #78's three gear words pushed
   // Size to 109 and this tail was left at 106, silently reading gear damage as
   // alpha/nz and nz as the throttle spool (#133 found it via a dead CAS box).
-  alpha: 129,
-  beta: 130,
-  nz: 131,
-  mach: 132,
-  cas: 133,
-  power: 134, // achieved spool fraction across the airframe's engines
-  stage: 135, // achieved reheat stage
-  spin: 136, // the spin recovery display's stick direction: -1 STICK LEFT, +1 STICK RIGHT, 0 no display (NATOPS 2.8.2.6.2)
-  center: 137, // x y z: the centre of mass from the datum, body axes (m) - position is the centre, and the airframe is drawn and placed from its datum, position less the attitude's turn of this (#188)
-  rest: 140, // height pitch: how the jet stands at rest on level ground under its weight now, the datum's height (m) and the pitch (rad, nose up) - where a ground spawn is placed (#188)
+  alpha: 134,
+  beta: 135,
+  nz: 136,
+  mach: 137,
+  cas: 138,
+  power: 139, // achieved spool fraction across the airframe's engines
+  stage: 140, // achieved reheat stage
+  spin: 141, // the spin recovery display's stick direction: -1 STICK LEFT, +1 STICK RIGHT, 0 no display (NATOPS 2.8.2.6.2)
+  center: 142, // x y z: the centre of mass from the datum, body axes (m) - position is the centre, and the airframe is drawn and placed from its datum, position less the attitude's turn of this (#188)
+  rest: 145, // height pitch: how the jet stands at rest on level ground under its weight now, the datum's height (m) and the pitch (rad, nose up) - where a ground spawn is placed (#188)
 } as const
 const EXTRA = 13
 
@@ -210,6 +215,8 @@ interface Core {
   condition?(condition: string): string
   conditions?(): string
   arms?(): string
+  missiles?(): string
+  distract?(slot: number, x: number, y: number, z: number): boolean
   ram?(): number
   voyage?(group: string): string
   vessels?(): string
@@ -579,6 +586,28 @@ export function flight_conditions(): unknown[] {
 // flight_arms is what single player's ships' weapons have done since it was last asked (arms.ts)
 export function flight_arms(): unknown[] {
   return told(core?.arms?.())
+}
+// Sent is a ship's missile on its way, as single player's core tells it (world
+// wasm missiles): what a match's darts would have told of it.
+export interface Sent {
+  ship: number // the number of the ship that sent it
+  number: number
+  store: string // which missile it is
+  position: number[]
+  velocity: number[]
+  burning: boolean
+  target: number // the pilot 0, the bandit 1, free flight's other jets by theirs, a missile higher
+  seeker: number // midcourse, active, pitbull or loose
+  spent: boolean
+  age: number // s since its launch
+}
+export function flight_missiles(): Sent[] {
+  return told(core?.missiles?.()) as Sent[]
+}
+// flight_distract offers the ships' missiles after a jet, the pilot's (slot 0)
+// or the bandit's (1), the chaff it has just bloomed.
+export function flight_distract(slot: number, bloom: { x: number; y: number; z: number }): boolean {
+  return core?.distract?.(slot, bloom.x, bloom.y, bloom.z) === true
 }
 function told(text: unknown): unknown[] {
   if (typeof text !== 'string' || text.length < 3) return []
@@ -1081,6 +1110,8 @@ export interface Standing {
   flying: boolean // the ownship is in the air
   loud: boolean // it is jamming
   answered: boolean // the bandit is
+  radar: boolean // the ownship's radar is on
+  hunted: boolean // the bandit's is
 }
 export interface Flown {
   bandit: number
@@ -1121,6 +1152,8 @@ export function battle_fly(
   b[16] = standing?.flying ? 1 : 0
   b[17] = standing?.loud ? 1 : 0
   b[18] = standing?.answered ? 1 : 0
+  b[19] = standing?.radar ? 1 : 0
+  b[20] = standing?.hunted ? 1 : 0
   if (faulted('fly', core.fly(battle_input_bytes, battle_output_bytes))) return unflown()
   const count = Math.min(battle_output[2] || 0, 8)
   const impacts: { x: number; y: number; z: number }[] = []
@@ -1877,7 +1910,8 @@ export function flight_bomb_pieces(): Map<number, Piece[]> {
 // bomb's step against them, and each burst's blast and fragments, as the world
 // server judges a match's. For each jet: whether the blast killed it, the
 // strikes it took, the event mask (battle_progress's bits) and who harmed it
-// (0 the pilot, 1 the bandit, -1 nobody); where the bandit was struck, in its
+// (0 the pilot, 1 the bandit, -1 nobody), or which ship's shells did, by her
+// number, -1 for none; where the bandit was struck, in its
 // body frame; and how many bursts are still spreading. The pilot's damage
 // flows through the model. Null from a core without bombs.
 const IMPACT_POINTS = 8 // world battle.ImpactPoints
@@ -1889,7 +1923,9 @@ export interface Harm {
   hits: number
   mask: number
   by: number
+  ship: number
 }
+const CREW = 128 // world ships.Crew: a ship's rounds are hers under this plus her number
 export function flight_bomb_harm(
   dt: number,
   invulnerable: boolean,
@@ -1909,7 +1945,7 @@ export function flight_bomb_harm(
     return null
   }
   const o = harm_output
-  const harm = (at: number): Harm => ({ kill: o[at] > 0, hits: o[at + 1], mask: o[at + 2], by: o[at + 3] })
+  const harm = (at: number): Harm => ({ kill: o[at] > 0, hits: o[at + 1], mask: o[at + 2], by: o[at + 3], ship: o[at + 3] >= CREW ? o[at + 3] - CREW : -1 })
   const impacts = []
   for (let k = 0; k < Math.min(o[8], IMPACT_POINTS); k++) impacts.push({ x: o[9 + 3 * k], y: o[10 + 3 * k], z: o[11 + 3 * k] })
   return { own: harm(0), bandit: harm(4), impacts, clouds: o[HARMED - 1] }

@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} buvo ant {1}, kuris dabar nepriskirtas."
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "{aircraft} žinynas"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "Numatomas galutinis kursas {bearing}, numatomas artėjimo laikas {time}"
 msgid "Expert"
 msgstr "Ekspertas"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "Sprogimo animacija <0>“Explosion02HD”</0> iš <1>Unity Technologies</1> (Unity Labs VFX vaizdų sekos), išleista pagal <2>CC0</2>. Pakeista: iš naujo suglaudinta žiniatinkliui."
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "Eksportuoti"
@@ -2076,10 +2076,6 @@ msgstr "Išorinis URL"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "Labai didelis"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "F/A-18C žinynas"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "Nutrauk tūpimą"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "Tūpimas nutrauktas pagal komandą: denis nebuvo laisvas"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "į mus pataikė, paliekame zoną"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

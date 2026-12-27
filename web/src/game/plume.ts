@@ -13,6 +13,7 @@
 // from it. Its shape does not change with power, so it is sampled once into a texture; the
 // stage sets the exit's size and the gas's peak temperature, the flight Mach the diamonds.
 import * as THREE from 'three'
+import { VEIL, air } from './trail'
 import { FOG } from './atmosphere'
 
 export const PLUME = {
@@ -276,6 +277,7 @@ function fragment(tone: string): string {
 	varying vec3 v_local; varying vec3 v_eye; varying float v_height;
 	${tone}
 	${FOG}
+	${VEIL}
 	${GLOW}
 	const float LENGTH=${SHAPE.length.toFixed(4)}, REACH=${reach.toFixed(4)};   // i18n-format-ok: a GLSL literal, never shown to a user
 	float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
@@ -295,7 +297,7 @@ function fragment(tone: string): string {
 			float flicker=1.0+0.025*(sin(u_time*31.0+u_seed+p.x*2.3)+0.7*sin(u_time*47.0-p.x*3.7+u_seed*1.7));
 			float heat=${PLUME.air.toFixed(1)}+f.r*rise*(1.0+u_amp*f.g)*flicker;   // i18n-format-ok: a GLSL literal, never shown to a user
 			light+=(glow(heat)+f.b*u_violet*vec3(${VIOLET.join(',')}))*stride; }
-		light*=${PLUME.gain.toFixed(3)}*u_metres*u_weight*exp(-at_fog(cameraPosition.y/1000.0,v_height/1000.0,u_fog)*hit*u_metres/1000.0);   // through the air between, as the lit materials' haze takes it (i18n-format-ok: a GLSL literal, never shown to a user)
+		light*=${PLUME.gain.toFixed(3)}*u_metres*u_weight*exp(-at_fog(cameraPosition.y/1000.0,v_height/1000.0,u_fog)*hit*u_metres/1000.0)*veil(hit*u_metres);   // through the air between, as the lit materials' haze takes it, and the clouds (i18n-format-ok: a GLSL literal, never shown to a user)
 		gl_FragColor=vec4(max(shown(u_back+light,u_exposure)-shown(u_back,u_exposure),0.0),1.0); }`
 }
 
@@ -313,8 +315,9 @@ function point_fragment(tone: string): string {
 	uniform vec3 u_back; uniform float u_exposure,u_fog; varying vec3 v_light; varying float v_far; varying float v_height;
 	${tone}
 	${FOG}
+	${VEIL}
 	void main(){ vec2 c=gl_PointCoord*2.0-1.0; float r=dot(c,c); if(r>1.0) discard;
-		vec3 light=v_light*exp(-4.0*r)/0.2454*exp(-at_fog(cameraPosition.y/1000.0,v_height/1000.0,u_fog)*v_far/1000.0);   // a soft disc holding the light it was given, through the air between
+		vec3 light=v_light*exp(-4.0*r)/0.2454*exp(-at_fog(cameraPosition.y/1000.0,v_height/1000.0,u_fog)*v_far/1000.0)*veil(v_far);   // a soft disc holding the light it was given, through the air and the clouds between
 		gl_FragColor=vec4(max(shown(u_back+light,u_exposure)-shown(u_back,u_exposure),0.0),1.0); }`
 }
 
@@ -326,7 +329,7 @@ let GEOMETRY: THREE.BufferGeometry | null = null
 export function material(frame: Shared, tone: string, seed = 0): THREE.ShaderMaterial {
   FIELD ??= texture()
   return new THREE.ShaderMaterial({
-    uniforms: {
+    uniforms: { ...air,
       u_back: frame.u_back, u_exposure: frame.u_exposure, u_fog: frame.u_fog, u_time: frame.u_time, u_steps: frame.u_steps,
       u_field: { value: FIELD }, u_peak: { value: REFERENCE }, u_amp: { value: 0 }, u_metres: { value: 0.6 }, u_seed: { value: seed },
       u_violet: { value: PLUME.violet }, u_weight: { value: 1 },
@@ -338,7 +341,7 @@ export function material(frame: Shared, tone: string, seed = 0): THREE.ShaderMat
 
 export function point_material(frame: Shared, tone: string): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { u_back: frame.u_back, u_exposure: frame.u_exposure, u_fog: frame.u_fog, u_scale: frame.u_scale, u_point: frame.u_point, u_handover: { value: new THREE.Vector2(...PLUME.handover) } },
+    uniforms: { ...air, u_back: frame.u_back, u_exposure: frame.u_exposure, u_fog: frame.u_fog, u_scale: frame.u_scale, u_point: frame.u_point, u_handover: { value: new THREE.Vector2(...PLUME.handover) } },
     vertexShader: POINT_VERTEX, fragmentShader: point_fragment(tone),
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true, fog: false, toneMapped: false,
   })
@@ -363,14 +366,14 @@ export function rig(frame: Shared, tone: string, exits: THREE.Vector3[], layer: 
   const flames = exits.map((e, i) => {
     const m = new THREE.Mesh(GEOMETRY!, material(frame, tone, i * 17.3))
     m.position.copy(e); m.rotation.y = Math.PI   // +x along the plume onto the jet's aft
-    m.frustumCulled = true; m.visible = false; m.renderOrder = 2; m.layers.set(layer); root.add(m); return m
+    m.frustumCulled = true; m.visible = false; m.renderOrder = 4; m.layers.set(layer); root.add(m); return m
   })
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(exits.length * 3), 3))
   g.setAttribute('light', new THREE.BufferAttribute(new Float32Array(exits.length * 3), 3))
   g.setAttribute('span', new THREE.BufferAttribute(new Float32Array(exits.length), 1))
   const point = new THREE.Points(g, point_material(frame, tone))
-  point.frustumCulled = false; point.visible = false; point.renderOrder = 2; point.layers.set(layer); root.add(point)
+  point.frustumCulled = false; point.visible = false; point.renderOrder = 4; point.layers.set(layer); root.add(point)
   root.userData.plume = true
   return { root, flames, point, exits: exits.map(e => e.clone()), wide, light: [0, 0, 0], centre: new THREE.Vector3() }
 }

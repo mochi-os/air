@@ -28,6 +28,7 @@ import {
   stocked,
   spent,
   place_of,
+  reach,
   rockets,
   taken,
   jettison,
@@ -554,7 +555,7 @@ describe('outcomes', () => {
   it('offers a pair on a BRU-33 after its single, for the stores that rack takes, and a rocket pod on it alone', () => {
     for (const station of [2, 3, 7, 8]) {
       const shown = outcomes(station, true).filter((o) => !o.hidden).map((o) => o.id)
-      expect(shown.filter((id) => id.startsWith('bru33')), String(station)).toEqual(['blu111', 'bsu86', 'blu110', 'gbu12'].map((id) => `bru33:${id}+${id}`).concat('bru33:lau61@10', 'bru33:lau61+lau61').sort((a, b) => shown.indexOf(a) - shown.indexOf(b)))
+      expect(shown.filter((id) => id.startsWith('bru33')), String(station)).toEqual(['blu111', 'bsu86', 'blu110', 'gbu12'].map((id) => `bru33:${id}+${id}`).concat('bru33:lau61@10', 'bru33:lau61+lau61', 'bru33:lau10@10', 'bru33:lau10+lau10').sort((a, b) => shown.indexOf(a) - shown.indexOf(b)))
       expect(shown.indexOf('bru33:blu111+blu111')).toBe(shown.indexOf('blu111') + 1)
       expect(outcomes(station, true).find((o) => o.id === 'bru33:blu111+blu111')?.slot).toEqual({ fixture: 'bru33', stores: ['blu111', 'blu111'] })
       expect(outcomes(station).filter((o) => o.slot.fixture === 'bru33' && !o.hidden)).toEqual([]) // hidden where air-to-ground is closed
@@ -963,7 +964,8 @@ describe('air-to-ground stores', () => {
     expect(slot(['mk82'], [3])).toBeUndefined()
   })
   it('fires a rack of two rocket pods side by side, the outboard first, and counts each pod by itself', () => {
-    expect(['lau61', 'hydra70', 'suu25', 'blu111', 'nothing'].map(rockets)).toEqual([19, 0, 0, 0, 0])
+    expect(['lau61', 'lau10', 'hydra70', 'suu25', 'blu111', 'nothing'].map(rockets)).toEqual([19, 4, 0, 0, 0, 0])
+    expect(['lau61', 'lau10', 'hydra70', 'suu25', 'blu111', 'nothing'].map(reach)).toEqual([6000, 8000, 0, 0, 0, 0])
     const load = normalize({ 2: { fixture: 'bru33', stores: ['lau61', 'lau61'] }, 3: { fixture: 'pylon', stores: ['blu111'] } }), slot = load['2']
     const names = (at: typeof slot) => stocked(2, at).map((held) => held.name)
     expect(names(slot).slice(0, 4)).toEqual(['lau612c', 'lau612d', 'lau612c', 'lau612d'])

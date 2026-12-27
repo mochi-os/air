@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} oli säätimessä {1}, joka on nyt sitomaton."
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "{aircraft}-viitearvot"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "Odotettu loppusuunta {bearing}, odotettu lähestymisaika {time}"
 msgid "Expert"
 msgstr "Asiantuntija"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "Räjähdysanimaatio <0>“Explosion02HD”</0>, tekijä <1>Unity Technologies</1> (Unity Labsin VFX-kuvasarjat), julkaistu <2>CC0</2>-lisenssillä. Muokattu: pakattu uudelleen verkkoa varten."
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "Vie"
@@ -2076,10 +2076,6 @@ msgstr "Ulkoinen URL-osoite"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "Erittäin suuri"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "F/A-18C-viitearvot"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "Ylösveto"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "Lasku keskeytetty käskystä: kansi ei vapaa"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "meihin osui, poistumme alueelta"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

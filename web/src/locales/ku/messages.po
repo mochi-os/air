@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} li ser {1} bû, ku niha ne girêdayî ye."
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "Referansa {aircraft}"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "Arasteya dawî ya texmînî {bearing}, dema nêzîkbûnê ya texmînî {
 msgid "Expert"
 msgstr "Pispor"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "Anîmasyona teqînê <0>“Explosion02HD”</0> ji aliyê <1>Unity Technologies</1> (rêzikên wêneyan ên VFX yên Unity Labs), di bin <2>CC0</2> de hatiye weşandin. Guhertî: ji bo webê ji nû ve hatiye tepisandin."
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "Hinardekirin"
@@ -2076,10 +2076,6 @@ msgstr "URL ya derveyî"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "Pir mezin"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "Referansa F/A-18C"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "Daketinê rawestîne"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "Daketin bi fermanê hate betalkirin: dek ne vala bû"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "em hatin lêxistin, em cihê xwe diterikînin"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

@@ -7,7 +7,8 @@
 // bandit's brain once a frame. The client flies the rounds, so it is the only
 // source of truth the brain has for them.
 
-import type { Missile } from './missiles'
+import type { Sent } from './flight'
+import { MISSILES, type Missile } from './missiles'
 
 export const MENACE_STRIDE = 12 // words per round, as the core's air.Stride
 export const MENACE_MOST = 84 // seven rounds; the brain needs the picture, not the census
@@ -80,6 +81,31 @@ export function words(
       round.flew ?? 0,
       round.record.number,
       round.motor ? 1 : 0
+    )
+  }
+  return out
+}
+
+// declared adds to the declaration the ships' missiles going for the bandit (1
+// to the core), each as a radar round of the player's: the ships that send one
+// after the bandit are on the player's side.
+export function declared(
+  out: number[],
+  sent: Sent[],
+  most: number = MENACE_MOST
+): number[] {
+  for (const one of sent) {
+    const record = MISSILES[one.store]
+    if (one.target !== 1 || one.spent || !record || out.length + MENACE_STRIDE > most) continue
+    out.push(
+      ...one.position,
+      ...one.velocity,
+      0,
+      one.seeker,
+      one.number,
+      one.age,
+      record.number,
+      one.burning ? 1 : 0
     )
   }
   return out

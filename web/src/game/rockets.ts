@@ -13,19 +13,15 @@ export interface Tube {
   place: number[]
 }
 
-// FRONT is how far ahead of a rocket's centre of gravity the part of it seen from a
-// pod's face begins, m: its fuze and its warhead's shoulder. Behind that the tube
-// hides it, but for the seal over its motor's mouth at the pod's tail.
-export const FRONT = 0.5
-
-// Piece is what shows of a rocket in its tube: the triangles of its body wholly ahead
-// of FRONT, and its seal whole. Both wear the one paint.
+// Piece is what shows of a rocket in its tube: the triangles of its body that reach
+// ahead of the pod's face, the tube hiding the rest, and the seal over its motor's
+// mouth at the pod's tail, whole. Both wear the one paint.
 interface Piece {
   points: number[][] // each corner's place, normal and texture coordinates
   index: number[]
   material: THREE.Material
 }
-function shown(rocket: THREE.Object3D): Piece | null {
+function shown(rocket: THREE.Object3D, face: number): Piece | null {
   const body = rocket.getObjectByName('body') as THREE.Mesh | undefined
   const seal = rocket.getObjectByName('seal') as THREE.Mesh | undefined
   if (!body?.isMesh || !seal?.isMesh) return null
@@ -37,7 +33,7 @@ function shown(rocket: THREE.Object3D): Piece | null {
     const kept = new Map<number, number>()
     for (let k = 0; k + 2 < count; k += 3) {
       const corners = [k, k + 1, k + 2].map((at) => (index ? index.getX(at) : at))
-      if (mesh === body && corners.some((at) => position.getX(at) < FRONT)) continue
+      if (mesh === body && corners.every((at) => position.getX(at) <= face)) continue
       for (const at of corners) {
         if (!kept.has(at)) {
           kept.set(at, out.points.length)
@@ -51,13 +47,15 @@ function shown(rocket: THREE.Object3D): Piece | null {
 }
 
 // load is every tube's rocket as one geometry, the last to fire first, so that
-// however many are left are its first ones: laid once for each rocket model, and
-// drawn that far in by a geometry for each count, kept.
+// however many are left are its first ones: laid once for each rocket model, which
+// one kind of pod holds, and drawn that far in by a geometry for each count, kept.
+// face is the pod's own, m ahead of its centre, and so far ahead of each rocket's as
+// its place is behind it.
 const loads = new WeakMap<THREE.Object3D, { whole: THREE.BufferGeometry; each: number; material: THREE.Material; counts: THREE.BufferGeometry[] }>()
-function load(rocket: THREE.Object3D, tubes: Tube[]) {
+function load(rocket: THREE.Object3D, tubes: Tube[], face: number) {
   const made = loads.get(rocket)
   if (made) return made
-  const one = shown(rocket)
+  const one = shown(rocket, face - tubes[0].place[0])
   if (!one) return null
   const size = one.points.length
   const positions = new Float32Array(3 * size * tubes.length)
@@ -88,10 +86,10 @@ function load(rocket: THREE.Object3D, tubes: Tube[]) {
 
 // fill stands the rockets a pod has left in its tubes, from the rocket's own model:
 // the pod's piece takes one mesh, named `rockets`, or loses it when it is empty.
-export function fill(pod: THREE.Object3D, rocket: THREE.Object3D, tubes: Tube[], left: number): void {
+export function fill(pod: THREE.Object3D, rocket: THREE.Object3D, tubes: Tube[], face: number, left: number): void {
   const old = pod.getObjectByName('rockets')
   if (old) old.removeFromParent()
-  const all = left > 0 ? load(rocket, tubes) : null
+  const all = left > 0 ? load(rocket, tubes, face) : null
   if (!all) return
   const count = Math.min(left, tubes.length)
   let geometry = all.counts[count]

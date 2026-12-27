@@ -344,6 +344,7 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
   shows('trim_roll', (f) => (f.trim.roll + 1) / 2)
   for (const [name, other] of [['trigger', 'stick_trigger'], ['weapon_release', 'stick_release'], ['paddle', 'stick_paddle'], ['seat_bucket', 'seat_bucket'], ['throttle_cursor_lateral', 'throttle_designator_lateral'], ['throttle_cursor_vertical', 'throttle_designator_longitudinal'], ['trim_lateral', 'stick_trim_lateral'], ['throttle_cutoff', 'throttle_left_lift'], ['eject', 'seat_ejection'], ['ejection_arm', 'seat_safety']]) same(name, other)
   const other = (name: string) => theirs[name]?.read?.() ?? 0
+  w.pitch_override = { read: () => 1 - other('stick_paddle'), set: (v) => game.act('override', v ? -1 : 1) } // sprung to NORM; the key holds it at OVRD
   w.trim_vertical = { read: () => -other('stick_trim_longitudinal') } // forward is +1 here and -1 there
   w.throttle_speedbrake = { read: () => other('throttle_speedbrake') - 1 }
   w.target_management_vertical = { read: () => other('throttle_designator_press') - other('stick_undesignate') }

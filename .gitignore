@@ -33,6 +33,9 @@ web/src/assets/flight.wasm
 web/src/assets/wasm_exec.js
 tools/gltfpack-native
 
+# The simulated bursts packed into web/public/effects (tools/fire)
+tools/fire/bursts/
+
 # Terrain probe — gigabytes of source tiles and generated datasets
 terrain/
 __pycache__/
@@ -44,6 +47,7 @@ __pycache__/
 web/src/assets/*-new.glb
 web/src/assets/*-new.json
 web/src/assets/*-new.jpg
+web/src/assets/*-new.ktx2
 
 # working files of sandboxed tool steps (tools/ is read-only in the sandbox)
 /local/

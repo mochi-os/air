@@ -13,6 +13,8 @@ import {
   due,
   type Fire,
   flies,
+  floats,
+  hovers,
   leaves,
   left,
   lids,
@@ -65,6 +67,7 @@ describe('read', () => {
       burst: [[1, 2, 3, 13, 3]],
       decoys: [['decoy_port', 2, 14, 100, 60, 5, 17]],
       gone: [['ceptor', 3]],
+      radar: [15, 1, [0, 3], [3], 12700],
     }
     expect(read(JSON.parse(JSON.stringify(sent)))).toEqual({
       ship: 2,
@@ -84,6 +87,13 @@ describe('read', () => {
         },
       ],
       gone: [['ceptor', 3]],
+      radar: {
+        time: 15,
+        searching: true,
+        followed: [0, 3],
+        jammed: [3],
+        hides: 12700,
+      },
     })
     expect(read({ ship: 0 })).toEqual(arms({}))
   })
@@ -114,6 +124,24 @@ describe('read', () => {
       burst: [[1, 2, 3, Infinity, 5]],
     })
     expect(got).toEqual(arms({}))
+  })
+
+  it('takes no word of her radars that does not hold, nor a slot that is none', () => {
+    for (const bad of [1, 'on', [], [1, 1, [], []], [NaN, 1, [], [], 0], [1, 1, [], [], '9']])
+      expect(read({ ship: 0, radar: bad })).toEqual(arms({}))
+    expect(read({ ship: 0, radar: [1, 2, 'x', [1, -1, 1.5, '2'], -5] })!.radar).toEqual({ time: 1, searching: false, followed: [], jammed: [1], hides: 0 })
+  })
+
+  it('keeps the latest word of her radars, whatever order it comes in, and leaves it out of a recording', () => {
+    const word = (time: number, searching: boolean) => ({ time, searching, followed: [], jammed: [], hides: 0 })
+    const battery = heard(10, { radar: word(10, true) })
+    expect(battery.radar?.searching).toBe(true)
+    heard(12, { radar: word(12, false) }, battery)
+    heard(12.1, { radar: word(11, true) }, battery)
+    heard(13, {}, battery)
+    expect(battery.radar).toEqual(word(12, false))
+    expect(quiet().radar).toBeNull()
+    expect(written([arms({ radar: word(12, false) })], 12)).not.toContain('radar')
   })
 
   it('holds every number within what it can be, and the lists within a length', () => {
@@ -494,6 +522,59 @@ describe('flies', () => {
     expect(at(104)).toEqual([200, 60, 40])
     expect(at(102)[1]).toBeCloseTo(35 + (9.81 / 8) * 16, 6)
     expect(at(90)).toEqual(at(100))
+  })
+})
+
+describe('a decoy that hovers', () => {
+  const row = ['nulka_port', 1, 100, 10, 50, 20, 104, 9, 0, -12, 55]
+  const [decoy] = read({ ship: 0, decoys: [row] })!.decoys
+
+  it('is read, and written as it was told', () => {
+    expect(decoy.hover).toEqual({ way: [9, 0, -12], lasts: 55 })
+    const now = 90
+    const again = JSON.parse(written([arms({ decoys: [decoy] })], now)).decoys[0]
+    expect(again).toEqual(['nulka_port', 1, 10, 10, 50, 20, 14, 9, 0, -12, 55])
+    const [cloud] = read({ ship: 0, decoys: [row.slice(0, 7)] })!.decoys
+    expect(cloud.hover).toBeUndefined()
+  })
+
+  it('rises straight, moves off, and is gone once its time is over', () => {
+    expect(flies(decoy, [0, 10, 0], [10, 50, 20], 102)).toEqual([5, 30, 10])
+    expect(hovers(decoy, 103.9)).toBeNull()
+    expect(hovers(decoy, 104)).toEqual([10, 50, 20])
+    expect(hovers(decoy, 114)).toEqual([100, 50, -100])
+    expect(hovers(decoy, 160)).toBeNull()
+    expect(hovers({ ...decoy, hover: undefined }, 114)).toBeNull()
+  })
+
+  it('is told from one that floats, which is kept while it does', () => {
+    const [afloat] = read({
+      ship: 0,
+      decoys: [['float_port', 1, 100, 10, 0, 20, 101.3, 0, 0, 0, 10800]],
+    })!.decoys
+    const launchers = [
+      { name: 'float_port', weapon: 'float', tubes: [] },
+      { name: 'nulka_port', weapon: 'nulka', tubes: [] },
+    ]
+    expect(floats({ launchers }, afloat)).toBe(true)
+    expect(floats({ launchers }, decoy)).toBe(false)
+    const battery = quiet()
+    told(battery, arms({ decoys: [decoy, afloat] }), 100)
+    told(battery, arms({}), 7000)
+    expect(battery.decoys.map((d) => d.from)).toEqual(['float_port'])
+    expect(hovers(battery.decoys[0], 7000)).toEqual([10, 0, 20])
+    // a recording begun long after still has it
+    expect(standing(battery, 0, 7000).decoys).toHaveLength(1)
+    expect(standing(battery, 0, 11000).decoys).toEqual([])
+    told(battery, arms({}), 11000)
+    expect(battery.decoys).toEqual([])
+  })
+
+  it('leaves no cloud', () => {
+    const battery = quiet()
+    told(battery, arms({ decoys: [decoy] }), 100)
+    expect(due(battery, 100.1).thrown).toHaveLength(1)
+    expect(due(battery, 105).clouds).toEqual([])
   })
 })
 

@@ -138,12 +138,12 @@ describe('the A/G gun\'s solution', () => {
 
 describe('a rocket\'s shot', () => {
   const from = { x: 100, y: 1000, z: 0 }
-  it('stands where the core has it come down, in range to 6 km, and beyond with no ground inside the reticle\'s 23,000 ft', () => {
-    expect(aiming.strike(from, { x: 100, y: 0, z: 3000 }, 9)).toEqual({ point: { x: 100, y: 0, z: 3000 }, time: 9, slant: Math.hypot(1000, 3000), range: true, beyond: false })
-    expect(aiming.strike(from, { x: 100, y: 1000, z: 5999 }, 15)).toMatchObject({ range: true, beyond: false })
-    expect(aiming.strike(from, { x: 100, y: 1000, z: 6001 }, 15)).toMatchObject({ range: false, beyond: false })
-    expect(aiming.strike(from, { x: 100, y: 1000, z: aiming.SLANT.most }, 20)).toMatchObject({ range: false, beyond: true })
-    expect(aiming.strike(from, { x: 100, y: 1000, z: aiming.SLANT.caged }, 3, aiming.SLANT.caged)).toMatchObject({ range: true, beyond: false })
+  it('stands where the core has it come down, in range as far as it is worth firing, and beyond with no ground inside the reticle\'s 23,000 ft', () => {
+    expect(aiming.strike(from, { x: 100, y: 0, z: 3000 }, 9, 6000)).toEqual({ point: { x: 100, y: 0, z: 3000 }, time: 9, slant: Math.hypot(1000, 3000), range: true, beyond: false })
+    expect(aiming.strike(from, { x: 100, y: 1000, z: 5999 }, 15, 6000)).toMatchObject({ range: true, beyond: false })
+    expect(aiming.strike(from, { x: 100, y: 1000, z: 6001 }, 15, 6000)).toMatchObject({ range: false, beyond: false })
+    expect(aiming.strike(from, { x: 100, y: 1000, z: aiming.SLANT.most }, 20, 8000)).toMatchObject({ range: false, beyond: true }) // however far it is worth firing
+    expect(aiming.strike(from, { x: 100, y: 1000, z: aiming.SLANT.caged }, 3, 6000, aiming.SLANT.caged)).toMatchObject({ range: true, beyond: false })
   })
 })
 
@@ -171,7 +171,7 @@ const harness = `const HW=800, HH=800, FOV=40, ppd=HH/FOV, FIELD=[{ a:[100,100],
   const loadout=()=>ownship.loadout, surfaced=()=>SURFACE&&master==="ag";
   const nav={ designation:null, auto:false }, error={ x:0, z:0 };
   const navigate={ place:()=>({ x:ownship.pos.x+error.x, z:ownship.pos.z+error.z }) }, nav_sense=()=>({});
-  const sms_delivery=delivery.fresh(), sms_guided=jdam.fresh(), stores_ordnance=stores.ORDNANCE, stores_rockets=stores.rockets;
+  const sms_delivery=delivery.fresh(), sms_guided=jdam.fresh(), stores_ordnance=stores.ORDNANCE, stores_rockets=stores.rockets, stores_reach=stores.reach;
   const theatre={ frame:{ altitude:(p)=>p.y } }, baro_error=()=>baro;
   const RADAR={ surface:true, silent:()=>silent }, radar_own=()=>null, sunk=()=>false, ground_height=()=>0;
   const radar_range=(own,fwd,line)=>line.y<0?ownship.pos.y/-line.y:null;   // flat ground at sea level
@@ -185,7 +185,7 @@ const harness = `const HW=800, HH=800, FOV=40, ppd=HH/FOV, FIELD=[{ a:[100,100],
   const draw=()=>{ look(); ops.length=0; const bore=proj_dir(ownship.fwd,[0,0]), fpm=proj_dir(new THREE.Vector3(ownship.velx,ownship.vely,ownship.velz).normalize(),[0,0]);
     hud_aiming(hctx,"g",bore,fpm,FIELD,ppd,1); return { ops:ops.slice(), bore, fpm, framed:aim_framed }; };
   const select=()=>delivery.select(sms_delivery,ownship.loadout,"blu111");
-  const load=(mode="ccip")=>{ ownship.loadout=stores.normalize({ 2:{ fixture:"bru33", stores:["lau61",""] }, 3:{ fixture:"pylon", stores:["blu111"] } }); delivery.select(sms_delivery,ownship.loadout,"lau61"); delivery.aim(sms_delivery,mode); };
+  const load=(mode="ccip",pod="lau61")=>{ ownship.loadout=stores.normalize({ 2:{ fixture:"bru33", stores:[pod,""] }, 3:{ fixture:"pylon", stores:["blu111"] } }); delivery.select(sms_delivery,ownship.loadout,pod); delivery.aim(sms_delivery,mode); };
   const guide=()=>{ ownship.loadout=stores.normalize({ 2:{ fixture:"pylon", stores:["gbu38"] }, 8:{ fixture:"pylon", stores:["gbu38"] } }); delivery.select(sms_delivery,ownship.loadout,"gbu38"); jdam.power(sms_guided,"gbu38",0); };`
 function run<T>(body: string): T {
   return new Function('THREE', 'delivery', 'aiming_lib', 'stores', 'STRIKE', 'jdam', `${harness} ${declarations} ${NAMES.map(lift).join('\n')} ${body}`)(THREE, delivery, aiming, stores, STRIKE, jdam) as T
@@ -286,9 +286,10 @@ describe('the rockets\' aiming', () => {
       expect(run(`load(); fall={ impact:{ x:0, y:0, z:4000 }, time:9, armed:true, clear:500, low:false }; ${setup}; aim_update(); const framed=draw().framed; hud_designate(); return [framed, nav.designation];`), setup).toEqual([true, null])
   })
   it('writes IN RNG over CCIP with the pipper\'s point in range, or SHOOT with a designated target in range, and MAN with its mils', () => {
-    const cue = (far: number, target = 0) => run<{ first: string; second: string }>(`load(); fall={ impact:{ x:0, y:0, z:${far} }, time:9, armed:false, clear:-10, low:true }; ${target ? `nav.designation={ x:0, z:${target}, elevation:0, stage:"tgt", sensor:"radar" };` : ''} aim_update(); return hud_bombing();`)
+    const cue = (far: number, target = 0, pod = 'lau61') => run<{ first: string; second: string }>(`load("ccip","${pod}"); fall={ impact:{ x:0, y:0, z:${far} }, time:9, armed:false, clear:-10, low:true }; ${target ? `nav.designation={ x:0, z:${target}, elevation:0, stage:"tgt", sensor:"radar" };` : ''} aim_update(); return hud_bombing();`)
     expect([cue(3000), cue(6500)]).toEqual([{ first: 'IN RNG', second: 'CCIP', dud: 0 }, { first: '', second: 'CCIP', dud: 0 }])
     expect([cue(3000, 5000).first, cue(6500, 5000).first, cue(3000, 7000).first]).toEqual(['SHOOT', 'SHOOT', ''])
+    expect([cue(6500, 0, 'lau10').first, cue(3000, 7000, 'lau10').first, cue(3000, 8000, 'lau10').first]).toEqual(['IN RNG', 'SHOOT', '']) // a Zuni reaches further
     expect(run(`load("manual"); delivery.enter(sms_delivery,"RTCL",30); nav.designation={ x:0, z:3000, elevation:0, stage:"tgt", sensor:"radar" }; aim_update(); return hud_bombing();`)).toEqual({ first: '', second: 'MAN 30', dud: 0 })
     expect(run(`load(); fall={ impact:{ x:0, y:0, z:3000 }, time:9, armed:false, clear:-10, low:true }; aim_update(); aim_released(); return [aim_breakaway(), aiming_fallen];`)).toEqual([false, null]) // a bomb's cues, not a rocket's
   })

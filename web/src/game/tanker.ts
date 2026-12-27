@@ -35,7 +35,7 @@ export function starts<T extends string>(start: T, kind?: string): T | 'air' {
 // built is each model tools/kc30a has built, by its file's name, to its url. A
 // build sits beside the game as <name>-new.glb until it ships, kept out of git,
 // so a clone without one lists none.
-const files = import.meta.glob<string>(['../assets/kc30a-new.glb', '../assets/drogue-new.glb'], {
+const files = import.meta.glob<string>(['../assets/kc30a-new.glb', '../assets/kc30a-far-new.glb', '../assets/drogue-new.glb'], {
   query: '?url',
   import: 'default',
   eager: true,

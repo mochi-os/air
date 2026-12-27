@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import * as condensation from './condensation'
 import { air, Trail } from './trail'
 import { humidity, shows, vapour, type Flight } from './vapour'
@@ -292,14 +292,15 @@ describe("each jet's vapour", () => {
   }
   const fast: Flight = { alpha: 3, g: 1.5, speed: 330, mach: 0.98 }, pull: Flight = { alpha: 24, g: 7, speed: 200, mach: 0.6 }, slow: Flight = { alpha: 32, g: 2.2, speed: 95, mach: 0.28 }
   const stand = (flight: Flight, extra: Partial<Stand> = {}): Stand => ({ ...jet(flight.speed, 0), group: new THREE.Group(), flight, vapour: null as never, ...extra })
-  const HELD = ['trails', 'trail_of', 'trail_wind', '_trail_way', 'trail_lay', 'vapour_place', 'VAPOUR_HORNET', 'vapour_time', 'vapour_humid', '_vapour_turn', 'VAPOUR_NEAR', 'vapour_near', 'air_pass',
+  const HELD = ['trails', 'trail_of', 'trail_wind', '_trail_way', 'trail_lay', 'vapour_place', 'VAPOUR_HORNET', 'vapour_time', 'vapour_humid', '_vapour_turn', 'VAPOUR_NEAR', 'vapour_near', 'air_pass', 'plumes_shown',
     'vapour_rig', 'vapours', 'vapour_drop', 'vapour_swing', 'vapour_ropes', 'vapour_lines', 'vapour_flash', '_vapour_light', 'vapour_light', 'vapour_effects', '_vapour_view']
   function engine(jets: Stand[]): Air {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, 16 / 9, 3, 130000), drawn: Air['drawn'] = []
     camera.position.set(0, 300, 25); camera.updateMatrixWorld()
     const renderer = { autoClear: true, render: (from: THREE.Scene, view: THREE.Camera) => drawn.push({ layers: view.layers.mask, clear: renderer.autoClear, shown: from.children.filter((o) => o.visible) }) }
     const made = new Function('THREE', 'condensation', 'Trail', 'trail_air', 'air_scene', 'camera', 'renderer', 'jets', 'vapour_show', 'humidity', 'fa18c_points', 'body_offset', 'D2R',
-      `const ownship=jets[0], scene={ fog:null }, cfg={ clouds:"none" }, CLOUDS={ none:null, deck:{ flat:1, base:100, top:700 } }, sun_dir=new THREE.Vector3(0.5,0.8,0.33), contrail_light=new THREE.Color(1,1,1), LAYER_OWN=1;
+      `const ownship=jets[0], scene={ fog:null }, cfg={ clouds:"none" }, CLOUDS={ none:null, deck:{ flat:1, base:100, top:700 } }, sun_dir=new THREE.Vector3(0.5,0.8,0.33), contrail_light=new THREE.Color(1,1,1), LAYER_OWN=1, LAYER_PLUME=3;
+      const billows={ count:0, mesh:{ visible:false } }, _billow_eye=new THREE.Vector3(), _billow_way=new THREE.Vector3(), billows_light=()=>{};
       const cloud_shadow_uniforms={ u_shadow_hour:{ value:1 } }, cloud_mat={ uniforms:{ tNoise:{ value:"noise" } } }, flight_wind=()=>({ x:3, y:0, z:-7 }), presented=st=>st.pos, frame_height=()=>900, point_of=([x,y,z])=>({ x, y, z }), jets_all=()=>jets, vapour_flight=st=>st.flight;
       let sim_time=0, crash_t=0;\n${HELD.map(lift).join('\n')}
       vapour_humid=0.95;
@@ -416,6 +417,14 @@ describe("each jet's vapour", () => {
       expect(other.vapour.volume.matrixWorld.elements[13]).toBe(320)
     })
 
+    it("draws the afterburners' flames with them, on a layer no other pass sees, and leaves them where they were", () => {
+      const { own, other, w } = flown(), flame = (st: Stand, lit: boolean) => { const root = new THREE.Group(); root.visible = lit; st.group.add(root); st.group.userData.plume = { root }; return root }
+      const [burning] = [flame(own, true), flame(other, false)]
+      w.pass(w.camera, { ...EVERY, flames: true }); w.pass(w.camera, EVERY)
+      expect(w.drawn.map((d) => [d.layers, d.shown.includes(burning)])).toEqual([[1 | (1 << 3), true], [1, false]])
+      expect(burning.parent).toBe(own.group)
+    })
+
     it('draws nothing at all where there is nothing to show', () => {
       const w = engine([stand(cruise)]); w.run(1 / 60); w.pass(w.camera, EVERY)
       expect(w.drawn).toEqual([])
@@ -448,7 +457,7 @@ describe("each jet's vapour", () => {
 
   it("comes over each view's clouds: after they are laid in the frame, over the pilot's own jet, and in the mirrors", () => {
     const frame = lift('render_frame'), order = (...parts: string[]) => { let at = -1; for (const p of parts) { const next = frame.indexOf(p, at + 1); expect(next, p).toBeGreaterThan(at); at = next } }
-    order('renderer.render(comp_scene,fs_cam)', 'air_pass(camera,rt.width,rt.height,{ trails:true, others:true, own:!pit },rt,', 'renderer.render(scene,camera); frame_size(_buf); air_pass(camera,_buf.x,_buf.y,{ trails:true, others:true, own:!pit },vapour_seen);', 'renderer.render(scene,cockpit_cam)', 'air_pass(cockpit_cam,_buf.x,_buf.y,{ own:true })')
+    order('renderer.render(comp_scene,fs_cam)', 'air_pass(camera,rt.width,rt.height,{ trails:true, others:true, own:!pit, flames:true },rt,', 'renderer.render(scene,camera); frame_size(_buf); air_pass(camera,_buf.x,_buf.y,{ trails:true, others:true, own:!pit, flames:true },vapour_seen);', 'renderer.render(scene,cockpit_cam)', 'air_pass(cockpit_cam,_buf.x,_buf.y,{ own:true })')
     expect(source.match(/air_pass\((?:cam|mirror\.camera),MIRROR_WIDTH,MIRROR_HEIGHT,\{ trails:true, others:true \}/g)).toHaveLength(2)
   })
 })
@@ -473,63 +482,5 @@ describe('the engine', () => {
     expect(source).toMatch(
       /\tflight_wake_shed\(wakes\);\n\tfor\(const slot of \[\.\.\.remotes\.keys\(\)\]\) if\(!seen\.has\(slot\)\) remote_drop\(slot\);/
     )
-  })
-})
-
-describe("the puffs' shader", () => {
-  // make_points as the engine runs it; THREE's own points shaders stand in
-  // for the renderer, which hands the hook its shaders before expanding any
-  // #include.
-  const make_points = new Function(
-    'THREE',
-    'scene',
-    'attenuate',
-    `${lift('make_points')}\nreturn make_points;`
-  )(THREE, { add: () => {} }, (material: THREE.PointsMaterial) => material) as (
-    max: number,
-    size: number,
-    additive: boolean,
-    tex: null,
-    sized: boolean
-  ) => THREE.Points
-  const stock = THREE.ShaderLib.points
-  function compile(vertex = stock.vertexShader, fragment = stock.fragmentShader) {
-    const shader = { vertexShader: vertex, fragmentShader: fragment }
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    try {
-      const material = make_points(4, 1, false, null, true).material as THREE.PointsMaterial
-      material.onBeforeCompile(shader as never, null as never)
-      return { shader, warnings: warn.mock.calls.map((call) => String(call[0])) }
-    } finally {
-      warn.mockRestore()
-    }
-  }
-
-  it('turns each puff by its spin, and still grows and fades it, warning of nothing', () => {
-    const { shader, warnings } = compile()
-    expect(shader.fragmentShader).not.toContain('#include <map_particle_fragment>')
-    expect(shader.fragmentShader).toContain(
-      'pc=mat2(cs,-sn,sn,cs)*pc; vec2 uv=(uvTransform*vec3(pc+0.5,1)).xy;'
-    )
-    expect(shader.fragmentShader).not.toContain('gl_PointCoord.x, 1.0 - gl_PointCoord.y')
-    expect(shader.fragmentShader).toContain('diffuseColor *= texture2D( map, uv );') // the texture is read through the turned uv
-    expect(shader.vertexShader).toContain('gl_PointSize = size * grow;')
-    expect(shader.fragmentShader).toContain('opacity * vFade')
-    expect(warnings).toEqual([])
-  })
-
-  it('names only the effect it lost when a token moves', () => {
-    const vertex = stock.vertexShader,
-      fragment = stock.fragmentShader
-    expect(compile(vertex.replace('gl_PointSize = size;', 'gl_PointSize = size ;')).warnings).toEqual([
-      expect.stringMatching(/sized-particle growth OFF$/),
-    ])
-    const faded = fragment.replace(
-      'vec4 diffuseColor = vec4( diffuse, opacity );',
-      'vec4 diffuseColor = vec4(diffuse, opacity);'
-    )
-    expect(compile(vertex, faded).warnings).toEqual([expect.stringMatching(/sized-particle fade OFF$/)])
-    const moved = fragment.replace('#include <map_particle_fragment>', '#include <map_particle_moved>')
-    expect(compile(vertex, moved).warnings).toEqual([expect.stringMatching(/sized-particle spin OFF$/)])
   })
 })

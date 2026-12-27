@@ -192,6 +192,7 @@ export type Reflector = {
   vx?: number // its motion over the ground, m/s, what GMT sees
   vz?: number
   outline?: number[][] // its footprint's corners, [x, z]: painted cell by cell in an expanded picture, whose cells are finer than it
+  hides?: number // m within which the standard fighter's radar sees a ship past her jamming of it, for one that jams this jet
 }
 // Window is where an expanded frame's cells lie on the ground: polar about
 // the jet as the frame began, the bearing of their middle, their half-width
@@ -235,6 +236,15 @@ export function visible(own: { x: number; y: number; z: number }, x: number, y: 
     if ((ground.height(own.x + (dx * i) / n, own.z + (dz * i) / n) - (r * r) / (2 * BENT) - own.y) / r > top) return false
   }
   return true
+}
+
+// snow fills a column with a jammer's noise, over what the ground returns: its
+// bearing shows and its range does not.
+function snow(cells: Uint8Array, column: number, random: () => number): void {
+  for (let row = 0; row < ROWS; row++) {
+    const cell = column * ROWS + row
+    cells[cell] = Math.max(cells[cell], Math.floor(random() * LEVELS))
+  }
 }
 
 // inside: whether a point lies inside an outline of [x, z] corners.
@@ -416,11 +426,13 @@ export class Picture {
       if (c >= 0 && c < COLUMNS) columns[c].push(r)
     }
     const paint = this.painting()
+    const noise = paint === 'ta' ? [] : reflectors.filter((r) => this.drowned(own, r) && this.heard(own, r, ground)).map((r) => geometry(own, r).azimuth)
     for (let c = 0; c < COLUMNS; c++) {
       const azimuth = -half + (c + 0.5) * span
       if (!swept(azimuth, from, to)) continue
       if (paint) this.walk(own, own.heading + azimuth, 0, reach, ground, paint, this.cells, c * ROWS, random)
       for (const r of columns[c]) this.reflect(own, c, r, reach, ground)
+      if (paint && noise.some((a) => Math.abs(azimuth - a) <= Math.max(span, this.fitted.beam) / 2)) snow(this.cells, c, random)
     }
     this.sweep = to
   }
@@ -542,6 +554,10 @@ export class Picture {
       const dz = r.z - w.z
       const range = Math.hypot(dx, dz)
       const off = Math.abs(turned(Math.atan2(dx, -dz) - line))
+      if (this.drowned(origin, r)) {
+        if (off <= Math.max(width, this.fitted.beam / 2) && this.heard(origin, r, ground)) snow(out, c, random)
+        continue
+      }
       let size = 0 // how far its footprint reaches from it
       if (r.outline) for (const [x, z] of r.outline) size = Math.max(size, Math.hypot(x - r.x, z - r.z))
       if (off > width + (range > size ? Math.asin(size / range) : Math.PI) || range + size < w.near || range - size >= w.far) continue
@@ -562,12 +578,27 @@ export class Picture {
     }
   }
 
+  // drowned: whether a ship's jamming hides her: seen past it only inside the
+  // range at which this radar's echo from her beats it, which goes with the
+  // square of how far the radar sees, as burnthrough does.
+  private drowned(own: { x: number; z: number }, r: Reflector): boolean {
+    if (!r.hides) return false
+    const seen = this.fitted.range / airframe(STANDARD).radar.range
+    return Math.hypot(r.x - own.x, r.z - own.z) > r.hides * seen * seen
+  }
+
+  // heard: whether a jammer's noise reaches the antenna: over the earth's curve
+  // and the ground between, and no steeper under the jet than it looks.
+  private heard(own: { x: number; y: number; z: number }, r: Reflector, ground: Ground): boolean {
+    return Math.atan2(own.y - r.y, Math.hypot(r.x - own.x, r.z - own.z)) <= this.fitted.tilt && visible(own, r.x, r.y, r.z, ground)
+  }
+
   // sees: whether the radar sees a reflector inside reach and the azimuth
   // limit, above the antenna's gimbal under the jet, over the earth's curve
-  // and the ground between.
+  // and the ground between, and not hidden by her own jamming.
   private sees(own: RadarOwn, r: Reflector, reach: number, limit: number, ground: Ground): boolean {
     const range = Math.hypot(r.x - own.x, r.z - own.z)
-    if (range >= reach || Math.atan2(own.y - r.y, range) > this.fitted.tilt) return false
+    if (range >= reach || Math.atan2(own.y - r.y, range) > this.fitted.tilt || this.drowned(own, r)) return false
     return Math.abs(geometry(own, r).azimuth) <= limit && visible(own, r.x, r.y, r.z, ground)
   }
 

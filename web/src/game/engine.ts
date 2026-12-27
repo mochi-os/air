@@ -37,7 +37,7 @@ import {
   world_say,
   type Join as NetJoin,
 } from './net'
-import { battle_targets, battle_wounds, JETS, infrared_core, flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, flight_bomb_pieces, BOMB_FALLING, BOMB_BURST, BOMBS_TOLD, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_condition, flight_conditions, flight_arms, flight_leans, flight_ram, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_drift, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, round_launch, round_step, round_ladder, round_predict, round_distract, round_dazzle, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening, flight_voyages, flight_vessels } from './flight'
+import { battle_targets, battle_wounds, JETS, infrared_core, flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, flight_bomb_pieces, BOMB_FALLING, BOMB_BURST, BOMBS_TOLD, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_condition, flight_conditions, flight_arms, flight_missiles, flight_distract, flight_leans, flight_ram, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_drift, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, round_launch, round_step, round_ladder, round_predict, round_distract, round_dazzle, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening, flight_voyages, flight_vessels } from './flight'
 import { audio_crew, audio_radio } from './audio'
 import { flight_tanker_behind, flight_tanker_broken, flight_tanker_drop, flight_tanker_kind, flight_tanker_lay, flight_tanker_others, flight_tanker_pilot, flight_tanker_said, flight_tanker_seat, flight_tanker_take, flight_tankers } from './flight'
 import { drones as drones_listed, falling as drone_falling, lamps as drone_lamps, shows as drone_shows, blended as drone_blended, LINGER as DRONE_LINGER, need as drone_calls, parted as drone_parted, posed as drone_posed, Route as DroneRoute, standing as drones_standing, UNMEASURED } from './drones'
@@ -46,8 +46,8 @@ import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FL
 import { seeker_sight, seeker_break, seeker_steer } from './seeker'
 import { missile as missile_record, reach as missile_reach, angle as missile_angle } from './missiles'
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
-import { laden as stores_outside, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, tanked as stores_tanked, jettison as stores_jettison, jams as stores_jams, shear as stores_shear, taken as stores_taken, stocked as stores_stocked, left as stores_left, place_of as stores_place, rockets as stores_rockets, spent as stores_spent, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, missile as stores_missile, designation as stores_designation, magazine as stores_magazine, guidance as stores_guidance, identity as stores_identity, masked as stores_masked, seized as stores_seized, jammed as stores_jammed, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
-import { burn, dress, holder, motor } from './weapons'
+import { laden as stores_outside, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, tanked as stores_tanked, jettison as stores_jettison, jams as stores_jams, shear as stores_shear, taken as stores_taken, stocked as stores_stocked, left as stores_left, place_of as stores_place, rockets as stores_rockets, reach as stores_reach, spent as stores_spent, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, missile as stores_missile, designation as stores_designation, magazine as stores_magazine, guidance as stores_guidance, identity as stores_identity, masked as stores_masked, seized as stores_seized, jammed as stores_jammed, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
+import { dress, holder, motor_seen } from './weapons'
 import { split as model_split, repack as model_repack, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, casting as model_casting, cover as model_cover, covered as model_covered, hold as model_hold, surfaced as model_surfaced } from './model'
 import { rig as plume_rig, drive as plume_drive, shared as plume_shared, mach as plume_mach, PLUME } from './plume'
 import { GLAZING, shared as glazing_shared, material as glazing_material, seat as glazing_seat, interior as glazing_interior, spread as glazing_spread, due as glazing_due, stale as glazing_stale, capture as glazing_face, repaint as glazing_repaint, dispose as glazing_dispose, type Interior as GlazingInterior } from './glazing'
@@ -66,9 +66,9 @@ import { advance as gear_advance, settled as gear_settled, type Timeline as Gear
 import { rounds as hang_rounds, parts as hang_parts, braced as hang_braced, closed as hang_closed, place as hang_place, seat as hang_seat, within as hang_within, grip as hang_grip, RACKS as hang_racks, built as hang_built, KINDS as round_kinds, flown as round_flown, pose as hang_pose, stock as hang_stock, needed as hang_needed } from './hang'
 // #57 parked: import { start as head_start, shape as head_shape, Euro as HeadEuro } from './head'
 import { Radar, Picture as RadarPicture, COLUMNS as MAP_COLUMNS, ROWS as MAP_ROWS, LEVELS as MAP_LEVELS, EXPANDS as MAP_EXPANDS, boresight, ranging as radar_range, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, FRAME as RADAR_FRAME } from './radar'
-import { Rwr, threats, arrived as rwr_arrived, band as rwr_band } from './rwr'
+import { Rwr, threats, incoming as rwr_incoming, arrived as rwr_arrived, band as rwr_band, ships_heard, SHIP as RWR_SHIP } from './rwr'
 import { attained, chunking, faster, shortfall, slower, stepping, written } from './compression'
-import { words as menace_words } from './menace'
+import { words as menace_words, declared as menace_declared } from './menace'
 import { opening as chat_opening } from './chat'
 import { blast_plan, Blasts, magnitude as blast_magnitude, column as blast_column, raised as blast_raised } from './blast'
 import { surface as impact_surface } from './impact'
@@ -88,7 +88,7 @@ import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_s
 import { CREDIT, credit, demise, opponent, recent, report, told, wrecked } from './fate'
 import { available } from './ground'
 import { available as tanker_available, built as tanker_built, data as tanker_data, starts as tanker_starts, VOICE as TANKER_VOICE } from './tanker'
-import { blank as tanker_blank, carry as tanker_carry, copied as tanker_copied, kit as tanker_kit, noted as tanker_noted, phrase as tanker_phrase, pressing as tanker_pressing, quit as tanker_quit, spoken as tanker_spoken, read as tanker_read, replayed as tanker_replayed, Tanker, MOST as TANKERS, WORDS as TANKER_WORDS } from './refuelling'
+import { blank as tanker_blank, carry as tanker_carry, copied as tanker_copied, kit as tanker_kit, LENGTHS as TANKER_LENGTHS, noted as tanker_noted, phrase as tanker_phrase, pressing as tanker_pressing, quit as tanker_quit, spoken as tanker_spoken, read as tanker_read, replayed as tanker_replayed, Tanker, MOST as TANKERS, WORDS as TANKER_WORDS } from './refuelling'
 import { CATALOGUE, STANDARD, choose, planned as aircraft_planned, suited, identify, recorded as aircraft_recorded, spoken as aircraft_spoken, symbol as aircraft_symbol } from './aircraft'
 import { airframe, ashore, CLASS, opens } from './airframes'
 import { MASS, METRES, WRITTEN } from './units'
@@ -112,7 +112,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { aim as ship_aim, lit as ship_lit, glide as ship_glide, starts as ship_starts, view as ship_view, HOOK as SHIP_HOOK } from './ship'
 import { read as condition_read, merge as condition_merge, lies as condition_lies, lean as condition_lean, turned as condition_turned, dark as condition_dark, shut as condition_shut, kindle, blown, written as condition_written, changes as condition_changes, changed as condition_changed, toll, DISABLED, SUNK, UNDER } from './condition'
 import { step as works_step, still as works_still, shadowless as works_shadowless } from './works'
-import { read as arms_read, told as arms_told, quiet as arms_quiet, stands as arms_stands, lids as arms_lids, due as arms_due, shot as arms_shot, standing as arms_standing, written as arms_written, reel as arms_reel, wound as arms_wound, leaves as arms_leaves, flies as arms_flies, CLOUD as ARMS_CLOUD } from './arms'
+import { read as arms_read, told as arms_told, quiet as arms_quiet, stands as arms_stands, lids as arms_lids, due as arms_due, shot as arms_shot, standing as arms_standing, written as arms_written, reel as arms_reel, wound as arms_wound, leaves as arms_leaves, flies as arms_flies, hovers as arms_hovers, floats as arms_floats, CLOUD as ARMS_CLOUD } from './arms'
 import { copies as lid_copies, laid as lid_laid, named as lid_named } from './lids'
 import { grid as harm_grid, stain, roof, vents, smoke as harm_smoke, flames as harm_flames, cloud as harm_cloud, spray as harm_spray, veil as harm_veil, crowd as harm_crowd, CLOUD, BREADTH as HARM_BREADTH, FLARE as HARM_FLARE, worn, WORN } from './damage'
 import { SHIPS as FLEET, sailing as ships_sailing, home as ship_home, place as ship_place, team as ship_team } from './fleet'
@@ -148,6 +148,10 @@ import * as identification from './identification'
 import * as mids from './mids'
 import * as helmet from './helmet'
 import { air as trail_air, Trail } from './trail'
+import { Billows, SHEETS as BILLOWS, light as billow_light, played as billow_played, sheet_of } from './billow'
+import { EARTH, Fires, SPRAY } from './fire'
+import { shaped, Wreckage } from './wreckage'
+import { Reflectors } from './reflector'
 import { density as air_density, humidity, vapour as vapour_show } from './vapour'
 import * as condensation from './condensation'
 import { rows as cirrus_rows } from './sr22'   // the SR22's and SR22T's, where their models are built (claude/plans/air-sr22.md)
@@ -410,7 +414,7 @@ cockpit_cam.layers.set(LAYER_OWN);
 // The mirrors' rear view draws the jet's own airframe and cockpit from LAYER_MIRROR: the player's meshes the cockpit
 // pass draws, but the see-through ones (the glass, the vapour) and the mirrors' own faces (mirror_drawn).
 const LAYER_MIRROR=2;
-const LAYER_PLUME=3;   // the afterburners' flames (plume.ts): the world pass draws them, the cloud pass's depth and the mirrors leave them out
+const LAYER_PLUME=3;   // the afterburners' flames (plume.ts): drawn over the clouds with the trails (air_pass), and in no other pass
 function layer_own_group(g){ g.traverse(o=>{ o.layers.set(LAYER_OWN); if(g.userData.player&&mirror_drawn(o)) o.layers.enable(LAYER_MIRROR); }); }   // layers are per-object, not hierarchical: run over the whole subtree, and re-run whenever children are added
 // mirror_drawn: whether the mirrors' airframe pass draws an object of the player's: a mesh all of whose materials are
 // opaque, not a mirror's own face. A see-through one would lay its colour over the target the faces read as the
@@ -973,7 +977,7 @@ function cloud_carry(time){ const u=cloud_field_uniforms, w=flight_drift(CLOUDS[
 // cloud slab and composites over it, stopping at the scene surface for occlusion.
 const CLOUD_CELLS={ 2:[[0,0],[1,1],[1,0],[0,1]], 3:[[1,1],[2,0],[0,2],[0,0],[2,2],[1,0],[1,2],[0,1],[2,1]] };   // the march draws one pixel of each cell a frame, each in its turn: of 2x2, at a quarter of the cost, and of 3x3 in a picture past CLOUD_LARGE pixels, whose pixels are finer than the clouds; the history (acc_mat) keeps them all at full size, so a silhouette is still decided pixel by pixel
 const CLOUD_LARGE=2.5e6, cloud_side=(w,h)=>w*h>CLOUD_LARGE?3:2; let cloud_stride=2;
-let rt=null, rt_march=null, rt_was=null; const rt_hist=[null,null]; let hist_write=0, hist_valid=false;   // temporal accumulation: the march output is blended into a reprojected history ping-pong
+let rt=null, rt_past=null, past_drawn=false, rt_march=null, rt_was=null; const rt_hist=[null,null]; let hist_write=0, hist_valid=false;   // temporal accumulation: the march output is blended into a reprojected history ping-pong
 const invVP=new THREE.Matrix4(), curVP=new THREE.Matrix4(), prevVP=new THREE.Matrix4(); const _buf=new THREE.Vector2();
 // hist_resize takes the clouds' history to another size, as the governor lowers and raises the scale (dynamic_res):
 // begun again, every cloud showed the march's grain at each step.
@@ -990,15 +994,17 @@ function cloud_cell(frame){ const cells=CLOUD_CELLS[cloud_stride], [x,y]=cells[f
 	cloud_mat.uniforms.uJitter.value=(frame*0.61803398875)%1;
 	cloud_mat.uniforms.uAt.value.set(rt_march.width*cloud_stride/w,rt_march.height*cloud_stride/h,(x+0.5-cloud_stride/2)/w,(y+0.5-cloud_stride/2)/h); acc_mat.uniforms.uCell.value.set(x,y,cloud_stride); }
 // march_turn sets the last frame's march aside before the next is drawn, for the history to know where fog stood (acc_mat's lost).
-function march_turn(){ const was=rt_was; rt_was=rt_march; rt_march=was; acc_mat.uniforms.tWas.value=rt_was.texture[1]; }
+// The last frame's depth goes with it, for what the jet hid then (acc_mat's other), unless its size has just changed and it is empty.
+function march_turn(){ const was=rt_was; rt_was=rt_march; rt_march=was; acc_mat.uniforms.tWas.value=rt_was.texture[1];
+	const past=rt_past; rt_past=rt; rt=past; acc_mat.uniforms.tPast.value=rt_past.depthTexture; acc_mat.uniforms.uPast.value=past_drawn?1:0; past_drawn=true; }
 function size_rt(){ frame_size(_buf); const w=Math.max(2,_buf.x|0),h=Math.max(2,_buf.y|0);
 	cloud_stride=cloud_side(w,h); const hw=w, hh=h, mw=Math.ceil(w/cloud_stride), mh=Math.ceil(h/cloud_stride);
-	if(!rt){ rt=new THREE.WebGLRenderTarget(hw,hh,{depthBuffer:true}); rt.depthTexture=new THREE.DepthTexture(hw,hh);   // depth-source pass only — the scene the player SEES renders directly to the canvas, exactly like the no-clouds path (the full-res RT detour alone cost ~40% frame time and lost MSAA)
+	if(!rt){ [rt,rt_past]=[0,1].map(()=>{ const t=new THREE.WebGLRenderTarget(hw,hh,{depthBuffer:true}); t.depthTexture=new THREE.DepthTexture(hw,hh); return t; });   // depth-source pass only — the scene the player SEES renders directly to the canvas, exactly like the no-clouds path (the full-res RT detour alone cost ~40% frame time and lost MSAA)
 		[rt_march,rt_was]=[0,1].map(()=>new THREE.WebGLMultipleRenderTargets(mw,mh,2,{depthBuffer:false,type:THREE.HalfFloatType}));   // [0] marched cloud light + transmittance, [1] transmittance-weighted mean march distance (reprojection depth)
 		for(const m of [rt_march,rt_was]) m.texture[1].minFilter=m.texture[1].magFilter=THREE.NearestFilter;
 		rt_hist[0]=new THREE.WebGLRenderTarget(hw,hh,{depthBuffer:false,type:THREE.HalfFloatType}); rt_hist[1]=new THREE.WebGLRenderTarget(hw,hh,{depthBuffer:false,type:THREE.HalfFloatType});   // accumulated cloud (ping-pong; the reprojection source must be bilinear). In 256 levels a tenth of a small difference rounds away, so the march's grain never averaged out and stood in the fog like woven cloth
-		rt.texture.minFilter=THREE.LinearFilter; rt.texture.magFilter=THREE.LinearFilter; }
-	else if(rt.width!==hw||rt.height!==hh){ rt.setSize(hw,hh); rt_march.setSize(mw,mh); rt_was.setSize(mw,mh); hist_resize(hw,hh); } }
+		for(const t of [rt,rt_past]) t.texture.minFilter=t.texture.magFilter=THREE.LinearFilter; }
+	else if(rt.width!==hw||rt.height!==hh){ for(const t of [rt,rt_past]){ t.setSize(hw,hh); Object.assign(t.depthTexture.image,{ width:hw, height:hh }); t.depthTexture.needsUpdate=true; } past_drawn=false; rt_march.setSize(mw,mh); rt_was.setSize(mw,mh); hist_resize(hw,hh); } }
 const fs_scene=new THREE.Scene(); const fs_cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 // The cloud density field, shared VERBATIM by the raymarcher and the ground shadow
 // pass (cloud_shadow_mat below): ONE field definition, so the shadow that lands on
@@ -1146,14 +1152,14 @@ const cloud_mat=new THREE.ShaderMaterial({ defines:{ FLAT:"0.0" }, depthTest:fal
 	uniforms:{ ...cloud_field_uniforms, tDepth:{value:null}, uCamPos:{value:new THREE.Vector3()}, uInvVP:{value:new THREE.Matrix4()},
 		...atmosphere_uniforms, uSun:{value:sun_dir}, uSunCol:{value:col_sundisc}, uSky:{value:sky_horizon}, uZenith:{value:sky_zenith},
 		uSunGain:{value:1.0}, uDip:{value:0.0}, uJitter:{value:0.0}, tScatter:{value:scattered}, uAt:{value:new THREE.Vector4(1,1,0,0)}, uExposure:{value:1.05},   // uAt: from the march's own pixels to the view's (cloud_cell)
-		uOvc:{value:0.0}, uOvcT:{value:1.02}, uOvcW:{value:0.28}, uBlackout:{value:1.0} },
+		uOvc:{value:0.0}, uOvcT:{value:1.02}, uOvcW:{value:0.28}, uBlackout:{value:1.0}, uBlast:{value:new THREE.Vector4()}, uBlastColour:{value:new THREE.Color()} },   // uBlast: the strongest burst or fire, and how strongly it lights a cloud a metre off (blasts_shine)
 	vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
 	fragmentShader:`varying vec2 vUv;
 		layout(location=0) out vec4 oColor;   // premultiplied cloud light + transmittance
 		layout(location=1) out vec4 oDepth;   // R: transmittance-weighted mean march distance / 100 km, G: accumulated alpha (validity), B: 100 m over that distance, its inverse averaged
 		uniform sampler2D tDepth;
 		uniform vec3 uCamPos,uSun,uSunCol,uSky,uZenith; uniform mat4 uInvVP;
-		uniform highp sampler2D tScatter; uniform float uExposure,uJitter,uDip,uOvc,uOvcT,uOvcW,uSunGain,uBlackout; uniform vec4 uAt;
+		uniform highp sampler2D tScatter; uniform float uExposure,uJitter,uDip,uOvc,uOvcT,uOvcW,uSunGain,uBlackout; uniform vec4 uAt,uBlast; uniform vec3 uBlastColour;
 		`+CLOUD_FIELD_UNIFORMS+`
 		float hg(float c,float g){ float g2=g*g; return (1.0-g2)/pow(1.0+g2-2.0*g*c,1.5); }
 		`+CLOUD_FIELD+`
@@ -1194,7 +1200,7 @@ const cloud_mat=new THREE.ShaderMaterial({ defines:{ FLAT:"0.0" }, depthTest:fal
 				if(t1>t0){
 					float jitter=texelFetch(tScatter,ivec2(gl_FragCoord.xy)%${SCATTER},0).r;   // spread evenly over neighbouring pixels and with no lattice, whose stripes showed as woven cloth wherever they moved in step with the picture...
 					jitter=fract(jitter+uJitter);   // ...and turned on each frame (golden-ratio sequence): the temporal accumulation then averages ~10 differently-jittered marches per pixel — genuine supersampling, not a blur
-					float t=t0; float tr=1.0; vec3 col=vec3(0.0); float hw=0.0;   // each step samples at a jittered point WITHIN its stride (below) — a start-offset-only jitter is a tiny fraction of the far strides, so the shells stay correlated across frames and accumulate as horizontal washboard on distant towers
+					float t=t0; float tr=1.0; vec3 col=vec3(0.0), burst=vec3(0.0); float hw=0.0;   // each step samples at a jittered point WITHIN its stride (below) — a start-offset-only jitter is a tiny fraction of the far strides, so the shells stay correlated across frames and accumulate as horizontal washboard on distant towers
 					float cosT=dot(ray,uSun); bool crisp=uFlat<0.5; float fine=0.0, depth=-1.0;   // crisp: cumulus; fine: the short steps still to take; depth: the water towards the sun from the last lit sample, below 0 when it is not to be used again
 					vec3 beam=mix(uSunCol,vec3(1.0),0.5*min(uSunGain,1.0))*uSunGain*1.3;   // cloud water takes no colour from the light, so by day it is near white; the moon keeps its own
 					vec3 above=(at_sky(vec3(0.0,1.0,0.0),uSun)*0.55+at_sky(normalize(vec3(-uSun.x,0.35,-uSun.z)),uSun)*0.45)*u_illuminance*1.6, dome;   // the sky's light, from overhead and from the side away from the sun
@@ -1251,11 +1257,13 @@ const cloud_mat=new THREE.ShaderMaterial({ defines:{ FLAT:"0.0" }, depthTest:fal
 								lit=(beam*(shade*mix(low,1.0,exp(-ld*0.02))+0.10*low)+above*low*mix(1.0,1.17,noon))*relief*mix(0.65,1.0,noon); }   // by moonlight their tops kept near an overcast's
 							float a=(1.0-exp(-d*0.09*dt))*mix(smoothstep(cfar,cfar*0.65,ts),1.0,uFlat)*smoothstep(0.006,0.045,d);   // the ultra-thin fringe barely registers: accumulated over steps it painted a pale glow RING around every cloud against dark water. NO range ALPHA fade for stratus: at grazing angles any range fade compresses into a few pixels and cuts a hard edge (tried 2026-07-06) — the overcast dissolve is done in COLOUR below instead
 							float hz=mix(1.0-dot(at_between(AT_GROUND+u_altitude,ray.y,ts/1000.0),vec3(0.2126,0.7152,0.0722))*at_mist(AT_GROUND+u_altitude,ray.y,ts/1000.0),clamp(1.0-exp(-ts*ts*1.5e-9),0.0,0.985),uFlat*uOvc);   // aerial perspective: under a sky with sun in it the air's own (at_between), what the air between the eye and the sample takes; the hazed share of each sample's alpha is paid out AFTER the march as the scene sky's own display-space colour — mixing a haze colour through this pass's aces/srgb never matches the sky behind and left a flat pale band above the horizon; pure alpha fade saturates over enough steps and turned the far field its raw beige. For stratus the haze COMPLETES (0.98): the far deck converges to exactly the greyed dome backdrop, so the march's 90 km cutoff is invisible by construction and the texture melts into murk with distance — the dissolve a real overcast has. Safe only because u_ovc greys the dome: against a blue backdrop this leaked blue under the deck
+							if(uBlast.w>0.0){ vec3 to=uBlast.xyz-pos; float off2=dot(to,to); burst+=tr*a*(1.0-hz)*uBlastColour*uBlast.w/(off2+400.0)*exp(-d*0.012*min(sqrt(off2),40.0)); }   // through the cloud between, taken to be as thick as here for its last 40 m: past that it is mostly open air
 							col+=tr*a*lit*(1.0-hz); hw+=tr*a*hz; aw+=tr*a; adist+=tr*a*ts; anear+=tr*a/max(ts,1.0); amove+=tr*a/max(ts,120.0); tr*=1.0-a; } else depth=-1.0;
 						t+=dt; }
 					vec3 far=ray; if(uFlat>0.5) far=normalize(vec3(ray.x,max(ray.y,0.004-uDip),ray.z));   // a deck seen from above fades into the sky over the horizon, not into the sea it hides
 					vec3 skybg=sky_dome(far,uSun,uDip,uOvc,uOvcT,uOvcW,uSunCol,uExposure,blur);   // EXACTLY the dome, so the haze share composites to the true backdrop
-					float own=max(aw-hw,1.0e-4); cloudc=srgb(aces(col/own))*own+skybg*hw; ctr=tr; } }   // display-encoded premultiplied cloud light + transmittance for the blend layer
+					float own=max(aw-hw,1.0e-4); cloudc=srgb(aces(col/own))*own+skybg*hw; ctr=tr;
+					if(uBlast.w>0.0){ float dark=mix(uBlackout,1.0,open); cloudc+=(srgb(aces((col*pow(dark,2.2)+burst)/own))-srgb(aces(col*pow(dark,2.2)/own)))*own/max(dark,1.0e-4); } } }   // a burst lights a cloud the night has blacked out   // display-encoded premultiplied cloud light + transmittance for the blend layer
 					// (An analytic under-storm horizon mist lived here 2026-07-06 and was removed by request:
 					// four rounds of geometry/hue fixes never fully hid the sea/sky line to the pilot's eye.)
 			oColor=vec4(cloudc*mix(uBlackout,1.0,open),ctr);   // premultiplied, so the deck darkens without letting the sky behind it through
@@ -1290,6 +1298,9 @@ function build_cloud_noise(){
 					float w=mix(1.0-u.x,u.x,c.x)*mix(1.0-u.y,u.y,c.y)*mix(1.0-u.z,u.z,c.z);
 					v+=w*dot(normalize(g+1.0e-4),f-c); }
 				return clamp(v*0.75+0.5,0.0,1.0); }
+			vec3 wander(vec3 p,float freq){ p*=freq; vec3 id=floor(p), f=fract(p), u=f*f*(3.0-2.0*f), v=vec3(0.0);
+				for(int x=0;x<=1;x++)for(int y=0;y<=1;y++)for(int z=0;z<=1;z++){ vec3 c=vec3(float(x),float(y),float(z)), w=mix(1.0-u,u,c); v+=w.x*w.y*w.z*h3(mod(id+c,freq)+freq*5.0); }
+				return v; }
 			float remap(float v,float a,float b,float c,float d){ return c+clamp((v-a)/(b-a),0.0,1.0)*(d-c); }
 			void main(){ vec3 p=vec3(vUv,uZ);
 				if(uMode<0.5){
@@ -1297,6 +1308,8 @@ function build_cloud_noise(){
 					float w1=worley(p,6.0), w2=worley(p,12.0), w3=worley(p,24.0);
 					float wf=w1*0.625+w2*0.25+w3*0.125;
 					frag=vec4(remap(pf,wf-1.0,1.0,0.0,1.0), w1,w2,w3);   // R: perlin-worley; GBA: worley fbm octaves
+				} else if(uMode>1.5){
+					frag=vec4((wander(p,4.0)*0.5+wander(p,8.0)*0.3+wander(p,16.0)*0.2-0.5)*1.33+0.5,1.0);   // what tears the smoke of a fire (billow.ts)
 				} else {
 					frag=vec4(worley(p,4.0),worley(p,8.0),worley(p,16.0),1.0);   // erosion detail octaves
 				} }` });
@@ -1310,6 +1323,7 @@ function build_cloud_noise(){
 	// cloud_shadow_mat shares tNoise/tDetail through cloud_field_uniforms, so the
 	// shadow pass marches the identical field with no second assignment here.
 	cloud_mat.uniforms.tDetail.value=mk(64,1);
+	trail_air.tSmooth.value=mk(64,2);
 }
 build_cloud_noise();
 // A context the driver took back and gave again has every image sent to it once more (three's own work), but what the
@@ -1573,14 +1587,8 @@ const comp_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false, tra
 	vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
 	fragmentShader:`varying vec2 vUv; uniform sampler2D tCloud,tDepthLow,tDepthHigh; uniform vec2 uTexel; uniform float uNear,uFar;
 		float lin(float d){ float z=d*2.0-1.0; return (2.0*uNear*uFar)/(uFar+uNear-z*(uFar-uNear)); }   // window depth -> metres; the raw value is far too non-linear to difference
-		void main(){   // DEPTH-AWARE joint filter. At half resolution this fixed a black ring: a
-			// Depth-aware joint filter: weight each tap by relative depth agreement, so
-			// a texel whose march ended early on a silhouette cannot outvote its
-			// neighbours (alpha-only weighting left a black ring at half res) and cloud
-			// light does not bleed across silhouettes. Relative, so it holds from 20 m
-			// to 40 km.
-			float dref=lin(texture2D(tDepthHigh,vUv).r);
-			vec4 c0=texture2D(tCloud,vUv);
+		vec4 c0;
+		vec4 clouded(float dref){   // the cloud before what stands dref off, from the marches about the pixel
 			float w0=exp(-40.0*abs(lin(texture2D(tDepthLow,vUv).r)-dref)/max(dref,1.0));   // the CENTRE tap earns its weight too: on the far side of an edge it is the wrong sample and must be outvoted
 			vec4 acc=c0*w0; float wsum=w0;
 			for(int i=0;i<4;i++){
@@ -1591,32 +1599,51 @@ const comp_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false, tra
 				float w=0.6*exp(-12.0*abs(cs.a-c0.a))*wd;
 				acc+=cs*w; wsum+=w;
 			}
-			vec4 cl=wsum>1e-4?acc/wsum:c0;   // thin geometry narrower than a half-res texel can leave every tap disagreeing; fall back rather than divide by nothing
+			return wsum>1e-4?acc/wsum:c0; }   // thin geometry narrower than a half-res texel can leave every tap disagreeing; fall back rather than divide by nothing
+		void main(){   // DEPTH-AWARE joint filter. At half resolution this fixed a black ring: a
+			// Depth-aware joint filter: weight each tap by relative depth agreement, so
+			// a texel whose march ended early on a silhouette cannot outvote its
+			// neighbours (alpha-only weighting left a black ring at half res) and cloud
+			// light does not bleed across silhouettes. Relative, so it holds from 20 m
+			// to 40 km.
+			float dref=lin(texture2D(tDepthHigh,vUv).r);
+			c0=texture2D(tCloud,vUv); vec4 cl=clouded(dref);
+			// A pixel on the jet's edge shows it and the sky behind in one colour but holds the jet's depth alone, and
+			// uncovered, the dark sky in it drew a dashed line round the jet before a cloud: it takes the cloud behind
+			// by as many of the four pixels beside it as look past the jet.
+			if(dref<3000.0){ float past=0.0, far=dref; ivec2 size=textureSize(tDepthHigh,0), at=ivec2(vUv*vec2(size));
+				for(int i=0;i<4;i++){ ivec2 by=(i==0)?ivec2(1,0):(i==1)?ivec2(-1,0):(i==2)?ivec2(0,1):ivec2(0,-1);
+					float d=lin(texelFetch(tDepthHigh,clamp(at+by,ivec2(0),size-1),0).r); if(d>2.0*dref){ past+=0.25; far=max(far,d); } }
+				if(past>0.0) cl=mix(cl,clouded(far),past); }
 			float grain=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(0.06711056,0.00583715))))-0.5;   // half a level of the screen's either way, or smooth fog shows its levels as contour lines; none in the dark
 			gl_FragColor=vec4(cl.rgb+grain/255.0*smoothstep(0.0,0.02,cl.rgb),1.0-cl.a); }` });
 const comp_scene=new THREE.Scene(); comp_scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),comp_mat));
 const depth_override=new THREE.MeshBasicMaterial({colorWrite:false});   // depth-only scene pass for the cloud raymarch
 const acc_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false,
-		uniforms:{ tCur:{value:null}, tAux:{value:null}, tWas:{value:null}, tHist:{value:null}, tDepth:{value:null}, uCell:{value:new THREE.Vector3(0,0,1)}, uNear:{value:0.1}, uFar:{value:130000.0},
+		uniforms:{ tCur:{value:null}, tAux:{value:null}, tWas:{value:null}, tHist:{value:null}, tDepth:{value:null}, tPast:{value:null}, uPast:{value:0.0}, uCell:{value:new THREE.Vector3(0,0,1)}, uNear:{value:0.1}, uFar:{value:130000.0},
 			uPrevVP:{value:new THREE.Matrix4()}, uInvVP:{value:new THREE.Matrix4()}, uCamPos:{value:new THREE.Vector3()}, uHistValid:{value:0.0}, uHistory:{value:0.90} },
 	vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
-	fragmentShader:`varying vec2 vUv; uniform sampler2D tCur,tAux,tWas,tHist,tDepth; uniform vec3 uCell; uniform float uNear,uFar;
+	fragmentShader:`varying vec2 vUv; uniform sampler2D tCur,tAux,tWas,tHist,tDepth,tPast; uniform vec3 uCell; uniform float uNear,uFar,uPast;
 		uniform mat4 uPrevVP,uInvVP; uniform vec3 uCamPos; uniform float uHistValid,uHistory;
 		float lin(float d){ float z=d*2.0-1.0; return (2.0*uNear*uFar)/(uFar+uNear-z*(uFar-uNear)); }
+		// other is whether what stood nearest there a frame ago is another thing than what does now: the nearer of the two
+		// close by, and before the cloud looked for. Where the jet hid the cloud then, its picture there is of no cloud,
+		// and where the jet hides it now, of the cloud: kept, either left the jet's outline in the cloud as the view turned.
+		bool other(float was,float here,float t){ float nearer=min(was,here); return nearer<0.5*max(was,here)&&nearer<min(t,3000.0); }
 		vec4 marched(vec2 b){ return texelFetch(tCur,ivec2(clamp(b,vec2(0.0),vec2(textureSize(tCur,0)-1))),0); }
 		void main(){   // temporal accumulation: reproject last frame's accumulated cloud through the previous
 			// view-projection at each pixel's mean march distance, clamp against the
 			// current 3x3 neighbourhood (kills ghosting on disocclusion), and blend.
 			// The march draws one pixel of each cell a frame (uCell: which, and the cell's side), and every pixel takes
 			// the marches about it, each weighed by its nearness and by how well its depth agrees, so that no cloud
-			// bleeds across a silhouette. One that none agrees with keeps its history until its own turn.
+			// bleeds across a silhouette. One that none agrees with keeps its history until its own turn, or without any takes those a little further off.
 			vec2 pixel=floor(gl_FragCoord.xy), q=(pixel-uCell.xy)/uCell.z, near=floor(q+0.5); ivec2 last=textureSize(tDepth,0)-1; float here=lin(texelFetch(tDepth,ivec2(pixel),0).r);
 			float narrow=0.6*max(uCell.z*uCell.z/4.0,1.0);   // as wide on the screen whatever the cell: by the cell, a larger one blurred the wisps
 			vec4 mn=vec4(1.0e9), mx=vec4(-1.0e9), avg=vec4(0.0), cur=vec4(0.0); float count=0.0, sum=0.0, close=1.0e9, met=0.0, inverse=0.0;
 			for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 c=near+vec2(float(x),float(y)), off=c-q;
 				float agree=exp(-20.0*abs(lin(texelFetch(tDepth,clamp(ivec2(c*uCell.z+uCell.xy),ivec2(0),last),0).r)-here)/max(here,1.0)); if(agree<0.1) continue;
 				vec4 reach=texelFetch(tAux,ivec2(clamp(c,vec2(0.0),vec2(textureSize(tAux,0)-1))),0); if(reach.r>0.0){ close=min(close,100.0/max(reach.b,1.0e-4)); float k=agree*exp(-0.6*dot(off,off))*(reach.g+0.001); met+=k; inverse+=k*reach.a*0.01; } vec4 cs=marched(c); float w=agree*(uCell.z>1.5?exp(-narrow*dot(off,off)):x==0&&y==0?1.0:0.0); mn=min(mn,cs); mx=max(mx,cs); avg+=cs; count+=1.0; cur+=cs*w; sum+=w; }
-			bool alone=sum<0.01; if(alone){ cur=avg=marched(near); } else { cur/=sum; avg/=count; }
+			bool alone=sum<0.01; if(alone){ vec4 all=vec4(0.0); float some=0.0; for(int y=-3;y<=3;y++) for(int x=-3;x<=3;x++){ vec2 c=near+vec2(float(x),float(y)); if(exp(-20.0*abs(lin(texelFetch(tDepth,clamp(ivec2(c*uCell.z+uCell.xy),ivec2(0),last),0).r)-here)/max(here,1.0))<0.1) continue; all+=marched(c); some+=1.0; } cur=avg=some>0.0?all/some:marched(near); } else { cur/=sum; avg/=count; }
 			vec4 fp=uInvVP*vec4(vUv*2.0-1.0,1.0,1.0); vec3 ray=normalize(fp.xyz/fp.w-uCamPos);
 			// One distance for the marches about a pixel, that of the cloud they met: in the thin tops of a cloud one march
 			// meets it and the next misses it, and a pixel that took its own looked for its history elsewhere than its
@@ -1624,7 +1651,8 @@ const acc_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false,
 			// Where all missed and there was cloud a frame ago, the ring of marches beyond them says whose it was: that of
 			// a far wisp they met, which stays (chance, below), or of a cloud gone past, which would leave copies of itself.
 			if(met<=0.0&&!alone){ vec4 far=uPrevVP*vec4(uCamPos+ray*30000.0,1.0); if(texture2D(tHist,far.xy/far.w*0.5+0.5).a<0.99) for(int y=-2;y<=2;y++) for(int x=-2;x<=2;x++){ if(max(abs(x),abs(y))<2) continue;
-				float reach=texelFetch(tAux,ivec2(clamp(near+vec2(float(x),float(y)),vec2(0.0),vec2(textureSize(tAux,0)-1))),0).r; if(reach>0.0){ close=min(close,reach*100000.0); met+=1.0; inverse+=1.0/(reach*100000.0); } } }
+				vec2 c=near+vec2(float(x),float(y)); if(exp(-20.0*abs(lin(texelFetch(tDepth,clamp(ivec2(c*uCell.z+uCell.xy),ivec2(0),last),0).r)-here)/max(here,1.0))<0.1) continue;   // cloud seen past the jet is none of the jet's
+				float reach=texelFetch(tAux,ivec2(clamp(c,vec2(0.0),vec2(textureSize(tAux,0)-1))),0).r; if(reach>0.0){ close=min(close,reach*100000.0); met+=1.0; inverse+=1.0/(reach*100000.0); } } }
 			float t=met>0.0?met/max(inverse,met*1.0e-5):30000.0;   // cloudless rays reproject at a nominal far distance (rotation-dominant)
 			// Cloud about the eye thickens and thins faster than frames can be averaged, and the march's grain stood in it
 			// like woven cloth. It holds no detail that near, so there the marches are averaged more widely, and all take
@@ -1645,7 +1673,12 @@ const acc_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false,
 			vec2 puv=(pc.xy/pc.w)*0.5+0.5;
 			float w=(alone?1.0:uHistory)*uHistValid;   // the history's share (cloud_history)
 			if(pc.w<=0.0||puv.x<0.0||puv.x>1.0||puv.y<0.0||puv.y>1.0) w=0.0;   // off-screen last frame: no history
-			vec4 hist=texture2D(tHist,puv); if(!alone){ vec4 off=hist-cur, chance=vec4(met>0.0?sqrt(max(hist.a*(1.0-hist.a),0.0))*smoothstep(800.0,2500.0,close):0.0), room=mix(vec4(0.15),max((mx-mn)*0.75+0.01,chance),smoothstep(80.0,400.0,close))*(1.0-lost)+1.0e-4; hist=cur+off*room/(room+max(abs(off)-room*0.5,0.0)); }   // stale history is pulled towards what the current frame says is locally possible, the harder the further off it is. Cut off at the neighbours' least and most it took their cells' shape, and inside a cloud, whose light changes from one frame to the next, that showed as a weave: there the room is the same everywhere. chance is how far marches that each meet a wisp or miss it may stray from it together: nine that all missed put a hole in it for some frames. There is none about solid cloud or clear sky, so neither trails
+			vec4 hist=texture2D(tHist,puv);
+			if(uPast>0.5&&w>0.0){ ivec2 most=textureSize(tPast,0)-1; vec2 at=puv*vec2(most+1)-0.5, part=fract(at); vec4 kept=vec4(0.0); float whole=0.0;
+				for(int y=0;y<=1;y++) for(int x=0;x<=1;x++){ ivec2 p=clamp(ivec2(floor(at))+ivec2(x,y),ivec2(0),most); ivec2 beyond=clamp(p+2*ivec2(x,y)-1,ivec2(0),most); if(other(lin(texelFetch(tPast,p,0).r),here,t)||other(lin(texelFetch(tPast,beyond,0).r),here,t)) continue;   // nor what lay right beside it, which had taken a little of it
+					float k=(x==0?1.0-part.x:part.x)*(y==0?1.0-part.y:part.y); kept+=k*texelFetch(tHist,p,0); whole+=k; }
+				if(whole<0.05) w=0.0; else if(whole<0.999) hist=kept/whole; }
+			if(!alone){ vec4 off=hist-cur, chance=vec4(met>0.0?sqrt(max(hist.a*(1.0-hist.a),0.0))*smoothstep(800.0,2500.0,close):0.0), room=mix(vec4(0.15),max((mx-mn)*0.75+0.01,chance),smoothstep(80.0,400.0,close))*(1.0-lost)+1.0e-4; hist=cur+off*room/(room+max(abs(off)-room*0.5,0.0)); }   // stale history is pulled towards what the current frame says is locally possible, the harder the further off it is. Cut off at the neighbours' least and most it took their cells' shape, and inside a cloud, whose light changes from one frame to the next, that showed as a weave: there the room is the same everywhere. chance is how far marches that each meet a wisp or miss it may stray from it together: nine that all missed put a hole in it for some frames. There is none about solid cloud or clear sky, so neither trails
 			gl_FragColor=mix(w>0.0?cur:avg,hist,w); }` });   // rejected pixels fall back to the neighbourhood mean — the old blur, exactly where it is still needed
 const acc_scene=new THREE.Scene(); acc_scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),acc_mat));
 // world_rate is the world's seconds to the pilot's: single player's time
@@ -1913,7 +1946,7 @@ function render_frame(){
 	// in cockpit view the world passes skip the ownship layer entirely.
 	const pit = cfg.view==="cockpit";
 	pit_ready(pit);
-	camera.layers.set(0); if(!pit) camera.layers.enable(LAYER_OWN); camera.layers.enable(LAYER_PLUME);
+	camera.layers.set(0); if(!pit) camera.layers.enable(LAYER_OWN);
 	const dip=Math.max(camera.position.y,3)/45000;   // #108: where the cloud horizon band centres (sky_dome's ovc), a generous dip below the sea/sky line: a peak clipped below the line is invisible, a crest above it is the band
 	sky_mat.uniforms.u_dip.value=dip; cloud_mat.uniforms.uDip.value=dip;
 	air_step(); light_settle(false); light_step(); light_eye();   // a slice of any bake under way (air_settle, light_settle), and the lamps by the eye's height
@@ -1935,8 +1968,8 @@ function render_frame(){
 		if(deck&&deck.flat>0.5) sky_mat.uniforms.u_ovc.value=cloud_mat.uniforms.uOvc.value=under;   // over a deck the sky is clear to the horizon
 		sky_mat.uniforms.u_blackout.value=blackout; cloud_mat.uniforms.uBlackout.value=deck&&deck.flat>0.5?hour:1; stars.material.uniforms.u_opacity.value=(TOD[cfg.tod]||TOD.day).stars*blackout; frame_size(star_buffer); atmosphere_uniforms.u_split.value=SPLIT*star_buffer.x; stars.material.uniforms.u_scale.value=Math.max(1,star_buffer.y/1080); sea_step(); }   // the spectrum's sea at this moment
 	if(cloud_active()){ size_rt(); march_turn(); const water=ocean.visible; ocean.visible=false;   // the march finds the curved sea for itself (crossing); drawn by the override it is flat, and hid what lies past the curve: a low deck beyond 94 km, a grey line on its horizon
-		scene.overrideMaterial=depth_override; camera.layers.disable(LAYER_PLUME); renderer.setRenderTarget(rt); renderer.render(scene,camera);
-		scene.overrideMaterial=null; camera.layers.enable(LAYER_PLUME);   // depth-only pass at the cloud buffer's resolution, used for cloud occlusion — no colour, no lighting or textures, and no flames, which write no depth
+		scene.overrideMaterial=depth_override; renderer.setRenderTarget(rt); renderer.render(scene,camera);
+		scene.overrideMaterial=null;   // depth-only pass at the cloud buffer's resolution, used for cloud occlusion — no colour, no lighting or textures, and no flames, which write no depth
 		ocean.visible=water;
 		curVP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); invVP.copy(curVP).invert();
 		cloud_mat.uniforms.tDepth.value=rt.depthTexture;
@@ -1957,10 +1990,10 @@ function render_frame(){
 		comp_mat.uniforms.tDepthLow.value=rt.depthTexture; comp_mat.uniforms.tDepthHigh.value=rt.depthTexture;   // one buffer at full res: the depth weighting still stops the joint filter bleeding cloud across a silhouette, it simply no longer has a resolution gap to bridge
 		comp_mat.uniforms.uNear.value=camera.near; comp_mat.uniforms.uFar.value=camera.far;
 		renderer.autoClear=false; renderer.render(comp_scene,fs_cam); renderer.autoClear=true;   // blend the cloud layer over it
-		air_pass(camera,rt.width,rt.height,{ trails:true, others:true, own:!pit },rt,{ through:rt_hist[hist_write].texture, stands:rt_march.texture[1] });
+		air_pass(camera,rt.width,rt.height,{ trails:true, others:true, own:!pit, flames:true },rt,{ through:rt_hist[hist_write].texture, stands:rt_march.texture[1] });
 		glare_mat.uniforms.u_cloud.value=rt_hist[hist_write].texture; glare_mat.uniforms.u_clouded.value=1;
 		prevVP.copy(curVP); hist_valid=true; hist_write=hr;   // this frame's accumulation is next frame's history
-	} else { glare_mat.uniforms.u_clouded.value=0; vapour_surfaces(); renderer.setRenderTarget(frame_target); renderer.render(scene,camera); frame_size(_buf); air_pass(camera,_buf.x,_buf.y,{ trails:true, others:true, own:!pit },vapour_seen); }
+	} else { glare_mat.uniforms.u_clouded.value=0; vapour_surfaces(); renderer.setRenderTarget(frame_target); renderer.render(scene,camera); frame_size(_buf); air_pass(camera,_buf.x,_buf.y,{ trails:true, others:true, own:!pit, flames:true },vapour_seen); }
 	const through=pit&&!!pit_station?.through?.();   // the helmet's own view out through the jet: none of it drawn, and the eye's adaptation held
 	mirror_frame();   // before the near pass, which draws the mirrors' faces
 	if(pit){   // the near pass: ownship only, depth cleared, drawn OVER the composited world+clouds — clouds can never bleed onto the panel, and the world shows through the glass
@@ -1994,7 +2027,7 @@ function fog_toward(view){
 // and the faces keep the sky alone (mirror_bake).
 const MIRRORS_OFF=DEV_MODE&&new URLSearchParams(location.search).get("mirrors")==="0";   // &mirrors=0 (dev): the sky alone, a probe's comparison
 const mirror={ clock:new MirrorClock(), camera:new THREE.PerspectiveCamera(30,MIRROR_WIDTH/MIRROR_HEIGHT,camera.near,camera.far), piece:new THREE.PerspectiveCamera(30,1,MIRROR_NEAR,60),
-	faces:[], pieces:[], material:null, world:null, jets:[], out:null, march:null, hist:[null,null], write:0, valid:false,   // valid: the cloud history holds an earlier update's march
+	faces:[], pieces:[], material:null, world:null, past:null, jets:[], out:null, march:null, hist:[null,null], write:0, valid:false,   // valid: the cloud history holds an earlier update's march
 	view:new THREE.Matrix4(), inverse:new THREE.Matrix4(), previous:new THREE.Matrix4(), eye:new THREE.Vector3(),   // the update under way, for its march
 	shown:{ texture:null, view:new THREE.Matrix4(), at:-Infinity },   // the world layer the faces show
 	carried:{ views:[], turn:new THREE.Quaternion(), at:-Infinity },   // the airframe each mirror shows, and how the jet lay when it was drawn
@@ -2049,7 +2082,7 @@ function mirror_targets(){ if(mirror.world) return; const W=MIRROR_WIDTH, H=MIRR
 	// written, in RGBA8: three would give the texture an sRGB format but a multisampled target's renderbuffer a plain
 	// one, and WebGL resolves the one into the other only between identical formats, so the airframe never arrived.
 	const display=t=>{ t.isXRRenderTarget=true; t.texture.colorSpace=THREE.SRGBColorSpace; t.texture.internalFormat="RGBA8"; return t; };
-	mirror.world=display(new THREE.WebGLRenderTarget(W,H)); mirror.world.depthTexture=new THREE.DepthTexture(W,H);   // the depth the clouds are marched against
+	[mirror.world,mirror.past]=[0,1].map(()=>{ const t=display(new THREE.WebGLRenderTarget(W,H)); t.depthTexture=new THREE.DepthTexture(W,H); return t; });   // with the depth the clouds are marched against, and the update's before, for their history
 	for(let k=0;k<MIRROR_PIECES;k++){ mirror.jets.push(display(new THREE.WebGLRenderTarget(MIRROR_PIECE,MIRROR_PIECE,{ samples:4 }))); mirror.carried.views.push(new THREE.Matrix4()); }   // cleared transparent: the airframe's edges resolve to their coverage
 	mirror.out=display(new THREE.WebGLRenderTarget(W,H,{ depthBuffer:false }));   // the world with its clouds: a target apart, as the composite samples the world's depth
 	mirror.march=new THREE.WebGLMultipleRenderTargets(W,H,2,{ depthBuffer:false, type:THREE.HalfFloatType }); mirror.march.texture[1].minFilter=THREE.NearestFilter; mirror.march.texture[1].magFilter=THREE.NearestFilter;
@@ -2120,7 +2153,7 @@ function mirror_clouds(now){
 	const hr=1-mirror.write, u=cloud_mat.uniforms, a=acc_mat.uniforms, c=comp_mat.uniforms;
 	u.tDepth.value=mirror.world.depthTexture; u.uCamPos.value.copy(mirror.eye); u.uInvVP.value.copy(mirror.inverse); u.uJitter.value=(++mirror.jitter*0.61803398875)%1; u.uAt.value.set(1,1,0,0); a.uCell.value.set(0,0,1);   // small enough to march whole
 	renderer.setRenderTarget(mirror.march); renderer.render(fs_scene,fs_cam);
-	a.tCur.value=mirror.march.texture[0]; a.tAux.value=mirror.march.texture[1]; a.tWas.value=null; a.tHist.value=mirror.hist[hr].texture; a.tDepth.value=mirror.world.depthTexture;
+	a.tCur.value=mirror.march.texture[0]; a.tAux.value=mirror.march.texture[1]; a.tWas.value=null; a.tHist.value=mirror.hist[hr].texture; a.tDepth.value=mirror.world.depthTexture; a.tPast.value=mirror.past.depthTexture; a.uPast.value=mirror.valid?1:0;
 	a.uPrevVP.value.copy(mirror.previous); a.uInvVP.value.copy(mirror.inverse); a.uCamPos.value.copy(mirror.eye); a.uHistValid.value=mirror.valid?1:0; a.uHistory.value=cloud_history();
 	renderer.setRenderTarget(mirror.hist[mirror.write]); renderer.render(acc_scene,fs_cam);
 	mirror_copy.uniforms.tMap.value=mirror.world.texture; renderer.setRenderTarget(mirror.out); renderer.render(mirror_copy_scene,fs_cam);
@@ -2129,7 +2162,7 @@ function mirror_clouds(now){
 	renderer.autoClear=false; renderer.render(comp_scene,fs_cam); renderer.autoClear=true;
 	_mirror_fog.copy(scene.fog.color); fog_toward(mirror.camera);
 	air_pass(mirror.camera,MIRROR_WIDTH,MIRROR_HEIGHT,{ trails:true, others:true },mirror.world,{ through:mirror.hist[mirror.write].texture, stands:mirror.march.texture[1] },true); scene.fog.color.copy(_mirror_fog);
-	mirror.previous.copy(mirror.view); mirror.valid=true; mirror.write=hr;
+	mirror.previous.copy(mirror.view); mirror.valid=true; mirror.write=hr; [mirror.world,mirror.past]=[mirror.past,mirror.world];
 	mirror.shown.texture=mirror.out.texture; mirror.shown.view.copy(mirror.view); mirror.shown.at=now; }
 if(DEV_MODE) (dev_global as any).dev_mirror=()=>({ faces:mirror.faces.length, pieces:mirror.pieces.length, live:mirror.faces.some(f=>(Array.isArray(f.mesh.material)?f.mesh.material[f.index]:f.mesh.material)===mirror.material),
 	updates:mirror.updates, draws:mirror.draws, fov:mirror.camera.fov, margin:mirror.margin/D2R, clouds:mirror.valid,
@@ -2459,7 +2492,7 @@ function exterior_value(drive,name){ const { st, s, x, down, toe, hook, open, lo
 		case "aileron.right": return lowered(s&&s.aileronR!==undefined?s.aileronR:FLAPS.aileron*down);
 		case "trailing.left": return lowered(s&&s.trailingL!==undefined?s.trailingL:FLAPS.trailing*down);
 		case "trailing.right": return lowered(s&&s.trailingR!==undefined?s.trailingR:FLAPS.trailing*down);
-		case "slat": return s&&s.slat!==undefined?s.slat:SLAT_PA*down;
+		case "slat": return s&&s.slat!==undefined?s.slat+(s.lead?(name.endsWith("_left")?-s.lead:s.lead):0):SLAT_PA*down;   // the two sides part to help it roll (NATOPS 2.8.2)
 		case "rudder": return rudder_angle(s?s.rudder:0,toe,name==="rudder_left");
 		case "speedbrake": return clamp(st.speedbrake??0,0,1);
 		case "fold": return clamp(st.fold??0,0,1);
@@ -2627,6 +2660,7 @@ function stages_loadout(st){ const g=st.group, x=g&&g.userData.exterior, s=g&&g.
 		const full=st.racks&&st.racks.nodes&&st.racks.nodes[r.name]; o.visible=!full||full.visible;
 		s.loadout.add(o); s.rounds[r.name]=o; } }
 function stage_show(g,i,gear){ const s=g.userData.stages, down=gear<0.5;   // gear: 1 = up
+	if(s.show){ if(g.userData.stage!==i){ s.show(i); g.userData.stage=i; } return; }   // a tanker, which draws itself (tanker_build)
 	if(g.userData.stage!==i){ for(const p of s.parts) p.visible=i===0; s.root.visible=i===1||i===2; g.userData.stage=i; }
 	s.airframe.visible=s.burner.visible=s.loadout.visible=i===1; s.up.visible=i===1&&!down; s.down.visible=i===1&&down; s.far.visible=i===2; }
 function dots_build(){ const g=new THREE.BufferGeometry();
@@ -2639,15 +2673,16 @@ const _stage_sky=new THREE.Color(), _stage_ambient=new THREE.Color();
 // drawn as one, from the nth; it answers how many are laid, or -1 when the dots are wanted before they are built.
 function stage_pass(list,n,pos,col){
 	for(const st of list){ const g=st.group; if(!g||!g.userData.stages) continue;
-		const s=g.userData.stages, spec=AIRCRAFT_MODELS[s.kind||g.userData.hasModel]||AIRCRAFT_MODELS.fa18c, d=_stage_eye.distanceTo(g.position);
-		const was=g.userData.stage; let i=stage_for(screen_size(spec.length,d),Math.max(was,0),s.limits||stage_limits(spec,["medium","far"]));
+		const s=g.userData.stages, spec=AIRCRAFT_MODELS[s.kind||g.userData.hasModel]||AIRCRAFT_MODELS.fa18c, d=_stage_eye.distanceTo(g.position), reach=s.reach||DOT_RANGE;
+		const was=g.userData.stage; let i=stage_for(screen_size(s.length||spec.length,d),Math.max(was,0),s.limits||stage_limits(spec,["medium","far"]));
 		if(i<3&&(st.shorn?.left||st.shorn?.right)) i=s.cut&&i>0?1:0;   // the distant models have both wings, but for a drone's medium one, cut as its wing went (stage_cut)
-		if(i===0&&!s.parts.length) i=1;   // a drone with no full model on
+		if(i<3&&s.show&&st.told?.lost) i=0;   // a tanker's far model has every piece on
+		if(i===0&&!s.show&&!s.parts.length) i=1;   // a drone with no full model on
 		stage_show(g,i,st.gear??1);
-		if(i===0&&was>0&&presenting) apply_anim(st,0);   // posed afresh as it comes back into full view
-		if(i!==3||!g.visible||d>=DOT_RANGE||n>=DOT_MAX) continue;
+		if(i===0&&was>0&&presenting&&!s.show) apply_anim(st,0);   // posed afresh as it comes back into full view
+		if(i!==3||!g.visible||d>=reach||n>=DOT_MAX) continue;
 		if(!stage_dots) return -1;
-		const c=g.userData.stages.albedo, fade=THREE.MathUtils.clamp((DOT_RANGE-d)/DOT_FADE,0,1);
+		const c=g.userData.stages.albedo, fade=THREE.MathUtils.clamp((reach-d)/DOT_FADE,0,1);
 		pos.setXYZ(n,g.position.x,g.position.y,g.position.z); col.setXYZW(n,c.r*_stage_light.r,c.g*_stage_light.g,c.b*_stage_light.b,fade); n++; }
 	return n; }
 // update_stages picks each aircraft's and the carrier's stage for this frame's view.
@@ -2718,7 +2753,7 @@ function stages_fit(g){ const u=g.userData, inverse=new THREE.Matrix4().copy(g.m
 		o.traverse(c=>{ const pa=c.isMesh&&c.geometry.attributes.position; if(!pa) return; m.multiplyMatrices(inverse,c.matrixWorld); for(let i=0;i<pa.count;i++) b.expandByPoint(v.fromBufferAttribute(pa,i).applyMatrix4(m)); });
 		return [b.min.toArray(),b.max.toArray()].map(w=>w.map(n=>+n.toFixed(2))); };   // i18n-format-ok: developer probe values
 	return { stages:box(u.stages.airframe), model:box(u.exterior&&u.exterior.object) }; }
-if(DEV_MODE) (dev_global as any).dev_stages=()=>({ jets:[...new Set([bandit,...remotes.values()])].filter(st=>st.group&&st.group.userData.stages).map(st=>({ kind:st.group.userData.stages.kind||st.group.userData.hasModel||"fa18c", stage:STAGES[Math.max(st.group.userData.stage,0)], fit:stages_fit(st.group), size:+screen_size((AIRCRAFT_MODELS[st.group.userData.hasModel]||AIRCRAFT_MODELS.fa18c).length,_stage_eye.distanceTo(st.group.position)).toFixed(2), distance:Math.round(_stage_eye.distanceTo(st.group.position)), visible:st.group.visible, at:[st.group.position.x,st.group.position.y,st.group.position.z].map(Math.round), screen:(v=>[v.x,v.y].map(c=>+c.toFixed(4)))(st.group.position.clone().project(camera)) })),   // i18n-format-ok: developer probe values
+if(DEV_MODE) (dev_global as any).dev_stages=()=>({ jets:[...new Set([bandit,...remotes.values()])].filter(st=>st.group&&st.group.userData.stages&&!st.tanker).map(st=>({ kind:st.group.userData.stages.kind||st.group.userData.hasModel||"fa18c", stage:STAGES[Math.max(st.group.userData.stage,0)], fit:stages_fit(st.group), size:+screen_size((AIRCRAFT_MODELS[st.group.userData.hasModel]||AIRCRAFT_MODELS.fa18c).length,_stage_eye.distanceTo(st.group.position)).toFixed(2), distance:Math.round(_stage_eye.distanceTo(st.group.position)), visible:st.group.visible, at:[st.group.position.x,st.group.position.y,st.group.position.z].map(Math.round), screen:(v=>[v.x,v.y].map(c=>+c.toFixed(4)))(st.group.position.clone().project(camera)) })),   // i18n-format-ok: developer probe values
 	carrier:carrier_far?{ stage:carrier_far.far?"far":"full", size:+ship_size().toFixed(1), screen:(v=>[v.x,v.y].map(c=>+c.toFixed(4)))(carrier_far.group.getWorldPosition(new THREE.Vector3()).project(camera)) }:null, dots:stage_dots?stage_dots.geometry.drawRange.count:0, dot:stage_dots?+stage_dots.material.size.toFixed(2):null });   // i18n-format-ok: developer probe values
 // dev_stage_measure: how much a model's swap between two of its stages changes the picture at `size` reference pixels
 // (its length, as the stages judge it), seen from each of `views` ([azimuth, elevation] degrees about it, in the
@@ -2729,6 +2764,7 @@ if(DEV_MODE) (dev_global as any).dev_stages=()=>({ jets:[...new Set([bandit,...r
 // counts at a ninth), and the same between the first stage drawn twice, the floor any change stands on. model:
 // "carrier" (the pilot's), "ship:KEY" (any ship at sea, by her key in the fleet, once near enough to have loaded in
 // full), "jet:0-1" or "jet:1-2" (the first other jet carrying distant stages: full and medium, medium and far),
+// "tanker" or "drogue" (single player's tanker and its drogues, in full and by their far models),
 // or a round's kind (its full model and its distant stage, hung 400 m above that jet). claude/scripts/air
 // stagemeasure.py reads it to find each model's switch.
 let measure_target=null;
@@ -2738,6 +2774,7 @@ function measure_pair(model){
 		const show=i=>{ f.group.visible=i===1; for(const o of f.near) o.visible=i!==1; };
 		return { object:carrier_model, length:SHIP.length, show, done:()=>show(was?1:0) }; });
 	if(model.startsWith("ship:")) return null;
+	if(model==="tanker"||model==="drogue") return [...remotes.values()].find(s=>s.tanker&&s.drawn?.stages&&s.group.visible)?.drawn.pair(model)??null;
 	const st=[...new Set([bandit,...remotes.values()])].find(s=>s.group&&s.group.userData.stages&&s.group.userData.exterior); if(!st) return null;
 	const g=st.group, was=g.userData.stage, shown=g.visible, pair=/^jet:(\d)-(\d)$/.exec(model);
 	if(pair){ const stages=[+pair[1],+pair[2]]; g.visible=true;
@@ -2766,9 +2803,9 @@ if(DEV_MODE) (dev_global as any).dev_stage_measure=(model,size,views,density=2,b
 	const saved={ position:camera.position.clone(), quaternion:camera.quaternion.clone(), up:camera.up.clone(), fov:camera.fov, aspect:camera.aspect, view:camera.view&&camera.view.enabled?{...camera.view}:null, layers:camera.layers.mask,
 		sky:sky.position.clone(), stars:stars.position.clone(), ocean:ocean?ocean.position.clone():null, sun:sun.position.clone(), target:sun.target.position.clone(), fog:scene.fog.color.clone(), haze:scene.fog.density, disc:atmosphere_uniforms.u_sun_disc.value };
 	const out=[], hidden=[];
-	scene.traverse(o=>{ if((o.isPoints||o.isSprite||o.userData.puffs)&&o.visible){ o.visible=false; hidden.push(o); } });   // her lights, the dots and the particles: drawn alike over either stage, and a light's sprite clipped by either hull's surface would be judged as the hull
+	scene.traverse(o=>{ if((o.isPoints||o.isSprite)&&o.visible){ o.visible=false; hidden.push(o); } });   // her lights, the dots and the particles: drawn alike over either stage, and a light's sprite clipped by either hull's surface would be judged as the hull
 	atmosphere_uniforms.u_sun_disc.value=0;   // a model over the sun's disc is lost in its glare, and an edge a pixel off against it would be judged as a model's whole change
-	try{ camera.fov=field; camera.aspect=1; camera.setViewOffset(height,height,(height-w)/2,(height-w)/2,w,w); camera.updateProjectionMatrix(); camera.layers.set(0); camera.layers.enable(LAYER_PLUME);
+	try{ camera.fov=field; camera.aspect=1; camera.setViewOffset(height,height,(height-w)/2,(height-w)/2,w,w); camera.updateProjectionMatrix(); camera.layers.set(0);
 		for(const [azimuth,elevation] of views){ const e=elevation*D2R, z=azimuth*D2R;
 			camera.position.set(centre.x+distance*Math.cos(e)*Math.sin(z),centre.y+distance*Math.sin(e),centre.z+distance*Math.cos(e)*Math.cos(z));
 			camera.up.set(0,1,0); camera.lookAt(centre); camera.updateMatrixWorld();
@@ -5611,7 +5648,7 @@ function ddi_fcs(x,display){ const o=last_out||[], gz=ownship.gauges||{};
 		if(jammed){ x.strokeStyle=colour?"#ffb04a":"#39e07a"; x.lineWidth=3;
 			x.beginPath(); x.moveTo(xx+10,y-11); x.lineTo(xx+40,y+11); x.moveTo(xx+40,y-11); x.lineTo(xx+10,y+11); x.stroke();
 			x.strokeStyle="#39e07a"; x.lineWidth=2; } };
-	const rows=[["LEF",56,deg(STATE.slat),deg(STATE.slat),false,jam(5),jam(5)],["TEF",80,deg(STATE.trailing),deg(STATE.trailing+1),false,jam(2),jam(3)],
+	const rows=[["LEF",56,deg(STATE.slat)-deg(STATE.lead),deg(STATE.slat)+deg(STATE.lead),false,jam(5),jam(5)],["TEF",80,deg(STATE.trailing),deg(STATE.trailing+1),false,jam(2),jam(3)],
 		["AIL",128,deg(STATE.aileron),deg(STATE.aileron+1),false,jam(2)||faired,jam(3)||faired],["RUD",152,rudder_angle(o[STATE.rudder]||0,o[STATE.toe]||0,true)/D2R,rudder_angle(o[STATE.rudder]||0,o[STATE.toe]||0,false)/D2R,true,jam(4),jam(4)],
 		["STAB",176,deg(STATE.stabilator),deg(STATE.stabilator+1),false,jam(0),jam(1)]];
 	for(const [label,y,L,R,sideways,jamL,jamR] of rows){
@@ -5633,7 +5670,7 @@ function ddi_fcs(x,display){ const o=last_out||[], gz=ownship.gauges||{};
 		x.font="14px monospace"; x.textAlign="right"; x.fillText(axis||name,370,y+9); if(axis&&name){ x.textAlign="left"; x.fillText(name,286,y+9); } });
 	if(reference==="stby") for(const c of [0,2]){ const left=376+20*c, top=240+18*9;   // ATT at STBY: the FCCs no longer take INS attitude, Xs in PROC CH 1 and 3 (2.13.4.8.9)
 		x.beginPath(); x.moveTo(left+3,top+3); x.lineTo(left+17,top+15); x.moveTo(left+17,top+3); x.lineTo(left+3,top+15); x.stroke(); }
-	{ const gross=gross_weight(), limit=7.5*Math.min(1,32357/Math.max(1,gross)), fuel=(gz.fuelRaw||0)+(gz.externalRaw||0);   // the FCS's own schedule: 7.5 g to 32,357 lb, falling as the reference over gross above it (fa18c.go Limit)
+	{ const gross=gross_weight(), limit=gross>44000?5.5:7.5*Math.min(1,32357/Math.max(1,gross)), fuel=(gz.fuelRaw||0)+(gz.externalRaw||0);   // the FCS's own schedule: 7.5 g to 32,357 lb, falling as the reference over gross above it, and 5.5 g past 44,000 (NATOPS 2.8.2.3, fa18c.go Limit)
 		x.font="24px monospace"; x.textAlign="left"; x.fillText("G-LIM "+limit.toFixed(1)+"G",20,290);   // i18n-format-ok: canvas-drawn instrument readout, fixed-format like the real display
 		if(fuel<3300||gross>44000){ x.lineWidth=3; x.beginPath(); x.moveTo(98,276); x.lineTo(160,304); x.moveTo(160,276); x.lineTo(98,304); x.stroke(); x.lineWidth=2; } }   // the value crossed out (2.8.4.7)
 	{ const a=(ownship.aoa??0).toFixed(1);   // i18n-format-ok: canvas-drawn instrument readout, fixed-format like the real display
@@ -5931,7 +5968,7 @@ function rocket_solve(program,kind){ const solution={ mode:program.mode, rocket:
 	if(program.mode!=="ccip") return solution;
 	const pod=delivery.next(sms_delivery,ownship.loadout||loadout(),ownship.aircraft), slant=aim_caged?aiming_lib.SLANT.caged:undefined; solution.level=aim_level();
 	const f=pod?flight_bomb_predict(pod.name,program.mechanical,program.electronic,program.drag,solution.level.altitude,slant??aiming_lib.SLANT.most):null;
-	if(f) solution.shot=aiming_lib.strike(ownship.pos,f.impact,f.time,slant);
+	if(f) solution.shot=aiming_lib.strike(ownship.pos,f.impact,f.time,stores_reach(kind),slant);
 	return solution; }
 // aim_target: the designated target as the suite places it, its offset from the position the INS keeps laid from the
 // jet's true place (as designation_line), at its elevation; null with none
@@ -6048,20 +6085,15 @@ function bombs_update(dt){ if(!bombs.size){ flares_shine(dt); return; }
 // along its fall until the parachute holds it and then down, and draws its fire and its smoke as it burns.
 const FLARE="luu2", FLARE_GLARE=0.012;   // FLARE_GLARE: how much of the view's depth to it its glare spans, so that it shows for miles as a light does
 const _flare_nose=new THREE.Vector3(1,0,0), _flare_way=new THREE.Vector3();
-// flare_light is its fire: a glare, and a point that shows past it at any distance, their materials one for them all.
-function flare_light(){ const light=new THREE.Group(); flare_far??=screen_point(new THREE.PointsMaterial({ map:light_dot, color:0xfff0d8, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, sizeAttenuation:false, fog:false }),8);
-	light.add(new THREE.Sprite(motor_glow)); const spot=new THREE.Points(motor_spot,flare_far); spot.frustumCulled=false; light.add(spot); return light; }
-let flare_far=null;
 function flare_piece(){ const kind=round_kinds[FLARE], proto=missile_protos[kind]; if(!proto){ void init_missile_model(kind); return null; }
 	const piece=proto.clone(true); bomb_open(piece,FLARE,0);
-	const light=flare_light(), at=MISSILE_POINTS[kind].points.flame||[0,0,0]; light.name="flare_light"; light.position.set(at[0],at[1],at[2]); light.visible=false; piece.add(light);
 	scene.add(piece); return piece; }
 function flare_fall(b,open,burning,dt){ const p=b.position;
 	b.burning=burning; if(!b.piece) return;
 	const way=illumination.hangs(b.velocity,open); b.piece.position.copy(p); b.piece.quaternion.setFromUnitVectors(_flare_nose,_flare_way.set(way.x,way.y,way.z));
 	bomb_open(b.piece,FLARE,open);
-	const light=b.piece.getObjectByName("flare_light"); light.visible=burning; if(!burning) return;
-	const range=camera.position.distanceTo(p), glare=Math.max(5,range*FLARE_GLARE*(1+flare_dark())); light.children[0].scale.set(glare,glare,1);
+	if(!burning) return; const at=MISSILE_POINTS[round_kinds[FLARE]].points.flame?.[0]||0;
+	fires.star(p.x+way.x*at,p.y+way.y*at,p.z+way.z*at,{ wide:5, least:FLARE_GLARE*(1+flare_dark()), strong:2.4, tint:[1,.94,.82] });
 	b.acc=(b.acc||0)+dt; while(b.acc>0.2){ b.acc-=0.2; if(!trail_puff(p.x,p.y+1,p.z)) break; } }
 // flare_dark is how dark it is, 0 by day and 1 by night: a flare lights nothing the eye would see by day.
 function flare_dark(){ return THREE.MathUtils.clamp(stars.material.uniforms.u_opacity.value,0,1); }
@@ -6077,14 +6109,12 @@ function flares_shine(dt){ const burning=bombs.size?[...bombs.values()].filter(b
 		lamp.light??=blast_lights.pop()??null; lit.set(p.x,p.y,p.z,power);
 		if(lamp.light){ lamp.light.color.copy(flare_colour); lamp.light.distance=0; lamp.light.intensity=power; lamp.light.position.copy(p); } }); }
 // bomb_flame draws a motor let go as a bomb is (the HARM's, a rocket's): the puff at the rail and its sound as it lights, its flame at
-// the nozzle and its smoke while it burns, as an air-to-air missile's (rounds_frame). A rocket's flame is half the size and its
-// smoke three tenths, both guesses. Each puff is laid where the motor was when it was due, not all of a step's at its end.
-function bomb_flame(b,burning,dt){ const p=b.position, v=b.velocity, size=stores_ordnance[b.store]?.rocket?0.3:1, free=Math.max(0.1,1-smoke.activeList.length/smoke.limit), gap=size<1?2.5/free/Math.max(v.length(),50):0.02;   // gap: seconds between puffs. A rocket's are narrow: 2.5 m apart at any speed they run together, and further as the pool fills, so that rockets fired in quick turn leave smoke for the rest
-	if(!b.lit){ b.lit=true; b.acc=0; launch_puff(p.x,p.y,p.z,size); if(b.owner===ownship) audio_launch();
-		if(b.piece){ const light=motor_light(); if(stores_ordnance[b.store]?.rocket) light.children[0].scale.multiplyScalar(.5); motor(b.piece,light); } }
-	if(b.piece) round_judge(b.piece,MOTOR_EXIT[round_kinds[b.store]]??0,burning);
-	if(!burning) return;
-	b.acc+=dt; while(b.acc>gap){ b.acc-=gap; const ago=0.01+b.acc; if(!trail_puff(p.x-v.x*ago,p.y-v.y*ago,p.z-v.z*ago,size)) break; } }
+// the nozzle and its smoke while it burns, as an air-to-air missile's (rounds_frame). Each puff is laid where the motor was when it was due, not all of a step's at its end.
+function bomb_flame(b,burning){ const p=b.position, v=b.velocity, kind=MOTORS[b.store]||MOTORS.missile;
+	if(!b.lit){ b.lit=true; launch_puff(p.x,p.y,p.z,kind.puff,v.x,v.y,v.z); if(b.owner===ownship) audio_launch();
+		if(b.piece) b.piece.userData.burns=kind; }
+	b.burns=burning;
+	round_smoke(b,burning,p.x,p.y,p.z,v.x,v.y,v.z,kind); }
 // bomb_end ends a bomb where it met something: a burst draws its explosion, sized by its store's charge and of
 // the kind bomb_kind says; and the recording writes its end once, on the next sample. store names a bomb never seen
 // falling (a match's burst of a bomb its copy missed). A cluster bomb's is its case opening, and pieces where and when
@@ -6599,7 +6629,7 @@ function pit_new_light(){ if(!pit_new.fitted||!ownship.group.userData.pitnew) re
 // model: the model and points file it is fitted from, and the station it starts for each flight, whose displays,
 // lamps, symbols and wires stand where the F/A-18C's, which this file draws, would. pit_station is null in the
 // F/A-18C and nothing below runs. station_fill refills flight_now, all a station is told of the jet, once a frame.
-let pit_module=null, pit_station=null, pit_laid=[], pit_hand=null, station_tongue="", station_page=0;   // pit_hand: the hand on a display or a held button while its mouse button is down; station_page: which display the displays view shows
+let pit_module=null, pit_station=null, pit_laid=[], pit_hand=null, station_tongue="", station_page=0, station_override=false;   // station_override: a cockpit's own switch for the override key's work, held; pit_hand: the hand on a display or a held button while its mouse button is down; station_page: which display the displays view shows
 const flight_now=seat_blank(), station_lamps=new Set(), station_motion=seat_motion(), station_names=new Map();
 const own_pose={}, own_jet={};   // the pilot's jet as exterior_pose last posed it, for station_drive
 const STATION_FONT="'Hornet Display', monospace", STATION_SCOPE=1524;   // m: the most a radar altimeter reads
@@ -6609,7 +6639,7 @@ function station_begin(){ pit_wires=null; const wires=pit_wiring(); flight_now.m
 		choose:name=>{ if(name.startsWith(SHIPS)){ station_ship(name.slice(SHIPS.length)); return; } const id=station_names.get(name); if(id!==undefined&&!radar_designate(id)){ if(search_tracks.some(w=>w.id===id)) RADAR.undesignate(); designated=id; } }, select:station_select,   // one the infrared sensor alone has takes the radar's place as the target
 		steer:number=>{ if(!nav.waypoints[number]) return; nav.current=number; nav.steer="wypt"; }, ground:station_ground, language:station_language,
 		say:audio_say, ring:audio_ring });
-	pit_wires=pit_station.wires; pit_hand=null; station_page=0; station_tongue=station_language(); }
+	pit_wires=pit_station.wires; pit_hand=null; station_page=0; station_override=false; station_tongue=station_language(); }
 // station_restart sits the pilot down afresh. For a new flight the cockpit stays as it is fitted, with new wires and
 // displays; in another language it is fitted again, its legends with it.
 function station_restart(whole){ station_begin(); const f=pit_new.fitted; if(!f) return; if(whole){ pit_new_attach(ownship.group); return; }
@@ -6663,7 +6693,7 @@ function station_fill(seconds){ const f=flight_now, out=last_out, g=ownship.gaug
 	f.hydraulics.length=2; f.hydraulics[0]=clamp((g.hyd1??0)/2.83,0,1); f.hydraulics[1]=clamp((g.hyd2??0)/2.83,0,1);
 	f.auxiliary=starter.speed; f.cabin=(cabin_feet??0)*0.3048;
 	f.stick.right=g.stickRoll||0; f.stick.aft=g.stickPitch||0; f.stick.yaw=hotas.pedals||0;
-	f.trim.pitch=clamp((out?out[STATE.datum]||0:0)/(4*D2R),-1,1); f.trim.roll=clamp(out?out[STATE.bank]||0:0,-1,1); f.trim.yaw=rudder_trim;
+	f.trim.pitch=clamp(pitch_trim(out)/(4*D2R),-1,1); f.trim.roll=clamp(out?out[STATE.bank]||0:0,-1,1); f.trim.yaw=rudder_trim;
 	f.steering=steering>=0&&f.grounded; f.gear=clamp(1-(ownship.gear??0),0,1); f.drive=station_drive;
 	{ const a=f.autopilot, m=hold.modes; a.on=!!hold.engaged; a.throttle=!!atc_on; a.altitude=m.barometric||m.radar?hold.altitude:null;
 		a.heading=m.select?nav.heading:a.on&&!m.coupled&&!m.attitude&&hold.lateral==="heading"?hold.heading*D2R:null; a.speed=atc_on&&atc_speed!=null?atc_speed/1.944*(f.true>1?f.airspeed/f.true:1):null; }   // the cruise hold keeps a true airspeed
@@ -6733,7 +6763,7 @@ function station_contacts(f){ const all=contacts(), mine=own_team(), picture=lin
 		if(RADAR.surface){ const p=RADAR.picture; s.half=p.half(); s.middle=0; s.sweep=p.sweep; s.range=p.scale*NM; }   // the sea's own picture
 		c.bearing=radar_cursor.azimuth; c.range=radar_cursor.range; }
 	if(suite.receiver.power&&buses.ac) for(const c of RWR.contacts){ const live=RWR.live(c), held=f.contacts.find(k=>station_names.get(k.name)===c.id);
-		f.threats.push({ name:String(c.id), letters:c.missile?"M":rwr_sign(c), bearing:navigate.turn(f.heading,c.bearing), level:c.missile||(c.engaged&&live)?"launch":c.locked&&live?"lock":"search", airborne:true, place:held&&!c.missile?{ north:held.north, east:held.east }:null }); } }
+		f.threats.push({ name:String(c.id), letters:c.missile?"M":rwr_sign(c), bearing:navigate.turn(f.heading,c.bearing), level:c.missile||(c.engaged&&live)?"launch":c.locked&&live?"lock":"search", airborne:c.symbol!==RWR_SHIP, place:held&&!c.missile?{ north:held.north, east:held.east }:null }); } }
 // station_ships adds the ships the radar paints in SEA and the one it tracks, each a contact on the water by its id past
 // SHIPS; the one tracked is the target, whatever aircraft was. Nothing tells whose a ship is, so each is unknown.
 const SHIPS="ship ";
@@ -6756,6 +6786,7 @@ function station_route(f){ const p=ownship.pos; f.route.length=0;
 // ---- what a station does to the game ----
 // station_act works an action: a cockpit control's (pit_press), else whatever its key does, bound or not.
 function station_act(action,way=0){ if(action==="radar.width"){ rdr_press(7); ddi_dirty=true; return; }
+	if(action==="override"){ station_override=way>0; return; }
 	if(pit_press(action,way)!==false||!(action in KEYS)) return;
 	const bound=cfg.keys; cfg.keys={ ...bound, [action]:"Station" }; try{ for(const type of ["keydown","keyup"]) window.dispatchEvent(new KeyboardEvent(type,{ code:"Station", bubbles:true })); } finally{ cfg.keys=bound; } }
 function station_enter(what,value){ if(!Number.isFinite(value)) return false; const degrees=v=>((v%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
@@ -7044,7 +7075,7 @@ function place_parked(){ const p=SHIP.parking, h=p.heading*D2R, O=carrier_world(
 	ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(fwd,u,r)); }
 // init_carrier_model loads a ship's full model and hangs it, and what the engine builds on her deck, on her rig
 async function init_carrier_model(b){ b.loading=true; const url=b.SHIP.url;
-	let file, marks=null; try{ file=await ship_file(url,ship_parse); if(b.SHIP.markings) marks=await make_tex({ bytes:new Uint8Array(await asset_bytes(b.SHIP.markings)), mime:"image/jpeg" },true); }
+	let file, marks=null; try{ file=await ship_file(url,ship_parse); if(b.SHIP.markings) marks=await make_tex({ bytes:new Uint8Array(await asset_bytes(b.SHIP.markings)), mime:b.SHIP.markings.includes(".ktx2")?"image/ktx2":"image/jpeg" },true); }
 	catch(e){ throw new Error("carrier model: not loaded "+url+" ("+((e&&e.message)||e)+")"); }
 	try{ with_ship(b,()=>ship_dress(file,marks)); }
 	catch(e){ throw new Error("carrier model: failed to process "+url+": "+(e&&e.message||e)); } }
@@ -7104,17 +7135,18 @@ function ship_works(b){ if(!carrier_model?.visible||carrier_far?.far||!carrier_r
 // ship_batteries is what each ship's weapons have done, by her number (arms.ts): single player's from the core each step, a
 // match's from its server. ship_armed takes one report of it
 const ship_batteries=new Map(), ship_heard=new Map(), NO_ARMS=arms_quiet();   // heard: each ship's reports since her last sample in the recording
+let ship_sent=[];   // single player's ships' missiles on their way, as its core last told them (ships_missiles)
 function ship_armed(value){ const a=arms_read(value); if(!a) return; if(!ship_batteries.has(a.ship)) ship_batteries.set(a.ship,arms_quiet()); arms_told(ship_batteries.get(a.ship),a,carrier_time);
 	if(cfg.record&&record_started){ const list=ship_heard.get(a.ship)??[]; if(list.length<500) list.push(a); ship_heard.set(a.ship,list); } }
 // ships_fight poses the mounts and the lids of every ship whose weapons have moved, and draws what they fire: each gun's flash,
 // smoke and tracers, a missile's flame and smoke as it leaves, shells bursting, decoys on their way and their clouds: a flight's
 // as they are told of, a replay's as its recording has them
-const muzzle_flashes=[]; let muzzle_lit=0;
-function ships_fight(){ muzzle_lit=0; ships_each(ship_fight); for(let i=muzzle_lit;i<muzzle_flashes.length;i++) muzzle_flashes[i].visible=false; }
+let muzzle_lit=0;   // how many muzzles flash in this picture
+function ships_fight(){ muzzle_lit=0; reflectors.open(); ships_each(ship_fight); reflectors.close(); }
 function ship_fight(b){ const kept=(playback?b.reel&&arms_wound(b.reel,playback_clock):ship_batteries.get(b.number))||(b.fought===undefined?null:NO_ARMS); if(!kept) return; const now=playback?playback_clock:carrier_time, last=Math.min(now,Math.max(b.fought??now,now-0.1)); b.fought=now;
 	const open=arms_lids(kept,SHIP,now); for(const name of [...b.lids.keys()]) if(!open.has(name)) ship_lid(b,...lid_words(name),0);
 	for(const [name,share] of open) if((b.lids.get(name)??0)!==share) ship_lid(b,...lid_words(name),share);
-	if(carrier_model?.visible&&!carrier_far?.far&&carrier_rig.visible) for(const m of [...SHIP.mounts,...SHIP.directors]) if(kept.laid.has(m.name)||b.trained?.has(m.name)) (b.trained??=new Set()).add(m.name), arms_stands(kept,m.name,now).forEach((degrees,i)=>{ const joint=i?m.elevation:m.train, keys=SHIP.joints[joint]?.keys; if(keys) ship_joint(joint,joints_schedule(keys,degrees)); });
+	if(carrier_model?.visible&&!carrier_far?.far&&carrier_rig.visible) for(const m of [...SHIP.mounts,...SHIP.directors]) if(kept.laid.has(m.name)||b.trained?.has(m.name)) (b.trained??=new Set()).add(m.name), arms_stands(kept,m.name,now).forEach((degrees,i)=>{ for(const joint of i?[m.elevation,m.name+"_dish_elevation",m.name+"_sight_elevation"]:[m.train]){ const keys=SHIP.joints[joint]?.keys; if(keys) ship_joint(joint,joints_schedule(keys,degrees)); } });   // a gun's own dish and sight, on joints of their own, look where it points
 	const due=arms_due(kept,now), from=(name,number)=>{ const l=arms_leaves(kept,SHIP,name,number,now); return l&&{ at:ship_point_at(l.at), way:_arms_way.set(...l.way).applyQuaternion(carrier_turn).clone() }; };
 	for(const { fire, count } of due.rounds){ const l=from(fire.mount,1); if(l) ship_gun(l,fire,count); }
 	for(const f of due.begun){ const l=f.rate<GREAT_RATE?null:from(f.mount,1); if(l) audio_battery(`${b.number} ${f.mount}`,f.rounds,f.rate,Math.hypot(l.at.x-camera.position.x,l.at.y-camera.position.y,l.at.z-camera.position.z),l.at.x,l.at.y,l.at.z); }   // a fast gun's burst is one sound; a great gun's shells have each their own (ship_gun)
@@ -7124,9 +7156,13 @@ function ship_fight(b){ const kept=(playback?b.reel&&arms_wound(b.reel,playback_
 		if(age<0.35) muzzle_flash(l,cell?7:2.5);
 		for(let n=arms_beats(last-m.time,Math.min(age,PLUMED),cell?45:30);n>0;n--) if(!launch_smoke(l,cell)) break; }
 	for(const u of due.burst){ const at=chart_point({ x:u.at[0], y:u.at[1], z:u.at[2] }); explosion_at(at.x,at.y,at.z,"air",u.charge); }
-	for(const d of due.thrown){ const l=from(d.from,d.number); if(l) for(let i=0;i<4;i++) if(!launch_smoke(l,false)) break; }
-	for(const d of kept.decoys){ if(now<d.time||now>=d.bloom||!arms_beats(last-d.time,now-d.time,25)) continue; const l=from(d.from,d.number); if(!l) continue; const to=chart_point({ x:d.at[0], y:d.at[1], z:d.at[2] }), at=arms_flies(d,[l.at.x,l.at.y,l.at.z],[to.x,to.y,to.z],now); trail_puff(at[0],at[1],at[2],0.3); }
+	for(const d of kept.decoys){ if(now<d.time||!arms_floats(SHIP,d)) continue; const to=chart_point({ x:d.at[0], y:d.at[1], z:d.at[2] }), l=now<d.bloom?from(d.from,d.number):null, there=arms_hovers(d,now); if(!l&&!there) continue;
+		const at=l?arms_flies({ time:d.time, bloom:d.bloom },[l.at.x,l.at.y,l.at.z],[to.x,to.y,to.z],now):[to.x,to.y,to.z]; reflectors.place({ x:at[0], y:at[1], z:at[2] },now-d.bloom,b.number*7+d.number+(d.from.endsWith("port")?0:3)); }
+	for(const d of due.thrown){ if(arms_floats(SHIP,d)) continue; const l=from(d.from,d.number); if(l) for(let i=0;i<4;i++) if(!launch_smoke(l,false)) break; }
+	for(const d of kept.decoys){ if(now<d.time||now>=d.bloom||arms_floats(SHIP,d)||!arms_beats(last-d.time,now-d.time,25)) continue; const l=from(d.from,d.number); if(!l) continue; const to=chart_point({ x:d.at[0], y:d.at[1], z:d.at[2] }), at=arms_flies(d,[l.at.x,l.at.y,l.at.z],[to.x,to.y,to.z],now); trail_puff(at[0],at[1],at[2],0.5); if(d.hover) decoy_flame(at[0],at[1],at[2]); }
+	for(const d of kept.decoys){ const there=!arms_floats(SHIP,d)&&arms_hovers(d,now); if(!there) continue; const at=chart_point({ x:there[0], y:there[1], z:there[2] }); decoy_flame(at.x,at.y,at.z); if(arms_beats(last-d.time,now-d.time,12)) trail_puff(at.x,at.y-2,at.z,0.5); }
 	for(const d of due.clouds) decoy_cloud(chart_point({ x:d.at[0], y:d.at[1], z:d.at[2] }),now-d.bloom); }
+const reflectors=new Reflectors(scene,{ uniforms:ocean_mat.uniforms, middle:()=>{ sea_lay(); return ocean.position; } });   // the decoys that float (reflector.ts)
 const _arms_way=new THREE.Vector3(), GREAT_RATE=5, PLUMED=1.2;   // rounds a second below which a gun is a great one, its every shell seen; and the seconds a launch smokes for: a guess
 function lid_words(name){ const [kind,group,number]=name.split(" "); return [kind,group,+number]; }
 function arms_beats(from,to,rate){ return Math.floor(Math.max(0,to)*rate)-Math.floor(Math.max(0,from)*rate); }   // how many beats of a rate a second fall between two times
@@ -7136,54 +7172,28 @@ function ship_gun({ at, way },fire,count){ const great=fire.rate<GREAT_RATE;
 	for(let i=0;i<count;i++){ if(!great&&Math.random()>0.2) continue; const k=pool_spawn(tracers); if(k<0) break; const spread=great?0:0.003, ahead=Math.random()*(great?0:0.02)*fire.speed;
 		tracers.px[k]=at.x+way.x*ahead; tracers.py[k]=at.y+way.y*ahead; tracers.pz[k]=at.z+way.z*ahead;
 		tracers.vx[k]=(way.x+(Math.random()-0.5)*spread)*fire.speed; tracers.vy[k]=(way.y+(Math.random()-0.5)*spread)*fire.speed; tracers.vz[k]=(way.z+(Math.random()-0.5)*spread)*fire.speed;
-		tracers.drag[k]=great?9000:2600; tracers.ttl[k]=tracers.life[k]=great?5:1.8; tracers.r[k]=1.3; tracers.g[k]=0.42; tracers.b[k]=0.1; }
-	const puffs=great?7*count:Math.random()<0.4?1:0;
-	for(let i=0;i<puffs;i++){ const k=pool_spawn(smoke); if(k<0) break; const out=great?1+Math.random()*9:1, speed=great?10+Math.random()*30:12;
+		tracers.drag[k]=great?9000:2600; tracers.ttl[k]=great?5:1.8; tracers.life[k]=tracers.ttl[k]-ahead/fire.speed; tracers.r[k]=1.3; tracers.g[k]=0.42; tracers.b[k]=0.1; }
+	if(!great) for(let i=0;i<count;i++) if(Math.random()<0.4) fires.puff({ x:at.x+way.x, y:at.y+way.y, z:at.z+way.z, vx:way.x*14+(Math.random()-0.5)*5, vy:way.y*14+(Math.random()-0.5)*5, vz:way.z*14+(Math.random()-0.5)*5, drag:2.5, lift:0.6, sway:0.6, wide:0.5, grown:3.2, swell:0.7, creep:0.8, life:1+0.8*Math.random(), tint:[0.42,0.42,0.42], hides:0.22, rise:0.05, tail:0.9 });   // a thin grey haze
+	if(!great) return;
+	for(let i=0;i<7*count;i++){ const k=pool_spawn(smoke); if(k<0) break; const out=1+Math.random()*9, speed=10+Math.random()*30;
 		smoke.px[k]=at.x+way.x*out; smoke.py[k]=at.y+way.y*out; smoke.pz[k]=at.z+way.z*out; smoke.vx[k]=way.x*speed+(Math.random()-0.5)*8; smoke.vy[k]=way.y*speed+(Math.random()-0.5)*6+1; smoke.vz[k]=way.z*speed+(Math.random()-0.5)*8;
-		smoke.ttl[k]=smoke.life[k]=great?2+Math.random()*1.5:0.9; smoke.sz[k]=great?0.09+Math.random()*0.06:0.03; smoke.gr[k]=great?0.16:0.08; smoke.r[k]=0.62; smoke.g[k]=0.58; smoke.b[k]=0.53; }
-	if(!great) return; const light=blast_lights.pop()??null; if(light){ light.color.setHex(0xffa050); light.intensity=26; light.distance=90; light.position.set(at.x+way.x*3,at.y+way.y*3,at.z+way.z*3); transient_fx.push({ light, age:0, life:0.12, flash:26 }); }
+		smoke.ttl[k]=smoke.life[k]=2+Math.random()*1.5; smoke.sz[k]=0.09+Math.random()*0.06; smoke.gr[k]=0.16; smoke.r[k]=0.62; smoke.g[k]=0.58; smoke.b[k]=0.53; }
+	const light=blast_lights.pop()??null; if(light){ light.color.setHex(0xffa050); light.intensity=26; light.distance=90; light.position.set(at.x+way.x*3,at.y+way.y*3,at.z+way.z*3); transient_fx.push({ light, age:0, life:0.12, flash:26 }); }
 	audio_explosion(Math.hypot(at.x-ownship.pos.x,at.y-ownship.pos.y,at.z-ownship.pos.z),at.x,at.y,at.z,false,0.5); }
-function muzzle_flash({ at, way },size){ let s=muzzle_flashes[muzzle_lit]; if(!s){ s=new THREE.Sprite(flash_glow); scene.add(s); muzzle_flashes.push(s); } muzzle_lit++;
-	s.position.set(at.x+way.x*size*0.3,at.y+way.y*size*0.3,at.z+way.z*size*0.3); s.scale.set(size,size,1); s.visible=true; }
+function muzzle_flash({ at, way },size){ muzzle_lit++; fires.once(at.x+way.x*size*0.3,at.y+way.y*size*0.3,at.z+way.z*size*0.3,{ wide:size, least:0.002, strong:2.2, tint:[1,.72,.34] }); }
 // launch_smoke is a puff of a missile's smoke as it leaves: thrown up out of a cell, and back out of a tube's open end
-function launch_smoke({ at, way },cell){ const k=pool_spawn(smoke); if(k<0) return false; const speed=cell?6+Math.random()*16:-(10+Math.random()*18), wide=cell?9:5;
-	smoke.px[k]=at.x+(Math.random()-0.5); smoke.py[k]=at.y+0.5+Math.random(); smoke.pz[k]=at.z+(Math.random()-0.5);
-	smoke.vx[k]=way.x*speed+(Math.random()-0.5)*wide; smoke.vy[k]=way.y*speed+(Math.random()-0.5)*wide*0.5; smoke.vz[k]=way.z*speed+(Math.random()-0.5)*wide;
-	smoke.ttl[k]=smoke.life[k]=(cell?4:2)+Math.random()*2.5; smoke.sz[k]=(cell?0.12:0.05)+Math.random()*0.06; smoke.gr[k]=cell?0.14:0.09; smoke.r[k]=0.86; smoke.g[k]=0.85; smoke.b[k]=0.83; return true; }
-// decoy_cloud is a decoy's chaff, already age seconds open: grey, drifting down the wind and thinning
-function decoy_cloud(at,age){ for(let i=0;i<22;i++){ const k=pool_spawn(smoke); if(k<0) return; const reach=4+Math.min(age,4)*3, life=ARMS_CLOUD*(0.7+Math.random()*0.3);
-	smoke.px[k]=at.x+(Math.random()-0.5)*reach; smoke.py[k]=at.y+(Math.random()-0.5)*reach*0.7; smoke.pz[k]=at.z+(Math.random()-0.5)*reach; smoke.vx[k]=(Math.random()-0.5)*26; smoke.vy[k]=(Math.random()-0.5)*16; smoke.vz[k]=(Math.random()-0.5)*26;
-	smoke.ttl[k]=life; smoke.life[k]=Math.max(0.1,life-age); smoke.sz[k]=0.16+Math.random()*0.12; smoke.gr[k]=0.012; smoke.r[k]=0.72; smoke.g[k]=0.73; smoke.b[k]=0.75; } }
+function launch_smoke({ at, way },cell){ fires.launch(at.x,at.y,at.z,way,cell,flight_wind(at.x,at.y,at.z)); fires.glow(at.x,at.y+1,at.z,cell?26:12,6); return true; }
+// decoy_flame is the rocket a decoy hovers on, burning under it
+function decoy_flame(x,y,z){ fires.once(x,y-1.2,z,{ wide:1.1, least:0.0012, strong:1.6, tint:[1,.8,.5] }); }
+// decoy_cloud is a decoy's chaff, already age seconds open
+function decoy_cloud(at,age){ fires.chaff(at.x,at.y,at.z,flight_wind(at.x,at.y,at.z),3,age); }
 function ship_lids_shut(b){ for(const name of [...b.lids.keys()]) ship_lid(b,...lid_words(name),0); }
 
 // ============================================================================ particles (proven)
-function glow_texture(soft){ const c=document.createElement("canvas"); c.width=c.height=128; const x=c.getContext("2d");
-	// Smoke is an irregular, overlapping lobe field rather than a radial dot.
-	// The deterministic lobes keep captures stable while rotation in the point
-	// shader prevents repeated puffs from exposing the shared source texture.
-	if(soft){ x.clearRect(0,0,128,128); const lobes=[[64,62,47,.24],[43,67,34,.19],[82,47,31,.17],[83,79,36,.17],[55,39,28,.15],[39,43,23,.11]];
-		for(const [cx,cy,r,a] of lobes){ const g=x.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,`rgba(205,205,205,${a})`); g.addColorStop(.58,`rgba(155,155,155,${a*.55})`); g.addColorStop(1,"rgba(145,145,145,0)"); x.fillStyle=g; x.fillRect(cx-r,cy-r,r*2,r*2); } }
-	else { const g=x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(0.3,"rgba(255,240,200,0.9)"); g.addColorStop(1,"rgba(255,200,120,0)"); x.fillStyle=g; x.fillRect(0,0,128,128); }
+function glow_texture(){ const c=document.createElement("canvas"); c.width=c.height=128; const x=c.getContext("2d");
+	const g=x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(0.3,"rgba(255,240,200,0.9)"); g.addColorStop(1,"rgba(255,200,120,0)"); x.fillStyle=g; x.fillRect(0,0,128,128);
 	return new THREE.CanvasTexture(c); }
-function make_points(max,size,additive,tex,sized){ const geo=new THREE.BufferGeometry();
-	geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(max*3),3)); geo.setAttribute("color",new THREE.BufferAttribute(new Float32Array(max*3),3));
-	const mat=attenuate(new THREE.PointsMaterial({size,map:tex,vertexColors:true,transparent:true,blending:additive?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:false,sizeAttenuation:true,fog:!additive}));
-	// sized (#239): per-particle scale and alpha attributes injected into the
-	// points shader - smoke grows as it disperses and fades by transparency; the
-	// stock colour fade darkened puffs to black under normal blending.
-	if(sized){ geo.setAttribute("grow",new THREE.BufferAttribute(new Float32Array(max),1)); geo.setAttribute("fade",new THREE.BufferAttribute(new Float32Array(max),1)); geo.setAttribute("spin",new THREE.BufferAttribute(new Float32Array(max),1));
-		mat.onBeforeCompile=(sh)=>{
-			sh.vertexShader="attribute float grow;\nattribute float fade;\nattribute float spin;\nvarying float vFade;\nvarying float vSpin;\n"+sh.vertexShader.replace("gl_PointSize = size;","gl_PointSize = size * grow;\n\tvFade = fade;\n\tvSpin = spin;");
-			// THREE expands #include only after this hook, and the uv line spin rotates
-			// sits in map_particle_fragment: expand that chunk here, or spin never lands.
-			sh.fragmentShader="varying float vFade;\nvarying float vSpin;\n"+sh.fragmentShader.replace("#include <map_particle_fragment>",THREE.ShaderChunk.map_particle_fragment).replace("vec4 diffuseColor = vec4( diffuse, opacity );","vec4 diffuseColor = vec4( diffuse, opacity * vFade );\n// Cheap hemispheric volume cue: the upper lobe catches sky/sun while the lower core stays dense.\ndiffuseColor.rgb *= 0.72 + 0.42 * smoothstep(0.0, 1.0, 1.0-gl_PointCoord.y);").replace("vec2 uv = ( uvTransform * vec3( gl_PointCoord.x, 1.0 - gl_PointCoord.y, 1 ) ).xy;","vec2 pc=gl_PointCoord-0.5; float cs=cos(vSpin), sn=sin(vSpin); pc=mat2(cs,-sn,sn,cs)*pc; vec2 uv=(uvTransform*vec3(pc+0.5,1)).xy;");
-			// The replaces target THREE r160's exact chunk text; a reworded upgrade
-			// would otherwise drop growth/fade/rotation SILENTLY (invisible smoke
-			// or static puffs, no error anywhere).
-			const missed=[!sh.vertexShader.includes("size * grow")&&"growth", !sh.fragmentShader.includes("opacity * vFade")&&"fade", !sh.fragmentShader.includes("mat2(cs,-sn,sn,cs)")&&"spin"].filter(Boolean);
-			if(missed.length) console.warn("points shader injection missed a token — THREE chunk text changed; sized-particle "+missed.join("/")+" OFF"); }; }
-	const pts=new THREE.Points(geo,mat); pts.frustumCulled=false; pts.userData.sized=!!sized; pts.userData.framed=true; scene.add(pts); return pts; }   // drawn at the origin from the pool's points, which a move of the frame carries itself
-const glow=glow_texture(false), soft=glow_texture(true);
+const glow=glow_texture();
 function light_dot_texture(){ const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d"); const g=x.createRadialGradient(32,32,0,32,32,32);   // crisp light point (solid core, quick falloff) — no big halo, unlike the soft `glow`
 	g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(0.36,"rgba(255,255,255,1)"); g.addColorStop(0.6,"rgba(255,255,255,0.3)"); g.addColorStop(1,"rgba(255,255,255,0)");   // solid opaque core → bright + crisp
 	x.fillStyle=g; x.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); }
@@ -7191,7 +7201,7 @@ const light_dot=light_dot_texture();
 function windsock_texture(){ const c=document.createElement("canvas"); c.width=8; c.height=160; const x=c.getContext("2d");   // 5 alternating orange/white bands along the length (standard windsock)
 	const cols=["#e8531a","#f2f2f2"]; for(let i=0;i<5;i++){ x.fillStyle=cols[i%2]; x.fillRect(0,i*32,8,32); }
 	const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
-const PALE=0.75;   // how far a sized puff's colour goes toward the haze over its life, unless its pool or the puff itself says otherwise
+const PALE=0.75;   // how far a puff's colour goes toward the haze over its life
 function pool(max){ return { px:new Float32Array(max),py:new Float32Array(max),pz:new Float32Array(max), vx:new Float32Array(max),vy:new Float32Array(max),vz:new Float32Array(max),
 	life:new Float32Array(max),ttl:new Float32Array(max), r:new Float32Array(max),g:new Float32Array(max),b:new Float32Array(max),
 	sz:new Float32Array(max),gr:new Float32Array(max), spin:new Float32Array(max), seed:new Float32Array(max), activeList:[], pos:new Int32Array(max),   // sized pools only (#239): scale at birth, growth per second of age
@@ -7201,37 +7211,15 @@ function pool_spawn(p){ if(p.activeList.length>=(p.limit??p.max)) return -1; for
 		// swap-remove it via the position map before reuse or it simulates twice.
 		// Order is immaterial - one draw call renders the pool.
 		const sp=p.pos[k]; if(sp<p.activeList.length&&p.activeList[sp]===k){ const last=p.activeList.pop(); if(sp<p.activeList.length){ p.activeList[sp]=last; p.pos[last]=sp; } }
-		if(p.paling) p.paling[k]=p.pale??PALE;
 		p.pos[k]=p.activeList.length; p.activeList.push(k); return k; } } return -1; }
 const TR_MAX=4000,FL_MAX=2500,SM_MAX=3000,ST_MAX=1200,DB_MAX=260;
-const tracers=Object.assign(pool(TR_MAX),{ drag:new Float32Array(TR_MAX) }),flares=pool(FL_MAX),smoke=pool(SM_MAX),strikes=pool(ST_MAX),debris=pool(DB_MAX);
-smoke.paling=new Float32Array(SM_MAX);   // each puff's own paling, set to the pool's as it spawns: a bomb's dust keeps the earth's colour as it thins
-function effects_limits(){ const q=Math.max(0,Math.min(3,Number(cfg.effects_quality??2))), scale=[.28,.52,.78,1][q]; smoke.limit=Math.floor(SM_MAX*scale); strikes.limit=Math.floor(ST_MAX*scale); debris.limit=Math.max(60,Math.floor(DB_MAX*scale)); flares.limit=Math.max(500,Math.floor(FL_MAX*scale)); }
+const tracers=Object.assign(pool(TR_MAX),{ drag:new Float32Array(TR_MAX) }),flares=Object.assign(pool(FL_MAX),{ round:[] as any[] }),smoke=pool(SM_MAX),strikes=pool(ST_MAX),debris=pool(DB_MAX);
+// What bursts and burns (fire.ts), and all the smoke, drawn over the clouds with the trails (billow.ts, air_pass). The
+// pictures are fetched as the game starts: the first burst of a fight should not wait on the network.
+const fires=new Fires(6000), billows=new Billows(12000), wreckage=new Wreckage(scene,fires);
+Promise.all(["shape","light"].map(name=>ktx2_loader().loadAsync(`effects/billow-${name}.ktx2`))).then(([shape,lights])=>{ for(const one of [shape,lights]){ one.colorSpace=THREE.NoColorSpace; renderer.initTexture(one); } billows.dress(shape,lights); },e=>console.error("the pictures of fire and smoke did not load: "+((e&&e.message)||e)));   // i18n-format-ok: developer console output, never shown to a user
+function effects_limits(){ const q=Math.max(0,Math.min(3,Number(cfg.effects_quality??2))), scale=[.28,.52,.78,1][q]; smoke.limit=Math.floor(SM_MAX*scale); strikes.limit=Math.floor(ST_MAX*scale); debris.limit=Math.max(60,Math.floor(DB_MAX*scale)); flares.limit=Math.max(500,Math.floor(FL_MAX*scale)); fires.limit=Math.floor(fires.room*scale); wreckage.share=scale; }
 effects_limits();   // and again from apply_effects: computed only at boot, a Settings change over a paused mission silently did nothing until reload
-const tr_pts=make_points(TR_MAX,4,false,glow), fl_pts=make_points(FL_MAX,26,true,glow), sm_pts=make_points(SM_MAX,70,false,soft,true);   // tracers: small + NORMAL blend (additive blew the colour out to white against bright sky); smoke is SIZED (per-particle growth + alpha fade, #239)
-const db_pts=make_points(DB_MAX,5,false,glow);   // debris (#239): dark shed panels and wreck chunks — normal-blended dots on ballistic arcs, decoupled from the aircraft's path (the gun-camera signature of coming apart)
-// Strike flashes get their own additive pool: a flash is emissive, and
-// normal-blended in the tracer pool it read as the same dull amber as the
-// tracer. Sharing also tied flashes to `tr_pts.visible=cfg.tracers`.
-const strike_pts=make_points(ST_MAX,9,true,glow);
-function flush_points(p,pts){ const pos=pts.geometry.attributes.position.array,col=pts.geometry.attributes.color.array; let n=0;
-	const sized=pts.userData.sized, grow=sized?pts.geometry.attributes.grow.array:null, fade=sized?pts.geometry.attributes.fade.array:null, spin=sized?pts.geometry.attributes.spin.array:null;
-	for(const i of p.activeList){ if(!p.active[i]) continue; const o=n*3; pos[o]=p.px[i];pos[o+1]=p.py[i];pos[o+2]=p.pz[i];
-		if(sized){
-			// Smoke life (#239, from the gun-camera study): the puff GROWS as it
-			// disperses, fades by alpha (fast in, slow out), and its colour
-			// PALES with age toward a neutral haze — soot is darkest at birth.
-			const left=Math.max(0,p.life[i]/p.ttl[i]), age=1-left, elapsed=age*p.ttl[i];
-			grow[n]=p.sz[i]+p.gr[i]*elapsed;
-			spin[n]=p.spin[i]+elapsed*(0.08+0.08*Math.sin(p.seed[i]));
-			fade[n]=Math.min(1,elapsed/(p.rise??0.12))*Math.pow(left,0.6)*(p.alpha?p.alpha[i]:1);   // fade-in on WALL time: a fraction-of-ttl ramp left long-lived soot invisible for its first half second — the part nearest the jet
-			const t=age*(p.paling?p.paling[i]:(p.pale??PALE)); col[o]=p.r[i]+(0.62-p.r[i])*t; col[o+1]=p.g[i]+(0.62-p.g[i])*t; col[o+2]=p.b[i]+(0.64-p.b[i])*t;
-		} else {
-			const f=Math.max(0,p.life[i]/p.ttl[i]); col[o]=p.r[i]*f;col[o+1]=p.g[i]*f;col[o+2]=p.b[i]*f; }
-		n++; }
-	pts.geometry.setDrawRange(0,n); pts.geometry.attributes.position.needsUpdate=true; pts.geometry.attributes.color.needsUpdate=true;
-	if(sized){ pts.geometry.attributes.grow.needsUpdate=true; pts.geometry.attributes.fade.needsUpdate=true; pts.geometry.attributes.spin.needsUpdate=true; }
-	return n; }
 let _live_particles=0;
 const STILL={ x:0, y:0, z:0 };   // no wind: the air a pool is given when none is
 // air is the wind the pool drifts in, taken once a frame at the pilot's jet, and its drag slows each
@@ -7325,14 +7313,14 @@ function gun_port(st){ const p=gun_station(st); return body_offset(st,p.x,p.y,p.
 function gun_rig(st){ const g=st.group; if(!g||!g.userData.hasModel||st.drone) return null; if(st.gun&&st.gun.model===g.userData.hasModel) return st.gun;
 	const loaded=fleet[g.userData.hasModel]; if(!loaded||!loaded.profile) return null;
 	if(st.gun){ g.remove(st.gun.flash); if(st.gun.plume) g.remove(st.gun.plume); if(st.gun.light) g.remove(st.gun.light); }   // aircraft swap: the old jet's rig goes with it
-	const port=loaded.profile.port, flash=new THREE.Group(), bloom=new THREE.Sprite(flash_glow); bloom.position.x=0.2; bloom.scale.set(1.1,1.1,1);
+	const port=loaded.profile.port, flash=new THREE.Group(), bloom=new THREE.Sprite(flash_glow); bloom.position.x=0.2; bloom.scale.set(1.1,1.1,1); bloom.visible=false;
 	flash.add(new THREE.Mesh(flash_geo,flash_mat),new THREE.Mesh(flash_core_geo,flash_core_mat),bloom); flash.position.set(port.x,port.y,port.z); flash.visible=false;
 	const plume=loaded.profile.top&&new THREE.Mesh(plume_geometry(loaded.profile),new THREE.MeshBasicMaterial({ color:0x9a9ca0, transparent:true, opacity:0, alphaMap:gas_streaks, vertexColors:true, depthWrite:false, side:THREE.DoubleSide }));
 	g.add(flash); if(plume){ plume.visible=false; g.add(plume); } let light=null;
 	if(st===ownship){ light=new THREE.PointLight(0xffb060,0,5,2); light.position.copy(flash.position); light.position.y+=0.35; g.add(light); }   // a little above the skin, so the nose top around the port catches it rather than grazing it
 	if(light&&loaded.profile.light){ const at=loaded.profile.light; light.position.set(at.x,at.y,at.z); }   // a gun elsewhere: gun_light's place
 	if(g.userData.player) layer_own_group(g);   // the cockpit pass renders the ownship's rig too
-	st.gun={ model:g.userData.hasModel, flash, plume, light, walled:!!loaded.profile.light, gas:0 }; return st.gun; }
+	st.gun={ model:g.userData.hasModel, flash, bloom, plume, light, walled:!!loaded.profile.light, gas:0 }; return st.gun; }
 // A gun anywhere but on top of the nose fires from behind the cockpit's wall, below its sill, and its light casts no shadow: at its full
 // strength it lit the inside as if there were no wall. In the cockpit view it has GUN_WITHIN of it, for what comes round through the glass (a guess).
 const GUN_WITHIN=0.05;
@@ -7341,16 +7329,15 @@ function gun_effects(dt){ gas_streaks.offset.x-=dt*5;   // the streaks run aft
 		const rig=gun_rig(st); if(!rig) continue;
 		rig.gas=Math.min(1,Math.max(0,rig.gas+(fired>0?dt/0.1:-dt/0.3)));
 		const lit=fired>0&&Math.random()<0.85; rig.flash.visible=lit;
-		if(lit){ const s=0.7+Math.random()*0.6; rig.flash.scale.set(0.8+Math.random()*0.5,s,s); rig.flash.rotation.x=Math.random()*Math.PI*2; }
+		if(lit){ const s=0.7+Math.random()*0.6; rig.flash.scale.set(0.8+Math.random()*0.5,s,s); rig.flash.rotation.x=Math.random()*Math.PI*2;
+			rig.bloom.visible=st===ownship&&cfg.view==="cockpit"; if(!rig.bloom.visible){ const p=gun_port(st); fires.once(p.x,p.y,p.z,{ wide:1.5, least:0.0012, strong:1.6, tint:[1,.7,.3] }); } }   // seen over the clouds; from its own seat the nose is drawn after them, so there it is the rig's own
 		if(rig.light) rig.light.intensity=lit?(18+Math.random()*12)*(rig.walled&&cfg.view==="cockpit"?GUN_WITHIN:1):0;
 		if(rig.plume){ rig.plume.visible=rig.gas>0.02; rig.plume.material.opacity=0.55*rig.gas; } } }
-function gun_trail(st,port,fired,dt){
-	for(let i=0;i<fired;i++){ const k=pool_spawn(smoke); if(k<0) break; const back=dt*(i+Math.random())/fired;   // spread along the frame's path: continuous at any frame rate
-		smoke.px[k]=port.x-st.velx*back+(Math.random()-0.5)*0.3; smoke.py[k]=port.y-st.vely*back+(Math.random()-0.5)*0.3; smoke.pz[k]=port.z-st.velz*back+(Math.random()-0.5)*0.3;
-		smoke.vx[k]=st.velx*0.1+(Math.random()-0.5)*2; smoke.vy[k]=st.vely*0.1+(Math.random()-0.5)*2+0.3; smoke.vz[k]=st.velz*0.1+(Math.random()-0.5)*2;
-		smoke.ttl[k]=1.2+Math.random()*0.8; smoke.life[k]=smoke.ttl[k]-0.12;   // born past the pool's fade-in: at 270 m/s a puff that fades in over 0.12 s is 30 m behind before it shows
-		smoke.sz[k]=0.5+Math.random()*0.3; smoke.gr[k]=2.2;
-		smoke.r[k]=0.55; smoke.g[k]=0.53; smoke.b[k]=0.5; } }
+// gun_trail is the thin grey thread a firing gun's gas leaves along the way its port has flown: a new one after a pause.
+const GUN_SMOKE={ kind:"thread", size:.3, thick:.22, life:2, flame:0, room:60, light:null };
+function gun_trail(st,port,fired,dt){ if(!(fired>0)) return; const held=smoke_held(st,"gun",GUN_SMOKE,grey_light);
+	if(held.smoke&&sim_time-held.smoke.last>Math.max(.15,3*dt)) held.smoke=null;
+	if(held.smoke||trails.size<FLARE_TRAILS) round_smoke(held,true,port.x,port.y,port.z,st.velx,st.vely,st.velz,held.motor); }
 // ============================================================================
 // What a jet leaves in the air and what condenses on it: its contrails, the
 // thin lines off its wingtips and flaps (trail.ts draws both), and the vapour
@@ -7358,7 +7345,7 @@ function gun_trail(st,port,fired,dt){
 // over each view once its clouds are laid over it (air_pass): none of it
 // writes depth, so the clouds, laid over a finished picture by its depth, hid
 // it wherever one stood behind it.
-const air_scene=new THREE.Scene(); air_scene.matrixWorldAutoUpdate=false;   // each jet's vapour is placed as the pass is drawn, and a trail is drawn from its marks
+const air_scene=new THREE.Scene(); air_scene.add(billows.mesh); air_scene.matrixWorldAutoUpdate=false;   // each jet's vapour is placed as the pass is drawn, and a trail is drawn from its marks
 const trails=new Set();   // every trail in the air: { owner, key, trail }, a jet's own or left behind by one that is gone
 // trail_of is a jet's own trail of a kind, made when it first leaves one.
 function trail_of(st,key,kind,colour,room,every){ const own=st.trails||(st.trails={});
@@ -7448,26 +7435,56 @@ function vapour_surfaces(){ vapour_seen=null; const near=vapour_near(); if(!near
 	if(!vapour_depth){ vapour_depth=new THREE.WebGLRenderTarget(w,h,{ depthBuffer:true }); vapour_depth.depthTexture=new THREE.DepthTexture(w,h); }
 	else if(vapour_depth.width!==w||vapour_depth.height!==h) vapour_depth.setSize(w,h);
 	const due=renderer.shadowMap.needsUpdate; renderer.shadowMap.needsUpdate=false;   // the sun's map is the world pass's to draw, every caster in it
-	camera.layers.disable(LAYER_PLUME); renderer.setRenderTarget(vapour_depth); vapour_jets.children=near; renderer.render(vapour_jets,camera);
-	vapour_jets.children=[]; camera.layers.enable(LAYER_PLUME); renderer.shadowMap.needsUpdate=due; vapour_seen=vapour_depth; }
+	renderer.setRenderTarget(vapour_depth); vapour_jets.children=near; renderer.render(vapour_jets,camera);
+	vapour_jets.children=[]; renderer.shadowMap.needsUpdate=due; vapour_seen=vapour_depth; }
 // air_pass draws what hangs in the air over a view as it stands in the target in hand: the trails, the other jets' vapour
 // and the pilot's own, each where asked. seen is a target whose depth texture holds the view's surfaces, and bare
 // whether the one drawn into has no depth to test against; clouds are those already laid over it, what they let through
 // and how far off they stand.
+const _billow_eye=new THREE.Vector3(), _billow_way=new THREE.Vector3();
+// billows_light gives the smoke the hour's light: the beam on what faces it, and the sky's and the sea's on all of it.
+function billows_light(){ const k=1/Math.PI; billow_light.uBeam.value.copy(sun.color).multiplyScalar(sun.intensity*k);
+	for(const [to,from] of [[billow_light.uSky,hemi.color],[billow_light.uGround,hemi.groundColor]]) to.value.setRGB((from.r*hemi.intensity+amb.color.r*amb.intensity)*k,(from.g*hemi.intensity+amb.color.g*amb.intensity)*k,(from.b*hemi.intensity+amb.color.b*amb.intensity)*k); }
+// billows_day is how much of that light reaches a height: under a deck, or some way down in one, it is as grey as the day
+// there, and at night none of it (vapour_light).
+function billows_day(y){ const deck=CLOUDS[cfg.clouds]; if(!(deck&&deck.flat>0.5)) return 1; const hour=cloud_shadow_uniforms.u_shadow_hour.value;
+	return 1+(0.62*hour*hour-1)*(1-Math.exp(-15*(1-THREE.MathUtils.smoothstep(y,deck.base,deck.top)))); }
+// billows_fill hands this frame's puffs to be drawn: those of the bursts and fires, and the smoke pool's.
+const _billow_lamp=[0,0,0,0];
+function billows_fill(){ billows.clear(); fires.day=(sun.intensity+hemi.intensity)/Math.PI*0.9; fires.night=flare_dark(); smoke_light.copy(vapour_light(camera.position.y)).multiplyScalar(.93); soot_light.copy(smoke_light).multiplyScalar(.2); grey_light.copy(smoke_light).multiplyScalar(.45); fires.draw(billows,billows_day); const p=smoke, sheets=[sheet_of("billow"),sheet_of("cloud")];
+	for(const i of p.activeList){ if(!p.active[i]) continue;
+		const left=Math.max(0,p.life[i]/p.ttl[i]), age=1-left, elapsed=age*p.ttl[i], pale=age*PALE, day=billows_day(p.py[i]);
+		const tone=v=>{ const shown=v+(0.62-v)*pale; return Math.min(0.9,0.01+1.1*shown*shown)*day; };   // the pool's colours are as they were shown: how much of the light they give back is about the square of that
+		fires.lit(p.px[i],p.py[i],p.pz[i],_billow_lamp);
+		billows.add(p.px[i],p.py[i],p.pz[i],(p.sz[i]+p.gr[i]*elapsed)*PUFF,sheets[i&1],billow_played(BILLOWS.billow,0.3+0.7*age),p.spin[i]+elapsed*(0.08+0.08*Math.sin(p.seed[i])),tone(p.r[i]),tone(p.g[i]),tone(p.b[i]),0.8*Math.min(1,elapsed/0.12)*Math.pow(left,0.6),0,..._billow_lamp,0,0,0,p.seed[i]); }
+	return billows.count; }
+// streaks_fill adds the tracers, a strike's sparks and the chips that fly off, each drawn out along the way it goes past
+// the eye. Red-orange and laid over what is behind it, a tracer keeps its colour before a bright sky; a chip is lit as
+// the smoke is, and shines as it turns.
+function streaks_fill(drawn){ const far=ownship, ex=far.velx||0, ey=far.vely||0, ez=far.velz||0, day=(sun.intensity+hemi.intensity)/Math.PI;
+	if(cfg.tracers) for(const i of tracers.activeList){ if(!tracers.active[i]) continue; const f=Math.max(0,tracers.life[i]/tracers.ttl[i]), s=Math.min(0.011,Math.max(0,tracers.ttl[i]-tracers.life[i]));   // no longer than it has flown, or it reaches back through the gun
+		billows.streak(tracers.px[i],tracers.py[i],tracers.pz[i],0.6,(tracers.vx[i]-ex)*s,(tracers.vy[i]-ey)*s,(tracers.vz[i]-ez)*s,3.4*tracers.r[i],3*tracers.g[i],3*tracers.b[i],Math.min(1,2*f)); }
+	for(const i of strikes.activeList){ if(!strikes.active[i]) continue; const f=Math.max(0,strikes.life[i]/strikes.ttl[i]); billows.glare(strikes.px[i],strikes.py[i],strikes.pz[i],1.3,strikes.r[i],strikes.g[i],strikes.b[i],2*f,0.0025); }
+	for(const i of debris.activeList){ if(!debris.active[i]) continue; const f=Math.min(1,3*debris.life[i]/debris.ttl[i]), lit=day*billows_day(debris.py[i])*(1+3*Math.max(0,Math.sin(sim_time*17+i*2.4))**8), s=0.012;
+		billows.streak(debris.px[i],debris.py[i],debris.pz[i],0.35,(debris.vx[i]-ex)*s,(debris.vy[i]-ey)*s,(debris.vz[i]-ez)*s,debris.r[i]*lit,debris.g[i]*lit,debris.b[i]*lit,f); }
+	return billows.count; }
 function air_pass(view,width,height,what,seen=null,clouds=null,bare=false){ let some=false;
 	for(const { trail } of trails){ trail.mesh.visible=!!what.trails&&sim_time<trail.end; some||=trail.mesh.visible; }
 	for(const st of jets_all()){ const v=st&&st.vapour; if(!v) continue; const on=!!(st===ownship?what.own:what.others)&&v.group===st.group&&v.group.visible;
 		for(const [mesh,shows] of [[v.volume,v.shows.volume],[v.cores[0],v.shows.ropes],[v.cores[1],v.shows.ropes]]){ mesh.visible=on&&shows; if(mesh.visible){ mesh.matrixWorld.copy(v.group.matrixWorld); some=true; } } }
-	if(!some) return;
-	const u=trail_air, layers=view.layers.mask, clear=renderer.autoClear; view.layers.set(0);
+	billows.mesh.visible=!!what.trails&&billows.count>0; if(billows.mesh.visible){ billows.mesh.material.depthTest=!seen; billows_light(); billows.sort(view.getWorldPosition(_billow_eye),view.getWorldDirection(_billow_way)); some=true; }
+	const flames=what.flames?plumes_shown():[]; if(!some&&!flames.length) return;
+	const u=trail_air, layers=view.layers.mask, clear=renderer.autoClear, children=air_scene.children; view.layers.set(0); if(flames.length){ view.layers.enable(LAYER_PLUME); air_scene.children=[...children,...flames]; }
 	u.uTime.value=sim_time; u.uSun.value.copy(sun_dir); u.uPixel.value=2*Math.tan(view.fov*Math.PI/360)/height; u.tNoise.value=cloud_mat.uniforms.tNoise.value;
 	u.tSurface.value=seen?seen.depthTexture:null; if(seen) u.uSurface.value.set(1/width,1/height,view.near,view.far); else u.uSurface.value.set(0,0,0,0); u.uBare.value=bare?1:0;
 	u.tVeil.value=clouds?clouds.through:null; u.tVeiled.value=clouds?clouds.stands:null; u.uVeil.value.set(1/width,1/height,!clouds?0:CLOUDS[cfg.clouds]?.flat>0.5?4:1);   // a deck is marched in longer strides than a cumulus, and hides that much more of what is close
-	air_scene.fog=scene.fog; renderer.autoClear=false; renderer.render(air_scene,view); renderer.autoClear=clear; view.layers.mask=layers; }
+	air_scene.fog=scene.fog; renderer.autoClear=false; renderer.render(air_scene,view); air_scene.children=children; renderer.autoClear=clear; view.layers.mask=layers; }
+// plumes_shown is the afterburners' flames on every jet drawn: they show through none of the cloud before them, and hide in none behind (plume.ts).
+function plumes_shown(){ const out=[]; for(const st of jets_all()){ const r=st?.group?.userData.plume; if(r&&r.root.visible&&st.group.visible) out.push(r.root); } return out; }
 // air_samples is one of everything the pass draws with, for its programs to be made in the flight's first frame
 // (warm_programs), and kept so that they are not let go of.
 let air_kept=null;
-function air_samples(){ if(!air_kept){ air_kept=new THREE.Group(); air_kept.add(new Trail("contrail",contrail_light,2,1).mesh,new Trail("line",contrail_light,2,1).mesh,new THREE.Mesh(VAPOUR_STACK,condensation.volume_material(VAPOUR_HORNET.at)),condensation.rope(condensation.rope_material())); air_kept.traverse(o=>{ o.visible=true; }); }
+function air_samples(){ if(!air_kept){ air_kept=new THREE.Group(); air_kept.add(new Trail("contrail",contrail_light,2,1).mesh,new Trail("line",contrail_light,2,1).mesh,new Trail("motor",smoke_light,2,1).mesh,new Trail("thread",smoke_light,2,1).mesh,new THREE.Mesh(VAPOUR_STACK,condensation.volume_material(VAPOUR_HORNET.at)),condensation.rope(condensation.rope_material()),new THREE.Mesh(billows.mesh.geometry,billows.mesh.material)); air_kept.traverse(o=>{ o.visible=true; }); }
 	return air_kept; }
 // vapour_rig is what a jet's vapour is drawn with, made once for its airframe and again when it becomes another aircraft.
 function vapour_rig(st){ const g=st.group; if(!g||st.tanker||st.drone) return null; const place=g.userData.exterior?.vapour||VAPOUR_HORNET; if(st.vapour&&st.vapour.group===g&&st.vapour.place===place) return st.vapour;
@@ -7576,49 +7593,58 @@ function fire_gun(st,target,key,dt,force){
 	return fired; }
 const _flare_timer={bandit:4.5};
 function dispense_flare(st){ st.flared_at=sim_time;   // stamped HERE, for every dispenser: the seduction window is the target's own, and the player's flares had never marked one because nothing of the bandit's could be seduced until it could fire heaters (2026-08-15)
-	for(let i=0;i<36;i++){ const k=pool_spawn(flares); if(k<0) break; const sp=local_offset(st,-2,-0.3,0);
-	flares.px[k]=sp.x;flares.py[k]=sp.y;flares.pz[k]=sp.z; flares.vx[k]=st.velx*0.5+(Math.random()-0.5)*40; flares.vy[k]=st.vely*0.5-Math.random()*25; flares.vz[k]=st.velz*0.5+(Math.random()-0.5)*40;
-	flares.ttl[k]=flares.life[k]=3.5+Math.random()*1.5; flares.r[k]=2.6;flares.g[k]=2.3;flares.b[k]=1.2; }
-	}
-// dispense_chaff: the bloom the radar rounds consult plus a brief grey puff.
+	const k=pool_spawn(flares); if(k<0) return; const side=(st.flare_side=-(st.flare_side||1)), sp=local_offset(st,-2,-0.6,side*0.8), out=local_offset(st,-2-6*Math.random(),-26-8*Math.random(),side*(9+9*Math.random()));   // one light a cartridge, thrown down and out, to one side and then the other
+	flares.px[k]=sp.x; flares.py[k]=sp.y; flares.pz[k]=sp.z; flares.vx[k]=(st.velx||0)+out.x-sp.x; flares.vy[k]=(st.vely||0)+out.y-sp.y; flares.vz[k]=(st.velz||0)+out.z-sp.z;
+	flares.ttl[k]=flares.life[k]=3.6+Math.random()*0.9; flares.round[k]={}; }   // round: what keeps its smoke
+// dispense_chaff: the bloom the radar rounds consult, and its glitter.
 // Flares and chaff are separate dispenses from separate magazines (#43): a
 // programme's step or a single releases each from its own, as its own event.
 function dispense_chaff(st){
 	const sp=local_offset(st,-3,0,0); st.bloom={x:sp.x,y:sp.y,z:sp.z}; st.chaffed=sim_time;   // `bloom` is WHERE the last cloud is; `chaff` on the ownship is the magazine COUNT — the two shared a name for an afternoon and the HUD read NaN
-	for(let i=0;i<10;i++){ const k=pool_spawn(smoke); if(k<0) break;
-		smoke.px[k]=sp.x;smoke.py[k]=sp.y;smoke.pz[k]=sp.z; smoke.vx[k]=(Math.random()-0.5)*14; smoke.vy[k]=(Math.random()-0.5)*8-2; smoke.vz[k]=(Math.random()-0.5)*14;
-		smoke.ttl[k]=smoke.life[k]=5.5; smoke.sz[k]=0.6+Math.random()*0.5; smoke.gr[k]=0.9;
-		smoke.r[k]=0.78;smoke.g[k]=0.80;smoke.b[k]=0.82; } }
+	fires.chaff(sp.x,sp.y,sp.z,{ x:st.velx||0, y:st.vely||0, z:st.velz||0 }); }
 const MSL_MAX=32;   // in-flight pool (own missiles): sized for infinite-ammunition ripple fire — a fast finger against 20 s missile lives peaks in the twenties; was 8, saturated the day the cheat landed
 const missile_geo=(()=>{ const parts=[]; const b=new THREE.CylinderGeometry(0.12,0.12,2.4,12); b.rotateZ(-Math.PI/2); parts.push(b);
 	const n=new THREE.ConeGeometry(0.12,0.5,12); n.rotateZ(-Math.PI/2); n.translate(1.45,0,0); parts.push(n);
 	for(const s of [0,1,2,3]){ const f=new THREE.BoxGeometry(0.4,0.02,0.3); f.translate(-1.0,0,0); f.rotateX(s*Math.PI/2); parts.push(f); } return merge_geometries(parts); })();
 const missile_mat=new THREE.MeshStandardMaterial({color:0xdedede,metalness:0.3,roughness:0.6});
-// Motor smoke (#83): puff sprites are the trail — each owns its lifetime, so
-// the column persists through detonation and dissolves oldest-first from the
-// launch end, the way a real smoke column decays. Both carried motors are
-// reduced-smoke (the 9M's Mk 36, the 120C's HTPB), so the wisp is faint and
-// boost-only; the polyline ribbon this replaces vanished whole on fusing.
-function trail_puff(x,y,z,size=1){ const k=pool_spawn(smoke); if(k<0) return false;   // size: a smaller motor's share of it, in width, drift and life
+// A round's motor leaves its smoke in one trail (trail.ts), which stays as it was laid when the round is gone and thins
+// from the end it left first. What it leaves goes by the motor: how large it is, 1 a fighter's missile; how thick its
+// smoke, for those motors are made to smoke little; how long that hangs, s; how long its flame is, m; how many marks
+// the trail holds; and how large the puff it leaves at the rail is, a missile's but for a rocket's, which goes by its
+// store. A ship's missile is a column that hangs for a minute or more. All but the first are guesses.
+const MOTORS={ missile:{ size:1, thick:.42, life:12, flame:2, room:320 }, hydra70:{ kind:"thread", size:.35, thick:.5, life:4.5, flame:1, room:64, puff:.3 }, zuni:{ kind:"thread", size:.65, thick:.5, life:6, flame:1.5, room:64, puff:.55 }, ship:{ size:2.6, thick:1, life:85, flame:9, room:700 }, flare:{ kind:"thread", size:.3, thick:.4, life:5, flame:0, room:120 } }, SMOKE_EVERY=.04, FLARE_TRAILS=160;   // a decoy flare leaves a thread; the seconds between two marks, and the trails in the air past which a flare leaves none
+const smoke_light=new THREE.Color(1,1,1), soot_light=new THREE.Color(1,1,1), grey_light=new THREE.Color(1,1,1);   // the colour smoke is lit to, once a frame, what a burnt piece leaves, and a gun's gas
+// WRECK_SMOKE is the thread behind a piece of wreckage that has stopped burning (wreckage.ts).
+const WRECK_SMOKE={ kind:"thread", size:.5, thick:.42, life:7, flame:0, room:200, light:soot_light };
+// BIT_SMOKE is the thread behind a burning bit a fireball throws (fire.ts), its size by the bit's.
+const BIT_SMOKE={ kind:"thread", size:.2, thick:.6, life:6, flame:0, room:160, light:soot_light };
+// CHIP_SMOKE is the thread behind a chip that has flown off something.
+const CHIP_SMOKE={ kind:"thread", size:.12, thick:.3, life:1.6, flame:0, room:50, light:soot_light }, chip_smokes=[];
+fires.thread=piece=>{ const held:any=piece.left??={ motor:{ ...BIT_SMOKE, size:BIT_SMOKE.size+.4*piece.size } }; if(held.smoke||trails.size<FLARE_TRAILS) round_smoke(held,true,piece.x,piece.y,piece.z,piece.vx,piece.vy,piece.vz,held.motor); };
+wreckage.thread=(piece,at)=>{ const held:any=piece.left??={}; if(held.smoke||trails.size<FLARE_TRAILS) round_smoke(held,true,at.x,at.y,at.z,piece.vx,piece.vy,piece.vz,WRECK_SMOKE); };
+// round_smoke lays round o's smoke, a step at a time, and ends its trail as the motor burns out: o keeps the one it is leaving
+function round_smoke(o,burning,x,y,z,vx,vy,vz,motor=MOTORS.missile){ let t=o.smoke;
+	if(!burning){ if(t){ const m=t.mark(); t.lay(sim_time,{ ...m, middle:{ x, y, z }, port:0 }); o.smoke=null; } return; }
+	const v=Math.hypot(vx,vy,vz)||1, back=1.7*motor.size; x-=vx/v*back; y-=vy/v*back; z-=vz/v*back;   // out of its tail
+	if(t&&sim_time-t.last>1) t=null;   // its slot in the pool has gone to another
+	const first=!t; if(first){ t=o.smoke=new Trail(motor.kind??"motor",motor.light??smoke_light,motor.room,SMOKE_EVERY); trails.add({ owner:o, key:"smoke", trail:t }); air_scene.add(t.mesh); o.drift=undefined; }
+	else if(!presenting&&sim_time-t.begun<SMOKE_EVERY) return;
+	const at=o.air||(o.air={ x:0, y:0, z:0 }); at.x=x; at.y=y; at.z=z; const wind=trail_wind({ pos:at, get drift(){ return o.drift; }, set drift(w){ o.drift=w; } });
+	t.lay(sim_time,{ middle:{ x, y, z }, half:{ x:motor.size, y:0, z:0 }, way:{ x:vx/v, y:vy/v, z:vz/v }, wind, port:first?0:motor.thick, starboard:0, life:motor.life });   // it comes up from nothing, not from a square end
+	if(motor.flame) fires.glow(x,y,z,8*motor.size,5); }
+// smoke_held is what keeps one of the smokes owner trails, for as long as owner is there (round_smoke).
+const smokes_held=new WeakMap();
+function smoke_held(owner,key,motor,light){ let all=smokes_held.get(owner); if(!all) smokes_held.set(owner,all={}); return all[key]||={ motor:{ ...motor, light } }; }
+// trail_puff is a puff of what smokes as it hangs or falls: a flare under its parachute, a decoy on its way.
+function trail_puff(x,y,z,size=1){ const k=pool_spawn(smoke); if(k<0) return false;   // size: a smaller one's share of it, in width, drift and life. A metre or two across, and some eight as it goes (PUFF)
 	smoke.px[k]=x+(Math.random()-0.5)*1.2*size; smoke.py[k]=y+(Math.random()-0.5)*1.2*size; smoke.pz[k]=z+(Math.random()-0.5)*1.2*size;
-	smoke.vx[k]=(Math.random()-0.5)*4*size; smoke.vy[k]=((Math.random()-0.5)*4+1.5)*size; smoke.vz[k]=(Math.random()-0.5)*4*size;
-	smoke.ttl[k]=smoke.life[k]=(5.5+Math.random()*1.5)*size; smoke.sz[k]=(0.36+Math.random()*0.14)*size; smoke.gr[k]=0.55*size;
+	smoke.vx[k]=(Math.random()-0.5)*1.6*size; smoke.vy[k]=((Math.random()-0.5)*1.6+1)*size; smoke.vz[k]=(Math.random()-0.5)*1.6*size;
+	smoke.ttl[k]=smoke.life[k]=(5.5+Math.random()*1.5)*size; smoke.sz[k]=(0.036+Math.random()*0.014)*size; smoke.gr[k]=0.028*size;
 	smoke.r[k]=0.78; smoke.g[k]=0.79; smoke.b[k]=0.80; return true; }
-function launch_puff(x,y,z,size=1){ for(let i=0;i<6;i++){ const k=pool_spawn(smoke); if(k<0) return;   // the rail flash cloud: brief, a little brighter, left hanging at the launch point
-	smoke.px[k]=x; smoke.py[k]=y; smoke.pz[k]=z;
-	smoke.vx[k]=(Math.random()-0.5)*3*size; smoke.vy[k]=((Math.random()-0.5)*3+1)*size; smoke.vz[k]=(Math.random()-0.5)*3*size;
-	smoke.ttl[k]=smoke.life[k]=(1.8+Math.random()*0.8)*size; smoke.sz[k]=(0.5+Math.random()*0.35)*size; smoke.gr[k]=1.3*size;
-	smoke.r[k]=0.84; smoke.g[k]=0.84; smoke.b[k]=0.85; } }
-// motor_light builds a round's flame (#205): a glow the size of a rocket's plume, drawn at the nozzle, and a
-// far point a few pixels across on any screen, which burn() dims with range so the flame stays in sight where
-// the glow draws under a pixel.
-const motor_glow=new THREE.SpriteMaterial({ map:glow, color:0xffd6a0, transparent:true, opacity:0.95, blending:THREE.AdditiveBlending, depthWrite:false, fog:false });
-const motor_spot=new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute([0,0,0],3));
-function motor_light(){ const light=new THREE.Group(), flame=new THREE.Sprite(motor_glow); flame.scale.set(3.2,3.2,1); light.add(flame);
-	const far=screen_point(new THREE.PointsMaterial({ map:light_dot, color:0xffe2b8, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, sizeAttenuation:false, fog:false }),6);
-	const spot=new THREE.Points(motor_spot,far); spot.frustumCulled=false; light.add(spot); light.userData.far=far; return light; }
-const missiles=[]; for(let i=0;i<MSL_MAX;i++){ const m=holder(new THREE.Mesh(missile_geo,missile_mat)); m.visible=false; scene.add(m); motor(m,motor_light());
-	missiles.push({mesh:m,active:false,px:0,py:0,pz:0,vx:0,vy:0,vz:0,life:0,target:null,smoke_acc:0,
+// launch_puff is the cloud a motor leaves where it lights, moving as it does. size: a smaller motor's share of a missile's.
+function launch_puff(x,y,z,size=1,vx=0,vy=0,vz=0){ fires.lights(x,y,z,{ x:vx, y:vy, z:vz },flight_wind(x,y,z),size); }
+const missiles=[]; for(let i=0;i<MSL_MAX;i++){ const m=holder(new THREE.Mesh(missile_geo,missile_mat)); m.visible=false; scene.add(m);
+	missiles.push({mesh:m,active:false,px:0,py:0,pz:0,vx:0,vy:0,vz:0,life:0,target:null,smoke:null,
 		burn:0,flew:0,loose:false,blind:0,lx:0,ly:0,lz:0,window:false}); }   // AIM-9M state (#126): boost, arming, broken lock, and a swallowed flare's fall point (the sight line carries no memory: seeker.ts)
 // airflow is a jet's speed through the air and the wind it flies in: a round leaves the rail at the
 // jet's airspeed along the nose, and the wind carries it as it carries the jet (air.go departure).
@@ -7641,10 +7667,10 @@ function launch_missile(st,target){ const m=missiles.find(x=>!x.active); if(!m) 
 			const at=next&&store_position(st,next); if(at) sp=at; }
 		else { const list=rounds_standard(st), at=store_position(st,list[(st.msl-1)%list.length]); if(at) sp=at; } }   // no known loadout (remote before its roster): its aircraft's standard rounds in turn, the F/A-18C's wingtip pair
 	m.active=true; m.mesh.visible=true; m.px=sp.x;m.py=sp.y;m.pz=sp.z;
-	launch_puff(sp.x,sp.y,sp.z);
+	launch_puff(sp.x,sp.y,sp.z,1,st.velx,st.vely,st.velz);
 	{ const a=airflow(st); m.vx=a.wind.x+st.fwd.x*(a.speed+30); m.vy=a.wind.y+st.fwd.y*(a.speed+30); m.vz=a.wind.z+st.fwd.z*(a.speed+30); }   // off the rail at the jet's airspeed, in the air it flies; its motor does the rest
 	const record=m.record=round_record(st,false,entry), simple=record.simple;   // kind: the weapon it was fired as, every heat-seeker "9m"; record: which one it is
-	m.life=record.battery; m.kind="9m"; m.entry=entry; dress_round(m.mesh,record.name,st,entry); m.words=round_words(st,false,entry); m.target=target; m.track=st===ownship&&target?fired_on(target):null; m.enemy=false; m.smoke_acc=0; m.burn=simple?.boost??0; m.motor=true; m.supported=undefined; m.flew=0; m.loose=false; m.blind=0; m.window=false; m.rejected=0; m.least=1e9; m.why=""; m.at=-1; m.rate=undefined; m.mask=-1; m.killed=false; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=st;   // enemy=false HERE, every launch: the pool slot may last have carried the bandit's heater, and a player's 9M that inherited enemy=true fused on the bandit and blasted the OWNSHIP's hulk instead — four fused shots in the 2026-08-19 joust, recorded as the bandit's, harming nobody. launch_bandit_heater sets it true again for its own rounds
+	m.life=record.battery; m.kind="9m"; m.entry=entry; dress_round(m.mesh,record.name,st,entry); m.words=round_words(st,false,entry); m.target=target; m.track=st===ownship&&target?fired_on(target):null; m.enemy=false; m.smoke=null; m.burn=simple?.boost??0; m.motor=true; m.supported=undefined; m.flew=0; m.loose=false; m.blind=0; m.window=false; m.rejected=0; m.least=1e9; m.why=""; m.at=-1; m.rate=undefined; m.mask=-1; m.killed=false; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=st;   // enemy=false HERE, every launch: the pool slot may last have carried the bandit's heater, and a player's 9M that inherited enemy=true fused on the bandit and blasted the OWNSHIP's hulk instead — four fused shots in the 2026-08-19 joust, recorded as the bandit's, harming nobody. launch_bandit_heater sets it true again for its own rounds
 	if(target){ const dx=(target.pos.x-st.pos.x), dy=target.pos.y-st.pos.y, dz=(target.pos.z-st.pos.z); const d=Math.hypot(dx,dy,dz)||1;
 		const tail=target.fwd?(dx*target.fwd.x+dy*target.fwd.y+dz*target.fwd.z)/d:0;
 		if(d>missile_reach(record.infrared,tail,target.reheat??0)){ m.loose=true; m.why="cold"; } }   // launched without acquisition (#255): the round departs ballistic — the seeker never had him, exactly as the lock tone warned. The target's achieved plume, the ownship's included: the bandit's brain fired on it, so the round judges the same flame and not the lever, which sent pairs fired as the pilot left burner off the rail cold
@@ -7739,9 +7765,9 @@ function launch_amraam(st,target,track){ const m=missiles.find(x=>!x.active); if
 	const { name, velocity }=amraam_departure(st);
 	const at=name&&store_position(st,name); if(at) sp=at;   // this world step's pose
 	m.active=true; m.mesh.visible=true; m.px=sp.x;m.py=sp.y;m.pz=sp.z;
-	launch_puff(sp.x,sp.y,sp.z);
+	launch_puff(sp.x,sp.y,sp.z,1,velocity.x,velocity.y,velocity.z);
 	m.vx=velocity.x; m.vy=velocity.y; m.vz=velocity.z;
-	m.record=round_record(st,true,name); m.kind="120c"; dress_round(m.mesh,m.record.name,st,name); m.entry=name; m.words=round_words(st,true,name); m.target=target; m.track=track??null; m.enemy=false; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=st; m.supported=undefined; m.motor=true; m.life=Infinity; m.why=""; m.rate=undefined;   // life: its core's battery, read back from its first step (lethal); a 9M's spent life left in the pool slot would end it at once
+	m.record=round_record(st,true,name); m.kind="120c"; dress_round(m.mesh,m.record.name,st,name); m.entry=name; m.words=round_words(st,true,name); m.target=target; m.track=track??null; m.enemy=false; m.smoke=null; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=st; m.supported=undefined; m.motor=true; m.life=Infinity; m.why=""; m.rate=undefined;   // life: its core's battery, read back from its first step (lethal); a 9M's spent life left in the pool slot would end it at once
 	m.slot=missiles.indexOf(m);
 	const file=filed(track)??sighted(target,track)??search_target(track), estimate=file?{ position:file.position, velocity:file.velocity }:null;   // the round is handed what the radar holds of him, not where he is
 	m.hunting=!target&&!estimate;   // a VISUAL shot after nothing (#307): it hunts the circle about its boresight until its seeker takes a jet
@@ -7764,9 +7790,9 @@ function launch_bandit_heater(){ if(!has_enemy||MULTIPLAYER) return;
 function launch_bandit_round(aim,hunting=false){ const m=missiles.find(x=>!x.active); if(!m||!has_enemy||MULTIPLAYER) return;
 	const sp=local_offset(bandit,1,-0.9,0);
 	m.active=true; m.mesh.visible=true; m.px=sp.x;m.py=sp.y;m.pz=sp.z;
-	launch_puff(sp.x,sp.y,sp.z);
+	launch_puff(sp.x,sp.y,sp.z,1,bandit.velx,bandit.vely,bandit.velz);
 	{ const a=airflow(bandit); m.vx=a.wind.x+bandit.fwd.x*(a.speed+30); m.vy=a.wind.y+bandit.fwd.y*(a.speed+30); m.vz=a.wind.z+bandit.fwd.z*(a.speed+30); }   // its rail, at its airspeed in the air it flies
-	{ const { name }=amraam_departure(bandit); m.record=round_record(bandit,true,name); m.kind="120c"; m.entry=name; dress_round(m.mesh,m.record.name,bandit,name); m.words=round_words(bandit,true,name); } m.target=null; m.track=null; m.enemy=true; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=bandit; m.supported=undefined; m.motor=true; m.life=Infinity; m.why=""; m.rate=undefined;
+	{ const { name }=amraam_departure(bandit); m.record=round_record(bandit,true,name); m.kind="120c"; m.entry=name; dress_round(m.mesh,m.record.name,bandit,name); m.words=round_words(bandit,true,name); } m.target=null; m.track=null; m.enemy=true; m.smoke=null; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=bandit; m.supported=undefined; m.motor=true; m.life=Infinity; m.why=""; m.rate=undefined;
 	m.slot=missiles.indexOf(m);
 	round_launch(m.slot,{x:m.px,y:m.py,z:m.pz},{x:m.vx,y:m.vy,z:m.vz},aim??null,!!aim,!aim&&hunting,m.record.name);   // handed what the brain's radar handed the round (bandit_step's aim): its STT's look at us, a lock on memory's last echo carried on, or its search track when our jammer denies the lock (#266); with none, its seeker is live off the rail, and a VISUAL shot after nothing hunts only the circle about its boresight, as the server's round does (#307)
 	bandit.amraam=Math.max(0,(bandit.amraam??0)-1); bandit.launched=(bandit.launched??0)+1; update_rails(bandit,bandit.msl??bandit_remaining());   // its cheek round leaves the drawn jet and the hulk's rack, port first as the player's do
@@ -7855,12 +7881,11 @@ function step_guided(m,dt,behind=0){
 			explosion_at(burst.x,burst.y,burst.z); if(verdict.kill) jet_destroy(t,"verdict"); }
 		else explosion_at(burst.x,burst.y,burst.z);
 		splash(burst,m.record.warhead,m,m.enemy?1:0,prey);
-		post_round(m,"fuse"); return; }
+		wreck_round(m.mesh.userData,burst,{ x:m.vx, y:m.vy, z:m.vz },m.motor); post_round(m,"fuse"); return; }
 	if(heat&&m.enemy) near_pass(m,state.burning);
 	const wet=sunk(m.px,m.py,m.pz);
 	if(!state.alive||wet){ m.active=false; m.mesh.visible=false; round_drop(m.slot); post_round(m,wet?"ocean":"battery"); return; }
-	if(state.burning){ m.smoke_acc+=dt; while(m.smoke_acc>0.02){ m.smoke_acc-=0.02; if(!trail_puff(m.px-m.vx*0.01,m.py-m.vy*0.01,m.pz-m.vz*0.01)) break; } }
-	else m.smoke_acc=0; }   // reduced-smoke HTPB: the boost column marks the launch arc; the coast is clean
+	round_smoke(m,state.burning,m.px,m.py,m.pz,m.vx,m.vy,m.vz); }   // the boost's marks the launch; the coast is clean
 function post_round(m,why){ m.fate=why; m.fated=sim_time;   // the recorder's last sample of this round carries the fate (#33 debrief) — shipped, unlike the dev log below
 	if(!DEV_MODE) return; const log=(dev_global as any).dev_missiles=(dev_global as any).dev_missiles||[];
 	log.push({why, kind:m.record.name, enemy:!!m.enemy, flew:+(m.flew??0).toFixed(1), phase:m.phase??-1, mach:+(m.mach??0).toFixed(2), least:+(m.least??-1).toFixed(1), took:m.took||0, killed:!!m.killed, mask:m.mask??-1, burst:m.burst!==undefined?+m.burst.toFixed(1):undefined, judged:m.judged!==undefined?+m.judged.toFixed(1):undefined}); }   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
@@ -7907,7 +7932,7 @@ function step_missiles(dt,behind=0){ for(const m of missiles){ if(!m.active){ co
 	const post=(why)=>{ m.fate=why; m.fated=sim_time;   // recorded on the round's last sample (#33 debrief)
 		if(DEV_MODE){ const log=(dev_global as any).dev_missiles=(dev_global as any).dev_missiles||[]; log.push({why, enemy:!!m.enemy, least:+(m.least??-1).toFixed(1), flew:+m.flew.toFixed(1), loose:!!m.loose, broke:m.why||"", at:m.at??-1, mask:m.mask??-1, killed:!!m.killed, burst:m.burst!==undefined?+m.burst.toFixed(1):undefined, judged:m.judged!==undefined?+m.judged.toFixed(1):undefined}); } };   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 	if(m.life<=0){ m.loose=true; m.blind=0; }   // spent (#302): its power is out, the seeker and the fins dead and the fuse safe, and it coasts on, falling, as the server's does (air.go pursue); it vanished here before
-	if(m.life<=-simple.coast){ m.active=false; m.mesh.visible=false; explosion_at(m.px,m.py,m.pz); post("destruct"); continue; }   // its timed fuze
+	if(m.life<=-simple.coast){ m.active=false; m.mesh.visible=false; explosion_at(m.px,m.py,m.pz); wreck_round(m.mesh.userData,{ x:m.px, y:m.py, z:m.pz },{ x:m.vx, y:m.vy, z:m.vz }); post("destruct"); continue; }   // its timed fuze
 	// The AIM-9M (#126), mirroring the server: proportional navigation with a
 	// gimballed, rate-limited seeker; boost-coast propulsion paying for every
 	// turn in drag; a fuse that arms after separation; flares that SEDUCE.
@@ -7957,7 +7982,7 @@ function step_missiles(dt,behind=0){ for(const m of missiles){ if(!m.active){ co
 				burst_felt(m,verdict);
 				if(verdict.kill) jet_destroy(t,"verdict"); }
 			splash({x:bx,y:by,z:bz},m.record.warhead,m,m.enemy?1:0,m.enemy?ownship:t);   // the jet the branch above judged: the bandit's round always the pilot's
-			post("fuse");
+			wreck_round(m.mesh.userData,{ x:bx, y:by, z:bz },{ x:m.vx, y:m.vy, z:m.vz },m.motor); post("fuse");
 			continue; } }
 	let ax=0, ay=0, az=0, guided=false, lured={ x:0, y:0, z:0 };
 	if(tracking){ ax=at.x; ay=at.y; az=at.z; guided=true; }
@@ -8005,8 +8030,7 @@ function step_missiles(dt,behind=0){ for(const m of missiles){ if(!m.active){ co
 	m.motor=m.burn>0;   // its flame while the motor burns (#205), lit with its stage once the camera has moved (rounds_frame)
 	if(m.enemy) near_pass(m,m.burn>0);
 	if(sunk(m.px,m.py,m.pz)){ m.active=false; m.mesh.visible=false; post("ocean"); continue; }
-	if(m.burn>0){ m.smoke_acc+=dt; while(m.smoke_acc>0.02){ m.smoke_acc-=0.02; if(!trail_puff(m.px-m.vx*0.01,m.py-m.vy*0.01,m.pz-m.vz*0.01)) break; } }
-	else m.smoke_acc=0; } }   // reduced-smoke Mk 36: the boost column marks the launch arc; the coast is clean
+	round_smoke(m,m.burn>0,m.px,m.py,m.pz,m.vx,m.vy,m.vz); } }
 
 
 // ============================================================================ flight
@@ -8190,20 +8214,22 @@ function splash(burst,klass,m,identity,prey){ if(!STRIKE) return;
 const BESIDE=150;   // m from a burst past which a drone or the tanker is not asked about it: beyond any missile's fragments and the tanker's own length
 // bombs_harm shows what single player's bombs did to the jets on a step (#33, flight_bomb_harm): strikes on the pilot's
 // jet flash and thud as rounds arriving do, and the bandit's spark where they landed; a jet the blast killed goes down.
-// Only the pilot drops bombs in single player, so one that downs his own jet is his own weapon, and the bandit his kill.
+// Only the pilot drops bombs in single player, so one that downs his own jet is his own weapon, and the bandit his kill;
+// a ship's shells burst the same way, and what they down is hers.
 function bombs_harm(h){
 	if(h.own.hits>0){ hit_flash=Math.min(1,hit_flash+0.25*h.own.hits); audio_hit(Math.min(h.own.hits,4)); }
-	if(h.own.kill&&crash_t<=0) crash_ownship("self","");
+	if(h.own.kill&&crash_t<=0){ if(h.own.ship>=0) crash_ownship("battle",ship_called(h.own.ship)); else crash_ownship("self",""); }
 	if(!has_enemy) return;
 	for(const p of h.impacts){ const w=_v.set(p.x,p.y,p.z).applyQuaternion(bandit.group.quaternion).add(bandit.group.position);
 		hit_sparks(w.x,w.y,w.z,bandit.velx??bandit.fwd.x*bandit.speed,bandit.vely??bandit.fwd.y*bandit.speed,bandit.velz??bandit.fwd.z*bandit.speed,bandit,p); }
-	if(h.bandit.kill) bandit_destroy("verdict"); }
+	if(h.bandit.kill){ if(h.bandit.ship>=0) Object.assign(bandit.harm,{ self:-1, shot:0, shooter:h.bandit.ship }); bandit_destroy(h.bandit.ship>=0?"battle":"verdict"); } }
+function way_of(st){ const v=st.told?.velocity; return { x:v?v.x:st.velx||0, y:v?v.y:st.vely||0, z:v?v.z:st.velz||0 }; }   // how a jet flies, for what is left of it to go on
 // bandit_destroy ends the duel: the bandit does not respawn; the pilot ends the
 // mission from the menu. `why` names the cause, as crash_ownship(why) does; the
 // fallback is for a caller that cannot say. The joust is decided against it
 // here unless its pilot's death decided it already (bandit_decide).
-function bandit_destroy(why){ bandit_decide(why); bandit.fated=sim_time; bandit.written=false; explosion_at(bandit.pos.x,bandit.pos.y,bandit.pos.z);
-	if(why==="verdict"||why==="fire"||why==="midair"){ flight_debris_lay(bandit.pos,{ x:bandit.velx??0, y:bandit.vely??0, z:bandit.velz??0 }); bandit.wrecked=sim_time; }   // killed in the air, its wreckage hangs there a few seconds: fly through it and the pieces strike (debris_struck). A jet that met the ground or the sea left none in the air
+function bandit_destroy(why){ bandit_decide(why); bandit.fated=sim_time; bandit.written=false; explosion_at(bandit.pos.x,bandit.pos.y,bandit.pos.z,undefined,undefined,bandit);
+	if(why==="verdict"||why==="fire"||why==="midair"||why==="battle"){ flight_debris_lay(bandit.pos,{ x:bandit.velx??0, y:bandit.vely??0, z:bandit.velz??0 }); bandit.wrecked=sim_time; }   // killed in the air, its wreckage hangs there a few seconds: fly through it and the pieces strike (debris_struck). A jet that met the ground or the sea left none in the air
 	has_enemy=false; bandit.group.visible=false; audio_remote_drop("bandit"); }   // its roar goes with it: left, it played on from the point of the kill for the rest of the mission
 // bandit_decide decides the joust against the bandit, once: at its pilot's death, as the server's judge downs a jet
 // whose pilot is dead (#575), or at its airframe's end if that comes first. The kill is one rule here, as the server's
@@ -8223,7 +8249,7 @@ function bandit_decide(why){ if(bandit.decided!=null) return; bandit.decided=sim
 function own_hunter(){ return recent(own_shot)?ship_called(own_shooter):has_enemy||bandit_pending()?BANDIT:""; }
 // ships_standing is how single player's ships are to take the fight: a joust, once the weapons are free, is a war, in
 // which they fire on any jet of the other side; in free flight they fire only on one that has attacked them.
-function ships_standing(flying){ return { war:cfg.task==="joust"&&!weapons_hold, flying, loud:!!jammer_loud(), answered:!!bandit.jamming }; }
+function ships_standing(flying){ return { war:cfg.task==="joust"&&!weapons_hold, flying, loud:!!jammer_loud(), answered:!!bandit.jamming, radar:RADAR.emitter()>0, hunted:bandit_emitter>0 }; }
 // bandit_struck draws where the pilot's gun rounds landed on the bandit in a
 // battle step and counts them, and keeps how many of each side's are still
 // flying.
@@ -8266,11 +8292,12 @@ function bandit_pending(){ if(MULTIPLAYER||cfg.task!=="joust"||(has_enemy&&bandi
 	return own_burning||own_burn[0]>0||own_burn[1]>0||burning_stores(ownship).length>0; }
 // battle_after keeps the fight's clock running through the pilot's death while
 // the joust waits on him: his rounds fly on against the bandit, the bombs he
-// let go strike and burst on it as a match's do (#597), and its wounds burn on.
+// let go strike and burst on it as a match's do (#597), the ships' shells burst on
+// it in every mission, and its wounds burn on.
 // His own jet is gone, so nothing lands on it.
 function battle_after(dt){
 	bandit_struck(battle_fly(Math.min(dt,0.1), true, battle_aim(bandit), burst_tick, STRIKE, ships_standing(false)));
-	if(STRIKE){ const harmed=flight_bomb_harm(dt, true, battle_aim(bandit)); if(harmed) bombs_harm(harmed); }   // over the step fly_player's bombs_update flew them
+	{ const harmed=flight_bomb_harm(dt, true, battle_aim(bandit)); if(harmed) bombs_harm(harmed); }   // over the step fly_player's bombs_update flew them, and the ships' shells', which fire in every mission
 	battle_acc+=dt; let due=Math.floor(battle_acc*60+1e-9); battle_acc-=due/60;
 	for(;due>0&&has_enemy;due--){ const battle=battle_progress(ownship.throttle,battle_tick++,false,0); cooked(bandit,battle[63]); bandit_harm(battle); }
 	if(has_enemy) bandit_racks(); }
@@ -8441,6 +8468,7 @@ function theatre_carry(was,r){
 	for(const f of falling) turned(f.vel);
 	for(const b of [...bombs.values(),...bomb_ends]){ moved(b.position); turned(b.velocity); }   // their pieces are the scene's, carried above
 	for(const q of soot_queue) moved(q);
+	fires.carry(moved,turned); wreckage.carry(moved,turned); for(const b of blazes) moved(b);   // the pieces themselves are the scene's, carried above
 	for(const one of drogues){ turned(one.velocity); turned(one.way); }   // the canopies themselves are the scene's, carried above
 	for(const t of RADAR.tracks){ moved(t); turned_fields(t,"vx","vy","vz"); }
 	for(const t of RADAR.latent){ moved(t); turned_fields(t,"vx","vy","vz"); }   // RWS's latent trackfiles (#325)
@@ -10578,7 +10606,7 @@ function read_input(dt){
 	hotas.pedals=Math.abs(py)>Math.abs(key_axes.yaw)?py:key_axes.yaw;
 	input.yaw=THREE.MathUtils.clamp(hotas.pedals+rudder_trim*RUDDER_TRIM,-1,1);   // the RUD TRIM knob's bias on the pedals (#19)
 	if(pad) scan_zoom(pad,pad_bindings(pad));
-	hotas.trigger=trigger_held()||pad_fire; hotas.paddle=keys.has(key_of("override"));   // the trigger's key held, but not as a chord's: Shift+Space is the weapon release button, and must not fire the gun
+	hotas.trigger=trigger_held()||pad_fire; hotas.paddle=keys.has(key_of("override")); if(station_override) hotas.paddle=true;   // the trigger's key held, but not as a chord's: Shift+Space is the weapon release button, and must not fire the gun
 	aim_update(); if(release_tapped) release_hold(false); release_hold(SURFACE&&(release_tapped||release_held()||pad_release)); guided_power();   // the aiming and the weapon release button, for developers (#21, #22), and the GPS weapons' power, which follows the weapon selected
 	nws_step();
 	{ const x=(held("tdc.right")?1:0)-(held("tdc.left")?1:0)||pad_tdc.x, y=(held("tdc.up")?1:0)-(held("tdc.down")?1:0)||pad_tdc.y;
@@ -10690,7 +10718,7 @@ function recording_sample(){
 		flares:ownship.flares|0, chaff:ownship.chaff|0, throttle:ownship.throttle??0, burner:ownship.burner??0,   // countermeasure inventory and the hand on the throttle
 		gear:ownship.gear??1, flaps:flap_select|0, trim:input.trim||0, hook:ownship.hook??0, speedbrake:ownship.speedbrake??0,   // configuration (#86): which pitch law the FCS was flying, and the hook a replay draws
 		approach:approach_now(), autothrottle:atc_on, ...(due&&touch_events.length?{touchdown:touch_events.splice(0).join(";")}:{}),   // the landing: the path flown against the ball or the PAPI, whether the ATC held the throttle, and each touchdown, drained like Input
-		override:!!(last_controls&&last_controls.override),   // (#33 debrief): the g-limit paddle switch - raises the commanded ceiling from 7.5 to 10 g and is what lets Stress accrue in that band at all
+		override:(last_out?.[STATE.paddle]??0)>0.5||own_aircraft()!=="fa18c"&&!!(last_controls&&last_controls.override),   // (#33 debrief): the g-limit paddle switch, on the F/A-18C while the limiter is overridden (it latches) - raises the commanded ceiling from 7.5 to 10 g and is what lets Stress accrue in that band at all
 		radar:RADAR.silent()?"sil":RADAR.surface?(agr_commanded()?"agr":map_state()):(RADAR.stt!=null?"stt":RADAR.mode), ...(RADAR.stt!=null?{lock:recorded_track(RADAR.stt)}:{}),   // the sensor picture
 		antenna:Math.round(RADAR.centre.elevation/D2R), bars:RADAR.count(),   // where the scan pointed and how many bars it swept: a target the bars never covered was never there to find
 		// Acquire/undesignate presses that actually landed (#33 debrief): drained
@@ -10845,7 +10873,7 @@ function splash_note(at){ if(splashes.length<ENDS) splashes.push(worldward(at));
 function splashes_record(list){ for(const p of splashes.splice(0)) list.push({ id:SPLASH_OBJECT+splash_count++, x:p.x, y:p.y, z:p.z, roll:0, pitch:0, yaw:0, name:"Splash", label:"", colour:"Orange", kind:SPLASH_KIND, data:{ fate:"splash" } }); }
 // bombs_record writes each bomb falling as its own object, under its number, and each done since the last sample once
 // more with its fate (#36): burst, or dud for one whose fuze did not function.
-const BOMB_OBJECT=2097152, BOMB_NAMES={ hydra70:"Hydra 70", blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117", bsu86:"BLU-111/BSU-86", gbu38:"GBU-38", gbu32:"GBU-32", gbu31:"GBU-31", gbu12:"GBU-12", gbu16:"GBU-16", gbu10:"GBU-10", gbu54:"GBU-54", yj83k:"YJ-83K", hammer:"HAMMER", mk82:"Mk 82", mk84:"Mk 84", agm88:"AGM-88", bsu49:"Mk 82 AIR", cbu87:"CBU-87", cbu97:"CBU-97", cbu103:"CBU-103", cbu105:"CBU-105", luu2:"LUU-2" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
+const BOMB_OBJECT=2097152, BOMB_NAMES={ hydra70:"Hydra 70", zuni:"Zuni", blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117", bsu86:"BLU-111/BSU-86", gbu38:"GBU-38", gbu32:"GBU-32", gbu31:"GBU-31", gbu12:"GBU-12", gbu16:"GBU-16", gbu10:"GBU-10", gbu54:"GBU-54", yj83k:"YJ-83K", hammer:"HAMMER", mk82:"Mk 82", mk84:"Mk 84", agm88:"AGM-88", bsu49:"Mk 82 AIR", cbu87:"CBU-87", cbu97:"CBU-97", cbu103:"CBU-103", cbu105:"CBU-105", luu2:"LUU-2" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
 function bombs_record(list,recorded){ const degrees=(v)=>v*180/Math.PI;
 	const object=(number,b,shooter)=>({ id:BOMB_OBJECT+number, x:b.position.x, y:b.position.y, z:b.position.z, roll:0,
 		pitch:degrees(Math.atan2(b.velocity.y,Math.hypot(b.velocity.x,b.velocity.z)||1)), yaw:(degrees(Math.atan2(b.velocity.x,-b.velocity.z))+360)%360,
@@ -11050,6 +11078,7 @@ function cautions_update(dt){
 	{ const c=challenges(); for(const caption of identification.cautions(squawk,c.challenged,c.answered)) captions.push(caption); }   // IFF 4 and IFFAI (23.6.2.3, 23.6.2.4, #98)
 	if(accumulator_low()) captions.push("APU ACCUM");   // the APU accumulator low (2.4.2.2)
 	if(brake_accumulator<=ACCUMULATOR.empty) captions.push("BRK ACCUM");   // the brake accumulator down to 1,750 psi, where it may be empty (2.10.3.3)
+	if(core&&core[STATE.paddle]>0.5) captions.push("G-LIM OVRD");   // the g limiter overridden: the paddle pressed with the stick near full aft, until it is near neutral (2.8.2.3)
 	if(battery_switch()) captions.push("BATT SW");   // the battery switch to check (2.5.3.3, #21)
 	if(check_seat()) captions.push("CHECK SEAT");   // the seat not armed with power up on the wheels (2.15.3.5.1, #112)
 	if(!bleed_open(0)) captions.push("L BLD OFF"); if(!bleed_open(1)) captions.push("R BLD OFF");   // a primary bleed valve commanded closed: the knob, a fire test or no ac power (2.16.1, #22)
@@ -11131,37 +11160,22 @@ let last_out=null;   // the core's latest output words: the HUD caution panel re
 // 60th of a second) lets out over dt seconds: the trails' density is the
 // world's, whatever the frame rate and the time compression.
 function emitted(rate,dt){ const n=Math.max(0,rate)*dt*60; return Math.floor(n)+(Math.random()<n%1?1:0); }
-// burn_trail: flame + sooty smoke from a burning aircraft, rate by intensity
-// (#239) - one connected clumped plume, darkest and warmest at the head, paling
-// and swelling as it ages.
-function burn_trail(pos,intensity,vx,_vy,vz,dt){ if(intensity<=0.02) return;
-	for(let puffs=emitted(Math.min(1,intensity),dt);puffs>0;puffs--){
-		const cluster=1+(Math.random()<0.25+0.55*Math.min(1,intensity)?1:0);   // a small fire puffs singly; a torching jet emits dense clusters
-		for(let c=0;c<cluster;c++){ const k=pool_spawn(smoke); if(k<0) break;
-		smoke.px[k]=pos.x-((vx||0)*0.05)+(Math.random()-0.5)*2.4;smoke.py[k]=pos.y+(Math.random()-0.5)*1.6;smoke.pz[k]=pos.z-((vz||0)*0.05)+(Math.random()-0.5)*2.4;
-		smoke.vx[k]=(Math.random()-0.5)*4;smoke.vy[k]=4+Math.random()*6;smoke.vz[k]=(Math.random()-0.5)*4;
-		const flame=c===0&&Math.random()<0.3;
-		if(flame){ smoke.ttl[k]=smoke.life[k]=0.5+Math.random()*0.3; smoke.sz[k]=0.26; smoke.gr[k]=0.5;   // the fire itself: brief, small, bright
-			smoke.vy[k]=0.5+Math.random()*2;   // flame HUGS the path — the jet's own motion strings the tongues into the trail's burning head
-			smoke.r[k]=2.2;smoke.g[k]=0.9;smoke.b[k]=0.25; }
-		else { smoke.ttl[k]=smoke.life[k]=3.2+Math.random()*2.2; smoke.sz[k]=0.30+Math.random()*0.15; smoke.gr[k]=0.75;   // soot: long-lived, strong growth — the expanding ribbon
-			smoke.vy[k]=2+Math.random()*3;
-			const warm=Math.min(1,intensity);   // fire-lit at birth, near-black when the fire is small; the flush ramp pales it with age. Mid-grey floor: true 0.10 soot disappeared against the sea
-			smoke.r[k]=0.16+0.26*warm;smoke.g[k]=0.15+0.10*warm;smoke.b[k]=0.15; } } } }
-// engine_smoke: dark machinery smoke from a damaged engine (#244) — unburned
-// oil and fuel through a wrecked compressor, cooler and flatter than fire soot
-// (no warm tint, no flame), thin at the nozzle and thickening with the damage.
-function engine_smoke(pos,fraction,vx,_vy,vz,dt){ for(let puffs=emitted(Math.min(1,fraction*0.8),dt);puffs>0;puffs--){ const k=pool_spawn(smoke); if(k<0) return;
-	smoke.px[k]=pos.x-((vx||0)*0.04);smoke.py[k]=pos.y-0.3;smoke.pz[k]=pos.z-((vz||0)*0.04);
-	smoke.vx[k]=(Math.random()-0.5)*3;smoke.vy[k]=1+Math.random()*2;smoke.vz[k]=(Math.random()-0.5)*3;
-	smoke.ttl[k]=smoke.life[k]=2.0+Math.random()*1.4; smoke.sz[k]=0.18+0.10*Math.min(1,fraction); smoke.gr[k]=0.55;
-	smoke.r[k]=0.24;smoke.g[k]=0.24;smoke.b[k]=0.25; } }
-// leak_trail: white fuel mist behind a holed tank.
-function leak_trail(pos,rate,vx,_vy,vz,dt){ for(let puffs=emitted(Math.min(1,rate),dt);puffs>0;puffs--){ const k=pool_spawn(smoke); if(k<0) return;
-	smoke.px[k]=pos.x-((vx||0)*0.06);smoke.py[k]=pos.y-0.4;smoke.pz[k]=pos.z-((vz||0)*0.06);
-	smoke.vx[k]=(Math.random()-0.5)*3;smoke.vy[k]=(Math.random()-0.5)*3;smoke.vz[k]=(Math.random()-0.5)*3;
-	smoke.ttl[k]=smoke.life[k]=1.4+Math.random()*0.8; smoke.sz[k]=0.26+Math.random()*0.10; smoke.gr[k]=0.55;   // fuel vapour: pale, fast-swelling, quick to thin (#239)
-	smoke.r[k]=0.95;smoke.g[k]=0.96;smoke.b[k]=0.98; } }
+// burn_trail is a burning aircraft's fire, streaming back from where it burns, and the black smoke it leaves behind it: a
+// small fire a lick of flame and a thin haze, a great one flames as long as its fuselage and smoke that hides what is behind.
+function burn_trail(pos,intensity,vx,vy,vz,dt){ if(intensity<=0.02) return; const strong=Math.min(1,intensity);
+	fires.trail(pos.x,pos.y,pos.z,{ x:vx||0, y:vy||0, z:vz||0 },.5+3.3*strong,dt,flight_wind(pos.x,pos.y,pos.z),undefined,Math.min(1,strong/.3),undefined,undefined,Math.min(1,strong/.4)); }
+// engine_smoke is the dark smoke a damaged engine trails (#244), unburned oil and fuel through a wrecked compressor: no
+// flame in it, and thicker with the damage. It comes from the exhaust, `aft` metres behind pos; owner and key say whose it is.
+const ENGINE_SMOKE={ kind:"thread", size:.6, thick:.5, life:3.4, flame:0, room:100, light:null };
+function engine_smoke(pos,fraction,vx,vy,vz,dt,owner,aft=7,key="engine"){ if(!(dt>0)) return; vx||=0; vy||=0; vz||=0; const held=smoke_held(owner,key,ENGINE_SMOKE,soot_light), v=Math.hypot(vx,vy,vz)||1;
+	held.motor.thick=ENGINE_SMOKE.thick*(.25+.75*Math.min(1,fraction));
+	if(held.smoke||trails.size<FLARE_TRAILS) round_smoke(held,true,pos.x-aft*vx/v,pos.y-aft*vy/v,pos.z-aft*vz/v,vx,vy,vz,held.motor); }
+// leak_trail is the white mist a holed tank leaves, by how fast it runs out: a thread off one side, clear of what an
+// engine smokes. owner is whose it is, for the trail it goes on with.
+const LEAK={ kind:"thread", size:.45, thick:.4, life:3, flame:0, room:90, light:null };
+function leak_trail(pos,rate,vx,vy,vz,dt,owner){ if(!(dt>0)) return; vx||=0; vy||=0; vz||=0; const held=smoke_held(owner,"leak",LEAK,smoke_light);
+	const flat=Math.hypot(vx,vz)||1, off=2.4; held.motor.thick=LEAK.thick*(.35+.65*Math.min(1,rate));
+	if(held.smoke||trails.size<FLARE_TRAILS) round_smoke(held,true,pos.x-.03*vx-vz/flat*off,pos.y-.4-.03*vy,pos.z-.03*vz+vx/flat*off,vx,vy,vz,held.motor); }
 // The HUD trim readout shows the PA pitch datum, which the core holds only in its PA law, so it follows
 // that law's own trigger (flight/fcs.go), mirrored because the law state never crosses the wire: the flap
 // switch at HALF or FULL, the deck's takeoff-leg latch (set on the wheels under 40 m/s, cleared by a
@@ -11368,17 +11382,10 @@ if(DEV_MODE) (dev_global as any).dev_heat=()=>{ const z=heat_zone(); if(!z) retu
 if(DEV_MODE) (dev_global as any).dev_zone=()=>{ const z=launch_zone(); if(!z) return null;   // #27 phase 2: the live DLZ ladder and its shoot cue, as the HUD draws them
 	return { aero:Math.round(z.aero), max:Math.round(z.max), escape:Math.round(z.escape), minimum:Math.round(z.minimum), range:Math.round(z.range||0), active:+((z.active||0).toFixed(1)), cue:shoot_cue(z) }; };   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 function hit_sparks(x,y,z,vx,vy,vz,target,local){ _spark_count++; add_impact_mark(target,local);
-	// hit_sparks (#217/#239): 20 mm HEI lands as a soft warm flash cloud a metre
-	// or two across, hugging the skin (a burst-puff in the smoke pool), with a
+	// hit_sparks (#217/#239): 20 mm HEI lands as a small soft cloud hugging the skin (fires.struck), with a
 	// trimmed additive hot core, short collinear spark streaks, and occasionally a
 	// dark tumbling flake.
-	for(let i=0;i<3;i++){ const k=pool_spawn(smoke); if(k<0) break;   // the HEI cloud: one bright body, two wisps
-		smoke.px[k]=x+(Math.random()-0.5)*1.2; smoke.py[k]=y+(Math.random()-0.5)*1.0; smoke.pz[k]=z+(Math.random()-0.5)*1.2;
-		smoke.vx[k]=(vx||0)*0.9+(Math.random()-0.5)*5; smoke.vy[k]=(vy||0)*0.9+(Math.random()-0.5)*5; smoke.vz[k]=(vz||0)*0.9+(Math.random()-0.5)*5;
-		smoke.ttl[k]=smoke.life[k]=i===0?0.30:(0.8+Math.random()*0.5);
-		smoke.sz[k]=i===0?0.15:0.10; smoke.gr[k]=i===0?0.5:0.25;   // a metre or two of cloud, swelling as it thins (first cut at 0.34 swallowed the whole jet)
-		if(i===0){ smoke.r[k]=1.25;smoke.g[k]=1.18;smoke.b[k]=1.02; }   // the incandescent body, warm white-cream
-		else { smoke.r[k]=0.82;smoke.g[k]=0.80;smoke.b[k]=0.76; } }
+	fires.struck(x,y,z,{ x:vx||0, y:vy||0, z:vz||0 });
 	for(let i=0;i<3;i++){ const k=pool_spawn(strikes); if(k<0) break;   // the tight white-hot core at the point of impact
 		const a=Math.random()*Math.PI*2, e=Math.random()*Math.PI-Math.PI/2, sp=0.6+Math.random()*1.6;
 		strikes.px[k]=x+(Math.random()-0.5)*0.5; strikes.py[k]=y+(Math.random()-0.5)*0.5; strikes.pz[k]=z+(Math.random()-0.5)*0.5;
@@ -11406,167 +11413,92 @@ const transient_fx=[];
 // changed the scene's count of lights, and three recompiles every lit material in view for a new count: a
 // stall at the very moment of a kill. A blast takes a free one, and with all of them lit goes without.
 const blast_lights=[0,1,2].map(()=>{ const l=new THREE.PointLight(0xff8b32,0,75,2); scene.add(l); return l; });
-// Flipbook fireball (#82): Unity Labs' CC0 Explosion02HD atlas — 25 frames in
-// a 5x5 grid running white-hot core to dark soot. The shader crossfades
-// adjacent frames and writes raw (no tone mapping), so the core stays hot; the
-// texture stays untagged so the authored frames pass through unconverted. The
-// KTX2 is flipY=false (compressed textures cannot flip), so cell v counts rows
-// from the image top.
-const boom_geo=new THREE.PlaneGeometry(1,1);
-let boom_tex=null;
-function boom_texture(){ if(!boom_tex){ boom_tex=new Promise(done=>{ ktx2_loader().load("images/explosion.ktx2",t=>{ t.colorSpace=THREE.NoColorSpace;   // the container says sRGB, which would make the sampler linearize and the raw shader write those darker values to screen
-	renderer.initTexture(t);
-	// Warm-up: one microscopic burst through the normal path, so the shader
-	// program compiles and the atlas reaches the GPU now — a cold first
-	// detonation stalled ~0.4 s and lost its white-hot opening frames.
-	const warm=new THREE.Mesh(boom_geo,boom_material(t)); warm.scale.setScalar(.001); warm.position.set(0,-100,0); scene.add(warm);
-	transient_fx.push({mesh:warm,age:0,life:.1,boom:true,size:.001,roll:0,stagger:0});
-	done(t); },undefined,()=>done(null)); }); } return boom_tex; }
-boom_texture();   // prefetch: the first burst of a fight should not wait on the network
-// A fireball a few pixels across would sample the atlas's small mips, where the 5x5 cells (2048/5 is no power of
-// two) bleed into their neighbours and their clear margins: the hot core averages away into a pale disc the sky
-// shows through. The level is held at BOOM_SHARP (cells 51 texels across), so a distant fireball keeps its colour
-// and its alpha.
-const BOOM_SHARP=3;
-function boom_material(t){ return new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.DoubleSide,
-	uniforms:{ map:{value:t}, frame:{value:0}, fade:{value:1} },
-	vertexShader:"varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
-	fragmentShader:"uniform sampler2D map; uniform float frame; uniform float fade; varying vec2 v;\n"
-		+"float level(){ vec2 t=v*vec2(textureSize(map,0))/5.0; return min(log2(max(max(length(dFdx(t)),length(dFdy(t))),1.0)),"+BOOM_SHARP.toFixed(1)+"); }   // the cell's texels a pixel spans, held at the sharp level\n"   // i18n-format-ok: a GLSL literal, never shown to a user
-		+"vec4 cell(float f,float l){ return textureLod(map,vec2((v.x+mod(f,5.0))/5.0,(floor(f/5.0)+1.0-v.y)/5.0),l); }\n"
-		+"void main(){ float f=clamp(frame,0.0,24.0), l=level(); vec4 c=mix(cell(floor(f),l),cell(min(floor(f)+1.0,24.0),l),fract(f)); gl_FragColor=vec4(c.rgb,c.a*fade); }" }); }
-// transient_blast is a burst's flash, `scale` times a missile warhead's (#44: blast_magnitude). At sea it is a cold
-// light and a ring of spray running out over the water where the sea lies there; elsewhere a warm light and two
-// flipbook fireballs, and a burst on the ground sits its fireballs on the ground and runs the shock's pale flash out
-// across it. Each light keeps its own fast fade.
-function transient_blast(x,y,z,water,scale=1,ground=false){ if((cfg.effects_quality??2)<1) return;
-	const light=blast_lights.pop()??null, flash=(water?14:38)*scale;
-	if(light){ light.color.setHex(water?0xcceeff:0xff8b32); light.intensity=flash; light.distance=(water?35:75)*scale; light.position.set(x,y+scale,z); }
-	if(water||ground){ const mat=new THREE.MeshBasicMaterial({color:water?0xd9f4ff:0xfff0d8,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
-		const mesh=new THREE.Mesh(new THREE.RingGeometry(.45,1,48),mat); mesh.position.set(x,water?theatre.frame.sea(x,z).point.y+.12:y+.15,z); mesh.rotation.x=-Math.PI/2; scene.add(mesh);
-		if(water){ transient_fx.push({mesh,light,age:0,life:.75*Math.sqrt(scale),water:true,reach:scale,flash}); return; }
-		transient_fx.push({mesh,age:0,life:.35,reach:1.3*scale}); }
-	transient_fx.push({light,age:0,life:.34,flash});
-	boom_texture().then(t=>{ if(!t) return;   // fetch failure: the particle stages still burn
-		for(let i=0;i<2;i++){ const mesh=new THREE.Mesh(boom_geo,boom_material(t));
-			const size=((i?15:11)+Math.random()*4)*scale; mesh.position.set(x,y+(ground?.35*size:scale),z); mesh.scale.setScalar(size); scene.add(mesh);
-			transient_fx.push({mesh,age:0,life:(i?1.15:.9)*Math.sqrt(scale),boom:true,size,roll:Math.random()*Math.PI*2,stagger:i?-1.5:0}); } }); }
-// boom_floor: the least a fireball reach metres away is drawn across, metres, so a kill reads as a fireball, not a
-// dot: never under 1.3° of sky nor under BOOM_PIXELS of the view's 1080 reference pixels, whatever the field of view
-// and the zoom, out to 4 km; past 4 km it shrinks honestly. Close in the fireball's own size governs. BOOM_PIXELS is
-// what 1.3° came to in the 45° view the floor was tuned in.
-const BOOM_PIXELS=32;
-function boom_floor(reach){ return Math.min(reach,4000)*Math.max(0.0227,BOOM_PIXELS*2*Math.tan(camera.fov*D2R/2)/1080); }
+// blasts_shine lights what stands about the strongest bursts and fires with the lamps no flare or gun has taken. What only
+// burns leaves one of them for those. BLAST_CLOUD is how much of it a cloud gives back by day; a full moon's night is seen
+// with so much more open an eye that a fuel fire a kilometre off outshines the moon there, BLAST_NIGHT times as much (a guess). The sea,
+// which has less to outshine, gives back BLAST_SEA times as much by night. A fire's flicker is evened out over the clouds.
+// FLARE_NEAR holds a decoy flare's light on the jet that drops it to what still shows the jet's shape by night.
+const BLAST_CLOUD=.12, BLAST_NIGHT=1200, BLAST_SEA=8, FLARE_NEAR=.35, blast_held=[], blaze_colour=new THREE.Color(1,.5,.16);
+function blasts_shine(){ for(const light of blast_held.splice(0)){ light.intensity=0; blast_lights.push(light); }
+	const night=flare_dark(); { const g=fires.beacon, u=cloud_mat.uniforms; if(g){ const was=u.uBlast.value.w, now=g.strong*g.reach*g.reach*(g.share??1)*BLAST_CLOUD*BLAST_NIGHT**night; u.uBlast.value.set(g.x,g.y,g.z,now>2*was||now<.3*was?now:was+.15*(now-was)); u.uBlastColour.value.setRGB(1,g.white?.93:.42,g.white?.82:.1); } else u.uBlast.value.w=0; }
+	const free=flare_lamps.map((lamp,i)=>lamp.flare?-1:i).filter(i=>i>=0); ocean_mat.uniforms.u_flare_colour.value=free.length<flare_lamps.length||fires.glows[0]?.white?flare_colour:blaze_colour;
+	free.forEach((slot,i)=>{ const g=fires.glows[i]; if(g) ocean_mat.uniforms.u_flares.value[slot].set(g.x,g.y,g.z,g.strong*g.reach*g.reach*BLAST_SEA**night); else ocean_mat.uniforms.u_flares.value[slot].w=0; });
+	for(const g of fires.glows){ if(blast_lights.length<=(g.steady?1:0)) break; const light=blast_lights.pop();
+		light.color.setRGB(1,g.white?.93:.42,g.white?.82:.1); light.position.set(g.x,g.y,g.z); light.intensity=g.strong*g.reach*g.reach*(g.share?FLARE_NEAR:1); light.distance=9*g.reach; blast_held.push(light); } }
+// surface_under is where the land or the sea lies under a place.
+function surface_under(x,z){ const land=ground_height(x,z); return land>-1e8?land:theatre.frame.sea(x,z).point.y; }
+// blazes are the fires that burn on where a jet came down: its fuel on the sea for a minute or two, its wreck ashore for
+// some minutes.
+const blazes=[], BLAZES=12;
+function blaze_lay(x,z,water){ if(blazes.length>=BLAZES) blazes.shift(); const long=water?70+50*Math.random():240+120*Math.random(); blazes.push({ x, y:surface_under(x,z), z, water, size:water?8:11, until:sim_time+long, long }); }
+function blazes_step(dt,air){ for(let i=blazes.length-1;i>=0;i--){ const b=blazes[i], left=(b.until-sim_time)/b.long; if(left<=0||left>1.001){ blazes.splice(i,1); continue; }
+	if(b.water) b.y=theatre.frame.sea(b.x,b.z).point.y; fires.stand(b.x,b.y,b.z,b.size*Math.min(1,.4+1.2*left),dt,air,Math.min(1,3*left)); } }
 function update_transient_fx(dt){
-	for(let i=soot_queue.length-1;i>=0;i--) if(sim_time>=soot_queue[i].at){ const q=soot_queue.splice(i,1)[0]; if(q.piece) piece_burst(q); else soot_burst(q.x,q.y,q.z,q.scale??1); }
+	for(let i=soot_queue.length-1;i>=0;i--) if(sim_time>=soot_queue[i].at){ piece_burst(soot_queue.splice(i,1)[0]); }
 	for(let i=transient_fx.length-1;i>=0;i--){ const f=transient_fx[i]; f.age+=dt; const t=f.age/f.life;
-	if(t>=1){ if(f.mesh){ scene.remove(f.mesh); f.mesh.material.dispose(); if(!f.boom) f.mesh.geometry.dispose(); } if(f.light){ f.light.intensity=0; blast_lights.push(f.light); } transient_fx.splice(i,1); continue; }   // the light goes back dark to the pool
-	if(f.boom){ f.mesh.material.uniforms.frame.value=Math.max(0,t*25+(f.stagger||0)); f.mesh.material.uniforms.fade.value=t>.75?(1-t)*4:1;
-		f.mesh.scale.setScalar(Math.max(f.size*(1+.5*t),boom_floor(camera.position.distanceTo(f.mesh.position)))); f.mesh.quaternion.copy(camera.quaternion); f.mesh.rotateZ(f.roll); }
-	else if(f.mesh){ const s=(3+t*24)*(f.reach??1); f.mesh.scale.setScalar(s); f.mesh.material.opacity=(1-t)*.55; }   // a ring running out over the water or the ground, as far as its burst's size
-	if(f.light) f.light.intensity=(1-t)*(f.flash??(f.water?14:38)); } }
+	if(t>=1){ f.light.intensity=0; blast_lights.push(f.light); transient_fx.splice(i,1); } else f.light.intensity=(1-t)*f.flash; } }   // a light goes back dark to the pool
 // explosion_at draws and sounds a burst. kind says where it went off: "water" at sea, "ground" on the land, "air"
-// in the air, "own" the jet's own fireball, or none for the sea to be judged by its height (a missile's burst, a
-// wreck's end). charge, a bomb's kilograms, sizes everything it throws and how far it is heard (blast_magnitude), and
-// raises a burst on the surface's column: dust and earth on land, spray at sea; a bomb's burst low in the air raises
-// the surface's skirt alone (burst_under, skirt_burst). A burst of no charge is a missile warhead's, the size the
-// others are scaled from.
-function explosion_at(x,y,z,kind,charge){
-	const scale=blast_magnitude(charge), slow=Math.sqrt(scale);   // sizes and speeds grow with the burst, its stages' lives more gently
+// in the air, "own" the jet's own fireball, or none for the sea to be judged by its height (a missile's burst). charge, a
+// bomb's kilograms, sizes everything it throws and how far it is heard (blast_magnitude), and raises a burst on the
+// surface's column: dust and earth on land, spray at sea; a bomb's burst low in the air raises the surface's skirt alone
+// (burst_under). A burst of no charge is a missile warhead's, the size the others are scaled from. jet is what blew
+// up full of fuel, if anything did: its fireball rolls on the way it flew, and its wreck burns where it comes down.
+// wreck_shape gathers what a medium model shows into one shape for the wreckage to be cut from, once.
+const wreck_shapes=new Map();
+function wreck_shape(name,root,parts){ let shape=wreck_shapes.get(name); if(shape!==undefined) return shape;
+	const meshes=[]; root.updateMatrixWorld(true); for(const part of parts) (part?root.getObjectByName(part):root)?.traverse(o=>{ if(o.isMesh) meshes.push(o); });
+	shape=shaped(meshes,root.matrixWorld.clone().invert()); wreck_shapes.set(name,shape); return shape; }
+function wreck_under(x,z){ const land=ground_height(x,z); return land>-1e8?{ level:land, water:false, deck:_ground_kind==="deck" }:{ level:theatre.frame.sea(x,z).point.y, water:true }; }
+// wreck_throw breaks a jet up where its burst is drawn, out of its own medium model, as its gear and what it had lost of
+// its wings leave it; a tanker comes apart into its own full model's pieces. It answers whether there was a model to break.
+const TANKER_ROLES=["wing","wing","fin","tip","tip","engine","engine","seeker"];   // by the bits of what a tanker has lost (refuelling.ts)
+function wreck_throw(st,x,y,z,down){ if(!st.group) return false;
+	const pose={ position:new THREE.Vector3(x,y,z), quaternion:st.group.getWorldQuaternion(new THREE.Quaternion()), velocity:way_of(st) };
+	if(st.tanker){ if(!st.drawn||!st.told) return false; const list=[], size=node=>new THREE.Box3().setFromObject(node).getSize(new THREE.Vector3()).length()/2;
+		TANKER_ROLES.forEach((role,k)=>{ if(!(st.told.lost>>k&1)) for(const node of st.drawn.fall(1<<k)) list.push({ role, node, reach:size(node) }); });
+		const body=st.drawn.group.children[0]; list.push({ role:"whole", node:body, reach:size(body)/2, without:st.drawn.pieces.filter(Boolean).map(o=>o.name) });
+		wreckage.parts(list,pose); return true; }
+	const kind=jet_named(st), far=fleet_far[kind]; if(!far?.isObject3D) return false;
+	const gear=(st.gear??0)>0.5?"down":"up", shape=wreck_shape(kind+" "+gear,far,["airframe",gear]); if(!shape) return false;
+	const exits=AIRCRAFT_MODELS[kind]?.exterior?.points?.points?.nozzles, long=shape.high.x-shape.low.x, places=exits?[exits.left,exits.right].filter((n,k)=>n&&(k===0||Math.abs(n.exit[2])>0.1)):[];
+	wreckage.aircraft(shape,pose,{ gone:st.shorn, down, engines:places.map(({ exit:[ex,ey,ez] })=>({ at:new THREE.Vector3(ex+.12*long,ey,ez), long:.23*long, wide:.056*long })) }); return true; }
+// wreck_round breaks up a missile whose warhead has gone off, of the model it was drawn as (its mesh's own words: round_kinds), on the way it flew.
+function wreck_round(drawn,p,v,burning){ const name=drawn.round, far=name&&rounds_far[name], shape=far&&wreck_shape("round "+name,far,[""]); if(!shape) return;
+	const way=new THREE.Vector3(v.x,v.y,v.z), turn=new THREE.Quaternion(); if(way.lengthSq()>1) turn.setFromUnitVectors(new THREE.Vector3(1,0,0),way.normalize());
+	wreckage.round(shape,{ position:new THREE.Vector3(p.x,p.y,p.z), quaternion:turn, velocity:v },!!burning); }
+const MISSILE_SPLASH=14;   // m the sea is thrown up where a missile or a wreck meets it
+function explosion_at(x,y,z,kind,charge,jet=null){
+	const fuel=jet&&way_of(jet), scale=blast_magnitude(charge), water=kind==="water"||(kind===undefined&&y<2), ground=kind==="ground"; spawn_report.burst++;
 	audio_explosion(Math.hypot(x-ownship.pos.x,y-ownship.pos.y,z-ownship.pos.z),x,y,z,kind==="own",scale);   // the burst arrives from its direction (#88 audit); the jet's own fireball is muffled - the burst that killed it has already cracked
-	const water=kind==="water"||(kind===undefined&&y<2), ground=kind==="ground"; transient_blast(x,y,z,water,scale,ground);
-	if(charge!==undefined&&kind==="air"){ const under=burst_under(x,y,z,charge); if(under) skirt_burst(x,under.level,z,under.water,scale,under.share); }   // a bomb's burst low in the air (EFUZ VT): the dust or the spray its blast throws out from under it
-	if(charge!==undefined){ if(ground) dust_burst(x,y,z,charge,scale); else if(water){ column_burst(x,z,charge,scale); return; } }   // a bomb at sea is its flash, its ring and its column: nothing burns there
-	// Two stages (#239): a fast-swelling fireball sooting into a slower dark
-	// cloud, plus shed wreckage on its own ballistic arcs. With the flipbook
-	// carrying the fireball (#82) only a few fire particles remain, for the
-	// parallax a flat card cannot give; low quality has no flipbook and keeps
-	// the full count.
-	const nf=(water||(cfg.effects_quality??2)<1)?14:5;
-	const burst=water?nf+22:nf;   // an air burst's soot arrives LATE (soot_burst): spawned with the fireball, 22 synchronized dark billboards curtained the flipbook for its entire second (#92)
-	if(!water) soot_queue.push({x,y,z,at:sim_time+0.7*slow,scale});
-	for(let i=0;i<burst;i++){ const k=pool_spawn(smoke); if(k<0) break;
-	spawn_report.burst++;
-	const fire=i<nf, a=Math.random()*Math.PI*2, e=Math.random()*Math.PI-Math.PI/2, sp=(fire?(9+Math.random()*40):(3+Math.random()*15))*scale;
-	smoke.px[k]=x; smoke.py[k]=y+scale; smoke.pz[k]=z;
-	smoke.vx[k]=Math.cos(a)*Math.cos(e)*sp; smoke.vy[k]=Math.abs(Math.sin(e))*sp*0.8+6*scale; smoke.vz[k]=Math.sin(a)*Math.cos(e)*sp;
-	smoke.ttl[k]=smoke.life[k]=(fire?(0.5+Math.random()*0.7):(3.0+Math.random()*3.0))*slow;
-	smoke.sz[k]=(fire?0.45:(0.35+Math.random()*0.2))*scale; smoke.gr[k]=(fire?2.6:0.9)*slow;   // the fireball balloons; the soot billows. Grown over a life the root of the burst's size, each ends the burst's size
-	if(water){ smoke.r[k]=.82; smoke.g[k]=.92; smoke.b[k]=1.0; smoke.gr[k]=1.5*slow; smoke.ttl[k]=smoke.life[k]=(.8+Math.random()*1.5)*slow; }
-	else if(fire){ smoke.r[k]=1.3; smoke.g[k]=0.55+Math.random()*0.3; smoke.b[k]=0.10; } else { smoke.r[k]=0.16; smoke.g[k]=0.15; smoke.b[k]=0.15; } }
+	if(fuel||kind==="own"){ const size=charge===undefined?1:.55*scale, way=fuel||{ x:0, y:0, z:0 }, land=ground_height(x,z), deck=land>-1e8&&_ground_kind==="deck", down=!deck&&y-surface_under(x,z)<12;
+		const broken=!!jet&&wreck_throw(jet,x,y+(down?3:0),z,down);
+		fires.fuel(x,y+(down?3*size:0),z,size,down?{ x:.35*way.x, y:0, z:.35*way.z }:way,broken?2:down?6:9);   // burning fuel thrown out of it, beside its pieces
+		if(water) fires.spout(x,theatre.frame.sea(x,z).point.y,z,2.2*MISSILE_SPLASH,1.3); if(down&&charge===undefined) blaze_lay(x,z,!(land>-1e8)); }
+	else if(water) fires.spout(x,theatre.frame.sea(x,z).point.y,z,charge===undefined?MISSILE_SPLASH:blast_column("water",charge),charge===undefined?.6:scale);
+	else if(ground) fires.earth(x,y,z,blast_column("ground",charge),scale);
+	else { fires.warhead(x,y,z,scale); const under=charge!==undefined&&burst_under(x,y,z,charge); if(under) fires.skirt(x,under.level,z,scale,under.share,under.water?SPRAY:EARTH,(under.water?4:9)*Math.sqrt(scale)); }   // a bomb's burst low in the air (EFUZ VT): the dust or the spray its blast throws out from under it
+	if(water&&!fuel) return;
+	const slow=Math.sqrt(scale);
 	for(let i=0;i<Math.round(9*scale);i++){ const k=pool_spawn(debris); if(k<0) break;
 	const a=Math.random()*Math.PI*2, e=Math.random()*Math.PI-Math.PI/2, sp=(12+Math.random()*30)*slow;
 	debris.px[k]=x; debris.py[k]=y+scale; debris.pz[k]=z;
-	debris.vx[k]=Math.cos(a)*Math.cos(e)*sp; debris.vy[k]=Math.abs(Math.sin(e))*sp*0.7+8*slow; debris.vz[k]=Math.sin(a)*Math.cos(e)*sp;
+	debris.vx[k]=Math.cos(a)*Math.cos(e)*sp+(fuel?.6*fuel.x:0); debris.vy[k]=Math.abs(Math.sin(e))*sp*0.7+8*slow; debris.vz[k]=Math.sin(a)*Math.cos(e)*sp+(fuel?.6*fuel.z:0);
 	debris.ttl[k]=debris.life[k]=3.5+Math.random()*3;
-	debris.r[k]=0.15;debris.g[k]=0.15;debris.b[k]=0.16; } }
-// The smoke pool's drag (its step in visuals) leaves a puff 0.96 of its speed through the air each 60th of a second,
-// so one launched at v goes about v/SMOKE_SLOW metres before it rides the wind: a column's puffs are launched at the
-// height each is to reach, and its skirt's at the distance each is to run out, times SMOKE_SLOW.
-const SMOKE_DRAG=0.96, SMOKE_SLOW=-60*Math.log(SMOKE_DRAG);
-// PUFF is the metres a smoke puff spans for each unit of its size (sz, and gr each second) in the 60° view: sm_pts
-// draws a unit 70 points across, and a point spans tan 30° of a metre there.
+	if(ground){ debris.r[k]=.24; debris.g[k]=.19; debris.b[k]=.13; } else { debris.r[k]=0.15;debris.g[k]=0.15;debris.b[k]=0.16; } } }
+// PUFF is the metres a smoke puff spans for each unit of its size (sz, and gr each second).
 const PUFF=40;
-// dust_burst is what a burst on the land throws up, sized by the burst (scale, its lives the root of it): a
-// column of dust and earth standing to blast_column's height and drifting off on the wind, a skirt of dust running out
-// along the ground, and clods of earth on their arcs.
-function dust_burst(x,y,z,charge,scale){ const top=blast_column("ground",charge), slow=Math.sqrt(scale);
-	for(let i=0;i<36;i++){ const k=pool_spawn(smoke); if(k<0) break;
-		const skirt=i>=24, a=Math.random()*Math.PI*2, out=(skirt?8+Math.random()*6:Math.random()*1.5)*scale*SMOKE_SLOW;
-		smoke.px[k]=x; smoke.py[k]=y+.5; smoke.pz[k]=z;
-		smoke.vx[k]=Math.cos(a)*out; smoke.vy[k]=skirt?.5+Math.random():top*(.2+.8*Math.random())*SMOKE_SLOW; smoke.vz[k]=Math.sin(a)*out;
-		smoke.ttl[k]=smoke.life[k]=(skirt?5+Math.random()*3:8+Math.random()*6)*slow;
-		smoke.sz[k]=(skirt?5+Math.random()*2:6+Math.random()*3)*scale/PUFF; smoke.gr[k]=(skirt?3:2)*slow/PUFF;
-		const tone=.85+Math.random()*.3; smoke.r[k]=.22*tone; smoke.g[k]=.17*tone; smoke.b[k]=.12*tone; smoke.paling[k]=.15; }   // a brown-grey of earth and smoke, darker than the ground it rises from, that stays earth as it thins where soot greys to the haze
-	for(let i=0;i<Math.round(8*scale);i++){ const k=pool_spawn(debris); if(k<0) break;
-		const a=Math.random()*Math.PI*2, e=(.35+Math.random()*.5)*Math.PI/2, sp=(14+Math.random()*24)*Math.sqrt(scale);
-		debris.px[k]=x; debris.py[k]=y+.5; debris.pz[k]=z;
-		debris.vx[k]=Math.cos(a)*Math.cos(e)*sp; debris.vy[k]=Math.sin(e)*sp; debris.vz[k]=Math.sin(a)*Math.cos(e)*sp;
-		debris.ttl[k]=debris.life[k]=3+Math.random()*2.5;
-		debris.r[k]=.24; debris.g[k]=.19; debris.b[k]=.13; } }
 // burst_under is the surface under a bomb's burst in the air when the burst is low enough to raise it (blast_raised):
 // its level there, whether it is the sea, and the share of a surface burst's skirt the burst raises. Null from higher
 // up, and over a deck, which has no dust to give.
 function burst_under(x,y,z,charge){ const land=ground_height(x,z), surface=_ground_kind;
 	if(land>-1e8){ const share=surface==="deck"?0:blast_raised(y-land,charge); return share>0?{ level:land, water:false, share }:null; }
 	const sea=theatre.frame.sea(x,z).point.y, share=blast_raised(y-sea,charge); return share>0?{ level:sea, water:true, share }:null; }
-// skirt_burst is what a bomb's burst low in the air raises from the surface under it, `share` of what a burst on the
-// surface would (blast_raised): the shock's pale flash running out across it, and its dust on land or its spray at sea
-// blown out along it. No column stands: nothing is dug out or thrown up.
-function skirt_burst(x,y,z,water,scale,share){ const slow=Math.sqrt(scale);
-	if((cfg.effects_quality??2)>=1){ const mesh=new THREE.Mesh(new THREE.RingGeometry(.45,1,48),new THREE.MeshBasicMaterial({color:water?0xd9f4ff:0xfff0d8,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
-		mesh.position.set(x,y+(water?.12:.15),z); mesh.rotation.x=-Math.PI/2; scene.add(mesh); transient_fx.push({mesh,age:0,life:.35,reach:1.3*scale*share}); }
-	for(let i=0;i<Math.round(16*share);i++){ const k=pool_spawn(smoke); if(k<0) break;
-		const a=Math.random()*Math.PI*2, out=(8+Math.random()*6)*scale*share*SMOKE_SLOW;
-		smoke.px[k]=x; smoke.py[k]=y+.5; smoke.pz[k]=z;
-		smoke.vx[k]=Math.cos(a)*out; smoke.vy[k]=.5+Math.random(); smoke.vz[k]=Math.sin(a)*out;
-		smoke.ttl[k]=smoke.life[k]=(water?2+Math.random()*1.5:5+Math.random()*3)*slow;
-		smoke.sz[k]=(5+Math.random()*2)*scale/PUFF; smoke.gr[k]=3*slow/PUFF;
-		if(water){ smoke.r[k]=.88; smoke.g[k]=.93; smoke.b[k]=.98; }
-		else { const tone=.85+Math.random()*.3; smoke.r[k]=.22*tone; smoke.g[k]=.17*tone; smoke.b[k]=.12*tone; smoke.paling[k]=.15; } } }
-// column_burst is the column of spray a burst at sea throws up where the sea lies there, sized by the burst
-// (scale, its lives the root of it): a narrow core standing to blast_column's height, a crown thrown out round its
-// foot, and the spray falling back into the sea.
-function column_burst(x,z,charge,scale){ const top=blast_column("water",charge), sea=theatre.frame.sea(x,z).point.y, slow=Math.sqrt(scale);
-	for(let i=0;i<36;i++){ const k=pool_spawn(smoke); if(k<0) break;
-		const crown=i>=24, a=Math.random()*Math.PI*2, out=(crown?6+Math.random()*6:Math.random()*1.5)*scale*SMOKE_SLOW;
-		smoke.px[k]=x; smoke.py[k]=sea+.3; smoke.pz[k]=z;
-		smoke.vx[k]=Math.cos(a)*out; smoke.vy[k]=top*(crown?.1+.2*Math.random():.2+.8*Math.random())*SMOKE_SLOW; smoke.vz[k]=Math.sin(a)*out;
-		smoke.ttl[k]=smoke.life[k]=(crown?2+Math.random()*1.5:2.5+Math.random()*2)*slow;
-		smoke.sz[k]=(crown?4+Math.random()*2:4+Math.random()*3)*scale/PUFF; smoke.gr[k]=(crown?3:1.5)*slow/PUFF;
-		smoke.r[k]=.88; smoke.g[k]=.93; smoke.b[k]=.98; }
-	for(let i=0;i<Math.round(10*scale);i++){ const k=pool_spawn(debris); if(k<0) break;
-		const a=Math.random()*Math.PI*2, e=(.65+Math.random()*.3)*Math.PI/2, sp=Math.sqrt(2*9.8*top*(.4+.6*Math.random()))/Math.sin(e);   // each drop thrown as high as the spray stands, or a little short of it
-		debris.px[k]=x; debris.py[k]=sea+.3; debris.pz[k]=z;
-		debris.vx[k]=Math.cos(a)*Math.cos(e)*sp; debris.vy[k]=Math.sin(e)*sp; debris.vz[k]=Math.sin(a)*Math.cos(e)*sp;
-		debris.ttl[k]=debris.life[k]=2*Math.sin(e)*sp/9.8+1;   // the sea takes it back as it falls through it
-		debris.r[k]=.85; debris.g[k]=.9; debris.b[k]=.95; } }
-if(DEV_MODE) (dev_global as any).dev_boom=function(distance,az,el,kind,charge){   // #82: audition the detonation visuals — burst dead ahead of the camera, or az degrees left of the nose and el up in the jet's frame (a burst the mirrors see while the head stays put); #44: kind "ground" or "water" lays it on the surface below that point, and charge (kg) sizes it as a bomb's; a point {x,y,z} for distance lays it there, where an earlier one went off
-	if(distance&&typeof distance==="object"){ const x=+distance.x, y=+distance.y, z=+distance.z; explosion_at(x,y,z,kind,charge===undefined?undefined:+charge); return { x, y, z }; }
+if(DEV_MODE) (dev_global as any).dev_boom=function(distance,az,el,kind,charge,jet){   // #82: audition the detonation visuals — burst dead ahead of the camera, or az degrees left of the nose and el up in the jet's frame (a burst the mirrors see while the head stays put); #44: kind "ground" or "water" lays it on the surface below that point, and charge (kg) sizes it as a bomb's; a point {x,y,z} for distance lays it there, where an earlier one went off
+	if(distance&&typeof distance==="object"){ const x=+distance.x, y=+distance.y, z=+distance.z; explosion_at(x,y,z,kind,charge===undefined?undefined:+charge,jet); return { x, y, z }; }
 	const d=Number(distance)||150, v=az===undefined?new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion)
 		:new THREE.Vector3(Math.cos(el*D2R)*Math.cos(az*D2R),Math.sin(el*D2R),-Math.cos(el*D2R)*Math.sin(az*D2R)).applyQuaternion(ownship.group.getWorldQuaternion(new THREE.Quaternion()));
 	const x=camera.position.x+v.x*d, z=camera.position.z+v.z*d, y=kind==="ground"?ground_height(x,z):kind==="water"?theatre.frame.sea(x,z).point.y:camera.position.y+v.y*d;
-	explosion_at(x,y,z,kind,charge===undefined?undefined:+charge); return { x, y, z }; };
+	explosion_at(x,y,z,kind,charge===undefined?undefined:+charge,jet); return { x, y, z }; };
 if(DEV_MODE) (dev_global as any).dev_fox=function(){ return launch_missile(ownship,null); };   // #83: audition the motor trail — a ballistic 9M off the rail
 if(DEV_MODE) (dev_global as any).dev_smoke=function(){ return smoke.activeList.length; };   // #83: live smoke-pool count — the decay curve the camera cannot fake
 if(DEV_MODE) (dev_global as any).dev_earth=()=>{ const f=theatre.frame, p=f.place(ownship.pos);   // #134 probe: the engine's frame and where the jet is on the earth
@@ -11602,14 +11534,13 @@ if(DEV_MODE){ const frame=(x,z)=>({ fa:carrier_fore_aft(x,z), lat:carrier_latera
 	(dev_global as any).dev_lid=(key,kind,group,number,share)=>ship_lid(berth(key),kind,group,number,share);   // a lid of one of her launch cells ("cells") or hatches ("vents"), opened by a share from 0 to 1
 	(dev_global as any).dev_arms=(key,value)=>{ const b=berth(key); if(!b) return null; const on=(k,i,at=-1)=>(value?.[k]??[]).map(r=>{ const o=r.map((v,j)=>i.includes(j)?v+carrier_time:v); if(at>=0){ const p=homeward(with_ship(b,()=>ship_point_at(r.slice(at,at+3)))); o.splice(at,3,p.x,p.y,p.z); } return o; });   // what a ship's weapons do, as the core or a server would say it, its times from now and its places in her own frame; and what is kept of it
 		if(value) ship_armed({ ...value, ship:b.number, aim:on("aim",[1]), launch:on("launch",[2]), fire:on("fire",[1]), burst:on("burst",[3],0), decoys:on("decoys",[2,6],3) });
-		const kept=playback?b.reel?.battery:ship_batteries.get(b.number), now=playback?playback_clock:carrier_time; return with_ship(b,()=>({ time:now, lids:[...b.lids], flashes:muzzle_flashes.filter(s=>s.visible).length, stands:kept?Object.fromEntries([...kept.laid.keys()].map(n=>[n,arms_stands(kept,n,now)])):null, fire:kept?.fire, launch:kept?.launch, burst:kept?.burst, decoys:kept?.decoys })); };
+		const kept=playback?b.reel?.battery:ship_batteries.get(b.number), now=playback?playback_clock:carrier_time; return with_ship(b,()=>({ time:now, lids:[...b.lids], flashes:muzzle_lit, stands:kept?Object.fromEntries([...kept.laid.keys()].map(n=>[n,arms_stands(kept,n,now)])):null, fire:kept?.fire, launch:kept?.launch, burst:kept?.burst, decoys:kept?.decoys, radar:kept?.radar })); };
 	(dev_global as any).dev_works=(key)=>{ const b=berth(key); return b?{ ...b.works, seen:null }:null; };   // how what moves by itself on her stands
 	(dev_global as any).dev_ships=()=>{ const pilot=hand.SHIP.key, list=[]; ships_each(b=>list.push({ key:SHIP.key, number:b.number, pilot:SHIP.key===pilot, x:CARRIER.x, z:CARRIER.z, heading:CARRIER_YD, full:!!carrier_model, far:carrier_far?carrier_far.far:null, size:ship_size(), shadow:ship_uniforms.ship_on.value, casters:ship_casters.length, visible:carrier_rig.visible })); return list; }; }   // a track as a match's server sends it: { group, into, track:[[start, x, z, heading, speed, turn, change], ...] }
 if(DEV_MODE) (dev_global as any).dev_ship=function(){ const O=carrier_world(0,0), F=carrier_world(100,0), l=Math.hypot(F.x-O.x,F.z-O.z)||1; return {x:O.x,z:O.z,dx:(F.x-O.x)/l,dz:(F.z-O.z)/l}; };   // probe: the ship frame - the hull's centre and its course
 let paint_force=-1;   // #102: -1 = the brain's own radar; 0/1/2 force the SP bandit's emitter, so RWR/jammer cockpit-truth probes stop depending on when the doctrine chooses to lock
 if(DEV_MODE) (dev_global as any).dev_paint=function(mode){ paint_force=[0,1,2].includes(+mode)?+mode:-1; return paint_force; };
-const spawn_report={burst:0,soot:0};   // cumulative explosion spawn counts — the pool total also carries debris micro-trail wisps (~60/s after a burst), so sequencing is only measurable from exact counters (#92)
-if(DEV_MODE) (dev_global as any).dev_spawns=function(){ return {...spawn_report}; };
+const spawn_report={ burst:0 };   // the bursts drawn, for a recording's check
 // dev_start (#133): the start systems and what they drive - the APU, the three switches, the cart, the buses, each
 // engine's rundown, N2 and EGT, the INS knob and mode, and the jet's place in the deck frame - plus the island's box
 if(DEV_MODE) (dev_global as any).dev_start=()=>{ const g=ownship.gauges||{};
@@ -11622,17 +11553,7 @@ if(DEV_MODE) (dev_global as any).dev_start=()=>{ const g=ownship.gauges||{};
 		home:(()=>{ const h=homeward(ownship.pos); return [h.x,h.y,h.z]; })(), ols:carrier_ols?ols_dev(ownship.pos,carrier_ols):null, end:airports[0]?{ x:airports[0].start.x, z:airports[0].start.z, dx:airports[0].dir.x, dz:airports[0].dir.z, y:airports[0].sy }:null }); };
 // dev_switch (#133): throws a travel-only control to a position, as clicks would
 if(DEV_MODE) (dev_global as any).dev_switch=(name,at)=>{ thrown[name]=at; return travel_at(name); };
-const soot_queue=[];   // air bursts soot AFTER the fireball: the dark cloud is the fire's product, not its curtain (#92)
-function soot_burst(x,y,z,scale=1){   // scale: the burst's size against a missile warhead's
-	for(let i=0;i<Math.round(9*scale);i++){ const k=pool_spawn(smoke); if(k<0) break;
-		spawn_report.soot++;
-		const a=Math.random()*Math.PI*2, e=Math.random()*Math.PI-Math.PI/2, sp=(2+Math.random()*10)*scale;
-		smoke.px[k]=x; smoke.py[k]=y+scale; smoke.pz[k]=z;
-		smoke.vx[k]=Math.cos(a)*Math.cos(e)*sp; smoke.vy[k]=Math.abs(Math.sin(e))*sp*0.7+4*scale; smoke.vz[k]=Math.sin(a)*Math.cos(e)*sp;
-		smoke.ttl[k]=smoke.life[k]=(3.0+Math.random()*3.5)*Math.sqrt(scale);
-		smoke.sz[k]=(0.3+Math.random()*0.4)*scale; smoke.gr[k]=(0.45+Math.random()*0.35)*Math.sqrt(scale);   // a drifting smudge in mixed tones and sizes, not a synchronized cauliflower
-		const tone=0.10+Math.random()*0.12;
-		smoke.r[k]=tone*1.1; smoke.g[k]=tone; smoke.b[k]=tone*0.95; } }
+const soot_queue=[];   // what a cluster bomb's pieces have still to burst, each at its time
 // abandoned: a match's pilot has pulled the handle, and his jet's end is the server's to judge. The core flies on for
 // about a round trip after the pull, and a strike or a touchdown met there ended the life here first, so the server's
 // kill, which names the wreck and whoever is credited, found it ended and was dropped.
@@ -11648,7 +11569,7 @@ function crash_ownship(why,killer,intact=false,wreck=0){ if(lost()) return; cras
 	latch(false,"auto"); look_home=false;   // the padlock lets go without a word: the jet is lost, not the target, and the release below would otherwise find the bandit gone and announce NO TARGET over the fireball
 	stand_down();   // the duel is decided the other way, unless what the pilot left flying downs the bandit too (has_enemy is never true in multiplayer, where the airframe belongs to a remote player)
 	if(!MULTIPLAYER) feed(told(ownship.fate,own_killer), own_killer, cfg.callsign||"701");   // multiplayer reports from the kill event instead, which names every death in the match rather than only this one
-	if(DEV_MODE) (dev_global as any).dev_crash=why||"?"; if(!intact) explosion_at(ownship.pos.x,ownship.pos.y,ownship.pos.z,"own"); ownship.group.visible=false; ownship.speed=0; }
+	if(DEV_MODE) (dev_global as any).dev_crash=why||"?"; if(!intact) explosion_at(ownship.pos.x,ownship.pos.y,ownship.pos.z,"own",undefined,ownship); ownship.group.visible=false; ownship.speed=0; }
 function over_runway(p){ const r=obstacles.runway; if(!r) return false; const dx=p.x-r.x, dz=p.z-r.z;   // p in the chart, where the field is laid
 	return Math.abs(dx*r.fx+dz*r.fz)<r.hl && Math.abs(dx*r.fz-dz*r.fx)<r.hw; }
 function stance_of(kind){ const spec=AIRCRAFT_MODELS[kind||own_aircraft()]; return (spec&&spec.stance)||GEAR; }   // #203: the resting height the DRAWN model of THIS aircraft needs. GEAR is a single global 11 cm shallower than the hornet's own stance, so wherever it governed a resting height it pulled the origin below what the model needs - four times the rest-pose margin. It survives only as the fallback for an aircraft that declares no stance
@@ -11686,8 +11607,8 @@ function ship_told(was,c){ const line=wrecked(was,c.status,(MULTIPLAYER?net?.nam
 function toll_row(){ const ships=ships_sailing(...ships_layout()); return toll([...ship_conditions.values()].map(v=>v.condition),MULTIPLAYER?net?.slot??-1:0,n=>!ships[n]?.carrier); }
 // ship_blown is a region going up at one blow: her magazine, or a launcher's rounds
 function ship_blown(i){ const r=SHIP.regions[i], p=r?.prisms[0]; if(!p||hand.under) return; const n=p.outline.length, x=p.outline.reduce((s,q)=>s+q[0],0)/n, z=p.outline.reduce((s,q)=>s+q[1],0)/n;
-	const top=Math.max(...r.prisms.map(q=>q.top)), great=r.holds.includes("magazine")||top-p.bottom>8, place=[x,Math.max(top,CARRIER.height*(great?1:0)),z], at=ship_point_at(place); explosion_at(at.x,at.y,at.z,"air",great?3000:250);
-	soot_queue.pop(); hand.state?.clouds?.push({ since:carrier_time, at:place, charge:great?3000:250 }); }   // her own cloud (harm_cloud) in place of the burst's soot, whose few wide puffs, at this size, lay over each other as one pale ball
+	const top=Math.max(...r.prisms.map(q=>q.top)), great=r.holds.includes("magazine")||top-p.bottom>8, place=[x,Math.max(top,CARRIER.height*(great?1:0)),z], at=ship_point_at(place); explosion_at(at.x,at.y,at.z,"air",great?3000:250,{});
+	hand.state?.clouds?.push({ since:carrier_time, at:place, charge:great?3000:250 }); }   // and her own cloud over it (harm_cloud)
 function ship_point_at([x,y,z]){ const o=ship_origin(); _lean_at.set(x,y,z).applyQuaternion(carrier_turn); return { x:o.x+_lean_at.x, y:o.y+_lean_at.y, z:o.z+_lean_at.z }; }   // a place in the ship in hand's frame, where she lies
 // ship_judged gives a ship her condition, or none, and what follows from it: lost, or out of action; under the sea; shut to
 // jets; dark, without power; and mute, her radio aids dead
@@ -11779,34 +11700,13 @@ function ship_harm_lay(state){ const u=hand.wounds, c=state?.condition??null, h=
 	const holes=c.holes.slice(-WORN); u.harm_count.value=holes.length; holes.forEach(([x,z,radius],i)=>u.harm_holes.value[i].set(x,roof(SHIP.regions,x,z)?.top??SHIP.deck,z,radius));
 	h.vents=vents(SHIP.regions,c.regions,c.holes); }
 // harm_frame draws the ships' damage this frame: each one's materials told where she and the eye are, and the smoke, the
-// flames and the white water laid afresh from the clock (damage.ts)
-function harm_soot(){ const c=document.createElement("canvas"); c.width=c.height=soft.image.width; const x=c.getContext("2d"); for(let k=0;k<4;k++) x.drawImage(soft.image,0,0); return new THREE.CanvasTexture(c); }   // burning fuel's smoke hides what is behind it: the soft puff, four deep
-// harm_puffs is a pool of a burning ship's puffs, each an eight-sided panel turned to the eye and as wide in metres as its grow. Points would not
-// do: a driver draws none wider than its limit (255 pixels on Intel's), and near smoke fell apart into discs of one size. Every corner is laid at
-// the puff's middle (position) and set out from it in the vertex shader, so the clouds' depth pass, whose material does not, draws nothing of them.
-// A puff stands in the depth buffer nearer the eye by its own radius, as the ball of smoke it is, or the deck cuts it off along a straight line; and
-// it fades as the eye comes into it
-function harm_puffs(most,additive,map){ const geo=new THREE.InstancedBufferGeometry(), cut=Math.SQRT2-1; geo.setIndex([0,1,2,0,2,3,0,3,4,0,4,5,0,5,6,0,6,7]);
-	geo.setAttribute("corner",new THREE.BufferAttribute(new Float32Array([[1,-cut],[1,cut],[cut,1],[-cut,1],[-1,cut],[-1,-cut],[-cut,-1],[cut,-1]].flat().map(v=>v/2)),2));
-	for(const [key,size] of [["position",3],["color",3],["grow",1],["fade",1],["spin",1],["glow",1]] as [string,number][]) geo.setAttribute(key,new THREE.InstancedBufferAttribute(new Float32Array(most*size),size).setUsage(THREE.DynamicDrawUsage));
-	const mat=new THREE.MeshBasicMaterial({ map, vertexColors:true, transparent:true, blending:additive?THREE.AdditiveBlending:THREE.NormalBlending, depthWrite:false, fog:!additive });
-	mat.onBeforeCompile=sh=>{ let missed=0; const lay=(text,from,to)=>{ if(!text.includes(from)) missed++; return text.replace(from,to); };
-		sh.vertexShader="attribute vec2 corner;\nattribute float grow, fade, spin, glow;\nvarying float puff_fade, puff_high, puff_glow;\nvarying vec2 puff_at;\n"+lay(lay(sh.vertexShader,"#include <uv_vertex>","float cs=cos(spin), sn=sin(spin); vMapUv=mat2(cs,-sn,sn,cs)*corner+0.5; puff_high=corner.y+0.5; puff_at=corner; puff_glow=glow;"),
-			"#include <project_vertex>",`#include <project_vertex>
-	float puff_near=smoothstep(10.0,10.0+0.4*grow,-mvPosition.z), puff_nearer=max(0.3,1.0-0.5*grow/length(mvPosition.xyz)); puff_fade=fade*puff_near;
-	mvPosition.xy+=corner*(puff_near>0.0?grow:0.0); gl_Position=projectionMatrix*mvPosition;
-	vec4 puff_front=projectionMatrix*vec4(mvPosition.xyz*puff_nearer,1.0); gl_Position.z=puff_front.z/puff_front.w*gl_Position.w;`);
-		sh.fragmentShader="varying float puff_fade, puff_high, puff_glow;\nvarying vec2 puff_at;\n"+lay(lay(sh.fragmentShader,"vec4 diffuseColor = vec4( diffuse, opacity );","vec4 diffuseColor = vec4( diffuse*(0.72+0.42*smoothstep(0.0,1.0,puff_high)), opacity*puff_fade );"),
-			"#include <color_fragment>","#include <color_fragment>\n\tvec2 puff_low=puff_at+vec2(0.0,0.2); diffuseColor.rgb+=puff_glow*exp(-7.0*dot(puff_low,puff_low))*vec3(0.55,0.17,0.035);");   // the fire under it lights the foot of a billow, not all of it
-		if(missed) console.warn("a burning ship's puffs missed a token: three's shader text changed, and they are drawn wrong"); };   // i18n-format-ok: developer console output, never shown to a user
-	const mesh=new THREE.Mesh(geo,mat); geo.instanceCount=0; mesh.frustumCulled=false; mesh.visible=false; mesh.userData.framed=mesh.userData.puffs=true; scene.add(mesh); return mesh; }
-const HARM_SMOKE=4000, HARM_FLAMES=700, harm_pts=harm_puffs(HARM_SMOKE,false,harm_soot()), fire_pts=harm_puffs(HARM_FLAMES,true,harm_pts.material.map);
+// flames and the white water laid afresh from the clock (damage.ts), and handed to be drawn with all the rest (billow.ts)
 let harm_billows=[], harm_tongues=[];
 const _harm_eye=new THREE.Vector3(), HARM_REACH=60000;   // m: past this from the eye her smoke is not drawn
 function harm_frame(){ harm_billows.length=harm_tongues.length=0; const time=playback?playback_clock:carrier_time;
 	if(running&&!playback){ if(!MULTIPLAYER) for(const c of flight_conditions()) ship_struck(c,false); if(!MULTIPLAYER) for(const a of flight_arms()) ship_armed(a); for(const b of sailing) ship_judged(b,ship_conditions.get(b.number)); }   // back from a replay, as they are
 	if(running) ships_each(b=>ship_harm_frame(b,time));
-	harm_lay(harm_pts,harm_billows,HARM_SMOKE,false); harm_lay(fire_pts,harm_tongues,HARM_FLAMES,true);
+	harm_fill();
 	if(running) ships_each(b=>lamps_veil(b,harm_billows,camera.getWorldPosition(_harm_eye))); }
 function ship_harm_frame(b,time){ const state=b.state, u=b.wounds; if(!u) return; if(b.dark&&carrier_ols) for(const k of ["datumPts","ballPts","wavePts"]) carrier_ols[k].visible=false; if((b.harm?.drawn??null)!==(state?.condition??null)) ship_harm_lay(state);
 	if(!state||!b.harm) return; const c=state.condition;
@@ -11815,7 +11715,7 @@ function ship_harm_frame(b,time){ const state=b.state, u=b.wounds; if(!u) return
 	const wind=flight_wind(CARRIER.x,CARRIER.deckY+30,CARRIER.z), detail=[.4,.6,.8,1][Math.max(0,Math.min(3,Number(cfg.effects_quality??2)))]*(away>8000?0.5:1), from=ship_path(b,time), many=harm_crowd(b.harm.vents.map(v=>state.blazes[v.region]),time);
 	for(const v of b.harm.vents){ const fire=c.regions[v.region].fire, blaze=state.blazes[v.region]; if(!blaze) continue;
 		harm_smoke(v,b.number,fire,blaze,time,from,wind,detail,harm_billows,many);
-		const at=from(time,v.at); if(at&&!b.under) harm_flames(v,b.number,fire,time,at,wind,detail,harm_tongues); }
+		const at=from(time,v.at), was=from(time-1,v.at); if(at&&!b.under){ harm_flames(v,b.number,fire,time,at,was?{ x:wind.x+was[0]-at[0], z:wind.z+was[2]-at[2] }:wind,0.5*detail,harm_tongues); if(!game_paused) fires.glow(at[0],at[1]+v.wide,at[2],4*v.wide,2.4*Math.sqrt(fire),0); } }
 	for(const k of state.clouds??[]){ const at=time-k.since<CLOUD&&from(k.since,k.at); if(at) harm_cloud(k,b.number,time,at,wind,detail,harm_billows); }
 	const going=c.status===SUNK?Math.min(1,Math.max(0,condition_lies(c.lie,time).sink/6)):c.status===UNDER?Math.max(0,1-(time-c.since)/60):0;
 	if(going>0) harm_spray(ship_edge(b,time),b.number,going,time,detail,harm_billows); }
@@ -11834,16 +11734,15 @@ function ship_path(b,time){ const source=playback?ship_recorded:ship_known, now=
 function ship_edge(b,time){ const w=SHIP.waterline; if(!w) return []; const out=[], n=w.sides.length;
 	w.sides.forEach((side,i)=>{ const x=w.stern+(w.stem-w.stern)*i/(n-1); for(const z of side){ const p=ship_point_at([x,0,z]), deck=ship_point_at([x,SHIP.deck,z]), sea=theatre.frame.sea(p.x,p.z).point.y; if(b.state.condition.status===UNDER||deck.y>sea-3) out.push([p.x,sea,p.z]); } });
 	return out; }
-// harm_lay puts puffs into a points object: the smoke farthest first, in the light the sky's vapour takes, and lit from under by what burns
-const _harm_light=new THREE.Color();
-function harm_lay(points,list,most,fire){ const g=points.geometry.attributes; let n=0; points.visible=list.length>0; if(!list.length){ points.geometry.instanceCount=0; return; }
-	if(!fire){ const e=camera.getWorldPosition(_harm_eye); for(const p of list) p.far=(p.x-e.x)**2+(p.y-e.y)**2+(p.z-e.z)**2; list.sort((a,b)=>b.far-a.far); }
-	const light=fire?null:_harm_light.copy(vapour_light());
-	const count=Math.min(most,list.length); for(let k=0;k<count;k++){ const p=list[Math.floor(k*list.length/count)], i=n*3;   // past the most, thinned evenly
-		 g.position.array[i]=p.x; g.position.array[i+1]=p.y; g.position.array[i+2]=p.z; g.grow.array[n]=p.wide*(fire?HARM_FLARE:HARM_BREADTH); g.fade.array[n]=p.alpha; g.spin.array[n]=p.spin;
-		if(fire){ g.color.array[i]=1.0; g.color.array[i+1]=0.16+0.42*p.glow; g.color.array[i+2]=0.02+0.13*p.glow*p.glow; } else { g.color.array[i]=p.shade*light.r; g.color.array[i+1]=p.shade*light.g; g.color.array[i+2]=p.shade*light.b; } g.glow.array[n]=fire?0:p.glow;
-		n++; }
-	points.geometry.instanceCount=n; for(const key of ["position","color","grow","fade","spin","glow"]) g[key].needsUpdate=true; }
+// harm_fill hands the ships' smoke and flames to be drawn: each billow turned its own way and lit from under by its fire as
+// it leaves it, and each tongue of flame standing where it burns, leant over by the wind.
+const HARM_SMOKE=4000;
+function harm_fill(){ const count=Math.min(HARM_SMOKE,harm_billows.length), sheets=[sheet_of("billow"),sheet_of("cloud")], lamp=_billow_lamp;
+	for(let k=0;k<count;k++){ const p=harm_billows[Math.floor(k*harm_billows.length/count)], shade=(0.008+0.85*p.shade)*billows_day(p.y);   // past the most, thinned evenly
+		if(p.glow>0.03){ lamp[0]=lamp[2]=lamp[3]=0; lamp[1]=-2.2*p.glow; } else fires.lit(p.x,p.y,p.z,lamp);
+		billows.add(p.x,p.y,p.z,p.wide*HARM_BREADTH,sheets[p.seed<0.5?0:1],billow_played(BILLOWS.billow,0.3+0.7*Math.sqrt(p.gone)),p.spin,shade,shade,shade,p.alpha,0,...lamp,0,0,0,p.seed); }
+	const flame=sheet_of("flame"), frames=BILLOWS.flame.frames;
+	for(const p of harm_tongues) billows.add(p.x,p.y,p.z,p.wide*HARM_FLARE,flame,((p.seed+p.gone*0.25)%1)*frames,0,0.05,0.045,0.04,p.alpha,0.8,0,0,0,0,p.wind.x*0.035,1,p.wind.z*0.035,p.seed); }
 function rig_adopt(build){ const before=new Set(scene.children); const made=build(); for(const o of [...scene.children]) if(!before.has(o)) carrier_rig.add(o); return made; }   // what a build adds to the scene goes on the rig instead
 function rig_local(v){ return carrier_rig.worldToLocal(v); }   // a world point in the frame the rig's children are built in
 function charted(x,z){ const dx=x-CHART.x, dz=z-CHART.z, c=Math.cos(CHART.yaw), s=Math.sin(CHART.yaw); return { x:dx*c-dz*s, z:dx*s+dz*c }; }   // a point built where the map charts the ship, in the ship's own frame (fore-aft, lateral)
@@ -12365,8 +12264,8 @@ function playback_effects(st,pose,own,dt){ if(dt<=0) return;
 	const n=(key,fallback)=>playback_number(pose.properties,key,fallback);
 	if(n("Burning",0)>0) burn_trail(st.pos,0.8,st.velx,st.vely,st.velz,dt);
 	{ const cooking=String(pose.properties.Cooking??""); if(cooking||(st.cooking&&st.cooking.size)) adopt(st,cooking?cooking.split("+").map(stores_renamed):[]); store_fires(st,dt); }   // a round burning on its rail: first in its launch order, its fire at the station; a recording made before the catalogue split names it as it was then (stores.ts renamed)
-	const leak=n("Leak",0); if(leak>0.05) leak_trail(st.pos,leak,st.velx,st.vely,st.velz,dt);
-	const thrust=n("Thrust",0); if(thrust>0.06) engine_smoke(st.pos,thrust,st.velx,st.vely,st.velz,dt);
+	const leak=n("Leak",0); if(leak>0.05) leak_trail(st.pos,leak,st.velx,st.vely,st.velz,dt,st);
+	const thrust=n("Thrust",0); if(thrust>0.06) engine_smoke(st.pos,thrust,st.velx,st.vely,st.velz,dt,st);
 	// The pilot's jet counts its magazines down; the bandit counts its dispenses up.
 	const flares=playback_change(pose,"Flares"), chaff=playback_change(pose,"Chaff");
 	for(let i=0;i<Math.min(2,own?-flares:flares);i++) dispense_flare(st);
@@ -12380,7 +12279,7 @@ function playback_fallen(){ while(playback_ended<playback_ends.length&&playback_
 // playback_death draws the end of one of a jet's lives.
 function playback_death(end){ if(end.properties.Intact==="1") return;   // the pilot alone was lost: his jet flew on without him, a match's as a wreck of its own
 	const r=theatre.inward, at=r.plain?end:earth_point(r,end);
-	explosion_at(at.x,at.y,at.z,end.id===playback.own?"own":(end.properties.Fate==="sea"?"water":undefined)); }
+	explosion_at(at.x,at.y,at.z,end.id===playback.own?"own":(end.properties.Fate==="sea"?"water":undefined),undefined,end.id===playback.own?ownship:playback_jets.get(end.id)??{}); }
 // playback_life has the pilot as the recording does at the moment shown. Lost, under the banner he saw, from the last
 // sample of a life that says how it ended until the first of his next, which starts as a respawn does (net_event). And
 // his jet there only where the recording has it: between his lives it has none, and own_park keeps it out of sight.
@@ -12403,7 +12302,7 @@ function playback_pieces(pose,text){ const words=text.split("|").map(Number), ou
 	for(let k=0;k+2<words.length&&k<768;k+=3){ const x=pose.x+words[k], z=pose.z+words[k+1], delay=words[k+2]; if(![x,z,delay].every(Number.isFinite)) continue;
 		const land=ground_height(x,z); out.push({ x, y:land>-1e8?land:theatre.frame.sea(x,z).point.y, z, delay }); }
 	return out; }
-function playback_splash(pose){ if(playback_gone.has(pose.id)) return; playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z,"water"); }
+function playback_splash(pose){ if(playback_gone.has(pose.id)) return; playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z,"water",undefined,{}); }
 // playback_wreck draws a recorded wreck (#185) as a match draws one: its own airframe, its fire, and the burst of a ram.
 function playback_wreck(pose,dt){ let w=null; for(const x of wrecks) if(x.number===pose.id) w=x;
 	if(!w){ w={ number:pose.id, recorded:pose.id, group:null, waited:0, burning:false, team:"" }; wrecks.push(w);
@@ -12412,7 +12311,7 @@ function playback_wreck(pose,dt){ let w=null; for(const x of wrecks) if(x.number
 	w.group.position.set(pose.x,pose.y,pose.z); playback_attitude(pose,w.group.quaternion); lenses_update(w.group,false);
 	if(w.told){ w.told.position.copy(w.group.position); w.told.attitude.copy(w.group.quaternion); tanker_replayed(w.told,pose.properties,tanker_parts?tanker_parts.points:null); tanker_smoke(w.group,w.told,{ x:pose.vx, y:pose.vy, z:pose.vz },dt); }
 	else if(dt>0&&playback_number(pose.properties,"Burning",0)>0) burn_trail(w.group.position,0.8,pose.vx,pose.vy,pose.vz,dt);
-	if(pose.final&&pose.properties.Fate==="shatter"&&!playback_gone.has(pose.id)){ playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z); } }
+	if(pose.final&&pose.properties.Fate==="shatter"&&!playback_gone.has(pose.id)){ playback_gone.add(pose.id); w.way=new THREE.Vector3(pose.vx,pose.vy,pose.vz); explosion_at(pose.x,pose.y,pose.z,undefined,undefined,wreck_flown(w)); } }
 // playback_loadout hangs the recorded stores and missiles: a jettison drops
 // what it lost as falling pieces, a launch empties its rail. A seek hangs the
 // stores of the new moment without dropping anything.
@@ -12567,7 +12466,7 @@ function playback_sensor(pose){ const p=pose?pose.properties:{}, radar=p.Radar||
 // comes; the next frame finds whether the pilot is alive there (playback_life).
 function playback_seek(seconds){ if(!playback) return;
 	playback_clock=THREE.MathUtils.clamp(seconds,0,playback.duration);
-	drogues_clear(); for(const { trail } of trails) trail.clear();   // no trail reaches from one moment to another
+	drogues_clear(); for(const { trail } of trails) trail.clear(); fires.clear(); wreckage.clear(); blazes.length=0;   // no trail reaches from one moment to another
 	playback_rounds.clear(); playback_fired.clear(); playback_counts.clear(); playback_gone.clear();
 	for(const track of playback.tracks.values()){ const last=track.frames[track.frames.length-1]; if(last.properties.Fate&&last.time<playback_clock) playback_gone.add(track.id); }
 	playback_ended=0; while(playback_ended<playback_ends.length&&playback_ends[playback_ended].time<playback_clock) playback_ended++;
@@ -12596,7 +12495,7 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 			darts.push({ position:[pose.x,pose.y,pose.z], velocity:[pose.vx,pose.vy,pose.vz], radar:stores_guidance(pose.properties.Name)==="radar", store:stores_identity(pose.properties.Name)??"9m", number:pose.id, launcher:playback_jets.get(parseInt(pose.properties.Parent||"",16)),   // number: its object, which carries its turn (dart_pose)
 				...(pose.properties.Motor!==undefined?{burning:pose.properties.Motor==="1"}:{}) });   // its motor as recorded (#205); a recording from before the channel says nothing
 			if(playback.own>=0&&parseInt(pose.properties.Parent||"",16)===playback.own) mine.push(pose);   // the pilot's own, for the weapon view
-			if(pose.final&&(pose.properties.Fate==="fuse"||pose.properties.Fate==="destruct")&&!playback_gone.has(pose.id)){ playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z); }   // its warhead, where it went off: on a target, or a spent 9M's timed fuze (#302)
+			if(pose.final&&(pose.properties.Fate==="fuse"||pose.properties.Fate==="destruct")&&!playback_gone.has(pose.id)){ playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z); wreck_round({ round:round_kinds[stores_identity(pose.properties.Name)??"9m"] },pose,{ x:pose.vx, y:pose.vy, z:pose.vz },pose.properties.Motor==="1"); }   // its warhead, where it went off: on a target, or a spent 9M's timed fuze (#302)
 			continue; }
 		if(type===BOMB_KIND){ playback_bomb(pose); continue; }
 		if(type.includes("Watercraft")) continue;   // the ships stand already (ships_replay)
@@ -12710,7 +12609,7 @@ function one_engine(st,state,words){ const sheet=airframe(st.aircraft); if(sheet
 	if(sheet.lift&&state) st.lifted=lift_read(state,STATE,st.lifted);
 	engine_single(words,STATE); }
 // The ownship's per-engine and per-surface readings, written in place every step rather than made afresh.
-const own_reheats=[0,0], own_spools=[0,0], own_surfaces={ stabL:0, stabR:0, aileronL:0, aileronR:0, trailingL:0, trailingR:0, rudder:0, toe:0, slat:0, canardL:0, canardR:0 };
+const own_reheats=[0,0], own_spools=[0,0], own_surfaces={ stabL:0, stabR:0, aileronL:0, aileronR:0, trailingL:0, trailingR:0, rudder:0, toe:0, slat:0, lead:0, canardL:0, canardR:0 };
 function sync_core(out){   // core state -> the ownship object every consumer reads (HUD, cameras, weapons, LSO)
 	one_engine(ownship,playback?null:out,out);
 	ownship.pos.set(out[STATE.position],out[STATE.position+1],out[STATE.position+2]);
@@ -12734,7 +12633,7 @@ function sync_core(out){   // core state -> the ownship object every consumer re
 	ownship.reheat=Math.max(out[STATE.engine+1],out[STATE.engine+3]);   // the plume as the engines make it, the one the bandit's brain reads through its mirror to decide a heater shot: the lever leaves burner at once, the flame takes a second to die, and the light zones round the lever up
 	ownship.spools=own_spools; own_spools[0]=out[STATE.engine]*(1-Math.min(1,out[STATE.engine_harm]||0)); own_spools[1]=out[STATE.engine+2]*(1-Math.min(1,out[STATE.engine_harm+1]||0));   // per-engine achieved power, health-weighted: a contrail follows a running engine
 	ownship.gear=1-out[STATE.extension]; ownship.speedbrake=out[STATE.speedbrake];
-	{ const f=own_surfaces; f.stabL=out[STATE.stabilator]; f.stabR=out[STATE.stabilator+1]; f.aileronL=out[STATE.aileron]; f.aileronR=out[STATE.aileron+1]; f.trailingL=out[STATE.trailing]; f.trailingR=out[STATE.trailing+1]; f.rudder=out[STATE.rudder]; f.toe=out[STATE.toe]; f.slat=out[STATE.slat]; f.canardL=out[STATE.canard]; f.canardR=out[STATE.canard+1]; ownship.surfaces=f; }   // live FCS deflections, rad — the rig scrubs surfaces from these
+	{ const f=own_surfaces; f.stabL=out[STATE.stabilator]; f.stabR=out[STATE.stabilator+1]; f.aileronL=out[STATE.aileron]; f.aileronR=out[STATE.aileron+1]; f.trailingL=out[STATE.trailing]; f.trailingR=out[STATE.trailing+1]; f.rudder=out[STATE.rudder]; f.toe=out[STATE.toe]; f.slat=out[STATE.slat]; f.lead=out[STATE.lead]; f.canardL=out[STATE.canard]; f.canardR=out[STATE.canard+1]; ownship.surfaces=f; }   // live FCS deflections, rad — the rig scrubs surfaces from these
 	if(presenting) update_gauges(out);   // cockpit instruments (#99): drawn, so once a frame; its panel systems step over the core's elapsed time
 	recording_sample();
 	if(presenting) screens_update();   // the displays are drawn once a frame: the radar page redrew and re-uploaded on every call
@@ -12955,7 +12854,7 @@ function fly_player(dt){
 		bypass:!guarded(), emergency:gear_emergency, mechanical:!MULTIPLAYER&&mechanical(), spin:spin_switch==="rcvy", transfer:[transfer.wing,transfer.centre], gear:handle_down(ownship), hook:(ownship.hookTarget??0)>0.5, probe:(ownship.probeTarget??0)>0.5,   // a match's server models no electrical or mission-computer failure and takes neither from a client (#30), so the prediction flies without them too
 		trim:input.trim||0, lean:input.lean||0, reset:reset_flag, onspeed:onspeed_flag, reverted:!MULTIPLAYER&&!mc().one, held:wing_kept(), flap:flap_select, unlocked:fold_handle!=="lock",
 		launch:launch_flag, retract:bar_switch==="retract", override:keys.has(key_of("override")),
-		dump:fuel_dump, parachute:drogue_called(), doors:bay_order>0, port:secured[0]||!!station_work?.stop, starboard:secured[1]||!!station_work?.stop, crank:cranking()||(station_work?.crank?"port":undefined), mixture:station_work?.mixture??undefined, fire:trigger_own(), steering, sequence:++control_sequence };   // the core kicks back while rounds leave
+		dump:fuel_dump, parachute:drogue_called(), doors:bay_order>0, port:secured[0]||!!station_work?.stop, starboard:secured[1]||!!station_work?.stop, crank:cranking()||(station_work?.crank?"port":undefined), mixture:station_work?.mixture??undefined, fire:trigger_own(), steering, sequence:++control_sequence }; if(station_override) controls.override=true;   // the core kicks back while rounds leave
 	flight_stores(own_mask(),own_fitting(),own_spent());   // the flown loadout follows the magazine every frame (idempotent): firing sheds each round's mass and carriage drag in the core in the SMS order; respawns re-arm through the same line, and a tank bit's off-to-on transition fills it (#17)
 	const out=flight_frame(controls,dt);
 	if(flight_steps.value>0){ launch_flag=false; reset_flag=false; onspeed_flag=false; }   // the edges were consumed by the core
@@ -12981,7 +12880,7 @@ function fly_player(dt){
 			if(flown.own>0){ hit_flash=Math.min(1,hit_flash+0.25*flown.own); audio_hit(Math.min(flown.own,4)); }
 			ownship.struck=(ownship.struck||0)+flown.own;   // cumulative rounds taken, for the recording (#238): the total survives 10 Hz sampling losslessly
 			if(flown.graze&&(!graze||flown.graze.gap<graze.gap)) graze={...flown.graze}; }   // the burst's closest MISS: kept as a running minimum, because a burst is many ticks and only its best moment says anything
-		if(STRIKE){ const harmed=flight_bomb_harm(dt, !!cheat("invulnerable"), (has_enemy&&bandit.group.visible)?battle_aim(bandit):null); if(harmed) bombs_harm(harmed); }   // the bombs' strikes and bursts on both jets (#33), over the step bombs_update flew them
+		{ const harmed=flight_bomb_harm(dt, !!cheat("invulnerable"), (has_enemy&&bandit.group.visible)?battle_aim(bandit):null); if(harmed) bombs_harm(harmed); }   // the bombs' strikes and bursts on both jets (#33), over the step bombs_update flew them, and the ships' shells'
 		// The cascade advances 1/60 s a call (battle.Advance's rate), so it runs on
 		// the sim's clock through an accumulator, as the bandit's brain and the
 		// missiles do. Called once a frame it ran at the display's rate: fires,
@@ -13002,7 +12901,7 @@ function fly_player(dt){
 			if(presenting) audio_remote("bandit", bandit.pos.x, bandit.pos.y, bandit.pos.z, closure, reheat); }   // the bandit's roar carries its burner (#88 audit): its plume state is a core mechanic and it was hardcoded cold
 		burn_trail(ownship.pos,Math.max(own_burn[0],own_burn[1],own_burning?1:0),ownship.velx,ownship.vely,ownship.velz,dt);
 		store_fires(ownship,dt);
-		if(own_leak>0.05) leak_trail(ownship.pos,own_leak,ownship.velx,ownship.vely,ownship.velz,dt);
+		if(own_leak>0.05) leak_trail(ownship.pos,own_leak,ownship.velx,ownship.vely,ownship.velz,dt,ownship);
 		const mine=own_self>=0&&own_self<CREDIT;   // its own rounds or missile hurt it last: its own weapon's doing, nobody's kill
 		if(exploded){ ownship.grade=""; return mine?crash_ownship("self",""):crash_ownship("fire",own_hunter()); }   // the fuel fire's fuse ran out. The bandit is his killer while it flies, and down, while what it left can still reach him (#576): the death crash_ownship scores a mutual kill names it too
 		if(downed&&crash_t<=0){ notice(translate("PILOT DOWN")); return mine?crash_ownship("self",""):crash_ownship("pilot",own_hunter()); }
@@ -13157,8 +13056,8 @@ function fly_bandit(dt){
 	}
 	if(bandit_brain){   // the wasm brain: mirror the player in, step the second core, read the bandit back (#125 phase 2)
 		bandit_mirror(flight_get(), input.guns, crash_t<=0, jammer_loud(), RADAR.stt==="bandit"&&!RADAR.silent(), RADAR.emitter()>=1, stores_laden(ownship));   // our jammer radiating starves the bandit's lock outside burnthrough, as a server bot's; our STT on it is the spike its crank and its own jammer answer (#246); our search radiating is the TWS shot the top tiers take for already fired (#338)
-		const shots=menace_words(missiles as any, bandit);   // the wire lives in menace.ts, where it can be tested: the phase word carries the heater's fate (-2 beaten) as well as the radar round's guidance phase
-		bandit_menace(shots);   // every round in the air, twelve words each: the brain defends against ours and paces its own by phase (#33), and knows each by its number and age (#313)
+		const shots=menace_declared(menace_words(missiles as any, bandit), ship_sent);   // the wire lives in menace.ts, where it can be tested: the phase word carries the heater's fate (-2 beaten) as well as the radar round's guidance phase
+		bandit_menace(shots);   // every round in the air, a ship's after him too, twelve words each: the brain defends against ours and paces its own by phase (#33), and knows each by its number and age (#313)
 		// The brain advances fixed 1/60 s frames: run it through an accumulator like
 		// the flight core. Per-render-frame stepping scaled the bandit's sim speed
 		// with the display and fed the missiles' LOS-rate check position jumps.
@@ -13274,8 +13173,8 @@ function bandit_wounds(dt){ const harm=bandit.harm; if(!harm) return;
 	wings_torn(bandit,bandit_words); shed_panels(bandit,bandit_words);   // a wing the battle model tore off stops being drawn
 	burn_trail(bandit.pos,Math.max(harm.fire?harm.fire[0]:0,harm.fire?harm.fire[1]:0,harm.burning?0.7:0,(harm.wing||0)*0.9),bandit.velx,bandit.vely,bandit.velz,dt);
 	store_fires(bandit,dt);
-	if((harm.thrust||0)>0.06) engine_smoke(bandit.pos,harm.thrust,bandit.velx,bandit.vely,bandit.velz,dt);
-	if((harm.leak||0)>0.04) leak_trail(bandit.pos,Math.min(1,harm.leak*3),bandit.velx,bandit.vely,bandit.velz,dt);
+	if((harm.thrust||0)>0.06) engine_smoke(bandit.pos,harm.thrust,bandit.velx,bandit.vely,bandit.velz,dt,bandit);
+	if((harm.leak||0)>0.04) leak_trail(bandit.pos,Math.min(1,harm.leak*3),bandit.velx,bandit.vely,bandit.velz,dt,bandit);
 }
 // ============================================================================ drones
 // Free flight's drones (#371, drones.ts): one of each aircraft Air has the models of, each flying a pattern of its own
@@ -13335,8 +13234,8 @@ function drone_fly(st,dt){
 	else{ const at=drone_posed(st.drone,st.route,drones_clock), carry=theatre.charted; drone_pose(st,earth_point(carry,at.position),earth_vector(carry,at.velocity),earth_attitude(carry,at.attitude)); }
 	st.group.visible=!!st.shown; if(!st.shown) return;
 	const h=st.harm; if(h){ burn_trail(st.pos,Math.max(h.fire[0],h.fire[1],h.burning?0.7:0,Math.max(...h.wings)*0.9),st.velx,st.vely,st.velz,dt);
-		if(h.thrust>0.06) engine_smoke(st.pos,h.thrust,st.velx,st.vely,st.velz,dt);
-		if(h.leak>0.04) leak_trail(st.pos,Math.min(1,h.leak*3),st.velx,st.vely,st.velz,dt); }
+		if(h.thrust>0.06) engine_smoke(st.pos,h.thrust,st.velx,st.vely,st.velz,dt,st);
+		if(h.leak>0.04) leak_trail(st.pos,Math.min(1,h.leak*3),st.velx,st.vely,st.velz,dt,st); }
 	if(!st.drone.quiet) drone_heard(st); }
 function drone_pose(st,p,v,q){ st.pos.set(p.x,p.y,p.z); st.group.position.copy(st.pos); st.group.quaternion.set(q.x,q.y,q.z,q.w); st.velx=v.x; st.vely=v.y; st.velz=v.z; st.speed=Math.hypot(v.x,v.y,v.z);
 	st.fwd.set(1,0,0).applyQuaternion(st.group.quaternion); st.up.set(0,1,0).applyQuaternion(st.group.quaternion); st.right.set(0,0,1).applyQuaternion(st.group.quaternion); }
@@ -13375,7 +13274,7 @@ function drone_heard(st){ const key="r"+st.slot, p=st.pos, rx=p.x-ownship.pos.x,
 // drone_end is a drone's end in the air or on the surface, for the cause named; one that was falling has been told of.
 function drone_end(st,why){ const air=["verdict","self","fire","midair"].includes(why);
 	if(why!=="midair"&&!st.fell) jet_claimed(st);
-	explosion_at(st.pos.x,st.pos.y,st.pos.z,why==="sea"?"water":air?"air":"ground");
+	explosion_at(st.pos.x,st.pos.y,st.pos.z,why==="sea"?"water":air?"air":"ground",undefined,st);
 	if(air) flight_debris_lay(st.pos,{ x:st.velx, y:st.vely, z:st.velz });
 	drone_drop(st); }
 function drone_drop(st){ drones_up=drones_up.filter(o=>o!==st); drone_undress(st); for(const own of st.group.userData.stages?.own||[]) own.dispose(); remote_drop(st.slot); }
@@ -13577,18 +13476,14 @@ function visuals(dt){
 	update_pool_ballistic(tracers,dt,9.8,0,true,air); update_missiles(dt);
 	update_pool_ballistic(flares,dt,9.8,0.985,false,air); update_pool_ballistic(smoke,dt,-0.5,0.96,false,air); update_pool_ballistic(strikes,dt,9.8,0);   // no drag, exactly as these behaved in the tracer pool: the change here is legibility, not motion
 	update_pool_ballistic(debris,dt,9.8,0.998,false,air);   // shed panels fall ballistically with a whisper of drag (#239), and drift with the wind
-	update_transient_fx(dt);
-	for(let i=0;i<debris.max;i++){ if(!debris.active[i]||Math.random()>dt*7) continue;   // micro-trail: falling wreckage sheds an occasional thin wisp — the gun-camera frames show each chunk drawing its own faint line
-		const k=pool_spawn(smoke); if(k<0) break;
-		smoke.px[k]=debris.px[i]; smoke.py[k]=debris.py[i]; smoke.pz[k]=debris.pz[i];
-		smoke.vx[k]=debris.vx[i]*0.15; smoke.vy[k]=debris.vy[i]*0.15; smoke.vz[k]=debris.vz[i]*0.15;
-		smoke.ttl[k]=smoke.life[k]=1.2+Math.random()*0.8; smoke.sz[k]=0.16; smoke.gr[k]=0.5;
-		smoke.r[k]=0.30;smoke.g[k]=0.29;smoke.b[k]=0.28; }
+	for(const i of flares.activeList) if(flares.active[i]){ fires.flare(flares.px[i],flares.py[i],flares.pz[i],flares.life[i]/flares.ttl[i]);
+		if(flares.round[i].smoke||trails.size<FLARE_TRAILS) round_smoke(flares.round[i],true,flares.px[i],flares.py[i],flares.pz[i],flares.vx[i],flares.vy[i],flares.vz[i],MOTORS.flare); }
+	update_transient_fx(dt); blazes_step(dt,air); wreckage.step(dt,air,wreck_under); fires.step(dt,air,surface_under);
+	for(let i=0;i<debris.max;i+=3){ if(!debris.active[i]) continue; const held:any=chip_smokes[i]??={};   // every third chip draws a faint line of its own, as gun-camera film shows
+		if(held.smoke||trails.size<FLARE_TRAILS/2) round_smoke(held,true,debris.px[i],debris.py[i],debris.pz[i],debris.vx[i],debris.vy[i],debris.vz[i],CHIP_SMOKE); }
 	update_anim(dt);
 	if(!presenting) return;
-	plumes_frame();
-	_live_particles=flush_points(tracers,tr_pts)+flush_points(flares,fl_pts)+flush_points(smoke,sm_pts)+flush_points(strikes,strike_pts)+flush_points(debris,db_pts);
-	tr_pts.visible=cfg.tracers; fl_pts.visible=true; strike_pts.visible=true;   // flares are no longer a mission setting (dispensing is always allowed); a strike flash is not a tracer, so it stays on with tracers switched off
+	plumes_frame(); blasts_shine();
 	const pilot=hand;   // the pilot's ship: the others' catapults stand idle
 	update_stages(); drones_light(); update_papi(ownship.pos); ships_each(()=>update_ols(ownship.pos)); update_wire_drag(); exterior_lights_ride(); update_aircraft_lights(); update_shuttles(); ships_each(ship_works); ships_fight(); ships_each(b=>update_jbds(framed,b===pilot));
 }
@@ -13600,7 +13495,7 @@ function debris_struck(){ const met=flight_debris_meet(); if(!met||!met.strikes)
 	ownship.struck=(ownship.struck||0)+met.strikes; hit_flash=Math.min(1,hit_flash+0.25*met.strikes); audio_hit(Math.min(met.strikes,4)); }
 function step_world(dt){ sim_time+=dt;
 	marshal_watch(); picture_watch(); timer_update(); radio_watch();
-	fly_player(dt); if(!MULTIPLAYER&&!playback&&!lost()&&!cheat("invulnerable")) debris_struck(); if(has_enemy) fly_bandit(dt); if(MULTIPLAYER&&net) net_frame(dt);
+	fly_player(dt); if(!MULTIPLAYER&&!playback&&!lost()&&!cheat("invulnerable")) debris_struck(); if(has_enemy) fly_bandit(dt); if(MULTIPLAYER&&net) net_frame(dt); else if(!MULTIPLAYER&&!playback) ships_missiles(dt);
 	tankers_step(dt);
 	drones_step(dt); if(presenting) drones_dress();
 	nav_frame(dt);
@@ -14237,6 +14132,9 @@ function score_text(team){ const score=figure((team==="red"?net.score.red:net.sc
 // tilted, where the scan points, read and rounded as the attack format prints them (ddi_rdr), its legends untranslated.
 function radar_status(){ const tilt=Math.round(RADAR.centre.elevation/D2R);
 	return (RADAR.mode==="rws"?"RWS":"TWS")+" "+RADAR.count()+"B"+(tilt?" EL "+(tilt>0?"+":"-")+Math.abs(tilt)+"°":""); }
+// pitch_trim is how far the pitch trim stands off neutral, rad, + nose up: the elevator's own where the trim sets that, else the
+// law's datum.
+function pitch_trim(out){ return !out?0:airframe(ownship.aircraft).elevator?-(out[STATE.trim]||0):out[STATE.datum]||0; }
 // trim_text: the HUD view's trim row, the pitch datum in degrees (+ nose up) and the roll trim (+ right wing
 // down), each left out at zero, and "" with neither. HUD-view furniture, which the pilot sets, so it is in
 // the pilot's language and number format (GameCanvas.tsx's catalogue note).
@@ -14778,7 +14676,7 @@ function hud_bombing(){ const a=aiming; if(!a) return null;
 // designated, SHOOT once that is
 function rocket_range(a){ if(a.mode!=="ccip"||!a.shot) return "";
 	const t=aim_target(); if(!t) return a.shot.range?"IN RNG":"";
-	return Math.hypot(t.point.x-ownship.pos.x,t.point.y-ownship.pos.y,t.point.z-ownship.pos.z)<=aiming_lib.ROCKET?"SHOOT":""; }
+	return Math.hypot(t.point.x-ownship.pos.x,t.point.y-ownship.pos.y,t.point.z-ownship.pos.z)<=stores_reach(a.kind)?"SHOOT":""; }
 // aim_breakaway: the breakaway X in A/G (the DCS guide): the velocity vector below the pull-up cue, or the DUD cue showing
 function aim_breakaway(){ const a=aiming, f=a&&a.mode!=="manual"&&a.mode!=="gps"?a.fall:null;
 	return !!f&&(aiming_lib.pullup(f.clear,f.low).breakaway||aiming_lib.dud(f.armed,delivery.valid(a.program,a.kind))); }
@@ -14845,8 +14743,9 @@ function draw_hud(){
 	// Landing symbology follows the gear alone: when any two gear are down the
 	// bracket, extended horizon and waterline appear and Mach, g and peak g go
 	// (NATOPS 2.13.4.8.11 item 13). One gear value stands for all three legs, and
-	// down means down and locked. The trim readout reads the FCS law, trim_law().
-	trim_manual=trim_law();
+	// down means down and locked. The trim readout reads the FCS law, trim_law(), but
+	// for a jet whose trim works in every law.
+	const trims=airframe(ownship.aircraft); trim_manual=trim_law()||trims.load===true||trims.elevator===true;
 	const pa=hud_landing();                       // landing symbology gate
 	let fpm=null;
 	const bore=proj_dir(ownship.fwd,_hud_bore)||(_hud_bore[0]=cx,_hud_bore[1]=cy,_hud_bore);   // boresight on screen: the NOSE, in both first-person views. The HUD view used the screen centre, which is where the HEAD looks, and the head holds where the arrows or a drag left it - so a look 12° up put the limit ring, the cage and the gun cross on the head, and a level flight path 13° under it was clamped to the ring and flashed (#35). Shared by the conformal block AND the A/A weapon block below (was const inside the former: the 9M seeker threw and killed the frame loop)
@@ -15069,7 +14968,7 @@ function draw_hud(){
 			if(other&&hold.engaged&&edge_lacks(other,"autopilot")) rows.push([GR,"A/P"]);
 			if(other&&edge_lacks(other,"autothrottle")&&(atc_on||glance-atc_flash<10)) rows.push([GR,atc_on||(glance*4)%2<1?"A/T":""]);   // flashes ten seconds after it drops out, as the F/A-18C's does
 			if(parking) rows.push([GR,translate("PARK")]);   // the handle's position: the real jet has no brake-set light, only the PARK BRK caution with the throttles up
-			const datum=(last_out?last_out[STATE.datum]:0)||0, bank=(last_out?last_out[STATE.bank]:0)||0;   // the trim state, shown only when trimmed away from neutral
+			const datum=pitch_trim(last_out), bank=(last_out?last_out[STATE.bank]:0)||0;   // the trim state, shown only when trimmed away from neutral
 			const trim=trim_text(trim_manual&&Math.abs(datum)>0.0025?datum*57.3:0,Math.abs(bank)>0.004?bank*100:0);
 			if(trim) rows.push([GR,trim]);
 			// Switch states the centre banner used to announce: configuration is a state, so it
@@ -16081,7 +15980,7 @@ function map_reflectors(){ const n=obstacles.buildings.length+obstacles.posts.le
 			.concat(obstacles.posts.map((q,i)=>({ id:"post"+i, x:q.x, y:q.y1, z:q.z, kind:"post" }))); }
 	const all=_reflectors.slice();
 	ships_each(()=>{ if(hand.under) return; const ship=homeward({ x:CARRIER.x, y:CARRIER.deckY, z:CARRIER.z }), bow=earth_vector(theatre.charting,{ x:Math.cos(CARRIER_YD), y:0, z:-Math.sin(CARRIER_YD) }), way=map_way(ship.x,ship.z);
-		all.push({ id:"ship:"+SHIP.key, x:ship.x, y:theatre.frame.altitude({ x:CARRIER.x, y:CARRIER.deckY, z:CARRIER.z }), z:ship.z, kind:"ship", vx:way.x, vz:way.z, outline:map_hull(ship.x,ship.z,bow) }); });
+		all.push({ id:"ship:"+SHIP.key, x:ship.x, y:theatre.frame.altitude({ x:CARRIER.x, y:CARRIER.deckY, z:CARRIER.z }), z:ship.z, kind:"ship", vx:way.x, vz:way.z, outline:map_hull(ship.x,ship.z,bow), hides:ship_hides() }); });
 	for(const c of contacts()){ const surface=ground_height(c.x,c.z); if(surface<-1e8||c.y-surface>DECKED) continue;   // in the air a jet is the A/A radar's
 		const at=homeward(c), v=earth_vector(theatre.charting,{ x:c.vx, y:0, z:c.vz });
 		all.push({ id:c.id, x:at.x, y:theatre.frame.altitude(c)+2, z:at.z, kind:"jet", vx:v.x, vz:v.z }); }
@@ -16222,6 +16121,7 @@ function rwr_step(dt){ if(!running) return;
 		const e=net.emitters.get(slot); if(!e||e.mode<1||slot===net.slot) continue;
 		const f=Math.hypot(st.fwd.x,st.fwd.z)||1;
 		emitters.push({ id:slot, x:st.pos.x, z:st.pos.z, nosex:st.fwd.x/f, nosez:st.fwd.z/f, mode:e.mode, locked:e.mode===2&&e.target===net.slot, guiding:!!e.guiding, launched:st.launched??0 }); } }   // guiding: the server's flag (#241), his STT guiding a round of his at the slot it holds; launched: his radar rounds fired at us, counted from the server's fox3 events (#257)
+	emitters.push(...ships_heard({ x:ownship.pos.x, y:theatre.frame.altitude(ownship.pos), z:ownship.pos.z },ship_radars()));
 	// Active seekers hunting us (#27): a round's own radar, not its shooter's.
 	// Multiplayer darts carry the kind bit and their closure says which to fear;
 	// in single player the bandit's own rounds feed it while their seeker is
@@ -16236,6 +16136,8 @@ function rwr_step(dt){ if(!running) return;
 		const closing=-((v.x*dx+v.y*dy+v.z*dz)/reach);
 		if(closing<100) continue;   // not coming at us: someone else's problem
 		seekers.push({ id:"m"+d.number, x:at.x, z:at.z }); } }   // one symbol per round, by its own number (#253): keyed by its range, one round drew a trail of symbols and a new tone every 500 m
+	if(!MULTIPLAYER) for(const one of ship_sent){ const [x,y,z]=one.position, [vx,vy,vz]=one.velocity;   // a ship's missile after him, its seeker awake
+		if(one.target===0&&!one.spent&&rwr_incoming(one.seeker,{ x,y,z,vx,vy,vz },{ x:ownship.pos.x, y:ownship.pos.y, z:ownship.pos.z, vx:ownship.velx, vy:ownship.vely, vz:ownship.velz })) seekers.push({ id:"m"+one.number, x, z }); }
 	const events=RWR.step(dt,{ x:ownship.pos.x, z:ownship.pos.z },emitters,Math.random,seekers);
 	rwr_fresh+=events.fresh;   // what every chunk of a compressed frame heard, sounded once a frame
 	if(!presenting) return;
@@ -16244,6 +16146,14 @@ function rwr_step(dt){ if(!running) return;
 	rwr_fresh=0;
 	audio_rwr(RWR.alarm(),level); }   // the warble, slow for a lock and fast for a threat engaging us (#241): the set's own warnings, with the flashing symbols and AI light, in place of a MISSILE banner
 let rwr_fresh=0;
+// ship_radars is each ship at sea whose radars have been told of (arms.ts), and whether one is locked on the pilot's jet:
+// all but the one it stands on, which its set is kept from hearing. ship_signal is what was last told of the ship in hand
+function ship_radars(){ const list=[], deck=aboard()?ship_under(ownship.pos.x,ownship.pos.z):null;
+	ships_each(b=>{ const heard=ship_signal(); if(heard&&b!==deck) list.push({ id:"ship:"+SHIP.key, x:CARRIER.x, z:CARRIER.z, searching:heard.searching, locked:heard.followed.includes(ship_quarry()) }); }); return list; }
+function ship_signal(){ return hand.under?null:ship_batteries.get(hand.number)?.radar??null; }
+function ship_quarry(){ return MULTIPLAYER?net?.slot??-1:0; }   // the pilot's jet as the ships number it
+// ship_hides is how near the standard fighter's radar sees the ship in hand past her jamming of the pilot's, m, 0 for one that does not jam it
+function ship_hides(){ const heard=ship_signal(); return heard?.jammed.includes(ship_quarry())?heard.hides:0; }
 // bandit_guiding: the single-player bandit has a radar round of its own in flight that still takes its
 // datalink, in midcourse or its seeker hunting (#241) - what its STT on us guides, as the server's
 // guidance() judges a multiplayer jet's. Every bandit round is aimed at the pilot.
@@ -16517,21 +16427,24 @@ function remote_drop(slot){ const st=remotes.get(slot); if(!st) return; remotes.
 // dresses it as one.
 const TANKER="kc30a", TANKER_NAME="KC-30A", TANKER_ALONE=127, TANKER_RELIEF=300;   // its kind; single player's name and slot for it, as a match's; and the seconds before another takes a lost one's place, as world tanker Relief
 const TANKER_JAMS=3000, TANKER_TURNS=0.5;   // how near, m, its jammer tries a heat-seeker, and the share it turns: world refuel.go jams and turns
+const TANKER_DOT=[0.30,0.31,0.32];   // the colour of the dot it becomes: its paint's, linear
 const tanker_words=new Float64Array(TANKERS*TANKER_WORDS), tanker_spare=[], tanker_heard=[];   // the core's words; those drawn that no tanker wears; and what a match said of them before the core flew
 const tanker_near=new Map();   // slot -> a remote beside a tanker, moved to where he is against it now (tanker_beside)
 let tanker_parts=null, tanker_fetch=null, tanker_settled=false, tanker_relief=-1;
 // tanker_alone: whether this mission flies single player's own.
 function tanker_alone(){ return !MULTIPLAYER&&!playback&&cfg.task==="free"&&tanker_available(); }
 // tanker_load fetches the models, once. A clone without the builds flies its tankers undrawn, as does a failed fetch.
-function tanker_load(){ return tanker_fetch??=(async()=>{ audio_crew(TANKER_VOICE); const airframe=tanker_built["kc30a-new.glb"], drogue=tanker_built["drogue-new.glb"], points=tanker_data["kc30a-new.json"], spec=tanker_data["drogue-new.json"];
+function tanker_load(){ return tanker_fetch??=(async()=>{ audio_crew(TANKER_VOICE); const airframe=tanker_built["kc30a-new.glb"], far=tanker_built["kc30a-far-new.glb"], drogue=tanker_built["drogue-new.glb"], points=tanker_data["kc30a-new.json"], spec=tanker_data["drogue-new.json"];
 	if(!airframe||!drogue||!points||!spec) return;
-	tanker_parts=await tanker_kit({ airframe, drogue, points, spec },url=>model_stock(url,renderer));
+	tanker_parts=await tanker_kit({ airframe, drogue, far, points, spec },url=>model_stock(url,renderer));
 	model_casting(tanker_parts.airframe); model_casting(tanker_parts.drogue);
 	tanker_spare.push(tanker_build()); })().catch(e=>console.warn("[kc30a] model failed",e&&e.message||e)).then(()=>{ tanker_settled=true; }); }   // i18n-format-ok: developer console output, never shown to a user
 // tanker_ready: the loading page's gate, open at once where this mission has no tanker of its own.
 function tanker_ready(){ if(!tanker_alone()) return true; void tanker_load(); return tanker_settled; }
 // tanker_build draws one more, in the world and shown, so the first frame's readying makes its programs (warm_programs).
-function tanker_build(){ const drawn=new Tanker(tanker_parts); drawn.group.traverse(o=>{ if(o.isMesh){ o.castShadow=cfg.shadows; o.userData.modelmesh=true; } }); scene.add(drawn.group); return drawn; }
+function tanker_build(){ const drawn=new Tanker(tanker_parts); drawn.group.traverse(o=>{ if(o.isMesh){ o.castShadow=cfg.shadows; o.userData.modelmesh=true; } }); scene.add(drawn.group);
+	if(drawn.stages){ drawn.group.userData.stages={ length:TANKER_LENGTHS.tanker, limits:[tanker_parts.points.stages?.far||0,DOT_LIMIT,DOT_LIMIT], reach:DOT_RANGE*TANKER_LENGTHS.tanker/17, albedo:new THREE.Color(...TANKER_DOT), show:i=>drawn.show(i) }; drawn.group.userData.stage=0; }   // stage_pass picks between them; as a dot it is seen as much farther than a jet as it is longer
+	return drawn; }
 // tanker_wear gives a tanker, or its wreck, an airframe once there is one to wear; tanker_undress takes it back.
 function tanker_wear(st){ if(st.drawn||!tanker_parts) return; const shown=!st.group||st.group.visible; if(st.group) scene.remove(st.group);
 	const drawn=tanker_spare.pop()||tanker_build(), to=drawn.group; if(st.group){ to.position.copy(st.group.position); to.quaternion.copy(st.group.quaternion); }
@@ -16571,10 +16484,10 @@ function tanker_shed(st,had){ const lost=st.told.lost&~had; if(!lost||!st.drawn|
 function tanker_smoke(group,told,v,dt){ if(!(dt>0)||!tanker_parts) return; const { engines }=tanker_parts.points.points, { lost, fires }=told;
 	const at=place=>new THREE.Vector3(...place).applyQuaternion(group.quaternion).add(group.position);
 	[engines.left,engines.right].forEach((engine,side)=>{ if(lost>>5+side&1) return; const p=at(engine.exit);
-		if(fires[side]>0) burn_trail(p,fires[side],v.x,v.y,v.z,dt); else if(tanker_quit(lost,side)) engine_smoke(p,0.8,v.x,v.y,v.z,dt); });
+		if(fires[side]>0) burn_trail(p,fires[side],v.x,v.y,v.z,dt); else if(tanker_quit(lost,side)) engine_smoke(p,0.8,v.x,v.y,v.z,dt,group,1,"engine"+side); });
 	const spill=at(lost&1?[-5,0.8,-17]:lost&2?[-5,0.8,17]:[-4,-1.5,0]);
 	if(told.burning) burn_trail(spill,0.8,v.x,v.y,v.z,dt);
-	if(told.leak>0.04) leak_trail(spill,Math.min(1,told.leak*3),v.x,v.y,v.z,dt); }
+	if(told.leak>0.04) leak_trail(spill,Math.min(1,told.leak*3),v.x,v.y,v.z,dt,group); }
 // tanker_warm is where the heat stands from a tanker's own place that heat-seeker m goes for: the nozzle of the nearer
 // engine that runs (world refuel.go hearth). tanker_jams is its jammer's one try at m as it comes near its heat at `at`.
 function tanker_warm(m,t){ let least=Infinity; m.warm={ x:0, y:0, z:0 }; if(!tanker_parts) return m.warm;
@@ -16597,7 +16510,7 @@ function tanker_said(slot,c){ const own=MULTIPLAYER&&net?net.slot:0, st=remotes.
 // tanker_fallen: one blown apart or rammed, or one shot down that has come down now. The core forgets it, and single
 // player lays another in its place in time.
 function tanker_fallen(slot,why="battle"){ flight_tanker_drop(slot); const st=remotes.get(slot); if(!st) return;
-	if(!MULTIPLAYER&&!st.downed){ const air=why==="battle", p=st.pos; explosion_at(p.x,p.y,p.z,air?"air":why==="sea"?"water":"ground"); if(air) flight_debris_lay(p,st.told.velocity);
+	if(!MULTIPLAYER&&!st.downed){ const air=why==="battle", p=st.pos; explosion_at(p.x,p.y,p.z,air?"air":why==="sea"?"water":"ground",undefined,st); if(air) flight_debris_lay(p,st.told.velocity);
 		fall_note(slot,st,null,{ fate:why }); if(!st.told.falling) tanker_relief=sim_time+TANKER_RELIEF; }
 	st.group.visible=false; st.downed=true; }
 // tankers_step takes the tankers from the core after each of its steps. While the pilot is down the core stands still,
@@ -16655,14 +16568,14 @@ if(DEV_MODE) (dev_global as any).dev_tanker_hit=(x,y,z,rounds=30,side=false)=>{ 
 	battle_volley(0,{ position:turned(x,y,z).add(st.pos).addScaledVector(way,-60), forward:way, up:turned(1,0,0), velocity:st.told.velocity },rounds,battle_tick,STRIKE); return st.told.lost; };
 if(DEV_MODE) (dev_global as any).dev_tanker_fall=()=>{ tanker_fallen(TANKER_ALONE); return tanker_relief; };   // dev: single player's tanker lost, and when another takes its place
 if(DEV_MODE) (dev_global as any).dev_tankers=()=>({ hands:tanker_hands, near:tanker_near.size, relief:tanker_relief, wrecks:wrecks.filter(w=>w.told).length, fuel:ownship.fuel??0, clock:sim_time, heard:comms.slice(-4).map(c=>c.text),
-	list:[...remotes.entries()].filter(([,st])=>st.tanker).map(([slot,st])=>({ slot, shown:st.group.visible, drawn:!!st.drawn, downed:!!st.downed, lost:st.told.lost, falling:st.told.falling, fires:st.told.fires, leak:st.told.leak, at:st.pos.toArray(), away:st.pos.distanceTo(ownship.pos),
+	list:[...remotes.entries()].filter(([,st])=>st.tanker).map(([slot,st])=>({ slot, shown:st.group.visible, drawn:!!st.drawn, stages:!!st.drawn?.stages, stage:st.group.userData.stage??0, downed:!!st.downed, lost:st.told.lost, falling:st.told.falling, fires:st.told.fires, leak:st.told.leak, at:st.pos.toArray(), attitude:st.told.attitude.toArray(), away:st.pos.distanceTo(ownship.pos),
 		seat:ownship.pos.clone().sub(st.pos).applyQuaternion(st.group.quaternion.clone().invert()).toArray(), speed:st.speed, told:tanker_noted(st.told), joined:st.told.hoses.map(h=>h.joined) })) });   // dev: every tanker as told and drawn, the jet's place in its axes, the stand-in's hands and the last calls
 // tankers_frame draws them, once the camera stands where it will look from.
 function tankers_frame(){ for(const drawn of tanker_spare) drawn.group.visible=false;
 	if(MULTIPLAYER) tankers_eased();
-	const pixel=2*Math.tan(camera.fov*Math.PI/360)/frame_height(), dark=cfg.tod==="day"?0:1;
-	for(const st of remotes.values()){ if(!st.tanker) continue; tanker_wear(st); if(st.drawn&&st.group.visible) st.drawn.draw(st.told,glance,framed,camera.position,pixel,dark); }
-	for(const w of wrecks) if(w.told){ tanker_wear(w); if(w.drawn){ tanker_carry(w.told,_tanker_at.copy(w.group.position),_tanker_turn.copy(w.group.quaternion)); w.drawn.draw(w.told,glance,0,camera.position,pixel,dark); } } }
+	const reference=2*Math.tan(camera.fov*Math.PI/360)/1080, pixel=reference*1080/frame_height(), dark=cfg.tod==="day"?0:1;
+	for(const st of remotes.values()){ if(!st.tanker) continue; tanker_wear(st); if(st.drawn&&st.group.visible) st.drawn.draw(st.told,glance,framed,camera.position,pixel,dark,reference); }
+	for(const w of wrecks) if(w.told){ tanker_wear(w); if(w.drawn){ tanker_carry(w.told,_tanker_at.copy(w.group.position),_tanker_turn.copy(w.group.quaternion)); w.drawn.draw(w.told,glance,0,camera.position,pixel,dark,reference); } } }
 // apply_own_state adopts an authoritative state. reset=true (spawn/respawn)
 // also restores the clean control configuration; a mid-flight snap correction
 // (e.g. after a background tab wakes far off the prediction) must keep the
@@ -16705,7 +16618,7 @@ function net_event(e){ const slot=Number(e.slot);
 		if(net&&slot===net.slot){ own_deaths++; eject_flag=false; ejected=fate==="eject";   // the life is over, and a handle still held would eject the next one. He ejected only if the server says so: a kill that overtook the pull (the jet destroyed, a midair, a ram) sends no eject event, and the banner and the recording say how he died
 			crash_ownship(fate,named,intact,claimed); }   // through crash_ownship, which sets the fate and the killer: this path used to move crash_t by hand, so multiplayer recorded no cause at all and the banner said CRASHED however the jet was lost
 		else { const p=Array.isArray(e.position)?theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }):null, at=p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z)?p:null;   // the server's world frame
-			if(!intact&&at) explosion_at(at.x,at.y,at.z);
+			if(!intact&&at) explosion_at(at.x,at.y,at.z,undefined,undefined,remotes.get(slot)||{});
 			const st=remotes.get(slot); if(st){ if(net) fall_note(slot,st,intact?null:at,{ fate, intact, killer:named, ...(claimed?{wreck:claimed}:{}) });
 				st.group.visible=false; st.downed=true; }   // gone until he respawns: a pilot the server took off its pose records (a wreck now, drawn as one) would otherwise fly on in his last pose
 			if(net&&by===net.slot){ own_kills++; notice(translate("KILL")); } }
@@ -16752,16 +16665,16 @@ function net_event(e){ const slot=Number(e.slot);
 		if(net&&slot===net.slot){ eject_flag=false; if(e.kind==="pilot") ejected=false; }   // the handle is no longer held: the server has the seat, or killed the pilot first, and then a pull in the round trip reached it too late and was ignored, so the banner and the recording say he was killed, not that he ejected
 		if(net&&Number.isInteger(slot)&&slot>=0&&slot<256) fallen.set(slot,{ why:e.kind, told:false, look:wreck_look(slot) });
 		break;   // the airframe flies on as a wreck, as it looks now; the kill event that follows handles the scoring, and draws no fireball for it
-	case "explode": { const st=(net&&slot===net.slot)?ownship:remotes.get(slot); if(st) explosion_at(st.pos.x,st.pos.y,st.pos.z); break; }
+	case "explode": { const st=(net&&slot===net.slot)?ownship:remotes.get(slot); if(st) explosion_at(st.pos.x,st.pos.y,st.pos.z,undefined,undefined,st); break; }
 	case "condition": if(e.condition){ ship_struck(e.condition,false); if(flight_active) flight_condition(e.condition); } break;   // a ship was hit, or is worse or better than she was
 	case "arms": ship_armed(e.arms); break;   // a ship's weapons moved, or fired
 	case "ship": ship_tracks.set(e.ship.group,e.ship); if(flight_active) flight_voyage(e.ship); break;   // a group turned, or will in a second: its new track
 	case "unlock": if(net&&slot===net.slot&&Number.isInteger(e.target)){ radar_sent={ mode:-1, target:-1 };   // whatever its age, the next radar step tells the server the radar as it stands, under a new sequence, and the server judges that again: an unlock older than the last report may mean reports were lost on the way, and with radar_sent matching nothing would go again
 		if(!(Number.isInteger(e.sequence)&&e.sequence<radar_sequence)&&RADAR.stt===e.target){ radar_undesignate(); radar_breaks.push(`${sim_time.toFixed(1)}|server`); } } break;   // the server broke our lock on that jet first (#231), and holds us at search now; one already on another jet stands, and one older than our last report has been overtaken by it. Judging it on its own copy of the fight: drop to search as Backspace would, so the format, the AMRAAM's shoot cue and its datalink stop riding a lock every launch is refused on. i18n-format-ok: ACMI event timestamp, not display text
 	case "destruct": if(!(net&&slot===net.slot)&&Array.isArray(e.position)){ const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }); if(Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z)) explosion_at(p.x,p.y,p.z); } break;   // a spent 9M's timed fuze (#302), where the server's round was
-	case "splash": if(Array.isArray(e.position)){ const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }); if(Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z)){ explosion_at(p.x,p.y,p.z,"water"); splash_note(p); } } break;   // a wreck met the sea: pale steam/spray rather than an orange fuel ball
+	case "splash": if(Array.isArray(e.position)){ const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }); if(Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z)){ explosion_at(p.x,p.y,p.z,"water",undefined,{}); splash_note(p); } } break;   // a wreck met the sea: pale steam/spray rather than an orange fuel ball
 	case "shatter": { const at=Array.isArray(e.position)?theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }):null;   // a ram broke a wreck up (#185): where the server says, never where a slot's jet is, since its pilot may be flying again. Its airframe goes with the net's wrecks, which the event has already left it out of (update_wrecks)
-		if(at&&Number.isFinite(at.x)&&Number.isFinite(at.y)&&Number.isFinite(at.z)){ explosion_at(at.x,at.y,at.z); wreck_end(Number(e.wreck),at); }
+		if(at&&Number.isFinite(at.x)&&Number.isFinite(at.y)&&Number.isFinite(at.z)){ explosion_at(at.x,at.y,at.z,undefined,undefined,wreck_flown(wrecks.find(w=>w.number===Number(e.wreck)))); wreck_end(Number(e.wreck),at); }
 		break; }
 	case "join": if(!net||slot!==net.slot) notice((e.name||"")+" "+translate("JOINED")); break;
 	case "leave": remote_drop(slot); notice((e.name||"")+" "+translate("LEFT")); break;
@@ -16861,7 +16774,7 @@ function net_frame(dt){
 			if(mine.alive){ const worst=Math.max(own_burn[0],own_burn[1],own_burning?1:0);
 				if(worst>0) burn_trail(ownship.pos,worst,ownship.velx,ownship.vely,ownship.velz,dt);
 				store_fires(ownship,dt);
-				if(own_leak>0.1) leak_trail(ownship.pos,own_leak,ownship.velx,ownship.vely,ownship.velz,dt); } } }
+				if(own_leak>0.1) leak_trail(ownship.pos,own_leak,ownship.velx,ownship.vely,ownship.velz,dt,ownship); } } }
 	const seen=new Set(), wakes=[];
 	tanker_beside();
 	for(const slot of net.slots()){ const pose=net.remote(slot); if(!pose) continue; seen.add(slot);
@@ -16908,11 +16821,16 @@ function net_frame(dt){
 		if(pose.alive){ const burning=Math.max(pose.burn?pose.burn[0]:0, pose.burn?pose.burn[1]:0);   // #78: the damage you inflicted shows on their jet
 			if(burning>0) burn_trail(st.pos,burning,st.velx,st.vely,st.velz,dt);
 			store_fires(st,dt);
-			if((pose.thrust||0)>0.06) engine_smoke(st.pos,pose.thrust,st.velx,st.vely,st.velz,dt);   // harmless no-op on wires that do not carry it
-			if((pose.leak||0)>0.1) leak_trail(st.pos,pose.leak,st.velx,st.vely,st.velz,dt); } }
+			if((pose.thrust||0)>0.06) engine_smoke(st.pos,pose.thrust,st.velx,st.vely,st.velz,dt,st);   // harmless no-op on wires that do not carry it
+			if((pose.leak||0)>0.1) leak_trail(st.pos,pose.leak,st.velx,st.vely,st.velz,dt,st); } }
 	flight_wake_shed(wakes);
 	for(const slot of [...remotes.keys()]) if(!seen.has(slot)) remote_drop(slot);
 	update_darts(dt); update_wrecks(dt); }
+// ships_missiles is single player's ships' missiles for a step: where its core has them, drawn as a match's darts are,
+// and the chaff either jet has just bloomed offered to those after it
+function ships_missiles(dt){ ship_sent=flight_missiles();
+	for(const [slot,st] of [[0,ownship],[1,has_enemy?bandit:null]]) if(st&&st.chaffed!==undefined&&sim_time-st.chaffed<2.0&&ship_sent.some(one=>one.target===slot)) flight_distract(slot,drifted(st));
+	draw_darts(ship_sent.map(one=>({ ...one, radar:true })),0,dt); }
 // Server missiles ("darts", net.darts): every missile near the player rides
 // the poses datagram as position+velocity+shooter. Render everyone else's, and
 // the player's own AMRAAMs (#264) - his 9Ms already fly a local visual, but an
@@ -16930,21 +16848,21 @@ function update_darts(dt){
 // draw_darts draws missiles given as position and velocity, dead-reckoned
 // `age` seconds on: the server's darts, and a replay's recorded rounds.
 function draw_darts(darts,age,dt){
-	while(darts_pool.length<6){ const mesh=holder(new THREE.Mesh(missile_geo,missile_mat)); mesh.visible=false; scene.add(mesh); motor(mesh,motor_light()); darts_pool.push({mesh,acc:0}); }
+	while(darts_pool.length<6){ const mesh=holder(new THREE.Mesh(missile_geo,missile_mat)); mesh.visible=false; scene.add(mesh); darts_pool.push({mesh}); }
 	let used=0, fox3=0;
 	for(const d of darts){
 		// The round's KIND rides the wire (#27): each draws as its own model, an
 		// AIM-120 three and a half metres of it, a 9M under three — the
 		// difference a defender can see coming.
 		if(d.radar){
-			while(fox3_pool.length<=fox3){ const piece=holder(new THREE.Mesh(missile_geo,missile_mat)); piece.visible=false; scene.add(piece); motor(piece,motor_light()); fox3_pool.push({mesh:piece,acc:0}); }
+			while(fox3_pool.length<=fox3){ const piece=holder(new THREE.Mesh(missile_geo,missile_mat)); piece.visible=false; scene.add(piece); fox3_pool.push({mesh:piece}); }
 			if(fox3<fox3_pool.length){ const p=fox3_pool[fox3++]; p.mesh.visible=age<1.0; dress_round(p.mesh,d.store,d.launcher);
 				const x=d.position[0]+d.velocity[0]*age, y=d.position[1]+d.velocity[1]*age, z=d.position[2]+d.velocity[2]*age;
 				p.mesh.position.set(x,y,z);
 				{ const w=flight_wind(x,y,z); _v.set(d.velocity[0]-w.x,d.velocity[1]-w.y,d.velocity[2]-w.z); }   // it points into the air it flies through
 				if(_v.lengthSq()>1){ p.mesh.quaternion.copy(dart_pose(d,_v.normalize())); }   // the model lies along its x axis
 				p.motor=d.burning===true;   // its flame while the motor burns (#205), lit with its stage once the camera has moved (rounds_frame)
-				if(p.mesh.visible&&d.burning!==false){ p.acc+=dt; while(p.acc>0.02){ p.acc-=0.02; if(!trail_puff(x,y,z)) break; } }   // while the motor burns; a dart that does not say (a recording from before its Motor channel) trails throughout
+				if(p.mesh.visible) dart_smoke(p,d,x,y,z);
 				continue; } }
 		if(used>=darts_pool.length) break;
 		const p=darts_pool[used++]; p.mesh.visible=age<1.0; dress_round(p.mesh,d.store,d.launcher);   // a stale set (detonated, or out of the top six) disappears rather than flying on forever
@@ -16953,17 +16871,21 @@ function draw_darts(darts,age,dt){
 		{ const w=flight_wind(x,y,z); _v.set(d.velocity[0]-w.x,d.velocity[1]-w.y,d.velocity[2]-w.z); }   // it points into the air it flies through
 		if(_v.lengthSq()>1){ p.mesh.quaternion.copy(dart_pose(d,_v.normalize())); }
 		p.motor=d.burning===true;   // its flame while the motor burns (#205), lit with its stage once the camera has moved (rounds_frame)
-		if(!p.mesh.visible||d.burning===false) continue;
-		p.acc+=dt; while(p.acc>0.02){ p.acc-=0.02; if(!trail_puff(x,y,z)) break; } }   // while the motor burns; a dart that does not say (a recording from before its Motor channel) trails throughout
+		if(p.mesh.visible) dart_smoke(p,d,x,y,z); }
 	for(let i=used;i<darts_pool.length;i++) darts_pool[i].mesh.visible=false;
 	for(let i=fox3;i<fox3_pool.length;i++) fox3_pool[i].mesh.visible=false;
-	for(const key of dart_poses.keys()) if(!dart_drawn.has(key)) dart_poses.delete(key);   // a round gone takes its turn with it
+	for(const key of dart_poses.keys()) if(!dart_drawn.has(key)){ dart_poses.delete(key); dart_smokes.delete(key); }   // a round gone takes its turn with it, and leaves its smoke
 	dart_drawn.clear();
 }
 // dart_pose is dart d's model turned to the unit direction v, its turn carried from the last draw by the round's own
 // number (round_turn, #314): the pool's slots go to the nearest six in turn, so a slot's last turn may be another
 // round's. A dart without a number (a test's) is laid afresh.
 const dart_poses=new Map(), dart_drawn=new Set();   // a round's kind and number -> its turn; those drawn this time
+// dart_smoke lays dart d's smoke while its motor burns, or all the way for one that does not say (a recording from before
+// its Motor channel). Its trail is kept by the round's own number, as its turn is; and the smoke of a ship's is a ship's.
+const dart_smokes=new Map();
+function dart_smoke(p,d,x,y,z){ let o=p; if(d.number!==undefined){ const key=(d.radar?"c":"m")+d.number; o=dart_smokes.get(key); if(!o) dart_smokes.set(key,o={}); }
+	const kind=d.ship>=0?MOTORS.ship:MOTORS.missile; p.mesh.userData.burns=kind; round_smoke(o,d.burning!==false,x,y,z,d.velocity[0],d.velocity[1],d.velocity[2],kind); }
 function dart_pose(d,v){ if(d.number===undefined) return round_turn(_dart_q,v,true);
 	const key=(d.radar?"c":"m")+d.number, held=dart_poses.get(key); dart_drawn.add(key);
 	if(held) return round_turn(held,v,false);
@@ -16975,8 +16897,14 @@ function dart_pose(d,v){ if(d.number===undefined) return round_turn(_dart_q,v,tr
 function rounds_frame(){
 	for(const m of missiles) if(m.active) round_judge(m.mesh,MOTOR_EXIT[m.kind],m.motor);
 	for(const p of darts_pool) if(p.mesh.visible) round_judge(p.mesh,MOTOR_EXIT["9m"],p.motor);
-	for(const p of fox3_pool) if(p.mesh.visible) round_judge(p.mesh,MOTOR_EXIT["120c"],p.motor); }
-function round_judge(group,exit,burning){ exit=MOTOR_EXIT[group.userData.round]??exit; const range=camera.position.distanceTo(group.position); burn(group,exit,burning,range); round_stage(group,range); }
+	for(const p of fox3_pool) if(p.mesh.visible) round_judge(p.mesh,MOTOR_EXIT["120c"],p.motor);
+	for(const b of bombs.values()) if(b.piece&&b.lit) round_judge(b.piece,MOTOR_EXIT[round_kinds[b.store]]??0,b.burns); }
+function round_judge(group,exit,burning){ exit=MOTOR_EXIT[group.userData.round]??exit; const range=camera.position.distanceTo(group.position); if(burning) round_flame(group,exit,motor_seen(range)); round_stage(group,range); }
+// round_flame draws a burning motor for this picture (#205): its flame at the nozzle, exit along the round's own axis, and
+// the glare that shows it for miles, dimming as seen says
+const _flame_way=new THREE.Vector3();
+function round_flame(group,exit,seen){ const m=group.userData.burns||MOTORS.missile, p=group.position, way=_flame_way.set(-1,0,0).applyQuaternion(group.quaternion);
+	fires.motor(p.x-way.x*exit,p.y-way.y*exit,p.z-way.z*exit,{ x:way.x*m.flame, y:way.y*m.flame, z:way.z*m.flame },m.size,seen); }
 // Wrecks (#185): a jet whose pilot is killed or ejects flies on pilotless for up to half a minute, and the server
 // collides the living with it, so each one is drawn - one airframe per wreck number, built when the number first
 // appears as the jet it was (the lost pilot's aircraft, side and stores, his gear and hook as he left them), posed from
@@ -17015,6 +16943,8 @@ function wreck_clad(w,record,dt){ const gone=fallen.get(record.slot), own=record
 	if(w.waited<0.5&&(own?crash_t<=0||!gone:st&&st.group.visible)) return false;
 	wreck_build(w,WRECK_PLAIN); return true; }
 // wreck_end keeps a wreck's end for the recording: where a ram broke it up, as it was last drawn, in the world frame.
+// wreck_flown is a wreck still flying as explosion_at takes a jet, at the velocity it was last drawn with.
+function wreck_flown(w){ return w?.group?{ group:w.group, aircraft:w.aircraft, gear:w.gear, shorn:w.shorn, velx:w.way?.x??0, vely:w.way?.y??0, velz:w.way?.z??0 }:{}; }
 function wreck_end(number,at){ for(let k=0;k<wrecks.length;k++){ const w=wrecks[k]; if(w.number!==number||!w.group) continue;
 	const p=worldward(at); if(wreck_ends.length<ENDS) wreck_ends.push({ number, recorded:w.recorded, team:w.team, kind:w.kind, x:p.x, y:p.y, z:p.z, turn:w.group.quaternion.clone() }); return; } }
 // wreck_place poses a wreck from its record, carried ahead seconds along its velocity, in the engine's frame; the
@@ -17024,7 +16954,7 @@ function wreck_place(w,record,ahead){ const r=theatre.inward, p=record.position,
 	w.group.position.set(_wreck_at.x,_wreck_at.y,_wreck_at.z);
 	_wreck_v.set(v[0],v[1],v[2]); _wreck_q.set(a[1],a[2],a[3],a[0]);   // the wire is [w,x,y,z]; THREE is (x,y,z,w)
 	if(!r.plain){ _wreck_turn.set(r.turn.x,r.turn.y,r.turn.z,r.turn.w); _wreck_v.applyQuaternion(_wreck_turn); _wreck_q.premultiply(_wreck_turn); }
-	w.group.quaternion.copy(_wreck_q); }
+	w.group.quaternion.copy(_wreck_q); (w.way??=new THREE.Vector3()).copy(_wreck_v); }
 // wreck_drop takes a wreck out of the scene with the materials its airframe made for itself, as remote_drop does.
 function wreck_drop(k){ const w=wrecks[k]; if(w.told) tanker_undress(w); else if(w.group){ scene.remove(w.group); for(const m of jet_owned(w.group)) m.dispose(); }
 	wrecks[k]=wrecks[wrecks.length-1]; wrecks.pop(); }
@@ -17240,7 +17170,8 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 	view_zoom+=(zoom_target-view_zoom)*Math.min(1,dt*10);   // ease toward the notch target — direct FOV steps read as jerky
 	{ const fov=view_field()/view_zoom; if(Math.abs(camera.fov-fov)>0.01){ camera.fov=fov; camera.updateProjectionMatrix(); cockpit_cam.fov=fov; cockpit_cam.updateProjectionMatrix(); } }
 	if(running&&cfg.view==="weapon") weapon_look();   // aimed again at the field just set, so the weapon holds still through the zoom's ease as well (#308)
-	if(running) rounds_frame();   // the rounds' flames and stages, by the camera as it now stands (#314)
+	wreckage.draw(camera.position);
+	if(running){ rounds_frame(); _live_particles=streaks_fill(billows_fill()); }   // the rounds' flames and stages, by the camera as it now stands (#314)
 	if(running) tankers_frame();
 	if(ocean){ ocean.position.x=camera.position.x; ocean.position.z=camera.position.z; }
 	wake_frame();   // after the camera: the wake is laid about the ship's image nearest the eye
@@ -17307,17 +17238,19 @@ function warm_hold(make){ const gl=renderer.getContext() as any, made=new Set(re
 // warm_programs compiles the programs the world's own passes draw with in the flight's first frame, into the drawn
 // set: the scene from the eye onto the screen (frame_target is keyed as the screen), on the layers render_frame
 // gives the eye; the clouds' march, their history and their blend over the frame where there are clouds; and from
-// the cockpit, the mirrors' world. Every mesh shown on a pass's layers is compiled, in the eye's first view or not,
+// the cockpit, the mirrors' world, with what a kill leaves and what hangs in the air. Every mesh shown on a pass's layers is compiled, in the eye's first view or not,
 // each pass's planes set by drawing an empty scene first (pit_warm), and the lights gathered from the scene alone.
 function warm_programs(drawn){ const pit=cfg.view==="cockpit", target=renderer.getRenderTarget(), planes=renderer.clippingPlanes, clear=renderer.autoClear, layers=camera.layers.mask;
 	const shown=view=>({ traverse:f=>scene.traverseVisible(o=>{ if(o.layers.test(view.layers)) f(o); }), traverseVisible:()=>{} }) as unknown as THREE.Object3D;
 	const pass=(object,view,into,lit)=>warm_pass(drawn,object,view,into,lit);
 	try{
-		camera.layers.set(0); if(!pit) camera.layers.enable(LAYER_OWN); camera.layers.enable(LAYER_PLUME);
+		camera.layers.set(0); if(!pit) camera.layers.enable(LAYER_OWN);
 		pass(shown(camera),camera,frame_target,scene);
+		pass(wreckage.samples(),camera,frame_target,scene);   // what a kill leaves is drawn of materials no jet has
+		pass(reflectors.samples(),camera,frame_target,scene);
 		air_scene.fog=scene.fog; pass(air_samples(),camera,frame_target,air_scene);
 		if(cloud_active()){ size_rt(); if(CLOUDS[cfg.clouds].flat<0.5) for(const [k,kind] of [cloud_find,cloud_room,cloud_shade].entries()) pass(kind.scene,fs_cam,cloud_map[k<2?0:2].targets[1],null); pass(fs_scene,fs_cam,rt_march,null); pass(acc_scene,fs_cam,rt_hist[0],null); pass(comp_scene,fs_cam,frame_target,null); }
-		if(pit&&!MIRRORS_OFF&&mirror_live(cfg.view,cfg.effects_quality??2)&&mirror.pieces.length){ mirror_targets(); mirror.camera.layers.set(0); pass(shown(mirror.camera),mirror.camera,mirror.world,scene); } }
+		if(pit&&!MIRRORS_OFF&&mirror_live(cfg.view,cfg.effects_quality??2)&&mirror.pieces.length){ mirror_targets(); mirror.camera.layers.set(0); for(const object of [shown(mirror.camera),wreckage.samples()]) pass(object,mirror.camera,mirror.world,scene); pass(air_samples(),mirror.camera,mirror.world,air_scene); } }
 	finally{ camera.layers.mask=layers; renderer.setRenderTarget(target); renderer.clippingPlanes=planes; renderer.autoClear=clear; } }
 // warm_pass compiles what an object draws with from a view into a target, lit as a scene is, into the drawn set.
 function warm_pass(drawn,object,view,into,lit){ renderer.setRenderTarget(into); renderer.clippingPlanes=[]; renderer.autoClear=false; renderer.render(pit_blank,view);

@@ -4,7 +4,12 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('@mochi/web', () => ({ getErrorMessage: (_error: unknown, fallback: string) => fallback }))
+
+import { airframe } from './airframes'
+import { STATE } from './flight'
 
 // The HUD trim readout shows the PA pitch datum, which the flight core holds
 // only in its PA law (world/games/air/flight/fcs.go:
@@ -76,8 +81,19 @@ describe('the HUD trim readout follows the PA law, not the gear', () => {
   })
 
   it('gates the readout on the mirror, not on the landing-symbology gate', () => {
-    expect(source).toMatch(/trim_manual=trim_law\(\);/)
+    expect(source).toMatch(/const trims=airframe\(ownship\.aircraft\); trim_manual=trim_law\(\)\|\|trims\.load===true\|\|trims\.elevator===true;/) // the F-16's trim adds to its load in every law, and the A-10C's moves its elevator
     expect(source).toMatch(/const trim=trim_text\(trim_manual&&Math\.abs\(datum\)>0\.0025\?datum\*57\.3:0,/)
     expect(source).not.toMatch(/if\(hud_pa&&Math\.abs\(datum\)/)
+  })
+
+  it('reads the elevator where the trim sets that, nose up positive, and the law’s datum elsewhere', () => {
+    const lifted = /\nfunction pitch_trim\(out\)\{[^\n]*\n/.exec(source)?.[0]
+    if (!lifted) throw new Error('pitch_trim not found in engine.ts')
+    const read = (kind: string, words: Record<number, number> | null) =>
+      new Function('airframe', 'STATE', 'ownship', 'out', `${lifted} return pitch_trim(out);`)(airframe, STATE, { aircraft: kind }, words) as number
+    const words = { [STATE.trim]: -0.05, [STATE.datum]: 0.02 } // the elevator's trailing edge up, and a datum
+    expect(read('a10c', words)).toBeCloseTo(0.05, 9)
+    expect(read('fa18c', words)).toBeCloseTo(0.02, 9)
+    expect(read('a10c', null)).toBe(0) // before the core's first step
   })
 })

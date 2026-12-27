@@ -305,7 +305,7 @@ describe('death by your own weapon', () => {
 
   it('reads as its own end on the game-over panel, as a missile does', () => {
     expect(canvas).toMatch(/over\.fate === 'self' \? \(\s*<Trans>Destroyed by your own weapon<\/Trans>/)
-    expect(canvas).toMatch(/over\.fate === 'missile' \? \(\s*<Trans>Shot down<\/Trans>/)
+    expect(canvas).toMatch(/over\.fate === 'battle' \|\| over\.fate === 'missile' \? \(\s*<Trans>Shot down<\/Trans>/) // battle: a ship's shell
   })
 })
 

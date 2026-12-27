@@ -17,24 +17,24 @@ export type Table = {
   rows: readonly { id: string; cells: readonly [Cell, Cell, Cell] }[]
 }
 
-// The F/A-18C, light at minimum fuel and heavy at full internal fuel, both
-// clean with AIM-9s
+// The F/A-18C, light at minimum fuel and heavy at the most it may be launched
+// at, 48,000 lb, both clean with AIM-9s
 const fa18c: Table = {
-  weights: [11200, 15600],
+  weights: [11372, 21770],
   altitudes: [30, 4572, 9144],
   rows: [
-    { id: 'vx-mil', cells: [[186, 318], [270, 337], [284, 343]] },
-    { id: 'vx-ab', cells: ['vertical', [229, 219], [192, 259]] },
-    { id: 'vy-mil', cells: [[562, 576], [445, 387], [342, 348]] },
-    { id: 'vy-ab', cells: [[600, 530], [463, 475], [354, 273]] },
-    { id: 'vyse', cells: [[359, 433], [366, 232], [178, 199]] },
-    { id: 'glide', cells: [[223, 263], [225, 266], [229, 274]] },
-    { id: 'corner', cells: [[339, 386], [337, 392], [336, 340]] },
-    { id: 'sustained', cells: [[373, 470], [408, 437], [326, 328]] },
-    { id: 'tightest', cells: [[167, 196], [173, 197], [186, 201]] },
-    { id: 'vs1', cells: [[159, 186], [159, 187], [161, 191]] },
-    { id: 'vs0', cells: [[110, 126], [108, 126], null] },
-    { id: 'vapp', cells: [[126, 148], [126, 147], null] },
+    { id: 'vx-mil', cells: [[190, 303], [218, 344], [252, 315]] },
+    { id: 'vx-ab', cells: [[414, 408], [457, 462], [344, 350]] },
+    { id: 'vy-mil', cells: [[415, 414], [439, 444], [330, 333]] },
+    { id: 'vy-ab', cells: [[549, 550], [485, 486], [363, 365]] },
+    { id: 'vyse', cells: [[417, 433], [446, 448], [333, 338]] },
+    { id: 'glide', cells: [[197, 272], [199, 277], [202, 280]] },
+    { id: 'corner', cells: [[320, 383], [334, 391], [332, 359]] },
+    { id: 'sustained', cells: [[403, 417], [429, 435], [356, 359]] },
+    { id: 'tightest', cells: [[173, 157], [115, 187], [190, 238]] },
+    { id: 'vs1', cells: [[94, 133], [96, 156], [109, 180]] },
+    { id: 'vs0', cells: [[98, 136], [101, 160], null] },
+    { id: 'vapp', cells: [[121, 167], [122, 167], null] },
     // past 380 m/s equivalent airspeed the airframe accrues overstress
     // (world games/air/flight/fcs.go), read here as the HUD's KCAS in ISA
     { id: 'vne', cells: [[739, 739], [777, 777], [804, 804]] },

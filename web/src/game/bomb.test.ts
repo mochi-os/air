@@ -81,6 +81,7 @@ interface World {
   flames: { group: THREE.Object3D; size: number }[]
   judged: [THREE.Object3D, number, boolean][]
   puffs: number[][]
+  stars_lit: number[][] // where each flare's glare is
   smoke: { activeList: number[] }
   launches: number[][] // the puffs at the rail
   lights: { intensity: number; distance: number; position: THREE.Vector3 }[] // the scene's three
@@ -153,16 +154,16 @@ function world(setting: Setting = {}): World {
      const uhf={ one:{ on:true, volume:0.6 }, two:{ on:true, volume:0.8 } }, buses={ essential:true }, fed=()=>buses.essential;
      const sms_delivery=delivery.fresh(), sms_guided=jdam.fresh(); sms_delivery.selected=setting.selected??'blu111';
      { const program=delivery.current(sms_delivery); if(program) Object.assign(program,{ mechanical:'off', electronic:'delay1' },setting.program||{}); }
-     const stores_ordnance={ blu111:{ mnemonic:'82LD', charge:89 }, gbu38:{ mnemonic:'J-82', charge:89 }, gbu12:{ mnemonic:'82LG', charge:89 }, yj83k:{ mnemonic:'YJ83', charge:90, ship:true }, agm65d:{ mnemonic:'AGM65D', missile:true, captive:true }, cbu87:{ mnemonic:'CBU87', cluster:'burst' }, suu25:stores.ORDNANCE.suu25, luu2:stores.ORDNANCE.luu2, lau61:stores.ORDNANCE.lau61, hydra70:stores.ORDNANCE.hydra70 }, RADAR={ picture:{ track:setting.track??null } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({}), stores_carried=stores.carried, stores_stocked=stores.stocked, stores_rockets=stores.rockets, stores_taken=(lo,station,name,aircraft)=>{ if(lo[String(station)]?.stores.some(id=>id==='suu25'||id==='lau61')) return stores.taken(lo,station,name,aircraft); const next=stores_normalize(lo), slot=next[String(station)];
+     const stores_ordnance={ blu111:{ mnemonic:'82LD', charge:89 }, gbu38:{ mnemonic:'J-82', charge:89 }, gbu12:{ mnemonic:'82LG', charge:89 }, yj83k:{ mnemonic:'YJ83', charge:90, ship:true }, agm65d:{ mnemonic:'AGM65D', missile:true, captive:true }, cbu87:{ mnemonic:'CBU87', cluster:'burst' }, suu25:stores.ORDNANCE.suu25, luu2:stores.ORDNANCE.luu2, lau61:stores.ORDNANCE.lau61, hydra70:stores.ORDNANCE.hydra70, lau10:stores.ORDNANCE.lau10, zuni:stores.ORDNANCE.zuni }, RADAR={ picture:{ track:setting.track??null } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({}), stores_carried=stores.carried, stores_stocked=stores.stocked, stores_rockets=stores.rockets, stores_taken=(lo,station,name,aircraft)=>{ if(lo[String(station)]?.stores.some(id=>id==='suu25'||id==='lau61'||id==='lau10')) return stores.taken(lo,station,name,aircraft); const next=stores_normalize(lo), slot=next[String(station)];
        if(slot){ const held=stores.carried(station,slot,aircraft); const e=held.find(c=>c.name===name); if(e) slot.stores[slot.fixture==='bru33'&&name.endsWith('d')?1:0]=''; } return next; };   // the loadouts here are not all ones normalize keeps
      const drops=[], copies=[], explosions=[], pieces=[], posed=[];
-     const hang_pose=(...a)=>posed.push(a), round_kinds={ blu111:'blu111', luu2:'luu2', hydra70:'hydra70' }, MISSILE_POINTS={ hydra70:{ points:{} }, blu111:{ points:{ length:2 } }, luu2:{ points:{ flame:[0.36,0,0] } } };
-     const FLARE='luu2', FLARE_GLARE=0.012, _flare_nose=new THREE.Vector3(1,0,0), _flare_way=new THREE.Vector3(), camera={ position:new THREE.Vector3() }, puffs=[], smoke={ activeList:[], limit:2000 }, trail_puff=(...a)=>{ puffs.push(a); return true; };
+     const hang_pose=(...a)=>posed.push(a), round_kinds={ blu111:'blu111', luu2:'luu2', hydra70:'hydra70', zuni:'zuni' }, MISSILE_POINTS={ hydra70:{ points:{} }, zuni:{ points:{} }, blu111:{ points:{ length:2 } }, luu2:{ points:{ flame:[0.36,0,0] } } };
+     const FLARE='luu2', FLARE_GLARE=0.012, _flare_nose=new THREE.Vector3(1,0,0), _flare_way=new THREE.Vector3(), camera={ position:new THREE.Vector3() }, puffs=[], smoke={ activeList:[], limit:2000 }, trail_puff=(...a)=>{ puffs.push(a); return true; }, stars_lit=[], fires={ star:(...a)=>stars_lit.push(a) };
      const stars={ material:{ uniforms:{ u_opacity:{ value:setting.night?0.95:0 } } } }, ocean_mat={ uniforms:{ ${/u_flares:\{value:\[[^\]]*\]\}/.exec(source)?.[0]} } }, flare_colour=new THREE.Color(1,0.86,0.66);
      const blast_lights=[0,1,2].map(()=>({ color:new THREE.Color(), intensity:0, distance:75, position:new THREE.Vector3() })), lights=[...blast_lights], flare_lamps=illumination.fresh().map(lamp=>({ ...lamp, light:null }));
-     const missile_protos={ luu2:new THREE.Group() }, fetched=[], init_missile_model=(kind)=>{ fetched.push(kind); }, MOTOR_EXIT={ hydra70:-0.761 };
-     { const rocket=new THREE.Group(); for(const name of ['body','seal']){ const part=new THREE.Mesh(); part.name=name; rocket.add(part); } if(!setting.unfetched) missile_protos.hydra70=rocket; }
-     const flames=[], motor=(group,light)=>flames.push({ group, size:light.children[0].scale.x }), motor_light=()=>{ const light=new THREE.Group(), flame=new THREE.Group(); flame.scale.set(3.2,3.2,1); light.add(flame); return light; }, judged=[], round_judge=(group,exit,burning)=>judged.push([group,exit,burning]), launches=[], launch_puff=(...a)=>{ launches.push(a); }, audio_launch=()=>{}, flare_light=()=>{ const light=new THREE.Group(); light.add(new THREE.Group()); return light; };
+     const missile_protos={ luu2:new THREE.Group() }, fetched=[], init_missile_model=(kind)=>{ fetched.push(kind); }, MOTOR_EXIT={ hydra70:-0.761, zuni:-1.359 };
+     { const rocket=new THREE.Group(); for(const name of ['body','seal']){ const part=new THREE.Mesh(); part.name=name; rocket.add(part); } if(!setting.unfetched) missile_protos.hydra70=missile_protos.zuni=rocket; }
+     const flames=[], round_smoke=(b,burning,x,y,z,vx,vy,vz,motor)=>flames.push({ round:[...bombs].find(([,held])=>held===b)?.[0], burning, at:[x,y,z], motor }), judged=[], round_judge=(group,exit,burning)=>judged.push([group,exit,burning]), launches=[], launch_puff=(...a)=>{ launches.push(a.slice(0,4)); }, audio_launch=()=>{}; ${/\nconst MOTORS=[^\n]*\n/.exec(source)?.[0]}
      const flight_bomb_drop=(...a)=>{ drops.push(a); return !setting.refuse; }, flight_bomb_copy=(...a)=>{ copies.push(a); return ['blu111','luu2','hydra70'].includes(a[5]); };
      let told=[]; const flight_bomb_fall=()=>told;
      let loadout_rev=0, ufc_dirty=false; const bomb_asked=[], BOMB_ASKED=2, ufc={ func:'', option:-1, entry:'', error:false }, ufc_update=()=>{};
@@ -174,7 +175,7 @@ function world(setting: Setting = {}): World {
      ${NAMES.map(lift).join('\n')}
      let mission_done=false; const tones_update=()=>{}, recording_sample=()=>{}, fireball=()=>{}, falling_update=()=>{};
      const crashed=(dt)=>{ ${CRASHED} };
-     return { crashed, remotes, bomb_release, aboard:bomb_aboard, release_hold, release_tone, bombs_clear, hotas, arms, uhf, power:buses, sms_delivery, kit:sms_guided, nav, bombs_update, bomb_copied, bomb_burst, bombs_record, playback_bomb, bombs, bomb_ends, craters, strewn:soot_queue, held, posed, puffs, smoke, launches, lights, blast_lights, sea:ocean_mat.uniforms.u_flares.value, ownship, ufc, drops, copies, explosions, pieces, fetched, flames, judged,
+     return { crashed, remotes, bomb_release, aboard:bomb_aboard, release_hold, release_tone, bombs_clear, hotas, arms, uhf, power:buses, sms_delivery, kit:sms_guided, nav, bombs_update, bomb_copied, bomb_burst, bombs_record, playback_bomb, bombs, bomb_ends, craters, strewn:soot_queue, held, posed, puffs, stars_lit, smoke, launches, lights, blast_lights, sea:ocean_mat.uniforms.u_flares.value, ownship, ufc, drops, copies, explosions, pieces, fetched, flames, judged,
        owed:()=>bomb_owed, fallen:()=>aiming_fallen, set:(name,value)=>{ if(name==='sim_time') sim_time=value; if(name==='aiming') aiming=value; if(name==='aiming_at') aiming_at=value; if(name==='master') master=value; if(name==='bomb_owed') bomb_owed=value; if(name==='crash_t') crash_t=value; }, tell:(list)=>{ told=list; } };`
   )(THREE, setting, setting.loadout ?? strike(), delivery, aiming, stores, jdam, illumination) as World
 }
@@ -209,6 +210,7 @@ describe('illumination flares', () => {
     w.tell([lit(1, 100), lit(2, 5000), lit(3, 900)])
     w.bombs_update(1)
     expect(w.puffs.length).toBeGreaterThan(3)
+    expect(w.stars_lit.map((star) => star[0]).sort((a, b) => a - b)).toEqual([100, 900, 5000].map((x) => expect.closeTo(x, 0))) // each its own glare
     expect(w.lights.filter((l) => l.intensity > 0).map((l) => l.position.x).sort((a, b) => a - b)).toEqual([100, 900])
     expect(w.lights.filter((l) => l.intensity > 0).every((l) => l.distance === 0)).toBe(true) // no edge to its light
     expect(w.blast_lights).toHaveLength(1)
@@ -232,7 +234,7 @@ describe('illumination flares', () => {
       w.bombs_update(1)
       expect(w.blast_lights, `${night} ${burning}`).toHaveLength(3)
       expect(w.sea.every((l) => l.w === 0)).toBe(true)
-      expect(w.puffs.length > 0).toBe(burning)
+      expect([w.puffs.length > 0, w.stars_lit.length > 0]).toEqual([burning, burning])
     }
   })
 })
@@ -291,7 +293,7 @@ describe('rockets', () => {
     word(10)
     expect(left()).toBe(14) // one more gone, and one asked for: the lost one is not counted against either
   })
-  it('are drawn as rockets out of their tubes, never as their pod: fins open, the seal gone, along their path, their motor at the tail and its smoke smaller than a missile\'s', () => {
+  it('are drawn as rockets out of their tubes, never as their pod: fins open, the seal gone, along their path, their motor at the tail and its smoke a rocket\'s', () => {
     const w = armed({ model: true })
     Object.assign(w.ownship, { velx: 0, velz: 250 }) // its nose not along the model's own
     ;(w.ownship as unknown as { racks: { nodes: Record<string, unknown> } }).racks.nodes.lau612c = (w.ownship as unknown as { racks: { nodes: Record<string, unknown> } }).racks.nodes.blu1112
@@ -304,41 +306,32 @@ describe('rockets', () => {
     expect(piece.position.toArray()).toEqual([50, 2990, 20])
     const nose = new THREE.Vector3(1, 0, 0).applyQuaternion(piece.quaternion)
     expect([nose.x, nose.y, nose.z].map((v) => v + 0)).toEqual([0, -Math.SQRT1_2, Math.SQRT1_2].map((v) => expect.closeTo(v, 6)))
-    expect(w.flames).toEqual([{ group: piece, size: 1.6 }])
-    expect(w.judged).toEqual([[piece, -0.761, true]])
+    expect(w.judged).toEqual([])
+    const rocket = piece.userData.burns as { size: number; life: number }
+    expect([rocket.size, rocket.life].every((v) => v > 0)).toBe(true)
+    expect(rocket.size).toBeLessThan(0.5) // of a missile's
     expect(w.launches).toEqual([[50, 2990, 20, 0.3]])
-    const trail = (position: { x: number; y: number; z: number }, way: number[], apart: number) => {
-      const back = w.puffs.map((puff) => [position.x - puff[0], position.y - puff[1], position.z - puff[2]])
-      const behind = back.map((b) => b[0] * way[0] + b[1] * way[1] + b[2] * way[2])
-      expect(back.every((b, i) => Math.hypot(...b.map((v, k) => v - way[k] * behind[i])) < 1e-6)).toBe(true) // on its path
-      expect(behind.slice(1).map((v, i) => behind[i] - v)).toEqual(behind.slice(1).map(() => expect.closeTo(apart, 6)))
-      expect(w.puffs.every((puff) => puff[3] === 0.3)).toBe(true)
-      return behind.length
-    }
-    expect(trail({ x: 50, y: 2990, z: 20 }, [0, -Math.SQRT1_2, Math.SQRT1_2], 2.5)).toBe(16) // 42 m of path
-    w.puffs.length = 0
-    w.tell([{ number: 1, position: { x: 50, y: 2990, z: 80 }, velocity: { x: 0, y: 0, z: 800 }, fate: 0, open: 0, burning: true }])
+    w.tell([{ number: 1, position: { x: 50, y: 2990, z: 80 }, velocity: { x: 0, y: 0, z: 800 }, fate: 0, open: 0, burning: false }])
     w.bombs_update(0.1)
-    expect(trail({ x: 50, y: 2990, z: 80 }, [0, 0, 1], 2.5)).toBe(33) // as far apart, faster: 80 m of path, and what the last step left over
-    w.puffs.length = 0
-    w.smoke.activeList.length = 1000 // half the pool's puffs are out
-    w.tell([{ number: 1, position: { x: 50, y: 2990, z: 160 }, velocity: { x: 0, y: 0, z: 800 }, fate: 0, open: 0, burning: true }])
-    w.bombs_update(0.1)
-    expect(trail({ x: 50, y: 2990, z: 160 }, [0, 0, 1], 5)).toBe(16) // twice as far apart
+    expect(w.flames).toEqual([{ round: 1, burning: true, at: [50, 2990, 20], motor: rocket }, { round: 1, burning: false, at: [50, 2990, 80], motor: rocket }]) // its smoke, and the end of it
+    expect(w.launches).toHaveLength(1)
     w.tell([{ number: 1, position: { x: 900, y: 5, z: 20 }, velocity: { x: 300, y: -20, z: 0 }, fate: 1 }])
     w.bombs_update(1)
     expect([w.pieces.length, w.explosions[0].slice(0, 5)]).toEqual([0, [900, 5, 20, 'ground', 1.04]])
   })
-  it('leave smoke of their own size, in width, spread, drift and life', () => {
-    const lay = (name: string, size?: number) => {
-      const smoke = Object.fromEntries(['px', 'py', 'pz', 'vx', 'vy', 'vz', 'ttl', 'life', 'sz', 'gr', 'r', 'g', 'b'].map((key) => [key, [] as number[]]))
-      let laid = 0
-      new Function('smoke', 'pool_spawn', 'Math', 'size', `${lift(name)}\n${name}(0,0,0,size);`)(smoke, () => laid++, { random: () => 0.75 }, size)
-      return [smoke.px[0], smoke.vx[0], smoke.vy[0], smoke.ttl[0], smoke.life[0], smoke.sz[0], smoke.gr[0]]
-    }
-    expect(lay('trail_puff', 0.3)).toEqual(lay('trail_puff').map((whole) => expect.closeTo(whole * 0.3, 9)))
-    expect(lay('launch_puff', 0.3)).toEqual(lay('launch_puff').map((whole) => expect.closeTo(whole * 0.3, 9)))
-    expect(lay('trail_puff').every((whole) => whole > 0)).toBe(true)
+  it('burn as large a motor as their own, a Zuni\'s between a Hydra 70\'s and a missile\'s, and burst with their own charge', () => {
+    const w = armed({ model: true, selected: 'lau10', loadout: { '2': { fixture: 'bru33', stores: ['lau10', ''] } } })
+    ;(w.ownship as unknown as { racks: { nodes: Record<string, unknown> } }).racks.nodes.lau102c = (w.ownship as unknown as { racks: { nodes: Record<string, unknown> } }).racks.nodes.blu1112
+    press(w, 0)
+    w.tell([{ number: 1, position: { x: 50, y: 2990, z: 20 }, velocity: { x: 0, y: -300, z: 300 }, fate: 0, open: 0, burning: true }])
+    w.bombs_update(0.1)
+    const [{ motor }] = w.flames as unknown as { motor: { size: number } }[]
+    expect([motor.size > 0.5, motor.size < 1]).toEqual([true, true])
+    expect(w.launches).toEqual([[50, 2990, 20, 0.55]])
+    w.tell([{ number: 1, position: { x: 900, y: 5, z: 20 }, velocity: { x: 300, y: -20, z: 0 }, fate: 1 }])
+    w.bombs_update(1)
+    expect(w.explosions[0].slice(3, 5)).toEqual(['ground', 4.31])
+    expect(w.ownship.loadout['2']).toEqual({ fixture: 'bru33', stores: ['lau10', ''], spent: [1, 0] })
   })
   it('fly unseen until their model lands, which is fetched, and never as their pod', () => {
     const w = armed({ model: true, unfetched: true })
@@ -1040,10 +1033,11 @@ describe("single player's bomb harm", () => {
     hits: number
     mask: number
     by: number
+    ship: number
   }
   interface Harmed {
     bombs_harm(h: { own: Harm; bandit: Harm; impacts: Point[]; clouds: number }): void
-    state(): { hit_flash: number; own_kills: number; audio: number[]; crashes: unknown[][]; sparks: number[][]; destroyed: string[] }
+    state(): { hit_flash: number; own_kills: number; audio: number[]; crashes: unknown[][]; sparks: number[][]; destroyed: string[]; harm: { shot: number; shooter: number; self: number } }
   }
   function harmed(setting: { enemy?: boolean; crashed?: boolean } = {}): Harmed {
     return new Function(
@@ -1052,46 +1046,55 @@ describe("single player's bomb harm", () => {
       `let hit_flash=0, crash_t=setting.crashed?1:0, own_kills=0, has_enemy=setting.enemy??true;
        const audio=[], crashes=[], sparks=[], destroyed=[];
        const audio_hit=(n)=>audio.push(n), crash_ownship=(...a)=>crashes.push(a), hit_sparks=(...a)=>sparks.push(a.slice(0,6)), bandit_destroy=(why)=>destroyed.push(why);
-       const _v=new THREE.Vector3();
-       const bandit={ group:{ position:new THREE.Vector3(100,2000,0), quaternion:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2) }, velx:200, vely:0, velz:-5 };
+       const _v=new THREE.Vector3(), ship_called=(n)=>n===3?"Zhuhai":"";
+       const bandit={ harm:{ shot:-1, shooter:-1, self:4 }, group:{ position:new THREE.Vector3(100,2000,0), quaternion:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2) }, velx:200, vely:0, velz:-5 };
        ${lift('bombs_harm')}
-       return { bombs_harm, state:()=>({ hit_flash, own_kills, audio, crashes, sparks, destroyed }) };`
+       return { bombs_harm, state:()=>({ hit_flash, own_kills, audio, crashes, sparks, destroyed, harm:bandit.harm }) };`
     )(THREE, setting) as Harmed
   }
-  const none: Harm = { kill: false, hits: 0, mask: 0, by: -1 }
+  const none: Harm = { kill: false, hits: 0, mask: 0, by: -1, ship: -1 }
+
+  it("gives a ship's shell's kills to her, whichever jet it was", () => {
+    const w = harmed(), shell = { kill: true, hits: 3, mask: 4, by: 131, ship: 3 }
+    w.bombs_harm({ own: shell, bandit: none, impacts: [], clouds: 1 })
+    expect(w.state().crashes).toEqual([['battle', 'Zhuhai']])
+    w.bombs_harm({ own: none, bandit: shell, impacts: [], clouds: 1 })
+    expect(w.state().destroyed).toEqual(['battle'])
+    expect(w.state().harm).toEqual({ shot: 0, shooter: 3, self: -1 }) // her doing, though it hurt itself before
+  })
 
   it("flashes and thuds for strikes on the pilot's jet, and brings it down by his own weapon when the blast kills it", () => {
     const w = harmed()
-    w.bombs_harm({ own: { kill: false, hits: 6, mask: 0, by: 0 }, bandit: none, impacts: [], clouds: 1 })
+    w.bombs_harm({ own: { kill: false, hits: 6, mask: 0, by: 0, ship: -1 }, bandit: none, impacts: [], clouds: 1 })
     expect(w.state()).toMatchObject({ hit_flash: 1, audio: [4], crashes: [] })
-    w.bombs_harm({ own: { kill: true, hits: 0, mask: 4, by: 0 }, bandit: none, impacts: [], clouds: 1 })
+    w.bombs_harm({ own: { kill: true, hits: 0, mask: 4, by: 0, ship: -1 }, bandit: none, impacts: [], clouds: 1 })
     expect(w.state().crashes).toEqual([['self', '']])
     const down = harmed({ crashed: true })
-    down.bombs_harm({ own: { kill: true, hits: 0, mask: 4, by: 0 }, bandit: none, impacts: [], clouds: 1 })
+    down.bombs_harm({ own: { kill: true, hits: 0, mask: 4, by: 0, ship: -1 }, bandit: none, impacts: [], clouds: 1 })
     expect(down.state().crashes).toEqual([]) // already going down
   })
 
   it('sparks where the bandit was struck, on its airframe as it flies, and downs it as the pilot\'s weapon\'s verdict when the blast kills it', () => {
     const w = harmed()
-    w.bombs_harm({ own: none, bandit: { kill: false, hits: 2, mask: 0, by: 0 }, impacts: [{ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }], clouds: 1 })
+    w.bombs_harm({ own: none, bandit: { kill: false, hits: 2, mask: 0, by: 0, ship: -1 }, impacts: [{ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }], clouds: 1 })
     const s = w.state()
     expect(s.sparks).toHaveLength(2)
     expect(s.sparks[0][0]).toBeCloseTo(100) // the body's nose turned a quarter about up: +x goes to -z
     expect(s.sparks[0][2]).toBeCloseTo(-1)
     expect(s.sparks[1].slice(1, 6)).toEqual([2001, 0, 200, 0, -5])
     expect([s.own_kills, s.destroyed]).toEqual([0, []])
-    w.bombs_harm({ own: none, bandit: { kill: true, hits: 0, mask: 4, by: 0 }, impacts: [], clouds: 1 })
+    w.bombs_harm({ own: none, bandit: { kill: true, hits: 0, mask: 4, by: 0, ship: -1 }, impacts: [], clouds: 1 })
     expect(w.state().destroyed).toEqual(['verdict']) // the kill is bandit_destroy's to count (#577)
   })
 
   it('leaves the bandit alone when there is none', () => {
     const w = harmed({ enemy: false })
-    w.bombs_harm({ own: none, bandit: { kill: true, hits: 1, mask: 4, by: 0 }, impacts: [{ x: 1, y: 0, z: 0 }], clouds: 1 })
+    w.bombs_harm({ own: none, bandit: { kill: true, hits: 1, mask: 4, by: 0, ship: -1 }, impacts: [{ x: 1, y: 0, z: 0 }], clouds: 1 })
     expect([w.state().sparks, w.state().own_kills, w.state().destroyed]).toEqual([[], 0, []])
   })
 
-  it('runs every single-player frame after the rounds fly, behind the strike gate, with the bandit only while it is shown', () => {
-    expect(source).toMatch(/battle_fly\([^\n]*\n(?:[^\n]*\n){0,6}\t\tif\(STRIKE\)\{ const harmed=flight_bomb_harm\(dt, !!cheat\("invulnerable"\), \(has_enemy&&bandit\.group\.visible\)\?battle_aim\(bandit\):null\); if\(harmed\) bombs_harm\(harmed\); \}/)
+  it('runs every single-player frame after the rounds fly, open to air-to-ground or not, since shells from the ships burst in any, with the bandit only while it is shown', () => {
+    expect(source).toMatch(/battle_fly\([^\n]*\n(?:[^\n]*\n){0,6}\t\t\{ const harmed=flight_bomb_harm\(dt, !!cheat\("invulnerable"\), \(has_enemy&&bandit\.group\.visible\)\?battle_aim\(bandit\):null\); if\(harmed\) bombs_harm\(harmed\); \}/)
     const live = source.indexOf('carriage_update(dt); falling_update(dt); bombs_update(dt);')
     expect(live).toBeGreaterThan(0)
     expect(live).toBeLessThan(source.indexOf('const harmed=flight_bomb_harm(dt, !!cheat(')) // the fall flies the step the harm judges

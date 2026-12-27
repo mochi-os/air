@@ -123,6 +123,10 @@ msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} لەسەر {1} بوو، کە ئێستا نەبەستراوە."
 
 #: src/components/Reference.tsx
+msgid "{aircraft} reference"
+msgstr "سەرچاوەی {aircraft}"
+
+#: src/components/Reference.tsx
 msgid "{altitude} AMSL"
 msgstr "{altitude} AMSL"
 
@@ -2053,10 +2057,6 @@ msgstr "ئاراستەی کۆتایی چاوەڕوانکراو {bearing}، کا�
 msgid "Expert"
 msgstr "شارەزا"
 
-#: src/components/MissionSetup.tsx
-msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
-msgstr "وێنەی جوڵاوی تەقینەوە <0>“Explosion02HD”</0> لەلایەن <1>Unity Technologies</1> (زنجیرە وێنەکانی VFX ی Unity Labs)، بە <2>CC0</2> بڵاوکراوەتەوە. گۆڕدراوە: بۆ وێب دووبارە پەستێنراوەتەوە."
-
 #: src/components/SettingsDialog.tsx
 msgid "Export"
 msgstr "هەناردەکردن"
@@ -2076,10 +2076,6 @@ msgstr "URLی دەرەکی"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Extra large"
 msgstr "زۆر گەورە"
-
-#: src/components/Reference.tsx
-msgid "F/A-18C reference"
-msgstr "سەرچاوەی F/A-18C"
 
 #: ../../../lib/web/src/hooks/use-accounts.ts
 msgid "Failed to add account"
@@ -5597,6 +5593,10 @@ msgstr "نیشتنەوە ڕابگرە"
 msgctxt "landing"
 msgid "Waved off for a foul deck"
 msgstr "وازهێنان لە نیشتنەوە بە فەرمان: سەرپشتی کەشتی چۆڵ نییە"
+
+#: src/components/GameCanvas.tsx
+msgid "we are hit, leaving station"
+msgstr "لێمان درا، شوێنەکەمان بەجێدەهێڵین"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

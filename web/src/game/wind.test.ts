@@ -498,7 +498,7 @@ describe("the heater's step through the air", () => {
     `let blowing={ x:0, y:0, z:0 }, sim_time=10, crash_t=0, bandit_acc=0;
      const flight_wind=()=>blowing, flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } }, bandit={ group:{ visible:true } };
      const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, wrap_axis=(v)=>v, wrap_distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
-     const step_guided=()=>{}, hulk_of=()=>null, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
+     const step_guided=()=>{}, hulk_of=()=>null, splash=()=>{}, round_smoke=()=>{}, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0, wreck_round=()=>{};   // a flat test world: the frame's level is the sea
      const round_steer=()=>{};   // the round's turn is "are drawn pointing into the air they fly through"
      ${lift('ahead')}
      ${lift('stood')}
@@ -632,7 +632,7 @@ describe('the rounds read the jets at their own time', () => {
      const NINE=${JSON.stringify(MISSILES['9m'])}, flight_wind=()=>({ x:0, y:0, z:0 }), flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } };
      const bandit={ group:{ visible:true }, fwd:{ x:0, y:0, z:-1 }, speed:250, velx:0, vely:0, velz:-250, pos:{ x:0, y:0, z:0 } };
      const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false;
-     const step_guided=()=>{}, hulk_of=()=>null, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
+     const step_guided=()=>{}, hulk_of=()=>null, splash=()=>{}, round_smoke=()=>{}, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0, wreck_round=()=>{};   // a flat test world: the frame's level is the sea
      const round_steer=()=>{};   // the round's turn is "are drawn pointing into the air they fly through"
      ${lift('ahead')}
      ${lift('stood')}
@@ -681,7 +681,7 @@ describe('the rounds read the jets at their own time', () => {
      const RADAR={ silent:()=>false, stt:7, time:50, tracks:[{ id:7, x:5000, y:3000, z:0, vx:-250, vy:0, vz:0, at:50 }] };   // painted this frame where he stands
      const ownship={ pos:{ x:0, y:3000, z:0 }, velx:250, vely:0, velz:0, fwd:{ x:1, y:0, z:0 }, up:{ x:0, y:1, z:0 }, right:{ x:0, y:0, z:1 } };
      const bandit={ pos:{ x:5000, y:3000, z:0 }, velx:-250, vely:0, velz:0, fwd:{ x:-1, y:0, z:0 }, up:{ x:0, y:1, z:0 }, right:{ x:0, y:0, z:-1 }, speed:250, group:{ visible:true } };
-     const search_target=()=>null, flight_debt=()=>debt, flight_wind=()=>({ x:0, y:0, z:0 }), cheat=()=>false, jammer_loud=()=>false, trail_puff=()=>true;
+     const search_target=()=>null, flight_debt=()=>debt, flight_wind=()=>({ x:0, y:0, z:0 }), cheat=()=>false, jammer_loud=()=>false, round_smoke=()=>{};
      const round_steer=()=>{};   // the round's turn is "are drawn pointing into the air they fly through"
      const handed=[], blasts=[], booms=[];
      let distracted=0, hit_flash=0;
@@ -689,7 +689,7 @@ describe('the rounds read the jets at their own time', () => {
      const round_step=(_slot,_dt,support,truth,beacon)=>{ handed.push({ support, truth, beacon }); return next; };
      const stores_laden=()=>0, round_drop=()=>{}, round_distract=()=>{ distracted++; return false; }, post_round=()=>{}, crash_ownship=()=>{}, jet_destroy=()=>{}, splash=()=>{}, sunk=(x,y,z)=>y<=0;
      const playback=null, TANKER_HULK=29, jets_other=()=>[bandit];
-     const explosion_at=(x,y,z)=>booms.push({ x, y, z }), battle_aim=(st)=>({ position:{ ...st.pos } });
+     const explosion_at=(x,y,z)=>booms.push({ x, y, z }), wreck_round=()=>{}, battle_aim=(st)=>({ position:{ ...st.pos } });
      const battle_blast=(target,burst)=>{ blasts.push({ target, burst }); return { judged:0, spot:null, mask:0, kill:false, impacts:[] }; };
      ${lift('drifted')}
      ${lift('ahead')}
@@ -937,7 +937,7 @@ describe('a 9M out of time', () => {
      const NINE=${JSON.stringify(MISSILES['9m'])}, flight_wind=()=>({ x:0, y:0, z:0 }), flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } }, booms=[];
      const bandit={ group:{ visible:true }, fwd:{ x:-1, y:0, z:0 }, speed:250, velx:-250, vely:0, velz:0, pos:{ x:600, y:3000, z:0 } };
      const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false;
-     const step_guided=()=>{}, hulk_of=()=>null, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0, explosion_at=(x,y,z)=>booms.push({ x, y, z });
+     const step_guided=()=>{}, hulk_of=()=>null, splash=()=>{}, round_smoke=()=>{}, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0, explosion_at=(x,y,z)=>booms.push({ x, y, z }), wreck_round=()=>{};
      const round_steer=()=>{};
      ${lift('ahead')}
      ${lift('stood')}
