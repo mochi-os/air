@@ -350,10 +350,10 @@ def points(nodes, rig):
 	h = cockpit.P["helmet"]
 	out["eye"] = engine([h[0] - 0.075, h[1] - 0.03, 0])      # behind the visor
 	out["seat"] = engine([5.208, 0.415, 0])
-	g = f["gun"]
-	(s0, z0), (s1, z1) = g["fore"], g["aft"]
-	muzzle = skin.down(g["muzzle"], z0 + (z1 - z0) * (g["muzzle"] - s0) / (s1 - s0))[0]
-	out["gun"] = {"muzzle": engine(muzzle), "direction": heading([-1, 0, 0])}
+	# the gun's muzzle: the middle of its bore's mouth as drawn, since the skin is cut open for the trough there
+	body = nodes["body"]
+	bore = at["body"][sorted({i for face, island in zip(body.faces, body.islands) if str(island).startswith("gun.bore") for i in face})]
+	out["gun"] = {"muzzle": engine(bore[bore[:, 0] < bore[:, 0].min() + 0.03].mean(0)), "direction": heading([-1, 0, 0])}
 	out["nozzles"] = {side: {"exit": engine([nozzle.F["lip"][0][0], nozzle.axis(20.45), 1.257 * sign]), "radius": nozzle.F["lip"][0][1]} for side, sign in SIDES.items()}
 	# each wheel as the jet stands: its axle there, its oleo's drive then (static) and fully in (full)
 	n, m = gear.NOSE, gear.MAIN

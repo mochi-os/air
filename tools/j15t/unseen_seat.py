@@ -55,11 +55,24 @@ def posed(m, name, v, values):
 	return v
 
 
-def looks(m):
-	# Where the cockpit is seen from: the head's places, and the mirrors' faces, shut and with the canopy up
+def seated(m, at):
+	# How far the seat's motor has taken it, mm
+	j = m.joints["seat_bucket"]
+	return np.asarray(j["axis"], float) * np.interp(at, *zip(*j["keys"]))
+
+
+def rides(m, name):
+	# Whether a node goes with the seat
+	while name in m.joints and name != "seat_bucket":
+		name = m.joints[name]["parent"]
+	return name == "seat_bucket"
+
+
+def looks(m, at):
+	# Where the cockpit is seen from with the seat so: the head's places, and the mirrors' faces, shut and with the canopy up
 	import canopy
 	import interior
-	eyes = [interior.EYE + h for h in HEADS]
+	eyes = [interior.EYE + h + seated(m, at) for h in HEADS]
 	for p, face, along, rise, wide, tall, _ in canopy.faces():
 		turned = lambda v: np.array([v[0], v[2], v[1]], float)
 		for a, b in ((0, 0), (-0.45, -0.45), (0.45, -0.45), (0.45, 0.45), (-0.45, 0.45)):
@@ -88,13 +101,13 @@ def kept(parts, m, tell=print):
 	from mathutils import Vector
 	sys.path[:0] = [p for p in (str(HERE), str(HERE.parent)) if p not in sys.path]
 	corner, node, face, always = spread(parts)
-	names, seen, eyes = list(parts), always.copy(), looks(m)
+	names, seen = list(parts), always.copy()
 	solid = ~np.isin(np.concatenate([np.array(p.finishes)[face[node == i]] for i, p in enumerate(parts.values())]), ("combiner",))
 	a = np.radians(np.arange(-90 + FAN / 2, 90, FAN))
 	fan = np.concatenate([np.stack([np.cos(e) * np.cos(b), np.cos(e) * np.sin(b), np.full(len(b), np.sin(e))], 1) for e in a for b in [np.arange(0, 2 * np.pi, np.radians(FAN) / max(np.cos(e), 0.01))]])
 	rest = None
 	for k, values in enumerate(stands(m)):
-		places = corner.copy()
+		places, eyes = corner.copy(), looks(m, values["seat_bucket"])
 		for i, name in enumerate(names):
 			if name in m.joints:
 				places[node == i] = posed(m, name, places[node == i].reshape(-1, 3), values).reshape(-1, 3, 3)

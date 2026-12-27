@@ -19,8 +19,10 @@ AFT, UP, OUT = np.eye(3)
 PAD = np.array([5.215, 0.42]), np.array([5.395, 0.97])      # the back pad's face, its foot and its head
 LEAN = (PAD[1] - PAD[0]) / np.linalg.norm(PAD[1] - PAD[0])
 BACK, AHEAD, HOME = np.array([*LEAN, 0]), np.array([-LEAN[1], LEAN[0], 0]), np.array([*PAD[0], 0])
-YOKE = np.array([4.972, 0.452, 0.0])      # where the firing loops leave their yoke, and the way they are pulled
-PULL = np.array([-0.12, 0.99, 0.0]) / math.hypot(0.12, 0.99)
+YOKE = np.array([4.976, 0.452, 0.0])      # where the firing loops leave their yoke, and the way they are pulled: leaning aft, clear of the stick held right back and to a side wherever the seat stands
+PULL = np.array([0.08, 0.997, 0.0]) / math.hypot(0.08, 0.997)
+WORN = np.array([4.972, 0.452, 0.0]), np.array([-0.12, 0.99, 0.0]) / math.hypot(0.12, 0.99)      # the same where a pilot sits in it, whose body holds them forward
+TRAVEL = 0.05      # how far its motor takes the pan and the back either way, up the back's lean: guessed, as the F-22's and the Su-57's here run, less what the floor under the pan leaves it
 LOOP = [(0.000, 0.014), (0.018, 0.020), (0.046, 0.030), (0.066, 0.048), (0.074, 0.070), (0.068, 0.090), (0.050, 0.102), (0.026, 0.100), (0.008, 0.084), (-0.006, 0.060), (-0.012, 0.036)]      # one of them: up the pull, out
 
 
@@ -112,7 +114,6 @@ def frame(part):
 		m.rings("seat.beam", [[[s + a, h, z_] for a, z_ in ((-0.045, 0.125), (0.045, 0.125), (0.045, 0.175), (-0.045, 0.175))] for s, h in ((5.40, 0.16), (5.50, 0.60), (5.62, 1.112))], "black", smooth=False)
 		m.block("seat.rib", [5.60, 1.06, 0.17], AFT * 0.05, UP * 0.05, OUT * 0.03, "black", 0.008)
 	make.block("seat.shelf", [5.60, 1.085, 0], AFT * 0.09, UP * 0.02, OUT * 0.17, "black", 0.004)
-	make.block("seat.spine", at(0.28, -0.10), BACK * 0.33, OUT * 0.18, AHEAD * 0.030, "black", 0.01)
 	make.tube("seat.rail", [[5.40, 0.10, 0.0], [5.52, 0.62, 0.0]], 0.05, "strut", 12)
 	side = Maker(part, -1)      # the hoses and leads down its port side
 	for a, b, c, finish, r in (((5.60, 1.02, 0.20), (5.57, 0.80, 0.265), (5.50, 0.62, 0.255), "red", 0.007), ((5.62, 1.01, 0.21), (5.62, 0.84, 0.275), (5.56, 0.60, 0.30), "circuit", 0.010), ((5.56, 1.03, 0.19), (5.48, 0.86, 0.25), (5.42, 0.62, 0.25), "bare", 0.004), ((5.66, 0.98, 0.20), (5.70, 0.86, 0.29), (5.62, 0.60, 0.31), "white", 0.013), ((5.52, 1.00, 0.20), (5.46, 0.84, 0.24), (5.47, 0.62, 0.25), "black", 0.008)):
@@ -135,8 +136,9 @@ def quilt(make, name, rows, finish, seams, lift):
 
 
 def back(part):
-	# The quilted back between its side frames, a pad low on it, and the shoulder pads
+	# The quilted back between its side frames, what bears it behind, a pad low on it, and the shoulder pads
 	make, seams = Maker(part), (-0.108, -0.054, 0.0, 0.054, 0.108)
+	make.block("seat.spine", at(0.28, -0.10), BACK * 0.33, OUT * 0.18, AHEAD * 0.030, "black", 0.01)
 	rows = []
 	for t, wide, deep in ((-0.012, 0.165, 0.028), (0.0, 0.176, 0.006), (0.03, 0.186, -0.004), (0.14, 0.190, -0.016), (0.26, 0.190, -0.010), (0.38, 0.188, 0.002), (0.48, 0.184, 0.006), (0.55, 0.175, 0.004), (0.585, 0.166, 0.016), (0.60, 0.150, 0.034)):
 		rows.append(ellipse(at(t, -deep - 0.035), OUT * wide, AHEAD * 0.035, 44, 5))
@@ -178,11 +180,11 @@ def pan(part):
 	port.tube("seat.coupling.hose", smooth([[5.145, 0.415, 0.226], [5.20, 0.36, 0.232], [5.30, 0.42, 0.236], [5.42, 0.55, 0.238]], 22), 0.010, "black", 12)
 
 
-def yoke(part):
+def yoke(part, stand=YOKE, pull=PULL):
 	# What the firing loops stand on: a tapered block on the pan's fore edge, its placard, and the bolts through it
 	make = Maker(part)
-	up, fore = PULL, np.array([-PULL[1], PULL[0], 0.0])
-	c = YOKE - up * 0.030
+	up, fore = pull, np.array([-pull[1], pull[0], 0.0])
+	c = stand - up * 0.030
 	rows = [[c + up * u + fore * f + OUT * z for f, z in ((0.013 * d, w), (-0.013 * d, w), (-0.013 * d, -w), (0.013 * d, -w))] for u, w, d in ((-0.060, 0.030, 0.9), (-0.030, 0.034, 1.0), (0.012, 0.046, 1.1), (0.026, 0.052, 1.1), (0.030, 0.050, 0.8))]
 	make.rings("seat.yoke", rows, "black", smooth=False)
 	make.block("seat.yoke.placard", c - up * 0.012 - fore * 0.0150, up * 0.026, OUT * 0.027, fore * 0.0012, "brown", 0.002)
@@ -190,14 +192,14 @@ def yoke(part):
 		make.turned("seat.yoke.bolt", c - up * 0.046 + OUT * z - fore * 0.013, -fore, [(0, 0.006), (0.004, 0.006), (0.005, 0.004)], "bare", 6, (False, True))
 
 
-def loops(z):
+def loops(z, stand=YOKE, pull=PULL):
 	# One firing loop's line, metres: up the pull and out from the yoke
-	return np.array([YOKE + PULL * u + OUT * w * z for u, w in LOOP])
+	return np.array([stand + pull * u + OUT * w * z for u, w in LOOP])
 
 
 def handles(part):
 	for z in (-1, 1):
-		Maker(part, z).tube("seat.handle", smooth(loops(1), 33), 0.0075, "red", 10)
+		Maker(part, z).tube("seat.handle", smooth(loops(1, *WORN), 33), 0.0075, "red", 10)
 
 
 def harness(part):
@@ -223,16 +225,18 @@ def harness(part):
 		strap("seat.crotch", [[4.962, 0.440, 0.036], [4.982, 0.4385, 0.052], [5.02, 0.4300, 0.060], [5.075, 0.4185, 0.070]], 0.017, UP)
 
 
-def build(part, handle=True, empty=True):
+def build(part, handle=True, empty=True, bucket=None):
+	# handle: the firing loops too, as a pilot in the seat holds them. bucket: a part of its own for what the motor moves, guessed: all but the headrest, which the photos place, and what bears it
 	head(part)
 	frame(part)
-	back(part)
-	pan(part)
-	yoke(part)
+	bucket = part if bucket is None else bucket
+	back(bucket)
+	pan(bucket)
+	yoke(bucket, *(WORN if handle else (YOKE, PULL)))
 	if handle:
-		handles(part)
+		handles(bucket)
 	if empty:
-		harness(part)
+		harness(bucket)
 	return part
 
 

@@ -37,20 +37,23 @@ def turned(v):
 
 
 def handles(m):
-	# The seat's own: the two firing loops on their yoke between the thighs, pulled together, and the arming lever by the right knee
+	# The seat's own: the slide its motor runs it on; the two firing loops on their yoke between the thighs, pulled together, and the arming lever by the right knee
 	at = lambda p: np.array([p[0], p[2], p[1]]) * 1000
+	run = seat.TRAVEL * 1000
+	m.joint("seat_bucket", at(seat.HOME), None, "slide", at(seat.BACK), "cockpit.seat_bucket", [[-1, -run], [0, 0], [1, run]])
+	m.controls["seat_bucket"] = {"flown": True}
 	up = at(seat.PULL)
-	m.control("seat_ejection", at(seat.YOKE), "slide", up, [[0, 0], [1, 45]], positions=2, rest=0, grip=(at(seat.YOKE + seat.PULL * 0.045), 40))
+	m.control("seat_ejection", at(seat.YOKE), "slide", up, [[0, 0], [1, 45]], parent="seat_bucket", positions=2, rest=0, grip=(at(seat.YOKE + seat.PULL * 0.045), 40))
 	for z in (-1, 1):
 		m.tube("seat_ejection", f"seat.handle.{z}", at_line(seat.smooth(seat.loops(z), 41)), 7.5, "red", 18)
 		m.tube("seat_ejection", f"seat.handle.ferrule.{z}", at_line(seat.loops(z)[:2] - seat.PULL * 0.004), 9.0, "metal", 16)
 	f = kit.Face((5036, 239, 476), (0, 1, 0), (-1, 0, 0.2))      # on a bracket off the seat's starboard side, where the hand falls
-	m.solid("fixed", "seat.safety.plate", f, kit.rectangle(34, 72, 5), -16, 3, "black", 1.2, foot=True)
-	m.control("seat_safety", f.at(0, -20, 4), "rotate", f.normal, [[0, 0.45], [1, -0.45]], positions=2, rest=0, grip=(f.at(0, 8, 9), 14))
-	m.turned("fixed", "seat.safety.boss", f, 0, -20, [(8, 2.5), (8, 5), (6.5, 6)], "steel", 20)
+	m.solid("seat_bucket", "seat.safety.plate", f, kit.rectangle(34, 72, 5), -16, 3, "black", 1.2, foot=True)
+	m.control("seat_safety", f.at(0, -20, 4), "rotate", f.normal, [[0, 0.45], [1, -0.45]], parent="seat_bucket", positions=2, rest=0, grip=(f.at(0, 8, 9), 14))
+	m.turned("seat_bucket", "seat.safety.boss", f, 0, -20, [(8, 2.5), (8, 5), (6.5, 6)], "steel", 20)
 	m.solid("seat_safety", "seat.safety", f, kit.rounded([(-5, -27), (5, -27), (7.5, 12), (0, 19), (-7.5, 12)], 3), 6, 12, "yellow", 1.2, foot=True)
-	m.text("安全|SAFE", f, -10, 29, 2.4, out=3.1)
-	m.text("待发|ARMED", f, 9, 29, 2.4, out=3.1)
+	m.text("安全|SAFE", f, -10, 29, 2.4, node="seat_bucket", out=3.1)
+	m.text("待发|ARMED", f, 9, 29, 2.4, node="seat_bucket", out=3.1)
 
 
 def at_line(line):
@@ -102,7 +105,12 @@ def closing(m):
 		f = kit.Face((4742, side * 385, 640), (0, 1, 0), (-24, 0, 100))
 		q = np.array([(-54, -60), (60, -60), (56, 0), (14, 62), (-54, 62)], float) * [side, 1]
 		m.solid("fixed", f"fill.panel.{side}", f, q if side > 0 else q[::-1], -10, 0, "pit", 0.8, foot=True)
-	m.box("fixed", "fill.pedestal", (4768, 0, 300), (16, 70, 196), "pit", bevel=4)
+	m.box("fixed", "fill.pedestal", (4768, 0, 264), (16, 70, 160), "pit", bevel=4)      # its top inside the pedestal's leaning body, clear of its face
+	# across the skin's edge at the windscreen's foot, over the bulkhead cockpit.tub ends the nose at
+	aft, outs = cockpit.C["front"] * 1000 - 5, np.linspace(-240, 240, 17)
+	under = shape.section(aft / 1000, False)
+	top = [float(shape.at_side(under, abs(y) / 1000)[1][1]) * 1000 - 2 for y in outs]
+	m.solid("fixed", "fill.windscreen", kit.Face((aft, 0, 0), (0, 1, 0), (0, 0, 1)), np.array([(-240, 540), (240, 540), *zip(outs[::-1], top[::-1])]), -5, 0, "black", 0, foot=True)
 
 
 def floor(m):
@@ -156,14 +164,14 @@ def glasses(m):
 
 
 def given():
-	# What cockpit.py and seat.py make, in Blender's axes and metres: the part that stands fixed and the head-up display's glass
-	pit, glass = mesh.Part(), mesh.Part()
+	# What cockpit.py and seat.py make, in Blender's axes and metres: {node: Part}, what stands fixed and what the seat's motor moves, and the head-up display's glass
+	pit, bucket, glass = mesh.Part(), mesh.Part(), mesh.Part()
 	cockpit.tub(pit)
 	cockpit.coaming(pit)
 	cockpit.display(pit, glass)
 	cockpit.units(pit)
-	seat.build(pit, handle=False)
-	return pit, glass
+	seat.build(pit, handle=False, bucket=bucket)
+	return {"fixed": pit, "seat_bucket": bucket}, glass
 
 
 def whole(m, pit):
@@ -173,7 +181,8 @@ def whole(m, pit):
 		one = out[name] = mesh.joining(part)
 		one.vertices = [tuple(v) for v in metres(np.array(part.vertices))]
 		one.flat = [np.asarray(q, float) / 1000 for q in one.flat]
-	out["fixed"] = mesh.joining(pit, out["fixed"])
+	for name, part in pit.items():
+		out[name] = mesh.joining(part, out[name]) if name in out else part
 	return out
 
 

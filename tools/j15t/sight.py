@@ -19,19 +19,24 @@ from PIL import Image  # noqa: E402
 import interior  # noqa: E402
 import look  # noqa: E402
 import sit  # noqa: E402
+import unseen_seat  # noqa: E402
 
 HEADS = [(0, 0, 0), (0, 0, 45), (0, 0, -45), (-110, 0, 10), (-60, -120, 0), (-60, 120, 0), (30, -90, 30), (30, 90, 30)]      # aft, out and up from the eye, mm: the head's travel
+HEADS = [(*head, 0) for head in HEADS] + [(*head, at) for at in (-1, 1) for head in ((0, 0, 45 * at), (-110, 0, 10), (-60, 120, 0), (30, -90, 30))]      # and where the seat stands, at the ends of its travel too
 SIZE = 700
 OUTSIDE = ("glass", "windscreen", "combiner")
 KEPT = Path(HERE) / "references" / "skin.pickle"
 
 
-def soup():
-	# Every triangle, aft, up, out: corners, and whose: inside the cockpit or the exterior's (its node and finish)
+def soup(at):
+	# Every triangle with the seat so, aft, up, out: corners, and whose: inside the cockpit or the exterior's (its node and finish)
 	pit, _ = sit.shared()
+	m = interior.assemble()
 	corner, owner = [], []
-	for name, part in interior.whole(interior.assemble(), pit).items():
+	for name, part in interior.whole(m, pit).items():
 		v = np.array(part.vertices) @ np.array([[-1.0, 0, 0], [0, 0, -1], [0, 1, 0]]) + [interior.ORIGIN / 1000, 0, 0]
+		if unseen_seat.rides(m, name):
+			v = v + (unseen_seat.seated(m, at) / 1000)[[0, 2, 1]]
 		corner.append(v[np.array([(f[0], f[i], f[i + 1]) for f in part.faces for i in range(1, len(f) - 1)])])
 		owner += [("", f"{name} {i} {c}") for f, c, i in zip(part.faces, part.finishes, part.islands) for _ in range(len(f) - 2)]
 	outer, theirs = skin()
@@ -65,16 +70,18 @@ def skin():
 
 
 def main():
-	whole, owners = soup()
-	outside = np.array([bool(o[0]) for o in owners])
-	sheet, failed = [], {}
+	sheet, failed, stood = [], {}, {}
 	heads = HEADS
 	if "--heads" in sys.argv:
 		k = sys.argv.index("--heads")
 		heads = [HEADS[int(i)] for i in sys.argv[k + 1].split(",")]
 		del sys.argv[k : k + 2]
-	for head in heads:
-		eye = (interior.EYE + head)[[0, 2, 1]] / 1000
+	m = interior.assemble()
+	for *head, at in heads:
+		if at not in stood:
+			stood = {at: soup(at)}
+		(whole, owners), eye = stood[at], (interior.EYE + head + unseen_seat.seated(m, at))[[0, 2, 1]] / 1000
+		outside = np.array([bool(o[0]) for o in owners])
 		row = []
 		for right_, down in ((0, 0), (90, 0), (180, 0), (270, 0), (0, 90)):      # a cube's faces but its top
 			a, b = math.radians(right_), math.radians(down)
@@ -98,7 +105,7 @@ def main():
 			core = np.zeros_like(bad)      # a gap three pixels wide each way, 3.5 mm at arm's length: fewer are where faces meet
 			core[1:-1, 1:-1] = bad[1:-1, 1:-1] & (sum(bad[1 + i : SIZE - 1 + i, 1 + j : SIZE - 1 + j].astype(int) for i in (-1, 0, 1) for j in (-1, 0, 1)) == 9)
 			for i in seen[core]:
-				failed.setdefault(" ".join(owners[whose[i]]), []).append((corner[i].mean(0), head))
+				failed.setdefault(" ".join(owners[whose[i]]), []).append((corner[i].mean(0), (*head, at)))
 			picture = np.full((SIZE, SIZE, 3), (196, 208, 222), np.uint8)
 			picture[(seen >= 0) & exterior[np.maximum(seen, 0)]] = (120, 150, 120)
 			picture[(seen >= 0) & ~exterior[np.maximum(seen, 0)]] = (70, 70, 74)
@@ -106,8 +113,8 @@ def main():
 			row.append(picture)
 		sheet.append(np.hstack(row))
 	for name, them in sorted(failed.items(), key=lambda f: -len(f[1]))[:30]:
-		at = np.array([p for p, _ in them])[:, [0, 2, 1]] * 1000
-		print(f"{name}: {len(them)} pixels, {at.min(0).round().tolist()} to {at.max(0).round().tolist()}, from {sorted({h for _, h in them})[:3]}")
+		where = np.array([p for p, _ in them])[:, [0, 2, 1]] * 1000
+		print(f"{name}: {len(them)} pixels, {where.min(0).round().tolist()} to {where.max(0).round().tolist()}, from {sorted({h for _, h in them})[:3]}")
 	print(f"{sum(map(len, failed.values()))} of {len(heads) * 5 * SIZE * SIZE} lines of sight reach the back of a face")
 	if len(sys.argv) > 1:
 		whole = Image.fromarray(np.vstack(sheet))

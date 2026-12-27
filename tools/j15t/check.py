@@ -50,6 +50,7 @@ GUESSES = {
 }
 PAIRS = ("wing", "aileron", "flap_leading_inner", "flap_leading_outer", "flap_trailing_inner", "flap_trailing_outer", "flap_aft_inner", "flap_aft_outer", "canard", "stabilator", "tailplane", "rudder", "gear_nose_door", "gear_wheel_door", "gear_leg_door", "gear_rim_door", "gear_trough_door")
 DOWN = {"gear.nose": 1.0, "gear.main": 1.0, "gear.doors": 1.0}
+BORE = 0.0165      # the gun's bore as fittings.gun draws it
 POSES = {"at rest": {}, "gear down": DOWN, "opened": {**DOWN, "speedbrake": 1.0, "probe": 1.0, "hook": 1.0}}
 ROUND = [(azimuth, elevation) for elevation in (-70, -30, 0, 25, 65) for azimuth in range(0, 360, 45)]
 TEXEL, FAR = 0.014, 400.0
@@ -360,7 +361,42 @@ def damage(model, document):
 	return [*rows, ("parts on the wrong side of a torn wing", 0, len(wrong), 0)]
 
 
-GROUPS = {"ledger": ledger, "shape": shape, "pairs": pairs, "shading": shading, "legs": legs, "rig": rig, "closed": closed, "gaps": gaps, "damage": damage}
+def gun(model, document):
+	# What the gun fires starts in the drawn barrel's mouth, and leaves without passing through the jet, however its parts stand
+	g, rows = document["points"]["gun"], []
+	at, way = np.array(g["muzzle"], float), np.array(g["direction"], float)
+	side = np.cross(way, [0, 1.0, 0])
+	side /= np.linalg.norm(side)
+	up = np.cross(side, way)
+	rim = np.array([at] + [at + BORE * (side * math.cos(k) + up * math.sin(k)) for k in np.linspace(0, 2 * math.pi, 12, endpoint=False)])
+
+	def first(tris, p, d):      # how far along a line the first face lies
+		a, u, v = tris[:, 0], tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+		h = np.cross(d, v)
+		det = (u * h).sum(1)
+		flat = np.abs(det) < 1e-14
+		k, s = 1 / np.where(flat, 1, det), p - a
+		q = np.cross(s, u)
+		x, y, t = k * (s * h).sum(1), k * (q @ d), k * (v * q).sum(1)
+		t = t[~flat & (x >= 0) & (y >= 0) & (x + y <= 1) & (t > 0)]
+		return float(t.min()) if len(t) else math.inf
+
+	travel = {}
+	for joint in document["joints"].values():
+		if "keys" not in joint:
+			continue
+		keys = [k for k, _ in joint["keys"]]
+		low, high = travel.get(joint["drive"], (math.inf, -math.inf))
+		travel[joint["drive"]] = min(low, *keys), max(high, *keys)
+	for pose, drives in {"at rest": {}, "every part at the start of its travel": {k: v[0] for k, v in travel.items()}, "every part at the end of its travel": {k: v[1] for k, v in travel.items()}}.items():
+		tris = np.concatenate([t for t in model.parts(posed(document, drives)).values() if len(t)])
+		if pose == "at rest":
+			rows.append(("behind its muzzle, how deep the bore is", 0.06, first(tris, at + way * 0.005, -way) - 0.005, 0.01))
+		rows.append((f"{pose}: lines of fire that meet the jet", 0, sum(first(tris, p + way * 0.005, way) < math.inf for p in rim), 0))
+	return rows
+
+
+GROUPS = {"ledger": ledger, "shape": shape, "pairs": pairs, "shading": shading, "legs": legs, "rig": rig, "closed": closed, "gaps": gaps, "damage": damage, "gun": gun}
 
 
 def main():

@@ -16,7 +16,12 @@ python3 -B clear.py [SWEEP ...]
 blender -b --factory-startup --python-exit-code 1 -P interior_build.py -- OUT.glb OUT.json [--quick] [--cache DIR] [--images DIR]
 python3 -P sight.py [OUT.jpg] [--heads 0,3]
 python3 -P sweep.py [--part K/N]
+python3 -I pack.py OUT.glb OUT.json GAME.glb          # the jet's pictures and geometry packed, and held to the build
+python3 -I pack.py OUT.glb GAME.glb                   # the cockpit's pictures, or a missile's
+~/bin/bwrap-build ../gltfpack-native -i FAR.glb -o GAME-FAR.glb -cc -kn   # each distant stage, both files inside this repository
 ```
+
+The game loads the packed files. Keep the builds in `references/built/`: `check.py`, `far.py` and `same.py` read those.
 
 Run each through `claude/scripts/heavy.py` (4 for a draft or a small build, 5 for the full sheets). `--draft` gives each
 finish a flat colour; `--small` paints sheets a quarter of their size; `--cache` keeps the baked occlusion between
@@ -54,9 +59,11 @@ level with the wing at its fold and passing through the sting's tip, sides to st
   and stores stand and with either wing gone. `build.py` runs both but for a draft.
 - `same.py`: holds a thinned build to the one before it, a pixel at a time, by finish, place, shading and colour.
 - `far.py`: cuts the distant stages from the painted build with the F/A-18C's scripts.
-- `ship.py`: puts a finished build where the game loads it, with the sizes its distant stages were measured at.
+- `pack.py`: packs a build for the game, and holds the jet to its build triangle by triangle and part by part.
+- `ship.py`: puts a finished build, packed, where the game loads it, with the sizes its distant stages were measured at.
 - `check.py`: measures a build: its outline, its joints, its mirrored pairs, its shading, its legs' lengths, the sky beside the ends
-  of its moving panels, that its solids close, that what a round can hit lies inside the skin, and what goes with a torn wing.
+  of its moving panels, that its solids close, that what a round can hit lies inside the skin, what goes with a torn wing, and that the gun fires
+  from its drawn barrel and clear of the jet.
 - `clear.py`: sweeps each moving part through its travel and names the pieces that pass through one another; contacts
   meant to be there are listed in it with their reasons.
 
@@ -68,7 +75,8 @@ The cockpit the pilot sits in is a model of its own; `cockpit.py` is what everyo
   `interior_build.py` paints it in Blender, `interior_render.py` lights it.
 - `unseen_seat.py`: leaves out of the cockpit what its pilot can never see, from anywhere the head goes or in the mirrors, however
   the controls stand.
-- `sight.py`: looks from eight places of the head's travel for a line of sight that ends on the back of a face.
+- `sight.py`: looks from eight places of the head's travel, and four more with the seat at each end of its own, for a line of
+  sight that ends on the back of a face.
 - `sweep.py`: moves every control through its travel and names any that passes through something.
 - `sit.py`: draws the view from the seat without a build, in either language.
 - Its screens, head-up display and what each control does are the game's: `web/src/game/j15t-station.ts`,

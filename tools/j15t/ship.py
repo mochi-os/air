@@ -4,7 +4,8 @@
 #
 # Puts a finished build where the game loads it: its model, its points and its distant stages, or a missile's. The sizes its
 # distant stages were measured to stand in at (claude/scripts/air/stagemeasure.py writes them into the points file) are
-# carried over from the file replaced; measure again after, since they were the build's before.
+# carried over from the file replaced; measure again after, since they were the build's before. A model goes in packed
+# (README.md, Building): as built, its pictures take four times the room on the graphics card.
 #
 # usage: python3 -P ship.py NAME BUILD.glb [BUILD.json] [FAR.glb]      (NAME: j15t, j15t-cockpit, pl10, pl15 or yj83k)
 import json, os, sys
@@ -30,6 +31,12 @@ def points(old, new):
 	return (json.dumps(document, indent="\t") + "\n").encode()
 
 
+def loose(path):
+	# The pictures of a model still in a form the graphics card holds unpacked
+	data = path.read_bytes()
+	return [image.get("name") for image in json.loads(data[20 : 20 + int.from_bytes(data[12:16], "little")]).get("images", []) if image["mimeType"] != "image/ktx2"]
+
+
 def main():
 	name, files = sys.argv[1], [Path(a) for a in sys.argv[2:]]
 	if name not in NAMES or not files:
@@ -38,6 +45,8 @@ def main():
 	for f in models:
 		if f.read_bytes()[:4] != b"glTF":
 			sys.exit(f"{f}: not a model")
+	if models and (bare := loose(models[0])):
+		sys.exit(f"{models[0]}: not packed: {', '.join(map(str, bare))}")
 	for f in files:
 		if f.suffix == ".json":
 			put(ASSETS / f"{name}-new.json", points(ASSETS / f"{name}-new.json", f))
