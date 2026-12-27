@@ -9,7 +9,7 @@
 import type { Object3D } from 'three'
 import { clone as skinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
-import { built as rounds, KINDS, type Carriage, type Kind, type Seat } from './hang'
+import { built as rounds, type Carriage, type Kind, type Seat, type Side } from './hang'
 import { pose, rig, type Joint } from './joints'
 import type { Jet } from './raptor'
 
@@ -107,11 +107,21 @@ export function value(drive: string, jet: Jet): number | undefined {
 const CODES: Partial<Record<Kind, string>> = { aim9m: '9m', aim9x: '9x', aim120c: '120c', agm88: 'agm88' }
 const TIPS = ['1', '9'] // whose launchers never come off
 
+// BOMBS are the bombs a middle pylon takes, those in kits on the Air Force's plain
+// bodies, and HELD what hangs from the triple rack or the Maverick's launcher there:
+// where on it each place the stations name by a letter is, and the stores it takes.
+const BOMBS: Record<string, Kind> = { mk82: 'mk82', mk84: 'mk84', gbu10: 'gbu10_plain', gbu12: 'gbu12_plain', gbu31: 'gbu31_plain', gbu38: 'gbu38_plain' }
+const HELD: { kind: Kind; sides: Record<string, Side>; stores: Record<string, Kind> }[] = [
+  { kind: 'ter9a', sides: { a: 'centre', b: 'left', c: 'right' }, stores: { mk82: 'mk82', gbu12: 'gbu12_plain' } },
+  { kind: 'lau117', sides: { d: 'centre' }, stores: { agm65g: 'agm65g' } },
+]
+
 // carriage is what each entry of the jet's stations (world games/air/aircraft/f16
 // stations.go) shows: a missile on the seat its kind has on a launcher (its own
 // node, but the AIM-9M's is the launcher's), the HARM's own launcher, a pylon, alone where bombs hang on
 // it, its tank (the middle line's a smaller one of its own, "belly"), the pod
-// beside the intake, and Pakistan's conformal tanks. An
+// beside the intake, and Pakistan's conformal tanks; and on the middle pylons a rack
+// or a launcher and what it holds. An
 // AIM-9X is drawn as an AIM-9M where that model is not built.
 export function carriage(points: Points): Carriage['parts'] {
   const parts: Carriage['parts'] = { sniper11: { parts: ['pod_5r'] } }
@@ -120,7 +130,17 @@ export function carriage(points: Points): Carriage['parts'] {
     for (const part of point.parts) if (part.startsWith('tank_')) parts[`${number === '5' ? 'belly' : 'tank'}${number}`] = { parts: [part] }
     const pylon = point.parts.filter((part) => part.startsWith('pylon_'))
     if (pylon.length && (!point.rounds || point.store)) parts[`pylon${number}`] = { parts: pylon }
-    if (pylon.length && point.store) for (const kind of ['mk82', 'mk84'] as const) if (rounds[kind]) parts[`${kind}${number}`] = { round: { part: pylon[0], kind: KINDS[kind] } }
+    if (pylon.length && point.store) {
+      const part = pylon[0]
+      for (const [code, kind] of Object.entries(BOMBS)) if (rounds[kind]) parts[`${code}${number}`] = { round: { part, kind } }
+      for (const { kind: holder, sides, stores } of HELD) {
+        if (!rounds[holder]) continue
+        const name = `${holder}${number}`
+        parts[name] = { round: { part, kind: holder } }
+        for (const [letter, side] of Object.entries(sides))
+          for (const [code, kind] of Object.entries(stores)) if (rounds[kind]) parts[`${code}${number}${letter}`] = { round: { part, kind, rack: { name, kind: holder, side } } }
+      }
+    }
     if (!point.rounds) continue
     const launcher = TIPS.includes(number) ? [] : point.parts
     if (launcher.length) parts[`${Object.values(point.rounds).some(({ kind }) => kind === 'agm88') ? 'launcher' : 'rail'}${number}`] = { parts: launcher }

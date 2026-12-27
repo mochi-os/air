@@ -140,7 +140,7 @@ describe('a call the core failed', () => {
     fill.round_step = [1, 2] // alive, and the seeker's phase
     expect(round_step(0, 0.02, null, null)).toMatchObject({ alive: true, phase: 2 })
     fill.round_predict = [12, 31]
-    expect(round_predict({ ...aimed, time: 4 }, aimed, 'pl15'), 'CONTROL').toEqual({ active: 12, impact: 31 })
+    expect(round_predict({ ...aimed, time: 4, launch: { x: 7, y: 8, z: 9 } }, aimed, 'pl15'), 'CONTROL').toEqual({ active: 12, impact: 31 })
     round_step(0, 0.02, null, null)
     answer.round_predict = PANIC
     expect(round_predict({ ...aimed, time: 4 }, aimed, 'pl15')).toBeNull() // not { active: 1, impact: 2 }

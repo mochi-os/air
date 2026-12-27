@@ -964,7 +964,7 @@ describe('the FPAS display', () => {
   })
 
   it('starts a joust with no home waypoint, so HOME FUEL has nothing to judge, and any other air start homed on the ship', () => {
-    const run = (task: string) => new Function('navigate', `let nav_cold=true, nav_fields=0, cold_start=false; const nav=navigate.fresh(1), airports=[], magnetism={ variation:0 }, magnetic_frame=()=>{}, magnetic={ settled:()=>null }, home={ CARRIER:{ x:5000, z:7000, deckY:20 } }, cfg={ task:${JSON.stringify(task)} }, mission=()=>({ identifier:"T", waypoints:[], stations:[], points:[] }), nav_sense=()=>({ x:0, z:0, heading:0, airborne:true }); ${lift('nav_ready')}\n nav_ready(); return nav.waypoints[0];`)(navigate)
+    const run = (task: string) => new Function('navigate', `let nav_cold=true, nav_fields=0, cold_start=false; const shipborne=()=>true, nav=navigate.fresh(1), airports=[], magnetism={ variation:0 }, magnetic_frame=()=>{}, magnetic={ settled:()=>null }, home={ CARRIER:{ x:5000, z:7000, deckY:20 } }, cfg={ task:${JSON.stringify(task)} }, mission=()=>({ identifier:"T", waypoints:[], stations:[], points:[] }), nav_sense=()=>({ x:0, z:0, heading:0, airborne:true }); ${lift('nav_ready')}\n nav_ready(); return nav.waypoints[0];`)(navigate)
     expect(run('joust')).toBeNull()
     expect(run('free')).toMatchObject({ x: 5000, z: 7000 })
   })
@@ -1632,7 +1632,7 @@ const ufcdefs = ['UFC_PAGES', 'UFC_ENTRY', 'UFC_UNITS'].map((n) => {
   if (!m) throw new Error(`${n} not found in engine.ts`)
   return m
 }).join('\n')
-const radiodefs = /\n\/\/ The radios the UFC works[\s\S]*?\nfunction emcon_set[^\n]*\n/.exec(source)?.[0] ?? ''
+const radiodefs = `const shipborne=()=>true;${/\n\/\/ The radios the UFC works[\s\S]*?\nfunction emcon_set[^\n]*\n/.exec(source)?.[0] ?? ''}`
 const shipdefs = 'const SHIP={ ident:"NIM", tacan:{ channel:74, band:"X" }, icls:11 }, home={ SHIP };'
 // The autopilot behind the A/P page: the real module, over a jet flying level at 3,000 m and 150 m/s with
 // the radar altimeter reading, nothing to couple to unless the test gives a couple.
@@ -2146,7 +2146,7 @@ describe('the radar silence the game reads', () => {
       'if(RADAR.sil) rows.push([GR,"SIL"]);',
       'RADAR.sil=false; RADAR.width=0; RADAR.bars=bvr_start()?1:2; RADAR.stt=null; RADAR.ls=null; RADAR.memory=0; RADAR.auto=false; RADAR.acm="bst";',
     ])
-    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(27) // the twenty-sixth and twenty-seventh: whether a cockpit of its own is told of the ships the radar paints, and may track one (station_ships, station_ship); the twenty-fifth: whether a cockpit of its own is told that the radar sweeps (station_contacts); the twenty-fourth: whether the sensor switch tracks on the A/G format (map_acquire, #49); the twenty-third: whether the HUD's designation can range along its line (hud_ground, #21); the twenty-first and twenty-second: whether a round of ours was fired on a trackfile, and whether that file still feeds the weapon view's box and countdown (fired_on, tracked, #309); the eighteenth to twentieth: whether the ground picture sweeps, can be designated on, and draws its sweep (map_step, map_designate, ddi_surface); the seventeenth: whether air-to-ground ranging measures anything (radar_agr); the sixteenth: whether a lock formed since the radar last stepped hands a round its first fix (#221); the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for a missile by itself (#326); the thirteenth: whether acquire leaves a lock held outside the ACM conditions; the fourteenth: the radar picture a replay draws, for the replay probe; the fifteenth: whether our STT on the single-player bandit reaches its brain as a spike (#246)
+    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(29) // the last two: whether the infrared sensor may take a range from the radar's track (search_step), and whether what it sees goes before one (station_contacts); the twenty-sixth and twenty-seventh: whether a cockpit of its own is told of the ships the radar paints, and may track one (station_ships, station_ship); the twenty-fifth: whether a cockpit of its own is told that the radar sweeps (station_contacts); the twenty-fourth: whether the sensor switch tracks on the A/G format (map_acquire, #49); the twenty-third: whether the HUD's designation can range along its line (hud_ground, #21); the twenty-first and twenty-second: whether a round of ours was fired on a trackfile, and whether that file still feeds the weapon view's box and countdown (fired_on, tracked, #309); the eighteenth to twentieth: whether the ground picture sweeps, can be designated on, and draws its sweep (map_step, map_designate, ddi_surface); the seventeenth: whether air-to-ground ranging measures anything (radar_agr); the sixteenth: whether a lock formed since the radar last stepped hands a round its first fix (#221); the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for a missile by itself (#326); the thirteenth: whether acquire leaves a lock held outside the ACM conditions; the fourteenth: the radar picture a replay draws, for the replay probe; the fifteenth: whether our STT on the single-player bandit reaches its brain as a spike (#246)
   })
 })
 
@@ -2299,14 +2299,14 @@ describe("the HUD view's SA panel", () => {
     expect(out.notes[2]).toEqual(['overlay', 'bare', 'key'])
   })
   it('is up at the full overlay with the map down', () => {
-    const shown = (overlay: string, map_on: boolean) => new Function('overlay', 'map_on', 'overlay_shows', `${lift('repeat_shown')}
-      return repeat_shown();`)(overlay, map_on, overlay_shows)
-    expect([shown('full', false), shown('full', true), shown('edge', false), shown('bare', false)]).toEqual([true, false, false, false])
+    const shown = (overlay: string, view: string) => new Function('overlay', 'cfg', 'overlay_shows', `${lift('repeat_shown')}
+      return repeat_shown();`)(overlay, { view }, overlay_shows)
+    expect([shown('full', 'hud'), shown('full', 'map'), shown('edge', 'hud'), shown('bare', 'hud')]).toEqual([true, false, false, false])
   })
   it('draws the SA picture in a smoked-glass disc in the corner, clipped to it, uncaptioned', () => {
     const panel = /\n\tif\(!authentic&&repeat_shown\(\)\)\{[\s\S]*?\n\t\thctx\.restore\(\); \}\n/.exec(source)?.[0] ?? ''
     expect(panel).not.toBe('')
-    const ops = new Function('overlay_shows', `const ops=[], HW=1000, HH=800, authentic=false, map_on=false, overlay="full";
+    const ops = new Function('overlay_shows', `const ops=[], HW=1000, HH=800, authentic=false, cfg={ view:"hud" }, overlay="full";
       const sa_panel=(x,cx,cy,size)=>ops.push(["sa",cx,cy,size]);
       const hctx={ save(){}, restore(){}, beginPath(){}, stroke(){ ops.push(["stroke"]); }, clip(){ ops.push(["clip"]); }, arc:(...a)=>ops.push(["arc",...a.slice(0,3)]), fill(){ ops.push(["fill",this.fillStyle]); }, fillText:(t)=>ops.push(["caption",t]) };
       ${/\nconst REPEAT_GLASS=[^\n]*\n/.exec(source)?.[0] ?? ''}

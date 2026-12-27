@@ -260,7 +260,7 @@ export function start(game: Game, points: Points): Station {
   })
   return {
     wires, faces,
-    symbols: { field: hud.FIELD, draw: (on, f) => { if (f.power.main) hud.draw(on, f) } },
+    symbols: { field: hud.FIELD, legible: hud.LEGIBLE, draw: (on, f, scale) => { if (f.power.main) hud.draw(on, f, scale) } },
     lamps: (f) => lit(f, Object.keys(points.cockpit.lamps ?? {})),
     step: (f, seconds) => {
       last = f

@@ -1222,8 +1222,11 @@ export function audio_explosion(
   if (crack > 0) play('hit', 0.5 * crack, undefined, travel(distance)) // the blast overpressure felt through the structure, on the same channel as taking rounds
 }
 
-export function audio_launch(): void {
-  play('launch', 1.0)
+// the pilot's own missile as it leaves, or one that leaves something else (a ship) some way off
+export function audio_launch(distance?: number, x = 0, y = 0, z = 0): void {
+  if (distance === undefined) return play('launch', 1.0)
+  const level = blast_level(distance)
+  if (level > 0) playAt('launch', level, x, y, z, 600 + 7000 * Math.min(1, 150 / Math.max(distance, 1)), travel(distance))
 }
 export function audio_flare(): void {
   play('flare', 0.35)

@@ -14,10 +14,11 @@ import { MASS, type Units } from './units'
 
 // NODES places at most to a hose, REEL words to a hose, WORDS to a tanker, and
 // MOST tankers at once: a match's two, and room for their reliefs. The first
-// three must match world wasm/tanker.go's nodes, reel and fueler.
+// three and HEAD must match world wasm/tanker.go's nodes, reel, fueler and head.
 export const NODES = 32
 export const REEL = 8 + 3 * NODES
-export const WORDS = 26 + 2 * REEL
+const HEAD = 32 // a tanker's before its hoses'
+export const WORDS = HEAD + 2 * REEL
 export const MOST = 4
 
 // LAMP is a pod's lights (world tanker.Lamp).
@@ -47,8 +48,24 @@ export interface State {
   director: { high: number; forward: number; state: number } // -1 to 1 from the middle; 0 out, 1 lit, 2 flashing
   fuel: number
   flown: boolean
+  falling: boolean // shot down, with nobody to fly it
+  lost: number // what has come away of it, a bit to each of PIECES, and from STILL its engines that have stopped
+  fires: [number, number] // in its engines, 0 to 1, and beside them whether its fuel burns, what it leaks, kg/s, and how much of its thrust is gone: single player's, as a match has them of its server
+  burning: boolean
+  leak: number
+  thrust: number
   hoses: [Hose, Hose]
 }
+
+// PIECES are what can come away of a tanker, in the order of the core's bits
+// (world tanker.Pieces) and under their names in the model's points (sheds).
+export const PIECES = ['left', 'right', 'fin', 'tailplane_left', 'tailplane_right', 'engine_left', 'engine_right', 'boom'] as const
+const ENGINE = 5
+const MAST = 7
+const STILL = 8 // the left engine stopped on its pylon, and next to it the right one
+
+// quit is whether one of its engines runs no more, or has gone.
+export const quit = (lost: number, side: number) => !!(lost & ((1 << (ENGINE + side)) | (1 << (STILL + side))))
 
 const hose = (): Hose => ({ joined: false, broken: false, stowed: true, lamp: 0, out: 0, slot: -1, axis: new THREE.Vector3(1, 0, 0), line: Array.from({ length: NODES }, () => new THREE.Vector3()), places: 0 })
 
@@ -63,6 +80,12 @@ export function blank(): State {
     director: { high: 0, forward: 0, state: 0 },
     fuel: 0,
     flown: false,
+    falling: false,
+    lost: 0,
+    fires: [0, 0],
+    burning: false,
+    leak: 0,
+    thrust: 0,
     hoses: [hose(), hose()],
   }
 }
@@ -92,10 +115,16 @@ export function read(w: ArrayLike<number>, at: number, s: State): State {
   s.director.forward = w[at + 22]
   s.director.state = w[at + 23]
   s.fuel = w[at + 24]
-  s.flown = w[at + 25] !== 0
+  s.flown = !!(w[at + 25] & 1)
+  s.falling = !!(w[at + 25] & 2)
+  s.lost = w[at + 26]
+  s.fires = [w[at + 27], w[at + 28]]
+  s.burning = w[at + 29] !== 0
+  s.leak = w[at + 30]
+  s.thrust = w[at + 31]
   for (let side = 0; side < 2; side++) {
     const h = s.hoses[side]
-    const first = at + 26 + side * REEL
+    const first = at + HEAD + side * REEL
     h.joined = !!(w[first] & 1)
     h.broken = !!(w[first] & 2)
     h.stowed = !!(w[first] & 4)
@@ -135,6 +164,7 @@ export function copied(s: State): State {
   out.load = s.load
   Object.assign(out.boom, s.boom)
   out.fuel = s.fuel
+  out.lost = s.lost
   s.hoses.forEach((from, side) => {
     const to = out.hoses[side]
     Object.assign(to, { joined: false, broken: from.broken, stowed: from.stowed, out: from.out, places: from.places })
@@ -145,10 +175,11 @@ export function copied(s: State): State {
 }
 
 // noted is what a recording keeps of a tanker beside its place and attitude
-// (acmi.ts), and replayed puts it back: each hose's length and its drogue's
-// place, between which and its pod the hose is laid again as one curve.
+// (acmi.ts), and replayed puts it back: what has become of it, and each hose's
+// length and its drogue's place, between which and its pod the hose is laid again
+// as one curve.
 const _end = new THREE.Vector3()
-export function noted(s: State): { hoses: number[]; boom: number[]; lamps: number[] } {
+export function noted(s: State) {
   const { boom: b } = s
   _turn.copy(s.attitude).invert()
   const hoses = s.hoses.flatMap((h) => {
@@ -156,7 +187,8 @@ export function noted(s: State): { hoses: number[]; boom: number[]; lamps: numbe
     _end.copy(h.line[h.places - 1]).sub(s.position).applyQuaternion(_turn)
     return [h.out, _end.x, _end.y, _end.z]
   })
-  return { hoses, boom: [b.pitch, b.roll, b.extend, b.nod, b.turn, b.left, b.right], lamps: s.hoses.map((h) => h.lamp) }
+  const { lost, fires, leak, thrust } = s
+  return { hoses, boom: [b.pitch, b.roll, b.extend, b.nod, b.turn, b.left, b.right], lamps: s.hoses.map((h) => h.lamp), lost, fires: [...fires], burning: s.burning || Math.max(...fires) > 0, leak, thrust }
 }
 
 const _exit = new THREE.Vector3()
@@ -169,6 +201,8 @@ export function replayed(s: State, properties: Record<string, string>, points: P
   }
   const [pitch, roll, extend, nod, turn, left, right] = read('Boom', 7) ?? [0, 0, 0, 0, 0, 0, 0]
   Object.assign(s.boom, { pitch, roll, extend, nod, turn, left, right })
+  const [one, two] = read('Fires', 2) ?? [0, 0]
+  Object.assign(s, { lost: Number(properties.Lost) || 0, fires: [one, two], burning: properties.Burning === '1' && !one && !two, leak: Number(properties.Leak) || 0, thrust: Number(properties.Thrust) || 0 })
   const hoses = read('Hoses', 8)
   const lamps = read('Lamps', 2)
   s.hoses.forEach((h, side) => {
@@ -221,6 +255,7 @@ const CALLS: Record<string, string | string[]> = {
   echelon: 'MOVE TO THE RIGHT WING, {fuel} PASSED',
   leave: 'CLEARED TO LEAVE',
   breakaway: 'BREAKAWAY, BREAKAWAY, BREAKAWAY',
+  going: 'WE ARE HIT, LEAVING STATION',
   forward: 'FORWARD {feet}',
   back: 'BACK {feet}',
   up: 'UP {feet}',
@@ -297,7 +332,9 @@ export interface Points {
   points: {
     hoses: Record<'left' | 'right', { exit: Vector; node: string }>
     boom: { cable: { anchor: Vector; fitting: Vector; node: string; radius: number } }
+    engines: Record<'left' | 'right', { exit: Vector }>
     lights: Record<string, Light>
+    sheds: Record<(typeof PIECES)[number], string> // the node that holds all that goes with each piece
   }
 }
 
@@ -609,7 +646,9 @@ export class Tanker {
   private readonly fitting: THREE.Object3D | null
   private readonly anchor: THREE.Vector3
   private readonly tie: THREE.Vector3
-  private readonly fixed: { lamp: Lamp; kind: string }[] = []
+  private readonly pieces: (THREE.Object3D | null)[]
+  private readonly fans: (THREE.Object3D | null)[]
+  private readonly fixed: { lamp: Lamp; kind: string; piece: number }[] = []
   private readonly pods: { lamp: Lamp; side: number; colour: string; holder: THREE.Object3D; rest: THREE.Matrix4 }[] = []
   private readonly rows: Lamp[][] = []
   private readonly flood: { value: number }
@@ -627,6 +666,8 @@ export class Tanker {
     stow(bays(airframe, this.posed), () => 0) // it is never seen to land, and nothing outside sees its gear behind the doors
     this.lines = [0, 1].map(() => new Line(kit.drogue.clone(true), kit.spec, kit.paint))
     for (const line of this.lines) this.group.add(line.group)
+    this.pieces = PIECES.map((name) => airframe.getObjectByName(kit.points.points.sheds[name]) ?? null)
+    this.fans = ['fan_left', 'fan_right'].map((name) => airframe.getObjectByName(name) ?? null)
 
     const { cable } = kit.points.points.boom
     this.cable = new THREE.Mesh(new THREE.CylinderGeometry(cable.radius, cable.radius, 1, 6), kit.wire)
@@ -643,13 +684,29 @@ export class Tanker {
       const lamp = new Lamp(light, REACH[light.kind] ?? 0.3)
       this.group.add(lamp.sprite)
       if (light.kind !== 'pod') {
-        this.fixed.push({ lamp, kind: light.kind })
+        this.fixed.push({ lamp, kind: light.kind, piece: this.piece(airframe.getObjectByName(light.node)) })
         continue
       }
       // A pod rides the wing's bending, and its lamps with it.
       const holder = airframe.getObjectByName(light.node) ?? airframe
       this.pods.push({ lamp, side: name.startsWith('pod_left') ? 0 : 1, colour: light.colour, holder, rest: new THREE.Matrix4().copy(holder.matrixWorld).invert() })
     }
+  }
+
+  // piece is which of its pieces a node goes with, or -1.
+  private piece(node: THREE.Object3D | null | undefined): number {
+    for (let o = node ?? null; o; o = o.parent) if (this.pieces.includes(o)) return this.pieces.indexOf(o)
+    return -1
+  }
+
+  // fall is what is drawn of the pieces of `lost` as it stands, for each to fall
+  // as a copy of itself: a wing's half, and the hose that was out of its pod.
+  fall(lost: number): THREE.Object3D[] {
+    return this.pieces.flatMap((node, k) => {
+      if (!node || !(lost & (1 << k))) return []
+      const hose = this.lines[k]?.group
+      return hose?.visible ? [node, hose] : [node]
+    })
   }
 
   // row is one director row's lamps, from its fore end.
@@ -688,16 +745,26 @@ export class Tanker {
       'stowed.right': s.hoses[1].out < 0.5 ? 1 : 0,
     })
     pose(this.posed, (drive) => this.drives[drive])
+    const gone = (piece: number) => piece >= 0 && !!(s.lost & (1 << piece))
+    this.pieces.forEach((node, k) => {
+      if (node) node.visible = !gone(k)
+    })
+    this.fans.forEach((fan, side) => {
+      if (quit(s.lost, side)) fan?.quaternion.identity()
+    })
     this.group.updateMatrixWorld(true)
 
     this.eye.copy(eye).sub(s.position).applyQuaternion(this.inverse)
     const range = this.eye.length()
-    this.lines.forEach((line, side) => line.draw(s.hoses[side], s.position, this.inverse, range < 80))
+    this.lines.forEach((line, side) => {
+      if (gone(side)) line.group.visible = false
+      else line.draw(s.hoses[side], s.position, this.inverse, range < 80)
+    })
 
     if (this.fitting) {
       _side.copy(this.tie).applyMatrix4(this.fitting.matrixWorld).sub(s.position).applyQuaternion(this.inverse).sub(this.anchor)
       const length = _side.length()
-      this.cable.visible = length > 0.12
+      this.cable.visible = length > 0.12 && !gone(MAST)
       this.cable.position.copy(this.anchor).addScaledVector(_side, 0.5)
       this.cable.quaternion.setFromUnitVectors(UP, _side.normalize())
       this.cable.scale.set(1, length, 1)
@@ -705,18 +772,19 @@ export class Tanker {
 
     this.flood.value = dark
     const level = 0.55 + 0.45 * dark
-    for (const { lamp, kind } of this.fixed) {
-      const on = kind === 'position' ? dark : kind === 'beacon' ? (lit(seconds, 0.75, 0.12) ? level : 0) : 0 // its strobes are put out for the receivers
+    for (const { lamp, kind, piece } of this.fixed) {
+      const on = gone(piece) ? 0 : kind === 'position' ? dark : kind === 'beacon' ? (lit(seconds, 0.75, 0.12) ? level : 0) : 0 // its strobes are put out for the receivers
       lamp.draw(on, this.eye, pixel)
     }
     const flashing = lit(seconds, FLASH, 0.5)
     for (const p of this.pods) {
-      const { lamp: state } = s.hoses[p.side]
+      const state = gone(p.side) || s.falling ? LAMP.out : s.hoses[p.side].lamp
       const on = state === LAMP.flashing ? p.colour === 'red' && flashing : (state === LAMP.red && p.colour === 'red') || (state === LAMP.amber && p.colour === 'amber') || (state === LAMP.green && p.colour === 'green')
       p.lamp.draw(on ? 1 : 0, this.eye, pixel)
     }
     this.rows.forEach((row, side) => {
-      const { high, forward, state } = s.director
+      const { high, forward } = s.director
+      const state = s.falling ? 0 : s.director.state
       const at = cue(side === 0 ? high : -forward)
       row.forEach((lamp, k) => lamp.draw(state === 2 ? (flashing ? 1 : 0) : state === 1 && k === at ? 1 : 0, this.eye, pixel))
     })

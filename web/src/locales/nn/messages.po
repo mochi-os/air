@@ -173,6 +173,14 @@ msgstr "{key} for å lukke"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} skaut ned {victim}"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} sette {victim} ut av spel"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} senka {victim}"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} kolliderte med eit vrak"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} styrta"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} er ute av spel"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} sokk"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "Flyet til botane"
 msgid "Bots"
 msgstr "Botar"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "Bremsefallskjerm"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Break venstre"
@@ -944,6 +964,16 @@ msgstr "Kabintak låst"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "Bilettekst"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "Hangarskip sette ut av spel"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "Senka hangarskip"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "Øydelagd av brann"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "Øydelagt av ditt eige våpen"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "Senka destroyerar"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "Høg stratus"
 msgid "History"
 msgstr "Historikk"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "Treff på skip"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "HMS Prince of Wales"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "Kollisjon i lufta"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "Kart over Midway Atoll — bileta inneheld modifiserte <0>Copernicus Sentinel-2</0>-data (2026); flyplassgeometri (rullebane, taksebanar, oppstillingsplassar) © <1>OpenStreetMap</1>-bidragsytarar, lisensiert under <2>ODbL</2>; kystlinje- og revdata frå <3>NOAA NCCOS</3> (offentleg eige)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "Kart over Midway Atoll — bileta inneheld modifiserte <0>Copernicus Sentinel-2</0>-data (2026); flyplassgeometri (rullebane, taksebanar, oppstillingsplassar) © <1>OpenStreetMap</1>-bidragsytarar, lisensiert under <2>ODbL</2>; kystlinje- og revdata frå <3>NOAA</3> (offentleg eige)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "Oksygentilførsel"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "Funksjon på sida"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "BREMSEFALLSKJERM"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

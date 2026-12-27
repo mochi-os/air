@@ -173,6 +173,14 @@ msgstr "{key} για κλείσιμο"
 msgid "{killer} destroyed {victim}"
 msgstr "Ο {killer} κατέστρεψε τον {victim}"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "Ο {killer} έθεσε το {victim} εκτός μάχης"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "Ο {killer} βύθισε το {victim}"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "Ο {victim} συγκρούστηκε με συντρίμμια"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "Ο {victim} συνετρίβη"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "Το {victim} είναι εκτός μάχης"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "Το {victim} βυθίστηκε"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "Αεροσκάφος των μποτ"
 msgid "Bots"
 msgstr "Μποτ"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "Αλεξίπτωτο πέδησης"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Απότομα αριστερά"
@@ -944,6 +964,16 @@ msgstr "Θόλος ασφαλισμένος"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "Λεζάντα"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "Αεροπλανοφόρα εκτός μάχης"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "Βυθισμένα αεροπλανοφόρα"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "Καταστράφηκε από πυρκαγιά"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "Καταστράφηκε από το δικό σου όπλο"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "Βυθισμένα αντιτορπιλικά"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "Υψηλά στρώματα"
 msgid "History"
 msgstr "Ιστορικό"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "Πλήγματα σε πλοία"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "Αεροπλανοφόρο «Πρίγκιπας της Ουαλίας»"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "Σύγκρουση στον αέρα"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "Χάρτης της Ατόλης Μίντγουεϊ — οι εικόνες περιέχουν τροποποιημένα δεδομένα <0>Copernicus Sentinel-2</0> (2026)· η γεωμετρία του αεροδρομίου (διάδρομος, τροχόδρομοι, δάπεδα στάθμευσης) © συνεισφέροντες του <1>OpenStreetMap</1>, υπό άδεια <2>ODbL</2>· δεδομένα ακτογραμμής και υφάλων από <3>NOAA NCCOS</3> (κοινό κτήμα)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "Χάρτης της Ατόλης Μίντγουεϊ — οι εικόνες περιέχουν τροποποιημένα δεδομένα <0>Copernicus Sentinel-2</0> (2026)· η γεωμετρία του αεροδρομίου (διάδρομος, τροχόδρομοι, δάπεδα στάθμευσης) © συνεισφέροντες του <1>OpenStreetMap</1>, υπό άδεια <2>ODbL</2>· δεδομένα ακτογραμμής και υφάλων από <3>NOAA</3> (κοινό κτήμα)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "Παροχή οξυγόνου"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "Λειτουργία σελίδας"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "ΑΛΕΞΙΠΤΩΤΟ ΠΕΔΗΣΗΣ"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

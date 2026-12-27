@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 import { expect, test } from 'vitest'
-import { FIELD, clip, draw, type State } from './falcon-hud'
+import { FIELD, LEGIBLE, clip, draw, type State } from './falcon-hud'
 import type { Head, Pen, Vector } from './visor'
 
 const D = Math.PI / 180, KNOT = 0.514444, FOOT = 0.3048, MILE = 1852
@@ -27,16 +27,22 @@ const flying = (over: Partial<State> = {}): State => ({
   path: off(level, 0, -3), heading: 279 * D, airspeed: 443 * KNOT, mach: 0.82, load: 0.7, peak: 9.1, alpha: 3 * D, altitude: 12070 * FOOT, radar: 10860 * FOOT, floor: 500 * FOOT,
   arm: 'SIM', mode: 'NAV', weapon: null, landing: false, target: null, zone: null, seeker: null, shots: [], aim: null, ready: false, steer: null, pull: false, warning: '', entry: null, time: 0, ...over,
 })
-interface Drawn { lines: number[][]; rings: number[][]; words: { words: string; x: number; y: number; turn: number }[] }
-// drawn is all of it in degrees off the gun cross
-function drawn(state: State, jet = level): Drawn {
+interface Drawn { lines: number[][]; rings: number[][]; words: { words: string; x: number; y: number; size: number; turn: number }[] }
+// drawn is all of it in degrees off the gun cross as it is seen, scale times larger than life; what is written in
+// pieces about a comma, a point or a colon is one word again, from the middle of its first to the middle of its last
+function drawn(state: State, jet = level, scale = 1): Drawn {
+  const x_ = (x: number) => deg(x * scale), y_ = (y: number) => deg(LEGIBLE.middle + (y - LEGIBLE.middle) * scale)
   const out: Drawn = { lines: [], rings: [], words: [] }
   const pen: Pen = {
-    line: (...line) => void out.lines.push(line.map(deg)),
-    ring: (...ring) => void out.rings.push(ring.map(deg)),
-    text: (words, x, y, _size, _align, turn) => void out.words.push({ words, x: deg(x), y: deg(y), turn }),
+    line: (a, b, c, d) => void out.lines.push([x_(a), y_(b), x_(c), y_(d)]),
+    ring: (x, y, radius) => void out.rings.push([x_(x), y_(y), deg(radius * scale)]),
+    text: (words, x, y, size, _align, turn) => {
+      const last: Drawn['words'][0] | undefined = out.words[out.words.length - 1], one = { words, x: x_(x), y: y_(y), size: deg(size * scale), turn }
+      if (last && last.y === one.y && (/^[,.:]$/.test(words) || /[,.:]$/.test(last.words))) last.words += words
+      else out.words.push(one)
+    },
   }
-  draw(pen, state, jet)
+  draw(pen, state, jet, scale)
   return out
 }
 const said = (d: Drawn) => d.words.map((w) => w.words)
@@ -125,6 +131,38 @@ test('the missile scale takes the least round number of miles that holds the tar
   expect(top(4, 8)).toContain('10')
   expect(top(14, 18)).toContain('20')
   expect(top(14, 32)).toContain('40')
+})
+
+test('a capital stands as high as on the film, and a number written about a comma keeps within its box', () => {
+  const pieces: { words: string; x: number; y: number; size: number }[] = [], lines: number[][] = []
+  draw({ line: (...line) => void lines.push(line.map(deg)), ring: () => {}, text: (words, x, y, size) => void pieces.push({ words, x: deg(x), y: deg(y), size: deg(size) }) } as Pen, flying(), level)
+  for (const one of pieces) expect(one.size * 0.7).toBeCloseTo(0.47, 2)
+  const box = lines.filter(([a, b, c, d]) => a === c && a > 8 && Math.abs(b - d) > 0.6)[0][0] // its far side
+  const inside = pieces.filter((one) => Math.abs(one.y + 6.05) < 0.01 && one.x > 6.8)
+  expect(inside.map((one) => one.words)).toEqual(['12', ',', '070'])
+  const [first, , last] = inside
+  const edge = (one: (typeof inside)[0], side: number) => Math.tan(one.x * D) + (side * one.words.length * 0.55 * Math.tan(one.size * D)) / 2 // a letter takes 0.55 of the font's size
+  expect(deg(edge(first, -1))).toBeGreaterThan(6.85) // clear of the point at 6.69
+  expect(deg(edge(last, 1))).toBeLessThan(box)
+  expect(deg(edge(last, -1) - edge(first, 1))).toBeCloseTo(0.08, 2) // the comma's room
+})
+
+test('drawn larger, the letters grow and what lies on the world stays on it', () => {
+  const jet = flown(6, 20), scale = 1.6
+  const s = flying({ mode: 'MSL', path: off(jet, 1, -4), target: { toward: off(jet, 3, -5), range: 9000, closure: 100 }, seeker: off(jet, 3, -5) }), once = drawn(s, jet), large = drawn(s, jet, scale)
+  const middle = (d: Drawn, x: number, y: number, r: number) => d.lines.filter(([a, b, c, e]) => Math.hypot((a + c) / 2 - x, (b + e) / 2 - y) < r)
+  expect(large.words.find((w) => w.words === 'SIM')!.size).toBeCloseTo(scale * once.words.find((w) => w.words === 'SIM')!.size, 1)
+  for (const d of [once, large]) {
+    expect(middle(d, 0, 0, 0.8).length).toBeGreaterThanOrEqual(4) // the gun cross on the gun's line
+    expect(middle(d, 3, -5, 0.01).length).toBeGreaterThanOrEqual(2) // the two that cross the target's square
+    expect(d.rings.some(([x, y]) => Math.hypot(x - 1, y + 4) < 0.01)).toBe(true) // the flight path's marker
+    expect(d.rings.some(([x, y, r]) => Math.hypot(x, y + 5.79) < 0.01 && Math.abs(r - 7.5) < 0.05)).toBe(true) // the missile's circle, an angle
+  }
+  const heights = (d: Drawn) => d.words.filter((w) => w.words === '5' && Math.abs(w.turn) > 0.1).length
+  expect(heights(once)).toBeGreaterThan(0)
+  const shots = [1, 2, 3].map((k) => ({ toward: off(level, 0, -k * 2), half: 0.01 })), wings = (d: Drawn) => d.lines.filter((l) => l.every((v, i) => i % 2 || Math.abs(Math.abs(v) - deg(0.01)) < 0.02)).length
+  expect(wings(drawn(flying({ mode: 'GUN', shots })))).toBe(4)
+  expect(wings(drawn(flying({ mode: 'GUN', shots }), level, scale))).toBe(4) // the funnel as wide as the wings
 })
 
 test('nothing is drawn outside the field', () => {

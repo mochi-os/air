@@ -315,6 +315,27 @@ export function MatchLog({
         </abbr>
       )
     )
+  // What the pilot did to the ships, each kind counted by itself and named only
+  // where there is one: over a flight, and over all of them.
+  const ships = (
+    counts: Pick<MatchRow, 'disabled' | 'carriers' | 'destroyers' | 'hits'>
+  ): string[] => {
+    const kinds: [string, number][] = [
+      [
+        t({ message: 'Carriers out of action', context: 'warships' }),
+        counts.disabled,
+      ],
+      [t({ message: 'Carriers sunk', context: 'warships' }), counts.carriers],
+      [
+        t({ message: 'Destroyers sunk', context: 'warships' }),
+        counts.destroyers,
+      ],
+      [t({ message: 'Hits on ships', context: 'warships' }), counts.hits],
+    ]
+    return kinds
+      .filter(([, count]) => count > 0)
+      .map(([name, count]) => `${name}: ${formatNumber(count)}`)
+  }
   const worth = (value: number): string =>
     formatNumber(value, Number.isInteger(value) ? 0 : 1)
   const wireLabel = (wire: number): string => {
@@ -463,6 +484,9 @@ export function MatchLog({
             {formatNumber(boarding * 100, 0)}%
           </span>
         ) : null}
+        {totals
+          ? ships(totals).map((line) => <span key={line}>{line}</span>)
+          : null}
       </div>
 
       {/* Only worth showing once there is something to narrow: one server and
@@ -615,7 +639,7 @@ export function MatchLog({
               </TableCell>
               <TableCell>{reasonLabel(m.reason)}</TableCell>
               {/* The cheat and developer marks first, where they always sit,
-                  then the last pass as the LSO wrote it up: the grade, its points and the wire
+                  then what was done to the ships, then the last pass as the LSO wrote it up: the grade, its points and the wire
                   translated, the shorthand verbatim - it is the same in every
                   language, like the radio calls - with each abbreviation
                   explained on hover, in the reader's language. The grade and wire hold
@@ -645,6 +669,11 @@ export function MatchLog({
                     <Wrench className='size-4' />
                   </span>
                 ) : null}
+                {ships(m).map((line) => (
+                  <span key={line} className='me-3 whitespace-nowrap'>
+                    {line}
+                  </span>
+                ))}
                 {m.grade ? (
                   <>
                     <span className='whitespace-nowrap'>

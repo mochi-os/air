@@ -13,10 +13,12 @@
 //
 // Pure: the station says how the jet flies and gives a pen. Places are the tangents
 // of angles off the jet's own line, x right and y up; the gun's own line lies 41 mils
-// under it.
+// under it. The HUD view draws the whole display larger than life; what lies on the
+// world, and what measures an angle on it, is drawn as much smaller first, so that it
+// comes out in its true place and size (Seen).
 
-import { place, type Head, type Vector } from './visor'
-import { tangents, type Attitude, type Pen } from './station'
+import { place as laid, type Head, type Vector } from './visor'
+import { CAPITAL, tangents, type Attitude, type Pen } from './station'
 
 const D = Math.PI / 180
 const FEET = 1 / 0.3048, KNOTS = 1 / 0.514444, MILES = 1 / 1852
@@ -67,11 +69,25 @@ export interface State {
 }
 
 // what the frame measures, degrees off the jet's line
-const LARGE = t(0.5), SMALL = t(0.42)
+const HEIGHT = t(0.42) // a small capital's
+const LARGE = t(0.5) / CAPITAL, SMALL = HEIGHT / CAPITAL // the font's sizes
+const WIDE = 0.83 // of the font's width: a letter each 0.27 degrees, or 0.33, as the frame has them
+const COLUMN = { left: t(-3.62), right: t(3.64), top: t(-4.4) } // where the numbers at the sides end, begin, and are under
+export const LEGIBLE = { letter: HEIGHT, middle: t(-8.8) }
 const RING = 50 / 2000 / D // the reticle's radius
 const TAPE = 0.1617 // degrees of glass to one of heading
 const LADDER = { inner: 0.66, outer: 1.92, tab: 0.28, note: 2.42 }
 const SPAN = 12000 / FEET // m to once round the reticle's range bar
+
+// Seen is the way the jet points, and how many times larger than life the pen draws
+// all it is given, about LEGIBLE's middle. brought is where a height off the jet's
+// line, fixed to the world or the jet, goes for that; place the same for a direction.
+interface Seen extends Head { scale: number }
+const brought = (jet: Seen, y: number) => LEGIBLE.middle + (y - LEGIBLE.middle) / jet.scale
+const place = (jet: Seen, to: Vector) => {
+  const { x, y, ahead } = laid(jet, to)
+  return { x: x / jet.scale, y: brought(jet, y), ahead }
+}
 
 const digits = (value: number, width: number) => String(value).padStart(width, '0')
 const turned = (radians: number) => ((radians / D) % 360 + 360) % 360
@@ -82,6 +98,14 @@ const inside = (x: number, y: number, margin = 0) => x >= FIELD.left + margin &&
 export function seen(body: Attitude, toward: Vector): boolean {
   const at = tangents(body, toward)
   return at.ahead && inside(at.x, at.y)
+}
+
+// near is whether a way looked along has the glass, or the panels under it, within
+// reach of its middle: there the helmet's own symbols would lie over these, or over
+// the panels.
+export function near(body: Attitude, toward: Vector, reach: number): boolean {
+  const at = tangents(body, toward)
+  return at.ahead && Math.abs(at.x) <= FIELD.right + reach && at.y <= FIELD.top + reach
 }
 
 // clip is a line's part inside the field, or null.
@@ -113,12 +137,14 @@ function solid(pen: Pen, x: number, y: number, dx: number, dy: number, long: num
 
 // ladder is a pair of lines each 5 degrees of the path's climb, about the path's own
 // bearing: solid above the horizon and three dashes below it, a tab at each outer end
-// toward it and the number beyond.
-function ladder(pen: Pen, jet: Head, path: Vector): void {
+// toward it and the number beyond. The heights are the world's, the lines symbols. As
+// the marker drifts it takes the ladder with it, and a number that would lie on those at
+// the glass's side is left out, its fellow still there (a guess: no frame shows one).
+function ladder(pen: Pen, jet: Seen, path: Vector): void {
   const across = Math.hypot(path.x, path.z) < 0.02 ? jet.forward : path
   const bearing = Math.atan2(across.z, across.x), aside = { x: -Math.sin(bearing), z: Math.cos(bearing) }
-  const at = (elevation: number, out: number, up: number) => {
-    const c = Math.cos(elevation), s = Math.sin(elevation), along = c - s * up
+  const at = (elevation: number, wide: number, high: number) => {
+    const c = Math.cos(elevation), s = Math.sin(elevation), out = wide * jet.scale, up = high * jet.scale, along = c - s * up
     return place(jet, { x: along * Math.cos(bearing) + aside.x * out, y: s + c * up, z: along * Math.sin(bearing) + aside.z * out })
   }
   const span = (a: ReturnType<typeof at>, b: ReturnType<typeof at>) => a.ahead && b.ahead && pen.line(a.x, a.y, b.x, b.y)
@@ -133,7 +159,8 @@ function ladder(pen: Pen, jet: Head, path: Vector): void {
       if (!step) continue
       span(at(elevation, outer, 0), at(elevation, outer, -sign * t(LADDER.tab)))
       const note = at(elevation, side * t(LADDER.note), -sign * t(0.16))
-      if (note.ahead && inside(note.x, note.y, SMALL / 2)) pen.text(String(Math.abs(step * 5)), note.x, note.y, SMALL, 'center', turn)
+      const half = t(0.27), over = note.y < COLUMN.top && (note.x - half < COLUMN.left || note.x + half > COLUMN.right)
+      if (note.ahead && !over && inside(note.x, note.y, SMALL / 2)) pen.text(String(Math.abs(step * 5)), note.x, note.y, SMALL, 'center', turn)
     }
   }
 }
@@ -177,12 +204,12 @@ function tape(pen: Pen, s: State): void {
 
 // destination is the tadpole: a ring that lies off the marker the way the steerpoint
 // does, along the horizon, its double tail pointing round to it.
-function destination(pen: Pen, s: State, jet: Head, x: number, y: number): void {
+function destination(pen: Pen, s: State, jet: Seen, x: number, y: number): void {
   if (!s.steer) return
   const off = ((turned(s.steer.bearing - s.heading) + 180) % 360) - 180, r = t(0.2)
   const level = { x: -jet.forward.z, z: jet.forward.x }, size = Math.hypot(level.x, level.z) || 1
   const right = (level.x * jet.right.x + level.z * jet.right.z) / size, up = (level.x * jet.up.x + level.z * jet.up.z) / size
-  const out = t(within(off, -4.6, 4.6)), cx = x + out * right, cy = within(y + out * up, FIELD.bottom + r, FIELD.top - r)
+  const out = t(within(off / jet.scale, -4.6, 4.6)), cx = x + out * right, cy = within(y + out * up, FIELD.bottom + r, FIELD.top - r)
   const sin = Math.sin(off * D), cos = Math.cos(off * D)
   pen.ring(cx, cy, r)
   for (const side of [-1, 1]) {
@@ -193,21 +220,22 @@ function destination(pen: Pen, s: State, jet: Head, x: number, y: number): void 
 
 // reticle is the ring the gun and the bombs share: marks outside it at the quarters, a
 // dot in the middle, and inside it a bar that runs clockwise from the top, an hour to a
-// thousand feet of range.
-function reticle(pen: Pen, x: number, y: number, range: number | null, least: number | null): void {
-  const r = t(RING), at = (angle: number, radius: number): [number, number] => [x + Math.sin(angle) * radius, y + Math.cos(angle) * radius]
+// thousand feet of range. Its size is an angle on the world, which a target is measured
+// against, so share is what it is drawn at of its own.
+function reticle(pen: Pen, x: number, y: number, range: number | null, least: number | null, share: number): void {
+  const r = t(RING) * share, at = (angle: number, radius: number): [number, number] => [x + Math.sin(angle) * radius, y + Math.cos(angle) * radius]
   pen.ring(x, y, r)
-  for (let k = 0; k < 4; k++) pen.line(...at((k * Math.PI) / 2, r), ...at((k * Math.PI) / 2, r + t(0.21)))
+  for (let k = 0; k < 4; k++) pen.line(...at((k * Math.PI) / 2, r), ...at((k * Math.PI) / 2, r + t(0.21) * share))
   pen.dot(x, y, t(0.05))
   if (least !== null) {
     const angle = least * Math.PI * 2
-    solid(pen, ...at(angle, r - t(0.38)), -Math.sin(angle), -Math.cos(angle), t(0.26), t(0.13))
+    solid(pen, ...at(angle, r - t(0.38) * share), -Math.sin(angle), -Math.cos(angle), t(0.26) * share, t(0.13) * share)
   }
   if (range === null) return
   const end = within(range / SPAN, 0, 1) * Math.PI * 2, points: number[] = []
-  for (let k = 0; k <= 36; k++) points.push(...at((end * k) / 36, r - t(0.08)))
+  for (let k = 0; k <= 36; k++) points.push(...at((end * k) / 36, r - t(0.08) * share))
   pen.path(points)
-  pen.line(...at(end, r - t(0.08)), ...at(end, r - t(0.3)))
+  pen.line(...at(end, r - t(0.08) * share), ...at(end, r - t(0.3) * share))
 }
 const distance = (metres: number) => {
   const miles = metres * MILES
@@ -216,19 +244,19 @@ const distance = (metres: number) => {
 
 // The gun's cross stands at its bore. Its aim is a ring or a cross on the ground its
 // rounds would strike, a lead for a man driving at 20 knots either side of the dot.
-function bore(pen: Pen): void {
-  const y = -Math.tan(BORE)
+function bore(pen: Pen, jet: Seen): void {
+  const y = brought(jet, -Math.tan(BORE))
   pen.line(t(-0.36), y, t(0.36), y)
   pen.line(0, y + t(0.36), 0, y - t(0.36))
 }
-function gun(pen: Pen, s: State, jet: Head, level: number): void {
-  const { sight, shot } = s, caret = 0.978 + within(1 - s.clear / 5, 0, 2) * 0.022 // at the top's left while five seconds or more are left
+function gun(pen: Pen, s: State, jet: Seen, level: number): void {
+  const { sight, shot } = s, share = 1 / jet.scale, caret = 0.978 + within(1 - s.clear / 5, 0, 2) * 0.022 // at the top's left while five seconds or more are left
   const aim = shot && place(jet, shot.toward), seen = !!aim && aim.ahead && inside(aim.x, aim.y)
   if (sight === 2 || sight === 3) {
     const places = s.ranges.map((one) => place(jet, one)).filter((one) => one.ahead)
     if (!places.length) return
     if (sight === 3) return plus(pen, places[0].x, places[0].y, null)
-    reticle(pen, places[0].x, places[0].y, null, null)
+    reticle(pen, places[0].x, places[0].y, null, null, share)
     for (const one of places.slice(1)) pen.dot(one.x, one.y, t(0.05))
     return
   }
@@ -236,13 +264,13 @@ function gun(pen: Pen, s: State, jet: Head, level: number): void {
   const far = s.ranges[2] && place(jet, s.ranges[2]), at = seen ? aim! : far?.ahead ? far : { x: 0, y: t(-7), ahead: true }
   if (sight === 1) plus(pen, at.x, at.y, seen ? caret : null)
   else {
-    reticle(pen, at.x, at.y, seen ? shot!.range : null, seen ? caret : null)
+    reticle(pen, at.x, at.y, seen ? shot!.range : null, seen ? caret : null, share)
     if (seen) {
-      const lead = (10.3 * shot!.time) / Math.max(shot!.range, 1), cos = Math.cos(level), sin = Math.sin(level)
+      const lead = (10.3 * shot!.time * share) / Math.max(shot!.range, 1), cos = Math.cos(level), sin = Math.sin(level)
       for (const side of [-1, 1]) pen.line(at.x + side * lead * cos + t(0.1) * sin, at.y + side * lead * sin - t(0.1) * cos, at.x + side * lead * cos - t(0.1) * sin, at.y + side * lead * sin + t(0.1) * cos)
     }
   }
-  if (seen) pen.text(distance(shot!.range), at.x, at.y - t(sight === 1 ? 1.1 : 2.2), LARGE, 'center', 0)
+  if (seen) pen.text(distance(shot!.range), at.x, at.y - (sight === 1 ? t(1.1) : t(RING) * share + t(0.77)), LARGE, 'center', 0)
   else cross(pen, at.x, at.y, t(0.3))
 }
 function plus(pen: Pen, x: number, y: number, caret: number | null): void {
@@ -257,12 +285,12 @@ function plus(pen: Pen, x: number, y: number, caret: number | null): void {
 // marker with the least range's staple on it. While that lies under the glass the
 // ring waits at its foot, dashed. Toward a place marked, a line to steer by with the
 // cue that comes down it as the time to let go does.
-function bomb(pen: Pen, s: State, jet: Head, x: number, y: number): void {
-  const at = s.fall && place(jet, s.fall.toward), r = t(RING)
+function bomb(pen: Pen, s: State, jet: Seen, x: number, y: number): void {
+  const at = s.fall && place(jet, s.fall.toward), share = 1 / jet.scale, r = t(RING) * share
   if (!at || !at.ahead) return
   const cx = within(at.x, FIELD.left + r, FIELD.right - r), cy = within(at.y, FIELD.bottom + r, FIELD.top - r), seen = cx === at.x && cy === at.y
   const long = Math.hypot(cx - x, cy - y) || 1, dx = (cx - x) / long, dy = (cy - y) / long, close = s.fall!.range < s.least
-  reticle(pen, cx, cy, s.fall!.range, seen ? s.least / SPAN : null)
+  reticle(pen, cx, cy, s.fall!.range, seen ? s.least / SPAN : null, share)
   if (close) cross(pen, cx, cy, t(0.6))
   if (long > r) for (let k = 0, from = t(0.3), to = long - r, step = seen ? to : t(0.7); from + k * step < to; k++) {
     const a = from + k * step, b = Math.min(to, seen ? to : a + t(0.4))
@@ -273,7 +301,7 @@ function bomb(pen: Pen, s: State, jet: Head, x: number, y: number): void {
     pen.path([px - dy * t(0.3) + dx * t(0.2), py + dx * t(0.3) + dy * t(0.2), px - dy * t(0.3), py + dx * t(0.3), px + dy * t(0.3), py - dx * t(0.3), px + dy * t(0.3) + dx * t(0.2), py - dx * t(0.3) + dy * t(0.2)])
   }
   if (s.release) {
-    const line = x + t(within(s.release.off / D, -5, 5)), cue = within(cy + t(within(s.release.time * 0.7, -2, 12)), FIELD.bottom, FIELD.top - t(0.2))
+    const line = x + t(within((s.release.off / D) * share, -5, 5)), cue = within(cy + t(within(s.release.time * 0.7, -2, 12)), FIELD.bottom, FIELD.top - t(0.2))
     pen.line(line, FIELD.bottom, line, FIELD.top)
     pen.ring(line, cue, t(0.15))
     pen.dot(line, cue, t(0.04))
@@ -284,9 +312,9 @@ function bomb(pen: Pen, s: State, jet: Head, x: number, y: number): void {
 
 // maverick is a wheel on what its seeker looks at, flashing at the glass's side while
 // that lies off it, and the staple of its reach with the range as a caret.
-function maverick(pen: Pen, s: State, jet: Head): void {
+function maverick(pen: Pen, s: State, jet: Seen): void {
   const m = s.missile!, look = m.toward && place(jet, m.toward)
-  const at = look?.ahead ? look : { x: 0, y: -Math.tan(BORE) - t(2), ahead: true }, r = t(0.7)
+  const at = look?.ahead ? look : { x: 0, y: brought(jet, -Math.tan(BORE)) - t(2), ahead: true }, r = t(0.7)
   const x = within(at.x, FIELD.left + r, FIELD.right - r), y = within(at.y, FIELD.bottom + r, FIELD.top - r)
   if ((x === at.x && y === at.y) || s.time % 0.5 < 0.3) {
     pen.ring(x, y, r)
@@ -309,8 +337,8 @@ function maverick(pen: Pen, s: State, jet: Head): void {
 
 // air is the funnel a target's wings touch at the range it fits, and the Sidewinder's
 // ring where it looks, steady once it has him.
-function air(pen: Pen, s: State, jet: Head): void {
-  const rows = s.shots.map((one) => ({ ...place(jet, one.toward), half: one.half })).filter((one) => one.ahead)
+function air(pen: Pen, s: State, jet: Seen): void {
+  const rows = s.shots.map((one) => ({ ...place(jet, one.toward), half: one.half / jet.scale })).filter((one) => one.ahead)
   for (let i = 1; i < rows.length; i++) {
     const a = rows[i - 1], b = rows[i], long = Math.hypot(b.x - a.x, b.y - a.y) || 1, x = -(b.y - a.y) / long, y = (b.x - a.x) / long
     for (const side of [-1, 1]) pen.line(a.x + side * x * a.half, a.y + side * y * a.half, b.x + side * x * b.half, b.y + side * y * b.half)
@@ -354,8 +382,10 @@ function blocks(pen: Pen, s: State): void {
   else say(pen, `${two((s.clock / 3600) % 24)}:${two((s.clock / 60) % 60)}:${two(s.clock % 60)}`, 3.64, -15.1)
 }
 
-// draw puts the symbols on the glass, jet being the way it points.
-export function draw(on: Pen, s: State, jet: Head): void {
+// draw puts the symbols on the glass, head being the way the jet points. The pen draws
+// all it is given scale times larger than life about LEGIBLE's middle.
+export function draw(on: Pen, s: State, head: Head, scale = 1): void {
+  const jet: Seen = { forward: head.forward, right: head.right, up: head.up, scale }
   const line = (x0: number, y0: number, x1: number, y1: number): void => {
     const kept = clip(x0, y0, x1, y1)
     if (kept) on.line(...kept)
@@ -372,14 +402,14 @@ export function draw(on: Pen, s: State, jet: Head): void {
       for (let k = 0; k < 40; k++) line(x + radius * Math.cos((k * Math.PI) / 20), y + radius * Math.sin((k * Math.PI) / 20), x + radius * Math.cos(((k + 1) * Math.PI) / 20), y + radius * Math.sin(((k + 1) * Math.PI) / 20))
     },
     dot: (x, y, radius) => { if (round(radius, x, y)) on.dot(x, y, radius) },
-    text: on.text,
+    text: (words, x, y, size, align, turn) => on.text(words, x, y, size, align, turn, WIDE),
   }
   const flown = place(jet, s.path), where = flown.ahead ? flown : { x: 0, y: t(-4), ahead: true }
   const x = within(where.x, t(-5), t(5)), y = within(where.y, FIELD.bottom + t(0.3), FIELD.top - t(0.3))
   const level = Math.atan2(-jet.forward.z * jet.up.x + jet.forward.x * jet.up.z, -jet.forward.z * jet.right.x + jet.forward.x * jet.right.z)
   ladder(pen, jet, s.path)
   marker(pen, x, y, x === where.x ? 0 : Math.sign(where.x))
-  if (s.mode !== 'CCRP') bore(pen)
+  if (s.mode !== 'CCRP') bore(pen, jet)
   if (s.mode === 'GUNS') gun(pen, s, jet, level)
   else if (s.mode === 'AIR') air(pen, s, jet)
   else if (s.missile) maverick(pen, s, jet)
@@ -395,7 +425,7 @@ export function draw(on: Pen, s: State, jet: Head): void {
     }
   }
   if (s.depression !== null) {
-    const down = -Math.tan(s.depression / 1000), r = t(RING)
+    const down = brought(jet, -Math.tan(s.depression / 1000)), r = t(RING) / scale
     for (let k = 0; k < 8; k++) pen.path(Array.from({ length: 5 }, (_, i) => (k * Math.PI) / 4 + (i * Math.PI) / 32).flatMap((a) => [Math.cos(a) * r, down + Math.sin(a) * r]))
     pen.dot(0, down, t(0.05))
   }

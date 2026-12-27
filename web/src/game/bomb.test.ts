@@ -81,6 +81,8 @@ interface World {
   flames: { group: THREE.Object3D; size: number }[]
   judged: [THREE.Object3D, number, boolean][]
   puffs: number[][]
+  smoke: { activeList: number[] }
+  launches: number[][] // the puffs at the rail
   lights: { intensity: number; distance: number; position: THREE.Vector3 }[] // the scene's three
   blast_lights: unknown[] // those of them free
   sea: THREE.Vector4[]
@@ -155,12 +157,12 @@ function world(setting: Setting = {}): World {
        if(slot){ const held=stores.carried(station,slot,aircraft); const e=held.find(c=>c.name===name); if(e) slot.stores[slot.fixture==='bru33'&&name.endsWith('d')?1:0]=''; } return next; };   // the loadouts here are not all ones normalize keeps
      const drops=[], copies=[], explosions=[], pieces=[], posed=[];
      const hang_pose=(...a)=>posed.push(a), round_kinds={ blu111:'blu111', luu2:'luu2', hydra70:'hydra70' }, MISSILE_POINTS={ hydra70:{ points:{} }, blu111:{ points:{ length:2 } }, luu2:{ points:{ flame:[0.36,0,0] } } };
-     const FLARE='luu2', FLARE_GLARE=0.012, _flare_nose=new THREE.Vector3(1,0,0), _flare_way=new THREE.Vector3(), camera={ position:new THREE.Vector3() }, puffs=[], trail_puff=(...a)=>{ puffs.push(a); return true; };
+     const FLARE='luu2', FLARE_GLARE=0.012, _flare_nose=new THREE.Vector3(1,0,0), _flare_way=new THREE.Vector3(), camera={ position:new THREE.Vector3() }, puffs=[], smoke={ activeList:[], limit:2000 }, trail_puff=(...a)=>{ puffs.push(a); return true; };
      const stars={ material:{ uniforms:{ u_opacity:{ value:setting.night?0.95:0 } } } }, ocean_mat={ uniforms:{ ${/u_flares:\{value:\[[^\]]*\]\}/.exec(source)?.[0]} } }, flare_colour=new THREE.Color(1,0.86,0.66);
      const blast_lights=[0,1,2].map(()=>({ color:new THREE.Color(), intensity:0, distance:75, position:new THREE.Vector3() })), lights=[...blast_lights], flare_lamps=illumination.fresh().map(lamp=>({ ...lamp, light:null }));
      const missile_protos={ luu2:new THREE.Group() }, fetched=[], init_missile_model=(kind)=>{ fetched.push(kind); }, MOTOR_EXIT={ hydra70:-0.761 };
      { const rocket=new THREE.Group(); for(const name of ['body','seal']){ const part=new THREE.Mesh(); part.name=name; rocket.add(part); } if(!setting.unfetched) missile_protos.hydra70=rocket; }
-     const flames=[], motor=(group,light)=>flames.push({ group, size:light.children[0].scale.x }), motor_light=()=>{ const light=new THREE.Group(), flame=new THREE.Group(); flame.scale.set(3.2,3.2,1); light.add(flame); return light; }, judged=[], round_judge=(group,exit,burning)=>judged.push([group,exit,burning]), launch_puff=()=>{}, audio_launch=()=>{}, flare_light=()=>{ const light=new THREE.Group(); light.add(new THREE.Group()); return light; };
+     const flames=[], motor=(group,light)=>flames.push({ group, size:light.children[0].scale.x }), motor_light=()=>{ const light=new THREE.Group(), flame=new THREE.Group(); flame.scale.set(3.2,3.2,1); light.add(flame); return light; }, judged=[], round_judge=(group,exit,burning)=>judged.push([group,exit,burning]), launches=[], launch_puff=(...a)=>{ launches.push(a); }, audio_launch=()=>{}, flare_light=()=>{ const light=new THREE.Group(); light.add(new THREE.Group()); return light; };
      const flight_bomb_drop=(...a)=>{ drops.push(a); return !setting.refuse; }, flight_bomb_copy=(...a)=>{ copies.push(a); return ['blu111','luu2','hydra70'].includes(a[5]); };
      let told=[]; const flight_bomb_fall=()=>told;
      let loadout_rev=0, ufc_dirty=false; const bomb_asked=[], BOMB_ASKED=2, ufc={ func:'', option:-1, entry:'', error:false }, ufc_update=()=>{};
@@ -172,7 +174,7 @@ function world(setting: Setting = {}): World {
      ${NAMES.map(lift).join('\n')}
      let mission_done=false; const tones_update=()=>{}, recording_sample=()=>{}, fireball=()=>{}, falling_update=()=>{};
      const crashed=(dt)=>{ ${CRASHED} };
-     return { crashed, remotes, bomb_release, aboard:bomb_aboard, release_hold, release_tone, bombs_clear, hotas, arms, uhf, power:buses, sms_delivery, kit:sms_guided, nav, bombs_update, bomb_copied, bomb_burst, bombs_record, playback_bomb, bombs, bomb_ends, craters, strewn:soot_queue, held, posed, puffs, lights, blast_lights, sea:ocean_mat.uniforms.u_flares.value, ownship, ufc, drops, copies, explosions, pieces, fetched, flames, judged,
+     return { crashed, remotes, bomb_release, aboard:bomb_aboard, release_hold, release_tone, bombs_clear, hotas, arms, uhf, power:buses, sms_delivery, kit:sms_guided, nav, bombs_update, bomb_copied, bomb_burst, bombs_record, playback_bomb, bombs, bomb_ends, craters, strewn:soot_queue, held, posed, puffs, smoke, launches, lights, blast_lights, sea:ocean_mat.uniforms.u_flares.value, ownship, ufc, drops, copies, explosions, pieces, fetched, flames, judged,
        owed:()=>bomb_owed, fallen:()=>aiming_fallen, set:(name,value)=>{ if(name==='sim_time') sim_time=value; if(name==='aiming') aiming=value; if(name==='aiming_at') aiming_at=value; if(name==='master') master=value; if(name==='bomb_owed') bomb_owed=value; if(name==='crash_t') crash_t=value; }, tell:(list)=>{ told=list; } };`
   )(THREE, setting, setting.loadout ?? strike(), delivery, aiming, stores, jdam, illumination) as World
 }
@@ -289,8 +291,9 @@ describe('rockets', () => {
     word(10)
     expect(left()).toBe(14) // one more gone, and one asked for: the lost one is not counted against either
   })
-  it('are drawn as rockets out of their tubes, never as their pod: fins open, the seal gone, along their path, their motor at the tail', () => {
+  it('are drawn as rockets out of their tubes, never as their pod: fins open, the seal gone, along their path, their motor at the tail and its smoke smaller than a missile\'s', () => {
     const w = armed({ model: true })
+    Object.assign(w.ownship, { velx: 0, velz: 250 }) // its nose not along the model's own
     ;(w.ownship as unknown as { racks: { nodes: Record<string, unknown> } }).racks.nodes.lau612c = (w.ownship as unknown as { racks: { nodes: Record<string, unknown> } }).racks.nodes.blu1112
     press(w, 0)
     const piece = w.pieces[0] as THREE.Object3D
@@ -303,10 +306,39 @@ describe('rockets', () => {
     expect([nose.x, nose.y, nose.z].map((v) => v + 0)).toEqual([0, -Math.SQRT1_2, Math.SQRT1_2].map((v) => expect.closeTo(v, 6)))
     expect(w.flames).toEqual([{ group: piece, size: 1.6 }])
     expect(w.judged).toEqual([[piece, -0.761, true]])
-    expect(w.puffs.length).toBeGreaterThan(3)
+    expect(w.launches).toEqual([[50, 2990, 20, 0.3]])
+    const trail = (position: { x: number; y: number; z: number }, way: number[], apart: number) => {
+      const back = w.puffs.map((puff) => [position.x - puff[0], position.y - puff[1], position.z - puff[2]])
+      const behind = back.map((b) => b[0] * way[0] + b[1] * way[1] + b[2] * way[2])
+      expect(back.every((b, i) => Math.hypot(...b.map((v, k) => v - way[k] * behind[i])) < 1e-6)).toBe(true) // on its path
+      expect(behind.slice(1).map((v, i) => behind[i] - v)).toEqual(behind.slice(1).map(() => expect.closeTo(apart, 6)))
+      expect(w.puffs.every((puff) => puff[3] === 0.3)).toBe(true)
+      return behind.length
+    }
+    expect(trail({ x: 50, y: 2990, z: 20 }, [0, -Math.SQRT1_2, Math.SQRT1_2], 2.5)).toBe(16) // 42 m of path
+    w.puffs.length = 0
+    w.tell([{ number: 1, position: { x: 50, y: 2990, z: 80 }, velocity: { x: 0, y: 0, z: 800 }, fate: 0, open: 0, burning: true }])
+    w.bombs_update(0.1)
+    expect(trail({ x: 50, y: 2990, z: 80 }, [0, 0, 1], 2.5)).toBe(33) // as far apart, faster: 80 m of path, and what the last step left over
+    w.puffs.length = 0
+    w.smoke.activeList.length = 1000 // half the pool's puffs are out
+    w.tell([{ number: 1, position: { x: 50, y: 2990, z: 160 }, velocity: { x: 0, y: 0, z: 800 }, fate: 0, open: 0, burning: true }])
+    w.bombs_update(0.1)
+    expect(trail({ x: 50, y: 2990, z: 160 }, [0, 0, 1], 5)).toBe(16) // twice as far apart
     w.tell([{ number: 1, position: { x: 900, y: 5, z: 20 }, velocity: { x: 300, y: -20, z: 0 }, fate: 1 }])
     w.bombs_update(1)
     expect([w.pieces.length, w.explosions[0].slice(0, 5)]).toEqual([0, [900, 5, 20, 'ground', 1.04]])
+  })
+  it('leave smoke of their own size, in width, spread, drift and life', () => {
+    const lay = (name: string, size?: number) => {
+      const smoke = Object.fromEntries(['px', 'py', 'pz', 'vx', 'vy', 'vz', 'ttl', 'life', 'sz', 'gr', 'r', 'g', 'b'].map((key) => [key, [] as number[]]))
+      let laid = 0
+      new Function('smoke', 'pool_spawn', 'Math', 'size', `${lift(name)}\n${name}(0,0,0,size);`)(smoke, () => laid++, { random: () => 0.75 }, size)
+      return [smoke.px[0], smoke.vx[0], smoke.vy[0], smoke.ttl[0], smoke.life[0], smoke.sz[0], smoke.gr[0]]
+    }
+    expect(lay('trail_puff', 0.3)).toEqual(lay('trail_puff').map((whole) => expect.closeTo(whole * 0.3, 9)))
+    expect(lay('launch_puff', 0.3)).toEqual(lay('launch_puff').map((whole) => expect.closeTo(whole * 0.3, 9)))
+    expect(lay('trail_puff').every((whole) => whole > 0)).toBe(true)
   })
   it('fly unseen until their model lands, which is fetched, and never as their pod', () => {
     const w = armed({ model: true, unfetched: true })

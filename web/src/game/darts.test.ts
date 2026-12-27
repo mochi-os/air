@@ -38,6 +38,11 @@ function concat(list: Uint8Array[]): Uint8Array {
 }
 
 describe('parseDarts', () => {
+  it('tells a ship that fired a round from a jet in a slot', () => {
+    const out = parseDarts(concat([dart([1, 2, 3], [4, 5, 6], 0x80 | 3), dart([1, 2, 3], [4, 5, 6], 127), dart([1, 2, 3], [4, 5, 6], 5, 2)]))
+    expect(out.map((d) => [d.shooter, d.ship])).toEqual([[-1, 3], [127, -1], [-1, -1]])
+  })
+
   it('decodes well-formed darts', () => {
     const out = parseDarts(
       concat([dart([1, 2, 3], [4, 5, 6], 7), dart([8, 9, 10], [11, 12, 13], 2)])
@@ -47,6 +52,7 @@ describe('parseDarts', () => {
         position: [1, 2, 3],
         velocity: [4, 5, 6],
         shooter: 7,
+        ship: -1,
         store: '9m',
         radar: false,
         burning: false,
@@ -62,6 +68,7 @@ describe('parseDarts', () => {
         position: [8, 9, 10],
         velocity: [11, 12, 13],
         shooter: 2,
+        ship: -1,
         store: '9m',
         radar: false,
         burning: false,

@@ -16,10 +16,11 @@ import { row as rafale } from './rafale'
 import { row as f22 } from './raptor'
 import type { Cockpit } from './station'
 import { row as su57 } from './su57'
+import { row as typhoon } from './typhoon'
 
 export interface Row {
   exterior: { url: string; points: unknown }
   cockpit?: () => Promise<Cockpit | null> // null where it is not built
 }
 
-export const ROWS: Record<string, Row | null> = { ...lightnings, ...falcons, f22, j15t, j20, j35, rafale, su57, a10c }
+export const ROWS: Record<string, Row | null> = { ...lightnings, ...falcons, f22, j15t, j20, j35, rafale, su57, a10c, typhoon }

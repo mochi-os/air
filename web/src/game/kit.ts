@@ -36,6 +36,10 @@ const LENGTHS: Record<string, number> = { ford: 332.6, fujian: 320, wales: 284, 
 // deck: the width of the outline a radar sees her by.
 const BEAMS: Record<string, number> = { ford: 78, fujian: 78, wales: 73, type45: 21.2, type055: 20, burke: 20 }
 
+// UNGRADED are the ships whose landings are given no grade: no source says how
+// the Royal Navy marks one, nor what earns each of the Chinese navy's points
+const UNGRADED = ['wales', 'fujian']
+
 // Kit is a ship as the engine draws and flies her: her ship file read, her
 // model, her distant model and the image of her own markings where another ship
 // wears the model's, with her aids where she is a carrier.
@@ -52,6 +56,7 @@ export type Kit = Ship &
     length: number
     beam: number
     stages?: Record<string, number>
+    ungraded: boolean // no landing on her is graded
   }
 
 // The files: a model that has shipped by its name, one still being made beside
@@ -88,6 +93,7 @@ export function kit(key: string): Kit | null {
           length: LENGTHS[entry.model],
           beam: BEAMS[entry.model],
           stages: file.stages as Record<string, number> | undefined,
+          ungraded: UNGRADED.includes(entry.key),
         }
       : null
   kits.set(key, made)

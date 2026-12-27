@@ -59,6 +59,7 @@ export const KEY_DEFAULTS: Record<string, string> = {
   menu: 'Escape',
   view: 'None',
   probe: 'KeyR',
+  parachute: 'Shift+KeyP', // the braking parachute, on a jet with one: out, and let go
   canopy: 'Shift+KeyC',
   'canopy.jettison': 'None', // the canopy jettison handle (#113): unbound, as a middle click on it pulls it
   'heading.left': 'None', // the heading and course set switches beside the AMPCD (#8): unbound, as a click on each works it

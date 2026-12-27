@@ -12,8 +12,8 @@
 import document from '../assets/fleet.json'
 
 // Entry is one ship of the list. A destroyer names the carrier she belongs to,
-// a carrier the aircraft that fly from her as their own and how many catapults
-// she has; markings is the image she wears where two ships share a model; short
+// a carrier the aircraft that fly from her as their own, how many catapults she
+// has and the takeoff runs her deck is marked with, feet; markings is the image she wears where two ships share a model; short
 // is her name on the map; a ship for developers sails only where the match, or
 // single player's Development features, has them.
 export interface Entry {
@@ -26,6 +26,7 @@ export interface Entry {
   carrier?: string
   aircraft?: string[]
   catapults?: number
+  runs?: number[]
   developer?: boolean
 }
 
@@ -64,10 +65,11 @@ export function place(layout: Layout, key: string): { x: number; z: number } {
 }
 
 // home is the carrier an aircraft flies from as its own: its own navy's if she
-// sails, or else the first carrier that does (fleet.go Home).
+// sails, or else the first of its side that does, or else the first of any
+// (fleet.go Home).
 export function home(aircraft: string, ships: Entry[]): Entry {
   const carriers = ships.filter((v) => !v.carrier)
-  return carriers.find((v) => v.aircraft?.includes(aircraft)) ?? carriers[0] ?? SHIPS[0]
+  return carriers.find((v) => v.aircraft?.includes(aircraft)) ?? carriers.find((v) => v.side === side(aircraft)) ?? carriers[0] ?? SHIPS[0]
 }
 
 // side is the side an aircraft flies on (fleet.go Side).

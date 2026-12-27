@@ -1029,6 +1029,7 @@ export interface RemotePose {
   aoa: number // degrees, whole (#164) — wire-quantised, the ownship's own channel is exact
   g: number // load factor, tenths (#164)
   beta: number // sideslip, degrees, whole, positive with the flow from the right — against the air, which the ground track cannot give
+  parachute: boolean // his aircraft's own, or its braking one, is out
   wire: number // the arresting wire his hook holds, counted from 1 as the ship's wires are; 0 on none
   bays?: number // a bit for each weapon bay called for, in his aircraft's order (bays.ts)
   probe?: boolean // his refuelling probe is out, or his receptacle's door open
@@ -1092,6 +1093,8 @@ export interface InputSample {
   bays?: number // the weapon bay doors' switch: 1 holds them open, -1 keeps them shut, 0 leaves them to the rounds
   solo: boolean // this flare edge releases the flare alone - BYPASS, or a programme step without chaff (#107); a server that predates it drops a chaff bundle too
   extinguish: boolean // the FIRE EXTGH pushbutton, an edge: the bottle into the secured engine's bay
+  crank: boolean // a propeller's starter held: a jet's own is its client's affair, and the server turns none
+  parachute: boolean // the braking parachute's handle, held out while it is wanted
   onspeed: boolean // the pitch trim alone back to on-speed, an edge; a server that predates it leaves the trim where it was
   reverted: boolean // mission computer 1 lost: false in a match, where the server models no such failure and ignores it (#30) - it dropped the limiter's weight schedule and the stores' roll limit for free
   held: number // wing fuel held at INHIBIT, kg; a server that predates it burns the wings' fuel with the rest
@@ -1555,6 +1558,7 @@ export class Net {
             g: view.getInt8(base + 38) / 10, // #164: the g meter at a tenth
             beta: view.getInt8(base + 30), // sideslip in whole degrees
             wire: view.getUint8(base + 39) & 7, // the wire his hook holds, from 1; 0 on none
+            parachute: view.getUint8(base + 39) >= 128, // his aircraft's own, or its braking one, is out
             bays: (view.getUint8(base + 39) >> 3) & 15, // a bit for each weapon bay called for, in his aircraft's order (bays.ts)
             kills: tally?.kills ?? 0,
             deaths: tally?.deaths ?? 0,
@@ -1969,6 +1973,10 @@ export async function record(match: {
   points: number // the points of those that score, in tenths
   scored: number // how many score
   developer: number // 1 when flown in developer mode, else 0
+  disabled: number // carriers the pilot put out of action
+  carriers: number // carriers sunk
+  destroyers: number // destroyers sunk
+  hits: number // hits on ships that were neither
 }): Promise<void> {
   try {
     // keepalive: this row is written as the pilot LEAVES - often from a
@@ -2004,6 +2012,10 @@ export interface MatchRow {
   grade: string // the last pass's LSO grade, '' when none was flown (rows before 2026-09-24 carry '')
   remarks: string // its write-up, in the LSO's shorthand
   wire: number // 1-4, 0 when it did not end in a wire
+  disabled: number // what the pilot did to the ships, as record has it (rows before schema 20 carry 0)
+  carriers: number
+  destroyers: number
+  hits: number
 }
 
 // recording_store uploads a gzipped ACMI as multipart: the 1 MB non-multipart
@@ -2089,6 +2101,10 @@ export interface MatchTotals {
   traps: number
   points: number // in tenths, over the passes that score
   scored: number
+  disabled: number
+  carriers: number
+  destroyers: number
+  hits: number
 }
 
 // log reads one page of this player's flights, newest first: the first page,

@@ -313,13 +313,13 @@ describe('the mirrors update thirty times a second on wall time', () => {
 })
 
 describe('the mirrors are live only where they are seen and the setting allows', () => {
-  it('in the cockpit view, without the map, above the lowest effects', () => {
-    expect(mirror_live('cockpit', false, 1)).toBe(true)
-    expect(mirror_live('cockpit', false, 3)).toBe(true)
-    expect(mirror_live('cockpit', false, 0)).toBe(false)
-    expect(mirror_live('cockpit', true, 2)).toBe(false)
-    expect(mirror_live('hud', false, 2)).toBe(false)
-    expect(mirror_live('chase', false, 2)).toBe(false)
+  it('in the cockpit view, above the lowest effects', () => {
+    expect(mirror_live('cockpit', 1)).toBe(true)
+    expect(mirror_live('cockpit', 3)).toBe(true)
+    expect(mirror_live('cockpit', 0)).toBe(false)
+    expect(mirror_live('map', 2)).toBe(false)
+    expect(mirror_live('hud', 2)).toBe(false)
+    expect(mirror_live('chase', 2)).toBe(false)
   })
 })
 

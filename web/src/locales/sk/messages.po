@@ -173,6 +173,14 @@ msgstr "{key} zavrieť"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} zničil hráča {victim}"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} vyradil loď {victim} z boja"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} potopil loď {victim}"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} sa zrazil s vrakom"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} havaroval"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "Loď {victim} je vyradená z boja"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "Loď {victim} sa potopila"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "Lietadlo botov"
 msgid "Bots"
 msgstr "Boti"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "Brzdiaci padák"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Ostro doľava"
@@ -944,6 +964,16 @@ msgstr "Prekryt zaistený"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "Popis"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "Lietadlové lode vyradené z boja"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "Potopené lietadlové lode"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "Zničené požiarom"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "Zničený vlastnou zbraňou"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "Potopené torpédoborce"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "Vysoký stratus"
 msgid "History"
 msgstr "História"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "Zásahy lodí"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "HMS Prince of Wales"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "Zrážka vo vzduchu"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "Mapa atolu Midway — snímky obsahujú upravené údaje <0>Copernicus Sentinel-2</0> (2026); geometria letiska (vzletová dráha, rolovacie dráhy, odbavovacie plochy) © prispievatelia <1>OpenStreetMap</1>, licencované pod <2>ODbL</2>; údaje o pobreží a útesoch z <3>NOAA NCCOS</3> (verejná doména)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "Mapa atolu Midway — snímky obsahujú upravené údaje <0>Copernicus Sentinel-2</0> (2026); geometria letiska (vzletová dráha, rolovacie dráhy, odbavovacie plochy) © prispievatelia <1>OpenStreetMap</1>, licencované pod <2>ODbL</2>; údaje o pobreží a útesoch z <3>NOAA</3> (verejná doména)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "Prívod kyslíka"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "Funkcia stránky"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "BRZDIACI PADÁK"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

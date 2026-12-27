@@ -196,7 +196,7 @@ describe('what the fire control asks of the next round', () => {
   it("flies the zones, the forecast and the seeker's cone by that round's record", () => {
     expect(lift('launch_zone')).toContain('radar_record().name')
     expect(lift('heat_zone')).toContain('heater_record().name')
-    expect(lift('forecast')).toMatch(/round_predict\(\{ position, velocity, time:age \},track,store\)/)
+    expect(lift('forecast')).toMatch(/round_predict\(\{ position, velocity, time:age, launch:from\.position \},track,store\)/)
     expect(lift('seeker_look')).not.toMatch(/helmet\.(GIMBAL|SEEKER)/)
     expect(lift('bvr_separation')).toContain('"120c",true)') // every match is set up for the one round, whatever the jet carries
   })

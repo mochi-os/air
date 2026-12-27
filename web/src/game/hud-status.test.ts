@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import { airframe } from './airframes'
 import { fit, fly, type Points } from './cockpit'
+import { lacks } from './edge'
 import { Radar } from './radar'
 
 // Configuration is a state, so it lives on the bottom-right status stack where
@@ -59,12 +61,13 @@ const cautionCode = /\n\tif\(fold_handle!=="lock"\) push\("WING UNLK"\);[\s\S]*?
 const statusCode = /\nfunction radar_status\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''
 
 interface Jet { hook?: number; lifted?: { converted: number }; gear?: number; speedbrake?: number; fold?: number; foldTarget?: number; canopy?: number; canopyTarget?: number; probe?: number; probeTarget?: number; gauges?: { rpmL: number; rpmR: number } }
-interface World { jet?: Jet; handle?: string; parking?: boolean; gone?: boolean; dump?: boolean; secured?: [boolean, boolean]; sil?: boolean; acm?: string | null; jammer?: 'off' | 'armed' | 'loud'; declutter?: number; authentic?: boolean; ai?: 0 | 1 | 2; lit?: boolean; overlay?: 'full' | 'edge' | 'clean' | 'bare'; master?: string; radar?: (radar: Radar) => void }
+interface World { kind?: string; engaged?: boolean; throttle?: boolean; dropped?: number; parachute?: boolean; jet?: Jet; handle?: string; parking?: boolean; gone?: boolean; dump?: boolean; secured?: [boolean, boolean]; sil?: boolean; acm?: string | null; jammer?: 'off' | 'armed' | 'loud'; declutter?: number; authentic?: boolean; ai?: 0 | 1 | 2; lit?: boolean; overlay?: 'full' | 'edge' | 'clean' | 'bare'; master?: string; radar?: (radar: Radar) => void }
 
 // The rows the stack draws for a world, as [colour, text] with GR/AM as names.
 function stack(world: World): string[] {
   if (!stackCode) throw new Error('status stack not found in engine.ts')
-  const run = new Function('w', 'Radar', `const ownship={gear:1,hook:0,...w.jet}, authentic=!!w.authentic, furnished=!w.authentic&&!["clean","bare"].includes(w.overlay), GR="GR", AM="AM", STATE={datum:0,bank:1}, last_out=null, trim_manual=false, stab_cycle=0, flap_select=0;
+  const run = new Function('w', 'Radar', 'airframe', 'edge_lacks', `const kind=w.kind||"fa18c", other=w.kind||null, hold={ engaged:!!w.engaged }, atc_on=!!w.throttle, glance=100, atc_flash=w.dropped===undefined?-Infinity:glance-w.dropped, drogue_called=()=>!!w.parachute;
+    const ownship={gear:1,hook:0,...w.jet}, authentic=!!w.authentic, furnished=!w.authentic&&!["clean","bare"].includes(w.overlay), GR="GR", AM="AM", STATE={datum:0,bank:1}, last_out=null, trim_manual=false, stab_cycle=0, flap_select=0;
     const parking=!!w.parking, fuel_dump=!!w.dump, secured=w.secured||[false,false], declutter=w.declutter||0, fold_handle=w.handle||"lock", master=w.master||"nav", D2R=Math.PI/180;
     const RADAR=Object.assign(new Radar(),{sil:!!w.sil, auto:!!w.acm, acm:w.acm||"bst"}), jammer_armed=()=>(w.jammer||"off")!=="off", jammer_loud=()=>w.jammer==="loud"; if(w.radar) w.radar(RADAR);
     const translate=t=>t, hud_stack={}, hctx={}, HW=0, HH=0, raise=0, rwr_ai=()=>w.ai||0, rwr_flash=()=>w.lit!==false; let drawn=[];
@@ -72,8 +75,8 @@ function stack(world: World): string[] {
     ${/\nfunction trim_text\(pitch,roll\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''}
     ${statusCode}
     ${stackCode}
-    return drawn;`) as (w: World, radar: typeof Radar) => string[]
-  return run(world, Radar)
+    return drawn;`) as (w: World, radar: typeof Radar, sheet: typeof airframe, missing: typeof lacks) => string[]
+  return run(world, Radar, airframe, lacks)
 }
 // The configuration cautions raised for a jet.
 function cautions(world: World): string[] {
@@ -159,6 +162,26 @@ describe('switch states sit on the status stack', () => {
     expect(stack({ acm: 'wacq' })).toContain('GR:ACM WACQ')
     expect(stack({ declutter: 2 })).toContain('GR:REJ 2')
     expect(stack({})).toEqual([]) // a clean jet in its default switch positions shows nothing
+  })
+
+  // An aircraft's own display stands in the middle once its cockpit is there (edge.ts).
+  it("shows the autopilot and the automatic throttle where an aircraft's own display leaves them out", () => {
+    expect(stack({ kind: 'typhoon', engaged: true, throttle: true })).toEqual(['GR:A/P', 'GR:A/T'])
+    expect(stack({ kind: 'rafale', engaged: true, throttle: true })).toEqual(['GR:A/P'])
+    expect(stack({ kind: 'j35', engaged: true, throttle: true })).toEqual([])
+    expect(stack({ engaged: true, throttle: true })).toEqual([]) // the F/A-18C's shows them itself
+  })
+  it('flashes the automatic throttle for ten seconds after it drops out, its row kept', () => {
+    const at = [0, 0.3, 9.9, 10.1].map((dropped) => stack({ kind: 'typhoon', dropped }))
+    expect(at).toEqual([['GR:A/T'], ['GR:A/T'], ['GR:A/T'], []])
+  })
+  it('shows a braking parachute called out, on an aircraft that has one', () => {
+    expect(stack({ kind: 'typhoon', parachute: true })).toEqual(['GR:PARACHUTE'])
+    expect(stack({ parachute: true })).toEqual([])
+    expect(catalogue).toContain('PARACHUTE: msg`PARACHUTE`')
+  })
+  it("leaves the reject level, which works the F/A-18C's display alone, off the others'", () => {
+    expect(stack({ kind: 'typhoon', declutter: 2 })).toEqual([])
   })
 
   it('no longer announces those switches on the centre banner, keeping only the refusals', () => {

@@ -25,7 +25,7 @@ def database_create():
 	# after the page last saved (SAVE_KEPT): an edit of the key stamped no
 	# higher is one the server has already taken, or older.
 	mochi.db.execute("create table if not exists saves (session text not null, name text not null, sequence integer not null, updated integer not null, primary key (session, name))")
-	mochi.db.execute("create table if not exists matches (id text not null primary key, world text not null, session text not null, mode text not null, team text not null default '', started integer not null, ended integer not null, reason text not null, players text not null, kills integer not null, deaths integer not null, cheated integer not null default 0, grade text not null default '', remarks text not null default '', wire integer not null default 0, created integer not null, recording text not null default '', size integer not null default 0, title text not null default '', passes integer not null default 0, traps integer not null default 0, points integer not null default 0, scored integer not null default 0, developer integer not null default 0)")
+	mochi.db.execute("create table if not exists matches (id text not null primary key, world text not null, session text not null, mode text not null, team text not null default '', started integer not null, ended integer not null, reason text not null, players text not null, kills integer not null, deaths integer not null, cheated integer not null default 0, grade text not null default '', remarks text not null default '', wire integer not null default 0, created integer not null, recording text not null default '', size integer not null default 0, title text not null default '', passes integer not null default 0, traps integer not null default 0, points integer not null default 0, scored integer not null default 0, developer integer not null default 0, disabled integer not null default 0, carriers integer not null default 0, destroyers integer not null default 0, hits integer not null default 0)")
 	# A match is identified by where and when it ran; the unique index makes the
 	# dedup atomic (insert ... on conflict do nothing) instead of a racy check-
 	# then-insert.
@@ -42,6 +42,14 @@ def database_create():
 # database_upgrade(version): schema migrations run on demand at the first
 # request after the version bump (app.json "schema").
 def database_upgrade(version):
+	if version == 20:
+		# What the pilot did to the ships, each kind counted by itself: carriers
+		# put out of action, carriers and destroyers sunk, and hits on ships
+		# short of either; older rows keep 0.
+		columns = [c["name"] for c in mochi.db.table("matches")]
+		for name in ["disabled", "carriers", "destroyers", "hits"]:
+			if name not in columns:
+				mochi.db.execute("alter table matches add column " + name + " integer not null default 0")
 	if version == 19:
 		# The page's highest save number by key, not for the page as a whole: a
 		# seed carries every key and the flush beside it only the edits, so a
@@ -343,10 +351,11 @@ def match_record(a):
 	# record, a checkpoint or the finish, takes its place.
 	started = whole(a, "started")
 	id = mochi.uid()
-	mochi.db.execute("insert into matches (id, world, title, session, mode, team, started, ended, reason, players, kills, deaths, cheated, developer, grade, remarks, wire, passes, traps, points, scored, created) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) on conflict(world, session, started) do update set title=excluded.title, mode=excluded.mode, team=excluded.team, ended=excluded.ended, reason=excluded.reason, players=excluded.players, kills=excluded.kills, deaths=excluded.deaths, cheated=excluded.cheated, developer=excluded.developer, grade=excluded.grade, remarks=excluded.remarks, wire=excluded.wire, passes=excluded.passes, traps=excluded.traps, points=excluded.points, scored=excluded.scored where matches.reason='flying'",
+	mochi.db.execute("insert into matches (id, world, title, session, mode, team, started, ended, reason, players, kills, deaths, cheated, developer, grade, remarks, wire, passes, traps, points, scored, disabled, carriers, destroyers, hits, created) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) on conflict(world, session, started) do update set title=excluded.title, mode=excluded.mode, team=excluded.team, ended=excluded.ended, reason=excluded.reason, players=excluded.players, kills=excluded.kills, deaths=excluded.deaths, cheated=excluded.cheated, developer=excluded.developer, grade=excluded.grade, remarks=excluded.remarks, wire=excluded.wire, passes=excluded.passes, traps=excluded.traps, points=excluded.points, scored=excluded.scored, disabled=excluded.disabled, carriers=excluded.carriers, destroyers=excluded.destroyers, hits=excluded.hits where matches.reason='flying'",
 		id, world, title, session, a.input("mode", "")[:32], a.input("team", "")[:16], started, whole(a, "ended"), a.input("reason", "")[:32],
 		a.input("players", "")[:1024], whole(a, "kills"), whole(a, "deaths"), whole(a, "cheated"), whole(a, "developer"), a.input("grade", "")[:16], a.input("remarks", "")[:256], whole(a, "wire"),
-		whole(a, "passes"), whole(a, "traps"), whole(a, "points"), whole(a, "scored"), mochi.time.now())
+		whole(a, "passes"), whole(a, "traps"), whole(a, "points"), whole(a, "scored"),
+		whole(a, "disabled"), whole(a, "carriers"), whole(a, "destroyers"), whole(a, "hits"), mochi.time.now())
 	stored = mochi.db.exists("select 1 from matches where world = ? and session = ? and started = ? and id = ?", world, session, started, id)
 	return {"data": {"stored": stored}}
 
@@ -363,12 +372,12 @@ def match_list(a):
 		return
 	before = whole(a, "before")
 	id = a.input("id", "")[:64]
-	matches = mochi.db.rows("select id, world, title, session, mode, team, started, ended, reason, players, kills, deaths, cheated, developer, grade, remarks, wire, recording, size from matches where ?=0 or started<? or (started=? and id<?) order by started desc, id desc limit ?", before, before, before, id, PAGE + 1) or []
+	matches = mochi.db.rows("select id, world, title, session, mode, team, started, ended, reason, players, kills, deaths, cheated, developer, grade, remarks, wire, disabled, carriers, destroyers, hits, recording, size from matches where ?=0 or started<? or (started=? and id<?) order by started desc, id desc limit ?", before, before, before, id, PAGE + 1) or []
 	more = len(matches) > PAGE
 	# Totals span every row, not the page listed, and include cheated and
 	# developer-mode flights (a logbook, not a leaderboard). started/ended are epoch milliseconds, hence /
 	# 1000.
-	totals = mochi.db.row("select count(*) as flights, sum(ended - started) / 1000 as seconds, sum(kills) as kills, sum(deaths) as deaths, sum(cheated) as cheated, sum(passes) as passes, sum(traps) as traps, sum(points) as points, sum(scored) as scored from matches")
+	totals = mochi.db.row("select count(*) as flights, sum(ended - started) / 1000 as seconds, sum(kills) as kills, sum(deaths) as deaths, sum(cheated) as cheated, sum(passes) as passes, sum(traps) as traps, sum(points) as points, sum(scored) as scored, sum(disabled) as disabled, sum(carriers) as carriers, sum(destroyers) as destroyers, sum(hits) as hits from matches")
 	return {"data": {"matches": matches[:PAGE], "more": more, "totals": totals}}
 
 # servers() -> {"data": {"servers": [...]}}: the public world servers hosting

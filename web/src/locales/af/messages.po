@@ -173,6 +173,14 @@ msgstr "{key} om te sluit"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} het {victim} vernietig"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} het {victim} buite aksie gestel"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} het {victim} gekelder"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} het met 'n wrak gebots"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} het neergestort"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} is buite aksie"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} het gesink"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "Botvliegtuig"
 msgid "Bots"
 msgstr "Bots"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "Remvalskerm"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Swenk links"
@@ -944,6 +964,16 @@ msgstr "Kap gesluit"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "Byskrif"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "Vliegdekskepe buite aksie"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "Vliegdekskepe gekelder"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "Deur brand verwoes"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "Vernietig deur jou eie wapen"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "Torpedojaers gekelder"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "Hoë stratus"
 msgid "History"
 msgstr "Geskiedenis"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "Treffers op skepe"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "HMS Prince of Wales"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "Botsing in die lug"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "Kaart van die Midway-atol — beelde bevat gewysigde <0>Copernicus Sentinel-2</0>-data (2026); vliegveldgeometrie (aanloopbaan, taxibane, platforms) © <1>OpenStreetMap</1>-bydraers, gelisensieer onder <2>ODbL</2>; kus- en rifdata van <3>NOAA NCCOS</3> (publieke domein)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "Kaart van die Midway-atol — beelde bevat gewysigde <0>Copernicus Sentinel-2</0>-data (2026); vliegveldgeometrie (aanloopbaan, taxibane, platforms) © <1>OpenStreetMap</1>-bydraers, gelisensieer onder <2>ODbL</2>; kus- en rifdata van <3>NOAA</3> (publieke domein)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "Suurstoftoevoer"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "Bladsyfunksie"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "REMVALSKERM"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

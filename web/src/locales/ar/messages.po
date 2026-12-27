@@ -173,6 +173,14 @@ msgstr "{key} للإغلاق"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} دمّر {victim}"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} أخرج {victim} من المعركة"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} أغرق {victim}"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> ← <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} اصطدم بحطام"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} تحطّم"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} خارج المعركة"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "غرقت {victim}"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "طائرات البوتات"
 msgid "Bots"
 msgstr "البوتات"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "مظلة الكبح"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "انعطف يسارًا"
@@ -944,6 +964,16 @@ msgstr "القبة مقفلة"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "التسمية التوضيحية"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "حاملات طائرات خارج المعركة"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "حاملات طائرات أُغرقت"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "دمّرها الحريق"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "دمّرك سلاحك"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "مدمرات أُغرقت"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "سحب طبقية مرتفعة"
 msgid "History"
 msgstr "السجل"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "إصابات على السفن"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "إتش إم إس برنس أوف ويلز"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "تصادم جوي"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "خريطة جزيرة ميدواي المرجانية — تحتوي الصور على بيانات <0>Copernicus Sentinel-2</0> معدّلة (2026)؛ هندسة المطار (المدرج، ممرات السير، ساحات الوقوف) © مساهمي <1>OpenStreetMap</1>، مرخّصة بموجب <2>ODbL</2>؛ بيانات الساحل والشعاب المرجانية من <3>NOAA NCCOS</3> (ملكية عامة)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "خريطة جزيرة ميدواي المرجانية — تحتوي الصور على بيانات <0>Copernicus Sentinel-2</0> معدّلة (2026)؛ هندسة المطار (المدرج، ممرات السير، ساحات الوقوف) © مساهمي <1>OpenStreetMap</1>، مرخّصة بموجب <2>ODbL</2>؛ بيانات الساحل والشعاب المرجانية من <3>NOAA</3> (ملكية عامة)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "إمداد الأكسجين"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "وظيفة الصفحة"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "مظلة الكبح"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

@@ -31,9 +31,11 @@ interface Post {
   top: number
 }
 interface Field {
-  height: number
+  height?: number
   strips?: unknown[]
+  apron?: unknown[]
   coast?: unknown[]
+  relief?: unknown
 }
 interface Scenery {
   sea: number
@@ -46,10 +48,10 @@ interface Scenery {
 function scenery(): Scenery {
   const block = /function scenery\(\)\{[\s\S]*?return \{ sea:SEA, fields, prisms, posts \};[^\n]*\n\}/.exec(source)?.[0] ?? ''
   if (!block) throw new Error('scenery not found in engine.ts')
-  const run = new Function(`const SEA=3, ISLAND_H=3.5, AIRFIELD_FLOAT=1.46, RUNWAY_FLOAT=1.5, D2R=Math.PI/180;
+  const run = new Function(`const SEA=3, PAVED=5, D2R=Math.PI/180;
     const physics_strips=[{a:[0,0],b:[100,0],w:46}];
     const runway_strips=[{a:[-1500,0],b:[1500,0],w:60}];
-    const obstacles={ islands:[{pts:[[0,0],[10,0],[10,10]]}], buildings:[{pts:[[0,0],[10,0],[10,10],[0,10]],topY:12},{pts:[[20,0],[30,0],[30,10]],topY:8}], posts:[{x:5,z:5,r:2,y1:9}] };
+    const obstacles={ islands:[{relief:{field:{name:'sand',x:0,z:0,step:8,heights:'AwAA',crowns:'AwAB'}},coast:[[0,0],[10,0],[10,10]]}], aprons:[[[0,0],[9,0],[9,9]]], buildings:[{pts:[[0,0],[10,0],[10,10],[0,10]],topY:12},{pts:[[20,0],[30,0],[30,10]],topY:8}], posts:[{x:5,z:5,r:2,y1:9}] };
     ${block}
     return scenery();`) as () => Scenery
   return run()
@@ -59,26 +61,25 @@ describe('the scenery', () => {
   it('carries the buildings as prisms and the posts as posts, and no ship: the core has those from their own files', () => {
     const world = scenery()
     expect(world.sea).toBe(3)
-    expect(world.fields).toHaveLength(3)
+    expect(world.fields).toHaveLength(4)
     expect(world.prisms).toHaveLength(2)
     expect(world.prisms[0]).toEqual({ outline: [{ x: 0, z: 0 }, { x: 10, z: 0 }, { x: 10, z: 10 }, { x: 0, z: 10 }], top: 12 })
     expect(world.posts).toEqual([{ position: { x: 5, z: 5 }, radius: 2, top: 9 }])
     expect(Object.keys(world).sort()).toEqual(['fields', 'posts', 'prisms', 'sea'])
   })
 
-  // The runway sits PROUD of the taxiways and aprons, so it needs its own field
-  // at its own height. World.surface returns the FIRST strip it hits, so the
-  // runway field must lead: where the two overlap, the runway is the real
-  // surface. It was collided at AIRFIELD_FLOAT while being drawn at
-  // RUNWAY_FLOAT, which rested the jet 4 cm below its own runway (#220).
-  it('collides the runway at the height it is drawn, and ahead of the aprons', () => {
+  // World.surface returns the first field a point is on, so the pavement leads
+  // the land about it, which is graded to the same height.
+  it('collides the pavement at the height it is drawn, and ahead of the land', () => {
     const world = scenery()
-    expect(world.fields[0].height).toBeCloseTo(3.5 + 1.5, 6)
+    expect(world.fields.slice(0, 3).map((f) => f.height)).toEqual([5, 5, 5])
     expect(world.fields[0].strips).toHaveLength(1)
-    expect(world.fields[1].height).toBeCloseTo(3.5 + 1.46, 6)
-    expect(world.fields[0].height).toBeGreaterThan(world.fields[1].height)
-    // and the drawn surface reads the same constant, not a repeated literal
-    expect(source).toMatch(/_ground_kind="runway"; return ISLAND_H\+RUNWAY_FLOAT;/)
+    expect(world.fields[2].apron).toHaveLength(3)
+    expect(world.fields[3]).toEqual({ coast: [{ x: 0, z: 0 }, { x: 10, z: 0 }, { x: 10, z: 10 }], relief: { x: 0, z: 0, step: 8, heights: 'AwAA', crowns: 'AwAB' } })
+    // and what is drawn reads the same constant, not a repeated literal
+    expect(source).toMatch(/const PAVED=5;/)
+    expect(source).toMatch(/build_airport\(\{x:cx,z:cz,h:PAVED,hd:H\}/)
+    expect(source).toMatch(/paint_geometry\(lines,PAVED\)/)
   })
 
   it('is what single player flies, and what the developer export writes', () => {

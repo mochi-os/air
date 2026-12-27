@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { airframe } from './airframes'
 import { fit, fly, point, rings, type Fitted, type Points } from './cockpit'
 import { carriage, CONTACTS, parked, rows, value, type Points as Places } from './falcon'
 import { built, seat } from './hang'
@@ -184,15 +185,30 @@ describe('the F-16 as the game draws it', () => {
       expect(points.vapour.canopy).toHaveLength(10)
     })
 
-    it.skipIf(!built.mk82 || !built.mk84).each(Object.entries(rows))('%s hangs either plain bomb under each middle pylon', (_, row) => {
+    // every store and rack the server's stations offer there is drawn, on the pylon or on what hangs from it
+    it.skipIf(!built.mk84 || !built.gbu31_plain || !built.ter9a || !built.agm65g || !built.lau117).each(Object.entries(rows))('%s hangs each bomb, rack and Maverick its middle stations offer', (kind, row) => {
       const points = read(row)
       const parts = carriage(points)
+      const hung: string[] = []
       for (const station of ['3', '7'])
-        for (const bomb of ['mk82', 'mk84'] as const) {
-          const { round } = parts[`${bomb}${station}`]
-          expect(round, `${bomb}${station}`).toEqual({ part: `pylon_${station}`, kind: bomb })
-          expect(seat(points.hardpoints[station] as never, { name: '', ...round! })?.mount[1], `${bomb}${station}`).toBeLessThan(-0.2)
+        for (const { name, places = [] } of airframe(kind).stores.stations[Number(station) - 1].fixtures) {
+          if (!name || name === 'launcher') continue // nothing hung, or the HARM's, below
+          const rack = name === 'pylon' ? undefined : { name: `${name}${station}`, kind: name }
+          if (rack) expect(parts[rack.name], rack.name).toEqual({ round: { part: `pylon_${station}`, kind: name } })
+          for (const place of places)
+            for (const [code, [entry]] of Object.entries(place)) {
+              const { round } = parts[entry]
+              expect(round, entry).toMatchObject({ part: `pylon_${station}`, kind: code.startsWith('gbu') ? `${code}_plain` : code, ...(rack && { rack }) })
+              const at = seat(points.hardpoints[station] as never, { name: '', ...round! })!
+              expect(at.forward[0], entry).toBeGreaterThan(0.99)
+              expect(at.mount[1], entry).toBeLessThan(rack ? -0.5 : -0.35)
+              hung.push(entry)
+            }
         }
+      expect(hung.filter((entry) => entry.startsWith('agm65g'))).toEqual(kind === 'f16c52' ? ['agm65g3d', 'agm65g7d'] : [])
+      expect(hung).toHaveLength(kind === 'f16c52' ? 26 : 24)
+      const [left, right] = ['b', 'c'].map((letter) => seat(points.hardpoints[3] as never, { name: '', ...parts[`gbu123${letter}`].round! })!.mount[2])
+      expect(right - left).toBeCloseTo(0.32422, 3) // to port, then to starboard
     })
 
     it.skipIf(!built.agm88).each(Object.entries(rows))('%s hangs a HARM on its own launcher, nose first and clear of the pylon', (_, row) => {

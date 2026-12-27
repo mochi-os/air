@@ -18,7 +18,7 @@
 // jet's own line, x right and y up; from the design eye the glass shows 8 to each side,
 // 2 up and 17 down.
 
-import { tangents, type Contact, type Field, type Flight, type Pen, type Vector } from './station'
+import { CAPITAL, tangents, type Contact, type Field, type Flight, type Pen, type Vector } from './station'
 
 const D = Math.PI / 180
 const FEET = 1 / 0.3048, KNOTS = 1 / 0.514444, MILES = 1 / 1852
@@ -30,7 +30,20 @@ export const FIELD: Field = { left: t(-15), right: t(15), bottom: t(-20), top: t
 // (world/games/air/aircraft/f22).
 export const ONSPEED = 12
 
-const LARGE = 0.72, SMALL = 0.54 // letters' heights
+const LARGE = 0.85, SMALL = 0.62, SLIM = 0.52 // the font's sizes: a capital stands 0.7 of them high, 0.43 degrees for the small
+
+// LEGIBLE is how the HUD view enlarges it (Symbols.legible): its smallest letters, about
+// a line that leaves the whole of it in the picture.
+export const LEGIBLE = { letter: t(SLIM) * CAPITAL, middle: t(-12) }
+
+// Seen is the flight on a display drawn scale times larger than life, and lies where a
+// direction in the world falls on it, so that it stays on the world all the same. What
+// is an angle on the world is drawn a scale's part of its size.
+type Seen = Flight & { scale: number }
+function lies(f: Seen, toward: Vector): { x: number; y: number; ahead: boolean } {
+  const at = tangents(f.body, toward)
+  return { x: at.x / f.scale, y: LEGIBLE.middle + (at.y - LEGIBLE.middle) / f.scale, ahead: at.ahead }
+}
 const HEADING = { y: -0.35, half: 3.6, squeeze: 4 }
 const DIAL = { x: 6.2, y: -3.1, radius: 1.3 }
 const LADDER = { inner: 1.1, outer: 3.6, least: 2.2, tick: 0.35 } // the outer end draws in to the least at the zenith
@@ -71,9 +84,11 @@ function heading(pen: Pen, f: Flight): void {
 function dial(pen: Pen, x: number, turn: number, words: string, held: boolean): void {
   const { y, radius } = DIAL, a = turn * 2 * Math.PI, sin = Math.sin(a), cos = Math.cos(a)
   for (let k = 0; k < 10; k++) pen.dot(t(x + radius * Math.sin(k * 36 * D)), t(y + radius * Math.cos(k * 36 * D)), t(0.055))
-  put(pen, x + sin * (radius - 0.15), y + cos * (radius - 0.15), x + sin * (radius - 0.62), y + cos * (radius - 0.62))
-  say(pen, words, x, y, words.length > 5 ? 0.44 : words.length > 4 ? 0.48 : SMALL)
-  if (held) box(pen, x, y, 1.02, 0.36)
+  const size = words.length > 5 ? SLIM : SMALL, wide = held ? 1.03 : words.length * 0.3 * size + 0.03, tall = held ? 0.37 : (CAPITAL * size) / 2 + 0.08
+  const from = Math.max(radius - 0.62, Math.min(wide / Math.abs(sin), tall / Math.abs(cos))) // short beside the number, never on it
+  put(pen, x + sin * (radius - 0.08), y + cos * (radius - 0.08), x + sin * from, y + cos * from)
+  say(pen, words, x, y, size)
+  if (held) box(pen, x, y, 1, 0.34)
 }
 
 function numbers(pen: Pen, f: Flight): void {
@@ -94,13 +109,13 @@ function numbers(pen: Pen, f: Flight): void {
 // ladder is the horizon and a pair of lines each five degrees, about the way the jet
 // goes: straight and whole above, dashed below and bent toward the horizon by half
 // their own angle, a tick at each outer end toward it and the angle beside the port one.
-function ladder(pen: Pen, f: Flight): void {
+function ladder(pen: Pen, f: Seen): void {
   const along = f.path && Math.hypot(f.path.x, f.path.z) > 0.02 ? f.path : f.body.forward
   const bearing = Math.atan2(along.z, along.x), aside = { x: -Math.sin(bearing), z: Math.cos(bearing) }
-  const middle = tangents(f.body, along).x // caged with its marker to the glass's middle
-  const at = (elevation: number, out: number, up = 0) => {
-    const c = Math.cos(elevation), s = Math.sin(elevation), forward = c - s * up
-    const place = tangents(f.body, { x: forward * Math.cos(bearing) + aside.x * out, y: s + c * up, z: forward * Math.sin(bearing) + aside.z * out })
+  const middle = lies(f, along).x // caged with its marker to the glass's middle
+  const at = (elevation: number, outward: number, upward = 0) => {
+    const c = Math.cos(elevation), s = Math.sin(elevation), out = outward * f.scale, up = upward * f.scale, forward = c - s * up
+    const place = lies(f, { x: forward * Math.cos(bearing) + aside.x * out, y: s + c * up, z: forward * Math.sin(bearing) + aside.z * out })
     return { ...place, x: place.x - middle }
   }
   const span = (a: ReturnType<typeof at>, b: ReturnType<typeof at>) => a.ahead && b.ahead && pen.line(a.x, a.y, b.x, b.y)
@@ -125,8 +140,8 @@ function ladder(pen: Pen, f: Flight): void {
 // middle, and a small triangle where the jet truly goes when the wind or a slip takes it
 // aside. With the wheels down a bracket stands beside it for the angle of attack, and
 // the beam's two bars lie where the marker should be flown.
-function path(pen: Pen, f: Flight): void {
-  const place = f.path && tangents(f.body, f.path)
+function path(pen: Pen, f: Seen): void {
+  const place = f.path && lies(f, f.path)
   if (!place || !place.ahead) return
   const y = within(place.y, FIELD.bottom + t(0.8), FIELD.top - t(0.8)), r = t(0.32)
   pen.ring(0, y, r)
@@ -138,15 +153,15 @@ function path(pen: Pen, f: Flight): void {
   }
   if (f.grounded && f.groundspeed < 15) return
   if (f.director) {
-    const c = Math.cos(f.roll), s = Math.sin(f.roll), x = f.director.roll * 0.12 * c - f.director.pitch * s, up = y + f.director.roll * 0.12 * s + f.director.pitch * c, h = t(0.3)
+    const c = Math.cos(f.roll), s = Math.sin(f.roll), aim = f.director.pitch / f.scale, x = f.director.roll * 0.12 * c - aim * s, up = y + f.director.roll * 0.12 * s + aim * c, h = t(0.3)
     pen.path([x - h, up, x, up + h, x + h, up, x, up - h, x - h, up])
   }
   if (f.gear < 0.5) return
-  const edge = -t(1.7), middle = y + within(ONSPEED * D - f.alpha, -4 * D, 4 * D)
+  const edge = -t(1.7), middle = y + within(ONSPEED * D - f.alpha, -4 * D, 4 * D) / f.scale
   pen.path([edge + t(0.3), middle + t(1), edge, middle + t(1), edge, middle - t(1), edge + t(0.3), middle - t(1)])
   pen.line(edge, middle, edge + t(0.3), middle)
   if (!f.landing) return
-  const x = -within(f.landing.across, -2.5 * D, 2.5 * D), up = y - within(f.landing.up, -1 * D, 1 * D)
+  const x = -within(f.landing.across, -2.5 * D, 2.5 * D) / f.scale, up = y - within(f.landing.up, -1 * D, 1 * D) / f.scale
   pen.line(x, y - t(1.4), x, y + t(1.4))
   pen.line(-t(1.4), up, t(1.4), up)
 }
@@ -162,14 +177,14 @@ const mark = (pen: Pen, one: Contact, x: number, y: number, h: number) => {
 // tracks are what the sensors hold. The chosen one stands larger with its own again
 // within it once a shot would count, the displays' filled triangle; off the glass it is
 // an arrow at the edge and how many degrees away it lies.
-function tracks(pen: Pen, f: Flight): void {
+function tracks(pen: Pen, f: Seen): void {
   const chosen = f.target
   for (const one of f.contacts.filter((one) => !one.chosen).sort((a, b) => a.range - b.range).slice(0, 8)) {
-    const at = tangents(f.body, one.toward)
+    const at = lies(f, one.toward)
     if (at.ahead && inside(at.x, at.y, t(0.5))) mark(pen, one, at.x, at.y, t(0.28))
   }
   if (!chosen) return
-  const at = tangents(f.body, chosen.toward)
+  const at = lies(f, chosen.toward)
   if (at.ahead && inside(at.x, at.y, t(0.7))) {
     mark(pen, chosen, at.x, at.y, t(0.6))
     if (f.weapon?.ready && f.armed) mark(pen, chosen, at.x, at.y, t(0.3))
@@ -205,30 +220,31 @@ function reach(pen: Pen, f: Flight): void {
 // gun is the two lines a fighter's wings touch at the range they fit, along where the
 // rounds fired a moment ago are now, and the ring where they would pass the target.
 const WING = 11 // m, a fighter's
-function gun(pen: Pen, f: Flight): void {
-  const rows = f.shots.map((shot) => ({ ...tangents(f.body, shot.toward), half: WING / 2 / Math.max(shot.range, 1) })).filter((shot) => shot.ahead)
+function gun(pen: Pen, f: Seen): void {
+  const rows = f.shots.map((shot) => ({ ...lies(f, shot.toward), half: WING / 2 / Math.max(shot.range, 1) / f.scale })).filter((shot) => shot.ahead)
   for (let i = 1; i < rows.length; i++) {
     const a = rows[i - 1], b = rows[i], long = Math.hypot(b.x - a.x, b.y - a.y) || 1, x = -(b.y - a.y) / long, y = (b.x - a.x) / long
     for (const side of [-1, 1]) pen.line(a.x + side * x * a.half, a.y + side * y * a.half, b.x + side * x * b.half, b.y + side * y * b.half)
   }
-  const at = f.weapon?.toward && f.target && tangents(f.body, f.weapon.toward)
+  const at = f.weapon?.toward && f.target && lies(f, f.weapon.toward)
   if (!at || !at.ahead) return
   pen.ring(at.x, at.y, t(0.6))
   pen.dot(at.x, at.y, t(0.07))
 }
 
-function weapon(pen: Pen, f: Flight): void {
+function weapon(pen: Pen, f: Seen): void {
   if (f.mode === 'gun' || f.mode === 'missile') { // the gun's line
-    put(pen, -0.35, 0, 0.35, 0)
-    put(pen, 0, -0.35, 0, 0.35)
+    const { y } = lies(f, f.body.forward), long = t(0.35)
+    pen.line(-long, y, long, y)
+    pen.line(0, y - long, 0, y + long)
   }
   if (f.mode === 'navigation' || !f.weapon) return
   const { name, count, toward, time } = f.weapon, x = -DIAL.x
   say(pen, f.armed ? 'ARM' : 'SAFE', x, -13.4)
-  say(pen, `${named(name)} ${name === 'gun' ? f.gun : count}`, x, -14.2, 0.48)
+  say(pen, `${named(name)} ${name === 'gun' ? f.gun : count}`, x, -14.2, SLIM)
   if (time !== null && f.target) say(pen, String(Math.round(time)), x, -15)
   if (f.mode === 'missile' && toward) { // where its seeker looks
-    const at = tangents(f.body, toward)
+    const at = lies(f, toward)
     if (at.ahead && inside(at.x, at.y, t(1.1))) for (let k = 0; k < 12; k += 2) pen.path([0, 1, 2].flatMap((i) => [at.x + t(1) * Math.sin((k + i / 2) * 30 * D), at.y + t(1) * Math.cos((k + i / 2) * 30 * D)]))
   }
   if (f.mode === 'gun') gun(pen, f)
@@ -240,7 +256,9 @@ const ALARMS = { terrain: 'PULL UP', missile: 'MISSILE', gear: 'GEAR', stall: 'L
 
 // draw puts the whole display on the glass. clutter is how much of it the pilot has
 // taken off: 0 none, 1 the scales' small numbers and the ladder's, 2 all but the flight.
-export function draw(pen: Pen, f: Flight, clutter = 0): void {
+// The pen draws all it is given scale times larger than life about LEGIBLE's middle.
+export function draw(pen: Pen, flight: Flight, clutter = 0, scale = 1): void {
+  const f: Seen = { ...flight, scale }
   if (clutter < 2) heading(pen, f)
   numbers(pen, clutter ? { ...f, radar: null, steer: null } : f)
   ladder(pen, f)

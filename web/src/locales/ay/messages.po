@@ -173,6 +173,14 @@ msgstr "{key} jist'añataki"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} {victim} t'unjatayna"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} {victim} jan irnaqkiri tukuyatayna"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} {victim} umaru chhaqtayatayna"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} p'akjata avionampi nuwasitayna"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} liwjatayna"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} janiw irnaqkiti"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} umaru chhaqtatayna"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "Botan avionapa"
 msgid "Bots"
 msgstr "Botanaka"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "Freno paracaídas"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Ch'iqaru muytam"
@@ -944,6 +964,16 @@ msgstr "Qhatawi chintata"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "Qhanañchawi"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "Jan irnaqkiri portaavionesanaka"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "Umaru chhaqtayata portaavionesanaka"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "Ninamp t'unjatawa"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "Juman armamampi t'unjata"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "Umaru chhaqtayata destructoranaka"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "Patxa stratus"
 msgid "History"
 msgstr "Sarawi"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "Barconakaru liq'tatanaka"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "HMS Prince of Wales"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "Alaxpachan tinkusiwi"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "Midway Atoll mapa — imaginakax <0>Copernicus Sentinel-2</0> mayjt'ayat yänaka apnaqi (2026); aeropuerto geometría (pista, calle de rodaje, plataformanaka) © <1>OpenStreetMap</1> yanapt'irinaka, <2>ODbL</2> ukampi licenciat; lamar thiya ukat arrecife yänakax <3>NOAA NCCOS</3> ukankiwa (dominio público)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "Midway Atoll mapa — imaginakax <0>Copernicus Sentinel-2</0> mayjt'ayat yänaka apnaqi (2026); aeropuerto geometría (pista, calle de rodaje, plataformanaka) © <1>OpenStreetMap</1> yanapt'irinaka, <2>ODbL</2> ukampi licenciat; lamar thiya ukat arrecife yänakax <3>NOAA</3> ukankiwa (dominio público)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "Oxígeno churaña"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "Laphi lurawi"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "FRENO PARACAÍDAS"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

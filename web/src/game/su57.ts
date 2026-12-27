@@ -8,11 +8,12 @@
 // <name>-new.glb, so a clone without one lists none.
 import * as THREE from 'three'
 
-import type { Carriage, Hardpoint, Kind } from './hang'
+import type { Layout } from './drogue'
+import type { Carriage, Kind, Seat } from './hang'
 import type { Jet as Other } from './raptor'
 
 const files = import.meta.glob<string>(
-  ['../assets/su57-new.glb', '../assets/su57-cockpit-new.glb', '../assets/r77m-new.glb', '../assets/r74m2-new.glb', '../assets/kh58-new.glb', '../assets/kh69-new.glb'],
+  ['../assets/su57-new.glb', '../assets/su57-far-new.glb', '../assets/su57-cockpit-new.glb', '../assets/su57-parachute-new.glb', '../assets/r77m-new.glb', '../assets/r74m2-new.glb', '../assets/kh58-new.glb', '../assets/kh69-new.glb'],
   { query: '?url', import: 'default', eager: true }
 )
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
@@ -28,8 +29,10 @@ const EXTENSION = 30 / RADIAN // how far the root extensions droop: guessed, the
 
 export type Side = 'left' | 'right'
 
-// Jet is what the drives are read from: raptor.ts's, with the leading edge flaps.
+// Jet is what the drives are read from: raptor.ts's, with the leading edge flaps
+// and the braking parachutes.
 export interface Jet extends Omit<Other, 'surfaces'> {
+  parachute?: number // 0 stowed to 1 out
   surfaces?: NonNullable<Other['surfaces']> & { slat?: number }
 }
 
@@ -49,7 +52,7 @@ export function vector(jet: Jet, side: Side): number {
 // value is a drive's setting that the F/A-18C has no such joint for, and
 // undefined for any other. The fins turn whole, together to yaw and trailing
 // edges out to brake; the root extensions droop with the leading edge flaps,
-// never up; the braking parachutes stay in, since nothing flown opens them.
+// never up; the braking parachutes' door opens as they are called out.
 export function value(drive: string, jet: Jet): number | undefined {
   const [first, ...rest] = drive.split('.')
   const which = rest.join('.')
@@ -65,7 +68,7 @@ export function value(drive: string, jet: Jet): number | undefined {
     case 'launcher':
       return within(jet.launchers?.[which] ?? 0, 0, 1)
     case 'parachute':
-      return 0
+      return within(jet.parachute ?? 0, 0, 1)
     default:
       return undefined
   }
@@ -98,20 +101,23 @@ export function swing(rig: { flames: THREE.Object3D[]; exits: THREE.Vector3[] },
 }
 
 // Points is what is read here of the model's points file (tools/su57 rig.py),
-// metres in the jet's frame: x forward, y up, z to starboard.
+// metres in the jet's frame: x forward, y up, z to starboard. A seat that takes
+// several missiles lists their kinds, and one that needs a part fitted names it.
 export interface Points {
-  hardpoints: Record<string, Hardpoint & { parts: string[] }>
+  hardpoints: Record<string, { parts: string[]; rounds: Record<string, Seat & { kinds?: string[]; parts?: string[] }> }>
   nozzles: Record<string, Nozzle>
   [name: string]: unknown
 }
 
 // carriage is what each entry of the jet's stations (world games/air/aircraft/su57
-// stations.go) shows: a missile on the rail or launcher of its own bay. The store's
-// code is its model's name.
+// stations.go) shows: a missile on the rail or launcher of its own bay, an R-77M
+// in the forward one by the adapter a heavy missile does without. The store's code
+// is its model's name.
 export function carriage(points: Points): Carriage['parts'] {
   const parts: Carriage['parts'] = {}
   for (const [number, point] of Object.entries(points.hardpoints))
-    for (const [part, seat] of Object.entries(point.rounds)) parts[`${seat.kind}${number}`] = { parts: point.parts, round: { part, kind: seat.kind as Kind } }
+    for (const [part, seat] of Object.entries(point.rounds))
+      for (const kind of seat.kinds ?? [seat.kind]) parts[`${kind}${number}`] = { parts: [...point.parts, ...(seat.parts ?? [])], round: { part, kind: kind as Kind } }
   return parts
 }
 
@@ -127,12 +133,14 @@ export const CONTACTS = {
 type Document = { points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }
 const [document] = Object.values(import.meta.glob<Document>('../assets/su57-new.json', { import: 'default', eager: true }))
 if (document) document.points.carriage = carriage(document.points)
+const [canopies] = Object.values(import.meta.glob<Layout>('../assets/su57-parachute-new.json', { import: 'default', eager: true })) as (Layout | undefined)[]
 
 // row is the jet's entry in engine.ts AIRCRAFT_MODELS, or null in a clone
 // without its model.
 export const row =
   document && built['su57-new.glb']
     ? {
+        far: built['su57-far-new.glb'],
         stages: document.stages,
         length: 20.1,
         exterior: { url: built['su57-new.glb'], points: document },
@@ -143,6 +151,7 @@ export const row =
         flame: 1.34, // each flame's width over an F/A-18C's: the root of their engines' thrusts in full reheat, 142.2 kN to 78.7
         contacts: CONTACTS,
         value,
+        ...(canopies && built['su57-parachute-new.glb'] && { drogue: { url: built['su57-parachute-new.glb'], layout: canopies } }), // its braking parachutes (drogue.ts), made fast at the points file's place
         vector: (jet: Jet) => [vector(jet, 'left'), vector(jet, 'right')],
         swing,
         // by the pilot's lights' order (engine.ts exterior_lights)

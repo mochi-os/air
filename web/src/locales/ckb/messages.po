@@ -173,6 +173,14 @@ msgstr "{key} بۆ داخستن"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} {victim}ی وێران کرد"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} {victim}ی لە کار خست"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} {victim}ی نوقم کرد"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> ← <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} لەگەڵ پاشماوەی فڕۆکەیەک پێکدا"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} کەوت"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} لە کار کەوتووە"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} نوقم بوو"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "فڕۆکەی بۆتەکان"
 msgid "Bots"
 msgstr "بۆتەکان"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "پەڕەشووتی بریک"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "بۆ چەپ بسووڕێ"
@@ -944,6 +964,16 @@ msgstr "سەرپۆش قوفڵکراوە"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "ژێرنووس"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "کەشتیی فڕۆکەهەڵگری لەکارخراو"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "کەشتیی فڕۆکەهەڵگری نوقمکراو"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "بە ئاگر لەناوچوو"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "بە چەکی خۆت وێران کرایت"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "کەشتیی وێرانکەری نوقمکراو"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "ستراتۆسی بەرز"
 msgid "History"
 msgstr "مێژوو"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "لێدان لە کەشتییەکان"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "ئێچ ئێم ئێس پرینس ئۆڤ وێڵز"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "پێکدادان لە ئاسماندا"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "نەخشەی ئەتۆڵی میدوەی — وێنەکان داتای دەستکاریکراوی <0>Copernicus Sentinel-2</0> لەخۆدەگرن (2026)؛ جیۆمەتری فڕۆکەخانە (باندی فڕین، ڕێگا تاکسییەکان، شوێنەکانی وەستان) © بەشداربووانی <1>OpenStreetMap</1>، مۆڵەتپێدراو بەپێی <2>ODbL</2>؛ داتای کەناری دەریا و ڕیف لە <3>NOAA NCCOS</3> (خاوەندارێتی گشتی)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "نەخشەی ئەتۆڵی میدوەی — وێنەکان داتای دەستکاریکراوی <0>Copernicus Sentinel-2</0> لەخۆدەگرن (2026)؛ جیۆمەتری فڕۆکەخانە (باندی فڕین، ڕێگا تاکسییەکان، شوێنەکانی وەستان) © بەشداربووانی <1>OpenStreetMap</1>، مۆڵەتپێدراو بەپێی <2>ODbL</2>؛ داتای کەناری دەریا و ڕیف لە <3>NOAA</3> (خاوەندارێتی گشتی)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "دابینکردنی ئۆکسجین"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "کرداری پەڕە"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "پەڕەشووتی بریک"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

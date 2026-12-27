@@ -173,6 +173,14 @@ msgstr "{key} щоб закрити"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} знищив {victim}"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} вивів {victim} з ладу"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} потопив {victim}"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} зіткнувся з уламками"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} розбився"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} виведено з ладу"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} затонув"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "Літак ботів"
 msgid "Bots"
 msgstr "Боти"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "Гальмівний парашут"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Різко ліворуч"
@@ -944,6 +964,16 @@ msgstr "Ліхтар зафіксований"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "Підпис"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "Авіаносці, виведені з ладу"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "Потоплені авіаносці"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "Знищений пожежею"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "Знищено власною зброєю"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "Потоплені есмінці"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "Високі шаруваті"
 msgid "History"
 msgstr "Історія"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "Влучання в кораблі"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "Авіаносець «Принс оф Вельс»"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "Зіткнення в повітрі"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "Карта атола Мідвей — знімки містять змінені дані <0>Copernicus Sentinel-2</0> (2026); геометрія аеродрому (злітно-посадкова смуга, руліжні доріжки, перони) © учасники <1>OpenStreetMap</1>, ліцензовано за <2>ODbL</2>; дані про берегову лінію та рифи від <3>NOAA NCCOS</3> (суспільне надбання)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "Карта атола Мідвей — знімки містять змінені дані <0>Copernicus Sentinel-2</0> (2026); геометрія аеродрому (злітно-посадкова смуга, руліжні доріжки, перони) © учасники <1>OpenStreetMap</1>, ліцензовано за <2>ODbL</2>; дані про берегову лінію та рифи від <3>NOAA</3> (суспільне надбання)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "Подача кисню"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "Функція сторінки"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "ГАЛЬМІВНИЙ ПАРАШУТ"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

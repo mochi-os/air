@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
@@ -486,7 +486,7 @@ describe('the engine hangs the loadout on our model', () => {
     return { group, x, msl: 1, amraam: 1, loadout: null as unknown, order: undefined as unknown }
   }
   const stocked: unknown[][] = []
-  const run = new Function('THREE', 'hang_parts', 'hang_braced', 'hang_closed', 'hang_rounds', 'hang_place', 'hang_seat', 'hang_racks', 'hang_within', 'hang_grip', 'stores_entries', 'stores_standard', 'stores_order', 'sequence', 'departed', 'stores_hardware', 'stores_ordnance', 'round_kinds', 'stores_left', 'hang_pose', 'stores_place', 'hang_stock', 'hang_needed', `
+  const run = new Function('THREE', 'hang_parts', 'hang_braced', 'hang_closed', 'hang_rounds', 'hang_place', 'hang_seat', 'hang_racks', 'hang_within', 'hang_grip', 'hang_pose', 'stores_entries', 'stores_standard', 'stores_order', 'sequence', 'departed', 'stores_hardware', 'stores_ordnance', 'round_kinds', 'stores_left', 'hang_pose', 'stores_place', 'hang_stock', 'hang_needed', `
     const cfg={ shadows:false }, layer_own_group=()=>{}, init_missile_model=()=>{}, _v=new THREE.Vector3();
     let SURFACE=false, ground_rule=false, _pose={};
     const missile_protos={ aim9m:new THREE.Group(), aim120c:new THREE.Group(), blu111:new THREE.Group(), bru33:new THREE.Group(), lau61:new THREE.Group(), hydra70:new THREE.Group() };
@@ -503,7 +503,7 @@ describe('the engine hangs the loadout on our model', () => {
     ${lift('apply_stores')}
     ${lift('exterior_value')}
     const ground=(on)=>{ ground_rule=on; }, value=(x,drive,name)=>{ _pose={ x }; return exterior_value(drive,name); };
-    return { apply_stores, store_position, stages_stores, update_rails, rounds_far, ground, value, rocket:missile_protos.hydra70 };`)(THREE, parts, braced, closed, rounds, place, seat, RACKS, within, grip, entries, standard, order, sequence, departed, hardware, ORDNANCE, KINDS, left, pose, place_of, (...given: unknown[]) => stocked.push(given), needed) as {
+    return { apply_stores, store_position, stages_stores, update_rails, rounds_far, ground, value, rocket:missile_protos.hydra70 };`)(THREE, parts, braced, closed, rounds, place, seat, RACKS, within, grip, pose, entries, standard, order, sequence, departed, hardware, ORDNANCE, KINDS, left, pose, place_of, (...given: unknown[]) => stocked.push(given), needed) as {
     rocket: THREE.Object3D
     ground: (on: boolean) => void
     value: (x: unknown, drive: string, name: string) => number | undefined
@@ -796,6 +796,19 @@ describe('the engine hands the cores what each jet carries', () => {
   })
 })
 
+// What a dispenser lets go is drawn as its own model (engine.ts held_piece), so
+// one whose file is here but not in built falls unseen.
+describe('what a dispenser lets go', () => {
+  it('has its model among the built, wherever its file is', () => {
+    const let_go = Object.values(ORDNANCE).flatMap((store) => (store.holds ? [store.holds.store] : []))
+    expect(let_go.sort()).toEqual(['hydra70', 'luu2'])
+    for (const store of let_go) {
+      const file = fileURLToPath(new URL(`../assets/${KINDS[store]}-new.glb`, import.meta.url))
+      expect(Boolean(models[KINDS[store]]), store).toBe(existsSync(file))
+    }
+  })
+})
+
 describe('the model viewer', () => {
   const viewer = readFileSync(process.env.AIR_VIEWER_SOURCE ?? fileURLToPath(new URL('../components/ModelViewer.tsx', import.meta.url)), 'utf8') // AIR_VIEWER_SOURCE: a negative control's scratch copy
 
@@ -807,6 +820,15 @@ describe('the model viewer', () => {
     expect(fetched).toEqual(['    const bombs = Object.keys(built) as Kind[]'])
     expect(viewer).toContain('outfit(jet, LOADOUTS[worn].stores, missiles, FITTINGS, true)')
     expect(viewer).not.toMatch(/\bavailable\(|developer=1/) // no model in progress waits on developer mode
+  })
+
+  // a store that hangs comes from hang.ts and again from its aircraft's own list
+  it('lists each model once', () => {
+    const kept = viewer.match(/^\s+\.filter\((\(entry, k, all\) => .*)\) \/\/.*$/m)
+    expect(kept).not.toBeNull()
+    const once = new Function(`return ${kept![1]}`)() as (entry: { name: string }, k: number, all: { name: string }[]) => boolean
+    const named = ['mk82', 'cbu87', 'luu2', 'cbu87', 'tank600', 'luu2'].map((name) => ({ name }))
+    expect(named.filter(once).map((entry) => entry.name)).toEqual(['mk82', 'cbu87', 'luu2', 'tank600'])
   })
 })
 

@@ -183,12 +183,15 @@ const _line: Vector = { x: 0, y: 0, z: 0 }
 // write draws a station's symbols on a picture: land is where a direction in the world
 // falls on it, css px, or null behind it. The glass looks along the jet for a head-up
 // display and along the head for a helmet, and what it shows stands at no distance,
-// so it keeps its place in the world however the head turns.
-export function write(on: Canvas, symbols: Symbols, flight: Flight, worn: boolean, land: (toward: Vector) => [number, number] | null, colour: string, font: string): void {
+// so it keeps its place in the world however the head turns. scale is how many times
+// larger than life it is drawn.
+export function write(on: Canvas, symbols: Symbols, flight: Flight, worn: boolean, land: (toward: Vector) => [number, number] | null, colour: string, font: string, scale = 1): void {
   const level = Math.min(1, Math.max(0, symbols.bright ? symbols.bright(flight) : 1))
   if (level === 0) return
   const { forward, right, up } = worn ? flight.head : flight.body
-  const place = (x: number, y: number): [number, number] => {
+  const middle = symbols.legible?.middle ?? 0
+  const place = (across: number, above: number): [number, number] => {
+    const x = across * scale, y = middle + (above - middle) * scale
     _line.x = forward.x + right.x * x + up.x * y
     _line.y = forward.y + right.y * x + up.y * y
     _line.z = forward.z + right.z * x + up.z * y
@@ -199,8 +202,20 @@ export function write(on: Canvas, symbols: Symbols, flight: Flight, worn: boolea
   on.strokeStyle = on.fillStyle = symbols.colour ?? colour
   on.lineWidth = 1.5
   on.setLineDash([])
-  symbols.draw(pen(on, symbols.field, place, font), flight)
+  symbols.draw(pen(on, symbols.field, place, font), flight, scale)
   on.restore()
+}
+
+// enlarged is how many times larger than life the HUD view draws a display that says
+// how (Symbols.legible): there no glass bounds it, and the F/A-18C's letters stand as
+// high whatever the picture's size and zoom. No larger than leaves it within the
+// picture, high css px tall, focal of them to a tangent.
+const READ = 12 // css px, a capital's height
+const ROOM = 0.85 // of the picture's half height
+export function enlarged(symbols: Symbols, high: number, focal: number): number {
+  if (!symbols.legible) return 1
+  const { letter, middle } = symbols.legible, { bottom, top } = symbols.field, room = (ROOM * high) / 2 / focal
+  return Math.max(1, Math.min(READ / (letter * focal), (room + middle) / (middle - bottom), (room - middle) / (top - middle)))
 }
 
 const line = (): Vector => ({ x: 0, y: 0, z: 0 })

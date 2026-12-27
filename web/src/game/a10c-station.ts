@@ -96,6 +96,7 @@ export interface Own {
   pneumatic: boolean // the altimeter on its own capsule
   trimmed: boolean // the takeoff trim asked for
   testing: boolean // the fuel gauge's test held
+  detecting: boolean // the fire detectors' test held
 }
 const FULL = 5 // l of oxygen
 const WARM = 180 // s before a Maverick is ready
@@ -105,7 +106,7 @@ const MANY = 100 // seconds of anything too long to count
 // with them off.
 const RUNNING: Record<string, number> = {
   display_left_power: 2, display_right_power: 2, fire_control: 2, interface_unit: 1, tactical_radio: 1, unit_power: 1, inertial_power: 1, landing_power: 1, targeting_pod: 1, pitot_heat: 1, helmet_sight: 2, gun_arm: 2,
-  dispenser_warning: 1, dispenser_jammer: 1, dispenser_receiver: 1, dispenser_release: 1, dispenser_mode: 2, multiband_mode: 2, auxiliary_generator: 0, attitude_trim: 0.5,
+  dispenser_warning: 1, dispenser_jammer: 1, dispenser_receiver: 1, dispenser_release: 1, dispenser_mode: 2, multiband_mode: 2, beacon_mode: 0, auxiliary_generator: 0, attitude_trim: 0.5,
 }
 
 export const kept = (points: Pick<Points, 'joints'>): Own => ({
@@ -113,7 +114,7 @@ export const kept = (points: Pick<Points, 'joints'>): Own => ({
   switches: Object.fromEntries(Object.entries(points.joints).flatMap(([name, joint]) => (joint.rest === undefined ? [] : [[name, RUNNING[name] ?? joint.rest]]))),
   training: false, air: false, delivery: 'CCIP', sight: 0, depression: null, bright: { left: 1, right: 1 }, lit: 1, shifted: false, lettered: false, struck: null, count: 120, until: null, watch: null, program: 0,
   oxygen: FULL, turn: 0, heading: null, dialled: { first: null, second: null, third: 40.5 }, beacon: 74, landing: 11, marks: [], mark: null, powered: 0,
-  starting: { left: null, right: null }, cut: { left: true, right: true }, spun: -Infinity, asked: -Infinity, pressed: null, source: 'steerpoint', pneumatic: false, trimmed: false, testing: false,
+  starting: { left: null, right: null }, cut: { left: true, right: true }, spun: -Infinity, asked: -Infinity, pressed: null, source: 'steerpoint', pneumatic: false, trimmed: false, testing: false, detecting: false,
 })
 
 const around = (radians: number) => Math.atan2(Math.sin(radians), Math.cos(radians))
@@ -348,7 +349,7 @@ const DOT = 5 * D // off the course to one dot of the bar, and off a landing bea
 const BEAM = { across: 1.25 * D, up: 0.35 * D }
 
 export function needles(f: Flight, own: Own): dials.State {
-  const s = own.switches, steer = steering(f, own), to = { steerpoint: steer, beacon: f.beacon, landing: null }[own.source], beam = own.source === 'landing' && s.landing_power ? f.landing : null
+  const s = own.switches, steer = steering(f, own), to = { steerpoint: steer, beacon: s.beacon_mode ? f.beacon : null, landing: null }[own.source], beam = own.source === 'landing' && s.landing_power ? f.landing : null
   const set = (f.selected.course ?? f.selected.heading) - f.variation, bearing = to ? to.bearing - f.variation : null, away = bearing === null ? null : around(bearing - set)
   const engine = (k: number): dials.Engine => { const e = f.engines[k]; return { fan: e?.fan ?? 0, core: e?.speed ?? 0, heat: e?.heat ?? f.outside, flow: e?.flow ?? 0, oil: (e?.oil ?? 0) * PSI } }
   const within = (value: number) => Math.max(-1, Math.min(1, value)), turn = steer && around(steer.bearing - f.track)
@@ -381,6 +382,7 @@ export function lit(f: Flight, own: Own, down: boolean, all: Iterable<string>): 
     when('approach_right', Math.abs(alpha - ONSPEED) < 1.2)
     when('approach_fast', alpha < ONSPEED - 0.7)
   }
+  for (const name of ['fire_left', 'fire_auxiliary', 'fire_right']) when(name, own.detecting)
   when('gun_ready', f.armed && s.gun_arm !== 1 && f.gun > 0)
   when('steering_engaged', f.steering)
   when('canopy_unlocked', f.drive('canopy') > 0.02)
@@ -535,7 +537,8 @@ export function wired(game: Game, own: Own, now: () => Flight | null): Record<st
   HANDS.forEach((side, k) => shows(`throttle_${side}`, (f) => Math.max(-0.1, Math.min(1, f.throttles[k] ?? 0))))
   for (const name of ['pedal_left', 'pedal_right']) shows(name, (f) => f.stick.yaw)
   shows('canopy', (f) => f.drive('canopy'))
-  for (const [name, one] of [['weapon_release', 'stick_release'], ['nosewheel_steering', 'stick_paddle'], ['seat_height', 'seat_height'], ['slew_lateral', 'throttle_designator_lateral'], ['slew_vertical', 'throttle_designator_longitudinal'], ['trim_lateral', 'stick_trim_lateral'], ['throttle_speedbrake', 'throttle_speedbrake'], ['flaps', 'flap'], ['ejection_arm', 'seat_safety'], ['eject_left', 'seat_ejection'], ['eject_right', 'seat_ejection']]) same(name, one)
+  for (const [name, one] of [['weapon_release', 'stick_release'], ['nosewheel_steering', 'stick_paddle'], ['seat_bucket', 'seat_bucket'], ['slew_lateral', 'throttle_designator_lateral'], ['slew_vertical', 'throttle_designator_longitudinal'], ['trim_lateral', 'stick_trim_lateral'], ['throttle_speedbrake', 'throttle_speedbrake'], ['flaps', 'flap'], ['yaw_trim', 'trim_rudder'], ['ejection_arm', 'seat_safety'], ['eject_left', 'seat_ejection'], ['eject_right', 'seat_ejection']]) same(name, one)
+  w.seat_adjust = { read: () => 1 + Math.sign(other('seat_height')), act: (way) => theirs.seat_height?.act?.(way) } // down, hold, up
   w.trigger = { read: () => 2 * other('stick_trigger') } // through its first stop to its second
   w.trim_vertical = { read: () => -other('stick_trim_longitudinal') } // forward is +1 here and -1 there
   w.target_management_vertical = { read: () => other('throttle_designator_press') - other('stick_undesignate') }
@@ -597,6 +600,7 @@ export function wired(game: Game, own: Own, now: () => Flight | null): Record<st
   endless('accelerometer_reset', () => game.clear())
   if (theirs.standby_altimeter_set?.act) w.altimeter_pressure = { act: theirs.standby_altimeter_set.act }
   w.altimeter_mode = { read: () => s.altimeter_mode, set: (v) => { s.altimeter_mode = v; if (v !== 1) own.pneumatic = v === 2 } } // ELECT, sprung to the middle, PNEU
+  w.fire_test = { press: () => void (own.detecting = true), release: () => void (own.detecting = false) }
   w.fuel_test = { press: () => void (own.testing = true), release: () => void (own.testing = false) }
   for (const side of HANDS) { const wire = theirs[`fire_${side}`]; if (wire?.press) w[`fire_${side}`] = { read: wire.read, set: (v) => { if (v !== (wire.read?.() ?? 0)) wire.press!() } } }
   rocker('fire_extinguisher', () => theirs.extinguisher?.press?.())
@@ -614,6 +618,8 @@ export function wired(game: Game, own: Own, now: () => Flight | null): Record<st
   tied('battery', 'battery', [1, 0])
   for (const side of HANDS) tied(`generator_${side}`, `generator_${side}`, [1, 0])
   tied('auxiliary_power', 'auxiliary_power', [1, 0])
+  tied('external_wing', 'fuel_external_wing', [2, 1]) // off stops the wing tanks' fuel, on lets it come
+  tied('external_body', 'fuel_external_centre', [2, 1])
   tied('inertial_power', 'sensor_inertial', [0, 3])
   tied('bleed_air', 'bleed_air', [0, 2])
   if (theirs.fuel_probe) w.receiver_door = ordered(theirs.fuel_probe, [1, 0]) // CLOSE, OPEN
@@ -640,7 +646,10 @@ export function wired(game: Game, own: Own, now: () => Flight | null): Record<st
   for (const [name, place] of [['tens', 10000], ['units', 1000], ['tenths', 100]] as const) endless(`ultra_${name}`, (_, by) => tune('second', stepped(tuned('second'), place, by)))
   endless('ultra_fractions', (_, by) => tune('second', stepped(tuned('second'), 25, by, 4)))
   w.ultra_hundreds = { read: () => (tuned('second') >= 300 ? 1 : 0), set: (v) => tune('second', (tuned('second') % 100) + 200 + 100 * v) }
-  const channel = (value: number) => { if (value >= 1 && value <= 126 && game.enter('beacon', value)) own.beacon = value }
+  // the game turns its set on as a channel is entered, so with the mode at OFF, where the
+  // jet starts, a channel only waits on the dial for the switch to leave it
+  const channel = (value: number) => { if (value >= 1 && value <= 126 && (!s.beacon_mode || game.enter('beacon', value))) own.beacon = value }
+  w.beacon_mode = { read: () => s.beacon_mode, set: (v) => { if (v && !s.beacon_mode) game.enter('beacon', own.beacon); s.beacon_mode = v } }
   endless('beacon_units', (_, by) => channel(own.beacon - (own.beacon % 10) + (((own.beacon % 10) + by + 10) % 10)))
   endless('beacon_tens', (_, by) => channel(own.beacon + 10 * by))
   endless('landing_frequency', (_, by) => { const value = Math.max(1, Math.min(20, own.landing + by)); if (game.enter('landing', value)) own.landing = value })
@@ -768,8 +777,8 @@ export function start(game: Game, points: Points): Station {
   return {
     wires,
     faces,
-    symbols: { field: hud.FIELD, draw: (on, f) => { if (working(f, own)) hud.draw(on, glass(f, own, heights(game, f)), f.body) } },
-    visor: { field: helmet.FIELD, bright: (f) => ((s.helmet_sight === 0 || (s.helmet_sight === 2 && f.power.main)) && !(working(f, own) && hud.seen(f.body, f.head.forward)) ? 1 : 0), draw: (on, f) => helmet.draw(on, sight(f, own), f.head) }, // BAT, OFF, ON; dark through the head-up display, a guess, where the two would lie over each other
+    symbols: { field: hud.FIELD, legible: hud.LEGIBLE, draw: (on, f, scale) => { if (working(f, own)) hud.draw(on, glass(f, own, heights(game, f)), f.body, scale) } },
+    visor: { field: helmet.FIELD, bright: (f) => ((s.helmet_sight === 0 || (s.helmet_sight === 2 && f.power.main)) && !(working(f, own) && hud.near(f.body, f.head.forward, helmet.REACH)) ? 1 : 0), draw: (on, f) => helmet.draw(on, sight(f, own), f.head) }, // BAT, OFF, ON; dark through the head-up display, a guess, where the two would lie over each other
     safe: () => s.gun_arm === 1,
     lamps: (f) => lit(f, own, wires.gear?.read ? wires.gear.read() === 0 : f.gear > 0.5, Object.keys(points.cockpit.lamps ?? {})),
     step: (f, seconds) => {

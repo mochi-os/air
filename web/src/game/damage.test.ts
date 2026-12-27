@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
+import { ShaderLib } from 'three'
 import { describe, expect, it } from 'vitest'
 import ford from '../assets/ford.json'
-import { chance, FLAME, FINISH, flames, GLOW, grid, HEAD, inside, PAINT, type Puff, type Region, roof, smoke, SMOKE, spray, stain, vents, worn } from './damage'
+import { chance, CLOUD, cloud, crowd, FLAME, FINISH, flames, GLOW, grid, HEAD, inside, PAINT, type Puff, type Region, roof, smoke, SMOKE, spray, stain, veil, vents, worn, BREADTH } from './damage'
 
 // a hull of three regions with a house on it and a small radar on that
 const block = (x0: number, x1: number, z: number, bottom: number, top: number): Region['prisms'][0] => ({ outline: [[x0, -z], [x1, -z], [x1, z], [x0, z]], bottom, top })
@@ -20,6 +21,7 @@ const SHIP: Region[] = [
 ]
 const harm = (...fires: [number, number][]) => SHIP.map((_, i) => ({ wreck: fires[i]?.[0] ?? 0, fire: fires[i]?.[1] ?? 0, flooding: 0 }))
 const g = grid(SHIP)!
+const ZHUHAI = fileURLToPath(new URL('../assets/type055-new.json', import.meta.url)) // not in the repository
 const cell = (x: number, y: number, z: number) => {
   const [i, j, k] = [x, y, z].map((v, a) => Math.floor(((v - g.low[a]) / g.size[a]) * g.counts[a]))
   return i + g.counts[0] * (j + g.counts[1] * k)
@@ -38,6 +40,43 @@ describe('her regions in cells', () => {
   it('reach a little past her skin, so that what stands on it lies in one', () => {
     expect(g.cells[cell(30, 0, 12)]).toBe(1)
     expect(g.cells[cell(-30, 13.5, 0)]).toBe(2)
+  })
+
+  it('reach as far past a bow that narrows to nothing, whose tip holds no middle of a cell', () => {
+    const hull = grid([{ name: 'bow', prisms: [{ outline: [[0, -10], [60, -10], [90, -0.2], [90, 0.2], [60, 10], [0, 10]], bottom: -4, top: 8 }], holds: [] }])!
+    const at = (x: number, y: number, z: number) => [x, y, z].map((v, a) => Math.floor(((v - hull.low[a]) / hull.size[a]) * hull.counts[a])).reduce((sum, v, a) => sum + v * [1, hull.counts[0], hull.counts[0] * hull.counts[1]][a], 0)
+    expect(hull.counts[2] % 2).toBe(0) // no row of cells' middles along her middle line
+    expect(hull.cells[at(94, 2, 0.1)]).toBe(0)
+    const p = stain(hull, [{ wreck: 1, fire: 0, flooding: 0 }])
+    expect(p[2 * at(89.8, 2, 0.1)]).toBe(255)
+  })
+
+  it('never take a cell from the one its middle is in, where two meet on a slant', () => {
+    const pair: Region[] = [
+      { name: 'after', prisms: [{ outline: [[-60, -10], [20, -10], [30, 10], [-60, 10]], bottom: -8, top: 6 }], holds: [] },
+      { name: 'fore', prisms: [{ outline: [[20, -10], [60, -10], [60, 10], [30, 10]], bottom: -8, top: 6 }], holds: [] },
+    ]
+    const made = grid(pair)!
+    const [nx, ny, nz] = made.counts
+    let shared = 0
+    for (let z = 0; z < nz; z++)
+      for (let x = 0; x < nx; x++) {
+        const middle = [made.low[0] + ((x + 0.5) * made.size[0]) / nx, made.low[2] + ((z + 0.5) * made.size[2]) / nz]
+        const mine = pair.findIndex((r) => inside(r.prisms[0].outline, middle[0], middle[1]))
+        if (mine < 0) continue
+        if (Math.abs(middle[0] - 25 - middle[1] / 2) < 1) shared++
+        expect(made.cells[x + nx * (Math.floor(ny / 2) + ny * z)]).toBe(mine)
+      }
+    expect(shared).toBeGreaterThan(3) // cells the line between them runs through
+  })
+
+  it.skipIf(!existsSync(ZHUHAI))("hold the tip of the Zhuhai's bow, which burns as black as the rest of her", () => {
+    const regions = (JSON.parse(readFileSync(ZHUHAI, 'utf8')) as { regions: Region[] }).regions
+    const made = grid(regions)!
+    const p = stain(made, regions.map(() => ({ wreck: 0.9, fire: 0, flooding: 0 })))
+    const worn_at = (x: number, y: number) => p[2 * [x, y, 0.1].map((v, a) => Math.floor(((v - made.low[a]) / made.size[a]) * made.counts[a])).reduce((sum, v, a) => sum + v * [1, made.counts[0], made.counts[0] * made.counts[1]][a], 0)] / 255
+    const tip = Math.max(...regions.flatMap((r) => r.prisms.flatMap((q) => q.outline.map(([x]) => x))))
+    for (const x of [tip - 3, tip - 1, tip]) expect(worn_at(x, 9), `${x}`).toBeGreaterThan(0.8)
   })
 
   it('are none for a ship without any', () => {
@@ -139,9 +178,12 @@ describe('smoke and flame follow from the clock alone', () => {
 
   it('hangs together: each billow of a fire a metre wide reaches the next, on a ship at speed with the wind on her bow', () => {
     const list: Puff[] = []
-    smoke({ ...source, wide: 1 }, 5, 0.6, { lit: -Infinity, dark: Infinity }, 500, (t, [x, y, z]) => [x + 15 * t, y, z], { x: -8, z: 0 }, 1, list)
-    list.reverse() // the youngest first
-    for (let i = 1; i < list.length; i++) expect(Math.abs(list[i].x - list[i - 1].x), `billow ${i}`).toBeLessThan(0.8 * (list[i].wide + list[i - 1].wide))
+    for (const detail of [1, 0.8, 0.6, 0.4]) {
+      list.length = 0
+      smoke({ ...source, wide: 1 }, 5, 0.6, { lit: -Infinity, dark: Infinity }, 500, (t, [x, y, z]) => [x + 15 * t, y, z], { x: -8, z: 0 }, detail, list)
+      list.reverse() // the youngest first
+      for (let i = 1; i < list.length; i++) expect(Math.abs(list[i].x - list[i - 1].x), `billow ${i} at detail ${detail}`).toBeLessThan((BREADTH / 2) * (list[i].wide + list[i - 1].wide))
+    }
   })
 
   it('left behind a ship that steams on, and ending where the sea closed over the place', () => {
@@ -171,6 +213,65 @@ describe('smoke and flame follow from the clock alone', () => {
     spray([[0, 0, 10]], 5, 1, 500, 1, out)
     expect(out.length).toBeGreaterThan(50)
     for (const p of out) expect(Math.hypot(p.x, p.z - 10)).toBeLessThan(5)
+  })
+
+  it('and hides a lamp behind it, not one before it or beside it', () => {
+    const puff = (x: number, z: number, alpha = 0.9): Puff => ({ x, y: 10, z, wide: 20, shade: 0, glow: 0, alpha, spin: 0 })
+    const eye: [number, number, number] = [0, 10, 0]
+    expect(veil([], eye, [500, 10, 0])).toBe(1)
+    expect(veil([puff(300, 0)], eye, [500, 10, 0])).toBeCloseTo(0.1)
+    expect(veil([puff(300, 0), puff(320, 0), puff(340, 0)], eye, [500, 10, 0])).toBe(0)
+    expect(veil([puff(300, 0)], eye, [200, 10, 0])).toBe(1)
+    expect(veil([puff(-300, 0)], eye, [500, 10, 0])).toBe(1)
+    expect(veil([puff(300, 10 * BREADTH + 1)], eye, [500, 10, 0])).toBe(1)
+    const edge = veil([puff(300, 7.5 * BREADTH)], eye, [500, 10, 0])
+    expect(edge).toBeGreaterThan(0.1)
+    expect(edge).toBeLessThan(1)
+  })
+
+  it('and thins out each fire where many burn, the same billows staying, with no jump as one more catches', () => {
+    const many = (n: number) => {
+      const out: Puff[] = []
+      smoke(source, 5, 0.6, { lit: -Infinity, dark: Infinity }, 500, still, { x: 8, z: 0 }, 1, out, n)
+      return out
+    }
+    const places = new Set(many(1).map((p) => `${p.x} ${p.y}`))
+    expect(many(1)).toEqual(puffs(500))
+    expect(many(25).length).toBeLessThan(45)
+    expect(many(25).length).toBeGreaterThan(20)
+    expect(many(25).every((p) => places.has(`${p.x} ${p.y}`))).toBe(true)
+    const [before, after] = [many(6), many(6.05)].map((list) => new Map(list.map((p) => [p.x, p.alpha])))
+    for (const [x, alpha] of before) expect(Math.abs(alpha - (after.get(x) ?? 0))).toBeLessThan(0.05)
+    const burning = { lit: 0, dark: Infinity }
+    expect(crowd([], 100)).toBe(1)
+    expect(crowd([burning, null, undefined], 100)).toBe(1)
+    expect(crowd([burning, burning, { lit: 90, dark: Infinity }], 100)).toBeCloseTo(2.5)
+    expect(crowd([burning, burning, { lit: 0, dark: 70 }], 100)).toBeCloseTo(2.5)
+  })
+
+  it('and a region that goes up at one blow leaves one dark cloud, that climbs, rolls out over its stem, hangs together and goes', () => {
+    const thrown = (time: number, charge = 3000, detail = 1) => {
+      const out: Puff[] = []
+      cloud({ since: 500, at: [0, 19, 0], charge }, 5, time, [0, 19, 0], { x: 8, z: 0 }, detail, out)
+      return out
+    }
+    const top = (list: Puff[]) => Math.max(...list.map((p) => p.y + p.wide / 2))
+    expect(thrown(499.9)).toHaveLength(0)
+    expect(thrown(500 + CLOUD)).toHaveLength(0)
+    expect(thrown(530)).toEqual(thrown(530))
+    expect(thrown(500.1).every((p) => p.glow > 0.8 && Math.hypot(p.x, p.y - 19, p.z) < 60)).toBe(true)
+    const list = thrown(530)
+    expect(top(list)).toBeGreaterThan(300)
+    expect(top(list)).toBeLessThan(450)
+    expect(top(thrown(530, 250)) / top(list)).toBeCloseTo(Math.cbrt(250 / 3000), 0)
+    expect(Math.max(...list.map((p) => p.shade))).toBeLessThan(0.25) // soot, where the burst's own smoke had paled to the sky by then
+    expect(Math.max(...list.map((p) => p.shade)) / Math.min(...list.map((p) => p.shade))).toBeGreaterThan(2) // and not all one tone
+    const middle = list.reduce((sum, p) => sum + p.x, 0) / list.length
+    const across = (low: number, high: number) => Math.max(...list.filter((p) => p.y >= low && p.y < high).map((p) => Math.hypot(p.x - middle, p.z) + p.wide / 2))
+    expect(across(220, 500)).toBeGreaterThan(1.4 * across(0, 150))
+    for (const p of list) expect(Math.min(...list.filter((q) => q !== p).map((q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) - (p.wide + q.wide) / 2))).toBeLessThan(0)
+    expect(Math.max(...thrown(500 + CLOUD - 1).map((p) => p.alpha))).toBeLessThan(0.05)
+    expect(thrown(530, 3000, 0.4)).toHaveLength(60)
   })
 
   it('by chances spread evenly from 0 to 1', () => {
@@ -205,6 +306,65 @@ describe('the engine', () => {
     const shaded = engine.match(/ship_shade_receive\(cloud_shadow_receive\(mm\)\);[^\n]*/g)!
     expect(shaded).toHaveLength(2)
     for (const line of shaded) expect(line).toContain('ship_harm_receive(mm);')
+  })
+
+  it('draws a puff as far across through every field of view, and her lamps after the smoke, dimmed by it', () => {
+    expect(engine).toContain('g.grow.array[n]=p.wide*(fire?HARM_FLARE:HARM_BREADTH);')
+    expect(engine).toContain('mvPosition.xy+=corner*(puff_near>0.0?grow:0.0);') // in metres before the eye, which a zoom then widens as it does the ship
+    for (const [chunk, text] of [['vertexShader', '#include <uv_vertex>'], ['vertexShader', '#include <project_vertex>'], ['fragmentShader', 'vec4 diffuseColor = vec4( diffuse, opacity );']] as const) {
+      expect(ShaderLib.basic[chunk], `three still has ${text}`).toContain(text)
+      expect(engine).toContain(`"${text}"`)
+    }
+    expect(engine).toContain('ols_follow(); lamps_shared(); if(hand!==home) return;')
+    expect(engine).toContain('if(running) ships_each(b=>lamps_veil(b,harm_billows,')
+  })
+
+  it("dims a burning ship's lamps a few at a time, and gives them all their light back when the smoke has gone", () => {
+    const lines = engine.slice(engine.indexOf('const LAMPS_A_FRAME'), engine.indexOf('const night_lights=[]'))
+    const lamp = (count: number) => {
+      const shares = new Array<number>(count).fill(1)
+      return { visible: true, matrixWorld: null, shares, geometry: { attributes: { position: { count }, color: { getX: (i: number) => shares[i], setXYZ: (i: number, v: number) => void (shares[i] = v), needsUpdate: false } } } }
+    }
+    const [a, b, dark] = [lamp(50), lamp(20), lamp(10)]
+    dark.visible = false
+    const lens = { material: { opacity: 1 }, geometry: a.geometry, matrixWorld: null }
+    let share = 0.25
+    const run = new Function('THREE', 'harm_veil', 'ship_lights', 'carrier_ols', `${lines}; return lamps_veil`)(
+      { Vector3: class { fromBufferAttribute() { return this } applyMatrix4() { return this } } }, () => share,
+      [{ sets: { white: [a], red: [dark] } }, { sets: { green: [b] } }], { datumPts: lens, wavePts: lens, ballPts: lens },
+    ) as (ship: object, puffs: object[], eye: object) => void
+    const ship = { harm: { vents: [{}] } }
+    run(ship, [], {})
+    expect(lens.material.opacity).toBe(1)
+    run(ship, [{}], {})
+    expect(lens.material.opacity).toBe(0.25)
+    expect(a.shares.filter((v) => v === 0.25)).toHaveLength(30)
+    run(ship, [{}], {})
+    run(ship, [{}], {})
+    expect([...a.shares, ...b.shares].every((v) => v === 0.25)).toBe(true)
+    expect(dark.shares.every((v) => v === 1)).toBe(true)
+    share = 0.5
+    run(ship, [], {})
+    expect(lens.material.opacity).toBe(1)
+    expect([...a.shares, ...b.shares].every((v) => v === 1)).toBe(true)
+  })
+
+  it('gives a magazine that goes up her own cloud, let go where it stood in her, in place of the pale smoke of a burst', () => {
+    const lift = (name: string) => engine.slice(engine.indexOf(`function ${name}(`), engine.indexOf('\nfunction ', engine.indexOf(`function ${name}(`)))
+    const blow = (state: object | null) =>
+      new Function(
+        'state',
+        `const SHIP={ regions:${JSON.stringify(SHIP)} }, CARRIER={ height:19 }, hand={ under:false, state }, soot_queue=[{ x:1 }], bursts=[], carrier_time=77;
+        const ship_point_at=([x,y,z])=>({ x:x+1000, y, z }), explosion_at=(x,y,z,kind,charge)=>{ bursts.push([x,y,z,kind,charge]); soot_queue.push({ x }); };
+        ${lift('ship_blown')}
+        ship_blown(1); ship_blown(4); return { bursts, soot:soot_queue };`
+      )(state) as { bursts: unknown[]; soot: unknown[] }
+    const state = { clouds: [] as object[] }
+    expect(blow(state)).toEqual({ bursts: [[1030, 19, 0, 'air', 3000], [1010, 26, 0, 'air', 250]], soot: [{ x: 1 }] })
+    expect(state.clouds).toEqual([{ since: 77, at: [30, 19, 0], charge: 3000 }, { since: 77, at: [10, 26, 0], charge: 250 }])
+    expect(() => blow(null)).not.toThrow()
+    expect(engine).toContain('clouds:last?.clouds??[]')
+    expect(engine).toContain('if(at) harm_cloud(k,b.number,time,at,wind,detail,harm_billows);')
   })
 
   it("keeps each ship her own damage: a ship's record begins without any, and her materials read hers", () => {

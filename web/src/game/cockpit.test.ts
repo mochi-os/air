@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { CLICK, GLASS_LIFT, LAMP_LIFT, NOTCH, STANDOFF, WINDOWS, bounds, disc, fit, fly, follow, glass, local, pane, pick, press, release, rings, shade, shine, sight, step, turn, type Control, type Lamp, type Points, type Ring, wheel, wired } from './cockpit'
+import { CLICK, GLASS_LIFT, LAMP_LIFT, NOTCH, STANDOFF, WINDOWS, bounds, disc, fit, fly, follow, glass, local, pane, pick, point, press, release, rings, shade, shine, sight, step, turn, type Control, type Lamp, type Points, type Ring, wheel, wired } from './cockpit'
 
 // A pilot's eye at the origin looking forward (+x), a 1000 x 500 screen.
 function camera(fov = 45): THREE.PerspectiveCamera {
@@ -354,6 +354,29 @@ describe('a fitted cockpit', () => {
     expect(f.values['cockpit.toggle']).toBe(1)
   })
 
+  it('finds a control a pilot leans to see through what hides it, but not through a guard closed over it', () => {
+    const { root, points } = built()
+    points.cockpit.grips = { toggle: { centre: [0, 0, 0], radius: 0.005, size: 'small' } }
+    points.cockpit.sizes = { small: { radius: 0.01, bound: null } }
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+    // a plate half way there, on the cockpit's fixed bone
+    const plate = f.meshes[0] as THREE.SkinnedMesh
+    plate.material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })
+    plate.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0.5, -1, -1, 0.5, -1, 1, 0.5, 2, 0]), 3))
+    plate.computeBoundingBox()
+    plate.computeBoundingSphere()
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.01, 10)
+    camera.lookAt(1, 0, 0)
+    camera.updateMatrixWorld(true)
+    const found = () => point(f, camera, 100, 100, 50, 50)?.name
+    expect(found()).toBeUndefined()
+    points.cockpit.leaned = ['toggle']
+    expect(found()).toBe('toggle')
+    const bones = plate.geometry.attributes.skinIndex as THREE.BufferAttribute
+    for (let i = 0; i < bones.count; i++) bones.setX(i, plate.skeleton.bones.findIndex((b) => b.name === 'guard'))
+    expect(found()).toBeUndefined()
+  })
+
   it('moves a control up, forward, right or clockwise on the right button, whichever way its positions run', () => {
     const { root, points } = built()
     const f = fit(root, points, () => new THREE.MeshBasicMaterial())
@@ -405,6 +428,16 @@ describe('a fitted cockpit', () => {
     expect(shine(f, on)).toBe(true)
     expect(light.visible).toBe(false)
     expect(shine(f, on)).toBe(false)
+  })
+
+  it('lays a round lamp\'s glow as a disc of its lens\'s size, and any other\'s as a plate', () => {
+    const { root, points } = built()
+    Object.assign(points.cockpit.lamps!.fire, { size: [0.006, 0.006], round: true })
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial(), () => new THREE.MeshBasicMaterial())
+    const corners = (name: string) => { const p = f.lamps.get(name)!.geometry.getAttribute('position'); return Array.from({ length: p.count }, (_, i) => Math.hypot(p.getX(i), p.getY(i))) }
+    expect(Math.max(...corners('fire'))).toBeCloseTo(0.003, 6)
+    expect(corners('fire').length).toBeGreaterThan(12)
+    expect(corners('toggle_light')).toHaveLength(4)
   })
 
   it("lights a lamp's words alone where they are its own colour, and over its lens where they are not", () => {

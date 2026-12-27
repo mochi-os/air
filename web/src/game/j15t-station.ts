@@ -217,6 +217,7 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
   w.throttle_dispense = { read: () => ((theirs.throttle_dispense?.read?.() ?? 1) !== 1 ? 1 : 0) }
   w.volume_voice = theirs.upfront_volume_1 ?? {}
   w.seat_height = { read: () => 1 + Math.sign(other('seat_height')), act: (way) => theirs.seat_height?.act?.(way), set: (v) => { if (v !== 1) theirs.seat_height?.act?.(v - 1) } }
+  w.seat_bucket = { read: () => other('seat_bucket') } // the seat on its rails, where the motor has it
   const handle = () => (theirs.wing_fold_pull?.read?.() === 0 ? 3 : 2 - other('wing_fold')) // folded, held, spread, and locked too
   w.wing_fold = { // folded, held, spread: the game's handle turns a place at a time, and goes in at the last to lock
     read: () => Math.min(2, handle()),
@@ -283,7 +284,7 @@ export function start(game: Game, points: Pit): Station {
     wires, faces,
     symbols: {
       field: hud.FIELD, bright: (f) => (f.power.main ? (game.wires.symbology_brightness?.read?.() ?? 1) : 0),
-      draw: (pen, f) => hud.draw(pen, heard(f), game.language(), game.wires.symbology_reject?.read?.() ?? 0),
+      legible: hud.LEGIBLE, draw: (pen, f, scale) => hud.draw(pen, heard(f), game.language(), game.wires.symbology_reject?.read?.() ?? 0, scale),
     },
     visor: { field: hud.SIGHT, bright: (f) => (f.power.main && s.helmet_power !== 0 ? 1 : 0), draw: (pen, f) => hud.glance(pen, f, game.language(), points.cockpit.sill) },
     lamps: (f) => lit(heard(f), Object.keys(points.cockpit.lamps ?? {}), wires),

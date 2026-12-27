@@ -107,6 +107,7 @@ export function picture(f: Flight, own: Own, language: screens.Language): screen
     cautions: f.cautions.map((one) => ({ ru: CAUTIONS[one.name][0], en: CAUTIONS[one.name][1], level: one.level })),
     contacts: f.contacts.map((one) => ({
       name: one.name, north: one.north * c + one.east * s, east: one.east * c - one.north * s, altitude: one.altitude, heading: one.heading - v, speed: one.speed, kind: one.kind, chosen: one.chosen,
+      ranged: one.ranged ?? one.source !== 'infrared',
     })),
     scan: f.scan ? { on: f.scan.on, azimuth: f.scan.half, middle: f.scan.middle, elevation: f.scan.elevation, range: f.scan.range } : { on: false, azimuth: 0, middle: 0, elevation: 0, range: 0 },
     threats: f.threats.map((one) => ({ bearing: one.bearing, name: one.letters, level: one.level })),
@@ -248,6 +249,12 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
     },
   }
   turned('emission_missile', 'sensor_radar', [1, 2]) // the radar's: ОТКЛ, АВТ
+  turned('emission_optical', 'sensor_infrared', [2, 0]) // ОТКЛ, on
+
+  // the braking parachutes: one button calls them out, the other lets them go
+  const parachute = theirs.parachute_handle, out = () => parachute?.read?.() ?? 0 // in, called for, gone
+  push('parachute_deploy', () => { if (!out()) parachute?.press?.() })
+  push('parachute_release', () => { if (out() === 1) parachute?.press?.() })
 
   // the canopy: a lever that opens it and one that throws it off
   w.canopy_lever = {
@@ -347,6 +354,7 @@ export function start(game: Game, points: Points): Station {
     return state
   }
   const wires = wired(game, own, () => last)
+  if (game.wires.sensor_infrared?.read?.() !== 0) game.wires.sensor_infrared?.set?.(0) // it gives nothing away, so it searches from the start
   const knob = (name?: string) => (name ? clamp(wires[name]?.read?.() ?? 1) : 1)
   const faces = (Object.keys(GLASS) as screens.Screen[]).map((screen): Face => {
     const { glass, every, knob: name } = GLASS[screen], draw: Face['draw'] = (on, f) => screens.draw(on, screen, own.screens, seen(f))
@@ -357,7 +365,7 @@ export function start(game: Game, points: Points): Station {
   return {
     wires,
     faces,
-    symbols: { field: hud.FIELD, draw: (on, f) => { if (f.power.main) hud.draw((line) => on.path(line), seen(f), sight(f, own)) } },
+    symbols: { field: hud.FIELD, legible: hud.LEGIBLE, draw: (on, f, scale) => { if (f.power.main) hud.draw((line) => on.path(line), seen(f), sight(f, own), scale) } },
     lamps: (f) => lit(f, Object.keys(points.cockpit.lamps ?? {})),
     step: (f, seconds) => {
       last = f

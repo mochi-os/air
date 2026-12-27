@@ -25,7 +25,7 @@ function lift(name: string): string {
   const cut = end.index + 1
   return rest.startsWith('\n}', cut) ? rest.slice(0, cut + 2) : rest.slice(0, cut) // a closing brace on its own line is the function's
 }
-const from = source.indexOf('\t// Padlock (#243)'), to = source.indexOf('\tif(cfg.view!=="chase" || map_on){   // HELD zoom keys')
+const from = source.indexOf('\t// Padlock (#243)'), to = source.indexOf('\tif(cfg.view!=="chase"){   // HELD zoom keys')
 if (from < 0 || to < from) throw new Error('the padlock block not found in update_camera')
 const block = source.slice(from, to)
 // pit runs a body against the padlock, in the HUD view with the target 45° left of the nose
@@ -140,7 +140,8 @@ describe('the look-at-target key', () => {
     expect(s.az).toBeCloseTo(Math.PI / 4, 3)
   })
   it('takes the landing point up again after a glance head-down', () => {
-    expect(lift('peek_release')).toContain('if(p.padlocked&&crash_t<=0&&look_acquire()) latch(true,source);')
+    expect(lift('peek_release')).toContain('view_return(p,source)')
+    expect(lift('view_return')).toContain('if(p.padlocked&&crash_t<=0&&look_acquire()) latch(true,source);')
   })
   it('is worked by the key press, which a stick button replays and a replay still answers', () => {
     expect(source).toContain('if(ch===key_of("look.target")) look_press(source);')

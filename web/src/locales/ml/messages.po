@@ -173,6 +173,14 @@ msgstr "അടയ്ക്കാൻ {key}"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} {victim}-നെ നശിപ്പിച്ചു"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} {victim}-നെ പ്രവർത്തനരഹിതമാക്കി"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} {victim}-നെ മുക്കി"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} അവശിഷ്ടങ്ങളുമായി കൂട്�
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} തകർന്നുവീണു"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} പ്രവർത്തനരഹിതമാണ്"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} മുങ്ങി"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "ബോട്ടുകളുടെ വിമാനം"
 msgid "Bots"
 msgstr "ബോട്ടുകൾ"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "ബ്രേക്കിംഗ് പാരച്യൂട്ട്"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "ഇടത്തോട്ട് തിരിയൂ"
@@ -944,6 +964,16 @@ msgstr "മേലാപ്പ് പൂട്ടി"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "അടിക്കുറിപ്പ്"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "പ്രവർത്തനരഹിതമാക്കിയ വിമാനവാഹിനിക്കപ്പലുകൾ"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "മുക്കിയ വിമാനവാഹിനിക്കപ്പലുകൾ"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "തീപിടിച്ച് നശിച്ചു"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "സ്വന്തം ആയുധത്താൽ നശിപ്പിക്കപ്പെട്ടു"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "മുക്കിയ ഡിസ്ട്രോയറുകൾ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "ഉയർന്ന സ്ട്രാറ്റസ്"
 msgid "History"
 msgstr "ചരിത്രം"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "കപ്പലുകളിലേറ്റ പ്രഹരങ്ങൾ"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "എച്ച്എംഎസ് പ്രിൻസ് ഓഫ് വെയിൽസ്"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "ആകാശത്ത് കൂട്ടിയിടി"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "മിഡ്‌വേ അറ്റോൾ ഭൂപടം — ചിത്രങ്ങളിൽ പരിഷ്‌കരിച്ച <0>Copernicus Sentinel-2</0> ഡാറ്റ ഉൾപ്പെടുന്നു (2026); വിമാനത്താവളത്തിന്റെ ജ്യാമിതി (റൺവേ, ടാക്‌സിവേകൾ, അപ്രണുകൾ) © <1>OpenStreetMap</1> സംഭാവകർ, <2>ODbL</2> പ്രകാരം ലൈസൻസ് ചെയ്‌തത്; തീരരേഖയും പവിഴപ്പുറ്റ് ഡാറ്റയും <3>NOAA NCCOS</3> ൽ നിന്ന് (പൊതുസഞ്ചയം)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "മിഡ്‌വേ അറ്റോൾ ഭൂപടം — ചിത്രങ്ങളിൽ പരിഷ്‌കരിച്ച <0>Copernicus Sentinel-2</0> ഡാറ്റ ഉൾപ്പെടുന്നു (2026); വിമാനത്താവളത്തിന്റെ ജ്യാമിതി (റൺവേ, ടാക്‌സിവേകൾ, അപ്രണുകൾ) © <1>OpenStreetMap</1> സംഭാവകർ, <2>ODbL</2> പ്രകാരം ലൈസൻസ് ചെയ്‌തത്; തീരരേഖയും പവിഴപ്പുറ്റ് ഡാറ്റയും <3>NOAA</3> ൽ നിന്ന് (പൊതുസഞ്ചയം)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "ഓക്സിജൻ വിതരണം"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "പേജ് ഫംഗ്ഷൻ"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "ബ്രേക്കിംഗ് പാരച്യൂട്ട്"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

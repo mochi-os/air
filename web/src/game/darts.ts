@@ -12,7 +12,8 @@ import { numbered } from './missiles'
 export type Dart = {
   position: [number, number, number]
   velocity: [number, number, number]
-  shooter: number // the firing slot, or -1 for a stray: its pilot gone, the slot's present jet did not fire it
+  shooter: number // the firing slot, or -1 for a stray (its pilot gone, the slot's present jet did not fire it) and for a ship's
+  ship: number // the number of the ship that fired it, or -1
   store: string // which missile it is, by its store id
   radar: boolean // radar-guided (#27), rather than a heat-seeker
   burning: boolean // the motor still burns: the flame drawn at its nozzle
@@ -42,7 +43,7 @@ export const REASONS = ['chaff', 'stale', 'lost', 'gimbal', 'battery', 'flare', 
 export const DART_MOST = 6
 
 // DART_STRIDE is the wire size of one dart: position f32x3, velocity f32x3,
-// shooter u8, flags u8 (bit 0 the motor
+// shooter u8 (its high bit a ship's number in the fleet, as slots stop at 127), flags u8 (bit 0 the motor
 // burning, bit 1 a stray: a round the slot's present jet did not fire, its
 // pilot gone; bits 2-3 the seeker's phase and bit 4 a chaff hold, on his own
 // AIM-120s only; bit 5 its time run out; once its seeker is loose, bits 6-7 with
@@ -83,11 +84,13 @@ export function parseDarts(missiles: Uint8Array): Dart[] {
       continue
     const record = numbered(view.getUint8(base + 29))
     if (!record) continue
+    const from = view.getUint8(base + 24)
     const flags = view.getUint8(base + 25)
     list.push({
       position,
       velocity,
-      shooter: flags & 2 ? -1 : view.getUint8(base + 24), // a stray is nobody's: the newcomer in its slot did not fire it
+      shooter: flags & 2 || from & 0x80 ? -1 : from, // a stray is nobody's: the newcomer in its slot did not fire it
+      ship: from & 0x80 ? from & 0x7f : -1,
       store: record.name,
       radar: record.radar !== undefined,
       burning: (flags & 1) !== 0,

@@ -10,9 +10,9 @@
 import * as THREE from 'three'
 import { pose as pose_joints, rig, type Joint as Rigged } from './joints'
 import { fill, type Tube } from './rockets'
-import { carried, entries, left, normalize, ORDNANCE, place_of, rockets, type Slot } from './stores'
+import { carried, entries, left, normalize, ORDNANCE, place_of, rockets, type Loadout, type Slot } from './stores'
 
-export type Kind = 'aim9m' | 'aim9x' | 'aim120c' | 'pl10' | 'pl15' | 'pl15e' | 'yj83k' | 'blu111' | 'blu110' | 'blu117' | 'bsu86' | 'gbu38' | 'gbu32' | 'gbu31' | 'gbu12' | 'gbu16' | 'gbu10' | 'gbu54' | 'mk82' | 'mk84' | 'agm88' | 'lau61' | 'hydra70' | 'bru33' | 'r77m' | 'r74m2' | 'mica-infrared' | 'mica-radar' | 'meteor' | 'hammer' | 'scalp' | 'at730' | 'bsu49' | 'cbu87' | 'cbu97' | 'cbu103' | 'cbu105' | 'gbu12_plain' | 'gbu38_plain' | 'gbu54_plain' | 'gbu10_plain' | 'gbu31_plain' | 'tank600' | 'ter9a' | 'lau105' | 'agm65d' | 'agm65g' | 'agm65h' | 'agm65l' | 'lau117' | 'lau88' | 'suu25' | 'luu2' | 'alq184'
+export type Kind = 'aim9m' | 'aim9x' | 'aim120c' | 'pl10' | 'pl15' | 'pl15e' | 'yj83k' | 'kh58' | 'kh69' | 'blu111' | 'blu110' | 'blu117' | 'bsu86' | 'gbu38' | 'gbu32' | 'gbu31' | 'gbu12' | 'gbu16' | 'gbu10' | 'gbu54' | 'mk82' | 'mk84' | 'agm88' | 'lau61' | 'hydra70' | 'bru33' | 'r77m' | 'r74m2' | 'mica-infrared' | 'mica-radar' | 'meteor' | 'asraam' | 'hammer' | 'scalp' | 'at730' | 'bsu49' | 'cbu87' | 'cbu97' | 'cbu103' | 'cbu105' | 'gbu12_plain' | 'gbu38_plain' | 'gbu54_plain' | 'gbu10_plain' | 'gbu31_plain' | 'tank600' | 'ter9a' | 'lau105' | 'agm65d' | 'agm65g' | 'agm65h' | 'agm65l' | 'lau117' | 'lau88' | 'suu25' | 'luu2' | 'alq184'
 
 export interface Round {
   name: string // the round as stores.ts names it: 9m1, 9m2a, 120c4, blu1112, blu1103, bsu868, gbu383
@@ -42,8 +42,9 @@ export type Side = 'left' | 'right' | 'centre'
 // ballute, the cluster bombs, the Air Force's guided bombs on bodies without the
 // Navy's coat (_plain), its tank, the TER-9/A rack of three, the twin LAU-105
 // launcher of its Sidewinders, the Mavericks with the LAU-117 that holds one and the
-// LAU-88 that holds three, the SUU-25 flare dispenser and the ALQ-184 jammer pod.
-const BOMBS = new Set<Kind>(['blu111', 'blu110', 'blu117', 'bsu86', 'gbu38', 'gbu32', 'gbu31', 'gbu12', 'gbu16', 'gbu10', 'gbu54', 'mk82', 'mk84', 'lau61', 'hydra70', 'bru33', 'hammer', 'scalp', 'at730', 'bsu49', 'cbu87', 'cbu97', 'cbu103', 'cbu105', 'gbu12_plain', 'gbu38_plain', 'gbu54_plain', 'gbu10_plain', 'gbu31_plain', 'tank600', 'ter9a', 'lau105', 'agm65d', 'agm65g', 'agm65h', 'agm65l', 'lau117', 'lau88', 'suu25', 'alq184'])
+// LAU-88 that holds three, the SUU-25 flare dispenser, the LUU-2 flare it lets go,
+// listed for its model as the rocket is, and the ALQ-184 jammer pod.
+const BOMBS = new Set<Kind>(['blu111', 'blu110', 'blu117', 'bsu86', 'gbu38', 'gbu32', 'gbu31', 'gbu12', 'gbu16', 'gbu10', 'gbu54', 'mk82', 'mk84', 'lau61', 'hydra70', 'bru33', 'hammer', 'scalp', 'at730', 'bsu49', 'cbu87', 'cbu97', 'cbu103', 'cbu105', 'gbu12_plain', 'gbu38_plain', 'gbu54_plain', 'gbu10_plain', 'gbu31_plain', 'tank600', 'ter9a', 'lau105', 'agm65d', 'agm65g', 'agm65h', 'agm65l', 'lau117', 'lau88', 'suu25', 'luu2', 'alq184'])
 export const RACKS = new Set<Kind>(['bru33', 'at730', 'ter9a', 'lau105', 'lau117', 'lau88'])
 
 // A round's points file, as tools/missiles and tools/bombs write it: in its own
@@ -104,9 +105,9 @@ for (const kind of ['pl10', 'pl15', 'pl15e', 'yj83k'] as const) {
   if (url && points) built[kind] = { url, points }
 }
 // The Su-57's missiles (su57.ts), in the same way.
-const arms = import.meta.glob<string>(['../assets/r77m-new.glb', '../assets/r74m2-new.glb'], { query: '?url', import: 'default', eager: true })
-const sheets = import.meta.glob<Points>(['../assets/r77m-new.json', '../assets/r74m2-new.json'], { import: 'default', eager: true })
-for (const kind of ['r77m', 'r74m2'] as const) {
+const arms = import.meta.glob<string>(['../assets/r77m-new.glb', '../assets/r74m2-new.glb', '../assets/kh58-new.glb', '../assets/kh69-new.glb'], { query: '?url', import: 'default', eager: true })
+const sheets = import.meta.glob<Points>(['../assets/r77m-new.json', '../assets/r74m2-new.json', '../assets/kh58-new.json', '../assets/kh69-new.json'], { import: 'default', eager: true })
+for (const kind of ['r77m', 'r74m2', 'kh58', 'kh69'] as const) {
   const url = arms[`../assets/${kind}-new.glb`]
   const points = sheets[`../assets/${kind}-new.json`]
   if (url && points) built[kind] = { url, points }
@@ -129,6 +130,13 @@ const radiation = {
 }
 if (radiation.url && radiation.points) built.agm88 = radiation
 
+// The Typhoon's ASRAAM (tools/typhoon), in the same way.
+const asraam = {
+  url: Object.values(import.meta.glob<string>('../assets/asraam-new.glb', { query: '?url', import: 'default', eager: true }))[0],
+  points: Object.values(import.meta.glob<Points>('../assets/asraam-new.json', { import: 'default', eager: true }))[0],
+}
+if (asraam.url && asraam.points) built.asraam = asraam
+
 // Each one's distant stage, in a file of its own until it ships in
 // rounds-far.glb, holding one part named as its kind (tools/fa18c stages.py
 // rounds): the engine fetches it with the model.
@@ -146,7 +154,7 @@ export interface Seat {
 
 // KINDS names each round's model by the store code the loadout and the sim
 // use for it.
-export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', pl10: 'pl10', pl15: 'pl15', yj83k: 'yj83k', 'mica-infrared': 'mica-infrared', 'mica-radar': 'mica-radar', meteor: 'meteor', hammer: 'hammer', scalp: 'scalp', at730: 'at730', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54', mk82: 'mk82', mk84: 'mk84', agm88: 'agm88', lau61: 'lau61', hydra70: 'hydra70', bru33: 'bru33', r77m: 'r77m', r74m2: 'r74m2', bsu49: 'bsu49', cbu87: 'cbu87', cbu97: 'cbu97', cbu103: 'cbu103', cbu105: 'cbu105', ter9a: 'ter9a', agm65d: 'agm65d', agm65g: 'agm65g', agm65h: 'agm65h', agm65l: 'agm65l', lau117: 'lau117', lau88: 'lau88', suu25: 'suu25', luu2: 'luu2', alq184: 'alq184' }
+export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', pl10: 'pl10', pl15: 'pl15', yj83k: 'yj83k', kh58: 'kh58', kh69: 'kh69', 'mica-infrared': 'mica-infrared', 'mica-radar': 'mica-radar', meteor: 'meteor', asraam: 'asraam', hammer: 'hammer', scalp: 'scalp', at730: 'at730', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54', mk82: 'mk82', mk84: 'mk84', agm88: 'agm88', lau61: 'lau61', hydra70: 'hydra70', bru33: 'bru33', r77m: 'r77m', r74m2: 'r74m2', bsu49: 'bsu49', cbu87: 'cbu87', cbu97: 'cbu97', cbu103: 'cbu103', cbu105: 'cbu105', ter9a: 'ter9a', agm65d: 'agm65d', agm65g: 'agm65g', agm65h: 'agm65h', agm65l: 'agm65l', lau117: 'lau117', lau88: 'lau88', suu25: 'suu25', luu2: 'luu2', alq184: 'alq184' }
 
 // needed is the models a round of a kind is drawn from: its own, and for a pod its
 // rockets'.
@@ -167,12 +175,14 @@ export function stock(piece: THREE.Object3D, kind: Kind, name: string, station: 
 // guided bomb on the Air Force's body. A
 // jet may hang two kinds of one class, so the entry it left from says which
 // where that is known, and where it is not it is the first of them named here.
-const FLOWN: Record<string, Kind[]> = { aim9m: ['aim9x', 'r74m2', 'pl10', 'mica-infrared'], aim120c: ['r77m', 'pl15', 'meteor', 'mica-radar'], gbu12: ['gbu12_plain'], gbu38: ['gbu38_plain'], gbu54: ['gbu54_plain'], gbu10: ['gbu10_plain'], gbu31: ['gbu31_plain'] }
-export function flown(store: string, stations: Carriage['parts'] = {}, entry = ''): string {
+const FLOWN: Record<string, Kind[]> = { aim9m: ['aim9x', 'r74m2', 'pl10', 'mica-infrared', 'asraam'], aim120c: ['r77m', 'pl15', 'meteor', 'mica-radar'], gbu12: ['gbu12_plain'], gbu38: ['gbu38_plain'], gbu54: ['gbu54_plain'], gbu10: ['gbu10_plain'], gbu31: ['gbu31_plain'] }
+export function flown(store: string, stations: Carriage['parts'] = {}, entry = '', loadout?: Loadout): string {
   const own = KINDS[store] ?? store
-  const hung = new Set(Object.values(stations).map((each) => each.round?.kind))
+  const held = loadout && Object.values(loadout).flatMap((slot) => slot.stores.filter(Boolean)) // what it carries, where that is known, of all its stations could
+  const holds = (name: string) => !held || held.some((id) => name.startsWith(id) && /^\d+[a-d]?$/.test(name.slice(id.length))) // by its own id: gbu125 is a gbu12 on station 5
+  const hung = new Set(Object.entries(stations).flatMap(([name, each]) => (each.round && holds(name) ? [each.round.kind] : [])))
   const left = stations[entry]?.round?.kind
-  return (left && FLOWN[own]?.includes(left) ? left : FLOWN[own]?.find((kind) => hung.has(kind))) ?? own
+  return (left && (left === own || FLOWN[own]?.includes(left)) ? left : FLOWN[own]?.find((kind) => hung.has(kind))) ?? own
 }
 
 // Carriage is how another aircraft's own model carries its stores, from its
@@ -404,6 +414,8 @@ export function outfit(
       const mount = fittings.mounts[r.kind]
       if (!part?.parent || !where || !model || !mount) continue
       const piece = model.clone(true)
+      const own = built[r.kind]?.points
+      if (own) pose(piece, own, 'fold', 1) // one whose wings fold is carried with them folded
       const at = place(where, mount)
       const rack = r.rack && racks.get(r.rack.name)
       const host = fittings.carriage ? part : part.parent

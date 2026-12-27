@@ -56,6 +56,7 @@ const SWITCHES = {
   master_arm: 1, gear_handle: 0, sensor_laser: 1, brake_skid: 0, brake_handle: 0, lights_landing: 1, lights_strobe: 1, lights_position: 0, lights_warning: 1, lights_console: 0.5, lights_instrument: 0.5, lights_flood: 0, lights_formation: 0, lights_test: 1,
   dispenser_mode: 1, jammer_mode: 0, battery: 0, generator_left: 0, generator_right: 0, fuel_probe: 1, sensor_inertial: 3, antenna_radio: 1, antenna_identification: 1, symbology_mode: 0, symbology_brightness: 0.8,
   auxiliary_power: 1, engine_crank: 1, seat_safety: 1, canopy_switch: 1, bleed_air: 2, flap: 0, throttle_speedbrake: 1, upfront_volume_1: 0.5, upfront_volume_2: 0.5, volume_weapon: 0.5, volume_navigation: 0.5, volume_warning: 0.5,
+  fuel_external_wing: 1, fuel_external_centre: 1,
 }
 type Held = Record<keyof typeof SWITCHES, number>
 interface Desk { game: Game; held: Held; done: string[] }
@@ -65,6 +66,7 @@ function desk(could = true): Desk {
   for (const name of Object.keys(SWITCHES) as (keyof Held)[]) wires[name] = { read: () => held[name], set: (v) => void (held[name] = v) }
   for (const name of ['fire_left', 'fire_right', 'extinguisher', 'gear_silence', 'master_caution', 'jettison_emergency', 'threat_offset', 'upfront_identify', 'trim_takeoff']) wires[name] = { read: () => 0, press: () => void done.push(name) }
   wires.canopy_jettison = { read: () => 0, pull: () => void done.push('canopy_jettison') }
+  wires.trim_rudder = { read: () => 0.75, act: (way) => void done.push(`rudder ${way}`) }
   wires.standby_altimeter_set = { act: (way) => void done.push(`standby ${way}`) }
   const note = (what: string) => (...list: unknown[]) => void done.push([what, ...list].join(' ').trim())
   const game: Game = {
@@ -203,7 +205,7 @@ describe.skipIf(!there)('the A-10C’s cockpit', () => {
       }
       for (const symbols of [s.symbols!, s.visor!]) {
         const { on, words } = pen()
-        symbols.draw(on, f)
+        symbols.draw(on, f, 1)
         expect(words.join(' ')).not.toMatch(/NaN|undefined|null|Infinity/)
         expect(words.length).toBeGreaterThan(3)
       }
@@ -221,7 +223,7 @@ describe.skipIf(!there)('the A-10C’s cockpit', () => {
     fly(f)
     for (const face of s.faces) if (!face.reflective) expect(face.bright?.(f), face.glass).toBe(0)
     const { on, words } = pen()
-    s.symbols!.draw(on, f)
+    s.symbols!.draw(on, f, 1)
     expect(words).toEqual([])
     expect(s.visor!.bright!(f)).toBe(0)
     s.wires.helmet_sight.set?.(0) // on its own battery
@@ -230,8 +232,9 @@ describe.skipIf(!there)('the A-10C’s cockpit', () => {
 
   it('hides the helmet’s symbols while the pilot looks through a head-up display that shows its own', () => {
     const { s, fly } = sat(), at = (pitch: number, heading: number, more: Partial<Flight> = {}) => { const f = flying({ head: pointed(pitch * D, heading * D), ...more }); fly(f); return s.visor!.bright!(f) }
-    expect([at(-7, 0), at(-14, 8), at(0, 0), at(-7, 12), at(-20, 0), at(-7, 180)]).toEqual([0, 0, 1, 1, 1, 1])
-    expect(at(-27, 0, { body: pointed(-20 * D) })).toBe(0) // the glass goes with the jet
+    expect([at(-7, 0), at(-14, 8), at(0, 0), at(-7, 12), at(-20, 0), at(-50, 5)]).toEqual([0, 0, 0, 0, 0, 0]) // the glass, close beside it, where the HUD view looks, and the panels under it
+    expect([at(12, 0), at(-7, 25), at(-40, 60), at(-7, 180)]).toEqual([1, 1, 1, 1])
+    expect([at(-27, 0, { body: pointed(-20 * D) }), at(-10, 0), at(-10, 0, { body: pointed(-20 * D) })]).toEqual([0, 0, 1]) // the glass goes with the jet
     s.wires.helmet_sight.set?.(0)
     expect(at(-7, 0, { power: { battery: true, main: false } })).toBe(1) // the glass is dark
   })
@@ -242,6 +245,7 @@ describe.skipIf(!there)('the switches', () => {
     const { s, held, fly } = sat()
     fly(flying())
     const cases: [string, number, Partial<Held>][] = [
+      ['external_wing', 0, { fuel_external_wing: 2 }], ['external_wing', 1, { fuel_external_wing: 1 }], ['external_body', 0, { fuel_external_centre: 2 }], ['external_body', 1, { fuel_external_centre: 1 }],
       ['master_arm', 2, { master_arm: 0 }], ['master_arm', 1, { master_arm: 1 }], ['master_arm', 0, { master_arm: 1 }], ['laser_arm', 2, { sensor_laser: 0 }], ['laser_arm', 0, { sensor_laser: 1 }], ['laser_arm', 1, { sensor_laser: 1 }],
       ['gear', 0, { gear_handle: 1 }], ['gear', 1, { gear_handle: 0 }], ['anti_skid', 0, { brake_skid: 1 }], ['anti_skid', 1, { brake_skid: 0 }], ['receiver_door', 1, { fuel_probe: 0 }], ['receiver_door', 0, { fuel_probe: 1 }], ['flaps', 2, { flap: 2 }],
       ['landing_light', 0, { lights_landing: 0 }], ['landing_light', 2, { lights_landing: 0 }], ['landing_light', 1, { lights_landing: 1 }], ['collision_lights', 1, { lights_strobe: 0 }], ['collision_lights', 0, { lights_strobe: 1 }],
@@ -254,6 +258,35 @@ describe.skipIf(!there)('the switches', () => {
       expect(held, `${name} ${at}`).toMatchObject(want)
       expect(s.wires[name].read?.(), `${name} ${at}`).toBe(at)
     }
+  })
+
+  it('raise and lower the seat, the bucket and the eye riding the game’s motor', () => {
+    const d = desk(), s = station.start({ ...d.game, wires: { ...d.game.wires, seat_height: { read: () => 1, act: (way) => void d.done.push(`seat ${way}`) }, seat_bucket: { read: () => 0.4 } } }, points)
+    s.wires.seat_adjust.act?.(1)
+    s.wires.seat_adjust.act?.(-1)
+    expect(d.done).toEqual(['seat 1', 'seat -1'])
+    expect(s.wires.seat_adjust.read?.()).toBe(2) // thrown up while the motor runs that way
+    expect(s.wires.seat_bucket.read?.()).toBe(0.4)
+    // the names engine.ts stands the eye by (seat_rise), and a switch a click reaches (pit_new_click)
+    const { seat_bucket: bucket, seat_adjust: lever } = points.joints
+    expect(bucket).toMatchObject({ motion: 'slide', flown: true })
+    expect(bucket.keys![bucket.keys!.length - 1][1]).toBeCloseTo(0.0635, 4)
+    expect(lever.flown).toBeUndefined()
+    expect(points.cockpit.around).toContain('seat_bucket')
+    expect(Object.values(points.joints).filter((one) => one.parent === 'seat_bucket').length).toBe(5)
+  })
+
+  it('trim the rudders, and test the fire detectors while the button is held', () => {
+    const { s, fly, done } = sat()
+    fly(flying())
+    s.wires.yaw_trim.act?.(1)
+    expect([done, s.wires.yaw_trim.read?.()]).toEqual([['rudder 1'], 0.75])
+    const burning = () => [...(s.lamps?.(flying({ armed: false })) ?? [])].sort()
+    expect(burning()).toEqual([])
+    s.wires.fire_test.press?.()
+    expect(burning()).toEqual(['fire_auxiliary', 'fire_left', 'fire_right'])
+    s.wires.fire_test.release?.()
+    expect(burning()).toEqual([])
   })
 
   it('follow the game when a key moves it', () => {
@@ -372,10 +405,31 @@ describe.skipIf(!there)('the switches', () => {
     const { s, done } = sat(), { fly } = sat()
     fly(flying())
     s.step?.(flying(), 0.02)
+    s.wires.beacon_mode.set?.(2)
     s.wires.beacon_units.act?.(1)
     s.wires.beacon_tens.act?.(1)
     s.wires.landing_frequency.act?.(-1)
-    expect(done).toEqual(['enter beacon 75', 'enter beacon 85', 'enter landing 10'])
+    expect(done).toEqual(['enter beacon 74', 'enter beacon 75', 'enter beacon 85', 'enter landing 10'])
+  })
+
+  it('starts with the beacon’s set off, and turns it on with its switch, on the channel dialled meanwhile', () => {
+    const { s, fly, done } = sat(), f = flying(), face = s.faces.find((one) => one.glass === 'beacon')!
+    const shown = () => { const { on, words } = canvas(); fly(f); face.draw(on, f); return words.join('') }
+    expect(s.wires.beacon_mode.read?.()).toBe(0)
+    fly(f)
+    s.wires.beacon_units.act?.(1)
+    expect(done).toEqual([])
+    expect(shown()).toBe('')
+    const own = station.kept(points)
+    own.source = 'beacon'
+    expect(station.needles(f, own).course.range).toBe(null)
+    own.switches.beacon_mode = 2
+    expect(station.needles(f, own).course.range).toBe(40 * MILE)
+    s.wires.beacon_mode.set?.(2)
+    s.wires.beacon_mode.set?.(1) // still on: nothing more to enter
+    expect(done).toEqual(['enter beacon 75'])
+    expect(s.wires.beacon_mode.read?.()).toBe(1)
+    expect(shown()).toContain('075X')
   })
 
   it('sets the transponder’s code a wheel at a time', () => {
@@ -411,7 +465,7 @@ describe.skipIf(!there)('the up-front panel', () => {
     expect(s.wires.unit_page.read?.()).toBe(3)
   })
   it('counts down from what was typed', () => {
-    const { s, keys, fly } = typing(), left = (time: number) => { const f = flying({ time }); fly(f); const { on, words } = pen(); s.symbols!.draw(on, f); return words.join(' ') }
+    const { s, keys, fly } = typing(), left = (time: number) => { const f = flying({ time }); fly(f); const { on, words } = pen(); s.symbols!.draw(on, f, 1); return words.join(' ') }
     keys('1', '3', '0', 'hack')
     expect(left(130)).toContain('01:00')
     keys('hack')

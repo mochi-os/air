@@ -4,8 +4,8 @@
 #
 # Tests for far.py: what the distant model draws and leaves to the full model,
 # its pose, its colours and cut-outs, its check, its agreement with the
-# engine's constants; and, where gltfpack and node are installed, one made,
-# simplified, compressed and decoded.
+# engine's constants, the order of its paints; and, where gltfpack, node and
+# the encoder are installed, one made, simplified, compressed and decoded.
 #
 # usage: python3 -I test_far.py
 import io, json, re, shutil, sys, tempfile, unittest
@@ -48,10 +48,10 @@ def ship(nodes, joints=None, image=png(HALF)):
 	return folder / "model.glb", {"joints": joints or {}}
 
 
-def gathered(nodes, joints=None, image=png(HALF)):
+def gathered(nodes, joints=None, image=png(HALF), deck=False):
 	path, ship_file = ship(nodes, joints, image)
 	try:
-		return far.gather(path, ship_file)
+		return far.gather(path, ship_file, deck=deck)
 	finally:
 		shutil.rmtree(path.parent)
 
@@ -63,17 +63,18 @@ def within(parts, low, high):
 
 
 class GatherTest(unittest.TestCase):
-	def test_the_deck_parts_stay_with_the_full_model(self):
-		parts = gathered([
+	def test_the_deck_parts_are_a_part_of_their_own(self):
+		nodes = [
 			{"name": "hull", "parts": [(square(0), "red")]},
 			{"name": "deck", "parts": [(square(2), "red")], "children": ["plate"]},
 			{"name": "plate", "parts": [(square(4), "red")]},
 			{"name": "deck_skirt", "parts": [(square(6), "red")]},
-			{"name": "decks", "parts": [(square(8), "red")]}])
-		self.assertTrue(within(parts, [0, 0, 0], [1, 0, 1]))
-		for x in (2, 4, 6):   # the deck, a part hanging from it, the skirt
-			self.assertFalse(within(parts, [x, 0, 0], [x + 1, 0, 1]), x)
-		self.assertTrue(within(parts, [8, 0, 0], [9, 0, 1]))   # a name the engine does not keep
+			{"name": "decks", "parts": [(square(8), "red")]}]
+		rest, deck = gathered(nodes), gathered(nodes, deck=True)
+		# the deck, a part hanging from it and the skirt; and a name the engine does not keep
+		for x, kept in ((0, False), (2, True), (4, True), (6, True), (8, False)):
+			self.assertEqual(within(rest, [x, 0, 0], [x + 1, 0, 1]), not kept, x)
+			self.assertEqual(within(deck, [x, 0, 0], [x + 1, 0, 1]), kept, x)
 
 	def test_a_whip_is_drawn_lowered_as_the_engine_sets_it(self):
 		# a whip standing on its hinge, lowered a quarter turn about x: from up the y axis to along z
@@ -130,6 +131,15 @@ class GatherTest(unittest.TestCase):
 		np.testing.assert_allclose(parts["normals"], [[0, 1, 0]] * len(parts["normals"]), atol=1e-6)
 
 
+class DrawnTest(unittest.TestCase):
+	def test_the_paints_come_as_the_scene_is_walked(self):
+		# not as the file lists its materials or its nodes: a child before its parent's next sister, a paint once
+		gltf = {"scenes": [{"nodes": [3, 0]}], "materials": [{"name": n} for n in ("a", "b", "c", "d")],
+			"nodes": [{"mesh": 0}, {"mesh": 1}, {"mesh": 2}, {"children": [2, 1]}],
+			"meshes": [{"primitives": [{"material": m} for m in used]} for used in ([0, 2], [2, 1], [3])]}
+		self.assertEqual(far.drawn(gltf), ["d", "c", "b", "a"])
+
+
 class CheckTest(unittest.TestCase):
 	@classmethod
 	def setUpClass(cls):
@@ -150,6 +160,14 @@ class CheckTest(unittest.TestCase):
 		short = dict(deep, positions=deep["positions"] * np.array([1, 1, 0.5]))
 		self.assertTrue(any(p.startswith("its extent in z") for p in far.check(deep, far.model(short))))
 
+	def test_it_holds_the_deck_to_its_own_parts(self):
+		deck = gathered([{"name": "deck", "parts": [(square(3), "red")]}], deck=True)
+		self.assertEqual(far.check(self.parts, far.model(self.parts, deck), deck=deck), [])
+		self.assertIn("its deck is drawn in 0 calls, not 1", far.check(self.parts, far.model(self.parts), deck=deck))
+		self.assertIn("its deck is drawn in 1 calls, not 0", far.check(self.parts, far.model(self.parts, deck)))
+		moved = dict(deck, positions=deck["positions"] + np.array([0, 1.1 * far.PIXEL, 0]))
+		self.assertEqual([p.split(" is ")[0] for p in far.check(self.parts, far.model(self.parts, moved), deck=deck)], ["its deck's extent in y"])
+
 	def test_a_miss_under_a_pixel_at_its_nearest_passes(self):
 		for by, found in ((0.9 * far.PIXEL, False), (1.1 * far.PIXEL, True)):
 			moved = dict(self.parts, positions=self.parts["positions"] + np.array([by, 0, 0]))
@@ -169,19 +187,44 @@ class EngineTest(unittest.TestCase):
 		self.assertEqual(far.LIMIT, json.loads((far.HERE.parent.parent / "web/src/assets/ford.json").read_text())["stages"]["far"])
 
 
-TOOLS = shutil.which("node") and pack.GLTFPACK.exists()
+ENCODER = HERE.parents[3] / "node_modules/.pnpm/node_modules/meshoptimizer/meshopt_encoder.module.js"
+TOOLS = shutil.which("node") and pack.GLTFPACK.exists() and ENCODER.exists()
 
 
-@unittest.skipUnless(TOOLS, "needs node and ../gltfpack-native")
+@unittest.skipUnless(TOOLS, "needs node, ../gltfpack-native and the meshoptimizer package")
 class PackedTest(unittest.TestCase):
-	def test_one_made_simplified_and_compressed_passes_its_check(self):
+	# A hull of three paints and a deck: the red lies highest, then the net, then the grey
+	NODES = [{"name": "hull", "parts": [(square(x, y, z), paint) for y, paint in ((0, "grey"), (4, "red"), (2, "net")) for x in range(4) for z in range(4)]},
+		{"name": "deck", "parts": [(square(x, 6, 9), "red") for x in range(4)]}]
+
+	def made(self, order):
+		path, ship_file = ship(self.NODES)
 		work = pack.WORK / "test"
 		work.mkdir(parents=True, exist_ok=True)
-		parts = gathered([{"name": "hull", "parts": [(square(x, 0, z), "red") for x in range(4) for z in range(4)]}])
-		(work / "far-raw.glb").write_bytes(far.model(parts))
-		pack.sandboxed([str(pack.GLTFPACK), "-i", str(work / "far-raw.glb"), "-o", str(work / "far.glb"), "-cc", "-si", "0.5"])
-		self.assertIn("EXT_meshopt_compression", pack.read((work / "far.glb").read_bytes())[0]["extensionsUsed"])
-		self.assertEqual(far.check(parts, pack.plain(work / "far.glb")), [])
+		parts, deck = far.gather(path, ship_file), far.gather(path, ship_file, deck=True)
+		names = [m["name"] for m in pack.read(path.read_bytes())[0]["materials"]]
+		shutil.rmtree(path.parent)
+		far.ordered(parts, deck, names, order, work, 0.5)
+		return parts, deck, work / "far.glb"
+
+	def test_one_made_simplified_and_compressed_passes_its_check(self):
+		parts, deck, made = self.made(["red", "grey", "net"])
+		self.assertIn("EXT_meshopt_compression", pack.read(made.read_bytes())[0]["extensionsUsed"])
+		self.assertEqual(far.check(parts, pack.plain(made), deck=deck), [])
+
+	def test_its_triangles_come_in_the_order_the_game_draws_their_paints(self):
+		for order, heights in ((["red", "grey", "net"], [4, 0, 2]), (["net", "red", "grey"], [2, 4, 0])):
+			_, _, made = self.made(order)
+			gltf, binary = pack.read(pack.plain(made))
+			node = next(n for n in gltf["nodes"] if n["name"] == "far")
+			primitive = gltf["meshes"][node["mesh"]]["primitives"][0]
+			corners = pack.accessor(gltf, binary, primitive["attributes"]["POSITION"])[pack.accessor(gltf, binary, primitive["indices"])]
+			height = (corners[:, 1] * node["scale"][1] + node["translation"][1]).reshape(-1, 3).mean(axis=1).round(2)
+			self.assertEqual([height[0]] + [b for a, b in zip(height, height[1:]) if a != b], heights)
+
+	def test_a_paint_the_game_s_model_lacks_is_refused(self):
+		with self.assertRaisesRegex(ValueError, "'net'"):
+			self.made(["red", "grey"])
 
 
 if __name__ == "__main__":

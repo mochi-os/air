@@ -43,6 +43,7 @@ interface Pool {
 }
 interface Harness {
   scene: THREE.Scene
+  trails: Set<{ trail: { carry(moved: (p: THREE.Vector3) => void, turned: (p: THREE.Vector3) => void): void } }>
   move(turn: THREE.Quaternion, by: THREE.Vector3): void
   carry(): void
   pool: Pool
@@ -57,17 +58,17 @@ function harness(): Harness {
     `const scene=new THREE.Scene(), home_root=new THREE.Group(), camera=new THREE.PerspectiveCamera(), render_offset=new THREE.Vector3();
     scene.add(home_root);
     let flyby_pos=null, flight_active=false, heat_prev=null, placed=null, zone=null, heat=null, shadow_frame=1;
-    const prevVP=new THREE.Matrix4(), mirror={ previous:new THREE.Matrix4(), view:new THREE.Matrix4(), inverse:new THREE.Matrix4(), eye:new THREE.Vector3(), shown:{ view:new THREE.Matrix4() } };
+    const prevVP=new THREE.Matrix4(), mirror={ camera:new THREE.PerspectiveCamera(), previous:new THREE.Matrix4(), view:new THREE.Matrix4(), inverse:new THREE.Matrix4(), eye:new THREE.Vector3(), shown:{ view:new THREE.Matrix4() } };
     const stand=()=>({ pos:new THREE.Vector3(), fwd:new THREE.Vector3(1,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1), vel_dir:new THREE.Vector3(1,0,0), q:new THREE.Quaternion() });
     const ownship=stand(), bandit=stand(), remotes=new Map(), sync_core=()=>{}, flight_get=()=>null;
     const pool=()=>({ activeList:[], px:new Float32Array(4), py:new Float32Array(4), pz:new Float32Array(4), vx:new Float32Array(4), vy:new Float32Array(4), vz:new Float32Array(4) });
-    const tracers=pool(), flares=pool(), smoke=pool(), strikes=pool(), debris=pool(), vapour_pool=pool();
-    const missiles=[], contrails=[], falling=[], soot_queue=[], RADAR={ tracks:[], latent:[], bricks:[] }, navigate={ carry(){} }, nav={}, bombs=new Map(), bomb_ends=[];
+    const tracers=pool(), flares=pool(), smoke=pool(), strikes=pool(), debris=pool();
+    const missiles=[], trails=new Set(), falling=[], soot_queue=[], RADAR={ tracks:[], latent:[], bricks:[] }, navigate={ carry(){} }, nav={}, bombs=new Map(), bomb_ends=[], drogues=[], SEARCH={ carry(){} };
     ${line(/^const moving=[^\n]*/m)}
     ${line(/^const _carried=[^\n]*/m)}
     ${line(/^const _back=[^\n]*/m)}
     ${lift('moved')}${lift('turned')}${lift('moved_at')}${lift('turned_at')}${lift('moved_fields')}${lift('turned_fields')}${lift('carry_state')}const jets_all=()=>[...new Set([ownship,bandit,...remotes.values()])];${lift('theatre_carry')}
-    return { scene, pool:smoke, views:[prevVP,mirror.previous,mirror.view,mirror.shown.view], radar:RADAR, carry:()=>theatre_carry(null,null),
+    return { scene, trails, pool:smoke, views:[prevVP,mirror.previous,mirror.view,mirror.shown.view], radar:RADAR, carry:()=>theatre_carry(null,null),
       move:(q,by)=>{ const x=q.x, y=q.y, z=q.z, w=q.w;
         moving.rows=[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y), 2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x), 2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)];
         moving.move={ x:by.x, y:by.y, z:by.z }; moving.turn.copy(q); } };`
@@ -116,6 +117,16 @@ describe("a move of the engine's frame", () => {
     expect(points.position.toArray()).toEqual([0, 0, 0])
   })
 
+  it('carries every trail in the air: where its marks stand, and the ways and winds they were left with', () => {
+    const h = harness()
+    h.move(turn, by)
+    const place = new THREE.Vector3(-3990, 6000, 140), wind = new THREE.Vector3(9, 0, -4)
+    h.trails.add({ trail: { carry(moved, turned) { moved(place); turned(wind) } } })
+    h.carry()
+    expect(place.distanceTo(new THREE.Vector3(-3990, 6000, 140).applyQuaternion(turn).add(by))).toBeLessThan(1e-9)
+    expect(wind.distanceTo(new THREE.Vector3(9, 0, -4).applyQuaternion(turn))).toBeLessThan(1e-12)
+  })
+
   it("shows a cloud where the last frame did, so the clouds' history holds through the move", () => {
     const h = harness()
     h.move(turn, by)
@@ -161,6 +172,5 @@ describe("a move of the engine's frame", () => {
     expect(lift('build_ocean')).toMatch(/ocean\.userData\.framed=true; scene\.add\(ocean\);/)
     expect(lift('dots_build')).toMatch(/p\.userData\.framed=true; scene\.add\(p\);/)
     expect(source).toMatch(/pts\.userData\.framed=true; scene\.add\(pts\); return pts; \}/)
-    expect(source).toMatch(/const mesh=new THREE\.Mesh\(geo,contrail_mat\); mesh\.frustumCulled=false; mesh\.userData\.framed=true; scene\.add\(mesh\);/)
   })
 })

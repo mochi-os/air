@@ -29,7 +29,8 @@ export interface State {
 const TEXT = t(0.5), SMALL = t(0.4)
 const EDGE = { x: t(12), y: t(9.2) } // how near the field's edge anything is held
 const HELD = t(7.6) // where the horizon stands once it is out of sight, clear of the headings
-const REACH = t(6.4) // how far it runs either way, clear of the speed and the height
+const LONG = t(6.4) // how far it runs either way, clear of the speed and the height
+export const REACH = t(9) // how far from its middle its numbers stand
 const SIZE = t(0.45) // half a mark
 
 const turned = (radians: number) => String(Math.round(((radians / D) % 360 + 360) % 360) % 360).padStart(3, '0')
@@ -51,7 +52,7 @@ function horizon(on: Pen, head: Attitude): void {
   if (over < 1e-3) return // straight up or down there is none
   const x = right.y / over, y = up.y / over // the way up, on the glass
   const off = -forward.y / over // how far along it the level lies
-  const shown = Math.abs(off) < HELD, at = shown ? off : Math.sign(off) * HELD, half = REACH
+  const shown = Math.abs(off) < HELD, at = shown ? off : Math.sign(off) * HELD, half = LONG
   const ends = [x * at - y * half, y * at + x * half, x * at + y * half, y * at - x * half] as const
   if (shown) on.line(...ends)
   else dashed(on, ...ends, t(1.6), 0.5)

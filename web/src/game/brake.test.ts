@@ -107,6 +107,17 @@ describe('the ANTI SKID switch', () => {
     expect(roll([[10, true, 45, 10]], true, 'park')).toEqual([false])
   })
 
+  it('lets a jet that lands on its lift brake at once, however slowly it comes down', () => {
+    const down = /\n(\tif\(\(ownship\.lifted\?\.converted\?\?0\)>0\) spun=landing\.at;)[^\n]*\n\tconst withheld=brakes_held\(\);/.exec(source)?.[1]
+    expect(down).toBeTruthy()
+    const held = (converted: number | null) => new Function('converted', `let sim_time=10.5, parking=false; const ownship={ speed:${40 * KT}, grounded:true, lifted:converted===null?null:{ converted } }, landing={ at:10 }, fed=()=>true; ${protection}
+      ${down}
+      return brakes_held();`)(converted) as boolean
+    expect(held(1)).toBe(false)
+    expect(held(0)).toBe(true) // its lift shut, it lands as any jet
+    expect(held(null)).toBe(true)
+  })
+
   it('holds the pedals only, never the parking brake, and watches the spin-up every frame', () => {
     expect(source).toMatch(/\n\tconst withheld=brakes_held\(\);[^\n]*\n\tinput\.brake=brakes_step\(keys\.has\(key_of\("brake\.wheel"\)\)&&!withheld,dt\);/)
     // read_input calls the module's held() for the trim switches: a local of that

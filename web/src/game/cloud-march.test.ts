@@ -21,7 +21,7 @@ const smoothstep = (a: number, b: number, x: number) => { const t = clamp((x - a
 const glsl = (expression: string) => new Function('t', 'jitter', 'clamp', 'max', `return ${expression}`) as (t: number, jitter: number, c: typeof clamp, m: typeof Math.max) => number
 
 const stride = source.match(/float dt=(clamp\(t\*[\d.]+,[\d.]+,[\d.]+\));/)
-const first = source.match(/if\(i==0\) dt\*=(max\(jitter,[\d.]+\));/)
+const first = source.match(/if\(fresh\)\{ dt\*=(max\(jitter,[\d.]+\)); fresh=false; \}/)
 const steps = source.match(/for\(int i=0;i<(\d+);i\+\+\)\{ if\(t>t1\|\|tr<0\.03\) break;/)
 const far = source.match(/float cfar=([\d.]+);/)
 
@@ -149,15 +149,81 @@ describe('the cloud about the eye', () => {
   })
 })
 
+describe('the cloud map', () => {
+  // hop's own lines, run on numbers: what it says of a height q along a level way, with a wide block `room` blocks from the nearest cloud.
+  const body = /vec2 hop\(vec3 q, vec3 way\)\{([\s\S]*?)\n\t\t\/\//.exec(source)![1]
+  it('is not asked about what lies beyond it, which the march works out for itself', () => {
+    expect(body).toMatch(/if\(max\(off\.x,off\.y\)>=uWide\.z\) return vec2\(1\.0,/)
+    expect(body, 'nor the close blocks past their own reach').toMatch(/if\(max\(off\.x,off\.y\)<uClose\.z\)\{/)
+  })
+
+  // cloud_map_frame run frame by frame, its passes counted in place of being drawn.
+  const lift = (name: string) => new RegExp(`^function ${name}\\([^\\n]*\\{[\\s\\S]*?\\}\\n(?=\\S|\\n)`, 'm').exec(source)![0]
+  const vector = (...at: number[]) => ({ x: at[0], y: at[1] ?? 0, z: at[2] ?? 0, set(x: number, y: number, z = 0) { this.x = x; this.y = y; this.z = z }, toArray() { return [this.x, this.y, this.z] } })
+  function map() {
+    const number = (value: number) => ({ value }), pass = { scene: {}, uniforms: { uCentre: { value: vector(0) }, uBlock: { value: { set() {} } }, uAlong: { value: { set() {} } }, tFrom: number(0) } }
+    const u = { uBase: number(600), uTop: number(2400), uHigh: number(5000), uCoverage: number(0.42), uDensity: number(1), uDark: number(0.45), uTime: number(4000), uGate: { value: vector(0.22, 0.5) }, uDownwind: { value: vector(-1, 0) }, uClear: { value: vector(8360, 9330) }, uMerge: { value: vector(0, 0) },
+      uChart: { value: { x: 0, y: 0 } }, uDrift: { value: { x: 0, y: 0 } }, uClose: { value: vector(0, 0, 0) }, uWide: { value: vector(0, 0, 0) }, uLight: { value: vector(0, 0, 0) }, tClose: number(0), tWide: number(0), tLight: number(0) }
+    const camera = { position: { x: 5000, y: 1500, z: -7000 } }, sun = vector(0, 0.87, 0.5), drawn = { passes: 0 }
+    const targets = (n: number) => Array.from({ length: n }, () => ({ texture: {} }))
+    const volumes = [{ across: 128, up: 128, layers: 40, stages: 4, texture: 'tClose', box: 'uClose', points: [4, 4], targets: targets(3) }, { across: 800, up: 256, layers: 20, stages: 4, texture: 'tWide', box: 'uWide', points: [4, 2], targets: targets(3) }, { across: 64, up: 64, layers: 80, stages: 1, texture: 'tLight', box: 'uLight', points: null, targets: targets(2) }].map((v) => ({ ...v, step: 0, x: 0, z: 0, begun: 0, laid: 0 }))
+    const frame = new Function('cloud_field_uniforms', 'camera', 'sun_dir', 'cloud_map', 'renderer', 'cloud_find', 'cloud_room', 'cloud_shade', 'fs_cam', 'CLOUD_ROOM', `let cloud_map_from=null; const cloud_map_last={ time:0, x:0, z:0 };\n${lift('cloud_lay')}\n${lift('cloud_map_forget')}\n${lift('cloud_map_frame')}\nreturn cloud_map_frame`)(
+      u, camera, sun, volumes, { getRenderTarget: () => null, setRenderTarget() {}, render: () => { drawn.passes++ } }, pass, pass, pass, null, 7) as () => void
+    const reach = () => [u.uClose, u.uWide, u.uLight].map((box) => box.value.z)
+    return { u, camera, sun, drawn, frame, reach }
+  }
+
+  it('is laid within twenty frames of the weather being set, about the eye, and then kept up a layer of each volume a frame', () => {
+    const { u, camera, drawn, frame, reach } = map()
+    frame()
+    expect(reach(), 'nothing to go by yet').toEqual([0, 0, 0])
+    for (let k = 1; k < 20; k++) frame()
+    expect(Math.min(...reach())).toBeGreaterThan(7000)
+    expect(u.uWide.value.z, 'as far as cumulus is drawn').toBeGreaterThan(Number(far![1]))
+    for (const [box, across] of [[u.uClose, 128], [u.uWide, 800], [u.uLight, 64]] as const) expect(Math.max(Math.abs(box.value.x - camera.position.x), Math.abs(box.value.y - camera.position.z))).toBeLessThanOrEqual(across / 2)
+    const before = drawn.passes
+    for (let k = 0; k < 60; k++) { u.uTime.value += 1 / 60; frame() }
+    expect(drawn.passes - before).toBe(180)
+  })
+
+  it('is dropped at once when what the clouds are made from changes, and not as the chart settles', () => {
+    const changes: [string, (m: ReturnType<typeof map>) => void, boolean][] = [
+      ['the cover', (m) => { m.u.uCoverage.value = 0.5 }, true], ['the wind', (m) => { m.u.uDownwind.value.y = 0.1 }, true], ['the sun', (m) => { m.sun.y = 0.5 }, true], ['the clock put back', (m) => { m.u.uTime.value = 0 }, true],
+      ['a new frame of reference', (m) => { m.u.uClear.value.x += 20 }, false], ['a minute flown', (m) => { m.camera.position.x += 15000 }, false]]
+    for (const [name, change, dropped] of changes) {
+      const m = map(); for (let k = 0; k < 40; k++) m.frame()
+      change(m); m.frame()
+      expect(m.reach().every((v) => v === 0), name).toBe(dropped)
+    }
+  })
+
+  it('keeps up with the eye at a few frames a second, and is about it again within thirty frames of a jump', () => {
+    const { u, camera, frame, reach } = map(), off = () => [u.uClose, u.uWide, u.uLight].map((box) => Math.max(Math.abs(box.value.x - camera.position.x), Math.abs(box.value.y - camera.position.z)) / box.value.z)
+    for (let k = 0; k < 20; k++) frame()
+    for (let k = 0; k < 400; k++) { u.uTime.value += 1 / 6; camera.position.x += 600 / 6; frame(); expect(Math.max(...off()), `frame ${k}`).toBeLessThan(0.6) }
+    camera.position.z += 40000
+    for (let k = 0; k < 30; k++) frame()
+    expect(Math.max(...off())).toBeLessThan(0.5)
+    expect(Math.min(...reach())).toBeGreaterThan(0)
+  })
+
+  it('keeps up with compressed time, in which the clouds billow faster', () => {
+    const { u, frame, reach } = map()
+    for (let k = 0; k < 20; k++) frame()
+    for (let k = 0; k < 600; k++) { u.uTime.value += 16 / 30; frame(); expect(Math.min(...reach()), `frame ${k}`).toBeGreaterThan(0) }
+  })
+})
+
 describe('the pixels each frame marches', () => {
   // cloud_cell run for a view of w by h, giving the view pixel each of the march's own pixels stands for.
-  const text = [/^const CLOUD_STRIDE=[^\n]*/m, /^function cloud_cell\(frame\)\{[\s\S]*?\}\n(?=function)/m].map((r) => r.exec(source)![0]).join('\n')
-  function marched(frame: number, w: number, h: number) {
+  const text = [/^const CLOUD_CELLS=[^\n]*/m, /^const CLOUD_LARGE=[^\n]*/m, /^function cloud_cell\(frame\)\{[\s\S]*?\}\n(?=function)/m].map((r) => r.exec(source)![0]).join('\n')
+  function marched(frame: number, w: number, h: number, side: number) {
     const held = (n: number) => ({ value: { at: new Array<number>(n).fill(0), set(...v: number[]) { this.at = v } } })
     const march = { uJitter: { value: 0 }, uAt: held(4) }, history = { uCell: held(3) }
-    const size = { width: Math.ceil(w / 2), height: Math.ceil(h / 2) }
-    new Function('rt', 'rt_march', 'cloud_mat', 'acc_mat', 'frame', `${text}\ncloud_cell(frame)`)({ width: w, height: h }, size, { uniforms: march }, { uniforms: history }, frame)
-    const [sx, sy, ox, oy] = march.uAt.value.at, [x, y, side] = history.uCell.value.at
+    const size = { width: Math.ceil(w / side), height: Math.ceil(h / side) }
+    new Function('rt', 'rt_march', 'cloud_mat', 'acc_mat', 'frame', `${text}\ncloud_stride=${side}; cloud_cell(frame)`)({ width: w, height: h }, size, { uniforms: march }, { uniforms: history }, frame)
+    const [sx, sy, ox, oy] = march.uAt.value.at, [x, y, told] = history.uCell.value.at
+    expect(told, 'the cell the history is told of').toBe(side)
     const pixels: number[][] = []
     for (let j = 0; j < size.height; j++) for (let i = 0; i < size.width; i++) {
       const at = [(((i + 0.5) / size.width) * sx + ox) * w, (((j + 0.5) / size.height) * sy + oy) * h]
@@ -168,9 +234,9 @@ describe('the pixels each frame marches', () => {
     return pixels
   }
 
-  it('are every pixel of the view once in four frames, at an odd size too', () => {
-    for (const [w, h] of [[8, 6], [7, 5]]) for (const start of [1, 6]) {
-      const seen = [0, 1, 2, 3].flatMap((k) => marched(start + k, w, h)).map(([x, y]) => y * w + x)
+  it('are every pixel of the view once in as many frames as a cell has, at an odd size too', () => {
+    for (const side of [2, 3]) for (const [w, h] of [[8, 6], [7, 5]]) for (const start of [1, 6]) {
+      const seen = Array.from({ length: side * side }, (_, k) => k).flatMap((k) => marched(start + k, w, h, side)).map(([x, y]) => y * w + x)
       expect(seen.sort((a, b) => a - b)).toEqual(Array.from({ length: w * h }, (_, i) => i))
     }
   })

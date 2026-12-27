@@ -29,6 +29,10 @@ const t = (degrees: number) => Math.tan(degrees * D)
 const SYMBOL = -4.5
 export const FIELD = { left: t(-15), right: t(15), bottom: t(-15.3), top: t(4.7) }
 
+// LEGIBLE says how the HUD view enlarges it (Symbols): most of its figures' height,
+// and the jet's shape, which stays put.
+export const LEGIBLE = { letter: t(0.6), middle: t(SYMBOL) }
+
 // Place is where something in the world lies: tangents off the nose.
 export interface Place { x: number; y: number }
 // Sight is what the head-up display reads beside the screens' own state.
@@ -45,8 +49,11 @@ export type Pen = (points: number[]) => void
 
 const WORDS = { takeoff: ['ВЗЛ', 'T/O'], landing: ['ПОС', 'LDG'], load: ['ny', 'G'], seconds: ['с', 's'], reheat: ['ПФ', 'AB'], dry: ['М', 'MIL'] } as const
 
-// draw puts one frame of it.
-export function draw(pen: Pen, s: State, sight: Sight): void {
+// draw puts one frame of it. The pen draws it scale times larger than life about
+// LEGIBLE's middle, so what lies on the world is brought in by as much and keeps its place.
+export function draw(pen: Pen, s: State, seen: Sight, scale = 1): void {
+  const world = (p: Place): Place => ({ x: p.x / scale, y: LEGIBLE.middle + (p.y - LEGIBLE.middle) / scale })
+  const sight = { ...seen, path: seen.path && world(seen.path), target: seen.target && world(seen.target), aim: seen.aim && world(seen.aim) }, nose = world({ x: 0, y: 0 })
   const russian = s.language === 'ru', say = (key: keyof typeof WORDS) => WORDS[key][russian ? 0 : 1]
   // line and text take degrees from the jet's shape, which fix the symbols on the glass
   const line = (...points: number[]) => pen(points.map((v, i) => (i % 2 ? t(SYMBOL + v) : t(v))))
@@ -140,8 +147,8 @@ export function draw(pen: Pen, s: State, sight: Sight): void {
   text(mode(s), -10.4, -5.8, 0.65)
 
   // what lies on the world: the nose's cross, and the way the jet flies
-  mark({ x: 0, y: 0 }, -0.28, -0.28, 0.28, 0.28)
-  mark({ x: 0, y: 0 }, -0.28, 0.28, 0.28, -0.28)
+  mark(nose, -0.28, -0.28, 0.28, 0.28)
+  mark(nose, -0.28, 0.28, 0.28, -0.28)
   if (sight.path) {
     arc(sight.path, 0.48)
     mark(sight.path, 0, 0.48, 0, 1.1)
@@ -163,7 +170,7 @@ export function draw(pen: Pen, s: State, sight: Sight): void {
   }
   if (!chosen || !sight.target) {
     // the close fight's upright search: what crosses between these is taken
-    if (s.mode === 'near_air' && s.scan.on) for (const a of [-1.5, 1.5]) pen([t(a), FIELD.bottom, t(a), FIELD.top])
+    if (s.mode === 'near_air' && s.scan.on) for (const a of [-1.5, 1.5]) pen([t(a) / scale, FIELD.bottom, t(a) / scale, FIELD.top])
     return
   }
   // the target's ring, held at the glass's edge while the target is off it: its hand
@@ -176,10 +183,11 @@ export function draw(pen: Pen, s: State, sight: Sight): void {
     mark(at, 0.4 * Math.sin(way), 0.4 * Math.cos(way), 1.3 * Math.sin(way), 1.3 * Math.cos(way))
     arc(at, 0.4)
   } else {
-    const turn = Math.min(far / 12000, 1) * 360
     arc(at, 1.2)
     for (const way of [0, 90, 180, 270]) mark(at, 1.2 * Math.sin(way * D), 1.2 * Math.cos(way * D), 0.75 * Math.sin(way * D), 0.75 * Math.cos(way * D))
     mark(at, -0.05, 0, 0.05, 0)
+    if (!chosen.ranged) return // the infrared sensor has its way alone
+    const turn = Math.min(far / 12000, 1) * 360
     if (turn < 360) {
       arc(at, 1.05, 0, turn)
       mark(at, 0.85 * Math.sin(turn * D), 0.85 * Math.cos(turn * D), 1.35 * Math.sin(turn * D), 1.35 * Math.cos(turn * D))
@@ -188,7 +196,7 @@ export function draw(pen: Pen, s: State, sight: Sight): void {
     const start = at.x - (long(words) * size * D) / 2
     write(words, size * D, (points) => pen(points.map((v, i) => (i % 2 ? at.y + 1.4 * D + v : start + v))))
   }
-  if (!s.zone || s.zone.most <= 0 || s.weapon === 'gun') return
+  if (!chosen.ranged || !s.zone || s.zone.most <= 0 || s.weapon === 'gun') return
   // the range: the target's mark on a scale that ends a quarter past the longest shot
   const top = s.zone.most * 1.25, up = (m: number) => -3.6 + 7.2 * within(m / top, 0, 1)
   line(-4.9, -3.6, -4.9, 3.6)

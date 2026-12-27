@@ -126,6 +126,9 @@ describe('an aircraft read by its own sheet', () => {
     expect([...hers, ...ours].map((start) => ashore(start, 'bay'))).toEqual([...hers.map(() => 'runway'), ...ours])
     expect([...hers, ...ours].map((start) => ashore(start, STANDARD))).toEqual([...hers, ...ours])
     expect(ashore('carrier')).toBe('carrier') // the standard aircraft's, unnamed
+    sheets.run = { ...BAY, carrier: true } // one that lands on her without a hook: her takeoff run, or parked
+    expect([...hers, ...ours].map((start) => ashore(start, 'run'))).toEqual(['carrier', 'deck', ...hers.slice(2).map(() => 'carrier'), ...ours])
+    delete sheets.run
   })
 
   it('opens a flight no higher or faster than its own start, and one without limits where it is asked', () => {

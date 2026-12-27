@@ -115,7 +115,7 @@ describe.skipIf(!there)('the F-35’s cockpit', () => {
         expect(Number.isFinite(face.bright?.(f) ?? 1)).toBe(true)
         face.draw(on, f)
       }
-      s.visor!.draw(pen, f)
+      s.visor!.draw(pen, f, 1)
       expect(words.join(' ')).not.toMatch(/NaN|undefined|null|Infinity/)
     }
   })

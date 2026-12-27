@@ -445,6 +445,12 @@ describe('the ground picture in A/G', () => {
     expect(r[3]).toMatchObject({ id: 'ship:ford', x: -9990, z: -9000, vx: 20, vz: 0 }) // 10 m east in half a second
   })
 
+  it('sees a ship as high as her deck stands over the sea, however far that lies under the chart\'s plane', () => {
+    const far = 'theatre.frame.altitude=(p)=>p.y+749; ownship.pos.y=2251; CARRIER.deckY=-729;' // the sea as it lies 98 km out
+    expect(mapped(`${far} return map_reflectors().at(-1).y;`)).toBe(20)
+    expect(mapped(`${far} RADAR.picture.mode="sea"; for(let i=0;i<200;i++) map_step(0.1); return RADAR.picture.bricks.map((b)=>b.id);`)).toEqual(['ship:ford'])
+  })
+
   it('sees a jet on the ground or a deck, with its way over the ground, and none in the air or over the sea', () => {
     const jets = mapped(`jets=[{ id:7, x:6000, y:6, z:-5000, vx:3, vy:0, vz:-4 }, { id:8, x:6000, y:500, z:-5000, vx:0, vy:0, vz:0 }, { id:9, x:-5000, y:1, z:0, vx:0, vy:0, vz:0 },
       { id:10, x:5800, y:12, z:-5800, vx:0, vy:0, vz:0 }]; return [map_reflectors().filter((r)=>r.kind==="jet"), DECKED];`)

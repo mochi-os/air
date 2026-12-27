@@ -26,9 +26,9 @@ const POUND = 0.45359237, PSI = 1 / 6.894757
 // ---- words ----
 
 // NAMES are the store codes as the jet's displays write them.
-const NAMES: Record<string, string> = { '9m': 'A-9M', '9x': 'A-9X', '120c': '120C', tank: 'TK370', belly: 'TK300', agm88: pages.HARM }
+const NAMES: Record<string, string> = { '9m': 'A-9M', '9x': 'A-9X', '120c': '120C', tank: 'TK370', belly: 'TK300', gbu10: 'GB10', gbu12: 'GB12', gbu31: 'GB31', gbu38: 'GB38', agm65g: 'AG65G', agm88: pages.HARM }
 const named = (code: string) => NAMES[code] ?? code.toUpperCase()
-const RAILS: Record<string, string> = { rail: 'MRL', launcher: 'LAU118' }
+const RAILS: Record<string, string> = { rail: 'MRL', launcher: 'LAU118', lau117: 'LAU117', ter9a: 'TER' }
 const RACK = 'MAU' // the pylon's own, written over a bomb (guessed)
 // use is what a store is let go at: '' for a tank and an empty station.
 const use = (one: Load): pages.Store['use'] => (one.count === 0 || !CLASS[one.name] ? '' : CLASS[one.name] === 'ground' ? 'ground' : CLASS[one.name] === 'heater' || CLASS[one.name] === 'radar' ? 'air' : '')
@@ -342,7 +342,7 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
   shows('canopy', (f) => f.drive('canopy'))
   shows('trim_pitch', (f) => (f.trim.pitch + 1) / 2)
   shows('trim_roll', (f) => (f.trim.roll + 1) / 2)
-  for (const [name, other] of [['trigger', 'stick_trigger'], ['weapon_release', 'stick_release'], ['paddle', 'stick_paddle'], ['seat_height', 'seat_height'], ['throttle_cursor_lateral', 'throttle_designator_lateral'], ['throttle_cursor_vertical', 'throttle_designator_longitudinal'], ['trim_lateral', 'stick_trim_lateral'], ['throttle_cutoff', 'throttle_left_lift'], ['eject', 'seat_ejection'], ['ejection_arm', 'seat_safety']]) same(name, other)
+  for (const [name, other] of [['trigger', 'stick_trigger'], ['weapon_release', 'stick_release'], ['paddle', 'stick_paddle'], ['seat_bucket', 'seat_bucket'], ['throttle_cursor_lateral', 'throttle_designator_lateral'], ['throttle_cursor_vertical', 'throttle_designator_longitudinal'], ['trim_lateral', 'stick_trim_lateral'], ['throttle_cutoff', 'throttle_left_lift'], ['eject', 'seat_ejection'], ['ejection_arm', 'seat_safety']]) same(name, other)
   const other = (name: string) => theirs[name]?.read?.() ?? 0
   w.trim_vertical = { read: () => -other('stick_trim_longitudinal') } // forward is +1 here and -1 there
   w.throttle_speedbrake = { read: () => other('throttle_speedbrake') - 1 }
@@ -362,6 +362,8 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
   }
   w.display_management_vertical = { set: (v) => { if (v) own.displays.sensor = own.displays.sensor === 'left' ? 'right' : 'left' } }
   w.canopy_handle = { read: () => ((seen()?.drive('canopy') ?? 0) > 0.02 ? 1 : 0), set: (v) => theirs.canopy_switch?.set?.(v ? 0 : 2) }
+
+  w.seat_height = { read: () => 1 + Math.sign(other('seat_height')), act: (way) => theirs.seat_height?.act?.(way), set: (v) => { if (v !== 1) theirs.seat_height?.act?.(v - 1) } } // down, hold, up
 
   // the panel's lower half
   if (theirs.master_arm) w.master_arm = { // SIMULATE, OFF, MASTER ARM
@@ -493,7 +495,7 @@ export function start(game: Game, points: Points): Station {
   return {
     wires,
     faces,
-    symbols: { field: hud.FIELD, draw: (on, f) => { if (f.power.main) hud.draw(on, glass(f, own), f.body) } },
+    symbols: { field: hud.FIELD, legible: hud.LEGIBLE, draw: (on, f, scale) => { if (f.power.main) hud.draw(on, glass(f, own), f.body, scale) } },
     lamps: (f) => {
       const on = lit(f, own, wires.gear?.read ? wires.gear.read() === 0 : f.gear > 0.5, Object.keys(points.cockpit.lamps ?? {}))
       return f.lights.test ? on : heed(own, on)

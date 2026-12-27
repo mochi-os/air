@@ -46,6 +46,7 @@ export interface Contact {
   speed: number // m/s
   kind: 'friend' | 'unknown' | 'hostile'
   chosen: boolean // the one the weapons are pointed at
+  ranged: boolean // false where the infrared sensor alone has it: its way is known, and how far off it is a guess
 }
 export interface Threat {
   bearing: number // rad off the nose, clockwise
@@ -647,7 +648,7 @@ function air(c: Context, screens: Screens, s: State, w: number): void {
   }
   if (s.scan.on) for (const a of [-1, 1]) lines(c, [[f.x, f.y], around(f.x, f.y, s.scan.middle + a * s.scan.azimuth, Math.min(1.02, s.scan.range / 1000 / range) * f.reach)], C.green, 2.5)
   const chosen = s.contacts.find((k) => k.chosen)
-  if (chosen && s.zone) {
+  if (chosen?.ranged && s.zone) {
     const way = Math.atan2(chosen.east, chosen.north) - s.heading, at = (m: number) => Math.min((m / 1000 / range) * f.reach, f.reach * 1.02)
     lines(c, [around(f.x, f.y, way, at(s.zone.least)), around(f.x, f.y, way, at(s.zone.most))], C.cyan, 2)
     for (const [m, wide] of [[s.zone.least, 16], [s.zone.sure, 26], [s.zone.most, 16]]) {
@@ -655,8 +656,18 @@ function air(c: Context, screens: Screens, s: State, w: number): void {
       lines(c, [around(...middle, way + Math.PI / 2, wide), around(...middle, way - Math.PI / 2, wide)], C.cyan, 4)
     }
   }
+  const corners = ([x, y]: [number, number]) => { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) lines(c, [[x + a * 22, y + b * 12], [x + a * 22, y + b * 22], [x + a * 12, y + b * 22]], C.white, 3) }
+  for (const k of s.contacts.filter((one) => !one.ranged)) {
+    // a line along its way, and its mark at the page's far edge
+    const way = Math.atan2(k.east, k.north) - s.heading
+    if (Math.cos(way) < 0.1) continue
+    const out = Math.min(f.reach * 0.93, (w / 2 - 34) / Math.max(1e-6, Math.abs(Math.sin(way)))), at = around(f.x, f.y, way, out)
+    lines(c, [around(f.x, f.y, way, 40), around(f.x, f.y, way, out - 10)], TINT[k.kind], 1.5)
+    ring(c, ...at, 10, TINT[k.kind], 3)
+    if (k.chosen) corners(at)
+  }
   for (const k of s.contacts) {
-    const at = placed(f, range, s.heading, k.north, k.east)
+    const at = k.ranged && placed(f, range, s.heading, k.north, k.east)
     if (!at) continue
     const way = k.heading - s.heading, tint = TINT[k.kind], [x, y] = at
     lines(c, [at, around(x, y, way, Math.max(20, ((k.speed * 60) / 1000 / range) * f.reach))], tint, 2.5)
@@ -664,7 +675,7 @@ function air(c: Context, screens: Screens, s: State, w: number): void {
     else if (k.kind === 'unknown') slab(c, x - 8, y - 8, 16, 16, tint)
     else shape(c, [around(x, y, way, 14), around(x, y, way + 140 * D, 13), around(x, y, way - 140 * D, 13)], tint)
     text(c, tenth(k.altitude / 1000), x + 20, y + 12, 13, tint)
-    if (k.chosen) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) lines(c, [[x + a * 22, y + b * 12], [x + a * 22, y + b * 22], [x + a * 12, y + b * 22]], C.white, 3)
+    if (k.chosen) corners(at)
   }
   shape(c, [[f.x, f.y - 18], [f.x + 13, f.y + 14], [f.x, f.y + 6], [f.x - 13, f.y + 14]], C.orange)
   panel(c, 6, 78, 196, [
@@ -672,7 +683,7 @@ function air(c: Context, screens: Screens, s: State, w: number): void {
     [s.scan.on ? word(s, 'scan') : word(s, 'silent'), s.scan.on ? `±${whole(s.scan.azimuth / D)}°` : '', s.scan.on ? C.green : C.yellow],
     [s.weapon ? store(s, s.weapon) : '-', s.weapon === 'gun' ? String(s.gun) : s.weapon ? String(s.rounds.filter((r) => r.name === s.weapon).length) : '', s.armed ? C.green : C.grey],
   ])
-  if (!chosen) return
+  if (!chosen?.ranged) return
   const far = Math.hypot(chosen.north, chosen.east), bearing = Math.atan2(chosen.east, chosen.north)
   const closing = s.true * Math.cos(bearing - s.track) - chosen.speed * Math.cos(chosen.heading - bearing)
   const aspect = Math.abs(Math.atan2(Math.sin(chosen.heading - bearing - Math.PI), Math.cos(chosen.heading - bearing - Math.PI)))

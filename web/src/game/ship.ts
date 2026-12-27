@@ -18,6 +18,7 @@
 // Free of the engine and the page, so the reading is testable.
 import type { Region } from './damage'
 import { schedule } from './joints'
+import type { Cell, Pattern } from './lids'
 
 type Plan = [number, number]
 // A deck's height over the waterline: one number, or places along her, in x, and
@@ -67,9 +68,15 @@ export interface Contract {
   spots?: { name: string; centre: number[]; heading: number }[] // where a jet lands without a run
   indicators?: { name: string; position: Point; facing: Point }[]
   hidden?: string[]
+  cells?: Cell[] // launch cells, and the hatches her launchers' exhaust leaves by (lids.ts)
+  vents?: Cell[]
+  lids?: Record<string, Pattern>
   stages?: { far?: number }
   radars?: Radar[]
   regions?: Region[]
+  mounts?: Mount[]
+  directors?: Mount[]
+  launchers?: Launcher[]
 }
 
 // Any is a ship file with any of its sections missing
@@ -102,6 +109,28 @@ interface Radar {
   rate: number
 }
 
+// A gun, a launcher or a director that turns and rises: the joints it does so by, where they
+// turn about, and which way it points at rest, degrees to port of the bow and above the deck.
+// A muzzle is where a round leaves it, as it stands at rest; a director has none
+export interface Mount {
+  name: string
+  weapon?: string
+  train: string
+  elevation: string
+  pivot: Point
+  trunnion: Point
+  heading: number
+  laid?: number
+  muzzles?: Point[]
+}
+
+// Tubes that do not move
+export interface Launcher {
+  name: string
+  weapon: string
+  tubes: { position: Point; direction: Point }[]
+}
+
 // The lens: its cell column's centre at datum height, the way it faces, its
 // cells and their pitch, and its datum, cut and wave-off lights; housed: the
 // model carries its housing, mast and arms, so the engine draws only the lights
@@ -120,13 +149,16 @@ interface Lens {
 // A beacon's or status light's colour is the red its lamps at positions show,
 // and green where its green lamps stand, beside them, or with them when not
 // given. An aim light's reach is the stretch of the deck, in x, that it is lit
-// for (Deck.aim)
+// for (Deck.aim). A deck flood's wash is which two of its lamps the engine
+// lights the deck from, the place each is aimed at, and how far to each side
+// of that its light reaches, in radians, where not the engine's own
 export interface Lights {
   positions: Point[]
   colour: string
   kind: string
   green?: Point[]
   reach?: Plan
+  wash?: { from: Point; aim: Point; spread?: number }[]
 }
 
 // A vehicle parked on the deck as the flight core collides with it: its
@@ -149,6 +181,8 @@ export interface Joint {
   drive: string
   keys: [number, number][]
   follows?: string
+  rate?: number // what goes round without end: turns a minute at her best speed
+  pace?: number // a rudder or a fin: degrees a second
 }
 
 export interface Layout {
@@ -198,8 +232,14 @@ export interface Layout {
   entrance?: number
   screws?: { lateral: number[]; diameter: number }
   hidden: string[] // nodes of the model the game never shows
+  cells: Cell[]
+  vents: Cell[]
+  lids: Record<string, Pattern>
   radars: Radar[]
   regions: Region[] // the parts her damage is counted in
+  mounts: Mount[]
+  directors: Mount[]
+  launchers: Launcher[]
   takeoff?: Takeoff
   spots?: Contract['spots']
   rolling?: Rolling
@@ -633,8 +673,14 @@ export function read(c: Any): Ship {
     joints,
     followers: followers(joints),
     hidden: c.hidden ?? [],
+    cells: c.cells ?? [],
+    vents: c.vents ?? [],
+    lids: c.lids ?? {},
     radars: c.radars ?? [],
     regions: c.regions ?? [],
+    mounts: c.mounts ?? [],
+    directors: c.directors ?? [],
+    launchers: c.launchers ?? [],
     ...(c.takeoff ? { takeoff: c.takeoff } : {}),
     ...(c.rolling ? { rolling: c.rolling } : {}),
     ...(c.spots ? { spots: c.spots } : {}),

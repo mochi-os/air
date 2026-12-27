@@ -14,6 +14,8 @@
 // interpolate - so the whole sentence is one translatable string and a
 // translator can put the name wherever their language needs it.
 
+import { DISABLED, SUNK } from './condition'
+
 // The fates that mean another aircraft's weapons did this: a missile, a fuel
 // fire that a hit started, a pilot killed at the controls, or a multiplayer
 // death whose mechanism the wire does not carry. What killed you matters less
@@ -99,6 +101,30 @@ export function report(
     return { text: '{killer} destroyed {victim}', values: { killer, victim } }
   }
   return { text: '{victim} crashed', values: { victim } }
+}
+
+// The same for a ship as her condition changes: who sank her or put her out of
+// action, or that it came of nobody's hit. Null for a change that is neither,
+// one already told included.
+export function wrecked(
+  was: number,
+  status: number,
+  killer: string,
+  victim: string
+): Line | null {
+  if (!victim) return null
+  if (was < SUNK && status >= SUNK)
+    return killer
+      ? { text: '{killer} sank {victim}', values: { killer, victim } }
+      : { text: '{victim} sank', values: { victim } }
+  if (was < DISABLED && status === DISABLED)
+    return killer
+      ? {
+          text: '{killer} put {victim} out of action',
+          values: { killer, victim },
+        }
+      : { text: '{victim} is out of action', values: { victim } }
+  return null
 }
 
 // How long a jet's fall stays the kill of whoever last damaged it: the server

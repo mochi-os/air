@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import ford from '../assets/ford.json'
+import { kit } from './kit'
 import { repack, split, strip } from './model'
 import { type Contract, foul, layout } from './ship'
 
@@ -33,50 +35,25 @@ function lift(name: string): string {
   throw new Error(`${name} never closes`)
 }
 
-interface Point {
-  x: number
-  y: number
-  z: number
-}
-interface Carrier {
-  deck: { x: number; z: number }[]
-  catapults: {
-    position: Point
-    heading: number
-    stroke: number
-    speed: number
-  }[]
-  wires: { a: Point; b: Point }[]
-}
-
-// Runs scenery() and the landing-line helpers it uses over the real ship file.
-function carrier(): Carrier {
-  const scenery =
-    /function scenery\(\)\{[\s\S]*?return \{ sea:SEA, fields, carrier, prisms, posts \};[^\n]*\n\}/.exec(
-      source
-    )?.[0] ?? ''
-  const strip = /function strip_lat\(fa\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
-  const unit = /const _slen=[^\n]*\n/.exec(source)?.[0] ?? ''
-  if (!scenery || !strip || !unit)
-    throw new Error(
-      'scenery, strip_lat or the landing line unit not found in engine.ts'
-    )
-  const run = new Function(
-    'SHIP',
-    `const SEA=3, ISLAND_H=3.5, AIRFIELD_FLOAT=1.46, RUNWAY_FLOAT=1.5, D2R=Math.PI/180, CARRIER_YD=0;
-    const CARRIER={x:0,z:0,deckY:20}, CHART={x:0,z:0,yaw:0}, physics_strips=[], runway_strips=[], obstacles={ islands:[], buildings:[], posts:[] }, carrier_island=()=>null;
-    ${strip}${unit}${scenery}
-    return scenery().carrier;`
-  ) as (ship: unknown) => Carrier
-  return run({ ...ship })
+// what the flight core and the world server read of her: the shape written from
+// her ship file by claude/scripts/air/ships.py
+const shaped = fileURLToPath(
+  new URL('../../../../../world/games/air/ships/ford.json', import.meta.url)
+)
+const served = existsSync(shaped) // the world's own repository is not beside the app's everywhere
+const shape = (served ? JSON.parse(readFileSync(shaped, 'utf8')) : {}) as {
+  deck: { height: number; outline: [number, number][] }
+  catapults: { x: number; z: number; heading: number; stroke: number; speed: number }[]
+  landing: { wires: { ends: [number, number, number][] }[] }
+  island: unknown
+  vehicles: unknown[]
 }
 
 describe("the carrier's ship file", () => {
   it('is what the engine flies and draws, with no copy of its numbers in the engine', () => {
-    expect(source).toMatch(/import ford_ship from '\.\.\/assets\/ford\.json'/)
-    expect(source).toMatch(
-      /const CARRIER_MODELS=\{\n(?:\t\/\/[^\n]*\n)*\tford:\{ url:ford_model_url,[^\n]*\n(?:\t\t[^\n]*\n)*\t\t\.\.\.ship_layout\(ford_ship[^\n]*\) \} \};/
-    )
+    expect(source).toMatch(/\nlet SHIP=ship_kit\("ford"\);/)
+    expect(kit('ford')).toMatchObject(ship)
+    expect(source).not.toMatch(/from '\.\.\/assets\/(ford|fujian|wales|burke|type45|type055)/)
     const numbers = [
       ...ford.catapults.flatMap((c) => [
         c.x,
@@ -105,19 +82,13 @@ describe("the carrier's ship file", () => {
       )
   })
 
-  it('gives the flight core each catapult as it stands in the file', () => {
-    const c = carrier()
-    expect(c.catapults).toHaveLength(ford.catapults.length)
+  it.runIf(served)('gives the flight core each catapult as it stands in the file', () => {
+    expect(shape.catapults).toHaveLength(ford.catapults.length)
     ford.catapults.forEach((want, i) => {
-      const { heading, ...rest } = c.catapults[i]
-      expect(rest).toEqual({
-        position: { x: want.x, y: 0, z: want.z },
-        stroke: want.stroke,
-        speed: want.speed,
-      })
-      expect(heading).toBeCloseTo((want.heading * Math.PI) / 180, 12)
+      const { x, z, heading, stroke, speed } = want
+      expect(shape.catapults[i]).toMatchObject({ x, z, heading, stroke, speed })
     })
-    expect(c.deck).toEqual(ship.outline.map(([x, z]) => ({ x, z })))
+    expect(shape.deck).toEqual({ height: ship.deck, outline: ship.outline })
   })
 
   // inside: whether a point lies within a plan polygon (even-odd, as the
@@ -133,8 +104,8 @@ describe("the carrier's ship file", () => {
     return odd
   }
 
-  it("gives the flight core every elevator's platform as deck, the deck's outline otherwise as the file has it", () => {
-    const deck = carrier().deck.map((p) => [p.x, p.z])
+  it.runIf(served)("gives the flight core every elevator's platform as deck, the deck's outline otherwise as the file has it", () => {
+    const deck = shape.deck.outline
     expect(ford.elevators).toHaveLength(3)
     for (const e of ford.elevators) {
       const [mx, mz] = [0, 1].map(
@@ -178,16 +149,10 @@ describe("the carrier's ship file", () => {
   })
 
   it('runs each wire between the sheaves the file measures, across the landing line', () => {
-    const c = carrier()
-    expect(c.wires).toHaveLength(ford.landing.wires.length)
+    expect(shape.landing.wires).toHaveLength(ford.landing.wires.length)
     ford.landing.wires.forEach((wire, i) => {
-      const { a, b } = c.wires[i]
-      expect([a.x, a.z, b.x, b.z]).toEqual([
-        wire.ends[0][0],
-        wire.ends[0][2],
-        wire.ends[1][0],
-        wire.ends[1][2],
-      ])
+      expect(shape.landing.wires[i].ends).toEqual(wire.ends)
+      const [a, b] = wire.ends.map(([x, , z]) => ({ x, z }))
       // the pendant crosses the line where the file says, along it from the ramp
       const [[ax, az], [bx, bz]] = ford.landing.line
       const crossing = ship.landing.wires[i]
@@ -204,7 +169,7 @@ describe("the carrier's ship file", () => {
     )
     // in real time along its keys, seconds into its raise, and back along them to lower
     // the catapult our jet is hooked to: spotted, or in its stroke
-    expect(source).toMatch(/const active=ownship\.launching\?cat_idx:on_cat_spot\(\);\n\tfor\(let i=0;i<carrier_jbds\.length;i\+\+\)\{ const j=carrier_jbds\[i\];\n\t\tconst keys=SHIP\.joints\[j\.joint\]\.keys, up=keys\[keys\.length-1\]\[0\], tgt=i===active\?up:0;/)
+    expect(source).toMatch(/const active=!own\?-1:ownship\.launching\?cat_idx:on_cat_spot\(\);\n\tfor\(let i=0;i<carrier_jbds\.length;i\+\+\)\{ const j=carrier_jbds\[i\];\n\t\tconst keys=SHIP\.joints\[j\.joint\]\.keys, up=keys\[keys\.length-1\]\[0\], tgt=i===active\?up:0;/)
     expect(source).toMatch(/j\.time=THREE\.MathUtils\.clamp\(j\.time\+THREE\.MathUtils\.clamp\(tgt-j\.time,-dt,dt\),0,up\);/)
     expect(source).toMatch(/const angle=joints_schedule\(keys,j\.time\);/)
     expect(source).not.toMatch(/import \{[^}]*TRAVEL[^}]*\} from '\.\/ship'/)
@@ -295,18 +260,13 @@ describe("the carrier's ship file", () => {
     for (const [, , z] of status.positions) expect(z).toBeLessThan(-35)
   })
 
-  it("leaves the deck's vehicles out of the deck and the island, and gives the core their prisms in the ship's frame", () => {
+  it("leaves the deck's vehicles out of the deck and the island, and gives the core their prisms and the island's", () => {
     // a tractor's roof is no deck to taxi onto, nor part of the island's box
     expect(lift('build_deck_grid')).toMatch(
       /grp\.traverse\(o=>\{ if\(!o\.isMesh\|\|!o\.geometry\.attributes\.position\) return;\n\t\tif\(\/\^vehicles\(_\\d\+\)\?\$\/\.test\(o\.name\)\) return;/
     )
-    const world = lift('scenery')
-    expect(world).toMatch(
-      /const parked=SHIP\.vehicles\.map\(v=>\(\{ outline:v\.outline\.map\(q=>\(\{x:q\[0\], z:q\[1\]\}\)\), top:CARRIER\.height\+\(v\.top-SHIP\.deck\) \}\)\);/
-    )
-    expect(world).toMatch(
-      /prisms:\(island\?\[island\.prism\]:\[\]\)\.concat\(parked\)/
-    )
+    expect(shape.vehicles).toEqual(ford.vehicles)
+    expect(shape.island).toEqual(ford.island)
   })
 
   it("parks the deck's vehicles on her deck, clear of the landing area, the catapults' tracks, the parked start's taxi lane and the deck forward of it", () => {
@@ -358,25 +318,55 @@ describe("the carrier's ship file", () => {
   })
 
   it('lights each group as ship.ts lit says for the deck, every frame', () => {
-    const papi = lift('update_papi')
+    const papi = lift('papi_ship')
     expect(papi).toMatch(
-      /const deck=_papi_deck; deck\.dark=dark; deck\.closed=deck_closed; deck\.aboard=null;\n\t\tif\(on\)\{ _papi_aboard\[0\]=carrier_fore_aft\(p\.x,p\.z\); _papi_aboard\[1\]=carrier_lateral\(p\.x,p\.z\); deck\.aboard=_papi_aboard; \}/
+      /const deck=_papi_deck; deck\.closed=deck_closed; deck\.aboard=null;\n\tif\(on\)\{ _papi_aboard\[0\]=carrier_fore_aft\(p\.x,p\.z\); _papi_aboard\[1\]=carrier_lateral\(p\.x,p\.z\); deck\.aboard=_papi_aboard; \}/
     )
     expect(papi).toMatch(
-      /for\(const l of ship_lights\)\{ const c=ship_lit\(l\.group,SHIP,deck\); for\(const k in l\.sets\) for\(const m of l\.sets\[k\]\)\{ if\(m\.isLight\)\{ m\.visible=dark; m\.intensity=k===c\?m\.userData\.intensity:0; \} else m\.visible=k===c; \} \}/
+      /for\(const l of ship_lights\)\{ const c=ship_lit\(l\.group,SHIP,deck\); for\(const k in l\.sets\) for\(const m of l\.sets\[k\]\) m\.visible=k===c; \}/
     )
+    expect(lift('update_papi')).toMatch(/_papi_deck\.dark=dark; _papi_jet=p; _papi_pilot=hand; ships_each\(papi_ship\);/) // every ship's, each by her own deck
   })
 
   it("has the jet aboard from where it stands, so a deck start's first frame is lit, and switches the floods' spotlights by intensity", () => {
     // the smoothed weight-on-wheels signal begins at 0 at a deck start: the
     // floods lit a few frames late, and a spotlight joining the scene then
     // recompiled every lit material, a stall of most of a second
-    const papi = lift('update_papi')
+    const papi = lift('papi_ship')
     expect(papi).toMatch(/on=under>-1e8 && p\.y-under<4;/)
     expect(papi).not.toMatch(/squish/)
-    expect(source).toMatch(
-      /s2\.userData\.intensity=s2\.intensity; s2\.intensity=0; scene\.add\(s2\);/
-    )
+    // one pair for every ship, on the deck of the one the pilot is by: a light is paid for by every material in the scene
+    const scene = new THREE.Scene()
+    const lamps = new Function(
+      'THREE', 'ship_lit', 'SHIP',
+      `${/\nconst floods=[^\n]*/.exec(source)![0]}
+      let ship_floods=[], carrier_rig=null; ${lift('floods_frame')}
+      return { floods, aboard:(rig,list,deck)=>{ carrier_rig=rig; ship_floods=list; floods_frame(deck); } };`
+    )(THREE, (g: { lit: boolean; colour: string }, _: unknown, deck: { dark: boolean }) => (deck.dark && g.lit ? g.colour : null), {}) as {
+      floods: THREE.SpotLight[]
+      aboard(rig: THREE.Object3D, list: unknown[], deck: { dark: boolean }): void
+    }
+    const usual = lamps.floods[0].angle
+    const rig = [new THREE.Group(), new THREE.Group()]
+    scene.add(...rig)
+    const banks = (x: number, lit: boolean) => [0, 1].map((k) => ({ at: [x, 40, k], aim: [x, 20, k], colour: 0xd8fff0, group: { lit, colour: 'green' } }))
+    const spots = () => { const found: THREE.Object3D[] = []; scene.traverse((o) => { if ((o as THREE.Light).isLight && o.visible) found.push(o) }); return found.length }
+    lamps.aboard(rig[0], banks(5, false), { dark: true })
+    expect([spots(), lamps.floods[0].intensity]).toEqual([2, 0]) // in the scene all night, though nobody is aboard
+    lamps.aboard(rig[0], banks(5, true), { dark: true })
+    expect([spots(), lamps.floods[0].intensity]).toEqual([2, 320])
+    lamps.aboard(rig[1], banks(9, true), { dark: true })
+    expect([spots(), lamps.floods[1].position.x, lamps.floods[1].parent === rig[1]]).toEqual([2, 9, true])
+    lamps.aboard(rig[0], banks(5, true).map((f, k) => ({ ...f, spread: k ? undefined : 1 })), { dark: true }) // as wide as her file says, else as the engine's own
+    expect(lamps.floods.map((f) => f.angle)).toEqual([1, usual])
+    lamps.aboard(rig[1], banks(9, true), { dark: true })
+    expect(lamps.floods.map((f) => f.angle)).toEqual([usual, usual])
+    lamps.aboard(rig[1], [], { dark: true }) // a destroyer has none, and leaves the pair where it is
+    expect([spots(), lamps.floods[1].intensity]).toEqual([2, 0])
+  })
+
+  it('shows no spotlight by day', () => {
+    expect(lift('floods_frame')).toMatch(/s\.visible=deck\.dark;/)
   })
 
   it("never draws the lens's cut lights, which the LSO lights only without the radio", () => {
@@ -418,13 +408,13 @@ describe("the carrier's ship file", () => {
       'heading',
       'x',
       'z',
-      `const CARRIER={ x:100, z:-50, deckY:18.27 }, CARRIER_C=Math.cos(heading), CARRIER_S=Math.sin(heading), carrier_model={};
+      `const CARRIER={ x:100, z:-50, deckY:18.27 }, CARRIER_C=Math.cos(heading), CARRIER_S=Math.sin(heading), carrier_model={}, SHIP={ carrier:"" }, hand={ CARRIER }, home=hand, sailing=[hand], with_ship=(b,f)=>f(b), ship_take=()=>{};
       let _ground_kind="";
       ${lift('carrier_fore_aft')}${lift('carrier_lateral')}
       const deck_y_at=(m,x,z,f)=>Math.abs(carrier_fore_aft(x,z))<=166.29&&Math.abs(carrier_lateral(x,z))<30?18.27:f;
       const deck_plane=()=>18.27;   // level on her heading
-      const homeward=(p)=>p, land_height=()=>-1e9, chart_point=(p)=>p;
-      ${lift('ground_height')}
+      const land_height=()=>-1e9, theatre={}, earth_placed=(turn,x,y,z,out)=>Object.assign(out,{ x, y, z }), _ground_home={}, _ground_chart={};
+      ${lift('ship_under')}${lift('deck_height')}${lift('ground_height')}
       return ground_height(x,z);`
     ) as (heading: number, x: number, z: number) => number
     for (const heading of [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2])
@@ -588,96 +578,45 @@ describe("the carrier's ship file", () => {
         )
       )
     )
-    // the deck's paint, the lettering, the nets, the weathered groups (the
-    // island, the hull, the radomes, the anchors' hawse hoods, tan parts and
-    // rust, the white and yellow fittings, the bow's chocks, the blast
-    // deflectors, the coaming and the arresting gear's sheaves and arms) with
-    // their normal maps, and the boot top's, the panels', the raft canisters',
-    // the railings' and the deck's underside's colour alone
-    expect(Object.keys(images).sort()).toEqual([
-      'arms',
-      'boot',
-      'chocks',
-      'coamings',
-      'corrosion',
-      'deck',
-      'deflectors',
-      'domes',
-      'hawse',
-      'hull',
-      'island',
-      'lettering',
-      'net',
-      'panels',
-      'rafts',
-      'rails',
-      'sheaves',
-      'tackle',
-      'trim',
-      'underside',
-      'vehicles',
-    ])
+    // the lettering and the nets wear their colour alone; every weathered group
+    // a surface map too, and all but the flat paints a normal map
+    const flat = ['boot', 'deck', 'panels', 'rafts', 'rails', 'rooms', 'shade', 'signals', 'underside']
+    const shaped = [
+      'arms', 'bottom', 'chocks', 'coamings', 'corrosion', 'deflectors', 'domes', 'exhausts', 'fittings', 'gallery', 'hawse',
+      'hull', 'island', 'masts', 'mounts', 'propellers', 'sheaves', 'soot', 'tackle', 'trim', 'vehicles',
+    ]
+    expect(Object.keys(images).sort()).toEqual(['lettering', 'net', ...flat, ...shaped].sort())
     const head = (src: { bytes: Uint8Array }) =>
       Array.from(src.bytes.slice(0, 8))
     const ktx2 = [0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb] // «KTX 20»
-    for (const name of [
-      'deck',
-      'lettering',
-      'domes',
-      'hull',
-      'island',
-      'boot',
-      'hawse',
-      'tackle',
-      'corrosion',
-      'vehicles',
-      'trim',
-      'panels',
-      'rafts',
-      'rails',
-      'underside',
-      'chocks',
-      'deflectors',
-      'coamings',
-      'sheaves',
-      'arms',
-    ]) {
+    const png = [137, 80, 78, 71, 13, 10, 26, 10]
+    // each image is what its type says; the packing leaves those under 50 kB
+    // as they are (texswap.py)
+    type Image = { mime: string; bytes: Uint8Array } | null
+    for (const [name, { base, normal, surface }] of Object.entries<{ base: Image; normal: Image; surface: Image }>(images))
+      for (const image of [base, normal, surface])
+        if (image) expect(head(image), name).toEqual(image.mime === 'image/ktx2' ? ktx2 : png)
+    for (const name of ['deck', 'lettering', 'domes', 'hull', 'island', 'bottom', 'gallery', 'masts', 'mounts', 'panels', 'rafts', 'vehicles'])
       expect(images[name].base.mime, name).toBe('image/ktx2')
-      expect(head(images[name].base), name).toEqual(ktx2)
-    }
-    for (const name of ['domes', 'hull', 'island']) {
+    for (const name of ['domes', 'hull', 'island'])
       expect(images[name].normal.mime, name).toBe('image/ktx2')
-      expect(head(images[name].normal), name).toEqual(ktx2)
+    for (const name of [...flat, ...shaped]) {
+      expect(images[name].surface?.mime, name).toMatch(/^image\/(ktx2|png)$/)
+      expect(images[name].occluded, name).toBe(true)
     }
-    // the anchors', the vehicles', the chocks', the deflectors', the
-    // coaming's and the arresting gear's groups carry normal maps too, small
-    // enough that the packing leaves them as they are (texswap.py encodes 50
-    // kB and up)
-    for (const name of [
-      'hawse',
-      'tackle',
-      'corrosion',
-      'vehicles',
-      'trim',
-      'chocks',
-      'deflectors',
-      'coamings',
-      'sheaves',
-      'arms',
-    ]) {
+    for (const name of shaped)
       expect(images[name].normal?.bytes.length, name).toBeGreaterThan(0)
-    }
-    for (const name of ['boot', 'panels', 'rafts', 'rails', 'underside']) {
-      expect(images[name].normal, name).toBeNull()
-    }
-    expect(head(images.net.base)).toEqual([137, 80, 78, 71, 13, 10, 26, 10])
+    for (const name of flat) expect(images[name].normal, name).toBeNull()
+    for (const name of ['lettering', 'net'])
+      expect([images[name].normal, images[name].surface], name).toEqual([null, null])
+    expect(head(images.net.base)).toEqual(png)
     expect(images.net.base.bytes[25]).toBe(6) // the nets' holes: an image with alpha (IHDR colour type RGBA)
     expect(images.deck.base.bytes.length).not.toBe(
       images.lettering.base.bytes.length
     )
   })
 
-  it("glazes the deck's vehicles: see-through panes over a dark room, not opaque glass", () => {
+  it("glazes the deck's vehicles: see-through panes over a cab, not opaque glass", () => {
     const bytes = readFileSync(
       fileURLToPath(new URL('../assets/ford.glb', import.meta.url))
     )
@@ -692,7 +631,7 @@ describe("the carrier's ship file", () => {
     )
     const names = used.map((m: { name: string }) => m.name)
     expect(names).toContain('pane')
-    expect(names).toContain('room')
+    expect(names).toContain('rooms')
     const pane = used.find((m: { name: string }) => m.name === 'pane')
     expect(pane.alphaMode).toBe('BLEND')
     expect(pane.pbrMetallicRoughness.baseColorFactor[3]).toBeLessThan(1)
@@ -723,8 +662,8 @@ describe("the carrier's ship file", () => {
       expect(scene.getObjectByName(joint), joint).toBeTruthy()
     const grid = new Function(
       'THREE',
-      `const CARRIER={ x:0, z:0 }, CARRIER_C=1, CARRIER_S=0; let deck_grid=null;
-      ${lift('carrier_fore_aft')}${lift('carrier_lateral')}${lift('build_deck_grid')}
+      `const SHIP={}, CARRIER={ x:0, z:0 }, CARRIER_C=1, CARRIER_S=0; let deck_grid=null;
+      ${lift('carrier_fore_aft')}${lift('carrier_lateral')}${lift('ramp_rise')}${lift('build_deck_grid')}
       return (grp)=>{ build_deck_grid(grp, ${ford.deck.height}); return deck_grid; };`
     )(THREE)
     const whole = grid(scene)
@@ -743,7 +682,7 @@ describe("the carrier's ship file", () => {
     }
   })
 
-  it("draws her far off from her own far model: one call, coloured in its vertices, as long and tall as what it stands in for", async () => {
+  it("draws her far off from her own far model: one call and one for its own deck, coloured in their vertices, as long and tall as what they stand in for", async () => {
     // engine.ts swaps it in past CARRIER_LIMIT for the full model's meshes outside CARRIER_KEEP (tools/ford/far.py)
     const THREE = await import('three')
     const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js')
@@ -765,25 +704,31 @@ describe("the carrier's ship file", () => {
     far.updateMatrixWorld(true)
     const meshes: InstanceType<typeof THREE.Mesh>[] = []
     far.traverse((o) => { if ((o as InstanceType<typeof THREE.Mesh>).isMesh) meshes.push(o as InstanceType<typeof THREE.Mesh>) })
-    expect(meshes.length).toBe(1)
-    expect(meshes[0].geometry.attributes.color).toBeTruthy()
-    expect((meshes[0].material as InstanceType<typeof THREE.MeshStandardMaterial>).vertexColors).toBe(true)
-    const stood = new THREE.Box3()
-    full.traverse((o) => {
-      if (!(o as InstanceType<typeof THREE.Mesh>).isMesh) return
-      for (let p: InstanceType<typeof THREE.Object3D> | null = o; p; p = p.parent) if (keep.test(p.name || '')) return
-      stood.union(new THREE.Box3().setFromObject(o, true))
-    })
-    const drawn = new THREE.Box3().setFromObject(far, true)
+    expect(meshes.length).toBe(2)
+    for (const mesh of meshes) {
+      expect(mesh.geometry.attributes.color).toBeTruthy()
+      expect((mesh.material as InstanceType<typeof THREE.MeshStandardMaterial>).vertexColors).toBe(true)
+    }
+    // the deck, which the full model keeps drawing, and the rest of her
+    const box = (scene: InstanceType<typeof THREE.Group>, deck: boolean) => {
+      const out = new THREE.Box3()
+      scene.traverse((o) => {
+        if (!(o as InstanceType<typeof THREE.Mesh>).isMesh) return
+        let kept = false
+        for (let p: InstanceType<typeof THREE.Object3D> | null = o; p; p = p.parent) kept ||= keep.test(p.name || '')
+        if (kept === deck) out.union(new THREE.Box3().setFromObject(o, true))
+      })
+      return out
+    }
     // within a pixel where it is nearest: her ship file's far size times STAGE_MARGIN reference pixels
-    const number = (pattern: RegExp) => Number(pattern.exec(source)![1])
-    const pixel =
-      number(/ford:\{ url:ford_model_url, length:([\d.]+)/) /
-      ((ford as unknown as { stages: { far: number } }).stages.far * number(/STAGE_MARGIN=([\d.]+)/))
+    const pixel = kit('ford')!.length / ((ford as unknown as { stages: { far: number } }).stages.far * Number(/STAGE_MARGIN=([\d.]+)/.exec(source)![1]))
     expect(pixel).toBeGreaterThan(1)
-    for (const axis of ['x', 'y'] as const) {
-      expect(Math.abs(drawn.min[axis] - stood.min[axis]), axis).toBeLessThan(pixel)
-      expect(Math.abs(drawn.max[axis] - stood.max[axis]), axis).toBeLessThan(pixel)
+    for (const deck of [false, true]) {
+      const [stood, drawn] = [box(full, deck), box(far, deck)]
+      for (const axis of ['x', 'y'] as const) {
+        expect(Math.abs(drawn.min[axis] - stood.min[axis]), `${axis} ${deck}`).toBeLessThan(pixel)
+        expect(Math.abs(drawn.max[axis] - stood.max[axis]), `${axis} ${deck}`).toBeLessThan(pixel)
+      }
     }
   })
 
@@ -796,12 +741,38 @@ describe("the carrier's ship file", () => {
     }
   })
 
+  it("reads a ski-jump's ramp to its lip, not the plating under it, and still no island", async () => {
+    const THREE = await import('three')
+    const grid = (ramp: object | undefined) => new Function(
+      'THREE',
+      'SHIP',
+      `const CARRIER={ x:0, z:0 }, CARRIER_C=1, CARRIER_S=0; let deck_grid=null;
+      ${lift('carrier_fore_aft')}${lift('carrier_lateral')}${lift('ramp_rise')}${lift('build_deck_grid')}
+      return (grp)=>{ build_deck_grid(grp, 18); return deck_grid; };`
+    )(THREE, { ramp })
+    const sheet = (x: number[], y: number[], z: number[]) => {
+      const geometry = new THREE.PlaneGeometry(x[1] - x[0], z[1] - z[0]).rotateX(-Math.PI / 2)
+      const at = geometry.attributes.position
+      for (let i = 0; i < at.count; i++) at.setY(i, at.getX(i) < 0 ? y[0] : y[1])
+      return new THREE.Mesh(geometry.translate((x[0] + x[1]) / 2, 0, (z[0] + z[1]) / 2))
+    }
+    const root = new THREE.Group()
+    root.add(sheet([-100, 75], [18, 18], [-20, 20]), sheet([75, 135.4], [18, 24], [-16.2, -2.8]), sheet([75, 135], [17, 17], [-16, -3]), sheet([20, 40], [30, 30], [10, 20]))
+    root.updateMatrixWorld(true)
+    const at = (g: { data: Float32Array; W: number; cell: number; minFa: number; minLat: number }, fa: number, lat: number) =>
+      g.data[Math.floor((lat - g.minLat) / g.cell) * g.W + Math.floor((fa - g.minFa) / g.cell)]
+    const read = grid({ lane: [-16, -3], profile: [[75, 0], [135, 6]] })(root)
+    for (const fa of [80, 100, 120, 134]) expect(at(read, fa, -9), String(fa)).toBeCloseTo(18 + (6 * (fa - 75)) / 60.4, 0)
+    expect(at(read, 30, 15)).toBe(18) // the deck under a roof 12 m over it
+    expect(at(grid(undefined)(root), 120, -9)).toBe(17) // without the ramp's profile: the plating
+  })
+
   it("measures the island's crash box and mast top from its body, not the walkways and antennas standing off it", async () => {
     const THREE = await import('three')
     const grid = new Function(
       'THREE',
-      `const CARRIER={ x:0, z:0 }, CARRIER_C=1, CARRIER_S=0; let deck_grid=null;
-      ${lift('carrier_fore_aft')}${lift('carrier_lateral')}${lift('build_deck_grid')}
+      `const SHIP={}, CARRIER={ x:0, z:0 }, CARRIER_C=1, CARRIER_S=0; let deck_grid=null;
+      ${lift('carrier_fore_aft')}${lift('carrier_lateral')}${lift('ramp_rise')}${lift('build_deck_grid')}
       return (grp)=>{ build_deck_grid(grp, 18); return deck_grid; };`
     )(THREE)
     const block = (name: string, x: number[], y: number[], z: number[]) => {
@@ -872,8 +843,8 @@ describe('the turnaround after a stop', () => {
   const start = sync.indexOf('\tif(!MULTIPLAYER&&ownship.trapped')
   const tail = sync.slice(start, sync.indexOf('\n}\n', start))
   const footing = /\nfunction footing_speed\(\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(engine)?.[0] ?? ''
-  const serviced = (multiplayer: boolean, trapped: boolean) => {
-    const ownship = { trapped, turned: false, taxied: false, flown: !trapped, grounded: true, speed: 0, pos: {}, rounds: 0, msl: 0, amraam: 0, flares: 0, chaff: 0, loadout: {} }
+  const serviced = (multiplayer: boolean, trapped: boolean, own: object = {}) => {
+    const ownship = { trapped, turned: false, taxied: false, flown: !trapped, grounded: true, speed: 0, pos: {}, rounds: 0, msl: 0, amraam: 0, flares: 0, chaff: 0, loadout: {}, ...own }
     const fuel: number[] = []
     new Function(
       'ownship',
@@ -884,7 +855,7 @@ describe('the turnaround after a stop', () => {
        const notice = () => {}, translate = (s) => s
        const belt = () => 578, magazine = () => 2, stores_amraams = () => [1, 2], loadout = () => ({}), dispenser_fill = (st) => { st.flares = 60; st.chaff = 60 }
        const rearm_order = () => {}, update_rails = () => {}, STATE = { fuel: 0 }, FUEL = () => 4900, external_fill = () => {}
-       const flight_get = () => [0], flight_set = (b) => fuel.push(b[0]), on_strip = () => true, flight_footing = () => ({ x: 0, y: 0, z: 0 })
+       const flight_get = () => [0], flight_set = (b) => fuel.push(b[0]), on_strip = () => !ownship.lifted, flight_footing = () => ({ x: ownship.lifted ? 13 : 0, y: 0, z: 0 }), abandoned = () => false, deck_rest = () => { ownship.settled = true }
        ${footing}
        ${tail}`
     )(ownship, fuel, multiplayer)
@@ -895,6 +866,25 @@ describe('the turnaround after a stop', () => {
     expect(footing).not.toBe('')
     expect(serviced(false, true)).toEqual({ rounds: 578, fuel: [4900] })
     expect(serviced(false, false)).toEqual({ rounds: 578, fuel: [4900] })
+  })
+  it('rearms and refuels a jet with powered lift that stands still on a ship under way', () => {
+    const landed = { lifted: {}, touch: { deck: true }, settled: false, speed: 13, velx: 13, vely: 0, velz: 0 }
+    expect(serviced(false, false, landed)).toEqual({ rounds: 578, fuel: [4900] })
+    expect(serviced(true, false, landed)).toEqual({ rounds: 0, fuel: [] })
+    expect(serviced(false, false, { ...landed, velx: 16 })).toEqual({ rounds: 0, fuel: [] }) // still rolling over her deck
+    expect(serviced(false, false, { ...landed, touch: { deck: false } })).toEqual({ rounds: 0, fuel: [] }) // down on a field, off its strips
+  })
+  it('grades a landing only after a flight: not a start on a ship 20 km off, whose deck is posed after the jet as the frame moves onto them', () => {
+    const line = /\n\tif\(ownship\.lifted && !ownship\.grounded\)[^\n]*/.exec(sync)?.[0] ?? ''
+    expect(line).not.toBe('')
+    const settled = (altitude: number) => {
+      const ownship = { lifted: {}, grounded: false, settled: true, altitude, pos: { y: altitude } }
+      new Function('ownship', 'CARRIER', line)(ownship, { deckY: 19.4 - 31, height: 19.4 })
+      return ownship.settled
+    }
+    expect(settled(21.3)).toBe(true)
+    expect(settled(29)).toBe(true)
+    expect(settled(30)).toBe(false)
   })
   it('grants nothing in a match', () => {
     expect(serviced(true, true)).toEqual({ rounds: 0, fuel: [] })
@@ -909,11 +899,32 @@ describe('the deck aids, drawn from the model and the file alone', () => {
   const aids = /\nfunction build_carrier_deck_aids\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''
   it('lays each wire between its measured sheaves, and builds no shuttle, housing, mast or arm of its own', () => {
     expect(aids).not.toBe('')
-    expect(aids).toMatch(/for\(const ends of SHIP\.landing\.ends\)\{\n\t\tconst a=carrier_world\(ends\[0\]\[0\],ends\[0\]\[2\]\), b=carrier_world\(ends\[1\]\[0\],ends\[1\]\[2\]\);/)
+    expect(aids).toMatch(/for\(const ends of SHIP\.landing\?\.ends\?\?\[\]\)\{\n\t\tconst a=carrier_world\(ends\[0\]\[0\],ends\[0\]\[2\]\), b=carrier_world\(ends\[1\]\[0\],ends\[1\]\[2\]\);/)
     for (const gone of ['sheaveMat', 'shuttleMat', 'rigged', 'dspread', 'SHIP.ols.model', 'if(!lens)', 'const strut', 'const house', 'const mast']) expect(aids, gone).not.toContain(gone)
     expect(lift('update_shuttles')).not.toContain('s.home')
   })
-  it('hands the flight core each wire between its measured sheaves', () => {
-    expect(source).toMatch(/wires:SHIP\.landing\.ends\.map\(e=>\(\{ a:\{x:e\[0\]\[0\], y:0, z:e\[0\]\[2\]\}, b:\{x:e\[1\]\[0\], y:0, z:e\[1\]\[2\]\} \}\)\) \};/)
+  it("aims the one pair of spotlights from her deck's own floods, and draws a second group (HMS Prince of Wales's side lamps) as lamps alone", () => {
+    expect(aids).toMatch(/if\(name==="flood"\) for\(const \[q,t\] of g\.wash\?\.map\(w=>\[w\.from,carrier_world\(w\.aim\[0\],w\.aim\[2\]\)\]\)\?\?\[\[high,ld\],\[low,bw\]\]\)\{[^\n]*ship_floods\.push\(/)
+    expect(aids.match(/ship_floods\.push\(/g)).toHaveLength(1)
+    expect(aids).toContain('spread:g.wash?.[ship_floods.length]?.spread')
+    for (const ship of ['ford', 'fujian', 'fujian-new', 'wales', 'wales-new']) {
+      const file = fileURLToPath(new URL(`../assets/${ship}.json`, import.meta.url))
+      if (!existsSync(file)) continue // a model in progress is not in the repository
+      const { deck, lights } = JSON.parse(readFileSync(file, 'utf8')) as Pick<Contract, 'deck' | 'lights'>
+      const top = typeof deck.height === 'number' ? deck.height : Math.max(...deck.height.map(([, y]) => y))
+      const flood = lights!.flood
+      expect(flood.kind, ship).toBe('flood')
+      // a lamp low on a wall throws a sliver of light along the deck: a wash comes from a lamp well over it
+      if (flood.wash) expect(flood.wash.length, ship).toBe(2)
+      for (const { from } of flood.wash ?? []) {
+        expect(flood.positions, ship).toContainEqual(from)
+        expect(from[1] - top, ship).toBeGreaterThan(5)
+      }
+    }
+  })
+  it('leaves the ships to the flight core, which reads them from files of its own', () => {
+    const world = lift('flight_world')
+    expect(world).not.toMatch(/wires:|catapults:|SHIP\./)
+    expect(world).toMatch(/ships:/)
   })
 })

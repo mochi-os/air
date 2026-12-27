@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
 import type { Fitted, Points } from './cockpit'
-import { blank, cautioned, feel, fitted, lay, lifted, lit, motion, moved, NAMED, reach, show, strip, touched, worn, write, type Laid } from './seat'
+import { blank, cautioned, enlarged, feel, fitted, lay, lifted, lit, motion, moved, NAMED, reach, show, strip, touched, worn, write, type Laid } from './seat'
 import { CAUTIONS, type Canvas, type Face, type Station, type Symbols, type Touch } from './station'
 
 const engine = readFileSync(new URL('./engine.ts', import.meta.url), 'utf8')
@@ -182,6 +182,27 @@ describe('the symbols', () => {
     const helmet = recorded()
     write(helmet.on, symbols(), flight, true, land, '#0f0', 'x')
     expect(helmet.moves[0].every(Number.isFinite), 'straight abeam is no place on a picture looking north').toBe(false)
+  })
+
+  it('are drawn larger than life about their middle where the picture asks', () => {
+    const large = recorded(), told: number[] = []
+    write(large.on, symbols({ legible: { letter: 0.008, middle: -0.05 }, draw: (p, _f, scale) => { told.push(scale); p.line(0, -0.05, 0.1, 0.05) } }), blank(), false, land, '#0f0', 'x', 2)
+    expect(large.moves.map((p) => p.map((v) => Math.round(v) || 0))).toEqual([[0, 50], [200, -150]])
+    expect(told).toEqual([2])
+  })
+
+  it('stand in the HUD view with their capitals 12 px high, whatever the zoom, within the picture', () => {
+    const glass = symbols({ field: { left: -0.27, right: 0.27, bottom: -0.283, top: 0.162 }, legible: { letter: 0.00803, middle: -0.0577 } })
+    const focal = (high: number, field: number) => high / 2 / Math.tan((field * Math.PI) / 360)
+    for (const [high, field] of [[1000, 60], [1000, 40], [1300, 60]]) expect(enlarged(glass, high, focal(high, field)) * 0.00803 * focal(high, field)).toBeCloseTo(12, 9)
+    expect(enlarged(glass, 2200, focal(2200, 60))).toBe(1) // large enough at life size
+    expect(enlarged(glass, 1000, focal(1000, 15))).toBe(1)
+    for (const high of [400, 760]) {
+      const f = focal(high, 60), scale = enlarged(glass, high, f), foot = f * (-0.0577 - (0.283 - 0.0577) * scale)
+      expect(scale).toBeGreaterThan(1)
+      expect(foot).toBeCloseTo(-0.85 * high / 2, 6)
+    }
+    expect(enlarged(symbols(), 1000, focal(1000, 60))).toBe(1) // one that does not say how
   })
 
   it('are dimmed over what they are drawn on, and at nothing not drawn', () => {

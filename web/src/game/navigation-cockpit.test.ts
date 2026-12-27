@@ -46,6 +46,7 @@ const world = `const D2R=Math.PI/180, NM=1852, surfaced=()=>false;
   let cold_start=false, sim_time=0, glance=0, beat=0.1, presenting=true, ddi_dirty=false, WORLD_WRAP=0, parking=false, master="nav", designator="center", last_out=null, ufc_dirty=false, law_primary=false, law_disabled=false, emcon=false, designated=-1, radar_calls=0;
   const theatre=earth.theatre, mission_clock=()=>new Date(${DATE});
   const HOME=earth.HOME, homeward=(p)=>earth.point(earth.theatre.charting,{ x:p.x, y:p.y??0, z:p.z }), chart_point=(p)=>earth.point(earth.theatre.charted,{ x:p.x, y:p.y??0, z:p.z }), theatre_point=(p)=>earth.point(earth.theatre.inward,{ x:p.x, y:p.y??0, z:p.z });   // the engine's frame on the chart and on the world frame
+  let naval=true; const own_aircraft=()=>"", airframe=()=>({ carrier:naval });
   const cfg={ task:"free" }, CARRIER={ x:-18500, z:7500, deckY:20, height:20 }, SHIP={ ident:"NIM", tacan:{ channel:74, band:"X" }, channels:[] }, hand={ SHIP, CARRIER }, home=hand, sailing=[hand], with_ship=(b,f)=>f(b), ships_each=(f)=>f(hand), buses={ ac:true }, fed=()=>true, STATE={ mach:0 };
   let agr=null; const RADAR={ silent:()=>false, mode:"rws", stt:null, tracks:[], ls:null }, radar_undesignate=()=>{ radar_calls++; return false; }, radar_events=[], carrier_ols=true;
   const ownship={ pos:{ x:0, y:3000, z:0 }, velx:0, vely:0, velz:-200, speed:200, grounded:false, vel_dir:{ x:0, y:0, z:-1 }, gauges:{ heading:0, pitch:0, bank:0, track:0, ground:389, zulu:0 } };
@@ -56,7 +57,7 @@ const world = `const D2R=Math.PI/180, NM=1852, surfaced=()=>false;
   let computers={ one:true, two:true }, acl=0; const mc=()=>computers, acl_select=()=>{ acl++; };
   const uhf={ one:communication.fresh(), two:communication.fresh(), panel:communication.panel(11), keypad:communication.backup(), pulled:"" }, squawk=identification.fresh(), terminal=mids.fresh();`
 const defs = [line('HSI_SCALES'), line('hsi_state'), line('nav'), line('MAGNETISM_EVERY'), line('magnetism'), line('sets'), line('carrier_given'), line('mumi'), line('MUMI_FILES'), line('fpas'), pages, line('UFC_ENTRY'), line('UFC_UNITS'), line('ufc'), line('grid_state'), line('GRID_SHIFTS'), line('GRID_BOX')].join('')
-const functions = ['magnetic_place', 'magnetic_variation', 'magnetic_frame', 'button_of', 'hundredths', 'tacan', 'tacan_variation', 'grid_reference', 'grid_open', 'grid_sync', 'grid_shifts', 'grid_press', 'tdc_grid', 'grid_designate', 'grid_slew', 'grid_face', 'nav_reset', 'aboard', 'ship_under', 'nav_sense', 'ship_point', 'ship_stations', 'mission', 'set_press', 'nav_ready', 'nav_frame', 'waypoint_edit', 'station_edit', 'tdc_hsi', 'hsi_designate', 'hsi_slew', 'hsi_press', 'data_press', 'data_enter', 'ufc_enter', 'ufc_press',
+const functions = ['magnetic_place', 'magnetic_variation', 'magnetic_frame', 'button_of', 'hundredths', 'tacan', 'tacan_variation', 'grid_reference', 'grid_open', 'grid_sync', 'grid_shifts', 'grid_press', 'tdc_grid', 'grid_designate', 'grid_slew', 'grid_face', 'nav_reset', 'aboard', 'ship_under', 'nav_sense', 'ship_point', 'ship_stations', 'mission', 'set_press', 'shipborne', 'nav_field', 'nav_ready', 'nav_frame', 'waypoint_edit', 'station_edit', 'tdc_hsi', 'hsi_designate', 'hsi_slew', 'hsi_press', 'data_press', 'data_enter', 'ufc_enter', 'ufc_press',
   'hud_steer', 'mumi_press', 'undesignate_press'].map(lift).join('\n')
 // cockpit runs a body against the engine's navigation glue, booted as a spawn in the air is unless raw
 function cockpit<T>(body: string, raw = false): T {
@@ -139,6 +140,21 @@ describe('a spawn', () => {
   it('stores the place it aligned in waypoint 0: where it stands on the ground, the ship for a start in the air', () => {
     expect(cockpit('return nav.waypoints[0];')).toMatchObject({ x: -18500, z: 7500 })
     expect(cockpit('ownship.grounded=true; ownship.pos.x=40; ownship.pos.z=60; nav_reset(); nav_frame(0.1); return nav.waypoints[0];')).toMatchObject({ x: 40, z: 60 })
+  })
+  it('starts a jet that works from no ship steering to the airfield, its waypoint 1 and, begun in the air, its home', () => {
+    const field = { x: -1429, z: 3537, elevation: 3.5 }, read = 'return { steer:nav.steer, goal:navigate.goal(nav), home:nav.waypoints[nav.home], names:nav.waypoints.slice(1,3).map((w)=>w&&w.name), leg:hud_steer() };'
+    const air = cockpit<{ steer: string; goal: unknown; home: unknown; names: string[]; leg: { label: string } }>(`naval=false; nav_reset(); nav_frame(0.1); ${read}`)
+    expect(air).toMatchObject({ steer: 'wypt', goal: field, home: field, names: ['PMDY', 'NIM'], leg: { label: 'W1' } })
+    // the airfields come after the first frame
+    const late = cockpit<typeof air>(`naval=false; const all=airports.splice(0); nav_reset(); nav_frame(0.1); const before=[nav.waypoints[0],nav.waypoints[1],hud_steer()]; airports.push(...all); nav_frame(0.1); if(before.some(Boolean)) return null; ${read}`)
+    expect(late).toMatchObject({ steer: 'wypt', goal: field, home: field })
+    expect(cockpit('naval=false; cfg.task="joust"; nav_reset(); nav_frame(0.1); return nav.waypoints[0];')).toBeNull()
+    expect(cockpit('naval=false; ownship.grounded=true; ownship.pos.x=40; ownship.pos.z=60; nav_reset(); nav_frame(0.1); return nav.waypoints[0];')).toMatchObject({ x: 40, z: 60 })
+  })
+  it('tunes the ship\'s TACAN in a jet that works from a ship alone', () => {
+    const tuned = (carrier: boolean) => new Function('SHIP', 'shipborne', `${line('radios_tuned')} return radios_tuned().tacan;`)({ tacan: { channel: 74, band: 'X' }, icls: 11 }, () => carrier)
+    expect(tuned(true)).toMatchObject({ on: true, channel: 74 })
+    expect(tuned(false)).toMatchObject({ on: false })
   })
   it('is readied once, as soon as the core has given the pose and before that frame\'s cautions are judged', () => {
     // a suite still off reads as a new INS ATT, which latches MASTER CAUTION and sounds its tone, and

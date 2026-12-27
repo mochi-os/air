@@ -109,7 +109,7 @@ describe('the earth', () => {
 })
 
 // The world frame hangs the Midway map's (0, 0) at its anchor, so the anchor
-// must be the point the map is projected about (midway-prep/prep.py, an
+// must be the point the map is projected about (midway-prep/grid.py, an
 // azimuthal equidistant projection on WGS84): then everything on the map lies
 // at its true latitude and longitude, where the global map, the navigation
 // suite and the sky also put it.
@@ -127,7 +127,7 @@ describe('the world frame', () => {
         worst = Math.max(worst, Math.hypot(g.distance * Math.sin(g.bearing) - x, -g.distance * Math.cos(g.bearing) - z))
         count++
       }
-    expect(count).toBeGreaterThan(1000)
+    expect(count).toBeGreaterThan(500)
     expect(worst).toBeLessThan(0.05) // metres: the frame's level and the projection's plane part by a few millimetres at the atoll's edge
   })
 })

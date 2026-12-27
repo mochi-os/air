@@ -9,8 +9,8 @@
 
 import type { Missile } from './missiles'
 
-export const MENACE_STRIDE = 11 // words per round, as the core's air.Stride
-export const MENACE_MOST = 77 // seven rounds; the brain needs the picture, not the census
+export const MENACE_STRIDE = 12 // words per round, as the core's air.Stride
+export const MENACE_MOST = 84 // seven rounds; the brain needs the picture, not the census
 
 // Phase sentinels for the eighth word. A radar round carries its real guidance
 // phase (0 and up); a heater has none, so the slot carries its fate instead.
@@ -28,6 +28,7 @@ export interface Round {
   life?: number // its time left; at or below zero it is spent (#302)
   shot?: number // the launches its pool slot has flown, this one included
   flew?: number // seconds since its launch
+  motor?: boolean // whether its motor burns
   px: number
   py: number
   pz: number
@@ -46,7 +47,8 @@ export function phase(round: Round): number {
 }
 
 // words builds the declaration: position, velocity, shooter (0 the player, 1
-// the bandit), phase, number, age and which missile it is. The number names the
+// the bandit), phase, number, age, which missile it is and whether its motor
+// burns. The number names the
 // round for as long as it flies, from its pool slot and the launches that slot
 // has flown, so the brain keys its picture of each round, and its notice of each
 // heater, to that round alone; the age dates its launch (#313). Only rounds that concern the bandit are declared — its
@@ -76,7 +78,8 @@ export function words(
       phase(round),
       (round.shot ?? 0) * rounds.length + slot,
       round.flew ?? 0,
-      round.record.number
+      round.record.number,
+      round.motor ? 1 : 0
     )
   }
   return out

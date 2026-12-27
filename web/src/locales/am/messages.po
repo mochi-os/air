@@ -173,6 +173,14 @@ msgstr "ለመዝጋት {key}"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} {victim}ን አወደመ"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} {victim}ን ከጥቅም ውጭ አደረገ"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} {victim}ን አሰመጠ"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} ከፍርስራሽ ጋር ተጋጨ"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} ተከሰከሰ"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} ከጥቅም ውጭ ሆኗል"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} ሰጠመ"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "የቦት አውሮፕላን"
 msgid "Bots"
 msgstr "ቦቶች"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "የብሬክ ፓራሹት"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "ወደ ግራ ታጠፍ"
@@ -944,6 +964,16 @@ msgstr "ሽፋን ተቆልፏል"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "መግለጫ ጽሑፍ"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "ከጥቅም ውጭ የሆኑ አውሮፕላን ተሸካሚዎች"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "የሰጠሙ አውሮፕላን ተሸካሚዎች"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "በእሳት ወድሟል"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "በራስህ መሣሪያ ወድሟል"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "የሰጠሙ አውዳሚ መርከቦች"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "ከፍተኛ ስትራተስ"
 msgid "History"
 msgstr "ታሪክ"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "በመርከቦች ላይ ያረፉ ምቶች"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "ኤችኤምኤስ ፕሪንስ ኦፍ ዌልስ"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "በአየር ላይ ግጭት"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "የሚድዌይ አቶል ካርታ — ምስሎቹ የተስተካከሉ የ<0>Copernicus Sentinel-2</0> ውሂብ ይይዛሉ (2026)፤ የአየር ማረፊያ ጂኦሜትሪ (ማኮብኮቢያ፣ የማንሸራተቻ መንገዶች፣ የማቆሚያ ሜዳዎች) © <1>OpenStreetMap</1> አበርካቾች፣ በ<2>ODbL</2> ፈቃድ የተሰጠ፤ የባህር ዳርቻና ሪፍ ውሂብ ከ<3>NOAA NCCOS</3> (የሕዝብ ንብረት)።"
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "የሚድዌይ አቶል ካርታ — ምስሎቹ የተስተካከሉ የ<0>Copernicus Sentinel-2</0> ውሂብ ይይዛሉ (2026)፤ የአየር ማረፊያ ጂኦሜትሪ (ማኮብኮቢያ፣ የማንሸራተቻ መንገዶች፣ የማቆሚያ ሜዳዎች) © <1>OpenStreetMap</1> አበርካቾች፣ በ<2>ODbL</2> ፈቃድ የተሰጠ፤ የባህር ዳርቻና ሪፍ ውሂብ ከ<3>NOAA</3> (የሕዝብ ንብረት)።"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "የኦክስጅን አቅርቦት"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "የገጽ ተግባር"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "የብሬክ ፓራሹት"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

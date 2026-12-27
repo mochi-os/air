@@ -679,15 +679,15 @@ describe('the secondary and barometric low-altitude warnings', () => {
   })
 
   // The barometric setting each start leaves: NATOPS's 5,000 ft on the deck and the runway and through
-  // the recoveries, and off for the free flight air start, which begins at 5,000 ft (the first ripple
-  // armed it and the next called), and for the joust.
+  // the recoveries, and off for the free flight air start and the joust, where a dip through 5,000 ft is
+  // part of the fight and not a descent to call.
   it('leave the barometric warning off for the free flight air start and the joust, and at 5,000 ft for the rest', () => {
     const m = /altitude_set\.radar=0; altitude_set\.baro=([^;]+);/.exec(source)
     expect(m, 'the reset of the warnings').not.toBeNull()
     const baro = (st: string) => new Function('st', `return ${m![1]};`)(st) as number
     for (const st of ['carrier', 'runway', 'case1', 'case2', 'case3']) expect(baro(st), st).toBe(5000)
     for (const st of ['air', 'joust']) expect(baro(st), st).toBe(0)
-    expect(source).toMatch(/const block=opens\(ownship\.aircraft,1524,220\);\s*ownship\.pos\.set\(rwy\.x\+Math\.sin\(b\)\*15000, block\.altitude, /)   // the air start's 5,000 ft, which a 5,000 ft warning sat on
+    expect(source).toMatch(/const block=opens\(ownship\.aircraft,3048,220\)[^\n]*;\s*ownship\.pos\.set\(CLEAR\.x, block\.altitude, CLEAR\.z\);/)   // the air start's 10,000 ft
     expect(called([{ baro: 5000 }, { baro: 5100 }, { baro: 4990 }], { radar: 0, baro: baro('air') })).toEqual([false, false, false])   // the dip that called no longer does
     expect(called([{ baro: 5000 }, { baro: 5100 }, { baro: 4990 }], { radar: 0, baro: baro('case3') })).toEqual([false, false, true])   // Case III still calls through its platform
   })
@@ -912,7 +912,7 @@ describe('the radar altimeter height indicator', () => {
     const whoops = new Function(`let radalt_greet=true, whoops=0; const audio_law=()=>{ whoops++; }; for(let i=0;i<3;i++){ ${line} } return whoops;`)() as number
     expect(whoops).toBe(1)
     // The carrier and runway starts sounded it on their first frame with the set already on.
-    expect(source).toMatch(/radalt_on=true; radalt_test=-Infinity; radalt_greet=false;/)
+    expect(source).toMatch(/radalt_on=true; radalt_test=-Infinity; camera_test=-Infinity; radalt_greet=false;/)
     expect(source).not.toMatch(/radalt_greet=st===/)
   })
 

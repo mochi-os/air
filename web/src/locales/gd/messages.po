@@ -173,6 +173,14 @@ msgstr "{key} gus dùnadh"
 msgid "{killer} destroyed {victim}"
 msgstr "Sgrios {killer} {victim}"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "Chuir {killer} {victim} à gnìomh"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "Chuir {killer} {victim} fodha"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "Bhuail {victim} ri sprùilleach"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "Thuit {victim}"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "Tha {victim} à gnìomh"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "Chaidh {victim} fodha"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "Plèana nam botaichean"
 msgid "Bots"
 msgstr "Botaichean"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "Paraisiut breicidh"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Tionndaidh gu clì"
@@ -944,6 +964,16 @@ msgstr "Mullach glaiste"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "Caipsean"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "Longan-phlèanaichean à gnìomh"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "Longan-phlèanaichean air an cur fodha"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "Air a sgrios le teine"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "Sgrioste le d' arm fhèin"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "Longan-sgrios air an cur fodha"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "Stratus àrd"
 msgid "History"
 msgstr "Eachdraidh"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "Buillean air longan"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "HMS Prince of Wales"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "Bualadh san adhar"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "Mapa Atal Midway — tha dàta <0>Copernicus Sentinel-2</0> atharraichte anns na h-ìomhaighean (2026); geomatras an raon-adhair (raon-laighe, slighean-tagsaidh, aprain) © luchd-cuideachaidh <1>OpenStreetMap</1>, fo cheadachas <2>ODbL</2>; dàta oirthir agus sgeirean bho <3>NOAA NCCOS</3> (raon poblach)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "Mapa Atal Midway — tha dàta <0>Copernicus Sentinel-2</0> atharraichte anns na h-ìomhaighean (2026); geomatras an raon-adhair (raon-laighe, slighean-tagsaidh, aprain) © luchd-cuideachaidh <1>OpenStreetMap</1>, fo cheadachas <2>ODbL</2>; dàta oirthir agus sgeirean bho <3>NOAA</3> (raon poblach)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "Solar ogsaidein"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "Gnìomh na duilleige"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "PARAISIUT BREICIDH"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

@@ -1255,6 +1255,7 @@ describe('the names of the missiles', () => {
     expect(magazine(PRESETS.fox2, 'heater', list, 3)).toEqual([{ name: 'AIM-9M', label: '9M', count: 3, next: true }])
     expect(magazine({}, 'radar', [], 2)).toEqual([{ name: 'AIM-120C', label: '120C', count: 2, next: true }])
     expect(magazine({}, 'heater', [])).toEqual([{ name: 'AIM-9M', label: '9M', count: 0, next: true }])
+    expect(magazine({}, 'heater', [], 0, 'j15t')).toEqual([{ name: 'PL-10', label: 'PL-10', count: 0, next: true }]) // by the aircraft's own missile
   })
 })
 

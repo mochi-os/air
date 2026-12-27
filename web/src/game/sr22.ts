@@ -46,7 +46,7 @@ export function shown(name: string, scene: Object3D): Object3D {
 const RADIAN = 180 / Math.PI
 export const ENGINES: Record<string, { speed: number; low: number; blades: number; full: number }> = {
   sr22: { speed: (2700 * Math.PI) / 30, low: 14.1 / RADIAN, blades: 3, full: 1 },
-  sr22t: { speed: (2500 * Math.PI) / 30, low: 12.2 / RADIAN, blades: 4, full: 36.5 / 29.92 },
+  sr22t: { speed: (2500 * Math.PI) / 30, low: 14.8 / RADIAN, blades: 4, full: 36.5 / 29.92 },
 }
 const CRUISE = 10 / RADIAN // the blades' pitch over their fine stop where the core does not fly the aircraft: a cruise's, guessed
 const WHEELBASE = 2.06 // m, the nosewheel ahead of the main wheels

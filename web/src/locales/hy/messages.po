@@ -173,6 +173,14 @@ msgstr "{key}՝ փակելու համար"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer}-ը ոչնչացրեց {victim}-ին"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer}-ը շարքից հանեց {victim}-ը"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer}-ը խորտակեց {victim}-ը"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim}-ը բախվեց բեկորների հետ"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim}-ը կործանվեց"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim}-ը շարքից դուրս է"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim}-ը խորտակվեց"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "Բոտերի ինքնաթիռը"
 msgid "Bots"
 msgstr "Բոտեր"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "Արգելակման պարաշյուտ"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Կտրուկ ձախ"
@@ -944,6 +964,16 @@ msgstr "Ծածկը կողպված է"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "Մակագրություն"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "Շարքից հանված ավիակիրներ"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "Խորտակված ավիակիրներ"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "Ոչնչացավ հրդեհից"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "Ոչնչացված սեփական զենքով"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "Խորտակված ականակիրներ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "Բարձր շերտավոր ամպեր"
 msgid "History"
 msgstr "Պատմություն"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "Հարվածներ նավերին"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "«Պրինս օֆ Ուելս» ավիակիր"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "Բախում օդում"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "Միդուեյ ատոլի քարտեզ — պատկերները պարունակում են ձևափոխված <0>Copernicus Sentinel-2</0> տվյալներ (2026); օդանավակայանի երկրաչափությունը (թռիչքուղի, ղեկավարման ուղիներ, կայանատեղիներ) © <1>OpenStreetMap</1>-ի ներդրողներ, արտոնագրված <2>ODbL</2>-ի ներքո; ափագծի և խութերի տվյալները՝ <3>NOAA NCCOS</3>-ից (հանրային սեփականություն)։"
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "Միդուեյ ատոլի քարտեզ — պատկերները պարունակում են ձևափոխված <0>Copernicus Sentinel-2</0> տվյալներ (2026); օդանավակայանի երկրաչափությունը (թռիչքուղի, ղեկավարման ուղիներ, կայանատեղիներ) © <1>OpenStreetMap</1>-ի ներդրողներ, արտոնագրված <2>ODbL</2>-ի ներքո; ափագծի և խութերի տվյալները՝ <3>NOAA</3>-ից (հանրային սեփականություն)։"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "Թթվածնի մատակարարում"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "Էջի գործառույթ"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "ԱՐԳԵԼԱԿՄԱՆ ՊԱՐԱՇՅՈՒՏ"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

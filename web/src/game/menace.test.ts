@@ -71,7 +71,7 @@ describe('phase', () => {
 describe('words', () => {
   it('declares one record per round', () => {
     const out = words([round({ shot: 1, flew: 2.5 })], bandit)
-    expect(out).toEqual([1, 2, 3, 4, 5, 6, 0, MENACE_HEATER, 1, 2.5, MISSILES['9m'].number])
+    expect(out).toEqual([1, 2, 3, 4, 5, 6, 0, MENACE_HEATER, 1, 2.5, MISSILES['9m'].number, 0])
     expect(out.length).toBe(MENACE_STRIDE)
   })
 
@@ -123,6 +123,12 @@ describe('words', () => {
     const out = words(['pl10', 'pl15', '9m'].map((name) => round({ record: MISSILES[name] })), bandit)
     expect([0, 1, 2].map((k) => out[k * MENACE_STRIDE + 10])).toEqual([MISSILES.pl10.number, MISSILES.pl15.number, MISSILES['9m'].number])
     expect([0, 1, 2].map((k) => out[k * MENACE_STRIDE + 7]), 'a PL-10 is a heater, a PL-15 a radar round').toEqual([MENACE_HEATER, 0, MENACE_HEATER])
+  })
+
+  // A round closing slowly with its motor still burning is not spent.
+  it('says whether each motor burns', () => {
+    const out = words([round({ motor: true }), round({ motor: false })], bandit)
+    expect([out[11], out[MENACE_STRIDE + 11]]).toEqual([1, 0])
   })
 
   it('caps the declaration rather than growing without bound', () => {

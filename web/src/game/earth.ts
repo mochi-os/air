@@ -248,7 +248,7 @@ export function tangent(latitude: number, longitude: number): Frame {
 }
 
 // MIDWAY is the chart's anchor: the centre of Midway Atoll, the point the map
-// is projected about (midway-prep/prep.py ORIGIN, map.json "origin"), so the
+// is projected about (midway-prep/grid.py, map.json "origin"), so the
 // map's (0, 0) is hung at its true place and everything on it lies where it
 // really is.
 export const MIDWAY = { latitude: 28.2334, longitude: -177.3668 } // degrees

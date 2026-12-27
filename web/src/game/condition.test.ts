@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { Recorder } from './acmi'
-import { blown, changed, changes, type Condition, dark, DISABLED, kindle, lean, lies, merge, read, shut, SUNK, turned, UNDER, written } from './condition'
+import { blown, changed, changes, type Condition, dark, DISABLED, kindle, lean, lies, merge, read, shut, SUNK, toll, turned, UNDER, written } from './condition'
+import { wrecked } from './fate'
 import { parse } from './playback'
 
 const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
@@ -141,6 +142,23 @@ describe('what follows from it', () => {
   })
 })
 
+describe('what a pilot did to the ships', () => {
+  const carrier = (ship: number) => ship === 0 || ship === 5
+  const of = (slot: number, ...ships: [number, number[][]][]) => toll(ships.map(([ship, counts]) => heard({ ship, counts })), slot, carrier)
+
+  it('is counted by kind, over every ship, and as his alone', () => {
+    const ships: [number, number[][]][] = [
+      [5, [[3, 9, 1, 0], [4, 2, 0, 1]]], // one put her out of action, the other sank her
+      [0, [[3, 5, 1, 1]]],
+      [1, [[3, 2, 0, 1], [4, 6, 0, 0]]],
+      [6, [[4, 3, 0, 0]]],
+    ]
+    expect(of(3, ...ships)).toEqual({ disabled: 2, carriers: 1, destroyers: 1, hits: 0 })
+    expect(of(4, ...ships)).toEqual({ disabled: 0, carriers: 1, destroyers: 0, hits: 9 })
+    expect(of(7, ...ships)).toEqual({ disabled: 0, carriers: 0, destroyers: 0, hits: 0 })
+  })
+})
+
 describe('a recording carries it', () => {
   // sail records a ship once a second for ten, with a condition where one is given
   const sail = (at: Record<number, string>) => {
@@ -210,7 +228,7 @@ describe('the engine', () => {
   })
 
   it('begins each flight of single player with every ship whole again, whatever became of her in the last', () => {
-    const begin = new Function('ship_judged', 'sailing', 'ship_conditions', `const MULTIPLAYER=false; ${lift('ships_stand')} ships_stand();`)
+    const begin = new Function('ship_judged', 'sailing', 'ship_conditions', `const MULTIPLAYER=false, ship_batteries=new Map(), ship_heard=new Map(), ship_lids_shut=()=>{}; ${lift('ships_stand')} ships_stand();`)
     const sunk = { condition: heard({ status: 3 }) }
     const ships = [{ number: 0 }, { number: 1 }] as Record<string, unknown>[]
     const known = new Map([[1, sunk]])
@@ -218,6 +236,41 @@ describe('the engine', () => {
     expect(ships[1].lost).toBe(true)
     begin(judge, ships, known)
     expect([known.size, ships[1].lost, ships[1].under, ships[1].shut]).toEqual([0, false, false, false])
+  })
+
+  // the engine's own hearing of a change, its words and its log row, with the fleet's numbers for free flight
+  const told = (match: boolean, changes: object[], known = false) =>
+    new Function(
+      'condition_read', 'condition_merge', 'kindle', 'blown', 'wrecked', 'toll', 'changes', 'known',
+      `const MULTIPLAYER=${match}, BANDIT='Bandit', cfg={ callsign:'Viper' }, net={ slot:3, names:new Map([[3,'Ann'],[4,'Bo']]) }, carrier_time=0, running=true, sailing=[], ship_conditions=new Map(), said=[];
+      const fleet=[{ short:'Ford' },{ short:'Ted Stevens', carrier:'ford' }], ships_layout=()=>['free',false], ships_sailing=()=>fleet;
+      const comm=(text)=>said.push(text), translate=(text,values)=>text.replace(/{(\\w+)}/g,(_,k)=>values[k]);
+      ${lift('ship_struck')} ${lift('ship_told')} ${lift('toll_row')}
+      for(const c of changes) ship_struck(c,known); return { said, row:toll_row() };`
+    )(read, merge, kindle, blown, wrecked, toll, changes, known) as { said: string[]; row: object }
+  const fight = [
+    sent({ ship: 0, status: 0, by: -1, counts: [[3, 1, 0, 0]] }),
+    sent({ ship: 0, status: 1, by: 3, counts: [[3, 2, 1, 0]] }),
+    sent({ ship: 0, status: 1, by: 3, counts: [[3, 2, 1, 0]] }),
+    sent({ ship: 1, status: 2, by: 4, counts: [[4, 3, 0, 1], [3, 1, 0, 0]] }),
+    sent({ ship: 0, status: 2, by: -1, counts: [[3, 2, 1, 0]] }),
+    sent({ ship: 0, status: 3, by: -1, counts: [[3, 2, 1, 0]] }),
+  ]
+
+  it('tells everyone once of each ship put out of action or sunk, and by whom, and logs what this pilot did', () => {
+    const heard = told(true, fight)
+    expect(heard.said).toEqual(['Ann put Ford out of action', 'Bo sank Ted Stevens', 'Ford sank'])
+    expect(heard.row).toEqual({ disabled: 1, carriers: 0, destroyers: 0, hits: 1 })
+  })
+
+  it('tells one who joins nothing of what was done before he came', () => {
+    expect(told(true, fight, true).said).toEqual([])
+  })
+
+  it('names the pilot of single player by his callsign, and counts his from the first slot', () => {
+    const heard = told(false, [sent({ ship: 1, status: 2, by: 0, counts: [[0, 4, 0, 1]] }), sent({ ship: 0, status: 1, by: 1, counts: [[1, 4, 1, 0]] })])
+    expect(heard.said).toEqual(['Viper sank Ted Stevens', 'Bandit put Ford out of action'])
+    expect(heard.row).toEqual({ disabled: 0, carriers: 0, destroyers: 1, hits: 0 })
   })
 
   it('shows a replay what the recording has of her condition, before it finds the ship the pilot is by', () => {

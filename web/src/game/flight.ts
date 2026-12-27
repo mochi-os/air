@@ -19,6 +19,7 @@ import { MENACE_MOST, MENACE_STRIDE } from './menace'
 import { REASONS } from './darts'
 import { reading as carrier_reading } from './wake'
 import type { Fitment } from './stores'
+import type { Core as InfraredCore } from './infrared'
 
 // Encoded state layout (float64 words).
 export const SIZE = 129 // 57 base + 40 element losses + 8 channel jams + lost mass + 3 gear-leg damages (#78) + pitch-damper washout + PA trim datum + buffet + roll-trim datum + wing and centreline external fuel + the spin recovery latch + the inflight IDLE stop's latch + each engine's rundown below idle + the trailing-edge flaps and the rudder toe-in + the canards and their two jams + the ship that holds the jet (each appended LAST so no earlier index moved)
@@ -115,6 +116,8 @@ export interface Controls {
   launch: boolean
   retract: boolean // the LAUNCH BAR switch at RETRACT: the crew cannot hook the jet up, and a hook-up not yet in tension is released (NATOPS 2.10.4)
   override: boolean
+  parachute?: boolean // the braking parachute's handle, held out while it is wanted
+  doors?: boolean // the bay doors' switch at OPEN, which canards that brake on the runway keep clear of
   dump: boolean // fuel dump switch: the core drains toward the bingo floor while on
   port: boolean // port engine fuel OFF (the fire drill / runaway shutdown)
   starboard: boolean // starboard engine fuel OFF
@@ -206,6 +209,7 @@ interface Core {
   steer?(): boolean | string
   condition?(condition: string): string
   conditions?(): string
+  arms?(): string
   ram?(): number
   voyage?(group: string): string
   vessels?(): string
@@ -213,6 +217,8 @@ interface Core {
   carrier?(time: number, ship: number): number[] | null | string
   deck?(time: number, ship: number): [number, number, number, number, number, number, number] | null | string
   reframe?(latitude: number, longitude: number): string | null
+  infrared_sight?(input: Uint8Array, output: Uint8Array, own: string, target: string): string | null
+  ranging_take?(input: Uint8Array, output: Uint8Array): string | null
   tanker_lay?(slot: number, pattern: string): string
   tanker_take?(slot: number, payload: string): string
   tanker_drop?(slot: number): string
@@ -386,6 +392,8 @@ function fill(controls: Controls, count: number): void {
     (controls.onspeed ? 32768 : 0) |
     (controls.reverted ? 16384 : 0) |
     (controls.dump ? 1 : 0) |
+    (controls.parachute ? 8388608 : 0) |
+    (controls.doors ? 16777216 : 0) |
     (controls.port ? 256 : 0) |
     (controls.starboard ? 512 : 0) |
     (controls.fire ? 1024 : 0) |
@@ -566,7 +574,13 @@ export function flight_condition(condition: unknown): void {
   if (condition && typeof condition === 'object') faulted('condition', core?.condition?.(JSON.stringify(condition)))
 }
 export function flight_conditions(): unknown[] {
-  const text = core?.conditions?.()
+  return told(core?.conditions?.())
+}
+// flight_arms is what single player's ships' weapons have done since it was last asked (arms.ts)
+export function flight_arms(): unknown[] {
+  return told(core?.arms?.())
+}
+function told(text: unknown): unknown[] {
   if (typeof text !== 'string' || text.length < 3) return []
   try {
     const list: unknown = JSON.parse(text)
@@ -625,9 +639,9 @@ export function flight_tanker_lay(slot: number, pattern: { x: number; z: number;
 }
 
 // flight_tanker_take hands over what a match's server says of one: its track
-// and its hoses' and boom's report, each where it is given, and whether it
-// gives fuel to the pilot's side.
-export function flight_tanker_take(slot: number, told: { track?: unknown; report?: unknown; serves?: boolean }): void {
+// its hoses' and boom's report and what has come away of it, each where it is
+// given, and whether it gives fuel to the pilot's side.
+export function flight_tanker_take(slot: number, told: { track?: unknown; report?: unknown; lost?: number; serves?: boolean }): void {
   if (core?.tanker_take) faulted('tanker_take', core.tanker_take(slot, JSON.stringify(told)))
 }
 
@@ -697,6 +711,9 @@ export interface Said {
   rammed?: number // the slot of a tanker the pilot has flown into, and whether that killed him, and it
   fatal?: boolean
   lost?: boolean
+  fell?: number // the slot of a tanker shot down, which falls from here
+  splashed?: number // of one that has come down, sea or land
+  gone?: number // and of one that has flown home
 }
 export function flight_tanker_said(): Said[] {
   const text = core?.tanker_said?.()
@@ -740,6 +757,31 @@ export function flight_tanker_pilot(slot: number, seconds: number): Standin | nu
 // flight_tanker_broken says whether the pilot's probe has broken off.
 export function flight_tanker_broken(broken: boolean): void {
   core?.tanker_broken?.(broken)
+}
+
+// infrared_core is the passive infrared search sensor's part of the core (world
+// wasm/infrared.go), which finds a target for the player as it does for a bot.
+// A core that predates it finds none.
+const infrared_input = new Float64Array(17)
+const infrared_input_bytes = new Uint8Array(infrared_input.buffer)
+const infrared_output = new Float64Array(6)
+const infrared_output_bytes = new Uint8Array(infrared_output.buffer)
+export const infrared_core: InfraredCore = {
+  sight(own, target, against, sun) {
+    if (!core?.infrared_sight) return null
+    const { position: p, attitude: q } = own
+    infrared_input.set([p.x, p.y, p.z, q.w, q.x, q.y, q.z, target.position.x, target.position.y, target.position.z, target.velocity.x, target.velocity.y, target.velocity.z, target.reheat, against, sun, 1])
+    if (faulted('infrared_sight', core.infrared_sight(infrared_input_bytes, infrared_output_bytes, own.aircraft, target.aircraft))) return null
+    const o = infrared_output
+    return { chance: o[0], sweep: o[1], way: { x: o[2], y: o[3], z: o[4] } }
+  },
+  ranging(slot, start, own, line, range, time) {
+    if (!core?.ranging_take) return 0
+    const { position: p, velocity: v } = own
+    infrared_input.set([slot, start === 'begin' ? 1 : start === 'given' ? 2 : 0, p.x, p.y, p.z, v.x, v.y, v.z, line.x, line.y, line.z, range, time])
+    if (faulted('ranging_take', core.ranging_take(infrared_input_bytes.subarray(0, 13 * 8), infrared_output_bytes.subarray(0, 8)))) return 0
+    return infrared_output[0]
+  },
 }
 
 // ---- Battle (single-player damage authority, #78) ----------------------
@@ -1446,12 +1488,12 @@ export function round_ladder(
 // round_predict (#309) is the fire control's forecast for one of the pilot's
 // rounds in flight (world round.Predict): the seconds until its seeker goes
 // active and until it arrives, -1 for either it never comes to, from a round
-// flown on from where it is, time seconds after launch, against the track
+// flown on from where it is, time seconds after it left launch, against the track
 // flying straight on. null before the core has booted, and from a call the
 // core failed: the output words are shared with the other round calls, and
 // would be another call's.
 export function round_predict(
-  round: Aimed & { time: number },
+  round: Aimed & { time: number; launch?: Aimed['position'] },
   track: Aimed,
   store: string
 ): { active: number; impact: number } | null {
@@ -1470,6 +1512,10 @@ export function round_predict(
   r[10] = track.velocity.x
   r[11] = track.velocity.y
   r[12] = track.velocity.z
+  const launch = round.launch ?? round.position
+  r[13] = launch.x
+  r[14] = launch.y
+  r[15] = launch.z
   if (faulted('round_predict', core.round_predict(round_input_bytes, round_output_bytes, store))) return null
   return { active: round_output[0], impact: round_output[1] }
 }

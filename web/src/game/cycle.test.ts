@@ -224,7 +224,7 @@ describe('the F/A-18C', () => {
     expect(read('gear.main', 0.2 + 4.8 / 2)).toBeCloseTo(0.5, 2)
   })
   it('times the canopy as the engine does', () => {
-    expect(source).toContain('rate=(st.canopyTarget??0)>=st.canopy?1/MOTION.seconds.canopy:st.canopy>c.unlatch?(1-c.unlatch)/c.fall:c.unlatch/c.lock;')
+    expect(source).toContain('rate=(st.canopyTarget??0)>=st.canopy||!c?1/taken("canopy"):st.canopy>c.unlatch?(1-c.unlatch)/c.fall:c.unlatch/c.lock;')
   })
   it('moves the flight controls through their throws at their rate limits', () => {
     const rate = 40 * DEGREE

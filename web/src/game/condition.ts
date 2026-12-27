@@ -143,6 +143,28 @@ export function shut(c: Condition | null): boolean {
   return !!c && (c.status >= DISABLED || c.heeled)
 }
 
+// Toll is what one pilot has done to the ships, each kind counted by itself: carriers
+// he put out of action, carriers and destroyers he sank, and his hits on the ships he
+// did neither to
+export interface Toll {
+  disabled: number
+  carriers: number
+  destroyers: number
+  hits: number
+}
+
+export function toll(conditions: Iterable<Condition>, slot: number, carrier: (ship: number) => boolean): Toll {
+  const out = { disabled: 0, carriers: 0, destroyers: 0, hits: 0 }
+  for (const c of conditions)
+    for (const [who, hits, disabled, sunk] of c.counts) {
+      if (who !== slot) continue
+      if (disabled) out.disabled++
+      if (sunk) out[carrier(c.ship) ? 'carriers' : 'destroyers']++
+      if (!disabled && !sunk) out.hits += hits
+    }
+  return out
+}
+
 // Blaze is when a region was set alight and when it burnt out, on whatever clock its
 // changes are timed by: before all time for a fire already burning when she was first
 // heard of, and never for one still alight

@@ -4,6 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 import type { Points } from './cockpit'
@@ -11,8 +12,8 @@ import { strokes } from './legends'
 import * as hud from './raptor-hud'
 import * as screens from './raptor-screens'
 import * as station from './raptor-station'
-import { blank } from './seat'
-import { CAUTIONS, type Canvas, type Flight, type Game, type Pen, type Wire } from './station'
+import { blank, enlarged } from './seat'
+import { CAPITAL, CAUTIONS, tangents, type Canvas, type Flight, type Game, type Pen, type Wire } from './station'
 
 const D = Math.PI / 180, KNOT = 0.514444, FOOT = 0.3048, MILE = 1852, POUND = 0.45359237
 const file = fileURLToPath(new URL('../assets/f22-cockpit-new.json', import.meta.url))
@@ -156,9 +157,9 @@ describe('the displays', () => {
 })
 
 const glass = (f: Flight, clutter = 0) => {
-  const said: { words: string; x: number; y: number }[] = [], all: number[][] = []
+  const said: { words: string; x: number; y: number; long: number }[] = [], all: number[][] = []
   const sound = (...list: number[]) => { if (!list.every(Number.isFinite)) throw new Error(String(list)); all.push(list) }
-  const pen: Pen = { line: sound, path: (list) => sound(...list), ring: sound, dot: sound, text: (one, x, y) => { sound(x, y); said.push({ words: one, x: Math.atan(x) / D, y: Math.atan(y) / D }) } }
+  const pen: Pen = { line: sound, path: (list) => sound(...list), ring: sound, dot: sound, text: (one, x, y, size, align) => { sound(x, y, size); const long = (one.length * 0.6 * Math.atan(size)) / D; said.push({ words: one, x: Math.atan(x) / D - (align === 'right' ? long / 2 : align === 'left' ? -long / 2 : 0), y: Math.atan(y) / D, long }) } }
   hud.draw(pen, f, clutter)
   return said
 }
@@ -174,6 +175,79 @@ describe('the head-up display', () => {
   it('lays the ladder on the world and keeps the tens where they are', () => {
     const tens = glass(flying({ steer: null, target: null, contacts: [] })).filter((one) => one.words === '10')
     expect(tens.map((one) => Math.round(one.y))).toEqual([-10]) // the ten above is off the glass, and only the port end is numbered
+  })
+  // The game cuts the symbols to the plate's outline within the points file's window (engine.ts pit_hud).
+  it.skipIf(!there)('keeps every number and word of its scales where the glass is seen clear', () => {
+    const { eye, combiner, window } = points.cockpit as unknown as { eye: number[]; combiner: number[][][]; window: { rise: number; floor: number; side: number }[] }
+    const row = window.find((one) => one.rise === 0)!, right = combiner.flat().filter((one) => one[2] > 0).sort((a, b) => a[1] - b[1])
+    const far = right.reduce((sum, one) => sum + one[0], 0) / right.length - eye[0]
+    const half = (y: number) => { // degrees to the side at y degrees up
+      const up = eye[1] + far * Math.tan(y * D), k = right.findIndex((one) => one[1] >= up)
+      if (k < 1) return 0
+      const [a, b] = [right[k - 1], right[k]]
+      return Math.atan(Math.min(row.side, a[2] + ((b[2] - a[2]) * (up - a[1])) / (b[1] - a[1])) / far) / D
+    }
+    const floor = Math.atan((row.floor - eye[1]) / far) / D
+    for (const f of [STATES.flying, flying({ load: -2.4, alpha: 25 * D, mach: 1.62, altitude: 58000 * FOOT, airspeed: 1100 * KNOT, climb: 200 })]) {
+      const scales = glass({ ...f, contacts: [], path: null }).filter((one) => !/^[0-9]{1,2}$/.test(one.words)) // but for the ladder's and the heading's, which come and go at the edge
+      expect(scales.length).toBeGreaterThan(9)
+      for (const one of scales) {
+        expect(Math.abs(one.x) + one.long / 2, `${one.words} to the side`).toBeLessThan(half(one.y))
+        expect(one.y - 0.3, `${one.words} down`).toBeGreaterThan(floor)
+      }
+    }
+  })
+  it('is drawn larger than life with what lies on the world still on it, and the rest grown', () => {
+    const scale = 1.7, { middle } = hud.LEGIBLE
+    const f = flying({ mode: 'gun', weapon: { name: 'gun', station: 0, count: 480, ready: true, toward: { x: 1, y: -0.03, z: 0.02 }, time: 1 }, shots: [{ toward: { x: 1, y: -0.02, z: 0.01 }, range: 300 }, { toward: { x: 1, y: -0.06, z: 0.03 }, range: 700 }] })
+    const shapes = (times: number) => { // every shape as the eye meets it, in tangents
+      const seen = (x: number, y: number) => [x * times, middle + (y - middle) * times], lines: number[][] = [], rings: number[][] = [], letters: { words: string; y: number; size: number }[] = []
+      const path = (list: readonly number[]) => void lines.push(Array.from({ length: list.length / 2 }, (_, k) => seen(list[2 * k], list[2 * k + 1])).flat())
+      hud.draw({ line: (...list) => path(list), path, ring: (x, y, r) => void rings.push([...seen(x, y), r * times]), dot: () => {}, text: (words, x, y, size) => void letters.push({ words, y: seen(x, y)[1], size: size * times }) }, f, 0, times)
+      return { lines, rings, letters }
+    }
+    const once = shapes(1), large = shapes(scale), same = (a: number[], b: number[]) => a.length === b.length && a.every((v, k) => Math.abs(v - b[k]) < 1e-9)
+    const place = tangents(f.body, f.target!.toward), aim = tangents(f.body, f.weapon!.toward!), way = tangents(f.body, f.path!)
+    for (const { rings, lines } of [once, large]) {
+      expect(rings.some(([x, y]) => same([x, y], [0, way.y]))).toBe(true) // the marker
+      expect(rings.some(([x, y]) => same([x, y], [aim.x, aim.y]))).toBe(true) // the gun's ring
+      expect(lines.some((l) => l.length === 4 && same([(l[0] + l[2]) / 2, (l[1] + l[3]) / 2], [0, 0]) && l[1] === l[3])).toBe(true) // the gun's line
+      expect(lines.some((l) => l.length === 8 && same([l[0], l[1]], [l[6], l[7]]) && Math.abs(l[4] - place.x) < 1e-9 && Math.abs((l[1] + l[5]) / 2 - place.y) < 1e-9)).toBe(true) // the target
+      expect(lines.filter((l) => l.length === 4 && Math.abs(l[1]) < 1e-9 && Math.abs(l[3]) < 1e-9 && Math.abs(l[2] - l[0]) > 0.1)).toHaveLength(2) // the horizon
+    }
+    const wing = (list: number[][]) => list.filter((l) => l.length === 4 && l[1] < -0.01 && l[3] < -0.055 && l[1] > -0.03 && l[3] > -0.07 && l[0] !== l[2]).map((l) => l.map((v) => Math.round(v * 1e9))) // what a wing spans at the range is an angle
+    expect(wing(once.lines).length).toBeGreaterThan(1)
+    expect(wing(large.lines)).toEqual(wing(once.lines))
+    const ten = (all: typeof once) => all.letters.find((one) => one.words === '10' && one.y < -0.1)!
+    expect(ten(large).y).toBeCloseTo(ten(once).y, 2)
+    for (const one of once.letters) expect(large.letters.some((other) => other.words === one.words && Math.abs(other.size - one.size * scale) < 1e-9), one.words).toBe(true)
+  })
+  it('stands in the HUD view about twice as large, whole within the picture', () => {
+    const { symbols } = station.start(seat().game, points), focal = 380 / Math.tan(30 * D), scale = enlarged(symbols!, 760, focal)
+    const sizes: number[] = [] // of every word it draws, in every state here
+    for (const f of Object.values(STATES)) for (const clutter of [0, 1, 2]) hud.draw({ line: () => {}, path: () => {}, ring: () => {}, dot: () => {}, text: (_words, _x, _y, size) => void sizes.push(size * CAPITAL) }, f, clutter)
+    expect(hud.LEGIBLE.letter).toBeCloseTo(Math.min(...sizes), 6)
+    expect(scale * Math.min(...sizes) * focal).toBeGreaterThan(7) // css px, from 4 at life size
+    for (const edge of [hud.FIELD.top, hud.FIELD.bottom]) expect(Math.abs(hud.LEGIBLE.middle + (edge - hud.LEGIBLE.middle) * scale)).toBeLessThan(Math.tan(30 * D))
+  })
+  it('keeps its needles clear of the numbers they turn about', () => {
+    for (const engaged of [false, true]) for (let k = 0; k < 40; k++) {
+      const f = flying({ airspeed: (1000 + k * 2.5) * KNOT, altitude: (50000 + k * 25) * FOOT }), lines: number[][] = [], numbers: { x: number; y: number; wide: number; tall: number }[] = []
+      f.autopilot = { ...f.autopilot, on: engaged, throttle: engaged, altitude: engaged ? f.altitude : null }
+      const deg = (v: number) => Math.atan(v) / D, path = (list: readonly number[]) => void lines.push(list.map(deg))
+      hud.draw({ line: (...list) => path(list), path, ring: () => {}, dot: () => {}, text: (words, x, y, size) => { if (/^[0-9]{4,5}$/.test(words)) numbers.push({ x: deg(x), y: deg(y), wide: words.length * 0.3 * deg(size), tall: (CAPITAL * deg(size)) / 2 }) } }, f, 2)
+      expect(numbers).toHaveLength(2)
+      for (const { x, y, wide, tall } of numbers) {
+        const needles = lines.filter((l) => l.length === 4 && [0, 2].every((i) => Math.hypot(l[i] - x, l[i + 1] - y) < 1.28))
+        expect(needles).toHaveLength(1)
+        const [x1, y1, x2, y2] = needles[0]
+        expect(Math.hypot(x2 - x1, y2 - y1)).toBeGreaterThan(0.13)
+        for (let i = 0; i <= 20; i++) {
+          const across = Math.abs(x1 + ((x2 - x1) * i) / 20 - x), over = Math.abs(y1 + ((y2 - y1) * i) / 20 - y)
+          expect(across > wide + 0.02 || over > tall + 0.05, `${k}: ${across} across, ${over} up`).toBe(true)
+        }
+      }
+    }
   })
   it('takes the clutter off step by step, and never the flight', () => {
     expect(glass(flying(), 1).some((one) => one.words.startsWith('R '))).toBe(false)
@@ -211,6 +285,28 @@ describe('the controls', () => {
     expect(at.own.screens.entry?.wrong).toBe(true)
     keys('clear', 'clear')
     expect(at.own.screens.entry).toBeNull()
+  })
+  it.runIf(there)('raise and lower the seat by its switch, thrown while the motor runs, the eye riding the bucket up its leaning rails', () => {
+    const joints = points.joints as Record<string, { flown?: boolean; springs?: number[]; axis: number[]; keys: number[][] }>
+    expect([joints.seat_height.flown, joints.seat_height.springs, joints.seat_bucket.flown]).toEqual([undefined, [0, 2], true]) // a click works the one and only the game moves the other
+    const at = seat(), motor = { aim: 0, lift: 0 }
+    Object.assign(at.game.wires, { seat_height: { read: () => Math.sign(motor.aim - motor.lift), act: (way: number) => void (motor.aim += way) }, seat_bucket: { read: () => motor.lift } })
+    expect(at.wires.seat_height.read!()).toBe(1)
+    at.wires.seat_height.act!(1)
+    expect(at.wires.seat_height.read!()).toBe(2)
+    motor.lift = 1
+    expect([at.wires.seat_height.read!(), at.wires.seat_bucket.read!()]).toEqual([1, 1])
+    at.wires.seat_height.act!(-1)
+    expect(at.wires.seat_height.read!()).toBe(0)
+
+    const text = readFileSync(new URL('./engine.ts', import.meta.url), 'utf8'), part = text.slice(text.indexOf('\nconst SEAT_RATE='), text.indexOf('\n// seat_move runs'))
+    const stand = new Function('PIT_NEW_POINTS', 'lift', `${ts.transpileModule(part, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText}
+      const g={ userData:{ design:{ x:7, y:1 }, eye:{ x:7, y:1 } } }; seat_lift=lift; seat_stand(g); return g.userData.eye;`) as (p: unknown, lift: number) => { x: number; y: number }
+    for (const lift of [-1, 0, 1]) {
+      const eye = stand(points, lift)
+      expect(eye.x).toBeCloseTo(7 - lift * 0.0143, 4)
+      expect(eye.y).toBeCloseTo(1 + lift * 0.0619, 4)
+    }
   })
   it('turn the modes, the sensors, the arming and the autopilot', () => {
     const at = seat()

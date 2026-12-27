@@ -78,6 +78,7 @@ export interface Points {
   joints: Record<string, Control>
   cockpit: {
     eye?: number[] // the design eye the build faced its mirrors and surfaces to, metres
+    leaned?: string[] // the controls hidden from the design eye that a pilot leans to see or finds by touch: only a guard closed over one hides it from the pointer
     around?: string[] // every joint riding the parts a hand reaches round (the stick, the throttles, the seat): what these draw never hides a control from the pointer
     grips: Record<string, Grip>
     sizes: Record<string, Size>
@@ -242,6 +243,7 @@ export interface Fitted {
   posed: Posed[]
   nodes: Map<string, THREE.Object3D>
   meshes: THREE.Object3D[] // what a sight line may meet
+  leaned?: ReadonlySet<string> // every bone but the guards': what a sight line to a control a pilot leans to passes through (Points cockpit.leaned)
   around: ReadonlySet<string> // the bones a sight line passes through: the parts a hand reaches round (Points cockpit.around)
   legends: Map<string, THREE.SkinnedMesh>
   lamps: Map<string, THREE.Mesh> // each warning light's glow, shown while it is lit
@@ -397,7 +399,9 @@ export function fit(root: THREE.Object3D, points: Points, ink: (group: string) =
   const rests: Record<string, number> = {}
   for (const c of Object.values(points.joints)) if (c.drive) rests[c.drive] = c.rest ?? rests[c.drive] ?? 0
   const nodes = new Map(posed.map((p) => [p.name, p.object]))
-  const f: Fitted = { root, points, posed, nodes, meshes, around: new Set(points.cockpit.around ?? []), legends: laid, lamps: new Map(), lit: new Map(), values: { ...rests }, rests, held: null, sense: {} }
+  const bones = meshes.flatMap((m) => ((m as THREE.SkinnedMesh).isSkinnedMesh ? (m as THREE.SkinnedMesh).skeleton.bones.map((b) => b.name) : []))
+  const leaned = new Set(bones.filter((name) => !points.joints[name]?.holds))
+  const f: Fitted = { root, points, posed, nodes, meshes, leaned, around: new Set(points.cockpit.around ?? []), legends: laid, lamps: new Map(), lit: new Map(), values: { ...rests }, rests, held: null, sense: {} }
   if (glow) for (const [name, lamp] of Object.entries(points.cockpit.lamps ?? {})) f.lamps.set(name, lens(root, nodes, name, lamp, glow(lamp.colour, name)))
   if (glow && panels?.isSkinnedMesh) {
     const lighting = points.cockpit.legends.filter((l) => l.lamp)
@@ -468,7 +472,7 @@ export function shine(f: Fitted, on: (name: string, lamp?: Lamp) => boolean): bo
 // camera would work: its ring, or null.
 export function point(f: Fitted, camera: THREE.PerspectiveCamera, width: number, height: number, x: number, y: number): Ring | null {
   const eye = camera.getWorldPosition(new THREE.Vector3())
-  return pick(rings(f.nodes, f.points, camera, width, height), x, y, (r) => sight(r, eye, f.meshes, undefined, f.around))
+  return pick(rings(f.nodes, f.points, camera, width, height), x, y, (r) => sight(r, eye, f.meshes, undefined, f.points.cockpit.leaned?.includes(r.name) ? (f.leaned ?? f.around) : f.around))
 }
 
 // follow is a grip's ring found again where the cockpit's pose has carried it,

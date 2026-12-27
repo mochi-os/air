@@ -173,6 +173,14 @@ msgstr "{key} ដើម្បីបិទ"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} បានបំផ្លាញ {victim}"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} បានធ្វើឱ្យ {victim} លែងដំណើរការ"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} បានពន្លិច {victim}"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} បានបុកនឹងបំណែកយន្តហោះ
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} បានធ្លាក់"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} លែងដំណើរការ"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} បានលិច"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "យន្តហោះរបស់បូត"
 msgid "Bots"
 msgstr "រូបយន្ត"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "ឆ័ត្រហ្វ្រាំង"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "បត់ឆ្វេងភ្លាម"
@@ -944,6 +964,16 @@ msgstr "គម្របចាក់សោ"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "ចំណងជើង"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "នាវាផ្ទុកយន្តហោះលែងដំណើរការ"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "នាវាផ្ទុកយន្តហោះត្រូវបានពន្លិច"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "ត្រូវភ្លើងឆេះ"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "ត្រូវបានបំផ្លាញដោយអាវុធផ្ទាល់ខ្លួន"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "នាវាពិឃាតត្រូវបានពន្លិច"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "ស្ត្រាទុសខ្ពស់"
 msgid "History"
 msgstr "ប្រវត្តិ"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "ការបាញ់ត្រូវនាវា"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "នាវាដឹកយន្តហោះ Prince of Wales"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "បុកគ្នាកណ្តាលអាកាស"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "ផែនទីកោះមីតវេ — រូបភាពមានទិន្នន័យ <0>Copernicus Sentinel-2</0> ដែលបានកែប្រែ (2026); ធរណីមាត្រនៃវាលយន្តហោះ (ផ្លូវរត់ ផ្លូវរុញ និងទីលានចត) © អ្នករួមចំណែក <1>OpenStreetMap</1> ដែលមានអាជ្ញាបណ្ណក្រោម <2>ODbL</2>; ទិន្នន័យឆ្នេរ និងផ្កាថ្មពី <3>NOAA NCCOS</3> (សម្បត្តិសាធារណៈ)។"
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "ផែនទីកោះមីតវេ — រូបភាពមានទិន្នន័យ <0>Copernicus Sentinel-2</0> ដែលបានកែប្រែ (2026); ធរណីមាត្រនៃវាលយន្តហោះ (ផ្លូវរត់ ផ្លូវរុញ និងទីលានចត) © អ្នករួមចំណែក <1>OpenStreetMap</1> ដែលមានអាជ្ញាបណ្ណក្រោម <2>ODbL</2>; ទិន្នន័យឆ្នេរ និងផ្កាថ្មពី <3>NOAA</3> (សម្បត្តិសាធារណៈ)។"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "ការផ្គត់ផ្គង់អុកស៊ីសែន"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "មុខងារទំព័រ"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "ឆ័ត្រហ្វ្រាំង"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

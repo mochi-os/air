@@ -44,7 +44,7 @@ import { built, outfit, pose as hang_pose, type Fittings, type Kind, type Seat }
 import * as j15t from '../game/j15t'
 import * as j20 from '../game/j20'
 import * as j35 from '../game/j35'
-import { pose, rig, type Joint, type Posed } from '../game/joints'
+import { bays, pose, rig, stow, type Bay, type Joint, type Posed } from '../game/joints'
 import { model } from '../game/library'
 import * as lightning from '../game/lightning'
 import * as maverick from '../game/maverick'
@@ -66,6 +66,37 @@ import * as type45 from '../game/type45'
 import * as wales from '../game/wales'
 import { useMissionConfig } from '../lib/config-store'
 import * as type055 from '../game/type055'
+
+// The viewer's depth (logarithmicDepthBuffer, below) read inside each triangle:
+// at a pixel's middle, past the edge of one that covers only its corner, a wall
+// ending just under a skin's edge came out nearer than the skin and drew
+// through it as dots
+for (const chunk of ['logdepthbuf_pars_vertex', 'logdepthbuf_pars_fragment'] as const)
+  THREE.ShaderChunk[chunk] = THREE.ShaderChunk[chunk].replace(/(?<!centroid )varying float vFragDepth/, 'centroid varying float vFragDepth')
+
+// A finish that lies just off another asks to be drawn over it by its polygon
+// offset, which counts for nothing once the shader writes the depth itself.
+// raise brings such a finish nearer by as much as its depth changes across a
+// pixel: read inside each triangle, two depths can come from the opposite sides
+// of one, and a registration 1 mm off its skin was speckled with it.
+const raised = new WeakSet<THREE.Material>()
+function raise(root: THREE.Object3D) {
+  root.traverse((object) => {
+    for (const material of [(object as THREE.Mesh).material ?? []].flat()) {
+      if (!material.polygonOffset || material.polygonOffsetFactor >= 0 || raised.has(material)) continue
+      raised.add(material)
+      const before = material.onBeforeCompile, key = material.customProgramCacheKey()
+      material.onBeforeCompile = function (this: THREE.Material, shader, renderer) {
+        before.call(this, shader, renderer)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <logdepthbuf_fragment>',
+          THREE.ShaderChunk.logdepthbuf_fragment.replace('log2( vFragDepth )', 'log2( max( vFragDepth - fwidth( 1.0 / gl_FragCoord.w ), 1.0 ) )')
+        )
+      }
+      material.customProgramCacheKey = () => `raised ${key}`
+    }
+  })
+}
 
 interface Entry {
   name: string // the asset's file name: the bundle serves it under a content-hashed one
@@ -223,8 +254,18 @@ const MODELS: Entry[] = [
   }),
   // Our own F-16Cs, their cockpit and their HARM as tools/f16 builds them.
   ...falcon.views.map(({ prepare, ...view }) => ({ ...view, prepare: (gltf: GLTF) => prepare(gltf.scene) })),
-  // The Rafale being made (game/rafale.ts), and its missiles
-  ...Object.entries(rafale.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // The Rafale being made (game/rafale.ts), its missiles and its cockpit, the
+  // cockpit seen as the pilot sees it.
+  ...Object.entries(rafale.built).map(([name, url]) => ({
+    name,
+    url,
+    prepare: (gltf: GLTF) => {
+      const model = name.includes('cockpit') ? skinned(gltf.scene) : gltf.scene.clone(true)
+      model.updateMatrixWorld(true)
+      return model
+    },
+    along: name.includes('cockpit') ? ([-1, 0.45, 0.15] as [number, number, number]) : undefined,
+  })),
   // Our own Su-57, its cockpit and its missiles as tools/su57 builds them, the
   // cockpit seen from above its seat, over the headrest.
   ...Object.entries(su57.built).map(([name, url]) => ({
@@ -237,8 +278,17 @@ const MODELS: Entry[] = [
     },
     along: name.includes('cockpit') ? ([-0.6, 0.8, -0.35] as [number, number, number]) : undefined,
   })),
-  // Our own J-15T and its missiles as tools/j15t builds them, nothing hung under its wings.
-  ...Object.entries(j15t.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => j15t.clean(gltf.scene) })),
+  // Our own J-15T and its missiles as tools/j15t builds them, nothing hung
+  // under its wings, and its cockpit, seen over the headrest.
+  ...Object.entries(j15t.built).map(([name, url]) => {
+    if (!name.includes('cockpit')) return { name, url, prepare: (gltf: GLTF) => j15t.clean(gltf.scene) }
+    const prepare = (gltf: GLTF) => {
+      const pit = skinned(gltf.scene)
+      pit.updateMatrixWorld(true)
+      return pit
+    }
+    return { name, url, prepare, along: [-0.8, 0.6, -0.2] as [number, number, number] }
+  }),
   // Our own J-20 as tools/j20 builds it, nothing hung under its wings, and its
   // cockpit, seen as the pilot sees it.
   ...Object.entries(j20.built).map(([name, url]) => {
@@ -331,6 +381,8 @@ const MODELS: Entry[] = [
         const part = jet.getObjectByName(name)
         if (part) part.visible = false
       }
+      // its gear and wells undrawn behind their shut doors, as in the game: the wheels stand up into the intakes' ducts
+      stow(bays(jet, rig(jet, MOTION.joints)), () => 0)
       return jet
     },
   },
@@ -349,7 +401,9 @@ const MODELS: Entry[] = [
       return ship
     },
   })),
-].sort((a, b) => naturalCompare(a.name, b.name))
+]
+  .filter((entry, k, all) => all.findIndex((other) => other.name === entry.name) === k) // a store that hangs comes from hang.ts and again from its aircraft's own list
+  .sort((a, b) => naturalCompare(a.name, b.name))
 
 // Each Ford's ship file read, by its model's name, for posing its blast
 // deflectors (the JSON's points are number[], the contract's tuples)
@@ -424,10 +478,12 @@ function flying(name: string): (() => Promise<Moving>) | undefined {
 }
 
 // run moves a shown model's parts, redrawn each frame, until the function it
-// answers stops them and puts each back where it stood.
-function run(shown: THREE.Object3D, joints: Record<string, Joint>, motion: cycle.Motion, draw: () => void): () => void {
+// answers stops them and puts each back where it stood. `hidden` finds what
+// lies behind shut doors (joints.ts bays), drawn only while they are open.
+function run(shown: THREE.Object3D, joints: Record<string, Joint>, motion: cycle.Motion, draw: () => void, hidden?: (posed: Posed[]) => Bay[]): () => void {
   // a model shown already posed gives its joints as they rest
   const posed: Posed[] = shown.userData.posed?.() ?? rig(shown, joints)
+  const list = hidden?.(posed) ?? []
   const stood = posed.map((p) => ({
     position: p.object.position.clone(),
     quaternion: p.object.quaternion.clone(),
@@ -441,12 +497,14 @@ function run(shown: THREE.Object3D, joints: Record<string, Joint>, motion: cycle
     motion.step(Math.min((now - last) / 1000, 0.1))
     last = now
     pose(posed, motion.value)
+    stow(list, (drive) => motion.value(drive, '')) // a bay's drives, the doors' and the legs', take no joint's name
     draw()
     frame = requestAnimationFrame(step)
   }
   frame = requestAnimationFrame(step)
   return () => {
     cancelAnimationFrame(frame)
+    stow(list, () => 0)
     posed.forEach((p, i) => {
       p.object.position.copy(stood[i].position)
       p.object.quaternion.copy(stood[i].quaternion)
@@ -762,7 +820,9 @@ export function ModelViewer({
   }, [chosen])
 
   useEffect(() => {
-    if (loaded && letter(loaded, registration)) view.current?.draw()
+    if (!loaded || !letter(loaded, registration)) return
+    raise(loaded)
+    view.current?.draw()
   }, [loaded, registration])
 
   // The Ford's blast deflectors move toward up or down in real time, along
@@ -853,7 +913,7 @@ export function ModelViewer({
   useEffect(() => {
     const current = view.current
     if (!current || !loaded || !moving || chosen !== MOTION.file) return
-    return run(loaded, MOTION.joints, MOTION.motion(), current.draw)
+    return run(loaded, MOTION.joints, MOTION.motion(), current.draw, (posed) => bays(loaded, posed))
   }, [moving, loaded, chosen])
 
   // The same for a ship or another aircraft, by its points file

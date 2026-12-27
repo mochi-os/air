@@ -173,6 +173,14 @@ msgstr "{key} til að loka"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} skaut {victim} niður"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} kom {victim} úr leik"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} sökkti {victim}"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} rakst á flak"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} brotlenti"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} er úr leik"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} sökk"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "Flugvél botta"
 msgid "Bots"
 msgstr "Vélmenni"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "Hemlunarfallhlíf"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Hart vinstri"
@@ -944,6 +964,16 @@ msgstr "Hvelfing læst"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "Myndatexti"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "Flugmóðurskip úr leik"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "Flugmóðurskipum sökkt"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "Eyðilagðist í eldi"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "Eyðilagt af eigin vopni"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "Tundurspillum sökkt"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "Há lagský"
 msgid "History"
 msgstr "Saga"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "Skot sem hæfðu skip"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "HMS Prince of Wales"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "Árekstur í lofti"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "Kort af Midway-atollinum — myndirnar innihalda breytt <0>Copernicus Sentinel-2</0> gögn (2026); rúmfræði flugvallarins (flugbraut, akbrautir, flughlöð) © <1>OpenStreetMap</1> þátttakendur, með leyfi samkvæmt <2>ODbL</2>; strandlínu- og rifgögn frá <3>NOAA NCCOS</3> (almenningseign)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "Kort af Midway-atollinum — myndirnar innihalda breytt <0>Copernicus Sentinel-2</0> gögn (2026); rúmfræði flugvallarins (flugbraut, akbrautir, flughlöð) © <1>OpenStreetMap</1> þátttakendur, með leyfi samkvæmt <2>ODbL</2>; strandlínu- og rifgögn frá <3>NOAA</3> (almenningseign)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "Súrefnisgjöf"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "Aðgerð síðu"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "HEMLUNARFALLHLÍF"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

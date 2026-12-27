@@ -215,11 +215,11 @@ describe('the clouds', () => {
   })
 
   it('comb a stratus deck along the wind', () => {
-    expect(field).toMatch(/vec2 sw=vec2\(dot\(sp\.xz,uDownwind\), dot\(sp\.xz,vec2\(-uDownwind\.y,uDownwind\.x\)\)\); sw\.x\*=0\.32;/)
+    expect(field).toMatch(/vec2 combed=vec2\(dot\(sp\.xz,uDownwind\)\*0\.32, dot\(sp\.xz,vec2\(-uDownwind\.y,uDownwind\.x\)\)\);/)
   })
 
   it('drift whole on the wind at their bases: the cells, what fills them, their towers and the rain beneath', () => {
-    expect(field).toMatch(/vec3 sp=p-vec3\(uDrift\.x,uTime\*0\.8\*\(1\.0-uFlat\),uDrift\.y\);/)
+    expect(field).toMatch(/float cumulus\([\s\S]*?vec3 sp=p-vec3\(uDrift\.x,uTime\*0\.8,uDrift\.y\);[\s\S]*?float deck\([\s\S]*?vec3 sp=p-vec3\(uDrift\.x,0\.0,uDrift\.y\);/)
     expect(field).toMatch(/vec3\(\(p\.xz-uDrift\)\*0\.75e-4, 0\.71\)/)
     expect(field).toMatch(/texture\(tNoise,\(p-vec3\(uDrift\.x,-uTime\*2\.0,uDrift\.y\)\)\*1\.6667e-4\)/)
     const u = { uTime: { value: 0 }, uDrift: { value: { x: 0, y: 0, set(x: number, y: number) { this.x = x; this.y = y } } } }
@@ -681,7 +681,7 @@ describe('the rounds read the jets at their own time', () => {
      const RADAR={ silent:()=>false, stt:7, time:50, tracks:[{ id:7, x:5000, y:3000, z:0, vx:-250, vy:0, vz:0, at:50 }] };   // painted this frame where he stands
      const ownship={ pos:{ x:0, y:3000, z:0 }, velx:250, vely:0, velz:0, fwd:{ x:1, y:0, z:0 }, up:{ x:0, y:1, z:0 }, right:{ x:0, y:0, z:1 } };
      const bandit={ pos:{ x:5000, y:3000, z:0 }, velx:-250, vely:0, velz:0, fwd:{ x:-1, y:0, z:0 }, up:{ x:0, y:1, z:0 }, right:{ x:0, y:0, z:-1 }, speed:250, group:{ visible:true } };
-     const flight_debt=()=>debt, flight_wind=()=>({ x:0, y:0, z:0 }), cheat=()=>false, jammer_loud=()=>false, trail_puff=()=>true;
+     const search_target=()=>null, flight_debt=()=>debt, flight_wind=()=>({ x:0, y:0, z:0 }), cheat=()=>false, jammer_loud=()=>false, trail_puff=()=>true;
      const round_steer=()=>{};   // the round's turn is "are drawn pointing into the air they fly through"
      const handed=[], blasts=[], booms=[];
      let distracted=0, hit_flash=0;
@@ -846,7 +846,7 @@ describe('the rounds read the jets at their own time', () => {
       'track',
       `const missiles=[{ active:false, mesh:{ visible:false } }];
        const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:300, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'120c' });
-       const filed=(id)=>id===7?{ position:{ x:20000, y:3000, z:0 }, velocity:{ x:-250, y:0, z:0 } }:null, sighted=()=>null;
+       const filed=(id)=>id===7?{ position:{ x:20000, y:3000, z:0 }, velocity:{ x:-250, y:0, z:0 } }:null, sighted=()=>null, search_target=()=>null;
        const round_launch=(...args)=>calls.push(args);
        ${lift('launch_amraam')}
        launch_amraam({}, target, track);`

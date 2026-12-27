@@ -691,6 +691,44 @@ describe('the keyboard: Shift chords, the range keys and the radar keys', () => 
     expect([rebound.trigger(), rebound.release()]).toEqual([true, false])
   })
 
+  it('counts every press of the weapon release, however short the press or long the frame, and none made while paused or lost', () => {
+    const w = new Function('KEYS', `const cfg={}, keys=new Set(), radio_held=new Set(), chord_first=new Set(), input={}, hotas={}, MULTIPLAYER=false, net_waiting=false;
+      let release_tapped=false, game_paused=false, crash_t=0, mission_done=false, SURFACE=true, pad_release=false, was=false, presses=0;
+      const lost=()=>crash_t>0, aim_update=()=>{}, release_hold=(down)=>{ if(down&&!was) presses++; was=down; };
+      ${['key_of', 'held', 'chord_down', 'chord_up', 'release_held', 'hands'].map(lift).join('\n')}
+      function read_input(){ ${keydown(/aim_update\(\); [^\n]*?release_hold\(SURFACE[^;]*\);/)} }
+      return { set:(state)=>{ for(const [name,value] of Object.entries(state)) eval(name+'=value'); }, frame:()=>{ if(!game_paused) hands(0.02); return presses; }, up:chord_up,
+        down:(k,shift)=>{ const ch=(shift?'Shift+':'')+k; if(!keys.has(k)){ ${keydown(/if\(ch===key_of\("release"\)[^\n]*/)}\n } chord_down(k,shift,true); } };`)(KEY_DEFAULTS) as {
+      set(state: Record<string, unknown>): void
+      frame(): number
+      up(code: string): void
+      down(code: string, shift: boolean): void
+    }
+    const tap = () => { w.down('Space', true); w.up('Space') }
+    w.down('ShiftLeft', true)
+    tap()
+    expect([w.frame(), w.frame()]).toEqual([1, 1]) // come and gone between two frames
+    w.down('Space', true)
+    expect([w.frame(), w.frame(), w.frame()]).toEqual([2, 2, 2]) // held
+    w.up('Space')
+    w.down('Space', true)
+    expect([w.frame(), w.frame()]).toEqual([3, 3]) // let go and pressed again within a frame
+    w.up('Space')
+    w.frame()
+    w.set({ crash_t: 1 })
+    tap()
+    w.frame()
+    w.set({ crash_t: 0 })
+    expect(w.frame()).toBe(3)
+    w.set({ game_paused: true })
+    tap()
+    w.set({ game_paused: false })
+    expect(w.frame()).toBe(3)
+    w.set({ SURFACE: false })
+    tap()
+    expect(w.frame()).toBe(3) // developers alone
+  })
+
   it("reads a trigger pressed afresh without Shift as the trigger, though the page never heard it let go after a press with Shift (#318)", () => {
     const k = keyboard()
     k.down('ShiftLeft', true)
@@ -732,27 +770,26 @@ describe('the keyboard: Shift chords, the range keys and the radar keys', () => 
     expect([k.held('range.down'), k.held('zoom.in')]).toEqual([true, false])
     k.down('ShiftLeft', true)
     expect([k.held('range.down'), k.held('zoom.in')]).toEqual([false, true])
-    const zooming = new Function('KEYS', `let map_on=false; const cfg={ view:"cockpit", keys:{} }, keys=new Set(), radio_held=new Set(), chord_first=new Set();
+    const zooming = new Function('KEYS', `const cfg={ view:"cockpit", keys:{} }, keys=new Set(), radio_held=new Set(), chord_first=new Set();
       ${[lift('key_of'), lift('held'), lift('chord_down'), lift('chord_up'), lift('radar_ranging'), lift('zooming')].join('\n')}
-      return (view,map,down,shift)=>{ cfg.view=view; map_on=map; keys.clear(); if(shift) chord_down("ShiftLeft",true); for(const code of down) chord_down(code,shift); return [zooming(1),zooming(-1)]; };`)(KEY_DEFAULTS) as (view: string, map: boolean, down: string[], shift: boolean) => boolean[]
+      return (view,down,shift)=>{ cfg.view=view; keys.clear(); if(shift) chord_down("ShiftLeft",true); for(const code of down) chord_down(code,shift); return [zooming(1),zooming(-1)]; };`)(KEY_DEFAULTS) as (view: string, down: string[], shift: boolean) => boolean[]
     for (const view of ['cockpit', 'hud']) {
-      expect(zooming(view, false, ['Equal'], false), view).toEqual([false, false]) // the radar's step, once a press
-      expect(zooming(view, false, ['Equal'], true), view).toEqual([true, false])
-      expect(zooming(view, false, ['Minus'], true), view).toEqual([false, true])
-      expect(zooming(view, true, ['Equal'], false), `${view} map`).toEqual([true, false]) // the map open: the map's range, held
+      expect(zooming(view, ['Equal'], false), view).toEqual([false, false]) // the radar's step, once a press
+      expect(zooming(view, ['Equal'], true), view).toEqual([true, false])
+      expect(zooming(view, ['Minus'], true), view).toEqual([false, true])
     }
-    for (const view of ['chase', 'flypast', 'weapon', 'ddi']) {
-      expect(zooming(view, false, ['Equal'], false), view).toEqual([true, false]) // as the plain keys swept before
-      expect(zooming(view, false, ['Minus'], false), view).toEqual([false, true])
-      expect(zooming(view, false, ['Equal'], true), view).toEqual([true, false])
+    for (const view of ['chase', 'flypast', 'weapon', 'ddi', 'map']) {
+      expect(zooming(view, ['Equal'], false), view).toEqual([true, false]) // as the plain keys swept before
+      expect(zooming(view, ['Minus'], false), view).toEqual([false, true])
+      expect(zooming(view, ['Equal'], true), view).toEqual([true, false])
     }
   })
 
   // press runs the keydown lines for the zoom, range and radar keys with ch the chord pressed, recording zoom_step.
   type Pressed = { RADAR: Radar; sa: { scale: number }; zoomed: string[]; modes: number; mapped: number[]; press(ch: string): void }
-  const presser = (view: string, options: { map?: boolean; playback?: boolean; ag?: boolean } = {}) =>
+  const presser = (view: string, options: { playback?: boolean; ag?: boolean } = {}) =>
     new Function('Radar', 'RADAR_SCALES', 'RADAR_BARS', 'KEYS', 'options', `const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(Math.max(v,a),b)}};
-      const cfg={ view:${JSON.stringify(view)}, keys:{} }, map_on=!!options.map, playback=!!options.playback, RADAR=new Radar(), sa_state={ scale:20 }, zoomed=[], mapped=[];
+      const cfg={ view:${JSON.stringify(view)}, keys:{} }, playback=!!options.playback, RADAR=new Radar(), sa_state={ scale:20 }, zoomed=[], mapped=[];
       let ddi_dirty=false, modes=0; const surfaced=()=>!!options.ag, map_press=(pb)=>{ mapped.push(pb); return true; }, zoom_step=(d,s)=>zoomed.push(d+" "+s), mode_press=()=>modes++;
       ${[lift('key_of'), lift('rdr_range'), lift('rdr_press'), lift('radar_ranging'), lift('range_step')].join('\n')}
       return { RADAR, sa:sa_state, zoomed, mapped, get modes(){ return modes; }, press:(ch)=>{ const source="key";
@@ -789,7 +826,7 @@ describe('the keyboard: Shift chords, the range keys and the radar keys', () => 
   })
 
   it('does what the zoom keys do everywhere else, and in a replay leaves the radar to the recording (#329)', () => {
-    for (const [view, options] of [['ddi', {}], ['flypast', {}], ['weapon', {}], ['chase', {}], ['cockpit', { map: true }], ['hud', { map: true }]] as const) {
+    for (const [view, options] of [['ddi', {}], ['flypast', {}], ['weapon', {}], ['chase', {}], ['map', {}]] as const) {
       const range = presser(view, options), zoom = presser(view, options)
       for (const ch of ['Minus', 'Equal']) range.press(ch)
       for (const ch of ['Shift+Minus', 'Shift+Equal']) zoom.press(ch)

@@ -80,6 +80,18 @@ export function grid(regions: readonly Region[]): Grid | null {
           for (let y = y0; y <= y1; y++) cells[x + nx * (y + ny * z)] = i
         }
     }
+  // the narrow end of a large region, a bow's tip, holds no cell's middle: it takes each cell it touches that none has
+  for (const { r, i } of order)
+    for (const p of r.prisms)
+      for (const [k, [ax, az]] of p.outline.entries()) {
+        const [bx, bz] = p.outline[(k + 1) % p.outline.length]
+        const places = Math.ceil(Math.hypot(bx - ax, bz - az) / (CELL / 4)) + 1
+        for (let n = 0; n < places; n++) {
+          const x = Math.floor((ax + ((bx - ax) * n) / places - low[0]) / step[0])
+          const z = Math.floor((az + ((bz - az) * n) / places - low[2]) / step[2])
+          for (let y = Math.floor((p.bottom - low[1]) / step[1]); y <= Math.floor((p.top - low[1]) / step[1]); y++) if (cells[x + nx * (y + ny * z)] < 0) cells[x + nx * (y + ny * z)] = i
+        }
+      }
   for (let pass = 0; pass < 2; pass++) {
     const next = cells.slice()
     for (let z = 0; z < nz; z++)
@@ -215,6 +227,14 @@ export interface Puff {
 }
 
 export const SMOKE = 60 // s: how long a billow lasts
+
+// crowd is how many fires' smoke hangs over a ship at a time, one at least: each comes in
+// over its first twenty seconds, and goes as its last billow does
+export function crowd(blazes: readonly (Blaze | null | undefined)[], time: number): number {
+  let sum = 0
+  for (const b of blazes) if (b) sum += Math.min(1, Math.max(0, (time - b.lit) / 20)) * Math.min(1, Math.max(0, 1 - (time - b.dark) / SMOKE))
+  return Math.max(1, sum)
+}
 export const BILLOWS = 100 // of them from one source at once, at full detail
 export const FLAME = 0.9 // s: a tongue's life
 const TONGUES = 18
@@ -222,8 +242,10 @@ const TONGUES = 18
 // smoke is a source's billows at a time. Each was let go at a whole step of the clock,
 // from where the source was then (from, in the frame drawn in, null where she had
 // already taken it under), and has since risen, spread, thinned and gone with the
-// wind, which it takes a second or two to catch
-export function smoke(source: Source, number: number, fire: number, blaze: Blaze, time: number, from: (time: number, at: Point) => Point | null, wind: { x: number; z: number }, detail: number, out: Puff[]): void {
+// wind, which it takes a second or two to catch. Where many burn together (crowd) their
+// smoke lies over itself, so each lets fewer go: the same ones every time, the rest faded out
+export function smoke(source: Source, number: number, fire: number, blaze: Blaze, time: number, from: (time: number, at: Point) => Point | null, wind: { x: number; z: number }, detail: number, out: Puff[], many = 1): void {
+  const share = 1.1 * many ** -0.4
   const every = SMOKE / Math.max(1, Math.round(BILLOWS * detail))
   const first = Math.max(Math.ceil((time - SMOKE) / every), Math.ceil(blaze.lit / every))
   const last = Math.min(Math.floor(time / every), Math.floor(blaze.dark / every))
@@ -234,6 +256,8 @@ export function smoke(source: Source, number: number, fire: number, blaze: Blaze
     const age = time - k * every
     const seed = number * 131 + source.region
     const [a, b, c] = [chance(k, seed), chance(k, seed + 7919), chance(k, seed + 15838)]
+    const kept = Math.min(1, 10 * (share - chance(k, seed + 23757)))
+    if (kept <= 0) continue
     const at = from(k * every, [source.at[0] + (a - 0.5) * source.wide, source.at[1], source.at[2] + (b - 0.5) * source.wide])
     if (!at) continue
     const carried = age - 2 * (1 - Math.exp(-age / 2))
@@ -243,11 +267,56 @@ export function smoke(source: Source, number: number, fire: number, blaze: Blaze
       x: at[0] + wind.x * carried + wander * Math.sin(6.3 * b + 0.35 * age),
       y: at[1] + (6 + 4 * c) * strength * age ** 0.85,
       z: at[2] + wind.z * carried + wander * Math.cos(6.3 * c + 0.31 * age),
-      wide: Math.max(gap, source.wide * (1.5 + 0.7 * a)) + (4.5 + 2 * b) * strength * age ** 0.8,
+      wide: (Math.max(gap, source.wide * (1.5 + 0.7 * a)) + (4.5 + 2 * b) * strength * age ** 0.8) / Math.sqrt(detail), // fewer of them are each wider, so that together they cover as much
       shade: 0.02 + 0.2 * (age / SMOKE) ** 0.8,
       glow: fire * Math.exp(-age / 0.8),
-      alpha: Math.min(1, age / 0.4) * left * Math.min(0.95, 0.5 + 0.55 * strength),
+      alpha: kept * Math.min(1, age / 0.4) * left * Math.min(0.95, 0.5 + 0.55 * strength),
       spin: 6.3 * a + 0.12 * (c - 0.5) * age,
+    })
+  }
+}
+
+// Cloud is what rose from a region that went up at one blow: when, from where on the
+// ship, and the kilograms that went with it
+export interface Cloud {
+  since: number
+  at: Point
+  charge: number
+}
+
+export const CLOUD = 100 // s: how long one hangs
+const ROLLS = 150 // billows in one, at full detail
+
+// cloud is a Cloud's billows at a time: all thrown up at once, those bound highest
+// rolling out into a head and the rest strung out below it as the stem, lit by the fire
+// for their first seconds, then dark, and thinning as the wind takes them off. It stands
+// as high as film shows of ships whose magazines went, about 350 m from three tonnes, and
+// grows as a burst does, with the cube root of the charge: a guess at best, for no
+// measured one is published. at is where the region was when it went up, in the frame drawn in
+export function cloud(one: Cloud, number: number, time: number, at: Point, wind: { x: number; z: number }, detail: number, out: Puff[]): void {
+  const age = time - one.since
+  if (age < 0 || age >= CLOUD) return
+  const size = 24 * Math.cbrt(one.charge)
+  const count = Math.max(1, Math.round(ROLLS * detail))
+  const [up, open, left] = [1 - Math.exp(-age / 7), 1 - Math.exp(-age / 5), 1 - age / CLOUD]
+  for (let k = 0; k < count; k++) {
+    const seed = number * 131 + 90001
+    const [a, b, c, d] = [chance(k, seed), chance(k, seed + 7919), chance(k, seed + 15838), chance(k, seed + 23757)]
+    const head = k % 5 < 3 // three in five make the head, the rest the stem under it
+    const reach = size * (head ? 0.27 * Math.sqrt(b) : 0.09 * Math.sqrt(b)) * (0.25 + 0.75 * open)
+    const turn = 6.283 * a
+    const high = head ? size * (0.72 + 0.2 * (2 * c - 1) * Math.sqrt(1 - b)) : size * 0.62 * c
+    const roll = 0.02 * size * open // each still turning over as it hangs
+    const carried = age - 2 * (1 - Math.exp(-age / 2))
+    out.push({
+      x: at[0] + reach * Math.cos(turn) + wind.x * carried + roll * Math.sin(6.3 * d + 0.4 * age),
+      y: at[1] + high * up + roll * Math.cos(6.3 * a + 0.35 * age) + 0.35 * age,
+      z: at[2] + reach * Math.sin(turn) + wind.z * carried + roll * Math.sin(6.3 * c + 0.3 * age),
+      wide: (size * (0.05 + (head ? 0.16 : 0.12) * (0.6 + 0.8 * d) * open) * (1 + 0.5 * (age / CLOUD))) / Math.sqrt(detail),
+      shade: (0.03 + 0.1 * d) * (1 + 2.2 * (age / CLOUD)),
+      glow: Math.exp(-age / (0.8 + 1.4 * c)),
+      alpha: 0.92 * Math.min(1, age / 0.25) * Math.min(1, 1.8 * left),
+      spin: 6.3 * b + 0.16 * (c - 0.5) * age,
     })
   }
 }
@@ -294,6 +363,32 @@ export function spray(edge: readonly Point[], number: number, strength: number, 
       spin: 6.3 * c,
     })
   }
+}
+
+// BREADTH is how far across a billow is drawn, as a share of its width: its picture fades
+// out toward its edge, so that it takes more than its width to fill it. FLARE is the same
+// for a tongue of flame, which stands apart from the next
+export const BREADTH = 1.3
+export const FLARE = 0.8
+
+// veil is how much of a lamp's light comes through the smoke before it, 1 none of it
+// lost: each billow nearer the eye than the lamp takes its share from a line of sight
+// that crosses it, less toward its edge
+export function veil(puffs: readonly Puff[], eye: Point, lamp: Point): number {
+  const [ux, uy, uz] = [lamp[0] - eye[0], lamp[1] - eye[1], lamp[2] - eye[2]]
+  const reach = ux * ux + uy * uy + uz * uz
+  let left = 1
+  for (const p of puffs) {
+    const [dx, dy, dz] = [p.x - eye[0], p.y - eye[1], p.z - eye[2]]
+    const along = (dx * ux + dy * uy + dz * uz) / reach
+    if (along <= 0 || along >= 1) continue
+    const miss = (dx - along * ux) ** 2 + (dy - along * uy) ** 2 + (dz - along * uz) ** 2
+    const radius = (BREADTH * p.wide) / 2
+    if (miss >= radius * radius) continue
+    left *= 1 - p.alpha * Math.min(1, 2 * (1 - Math.sqrt(miss) / radius))
+    if (left < 0.01) return 0
+  }
+  return left
 }
 
 // WORN is how many holes her materials can draw at once
@@ -343,10 +438,11 @@ vec3 harm_paint(vec3 paint,vec3 world){
 			deep=fall; heat=max(heat,wear.g)*(0.5+0.5*fall); } }
 	vec3 scorched=mix(vec3(0.085,0.06,0.045),vec3(0.018,0.016,0.015),smoothstep(0.25,0.75,soot));
 	vec3 colour=mix(paint,scorched,0.94*smoothstep(0.0,0.45,soot));
-	colour=mix(colour,vec3(0.10,0.085,0.075),rim*(1.0-open));
+	colour=mix(colour,vec3(0.085,0.07,0.06),rim*(1.0-open)*(0.2+0.8*smoothstep(0.46,0.66,harm_fine(at,1.3))));   // bare metal here and there along a torn edge, never a line round it from afar
 	colour=mix(colour,vec3(0.035)*(1.0-0.9*deep),open);
-	float ember=mix(0.16,smoothstep(0.52,0.86,harm_noise(vec3(at.x*0.9,at.y*0.9-harm_time*0.8,at.z*0.9))*0.7+0.3*harm_noise(at*3.0+vec3(0.0,harm_time*1.7,0.0))),harm_sharp(0.9));
-	harm_glow=vec3(1.0,0.27,0.045)*heat*(open*(0.05+0.95*ember)*deep+(1.0-open)*0.12*ember*soot);
+	float bed=smoothstep(0.34,0.78,0.6*harm_noise(at*0.21+vec3(0.0,harm_time*0.05,0.0))+0.4*harm_fine(at+vec3(0.0,harm_time*0.1,0.0),0.5));   // the fire lies in patches metres across, which show from as far as the hole does
+	float ember=min(1.0,(0.12+2.2*bed*bed)*mix(0.16,smoothstep(0.52,0.86,harm_noise(vec3(at.x*0.9,at.y*0.9-harm_time*0.8,at.z*0.9))*0.7+0.3*harm_noise(at*3.0+vec3(0.0,harm_time*1.7,0.0))),harm_sharp(0.9)));
+	harm_glow=mix(vec3(1.0,0.2,0.025),vec3(1.0,0.42,0.1),smoothstep(0.1,0.7,ember))*heat*(open*(0.02+0.98*ember)*deep+(1.0-open)*0.12*ember*soot);
 	harm_burnt=max(max(soot,rim),open);
 	return colour; }
 `

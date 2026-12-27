@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import { airframe } from './airframes'
 import { fit, fly, press as work, release, step, type Points } from './cockpit'
 import { KEY_DEFAULTS } from './keys'
 
@@ -86,6 +87,15 @@ describe('the launch bar switch', () => {
     expect(target('extend', 0, false)).toBe(0) // the springs raise it off the bow, the switch left at EXTEND
   })
 
+  it('lowers none on a jet without one, whose nosewheel goes on steering whatever the key does', () => {
+    const line = /\n\tif\(st===ownship&&!launchable\(st\.aircraft\)\)[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(line).not.toBe('')
+    const target = (aircraft: string) =>
+      new Function('airframe', 'aircraft', `const st={ aircraft, barTarget:1 }, ownship=st; ${lift('launchable')} ${line} return st.barTarget;`)(airframe, aircraft) as number
+    expect(['fa18c', 'f35c', 'j15t', 'j35'].map(target)).toEqual([1, 1, 1, 1])
+    expect(['f35a', 'f35b', 'f22', 'rafale'].map(target)).toEqual([0, 0, 0, 0])
+  })
+
   it('lights the green L BAR and throws the lever from the switch, not the bar', () => {
     const line = /\n\tlit\.launch_bar_advisory=bar_switch==="extend";[^\n]*\n/.exec(source)?.[0] ?? ''
     expect(line).not.toBe('')
@@ -112,8 +122,10 @@ describe('the launch bar switch', () => {
   it('starts down on a catapult start and up on every other', () => {
     const line = /\n\tbar_switch=st==="carrier"[^\n]*\n/.exec(source)?.[0] ?? ''
     expect(line).not.toBe('')
-    const start = (st: string) => new Function('st', `let bar_switch=null; ${line} return bar_switch;`)(st) as string
+    const start = (st: string, runs = false) =>
+      new Function('st', 'runs', `const SHIP={ catapults:[] }, deck_starts=()=>runs?[]:SHIP.catapults; let bar_switch=null; ${line} return bar_switch;`)(st, runs) as string
     expect(start('carrier')).toBe('extend')
+    expect(start('carrier', true)).toBe('retract') // on a takeoff run there is no shuttle, and a bar down lets go of the nosewheel's steering
     for (const st of ['runway', 'case1', 'case2', 'case3', 'joust', 'free']) expect(start(st), st).toBe('retract')
   })
 

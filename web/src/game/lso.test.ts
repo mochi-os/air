@@ -331,12 +331,13 @@ describe('a landing without a wire', () => {
       deck_rest(); return passes.length?[ownship.grade, ownship.remarks, passes[0].aboard, notes.length].join(' '):'';`)(ship, at, pass_down) as string
   }
   it('is closed by the engine once the jet stands still on her deck, against the nearest spot or the aim it rolled from', () => {
-    const wales = { spots: [{ centre: [57, -9.5] }, { centre: [13, -9.5] }], landing: { wires: [], touchdown: [-34, -9.5] } }
-    expect(rest(wales, { x: 14, z: -9.5, came: 13, speed: 2 })).toBe('') // it moves with her deck, and still rolls over it
-    expect(rest(wales, { x: 14, z: -9.5, came: 13 })).toBe('OK  true 1')
-    expect(rest(wales, { x: 14, z: -13, came: 13 })).toBe('FAIR LUL true 1') // to port of it
-    expect(rest(wales, { x: 40, z: -9.5, came: 0 })).toBe('FAIR H true 1') // rolled 39 m, down 34 m past the aim
+    const spotted = { spots: [{ centre: [57, -9.5] }, { centre: [13, -9.5] }], landing: { wires: [], touchdown: [-34, -9.5] } }
+    expect(rest(spotted, { x: 14, z: -9.5, came: 13, speed: 2 })).toBe('') // it moves with her deck, and still rolls over it
+    expect(rest(spotted, { x: 14, z: -9.5, came: 13 })).toBe('OK  true 1')
+    expect(rest(spotted, { x: 14, z: -13, came: 13 })).toBe('FAIR LUL true 1') // to port of it
+    expect(rest(spotted, { x: 40, z: -9.5, came: 0 })).toBe('FAIR H true 1') // rolled 39 m, down 34 m past the aim
     expect(rest({ landing: { wires: [1, 2] } }, { x: 14, z: 3, came: 13 })).toBe('OK  true 1') // the Ford has no spots marked
+    expect(rest({ ...spotted, ungraded: true }, { x: 14, z: -9.5, came: 13 })).toBe('') // a ship whose landings are not graded
   })
   it('writes only what the log can explain, and counts as boarding', () => {
     for (const rolling of [false, true]) for (const left of [-9, 9]) for (const past of [-90, 90])
@@ -522,6 +523,27 @@ describe("the engine's book", () => {
     expect(lands(-165).crashes).toEqual(['verdict']) // the stern met from below, at the deck's edge
   })
 
+  // A touchdown is a landing once the wheels have been off the runway for a second. A Typhoon taking off at 230 kt
+  // skipped on it at 0.05 m/s, and was destroyed as a jet that had landed too fast for its tyres.
+  it('bursts the main tyres of a jet that lands too fast, and lets a skip on the take-off run be', () => {
+    const verdict = line(/\nconst TYRES=[^\n]*\n[\s\S]*?\nfunction verdict\(out\)\{[\s\S]*?\n\}\n/)
+    const touches = (o: { speed: number; off: number; sink?: number; kind?: number }) =>
+      new Function('o', `const THREE={ MathUtils:{ clamp:(v,a,b)=>Math.min(b,Math.max(a,v)) } }, STATE={ touch:1, extension:5, gear_harm:6 }, crashes=[]; let words=[0,1,o.sink??0.05,0,o.kind??1,1,0,0,0.6];
+        const flight_get=()=>[...words], flight_set=(w)=>{ words=w; }, sim_time=100, ownship={ borne:100-o.off, pos:{}, fwd:{ x:1, y:0.09, z:0 }, speed:o.speed, group:{ position:{ copy:()=>{} } } }, datum=()=>({}), touch_record=()=>{}, abandoned=()=>false, crash_ownship=(why)=>crashes.push(why);
+        ${verdict}
+        verdict(words); return { crashes, harm:words.slice(6) };`)(o) as { crashes: string[]; harm: number[] }
+    const whole = [0, 0, 0.6], lost = ['verdict'] // the right leg wounded already
+    expect(touches({ speed: 118.5, off: 0.05 })).toEqual({ crashes: [], harm: whole }) // his skip
+    expect(touches({ speed: 118.5, off: 5, sink: 2 })).toEqual({ crashes: [], harm: [0, 0.5, 0.6] })
+    expect(touches({ speed: 118.5, off: Infinity, sink: 2 }).harm).toEqual([0, 0.5, 0.6]) // a flight begun in the air
+    expect(touches({ speed: 100, off: 5, sink: 2 })).toEqual({ crashes: [], harm: whole })
+    expect(touches({ speed: 60, off: 0.05, kind: 2 }).crashes).toEqual([]) // on grass
+    expect(touches({ speed: 60, off: 5, kind: 2 }).crashes).toEqual(lost)
+    expect(touches({ speed: 70, off: 0.05, sink: 16 }).crashes).toEqual(lost) // too hard, however short the hop
+    expect(source).toContain('\tprev_wow=ownship.grounded; if(prev_wow) ownship.borne=sim_time;')
+    expect(source).toContain('ownship.grounded=false; ownship.borne=-Infinity; ownship.touch=null;')
+  })
+
   // The write-up is the log's, which explains its shorthand: on the screen
   // the trap's notice gives the grade and the wire, and PADDLES says nothing
   // of it over the radio.
@@ -529,17 +551,21 @@ describe("the engine's book", () => {
     const end = line(/\nfunction pass_end\(ending\)\{[\s\S]*?\n\treturn g\.grade; \}\n/)
     expect(end).not.toBe('')
     const pass = flown({ IC: [-0.8, 4, ONSPEED + 1.3, 0] })
-    const run = new Function(
+    const ends = (ungraded: boolean) => new Function(
       'pass',
       'pass_grade',
+      'ungraded',
       `const radios=[], passes=[], radio=(t)=>radios.push(t), comm=radio, pass_start=()=>pass, pass_wire=()=>{};
-      const ownship={ pass, touch:null, waved:false, wire:2 }, carrier_ols=null, cfg={ tod:"day" }, SHIP={ landing:{ wires:[-107] } };
-      ${end} const grade=pass_end("bolter"); return { grade, radios, passes, remarks:ownship.remarks };`
-    )(pass, pass_grade) as { grade: string; radios: string[]; passes: { remarks: string }[]; remarks: string }
+      const ownship={ pass, touch:null, waved:false, wire:2, grade:"OK", remarks:"" }, carrier_ols=null, cfg={ tod:"day" }, SHIP={ landing:{ wires:[-107] }, ungraded };
+      ${end} const grade=pass_end("bolter"); return { grade, radios, passes, remarks:ownship.remarks, left:ownship.grade, ended:ownship.ended };`
+    )(pass, pass_grade, ungraded) as { grade: string; radios: string[]; passes: { remarks: string }[]; remarks: string; left: string; ended: boolean }
+    const run = ends(false)
     expect(run.grade).toBe('BOLTER')
     expect(run.remarks).toBe('LO LUL SLO IC')
     expect(run.passes.map((p) => p.remarks)).toEqual(['LO LUL SLO IC'])
     expect(run.radios).toEqual([])
+    // on a ship whose landings are not graded the pass is over, and nothing of it is kept, an earlier ship's grade included
+    expect(ends(true)).toEqual({ grade: '', radios: [], passes: [], remarks: '', left: '', ended: true })
   })
 })
 

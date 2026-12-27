@@ -31,9 +31,13 @@ UNPACK = HERE / "unpack.mjs"
 # keeps drawing the full model's deck, its skirt and underside at every range (#36)
 KEEP = ("vehicles", "island_details", "deck", "deck_skirt", "deck_underside")
 MERGED = "ship"   # the node the merged parts are drawn from
-# Images encoded UASTC: the lettering (ETC1S's 4x4 blocks smear it), the three normal maps, and every
-# surface map (its name's end), whose three channels ETC1S would move together
-UASTC = ("lettering", "hull_normal", "island_normal", "domes_normal")
+# Images encoded UASTC: the lettering (ETC1S's 4x4 blocks smear it), the three normal maps, every surface map
+# (its name's end), whose three channels ETC1S would move together, and the colours ETC1S steps too coarsely:
+# measured on the ship, it turned the deck's blue-grey green and left patches a metre across, 5 of 255 off in blue
+UASTC = ("lettering", "hull_normal", "island_normal", "domes_normal", "deck", "hull", "island", "domes", "masts", "panels",
+	"vehicles", "rafts", "trim", "corrosion", "tackle")
+# How closely they are kept, 1 to 10 (../texswap.py)
+QUALITY = 3
 KIND = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 
@@ -133,6 +137,7 @@ class Writer:
 		return len(self.views) - 1
 
 	def accessor(self, values, like, target):
+		assert values.dtype == KIND[like["componentType"]], f"{values.dtype} written as {KIND[like['componentType']].__name__}"
 		a = {k: v for k, v in like.items() if k not in ("bufferView", "byteOffset", "count", "min", "max", "sparse")}
 		a["bufferView"] = self.view(np.ascontiguousarray(values).tobytes(), target)
 		a["count"] = len(values)
@@ -468,7 +473,7 @@ def main():
 	(work / "merged.glb").write_bytes(merge(build, joints))
 	gltf, _ = read((work / "merged.glb").read_bytes())
 	uastc = ",".join(str(i) for i, image in enumerate(gltf.get("images", [])) if image.get("name", "") in UASTC or image.get("name", "").endswith("_surface"))
-	subprocess.run([sys.executable, "-I", str(HERE.parent / "texswap.py"), str(work / "merged.glb"), str(work / "ktx.glb"), "etc1s"] + ([uastc] if uastc else []), check=True)
+	subprocess.run([sys.executable, "-I", str(HERE.parent / "texswap.py"), str(work / "merged.glb"), str(work / "ktx.glb"), "etc1s", uastc, str(QUALITY)], check=True)
 	sandboxed([str(GLTFPACK), "-i", str(work / "ktx.glb"), "-o", str(work / "packed.glb"), "-cc", "-noq", "-kn", "-km", "-ke"])
 	game = names((work / "packed.glb").read_bytes())
 	out.write_bytes(game)

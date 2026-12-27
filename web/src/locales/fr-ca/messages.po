@@ -173,6 +173,14 @@ msgstr ""
 msgid "{killer} destroyed {victim}"
 msgstr ""
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr ""
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr ""
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr ""
@@ -237,6 +245,14 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
+msgstr ""
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr ""
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
@@ -811,6 +827,10 @@ msgstr ""
 msgid "Bots"
 msgstr ""
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr ""
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr ""
@@ -943,6 +963,16 @@ msgstr ""
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
+msgstr ""
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr ""
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
 msgstr ""
 
 #: src/components/MissionSetup.tsx
@@ -1665,6 +1695,11 @@ msgstr ""
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
+msgstr ""
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
@@ -2603,6 +2638,11 @@ msgstr ""
 msgid "History"
 msgstr ""
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr ""
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr ""
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr ""
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "Carte de l'atoll de Midway — les images contiennent des données <0>Copernicus Sentinel-2</0> modifiées (2026); la géométrie de l'aérodrome (piste, voies de circulation, aires de trafic) © les contributeurs d'<1>OpenStreetMap</1>, sous licence <2>ODbL</2>; données de littoral et de récifs de <3>NOAA NCCOS</3> (domaine public)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "Carte de l'atoll de Midway — les images contiennent des données <0>Copernicus Sentinel-2</0> modifiées (2026); la géométrie de l'aérodrome (piste, voies de circulation, aires de trafic) © les contributeurs d'<1>OpenStreetMap</1>, sous licence <2>ODbL</2>; données de littoral et de récifs de <3>NOAA</3> (domaine public)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3828,6 +3868,10 @@ msgstr ""
 #: src/game/su57-names.ts
 #: src/game/su57-names.ts
 msgid "Page function"
+msgstr ""
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx

@@ -25,7 +25,7 @@
 # joint at the far end of its keys.
 #
 # usage: python3 -I stacks.py MODEL.glb SHIP.json
-import json, struct, sys
+import json, math, struct, sys
 from pathlib import Path
 
 import numpy as np
@@ -167,20 +167,23 @@ def stacks(tris, nodes, names, sides, gap=GAP, drawn=None):
 	sign = np.where(normal @ np.array([0.5773, 0.5774, 0.5775]) < 0, -1.0, 1.0)
 	plane = normal * sign[:, None]
 	low, high = tris.min(axis=1), tris.max(axis=1)
+	counts = np.clip(np.ceil((high - low).max(axis=1) / SPACING), 8, 48).astype(int)
 	grids = {}
 
-	def sampled(t):
-		# points inside a triangle, about SPACING apart
-		count = int(np.clip(np.ceil(np.ptp(t, axis=0).max() / SPACING), 8, 48))
+	def sampled(k, t):
+		# points inside a triangle, about SPACING apart (t: its corners, in space or in a plane)
+		count = counts[k]
 		if count not in grids:
 			g = np.array([(a, b) for a in range(count) for b in range(count - a)], float)
 			grids[count] = (g + 1 / 3) / count
 		g = grids[count]
 		return t[0] + g[:, :1] * (t[1] - t[0]) + g[:, 1:] * (t[2] - t[0])
 
-	def within(points, t, n):
-		a, b, c = t
-		return ((np.cross(b - a, points - a) @ n) > 1e-9) & ((np.cross(c - b, points - b) @ n) > 1e-9) & ((np.cross(a - c, points - c) @ n) > 1e-9)
+	def within(points, t):
+		# which of a plane's points lie in a triangle of it that runs anticlockwise
+		x, y = points[:, 0], points[:, 1]
+		(ax, ay), (bx, by), (cx, cy) = t.tolist()
+		return ((bx - ax) * (y - ay) - (by - ay) * (x - ax) > 1e-9) & ((cx - bx) * (y - by) - (cy - by) * (x - bx) > 1e-9) & ((ax - cx) * (y - cy) - (ay - cy) * (x - cx) > 1e-9)
 	# the faces filed by their planes' normals to the CELL'th, each sought
 	# among its own cell's and the neighbouring cells' (normals either side of
 	# a cell's edge fell in two lists that never met), along the cell's own
@@ -214,23 +217,29 @@ def stacks(tris, nodes, names, sides, gap=GAP, drawn=None):
 			same = normal[near] @ normal[j] > 0
 			# a face facing away counts only when its back is drawn (a face in
 			# j's own plane beside it overlaps it nowhere, and drops out below)
-			counts = np.where(same, True, both[near])
-			near, depth, same = near[counts], depth[counts], same[counts]
+			drawn_ = same | both[near]
+			near, depth, same = near[drawn_], depth[drawn_], same[drawn_]
 			near_box = (low[near] <= high[j] + gap).all(axis=1) & (high[near] >= low[j] - gap).all(axis=1)
 			near, depth, same = near[near_box], depth[near_box], same[near_box]
 			if not len(near):
 				continue
+			# the rest laid in j's own plane, those whose outlines there miss j's
+			# left out (plating cut along a grid has hundreds beside each face)
 			n = normal[j]
-			mine = sampled(tris[j])
-			for i, d, s in zip(near, depth, same):
+			across = np.stack(frame(n), axis=1)
+			theirs, own = (tris[near] - tris[j, 0]) @ across, (tris[j] - tris[j, 0]) @ across
+			meets = ((theirs.min(axis=1) <= own.max(axis=0)) & (theirs.max(axis=1) >= own.min(axis=0))).all(axis=1)
+			if not meets.any():
+				continue
+			mine = sampled(j, own)
+			for i, d, s, their in zip(near[meets], depth[meets], same[meets], theirs[meets]):
 				# i's points over j, and j's over i, in j's plane
-				points = sampled(tris[i])
-				points = points + n * ((tris[j, 0] - points) @ n)[:, None]
-				inside = within(points, tris[j], n)
+				points = sampled(i, their)
+				inside = within(points, own)
 				if inside.any():
-					over = within(mine, tris[i] + n * ((tris[j, 0] - tris[i, 0]) @ n), n)
-					pairs.append((i, j, max(float(d), 0.0), bool(s), inside.mean() * area[i], np.concatenate([points[inside], mine[over]]),
-						overlap(tris[i], tris[j], n)))
+					over = within(mine, their)
+					pairs.append((i, j, max(float(d), 0.0), bool(s), inside.mean() * area[i], tris[j, 0] + np.concatenate([points[inside], mine[over]]) @ across.T,
+						overlap(their, own) @ across.T + tris[j, 0]))
 	# a place: the pairs of one node's paint behind another's, one way round,
 	# at one gap to the millimetre, facing one way, whose overlaps touch
 	parent = list(range(len(pairs)))
@@ -276,36 +285,33 @@ def stacks(tris, nodes, names, sides, gap=GAP, drawn=None):
 
 def frame(n):
 	# Two directions square to n and each other
-	u = np.cross(n, [0, 1, 0] if abs(n[1]) < 0.9 else [1, 0, 0])
-	u /= np.linalg.norm(u)
-	return u, np.cross(n, u)
+	x, y, z = map(float, n)
+	a, b, c = (-z, 0.0, x) if abs(y) < 0.9 else (0.0, z, -y)
+	size = math.sqrt(a * a + b * b + c * c)
+	a, b, c = a / size, b / size, c / size
+	return np.array([a, b, c]), np.array([y * c - z * b, z * a - x * c, x * b - y * a])
 
 
-def overlap(behind, front, n):
-	# Where one triangle, moved along n into another's plane, covers it: the
-	# polygon (convex, in the front's plane) the two share
-	u, w = frame(n)
-	origin = front[0]
-	flat = lambda q: np.stack([(q - origin) @ u, (q - origin) @ w], axis=1)
-	polygon = list(flat(behind))
-	clip = flat(front)
+def overlap(behind, front):
+	# Where one triangle of a plane covers another: the polygon (convex) the two share
+	polygon, clip = behind.tolist(), front.tolist()
 	if (clip[1][0] - clip[0][0]) * (clip[2][1] - clip[0][1]) - (clip[1][1] - clip[0][1]) * (clip[2][0] - clip[0][0]) < 0:
 		clip = clip[::-1]
 	for k in range(3):
-		e, f = clip[k], clip[(k + 1) % 3]
-		side = lambda p: (f[0] - e[0]) * (p[1] - e[1]) - (f[1] - e[1]) * (p[0] - e[0])
+		(ex, ey), (fx, fy) = clip[k], clip[(k + 1) % 3]
+		sides = [(fx - ex) * (y - ey) - (fy - ey) * (x - ex) for x, y in polygon]
 		kept = []
-		for m in range(len(polygon)):
-			p, q = polygon[m], polygon[(m + 1) % len(polygon)]
-			sp, sq = side(p), side(q)
+		for m, (p, sp) in enumerate(zip(polygon, sides)):
+			q, sq = polygon[(m + 1) % len(polygon)], sides[(m + 1) % len(polygon)]
 			if sp >= 0:
 				kept.append(p)
 			if (sp >= 0) != (sq >= 0):
-				kept.append(p + (q - p) * (sp / (sp - sq)))
+				share = sp / (sp - sq)
+				kept.append([p[0] + (q[0] - p[0]) * share, p[1] + (q[1] - p[1]) * share])
 		polygon = kept
 		if not polygon:
-			return np.zeros((0, 3))
-	return np.array([origin + a * u + b * w for a, b in polygon])
+			return np.zeros((0, 2))
+	return np.array(polygon)
 
 
 def widest(polygons, masks=None):

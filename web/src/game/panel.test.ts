@@ -174,7 +174,7 @@ describe('the electrical power panel (#21, #116)', () => {
     let flight_active=true, prev_wire=0, test_active=false, sent=null, cold_start=${cold}; const b=new Float64Array(117); b.fill(${rundown},110,114);
     const ownship={ flown:true, grounded:true, speed:0, throttle:${throttle}, pos:{ x:0, y:10, z:0 }, vel_dir:{ x:1, y:0, z:0 }, q:{ w:1, x:0, y:0, z:0 }, gearTarget:0 };
     const airframe=()=>({ engines:2 }), mission_start=()=>"runway", flight_get=()=>b, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>0, stance_of=()=>2, FUEL=()=>4000, stores_catalog=()=>null, flight_footing=()=>({ x:0, y:0, z:0 });
-    const flight_stores=()=>{}, own_mask=()=>0, own_fitting=()=>undefined, rested=()=>false, seated=()=>{};   // the loadout and the stance (#188): no centre or rest in this stand-in core
+    const flight_stores=()=>{}, own_mask=()=>0, own_fitting=()=>undefined, own_spent=()=>'', rested=()=>false, seated=()=>{};   // the loadout and the stance (#188): no centre or rest in this stand-in core
     ${/\nconst IDLE=[^\n]*\n/.exec(source)?.[0] ?? ''} ${lift('handle_down')} ${lift('flight_push')}
 } flight_push(); return [...sent.slice(14,18),...sent.slice(110,114)];`)() as number[] // the lift stops at the function's own closing brace, which stands alone
   it('hands a ground start its engines turning: both generators on the line from the first frame', () => {
@@ -184,10 +184,10 @@ describe('the electrical power panel (#21, #116)', () => {
     expect(system().generators(words({ spoolL: idle[0], spoolR: idle[2] }))).toEqual([true, true])
   })
   it('trims an air start with its loadout on, as a Case II start (#138)', () => {
-    expect(source).toMatch(/if\(!test_active && ownship\.speed>50 && !ownship\.grounded\)\{\n\t\tflight_stores\(own_mask\(\),own_fitting\(\)\);[^\n]*\n\t\tflight_level\(/)
+    expect(source).toMatch(/if\(!test_active && ownship\.speed>50 && !ownship\.grounded\)\{\n\t\tflight_stores\(own_mask\(\),own_fitting\(\),own_spent\(\)\);[^\n]*\n\t\tflight_level\(/)
   })
   it('trims a Case II start with its loadout on (#132)', () => {
-    expect(source).toMatch(/\(mission_start\(\)==="case2"\|\|mission_start\(\)==="groove"\|\|mission_start\(\)==="final"\)\)\{\n(?:\t\t\/\/[^\n]*\n)*\t\tflight_stores\(own_mask\(\),own_fitting\(\)\); seated\(\);\n\t\tconst slope=\{ groove:GROOVE\.slope, final:FINAL\.slope \}\[mission_start\(\)\];[^\n]*\n\t\township\.throttle=slope===undefined\?flight_approach\(ownship\.pos\.x,ownship\.pos\.y,ownship\.pos\.z, ownship\.fwd\.x,ownship\.fwd\.z, 0, FUEL\(\)\):approach_over\(slope\);/) // Case II level; the groove and final on their paths over the surface, through the wind (#133)
+    expect(source).toMatch(/\(mission_start\(\)==="case2"\|\|mission_start\(\)==="groove"\|\|mission_start\(\)==="final"\)\)\{\n(?:\t\t\/\/[^\n]*\n)*\t\tflight_stores\(own_mask\(\),own_fitting\(\),own_spent\(\)\); seated\(\);\n\t\tconst slope=\{ groove:GROOVE\.slope, final:FINAL\.slope \}\[mission_start\(\)\];[^\n]*\n\t\township\.throttle=slope===undefined\?flight_approach\(ownship\.pos\.x,ownship\.pos\.y,ownship\.pos\.z, ownship\.fwd\.x,ownship\.fwd\.z, 0, FUEL\(\)\):approach_over\(slope\);/) // Case II level; the groove and final on their paths over the surface, through the wind (#133)
   })
   it('hands a cold and dark start both engines stopped (#133)', () => {
     expect(pushed(0.5, true)).toEqual([0, 0, 0, 0, 1, 1, 1, 1])
@@ -440,7 +440,7 @@ describe('the start systems (#133)', () => {
       ['2A HUD', /function symbology\(\)\{ return buses\.ac&&fed\(2,"a"\)\?/],
       ['2A radar', /\tRADAR\.unpowered=!ac\|\|!fed\(2,"a"\); \}/],
       ['2A INS', /brake:parking, power:buses\.ac&&fed\(2,"a"\), computer:mc\(\)\.one,/],
-      ['2B TACAN', /if\(!t\.on\|\|t\.air\|\|!fed\(2,"b"\)\|\|t\.channel!==SHIP\.tacan\.channel/],
+      ['2B TACAN', /function tacan\(\)\{ const t=radios\.tacan; if\(!t\.on\|\|t\.air\|\|!fed\(2,"b"\)\) return null;/],
       ['2B UHF', /return uhf\.one\.on&&buses\.essential&&fed\(2,"b"\)\?comm\(/],
       ['2B radar altimeter', /function radalt_inhibited\(\)\{ return emcon\|\|!radalt_on\|\|!buses\.ac\|\|!fed\(2,"b"\); \}/],
       ['2B data link and beacon', /link:!!o&&radios\.link\.on&&buses\.ac&&fed\(2,"b"\)&&!emcon, beacon:radios\.beacon\.on&&buses\.ac&&fed\(2,"b"\)&&!emcon,/],
@@ -1117,15 +1117,15 @@ describe('the pilot and the stick in the cockpit view', () => {
   it('throws the stick 3 inches at the grip in pitch and in roll, back and right for the hands\' back and right', () => {
     // the crown: the grip's top as the cockpit's facts place it (tools/fa18c facts.json layout.panel.stick's top, which
     // the jet's photos triangulate over the release button and the trim switch, the grip turned and leaned to put its
-    // own on them), from the stick's pivot, its depth below the floor fitting along the shaft's line; each a station,
-    // waterline and buttline, inches, in the cockpit photos' frame, taken into the model's (forward, up, starboard), metres,
-    // and turned nose up into the jet's as the build turns it (layout.panel registration)
-    const { stick, registration } = (JSON.parse(readFileSync(fileURLToPath(new URL('../../../tools/fa18c/facts.json', import.meta.url)), 'utf8')) as { layout: { panel: { registration: { pitch: number }; stick: { base: number[]; neck: number[]; top: number[]; pivot: { depth: number } } } } }).layout.panel
-    const [base, neck, top] = [stick.base, stick.neck, stick.top].map(([station, waterline, buttline]) => new THREE.Vector3(-station, waterline, buttline).multiplyScalar(0.0254))
-    const crown = top.clone().sub(base.clone().addScaledVector(base.clone().sub(neck).normalize(), stick.pivot.depth * 0.0254)).applyAxisAngle(new THREE.Vector3(0, 0, 1), THREE.MathUtils.degToRad(registration.pitch))
+    // own on them), from the stick's pivot, where the model has it; a station, waterline and buttline, inches, in the
+    // cockpit photos' frame, taken into the model's (forward, up, starboard), metres, and turned nose up into the jet's
+    // about the point the build turns it about (layout.panel registration)
+    const { stick, registration } = (JSON.parse(readFileSync(fileURLToPath(new URL('../../../tools/fa18c/facts.json', import.meta.url)), 'utf8')) as { layout: { panel: { registration: { pitch: number; pivot: number[] }; stick: { top: number[] } } } }).layout.panel
     const model = readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.glb', import.meta.url)))
     const nodes = (JSON.parse(model.subarray(20, 20 + model.readUInt32LE(12)).toString('utf8')) as { nodes: { name?: string; translation?: number[] }[] }).nodes
     expect(nodes.find((n) => n.name === 'stick_roll')!.translation ?? [0, 0, 0]).toEqual([0, 0, 0]) // both joints turn about the one pivot
+    const placed = ([station, waterline, buttline = 0]: number[]) => new THREE.Vector3(456 - station, waterline - 105, buttline).multiplyScalar(0.0254), turning = placed(registration.pivot)
+    const crown = placed(stick.top).sub(turning).applyAxisAngle(new THREE.Vector3(0, 0, 1), THREE.MathUtils.degToRad(registration.pitch)).add(turning).sub(new THREE.Vector3().fromArray(nodes.find((n) => n.name === 'stick_pitch')!.translation!))
     for (const [hands, axis] of [[{ stickPitch: 1 }, 0], [{ stickRoll: 1 }, 2], [{ stickPitch: -1 }, 0], [{ stickRoll: -1 }, 2]] as [Record<string, number>, number][]) {
       const f = cockpit({ ownship: { gauges: { throttleL: 0, throttleR: 0, stickPitch: 0, stickRoll: 0, compass: null, ...hands } } }).frame()
       const moved = crown.clone().applyQuaternion(f.nodes.get('stick_roll')!.getWorldQuaternion(new THREE.Quaternion())).sub(crown)

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
 import { SIZE, STATE } from './flight'
-import { follow, read, ready, rest, single, spin, stowed, value } from './lift'
+import { follow, read, ready, rest, single, spin, stop, stowed, value } from './lift'
 
 vi.mock('@mochi/web', () => ({ getErrorMessage: (_error: unknown, fallback: string) => fallback }))
 vi.mock('./preload', () => ({ asset: async () => new Uint8Array() }))
@@ -79,5 +79,44 @@ describe('powered lift', () => {
     expect(started(1, false)).toEqual([0.6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
     expect(started(1, true)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0])
     expect(started(2, false).slice(0, 4)).toEqual([0.6, 0, 0.6, 0]) // both of a twin's
+  })
+
+  // The speed brake's key, on a jet its lift carries, brings it to a stop until the throttle is moved.
+  it('stops the jet on the speed brake until the throttle moves or the lift is let go', () => {
+    const at = (converted: number) => ({ ...stowed(), converted })
+    const it = { from: null }
+    expect(stop(it, null, undefined, true, true, 0.8)).toBe('') // any other jet's speed brake is its own
+    expect(stop(it, at(0.8), STAGES, true, true, 0.8)).toBe('') // and this one's, until the lift carries it
+    expect(stop(it, at(0.9), STAGES, true, false, 0.8)).toBe('')
+    expect(stop(it, at(0.9), STAGES, true, true, 0.8)).toBe('begin')
+    expect(stop(it, at(1), STAGES, true, true, 0.804)).toBe('')
+    expect(stop(it, at(1), STAGES, true, true, 0.81)).toBe('end') // one press of a throttle key
+    expect(stop(it, at(1), STAGES, true, true, 0.81)).toBe('begin')
+    expect(stop(it, at(1), STAGES, true, false, 0.81)).toBe('') // the key again
+    expect(it.from).toBeNull()
+    expect(stop(it, at(1), STAGES, true, true, 0.5)).toBe('begin')
+    expect(stop(it, at(1), STAGES, false, true, 0.5)).toBe('end') // converting back
+    expect(stop(it, at(1), STAGES, false, true, 0.5)).toBe('')
+  })
+
+  it('sets the throttle to its middle as it begins, unless a physical lever has it, and puts the switch in as it ends', () => {
+    const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+    const brake = /\nfunction lift_brake\(\)\{[\s\S]*?\} \}\n/.exec(source)?.[0] ?? ''
+    expect(source).toMatch(/\n\tlift_brake\(\);\n\}\n/) // last of what reads the hands, after the throttle's keys
+    const jet = (levers: Record<string, unknown>) =>
+      new Function('lift_stop', 'pad_levers', `let atc_on=true; const lift_stopping={ from:null }, airframe=()=>({ lift:${JSON.stringify(STAGES)} });
+        const ownship={ throttle:1, burner:0.4, lifted:{ converted:1 }, hookTarget:1, speedbrakeTarget:1 }; ${brake}
+        return { step(changes){ Object.assign(ownship,changes); lift_brake(); return { ...ownship, atc:atc_on }; } };`)(stop, levers) as {
+        step: (changes?: object) => { throttle: number; burner: number; speedbrakeTarget: number; atc: boolean }
+      }
+    const keys = jet({})
+    expect(keys.step()).toMatchObject({ throttle: 0.5, burner: 0, speedbrakeTarget: 1, atc: false })
+    expect(keys.step()).toMatchObject({ throttle: 0.5, speedbrakeTarget: 1 })
+    expect(keys.step({ throttle: 0.51 })).toMatchObject({ throttle: 0.51, speedbrakeTarget: 0 })
+    const levers = { throttle: { armed: true }, speedbrake: { armed: true, rest: 0 as number | undefined } }
+    const stick = jet(levers)
+    expect(stick.step()).toMatchObject({ throttle: 1, burner: 0.4, speedbrakeTarget: 1 })
+    expect(stick.step({ burner: 0.3 })).toMatchObject({ speedbrakeTarget: 0 })
+    expect(levers.speedbrake).toEqual({ armed: false, rest: undefined }) // a brake lever left aft has to be pushed forward first
   })
 })

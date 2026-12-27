@@ -175,6 +175,7 @@ describe('a new mission sets the radar up afresh', () => {
       'RadarPicture',
       `const NM=1852, cfg={ task:'${task}', duel:'${duel}' }, master='${master}';
        const MULTIPLAYER=welcome!==null, net=welcome&&{ welcome };
+       const SEARCH={ clear(){} }; let search_tracks=[];   // the infrared search sensor
        const RADAR=new Radar(); const radar_cursor={ azimuth:0, range:0 }, map_cursor={ across:0, along:0 };
        ${[lift('joust_duel'), lift('bvr_start'), lift('merge_joust'), lift('radar_scale'), lift('rdr_reset'), lift('default_radar')].join('\n')}
        RADAR.bars=0; RADAR.elevation=0.3;
@@ -1427,7 +1428,7 @@ describe('the HUD box: what the pilot has designated, and nothing else', () => {
        const MULTIPLAYER=${multiplayer}, has_enemy=!MULTIPLAYER, net=MULTIPLAYER?{}:null, playback=null;
        const bandit={ group:{ visible:true }, name:'bandit' };
        const remotes=new Map([[3,{ group:{ visible:true }, name:'three' }]]);
-       let designated=-1;
+       let designated=-1, search_tracks=[];
        ${lift('radar_held')}
        ${lift('hud_target')}
        return { RADAR, bandit, remotes, hud_target, radar_held,
@@ -2044,13 +2045,29 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
        const round_ladder=(own,target)=>{ fed.launcher=own; fed.amraam=target; return { max:40000, escape:20000, minimum:800 }; };
        const heater_ladder=(own,target,swing,reheat)=>{ fed.shooter=own; fed.heater=target; fed.reheat=reheat; return { max:8000, escape:4000, minimum:500 }; };
        const flight_wind=()=>(${JSON.stringify(wind)}); // the air the jet flies, still unless a test blows it
-       const heater_record=()=>({ name:'9m' }), radar_record=()=>({ name:'120c' }); ${lift('airflow')} ${lift('radar_target')} ${lift('amraam_departure')} ${lift('launch_zone')} ${lift('heat_zone')} ${lift('ranging')} ${lift('heat_lead')} ${lift('track_range')}
-       return { RADAR, bandit, ownship, fed, launch_zone, heat_zone, ranging, heat_lead, track_range };`
-    )(Radar, THREE, stores_amraams, stores_eject, sequence, departed) as { RADAR: Radar; bandit: { group: { visible: boolean } }; ownship: { velx: number; vely: number; velz: number; fwd: { x: number; y: number; z: number }; loadout: Record<string, { fixture: string; stores: string[] }>; amraam: number }; fed: { amraam: Fed | null; heater: Fed | null; reheat: number | null; shooter: Fed | null; launcher: Fed | null }; launch_zone(): { range: number; lead: { z: number } } | null; heat_zone(): { range: number } | null; ranging(): { range: number; closure: number } | null; heat_lead(): unknown; track_range(): number | null }
+       const heater_record=()=>({ name:'9m' }), radar_record=()=>({ name:'120c' }); let designated=-1, search_tracks=[];
+       ${/\nconst WARM_SPAN=[^\n]*/.exec(source)?.[0] ?? ''}
+       ${lift('warm_place')} ${lift('aimed')} ${lift('search_target')} ${lift('airflow')} ${lift('radar_target')} ${lift('amraam_departure')} ${lift('launch_zone')} ${lift('heat_zone')} ${lift('ranging')} ${lift('heat_lead')} ${lift('track_range')}
+       const warm=(tracks)=>{ search_tracks=tracks; designated=tracks.length?tracks[0].id:-1; };   // what the infrared sensor holds, the first of it designated
+       return { warm, RADAR, bandit, ownship, fed, launch_zone, heat_zone, ranging, heat_lead, track_range };`
+    )(Radar, THREE, stores_amraams, stores_eject, sequence, departed) as { warm(tracks: object[]): void; RADAR: Radar; bandit: { group: { visible: boolean } }; ownship: { velx: number; vely: number; velz: number; fwd: { x: number; y: number; z: number }; loadout: Record<string, { fixture: string; stores: string[] }>; amraam: number }; fed: { amraam: Fed | null; heater: Fed | null; reheat: number | null; shooter: Fed | null; launcher: Fed | null }; launch_zone(): { range: number; lead: { z: number } } | null; heat_zone(): { range: number } | null; ranging(): { range: number; closure: number } | null; heat_lead(): unknown; track_range(): number | null }
   }
   // the trackfile's last fix: 40 km out two seconds ago, inside a scan frame, closing at 250 m/s
   const held = { id: 'bandit', x: 0, y: 6000, z: -40000, vx: 0, vy: 0, vz: 250, at: 0, hits: 1 }
 
+  it('flies both zones against what the infrared sensor has a range to, the radar silent, and none on a direction alone', () => {
+    const z = zones(), warm = { id: 'bandit', toward: { x: 0, y: 0, z: -1 }, velocity: { x: 0, y: 0, z: 250 } }
+    z.RADAR.sil = true
+    z.warm([{ ...warm, range: null }])
+    expect(z.launch_zone()).toBeNull()
+    expect(z.track_range()).toBeNull()
+    z.warm([{ ...warm, range: 20000 }])
+    expect(z.launch_zone()).not.toBeNull()
+    expect(z.fed.amraam!.position.z).toBeCloseTo(-20000)
+    expect(z.heat_zone()).not.toBeNull()
+    expect(z.fed.heater!.velocity.z).toBe(250)
+    expect(z.track_range()).toBeCloseTo(20000)
+  })
   it('flies the AMRAAM zone against the trackfile carried on, not the jet', () => {
     const z = zones()
     z.RADAR.tracks = [held]
@@ -2096,7 +2113,7 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
       'radar_fixes',
       `let sim_time=${clock}, radar_stamp=10;
        const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'120c' });
-       const radar_own=()=>({ x:0, y:3000, z:0, heading:Math.PI/2 }); // the nose east, toward him
+       const radar_own=()=>({ x:0, y:3000, z:0, heading:Math.PI/2 }), search_target=()=>null; // the nose east, toward him
        ${lift('filed')}
        const stores_laden=()=>0;
        ${lift('sighted')}
@@ -2124,7 +2141,7 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
       'RADAR',
       `let sim_time=10, radar_stamp=10;
        const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'120c' }), round_launch=()=>{}, radar_fixes=()=>null;
-       const radar_own=()=>({ x:0, y:3000, z:0, heading:Math.PI/2 });
+       const radar_own=()=>({ x:0, y:3000, z:0, heading:Math.PI/2 }), search_target=()=>null;
        ${lift('filed')}
        const stores_laden=()=>0;
        ${lift('sighted')}

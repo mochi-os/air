@@ -5,6 +5,8 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { airframe } from './airframes'
+import { figures, Turning } from './edge'
 
 // The altitude box and what stacks on it. The vertical velocity sits one line
 // above the box, right-justified so its last digit lands on the altitude's
@@ -66,10 +68,10 @@ describe('the instrument cluster rides the nose', () => {
     if (start < 0 || end < 0) throw new Error(`${from} not found in engine.ts`)
     return source.slice(start, end)
   }
-  interface Canvas { hctx: object; point: (x: number, y: number) => number[]; moves: number[][]; rects: number[][] }
+  interface Canvas { hctx: object; point: (x: number, y: number) => number[]; moves: number[][]; rects: number[][]; words: [string, number, number][] }
   const canvas = (start = [1, 0, 0, 1, 0, 0]): Canvas => {
     let m = [...start]
-    const stack: number[][] = [], moves: number[][] = [], rects: number[][] = []
+    const stack: number[][] = [], moves: number[][] = [], rects: number[][] = [], words: [string, number, number][] = []
     const point = (x: number, y: number) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]
     const hctx = new Proxy({}, { get: (_, k) => {
       if (k === 'save') return () => stack.push([...m])
@@ -80,10 +82,11 @@ describe('the instrument cluster rides the nose', () => {
       if (k === 'setTransform') return (t: { a: number; b: number; c: number; d: number; e: number; f: number }) => { m = [t.a, t.b, t.c, t.d, t.e, t.f] }
       if (k === 'moveTo') return (x: number, y: number) => moves.push(point(x, y))
       if (k === 'strokeRect') return (x: number, y: number) => rects.push(point(x, y))
+      if (k === 'fillText') return (s: string, x: number, y: number) => words.push([s, ...(point(x, y) as [number, number])])
       if (k === 'measureText') return (s: string) => ({ width: 7 * String(s).length })
       return () => {}
     }, set: () => true })
-    return { hctx, point: (x, y) => point(x, y), moves, rects }
+    return { hctx, point: (x, y) => point(x, y), moves, rects, words }
   }
   const THREE = { MathUtils: { clamp: (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v)) } }
 
@@ -111,14 +114,28 @@ describe('the instrument cluster rides the nose', () => {
 
   it('keeps the HUD view\'s throttle gauge at the window\'s edge', () => {
     const gauge = section('\t// ---- throttle gauge:', '\t// ---- gear / hook status')
-    const draw = (furnished: boolean) => {
-      const c = canvas([1, 0, 0, 1, -340, 156])
-      new Function('hctx', 'screen', 'glass', 'furnished', 'cy', 'GR', 'ownship', 'pad_levers', `if(true){ ${gauge}`)(
-        c.hctx, { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, null, furnished, cy, 'g', { throttle: 0.5, burner: 0, spool: 0.5, stage: 0 }, {})
+    const draw = (furnished: boolean, own: string | null = null, o: { ground?: boolean; waiting?: boolean; load?: number } = {}) => {
+      const c = canvas()
+      new Function('hctx', 'furnished', 'cy', 'GR', 'ownship', 'pad_levers', 'own_aircraft', 'pit_station', 'airframe', 'edge_figures', 'path_turn', 'on_ground', 'lever_wait', 'hud_lever', `const sim_time=0, peak_g=7, test_active=false; ${gauge}`)(
+        c.hctx, furnished, cy, 'g', { throttle: 1, burner: 1, spool: 1, stage: 1, speed: 200, aoa: 5, gload: o.load ?? 6, vel_dir: { x: 0, y: 0.1, z: -1 } }, { throttle: { armed: false, rest: 0.4 } },
+        () => own ?? 'fa18c', own ? {} : null, airframe, figures, new Turning(), () => !!o.ground, !!o.waiting, (x: number, y: number) => c.words.push(['lever', x, y]))
       return c
     }
-    expect(draw(true).rects[0]).toEqual([25, cy - 70])
-    expect(draw(false).rects).toEqual([]) // the cockpit view, and the HUD view's clean and bare overlays (#260)
+    for (const own of [null, 'typhoon', 'rafale']) { // whichever aircraft's own display stands in the middle
+      expect(draw(true, own).rects[0], String(own)).toEqual([25, cy - 70])
+      expect(draw(false, own).rects).toEqual([]) // the cockpit view, and the HUD view's clean and bare overlays (#260)
+      expect(draw(false, own).words).toEqual([])
+    }
+    const said = (...how: Parameters<typeof draw>) => draw(...how).words.map(([word]) => word)
+    expect(said(true)).toEqual(['THR', '161%', 'AB 5', '0.0°/s']) // the turn rate in a hard turn for every aircraft, the rest beside a display that leaves it out
+    expect(said(true, null, { load: 1 })).toEqual(['THR', '161%', 'AB 5'])
+    expect(said(true, 'typhoon')).toEqual(['THR', '150%', 'AB 5', 'α 5.0', 'VS 3940', 'MAX G 7.0', '0.0°/s'])
+    expect(said(true, 'a10c').slice(0, 2)).toEqual(['THR', '100%']) // no reheat, whatever the lever's last quarter asks
+    expect(said(true, 'typhoon', { ground: true })).toEqual(['THR', '150%', 'AB 5'])
+    expect(said(true, 'typhoon', { waiting: true })[0]).toBe('lever') // the approach start's lever to be met, which the F/A-18C's own display says
+    expect(said(true, null, { waiting: true })[0]).toBe('THR')
+    expect(draw(true, 'typhoon').words.slice(3).map(([, x, y]) => [x, y - cy])).toEqual([[56, -58], [56, -38], [56, -18], [56, 2]])
+    expect(draw(true).words.slice(3).map(([, x, y]) => [x, y - cy])).toEqual([[56, 2]]) // in one place, whatever stands above it
   })
 })
 

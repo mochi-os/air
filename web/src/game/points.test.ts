@@ -4,6 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { ShaderLib } from 'three'
 import { describe, expect, it } from 'vitest'
 
 // Screen-space lights (#12): the meatball, its datum, cut and wave-off
@@ -36,6 +37,43 @@ function points() {
     frame(target: { height: number } | null): void
   }
 }
+
+describe("a ship's floodlights", () => {
+  it('stand a little proud of their fittings, and are hidden by what stands before them', () => {
+    const line = /\nfunction proud\([^\n]*/.exec(source)?.[0]
+    expect(line).toBeDefined()
+    const { proud } = new Function(`${line} return { proud };`)() as {
+      proud(material: object): { onBeforeCompile(shader: { vertexShader: string }): void }
+    }
+    const shader = { vertexShader: ShaderLib.points.vertexShader }
+    proud({}).onBeforeCompile(shader)
+    expect(shader.vertexShader).toMatch(
+      /#include <project_vertex>\n\tvec4 nearer=projectionMatrix\*[^\n]*gl_Position\.z=/
+    )
+    expect(source).toMatch(/proud\(screen_point\(new THREE\.PointsMaterial\(/)
+    for (const site of source.match(/new THREE\.PointsMaterial\(\{[^}]*\}\)/g) ?? [])
+      expect(site, site).not.toMatch(/depthTest:false/)
+  })
+})
+
+describe("a ship's lamps", () => {
+  it('are fitted dark, every colour of every group, until a frame the world runs in lights them for the deck', () => {
+    // fitted while the game was paused they stayed as three made them, all lit: floodlights by day
+    const line = /\nfunction lamps_hang\([^\n]*/.exec(source)?.[0]
+    expect(line).toBeDefined()
+    const lamp = () => ({ visible: true })
+    const h = new Function(`const ship_lights=[]; ${line} return { lamps_hang, ship_lights };`)() as {
+      lamps_hang(group: object, sets: Record<string, { visible: boolean }[]>): void
+      ship_lights: { group: object; sets: Record<string, { visible: boolean }[]> }[]
+    }
+    const group = { kind: 'status' }
+    h.lamps_hang(group, { red: [lamp(), lamp()], green: [lamp()] })
+    expect(h.ship_lights).toEqual([{ group, sets: { red: [{ visible: false }, { visible: false }], green: [{ visible: false }] } }])
+    expect(source.match(/ship_lights\.push\(/g)).toHaveLength(1) // no lamp hung another way
+    for (const points of ['datumPts', 'wavePts', 'ballPts']) expect(source, points).toContain(`${points}.visible=false;`)
+    expect(source).toMatch(/const datumPts=ols_points\([^\n]*; datumPts\.visible=false;/)
+  })
+})
 
 describe('screen-space lights', () => {
   it('take the size they were tuned at on a 1080p screen, scaled with the drawing buffer', () => {

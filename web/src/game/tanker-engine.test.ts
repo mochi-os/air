@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { blank, carry, copied, MOST, noted, phrase, pressing, read, replayed, spoken, WORDS, type State } from './refuelling'
+import { blank, carry, copied, MOST, noted, phrase, pressing, quit, read, replayed, spoken, WORDS, type State } from './refuelling'
 
 // The engine's half of the tankers: which it lays or takes from a match, where
 // each stands in the world, what their crews say to this pilot, and what
@@ -41,7 +41,7 @@ function words(slot: number, x: number): number[] {
 }
 
 // PARTS are the functions of the engine's block that the tests call.
-const PARTS = ['tankers_begin', 'tankers_step', 'tanker_event', 'tanker_said', 'tanker_fallen', 'tanker_beside', 'tanker_moved', 'tanker_ready', 'tankers_eased'] as const
+const PARTS = ['tanker_replay', 'tanker_smoke', 'tanker_warm', 'tanker_jams', 'tankers_begin', 'tankers_step', 'tanker_event', 'tanker_said', 'tanker_fallen', 'tanker_beside', 'tanker_moved', 'tanker_ready', 'tankers_eased'] as const
 
 // world is the engine round the tankers: `flown` is what the core has of them.
 function world(options: Record<string, unknown> = {}) {
@@ -65,6 +65,7 @@ function world(options: Record<string, unknown> = {}) {
     tanker_noted: noted,
     tanker_phrase: phrase,
     tanker_pressing: pressing,
+    tanker_quit: quit,
     tanker_read: read,
     tanker_replayed: replayed,
     tanker_spoken: spoken,
@@ -110,6 +111,22 @@ function world(options: Record<string, unknown> = {}) {
       return flown.length
     },
     explosion_at: note('explosion'),
+    falling: [] as Record<string, number>[],
+    separate_debris: (_: Seen, names: string[], more: unknown[]) => {
+      log.push(['debris', names, more])
+      for (const _ of more) (scope.falling as object[]).push({})
+    },
+    burn_trail: (at: THREE.Vector3, level: number) => log.push(['burn', at.toArray(), level]),
+    engine_smoke: (at: THREE.Vector3) => log.push(['smoke', at.toArray()]),
+    leak_trail: (at: THREE.Vector3, rate: number) => log.push(['leak', at.toArray(), rate]),
+    jet_claimed: note('claimed'),
+    fall_note: (slot: number, _: unknown, at: unknown, end: unknown) => log.push(['end', slot, at, end]),
+    flight_debris_lay: note('strewn'),
+    ground_height: () => -1e9,
+    playback_jets: new Map(),
+    playback_snap: false,
+    playback_attitude: () => {},
+    tanker_near: new Map(),
     crash_ownship: note('crash'),
     audio_hit: note('hit'),
     audio_radio: note('radio'),
@@ -117,7 +134,7 @@ function world(options: Record<string, unknown> = {}) {
     comm: note('comm', true),
     ...options,
   }
-  const run = new Function('scope', `with (scope) { ${radio}${block}\n return { ${PARTS.join(', ')} } }`)(scope) as Record<(typeof PARTS)[number], (...a: unknown[]) => unknown>
+  const run = new Function('scope', `with (scope) { ${radio}${block}\n return { ${PARTS.join(', ')}, wear: (parts) => { tanker_parts = parts } } }`)(scope) as Record<(typeof PARTS)[number] | 'wear', (...a: unknown[]) => unknown>
   const of = (name: string) => log.filter((l) => l[0] === name).map((l) => l.slice(1))
   return { ...run, scope, remotes, flown, saying, log, of }
 }
@@ -190,7 +207,8 @@ describe("single player's own tanker", () => {
     w.scope.sim_time = 50
     w.tanker_fallen(127)
     w.tankers_step(1 / 60) // the core's words may still have it for a step
-    expect([w.of('drop'), w.of('explosion'), w.remotes.get(127)!.group.visible]).toEqual([[[127]], [[100, 6000, -300]], false])
+    expect([w.of('drop'), w.of('explosion'), w.remotes.get(127)!.group.visible]).toEqual([[[127]], [[100, 6000, -300, 'air']], false])
+    expect([w.of('strewn').length, w.of('end')]).toEqual([1, [[127, null, { fate: 'battle' }]]])
     w.scope.sim_time = 349
     w.tankers_step(1 / 60)
     expect(w.of('lay').length).toBe(1)
@@ -198,6 +216,181 @@ describe("single player's own tanker", () => {
     w.tankers_step(1 / 60)
     w.tankers_step(1 / 60)
     expect([w.of('lay').length, w.remotes.get(127)!.group.visible]).toEqual([2, true])
+  })
+})
+
+describe('one shot down', () => {
+  const shot = (options = {}) => {
+    const w = world(options)
+    w.tankers_begin()
+    w.flown.push(words(127, 100))
+    w.tankers_step(1 / 60)
+    w.scope.sim_time = 50
+    w.flown[0][25] = 3
+    w.saying.push({ fell: 127 })
+    w.tankers_step(1 / 60)
+    return w
+  }
+  it('falls in sight, told of once, until it comes down in the sea', () => {
+    const w = shot()
+    expect([w.of('claimed').length, w.of('drop'), w.of('explosion'), w.remotes.get(127)!.group.visible]).toEqual([1, [], [], true])
+    w.flown.length = 0
+    w.saying.push({ splashed: 127 })
+    w.scope.sim_time = 110
+    w.tankers_step(1 / 60)
+    expect([w.of('claimed').length, w.of('explosion'), w.of('strewn'), w.of('end'), w.remotes.get(127)!.group.visible]).toEqual([1, [[100, 6000, -300, 'water']], [], [[127, null, { fate: 'sea' }]], false])
+    w.scope.sim_time = 349
+    w.tankers_step(1 / 60)
+    expect(w.of('lay').length).toBe(1)
+    w.scope.sim_time = 350 // counted from when it was shot down
+    w.tankers_step(1 / 60)
+    expect(w.of('lay').length).toBe(2)
+  })
+  it('burns on the ground where it meets that', () => {
+    const w = shot({ ground_height: () => 5990 })
+    w.saying.push({ splashed: 127 })
+    w.tankers_step(1 / 60)
+    expect([w.of('explosion')[0][3], w.of('end')[0][2]]).toEqual(['ground', { fate: 'ground' }])
+  })
+  it('that has flown home is gone without a sound, and another is there at once', () => {
+    const w = world()
+    w.tankers_begin()
+    w.flown.push(words(127, 100))
+    w.tankers_step(1 / 60)
+    w.saying.push({ gone: 127 })
+    w.tankers_step(1 / 60)
+    expect([w.of('lay').length, w.of('explosion'), w.of('claimed'), w.of('end')]).toEqual([2, [], [], []])
+  })
+})
+
+describe('what a tanker loses', () => {
+  const kept = { points: { points: { engines: { left: { exit: [2, -2, -9] }, right: { exit: [2, -2, 9] } } } } }
+  const drawn = (fall: string[] = ['piece']) => ({ group: new THREE.Group(), fall: (lost: number) => fall.map((name) => `${name} ${lost}`) })
+  const wearing = (w: ReturnType<typeof world>, slot: number) => {
+    const st = w.remotes.get(slot)! as Seen & { drawn: unknown }
+    st.drawn = drawn()
+    return st
+  }
+
+  it('falls from it once, and longer and slower than a store does', () => {
+    const w = world()
+    w.tankers_begin()
+    w.flown.push(words(127, 100))
+    w.tankers_step(1 / 60)
+    wearing(w, 127)
+    w.flown[0][26] = 32
+    w.tankers_step(1 / 60)
+    w.tankers_step(1 / 60)
+    w.flown[0][26] = 32 + 128
+    w.tankers_step(1 / 60)
+    expect(w.of('debris')).toEqual([[[], ['piece 32']], [[], ['piece 128']]])
+    expect(w.scope.falling).toEqual([{ age: -75, drag: 0.1 }, { age: -75, drag: 0.1 }])
+  })
+
+  it('had gone already for one who joins later: nothing falls', () => {
+    const w = world(match())
+    w.tankers_begin()
+    const first = words(127, 100)
+    first[26] = 32
+    w.flown.push(first)
+    w.tankers_step(1 / 60)
+    wearing(w, 127)
+    w.tankers_step(1 / 60)
+    expect([w.of('debris'), w.remotes.get(127)!.told.lost]).toEqual([[], 32])
+  })
+
+  it('falls as the match says it, before the word that it is shot down, and is told to the core', () => {
+    const w = world(match())
+    w.flown.push(words(127, 100))
+    w.tankers_step(1 / 60)
+    wearing(w, 127)
+    w.tanker_event({ slot: 127, lost: 2 })
+    expect([w.of('debris'), w.remotes.get(127)!.told.lost, w.of('take')]).toEqual([[[[], ['piece 2']]], 2, [[127, { lost: 2, serves: false }]]])
+    w.flown[0][26] = 2
+    w.tankers_step(1 / 60)
+    expect(w.of('debris').length).toBe(1)
+    w.tanker_event({ slot: 127, lost: 0, track: [[4]] }) // another in its place, whole
+    expect([w.of('debris').length, w.remotes.get(127)!.told.lost]).toEqual([1, 0])
+  })
+
+  it('leaves fire and smoke at the engine they are in, and fuel at the stump of its wing', () => {
+    const w = world()
+    w.scope.tanker_parts = null
+    const group = new THREE.Group()
+    group.position.set(100, 0, 0)
+    const trail = (told: object) => {
+      w.log.length = 0
+      w.tanker_smoke(group, { lost: 0, fires: [0, 0], burning: false, leak: 0, ...told }, { x: 0, y: 0, z: 0 }, 0.1)
+      return w.log.map((l) => l.slice(0, 3))
+    }
+    expect(trail({ fires: [1, 1] })).toEqual([]) // nothing to place it by yet
+    w.wear(kept)
+    expect(trail({})).toEqual([])
+    expect(trail({ fires: [0, 0.5] })).toEqual([['burn', [102, -2, 9], 0.5]])
+    expect(trail({ lost: 1 << 8 })).toEqual([['smoke', [102, -2, -9]]])
+    expect(trail({ lost: 32, fires: [0.5, 0] })).toEqual([])
+    expect(trail({ lost: 2, burning: true, leak: 0.1 })).toEqual([['burn', [95, 0.8, 17], 0.8], ['leak', [95, 0.8, 17], expect.closeTo(0.3)]])
+    w.log.length = 0
+    w.tanker_smoke(group, { lost: 0, fires: [1, 1], burning: true, leak: 1 }, { x: 0, y: 0, z: 0 }, 0)
+    expect(w.log).toEqual([]) // a clock that stands still
+  })
+
+  it('has a match’s fires from what its server says of each jet', () => {
+    const w = world(match())
+    const net = w.scope.net as { remote: (slot: number) => unknown }
+    net.remote = () => ({ burn: [0, 0.6], burning: true, leak: 0.2, thrust: 0.5 })
+    w.flown.push(words(127, 100))
+    w.tankers_step(1 / 60)
+    expect(w.remotes.get(127)!.told).toMatchObject({ fires: [0, 0.6], burning: true, leak: 0.2, thrust: 0.5 })
+  })
+
+  it('is left out of a replay from the moment it went, and falls only as the clock runs', () => {
+    const w = world({ playback: {} })
+    const pose = (lost: string) => ({ id: 137, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, properties: { Lost: lost } })
+    w.tanker_replay(pose('0'), 0.1)
+    wearing(w, 137)
+    w.tanker_replay(pose('32'), 0.1)
+    expect(w.of('debris').length).toBe(1)
+    w.scope.playback_snap = true
+    w.tanker_replay(pose('160'), 0)
+    expect([w.of('debris').length, w.remotes.get(137)!.told.lost]).toEqual([1, 160])
+  })
+})
+
+describe("a heat-seeker at a tanker", () => {
+  const go = readFileSync(fileURLToPath(new URL('../../../../../world/games/air/refuel.go', import.meta.url)), 'utf8')
+  const aimed = () => {
+    const w = world()
+    w.wear({ points: { points: { engines: { left: { exit: [2, -2, -9] }, right: { exit: [2, -2, 9] } } } } })
+    const told = blank()
+    return { w, told, target: { told, pos: new THREE.Vector3(100, 0, 0) } }
+  }
+  it('goes for the nozzle of the nearer engine that runs', () => {
+    const { w, told, target } = aimed()
+    const warm = (z: number) => {
+      const p = w.tanker_warm({ px: -900, py: 0, pz: z }, target) as THREE.Vector3
+      return [p.x, p.y, p.z]
+    }
+    expect([warm(-50), warm(50)]).toEqual([[2, -2, -9], [2, -2, 9]])
+    told.lost = 1 << 5
+    expect(warm(-50)).toEqual([2, -2, 9])
+    told.lost = 3 << 8
+    expect(warm(-50)).toEqual([0, 0, 0])
+  })
+  it('meets its jammer once, as near and with the odds a match gives', () => {
+    const constant = (name: string) => Number(new RegExp(`\\t${name}\\s*= ([\\d.]+)`).exec(go)![1])
+    const { w } = aimed()
+    const at = { x: 0, y: 0, z: 0 }
+    let turned = 0
+    for (let shot = 1; shot <= 2000; shot++) {
+      const m = { shot, px: constant('jams') + 1, py: 0, pz: 0 }
+      expect(w.tanker_jams(m, at)).toBe(false)
+      m.px -= 2
+      if (w.tanker_jams(m, at)) turned++
+      expect(w.tanker_jams(m, at)).toBe(false)
+    }
+    expect(turned / 2000).toBeGreaterThan(constant('turns') - 0.06)
+    expect(turned / 2000).toBeLessThan(constant('turns') + 0.06)
   })
 })
 
@@ -325,8 +518,8 @@ describe("a match's tankers", () => {
     const net = w.scope.net as { remote: (slot: number) => unknown }
     net.remote = () => ({ alive: true, probe: true, position: [90, 5990, -300], attitude: [1, 0, 0, 0], direction: [1, 0, 0], speed: 150 })
     const one = words(127, 100)
-    one.splice(26 + 3, 1, 2)
-    one.splice(26 + 8, 6, 95, 5995, -320, 70, 5990, -320)
+    one.splice(32 + 3, 1, 2)
+    one.splice(32 + 8, 6, 95, 5995, -320, 70, 5990, -320)
     w.flown.push(one)
     w.tankers_step(1 / 60)
     const jet = { aircraft: 'fa18c', pos: new THREE.Vector3(90, 5990, -300), group: new THREE.Group() } as unknown as Seen

@@ -14,6 +14,7 @@
 // Pure: the engine says how the jet flies and gives a pen. Places are the tangents
 // of angles off the jet's own line, where the gun cross stands: x right, y up.
 
+import { CAPITAL } from './station'
 import { place, type Head, type Pen, type Vector } from './visor'
 
 const D = Math.PI / 180
@@ -78,11 +79,19 @@ export interface State {
 }
 
 // what the film measures, degrees off the gun cross
-const TEXT = t(0.47), TICK = 0.287, INDEX = -6.05
+const HEIGHT = t(0.47), TICK = 0.287, INDEX = -6.05 // a capital's height, and the scales' marks
+const TEXT = HEIGHT / CAPITAL, WIDE = 0.55 * TEXT, SLIM = t(0.08) // the font's size, the room each letter takes, and a comma, a point or a colon
 const RETICLE = 7.5, BORE = -5.79 // the missile circle, 131 mils in radius, and how far under the gun cross it stands
 const GHOST = { middle: -7.04, off: 7.94, dash: 1.25, gap: 0.45 } // the dashed horizon's circle, from 26 frames, 0.07 rms
 const SCALE = { x: 5.19, top: -2.89, bottom: -7.49 }
 const ONSPEED = 13
+export const LEGIBLE = { letter: HEIGHT, middle: t(BORE) } // for the HUD view (Symbols.legible)
+
+// World is where a direction in the world falls on the display while it is drawn scale
+// times larger than life about LEGIBLE's middle, so that it lies there true all the
+// same. What is an angle on the world is drawn a scale's part of its size.
+interface World { jet: Head; scale: number; place: (to: Vector) => { x: number; y: number; ahead: boolean } }
+const truly = (y: number, scale: number) => LEGIBLE.middle + (y - LEGIBLE.middle) / scale // a height off the gun cross
 
 const digits = (value: number, width: number) => String(value).padStart(width, '0')
 const turned = (radians: number) => ((radians / D) % 360 + 360) % 360
@@ -110,7 +119,15 @@ const inside = (x: number, y: number, margin = 0) => x >= FIELD.left + margin &&
 function put(pen: Pen, ...points: number[]): void {
   for (let i = 2; i < points.length; i += 2) pen.line(t(points[i - 2]), t(points[i - 1]), t(points[i]), t(points[i + 1]))
 }
-const say = (pen: Pen, words: string, x: number, y: number, align: 'left' | 'center' | 'right' = 'left') => pen.text(words, t(x), t(y), TEXT, align, 0)
+// say writes words from left to right, the commas, points and colons in them close, as the film does.
+function say(pen: Pen, words: string, x: number, y: number, align: 'left' | 'center' | 'right' = 'left'): void {
+  const parts = words.split(/([,.:])/).filter(Boolean), room = (part: string) => (/[,.:]/.test(part) ? SLIM : part.length * WIDE)
+  let from = t(x) - { left: 0, center: 0.5, right: 1 }[align] * parts.reduce((sum, part) => sum + room(part), 0)
+  for (const part of parts) {
+    pen.text(part, from + room(part) / 2, t(y), TEXT, 'center', 0)
+    from += room(part)
+  }
+}
 
 // scales are the speed at the left and the height at the right: a mark each 10
 // knots or 100 feet for 80 knots or 800 feet either way, a number each 50 or 500,
@@ -136,7 +153,7 @@ function scales(pen: Pen, s: State): void {
   say(pen, s.reading ?? 'C', -5.95, INDEX + 0.31, 'center')
   put(pen, -6.23, INDEX, -5.61, INDEX)
   box(6.69, 7.0, 9.02)
-  say(pen, comma(Math.round(height / 10) * 10), 8.95, INDEX, 'right')
+  say(pen, comma(Math.round(height / 10) * 10), 8.84, INDEX, 'right')
   put(pen, 5.56, INDEX, 6.21, INDEX)
   if (over !== null) say(pen, 'R', 5.885, INDEX + 0.31, 'center')
   if (ticks < 2 || s.mode === 'MSL' || s.climb === undefined) return
@@ -164,13 +181,13 @@ function tape(pen: Pen, heading: number, ticks: boolean): void {
 // own bearing: solid above and dashed below, a tick at each inner end toward the
 // horizon and the number under each outer one. A horizon out of sight is drawn
 // dashed at the side it lies on, always clear of one circle.
-function ladder(pen: Pen, jet: Head, path: Vector): void {
+function ladder(pen: Pen, { jet, scale, place }: World, path: Vector): void {
   const across = Math.hypot(path.x, path.z) < 0.02 ? jet.forward : path
   const bearing = Math.atan2(across.z, across.x), aside = { x: -Math.sin(bearing), y: 0, z: Math.cos(bearing) }
   const toward = (elevation: number): Vector => ({ x: Math.cos(elevation) * Math.cos(bearing), y: Math.sin(elevation), z: Math.cos(elevation) * Math.sin(bearing) })
-  const at = (elevation: number, out: number, up: number) => {
-    const a = toward(elevation), b = toward(elevation + Math.PI / 2)
-    return place(jet, { x: a.x + aside.x * out + b.x * up, y: a.y + b.y * up, z: a.z + aside.z * out + b.z * up })
+  const at = (elevation: number, out: number, up: number) => { // the lines grow with the letters, and their heights are the world's
+    const a = toward(elevation), b = toward(elevation + Math.PI / 2), o = out * scale, u = up * scale
+    return place({ x: a.x + aside.x * o + b.x * u, y: a.y + b.y * u, z: a.z + aside.z * o + b.z * u })
   }
   const span = (a: ReturnType<typeof at>, b: ReturnType<typeof at>) => a.ahead && b.ahead && pen.line(a.x, a.y, b.x, b.y)
   // how the world stands against the jet, from two places on the line through the path
@@ -202,7 +219,7 @@ function ladder(pen: Pen, jet: Head, path: Vector): void {
       else for (let i = 0; i < 4; i++) span(at(elevation, inner + ((outer - inner) * i) / 4, 0), at(elevation, inner + ((outer - inner) * (i + 0.62)) / 4, 0))
       span(at(elevation, inner, 0), at(elevation, inner, -sign * t(0.33)))
       const note = at(elevation, side * t(2.43), -t(0.4))
-      if (note.ahead && inside(note.x, note.y, TEXT / 2)) pen.text(String(Math.abs(step * 5)), note.x, note.y, TEXT, 'center', turn)
+      if (note.ahead && inside(note.x, note.y, HEIGHT / 2)) pen.text(String(Math.abs(step * 5)), note.x, note.y, TEXT, 'center', turn)
     }
   }
 }
@@ -239,16 +256,16 @@ function steering(pen: Pen, s: State, jet: Head, x: number, y: number): void {
 // target is the radar's lock: a crossed square on it, or, where it lies outside the
 // glass, a line from the gun cross toward it with how many degrees off it is
 // (guessed).
-function target(pen: Pen, jet: Head, lock: Target): void {
-  const at = place(jet, lock.toward), h = t(0.3)
+function target(pen: Pen, { jet, scale, place }: World, lock: Target): void {
+  const at = place(lock.toward), h = t(0.3), cross = truly(0, scale)
   if (at.ahead && inside(at.x, at.y, h)) {
     for (const [a, b, c, d] of [[-h, -h, h, -h], [h, -h, h, h], [h, h, -h, h], [-h, h, -h, -h], [-h, -h, h, h], [-h, h, h, -h]]) pen.line(at.x + a, at.y + b, at.x + c, at.y + d)
     return
   }
   const dot = (a: Vector, b: Vector) => a.x * b.x + a.y * b.y + a.z * b.z
   const x = dot(lock.toward, jet.right), y = dot(lock.toward, jet.up), off = Math.hypot(x, y) || 1
-  pen.line(0, 0, (x / off) * t(2.3), (y / off) * t(2.3))
-  say(pen, String(Math.round(Math.acos(within(dot(lock.toward, jet.forward), -1, 1)) / D)), -1.1, 0.5, 'right')
+  pen.line(0, cross, (x / off) * t(2.3), cross + (y / off) * t(2.3))
+  say(pen, String(Math.round(Math.acos(within(dot(lock.toward, jet.forward), -1, 1)) / D)), -1.1, Math.atan(cross) / D + 0.5, 'right')
 }
 
 // missile is the circle a missile's shot stays inside, the seeker's diamond, which
@@ -256,9 +273,9 @@ function target(pen: Pen, jet: Head, lock: Target): void {
 // miles, the film's two ends of it, and between them the target's range as a caret
 // with the closing speed and the missile's reach as a bracket (both guessed, the
 // film having them blacked out).
-function missile(pen: Pen, s: State, jet: Head): void {
-  pen.ring(0, t(BORE), t(RETICLE))
-  const look = s.seeker ? place(jet, s.seeker) : { x: 0, y: t(BORE), ahead: true }
+function missile(pen: Pen, s: State, { scale, place }: World): void {
+  pen.ring(0, truly(t(BORE), scale), t(RETICLE) / scale)
+  const look = s.seeker ? place(s.seeker) : { x: 0, y: truly(t(BORE), scale), ahead: true }
   if (look.ahead && inside(look.x, look.y, t(0.5)) && !(s.ready && s.time % 0.4 > 0.2))
     for (const [a, b] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
       pen.line(look.x + a * t(0.24), look.y + b * t(0.24), look.x - b * t(0.24), look.y + a * t(0.24))
@@ -282,13 +299,13 @@ function missile(pen: Pen, s: State, jet: Head): void {
 
 // gun is the funnel, the two lines a target's wings touch at the range it fits, and
 // with a lock the dot where the rounds will pass (guessed).
-function gun(pen: Pen, s: State, jet: Head): void {
-  const rows = s.shots.map((shot) => ({ ...place(jet, shot.toward), half: shot.half })).filter((shot) => shot.ahead)
+function gun(pen: Pen, s: State, { scale, place }: World): void {
+  const rows = s.shots.map((shot) => ({ ...place(shot.toward), half: shot.half / scale })).filter((shot) => shot.ahead)
   for (let i = 1; i < rows.length; i++) {
     const a = rows[i - 1], b = rows[i], long = Math.hypot(b.x - a.x, b.y - a.y) || 1, x = -(b.y - a.y) / long, y = (b.x - a.x) / long
     for (const side of [-1, 1]) pen.line(a.x + side * x * a.half, a.y + side * y * a.half, b.x + side * x * b.half, b.y + side * y * b.half)
   }
-  const at = s.aim && place(jet, s.aim)
+  const at = s.aim && place(s.aim)
   if (!at || !at.ahead || !inside(at.x, at.y, t(0.25)) || !s.target) return
   pen.ring(at.x, at.y, t(0.25))
   pen.ring(at.x, at.y, t(0.04))
@@ -298,8 +315,8 @@ function gun(pen: Pen, s: State, jet: Head): void {
 // line down to it from the flight path's marker at x, y. While that lies outside the
 // glass the ring waits at its edge without the dot, a bar across the line (all of it
 // guessed).
-function bomb(pen: Pen, s: State, jet: Head, x: number, y: number): void {
-  const at = s.aim && place(jet, s.aim), r = t(0.45)
+function bomb(pen: Pen, s: State, { place }: World, x: number, y: number): void {
+  const at = s.aim && place(s.aim), r = t(0.45)
   if (!at || !at.ahead) return
   const cx = within(at.x, FIELD.left + r, FIELD.right - r), cy = within(at.y, FIELD.bottom + r, FIELD.top - r), long = Math.hypot(cx - x, cy - y)
   pen.ring(cx, cy, r)
@@ -331,9 +348,9 @@ function blocks(pen: Pen, s: State): void {
   if (!s.steer) return
   const time = within(Math.round(s.steer.time), 0, 59999), far = Math.round(s.steer.range * MILES)
   say(pen, `${digits(Math.floor(time / 60), 3)}:${digits(time % 60, 2)}`, 4.85, -11.19)
-  if (far < 1000) say(pen, digits(far, 3), 6.0, -11.78, 'right')
-  put(pen, 6.08, -11.6, 6.3, -11.78, 6.08, -11.96) // the font has no such letter
-  say(pen, digits(s.steer.number, 2), 7.02, -11.78, 'right')
+  if (far < 1000) say(pen, digits(far, 3), 5.9, -11.78, 'right')
+  put(pen, 5.98, -11.6, 6.2, -11.78, 5.98, -11.96) // the font has no such letter
+  say(pen, digits(s.steer.number, 2), 6.96, -11.78, 'right')
 }
 
 // test is the picture that shows the glass is true: its edge, a cross and two rings
@@ -345,8 +362,13 @@ function test(pen: Pen): void {
 }
 
 // draw puts the whole display on the glass, every line cut at the field's edge.
-// jet is the way it points: its own line, its right and its up in the world.
-export function draw(on: Pen, s: State, jet: Head): void {
+// jet is the way it points: its own line, its right and its up in the world. The pen
+// draws all it is given scale times larger than life about LEGIBLE's middle.
+export function draw(on: Pen, s: State, jet: Head, scale = 1): void {
+  const world: World = { jet, scale, place(to) {
+    const p = place(jet, to)
+    return { x: p.x / scale, y: truly(p.y, scale), ahead: p.ahead }
+  } }
   const pen: Pen = {
     line(x0, y0, x1, y1) {
       const cut = clip(x0, y0, x1, y1)
@@ -360,24 +382,26 @@ export function draw(on: Pen, s: State, jet: Head): void {
   }
   const shown = s.shown ?? ALL
   if (shown.test) return test(pen)
-  for (const [x, y] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) put(pen, x * 0.12, y * 0.12, x * 0.4, y * 0.4)
+  const cross = truly(0, scale) // the gun's
+  for (const [x, y] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) pen.line(x * t(0.12), cross + y * t(0.12), x * t(0.4), cross + y * t(0.4))
   scales(pen, s)
   tape(pen, s.heading, shown.scales > 0)
-  if (shown.marker > 1) ladder(pen, jet, s.path)
+  if (shown.marker > 1) ladder(pen, world, s.path)
   if (shown.reticle !== null) {
-    pen.ring(0, -Math.tan(shown.reticle), t(1.43)) // 50 mils across
-    pen.ring(0, -Math.tan(shown.reticle), t(0.05))
+    const y = truly(-Math.tan(shown.reticle), scale)
+    pen.ring(0, y, t(1.43) / scale) // 50 mils across
+    pen.ring(0, y, t(0.05))
   }
-  const path = place(jet, s.path)
+  const path = world.place(s.path)
   if (path.ahead && shown.marker) {
     const x = within(path.x, FIELD.left + t(0.9), FIELD.right - t(0.9)), y = within(path.y, FIELD.bottom + t(0.6), FIELD.top - t(0.6))
     marker(pen, s, x, y)
     if (s.mode !== 'GUN') steering(pen, s, jet, x, y)
-    if (s.mode === 'AG') bomb(pen, s, jet, x, y)
+    if (s.mode === 'AG') bomb(pen, s, world, x, y)
   }
-  if (s.target) target(pen, jet, s.target)
-  if (s.mode === 'MSL') missile(pen, s, jet)
-  if (s.mode === 'GUN') gun(pen, s, jet)
+  if (s.target) target(pen, world, s.target)
+  if (s.mode === 'MSL') missile(pen, s, world)
+  if (s.mode === 'GUN') gun(pen, s, world)
   blocks(pen, s)
   if (s.pull) {
     say(pen, 'FLYUP', 0, -4.4, 'center')

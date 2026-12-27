@@ -62,9 +62,9 @@ describe('the landing light stays dark on a carrier recovery', () => {
 // strobes as the STROBE switch sets them; the landing/taxi light answers only its
 // own switch, the gear handle and the gear. update_aircraft_lights is run whole
 // against stand-ins, the cockpit lights already built.
-interface Point { visible: boolean; material: { opacity: number } }
+interface Point { visible: boolean; material: { opacity: number }; userData?: { spare: boolean } }
 interface Frame { pos: Point[]; strobe: Point[]; landing: Point[]; spot: boolean; flood: number; chart: number }
-interface Jet { lights?: boolean; gear?: number; gearTarget?: number; at?: number; exterior?: Record<string, unknown>; view?: string; lighting?: Record<string, number> }
+interface Jet { lights?: boolean; gear?: number; gearTarget?: number; at?: number; exterior?: Record<string, unknown>; view?: string; lighting?: Record<string, number>; spare?: string[] }
 function frame(jet: Jet): Frame {
   const update = body('update_aircraft_lights')
   if (!update) throw new Error('update_aircraft_lights not found in engine.ts')
@@ -75,6 +75,7 @@ function frame(jet: Jet): Frame {
     const ownship={ lights:!!jet.lights, gear:jet.gear??1, gearTarget:jet.gearTarget??1, group:{ userData:{} }, pos:v(), fwd:v(), up:v() }, datum=(st)=>st.pos;
     const aircraft_lights={ pos:[point(),point(),point(),point(),point(),point(),point()], strobe:[point(),point()], landing:[point()], spot:{ visible:false, position:v() }, spotTarget:{ position:v() }, nose:{ x:4.6, y:-1.2 } };
     ${body('handle_down')} ${body('strobing')}
+    for(const name of jet.spare??[]) aircraft_lights[name].at(-1).userData={ spare:true };
     ${update} update_aircraft_lights();
     return { pos:aircraft_lights.pos, strobe:aircraft_lights.strobe, landing:aircraft_lights.landing, spot:aircraft_lights.spot.visible, flood:cockpit_flood.intensity, chart:chart_light.intensity };`)(jet) as Frame
 }
@@ -104,6 +105,11 @@ describe('the exterior lights', () => {
     expect(shown(frame({ lights: true, at: 20, exterior: { strobe: 'dim' } }).strobe)).toEqual([0.35, 0.35])
     expect(shown(frame({ lights: true, at: 20, exterior: { strobe: 'off' } }).strobe)).toEqual([0, 0])
     expect(shown(frame({ lights: false, at: 20 }).strobe)).toEqual([0, 0])
+  })
+
+  it('leave dark a light the aircraft has no lamp for, a flashing one as a steady one', () => {
+    const one = frame({ lights: true, at: 20, spare: ['pos', 'strobe'] }) // the F-16's one flash, on its fin
+    expect([shown(one.pos), shown(one.strobe)]).toEqual([[1, 1, 1, 1, 1, 1, 0], [1, 0]])
   })
 
   it('light the landing light with LDG/TAXI ON, the handle DN and the gear down, the master switch aside (2.6.1.5)', () => {

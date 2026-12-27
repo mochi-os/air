@@ -34,12 +34,12 @@ interface Desk {
 }
 // desk is a jet 1,000 m over the chart's middle flying north at 200 m/s, with two ships
 // painted ahead: one 30 km north making 10 m/s east, one 40 km east.
-function desk({ surface = true, silent = false } = {}): Desk {
+function desk({ surface = true, silent = false, sea = 0 } = {}): Desk { // sea: how high the sea lies there on the chart's plane
   const picture = new Picture()
   while (picture.mode !== 'sea') picture.cycle()
   picture.bricks = [{ id: 'one', azimuth: 0, range: 30000, at: 0, x: 0, z: -30000 }, { id: 'two', azimuth: 1, range: 40000, at: 0, x: 40000, z: 0 }] as Picture['bricks']
   return new Function('picture', 'stores_ordnance', `
-    const RADAR={ surface:${surface}, silent:()=>${silent}, picture }, ownship={ pos:{ x:0, y:1000, z:0 }, velx:0, vely:0, velz:-200, loadout:{} }, theatre={ charted:null }, nav={ designation:null, auto:true };
+    const RADAR={ surface:${surface}, silent:()=>${silent}, picture }, ownship={ pos:{ x:0, y:1000, z:0 }, velx:0, vely:0, velz:-200, loadout:{} }, theatre={ charted:null }, HOME={ sea:()=>({ point:{ y:${sea} } }) }, nav={ designation:null, auto:true };
     const earth_placed=(r,x,y,z,out)=>Object.assign(out,{ x, y, z }), earth_vector=(r,v)=>v, map_fix=(x,z)=>({ x, z, elevation:0 }), CLASS={ yj83k:'ground', hammer:'ground', pl15:'radar' }, SURFACE=true, sms_delivery={ selected:'' }, delivery={ select:(state,lo,weapon)=>{ state.selected=weapon; }, weapons:()=>aboard }, loadout=()=>({}), set_master=(m)=>{ master=m; };
     let ddi_dirty=false, master='nav', aboard=[]; ${SHIPS}
     ${['ship_held', 'station_ships', 'station_ship', 'station_select', 'ship_search', 'ground_select'].map(lift).join('\n')}
@@ -52,6 +52,11 @@ describe('the ships a cockpit is told of', () => {
     expect(contacts.map((one) => [one.name, one.ship, one.kind, one.chosen, Math.round(one.north) + 0, Math.round(one.east) + 0, Math.round(one.range / 100)])).toEqual([['ship one', true, 'unknown', false, 30000, 0, 300], ['ship two', true, 'unknown', false, 0, 40000, 400]])
     expect(contacts[0].closure).toBeCloseTo(200, 0)
     expect(target).toBeNull()
+  })
+  it('lie on the sea, however far it is under the chart\'s plane', () => {
+    const [one] = desk({ sea: -749 }).told().contacts
+    expect(one.toward.y / -one.toward.z).toBeCloseTo(-1749 / 30000, 6)
+    expect(one.range).toBeCloseTo(Math.hypot(30000, 1749), 3)
   })
   it('hold the one chosen as the target, in place of an aircraft, once and with her course', () => {
     const at = desk()

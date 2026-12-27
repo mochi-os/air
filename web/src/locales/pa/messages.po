@@ -173,6 +173,14 @@ msgstr "ਬੰਦ ਕਰਨ ਲਈ {key}"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} ਨੇ {victim} ਨੂੰ ਤਬਾਹ ਕੀਤਾ"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} ਨੇ {victim} ਨੂੰ ਨਕਾਰਾ ਕਰ ਦਿੱਤਾ"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} ਨੇ {victim} ਨੂੰ ਡੁਬੋ ਦਿੱਤਾ"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} ਮਲਬੇ ਨਾਲ ਟਕਰਾਇਆ"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} ਡਿੱਗ ਪਿਆ"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} ਨਕਾਰਾ ਹੋ ਗਿਆ ਹੈ"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} ਡੁੱਬ ਗਿਆ"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "ਬੋਟ ਦਾ ਜਹਾਜ਼"
 msgid "Bots"
 msgstr "ਬੋਟ"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "ਬ੍ਰੇਕ ਪੈਰਾਸ਼ੂਟ"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "ਖੱਬੇ ਮੁੜ"
@@ -944,6 +964,16 @@ msgstr "ਕੈਨੋਪੀ ਲਾਕ"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "ਕੈਪਸ਼ਨ"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "ਨਕਾਰਾ ਕੀਤੇ ਹਵਾਈ ਜਹਾਜ਼ ਵਾਹਕ ਬੇੜੇ"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "ਡੁਬੋਏ ਹਵਾਈ ਜਹਾਜ਼ ਵਾਹਕ ਬੇੜੇ"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "ਅੱਗ ਨਾਲ ਤਬਾਹ ਹੋਇਆ"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "ਆਪਣੇ ਹੀ ਹਥਿਆਰ ਨਾਲ ਤਬਾਹ"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "ਡੁਬੋਏ ਵਿਨਾਸ਼ਕ ਬੇੜੇ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "ਉੱਚ ਸਟ੍ਰੇਟਸ"
 msgid "History"
 msgstr "ਇਤਿਹਾਸ"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "ਬੇੜਿਆਂ ਉੱਤੇ ਵਾਰ"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "ਐਚਐਮਐਸ ਪ੍ਰਿੰਸ ਆਫ ਵੇਲਜ਼"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "ਹਵਾ ਵਿੱਚ ਟੱਕਰ"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "ਮਿਡਵੇ ਐਟੋਲ ਦਾ ਨਕਸ਼ਾ — ਤਸਵੀਰਾਂ ਵਿੱਚ ਸੋਧਿਆ ਹੋਇਆ <0>Copernicus Sentinel-2</0> ਡਾਟਾ (2026) ਸ਼ਾਮਲ ਹੈ; ਹਵਾਈ ਅੱਡੇ ਦੀ ਜਿਓਮੈਟਰੀ (ਰਨਵੇ, ਟੈਕਸੀਵੇ, ਏਪਰਨ) © <1>OpenStreetMap</1> ਯੋਗਦਾਨੀ, <2>ODbL</2> ਅਧੀਨ ਲਾਇਸੰਸਸ਼ੁਦਾ; ਤੱਟਰੇਖਾ ਅਤੇ ਰੀਫ਼ ਡਾਟਾ <3>NOAA NCCOS</3> ਤੋਂ (ਜਨਤਕ ਡੋਮੇਨ)।"
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "ਮਿਡਵੇ ਐਟੋਲ ਦਾ ਨਕਸ਼ਾ — ਤਸਵੀਰਾਂ ਵਿੱਚ ਸੋਧਿਆ ਹੋਇਆ <0>Copernicus Sentinel-2</0> ਡਾਟਾ (2026) ਸ਼ਾਮਲ ਹੈ; ਹਵਾਈ ਅੱਡੇ ਦੀ ਜਿਓਮੈਟਰੀ (ਰਨਵੇ, ਟੈਕਸੀਵੇ, ਏਪਰਨ) © <1>OpenStreetMap</1> ਯੋਗਦਾਨੀ, <2>ODbL</2> ਅਧੀਨ ਲਾਇਸੰਸਸ਼ੁਦਾ; ਤੱਟਰੇਖਾ ਅਤੇ ਰੀਫ਼ ਡਾਟਾ <3>NOAA</3> ਤੋਂ (ਜਨਤਕ ਡੋਮੇਨ)।"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "ਆਕਸੀਜਨ ਸਪਲਾਈ"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "ਪੰਨੇ ਦਾ ਫੰਕਸ਼ਨ"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "ਬ੍ਰੇਕ ਪੈਰਾਸ਼ੂਟ"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

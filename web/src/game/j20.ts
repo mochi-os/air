@@ -8,10 +8,11 @@
 // lists none.
 import type { Object3D } from 'three'
 
+import type { Layout } from './drogue'
 import type { Carriage, Hardpoint, Kind } from './hang'
-import type { Jet } from './raptor'
+import type { Jet as Other } from './raptor'
 
-const urls = import.meta.glob<string>(['../assets/j20-new.glb', '../assets/j20-cockpit-new.glb', '../assets/j20-far-new.glb'], { query: '?url', import: 'default', eager: true })
+const urls = import.meta.glob<string>(['../assets/j20-new.glb', '../assets/j20-cockpit-new.glb', '../assets/j20-far-new.glb', '../assets/j20-parachute-new.glb'], { query: '?url', import: 'default', eager: true })
 
 export const built: Record<string, string> = Object.fromEntries(Object.entries(urls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
@@ -28,12 +29,16 @@ export function clean(scene: Object3D): Object3D {
 const RADIAN = 180 / Math.PI
 const within = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high)
 
+// Jet is what the drives are read from: raptor.ts's, with the braking parachutes.
+export interface Jet extends Other {
+  parachute?: number // 0 stowed to 1 out
+}
+
 const FIN = 25 / RADIAN // the fins' throw: the flight core's own (world/games/air/aircraft/j20 j20.go, Throw)
 
 // value is a drive's setting that the F/A-18C has no such joint for, and
 // undefined for any other. The fins turn whole, together to yaw and trailing
-// edges out to brake; the braking parachute stays in, since nothing flown opens
-// it.
+// edges out to brake; the braking parachutes' lid opens as they are called out.
 export function value(drive: string, jet: Jet): number | undefined {
   const [first, ...rest] = drive.split('.')
   const which = rest.join('.')
@@ -43,7 +48,7 @@ export function value(drive: string, jet: Jet): number | undefined {
     case 'bay':
       return within(jet.bays?.[which] ?? 0, 0, 1)
     case 'parachute':
-      return 0
+      return within(jet.parachute ?? 0, 0, 1)
     default:
       return undefined
   }
@@ -90,6 +95,7 @@ export const CONTACTS = {
 type Document = { points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }
 const [document] = Object.values(import.meta.glob<Document>('../assets/j20-new.json', { import: 'default', eager: true }))
 if (document) document.points.carriage = carriage(document.points)
+const [canopies] = Object.values(import.meta.glob<Layout>('../assets/j20-parachute-new.json', { import: 'default', eager: true })) as (Layout | undefined)[]
 
 // row is the jet's entry in engine.ts AIRCRAFT_MODELS, or null in a clone
 // without its model.
@@ -107,6 +113,7 @@ export const row =
         flame: 1.34, // each flame's width over an F/A-18C's: the root of their engines' thrusts in full reheat, 142 kN to 78.7
         contacts: CONTACTS,
         value,
+        ...(canopies && built['j20-parachute-new.glb'] && { drogue: { url: built['j20-parachute-new.glb'], layout: canopies } }), // its braking parachutes (drogue.ts), made fast at the points file's place
         // by the pilot's lights' order (engine.ts exterior_lights)
         lights: { position: ['position_wing_left', 'position_wing_right', 'position_wing_lower_left', 'position_wing_lower_right', 'position_tail_left', 'position_tail_right'], strobe: ['strobe_above', 'strobe_below'], landing: 'landing' },
         wing: { weight: 23100 * 9.81, area: 73.4 }, // N at mid fuel, and the wing's area as measured (j20.go)

@@ -173,6 +173,14 @@ msgstr "{key} a bezáráshoz"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} lelőtte {victim} gépét"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} harcképtelenné tette a(z) {victim} hajót"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} elsüllyesztette a(z) {victim} hajót"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} összeütközött egy ronccsal"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} lezuhant"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "A(z) {victim} harcképtelen"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "A(z) {victim} elsüllyedt"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "A botok repülőgépe"
 msgid "Bots"
 msgstr "Botok"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "Fékernyő"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Break balra"
@@ -944,6 +964,16 @@ msgstr "Kabintető reteszelve"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "Képaláírás"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "Harcképtelenné tett repülőgép-hordozók"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "Elsüllyesztett repülőgép-hordozók"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "Tűzben megsemmisült"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "Saját fegyvered semmisített meg"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "Elsüllyesztett rombolók"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "Magas rétegfelhő"
 msgid "History"
 msgstr "Előzmények"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "Hajókon elért találatok"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "HMS Prince of Wales"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "Ütközés a levegőben"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "Midway-atoll térkép — a felvételek módosított <0>Copernicus Sentinel-2</0> adatokat tartalmaznak (2026); a repülőtér geometriája (kifutópálya, gurulóutak, előterek) © <1>OpenStreetMap</1> közreműködők, <2>ODbL</2> licenc alatt; a partvonal- és zátonyadatok forrása a <3>NOAA NCCOS</3> (közkincs)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "Midway-atoll térkép — a felvételek módosított <0>Copernicus Sentinel-2</0> adatokat tartalmaznak (2026); a repülőtér geometriája (kifutópálya, gurulóutak, előterek) © <1>OpenStreetMap</1> közreműködők, <2>ODbL</2> licenc alatt; a partvonal- és zátonyadatok forrása a <3>NOAA</3> (közkincs)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "Oxigénellátás"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "Oldal funkciója"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "FÉKERNYŐ"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

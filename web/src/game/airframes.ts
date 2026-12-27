@@ -91,6 +91,16 @@ export interface Radar {
   sweep: number // rad/s along a bar
 }
 
+// Infrared is a passive infrared search sensor's field, rad off the nose each way it
+// sees, and the seconds it takes to sweep it (world/games/air/flight/infrared.go).
+export interface Infrared {
+  left: number
+  right: number
+  up: number
+  down: number
+  sweep: number
+}
+
 // Signature is how large an aircraft stands to a radar, as the range it is seen
 // at (world/games/air/flight/radar.go).
 export interface Signature {
@@ -114,14 +124,17 @@ export interface Airframe {
   hook: boolean
   approach?: { alpha: number; flap: number } // how it is flown to land, degrees: its on-speed angle of attack, and the least its flaps are down for the automatic throttle to hold it
   claw?: { below: number; aft: number } // where the hook's point rides on a carrier's glideslope, as ship.ts HOOK, which is the F/A-18C's; none for a jet that does not land on one
+  rollout?: boolean // it has a braking parachute
   refuel: '' | 'probe' | 'receptacle'
   engines?: number // given for a jet with one
   pump?: number // the engine, counted from 1, whose pump works its legs and wheel brakes; none for the last one's
+  boost?: number // what full reheat adds, as a share of its dry thrust; none without one
   lift?: Stages // powered lift, worked by the hook's lever: how long its conversion's stages take
   bays?: Bay[] // in the order a pose's bits name them; none for an aircraft that carries everything outside
   stores: Stations
   breaks?: Partial<Record<'left' | 'right', { surface: number; stations: number[] }>> // a wing's outer half when it breaks off: its surface, whose bit a match's poses carry it by, and the stations that go with it
   radar: Radar
+  infrared?: Infrared[] // its passive infrared search sensors, none for most
   signature: Signature
   echoes: Record<string, number> // m²: what each entry its stations attach adds to the signature, those that add any
 }
@@ -158,9 +171,13 @@ export function aboard(start: string): boolean {
 
 // ashore is the start a flight opens an aircraft at, asked for this one: one
 // that does not work from the carrier takes Midway's runway in place of a start
-// of hers.
+// of hers, and one that lands on her without a hook her takeoff run in place of
+// an approach to her wires.
 export function ashore<T extends string>(start: T, kind?: string): T | 'runway' {
-  return aboard(start) && !airframe(kind).carrier ? 'runway' : start
+  if (!aboard(start)) return start
+  const { carrier, hook } = airframe(kind)
+  if (!carrier) return 'runway'
+  return hook || start === 'deck' ? start : ('carrier' as T) // the approaches are flown to her wires
 }
 
 // opens is the height and speed a flight opens an aircraft at, asked for these:

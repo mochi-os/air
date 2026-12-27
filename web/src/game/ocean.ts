@@ -27,14 +27,17 @@ export const OCTAVES = [
   { length: 2650, turn: 0.639, slope: 0.21, speed: 10 },
 ] // m, a tile's side; radians its crests' axis is turned from the wind; how steep; m/s it runs downwind, as its waves' groups do
 
-export const VERTEX = `uniform float u_water_half,u_water_on,u_size; uniform vec2 u_mesh,u_curve,u_home_shift; uniform vec4 u_home; uniform sampler2D u_lagoon; varying vec3 v_world; varying float v_height,v_calm; varying vec2 v_plan,v_flat,v_sag;
+const BED = 0.7, // the reflectance a full channel of the lagoon's picture stands for
+  SWELL = 11 // s, the swell's period, which the surf's arrival is laid in
+
+export const VERTEX = `uniform float u_water_half,u_water_on,u_size; uniform vec2 u_mesh,u_curve,u_home_shift; uniform vec4 u_home; uniform sampler2D u_calm; varying vec3 v_world; varying float v_height,v_calm; varying vec2 v_plan,v_flat,v_sag;
 		${LAID} uniform sampler2D u_displacement0,u_displacement1,u_displacement2;
 		vec3 cascade(sampler2D map, int c, float gap){ return textureLod(map,(position.xz+u_laid[c])/LENGTHS[c],log2(max(2.0*u_size*gap/LENGTHS[c],1.0))).xyz; }   // the mip whose texels are twice the local vertex spacing: the waves the mesh cannot carry average away
 		void main(){ vec4 wp=modelMatrix*vec4(position,1.0);
 		vec2 home=u_home_shift+vec2(u_home.x*wp.x+u_home.z*wp.z, u_home.y*wp.x+u_home.w*wp.z);
 		vec2 sag=2.0*wp.xz*u_curve; float fall=wp.x*wp.x*u_curve.x+wp.z*wp.z*u_curve.y;
 		float ring=length(position.xz), gap=max(u_mesh.x*ring,u_mesh.y*ring);   // the disc's rings stand apart as their distance
-		float calm=0.0; if(u_water_on>0.5) calm=texture2D(u_lagoon,clamp((home+u_water_half)/(2.0*u_water_half),0.0,1.0)).r;
+		float calm=0.0; if(u_water_on>0.5) calm=texture2D(u_calm,clamp((home+u_water_half)/(2.0*u_water_half),0.0,1.0)).r;
 		vec3 d=(cascade(u_displacement0,0,gap)+cascade(u_displacement1,1,gap)+cascade(u_displacement2,2,gap))*mix(1.0,0.12,calm);
 		wp.xz+=d.xz; wp.y+=d.y-fall; v_height=d.y; v_calm=calm; v_flat=position.xz; v_sag=sag; v_world=wp.xyz; v_plan=home; gl_Position=projectionMatrix*viewMatrix*wp; }`
 
@@ -58,7 +61,7 @@ export const FRAGMENT = (chunks: {
   sky: string
   clock: string
   wake: string
-}) => `uniform vec4 u_flares[2]; uniform vec3 u_flare_colour; uniform vec3 u_sun,u_beam,u_lift; uniform float u_exposure,u_time,u_water_half,u_water_on,u_body,u_glitter,u_size,u_cloud_flat,u_foam_debug; uniform int u_facets; uniform vec2 u_chart,u_foam_laid,u_gust_laid,u_wander_laid; uniform vec4 u_octave_laid[${OCTAVES.length}]; uniform sampler2D u_water,u_foam,u_breakers,u_detail,u_rough;   // u_rough: the slopes of the waves longer than a length (spectrum.ts rough)
+}) => `uniform vec4 u_flares[2]; uniform vec3 u_flare_colour; uniform vec3 u_sun,u_beam; uniform float u_exposure,u_time,u_water_half,u_water_on,u_body,u_glitter,u_size,u_cloud_flat,u_foam_debug; uniform int u_facets; uniform vec2 u_chart,u_foam_laid,u_gust_laid,u_wander_laid; uniform vec4 u_octave_laid[${OCTAVES.length}]; uniform sampler2D u_water,u_surf,u_foam,u_breakers,u_detail,u_rough;   // u_rough: the slopes of the waves longer than a length (spectrum.ts rough)
 		varying vec3 v_world; varying float v_height,v_calm; varying vec2 v_plan,v_flat,v_sag;
 		${chunks.shadow}
 		${chunks.atmosphere}
@@ -120,8 +123,23 @@ export const FRAGMENT = (chunks: {
 			// The light falling on the sea, and what comes back out of the water
 			float open=cloud_shadow_open(v_world), level=cloud_shadow_level(open), shade=pow(level,1.0/2.2), hour=mix(1.0,u_shadow_hour,u_cloud_flat);
 			vec3 sun=u_beam*max(L.y,0.0)*level, dome=at_sky(normalize(vec3(-L.x,1.2,-L.z)),L)*u_illuminance*3.14159*mix(1.0,level,0.4*(1.0-u_cloud_flat)), falling=sun+dome;
-			vec3 reflectance=u_reflectance;
-			if(u_water_on>0.5) { vec3 bed=texture2D(u_water,clamp((v_plan+u_water_half)/(2.0*u_water_half),0.0,1.0)).rgb; reflectance=bed*u_body*mix(1.0,1.55,smoothstep(0.05,0.3,bed.g))+u_lift; }   // Sentinel-2's true colour is stretched by 3.5: 0.29 puts it back, and the rest is the light a lens and an eye open to, more of it over the shallows' white sand
+			vec3 reflectance=u_reflectance; float surf=0.0;
+			vec2 plan_x=dFdx(v_plan)/(2.0*u_water_half), plan_y=dFdy(v_plan)/(2.0*u_water_half);   // taken outside the branch, for its own edge
+			if(u_water_on>0.5&&max(abs(v_plan.x),abs(v_plan.y))<u_water_half){ vec2 plan=(v_plan+u_water_half)/(2.0*u_water_half);
+				// The lagoon's bottom: what the satellite saw it give back past the open sea's own, from straight above; aslant the
+				// light crosses more water, which takes it as the depth already has. The waves gather the sun into a net on the sand.
+				vec3 bed=textureGrad(u_water,plan,plan_x,plan_y).rgb*${real(BED)}; float path=0.5/sqrt(1.0-0.5625*(1.0-V.y*V.y))+0.5/sqrt(1.0-0.5625*(1.0-L.y*L.y));
+				if(u_glitter>1.01) bed=mix(vec3(dot(bed,vec3(0.2126,0.7152,0.0722))),bed,0.55);   // by the moon the eye sees little colour
+				float shallow=smoothstep(0.03,0.3,bed.r), close=smoothstep(260.0,30.0,dist);
+				vec4 rough=texture2D(u_foam,v_plan/83.0), broken=texture2D(u_foam,v_plan.yx/19.0);
+				float coral=1.0-smoothstep(0.05,0.14,bed.g); bed*=1.0+mix((rough.b-0.5)*0.16+(broken.a-0.5)*0.08,(rough.r-0.5)*0.8+(broken.r-0.5)*0.35,coral)*smoothstep(2500.0,300.0,dist);   // sand lies in broad faint patches; the coral on the reef in heads
+				float gather=max(-(d.z+d.w)*1.6,0.0); bed*=1.0+shallow*close*(min(gather*gather/(gather+0.2),0.6)-0.015)*level;
+				reflectance=reflectance*mix(1.0,1.0/(u_glitter*u_glitter),smoothstep(0.0,0.12,bed.g))+bed*pow(clamp(bed/vec3(0.40,0.45,0.42),0.02,1.0),vec3(path*1.0-1.07));
+				// Surf: each swell's line breaks as it comes to the reef or the beach, and its foam thins behind it until the next
+				vec3 roll=textureGrad(u_surf,plan,plan_x,plan_y).rgb; vec4 along=texture2D(u_foam,v_plan/610.0+0.13), apart=texture2D(u_foam,v_plan/170.0);
+				float age=fract(u_time/${real(SWELL)}-atan(roll.g-0.5,roll.r-0.5)/6.2831853+(along.b-0.5)*0.5+(apart.a-0.5)*0.16);
+				float line=smoothstep(0.0,0.03,age)*exp(-age*(4.2-2.4*roll.b)), far=1.0-smoothstep(9.0,30.0,wide);
+				surf=roll.b*mix(0.33,line*(0.5+0.85*along.a)*mix(1.0,smoothstep(0.22,0.68,rough.r*0.45+broken.r*0.2+apart.b*0.35),smoothstep(0.02,0.22,age)),far*smoothstep(0.04,0.3,length(roll.rg-0.5))); }
 			vec2 lay=(windward+u_foam_laid)/${real(FOAM_TILE)}, lx=winded(ox)/${real(FOAM_TILE)}, ly=winded(oy)/${real(FOAM_TILE)}; vec4 tile=textureGrad(u_foam,lay,lx,ly), fleck=textureGrad(u_foam,lay*5.0+0.31,lx*5.0,ly*5.0);
 			vec2 torn=(vec2(tile.b+fleck.b*0.5,tile.a+fleck.a*0.5)-0.75)*3.5;   // m: foam's edge is torn, not the grid's own
 			vec2 foamed=rolling<1.0?slopes(u_breakers,0,v_flat+torn,ox,oy).rg*(1.0-rolling)*(1.0-v_calm)*(1.0-wake_slick)*(1.0+0.6*gust):vec2(0.0);   // a cap lies on the wave that broke, so it goes with the cascades
@@ -151,7 +169,7 @@ export const FRAGMENT = (chunks: {
 			// Foam: a cover the waves laid (waves.ts), its edge as soft as that lies and the water showing through its
 			// bubble pattern, white by the light on it. A cap is lost to the eye from the air, so none pepper the sea there.
 			float squeeze=(1.0+d.z)*(1.0+d.w), spill=smoothstep(0.30,0.02,squeeze)*(1.0-v_calm)*0.4;   // the short crests' own, at the eye's own detail
-			float caps=max(foamed.r,spill)*(1.0-0.92*smoothstep(400.0,2000.0,dist)), cover=clamp(max(caps,wake_foam),0.0,1.0), grain=tile.r*0.4+tile.g*0.22+fleck.r*0.23+fleck.g*0.15;
+			float caps=max(foamed.r,spill)*(1.0-0.92*smoothstep(400.0,2000.0,dist)), cover=clamp(max(max(caps,surf*1.25),wake_foam),0.0,1.0), grain=tile.r*0.4+tile.g*0.22+fleck.r*0.23+fleck.g*0.15;
 			float lace=smoothstep(0.05,0.9,cover)*mix(0.22,0.92,smoothstep(0.32,0.78,grain+0.12*cover)), fine=1.0-smoothstep(0.5,2.5,narrow);
 			float mask=mix(cover*0.62,lace,fine);
 			if(u_foam_debug>0.5){ gl_FragColor=v_calm>0.01?vec4(0.0,0.0,1.0,1.0):vec4(vec3(mask),1.0); return; }

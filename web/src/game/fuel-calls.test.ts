@@ -5,6 +5,8 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { airframe } from './airframes'
+import { MASS } from './units'
 
 // The BINGO FUEL and FUEL LO calls are crossings of the tank through a level,
 // so they need a real reading behind them. Joining a match the core runs on a
@@ -98,6 +100,18 @@ describe('the BINGO judgements', () => {
     expect(run(tanks.below)).toBe('#ffb050')
     expect(run(tanks.above)).toBe('g')
     expect(run(tanks.above, true)).toBe('#ff5050') // FUEL LO flashes it, from the feed tanks
+  })
+})
+
+// The counter at the HUD view's edge is in the unit the aircraft's own cockpit reads its fuel in.
+describe('the fuel counter', () => {
+  it('reads pounds for one, and kilograms or gallons with the unit after for the others', () => {
+    const line = /const unit=airframe\(kind\)\.units\.fuel, step=[^;]*;/.exec(source)?.[0] ?? ''
+    expect(line).not.toBe('')
+    const read = (kind: string, fuel: number, external = 0) => new Function('airframe', 'MASS', 'kind', 'ownship', `${line} return fuel;`)(airframe, MASS, kind, { fuel, external }) as string | number
+    expect(String(read('fa18c', 4000, 1000))).toBe('11020')
+    expect(read('typhoon', 4996)).toBe('5000 kg')
+    expect(read('sr22', 92 * MASS.gal)).toBe('92 gal')
   })
 })
 

@@ -23,8 +23,9 @@ describe('value', () => {
     expect(value('bay.left.door', open)).toBe(1)
     expect(value('bay.left.rail', open)).toBe(0)
   })
-  it('keeps the parachute in and leaves the drives the engine knows to it', () => {
+  it('opens the parachutes’ lid as told and leaves the drives the engine knows to it', () => {
     expect(value('parachute', jet())).toBe(0)
+    expect(value('parachute', { ...jet(), parachute: 3 })).toBe(1)
     for (const drive of ['canard.left', 'slat', 'rudder', 'trailing.left', 'aileron.right', 'gear.main', 'nozzle', 'load', 'probe']) expect(value(drive, jet()), drive).toBeUndefined()
   })
 })

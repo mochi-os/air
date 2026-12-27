@@ -11,7 +11,7 @@ import { span } from './legends'
 import * as hud from './rafale-hud'
 import * as screens from './rafale-screens'
 import * as station from './rafale-station'
-import { CAUTIONS, type Canvas, type Flight, type Game, type Pen, type Wire } from './station'
+import { CAPITAL, CAUTIONS, type Canvas, type Flight, type Game, type Pen, type Wire } from './station'
 
 const D = Math.PI / 180, KNOT = 0.514444, FOOT = 0.3048, MILE = 1852
 const file = fileURLToPath(new URL('../assets/rafale-cockpit-new.json', import.meta.url))
@@ -66,10 +66,10 @@ function drawn(own: screens.Own, f: Flight, screen: screens.Screen): string[] {
   expect(depth).toBe(0)
   return words
 }
-const glass = (f: Flight) => {
-  const words: { words: string; x: number; y: number }[] = [], sound = (...list: number[]) => { if (!list.every(Number.isFinite)) throw new Error(String(list)) }
-  const pen: Pen = { line: sound, path: (all) => sound(...all), ring: sound, dot: sound, text: (said, x, y) => { sound(x, y); words.push({ words: said, x: Math.atan(x) / D, y: Math.atan(y) / D }) } }
-  hud.draw(pen, f)
+const glass = (f: Flight, scale = 1) => {
+  const words: { words: string; x: number; y: number; high: number }[] = [], sound = (...list: number[]) => { if (!list.every(Number.isFinite)) throw new Error(String(list)) }
+  const pen: Pen = { line: sound, path: (all) => sound(...all), ring: sound, dot: sound, text: (said, x, y, size) => { sound(x, y, size); words.push({ words: said, x: Math.atan(x) / D, y: Math.atan(y) / D, high: Math.atan(size * CAPITAL) / D }) } }
+  hud.draw(pen, f, scale)
   return words
 }
 
@@ -103,6 +103,24 @@ describe('the head-up display', () => {
     expect(at('24').x).toBeCloseTo(0, 1)
     expect(at('8870').x).toBeCloseTo(7.1, 1)
     for (const each of ['0.53', 'AOA  5.2', 'METEOR', 'SHOOT', 'T 12']) expect(at(each), each).toBeTruthy()
+    expect([at('300').high, at('24').high, at('10').high]).toEqual([0.63, 0.5, 0.5].map((high) => expect.closeTo(high, 2))) // a capital's height, degrees
+  })
+  it('keeps the ladder and the target on the world however much larger than life it is drawn', () => {
+    const middle = Math.tan(-5.6 * D), seen = (degrees: number, scale: number) => middle + (Math.tan(degrees * D) - middle) * scale // as the pen lays it
+    const tens = (scale: number) => glass(flying({ steer: null }), scale).filter((one) => one.words === '10' && one.y < -5.6) // the pair below: larger than life, the glass takes in the ten above too
+    const [near, far] = [tens(1), tens(1.6)]
+    expect(far).toHaveLength(2)
+    for (const k of [0, 1]) {
+      expect(seen(far[k].y, 1.6)).toBeCloseTo(Math.tan(near[k].y * D), 6)
+      expect(far[k].x).toBeCloseTo(near[k].x, 6) // so its bars grow with the letters
+    }
+    const box = (scale: number) => {
+      const all: (readonly number[])[] = [], none = () => {}
+      hud.draw({ line: none, path: (points) => void all.push(points), ring: none, dot: none, text: none }, flying({ target: null }), scale)
+      const square = all.filter((points) => points.length === 10 && Math.abs(points[2] - points[0] - 2 * Math.tan(0.24 * D)) < 1e-9)[0]
+      return [((square[0] + square[2]) / 2) * scale, middle + ((square[1] + square[5]) / 2 - middle) * scale]
+    }
+    expect(box(1.6)).toEqual(box(1).map((v) => expect.closeTo(v, 9)))
   })
   it('hangs a bomb\'s fall from the path, off the foot of the glass while it is below', () => {
     const drawn = (down: number) => {

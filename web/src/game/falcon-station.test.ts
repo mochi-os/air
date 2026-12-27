@@ -115,7 +115,7 @@ describe.skipIf(!there)('the F-16’s cockpit', () => {
         face.draw(on, f)
         expect(words.join(' '), face.glass).not.toMatch(/NaN|undefined|null|Infinity/)
       }
-      s.symbols?.draw(plain, f)
+      s.symbols?.draw(plain, f, 1)
     }
   })
 
@@ -175,6 +175,22 @@ describe.skipIf(!there)('the switches', () => {
     const { s } = sat()
     s.wires.fuel_select.set?.(3)
     expect(s.wires.fuel_select.read?.()).toBe(3)
+  })
+
+  it('runs the seat along its rails, and what is fixed to it', () => {
+    const d = desk(), ways: number[] = []
+    const motor: Record<string, Wire> = { seat_height: { read: () => -1, act: (way) => void ways.push(way) }, seat_bucket: { read: () => 0.4 } }
+    const { wires } = station.start({ ...d.game, wires: { ...d.game.wires, ...motor } }, points)
+    expect(wires.seat_bucket.read?.()).toBe(0.4)
+    expect(wires.seat_height.read?.()).toBe(0)
+    wires.seat_height.act?.(1)
+    for (const at of [0, 1, 2]) wires.seat_height.set?.(at)
+    expect(ways).toEqual([1, -1, 1])
+    const { seat_bucket: bucket, seat_height: lever } = points.joints
+    expect(bucket.keys?.map(([at]) => at)).toEqual([-1, 0, 1]) // the engine's travel, and the last key its rise
+    expect(bucket.keys?.[2][1]).toBeCloseTo(0.0635)
+    expect(lever.positions).toBe(3)
+    for (const name of ['ejection_arm', 'chute_manual']) expect(points.joints[name].parent, name).toBe('seat_bucket')
   })
 
   it('moves the hands’ controls with the jet’s', () => {

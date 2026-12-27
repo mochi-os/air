@@ -159,6 +159,7 @@ export const MISSILES: Record<string, { name: string; label: string }> = {
   'mica-infrared': { name: 'MICA IR', label: 'MICA IR' },
   'mica-radar': { name: 'MICA RF', label: 'MICA RF' },
   meteor: { name: 'Meteor', label: 'METEOR' },
+  asraam: { name: 'ASRAAM', label: 'ASRAAM' },
   pl10: { name: 'PL-10', label: 'PL-10' },
   pl15: { name: 'PL-15', label: 'PL-15' },
   r74m2: { name: 'R-74M2', label: 'R-74M2' },
@@ -756,8 +757,8 @@ export interface Magazine {
 // magazine lists the kinds of missile a loadout carries of a class, by the order
 // they leave in: list is that class's launch order (sequence) and left how many
 // of it remain. One kind alone, or none, takes left itself, which a match's
-// server keeps. Remembered until any of them changes: the counters ask for it
-// every frame.
+// server keeps; with none, it goes by the aircraft's own missile. Remembered
+// until any of them changes: the counters ask for it every frame.
 const magazines = new WeakMap<string[], { loadout: Loadout; left: number; rows: Magazine[] }>()
 export function magazine(loadout: Loadout, wanted: Guidance, list: string[], left = 0, kind: string = STANDARD): Magazine[] {
   const was = magazines.get(list)
@@ -772,7 +773,7 @@ export function magazine(loadout: Loadout, wanted: Guidance, list: string[], lef
     if (at >= gone) row.count++
     if (at === Math.min(gone, list.length - 1)) row.next = true
   })
-  if (!rows.length) rows.push({ ...called(undefined, wanted), count: 0, next: true })
+  if (!rows.length) rows.push({ ...called(fired(standard(kind), wanted, kind)[0]?.store, wanted), count: 0, next: true })
   if (rows.length === 1) rows[0].count = Math.max(0, left | 0)
   magazines.set(list, { loadout, left, rows })
   return rows

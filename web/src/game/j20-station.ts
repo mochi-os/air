@@ -22,7 +22,7 @@ const SAME = [
   'lights_instrument', 'lights_console', 'lights_flood', 'lights_formation', 'lights_position', 'lights_mode', 'sensor_inertial', 'sensor_radar', 'threat_power',
   'throttle_speedbrake', 'throttle_dispense', 'throttle_cage', 'throttle_designator_lateral', 'throttle_designator_longitudinal', 'throttle_left_lift', 'throttle_right_lift',
   'stick_trigger', 'stick_paddle', 'stick_release', 'stick_trim_lateral', 'stick_trim_longitudinal', 'stick_sensor_lateral', 'stick_sensor_longitudinal', 'stick_weapon', 'stick_undesignate',
-  'seat_ejection', 'seat_safety', 'upfront_emission',
+  'seat_ejection', 'seat_safety', 'seat_bucket', 'upfront_emission',
 ] as const
 
 // TURNED are the switches whose positions stand in another order: for each of this
@@ -63,6 +63,9 @@ export function wired(game: Game, now: () => Flight | null): Record<string, Wire
   wires.fuel_wing = ordered(theirs.fuel_external_wing ?? {}, [2, 1, 0]) // the four tanks under the wing: stop, normal, before all else
   wires.volume_voice = theirs.upfront_volume_1 ?? {}
   wires.bay_doors = game.doors ?? {} // close, automatic, open
+  const parachute = theirs.parachute_handle, out = () => parachute?.read?.() ?? 0 // in, called for, gone
+  wires.parachute_handle = { read: () => (out() ? 0 : 1), set: (value) => { if (out() === (value === 0 ? 0 : 1)) parachute?.press?.() } } // deploy, stow
+  wires.parachute_release = push(() => { if (out() === 1) parachute?.press?.() })
   wires.brake_parking = { // on, off: the game's is a handle, turned to park and put away
     read: () => (theirs.brake_handle_twist?.read?.() ? 0 : 1),
     set: (value) => (value === 0 ? theirs.brake_handle_twist : theirs.brake_handle)?.set?.(value === 0 ? 1 : 0),

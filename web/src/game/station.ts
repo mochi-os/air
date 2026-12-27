@@ -78,7 +78,9 @@ export interface Contact {
   range: number // m
   closure: number // m/s, + closing
   kind: Kind
-  source: 'radar' | 'link' | 'infrared'
+  source: 'radar' | 'link' | 'infrared' // the first of them that has it
+  infrared?: boolean // the infrared sensor sees it, whatever else does
+  ranged?: boolean // false where only its direction is known, and range is a guess
   chosen: boolean // the one the weapons are pointed at
   ship?: boolean // a ship the radar holds while it works the sea
 }
@@ -297,21 +299,27 @@ export type Touch = 'down' | 'move' | 'up' | 'wheel'
 // for a head-up display, the head's for a helmet.
 export interface Field { left: number; right: number; bottom: number; top: number }
 
-// Pen writes on a collimated glass, in those tangents, x right and y up. size is a
-// letter's height and turn a rotation, anticlockwise.
+// Pen writes on a collimated glass, in those tangents, x right and y up. size is the
+// font's, of which a capital stands CAPITAL high, turn a rotation, anticlockwise, and
+// wide how wide the letters are drawn, of the font's own.
+export const CAPITAL = 0.7
 export interface Pen {
   line: (x0: number, y0: number, x1: number, y1: number) => void
   path: (points: readonly number[]) => void // x and y in turn, joined
   ring: (x: number, y: number, radius: number) => void
   dot: (x: number, y: number, radius: number) => void
-  text: (words: string, x: number, y: number, size: number, align: 'left' | 'center' | 'right', turn: number) => void
+  text: (words: string, x: number, y: number, size: number, align: 'left' | 'center' | 'right', turn: number, wide?: number) => void
 }
 
 export interface Symbols {
   field: Field
   colour?: string // green without it
   bright?: (flight: Flight) => number // 0 dark to 1; 1 without it. A dark one is not drawn
-  draw: (on: Pen, flight: Flight) => void
+  // How the HUD view draws it larger than life, so that it reads there: about middle, a
+  // tangent up its line, till its capitals, letter high, are large enough (seat.ts enlarged).
+  // draw is told how many times, and brings what lies on the world in by as much.
+  legible?: { letter: number; middle: number }
+  draw: (on: Pen, flight: Flight, scale: number) => void
 }
 
 // Hands is what a cockpit does with the controls itself, read each frame: shares of
@@ -435,7 +443,7 @@ export function pen(on: Canvas, field: Field, sheet: Sheet | Place, font: string
       on.arc(left, top, Math.hypot(over - left, under - top), 0, Math.PI * 2)
       on.fill()
     },
-    text: (words, x, y, size, align, turn) => {
+    text: (words, x, y, size, align, turn, wide = 1) => {
       if (!inside(x, y)) return
       const [left, top] = place(x, y)
       const [over, under] = place(x + size * Math.cos(turn), y + size * Math.sin(turn))
@@ -447,6 +455,7 @@ export function pen(on: Canvas, field: Field, sheet: Sheet | Place, font: string
       on.font = `${high}px ${font}`
       on.textAlign = align
       on.textBaseline = 'middle'
+      if (wide !== 1) on.scale(wide, 1)
       on.fillText(words, 0, 0)
       on.restore()
     },

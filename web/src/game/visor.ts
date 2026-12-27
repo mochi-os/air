@@ -19,7 +19,7 @@ const D = Math.PI / 180
 const FEET = 1 / 0.3048, KNOTS = 1 / 0.514444, MILES = 1 / 1852
 
 export interface Vector { x: number; y: number; z: number }
-// Pen draws on the visor. size is a letter's height and turn a rotation,
+// Pen draws on the visor. size is the font's (station.ts CAPITAL) and turn a rotation,
 // radians anticlockwise.
 export interface Pen {
   line(x0: number, y0: number, x1: number, y1: number): void

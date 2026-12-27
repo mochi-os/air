@@ -71,7 +71,7 @@ describe('the foam on the sea', () => {
       /foamed=rolling<1\.0\?slopes\(u_breakers,0,v_flat\+torn,ox,oy\)\.rg\*\(1\.0-rolling\)/
     )
     expect(sea).toMatch(
-      /cover=clamp\(max\(caps,wake_foam\),0\.0,1\.0\)/
+      /cover=clamp\(max\(max\(caps,surf\*1\.25\),wake_foam\),0\.0,1\.0\)/
     )
   })
 
@@ -92,33 +92,33 @@ describe('the foam on the sea', () => {
     expect(lay, 'sea_hour').not.toBeNull()
     const night = Number(engine.match(/night:\{.*?sea:([\d.]+)/)![1])
     const run = new Function('p', 'u', 'DEEP', lay![1])
-    const bed =
-      /reflectance=bed\*u_body\*mix\(1\.0,([\d.]+),smoothstep\(([\d.]+),([\d.]+),bed\.g\)\)\+u_lift;/.exec(
+    const share =
+      /reflectance=reflectance\*mix\(1\.0,1\.0\/\(u_glitter\*u_glitter\),smoothstep\(([\d.]+),([\d.]+),bed\.g\)\)\+bed\*/.exec(
         sea
       )
-    expect(bed, 'the shallows').not.toBeNull()
-    const [sand, low, high] = bed!.slice(1).map(Number) // more light over the shallows' sand
+    expect(share, 'the shallows').not.toBeNull()
+    const [low, high] = share!.slice(1).map(Number) // the bed that shows, over which the lift goes
     const given = (sea: number) => {
       const u = {
         u_body: { value: 0.42 },
         u_reflectance: { value: new THREE.Vector3() },
-        u_lift: { value: new THREE.Vector3() },
         u_glitter: { value: 0 },
       }
       run({ sea }, u, new THREE.Color(0x103359))
       expect(u.u_glitter.value).toBeCloseTo(Math.sqrt(sea), 9) // the moon's glitter with it
-      return (map: number[]) =>
-        map.map(
+      return (bed: number[]) =>
+        bed.map(
           (v, k) =>
-            v * u.u_body.value * (1 + (sand - 1) * smoothstep(low, high, map[1])) +
-            u.u_lift.value.getComponent(k)
+            u.u_reflectance.value.getComponent(k) *
+              (1 + (1 / sea - 1) * smoothstep(low, high, bed[1])) +
+            v
         )
     }
     const deep = new THREE.Color(0x103359).toArray()
-    given(1)(deep).forEach((v, k) => expect(v).toBeCloseTo(0.42 * deep[k], 9))
-    given(night)(deep).forEach((v, k) =>
+    given(1)([0, 0, 0]).forEach((v, k) => expect(v).toBeCloseTo(0.42 * deep[k], 9))
+    given(night)([0, 0, 0]).forEach((v, k) =>
       expect(v).toBeCloseTo(night * 0.42 * deep[k], 9)
     )
-    for (const v of given(night)([0.05, 0.6, 0.65])) expect(v).toBeLessThan(0.6) // the brightest shallows, under foam's 0.74
+    for (const v of given(night)([0.3, 0.5, 0.5])) expect(v).toBeLessThan(0.6) // the brightest shallows, under foam's 0.74
   })
 })

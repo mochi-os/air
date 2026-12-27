@@ -1,0 +1,392 @@
+// Copyright © 2026 Mochisoft OÜ
+// SPDX-License-Identifier: AGPL-3.0-only
+// This file is part of Mochi, licensed under the GNU AGPL v3 with the
+// Mochi Application Interface Exception - see license.txt and license-exception.md.
+
+// The trails a jet leaves in the air: its contrails, where the air is cold
+// enough, and in humid air the thin lines off its wingtips and its flaps'
+// edges (vapour.ts decides when). A trail is a ring of marks, one each side of
+// the jet at a time, each keeping the air it was left in, the wind it drifts
+// with and how strong it was. A mark is written once: the chip works out from
+// its age where it has drifted, how far it has spread and how much is left.
+// Between two marks lies a strip that faces the eye, on which each pixel walks
+// through the round trail behind it, so that it is as thick as it is deep, and
+// has its lumps in the same places from every side.
+import * as THREE from 'three'
+
+export interface Place {
+  x: number
+  y: number
+  z: number
+}
+
+// Mark is what a jet leaves at one moment.
+export interface Mark {
+  middle: Place // between its two sides
+  half: Place // from there to the starboard one, m
+  way: Place // the way it flies through the air, a unit long
+  wind: Place // the air's own velocity, m/s
+  port: number // how strong each side's is, 0..1
+  starboard: number
+  life: number // seconds until nothing is left
+}
+
+const WORDS = 16 // a mark's numbers: four vectors of four
+const JUMP = 400 // m between two marks past which the jet was placed, not flown
+const STEPS = 1024 // how finely a side's strength is kept
+
+// kept is how strong a mark's two sides are in one number: port in whole steps,
+// starboard in the half past them.
+const kept = (port: number, starboard: number) => Math.round(STEPS * THREE.MathUtils.clamp(port, 0, 1)) + 0.5 * THREE.MathUtils.clamp(starboard, 0, 1)
+
+// waited is how long after a mark the next is taken as no longer of the same
+// run, in a trail of one every so many seconds.
+const waited = (every: number) => 3 * every + 0.5
+
+// What every trail and all vapour is drawn with, set once a frame.
+export const air = {
+  uTime: { value: 0 },
+  uSun: { value: new THREE.Vector3(0, 1, 0) }, // towards the sun, in the world
+  uPixel: { value: 0.001 }, // a pixel's width a metre off
+  tNoise: { value: null as THREE.Texture | null }, // the clouds' own noise (build_cloud_noise)
+  // The depth of what the pass draws (vapour_held), and a pixel of it, across
+  // and up, with its camera's near and far planes: 0 where it has none.
+  tSurface: { value: null as THREE.Texture | null },
+  uSurface: { value: new THREE.Vector4() },
+  uBare: { value: 0 }, // 1 where the pass draws onto no depth of its own, and what stands behind a surface is left out here
+  // The clouds drawn before it: what they let through, how far off they
+  // stand, and a pixel of them, across and up, with whether there are any.
+  tVeil: { value: null as THREE.Texture | null },
+  tVeiled: { value: null as THREE.Texture | null },
+  uVeil: { value: new THREE.Vector3() },
+}
+
+// VEIL reads what stands before a thing in the view: how many metres on from it
+// a surface lies, far past it where the pass has none to read, and how much of
+// it shows through the clouds, all of it where they stand behind.
+export const VEIL = `
+uniform highp sampler2D tSurface;
+uniform vec4 uSurface;
+uniform float uBare;
+float before(float far){
+	if(uSurface.z<=0.0) return 1.0e9;
+	float d=texture2D(tSurface,gl_FragCoord.xy*uSurface.xy).x;
+	return uSurface.z*uSurface.w/(uSurface.w-d*(uSurface.w-uSurface.z))-far;
+}
+uniform sampler2D tVeil, tVeiled;
+uniform vec3 uVeil;
+float veil(float far){
+	if(uVeil.z<0.5) return 1.0;
+	vec2 at=gl_FragCoord.xy*uVeil.xy;
+	float open=texture2D(tVeil,at).a, stands=texture2D(tVeiled,at).x*100000.0;
+	if(open>0.996||stands<1.0) return 1.0;
+	float share=1.0-smoothstep(0.75,1.15,far/stands);   // a cloud beyond it hides none of it, one before it as much as it hides of the rest
+	if(stands<500.0){   // in cloud, which hides more of it the further off it is: how far one sees there is read over the pixels round about, each being only a guess at it
+		float sum=stands, met=1.0;
+		for(int k=0;k<8;k++){ float turn=float(k)*2.4+0.7, reach=texture2D(tVeiled,at+(1.6+float(k))*vec2(cos(turn),sin(turn))*uVeil.xy).x*100000.0; if(reach>=1.0){ sum+=min(reach,900.0); met+=1.0; } }
+		stands=sum/met; share=mix(exp(-uVeil.z*far/stands),1.0-smoothstep(0.75,1.15,far/stands),smoothstep(150.0,450.0,stands)); }
+	return mix(open,1.0,share);
+}`
+
+// SPREAD is how a mark looks at an age: its width across, how thick it is (the
+// optical depth through its middle), how far it has sunk, and how much of the
+// way apart its two sides, out_ metres from its middle, still are.
+const SPREAD = {
+  contrail: `
+void spread(float age,float life,float ragged,float out_,out float width,out float thick,out float sink,out float apart){
+	width=1.2+8.0*(1.0-exp(-age/3.0))+0.4*min(age,100.0)+0.2*max(age-100.0,0.0);
+	float gap=clamp((age-0.15)/0.2,0.0,1.0);
+	float going=life*(0.55+0.3*ragged);
+	float left=clamp(1.0-(age-going)/max(life-going,0.01),0.0,1.0);
+	thick=gap*left*(1.0+2.2*exp(-age/90.0));
+	sink=37.0*(1.0-exp(-age/15.0));
+	apart=exp(-age/(0.5+1.2*max(out_-1.0,0.0)));   // a fighter's two lines roll into one within a couple of spans, a tanker's over a mile or two
+}`,
+  line: `
+void spread(float age,float life,float ragged,float out_,out float width,out float thick,out float sink,out float apart){
+	width=0.16+0.5*(1.0-exp(-age/0.35))+0.25*age;
+	float left=clamp(1.0-age/max(life,0.01),0.0,1.0);
+	thick=1.6*left*left*(0.75+0.5*ragged);
+	sink=2.0*age;
+	apart=1.0;
+}`,
+}
+export type Kind = keyof typeof SPREAD
+
+const VERTEX = (kind: Kind) => `
+// Sixteen attributes at most, three of them the position, normal and uv three declares in every shader: Chrome counts
+// those not read too, and draws nothing with a seventeenth. The position is a corner of the strip: which side of the
+// jet's, which end of it and which edge.
+attribute vec4 fromMiddle, fromHalf, fromWay, fromWind;            // the mark it starts at
+attribute vec4 toMiddle, toHalf, toWay, toWind;                    // the one it ends at
+attribute vec4 beforeMiddle, beforeWind, afterMiddle, afterWind;   // and those either side of the two
+uniform float uTime, uPixel, uSeed, uWait;
+uniform vec3 uSun;
+uniform highp sampler3D tNoise;
+varying float vAlong, vAcross, vRadius, vThick, vAge, vGraze, vSeed, vCalm, vPixel;
+varying vec4 vTurn;      // the strip's two ways across, side to side and towards the eye, each as so much level and so much up
+varying vec2 vLight;     // how far each faces the sun
+#include <fog_pars_vertex>
+${SPREAD[kind]}
+// ragged is where along its life a mark starts to go, drifting along the trail: moist and dry air lie in patches.
+float ragged(float along){ return 0.5+0.25*sin(along/150.0+uSeed*6.2831853)+0.25*sin(along/330.0+uSeed*16.9646); }
+// parted is whether the jet was placed between two marks, or left none for a while.
+bool parted(vec4 one,vec4 two){ return length(two.xyz-one.xyz)>${JUMP}.0||two.w-one.w>uWait; }
+// strong is how strong a mark's two sides are (kept).
+vec2 strong(float both){ return vec2(floor(both)/${STEPS}.0,fract(both)*2.0); }
+// stand is where a mark's side has got to by now: blown by the wind it was left in, rolled in towards the other and sunk
+// in the wake; and how far it has swayed from there, as wide as it then is.
+vec3 stand(vec4 middle,vec3 wind,vec3 half_,float reach,vec3 along,float width,float sink,float apart,out vec4 swayed){
+	swayed=vec4(0.0);
+${
+  kind === 'contrail'
+    ? `	vec3 sway=textureLod(tNoise,vec3(reach/3100.0,uSeed+position.x*0.21,(uTime-middle.w)*0.0006),0.0).gba-0.5, level=normalize(vec3(along.z,0.0,-along.x)+vec3(1e-5,0.0,0.0)), up=cross(along,level);   // its two halves wind about each other, never evenly
+	swayed=vec4((level*sway.y+(up.y<0.0?-up:up)*sway.x)*width*(0.35+1.1*smoothstep(4.0,70.0,uTime-middle.w)),sway.z);`
+    : ''
+}
+	return middle.xyz+wind*(uTime-middle.w)+half_*apart*position.x-vec3(0.0,sink,0.0);
+}
+void main(){
+	bool end=position.y>0.5;
+	vec4 middle=end?toMiddle:fromMiddle, half_=end?toHalf:fromHalf, way=end?toWay:fromWay, wind=end?toWind:fromWind;
+	vec4 off=end?fromMiddle:toMiddle, offHalf=end?fromHalf:toHalf, offWay=end?fromWay:toWay, offWind=end?fromWind:toWind;   // the other end
+	vec4 next=end?afterMiddle:beforeMiddle, nextWind=end?afterWind:beforeWind;   // and the mark past this one
+	float age=uTime-middle.w, width, thick, sink, apart, w, t, k, a; vec4 sway, aside;
+	vec2 from=strong(fromWind.w), to=strong(toWind.w), self=end?to:from;
+	spread(age,half_.w,ragged(way.w),length(half_.xyz),width,thick,sink,apart);
+	thick*=position.x<0.0?self.x:self.y;
+	float gone=max(uTime-fromMiddle.w-fromHalf.w,uTime-toMiddle.w-toHalf.w);
+	bool none=parted(fromMiddle,toMiddle)||toMiddle.w<fromMiddle.w||gone>0.0||max(from.x+from.y,to.x+to.y)<=0.0;   // across a jump, from the newest round to the oldest, or with nothing left
+	vec3 at=stand(middle,wind.xyz,half_.xyz,way.w,normalize(way.xyz),width,sink,apart,sway);
+	// It runs from mark to mark as they now stand, not as the jet flew: seen nearly along it, a degree or two of sinking
+	// and drift turns it right across the view. Each mark is turned midway between the strips that meet at it, and to its
+	// swaying only where it is a few pixels wide: a strip wider than it is long, turned to that, would fold over itself.
+	float fine=1.0-smoothstep(1.5,5.0,0.5*width/(length(cameraPosition-at)*uPixel));
+	spread(uTime-off.w,offHalf.w,ragged(offWay.w),length(offHalf.xyz),w,t,k,a);
+	vec3 one=stand(off,offWind.xyz,offHalf.xyz,offWay.w,normalize(offWay.xyz),w,k,a,aside), two=at+sway.xyz*fine; one+=aside.xyz*fine;
+	if((end?next.w>=middle.w:next.w<=middle.w&&!parted(beforeMiddle,fromMiddle))&&abs(next.w-middle.w)<3.0*(toMiddle.w-fromMiddle.w)+0.5&&length(next.xyz-middle.xyz)<3.0*length(toMiddle.xyz-fromMiddle.xyz)+30.0){
+		spread(uTime-next.w,half_.w,ragged(way.w),length(half_.xyz),w,t,k,a);
+		two=stand(next,nextWind.xyz,half_.xyz,2.0*way.w-offWay.w,normalize(way.xyz),w,k,a,aside); two+=aside.xyz*fine; }
+	vec3 along=end?two-one:one-two; along=length(along)<0.01?normalize(way.xyz):normalize(along);
+	at+=sway.xyz;
+	vec3 level=normalize(vec3(along.z,0.0,-along.x)+vec3(1e-5,0.0,0.0)), up=cross(along,level);
+	up*=up.y<0.0?-1.0:1.0;
+	float old=smoothstep(4.0,70.0,age);
+	width*=1.0+1.1*old*sway.w;
+	vec3 look=cameraPosition-at; float far=length(look);
+	vec3 side=cross(along,look); float across=length(side); side=across<1e-4?level:side/across;
+	vec3 toward=cross(side,along);
+	float least=far*uPixel*1.8; vRadius=0.5*width;
+	if(width<least){ thick*=width/least; width=least; vRadius=0.5*least; }   // under a pixel and a half it would break into dots: held there, and as much thinner
+	vGraze=far/max(across,1e-3); vCalm=1.0/(1.0+0.10*(vGraze-1.0)*(vGraze-1.0)); vPixel=far*uPixel*min(vGraze,30.0); vGraze=min(vGraze,4.0);   // seen along it, its lumps close up into teeth
+	vAlong=way.w; vAcross=position.z*${kind === 'contrail' ? '1.6' : '1.25'}; vThick=thick; vAge=age; vSeed=uSeed+position.x*0.37;
+	vTurn=vec4(dot(side,level),dot(side,up),dot(toward,level),dot(toward,up));
+	vLight=vec2(dot(side,uSun),dot(toward,uSun));
+	vec3 mvAt=at+side*vRadius*vAcross;
+	vec4 mvPosition=viewMatrix*vec4(mvAt,1.0);
+	gl_Position=none?vec4(2.0,2.0,2.0,1.0):projectionMatrix*mvPosition;
+	#include <fog_vertex>
+}`
+
+const FRAGMENT = (kind: Kind) => `
+uniform highp sampler3D tNoise;
+uniform vec3 uColour, uShade;
+uniform float uPixel;
+varying float vAlong, vAcross, vRadius, vThick, vAge, vGraze, vSeed, vCalm, vPixel;
+varying vec4 vTurn;
+varying vec2 vLight;
+#include <fog_pars_fragment>
+${VEIL}
+void main(){
+	float x=vAcross*vRadius, reach=${kind === 'contrail' ? '1.6' : '1.25'}*vRadius, room=reach*reach-x*x;
+	if(vThick<0.003||room<=0.0) discard;
+	float deep=sqrt(room), step_=2.0*deep/${kind === 'contrail' ? '7.0' : '3.0'}, pixel=vPixel;   // the metres along it under a pixel
+${
+  kind === 'contrail'
+    ? `	float old=smoothstep(4.0,70.0,vAge), torn=smoothstep(50.0,260.0,vAge);
+	float large=(1.0-smoothstep(18.0,60.0,pixel))*vCalm, small=(1.0-smoothstep(4.0,15.0,pixel))*vCalm;   // lumps finer than the pixels are left out, or they would sparkle`
+    : `	float small=1.0-smoothstep(0.6,2.5,pixel);`
+}
+	float through=1.0, sunlit=0.0;
+	for(int k=0;k<${kind === 'contrail' ? '7' : '3'};k++){
+		float z=deep-step_*(float(k)+0.5);
+		vec2 round_=x*vTurn.xy+z*vTurn.zw;
+		float edge=length(vec2(x,z))/vRadius, sun=(x*vLight.x+z*vLight.y)/vRadius;
+${
+  kind === 'contrail'
+    ? `		vec4 wide=texture(tNoise,vec3(vAlong/640.0,round_/400.0+vSeed)), fine=texture(tNoise,vec3(vAlong/170.0,round_/95.0+vSeed*1.7+vAge*0.0015));
+		float lump=(wide.g*0.6+wide.b*0.4-0.5)*large, curl=(fine.r*0.35+fine.g*0.35+fine.b*0.3-0.52)*small;
+		float body=1.0-edge+old*(1.5*lump+1.1*curl)-0.35*torn*(1.0-0.6*lump);
+		float dense=smoothstep(0.0,mix(0.9,0.55,old),body)*(1.0+old*2.0*curl);
+		float lit=exp(-1.25*max(sqrt(max(1.0-edge*edge+sun*sun,0.0))-sun,0.0))*(1.0+1.3*old*(curl+lump));   // by how much of it lies between here and the sun`
+    : `		vec4 fine=texture(tNoise,vec3(vAlong/19.0,round_/6.0+vSeed));
+		float curl=(fine.g*0.5+fine.b*0.5-0.5)*small;
+		float dense=smoothstep(0.0,0.9,1.0-edge+0.7*curl)*(1.0+1.6*curl);
+		float lit=exp(-0.4*max(sqrt(max(1.0-edge*edge+sun*sun,0.0))-sun,0.0));`
+}
+		float taken=1.0-exp(-vThick*max(dense,0.0)*step_/vRadius*vGraze);
+		sunlit+=through*taken*lit; through*=1.0-taken;
+	}
+	float alpha=1.0-through; if(alpha<0.004) discard;
+	float far=1.0/gl_FragCoord.w, share=smoothstep(0.4*vRadius,1.8*vRadius,far);   // the eye inside it is not met by a wall
+	share*=smoothstep(-vRadius,vRadius,before(far));   // nor a surface in it by a line
+	float thin=vRadius/(far*uPixel);   // its radius in pixels: far off its edge is spread over one, or it would lie in steps
+	share*=mix(clamp(0.5+0.8*thin-abs(x)/(far*uPixel),0.0,1.0),1.0,smoothstep(1.5,5.0,thin));
+	gl_FragColor=vec4(uColour*mix(uShade,vec3(1.0),clamp(1.15*sunlit/alpha,0.0,1.0)),alpha*share*veil(far));
+	#include <tonemapping_fragment>
+	#include <colorspace_fragment>
+	#include <fog_fragment>
+}`
+
+// trail_material draws one jet's trail of a kind in a colour, shared by all, with
+// a mark every so many seconds.
+function trail_material(kind: Kind, colour: THREE.Color, every: number, seed: number): THREE.ShaderMaterial {
+  const material = new THREE.ShaderMaterial({
+    vertexShader: VERTEX(kind),
+    fragmentShader: FRAGMENT(kind),
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: true,
+    uniforms: {
+      ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
+      uShade: { value: new THREE.Color(0.34, 0.42, 0.56) }, // what its far side has of the light, from the sky
+      uSeed: { value: seed },
+      uWait: { value: waited(every) },
+    },
+  })
+  Object.assign(material.uniforms, air, { uColour: { value: colour } })
+  return material
+}
+
+function strips(): THREE.InstancedBufferGeometry {
+  const corner: number[] = [], index: number[] = []
+  for (const side of [-1, 1]) {
+    const base = corner.length / 3
+    for (const end of [0, 1]) for (const edge of [-1, 1]) corner.push(side, end, edge)
+    index.push(base, base + 1, base + 2, base + 1, base + 3, base + 2)
+  }
+  const geometry = new THREE.InstancedBufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(corner, 3)) // not places: the shader stands the corners by the marks
+  geometry.setIndex(index)
+  geometry.addGroup(0, 6, 0) // all of one side's strips and then all of the other's: drawn mark by mark, each side's next strip would lie in patches over the other's last
+  geometry.addGroup(6, 6, 1)
+  return geometry
+}
+
+export class Trail {
+  readonly mesh: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial[]>
+  readonly material: THREE.ShaderMaterial
+  marks = 0 // written so far, to the ring's room
+  newest = -1 // the one the jet is still at
+  begun = -Infinity // when it was begun
+  last = -Infinity // and when any was last written
+  end = -Infinity // when the last of them is gone
+  open = false // whether its jet is still leaving it
+  private readonly words: Float32Array
+  private readonly buffer: THREE.InstancedInterleavedBuffer
+
+  // room is how many marks it holds, one every so many seconds.
+  constructor(kind: Kind, colour: THREE.Color, readonly room: number, readonly every: number, seed = Math.random()) {
+    this.words = new Float32Array((room + 3) * WORDS) // a strip reads four marks in a row: the last is kept again before the first, and the first two past the last, where the ring closes
+    this.empty()
+    this.buffer = new THREE.InstancedInterleavedBuffer(this.words, WORDS, 1)
+    this.buffer.setUsage(THREE.DynamicDrawUsage)
+    const geometry = strips()
+    ;['Middle', 'Half', 'Way', 'Wind'].forEach((name, k) => {
+      const from = (mark: string, at: number) => geometry.setAttribute(mark + name, new THREE.InterleavedBufferAttribute(this.buffer, 4, at * WORDS + k * 4))
+      from('from', 1)
+      from('to', 2)
+      if (name === 'Middle' || name === 'Wind') { from('before', 0); from('after', 3) }
+    })
+    geometry.instanceCount = 0
+    this.material = trail_material(kind, colour, every, seed)
+    this.mesh = new THREE.Mesh(geometry, [this.material, this.material])
+    this.mesh.frustumCulled = false
+    this.mesh.raycast = () => {}
+    this.mesh.renderOrder = kind === 'contrail' ? 0 : 1 // under the vapour on the jets
+  }
+
+  // lay leaves a mark: the newest follows the jet until its time is up, and
+  // stays where it then was.
+  lay(time: number, mark: Mark): void {
+    const w = this.words, was = this.newest
+    let k = was
+    if (this.marks === 0 || time - this.begun >= this.every) {
+      k = (was + 1) % this.room
+      this.newest = k
+      this.begun = time
+      if (this.marks < this.room) this.marks++
+    }
+    const before = (((k - 1 + this.room) % this.room) + 1) * WORDS, o = (k + 1) * WORDS, m = mark.middle
+    const gap = this.marks > 1 ? Math.hypot(m.x - w[before], m.y - w[before + 1], m.z - w[before + 2]) : 0
+    const along = (this.marks > 1 ? w[before + 11] : 0) + Math.min(gap, JUMP)
+    w.set([m.x, m.y, m.z, time, mark.half.x, mark.half.y, mark.half.z, mark.life, mark.way.x, mark.way.y, mark.way.z, along, mark.wind.x, mark.wind.y, mark.wind.z, kept(mark.port, mark.starboard)], o)
+    this.last = time
+    this.end = Math.max(this.end, time + mark.life)
+    this.send(k + 1)
+    const again = k === this.room - 1 ? 0 : k < 2 ? this.room + 1 + k : -1
+    if (again >= 0) {
+      w.copyWithin(again * WORDS, o, o + WORDS)
+      this.send(again)
+    }
+    this.mesh.geometry.instanceCount = this.marks
+  }
+
+  // empty has every mark one left long ago.
+  private empty(): void {
+    for (let k = 3; k < this.words.length; k += WORDS) this.words[k] = -1e9
+  }
+
+  // send has a mark written to the card with the next picture drawn of it, or
+  // all of them where many have waited: a trail out of sight is not drawn.
+  private send(k: number): void {
+    const waiting = this.buffer.updateRanges
+    if (waiting.length === 1 && waiting[0].count === this.words.length) return
+    if (waiting.length < 32) this.buffer.addUpdateRange(k * WORDS, WORDS)
+    else this.whole()
+    this.buffer.needsUpdate = true
+  }
+
+  private whole(): void {
+    this.buffer.clearUpdateRanges()
+    this.buffer.addUpdateRange(0, this.words.length)
+    this.buffer.needsUpdate = true
+  }
+
+  // clear takes every mark away.
+  clear(): void {
+    this.marks = 0
+    this.newest = -1
+    this.begun = this.last = this.end = -Infinity
+    this.open = false
+    this.empty()
+    this.mesh.geometry.instanceCount = 0
+    this.whole()
+  }
+
+  // each hands every mark to be moved: a place, and the ways and winds to turn.
+  carry(moved: (p: Place) => void, turned: (p: Place) => void): void {
+    const w = this.words, p = { x: 0, y: 0, z: 0 }
+    for (let k = 0; k < this.room + 3; k++)
+      for (const [part, act] of [[0, moved], [4, turned], [8, turned], [12, turned]] as const) {
+        const o = k * WORDS + part
+        p.x = w[o]; p.y = w[o + 1]; p.z = w[o + 2]
+        act(p)
+        w[o] = p.x; w[o + 1] = p.y; w[o + 2] = p.z
+      }
+    this.whole()
+  }
+
+  // mark reads one back: the newest, or one so many before it.
+  mark(back = 0): Mark & { time: number; along: number } {
+    const o = (((this.newest - back + 2 * this.room) % this.room) + 1) * WORDS, w = this.words
+    const place = (k: number) => ({ x: w[o + k], y: w[o + k + 1], z: w[o + k + 2] })
+    return { middle: place(0), time: w[o + 3], half: place(4), life: w[o + 7], way: place(8), along: w[o + 11], wind: place(12), port: Math.floor(w[o + 15]) / STEPS, starboard: 2 * (w[o + 15] % 1) }
+  }
+
+  dispose(): void {
+    this.mesh.geometry.dispose()
+    this.material.dispose()
+  }
+}

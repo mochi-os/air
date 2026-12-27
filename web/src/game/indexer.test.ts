@@ -440,7 +440,7 @@ function press(action: string, direction: number, state: Pit = {}): Pressed {
 function pit_click(e: { button: number; clientX?: number; clientY?: number }, found: boolean, playback = false): { worked: unknown[][]; cast: number } {
   const text = /\nfunction pit_click\(e\)\{[\s\S]*?screens_update\(\); \} \}\n/.exec(source)?.[0] ?? ''
   expect(text, 'pit_click in engine.ts').not.toBe('')
-  return new Function('e', 'found', 'playback', `const map_on=false, running=true, HW=1280, HH=760, cockpit_cam={}, f={}, pit_new={ fitted:f }, worked=[]; let cast=0;
+  return new Function('e', 'found', 'playback', `const running=true, HW=1280, HH=760, cockpit_cam={}, f={}, pit_new={ fitted:f }, worked=[]; let cast=0;
     const pit_reach=(fitted,x,y)=>found&&fitted===f&&x===e.clientX&&y===e.clientY?{ name:"ring" }:null;
     const pit_new_click=(fitted,r,d)=>{ worked.push([fitted===f,r.name,d]); return true; };
     const _click_at={ set:()=>({}) }, _click_ray={ setFromCamera:()=>{ cast++; }, intersectObjects:()=>[] }, ownship={ group:{ userData:{ screens:[{ mesh:{} }] } } };
@@ -532,7 +532,7 @@ describe('the clickable switches', () => {
   it('route the right button to the switches and keep the context menu closed', () => {
     expect(source).toMatch(/stage\.addEventListener\("contextmenu",e=>e\.preventDefault\(\)/)
     // the middle button too: a stationary press, a handle's pull (#58, #113)
-    expect(source).toMatch(/if\(e\.button===2\|\|e\.button===1\)\{ right_press=\(cfg\.view==="cockpit"&&running&&!map_on\)\?\{ x:e\.clientX, y:e\.clientY \}:null; e\.preventDefault\(\); return; \}/)
+    expect(source).toMatch(/if\(e\.button===2\|\|e\.button===1\)\{ right_press=\(cfg\.view==="cockpit"&&running\)\?\{ x:e\.clientX, y:e\.clientY \}:null; e\.preventDefault\(\); return; \}/)
     expect(source).toMatch(/if\(e\.button===2\|\|e\.button===1\)\{ const r=right_press; right_press=null; if\(r&&Math\.abs\(e\.clientX-r\.x\)\+Math\.abs\(e\.clientY-r\.y\)<6\) pit_click\(e\); return; \}/)
     // the right button +1, the left -1 and the middle 0, to the control whose ring holds the pointer
     for (const [button, d] of [[2, 1], [0, -1], [1, 0]]) expect(pit_click({ button, clientX: 300, clientY: 200 }, true).worked, `button ${button}`).toEqual([[true, 'ring', d]])
@@ -762,16 +762,15 @@ describe('the cockpit pointer', () => {
   }
 
   it('shows in the cockpit and instrument views for two seconds after the mouse moves, and nowhere else', () => {
-    const shown = (view: string, ago: number, map = false) => new Function('view', 'ago', 'map', `
-      const POINTER_IDLE=2, cfg={ view }, map_on=map, performance={ now:()=>100000 }, pointer={ moved:100-ago };
-      ${top('pointer_moving')} ${top('pointer_shown')} return pointer_shown();`)(view, ago, map) as boolean
+    const shown = (view: string, ago: number) => new Function('view', 'ago', `
+      const POINTER_IDLE=2, cfg={ view }, performance={ now:()=>100000 }, pointer={ moved:100-ago };
+      ${top('pointer_moving')} ${top('pointer_shown')} return pointer_shown();`)(view, ago) as boolean
     expect(shown('cockpit', 0.5)).toBe(true)
     expect(shown('cockpit', 1.9)).toBe(true)
     expect(shown('cockpit', 2.1)).toBe(false) // still: it hides again
-    expect(shown('cockpit', 0.5, true)).toBe(false) // the map is up
     expect(shown('ddi', 0.5)).toBe(true) // the instrument view's bezels are clicked too
     expect(shown('ddi', 2.1)).toBe(false) // and it hides there when still, as on entering the flight
-    for (const view of ['hud', 'chase', 'flypast', 'weapon']) expect(shown(view, 0.5), view).toBe(false)
+    for (const view of ['hud', 'chase', 'flypast', 'weapon', 'map']) expect(shown(view, 0.5), view).toBe(false)
   })
 
   // The pointer over the stage: hidden on the loading screen unless the mouse moves, and in flight unless it moves
@@ -1326,7 +1325,7 @@ describe('the seat\'s height', () => {
       const pit_new = { root, linking: [] as unknown[] }, meter = { name: 'meter' } // the eye's meter's target (eye_view)
       const made = new Function('THREE', 'renderer', 'scene', 'ownship', 'pit_new', 'cockpit_cam', 'glare_view', 'sun', 'pit_sun', 'cfg', 'MIRRORS_OFF', 'mirror_live', 'mirror', 'mirror_targets', 'LAYER_MIRROR', 'mirror_face_material', 'sharp_stand', 'sharp', 'eye_view',
         `${code}; return { drawn: pit_warm(), material_images };`)(THREE, renderer, scene, { group: g }, pit_new, cockpit_cam, glare_view, sun, pit_sun, { shadows: o.shadows, effects_quality: 2 }, false,
-        (view: string, map: boolean, effects: number) => { log.push(`live ${view} ${map} ${effects}`); return true }, mirror, () => log.push('targets'), MIRROR,
+        (view: string, effects: number) => { log.push(`live ${view} ${effects}`); return true }, mirror, () => log.push('targets'), MIRROR,
         (on: boolean) => { log.push(`faces ${on}`); face.material = on ? live : glass }, () => log.push(`stand ${passes.length}`), sharp, () => meter) as { drawn: Set<THREE.Material>; material_images: (m: THREE.Material) => Set<THREE.Texture> }
       for (const m of made.drawn) uploaded.push(...made.material_images(m)) // as its caller uploads them
       return { passes, log, renderer, held, given, scene, g, root, body, wing, nose, canopy, flame, lamp, glow, sun, pit_sun, sky, flood, gunlight, emergency, face, glass, live, exterior, panel, seat, marker, copier, cockpit_cam, glare_view, piece, jets, programs, pit_new, uploaded, meter, drawn: made.drawn, textures: [map, emissive, shared] }
@@ -1359,7 +1358,7 @@ describe('the seat\'s height', () => {
         expect(new Set(pit.lights), label).toEqual(new Set([w.pit_sun, w.sky, w.flood, w.gunlight, w.emergency]))
       }
       expect(sharp.map((p) => [p.camera, p.into, p.planes, p.materials]), label).toEqual([[w.cockpit_cam, null, 0, [w.marker]], [w.glare_view, null, 0, [w.copier]]]) // sharp_pass's stencil and copy
-      expect(w.log, label).toEqual(mirrors ? ['live cockpit false 2', 'targets', 'faces true', 'faces false', `stand 5`, 'faces false'] : ['live cockpit false 2', 'stand 2'])
+      expect(w.log, label).toEqual(mirrors ? ['live cockpit 2', 'targets', 'faces true', 'faces false', `stand 5`, 'faces false'] : ['live cockpit 2', 'stand 2'])
       expect([w.scene.children.indexOf(w.g), w.g.visible, w.root.visible, w.body.visible, w.wing.visible, w.nose.visible, w.canopy.visible, w.flame.visible, w.sun.visible, w.pit_sun.visible, w.face.material], label)
         .toEqual([4, false, false, true, true, true, true, false, true, false, w.glass]) // all put back
       expect(w.lamp.visible, label).toBe(false)
@@ -1545,7 +1544,7 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
 
   it('makes the programs of every pass the world draws in the first frame, from the eye on its layers', () => {
     const OWN = Number(/\nconst LAYER_OWN=(\d+);/.exec(source)?.[1]), PLUME = Number(/\nconst LAYER_PLUME=(\d+);/.exec(source)?.[1]), PIT = 5
-    const passes = (o: { view: string; map?: boolean; clouds?: boolean; mirrors?: boolean }) => {
+    const passes = (o: { view: string; map?: boolean; clouds?: string; mirrors?: boolean }) => {
       const scene = new THREE.Scene(), sun = new THREE.DirectionalLight()
       sun.layers.enableAll()
       const mesh = (name: string, layer: number, visible = true) => { const m = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()); m.name = name; m.layers.set(layer); m.visible = visible; return m }
@@ -1554,7 +1553,9 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
       const camera = new THREE.PerspectiveCamera(); camera.layers.set(7)
       const pit_blank = new THREE.Scene(), frame_target = { name: 'frame' }, held = { name: 'held' }, planes = [new THREE.Plane()], log: string[] = []
       const fs_scene = new THREE.Scene(), acc_scene = new THREE.Scene(), comp_scene = new THREE.Scene(), fs_cam = new THREE.Camera(), rt_march = { name: 'march' }, rt_hist = [{ name: 'history' }]
+      const [cloud_find, cloud_room, cloud_shade] = ['find', 'room', 'shade'].map((name) => { const s = new THREE.Scene(); s.add(mesh(name, 0)); return { scene: s } }), cloud_map = ['close', 'wide', 'light'].map((name) => ({ targets: [{ name: `${name} shown` }, { name }] }))
       for (const [s, name] of [[fs_scene, 'march'], [acc_scene, 'history'], [comp_scene, 'blend']] as const) s.add(mesh(name, 0))
+      const air_scene = new THREE.Scene(), air = new THREE.Group(); air.add(mesh('air', 0))
       const mirror = { pieces: o.mirrors ? [{}] : [], camera: new THREE.PerspectiveCamera(), world: { name: 'mirror world' } }
       mirror.camera.layers.set(PIT)
       type Pass = { into: unknown; view: unknown; layers: number; planes: number; clear: boolean; meshes: string[]; lights: number }
@@ -1576,28 +1577,32 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
         },
       }
       const drawn = new Set<THREE.Material>()
-      new Function('renderer', 'scene', 'camera', 'cfg', 'map_on', 'LAYER_OWN', 'LAYER_PLUME', 'pit_blank', 'frame_target', 'cloud_active', 'size_rt', 'fs_scene', 'fs_cam', 'rt_march', 'acc_scene', 'rt_hist', 'comp_scene', 'MIRRORS_OFF', 'mirror_live', 'mirror', 'mirror_targets',
+      new Function('renderer', 'scene', 'camera', 'cfg', 'LAYER_OWN', 'LAYER_PLUME', 'pit_blank', 'frame_target', 'cloud_active', 'size_rt', 'fs_scene', 'fs_cam', 'rt_march', 'acc_scene', 'rt_hist', 'comp_scene', 'MIRRORS_OFF', 'mirror_live', 'mirror', 'mirror_targets', 'CLOUDS', 'cloud_find', 'cloud_room', 'cloud_shade', 'cloud_map', 'air_scene', 'air_samples',
         `${lift('warm_pass')}; ${lift('warm_programs')}; return warm_programs;`)(
-        renderer, scene, camera, { view: o.view, effects_quality: 2 }, !!o.map, OWN, PLUME, pit_blank, frame_target, () => !!o.clouds, () => log.push('size'), fs_scene, fs_cam, rt_march, acc_scene, rt_hist, comp_scene, false,
-        (view: string, map: boolean) => { log.push(`live ${view} ${map}`); return true }, mirror, () => log.push('targets'))(drawn)
+        renderer, scene, camera, { view: o.view, effects_quality: 2, clouds: o.clouds }, OWN, PLUME, pit_blank, frame_target, () => !!o.clouds, () => log.push('size'), fs_scene, fs_cam, rt_march, acc_scene, rt_hist, comp_scene, false,
+        (view: string) => { log.push(`live ${view}`); return true }, mirror, () => log.push('targets'), { cumulus: { flat: 0 }, stratus: { flat: 1 } }, cloud_find, cloud_room, cloud_shade, cloud_map, air_scene, () => air)(drawn)
       return { made, log, drawn, camera, renderer, held, planes, frame_target, fs_cam, rt_march, rt_hist, mirror }
     }
     const hud = passes({ view: 'hud' })
     expect(hud.made.map((p) => [p.into, p.view, p.layers, p.planes, p.clear, p.meshes, p.lights])).toEqual([
-      [hud.frame_target, hud.camera, 1 | (1 << OWN) | (1 << PLUME), 0, false, ['world', 'jet', 'plume'], 1]]) // onto the screen on the eye's layers, what it shows, the sun gathered once
-    expect(hud.drawn.size).toBe(3)
+      [hud.frame_target, hud.camera, 1 | (1 << OWN) | (1 << PLUME), 0, false, ['world', 'jet', 'plume'], 1], // onto the screen on the eye's layers, what it shows, the sun gathered once
+      [hud.frame_target, hud.camera, 1 | (1 << OWN) | (1 << PLUME), 0, false, ['air'], 0]]) // and what hangs in the air over it, which no lamp lights
+    expect(hud.drawn.size).toBe(4)
     expect([hud.camera.layers.mask, hud.renderer.getRenderTarget(), hud.renderer.clippingPlanes, hud.renderer.autoClear]).toEqual([1 << 7, hud.held, hud.planes, true]) // all put back
     const pit = passes({ view: 'cockpit', mirrors: true })
     expect(pit.made.map((p) => [p.into, p.view, p.layers, p.meshes])).toEqual([
       [pit.frame_target, pit.camera, 1 | (1 << PLUME), ['world', 'plume']], // the jet left to the cockpit's own passes (pit_warm)
+      [pit.frame_target, pit.camera, 1 | (1 << PLUME), ['air']],
       [pit.mirror.world, pit.mirror.camera, 1, ['world']]]) // and the mirrors' world
-    expect(pit.log).toEqual(['live cockpit false', 'targets'])
-    expect(passes({ view: 'cockpit', mirrors: false }).made).toHaveLength(1)
-    expect(passes({ view: 'cockpit', map: true, mirrors: true }).made.map((p) => p.layers)).toEqual([1 | (1 << OWN) | (1 << PLUME)]) // the map shows the jet, and no mirrors
-    const clouds = passes({ view: 'hud', clouds: true })
-    expect(clouds.made.slice(1).map((p) => [p.into, p.view, p.meshes, p.lights])).toEqual([
+    expect(pit.log).toEqual(['live cockpit', 'targets'])
+    expect(passes({ view: 'cockpit', mirrors: false }).made).toHaveLength(2)
+    expect(passes({ view: 'map', mirrors: true }).made.map((p) => p.layers)).toEqual([1 | (1 << OWN) | (1 << PLUME), 1 | (1 << OWN) | (1 << PLUME)]) // the map shows the jet, and no mirrors
+    const clouds = passes({ view: 'hud', clouds: 'stratus' })
+    expect(clouds.made.slice(2).map((p) => [p.into, p.view, p.meshes, p.lights])).toEqual([
       [clouds.rt_march, clouds.fs_cam, ['march'], 0], [clouds.rt_hist[0], clouds.fs_cam, ['history'], 0], [clouds.frame_target, clouds.fs_cam, ['blend'], 0]]) // the clouds' march, history and blend
     expect(clouds.log).toEqual(['size'])
+    const cumulus = passes({ view: 'hud', clouds: 'cumulus' })
+    expect(cumulus.made.slice(2).map((p) => [(p.into as { name: string }).name, p.meshes[0]])).toEqual([['close', 'find'], ['close', 'room'], ['light', 'shade'], ['march', 'march'], ['history', 'history'], ['frame', 'blend']]) // and, of cumulus, what lays the cloud map
   })
 
   it('readies the first frame as it will be drawn, and lists the images of what it draws', () => {

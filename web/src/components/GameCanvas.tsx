@@ -63,6 +63,8 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   WINGS: msg`WINGS`,
   'WINGS LOCKED': msg`Wings locked`,
   'SPREAD WINGS': msg`Spread wings`,
+  // The braking parachute, called out and not yet let go
+  PARACHUTE: msg`PARACHUTE`,
   'SPD BK': msg`SPD BK`,
   'FUEL DUMP': msg`FUEL DUMP`,
   'L ENG SECURED': msg`L ENG SECURED`,
@@ -138,6 +140,14 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
     message: '{victim} collided with a wreck',
   }),
   '{victim} crashed': msg({ message: '{victim} crashed' }),
+  // A ship, by her name, put out of action or sunk; by nobody when it came of
+  // no player's hit
+  '{killer} sank {victim}': msg({ message: '{killer} sank {victim}' }),
+  '{killer} put {victim} out of action': msg({
+    message: '{killer} put {victim} out of action',
+  }),
+  '{victim} sank': msg({ message: '{victim} sank' }),
+  '{victim} is out of action': msg({ message: '{victim} is out of action' }),
   '{victim} was destroyed by their own weapon': msg({
     message: '{victim} was destroyed by their own weapon',
   }),
@@ -289,6 +299,8 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'CLEARED TO LEAVE': msg`cleared to leave`,
   // An emergency: get away from the tanker at once
   'BREAKAWAY, BREAKAWAY, BREAKAWAY': msg`breakaway, breakaway, breakaway`,
+  // The tanker itself is damaged and flies home, so it gives no more fuel
+  'WE ARE HIT, LEAVING STATION': msg`we are hit, leaving station`,
   // Which way the jet must move, from the crewman who flies the boom; {feet}
   // is how many feet
   'FORWARD {feet}': msg({ message: 'forward {feet}', context: 'tanker crew' }),

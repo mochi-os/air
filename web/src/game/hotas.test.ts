@@ -152,7 +152,7 @@ describe('the stick and the pedals', () => {
 
   it('reads the pedals before the rudder trim, the trigger, the paddle and the weapon release button from their keys, every frame', () => {
     expect(source).toMatch(/\n\thotas\.pedals=Math\.abs\(py\)>Math\.abs\(key_axes\.yaw\)\?py:key_axes\.yaw;\n\tinput\.yaw=THREE\.MathUtils\.clamp\(hotas\.pedals\+rudder_trim\*RUDDER_TRIM,-1,1\);/)
-    expect(source).toMatch(/\n\thotas\.trigger=trigger_held\(\)\|\|pad_fire; hotas\.paddle=keys\.has\(key_of\("override"\)\);[^\n]*\n\taim_update\(\); release_hold\(SURFACE&&\(release_held\(\)\|\|pad_release\)\);[^\n]*\n\tnws_step\(\);/) // the trigger never as a chord's bare key: Shift+Space is the release button (#22), for developers, after the aiming that times AUTO's release (#21); keys.test.ts reads both (#318)
+    expect(source).toMatch(/\n\thotas\.trigger=trigger_held\(\)\|\|pad_fire; hotas\.paddle=keys\.has\(key_of\("override"\)\);[^\n]*\n\taim_update\(\); if\(release_tapped\) release_hold\(false\); release_hold\(SURFACE&&\(release_tapped\|\|release_held\(\)\|\|pad_release\)\);[^\n]*\n\tnws_step\(\);/) // the trigger never as a chord's bare key: Shift+Space is the release button (#22), for developers, after the aiming that times AUTO's release (#21); keys.test.ts reads both (#318)
     expect(source).toMatch(/input\.yaw=last_controls\.yaw; hotas\.pedals=input\.yaw; hotas\.paddle=last_controls\.override;/) // a replay's, from the recording
   })
 
@@ -728,7 +728,7 @@ describe("the stick's buttons: a press, a click or a hold (#322), debounced (#31
     expect(r.sent).toEqual(['keydown Quote', 'keyup Quote', 'keydown KeyQ']) // the RWS/TWS key, and acquire as the player rebound it
     expect(r.acted).toEqual(['cockpit stick'])
     expect(source).toMatch(/\n\t\t\{ const now=performance\.now\(\); pad_frame\(pad,now\); pad_press\(pad,bind,now\); pad_read=true; \}/) // every frame read_input sees the stick
-    expect(source).toMatch(/\n\tif\(map_on&&running&&!pad_read\)\{ const pad=read_gamepad\(\); if\(pad\)\{ pad_frame\(pad,performance\.now\(\)\); scan_zoom\([^\n]*\n\tpad_read=false;\n/) // and the map's wheel, only where read_input has not read the stick this frame: read twice, a fast roll's two notches would be read as one
+    expect(source).toMatch(/\n\tif\(cfg\.view==="map"&&running&&!pad_read\)\{ const pad=read_gamepad\(\); if\(pad\)\{ pad_frame\(pad,performance\.now\(\)\); scan_zoom\([^\n]*\n\tpad_read=false;\n/) // and the map's wheel, only where read_input has not read the stick this frame: read twice, a fast roll's two notches would be read as one
     expect(source).toMatch(/setInterval\(\(\)=>\{ if\(!running\) return; const pad=read_gamepad\(\); if\(pad\) pad_sample\(pad,performance\.now\(\)\); \},PAD_POLL\); on_stop\(\(\)=>clearInterval\(poll\)\)/) // and the poll between frames, for the engine's life
   })
 })

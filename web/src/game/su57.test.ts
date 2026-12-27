@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 
 import { airframe } from './airframes'
-import { flown } from './hang'
+import { built, flown, type Kind, outfit } from './hang'
 import { carriage, CONTACTS, type Jet, type Nozzle, type Points, row, swing, value, vector } from './su57'
 
 const degrees = (n: number) => (n * Math.PI) / 180
@@ -103,10 +103,43 @@ describe('carriage', () => {
       r77m2: { parts: ['launcher_main_forward_left'], round: { part: 'launcher_main_forward_left', kind: 'r77m' } },
     })
   })
+  it('hangs either heavy missile from the forward launcher\'s own hooks, without the adapter an R-77M needs', () => {
+    const own = carriage({
+      nozzles: {},
+      hardpoints: { 5: { parts: ['launcher'], rounds: { launcher: { ...seat('r77m'), parts: ['adapter'] }, hooks: { ...seat('kh58'), kinds: ['kh58', 'kh69'] } } } },
+    } as unknown as Points)
+    expect(own).toEqual({
+      r77m5: { parts: ['launcher', 'adapter'], round: { part: 'launcher', kind: 'r77m' } },
+      kh585: { parts: ['launcher'], round: { part: 'hooks', kind: 'kh58' } },
+      kh695: { parts: ['launcher'], round: { part: 'hooks', kind: 'kh69' } },
+    })
+  })
   it('flies them as themselves, whichever class the round is', () => {
     expect(flown('9m', parts)).toBe('r74m2')
     expect(flown('120c', parts)).toBe('r77m')
     expect(flown('120c')).toBe('aim120c')
+  })
+})
+
+// Each heavy missile's own model, where this tree has one.
+describe.skipIf(!built.kh58 || !built.kh69)('the heavy missiles', () => {
+  const seat = (kind: string) => ({ kind, mount: [2, 0.1, 0.2], forward: [1, 0, 0], up: [0, 1, 0] })
+  it('are carried folded', () => {
+    for (const kind of ['kh58', 'kh69'] as Kind[]) {
+      const own = built[kind]!.points
+      const folds = Object.entries(own.joints ?? {}).filter(([, joint]) => joint.drive === 'fold')
+      expect(folds.length, kind).toBeGreaterThan(1)
+      const model = new THREE.Group()
+      for (const [name] of folds) model.add(Object.assign(new THREE.Object3D(), { name }))
+      const jet = new THREE.Group()
+      const hooks = Object.assign(new THREE.Object3D(), { name: 'hooks' })
+      jet.add(hooks)
+      const hardpoints = { 5: { parts: [], rounds: { hooks: seat(kind) } } }
+      const parts = carriage({ nozzles: {}, hardpoints } as unknown as Points)
+      outfit(jet, { 5: { fixture: 'ejector', stores: [kind] } }, { [kind]: model }, { stores: [], hardpoints, mounts: { [kind]: own.points.mount }, carriage: { aircraft: 'su57', parts } }, true)
+      expect(hooks.children, kind).toHaveLength(1)
+      for (const [name, joint] of folds) expect(2 * Math.acos(Math.min(Math.abs(hooks.getObjectByName(name)!.quaternion.w), 1)), `${kind} ${name}`).toBeCloseTo(Math.abs(joint.keys[joint.keys.length - 1][1]), 6)
+    }
   })
 })
 
@@ -133,6 +166,12 @@ describe.skipIf(!row)('the built model', () => {
     const opened = (airframe('su57').bays ?? []).flatMap(({ name, extend }) => (extend ? [`bay.${name}.door`, `bay.${name}.rail`] : [`bay.${name}`]))
     expect(opened).toHaveLength(6)
     expect(new Set(drives)).toEqual(new Set(opened))
+  })
+  it('opens the parachutes’ door as they are called out', () => {
+    expect(value('parachute', jet(1, 1))).toBe(0)
+    expect(value('parachute', { ...jet(1, 1), parachute: 3 })).toBe(1)
+    expect(row!.exterior.points.points.parachute).toHaveLength(3)
+    expect(row!.drogue?.layout.stages.slice(-1)[0]?.[1]).toBe('full')
   })
   it('answers every drive of its own', () => {
     const own = Object.values(row!.exterior.points.joints as Record<string, { drive?: string }>).flatMap((j) => (j.drive && /^(vector|rudder|extension|bay|launcher|parachute)/.test(j.drive) ? [j.drive] : []))

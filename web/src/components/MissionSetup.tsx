@@ -246,12 +246,12 @@ function AircraftChoice({
 // was, for the next aircraft that can use it. Developers have a third place:
 // behind the KC-30A, in an aircraft that can take its fuel (game/tanker.ts).
 type Place = 'field' | 'ship' | 'tanker'
-// point is the second select's value: the start, with the runway end or the
-// catapult it uses, the last of a carrier with fewer than the one saved.
-function point(config: MissionConfig, catapults: number): string {
+// point is the second select's value: the start, with the runway end, catapult
+// or takeoff run it uses, the last of a carrier with fewer than the one saved.
+function point(config: MissionConfig, lanes: number): string {
   const start = config.start === 'landing' ? 'case2' : config.start
   if (start === 'runway' || start === 'final') return `${start}:${config.end === '24' ? '24' : '06'}`
-  if (start === 'carrier') return `carrier:${Math.min(config.cat, catapults)}`
+  if (start === 'carrier') return `carrier:${Math.min(config.cat, lanes)}`
   return start
 }
 const Runway = ({ end }: { end: string }) => <Trans>Runway {end}</Trans>
@@ -269,7 +269,10 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
   const flown = tanker.starts(ashore(config.start, aircraft), aircraft)
   const place: Place = flown === 'tanker' ? 'tanker' : aboard(flown) ? 'ship' : 'field'
   const carrier = home(aircraft, sailing('free', developing()))
-  const catapults = carrier.catapults ?? 0
+  const { catapults = 0, runs = [] } = carrier
+  const { hook } = airframe(aircraft) // without one it has no use of her catapults or wires
+  const lanes = hook ? catapults : runs.length
+  const { formatNumber } = useFormat()
   const choose = (value: string) => {
     const [start, detail] = value.split(':') as [MissionConfig['start'], string | undefined]
     const seeded = seedStart(config, start, aircraft)
@@ -277,7 +280,13 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
     if (start === 'carrier' && detail) seeded.cat = parseInt(detail, 10)
     onChange(seeded)
   }
-  const first: Record<Place, string> = { field: 'runway:06', ship: `carrier:${Math.min(config.cat || 2, catapults)}`, tanker: 'tanker' } // where each place starts when it is picked
+  const first: Record<Place, string> = { field: 'runway:06', ship: `carrier:${Math.min(config.cat || 2, lanes)}`, tanker: 'tanker' } // where each place starts when it is picked
+  const recoveries: Choice<string>[] = [
+    { value: 'groove', label: <Trans>In the groove</Trans>, icon: CircleDot },
+    { value: 'case1', label: <Trans>Case I (day)</Trans>, icon: Sun },
+    { value: 'case2', label: <Trans>Case II (weather)</Trans>, icon: CloudRain },
+    { value: 'case3', label: <Trans>Case III (night)</Trans>, icon: Moon },
+  ]
   const points: Record<Place, Choice<string>[]> = {
     field: [
       { value: 'runway:06', label: <Runway end='6' />, icon: PlaneTakeoff },
@@ -288,12 +297,9 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
       { value: 'air', label: <Trans>In air</Trans>, icon: Plane },
     ],
     ship: [
-      ...Array.from({ length: catapults }, (_, k) => k + 1).map((n) => ({ value: `carrier:${n}`, label: <Catapult number={n} />, icon: PlaneTakeoff })),
+      ...Array.from({ length: lanes }, (_, k) => k + 1).map((n) => ({ value: `carrier:${n}`, label: hook ? <Catapult number={n} /> : `${formatNumber(runs[n - 1])} ft`, icon: PlaneTakeoff })),
       { value: 'deck', label: <Trans>Parking</Trans>, icon: SquareParking },
-      { value: 'groove', label: <Trans>In the groove</Trans>, icon: CircleDot },
-      { value: 'case1', label: <Trans>Case I (day)</Trans>, icon: Sun },
-      { value: 'case2', label: <Trans>Case II (weather)</Trans>, icon: CloudRain },
-      { value: 'case3', label: <Trans>Case III (night)</Trans>, icon: Moon },
+      ...(hook ? recoveries : []),
     ],
     tanker: [],
   }
@@ -315,7 +321,7 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
             options={places}
           />
         )}
-        {points[place].length > 0 && <Picker value={point({ ...config, start: flown }, catapults)} onChange={choose} options={points[place]} />}
+        {points[place].length > 0 && <Picker value={point({ ...config, start: flown }, lanes)} onChange={choose} options={points[place]} />}
       </div>
 
       {(flown === 'apron' || flown === 'deck') && (
@@ -392,7 +398,7 @@ function grid(kind: string, loadout: Loadout, arms: Map<number, number>): number
   const { stations } = airframe(kind).stores
   const all = Object.keys(loadout).map(Number).filter((s) => stations[s - 1]?.fixtures.some((fixture) => fixture.places?.length || fixture.gun))
   return [
-    all.filter((s) => arm(s) > 0).sort((a, b) => arm(b) - arm(a)),
+    all.filter((s) => arm(s) > 0).sort((a, b) => arm(b) - arm(a) || b - a), // two as far out pair with their opposites, numbered from the other end
     all.filter((s) => arm(s) === 0),
     all.filter((s) => arm(s) < 0).sort((a, b) => arm(a) - arm(b)),
   ]
@@ -551,12 +557,18 @@ function Armament({
         return 'PL-15'
       case 'yj83k':
         return 'YJ-83K'
+      case 'kh58':
+        return 'Kh-58UShK · Kilter'
+      case 'kh69':
+        return 'Kh-69'
       case 'mica-infrared':
         return 'MICA IR'
       case 'mica-radar':
         return 'MICA RF'
       case 'meteor':
         return 'Meteor'
+      case 'asraam':
+        return 'ASRAAM'
       case 'scalp':
         return 'SCALP'
       case 'agm88':
@@ -946,7 +958,7 @@ function CreditsDialog() {
               <b>Copernicus Sentinel-2</b> data (2026); airfield geometry
               (runway, taxiways, aprons) © <b>OpenStreetMap</b> contributors,
               licensed under <b>ODbL</b>; coastline and reef data from{' '}
-              <b>NOAA NCCOS</b> (public domain).
+              <b>NOAA</b> (public domain).
             </Trans>{' '}
             <a
               className='text-primary hover:underline'
@@ -970,12 +982,12 @@ function CreditsDialog() {
             ·{' '}
             <a
               className='text-primary hover:underline'
-              href='https://coastalscience.noaa.gov/'
+              href='https://coast.noaa.gov/digitalcoast/'
               target='_blank'
               rel='noopener noreferrer'
             >
               {/* jsx-text-ok: brand name */}
-              NOAA NCCOS
+              NOAA
             </a>
           </p>
           <p className='leading-relaxed'>

@@ -173,6 +173,14 @@ msgstr "{key} 닫기"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer}이(가) {victim}을(를) 격추"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer}이(가) {victim}을(를) 무력화"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer}이(가) {victim}을(를) 격침"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim}이(가) 잔해와 충돌"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim}이(가) 추락"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim}이(가) 전투 불능"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim}이(가) 침몰"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "봇 기종"
 msgid "Bots"
 msgstr "봇"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "제동 낙하산"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "좌측 급선회"
@@ -944,6 +964,16 @@ msgstr "캐노피 잠김"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "캡션"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "무력화한 항공모함"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "격침한 항공모함"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "화재로 파괴됨"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "자신의 무기에 격추됨"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "격침한 구축함"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "높은 층운"
 msgid "History"
 msgstr "기록"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "함선 명중"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "프린스 오브 웨일스 항공모함"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "공중 충돌"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "미드웨이 환초 지도 — 위성 영상에는 수정된 <0>Copernicus Sentinel-2</0> 데이터가 포함되어 있습니다(2026); 비행장 형상(활주로, 유도로, 계류장)은 © <1>OpenStreetMap</1> 기여자, <2>ODbL</2> 라이선스에 따라 제공됩니다; 해안선 및 산호초 데이터는 <3>NOAA NCCOS</3> 제공(퍼블릭 도메인)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "미드웨이 환초 지도 — 위성 영상에는 수정된 <0>Copernicus Sentinel-2</0> 데이터가 포함되어 있습니다(2026); 비행장 형상(활주로, 유도로, 계류장)은 © <1>OpenStreetMap</1> 기여자, <2>ODbL</2> 라이선스에 따라 제공됩니다; 해안선 및 산호초 데이터는 <3>NOAA</3> 제공(퍼블릭 도메인)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "산소 공급"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "페이지 기능"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "제동 낙하산"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

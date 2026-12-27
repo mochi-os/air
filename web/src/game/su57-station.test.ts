@@ -43,7 +43,7 @@ function flying(more: Partial<Flight> = {}): Flight {
 
 // SWITCHES are the game's as engine.ts pit_wiring has them, by their positions at the start.
 const SWITCHES = {
-  master_arm: 1, gear_handle: 0, fuel_dump: 1, fuel_probe: 1, lights_landing: 1, battery: 0, generator_left: 0, generator_right: 0, auxiliary_power: 1, engine_crank: 1, sensor_radar: 2, jammer_mode: 3, canopy_switch: 1, lights_mode: 1, lights_test: 1,
+  master_arm: 1, gear_handle: 0, fuel_dump: 1, fuel_probe: 1, lights_landing: 1, battery: 0, generator_left: 0, generator_right: 0, auxiliary_power: 1, engine_crank: 1, sensor_radar: 2, sensor_infrared: 2, jammer_mode: 3, canopy_switch: 1, lights_mode: 1, lights_test: 1,
   lights_warning: 1, lights_instrument: 0.5, lights_flood: 0, lights_console: 0.5, lights_position: 0, symbology_brightness: 1, upfront_brightness: 1, display_left_brightness: 0.8, display_right_brightness: 0.8, upfront_volume_1: 0.5, upfront_volume_2: 0.5,
   stick_trim_longitudinal: 0, throttle_speedbrake: 1, throttle_dispense: 1, stick_weapon: 1, seat_bucket: 0.25,
 }
@@ -220,9 +220,21 @@ describe('the switches', () => {
     throws('jamming', 1, 'jammer_mode', 3)
     throws('emission_missile', 0, 'sensor_radar', 1) // silent
     throws('emission_missile', 1, 'sensor_radar', 2)
+    throws('emission_optical', 1, 'sensor_infrared', 0) // searching
+    throws('emission_optical', 0, 'sensor_infrared', 2)
     throws('headlights', 2, 'lights_landing', 0)
     throws('headlights', 1, 'lights_landing', 1)
     throws('headlights', 0, 'lights_landing', 0)
+  })
+  it('calls the braking parachutes out by one button and lets them go by the other', () => {
+    const at = seat(), wires = at.game.wires as Record<string, Wire>, pressed = (stands: number, name: string) => {
+      let count = 0
+      wires.parachute_handle = { read: () => stands, press: () => void count++ }
+      station.wired(at.game, at.own, () => flying())[name].press!()
+      return count
+    }
+    expect([0, 1, 2].map((stands) => pressed(stands, 'parachute_deploy'))).toEqual([1, 0, 0]) // in, called for, gone
+    expect([0, 1, 2].map((stands) => pressed(stands, 'parachute_release'))).toEqual([0, 1, 0])
   })
   it('shuts an engine down and lets its bottle go with one key, and opens it again without', () => {
     const at = seat()
@@ -283,7 +295,7 @@ describe.skipIf(!there)('with its points file', () => {
       for (const press of ['radio', 'digit_1', 'digit_2', 'digit_3', 'digit_4']) made.wires[press].press!()
       const lines: number[][] = [], pen = { path: (line: readonly number[]) => void lines.push([...line]) } as unknown as Pen
       for (const face of made.faces) face.draw(canvas(), f)
-      made.symbols!.draw(pen, f)
+      made.symbols!.draw(pen, f, 1)
       expect(lines.length).toBeGreaterThan(20)
       expect(lines.flat().every(Number.isFinite)).toBe(true)
     }

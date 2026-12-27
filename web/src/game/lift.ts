@@ -86,6 +86,31 @@ export function follow(into: Lifted, lever: boolean, speed: number, dt: number, 
   return into
 }
 
+// Stop is the speed brake's switch on a jet its lift carries, whose board stays
+// shut: the core brings the jet to a stop and holds it there while the switch is
+// out (lift.go raise). from is where the throttle stood as that began, or null.
+export interface Stop {
+  from: number | null
+}
+
+const MOVED = 0.005 // of the throttle's travel: a lever's own unsteadiness, and less than one press of a key
+
+// stop follows that switch for a frame. It says 'begin' as the lift takes it up,
+// and 'end' as the pilot moves the throttle or lets the lift go, on which the
+// switch goes back in.
+export function stop(into: Stop, lifted: Lifted | null | undefined, stages: Stages | undefined, lever: boolean, out: boolean, throttle: number): 'begin' | 'end' | '' {
+  const carried = !!lifted && !!stages && lifted.converted * whole(stages) > stages.doors + stages.clutch
+  const working = carried && lever
+  if (into.from === null) {
+    if (!working || !out) return ''
+    into.from = throttle
+    return 'begin'
+  }
+  const ended = out && (!lever || (working && Math.abs(throttle - into.from) > MOVED))
+  if (ended || !out || !working) into.from = null
+  return ended ? 'end' : ''
+}
+
 // spin turns the fan while the clutch holds it to the engine.
 export function spin(into: Lifted, dt: number, stages: Stages): void {
   const clutched = within((into.converted * whole(stages) - stages.doors) / stages.clutch, 0, 1)

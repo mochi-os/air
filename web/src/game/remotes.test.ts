@@ -183,7 +183,7 @@ describe('the weapon view', () => {
        const files=fire.files||{}, predicted=[], RADAR={ silent:()=>!!fire.silent }
        const radar_target=(id)=>(fire.stale||[]).includes(String(id))?null:files[id]||null, filed=(id)=>files[id]||null
        const round_predict=(round,track)=>{ predicted.push([round.time,track.position]); return fire.predict?fire.predict(round,track):null; }
-       const lost=()=>crash_t>0
+       const lost=()=>crash_t>0, search_target=()=>null
        const remotes=new Map(Object.entries(jets).map(([slot,jet])=>[Number(slot),jet])), bandit={ group:{ visible:true } }, ownship={ group:{ visible:true } }
        let sim_time=0, playback=null, playback_weapons=[], hist_valid=true, crash_t=0
        const MULTIPLAYER=darts.length>0, net=MULTIPLAYER?{ slot:3, darts, dartsAt:performance.now() }:null
@@ -380,6 +380,16 @@ describe('the weapon view', () => {
     m.flew = 30
     expect(r.flying()[0].forecast).toEqual({ active: 0, impact: -1 })
     expect(r.predicted()).toHaveLength(2)
+  })
+  it('has each forecast made from where that round was launched, and not the one in the slot before it', () => {
+    const m = amraam({ flew: 0, py: 3000 }), asked: unknown[] = []
+    const r = rig([m], 'hud', [], {}, {}, { files: { bandit: file }, predict: (round) => (asked.push((round.launch as { y: number }).y), { active: 5, impact: 20 }) })
+    for (const [flew, py] of [[0, 3000], [30, 9000], [0, 5000], [2, 5200]]) {
+      Object.assign(m, { flew, py })
+      r.flying()
+      r.turn()
+    }
+    expect(asked).toEqual([3000, 3000, 5000, 5000])
   })
   it('makes one forecast a frame, and drops a forecast that was another round\'s', () => {
     const one = amraam({ flew: 2 }), two = amraam({ flew: 2 })
@@ -1131,10 +1141,10 @@ describe('our own radar round', () => {
     const seen = { amraam: 2, msl: 4, sounds: 0, rails: 0, launched: [] as unknown[], remote: 3, fired: [] as unknown[] }
     new Function('events', 'seen', 'radar', `const target={ name:'viper', msl:2 }, net={ slot:2 }, remotes=new Map([[7,target],[8,{ name:'eagle' }]]), ownship={ get msl(){ return seen.msl; }, set msl(v){ seen.msl=v; }, get amraam(){ return seen.amraam; }, set amraam(v){ seen.amraam=v; } };
        const cheat=(n)=>n==="ammunition"&&${cheating}, audio_launch=()=>seen.sounds++, update_rails=()=>seen.rails++, launch_missile=(st,aim)=>{ seen.launched.push(aim&&aim.name); return true; };
-       const amraam_departure=(st)=>({ name:'entry'+st.amraam }), round_words=(st,radar,entry)=>entry, MULTIPLAYER=true, bandit=null, sim_time=4, RADAR={ stt:radar.stt??null, ls:radar.ls??null, silent:()=>!!radar.silent };
+       const amraam_departure=(st)=>({ name:'entry'+st.amraam }), round_words=(st,radar,entry)=>entry, MULTIPLAYER=true, bandit=null, sim_time=4, RADAR={ stt:radar.stt??null, ls:radar.ls??null, silent:()=>!!radar.silent }, designated=-1, search_target=()=>null;
        ${line('const dart_fired=new Map();')}
        ${lift('contact_jet')}
-       ${lift('fired_on')}
+       ${lift('aimed')}${lift('fired_on')}
        ${lift('dart_key')}
        ${lift('net_event')}
        for(const e of events) net_event(e);
@@ -1161,9 +1171,9 @@ describe('our own radar round', () => {
     const fired = (shooter: 'own' | 'bandit' | 'remote', radar: { stt?: number | null; ls?: number | null }, before?: unknown) =>
       new Function('THREE', 'radar', 'shooter', 'before', `const ownship={ fwd:{ x:1, y:0, z:0 }, pos:{ x:0, y:3000, z:0 }, speed:250 }, other={ fwd:{ x:-1, y:0, z:0 }, pos:{ x:5000, y:3000, z:0 }, speed:250 };
          const MULTIPLAYER=shooter==="remote", bandit=MULTIPLAYER?null:other, remotes=new Map([[9,other]]), RADAR={ stt:radar.stt??null, ls:radar.ls??null, silent:()=>false };
-         const missiles=[{ active:false, mesh:{ visible:false }, track:before }], local_offset=()=>({ x:0, y:3000, z:0 }), launch_puff=()=>{}, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'9m', simple:{ boost:3 }, infrared:{}, battery:20 }), missile_reach=()=>Infinity, airflow=(st)=>({ wind:{ x:0, y:0, z:0 }, speed:st.speed });
+         const missiles=[{ active:false, mesh:{ visible:false }, track:before }], local_offset=()=>({ x:0, y:3000, z:0 }), launch_puff=()=>{}, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'9m', simple:{ boost:3 }, infrared:{}, battery:20 }), missile_reach=()=>Infinity, airflow=(st)=>({ wind:{ x:0, y:0, z:0 }, speed:st.speed }), designated=-1, search_target=()=>null;
          ${lift('contact_jet')}
-         ${lift('fired_on')}
+         ${lift('aimed')}${lift('fired_on')}
          ${lift('launch_missile')}
          const st=shooter==="own"?ownship:shooter==="bandit"?bandit:{ fwd:{ x:0, y:0, z:1 }, pos:{ x:0, y:3000, z:-5000 }, speed:250 };
          launch_missile(st, st===bandit?ownship:other); return missiles[0].track;`)(THREE, radar, shooter, before)
@@ -1452,7 +1462,7 @@ function replay(text: string, view = 'chase') {
     theatre: { inward: { plain: true } }, cfg: { view }, STATE: new Proxy({}, { get: (_, k) => ({ position: 0, velocity: 3, attitude: 6 } as Record<string, number>)[String(k)] ?? 100 }), playback_out: new Float64Array(200),
     playback: null, playback_held: false, playback_ends: [], playback_ended: 0, playback_absent: false, playback_gone: new Set(), playback_jets: new Map(), playback_rounds: new Map(), playback_fired: new Map(), playback_counts: new Map(), playback_words: new Map(), wrecks: [],
     crash_t: 0, mission_done: false, own_killer: '', ejected: false, sim_time: 0,
-    playback_fired_on: new WeakMap(), forecasts: new Map(), FORECAST: 0.5, forecast_turn: 0, forecast_made: -1, stores_guidance: stores.guidance, round_predict: () => ({ active: 5, impact: 20 }),
+    playback_fired_on: new WeakMap(), forecasts: new Map(), launched: new Map(), FORECAST: 0.5, forecast_turn: 0, forecast_made: -1, stores_guidance: stores.guidance, round_predict: () => ({ active: 5, impact: 20 }),
     PLAYBACK_ASTRAY: new Function(`${/\nconst PLAYBACK_ASTRAY=[^;]*;/.exec(engine)![0]}\nreturn PLAYBACK_ASTRAY;`)(),
     sync_core: (o: Float64Array) => ownship.pos.set(o[0], o[1], o[2]),
     datum: (st: { pos: THREE.Vector3 }) => st.pos,
@@ -1718,7 +1728,7 @@ describe('the deaths in a replay', () => {
        let net={ slot:2, names:new Map([[7,'VIPER'],[4,'HORNET']]), teams:new Map([[7,'red']]), emitters:new Map(), leave:()=>{} };
        let own_deaths=0, own_kills=0, list=[], session_over=false, eject_flag=false, match_mode='furball';
        const match_started=0, lounge_stop=()=>{}, net_record=()=>{}, scene={ remove:()=>{} }, jet_owned=()=>[];
-       const worldward=(p)=>({ x:p.x+1000, y:p.y, z:p.z }), theatre_point=(p)=>p, presented=(s)=>s.pos, burning_stores=()=>[], explosion_at=()=>{}, feed=()=>{}, notice=()=>{}, translate=(s)=>s, wreck_look=()=>null, remote_racks=()=>{}, remote_magazine=()=>2, rearm_order=()=>{}, update_rails=()=>{};
+       const worldward=(p)=>({ x:p.x+1000, y:p.y, z:p.z }), theatre_point=(p)=>p, presented=(s)=>s.pos, burning_stores=()=>[], explosion_at=()=>{}, feed=()=>{}, notice=()=>{}, translate=(s)=>s, wreck_look=()=>null, remote_racks=()=>{}, remote_magazine=()=>2, rearm_order=()=>{}, update_rails=()=>{}, drogue_text=()=>undefined;
        const add=(s,id,label,colour,mode,data)=>list.push({ id, label, colour, x:s.pos.x+1000, y:s.pos.y, z:s.pos.z, name:'FA-18C', kind:'Air+FixedWing', data });
        ${/\nconst SPLASH_OBJECT=[^\n]*\n/.exec(engine)?.[0] ?? ''}${/\nconst falls=[^\n]*\n/.exec(engine)?.[0] ?? ''}${/\nconst wrecks=[^\n]*\n/.exec(engine)?.[0] ?? ''}
        wrecks.push({ number:5, recorded:4200, team:'red', group:{ quaternion:new THREE.Quaternion() } });

@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 import { expect, test, vi } from 'vitest'
-import { FIELD, draw as look, type Sight } from './su57-hud'
+import { FIELD, LEGIBLE, draw as look, type Sight } from './su57-hud'
 import { known } from './su57-letters'
 import { PAGES, SIZE, draw, fresh, press, type Contact, type Screen, type Screens, type Side, type State } from './su57-screens'
 
@@ -17,7 +17,7 @@ vi.mock('./su57-letters', async (original) => {
 
 // flying is the jet as Zvezda's film shows the bench, with a fight added.
 const D = Math.PI / 180
-const enemy: Contact = { name: 'bandit', north: -9000, east: 48000, altitude: 9200, heading: 200 * D, speed: 280, kind: 'hostile', chosen: true }
+const enemy: Contact = { name: 'bandit', north: -9000, east: 48000, altitude: 9200, heading: 200 * D, speed: 280, kind: 'hostile', chosen: true, ranged: true }
 const flying = (over: Partial<State> = {}): State => ({
   language: 'ru', mode: 'far_air', clock: 5588, heading: 106 * D, track: 104 * D, pitch: 24 * D, roll: -4 * D, slip: 1 * D, airspeed: 305 / 3.6, true: 490 / 3.6, groundspeed: 480 / 3.6, mach: 0.45, limit: 1400 / 3.6,
   load: 1.3, most: 7.9, least: -1.1, alpha: 14 * D, altitude: 8090, radar: 681, minimum: 200, climb: 36, engines: [{ speed: 0.978, heat: 649, reheat: true }, { speed: 0.978, heat: 649, reheat: true }],
@@ -124,6 +124,25 @@ test('a shot is offered only armed and inside its range, and a break away only t
   expect(at(40000, { armed: false })).not.toContain('ПР')
   expect(at(2000)).toContain('ОТВ')
   expect(at(2000)).not.toContain('ПР')
+})
+
+test('drawn larger, the head-up display keeps what lies on the world in its place', () => {
+  const marks = (scale: number) => {
+    const all: number[][] = []
+    look((points) => void all.push(points), flying({ mode: 'navigation', contacts: [] }), { ...ahead, target: null, aim: null }, scale)
+    // the ring round the jet's path, twelve degrees and thirty strokes of it, as the enlarged picture shows it
+    const ring = all.find((points) => points.length === 62)!, x = ring.filter((_, i) => i % 2 === 0), y = ring.filter((_, i) => i % 2)
+    const middle = (v: number[]) => (Math.min(...v) + Math.max(...v)) / 2
+    return [middle(x) * scale, LEGIBLE.middle + (middle(y) - LEGIBLE.middle) * scale]
+  }
+  for (const scale of [1, 1.8]) for (const [i, v] of marks(scale).entries()) expect(v).toBeCloseTo([ahead.path!.x, ahead.path!.y][i], 5)
+})
+
+test('one the infrared sensor alone has shows its way, and no range, height or shot', () => {
+  const warm = flying({ contacts: [{ ...enemy, ranged: false }] }), ranged = drawn('left', showing('air'), flying({ contacts: [enemy] })), alone = drawn('left', showing('air'), warm)
+  expect(ranged.length - alone.length).toBeGreaterThan(8) // the panel's four rows and the height beside it
+  expect([ranged.includes('ПР'), alone.includes('ПР')]).toEqual([true, false])
+  expect(seen(warm).lines.length).toBeLessThan(seen(flying({ contacts: [enemy] })).lines.length)
 })
 
 test('the stores page counts what is aboard, and the failures list puts warnings first', () => {

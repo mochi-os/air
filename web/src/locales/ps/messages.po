@@ -173,6 +173,14 @@ msgstr "د بندولو لپاره {key}"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} {victim} ویجاړ کړ"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} {victim} له کاره وغورځوله"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} {victim} ډوبه کړه"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> ← <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} د ماتې شوې الوتکې سره ټکر وکړ"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} ولوېد"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} له کاره لوېدلې ده"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} ډوبه شوه"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "د بوټونو الوتکه"
 msgid "Bots"
 msgstr "بوټان"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "د بریک پاراشوټ"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "کیڼ ته وګرځه"
@@ -944,6 +964,16 @@ msgstr "پوښ قفل شو"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "تشریح"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "له کاره غورځول شوې الوتکه وړونکې بېړۍ"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "ډوبې شوې الوتکه وړونکې بېړۍ"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "په اور کې ویجاړه شوه"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "ستا په خپله وسله ویجاړ شوې"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "ډوبې شوې ویجاړوونکې بېړۍ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "لوړ سټراتوس"
 msgid "History"
 msgstr "تاریخچه"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "پر بېړیو ګوزارونه"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "اېچ اېم اېس پرېنس اف وېلز"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "په هوا کې ټکر"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "د میډوې اټول نقشه — انځورونه بدل شوي <0>Copernicus Sentinel-2</0> معلومات (۲۰۲۶) لري؛ د هوايي ډګر جیومیټري (د الوتنې کرښه، د ټکسي کرښې، اپرانونه) © د <1>OpenStreetMap</1> ونډه‌والان، تر <2>ODbL</2> لاندې جواز لري؛ د ساحل کرښې او مرجاني ډبرو معلومات له <3>NOAA NCCOS</3> څخه (عامه ملکیت)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "د میډوې اټول نقشه — انځورونه بدل شوي <0>Copernicus Sentinel-2</0> معلومات (۲۰۲۶) لري؛ د هوايي ډګر جیومیټري (د الوتنې کرښه، د ټکسي کرښې، اپرانونه) © د <1>OpenStreetMap</1> ونډه‌والان، تر <2>ODbL</2> لاندې جواز لري؛ د ساحل کرښې او مرجاني ډبرو معلومات له <3>NOAA</3> څخه (عامه ملکیت)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "د اکسیجن رسونه"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "د پاڼې دنده"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "د بریک پاراشوټ"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

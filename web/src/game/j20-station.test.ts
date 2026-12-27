@@ -67,6 +67,21 @@ describe('the J-20’s controls', () => {
     expect(engine.slice(from, engine.indexOf('pit_wires=pit_station.wires', from))).toContain('doors:{ read:()=>1+bay_order, set:v=>{ bay_order=v-1; } }')
   })
 
+  it('call the braking parachutes out by their handle, and let them go by it or by their key', () => {
+    const { game, held, done } = desk(), wires = wired(game, () => null)
+    const thrown = (at: number, act: () => void) => {
+      held.parachute_handle = at
+      done.length = 0
+      act()
+      return done.length
+    }
+    expect([0, 1, 2].map((at) => { held.parachute_handle = at; return wires.parachute_handle.read!() })).toEqual([1, 0, 0]) // stowed, called for, gone
+    expect([0, 1, 2].map((at) => thrown(at, () => wires.parachute_handle.set!(0)))).toEqual([1, 0, 0])
+    expect([0, 1, 2].map((at) => thrown(at, () => wires.parachute_handle.set!(1)))).toEqual([0, 1, 0])
+    expect([0, 1, 2].map((at) => thrown(at, () => wires.parachute_release.press!()))).toEqual([0, 1, 0])
+    if (points) expect((points.joints.parachute_handle as { positions?: number }).positions).toBe(2)
+  })
+
   it('park on the brake handle, throw the canopy off its guarded switch, and test the lamps by a push', () => {
     const { game, held, done } = desk(), wires = wired(game, () => null)
     expect(wires.brake_parking.read!()).toBe(1)
@@ -81,6 +96,23 @@ describe('the J-20’s controls', () => {
     wires.seat_height.set!(2)
     wires.seat_height.set!(1)
     expect(done).toEqual(['canopy_jettison pulled', 'lights_test 0', 'seat_height by 1'])
+  })
+
+  it('move the seat, and the eye with it, by its switch', () => {
+    const { game, held, done } = desk({ seat_bucket: 0.4 }), wires = wired(game, () => null)
+    expect([wires.seat_bucket.read!(), wires.seat_height.read!()]).toEqual([0.4, 1])
+    held.seat_height = -1 // the motor runs it down
+    expect(wires.seat_height.read!()).toBe(0)
+    wires.seat_height.act!(1)
+    expect(done).toEqual(['seat_height by 1'])
+    if (!points) return
+    const { keys, drive, flown, parent } = points.joints.seat_bucket as { keys?: number[][]; drive?: string; flown?: boolean; parent?: string } // what the engine's seat_rise reads
+    expect({ drive, flown, parent }).toEqual({ drive: 'cockpit.seat_bucket', flown: true, parent: 'fixed' })
+    expect(keys!.map(([at]) => at)).toEqual([-1, 1])
+    expect(keys![1][1]).toBeGreaterThan(0.02)
+    expect(keys![0][1]).toBe(-keys![1][1])
+    for (const name of ['seat_ejection', 'seat_safety']) expect((points.joints[name] as { parent?: string }).parent, name).toBe('seat_bucket')
+    expect(points.cockpit.legends!.filter(({ text }) => ['SAFE', 'ARMED'].includes(text)).filter(({ joint }) => joint === 'seat_bucket').length).toBe(2)
   })
 
   it('leave a mode for navigation by its own button, and do nothing there already', () => {

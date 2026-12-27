@@ -47,7 +47,7 @@ describe('when a flight saves', () => {
 describe('the save queue', () => {
   it('stores the row before its recording, and holds each save until the one before it has finished', async () => {
     calls.length = 0
-    const row = { world: 'local', title: '', session: 'local-1', mode: 'joust', team: '', started: 1, ended: 2, reason: FLYING, players: '2', kills: 0, deaths: 0, cheated: 0, developer: 0, grade: '', remarks: '', wire: 0, passes: 0, traps: 0, points: 0, scored: 0 }
+    const row = { world: 'local', title: '', session: 'local-1', mode: 'joust', team: '', started: 1, ended: 2, reason: FLYING, players: '2', kills: 0, deaths: 0, cheated: 0, developer: 0, grade: '', remarks: '', wire: 0, passes: 0, traps: 0, points: 0, scored: 0, disabled: 0, carriers: 0, destroyers: 0, hits: 0 }
     void save(row, { session: 'local-1', started: 1, text: 'first' })
     void save(null, { session: 'local-1', started: 1, text: 'final' })
     await settle()
@@ -84,7 +84,7 @@ function engine(setup: string) {
     'checkpoint_due',
     'tally',
     `let running=true, playback=false, MULTIPLAYER=false, DEV_MODE=false, sim_time=0, glance=0, mission_zero=0, checkpoint_at=-Infinity, onExit=null;
-     const cfg={ task:'joust', cheats:{} }; let own_kills=0, own_deaths=0; const passes=[]; const mission_began=1700;
+     const cfg={ task:'joust', cheats:{} }; let own_kills=0, own_deaths=0; const passes=[]; const mission_began=1700; const toll_row=()=>({ carriers:2 });
      let net=null, match_started=0, session_over=false, match_mode='furball', rendered=''; const join={ server:'world', title:'Match', session:'world-session' }; const remotes=new Map();
      const saves=[], rows=[];
      const checkpoint_save=(row,replay)=>{ saves.push([row,replay]); }, net_record=(row)=>rows.push(row);
@@ -133,7 +133,7 @@ describe('the engine saves a flight as it flies', () => {
   it('finishes the row with its real reason and queues the last recording behind the checkpoints', () => {
     const { saves, rows } = engine('fly(70); own_kills=1; exit_match(); return { saves, rows };')
     expect(rows).toHaveLength(1)
-    expect(rows[0]).toMatchObject({ session: 'local-1700', reason: 'victory', kills: 1 })
+    expect(rows[0]).toMatchObject({ session: 'local-1700', reason: 'victory', kills: 1, carriers: 2 })
     expect(saves[saves.length - 1]).toEqual([null, { session: 'local-1700', started: 1700, text: 'at 70' }])
   })
   // A match the server ends, or whose connection drops, ends through net_end,
@@ -149,7 +149,7 @@ describe('the engine saves a flight as it flies', () => {
         fly(70); deferred=true; net_end('${reason}', null); fly(1.8); settle();
         exit_match(); settle(); return { saves, rows, exits };`) as ReturnType<typeof engine> & { exits: number }
       expect(rows, reason).toHaveLength(1)
-      expect(rows[0], reason).toMatchObject({ session: 'world-session', reason })
+      expect(rows[0], reason).toMatchObject({ session: 'world-session', reason, carriers: 2 })
       expect(finals(saves), reason).toEqual([[null, { session: 'world-session', started: 900, text: 'at 72' }]])
       expect(exits, reason).toBe(1)
     }

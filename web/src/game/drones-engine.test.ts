@@ -42,7 +42,7 @@ const line = (pattern: RegExp) => {
   return found
 }
 const LIFTED = ['jets_refresh', 'jets_all', 'jets_other', 'screen_size', 'stage_for', 'stage_limits', 'stages_stores', 'stages_attach', 'stage_show', 'stage_pass', 'separate_debris', 'panel_node', 'panel_show', 'panel_fall',
-  'bandit_wrecked', 'contact_put', 'contact_foe', 'contact_jet', 'contacts', 'hud_target', 'look_target', 'seeker_sees', 'fired_on', 'amraam_prey', 'hunted', 'splash', 'check_collisions', 'swept', 'ahead', 'make_state', 'strobing', 'jet_lit', 'model_drop'] as const
+  'bandit_wrecked', 'contact_put', 'contact_foe', 'contact_jet', 'contacts', 'hud_target', 'look_target', 'seeker_sees', 'aimed', 'fired_on', 'amraam_prey', 'hunted', 'splash', 'check_collisions', 'swept', 'ahead', 'make_state', 'strobing', 'jet_lit', 'model_drop'] as const
 const CALLED = ['drones_step', 'drones_dress', 'drones_aim', 'drones_harm', 'drone_pick', 'hulk_of', 'foes', 'jet_destroy', 'model_worn', 'drones_light', ...LIFTED] as const
 
 interface Jet {
@@ -152,7 +152,7 @@ function world(options: Record<string, unknown> = {}) {
     tanker_fallen: note('tanker'), feed: note('feed'), notice: note('notice'), translate: (key: string) => key, explosion_at: (_x: number, _y: number, _z: number, kind: string) => log.push(['explosion', kind]), flight_debris_lay: note('debris'), hit_sparks: (x: number, y: number, z: number, _vx: number, _vy: number, _vz: number, st: Jet) => log.push(['sparks', st.name, Math.round(x), Math.round(y), Math.round(z)]),
     bandit_destroy: note('bandit'), crash_ownship: note('crash'), burn_trail: note('burn'), engine_smoke: note('smoke'), leak_trail: note('leaking'), audio_pass: note('pass'), audio_remote: note('roar'), audio_remote_drop: note('hush'),
     on_stop: (f: () => void) => { scope.stop = f },
-    _v: new THREE.Vector3(), _seek_to: new THREE.Vector3(), crash_t: 0, designated: -1, contact_list: [], contact_records: [], stores_laden: () => 0, wrap_axis: (v: number) => v, carrier_start: () => false, look_ship: () => null,
+    _v: new THREE.Vector3(), _seek_to: new THREE.Vector3(), crash_t: 0, designated: -1, contact_list: [], contact_records: [], stores_laden: () => 0, burners: () => [0, 0], search_target: () => null, wrap_axis: (v: number) => v, carrier_start: () => false, look_ship: () => null,
     RADAR: { silent: () => false, stt: null, ls: null }, radar_record: () => ({ radar: { field: Math.cos((7.5 * Math.PI) / 180) } }), missile_angle: angle, helmet: { within },
     seeker_toward: (st: Jet, into: THREE.Vector3) => into.copy(st.pos).sub((scope.ownship as Jet).pos).normalize(), flight_debt: () => 0.01, bandit_acc: 0.02, cheat: () => false, hit_flash: 0, audio_hit: () => {}, posed: [], apply_anim: () => {}, world_up: new THREE.Vector3(0, 1, 0),
     ...options,
@@ -393,8 +393,8 @@ describe('a drone that is hit', () => {
     w.jet_destroy(tanker, 'verdict')
     expect(w.of('tanker')).toHaveLength(1)
   })
-  it('takes the tanker down on what would leave a drone falling', () => {
-    for (const [wound, lost] of [[{ thrust: 1, wings: [0.4, 0] }, 0], [{ wings: [0, 0.75] }, 1], [{ killed: true }, 1], [{ mask: 4 }, 1]] as const) {
+  it('takes the tanker down only on what blows it up: the core has it fall', () => {
+    for (const [wound, lost] of [[{ thrust: 1, wings: [0.4, 0] }, 0], [{ wings: [0, 0.75] }, 0], [{ killed: true }, 0], [{ mask: 4 }, 1]] as const) {
       const w = world()
       w.remotes.set(127, { tanker: true, name: 'KC-30A', downed: false, pos: new THREE.Vector3(), group: Object.assign(new THREE.Group(), { visible: true }) } as unknown as Jet)
       w.wounds.set(29, wound as Wounds)

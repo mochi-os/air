@@ -32,12 +32,12 @@ function line(fragment: string): string {
   return lines[0]
 }
 
-type Rig = { events: string[]; zoom: number; view: string; padlocked: boolean; head: number[]; dist: number; overlay: string; declutter: number; watch: unknown; flyby: unknown; rewatch: boolean }
+type Rig = { events: string[]; zoom: number; view: string; padlocked: boolean; head: number[]; dist: number; overlay: string; declutter: number; watch: unknown; flyby: unknown; rewatch: boolean; map: unknown[]; pan: number[] }
 // rig runs a body in the HUD view at 1x, the HUD view's saved zoom 1.38 and
 // the chase view's 1, with the clock at 12.34 s and the wall clock (clock, ms)
 // at 0
 function rig(body: string): Rig {
-  return new Function('THREE', 'overlay_load', 'declutter_load', `let sim_time=12.34, running=true, map_on=false, padlocked=false, look_home=false, head_az=0, head_el=0, overlay="full", declutter=2, watch=null;
+  return new Function('THREE', 'overlay_load', 'declutter_load', `let sim_time=12.34, running=true, padlocked=false, look_home=false, head_az=0, head_el=0, overlay="full", declutter=2, watch=null;
     let zoom_target=1, view_zoom=1, zoom_save=0, zoom_pending=null, view_events=[], zoom_wheel=0, game_paused=false, dt=1/60;
     const cfg={ view:"hud", zoom_hud:1.38, zoom_chase:1, ddi:"left" }, HUD_FIELD=60, on_config=null, window={ setTimeout:()=>1 }, clearTimeout=()=>{};
     let ddi_view_last=0, cam_psi=0, cam_az=0, cam_el=0, cam_dist=0, flyby_pos=null, hist_valid=true;
@@ -50,15 +50,17 @@ function rig(body: string): Rig {
     ${line('let chase_from=')}
     ${line('const PEEK=')}
     ${line('let peek=null;')}
-    ${['view_note', 'view_field', 'zoom_floor', 'zoom_recall', 'zoom_persist', 'zoom_to', 'zoom_step', 'chase_zoom', 'latch', 'set_view', 'view_reset', 'views_fresh', 'peek_press', 'peek_release', 'look_acquire'].map(lift).join('\n')}
+    let map_px=0, map_pz=0, map_open=false; const map_el={ style:{} }, map_resize=()=>{}, globe_show=(on)=>{ map_open=on; };
+    ${line('let map_from=null;')}
+    ${['view_note', 'view_field', 'zoom_floor', 'zoom_recall', 'zoom_persist', 'zoom_to', 'zoom_step', 'chase_zoom', 'latch', 'set_view', 'view_reset', 'views_fresh', 'peek_press', 'peek_release', 'view_leave', 'view_return', 'map_show', 'map_toggle', 'look_acquire'].map(lift).join('\n')}
     ${body}
-    return { events:view_events, zoom:zoom_target, view:cfg.view, padlocked, head:[head_az, head_el], dist:cam_dist, overlay, declutter, watch, flyby:flyby_pos, rewatch };`)(THREE, overlay_load, declutter_load) as Rig
+    return { events:view_events, zoom:zoom_target, view:cfg.view, padlocked, head:[head_az, head_el], dist:cam_dist, overlay, declutter, watch, flyby:flyby_pos, rewatch, map:[map_open, map_el.style.display], pan:[map_px, map_pz] };`)(THREE, overlay_load, declutter_load) as Rig
 }
 
 describe('the View channel', () => {
   it('opens each match on the view and zoom it began with, and drops what came before', () => {
     const start = line('view_events.length=0; view_note("view",cfg.view,"start")')
-    const s = rig(`view_note("map","open","key"); zoom_target=zoom_recall(cfg.view); view_zoom=zoom_target; ${start}`)
+    const s = rig(`view_note("view","chase","key"); zoom_target=zoom_recall(cfg.view); view_zoom=zoom_target; ${start}`)
     expect(s.events).toEqual(['12.3|view|hud|start', '12.3|zoom|1.38|start'])
   })
 
@@ -128,7 +130,7 @@ describe('the View channel', () => {
       'look_press(source)',
       'zoom_step(1,source)',
       'zoom_step(-1,source)',
-      'view_note("map",map_on?"open":"closed",source)',
+      'map_toggle(source)',
     ])
       expect(source, call).toContain(call)
     expect(source).toContain('if(down) zoom_step(action==="zoom.in"?1:-1,"stick")')
@@ -275,6 +277,50 @@ describe('a glance at the displays', () => {
   })
 })
 
+// The map is a view as the others are: any view's key leaves it, and its own,
+// pressed again, goes back to the view it was opened from.
+describe('the map view', () => {
+  // keys presses keys in turn, from the view given, through the key handler's own lines for the views and the map
+  const handler = () => source.slice(source.indexOf('\t\tif(!scenario){\n'), source.indexOf('\t\tif(ch===key_of("view.reset"))'))
+  const keys = (view: string, pressed: string[], before = '') => rig(`const scenario=false, playback=null, key_of=(a)=>a, pit_press=(a)=>view_events.push(a), overlay_press=()=>view_events.push("overlay"), page_press=()=>view_events.push("page"), weapon_press=(s)=>set_view("weapon",s);
+    cfg.view="${view}"; ${before}
+    for(const ch of ${JSON.stringify(pressed)}){ const k=ch, source="key"; ${handler()}\n ${line('if(ch===key_of("map"))')}\n }`)
+  it('opens on the map key from any view, and records it as a view', () => {
+    for (const view of ['cockpit', 'hud', 'ddi', 'chase', 'flypast', 'weapon']) {
+      const s = keys(view, ['map'])
+      expect(s, view).toMatchObject({ view: 'map', map: [true, 'block'] })
+      expect(s.events[0], view).toBe('12.3|view|map|key')
+    }
+  })
+  it("changes to a view on that view's key, whichever it was opened from, working none of that view's options", () => {
+    for (const from of ['cockpit', 'hud', 'ddi', 'chase'])
+      for (const [key, view] of [['view.cockpit', 'cockpit'], ['option.cockpit', 'cockpit'], ['view.hud', 'hud'], ['option.hud', 'hud'], ['view.displays', 'ddi'], ['option.displays', 'ddi'], ['view.chase', 'chase'], ['view.flypast', 'flypast'], ['view.weapon', 'weapon'], ['view', 'cockpit']]) {
+        const s = keys(from, ['map', key])
+        expect(s, `${from} ${key}`).toMatchObject({ view, map: [false, 'none'] })
+        expect(s.events.filter((e) => !e.includes('|zoom|')), `${from} ${key}`).toEqual(['12.3|view|map|key', `12.3|view|${view}|key`])
+      }
+  })
+  it('goes back on its own key to the view it was opened from, as that view was', () => {
+    expect(keys('cockpit', ['map', 'map'], 'head_az=0.4; head_el=0.1; padlocked=true;')).toMatchObject({ view: 'cockpit', head: [0.4, 0.1], padlocked: true, map: [false, 'none'] })
+    expect(keys('chase', ['map', 'map'], 'cam_dist=300; cam_az=1;')).toMatchObject({ view: 'chase', dist: 300 }) // not recentred, as its own key would
+    expect(keys('flypast', ['map', 'map'], 'flyby_pos={ x:1 };').flyby).toEqual({ x: 1 })
+    expect(keys('weapon', ['map', 'map'], 'watch={ key:"m0", back:"hud" };')).toMatchObject({ view: 'weapon', watch: { key: 'm0' }, rewatch: true })
+    expect(rig('set_view("map","start"); map_toggle("key");').view).toBe('hud') // opened on by the address
+  })
+  it('goes back past a weapon watched from the map, which itself comes back to the map', () => {
+    const s = keys('cockpit', ['map', 'view.weapon'], '')
+    expect(s.view).toBe('weapon')
+    expect(rig('set_view("cockpit","key"); map_toggle("key"); set_view("weapon","key"); watch={ key:"m0", back:"map" }; map_toggle("key"); map_toggle("key");').view).toBe('cockpit')
+  })
+  it('opens on own aircraft, but comes back from a glance at the displays where it was panned to', () => {
+    expect(rig('map_px=500; map_toggle("key");').pan).toEqual([0, 0])
+    expect(rig('map_toggle("key"); map_px=500; map_pz=-200; peek_press("Digit3","key"); clock+=500; peek_release("Digit3","key");')).toMatchObject({ view: 'map', pan: [500, -200], map: [true, 'block'] })
+  })
+  it('is left by a new flight, which opens on the HUD', () => {
+    expect(rig('map_toggle("key"); set_view("hud","start");')).toMatchObject({ view: 'hud', map: [false, 'none'] })
+  })
+})
+
 describe('the chase camera zooming out', () => {
   // The chase view at the shoulder (24 m), its lens at the zoom given.
   const chase = (body: string, lens = 1) => rig(`cfg.view="chase"; cam_dist=24; zoom_target=${lens}; ${body}`)
@@ -342,7 +388,7 @@ describe("the views' options", () => {
   it('leaves the edge display, the radio and the banners as the overlay says', () => {
     const draw = lift('draw_hud')
     expect(draw).toContain('const furnished=!authentic&&overlay_shows(overlay,"edge");')
-    for (const gate of ['if(furnished){ hctx.save(); hctx.setTransform(screen); const tgx=30', 'if(furnished){   // hud-view furniture', 'if(furnished){   // the beacons', 'if(!furnished) hud_stack.left=[];', 'if(furnished){   // stores furniture', 'if(!authentic&&messages_shown()&&comms.length)', 'net_notice_t<=0 && messages_shown() && ', 'if(net_notice_t<=0&&messages_shown())'])
+    for (const gate of ['if(furnished){ hctx.save(); const tgx=30', 'if(furnished){   // hud-view furniture', 'if(furnished){   // the beacons', 'if(!furnished) hud_stack.left=[];', 'if(furnished){   // stores furniture', 'if(!authentic&&messages_shown()&&comms.length)', 'net_notice_t<=0 && messages_shown() && ', 'if(net_notice_t<=0&&messages_shown())'])
       expect(draw, gate).toContain(gate)
     expect(draw).toContain('(cfg.view!=="hud"||(boresight<0.44&&overlay_shows(overlay,"symbology")))') // the HUD itself
     expect(source).toContain('if(net_notice_t>0){ net_notice_t-=dt; if(messages_shown()) hud_message(net_notice); }') // the notices, their time running on

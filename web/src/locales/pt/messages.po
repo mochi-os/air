@@ -173,6 +173,14 @@ msgstr "{key} para fechar"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} destruiu {victim}"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} pôs o {victim} fora de combate"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} afundou o {victim}"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} colidiu com destroços"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} caiu"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "O {victim} está fora de combate"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "O {victim} afundou-se"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "Aeronave dos bots"
 msgid "Bots"
 msgstr "Bots"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "Paraquedas de travagem"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Break esquerda"
@@ -944,6 +964,16 @@ msgstr "Capota trancada"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "Legenda"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "Porta-aviões fora de combate"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "Porta-aviões afundados"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "Destruído pelo fogo"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "Destruído pela sua própria arma"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "Contratorpedeiros afundados"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "Estratos altos"
 msgid "History"
 msgstr "Histórico"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "Impactos em navios"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "HMS Prince of Wales"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "Colisão em voo"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "Mapa do Atol de Midway — as imagens contêm dados <0>Copernicus Sentinel-2</0> modificados (2026); geometria do aeródromo (pista, caminhos de circulação, placas de estacionamento) © colaboradores do <1>OpenStreetMap</1>, licenciada sob a <2>ODbL</2>; dados de linha costeira e recifes da <3>NOAA NCCOS</3> (domínio público)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "Mapa do Atol de Midway — as imagens contêm dados <0>Copernicus Sentinel-2</0> modificados (2026); geometria do aeródromo (pista, caminhos de circulação, placas de estacionamento) © colaboradores do <1>OpenStreetMap</1>, licenciada sob a <2>ODbL</2>; dados de linha costeira e recifes da <3>NOAA</3> (domínio público)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "Fornecimento de oxigénio"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "Função da página"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "PARAQUEDAS DE TRAVAGEM"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

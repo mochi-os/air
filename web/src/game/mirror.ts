@@ -78,11 +78,10 @@ export const MIRROR_STALE = 0.15
 // samples the target's clamped border.
 export const MIRROR_MARGIN = (2 * Math.PI) / 180
 
-// mirror_live: whether the mirrors show the live view: in the cockpit view
-// without the map, at any effects setting above the lowest, which keeps the sky
-// alone.
-export function mirror_live(view: string, map: boolean, effects: number): boolean {
-  return view === 'cockpit' && !map && effects >= 1
+// mirror_live: whether the mirrors show the live view: in the cockpit view, at
+// any effects setting above the lowest, which keeps the sky alone.
+export function mirror_live(view: string, effects: number): boolean {
+  return view === 'cockpit' && effects >= 1
 }
 
 // mirror_virtual: the eye reflected across the plane through `point` with

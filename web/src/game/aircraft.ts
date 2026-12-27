@@ -38,6 +38,7 @@ export const CATALOGUE: readonly Aircraft[] = [
   { kind: 'f35b', name: 'F-35B Lightning II', recorded: 'F-35B', released: airframe('f35b').released, symbol: '35' },
   { kind: 'j35', name: 'J-35', recorded: 'J-35', released: airframe('j35').released, symbol: 'J35', lettered: true },
   { kind: 'rafale', name: 'Rafale EH', recorded: 'Rafale', released: airframe('rafale').released, symbol: 'RF' },
+  { kind: 'typhoon', name: 'Typhoon FGR4', recorded: 'Typhoon', released: airframe('typhoon').released, symbol: 'EF' },
   { kind: 'a10c', name: 'A-10C Thunderbolt II', recorded: 'A-10C', released: airframe('a10c').released, symbol: 'A10' },
 ]
 

@@ -47,11 +47,12 @@ const world = `const D2R=Math.PI/180, HW=1000, HH=800, GR='g', AM='a';
   const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(0,0,-1), right:new THREE.Vector3(1,0,0), up:new THREE.Vector3(0,1,0), canopy:0, msl:2, launching:false, gear:1, group:{ userData:{} } };
   const bit=avionics.fresh(), wrap_axis=(v)=>v;
   let MULTIPLAYER=false, has_enemy=true, playback=null, ir_cool="norm"; const remotes=new Map(), TANKER_HULK=29;
+  let designated=-1, search_tracks=[]; const search_target=()=>null;   // the infrared search sensor, on nothing
   const bandit={ group:{ visible:true }, pos:new THREE.Vector3(0,0,-2000), fwd:new THREE.Vector3(0,0,-1), reheat:0 };
   const at=(az,el,d)=>new THREE.Vector3(Math.sin(az*D2R)*Math.cos(el*D2R),Math.sin(el*D2R),-Math.cos(az*D2R)*Math.cos(el*D2R)).multiplyScalar(d);`
 const defs = [line('hmd'), line('hmd_was'), line('castle'), line('_hmd_q'), line('_hmd_e'), line('_p'), line('seeker_track'), line('amraam_visual'), line('VISUAL'), line('_seek_to'), line('jets_every'), line('_hmd_box'), line('_hmd_toward'), line('PIT_GLANCE'), line('_head_q'), line('_hmd_centre')].join('')
 const functions = ['pit_glance', 'head_q', 'hmd_centre', 'helmet_frame', 'hmd_cross', 'hmd_line', 'hmd_at', 'hmd_blanked', 'hmd_seeker', 'hmd_fit', 'hmd_shift', 'hmd_toward', 'hud_fit', 'hud_scale', 'hmd_mark', 'hmd_locator', 'alignment_cross', 'hmd_alignment', 'hmd_pattern', 'draw_hmd', 'ddi_hmd', 'hmd_press', 'ddi_legend', 'proj_dir', 'pip',
-  'uncooled', 'seeker_reach', 'seeker_toward', 'jets_refresh', 'jets_all', 'jets_other', 'hulk_of', 'foes', 'contact_jet', 'amraam_prey', 'seeker_sees', 'seeker_aboard', 'seeker_look', 'seeker_uncage', 'amraam_field', 'hud_tape', 'designation_line'].map(lift).join('\n')
+  'uncooled', 'seeker_reach', 'seeker_toward', 'jets_refresh', 'jets_all', 'jets_other', 'hulk_of', 'foes', 'contact_jet', 'amraam_prey', 'seeker_sees', 'seeker_aboard', 'seeker_look', 'seeker_uncage', 'amraam_field', 'hud_tape', 'designation_line', 'aimed'].map(lift).join('\n')
 function pit<T>(body: string): T {
   return new Function('THREE', 'helmet', 'avionics', 'navigate', 'missiles', `${world} ${defs} ${functions}
     const heater_record=()=>missiles.MISSILES['9m'], radar_record=()=>missiles.MISSILES['120c'], missile_reach=missiles.reach, missile_angle=missiles.angle;

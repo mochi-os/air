@@ -173,6 +173,14 @@ msgstr "{key} மூட"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} {victim} ஐ அழித்தார்"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} {victim} ஐ செயலிழக்கச் செய்தார்"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} {victim} ஐ மூழ்கடித்தார்"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} சிதைவுகளுடன் மோதினார்"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} விழுந்தார்"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} செயலிழந்தது"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} மூழ்கியது"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "பாட்களின் விமானம்"
 msgid "Bots"
 msgstr "போட்கள்"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "பிரேக் பாராசூட்"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "இடப்பக்கம் திரும்பு"
@@ -944,6 +964,16 @@ msgstr "விதானம் பூட்டியது"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "படக்குறிப்பு"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "செயலிழந்த விமானந்தாங்கிக் கப்பல்கள்"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "மூழ்கடித்த விமானந்தாங்கிக் கப்பல்கள்"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "தீயால் அழிந்தது"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "உங்கள் சொந்த ஆயுதத்தால் அழிக்கப்பட்டது"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "மூழ்கடித்த நாசகாரிக் கப்பல்கள்"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "உயர் அடுக்கு மேகம்"
 msgid "History"
 msgstr "வரலாறு"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "கப்பல்கள் மீதான தாக்குதல்கள்"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "எச்எம்எஸ் பிரின்ஸ் ஆஃப் வேல்ஸ்"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "நடுவானில் மோதல்"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "மிட்வே பவளத்தீவு வரைபடம் — படங்களில் மாற்றப்பட்ட <0>Copernicus Sentinel-2</0> தரவு உள்ளது (2026); விமானத்தள வடிவியல் (ஓடுபாதை, நகர்வுப் பாதைகள், நிறுத்துமிடங்கள்) © <1>OpenStreetMap</1> பங்களிப்பாளர்கள், <2>ODbL</2> கீழ் உரிமம் பெற்றது; கடற்கரை மற்றும் பவளப்பாறை தரவு <3>NOAA NCCOS</3> இலிருந்து (பொதுக் களம்)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "மிட்வே பவளத்தீவு வரைபடம் — படங்களில் மாற்றப்பட்ட <0>Copernicus Sentinel-2</0> தரவு உள்ளது (2026); விமானத்தள வடிவியல் (ஓடுபாதை, நகர்வுப் பாதைகள், நிறுத்துமிடங்கள்) © <1>OpenStreetMap</1> பங்களிப்பாளர்கள், <2>ODbL</2> கீழ் உரிமம் பெற்றது; கடற்கரை மற்றும் பவளப்பாறை தரவு <3>NOAA</3> இலிருந்து (பொதுக் களம்)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "ஆக்சிஜன் வழங்கல்"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "பக்கச் செயல்பாடு"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "பிரேக் பாராசூட்"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

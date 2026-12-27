@@ -1,0 +1,540 @@
+{
+"about": "Every dimension HMS Defender's build uses. Cited figures carry their source (an id in references.json); placements no source states are under layout, in metres in the ship's own axes (x forward, y up, z to starboard; origin on the centreline at the waterline she floats at in calm harbour photos, midway along the length overall), each section's note saying what it was measured on and how well, or that it is guessed and from what. Given for the starboard side where the two are alike.",
+"overall": {
+ "length": {"value": 152.4, "unit": "m", "source": "facts-armyrec-type45", "where": "table", "quote": "Length: 152.4 m"},
+ "beam": {"value": 21.2, "unit": "m", "source": "facts-des-type45", "where": "figures panel", "quote": "21.2 m Beam"},
+ "draught": {"value": 7.4, "unit": "m", "source": "facts-armyrec-type45", "note": "taken as the deepest point, a screw's tip: the draught marks count 5.3 m at the waterline used here (class-037)", "where": "table", "quote": "Maximum Draft: 7.4 m"},
+ "displacement": {"value": 8500, "unit": "t", "source": "facts-rn-refit-2023", "where": "text", "quote": "8,500-tonne", "note": "of Defender herself, June 2023; the class's own figure is 7,350 t (facts-des-type45)"},
+ "cells": {"after": {"value": 48, "unit": "cells", "source": "facts-nl-duncan-refit", "where": "text", "quote": "24 Sea Ceptor missiles in a new silo forward of the existing 48-cell Sylver launcher"}, "forward": {"value": 24, "unit": "cells", "source": "facts-nl-duncan-refit", "where": "text", "quote": "24 Sea Ceptor missiles in a new silo forward of the existing 48-cell Sylver launcher"}}
+},
+"layout": {
+"hull": {
+ "note": "knuckle: the deck's edge traced in the overhead and three side views, both sides' mean, 0.05-0.1 m. water: half-breadth at the waterline, from the quay's waterline and the outlines ahead and astern, 0.3 m. bulge: how far the side swells off a straight line between the two, from the same outlines, 0.1 m. stem: its profile from the view nearly abeam (dvids-6797585), 0.1 m; baltops-fore reads it 0.15 m further aft. nose: the deck's round tip, its half breadth the root of this times the metres aft of it, from above (class-017), 0.1 m; below the water from class-037 and class-040 with the dome (layout/below), 0.1 m, down to -5, where the yard left her off for it; its nose from the five-view drawing, 0.3 m. transom: its head from the overhead and the side views, its lean along its outline in baltops-aft and from the black band's and bells' places in three photos, 0.1 m at its foot; the foot and the wedge under it from class-036 at her stern's own scale, 0.15 m, the corner also from hamburg_stern (both sides' mean); how far the wedge reaches aft and forward is guessed. band: the black band's top, traced along the side, 0.05 m; red: where the black meets the red, at the head of the draught figures' 4 m mark (class-037, 040).",
+ "knuckle": [[76.18, 8.87, 0.0], [75, 8.77, 1.85], [72, 8.68, 3.1], [69, 8.56, 4.18], [66, 8.43, 5.14], [63, 8.3, 5.95], [60, 8.17, 6.64], [57, 8.03, 7.25], [54, 7.88, 7.71], [51, 7.71, 8.17], [48, 7.58, 8.53], [45, 7.5, 8.83], [42, 7.43, 9.13], [39, 7.34, 9.36], [36, 7.26, 9.59], [33, 7.18, 9.78], [30, 7.12, 9.95], [27, 7.07, 10.08], [24, 7.05, 10.21], [18, 7.02, 10.39], [12, 7.0, 10.5], [6, 6.97, 10.57], [0, 6.93, 10.6], [-12, 6.93, 10.6], [-21, 6.92, 10.6], [-30, 6.88, 10.55], [-36, 6.84, 10.49], [-45, 6.75, 10.36], [-48, 6.7, 10.22], [-54, 6.62, 9.95], [-60, 6.6, 9.72], [-66, 6.57, 9.4], [-72, 6.5, 9.05], [-76.18, 6.45, 8.8]],
+ "water": [[68.5, 0.0], [64, 0.9], [60, 1.8], [56, 2.8], [52, 3.65], [48, 4.45], [44, 5.2], [40, 5.9], [36, 6.45], [28, 7.4], [20, 8.1], [12, 8.65], [4, 9.05], [-4, 9.3], [-12, 9.4], [-20, 9.4], [-28, 9.35], [-36, 9.2], [-45, 9.0], [-60, 8.3], [-74.55, 7.4]],
+ "bulge": [[68, -0.3], [56, -0.45], [40, -0.3], [25, -0.15], [10, 0.0], [-10, 0.05], [-65, 0.11], [-76, 0.11]],
+ "stem": [[8.87, 76.18], [8.18, 75.57], [7.78, 75.22], [7.07, 74.61], [6.29, 73.97], [5.53, 73.32], [4.84, 72.72], [4.04, 72.03], [3.21, 71.33], [2.67, 70.88], [2.24, 70.52], [1.51, 69.9], [1.05, 69.5], [0, 68.6], [-1.3, 67.53], [-2, 67.22], [-2.6, 67.07], [-3.1, 67.02], [-3.7, 67.08], [-4.4, 67.56], [-4.7, 67.82], [-5, 68.14], [-5.2, 68.42], [-5.4, 68.66], [-5.6, 68.82], [-5.75, 68.885], [-5.9, 68.9]],
+ "transom": {"deck": [-76.18, 6.45], "lean": 0.225, "foot": [[0, -0.95], [4.5, -0.9], [6.1, -0.83], [6.7, -0.55], [7.12, -0.17], [7.5, 0.34]], "wedge": {"edge": [[0, -1.7], [2.5, -1.52], [4.4, -1.3], [5.6, -1.02], [6.1, -0.87]], "reach": 0.6, "ahead": -71.5}},
+ "band": [[70.3, 2.37], [68, 2.31], [60, 2.05], [52, 1.83], [44, 1.63], [36, 1.44], [28, 1.17], [20, 1.02], [12, 0.93], [4, 0.88], [-4, 0.8], [-12, 0.75], [-20, 0.67], [-28, 0.59], [-36, 0.53], [-44, 0.5], [-55, 0.42], [-70, 0.35], [-76, 0.34]],
+ "red": -1.34,
+ "nose": 2.8
+},
+"below": {
+ "note": "rudders, shaft ends and the run aft: mirrored pairs in class-036 (Duncan on the slip), 0.3 m. Where the bilge keels, stabiliser fins and screws lie along her: the five-view drawing (facts-bp-65440-img), whose rudders and screws fall within 0.4 m of class-036's. keel: at the draught marks' zero, 5.3 m down. shafts, brackets, rudders: placed anew in class-036 (2026-12-26, its camera in references/research/marking), 1.5 pixels, 0.05 m: each shaft climbs and splays outward going forward, 0.53 m thick, in a bracket at its end and another at x -51, whose inner arm is in the dark and guessed the outer bracket's; what stands on it just abaft that, 0.97 m thick, is taken for its coupling. The bossing where it leaves her: guessed from where its line meets the plating. The rudders wear the black of her boot topping, not the red. screws: their radius is what reaches the cited draught from the shafts' ends. 165 turns a minute is what a naval officer's paper gives the motors of the Type 45's electric plant (library.imarest.org record 8119, v40b3p02a, its text read in a web search, since the site refused the file), which drive the shafts directly (facts-wiki-type45), so the blades are of one piece with the hub. Guessed: five blades, their form, a pitch that gives 29 knots at that rate with a seventh lost to slip, and that they turn outward over the top. Guessed too: where each stock stands in its blade, the pad over each rudder, and the travel and pace of the rudders (35 degrees, 3 a second; SOLAS asks 2.3) and of the fins (25 and 10, to keep up with her roll). dome: the sonar's, one skin with her stem and keel. Fitted with the stem under the water and the hollow of form ahead of x 54 (references/research/dome, fit.py) to its outline ahead in class-043 (Duncan docked) and the foot it sits on in class-037, 038 and 040 (the slip, before it), each camera solved on her bow's own places: 0.05 m in class-043, 0.12 m in the rest. full: abreast of its greatest breadth; middle: how high that is; neck: how far over that it fades into her; round, shoulder, blunt: how full its plan, its shoulders and the round under its nose are (2 an ellipse). Its foot's line and where it ends aft from the five-view drawing's side view, 0.3 m, which puts it at 7.4 m, the cited draught, as class-043 does; how it narrows aft of its fullest is guessed, no wider than class-043 lets it be. join: how softly it runs into her side, the higher the tighter the hollow: guessed, the photos fitting alike from 1.4 to 3. seen: her outline in those photos, left or right, in their pixels, with the camera (focal length, turn, place) and the picture's middle; cut: she ends there in it. form (the sections between), the fins' and brackets' own shapes and the skeg: guessed from class-036's outline and a destroyer's usual form, held to 7,350-8,500 t at the waterline.",
+ "keel": [[67.02, -3.1], [66, -4.0], [64, -4.6], [61, -5.3], [-12, -5.3], [-26, -5.0], [-40, -4.15], [-54, -3.05], [-64, -2.25], [-70, -1.65], [-74.4, -0.9]],
+ "form": [[68.4, 0.87, 1.0], [66, 0.87, 1.0], [60, 0.86, 1.03], [54, 0.9, 1.05], [46, 1.15, 1.1], [36, 1.45, 1.25], [24, 1.9, 1.5], [8, 2.25, 1.75], [-12, 2.3, 1.85], [-30, 2.15, 2.0], [-50, 1.9, 2.4], [-66, 1.7, 3.0], [-74.4, 1.6, 3.4]],
+ "seen": {
+  "class-043": {"camera": [726.616535, 2.239109, 0.041391, -2.206331, -1.813432, 5.192968, 95.648906], "middle": [480.0, 360.0], "left": [[430, 513], [435.5, 524.4], [439, 538], [442.8, 550], [446, 558], [448, 566], [449.4, 576.7], [451, 583], [451.3, 590], [449, 597.8], [445, 605.5], [437.8, 614], [430, 625.5], [424, 636.7], [420, 646.7], [418, 660], [420, 672], [424, 683], [430.5, 693], [441, 702]], "right": [[495.5, 660], [491, 636], [494, 672]]},
+  "class-040": {"camera": [2223.34036, 2.379086, -0.18622, -1.551145, -19.933918, 21.049184, 95.926611], "middle": [900.0, 726.5], "cut": -5.0, "right": [[1369.2, 990.8], [1360.0, 1032.0], [1354.8, 1068.0], [1353.2, 1096.0], [1355.2, 1120.0], [1361.2, 1142.0], [1370.0, 1164.0], [1382.0, 1182.0], [1394.8, 1198.0], [1407.2, 1210.8]]},
+  "class-037": {"camera": [931.600324, 1.382904, -0.420514, -2.684913, 34.487019, 17.130867, 71.749834], "middle": [800.0, 679.0], "cut": -5.0, "left": [[551.9, 906.9], [561.4, 943.3], [566.0, 978.6], [567.1, 1003.4], [565.0, 1028.1], [559.0, 1049.3], [548.4, 1070.5], [532.5, 1091.7], [513.0, 1113.6]]},
+  "class-038": {"camera": [5814.32715, 2.028584, -0.116562, -2.294759, 4.962832, 13.915742, 169.495859], "middle": [644.0, 800.0], "cut": -5.0, "left": [[460.8, 1384.0], [454.0, 1408.0], [444.0, 1424.0], [426.0, 1440.0], [406.0, 1456.0]]}
+ },
+ "dome": {"full": 65.0, "round": 2.05, "blunt": 1.5, "shoulder": 1.23, "join": 1.4, "foot": [[55.4, -5.3], [55.7, -5.62], [56.2, -5.92], [57, -6.1], [58.7, -6.38], [61.35, -6.85], [64, -7.28], [66, -7.42]], "breadth": [[55.4, 0.04], [57, 0.35], [60, 0.72], [63, 1.27], [65, 1.62]], "middle": [[55.4, -5.0], [60, -5.89], [66, -5.46]], "neck": [[55.4, 1.5], [60, 1.78], [66, 2.03]]},
+ "keels": {"root": [[12, -3.4], [-9, -3.5]], "depth": 1.0},
+ "fins": {"stock": -14.6, "y": -3.3, "lean": 57, "lead": [-13.0, -13.6], "trail": [-17.0, -16.2], "span": 2.4, "thickness": [0.44, 0.24], "round": 0.3, "bar": 0.17, "travel": 25, "pace": 10},
+ "skeg": {"x": [-20, -50], "thickness": 0.5},
+ "shafts": {"z": 3.8, "screw": [-64.5, -5.2], "rise": 0.0472, "splay": 0.0718, "radius": 0.265, "barrel": 0.49, "bossing": [-25, -33.5, -43], "brackets": [{"barrel": [-50.5, -52.25], "arms": -51.4}, {"barrel": [-60.1, -62.75], "arms": -62.2}], "lean": [-0.85, 0.3], "coupling": [-52.3, -55.1]},
+ "screws": {"radius": 2.2, "blades": 5, "hub": 0.52, "length": 1.2, "cap": 0.75, "pitch": 6.2, "skew": 26, "camber": 0.025, "thickness": [0.21, 0.022], "chord": [[0.23, 0.92], [0.4, 1.24], [0.55, 1.5], [0.7, 1.66], [0.8, 1.62], [0.9, 1.36], [0.95, 1.04], [0.98, 0.66], [1.0, 0.22]], "rate": 165},
+ "rudders": {"stock": -69.4, "y": -1.77, "z": 2.69, "lean": 84.2, "lead": [-68.45, -68.5], "trail": [-71.6, -71.1], "span": 4.5, "thickness": [0.5, 0.3], "round": 0.35, "bar": 0.24, "pad": 0.3, "travel": 35, "pace": 3}
+},
+"side": {
+ "note": "Her side above the deck's edge, one leaning plane from the bridge to the hangar: lean from the wall's top in the overhead and six solved corners, 0.1 m. fore: the block under the bridge: the facet's head where baltops-fore's crease meets dvids-6797585's (marking/crease.py), its corner cast from baltops-fore and returning_to_portsmouth onto the side's own plane (marking/corner.py), which put the front's lean at 0.206 by foot, apex and head alike, 0.05 m. hangar: its after face through the foot, the door's head and the stubs, 0.05 m.",
+ "lean": [[27, 0.42], [7, 0.445], [-15, 0.44], [-24, 0.425], [-48, 0.42]],
+ "fore": {"foot": [26.329, 7.07, 10.105], "apex": [26.084, 8.26, 9.612], "head": [23.92, 11.78, 8.185], "facet": [25.365, 11.75, 4.6], "slope": 0.206, "back": 22.25},
+ "deck": 9.72,
+ "hangar": [-47.35, 6.7, 0.167],
+ "bulwark": {"note": "The waist's fold-down bulwark: its foot and top read on her side in five views (9.52-9.77 and 10.69-10.83), the walkway behind it from the houses' feet and the doors' sills, 0.1 m.", "foot": 9.6, "top": 10.73, "thick": 0.08, "lip": 0.2},
+ "sponson": {"note": "The bulge under each Phalanx: its corners at three heights solved from baltops-middle (starboard) and hamburg_stern (port), 0.05 m, holding the overhead's plan (marking/bulgefit.py).", "top": [[-3.54, null], [-4.34, 10.29], [-9.78, 10.37], [-10.38, null]], "fold": [[-3.57, null], [-4.26, 10.43], [-9.85, 10.52], [-10.53, null]], "foot": [[-3.93, null], [-4.31, 10.34], [-9.77, 10.43], [-10.23, null]], "low": 9.23, "root": 9.03, "slot": {"note": "The navigation light's window, cut round the bulge's fore corner: [y, share of the face's width from the corner] at its foot and head, on the fore face and on the outer one (baltops-middle, the Cold Response photo, flickr-49679079651), 0.07 m.", "fore": [[9.7, 0.4], [10.48, 0.31]], "outer": [[9.7, 0.03], [10.48, 0.012]]}}
+},
+"bridge": {
+ "note": "The house: every corner solved from both sides of four photos, 0.05 m. slab: from her middle aft, foot [x, z] and top [x, y, z]; its corners solved in six views, both sides alike, 0.08 m (marking/wingfit.py), but the two aftmost, from the overhead, 0.15 m. house back: where the slanting after wall meets the mast's house, along the roof's edge in hamburg_stern, 0.15 m. post: the flat stanchion under the slab's after corner, on the bulwark's top (navylookout-hms-defender-farewell and hamburg_stern), 0.2 m: [x, z, breadth, thickness]. The slab's after ends carry on their line into the mast's wall.",
+ "slab": {"low": 12.28, "foot": [[26.269, 3.37], [24.423, 8.466], [24.037, 9.141], [20.992, 9.265], [20.609, 7.96], [17.937, 8.103], [16.714, 6.944], [14.978, 4.232]], "top": [[26.38, 13.72, 3.37], [24.518, 13.72, 8.511], [24.242, 13.72, 8.993], [20.997, 13.57, 9.125], [20.622, 13.57, 7.85], [17.936, 13.57, 7.994], [16.843, 13.57, 6.958], [15.122, 13.57, 4.268]], "wall": 0.1, "deck": 12.45},
+ "house": {"foot": [12.4, [25.4, 3.25], [23.9, 7.05], [21.75, 7.1]], "sill": [13.8, [25.55, 3.29], [24.0, 7.18], [21.63, 7.24]], "head": [15.0, [25.7, 3.3], [24.1, 7.39], [21.42, 7.45]], "roof": [15.5, [25.85, 3.3], [24.2, 7.45], [21.34, 7.52]], "back": [18.75, 4.35]},
+ "post": [18.15, 7.92, 0.24, 0.05]
+},
+"mast": {
+ "note": "Its front, aft side and back creases solved in four to five photos, 0.1 m; the forward side one is where two flat plates meet, laid through the step in brightness it makes in baltops-fore and dvids-6797585 (mast_side.py), 0.05 m down to 20 m, 0.2 m below; the octagon runs out into the house's flat sides. levels: [y, front half corner, forward side corner, after side corner, after half corner] as [x, z]. dome: the ball Sampson turns in, its outline row by row in baltops-fore and dvids-6797585, 0.03 m; at: its axis; wide: [y, radius] where it is widest, a half ellipse above; below: [y, radius] down to the collar it turns on. The roof slopes up to the collar ([foot, head, radius], 0.05 m); plate: the cover on the collar's front; box: the one on the roof's fore edge [x, z, long, broad, top], 0.1 m. black: the height down to which the three after faces are black (hamburg_stern, 0.05 m; black so in every photo from astern, 2013 to 2023). The after corners are straight lines read row by row in hamburg_stern and dvids-6797585, 0.02 m (marking/facetfit.py): the facet between them closes to a point at the foot. Every face is one flat plate, which moved no other corner more than 0.06 m.",
+ "levels": [[33.42, [17.913, 1.076], [16.779, 2.337], [14.603, 2.3], [13.47, 1.057]], [28, [18.785, 2.05], [17.974, 2.951], [13.412, 2.874], [12.646, 2.034]], [22, [19.749, 3.129], [19.297, 3.631], [12.093, 3.511], [11.733, 3.116]], [18, [20.395, 3.846], [20.18, 4.085], [11.214, 3.935], [11.125, 3.838]], [16.75, [20.598, 4.07], [20.45, 4.15], [10.94, 4.067], [10.935, 4.061]]],
+ "house": {"foot": [9.72, 21.75, 3.77, 4.86], "top": [16.75, 20.68, 5.4, 4.09]},
+ "dome": {"at": 15.6, "top": 38.15, "wide": [35.65, 2.262], "below": [[33.95, 1.66], [34.05, 1.72], [34.15, 1.81], [34.25, 1.885], [34.35, 1.95], [34.45, 2.005], [34.65, 2.085], [34.85, 2.15], [35.05, 2.2], [35.25, 2.235], [35.45, 2.256]], "collar": [33.67, 33.95, 1.66], "plate": [33.88, 0.22, 0.11], "box": [17.75, 0.46, 0.34, 0.4, 33.7]},
+ "black": 20.5
+},
+"funnel": {
+ "note": "The forward uptakes' casing, its corners solved in three or four photos, 0.1 m; the base under it 0.2 m.",
+ "top": [[2.22, 18.93, 2.42], [-4.85, 18.65, 3.17]],
+ "foot": [[3.45, 12.6, 3.05], [-5.55, 12.6, 3.95]],
+ "base": {"foot": [9.72, 6.05, -5.71, 4.77], "top": [12.6, 5.6, -5.5, 4.5]}
+},
+"middle": {
+ "note": "The house between the uptakes and the pole mast on it. house: its walls from their corners in eight photos together, each allowed a small shift (marking/middle.py), 0.1 m, 0.01 in the lean and in the toe: its sides stand further out toward the stern, by toe for each metre abaft the place given; the lower roof's height from the same edges, the step down to it from its side laid flat in five photos (marking/flat.py), 0.1 m, and inboard from the overheads of two sisters (class-013, 016), 0.2 m. pole: the block under the pole, its corners at the black paint's edge and at its head from seven photos together (marking/block.py), 0.1 m, its foot carried on down the same lines to the roof, where it flares.",
+ "house": {"side": [9.72, 4.409, 0.109], "fore": [9.72, -12.891, 0.101], "aft": [9.72, -21.955, 0.138], "low": 14.08, "high": 15.28, "step": [-18.45, 2.6, -17.4], "fillet": 0.55, "toe": [-13.5, 0.116]},
+ "pole": {"foot": [15.25, -13.42, -17.05, 1.754], "black": [16.85, -13.7, -16.91, 1.59], "top": [23.23, -14.46, -16.37, 0.935], "tip": [-15.44, 38.6], "width": [0.86, 0.26], "flare": 0.28}
+},
+"hangar": {
+ "note": "door: its head and sides solved astern, 0.03 m, 0.18 m to starboard of the middle in both views that see it; the space behind guessed from a helicopter's length and class-069, its ceiling close under the roof. head, rise, well: her open doorway shows no leaf hanging in it (flickr-52927612745, flickr-52924819897), so how the door stows is guessed: the first leaf's top hidden behind the lintel, its rail rising as the pairs fold flat, metres along the face, into the hollow ridge over the door, its leaves as thick as fold flat between the lintel and the roof: [the hollow's top, half breadth, fore end].",
+ "door": [-3.03, 3.39, 6.7, 12.38],
+ "depth": 20.0,
+ "ceiling": 12.87,
+ "half": 7.0,
+ "head": 12.45,
+ "rise": 0.58,
+ "well": [13.9, 5.9, -45.15]
+},
+"after": {
+ "note": "The radar tower, the block under it and the after uptakes: corners solved in three or four photos and the 2020 overhead, 0.1 m. The block's two sides end differently: to starboard at a lower shelf, to port 2.4 m further aft. ridge: the raised edge over the hangar's door. stub: the two fins at its corners, 0.15 m, each 0.8 m along its top in baltops-aft; rises: how each side's plate curves up off the roof, [x, y] along its edge, on her side's plane in both baltops cameras and hamburg_stern (marking/roof_edge.py), 0.1 m up and 0.4 m along. roof: 12.94, 12.82 and 12.87 along the edge in those three. black: the height down to which the tower's after face is black, the uptakes' top (hamburg_stern).",
+ "block": {"front": [[9.72, -23.45], [15.47, -24.87]], "roof": 15.47, "back": [[15.47, -31.6], [13.1, -31.95]], "port": {"back": [[15.47, -34.05], [13.1, -34.16]], "inner": 5.2}, "shelf": {"top": 13.9, "x": [-31.8, -34.05], "inner": 5.4}},
+ "roof": 12.9,
+ "tower": {"top": [22.56, -26.05, -30.42, 2.1, 2.15], "foot": [15.45, -24.85, -31.35, 4.86, 4.68]},
+ "uptake": {"top": [17.86, -30.9, -36.9, 2.55, 1.6], "foot": [12.85, -30.9, -37.55, 3.1, 2.05]},
+ "stub": {"width": [0.5, 1.3], "top": 14.97, "curve": [[14.97, -45.17], [13.96, -45.1], [12.9, -45.06]], "rises": [["both", "fin", [[-45.07, 13.75], [-45.03, 13.5], [-44.98, 13.3], [-44.9, 13.12], [-44.77, 13.0], [-44.55, 12.9]]], ["starboard", "shelf", [[-34.55, 13.12], [-35.0, 13.06], [-35.9, 13.0], [-36.9, 12.94], [-38.2, 12.9]]], ["port", "block", [[-34.1, 14.1], [-34.12, 13.6], [-34.2, 13.3], [-34.4, 13.15], [-34.7, 13.07], [-35.2, 13.03], [-36.4, 12.96], [-37.6, 12.9]]]]},
+ "ridge": {"top": 13.96, "fore": [-45.105, -45.065]},
+ "black": 17.86
+},
+"gun": {
+ "note": "The 4.5 inch Mk 8 Mod 1. Its corners solved in three photos of Defender (baltops-fore, dvids-6797585, the Indian review), 0.1 m; widths against the breakwater's and from the two sides seen at once in the first two, 0.1 m (class-116, 013 and 077 agree); the barrel's radii from class-084 level abeam, 0.01 m. corners: [x, y, half breadth]. The trunnion is hidden: guessed at the barrel's line over the axis's fore side.",
+ "axis": [52.2, 7.8],
+ "corners": {"roof_aft": [50.15, 11.8, 0.62], "roof_fore": [52.2, 11.78, 0.66], "brow": [53.16, 11.22, 0.96], "rear": [49.55, 10.62, 0.56], "crease_aft": [50.0, 10.6, 1.3], "crease_fore": [52.17, 10.57, 1.3], "belt_aft": [50.17, 9.7, 1.42], "nose": [53.78, 9.72, 1.38], "rear_foot": [49.77, 8.74, 0.56], "foot_aft": [50.28, 8.74, 1.34], "foot_fore": [53.88, 8.74, 1.32]},
+ "slot": [0.22, 11.66, 9.86],
+ "trunnion": [51.7, 10.45],
+ "barrel": [[53.2, 0.157], [53.5, 0.157], [54.12, 0.108], [55.5, 0.1], [55.5, 0.15], [56.12, 0.15], [56.12, 0.105], [57.62, 0.075], [57.64, 0.118], [57.98, 0.118]],
+ "bore": 0.0572,
+ "ring": [1.28, 8.3],
+ "plinth": [50.4, 53.9, 1.5, 0.55],
+ "circle": 6.35,
+ "travel": {"train": [-150, 150], "elevation": [-10, 55]}
+},
+"breakwater": {
+ "note": "Its top's front corners solved in eight photos, 0.05 m; the next corner aft, the feet and the ends in two or three (dvids-6797585, baltops-fore, the Indian review), 0.1 m. webs from above (class-013, 022). corner: Defender's own in dvids-6797585 (marking/hoods.py), 0.2 m, the arrangement from class-022 (marking/above.py): to port a closed box, where its lid meets the arm and its two inner corners, its round cover from class-013; plate: the one running aft from each corner, its head's two ends; frames: the white ones along the front, from class-024 and dvids-6797585, 0.2 m; bars [x, z, height] and gear [x, z, breadth, height] beside them, dvids-6797585, 0.2 m.",
+ "top": [[56.84, 9.25, 0], [56.84, 9.25, 2.97], [56.04, 9.11, 3.9], [51.98, 7.86, 7.85]],
+ "foot": [[56.45, 0], [56.45, 3.05], [55.7, 3.95], [51.98, 7.8]],
+ "webs": 0.62,
+ "corner": {"arm": 55.58, "frames": {"at": [56.18, 9.05, 0.56], "middles": [1.44, 0.53, -0.36, -1.29]}, "bars": [[55.05, -2.3, 1.08], [54.8, -2.35, 0.95], [54.7, -2.2, 0.95]], "gear": [53.93, 5.45, 0.42, 0.5], "inner": [[55.42, 8.83, 3.0], [55.95, 9.08, 2.72]], "plate": {"starboard": [[55.95, 9.06, 3.8], [54.9, 8.55, 3.42]], "port": [[55.42, 8.83, 3.0], [54.93, 8.6, 3.6]]}}
+},
+"silo": {
+ "note": "The open box round the Sylver cells and all on its after end, read through class-077's camera (Duncan's twin, resected on this box and the bow), 0.1 m, 0.2 m at its fore end; its corners from Defender's own photos, 0.05 m. foot and top: [fore x, y, half breadth, after x, y, half breadth]. horn: the wide after corners' fore ends, port and starboard. block: the lids' plates, their middles from an overhead of 2025, twice the plates' own spacing in class-013 and 017. The sides' fittings from class-083 and the refit's photo, both level abeam, 0.15 m. open: how far a lid and an exhaust leaf swing, guessed from class photos of them open. mouth: a cell's, square, and deep: the longest round it takes, both cited (fact: Sylver A50 module); uptake: the way out between a module's rows, guessed to nearly fill what its leaves cover. A lid is dark beneath, inside a pale rim (class-123).",
+ "foot": [44.35, 7.45, 4.78, 33.1, 7.14, 5.93],
+ "top": [43.7, 10.35, 4.16, 33.41, 10.27, 5.05],
+ "wall": [42.9, 0.42],
+ "horn": [34.45, 35.55, 3.86, 1.0],
+ "floor": 9.15,
+ "parapet": [9.15, 9.42, -2.0, 2.35, 34.05],
+ "block": {"fore": 42.95, "aft": 34.42, "half": 1.27, "middle": 2.15, "top": 9.44, "thick": 0.16},
+ "module": {"middles": [41.0, 38.42, 35.84], "pitch": 0.625, "hinge": 1.0, "lid": [0.585, 0.7, 0.085], "vent": [2.5, 0.19, 0.1], "mouth": 0.56, "uptake": [2.4, 0.3], "deep": 5.05},
+ "after": {"louvres": [[-4.85, 9.46, -3.98, 10.2, 0], [3.96, 9.15, 4.98, 10.16, 1]], "vents": [[-1.95, 8.84, -1.48, 9.33], [-1.44, 8.84, -0.96, 9.33], [-0.92, 8.84, -0.44, 9.33]], "slots": [0.25, 8.93, 1.8, 9.38], "doors": [[-4.5, 7.88, -3.86, 8.7], [0.74, 8.03, 1.27, 8.8]], "manhole": [2.08, 8.4, 0.19, 0.31], "ladder": [-0.24, 0.11], "lamps": [[-2.93, 8.86], [2.1, 9.08]], "lockers": [[2.26, 7.76, 2.67, 8.3], [2.72, 7.7, 3.12, 8.5]], "boxes": [[-2.1, 7.95, 0.34, 0.4]], "pipe": [4.96, 8.75], "horn": [4.33, 8.98], "alarm": [3.62, 8.83], "slot": [0.63, 1.18]},
+ "side": {"panels": [[36.1, 40.0], [40.25, 43.15]], "lamps": [[43.4, 9.8], [38.4, 9.8], [35.5, 9.75]], "ring": [39.32, 8.57], "manhole": [37.95, 8.4], "box": [34.27, 8.64], "sign": [37.57, 9.15, 38.91, 9.34], "clamps": [[33.71, 8.33], [34.83, 8.38], [35.7, 8.33]]},
+ "fore": {"lamps": [2.7, 9.85], "horns": [3.7, 9.75], "manholes": [2.05, 8.55], "box": [-3.5, 9.14]},
+ "post": [[32.1, 7.2, -4.43], [32.93, 8.72, -1.05]],
+ "stand": [31.62, 32.2, -0.55, 0.5],
+ "open": {"lid": 100, "vent": 85}
+},
+"ceptor": {
+ "note": "The new silo ahead of it. plate: its starboard side plate from the two photos of it uncovered (navylookout-missile-silos-hms-ddefender, scaled by the box behind it), 0.1 m, taken the same to port; its half breadth from the overhead of 2025, 0.2 m. The cells' places are guessed: eight across in four pairs by three deep, at the Type 23's 0.85 m pitch across, on the four openings that overhead shows; the caps' form from the Type 23's (class-135, 137), their height 0.45 m over the deck's edge in the same photo. The low coamings and what closes the ends are guessed. tube: [its bore's radius, how deep it is], guessed to hold the cited canister, 0.275 m square, and to stop short of the tube leaning the other way across the ship.",
+ "plate": {"foot": [45.0, 48.1, 4.62], "top": [45.27, 47.88, 4.46], "high": 0.95, "thick": 0.32},
+ "x": [45.72, 46.55, 47.38],
+ "z": [0.62, 1.47, 2.78, 3.63],
+ "coaming": 0.2,
+ "cap": [0.34, 0.33],
+ "lid": 0.29,
+ "tube": [0.27, 2.6],
+ "lean": 7
+},
+"foredeck": {
+ "note": "From above on two sisters (class-013, 022, 024), 0.2 m, and Defender's overhead of 2020. hatch: over the anchor's chain. boxes: beside the gun, [x, z, length, breadth, height], and the post, from dvids-6797585 and class-022 (marking/hoods.py, above.py), 0.2 m. bollards [x, z, radius, height]: Defender's own in baltops-fore, their breadth out from the overhead of 2020, 0.1 m; polished metal; of the port after pair one head shows, over the fairlead (dvids-6797585). ring, the round fairlead at the deck's edge, with ring_port where it stands on that side; tubes: the floating decoys', their outer ends, their saddles, the beam's top and the frame beside each [z, breadth, top]; locker [x from, x to, z from, z to, top]; screen, the plate forward of them, bar and bracket before it; ledge, the plate under the fairleads: rays from baltops-fore and returning_to_portsmouth crossed to starboard, cold-response and dvids-6797585 cast to port, 0.1 m (marking/tubes.py).",
+ "hatch": [75.15, 73.0, 0.52],
+ "boxes": [[50.45, 3.05, 0.8, 0.85, 0.4], [50.05, -4.1, 1.1, 0.8, 0.45]],
+ "post": [49.58, -4.2, 1.38],
+ "bollards": [[36.25, 8.85, 0.245, 0.6], [37.42, 8.85, 0.245, 0.6], [31.01, 9.2, 0.085, 0.77], [31.62, 9.2, 0.085, 0.77]],
+ "ring": [33.2, 9.6, 0.22],
+ "tubes": {"ends": [[28.57, 7.7, 9.74], [29.57, 7.7, 9.68]], "radius": 0.29, "inner": 6.65, "inner_high": 7.67, "saddles": [9.46, 7.7], "beam": 7.28, "locker": [27.4, 28.08, 9.27, 9.69, 7.46], "frame": [7.45, 0.36, 8.24]},
+ "lamps": [63.6, 5.55],
+ "wire": [[75.0, 0.55], [56.4, 3.1]],
+ "ring_port": 31.3,
+ "screen": {"foot": [30.7, 7.14, 9.88], "top": [31.0, 8.07, 9.4], "inner": 6.2, "bar": [30.9, 31.75, 7.42, 9.42], "bracket": [31.85, 0.42, 7.93]},
+ "ledge": {"starboard": [30.74, 33.76], "port": [30.45, 31.75]}
+},
+"shelves": {
+ "note": "The brackets on the mast. radar, cone and lower: both bows (baltops-fore, dvids-6797585) and the overhead (class-013), 0.1 m; dome's shelves 0.15 m; small: the shelf high on each side with a white dome [x, how far out, radius], from both bows, 0.1 m; twins from the overhead and the bow, 0.2 m. root and tip: [x, half breadth or z pair, foot, top].",
+ "radar": {"root": [19.7, 0.62, 20.5, 21.42], "tip": [22.62, 0.36, 20.98, 21.42]},
+ "cone": {"root": [18.9, 0.42, 24.85, 25.92], "tip": [20.98, 0.3, 25.62, 25.92], "at": 20.55, "aerial": [26.2, 26.82, 0.33, 0.2]},
+ "lower": {"root": [[20.35, -3.05], [19.35, -4.0]], "tip": [[22.25, -5.8], [21.6, -6.3]], "foot": [17.3, 17.42], "top": 18.06},
+ "dome": {"tip": [14.87, 16.2, 6.12, 20.17, 20.7], "root": [14.47, 16.99, 3.3, 17.43, 20.7], "stand": [14.8, 16.45, 5.0, 6.0, 21.24]},
+ "twins": {"x": [15.42, 16.12], "tip": [3.95, 25.62, 26.02], "root": [3.0, 25.0, 26.02], "at": [14.98, 16.47], "aerials": [26.12, 26.7, 0.19]},
+ "small": {"x": [15.35, 15.87], "foot": 32.6, "top": 32.95, "out": 0.6, "dome": [15.62, 0.3, 0.1]}
+},
+"domes": {
+ "note": "The satcom domes: each through its outline in two or three photos, 0.1 m. at, foot, top, widest [y, radius], foot's radius. aft: a ball to its seam, a cone under it to the foot and an eight-sided stand [foot, half breadth], from hamburg_stern and the Indian review, 0.05 m.",
+ "side": {"at": [15.72, 5.5], "foot": 21.38, "top": 23.6, "wide": [22.6, 1.17], "base": 0.86},
+ "aft": {"at": [-6.02, -0.04], "foot": 19.0, "top": 20.65, "base": 0.81, "radius": 0.975, "seam": 19.515, "stand": [18.62, 0.76]},
+ "roof": {"at": [24.88, -0.1], "foot": 15.9, "top": 17.24, "radius": 0.73, "flange": 0.82},
+ "sailor": {"at": [23.44, -2.06], "foot": 17.08, "top": 18.4, "radius": 0.66}
+},
+"receivers": {
+ "note": "One electronic-support receiver on each of the mast's eight faces, 0.1 m; the ones on the slanting faces carry a second box under the hood (baltops-fore, class-106). offset: how far each stands from its face's middle toward the bow, and flange, the plate behind it, from baltops-fore and dvids-6797585: the middle of each forward face, within 0.1 m; the after ones held against hamburg_stern and the Indian review, 0.1 m. eyes: the row of small eyes over them, by face, from baltops-fore, 0.05 m; the after faces' taken like the forward ones'.",
+ "foot": 28.61,
+ "top": 30.2,
+ "wide": 0.78,
+ "stubs": 30.53,
+ "offset": {"fore": 0.0, "side": 0.0, "aft": -0.05},
+ "flange": [1.06, 1.74],
+ "eyes": {"front": [-1.37, -0.16, 0.16, 1.37], "fore": [-0.64, 0.58], "side": [-0.34, 0.04, 1.3], "aft": [-0.45, 0.4], "back": [-1.37, -0.16, 0.16, 1.37]}
+},
+"rods": {
+ "note": "Lightning rods, 0.05 m. cap: one on the middle of each of the mast's slants [y, length, rise]. ball: four on Sampson's ball, in two pairs that leave its two array faces clear: each half degrees either side of the axis, leaning lean degrees from it. One shape fits seven photos within 0.04 to 0.19 m, the ball at a different angle in each (3 to 132 degrees), so it turns with the antenna, as SAMPSON-rotation-composite-3 shows (marking/turn.py).",
+ "cap": [33.05, 2.4, 12],
+ "ball": {"y": 37.57, "half": 29.6, "lean": 55.7, "long": 2.25, "rise": 22.5}
+},
+"yards": {
+ "note": "Four yards on the mast's corners: plan from above (class-013), 0.15 m, every member's height from baltops-fore through the plane each stands in, 0.05 m. Distances run out from the root along each yard.",
+ "fore": {"root": [19.95, 3.4], "tip": [23.62, 7.74], "beam": [21.6, 21.95], "slim": 4.8, "chord": [0.35, 4.62, 20.98], "struts": [1.55, 2.7, 3.85], "brace": [1.35, 0.25], "hanger": [4.62, 20.65], "arm": [5.75, 20.62], "wind": 5.62, "mushroom": [4.65, 22.44], "whip": [5.45, 23.38], "radome": [0.45, 22.56, 22.74]},
+ "aft": {"root": [11.75, 3.35], "tip": [7.9, 7.52], "beam": [21.52, 21.84], "slim": 4.2, "chord": [0.7, 4.3, 20.91], "struts": [0.95, 2.05, 3.15, 4.25], "brace": [1.8, 0.65], "mushroom": [1.2, 22.28], "radome": [2.35, 22.51, 22.51], "whip": [2.42, 23.5], "drop": [2.3, 19.42], "loop": [5.75, 21.18, 22.16]}
+},
+"lamps": {
+ "note": "The mast's stacked signal lamps on their arms, one of each a side: [x, height, arm's length, paint]. The upper two from both bows (baltops-fore, dvids-6797585), which agree within 0.05 m; the lowest from the bow and from above, 0.15 m.",
+ "mast": [[17.72, 27.6, 0.5, "lens"], [17.72, 23.1, 0.6, "dark"], [17.95, 18.55, 1.35, "lens"]]
+},
+"tiles": {
+ "note": "The absorbing panels on the mast: their edges on the faces from both bows, 0.1 m. front: [y low, y high, z port, z starboard, how many wide and high]. side: to port only, across the slant and on along the side: [y low, y high, x of the after edge, how many wide on the slant, on the side, and high].",
+ "front": [[20.1, 23.28, -9, 9, 7, 5], [17.35, 20.0, -9, 0.1, 6, 6]],
+ "side": [17.45, 20.3, 16.95, 1, 4, 6]
+},
+"mastfaces": {
+ "note": "The louvre, doors and the hailer on the mast, 0.1 m: louvre [x, y] pairs on its side, to starboard only (to port hamburg_stern and dvids-6797585 show plain plating there), the door [z, y] pairs on its front, the hailer on the dome shelf's fore face [y, z]. back: on the after face, from hamburg_stern and flickr-51119161017, 0.1 m: the plate over its way in [z, y, z, y] and the oval hatch in it [z, y, half breadth, half height], the round lamps [z, y], the open pipe's end [z, y], the round cover [z, y, radius].",
+ "louvre": [16.37, 16.76, 17.15, 17.88],
+ "door": [0.42, 15.72, 1.4, 17.45],
+ "hailer": [19.82, 4.7],
+ "seams": [25.43, 30.62, 20.05, 32.96],
+ "back": {"plate": [-2.79, 18.28, -1.29, 20.03], "hatch": [-2.04, 19.15, 0.275, 0.345], "lamps": [[-0.23, 30.96], [0.23, 30.96], [0.27, 20.27]], "pipe": [3.05, 20.07], "cover": [-1.1, 29.25, 0.25]}
+},
+"roof": {
+ "note": "The bridge roof's fittings from both bows and from above, 0.15 m; which are Defender's own from the two bows, the rest from class-013 and 106. The ladder seen over its edge from the bow is the one on the mast's wall (houses).",
+ "top": 15.5,
+ "plinth": [23.1, 24.45, 6.1, 7.5, 15.98],
+ "mushrooms": [[24.55, 4.35], [24.55, -4.35]],
+ "cones": [[24.7, 3.6]],
+ "camera": [24.65, 2.3],
+ "post": [25.35, 0.9, 17.2],
+ "whips": [[24.35, -4.68, 21.7]],
+ "lamps": [[25.35, 1.6], [25.4, -2.2], [24.3, 5.0], [24.3, -5.6]]
+},
+"windows": {
+ "note": "Nine panes: three ahead, two on each slant, one on each side, from class-085, 116 and 017 on the house's own corners; the posts between them 0.1 m. after: the window and the door in the slanting after wall, in metres along it from its outer corner at the sill, and height (hamburg_stern, 0.05 m; the door's foot at the wing's floor).",
+ "sill": 13.82,
+ "head": 14.98,
+ "post": 0.2,
+ "cases": 15.2,
+ "after": {"pane": [[0.68, 14.08], [1.56, 14.08], [1.68, 14.98], [0.61, 14.98]], "door": [1.95, 2.81, 12.62, 14.88], "light": [2.28, 2.6, 14.11, 14.69]}
+},
+"cannon": {
+ "note": "The Phalanx: where it stands from two photos of Defender (baltops-middle and the Indian review) and the overhead, 0.15 m; the way each rests from the same photos: outboard, the starboard one a little aft. The mount itself is the Ford's, measured there through a solved camera (ford/facts.json layout.weapons.kinds.phalanx, arms.py phalanx()), 0.03 m; Defender's own close-up (flickr-52942491470) gives its muzzles 1.96 to 2.11 m ahead of its axis and its top 3.54 to 3.63 m up, the Ford's being 2.09 and 3.6, and the same table, trunk and greys. The locker behind it (long, deep, its top, its face from the mount's axis) by eye, its face far enough back for the mount to turn.",
+ "at": [-7.0, 10.85, 8.9],
+ "heading": [90, -100],
+ "table": [2.38, 2.05, 0.25],
+ "locker": [1.9, 0.58, 11.3, 1.25],
+ "travel": {"train": [-150, 150], "elevation": [-25, 85]}
+},
+"machine_gun": {
+ "note": "The 30 mm guns: axis from the overhead and the muzzle's place, 0.15 m; form from class-098, 095, 101 and 118 by ratio to the ring's 1.11 m.",
+ "at": [4.6, 12.42, 7.4],
+ "heading": [0, 0],
+ "trunnion": [-0.16, 1.66, 0],
+ "travel": {"train": [-165, 165], "elevation": [-15, 65]}
+},
+"director": {
+ "note": "The sighting heads on the bridge roof: place from both bows and the overhead, 0.1 m; the barrel from baltops-fore and class-116, which agree within 0.03 m (its middle above the plinth, length and width; its flat ends' width, how far each seam stands from the middle), and the cradle from the same two (half its width outside, its foot, how thick, how deep fore and aft). windows: across to port and up from the barrel's middle, width, height, and whether round: class-116, whose head stands 26 degrees off the camera, 0.02 m. Grey as the plinth under them, whose lit faces match. travel: guessed from what stands round each.",
+ "at": [23.87, 15.98, 6.85],
+ "ball": [0.535, 1.14, 0.69],
+ "travel": {"train": [-160, 160], "elevation": [-20, 85]},
+ "end": 0.4,
+ "seam": 0.32,
+ "cradle": [0.405, 0.045, 0.09, 0.3],
+ "windows": [[-0.16, 0.17, 0.155, 0.16, 1], [0.145, 0.0, 0.16, 0.165, 1], [-0.215, -0.08, 0.055, 0.13, 0], [-0.145, -0.08, 0.055, 0.13, 0], [-0.18, -0.215, 0.035, 0.035, 1]]
+},
+"radars": {
+ "note": "Bars from both bows and the overhead (upper and lower) and baltops-aft with the overhead (aft), 0.15 m: pivot, bar's length, height and depth, gear box's depth, width and foot; the upper bar's height and its box from baltops-fore close up, 0.03 m. search: the S1850M's face from the overhead (length 8.55 m; 1.34 m ahead of its axis) and in profile from baltops-middle and class-125, 0.15 m. aft: heights read again from baltops-aft at full size, 0.03 m; box's last number is the height of the stand under it.",
+ "upper": {"pivot": [22.2, 22.1, -0.05], "bar": [3.8, 0.34, 0.3], "box": [0.55, 0.66, 21.42, 0]},
+ "lower": {"pivot": [21.78, 18.72, -5.42], "bar": [2.9, 0.16, 0.24], "box": [0.55, 0.5, 18.06, 0]},
+ "aft": {"pivot": [-45.75, 15.64, 6.58], "bar": [2.9, 0.12, 0.24], "box": [0.5, 0.45, 14.97, 0.16]},
+ "search": {"at": [-28.24, 0.0], "rate": 12, "face": [8.55, 0.6, [2.2, 23.67], [0.72, 26.4]], "hump": [[23.35, 1.75, 1.83, 1.9], [23.97, 1.0, 2.15, 2.75], [25.06, 0.4, 1.78, 2.85], [26.15, -0.25, 0.3, 2.6]], "ring": [1.83, 23.12, 23.35], "skirt": [2.02, 22.56, 1.86, 23.1]}
+},
+"houses": {
+ "note": "What is fixed to the walls of the houses: each read off its wall in one or two photos of Defender (baltops-fore, middle and aft, the Indian review, dvids-6797585, hamburg_stern), 0.2 m along it and 0.1 m in height. The middle house's from its walls laid flat in six photos (marking/flat.py), 0.1 m; its port side has a door, a lamp and boxes of its own (cold response, dvids, flickr-52673088351). Port's fittings mirror starboard's where the port photos don't show them; the tower's to starboard only; the after mast's as solved with its block (marking/gear.py). The block's great intake from the Indian review photo laid flat, its left post and foot in baltops-middle too, 0.15 m; its blades' pitch from that photo's brightness, 0.002 m. The base's after wall from hamburg_stern alone, to port; its starboard half is guessed as port's outer door and what stands round it. list: kind, wall, side of the ship, then the places along the wall and up it. The ladder at 19.3 stands on both sides (baltops-fore over the bridge's roof, hamburg_stern), its foot at the wing's floor. The last number of a louvre or a box is how far it stands proud, from its side's width in the same photo, 0.03 m.",
+ "list": [["louvre", "house side", "both", 7.39, 16.66, 9.47, 15.09, 1, 0.14], ["louvre", "house side", "both", 11.5, 16.77, 12.25, 15.6, 0, 0.1], ["louvre", "house side", "starboard", 5.95, 16.5, 7.15, 15.42, 0, 0.04], ["louvre", "house side", "starboard", 5.9, 11.85, 6.65, 11.15, 0], ["flood", "house side", "both", 12.05, 14.9], ["channel", "house side", "starboard", 11.0, 14.67, 11.66, 10.0], ["channel", "house side", "port", 12.45, 14.77, 13.12, 10.0], ["trunk", "house side", "starboard", 10.7, 14.7, 10.96, 9.72, 0.15], ["pipe", "house side", "starboard", 10.62, 14.7, 10.62, 9.74], ["pipe", "house side", "starboard", 10.44, 14.35, 10.44, 9.74], ["door", "house side", "starboard", 11.78, 11.9, 12.8, 9.95], ["door", "house side", "port", 11.2, 11.9, 12.22, 9.95], ["door", "house side", "both", 13.23, 11.9, 14.2, 9.95], ["box", "house side", "both", 13.24, 12.39, 13.6, 11.95, 0.2], ["box", "house side", "both", 13.82, 12.38, 14.2, 11.95, 0.2], ["ladder", "house side", "both", 14.5, 14.25, 14.95, 9.8], ["door", "house side", "both", 15.24, 11.8, 16.23, 9.95], ["door", "house side", "both", 16.57, 11.8, 17.61, 9.95], ["lamp", "house side", "both", 7.42, 11.46], ["lamp", "house side", "both", 8.39, 11.45], ["lamp", "house side", "both", 10.1, 11.47], ["lamp", "house side", "both", 15.0, 11.64], ["hydrant", "house side", "both", 7.28, 11.0], ["hook", "house side", "both", 7.84, 11.2], ["hook", "house side", "starboard", 9.33, 12.35], ["sign", "house side", "port", 7.8, 11.15, 8.12, 10.75, "yellow"], ["horn", "house side", "both", 15.24, 14.57], ["box", "house side", "both", 13.3, 17.5, 13.68, 17.28, 0.25], ["ladder", "house side", "both", 19.3, 16.5, 19.7, 12.5], ["sign", "house side", "both", 19.22, 16.85, 19.0, 16.5, "white"], ["door", "base side", "both", -1.33, 11.75, -0.33, 9.95], ["louvre", "base side", "both", -0.2, 11.95, 1.5, 10.0, 1], ["ladder", "base side", "both", -2.46, 12.4, -1.94, 9.8], ["louvre", "base side", "both", -3.0, 12.43, -2.5, 11.94, 0], ["sign", "base side", "both", -1.72, 11.48, -1.37, 11.27, "yellow"], ["door", "base side", "both", 3.25, 11.75, 4.2, 9.95], ["lamp", "base side", "both", 2.18, 11.41], ["lamp", "base side", "both", -1.63, 10.94], ["hook", "base side", "both", -1.74, 12.31], ["pan", "base side", "both", -5.18, 12.05], ["pan", "base side", "both", -4.13, 12.05], ["pan", "base side", "both", -3.6, 12.05], ["lamp", "base side", "both", -5.2, 11.42], ["lamp", "base side", "both", -4.49, 11.42], ["box", "base side", "both", -5.4, 10.83, -5.12, 10.31, 0.22], ["box", "base side", "both", -4.98, 11.04, -4.66, 10.36, 0.22], ["box", "base side", "both", -4.34, 11.21, -3.92, 10.79, 0.18], ["bottles", "base side", "both", -2.75, 10.55, -3.7, 9.75, 4], ["port", "funnel side", "starboard", -3.67, 18.49, -3.03, 17.43], ["badge", "funnel side", "both", -1.62, 16.63], ["louvre", "funnel side", "starboard", -0.12, 16.95, 1.18, 15.47, 1, 0.04], ["louvre", "funnel side", "port", -3.05, 15.35, -3.65, 14.42, 0], ["louvre", "funnel side", "both", -3.03, 13.53, -2.33, 12.72, 0], ["hook", "funnel side", "both", -3.48, 17.03], ["hook", "funnel side", "both", -0.37, 17.25], ["pan", "funnel side", "both", 1.66, 14.8], ["pan", "funnel side", "both", 1.98, 14.8], ["pan", "funnel side", "both", 2.5, 14.6], ["box", "funnel side", "both", 2.12, 14.2, 2.45, 13.98, 0.12], ["box", "funnel side", "both", 2.66, 14.18, 2.98, 13.96, 0.12], ["slants", "funnel fore", "starboard", 1.28, 18.33, -1.04, 17.45, 0.08], ["slants", "funnel fore", "starboard", 1.28, 17.33, -1.04, 15.4, 0.08], ["louvre", "middle side", "both", -16.71, 14.7, -15.41, 12.6, 2, 0.09], ["louvre", "middle side", "starboard", -17.1, 12.49, -16.66, 12.06, 0], ["door", "middle side", "starboard", -16.55, 11.75, -15.6, 9.95], ["door", "middle side", "both", -19.1, 11.75, -18.12, 9.95], ["door", "middle side", "port", -20.9, 11.75, -19.88, 9.95], ["slats", "middle side", "starboard", -21.36, 11.75, -20.6, 9.95], ["slats", "middle side", "starboard", -20.25, 11.75, -19.5, 9.95], ["sign", "middle side", "both", -14.36, 11.72, -13.67, 11.36, "amber"], ["flood", "middle side", "both", -18.22, 13.9], ["flood", "middle side", "port", -19.75, 12.2], ["lamp", "middle side", "both", -17.2, 14.58], ["lamp", "middle side", "both", -19.35, 11.35], ["lamp", "middle side", "starboard", -21.52, 11.25], ["lamp", "middle side", "port", -21.35, 11.55], ["horn", "middle side", "port", -21.35, 11.9], ["lamp", "middle side", "starboard", -15.0, 11.45], ["lamp", "middle side", "port", -14.95, 11.87], ["box", "middle side", "port", -14.98, 11.55, -14.78, 11.33, 0.12], ["box", "middle side", "port", -15.1, 11.02, -14.77, 10.66, 0.2], ["box", "middle side", "starboard", -15.1, 11.16, -14.72, 10.79, 0.3, "white"], ["box", "middle side", "starboard", -14.67, 10.98, -14.31, 10.4, 0.2, "white"], ["louvre", "middle side", "starboard", -14.26, 10.97, -13.9, 10.4, 0, 0.08], ["box", "middle side", "starboard", -15.5, 11.1, -15.34, 10.96, 0.12], ["box", "middle side", "both", -17.93, 10.9, -17.79, 10.77, 0.1], ["box", "middle side", "both", -13.25, 11.19, -13.149999999999999, 11.049999999999999, 0.12, "amber"], ["box", "middle side", "both", -13.25, 10.89, -13.149999999999999, 10.75, 0.12, "amber"], ["horn", "middle side", "both", -13.27, 11.85], ["hatch", "middle side", "starboard", -17.94, 15.13, -17.48, 14.72], ["hook", "middle side", "both", -14.78, 15.05], ["hook", "middle side", "both", -19.1, 12.32], ["strap", "middle side", "both", -17.38, 14.6, 9.95], ["door", "middle fore", "starboard", 2.5, 11.62, 1.0, 9.95], ["door", "middle fore", "starboard", -0.13, 11.73, -1.07, 9.95], ["door", "middle fore", "starboard", -2.14, 11.73, -3.06, 9.95], ["lamp", "middle fore", "starboard", 3.55, 11.45], ["lamp", "middle fore", "starboard", -3.8, 11.45], ["hydrant", "middle fore", "starboard", 3.05, 11.0], ["hook", "middle fore", "starboard", 2.4, 15.02], ["hook", "middle fore", "starboard", -2.55, 15.02], ["eye", "black side", "starboard", -15.2, 23.05], ["eye", "black side", "starboard", -15.75, 20.46], ["eye", "black side", "port", -15.22, 23.05], ["eye", "black side", "port", -15.12, 20.45], ["eye", "black fore", "starboard", 0.09, 20.47], ["eye", "black fore", "starboard", 0.26, 22.72], ["intake", "block fore", "starboard", 1.8, 15.1, -2.45, 13.05, 0.1], ["door", "block fore", "starboard", 7.6, 11.67, 8.45, 9.95], ["door", "block fore", "starboard", 6.2, 11.67, 7.03, 9.95], ["door", "block fore", "starboard", 4.05, 11.67, 5.0, 9.95], ["gooseneck", "block fore", "starboard", 5.43, 12.72], ["gooseneck", "block fore", "starboard", 3.63, 12.72], ["valve", "block fore", "starboard", 5.77, 12.05], ["valve", "block fore", "starboard", 3.8, 12.05], ["louvre", "block fore", "starboard", 6.2, 12.95, 6.8, 12.2, 0], ["hook", "block fore", "starboard", 6.08, 15.2], ["hook", "block fore", "starboard", 4.38, 15.2], ["louvre", "block fore", "starboard", -4.73, 15.1, -5.44, 14.6, 0], ["box", "tower side", "starboard", -30.6, 16.65, -29.79, 16.11, 0.4], ["cables", "tower side", "starboard", -30.05, 21.2, -30.2, 16.63, 5], ["cluster", "tower side", "starboard", -30.27, 15.59, 16.13, 0.13], ["lamp", "tower side", "starboard", -26.3, 15.78], ["hook", "tower side", "starboard", -28.1, 18.41], ["hook", "tower side", "starboard", -25.7, 17.6], ["hook", "tower side", "port", -28.1, 18.41], ["hook", "tower fore", "starboard", 1.39, 21.6], ["hook", "tower fore", "starboard", 2.38, 18.31], ["hook", "tower fore", "starboard", -0.69, 18.35], ["hook", "tower fore", "starboard", -1.8, 21.0], ["port", "funnel aft", "starboard", 2.32, 17.6, 2.74, 17.06], ["box", "funnel aft", "starboard", 1.76, 16.72, 2.31, 16.18, 0.3], ["cowl", "funnel aft", "starboard", -0.13, 17.27, 0.37, 16.7], ["louvre", "funnel aft", "starboard", -2.88, 16.24, -2.42, 15.76, 0], ["flood", "funnel aft", "starboard", -2.3, 14.3], ["door", "base aft", "both", -3.6, 11.7, -2.73, 9.95], ["wheel", "base aft", "both", -3.05, 10.9, 0.18], ["gooseneck", "base aft", "both", -2.72, 12.05], ["lamp", "base aft", "both", -2.13, 11.4], ["valve", "base aft", "both", -4.02, 12.23], ["box", "base aft", "both", -4.0, 12.08, -3.84, 11.98, 0.12], ["door", "base aft", "starboard", -1.6, 11.7, -0.7, 9.95], ["box", "base aft", "starboard", -1.22, 11.27, -1.08, 11.1, 0.1, "red"], ["box", "base aft", "starboard", -3.84, 11.56, -3.67, 11.19, 0.12, "amber"], ["box", "base aft", "starboard", -4.25, 11.28, -3.88, 10.93, 0.3], ["box", "base aft", "starboard", -4.42, 11.3, -4.28, 10.95, 0.12, "white"]]
+},
+"platform": {
+ "note": "The 30 mm guns' platforms, over the waist: plan from the overhead, heights from baltops-fore, 0.1 m; the net panels from class-095 and 101.",
+ "top": 12.4,
+ "low": 11.95,
+ "plan": [[7.4, 4.65], [6.1, 9.3], [2.7, 9.3], [1.1, 4.6]],
+ "posts": [[5.9, 8.4], [4.6, 8.4], [3.3, 8.4]],
+ "net": 0.95,
+ "panels": [3, 2, 3],
+ "arc": 2.55,
+ "shelf": [5.28, 7.95, 14.79, 0.95]
+},
+"badge": {
+ "note": "The ship's crest on both sides of the funnel, on a pale disc standing off it (baltops-middle), 0.05 m.",
+ "radius": 1.05,
+ "proud": 0.12
+},
+"exhausts": {
+ "note": "The funnel's top. The large pipe and the starboard small one from the overhead of a sister (class-013), 0.1 m. The one to port comes with the engine refit Defender returns from: its place and the raised flanges from a refitted sister (class-005), 0.3 m. The box, the aerial's cap, the black stub, the bent pipe, the dome's bracket and the arm with its whip: two or three of Defender's photos (hamburg_stern, the Indian review, returning_to_portsmouth), 0.1 m. whip: the thin one behind it to port, with the louvre and the lamp on the wall over it: hamburg_stern, 0.15 m; the whip still there in 2022 (the Cold Response photo).",
+ "large": [0.17, 0.0, 1.43],
+ "small": [[-2.38, 1.45, 0.42], [-2.3, -1.6, 0.42]],
+ "box": [-3.72, 0.58, 1.15, 0.85, 0.24],
+ "stub": [-1.2, -2.25, 0.14, 0.48],
+ "arm": {"foot": [-4.9, 2.88, 0.42], "tip": [-6.8, 2.88, 0.12], "y": [18.25, 18.62], "whip": 22.5},
+ "cap": [-4.13, -2.69, 0.2, 0.5],
+ "pipe": [[-3.28, -0.15], [-3.69, 19.86, -0.27], 0.05],
+ "bracket": {"wall": [0.88, 17.56], "end": [-6.55, 0.47, 0.55], "top": 18.62},
+ "whip": [[-5.62, 12.62, -3.0], [-6.05, 16.45, -3.0]]
+},
+"units": {
+ "note": "What stands on the bridge house's roof behind the mast, and on the after walls of that house and the middle one. roof: the cooling units, one each side: their form and height from hamburg_stern (port) and baltops-middle (starboard), 0.1 m: [middle x, z, how far the outer end is turned forward, degrees], the port one's turn as class-013 has it, the starboard one's from baltops-middle, from how much of their length its hoops show there, 5 degrees. casing: length and breadth, step, top, the hoops' top and length. boxes: the louvred boxes under the roofs' after edges, a pair to each house: [the wall, starboard end, port end, top, foot]; their ends from above (class-013), 0.2 m, the bridge house's height and depth from hamburg_stern, 0.15 m, the middle house's tops level with its lower roof (the Indian review), their height and depth guessed as the same. deep: how far the top and the foot stand out from the wall.",
+ "roof": [[6.47, -2.82, 27], [6.6, 2.82, 18]],
+ "boxes": [["house", 2.6, 0.4, 16.65, 14.62], ["house", -0.95, -3.0, 16.65, 14.62], ["middle", 2.5, 0.4, 14.2, 12.17], ["middle", -0.87, -2.9, 14.2, 12.17]],
+ "deep": [0.42, 0.62],
+ "casing": [1.02, 0.7, 17.34, 18.06, 18.48, 1.45]
+},
+"decoys": {
+ "note": "The six-barrelled decoy launchers in the waist: place from the overhead (class-013), 0.15 m; form from a photo of Defender's own (commons, replenishment with USNS Patuxent), their size against the overhead's.",
+ "at": [-2.1, 7.35],
+ "rise": 45,
+ "long": 1.2,
+ "bore": 0.065,
+ "spread": [0.3, 0.28]
+},
+"deckgear": {
+ "note": "Covered gear and vents standing in the waist: the overhead (class-013) and the Indian review, 0.2 m.",
+ "covers": [[0.35, 7.35, 1.7, 0.75, 80], [9.3, 7.5, 1.5, 0.8, -15]],
+ "vents": [[-3.95, 8.0]],
+ "rafts": [[-11.65, 8.0, 1], [-21.6, 8.0, 1], [16.4, 7.95, 1]]
+},
+"pole": {
+ "note": "The after mast: heights and widths from baltops-middle at 164 px to the metre and dvids-6797585, 0.05 m. On its block, all solved from baltops-middle with dvids-6797585, the Cold Response picture or hamburg_stern (marking/gear.py), 0.15 m: arms: the two box arms on each side, upper with the cones, lower with the post: [x, how far out, top, [depth, half width] at the end, the same at the wall]; platform, chest and dome: on its after face, the dome's windows by bearing from ahead; prow: the bracket over its fore face, with its aerial. Their forms from Daring's and Duncan's (class-105, 092, 086).",
+ "shaft": [[23.2, 0.34], [31.2, 0.222], [31.77, 0.31]],
+ "drum": [[31.75, 0.61], [32.45, 0.72], [32.93, 0.635]],
+ "neck": [[32.9, 0.243], [33.55, 0.225], [33.78, 0.218]],
+ "collar": [33.76, 33.83, 0.27],
+ "cone": 34.07,
+ "tube": [0.135, 0.125, 38.7],
+ "discs": [[26.25, 1.54], [29.28, 1.48], [30.79, 1.41]],
+ "loops": [[24.71, 1.03], [27.75, 1.03], [30.03, 0.63]],
+ "reach": [1.24, 0.2],
+ "cones": [-15.33, 1.86],
+ "arms": {"upper": [-15.38, 2.05, 22.11, [0.24, 0.195], [0.44, 0.29]], "lower": [-15.46, 2.86, 18.82, [0.245, 0.195], [0.53, 0.31]]},
+ "posts": [-15.46, 2.69, 22.63],
+ "platform": {"top": 22.08, "edge": 0.11, "root": 0.2, "port": [-18.2, -0.81], "starboard": [-18.3, 0.87]},
+ "chest": {"aft": -17.7, "z": [-0.2, 0.45], "foot": [21.45, 21.38]},
+ "dome": {"at": [-17.5, -0.05], "trunk": 0.48, "flange": 22.68, "rim": 0.41, "radius": 0.327, "crown": 23.59, "sight": [0.39, 0.095], "windows": [86, 158, 230, 302]},
+ "prow": {"end": -13.9, "tip": [0.22, 0.15], "root": [0.31, 0.21], "aerial": [-14.03, 0.0, 23.72, 24.13]},
+ "whip": [-16.2, 0.62, 25.08]
+},
+"middlewhips": {
+ "note": "The big whips on their louvred pedestals at the middle house's after corners, each pedestal's outer side in the plane of the house's: baltops-middle, dvids-6797585, the Cold Response and Indian review photos, 0.1 m, its height 0.15 m. Their lean outboard: Defender's own, both sides, in the fire drills photo. foot and size: its middle, its length and breadth at the foot and at the top, its height; set: how far the top stands ahead of the foot and outboard.",
+ "foot": [-19.48, 4.2, 14.08],
+ "size": [0.76, 0.82, 0.64, 0.66, 1.2],
+ "tip": [-21.6, 6.9, 26.6],
+ "set": [0.08, 0.06]
+},
+"afteruptake": {
+ "note": "The after uptakes' opening and the ladder on each side: the overhead (class-013) and baltops-middle, 0.2 m.",
+ "pipe": [-33.0, 0.0, 1.45],
+ "ladder": [-33.25, -32.65, 12.95, 17.86]
+},
+"rails": {
+ "note": "Rails round the top of the base under the funnel, their posts read in baltops with its cameras' misses there taken out, 0.1 m. from x, to x, lengths.",
+ "base": [[0.15, -1.5, 1], [-2.3, -5.05, 2]]
+},
+"aftface": {
+ "note": "What is fixed to the hangar's after face, read off it in the fire drills photo of Defender (navylookout-fire-drills-rest-hms-defender, its camera solved on the door, the ridge, the fins and the horizon), 0.1 m. The flight control office and the locker: corners triangulated between it and commons hamburg_stern, 0.15 m fore and aft, 0.05 m otherwise. Doors stood open in the photo are drawn shut. list: as in houses, z then y, port negative.",
+ "list": [["opening", "hangar", "starboard", -7.32, 13.86, -6.21, 13.48], ["opening", "hangar", "starboard", 5.57, 13.73, 6.65, 13.35], ["opening", "hangar", "starboard", -5.75, 13.4, -5.5, 13.16], ["ribbed", "hangar", "starboard", -7.27, 13.27, -6.12, 13.27], ["ribbed", "hangar", "starboard", -2.36, 13.28, -1.79, 13.28], ["ribbed", "hangar", "starboard", 1.75, 13.26, 2.3, 13.26], ["ribbed", "hangar", "starboard", 6.05, 13.16, 7.17, 13.16], ["ribbed", "hangar", "starboard", -7.52, 12.95, -7.96, 11.94], ["ribbed", "hangar", "starboard", 7.45, 12.89, 7.89, 11.82], ["ribbed", "hangar", "starboard", -8.92, 9.25, -9.38, 8.2], ["ribbed", "hangar", "starboard", 8.8, 9.18, 9.27, 8.1], ["horizon", "hangar", "starboard", -1.44, 13.29, 1.4, 13.29], ["pair", "hangar", "starboard", -3.3, 13.75, -2.64, 13.42], ["pair", "hangar", "starboard", 2.63, 13.72, 3.24, 13.38], ["sash", "hangar", "starboard", -7.04, 12.38, -6.52, 11.92, 1], ["sash", "hangar", "starboard", -4.67, 11.0, -3.97, 9.73, 2], ["sash", "hangar", "starboard", -6.49, 9.44, -5.84, 8.72, 1], ["sash", "hangar", "starboard", -5.25, 9.43, -4.74, 8.93, 1], ["sash", "hangar", "starboard", 4.72, 12.33, 5.23, 11.79, 1], ["sash", "hangar", "starboard", 3.99, 10.96, 4.53, 9.7, 2], ["sash", "hangar", "starboard", 6.4, 10.68, 6.94, 9.69, 2], ["sash", "hangar", "starboard", 4.63, 9.61, 5.13, 8.65, 2], ["scuttle", "hangar", "starboard", -3.75, 11.54, 0.11], ["scuttle", "hangar", "starboard", -5.49, 9.22, 0.06], ["scuttle", "hangar", "starboard", 4.37, 9.15, 0.04], ["speaker", "hangar", "starboard", -6.23, 10.12], ["speaker", "hangar", "starboard", -5.77, 8.78], ["speaker", "hangar", "starboard", -5.42, 8.79], ["speaker", "hangar", "starboard", 5.98, 10.01], ["speaker", "hangar", "starboard", 5.62, 8.65], ["speaker", "hangar", "starboard", 6.04, 8.73], ["lamp", "hangar", "starboard", -0.05, 12.56], ["hook", "hangar", "starboard", -3.62, 13.77], ["hook", "hangar", "starboard", 4.05, 13.31], ["hook", "hangar", "starboard", -4.33, 8.81], ["aerial", "hangar", "starboard", 4.28, 11.65, 12.5], ["leaf", "hangar", "starboard", -5.67, 8.61, -4.83, 7.0], ["leaf", "hangar", "starboard", 5.35, 8.56, 6.08, 6.95], ["sign", "hangar", "starboard", -8.4, 8.7, -8.24, 8.53, "green"], ["sign", "hangar", "starboard", 8.69, 8.57, 8.85, 8.4, "green"], ["sign", "hangar", "starboard", 8.53, 7.3, 8.69, 7.13, "green"], ["box", "hangar", "starboard", 6.58, 8.72, 6.87, 8.3, 0.22], ["box", "hangar", "starboard", 6.54, 7.81, 6.95, 7.53, 0.3], ["box", "hangar", "starboard", 7.2, 7.6, 7.45, 7.42, 0.12], ["box", "hangar", "starboard", 7.6, 7.6, 7.68, 7.5, 0.1], ["box", "hangar", "starboard", 8.05, 7.58, 8.35, 7.3, 0.18], ["slants", "hangar", "starboard", 3.85, 6.85, 4.46, 6.74, 0.06], ["slants", "uptake aft", "starboard", -1.15, 17.1, 1.2, 16.15, 0.105], ["monitor", "hangar", "starboard", -4.92, 13.05, [[-4.71, 12.61], [-4.62, 12.16], [-4.5, 11.84], [-4.38, 11.96], [-4.26, 12.35], [-4.16, 13.04]]], ["monitor", "hangar", "starboard", 4.8, 12.97, [[5.08, 12.85], [5.25, 12.48], [5.48, 12.09], [5.74, 11.83], [5.93, 12.08], [6.06, 12.97]]], ["display", "hangar", "starboard", 7.29, 10.25, 7.94, 9.6], ["port_", "hangar", "starboard", 4.08, 8.47, 4.43, 8.01], ["valve", "hangar", "starboard", 4.2, 7.2], ["pipe", "hangar", "starboard", 4.12, 7.35, 4.5, 6.95], ["valve", "hangar", "starboard", -6.55, 7.75]],
+ "office": {"front": [-47.8, 7.83, 9.09, 7.07, 8.12], "wall": [7.62, 9.17, 6.9, 8.35], "glass": [7.94, 8.98, 7.15, 8.05], "side": [8.0, 8.92], "side_at": 0.6},
+ "locker": {"off": 0.36, "front": [[8.37, -7.86, -6.86], [6.74, -8.08, -6.55]], "wall": [[8.49, -7.9, -6.76], [6.7, -8.12, -6.38]], "grilles": [[-7.94, -7.47], [-7.28, -6.78], 7.34, 6.86]},
+ "leaves": {"joints": [12.38, 11.02, 9.59, 8.17, 6.73], "hinges": [-2.82, -1.82, -0.83, 0.17, 1.17, 2.17, 3.1], "stripes": [[-0.73, -0.6], [0.56, 0.69]], "thick": 0.08}
+},
+"aftroof": {
+ "note": "On the hangar's roof, its ridge and its fins: dome, cone and fin whip through the fire drills camera, their distance fore and aft from the ridge (dvids-6797585 shows the cone and the dome standing on it), 0.15 m. The big whip's foot in the overhead (class-013) and that camera agree within 0.1 m; its height by ratio in class-062, 0.7 m. The loop of pipe, mushrooms, hatches and covers: class-013, another ship of the class, 0.2 m; their heights guessed. spire (a pointed cover on its stand), cabinet: baltops-aft, on the ridge, 0.1 m up it and 0.2 m across her; the fire drills photo has a lamp where the spire stands. The mushroom at -42.08 to port, on another ship of the class, is not on Defender (hamburg_stern). ribs: baltops-aft, on the starboard fin alone. horns (loud hailers), and the pipe up the ridge to port with its bar (z, head, end): baltops-aft, from the port fin's corner, 0.1 m. whip: leans aft, its foot and tip triangulated from eight of Defender's photos, 0.2 m (references/research/marking/whipfit.py).",
+ "dome": [-45.75, -4.21, 14.3, 14.72, 0.17],
+ "cone": [-45.7, -0.42, 14.23, 14.86, 0.31, 0.22],
+ "whip": [[-42.6, 12.9, 0.03], [-44.95, 23.45, 0.03]],
+ "finwhip": [-45.75, -6.6, 14.97, 16.95],
+ "loop": [-35.0, -41.7, 2.9],
+ "mushrooms": [[-43.68, -7.4], [-42.07, 7.21]],
+ "box": [-36.4, -5.7],
+ "round": [[-32.44, -6.23, 0.3]],
+ "hatch": [-30.79, -6.39, 0.75, 0.75],
+ "covers": [[-25.07, -6.44], [-25.81, -6.32]],
+ "slot": [-33.65, -6.53],
+ "spire": [-45.75, 4.2, 14.12, 14.33, 14.93, 0.24],
+ "cabinet": [5.45, 13.5, 0.66, 0.67],
+ "ribs": [14.76, 14.36, [0.2, 0.38, 0.56]],
+ "pipe": [-6.3, 14.13, -7.22],
+ "horns": [[3.5, 13.7], [-4.4, 13.82]]
+},
+"quarter": {
+ "note": "The boat bay's door, shut, to starboard (baltops-aft), port within 0.3 m (dvids-6797585): its joints and windows, 0.05 m; its corners' radius against the ship drawn through the cameras of baltops-aft and hamburg_stern, 0.1 m. The quarter: nets' and rails' joints from baltops-aft to starboard and hamburg_stern to port, which agree within 0.15 m; both lean in 0.38 m over their height (class-013 from above). The bell fairlead, its plates, the rafts, bollards and the ladder with its lifebuoy: the same photos, 0.15 m; both sides alike in all three. skids: the wooden ways the rafts slide down, from under the inner one to her edge (baltops-aft and flickr-52924819897), 0.1 m. plates: read again there, the after one running on behind the bell, which comes through it. opening: slats to port alone, abaft the boat bay's door (hamburg_stern, 0.05 m; open and rusting in the photos of 2020 to 2022). slot: the hooded slot on her side abaft each Phalanx's bulge: its ends and foot, and how far its hood stands out (baltops-middle to starboard, dvids-6797585 to port, which agree within 0.1 m).",
+ "door": {"x": [-33.24, -42.84], "y": [6.9, 11.55], "radius": 0.4, "joints": [10.77, 10.0, 9.24, 8.47, 7.7]},
+ "windows": {"x": [[-33.88, -35.01], [-40.94, -42.06]], "y": [10.35, 9.6, 8.82, 8.05], "high": 0.49},
+ "cover": [-43.37, 10.68, -43.92, 10.22],
+ "hood": [-32.04, 8.53, -32.64],
+ "lean": 0.38,
+ "high": 1.11,
+ "nets": [-54.55, -56.2, -58.3, -60.48, -62.62, -64.78, -66.94, -69.11, -71.3, -73.48, -75.74],
+ "stern": [-8.5, -6.5, -4.4, -2.3, -0.25, 1.8, 3.9, 5.95, 8.3],
+ "rail": [-51.4, -54.4, 2],
+ "bars": [0.21, 0.56, 1.0],
+ "bell": [-49.95, 0.33, 0.3],
+ "flange": [-49.46, -50.6],
+ "plates": [[[-51.22, 0.05], [-51.15, 1.2], [-50.62, 1.2], [-50.6, 0.83], [-50.45, 0.8], [-50.68, 0.06]], [[-50.43, 0.78], [-50.65, 0.06], [-49.2, 0.1], [-49.13, 1.27], [-49.62, 1.24], [-49.66, 0.95]]],
+ "pads": [[-52.8, -54.1], [-59.0, -59.63], [-63.4, -64.1], [-74.13, -74.91]],
+ "rafts": [[-48.55, 8.55, 7.71], [-48.55, 9.2, 7.42]],
+ "ladder": [-47.62, -47.95, 1.65],
+ "bollards": {"x": [-53.0, -54.1], "z": 8.92, "radius": 0.29, "high": 0.76, "base": [-52.7, -54.75, 8.55, 9.35]},
+ "hooded": [-50.6, 9.15, 1.45],
+ "fairlead": [-65.4, 4.46, 0.36],
+ "lightbox": [-65.35, 5.81, -65.99, 5.62],
+ "bracket": [-64.9, 6.36],
+ "skids": [[8.0, 7.3], [9.62, 6.66]],
+ "opening": [[-43.35, 7.5], [-43.03, 7.5], [-43.03, 8.0], [-43.35, 8.0]],
+ "slot": [-11.52, 8.41, -10.84, 0.28]
+},
+"stern": {
+ "note": "The flat stern's fittings, read off it in hamburg_stern, 0.08 m; the lamps' arm (its foot, reach and lamps' height) from its foot on the stern and its end in the same photo, 0.1 m. windows: covers in hull grey behind tan gaskets, shut as at sea (flickr-49229074142, all eight), their middles from hamburg_stern and their size, 0.74 by 0.64, and gasket from flickr-52527420636 against the plate they are in, 0.03 m; its dark joint and the drain between each upper pair the same. bells: mouths flared to an open throat, their size from the same photo. louvres: slats counted there, eleven in the wide one, ten in the narrow.",
+ "louvres": [[-7.62, 5.98, -6.7, 5.1], [-1.03, 6.04, -0.66, 5.16], [1.93, 6.05, 2.28, 5.17]],
+ "bells": [[-6.48, 4.37, 0.35], [6.76, 4.44, 0.51]],
+ "panels": [[-5.8, 5.62, -3.79, 3.66], [3.99, 5.62, 5.97, 3.68]],
+ "windows": [[[-5.29, 5.13], [-4.375, 5.145], [-5.26, 4.145], [-4.325, 4.14]], [[4.485, 5.14], [5.395, 5.145], [4.535, 4.14], [5.445, 4.16]]],
+ "hole": [0.71, 4.75, 1.27, 4.21],
+ "lights": [-0.12, 5.85, 0.56, 0.24],
+ "strips": [[-8.45, 6.17, -8.15, 5.04], [8.6, 6.17, 8.3, 5.06]],
+ "window": [0.74, 0.64, 0.22, 0.09],
+ "slats": [11, 10, 10],
+ "drains": [[-4.83, 4.93], [4.94, 4.93]]
+},
+"marks": {
+ "note": "What is painted aft, for the paint: the flight deck from above (class-013, checked against class-015), 0.1 m; its letters as Defender wears them in hamburg_stern; the stern's number and the quarter's name, door and draught marks from hamburg_stern and baltops-aft, 0.05 m. The stern's draught marks count to the screws' tips: 10.2 at y 2.65. side: the number's strokes on the starboard side, her D36 (dvids and baltops-fore, marking/number.py), 0.03 m, the same to port turned about x 23.8 (its ends cast from dvids-6797585); draught: the figures at the bow, amidships and at the stern, their last letters in line: [x of that line, [the top figure, its foot's height]], the third column from hamburg_stern to port and baltops-aft to starboard, which agree within 0.05 m; bulb: the white sign beside the bow's that she has a sonar dome there (baltops-fore, marking/on_side.py), a line of [x, y] and its width, taken as the same to port. fore: the lines on the foredeck, the dashed circle round the gun and those round the 30 mm guns and the Phalanxes (class-013, 017), 0.15 m: [x, z, radius]. crest: read off baltops-fore, square to the wall, in metres from the disc's middle. tiles: the grid of absorbing tiles on the after face of the black pole (flickr-51119161017), 0.1 m: from y to y, a tile's breadth and height; the four white ones there are taken as made good in the refit. waist: the joints of her side along the waist (its panels' feet and uprights, the long door low down and the round-cornered one ahead of it, the weld under that) and outlet: the dark opening under the long door, traced in baltops-middle and cast on her plating, 0.03 m; port's (hamburg_stern) are the same within 0.2 m. quarter: also the hull door on each side, shut in hamburg_stern and open in baltops-aft, the same place in both within 0.05 m. beads: the weld round each panel set into the middle house's side (x, y; baltops-middle, port's guessed to match) and the fore silo's screen (z, y; baltops-fore), 0.1 m.",
+ "deck": {"red": [-50.27, 9.1], "centre": [-48.0, -65.1, -0.07], "cross": [-65.1, 8.45], "circle": [-67.7, -0.1, 2.6], "grid": [-66.2, -69.12, -1.53, 1.37], "diagonals": [[-53.77, 6.25, -58.29, 1.75], [-57.86, 6.24, -62.38, 1.74], [-53.74, -6.45, -58.27, -1.92], [-57.8, -6.43, -62.36, -1.93]], "dashes": [[-61.08, 5.11, 8.84], [-61.02, -5.28, -9.0]], "mark": [-60.67, -0.07], "letters": [["F", -73.6, -74.7, 2.5, 1.6], ["D", -73.6, -74.7, -1.9, -2.8]], "wide": 0.15},
+ "number": {"y": [2.63, 3.86], "letters": [[-1.72, -0.84], [-0.27, 0.56], [1.14, 1.92]], "width": 0.13},
+ "name": {"x": [-72.57, -74.66], "y": [5.67, 5.9], "gap": 0.07, "width": 0.035},
+ "door": [-69.82, 5.7, -70.98, 3.72],
+ "draught": {"high": 0.1, "columns": [[65.76, [8.8, 3.34]], [-47.33, [8.6, 2.52]], [-65.45, [10.2, 2.65]]], "bulb": [[[66.234, 1.707], [66.187, 1.65], [66.258, 1.646], [66.321, 1.628], [66.336, 1.573], [66.296, 1.516], [66.124, 1.516]], 0.045]},
+ "stripes": "hangar leaves",
+ "seams": {"hangar": [[-7.61, 13.05, -3.53, 13.05], [-8.91, 9.72, -3.53, 9.7], [-7.93, 11.91, -3.57, 11.9], [-3.53, 13.05, -3.6, 6.72], [3.94, 12.98, 7.57, 12.96], [3.93, 9.64, 8.69, 9.63], [3.94, 12.98, 4.0, 6.72]], "quarter": [[-49.9, 6.55, -49.9, 5.8], [-49.71, 5.74, -46.05, 5.74], [-70.93, 3.79, -70.9, 3.72], [-70.9, 3.72, -70.83, 3.69], [-70.83, 3.69, -69.9, 3.69], [-69.9, 3.69, -69.83, 3.72], [-69.83, 3.72, -69.8, 3.79], [-69.8, 3.79, -69.8, 5.59], [-69.8, 5.59, -69.83, 5.66], [-69.83, 5.66, -69.9, 5.69], [-69.9, 5.69, -70.83, 5.69], [-70.83, 5.69, -70.9, 5.66], [-70.9, 5.66, -70.93, 5.59], [-70.93, 5.59, -70.93, 3.79]], "waist": [[-35.38, 6.59, -35.3, 5.82], [-35.21, 5.8, -31.22, 5.81]]},
+ "side": {"middle": 23.8, "width": 0.17, "outline": 0.055, "strokes": [[[21.56, 6.47], [22.24, 6.48], [22.4, 6.42], [22.49, 6.32], [22.5, 6.18], [22.45, 5.19], [22.41, 5.08], [22.31, 4.99], [22.16, 4.95], [21.48, 4.95], [21.56, 6.47]], [[23.33, 6.24], [23.38, 6.35], [23.47, 6.44], [23.6, 6.48], [24.11, 6.48], [24.26, 6.43], [24.34, 6.32], [24.35, 6.21], [24.32, 5.97], [24.27, 5.85], [24.18, 5.77], [24.06, 5.72], [23.5, 5.73]], [[24.06, 5.72], [24.18, 5.7], [24.25, 5.63], [24.28, 5.49], [24.26, 5.17], [24.2, 5.05], [24.12, 4.99], [23.99, 4.97], [23.47, 4.97], [23.36, 5.01], [23.3, 5.11], [23.3, 5.19]], [[26.08, 6.28], [26.08, 6.39], [26.01, 6.47], [25.9, 6.5], [25.45, 6.5], [25.27, 6.47], [25.18, 6.38], [25.15, 6.26], [25.08, 5.2], [25.1, 5.08], [25.17, 5.0], [25.26, 4.99], [25.82, 4.99], [25.95, 5.02], [26.02, 5.12], [26.04, 5.23], [26.05, 5.53], [26.02, 5.65], [25.92, 5.72], [25.78, 5.74], [25.13, 5.74]]], "figures": [[0], [1, 2], [3]]},
+ "fore": {"lines": [[73.4, 1.0], [55.9, 4.93], 0.05], "arcs": [[52.2, 0, 6.3, 7.8], [4.6, 7.4, 2.87, 12.42], [-7.0, 8.9, 2.5, 9.72]], "dash": 0.44, "thick": 0.11},
+ "crest": {"ring": [0, -0.24, 0.76, 0.62], "plate": [-0.32, 0.3, 0.34, 0.5], "blade": [[-0.2, -0.42], [0.43, 0.23]], "hilt": [[[-0.41, -0.68], [-0.27, -0.5], 0.055], [[-0.42, -0.4], [-0.13, -0.65], 0.028], [[-0.33, -0.7], [-0.17, -0.62], 0.02], [[-0.17, -0.62], [-0.16, -0.48], 0.02]], "shield": [0.0, -0.215, 0.22, 0.17, 0.055], "crown": [[[-0.3, 0.5], [0.33, 0.5], [0.32, 0.62], [-0.29, 0.62]], [[-0.07, 0.6], [0.1, 0.6], [0.1, 0.92], [0.02, 1.0], [-0.07, 0.92]], [[-0.21, 0.7], [-0.11, 0.7], [-0.1, 0.94], [-0.23, 0.94]], [[0.16, 0.7], [0.26, 0.7], [0.28, 0.95], [0.15, 0.95]], [[-0.3, 0.6], [-0.2, 0.6], [-0.33, 0.88], [-0.46, 0.85]], [[0.24, 0.6], [0.33, 0.6], [0.5, 0.9], [0.36, 0.85]]], "sails": [[-0.21, -0.12, 0.7, 0.8], [0.17, 0.26, 0.7, 0.8]]},
+ "tiles": [18.0, 23.1, 0.43, 0.49],
+ "waist": [[[-23.92, 9.89], [-23.79, 9.76], [-23.59, 9.7], [-22.6, 9.67], [-21.0, 9.59], [-10.5, 9.59]], [[-3.22, 9.63], [8.4, 9.67], [21.0, 9.76], [21.39, 9.79], [21.74, 9.92], [21.88, 10.16], [21.89, 10.83]], [[-4.61, 8.26], [-5.19, 8.26], [-5.36, 8.2], [-5.46, 8.05], [-5.46, 7.73], [-5.46, 7.47], [-5.39, 7.29], [-5.25, 7.17], [-5.08, 7.13], [-4.54, 7.13], [-2.74, 7.16], [-0.63, 7.16], [3.31, 7.17], [3.54, 7.05], [3.62, 6.88]], [[-4.61, 8.26], [-1.03, 8.27], [3.24, 8.27]], [[3.58, 6.98], [3.62, 6.85], [3.87, 6.78], [4.72, 6.81], [4.87, 6.86], [4.94, 7.04], [4.86, 8.77], [4.75, 8.95], [4.52, 9.05], [3.77, 9.05], [3.53, 8.93], [3.47, 8.79], [3.5, 8.53], [3.45, 8.37], [3.24, 8.27], [3.31, 7.17]], [[-4.61, 8.24], [-4.56, 7.15]], [[3.41, 6.08], [3.42, 5.96], [3.51, 5.91], [5.94, 5.91], [6.03, 5.94], [6.07, 6.03]], [[-22.7, 10.85], [-22.7, 9.59]], [[-21.04, 10.85], [-21.04, 9.59]], [[-19.42, 10.85], [-19.42, 9.59]], [[-17.79, 10.85], [-17.79, 9.59]], [[-16.16, 10.85], [-16.16, 9.59]], [[-14.6, 10.85], [-14.6, 9.59]], [[-12.39, 10.85], [-12.39, 9.59]], [[-10.72, 10.85], [-10.72, 9.59]], [[-2.93, 10.85], [-2.93, 9.63]], [[-1.29, 10.85], [-1.29, 9.64]], [[8.82, 10.85], [8.82, 9.69]], [[9.63, 10.85], [9.63, 9.7]], [[11.2, 10.85], [11.2, 9.71]], [[12.71, 10.85], [12.71, 9.72]], [[14.25, 10.85], [14.25, 9.72]], [[14.82, 10.85], [14.82, 9.73]], [[16.42, 10.85], [16.42, 9.74]]],
+ "outlet": [[-3.36, 7.12], [-2.73, 7.13], [-2.69, 7.02], [-2.74, 6.95], [-3.21, 6.94], [-3.32, 7.02]],
+ "beads": {"middle": [[[-14.62, 14.8], [-14.48, 14.98], [-13.8, 15.0], [-13.66, 14.85], [-13.44, 13.1], [-13.5, 12.85], [-13.68, 12.71], [-14.35, 12.7], [-14.52, 12.78], [-14.62, 13.0], [-14.62, 14.8]], [[-20.3, 12.18], [-18.45, 12.18], [-18.28, 12.24], [-18.2, 12.4], [-18.19, 13.7]], [[-18.03, 14.6], [-18.03, 9.95]]], "screen": [[[4.05, 8.55], [3.86, 10.02], [3.68, 10.22], [3.41, 10.26], [1.42, 10.24], [1.22, 10.16], [1.16, 10.0]], [[1.02, 8.55], [0.92, 9.95], [0.76, 10.17], [0.49, 10.25], [-1.02, 10.22], [-1.17, 10.1], [-1.21, 9.96]], [[-1.33, 8.55], [-1.49, 9.96], [-1.65, 10.16], [-1.9, 10.23], [-4.0, 10.21], [-4.14, 10.08], [-4.16, 9.95]]]}
+},
+"bow": {
+ "note": "The bow's openings and anchors, on her hull from both of Defender's bows (baltops-fore to starboard, dvids-6797585 to port, within 0.1 m of each other), 0.05-0.1 m; the bullnose's and the stem anchor's breadth from class-067. The starboard anchor's outline, its flukes' and the lip over its hawse cast on its bolster from baltops-fore (marking/anchor_side.py), 0.05 m: proud, how far the bolster stands off the plating at its head and foot; lip [half breadth, top, foot]; crown the middle of its foot, how proud and how much its flukes lean out onto the lip. The anchors' depths, the pocket's inside and the hawse's are guessed from the same views and the pattern's usual proportions.",
+ "pocket": [[70.42, 4.18], [70.46, 4.3], [70.57, 4.385], [73.1, 4.77], [73.1, 4.6], [71.32, 3.52], [70.87, 3.6], [70.65, 3.69], [70.49, 3.82], [70.42, 3.96]],
+ "slot": [[72.29, 7.62], [72.72, 7.64], [72.53, 6.93], [72.13, 6.91]],
+ "lid": [0.47, 0.24],
+ "fairleads": [[71.39, 6.43, 0.33], [56.82, 5.87, 0.32]],
+ "hatch": [[57.75, 7.12], [59.27, 7.14], [59.12, 6.37], [57.62, 6.35]],
+ "bullnose": {"middle": 5.91, "high": 0.31, "wide": 0.44, "thick": 0.12},
+ "stem": {"crown": [72.85, 4.15], "shank": 2.2, "half": 1.1, "casting": [[71.55, 4.68], [71.88, 3.87], [71.4, 3.4], [70.8, 3.5], [70.35, 3.8], [70.3, 4.5]]},
+ "side": {"top": [[59.11, 3.74], [61.51, 4.75]], "foot": [[60.0, 2.07], [62.45, 2.97]], "proud": [0.09, 0.62], "half": 1.08, "shank": 1.4, "crown": [0.17, 0.25, 0.2, 0.17], "lip": [0.95, 2.35, 1.4], "mouth": [[-0.88, 0.6], [0.88, 0.6], [0.88, 1.6], [0.72, 1.84], [-0.72, 1.84], [-0.88, 1.6]]}
+},
+"foredeck_rails": {
+ "note": "The posts round the foredeck, read on both sides (baltops-fore, dvids-6797585, cold-response), alike within 0.1 m forward of 35; heights 0.05 m. aft: those abaft it, which differ from side to side, each from two photos. solid: the stretch that is solid tube, from which of aft's posts and to where. runs: where the wires' runs end and begin. eyes: where the chains from the aftmost post meet the bridge's front [z, y], from both starboard bows. silo: the rails on its after sill, from Duncan's bow (class-017) and dvids-6797585: [z from, z to, foot].",
+ "posts": [36.15, 37.55, 38.85, 40.5, 40.65, 41.95, 43.3, 44.7, 46.1, 46.25, 47.65, 49.02, 50.38, 51.77, 51.93, 53.3, 54.7, 56.05, 57.05],
+ "high": 1.17,
+ "courses": [1.15, 0.6, 0.24],
+ "inset": 0.12,
+ "runs": [[38.85, 40.5], [40.65, 46.1], [46.25, 51.77], [51.93, 57.05]],
+ "silo": [[2.45, 3.98, 9.15], [0.15, 2.24, 9.42], [-2.26, -0.62, 9.42], [-3.98, -2.48, 9.15]],
+ "silo_at": [33.7, 10.32],
+ "aft": {"starboard": [28.1, 30.55, 32.7, 33.95, 34.85], "port": [28.05, 30.45, 32.0, 33.35, 34.75]},
+ "solid": {"starboard": 3, "port": 2, "to": 38.85},
+ "eyes": [[9.6, 8.22], [9.62, 7.73], [9.6, 7.36]]
+},
+"bridgefront": {
+ "note": "The fittings on the wall under the bridge, by the same bow views of the class (class-017, class-116, each resected) within 0.1 m; the doors and hydrants read again on Defender in baltops-fore, returning_to_portsmouth, cold-response and dvids-6797585, 0.1 m. rack: the lifebuoy's launching frame across the after face of each wing, cast from baltops-fore to starboard and hamburg_stern to port, 0.1 m: frames, how far abaft the face its two sides stand; foot, top, ramp and buoy [z, y]; braces from [z, y] to [z, y]; light [z, y, how far abaft].",
+ "list": [["leaf", "bridge fore", "starboard", 4.96, 8.95, 5.88, 7.12], ["leaf", "bridge fore", "starboard", -8.1, 8.95, -7.2, 7.06], ["standpipe", "bridge fore", "starboard", 7.85, 8.04], ["standpipe", "bridge fore", "starboard", -6.25, 8.0], ["port_", "bridge fore", "starboard", -1.64, 11.47, -1.36, 11.19], ["lamp", "bridge fore", "starboard", 1.0, 12.0], ["port_", "bridge facet", "starboard", 6.74, 11.36, 7.02, 11.08], ["pan", "bridge facet", "both", 6.6, 11.55]],
+ "badge": [26.34, 13.32, -0.02, 0.2],
+ "platform": [25.0, 26.9, -0.47, 0.35, 12.13],
+ "floods": [24.5, 12.08, 5.6],
+ "stays": [2.6, 5.75],
+ "rack": {"frames": [0.17, 0.4], "foot": [9.85, 12.3], "top": [9.09, 13.5], "ramp": [8.55, 12.9], "buoy": [8.72, 13.19], "braces": [[[9.09, 13.26], [8.6, 13.51]], [[9.09, 12.97], [8.03, 13.47]]], "light": [9.16, 13.31, 0.6]}
+},
+"colours": {
+ "note": "Linear reflectances. White taken as 0.76. The grey, the after tiles (panel) and the louvres' mesh against the hangar door's white stripes, all facing aft in the shade (navylookout-fire-drills-rest-hms-defender, marking/colours.py: grey 0.46-0.50, 0.58-0.61, 0.63-0.64 of white, within 0.03 of BS381C 676 as charts print it, 0.40, 0.47, 0.49); the mesh is lighter in the sun on the funnel (baltops-fore), and the pot between the two. deck: 0.18 of the same stripes, worn, and 0.20-0.22 of a sister's grey roofs from above (class-013), against BS381C 640's 0.09, 0.12, 0.13. satellite (the domes on the mast's shelves and the funnel): 0.41, 0.48, 0.46 of the hull beside them (hamburg_stern), pale green. radome (Sampson's): 0.97, 1.03, 1.07 of the mast's faces that look the same way (baltops-fore). black 0.02-0.09 of white by how it faces the sky. rust plate (the grid on the flight deck): class-013. badge: the crest's disc a little bluer and darker than the wall behind it (baltops-fore). antifouling: no photo shows it, guessed as a common dark red. tile (the mast's fore tiles): 1.2-1.6, 1.0-1.3, 0.9-1.2 of the bare face beside them (baltops-fore, dvids-6797585). mesh: the vents average 0.74, 0.67, 0.63 of the wall round them (baltops-fore), dark gaps counted. lens (the mast's red lamps, unlit): 0.24, 0.06, 0.13 of the mast beside them (baltops-fore). amber (the danger signs abreast the Phalanx): against the wall beside them (baltops-middle). starboard light: dark teal unlit (baltops-middle), the port one's red guessed to match. cream (the navigation radars' gear boxes): 1.82, 1.43, 1.28 of the fin's side under it (baltops-aft). the rest by eye: guessed. flare (the leads' steel mouths): weathered brown above and bright below; over each mouth 0.33, 0.30, 0.27 (flickr-52527420636) and 0.26, 0.17, 0.13 (baltops-aft), and on the bollards 0.30, 0.28, 0.25 (hamburg_stern), the mean taken; gasket: 0.17, 0.16, 0.12 there against the wall at 0.385, 0.46, 0.48. wood (the ladder and the rafts' skids): baltops-aft, against the wall beside it.",
+ "white": [0.76, 0.77, 0.75],
+ "line": [0.62, 0.62, 0.59],
+ "grey": [0.385, 0.46, 0.48],
+ "deck": [0.102, 0.112, 0.112],
+ "antifouling": [0.11, 0.03, 0.025],
+ "boot": [0.018, 0.019, 0.021],
+ "panel": [0.455, 0.455, 0.465],
+ "radome": [0.375, 0.475, 0.505],
+ "satellite": [0.4, 0.5, 0.465],
+ "black": [0.022, 0.023, 0.026],
+ "dark": [0.03, 0.03, 0.032],
+ "bore": [0.022, 0.023, 0.026],
+ "rubber": [0.022, 0.022, 0.022],
+ "raft": [0.44, 0.52, 0.54],
+ "lid": [0.37, 0.43, 0.43],
+ "cap": [0.23, 0.25, 0.26],
+ "orange": [0.62, 0.13, 0.035],
+ "red": [0.5, 0.025, 0.02],
+ "bronze": [0.36, 0.23, 0.09],
+ "brass": [0.36, 0.25, 0.07],
+ "steel": [0.2, 0.16, 0.115],
+ "pot": [0.16, 0.145, 0.125],
+ "yellow": [0.6, 0.42, 0.07],
+ "warning": [0.62, 0.42, 0.04],
+ "green": [0.03, 0.27, 0.09],
+ "canvas": [0.33, 0.27, 0.18],
+ "badge": [0.34, 0.45, 0.485],
+ "starboard light": [0.012, 0.075, 0.062],
+ "port light": [0.11, 0.01, 0.01],
+ "rail": [0.4, 0.45, 0.46],
+ "net": [0.55, 0.55, 0.5],
+ "glass": [0.012, 0.016, 0.018],
+ "lights": [0.6, 0.59, 0.55],
+ "rust": [0.2, 0.08, 0.03],
+ "scum": [0.09, 0.085, 0.06],
+ "salt": [0.42, 0.42, 0.4],
+ "tile": [0.49, 0.485, 0.47],
+ "mesh": [0.36, 0.39, 0.385],
+ "cream": [0.7, 0.66, 0.6],
+ "lens": [0.09, 0.025, 0.03],
+ "amber": [0.76, 0.36, 0.02],
+ "flare": [0.3, 0.25, 0.21],
+ "gasket": [0.17, 0.16, 0.12],
+ "wood": [0.27, 0.135, 0.07]
+},
+"plating": {
+ "note": "The welds between her plates: hull seams at the bow (y 6.06-6.45 and 3.85-4.11, rising with the sheer) from baltops-fore, by the number 5.05 and 6.05, on the port quarter 1.05-1.38 and 3.9 from hamburg_stern, 0.05 m; the after face's, 9.72, 11.91 and 13.05; the funnel's, 15.59 and 17.54 (baltops-middle). The butts' spacing is guessed. rise: how much a seam climbs a metre, forward of x 47. bow: seams that stop short: [x, y] to [x, y].",
+ "rise": 0.016,
+ "side": {"seams": [1.35, 3.88, 6.06], "butts": [[4.0, 7.5], [18.1, 7.5], [10.6, 7.5], [9.5, 7.5]]},
+ "house": {"seams": [9.72, 11.91, 13.05, 15.59, 17.54, 20.05, 22.8, 25.43, 28.0, 30.62], "butts": [[1.0, 6.1], [3.4, 6.1], [0.2, 6.1], [2.6, 6.1], [4.9, 6.1], [1.6, 6.1], [6.7, 6.1], [3.0, 6.1], [0.8, 6.1], [2.2, 6.1], [1.0, 6.1]]}
+},
+"stains": {
+ "note": "What has run down her, starboard as baltops-fore and -aft show it: [x, top, how far, how wide, what, how strong, side (1 starboard, -1 port, 0 both)]. Rust over the boot band near x 14.8-20.8, under the anchors, under the deck's edge amidships; chafed paint on the port quarter (hamburg_stern) is not drawn. Those to port guessed alike. upper: the same on her upper side: under the slots abaft the Phalanxes (baltops-middle), and under the opening abaft the port boat bay (dvids-6797585, the Cold Response photo).",
+ "runs": [[14.8, 1.6, 0.35, 0.1, "rust", 0.3, 0], [15.8, 1.7, 0.4, 0.12, "rust", 0.35, 0], [17.0, 1.55, 0.3, 0.08, "rust", 0.3, 1], [20.8, 1.75, 0.45, 0.1, "rust", 0.35, 0], [60.3, 2.1, 0.7, 0.35, "rust", 0.5, 1], [62.0, 2.6, 0.7, 0.2, "rust", 0.3, 1], [-8.0, 6.8, 0.8, 0.06, "rust", 0.25, 0], [-20.5, 6.8, 0.9, 0.07, "rust", 0.22, 0], [-31.0, 6.75, 0.7, 0.05, "rust", 0.2, 0], [5.4, 6.9, 0.6, 0.06, "rust", 0.2, 0], [-58.3, 6.5, 0.7, 0.06, "scum", 0.3, 0], [-65.4, 4.1, 0.9, 0.14, "scum", 0.3, 0], [31.3, 6.4, 0.9, 0.08, "scum", 0.25, 0], [47.5, 7.0, 0.9, 0.08, "scum", 0.2, 0], [-43.27, 6.75, 0.5, 0.1, "rust", 0.3, -1]],
+ "upper": [[-43.27, 7.5, 0.55, 0.09, "rust", 0.5, -1], [-11.42, 8.26, 0.3, 0.05, "rust", 0.22, 0], [-11.24, 8.26, 0.45, 0.05, "rust", 0.25, 0], [-10.4, 8.95, 0.45, 0.07, "rust", 0.22, 1], [-12.0, 8.95, 0.35, 0.05, "rust", 0.15, 1], [-12.35, 8.95, 0.4, 0.05, "rust", 0.15, 1]]
+},
+"regions": {
+ "note": "How the ship is divided for damage and collision: no source gives her arrangement below, so where one compartment ends and the next begins is guessed from what stands over it. blocks: [x aft, x fore, bottom, top], the outline read off the built ship at half height, of the named nodes where given; rounds: [x, z, radius, bottom, top]; boxes: [x aft, x fore, half breadth, bottom, top]. turning: each aerial's turns a minute, Sampson's as its maker gives it, the navigation radars' guessed as such sets'. lights: the masthead lights guessed on the foremast's front and the pole mast; the sidelights in the Phalanx sponsons' windows, the stern light from the stern's arm. edge: the flight deck's edge lights, guessed.",
+ "parts": [{"name": "bow", "holds": [], "blocks": [[62, 71, -7.45, -6.7], [62, 71, -6.7, -5.9], [62, 71, -5.9, -5.2], [62, 71, -5.2, -4.2], [62, 76.3, -4.2, -2.4], [62, 76.3, -2.4, -1], [62, 76.3, -1, 0], [62, 76.3, 0, 1.5], [62, 76.3, 1.5, 4], [62, 76.3, 4, 6.5], [62, 76.3, 6.5, 8.5]]}, {"name": "gun", "holds": ["gun"], "blocks": [[48.9, 62, -6.9, -5.9], [48.9, 62, -5.9, -5.2], [48.9, 62, -5.2, -4.2], [48.9, 62, -4.2, -2.4], [48.9, 62, -2.4, -1], [48.9, 62, -1, 0], [48.9, 62, 0, 1.5], [48.9, 62, 1.5, 4], [48.9, 62, 4, 6], [48.9, 62, 6, 7.8], [49.4, 54, 7.8, 9.7, ["gun_train", "gun_elevation"]], [49.4, 54, 9.7, 11.85, ["gun_train", "gun_elevation"]]]}, {"name": "cells_forward", "holds": ["cells_forward"], "blocks": [[44.6, 48.9, -5.9, -5.2], [44.6, 48.9, -5.2, -4.2], [44.6, 48.9, -4.2, -2.4], [44.6, 48.9, -2.4, -1], [44.6, 48.9, -1, 0], [44.6, 48.9, 0, 1.5], [44.6, 48.9, 1.5, 4], [44.6, 48.9, 4, 6], [44.6, 48.9, 6, 7.5]], "boxes": [[45.0, 48.1, 4.62, 7.5, 8.6]]}, {"name": "cells_aft", "holds": ["cells_aft"], "blocks": [[32.9, 44.6, -5.9, -5.2], [32.9, 44.6, -5.2, -4.2], [32.9, 44.6, -4.2, -2.4], [32.9, 44.6, -2.4, -1], [32.9, 44.6, -1, 0], [32.9, 44.6, 0, 1.5], [32.9, 44.6, 1.5, 4], [32.9, 44.6, 4, 5.8], [32.9, 44.6, 5.8, 7.2], [32.9, 44.6, 7.2, 8.8], [32.9, 44.6, 8.8, 10.35]]}, {"name": "operations", "holds": ["operations"], "blocks": [[10, 32.9, -5.9, -5.2], [10, 32.9, -5.2, -4.2], [10, 32.9, -4.2, -2.4], [10, 32.9, -2.4, -1], [10, 32.9, -1, 0], [10, 32.9, 0, 1.5], [10, 32.9, 1.5, 4], [10, 32.9, 4, 7.05], [10, 32.9, 7.05, 8.4], [10, 32.9, 8.4, 9.72], [10, 32.9, 9.72, 10.73], [10, 32.9, 10.73, 12.2]]}, {"name": "bridge", "holds": ["bridge"], "blocks": [[20.7, 26.5, 12.2, 13.63], [20.7, 26.5, 13.63, 15.5]]}, {"name": "mast", "holds": ["communications"], "blocks": [[10, 20.7, 12.2, 13.63], [10, 20.7, 13.63, 16.75], [10, 21, 16.75, 20], [10, 21, 20, 24], [10, 21, 24, 28.5], [10, 21, 28.5, 33.42]]}, {"name": "engine_forward", "holds": ["machinery"], "blocks": [[-10.4, 10, -5.9, -5.2], [-10.4, 10, -5.2, -4.2], [-10.4, 10, -4.2, -2.4], [-10.4, 10, -2.4, -1], [-10.4, 10, -1, 0], [-10.4, 10, 0, 1.5], [-10.4, 10, 1.5, 4], [-10.4, 10, 4, 6.95], [-10.4, 10, 6.95, 8.4], [-10.4, 10, 8.4, 9.72], [-10.4, -2.95, 9.72, 10.73], [-1.25, 10, 9.72, 10.73], [-10.4, -2.95, 10.73, 11.5], [-1.25, 10, 10.73, 11.5], [-10.4, 10, 11.5, 12.6], [-10.4, 10, 12.6, 15.6], [-10.4, 10, 15.6, 16.85], [-10.4, 10, 16.85, 18.7]], "boxes": [[-2.95, -1.25, 6.5, 9.72, 11.5]]}, {"name": "middle", "holds": [], "blocks": [[-23, -10.4, -5.9, -5.2], [-23, -10.4, -5.2, -4.2], [-23, -10.4, -4.2, -2.4], [-23, -10.4, -2.4, -1], [-23, -10.4, -1, 0], [-23, -10.4, 0, 1.5], [-23, -10.4, 1.5, 4], [-23, -10.4, 4, 6.93], [-23, -10.4, 6.93, 8.4], [-23, -10.4, 8.4, 9.72], [-23, -10.4, 9.72, 10.73], [-23, -10.4, 10.73, 12.6], [-23, -10.4, 12.6, 15.25], [-23, -10.4, 15.25, 19], [-23, -10.4, 19, 23.2]]}, {"name": "engine_after", "holds": ["machinery"], "blocks": [[-38, -23, -5.9, -5.2], [-38, -23, -5.2, -4.2], [-38, -23, -4.2, -2.4], [-38, -23, -2.4, -1], [-38, -23, -1, 0], [-38, -23, 0, 1.5], [-38, -23, 1.5, 4], [-38, -23, 4, 6.88], [-38, -23, 6.88, 8.4], [-38, -23, 8.4, 9.72], [-38, -23, 9.72, 11.4], [-38, -23, 11.4, 13.1], [-38, -23, 13.1, 15.47], [-38, -23, 15.47, 17.86], [-38, -23, 17.86, 20.2], [-38, -23, 20.2, 22.5]]}, {"name": "hangar", "holds": ["hangar"], "blocks": [[-47.6, -38, -4.6, -2.4], [-47.6, -38, -2.4, -1], [-47.6, -38, -1, 0], [-47.6, -38, 0, 1.5], [-47.6, -38, 1.5, 4], [-47.6, -38, 4, 6.75], [-47.6, -38, 6.75, 9.72], [-47.6, -38, 9.72, 11.4], [-47.6, -38, 11.4, 13.1]], "boxes": [[-46.2, -45.2, 6.0, 13.1, 13.96]]}, {"name": "flight_deck", "holds": [], "blocks": [[-66, -47.6, -3.6, -2.4], [-66, -47.6, -2.4, -1], [-66, -47.6, -1, 0], [-66, -47.6, 0, 1.5], [-66, -47.6, 1.5, 4], [-66, -47.6, 4, 6.6]]}, {"name": "steering", "holds": ["steering"], "blocks": [[-76.3, -66, -2.4, -1.6], [-76.3, -66, -1.6, -1], [-76.3, -66, -1, -0.5], [-76.3, -66, -0.5, 0], [-76.3, -66, 0, 1.5], [-76.3, -66, 1.5, 4], [-76.3, -66, 4, 6.5]]}, {"name": "cannon_port", "holds": ["cannon_port"], "rounds": [[-7.0, -8.9, 1.15, 10.85, 15.3]]}, {"name": "machine_gun_port", "holds": ["machine_gun_port"], "rounds": [[4.6, -7.4, 0.9, 12.42, 14.3]]}, {"name": "director_port", "holds": ["director_port"], "rounds": [[23.87, -6.85, 0.55, 15.98, 17.6]]}, {"name": "decoy_port", "holds": ["decoy_port"], "rounds": [[-2.1, -7.35, 0.85, 9.72, 11.5]]}, {"name": "cannon_starboard", "holds": ["cannon_starboard"], "rounds": [[-7.0, 8.9, 1.15, 10.85, 15.3]]}, {"name": "machine_gun_starboard", "holds": ["machine_gun_starboard"], "rounds": [[4.6, 7.4, 0.9, 12.42, 14.3]]}, {"name": "director_starboard", "holds": ["director_starboard"], "rounds": [[23.87, 6.85, 0.55, 15.98, 17.6]]}, {"name": "decoy_starboard", "holds": ["decoy_starboard"], "rounds": [[-2.1, 7.35, 0.85, 9.72, 11.5]]}, {"name": "radar_sampson", "holds": ["radar_sampson"], "rounds": [[15.6, 0, 2.1, 33.42, 34.6], [15.6, 0, 2.3, 34.6, 36.8], [15.6, 0, 1.75, 36.8, 38.15]]}, {"name": "radar_search", "holds": ["radar_search"], "rounds": [[-28.24, 0, 2.4, 22.5, 26.4]]}, {"name": "radar_navigation_upper", "holds": ["radar_navigation_upper"], "rounds": [[22.2, -0.05, 0.5, 21.42, 22.3]]}, {"name": "radar_navigation_lower", "holds": ["radar_navigation_lower"], "rounds": [[21.78, -5.42, 0.45, 18.06, 18.85]]}, {"name": "radar_navigation_aft", "holds": ["radar_navigation_aft"], "rounds": [[-45.75, 6.58, 0.45, 14.97, 15.95]]}],
+ "turning": {"search": 12, "navigation_upper": 24, "navigation_lower": 24, "navigation_aft": 24, "sampson": 30},
+ "lights": {"masthead": [[[18.2, 30.5, 0], [-14.6, 35.0, 0]], "white"], "side_port": [[[-4.18, 10.0, -10.3]], "red"], "side_starboard": [[[-4.18, 10.0, 10.3]], "green"], "stern": [[[-76.75, 5.55, 0.0]], "white"]},
+ "edge": [-50.5, -55.5, -60.5, -65.5, -70.5, -75.5]
+},
+"panels": {
+ "note": "The flat aerials either side of the after mast's block, each on a box on the roof: baltops-middle, both sides, with dvids-6797585 and the Cold Response picture (marking/gear.py), 0.15 m; not there in 2016. rows: height and half width from the foot up, bent at the middle; at: x, then how far out at each row; box: its after and fore ends, inner and outer sides and top; glands: where the cables go down. pipes: the two abaft each, from baltops-middle and the Indian review to starboard and the Cold Response photo to port, 0.1 m.",
+ "at": [-14.95, [3.4, 3.39, 3.26]],
+ "rows": [[15.67, 0.2], [16.21, 0.28], [16.7, 0.2]],
+ "thick": 0.12,
+ "box": [-15.18, -14.58, 3.13, 3.5, 15.55],
+ "glands": [-14.4, -14.2],
+ "pipes": [[-17.07, 2.63], [-17.04, 2.38]],
+ "head": 16.24
+}
+}
+}

@@ -13,7 +13,7 @@
 // Pure: places are the tangents of angles off the jet's own line, x right and y up
 // (station.ts Pen), and the engine cuts them at FIELD's edges.
 import { launch, word } from './j35screens'
-import { tangents, type Field, type Flight, type Pen } from './station'
+import { CAPITAL, tangents, type Field, type Flight, type Pen } from './station'
 
 const D = Math.PI / 180
 const t = (angle: number) => Math.tan(angle * D)
@@ -30,7 +30,9 @@ export const CLEAR: readonly (readonly [number, number])[] = [
   [7, 5.4], [9.5, 4.4], [11.4, 2.5], [12.3, 0], [12.2, -4], [11.4, -7.3], [10.5, -8.9], [5.4, -12.4],
   [-5.4, -12.4], [-10.5, -8.9], [-11.4, -7.3], [-12.2, -4], [-12.3, 0], [-11.4, 2.5], [-9.5, 4.4], [-7, 5.4],
 ]
-const SIZE = t(0.62) // a letter's height
+const SIZE = t(0.62) // the letters' size: a capital stands 0.43 degrees high
+// LEGIBLE is how the HUD view enlarges it, about the jet's own line.
+export const LEGIBLE = { letter: SIZE * CAPITAL, middle: 0 }
 
 const NAMES: Readonly<Record<string, string>> = { pl15: 'PL15', pl10: 'PL10', yj83k: 'YJ83' }
 const MODES = { navigation: 'NAV', missile: 'AA', gun: 'GUN', ground: 'AS' } as const
@@ -42,7 +44,20 @@ export const visible = (x: number, y: number) =>
     return (t(bx) - t(ax)) * (y - t(ay)) - (t(by) - t(ay)) * (x - t(ax)) <= 0
   })
 
-export function draw(on: Pen, f: Flight): void {
+// cut is the part of a line between two places inside a box, or null.
+function cut([ax, ay]: readonly number[], [bx, by]: readonly number[], left: number, bottom: number, right: number, top: number): [number, number, number, number] | null {
+  let from = 0, to = 1
+  for (const [run, room] of [[ax - bx, ax - left], [bx - ax, right - ax], [ay - by, ay - bottom], [by - ay, top - ay]]) {
+    if (run < 0) from = Math.max(from, room / run)
+    else if (run > 0) to = Math.min(to, room / run)
+    else if (room < 0) return null
+  }
+  return from < to ? [ax + (bx - ax) * from, ay + (by - ay) * from, ax + (bx - ax) * to, ay + (by - ay) * to] : null
+}
+
+// draw puts the whole display on the glass. The pen draws it scale times larger than
+// life, so that what lies on the world is brought in by as much.
+export function draw(on: Pen, f: Flight, scale = 1): void {
   const write = (words: string, x: number, y: number, align: 'left' | 'center' | 'right' = 'left', size = SIZE) => on.text(words, t(x), t(y), size, align, 0)
   const line = (...points: number[]) => on.path(points.map(t))
   const box = (x: number, y: number, w: number, h: number) => line(x - w, y - h, x + w, y - h, x + w, y + h, x - w, y + h, x - w, y - h)
@@ -80,21 +95,29 @@ export function draw(on: Pen, f: Flight): void {
 
   // the horizon and the pitch lines on the world, sliding sideways to stand about the
   // flight path, and the flight path itself
-  const way = f.path && tangents(f.body, f.path), path = way && way.ahead ? { x: way.x, y: way.y } : null
+  const way = f.path && tangents(f.body, f.path), path = way && way.ahead ? { x: way.x / scale, y: way.y / scale } : null
   const c = Math.cos(f.roll), s = Math.sin(f.roll), slide = path && f.mode !== 'gun' ? within(path.x * c + path.y * s, -t(2.2), t(2.2)) : 0
   const world = (x: number, y: number): [number, number] => [(slide + x) * c - y * s, (slide + x) * s + y * c]
-  const rung = (x0: number, y0: number, x1: number, y1: number) => on.line(...world(x0, y0), ...world(x1, y1))
+  // they keep to the middle: clear of the words down either side, of the shot's reach, and
+  // of the heading above and the cue below, but for a horizon that lies there itself
+  const side = t(7), reach = f.mode !== 'navigation' && f.zone ? t(6.3) : side, head = t(3.3), foot = t(-9.4)
   const pitch = f.pitch / D
-  for (let step = Math.ceil((pitch - 16) / 5); step * 5 <= pitch + 16; step++) {
-    const v = step * 5, at = t(v - pitch)
+  for (let step = Math.ceil((pitch - 16 * scale) / 5); step * 5 <= pitch + 16 * scale; step++) {
+    const v = step * 5, at = t(v - pitch) / scale
     if (Math.abs(v) > 90 || (v && (world(0, at)[1] > t(2.8) || world(0, at)[1] < t(-8.6)))) continue // clear of the heading and the foot's words
+    const middle = world(0, at)[1], top = v || middle < head ? head : FIELD.top, bottom = v || middle > foot ? foot : FIELD.bottom
+    const rung = (x0: number, y0: number, x1: number, y1: number) => {
+      const seen = cut(world(x0, y0), world(x1, y1), -side, bottom, reach, top)
+      if (seen) on.line(...seen)
+    }
     for (const a of [-1, 1]) {
       if (!v) rung(a * t(1.4), at, a * t(5), at)
       else if (v > 0) rung(a * t(1.4), at, a * t(4), at)
       else for (let k = 0; k < 3; k++) rung(a * t(1.4 + k * 0.95), at, a * t(2.1 + k * 0.95), at)
       if (!v) continue
       rung(a * t(4), at, a * t(4), at - Math.sign(v) * t(0.4))
-      on.text(whole(Math.abs(v)), ...world(a * t(4.9), at), SIZE * 0.8, 'center', f.roll)
+      const [x, y] = world(a * t(4.9), at), room = t(0.3)
+      if (x > room - side && x < reach - room && y > foot + room && y < head - room) on.text(whole(Math.abs(v)), x, y, SIZE * 0.8, 'center', f.roll)
     }
   }
   if (path) {
@@ -103,7 +126,7 @@ export function draw(on: Pen, f: Flight): void {
     on.line(path.x + t(0.45), path.y, path.x + t(1.2), path.y)
     on.line(path.x, path.y + t(0.45), path.x, path.y + t(0.95))
     if (f.director && f.mode === 'navigation') {
-      const at = { x: path.x + within(f.director.roll, -0.5, 0.5) * 0.12, y: path.y + within(f.director.pitch, -t(6), t(6)) }
+      const at = { x: path.x + within(f.director.roll, -0.5, 0.5) * 0.12, y: path.y + within(f.director.pitch / scale, -t(6), t(6)) }
       on.ring(at.x, at.y, t(0.2))
     }
   }
@@ -118,11 +141,12 @@ export function draw(on: Pen, f: Flight): void {
   }
 
   if (f.mode === 'navigation' || !f.weapon) return
-  write(`${NAMES[f.weapon.name] ?? f.weapon.name.toUpperCase()} ${f.weapon.count}`, -10.2, -8)
-  if (!f.armed) line(-10.3, -8, -6.6, -8) // struck through while the master switch is safe
+  const round = `${NAMES[f.weapon.name] ?? f.weapon.name.toUpperCase()} ${f.weapon.count}`
+  write(round, -10.2, -8)
+  if (!f.armed) line(-10.3, -8, -10.2 + 0.37 * round.length, -8) // struck through, to its end, while the master switch is safe
   const target = f.target, seen = target && tangents(f.body, target.toward)
   if (target && seen) {
-    const { x, y } = seen, half = t(0.8)
+    const x = seen.x / scale, y = seen.y / scale, half = t(0.8)
     if (seen.ahead && [-half, half].every((across) => [-half, half].every((up) => visible(x + across, y + up)))) {
       on.path([x - half, y - half, x + half, y - half, x + half, y + half, x - half, y + half, x - half, y - half])
       if (target.kind === 'friend') on.path([x - half, y - half, x + half, y + half])
@@ -135,7 +159,7 @@ export function draw(on: Pen, f: Flight): void {
     write(`${fixed(target.range / 1000, 1)} KM`, 10.4, -8, 'right')
   }
   const aim = f.weapon.toward && tangents(f.body, f.weapon.toward)
-  if (aim && aim.ahead && f.mode === 'missile') on.ring(aim.x, aim.y, t(1.6))
+  if (aim && aim.ahead && f.mode === 'missile') on.ring(aim.x / scale, aim.y / scale, t(1.6))
   if (f.zone && target && f.zone.most > 0) {
     // the shot's reach up the right side, and the target's mark on it
     const top = f.zone.most * 1.25, up = (m: number) => -8.4 + 5.6 * within(m / top, 0, 1)

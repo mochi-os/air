@@ -300,16 +300,16 @@ describe("the faces at the screen's pixels", () => {
   // frame_target holds the frame's pixels, multisampled; the head-down view draws no world, so it lets it go as every
   // view but the detailed cockpit does.
   it('want the frame apart from the canvas in the detailed cockpit alone, the head-down view letting it go', () => {
-    const head = /\nfunction render_frame\(\)\{\n[^\n]*\n\teye_step\([^\n]*\);\n\tif\(cfg\.view==="ddi"\) return;/.exec(source)?.[0]
+    const head = /\nfunction render_frame\(\)\{\n[^\n]*\n\teye_step\([^\n]*\);\n\tif\(cfg\.view==="ddi"\|\|cfg\.view==="map"\) return;/.exec(source)?.[0]
     expect(head, 'render_frame\'s head').toBeTruthy()
-    const frame = (view: string, wanted: boolean, map = false) => new Function('cfg', 'map_on', 'pit_new', 'ownship', 'sharp', `let sized=0, seen; const apply_size=()=>{ sized++; }, eye_step=(s)=>{ seen=s; };${head} return 'world'; }\nconst drawn=render_frame(); return { wanted:sharp.wanted, sized, drawn, seen };`)(
-      { view }, map, { fitted: {} }, { group: { userData: { pitnew: [{}] } } }, { wanted })
+    const frame = (view: string, wanted: boolean) => new Function('cfg', 'pit_new', 'ownship', 'sharp', `let sized=0, seen; const apply_size=()=>{ sized++; }, eye_step=(s)=>{ seen=s; };${head} return 'world'; }\nconst drawn=render_frame(); return { wanted:sharp.wanted, sized, drawn, seen };`)(
+      { view }, { fitted: {} }, { group: { userData: { pitnew: [{}] } } }, { wanted })
     // seen: what the eye's adaptation (adaptation.ts, eye_step) is told every frame, the head-down one's too: whether the detailed cockpit is drawn
     expect(frame('cockpit', false)).toEqual({ wanted: true, sized: 1, drawn: 'world', seen: true })
     expect(frame('cockpit', true)).toEqual({ wanted: true, sized: 0, drawn: 'world', seen: true }) // held: no resize each frame
     expect(frame('ddi', true)).toEqual({ wanted: false, sized: 1, drawn: undefined, seen: false }) // head-down: let go, no world drawn
     expect(frame('hud', true)).toEqual({ wanted: false, sized: 1, drawn: 'world', seen: false })
-    expect(frame('cockpit', true, true)).toEqual({ wanted: false, sized: 1, drawn: 'world', seen: false }) // the map over it
+    expect(frame('map', true)).toEqual({ wanted: false, sized: 1, drawn: undefined, seen: false }) // the map, which covers the screen as well
   })
 
   // frame_target stands only while the frame is coarser than the screen; the eye's meter (adaptation.ts) reads the
@@ -317,11 +317,11 @@ describe("the faces at the screen's pixels", () => {
   it('meter the cockpit for the eye whenever it is in view, with or without a frame of its own', () => {
     const close = /\n\t\tif\(pit_new\.fitted\)\{ const ms=[^\n]*\n([\s\S]*?)\n\t\tif\(through\) ownship\.group\.visible=shown; else pit_glazing_frame\(\);/.exec(source)?.[1]
     expect(close, "the cockpit pass's close").toBeTruthy()
-    const run = (wanted: boolean, target: boolean) => new Function('sharp', 'frame_target', `const calls=[], through=false, eye_meter=()=>calls.push('meter'), sharp_pass=()=>calls.push('sharp');${close}\nreturn calls;`)({ wanted }, target ? {} : null)
-    expect(run(true, false)).toEqual(['meter']) // full scale: no frame of its own, metered all the same
-    expect(run(true, true)).toEqual(['meter', 'sharp'])
-    expect(run(false, true)).toEqual(['sharp'])
-    expect(run(false, false)).toEqual([])
+    const run = (wanted: boolean, target: boolean) => new Function('sharp', 'frame_target', `const calls=[], through=false, eye_meter=()=>calls.push('meter'), sharp_pass=()=>calls.push('sharp'), _buf={ x:2, y:1 }, frame_size=()=>{}, cockpit_cam={}, air_pass=(view,w,h,what)=>calls.push(...(view===cockpit_cam&&what.own?['air']:[]));${close}\nreturn calls;`)({ wanted }, target ? {} : null)
+    expect(run(true, false)).toEqual(['air', 'meter']) // full scale: no frame of its own, metered all the same, with the pilot's own vapour over the jet
+    expect(run(true, true)).toEqual(['air', 'meter', 'sharp'])
+    expect(run(false, true)).toEqual(['air', 'sharp'])
+    expect(run(false, false)).toEqual(['air'])
   })
 
   // Entering the cockpit view is a cut: the pilot's eye was adapted to the cockpit all along, so the frame it comes

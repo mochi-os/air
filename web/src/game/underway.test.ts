@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import ts from 'typescript'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { still as works_still } from './works'
 
 // The carrier under way: the flight core flies the ship's track and the
 // engine poses the ship at the jet's own clock. What hangs on the ship is
@@ -109,6 +110,7 @@ const NOW = 100
 function harness(): Harness {
   return new Function(
     'THREE',
+    'works_still',
     `const D2R=Math.PI/180;
     let SHIP={ key:"ford", carrier:"", deck:19.9, tacan:{ channel:74, band:"X" } }, CARRIER={ x:-18500, z:7500, deckY:19.9, height:19.9 };
     const scene=new THREE.Scene(), world_up=new THREE.Vector3(0,1,0), poses=new Map(), others=new Map(), posed=(t,n)=>(n?others:poses).get(t);
@@ -143,7 +145,7 @@ function harness(): Harness {
       second:()=>{ const rig=rig_fresh(), b={ ...hand, number:1, SHIP:{ key:"lucas", carrier:"ford", deck:8 }, CARRIER:{ x:CHART.x, z:CHART.z, deckY:8, height:8 }, CARRIER_YD:CHART.yaw, CARRIER_C:Math.cos(CHART.yaw), CARRIER_S:Math.sin(CHART.yaw), carrier_rig:rig, carrier_turn:carrier_turn.clone(), carrier_model:null, carrier_ols:null, deck_grid:null };
         sailing.push(b); return { poses:others, x:()=>b.CARRIER.x, z:()=>b.CARRIER.z, rig, aboard:(f)=>with_ship(b,f) }; },
       ships_pose, with_charted, rig_adopt, rig_local, carrier_world, carrier_fore_aft, carrier_lateral, deck_carry, carry_start, deck_y_at, ground_height };`
-  )(THREE) as Harness
+  )(THREE, works_still) as Harness
 }
 
 // The ship 3 km east and a kilometre north of where the map charts it,
@@ -889,11 +891,11 @@ describe('the deck service after a trap on a ship under way', () => {
   const block = /\n\tconst wire=out\[STATE\.wire\];\n[\s\S]*?\n\tprev_wire=wire;\n/.exec(source)?.[0] ?? ''
   const footing = /\nfunction footing_speed\(\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
   // Each frame: the wire held (-1 none) and the jet's speed over her deck along her bow; she steams at `way`.
-  const fly = (way: number, frames: [number, number][]) => new Function('way', 'frames', `
+  const fly = (way: number, frames: [number, number][], grade = 'CUT') => new Function('way', 'frames', 'graded', `
     const STATE={ wire:0, fuel:1 }, MULTIPLAYER=false, belt=()=>578, notices=[], log=[];
     const ownship={ pos:{ x:5, y:22, z:-7 }, rounds:0, msl:0, loadout:{} };
     const flight_footing=(x,y,z)=>x===5&&y===22&&z===-7?{ x:way*0.8, y:0, z:-way*0.6 }:{ x:0, y:0, z:0 };   // her deck's velocity where the jet stands
-    const abandoned=()=>false, pass_end=(how)=>log.push(how), grade_text=()=>"CUT", translate=(t)=>t, notice=(t)=>notices.push(t);
+    const abandoned=()=>false, pass_end=(how)=>{ log.push(how); return graded; }, grade_text=(t)=>t, translate=(t)=>t, notice=(t)=>notices.push(t);
     const magazine=()=>2, stores_amraams=()=>[1,2], loadout=()=>({}), dispenser_fill=()=>log.push("flares"), rearm_order=()=>{}, update_rails=()=>{};
     const tanks=new Float64Array(2); tanks[1]=4750; const flight_get=()=>tanks, FUEL=()=>4900, external_fill=()=>log.push("externals"), flight_set=(b)=>log.push("fuel "+b[1]);
     let prev_wire=-1; const states=[];
@@ -902,7 +904,7 @@ describe('the deck service after a trap on a ship under way', () => {
       ownship.velx=(way+over)*0.8; ownship.vely=0; ownship.velz=-(way+over)*0.6; ownship.speed=Math.abs(way+over);   // the core's velocity is over the sea
       ${block}
       states.push([ownship.trapped?1:0, ownship.turned?1:0, ownship.taxied?1:0, ownship.rounds]); }
-    return { states, notices, log };`)(way, frames) as { states: number[][]; notices: string[]; log: string[] }
+    return { states, notices, log };`)(way, frames, grade) as { states: number[][]; notices: string[]; log: string[] }
 
   it('services a jet stopped in the wire and shows REARMED once it taxies clear, at steerage way and on a calm day', () => {
     expect(block).not.toBe('')
@@ -919,6 +921,7 @@ describe('the deck service after a trap on a ship under way', () => {
       ])
       expect(flown.log, `${way} m/s`).toEqual(['trap', 'flares', 'externals', 'fuel 4900'])
       expect(flown.notices, `${way} m/s`).toEqual(['CUT, 2 WIRE', 'REARMED'])
+      expect(fly(way, [[1, 30]], '').notices, `ungraded, ${way} m/s`).toEqual(['2 WIRE']) // a ship whose landings are not graded
     }
   })
 

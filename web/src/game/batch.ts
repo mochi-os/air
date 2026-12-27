@@ -30,7 +30,7 @@ export const BUDGET = 1024
 // (-1 none) a byte each; then the SWITCHES a bit each, in their order. The world
 // server's air.go record, axes and switches must match, in the same release.
 export const AXES = ['pitch', 'roll', 'yaw', 'throttle', 'speedbrake', 'reheat', 'trim', 'lean', 'held'] as const
-export const SWITCHES = ['brake', 'bypass', 'retract', 'emergency', 'mechanical', 'spin', 'uncooled', 'reset', 'onspeed', 'reverted', 'unlocked', 'gear', 'hook', 'probe', 'eject', 'override', 'dump', 'port', 'starboard', 'fire', 'flare', 'chaff', 'missile', 'radar', 'visual', 'jammer', 'solo', 'extinguish'] as const
+export const SWITCHES = ['brake', 'bypass', 'retract', 'emergency', 'mechanical', 'spin', 'uncooled', 'reset', 'onspeed', 'reverted', 'unlocked', 'gear', 'hook', 'probe', 'eject', 'override', 'dump', 'port', 'starboard', 'fire', 'flare', 'chaff', 'missile', 'radar', 'visual', 'jammer', 'solo', 'extinguish', 'crank', 'parachute'] as const
 export const CONTROLS = AXES.length * 8 + 5 + 4
 
 // controls packs a sample's controls as that record.

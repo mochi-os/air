@@ -283,11 +283,12 @@ describe('the port', () => {
       pod: { profile: { port: { x: 1, y: -1.3, z: 0 }, top: null, light: { x: 1.4, y: -1.3, z: 0 } } },
     }
     const ownship = { group: new THREE.Group(), gun: null as null | { flash: THREE.Group; plume: THREE.Mesh | null; light: THREE.PointLight }, burst: 0 }
+    const cfg = { view: 'chase' }
     const { rigged, effects: run } = new Function(
-      'THREE', 'fleet', 'ownship',
-      `const flash_glow=undefined, flash_geo=undefined, flash_mat=undefined, flash_core_geo=undefined, flash_core_mat=undefined, gas_streaks={ offset:{ x:0 } }, layer_own_group=()=>{}, jets_all=()=>[ownship];
+      'THREE', 'fleet', 'ownship', 'cfg',
+      `const GUN_WITHIN=${/\bGUN_WITHIN=([\d.]+);/.exec(source)![1]}, flash_glow=undefined, flash_geo=undefined, flash_mat=undefined, flash_core_geo=undefined, flash_core_mat=undefined, gas_streaks={ offset:{ x:0 } }, layer_own_group=()=>{}, jets_all=()=>[ownship];
        ${lift('plume_path')}\n${lift('plume_geometry')}\n${lift('gun_rig')}\n${lift('gun_effects')}\nreturn { rigged:gun_rig, effects:gun_effects };`,
-    )(THREE, fleet, ownship) as { rigged: (st: object) => typeof ownship.gun; effects: (dt: number) => void }
+    )(THREE, fleet, ownship, cfg) as { rigged: (st: object) => typeof ownship.gun; effects: (dt: number) => void }
     ownship.group.userData.hasModel = 'nose'
     const first = rigged(ownship)!
     expect(first.plume).toBeTruthy()
@@ -301,6 +302,18 @@ describe('the port', () => {
     let lit = 0
     for (let frame = 0; frame < 40; frame++) { ownship.burst = 2; run(dt); if (second.flash.visible) lit++ }
     expect(lit).toBeGreaterThan(20)
+    // In the cockpit view the light of a gun behind the cockpit's wall is a twentieth of what lights the outside; that of one on top of the nose is the same in both.
+    const strength = (view: string, model: string) => {
+      const dice = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+      cfg.view = view
+      ownship.group.userData.hasModel = model
+      ownship.burst = 1
+      run(dt)
+      dice.mockRestore()
+      return ownship.gun!.light.intensity
+    }
+    expect(['chase', 'cockpit'].map((view) => strength(view, 'pod'))).toEqual([24, 24 * 0.05])
+    expect(['chase', 'cockpit'].map((view) => strength(view, 'nose'))).toEqual([24, 24])
   })
 
   // Single player flies the rounds in the wasm's battle from this pose; the server fires from the airframe's gun

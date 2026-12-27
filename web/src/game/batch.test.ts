@@ -14,7 +14,7 @@ import type { InputSample } from './net'
 const sample = (over: Partial<InputSample> = {}): InputSample => ({
   pitch: -0.123456789, roll: 0.123456789, yaw: 0.0123456789, throttle: 0.87654321, speedbrake: 0.25, reheat: 0.5, brake: false, bypass: false, emergency: false, mechanical: false, spin: false, uncooled: false,
   wing: 0, centre: 0, steering: 0, trim: 0, lean: 0, reset: false, flap: 0, unlocked: false, gear: false, hook: false, probe: false, eject: false, override: false, retract: false, dump: false, port: false, starboard: false, fire: false, flare: false, chaff: false, missile: false, radar: false, jammer: false,
-  solo: false, extinguish: false, onspeed: false, reverted: false, held: 0, visual: false, track: -1, status: { reply: true, challenge: true, link: true, antenna: 'both', tracks: [], deaf: false }, seeker: null, watched: -1, bays: 0, release: undefined, steps: 1, ...over,
+  solo: false, extinguish: false, crank: false, parachute: false, onspeed: false, reverted: false, held: 0, visual: false, track: -1, status: { reply: true, challenge: true, link: true, antenna: 'both', tracks: [], deaf: false }, seeker: null, watched: -1, bays: 0, release: undefined, steps: 1, ...over,
 })
 const filled = (samples: InputSample[], from = 100) => { const batch: Queued[] = []; samples.forEach((s, k) => queue(batch, s, from + k)); return batch }
 // read unpacks a queued sample's controls as the world server's unpack does.

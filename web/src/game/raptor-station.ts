@@ -181,7 +181,8 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
   for (const [name, one, by = 1, lift = 0] of HAND) w[name] = { read: () => (theirs[one]?.read ? other(one) * by + lift : 0) }
   shows('throttle_dogfight', (f) => (f.mode === 'gun' ? 1 : f.mode === 'missile' ? -1 : 0))
   push('throttle_hold', () => theirs.throttle_automatic?.press?.())
-  w.seat_height = { read: () => other('seat_bucket'), act: (way) => theirs.seat_height?.act?.(way) }
+  w.seat_bucket = { read: () => other('seat_bucket') }
+  w.seat_height = { read: () => 1 + Math.sign(other('seat_height')), act: (way) => theirs.seat_height?.act?.(way) } // down, still, up: thrown while the motor runs
   w.pedal_adjust = { read: () => own.feet }
   w.pedal_release = { read: () => s.pedal_release, set: (v) => void (s.pedal_release = v), act: (way) => { own.feet = within(own.feet + way * 0.25, -1, 1) } } // the handle frees them, and the feet put them where they are wanted
   if (theirs.seat_safety) w.ejection_arm = theirs.seat_safety // SAFE, ARMED
@@ -285,7 +286,7 @@ export function start(game: Game, points: Points): Station {
     })
   return {
     wires, faces,
-    symbols: { field: hud.FIELD, bright: (f) => (f.power.main ? Math.min(1, (game.wires.symbology_brightness?.read?.() ?? 1) / FULL) : 0), draw: (on, f) => hud.draw(on, f, game.wires.symbology_reject?.read?.() ?? 0) },
+    symbols: { field: hud.FIELD, legible: hud.LEGIBLE, bright: (f) => (f.power.main ? Math.min(1, (game.wires.symbology_brightness?.read?.() ?? 1) / FULL) : 0), draw: (on, f, scale) => hud.draw(on, f, game.wires.symbology_reject?.read?.() ?? 0, scale) },
     lamps: (f) => lit(own, f, Object.keys(points.cockpit.lamps ?? {})),
     step: (f) => {
       last = f

@@ -173,6 +173,14 @@ msgstr "{key} дарж хаах"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} {victim}-г устгав"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} {victim}-г байлдах чадваргүй болгов"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} {victim}-г живүүлэв"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} онгоцны сэгтэй мөргөлдөв"
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} сүйрэв"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} байлдах чадваргүй болсон"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} живэв"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "Ботуудын онгоц"
 msgid "Bots"
 msgstr "Ботууд"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "Тоормосны шүхэр"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Огцом зүүн тийш"
@@ -944,6 +964,16 @@ msgstr "Бүрхүүл цоожтой"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "Тайлбар"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "Байлдах чадваргүй болгосон нисэх онгоц тээгч"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "Живүүлсэн нисэх онгоц тээгч"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "Галд сүйрсэн"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "Өөрийн зэвсгээр устгагдсан"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "Живүүлсэн устгагч хөлөг"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "Өндөр давхарга үүл"
 msgid "History"
 msgstr "Түүх"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "Хөлөг онгоцыг оносон нь"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "«Принс оф Уэльс» онгоц тээгч"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "Агаарт мөргөлдсөн"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "Мидвэй шүрэн арлын газрын зураг — зурагт өөрчилсөн <0>Copernicus Sentinel-2</0> өгөгдөл багтсан (2026); нисэх онгоцны буудлын геометр (хөөрч буух зурвас, гулгах зам, зогсоолын талбай) © <1>OpenStreetMap</1> хувь нэмэр оруулагчид, <2>ODbL</2>-ийн дагуу лицензлэгдсэн; эрэг орчмын болон шүрэн хадны өгөгдөл <3>NOAA NCCOS</3>-оос (нийтийн эзэмшил)."
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "Мидвэй шүрэн арлын газрын зураг — зурагт өөрчилсөн <0>Copernicus Sentinel-2</0> өгөгдөл багтсан (2026); нисэх онгоцны буудлын геометр (хөөрч буух зурвас, гулгах зам, зогсоолын талбай) © <1>OpenStreetMap</1> хувь нэмэр оруулагчид, <2>ODbL</2>-ийн дагуу лицензлэгдсэн; эрэг орчмын болон шүрэн хадны өгөгдөл <3>NOAA</3>-оос (нийтийн эзэмшил)."
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "Хүчилтөрөгчийн хангамж"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "Хуудасны үйлдэл"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "ТООРМОСНЫ ШҮХЭР"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx

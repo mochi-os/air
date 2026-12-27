@@ -66,6 +66,7 @@ export interface Recorded {
   skill?: string // a bot's tier (novice / intermediate / expert / superhuman) — shipped: the context that decides whether a play was reasonable
   data?: Flight // per-sample flight data: TacView graphs these natively
   condition?: string // a ship's, where it has changed since the last sample that carried it (condition.ts written)
+  arms?: string // what a ship's weapons have done since then (arms.ts written)
   round?: Round // a missile in flight (#33 debrief): its guidance state and, on its last sample, its fate
 }
 
@@ -207,6 +208,7 @@ interface Flight {
   // 40/20 load since #43; before it the bandit's dispenser was bottomless.
   flares?: number
   chaff?: number
+  drogue?: string // the braking parachute (drogue.ts told), on a jet with one: the seconds since it was called out, and whether it is let go
   // Energy management, TacView-native: throttle 0..1 to MIL and the burner
   // fraction beyond it — the channel that turns "you flew too fast" from an
   // inference off alpha into a recorded fact.
@@ -261,11 +263,11 @@ interface Flight {
   // Event-encoded like Input and Break.
   merge?: string
   // What the screen showed and what changed it (#70): "sim time|kind|value|
-  // source", kind one of view (cockpit, hud, ddi, chase, flypast, weapon; padlock
+  // source", kind one of view (cockpit, hud, ddi, chase, flypast, weapon, map; padlock
   // before #262), display (the DDI view's display), overlay (the HUD view's:
   // full, edge, clean or bare), weapon (the weapon view's weapon), vantage (its
   // camera before #315: weapon, behind or target), zoom (the view's optical zoom target),
-  // reset, padlock (on / off) or map (open / closed); source one of start, key,
+  // reset, padlock (on / off) or map (open / closed, before it was a view); source one of start, key,
   // stick, wheel, axis, mouse, look, view (the zoom a view switch recalls),
   // reset, dev or auto. The first entry of a match is its starting view and
   // zoom. Event-encoded like Input; several between two samples join with ';'.
@@ -304,6 +306,8 @@ interface Flight {
   hoses?: number[] // a tanker's (refuelling.ts noted): each hose's length out and its drogue's place in the tanker's axes, metres, left then right
   boom?: number[] // and its boom's pitch, roll and run, its nozzle's pitch and yaw, and its left and right ruddervators, radians and metres
   lamps?: number[] // and its left and right pods' lights
+  lost?: number // what has come away of it (refuelling.ts PIECES)
+  fires?: number[] // and the fire in its left and right engines, 0 to 1
   bays?: number // a bit for each weapon bay called for, in the aircraft's order (bays.ts), whose doors a replay moves
   canopy?: number // 0 closed .. 1 open
   fold?: number // 0 spread .. 1 folded
@@ -502,6 +506,7 @@ export function channels(
     g?: number // load factor (#164)
     beta?: number // sideslip, degrees, off the pose wire
     cooking?: string[] // the rounds burning on his rails, from the store events
+    drogue?: string // his braking parachute, as the player's
   },
   emitter?: { mode: number; target: number },
   mine?: number
@@ -534,6 +539,7 @@ export function channels(
           : 'sil'
       : 'sil',
   }
+  if (remote.drogue) out.drogue = remote.drogue
   // Only a lock on US is ours to record: the emitter byte names one slot, and
   // claiming his lock on someone else would be a guess about a fight we cannot
   // see.
@@ -675,6 +681,7 @@ function writer(): (sample: Sample, out: string[]) => void {
   const journalled = new Map<string, string>() // last written decision-journal value, per object and channel
   const countered = new Map<number, number>() // last written flares, per object
   const bloomed = new Map<number, number>() // last written chaff, per object
+  const trailed = new Map<number, string>() // and braking parachute
   const sensed_last = new Map<number, string>() // last written sensor group, per object
   const heard_last = new Map<number, string>() // last written RWR contacts, per object
   const guided = new Map<number, string>() // last written seeker channels, per missile object
@@ -809,6 +816,8 @@ function writer(): (sample: Sample, out: string[]) => void {
           ['Hoses', d.hoses?.map((v) => round(v, 2)).join('|')],
           ['Boom', d.boom?.map((v) => round(v, 3)).join('|')],
           ['Lamps', d.lamps?.join('|')],
+          ['Lost', d.lost],
+          ['Fires', d.fires?.map((v) => round(v, 1)).join('|')],
         ] as const) {
           if (value === undefined) continue
           const v = String(value)
@@ -901,6 +910,10 @@ function writer(): (sample: Sample, out: string[]) => void {
           countered.set(o.id, d.flares)
           line += `,Flares=${Math.round(d.flares)}`
         }
+        if (d.drogue !== undefined && trailed.get(o.id) !== d.drogue) {
+          trailed.set(o.id, d.drogue)
+          line += `,Drogue=${field(d.drogue)}`
+        }
         if (d.chaff !== undefined && bloomed.get(o.id) !== d.chaff) {
           bloomed.set(o.id, d.chaff)
           line += `,Chaff=${Math.round(d.chaff)}`
@@ -983,6 +996,7 @@ function writer(): (sample: Sample, out: string[]) => void {
         }
       }
       if (o.condition) line += `,Condition=${text(o.condition)}`
+      if (o.arms) line += `,Arms=${text(o.arms)}`
       const properties = `${o.name}|${o.label}|${o.colour}|${o.kind}|${o.mode ?? ''}|${o.skill ?? ''}|${r ? `${r.shooter}>${r.target ?? ''}` : ''}`
       if (declared.get(o.id) !== properties) {
         declared.set(o.id, properties)

@@ -48,13 +48,13 @@ describe('the ships at sea', () => {
 })
 
 describe('the carrier an aircraft flies from', () => {
-  it("is its own navy's where she sails, and the first that does otherwise", () => {
+  it("is its own navy's where she sails, or else the first of its side, or else the first of any", () => {
     const all = sailing('free', true)
     const own = Object.fromEntries(['fa18c', 'f35c', 'f35b', 'j15t', 'j35'].map((aircraft) => [aircraft, home(aircraft, all).key]))
     expect(own).toEqual({ fa18c: 'ford', f35c: 'ford', f35b: 'wales', j15t: 'fujian', j35: 'fujian' })
-    expect(home('sr22', all).key).toBe('ford')
+    expect(['sr22', 'rafale', 'j20', 'su57'].map((aircraft) => home(aircraft, all).key)).toEqual(['ford', 'ford', 'fujian', 'fujian'])
     const without = all.filter((v) => v.key !== 'fujian')
-    expect(home('j15t', without).key).toBe('ford')
+    expect(['j15t', 'su57'].map((aircraft) => home(aircraft, without).key)).toEqual(['ford', 'ford'])
     expect(home('j15t', all.filter((v) => v.key !== 'ford')).key).toBe('fujian')
     expect(home('fa18c', all.filter((v) => v.key !== 'ford')).key).toBe('wales') // never a destroyer
   })
@@ -83,12 +83,14 @@ describe('a ship as the engine draws and flies her', () => {
     expect(kit('ford')).toBe(kit('ford')) // read once: the engine tells ships apart by it
   })
 
-  it('carries what the list says of her, and as many catapults as the menu is told', () => {
+  it('carries what the list says of her, and the catapults and takeoff runs the menu is told', () => {
     for (const { entry, ship } of built) {
       expect(ship, entry.key).toMatchObject({ key: entry.key, name: entry.name, short: entry.short, side: entry.side, carrier: entry.carrier ?? '' })
       expect(ship!.catapults.length, entry.key).toBe(entry.catapults ?? 0)
+      expect((ship!.takeoff?.starts ?? []).map((s) => Math.round(s.lip / 0.3048)), entry.key).toEqual(entry.runs ?? [])
       expect(ship!.length, entry.key).toBeGreaterThan(100)
       expect(ship!.beam, entry.key).toBeGreaterThan(15)
+      expect(ship!.ungraded, entry.key).toBe(['wales', 'fujian'].includes(entry.key)) // the user's ruling: no landing on either is graded
     }
   })
 

@@ -1058,7 +1058,7 @@ describe("the engine's wake", () => {
       /foamed=rolling<1\.0\?slopes\(u_breakers,[^;]*\*\(1\.0-wake_slick\)/
     )
     expect(shader).toMatch(
-      /cover=clamp\(max\(caps,wake_foam\),0\.0,1\.0\)/
+      /cover=clamp\(max\(max\(caps,surf\*1\.25\),wake_foam\),0\.0,1\.0\)/
     )
     expect(shader).toMatch(/reflectance\+=[^;]*\*wake_air\*0\.8;/)
   })

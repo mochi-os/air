@@ -10,6 +10,7 @@ import * as hud from './j15t-hud'
 import * as screens from './j15t-screens'
 import * as station from './j15t-station'
 import * as words from './j15t-words'
+import { enlarged } from './seat'
 import { CAUTIONS, type Canvas, type Flight, type Game, type Language, type Pen, type Wire } from './station'
 
 const read = (name: string) => fileURLToPath(new URL(name, import.meta.url))
@@ -149,6 +150,66 @@ describe('the head-up display and the helmet', () => {
     expect(tens(0).map((one) => Math.round(one.y))).toEqual([-10, -10])
     expect(tens(2)).toEqual([])
   })
+  it('drawn larger than life in the HUD view, keep what lies on the world on it and grow the rest', () => {
+    const shots = [{ toward: { x: 0.01, y: -0.02, z: -1 }, range: 200 }, { toward: { x: 0.03, y: -0.05, z: -1 }, range: 700 }], times = 1.7, { middle } = hud.LEGIBLE
+    const f = flying({ roll: 0, steer: null, mode: 'gun', shots, weapon: { ...flying().weapon!, name: 'gun' } })
+    const shapes = (more?: number) => {
+      const lines: number[][] = [], paths: number[][] = [], letters: { what: string; x: number; y: number; size: number }[] = []
+      hud.draw({ line: (...all) => lines.push(all), path: (all) => paths.push([...all]), ring: () => {}, dot: () => {}, text: (what, x, y, size) => letters.push({ what, x, y, size }) }, f, 'english', 0, more)
+      return { lines, paths, letters }
+    }
+    const life = shapes(), large = shapes(times), seen = (all: number[]) => all.map((v, k) => (k % 2 ? middle + (v - middle) * times : v * times)) // as the pen lays it
+    const said = (one: typeof life, what: string) => one.letters.filter((letter) => letter.what === what)
+    expect(shapes(1)).toEqual(life)
+    expect(said(large, '750')).toEqual(said(life, '750')) // laid out as ever, for the pen to enlarge
+    // the chosen target's square: about the same place in the world, its side a mark's
+    const square = (one: typeof life) => one.paths.filter((all) => all.length === 10 && Math.abs(all[2] - all[0] - 2 * Math.tan(0.62 * D)) < 1e-9)
+    expect(square(life)).toHaveLength(1)
+    expect(square(large)).toHaveLength(1)
+    const centre = ([x0, y0, , , x1, y1]: number[]) => [(x0 + x1) / 2, (y0 + y1) / 2], close = (a: number[], b: number[]) => a.length === b.length && a.every((v, k) => Math.abs(v - b[k]) < 1e-9)
+    expect(close(centre(square(life)[0]), [0.1, 0.02])).toBe(true)
+    expect(close(seen(centre(square(large)[0])), [0.1, 0.02])).toBe(true)
+    // the ladder's tens below the horizon: at the same height in the world, further out. Those above it come into view too
+    const [tens, wide] = [said(life, '10'), said(large, '10').filter((one) => one.y < 0)]
+    expect(tens).toHaveLength(2)
+    expect(said(large, '10')).toHaveLength(4)
+    expect(wide).toHaveLength(2)
+    tens.forEach((one, k) => expect(close(seen([wide[k].x, wide[k].y]), [one.x * times, Math.tan(-10 * D)])).toBe(true))
+    // the lines a fighter's wings touch: an angle on the world, the same however it is drawn
+    const same = life.lines.filter((all) => large.lines.some((other) => close(seen(other), all)))
+    expect(same).toHaveLength(2)
+  })
+  it('end the horizon clear of the readouts whose height it crosses near level flight', () => {
+    for (const language of LANGUAGES) for (const gear of [0, 1]) for (const times of [1, 1.7]) {
+      const lines: number[][] = [], letters: { what: string; x: number }[] = []
+      const f = flying({ roll: 0, path: { x: 0, y: 0, z: -1 }, alpha: 12.3 * D, gear, steer: { ...flying().steer!, range: 108000 } }), high = hud.LEGIBLE.middle * (1 - 1 / times)
+      hud.draw({ line: (...all) => lines.push(all), path: () => {}, ring: () => {}, dot: () => {}, text: (what, x) => letters.push({ what, x }) }, f, language, 0, times)
+      const ends = lines.filter(([x0, y0, x1, y1]) => Math.abs(y0 - high) < 1e-9 && Math.abs(y1 - high) < 1e-9 && Math.abs(x1 - x0) > Math.tan(1 * D)).flatMap(([x0, , x1]) => [x0, x1])
+      expect(ends).toHaveLength(20)
+      const half = (what: string) => (words.runs(what).wide * Math.tan(0.54 * D)) / 2, side = Math.tan(8.95 * D)
+      expect(letters.some((one) => one.what === '02  108' && Math.abs(one.x - side) < 1e-9)).toBe(true)
+      expect(Math.max(...ends)).toBeLessThan(side - half('02  108'))
+      expect(Math.min(...ends)).toBeGreaterThan(-side + half(language === 'english' ? 'A 12.3' : '攻角 12.3'))
+    }
+  })
+  it('stand as large as they need to in the HUD view, within the picture', () => {
+    const symbols = { field: hud.FIELD, legible: hud.LEGIBLE, draw: () => {} }, focal = 540 / Math.tan(30 * D)
+    const scale = enlarged(symbols, 1080, focal)
+    expect(scale * hud.LEGIBLE.letter * focal).toBeGreaterThan(10) // px, from 6 at life size
+    expect((hud.FIELD.top - hud.LEGIBLE.middle) * scale + hud.LEGIBLE.middle).toBeLessThan(Math.tan(30 * D))
+    expect((hud.FIELD.bottom - hud.LEGIBLE.middle) * scale + hud.LEGIBLE.middle).toBeGreaterThan(-Math.tan(30 * D))
+  })
+  it.runIf(points)('is told by the station how much larger it is drawn', () => {
+    const symbols = station.start(desk().game, points!).symbols!, tens = (times: number) => {
+      const out: number[] = []
+      symbols.draw({ line: () => {}, path: () => {}, ring: () => {}, dot: () => {}, text: (what, _x, y) => { if (what === '10' && y < 0) out.push(y) } }, flying({ steer: null, roll: 0 }), times)
+      return out
+    }
+    const { middle } = hud.LEGIBLE, low = Math.tan(-10 * D)
+    expect(symbols.legible).toEqual(hud.LEGIBLE)
+    expect(tens(1)).toEqual([expect.closeTo(low, 9), expect.closeTo(low, 9)])
+    expect(tens(1.7)).toEqual([expect.closeTo(middle + (low - middle) / 1.7, 9), expect.closeTo(middle + (low - middle) / 1.7, 9)])
+  })
   // faced is a head turned so far right and so far up, degrees
   const faced = (turn: number, rise = 0) => {
     const [s, c, u, v] = [Math.sin(turn * D), Math.cos(turn * D), Math.sin(rise * D), Math.cos(rise * D)]
@@ -215,6 +276,22 @@ describe('the J-15T’s controls', () => {
     expect(held).toMatchObject({ master_arm: 0, battery: 2, launch_bar_switch: 1, symbology_reject: 2, brake_handle_twist: 1 })
     wires.brake_parking.set!(0)
     expect(held.brake_handle).toBe(0)
+  })
+  it('run the seat up and down its rails, with all that rides it and the eye', () => {
+    if (!points) return
+    const { wires, done } = desk(null, { seat_height: 0, seat_bucket: -0.4 })
+    expect([wires.seat_bucket.read!(), wires.seat_height.read!()]).toEqual([-0.4, 1])
+    wires.seat_height.act!(1)
+    expect(done).toEqual(['seat_height by 1'])
+    const { seat_bucket: bucket, seat_height: lever } = points.joints as Record<string, { motion: string; axis: number[]; drive: string; flown?: boolean; keys: number[][]; positions?: number }>
+    expect(bucket).toMatchObject({ motion: 'slide', drive: 'cockpit.seat_bucket', flown: true }) // the names engine.ts stands the eye by (seat_rise)
+    expect(bucket.axis[1]).toBeGreaterThan(0.9) // up is up
+    const keys = bucket.keys
+    expect([keys[0][0], keys[keys.length - 1][0]]).toEqual([-1, 1])
+    expect(keys[keys.length - 1][1]).toBeCloseTo(-keys[0][1], 6)
+    expect(keys[keys.length - 1][1]).toBeGreaterThan(0.03)
+    expect(lever.positions).toBe(3)
+    expect(Object.entries(points.joints).filter(([, one]) => (one as { parent?: string }).parent === 'seat_bucket').map(([name]) => name).sort()).toEqual(['seat_ejection', 'seat_safety'])
   })
   it('turn the fold’s handle a place at a time, and lock it spread', () => {
     const places = ['fold', 'hold', 'spread', 'lock'] // engine.ts FOLD_HANDLE

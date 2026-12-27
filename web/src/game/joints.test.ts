@@ -588,12 +588,12 @@ describe('the hook\'s swing', () => {
 // the drive's first quarter; closing a 4.5 s fall, then a 2.0 s slide forward
 // to lock.
 describe('the canopy', () => {
-  const lines = /\n\tif\(st\.canopy===undefined\)[^\n]*\n\t\{ const c=MOTION\.canopy[^\n]*\n[^\n]*\n/.exec(engine)?.[0] ?? ''
+  const lines = /\n\tif\(st\.canopy===undefined\)[^\n]*\n\t\{ const c=pace\.canopy[^\n]*\n[^\n]*\n/.exec(engine)?.[0] ?? ''
   const MOTION = { seconds: { canopy: 9.2 }, canopy: { unlatch: 0.25, fall: 4.5, lock: 2 } }
   const run = (st: Record<string, number>, seconds: number) => {
     if (!lines) throw new Error('the canopy lines not found in update_anim')
     const dt = 1 / 60
-    for (let i = 0; i < Math.round(seconds / dt); i++) new Function('st', 'dt', 'MOTION', 'THREE', lines)(st, dt, MOTION, THREE)
+    for (let i = 0; i < Math.round(seconds / dt); i++) new Function('st', 'dt', 'pace', 'taken', 'THREE', lines)(st, dt, MOTION, (name: 'canopy') => MOTION.seconds[name], THREE)
     return st.canopy
   }
   it('opens through its slide in 2.3 s and is up in 9.2', () => {

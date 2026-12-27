@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { credit, demise, opponent, recent, report, told } from './fate'
+import { credit, demise, opponent, recent, report, told, wrecked } from './fate'
 
 // Reported from live testing: shot down twice by the bandit's missiles, nowhere
 // near the ground, and the banner read CRASHED both times. The engine knew - it
@@ -146,6 +146,26 @@ describe('report', () => {
     // A roster entry that has not arrived must not print " crashed".
     expect(report('battle', 'NUMAN', '')).toBeNull()
     expect(report('sea', '', '')).toBeNull()
+  })
+})
+
+describe('wrecked', () => {
+  it('names who sank a ship or put her out of action, or nobody, and says nothing of any other change', () => {
+    const says = (was: number, status: number, killer = 'Ann') => wrecked(was, status, killer, 'Ford')
+    expect(says(0, 1)).toEqual({ text: '{killer} put {victim} out of action', values: { killer: 'Ann', victim: 'Ford' } })
+    expect(says(0, 1, '')).toEqual({ text: '{victim} is out of action', values: { victim: 'Ford' } })
+    for (const was of [0, 1]) {
+      for (const status of [2, 3]) {
+        expect(says(was, status)?.text).toBe('{killer} sank {victim}')
+        expect(says(was, status, '')?.text).toBe('{victim} sank')
+      }
+    }
+    for (const [was, status] of [[0, 0], [1, 1], [2, 2], [2, 3], [3, 3]]) expect(says(was, status)).toBeNull()
+    expect(wrecked(0, 2, 'Ann', '')).toBeNull()
+  })
+  it('says only what the catalogue has words for', () => {
+    const catalogue = readFileSync(fileURLToPath(new URL('../components/GameCanvas.tsx', import.meta.url)), 'utf8')
+    for (const killer of ['Ann', '']) for (const status of [1, 2]) expect(catalogue).toContain(`'${wrecked(0, status, killer, 'Ford')!.text}': msg(`)
   })
 })
 

@@ -420,6 +420,53 @@ describe('distance stages in the engine', () => {
     expect(far).toMatch(/^function ship_far\(scene\)\{ const far=ship_group\(ship_copy\(scene\)\);/) // placed by the function that places the full one
     expect(far).toMatch(/carrier_rig\.add\(far\);/)
     expect(far).not.toMatch(/carrier_model\.add\(|grp\.add\(/)
+    // drawn after her deck, which it stands on, and before the marks and the sea
+    expect(far).toMatch(/if\(o\.isMesh&&!ship_kept\(o,far\)\) o\.renderOrder=SHIP_FAR_ORDER;/)
+    const order = Number(/^const SHIP_FAR_ORDER=([\d.]+);/m.exec(source)![1])
+    expect(order).toBeGreaterThan(0)
+    expect(order).toBeLessThan(1)
+  })
+
+  it("takes a far ship's occlusion, her colours' fourth value, off the sky's light alone, where three takes the full model's", () => {
+    expect(lift('ship_far')).toMatch(/ship_harm_receive\(mm\); ship_occlude\(mm\);/)
+    const occlude = new Function(`const occlude_receivers = new WeakSet(); ${lift('ship_occlude')}; return ship_occlude`)() as (m: THREE.Material) => THREE.Material
+    let before = 0
+    const material = new THREE.MeshStandardMaterial()
+    material.onBeforeCompile = () => void before++
+    const shader = { fragmentShader: THREE.ShaderLib.physical.fragmentShader } as THREE.WebGLProgramParametersWithUniforms
+    // once, though the ship and her deck share the material and each hands it over
+    occlude(occlude(material)).onBeforeCompile(shader, null as never)
+    expect(before).toBe(1)
+    const term = '#ifdef USE_COLOR_ALPHA\n\treflectedLight.indirectDiffuse*=vColor.a;\n#endif'
+    expect(shader.fragmentShader).toContain(`#include <aomap_fragment>\n${term}`)
+    expect(shader.fragmentShader.replace(`\n${term}`, '')).toBe(THREE.ShaderLib.physical.fragmentShader)
+    // the value would dim her whole colour if three let an opaque material's alpha through
+    expect(THREE.ShaderChunk.color_fragment).toContain('diffuseColor *= vColor;')
+    expect(THREE.ShaderChunk.opaque_fragment).toMatch(/#ifdef OPAQUE\s+diffuseColor\.a = 1\.0;/)
+  })
+
+  it("draws a far model's own deck until the full model is there, and the full model's from then on", () => {
+    const ship = (...names: string[]) => {
+      const group = new THREE.Group()
+      for (const name of names) {
+        const node = new THREE.Group()
+        node.name = name
+        node.add(new THREE.Mesh()) // as the packer leaves a named node: its mesh in a child
+        group.add(node)
+      }
+      return group
+    }
+    const full = ship('deck', 'deck_skirt', 'hull'), far = ship('far', 'deck')
+    const shown = (group: THREE.Group) => group.children.filter((n) => n.children[0].visible).map((n) => n.name)
+    const pair = (model: THREE.Group | null) =>
+      new Function('carrier_model', 'carrier_far', `${line(/^const CARRIER_KEEP=[^\n]*/m)}\n${lift('ship_kept')}${lift('ship_paired')} ship_paired(); return carrier_far.near.length;`)(
+        model, { group: far, near: [], far: true }
+      )
+    expect(pair(null)).toBe(0)
+    expect(shown(far)).toEqual(['far', 'deck'])
+    expect(pair(full)).toBe(1)
+    expect(shown(far)).toEqual(['far'])
+    expect(shown(full)).toEqual(['deck', 'deck_skirt'])
   })
 
   // The ships at sea: the pilot's own in full at once, the others' far models, and a far ship's full one as he nears her.
@@ -585,7 +632,7 @@ describe('a round in flight is drawn at its distance stage', () => {
       const held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; }, rounds_far={ aim9m:held("aim9m"), aim120c:held("aim120c") };
       const ranges=[], burn=(group,exit,burning,range)=>ranges.push([group.userData.round,exit,burning,range]);
       const missiles=[round, { active:false, mesh:{ position:new THREE.Vector3() } }], darts_pool=[dart, { mesh:{ visible:false } }], fox3_pool=[];
-      let running=true, game_paused=false, map_on=false, zoom_wheel=0, view_zoom=1, zoom_target=1, dt=0.05;
+      let running=true, game_paused=false, zoom_wheel=0, view_zoom=1, zoom_target=1, dt=0.05;
       const cfg={ view:"weapon" }, forecast_frame=()=>{}, weapon_look=()=>{}, view_field=()=>45, sea_advance=()=>{}, menu_backdrop=()=>{}, tankers_frame=()=>{};
       const update_camera=()=>camera.position.set(round.mesh.position.x-25,3000,0);
       ${['screen_size', 'stage_for', 'round_stage', 'rounds_frame', 'round_judge'].map(lift).join('\n')}

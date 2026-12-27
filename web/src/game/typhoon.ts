@@ -5,6 +5,7 @@
 
 // The Typhoon FGR4 and its missiles (claude/plans/air-typhoon.md).
 import type { Carriage, Hardpoint, Kind } from './hang'
+import type { Layout } from './drogue'
 import type { Jet as Other } from './raptor'
 
 // built is each model tools/typhoon has built, by its file's name, to its url.
@@ -80,6 +81,7 @@ export const CONTACTS = {
 type Document = { points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }
 const [document] = Object.values(import.meta.glob<Document>('../assets/typhoon-new.json', { import: 'default', eager: true })) as (Document | undefined)[]
 if (document) document.points.carriage = carriage(document.points)
+const [canopy] = Object.values(import.meta.glob<Layout>('../assets/typhoon-parachute-new.json', { import: 'default', eager: true })) as (Layout | undefined)[]
 
 // row is the jet's entry in engine.ts AIRCRAFT_MODELS, or null in a clone without its
 // model.
@@ -96,8 +98,10 @@ export const row =
         flame: 1.07, // each flame's width over an F/A-18C's: the root of their engines' thrusts in full reheat, 90 kN to 78.7
         contacts: CONTACTS,
         value,
+        ...(canopy && built['typhoon-parachute-new.glb'] && { drogue: { url: built['typhoon-parachute-new.glb'], layout: canopy } }), // its braking parachute (drogue.ts), made fast at the points file's place
         // by the pilot's lights' order (engine.ts exterior_lights); a landing light on each main leg's door
         lights: { position: ['position_left', 'position_right', 'position_tail'], strobe: ['strobe_spine', 'strobe_belly'], landing: ['landing_left', 'landing_right'] },
         wing: { weight: 14000 * 9.81, area: 51.2 }, // N at mid fuel, and the maker's wing area
+        ...(built['typhoon-cockpit-new.glb'] && { cockpit: () => import('./typhoon-station').then((module) => module.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
       }
     : null

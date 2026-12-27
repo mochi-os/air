@@ -325,8 +325,8 @@ describe('a held arrow', () => {
 describe('the displayed fuel flow', () => {
   const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
   const lines = /\n\t\tflowL:[^\n]*\n\t\tflowR:[^\n]*\n/.exec(engine)?.[0] ?? ''
-  const flows = (pph: number, hL: number, gL: number, bL: number, hR: number, gR: number, bR: number) =>
-    new Function('pph', 'hL', 'gL', 'bL', 'hR', 'gR', 'bR', `const flow_state={ pph }, below=[null,null], THREE={MathUtils:{clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v))}};
+  const flows = (pph: number, hL: number, gL: number, bL: number, hR: number, gR: number, bR: number, second = 1) =>
+    new Function('pph', 'hL', 'gL', 'bL', 'hR', 'gR', 'bR', `const flow_state={ pph }, second=${second}, below=[null,null], THREE={MathUtils:{clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v))}};
       return {${lines}};`)(pph, hL, gL, bL, hR, gR, bR) as { flowL: number; flowR: number }
 
   it('splits the measured burn by demand in dry power', () => {
@@ -334,6 +334,31 @@ describe('the displayed fuel flow', () => {
     const { flowL, flowR } = flows(9000, 1, 1, 0, 1, 0.5, 0)
     expect(flowL + flowR).toBeCloseTo(9000, 6)
     expect(flowL / flowR).toBeCloseTo(1.12 / 0.62, 6)
+  })
+
+  it('gives a jet with one engine all of it, though both slots hold that engine', () => {
+    expect(flows(9000, 1, 0.8, 0, 1, 0.8, 0, 0).flowL).toBeCloseTo(9000, 6)
+    expect(flows(9000, 1, 0.8, 0, 1, 0.8, 0).flowL).toBeCloseTo(4500, 6)
+    expect(engine).toContain('const second=airframe(ownship.aircraft).engines===1?0:1;')
+  })
+
+  it('measures the burn from every tank, the external ones feeding the internal', () => {
+    const lifted = /\nfunction flow_on\([\s\S]*?\n\treturn [^\n]*\n/.exec(engine)?.[0] ?? ''
+    expect(lifted).not.toBe('')
+    interface Flow { t: number; fuel: number; external: number; pph: number }
+    const on = new Function('THREE', `${lifted}; return flow_on;`)({ MathUtils: { clamp: (v: number, low: number, high: number) => Math.min(high, Math.max(low, v)) } }) as (last: Flow, t: number, fuel: number, external: number) => Flow
+    // a minute's flight burning 1 kg/s, 7,937 lb/h, sixty steps a second, from the tanks the two rates empty
+    const fly = (inside: number, outside: number) => {
+      let flow: Flow = { t: 0, fuel: 3000, external: 1000, pph: 0 }
+      for (let step = 1; step <= 3600; step++) flow = on(flow, step / 60, flow.fuel - inside / 60, flow.external - outside / 60)
+      return flow
+    }
+    for (const [inside, outside] of [[1, 0], [0, 1], [-1.5, 2.5]]) expect(fly(inside, outside).pph, `${inside} ${outside}`).toBeCloseTo(2.2046 * 3600, 0)
+    const before = fly(0, 1), after = on(before, before.t + 1 / 60, before.fuel - 1 / 60, 0) // the tanks let go
+    expect(before.external).toBeGreaterThan(900)
+    expect(Math.abs(after.pph - before.pph)).toBeLessThan(1)
+    expect(on(before, before.t + 1 / 60, before.fuel + 20, before.external).pph).toBeLessThan(before.pph) // taking on fuel is no burn
+    expect(on(before, before.t, 0, 0).pph).toBe(before.pph)
   })
 
   it('leaves the afterburner out, each engine showing its main share of the burn', () => {

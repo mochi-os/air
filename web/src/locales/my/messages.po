@@ -173,6 +173,14 @@ msgstr "ပိတ်ရန် {key}"
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} က {victim} ကို ဖျက်ဆီးလိုက်သည်"
 
+#: src/components/GameCanvas.tsx
+msgid "{killer} put {victim} out of action"
+msgstr "{killer} က {victim} ကို တိုက်ခိုက်နိုင်စွမ်းမဲ့စေခဲ့သည်"
+
+#: src/components/GameCanvas.tsx
+msgid "{killer} sank {victim}"
+msgstr "{killer} က {victim} ကို နစ်မြုပ်စေခဲ့သည်"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "{label}: <0>{before}</0> → <1>{value}</1>"
 msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
@@ -238,6 +246,14 @@ msgstr "{victim} သည် အပျက်အစီးနှင့် တို�
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} ပျက်ကျသည်"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} is out of action"
+msgstr "{victim} တိုက်ခိုက်နိုင်စွမ်း မရှိတော့ပါ"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} sank"
+msgstr "{victim} နစ်မြုပ်သွားသည်"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
@@ -811,6 +827,10 @@ msgstr "ဘော့များ၏ လေယာဉ်"
 msgid "Bots"
 msgstr "ဘော့တ်များ"
 
+#: src/components/SettingsDialog.tsx
+msgid "Braking parachute"
+msgstr "ဘရိတ်လေထီး"
+
 #: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "ဘယ်ဘက် အမြန်ကွေ့"
@@ -944,6 +964,16 @@ msgstr "အခုံးသော့ခတ်"
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Caption"
 msgstr "စာတန်း"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers out of action"
+msgstr "တိုက်ခိုက်နိုင်စွမ်းမဲ့သွားသော လေယာဉ်တင်သင်္ဘောများ"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Carriers sunk"
+msgstr "နစ်မြုပ်စေခဲ့သော လေယာဉ်တင်သင်္ဘောများ"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
@@ -1666,6 +1696,11 @@ msgstr "မီးလောင်၍ ပျက်စီးသည်"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by your own weapon"
 msgstr "ကိုယ့်လက်နက်ဖြင့် ဖျက်ဆီးခံရ"
+
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Destroyers sunk"
+msgstr "နစ်မြုပ်စေခဲ့သော ဖျက်သင်္ဘောများ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -2603,6 +2638,11 @@ msgstr "အမြင့် စထရေးတပ်စ်"
 msgid "History"
 msgstr "မှတ်တမ်း"
 
+#: src/components/MatchLog.tsx
+msgctxt "warships"
+msgid "Hits on ships"
+msgstr "သင်္ဘောများကို ထိမှန်မှု"
+
 #: src/components/MissionSetup.tsx
 msgid "HMS Prince of Wales"
 msgstr "Prince of Wales လေယာဉ်တင်သင်္ဘော"
@@ -3300,8 +3340,8 @@ msgid "Midair collision"
 msgstr "လေထဲတွင် တိုက်မိသည်"
 
 #: src/components/MissionSetup.tsx
-msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
-msgstr "မစ်ဝေး သန္တာကျွန်း မြေပုံ — ရုပ်ပုံများတွင် ပြင်ဆင်ထားသော <0>Copernicus Sentinel-2</0> ဒေတာ (2026) ပါဝင်သည်။ လေယာဉ်ကွင်း ဂျီဩမေတြီ (ပြေးလမ်း၊ တက္ကစီလမ်း၊ ရပ်နားကွင်း) © <1>OpenStreetMap</1> ပံ့ပိုးသူများ၊ <2>ODbL</2> ဖြင့် လိုင်စင်ချထားသည်။ ကမ်းရိုးတန်းနှင့် ကျောက်တန်းဒေတာကို <3>NOAA NCCOS</3> မှ (အများပိုင်)။"
+msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA</3> (public domain)."
+msgstr "မစ်ဝေး သန္တာကျွန်း မြေပုံ — ရုပ်ပုံများတွင် ပြင်ဆင်ထားသော <0>Copernicus Sentinel-2</0> ဒေတာ (2026) ပါဝင်သည်။ လေယာဉ်ကွင်း ဂျီဩမေတြီ (ပြေးလမ်း၊ တက္ကစီလမ်း၊ ရပ်နားကွင်း) © <1>OpenStreetMap</1> ပံ့ပိုးသူများ၊ <2>ODbL</2> ဖြင့် လိုင်စင်ချထားသည်။ ကမ်းရိုးတန်းနှင့် ကျောက်တန်းဒေတာကို <3>NOAA</3> မှ (အများပိုင်)။"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
@@ -3829,6 +3869,10 @@ msgstr "အောက်ဆီဂျင် ထောက်ပံ့မှု"
 #: src/game/su57-names.ts
 msgid "Page function"
 msgstr "စာမျက်နှာ လုပ်ဆောင်ချက်"
+
+#: src/components/GameCanvas.tsx
+msgid "PARACHUTE"
+msgstr "ဘရိတ်လေထီး"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
