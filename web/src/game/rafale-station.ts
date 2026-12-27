@@ -146,7 +146,8 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
   w.throttle_brake = { read: () => other('throttle_speedbrake') - 1 }
   w.throttle_decoys = { read: () => 1 - (theirs.throttle_dispense?.read?.() ?? 1) }
   push('throttle_automatic', () => theirs.throttle_automatic?.press?.())
-  w.seat_height = { read: () => other('seat_bucket'), act: (way) => theirs.seat_height?.act?.(way) }
+  w.seat_bucket = { read: () => other('seat_bucket') } // the seat on its rails, where the motor has it
+  w.seat_height = { read: () => 1 + Math.sign(other('seat_height')), act: (way) => theirs.seat_height?.act?.(way) } // down, middle, up
   if (theirs.seat_safety) w.seat_safety = theirs.seat_safety // SAFE, ARMED
 
   // the port column

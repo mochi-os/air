@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 import points from '../assets/fa18c.json'
 import { pose as swing, rig, type Joint } from './joints'
 import { braced, built as models, closed, grip, KINDS, needed, outfit, parts, place, pose, RACKS, rounds, seat, within, type Fittings, type Hardpoint, type Points } from './hang'
-import { departed, entries, fitting, hardware, jettison, left, mask, masked, normalize, ORDNANCE, order, place_of, PRESETS, resolve, sequence, SHOWCASE, standard, throws, type Fitment } from './stores'
+import { departed, entries, fitting, hardware, jammed, jettison, left, mask, masked, normalize, ORDNANCE, order, place_of, PRESETS, resolve, seized, sequence, SHOWCASE, standard, throws, type Fitment } from './stores'
 
 const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 6)
 
@@ -793,6 +793,23 @@ describe('the engine hands the cores what each jet carries', () => {
     expect(adopted[adopted.length - 1].sort()).toEqual(['9m2a', '9m9'])
     cooked({}, 2 ** 0)
     expect(adopted[adopted.length - 1]).toEqual(['9m1']) // a jet with no known loadout carries the wingtip pair
+  })
+
+  it('jams the rack the battle core or the server names on the pilot\'s jet, once', () => {
+    const book = resolve({ stores: [row('bru332', 3, 0, 2, true), row('bru338', 6, 0, 8, true), row('blu1112c', 7, 1, 2), row('blu1112d', 8, 1, 2), row('blu1118c', 9, 1, 8), row('blu1118d', 10, 1, 8)], points: 11, default: [], internal: 4900, empty: 10700 })
+    const run = new Function('stores_seized', 'stores_jammed', 'book', 'loadout', `let ddi_dirty=false, aiming_at=5; const ownship={ aircraft:'fa18c', loadout }, stores_catalog=()=>book;
+      ${lift('rack_jam')} ${lift('seized')} return { ownship, seized, rack_jam, dirty:()=>{ const was=[ddi_dirty, aiming_at]; ddi_dirty=false; aiming_at=5; return was; } };`)(
+      seized, jammed, book, normalize({ 2: { fixture: 'bru33', stores: ['blu111', 'blu111'] }, 8: { fixture: 'bru33', stores: ['blu111', 'blu111'] } })) as {
+      ownship: { loadout: ReturnType<typeof normalize> }; seized(mask: number): void; rack_jam(stations: number[]): void; dirty(): unknown[] }
+    const racks = () => ['2', '8'].map((station) => !!run.ownship.loadout[station].jammed)
+    run.seized(0)
+    expect([racks(), run.dirty()]).toEqual([[false, false], [false, 5]])
+    run.seized(2 ** book.stores[book.index.get('bru338')!].bit)
+    expect([racks(), run.dirty()]).toEqual([[false, true], [true, -1e9]]) // the page is drawn again and the aim worked out again
+    run.seized(2 ** book.stores[book.index.get('bru338')!].bit) // every step says so again
+    expect(run.dirty()).toEqual([false, 5])
+    run.rack_jam([2])
+    expect(racks()).toEqual([true, true])
   })
 })
 

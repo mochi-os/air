@@ -566,7 +566,8 @@ export function wired(game: Game, own: Own, points: Pick<Points, 'joints'>, seen
     }
   })
   for (const name of ['canopy', 'canopy_jack', 'canopy_jack_rod']) shows(name, (f) => f.drive('canopy'))
-  w.seat_height = { read: () => other('seat_bucket'), act: (way) => theirs.seat_height?.act?.(way) }
+  w.seat_bucket = { read: () => other('seat_bucket') }
+  w.seat_height = { read: () => 1 + Math.sign(other('seat_height')), act: (way) => theirs.seat_height?.act?.(way) } // down, still, up: thrown while its motor runs
   w.stick_weapon = { read: () => (theirs.stick_weapon?.read?.() === 0 ? 2 : 1), set: (value) => { if (value !== 1) game.act('select') } }
 
   // the left console and quarter

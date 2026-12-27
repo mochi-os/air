@@ -113,7 +113,7 @@ export interface Round { name: string; time: number | null; own: boolean } // it
 
 // Load is what a station carries: the rack, pylon or rail there by its own code, or
 // "", and what hangs from it, a tank or a pod included. An empty rail has none.
-export interface Load { station: number; fixture: string; name: string; count: number }
+export interface Load { station: number; fixture: string; name: string; count: number; jammed?: boolean } // jammed: a hit has jammed its rack, and what it holds leaves only with it
 
 export interface Waypoint { number: number; name: string; north: number; east: number; altitude: number | null }
 

@@ -231,9 +231,29 @@ describe('credit', () => {
     expect(credit('midair', 5, 'Little Nellie')).toBe('')
   })
 
+  it('of a ship whose guns hurt the bandit last is hers, and no kill of the pilot', () => {
+    const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+    const start = engine.indexOf('\nfunction bandit_decide(')
+    const decide = engine.slice(start, engine.indexOf('\n// own_hunter', start))
+    const run = (shot: number, why: string) =>
+      new Function(
+        'credit',
+        `let sim_time = 100, crash_t = 0, traded = false, own_kills = 0
+         const CREDIT = 60, BANDIT = 'Bandit', cfg = { callsign: 'Ace' }, told = []
+         const bandit = { harm: { shot: ${shot}, shooter: 131, damaged: ${shot} } }
+         const recent = (age) => age >= 0 && age < CREDIT, ship_called = (n) => (n === 131 ? 'HMS Prince of Wales' : '')
+         const feed = (weapon, killer) => told.push(killer), opponent = () => 'fire', notice = (s) => told.push(s), translate = (s) => s
+         ${decide}
+         bandit_decide(${JSON.stringify(why)})
+         return [bandit.killer, own_kills, ...told]`
+      )(credit)
+    expect(run(2, 'pilot')).toEqual(['HMS Prince of Wales', 0, 'HMS Prince of Wales'])
+    expect(run(-1, 'pilot')).toEqual(['Ace', 1, 'Ace', 'KILL'])
+  })
+
   it('is what the bandit recording carries, set wherever its fate is', () => {
     const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
-    expect(engine).toMatch(/function bandit_decide\(why\)\{[^\n]*\n\tconst self=[^\n]*\n\tbandit\.fate=[^\n]*\n\tbandit\.killer=credit\(bandit\.fate,bandit\.harm\?\.damaged,/)
+    expect(engine).toMatch(/function bandit_decide\(why\)\{[^\n]*\n\tconst self=[^\n]*\n\tbandit\.fate=[^\n]*\n\tconst ship=[^\n]*\n\tbandit\.killer=ship\|\|credit\(bandit\.fate,bandit\.harm\?\.damaged,/)
     expect(engine).toMatch(/function bandit_destroy\(why\)\{ bandit_decide\(why\);/)
     expect(engine).toMatch(/\n\tif\(h\.killed\) bandit_decide\("pilot"\);/)
     expect(engine).toMatch(/bandit\.fate=undefined;[^\n]*bandit\.killer=undefined;/)

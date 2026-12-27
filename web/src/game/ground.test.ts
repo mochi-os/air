@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CREDIT, credit } from './fate'
+import { CREDIT, credit, recent } from './fate'
 import { develop } from '../lib/developer'
 import { available } from './ground'
 import { MISSILES } from './missiles'
@@ -128,15 +128,16 @@ describe("the bandit's own weapon", () => {
   const harm = new Function(
     'CREDIT',
     'credit',
+    'recent',
     `let own_kills=0, crash_t=0, traded=false;
-     const BATTLE={ explode:1 }, cfg={ callsign:'CHRIS' }, destroyed=[], BANDIT='BANDIT', sim_time=30, feed=()=>{}, opponent=()=>'', notice=()=>{}, translate=(t)=>t;
+     const ship_called=()=>'HMS', BATTLE={ explode:1 }, cfg={ callsign:'CHRIS' }, destroyed=[], BANDIT='BANDIT', sim_time=30, feed=()=>{}, opponent=()=>'', notice=()=>{}, translate=(t)=>t;
      const bandit={ harm:{} };
      const bandit_destroy=(why)=>destroyed.push(why);
      ${lift('bandit_decide')}
      ${lift('bandit_harm')}
      return (set) => { const battle=new Array(65).fill(0); battle[60]=-1; battle[64]=-1; for(const [k,v] of Object.entries(set)) battle[k]=v;
        bandit.fate=undefined; bandit.decided=undefined; destroyed.length=0; own_kills=0; bandit_harm(battle); return { fate:bandit.fate, killer:bandit.killer, destroyed:[...destroyed], own_kills }; };`
-  )(CREDIT, credit) as (set: Record<number, number>) => { fate?: string; killer?: string; destroyed: string[]; own_kills: number }
+  )(CREDIT, credit, recent) as (set: Record<number, number>) => { fate?: string; killer?: string; destroyed: string[]; own_kills: number }
 
   it('is no kill of the pilot when its fire ends it', () => {
     expect(harm({ 10: 1, 64: 3 })).toMatchObject({ destroyed: ['self'] })
@@ -159,8 +160,9 @@ describe("the bandit's end", () => {
     new Function(
       'CREDIT',
       'credit',
+      'recent',
       `let own_kills=0, crash_t=0, traded=false, has_enemy=true;
-       const cfg={ callsign:'CHRIS' }, BANDIT='BANDIT', sim_time=30, lines=[], notices=[];
+       const ship_called=()=>'HMS', cfg={ callsign:'CHRIS' }, BANDIT='BANDIT', sim_time=30, lines=[], notices=[];
        const feed=(f,killer,victim)=>lines.push([f,killer,victim]), opponent=(f)=>f, notice=(n)=>notices.push(n), translate=(t)=>t;
        const explosion_at=()=>{}, flight_debris_lay=()=>{}, audio_remote_drop=()=>{};
        const bandit={ harm:${JSON.stringify({ damaged: -1, self: -1, ...harm })}, pos:{ x:0, y:0, z:0 }, group:{ visible:true }, fate:${JSON.stringify(fate)} };
@@ -168,7 +170,7 @@ describe("the bandit's end", () => {
        ${lift('bandit_destroy')}
        bandit_destroy(${JSON.stringify(why)});
        return { fate:bandit.fate, killer:bandit.killer, own_kills, notices };`
-    )(CREDIT, credit) as { fate: string; killer: string; own_kills: number; notices: string[] }
+    )(CREDIT, credit, recent) as { fate: string; killer: string; own_kills: number; notices: string[] }
 
   it('is his kill when he hurt it inside the minute, the surface included', () => {
     expect(end('sea', { damaged: 12 })).toEqual({ fate: 'sea', killer: 'CHRIS', own_kills: 1, notices: ['KILL'] })
@@ -191,11 +193,20 @@ describe("the bandit's end", () => {
 describe("the pilot's own weapon", () => {
   const dies = new Function(
     'CREDIT',
-    `const crashes=[], ownship={}, BANDIT='BANDIT', crash_t=0, notice=()=>{}, translate=(t)=>t;
+    'recent',
+    `const crashes=[], ownship={}, BANDIT='BANDIT', crash_t=0, notice=()=>{}, translate=(t)=>t, ship_called=(n)=>n===131?'HMS':'';
+     let own_shot=-1, own_shooter=131;
+     ${lift('own_hunter')}
      let has_enemy=true, pending=false; const bandit_pending=()=>pending;
      const crash_ownship=(why,killer)=>{ crashes.push([why,killer]); };
-     return (own_self, exploded, downed, flying=true, left=false) => { crashes.length=0; has_enemy=flying; pending=left; (()=>{ ${lines('const mine=own_self', 'if(downed&&crash_t<=0)')} })(); return crashes[0]; };`
-  )(CREDIT) as (own_self: number, exploded: boolean, downed: boolean, flying?: boolean, left?: boolean) => string[]
+     return (own_self, exploded, downed, flying=true, left=false, shot=-1) => { crashes.length=0; own_shot=shot; has_enemy=flying; pending=left; (()=>{ ${lines('const mine=own_self', 'if(downed&&crash_t<=0)')} })(); return crashes[0]; };`
+  )(CREDIT, recent) as (own_self: number, exploded: boolean, downed: boolean, flying?: boolean, left?: boolean, shot?: number) => string[]
+
+  it('names the ship whose guns hurt him last inside the minute, and the bandit after it', () => {
+    expect(dies(-1, false, true, true, false, 5)).toEqual(['pilot', 'HMS'])
+    expect(dies(-1, true, false, false, false, 5)).toEqual(['fire', 'HMS'])
+    expect(dies(-1, false, true, true, false, 61)).toEqual(['pilot', 'BANDIT'])
+  })
 
   it("names the bandit his killer when it fell first and what it left downed him, the mutual kill's death (#576)", () => {
     expect(dies(-1, true, false, false, true)).toEqual(['fire', 'BANDIT'])
@@ -239,7 +250,7 @@ describe('the gate in single player', () => {
   it('reaches every volley and round step', () => {
     const calls = source.split('\n').filter((line) => /battle_(volley|fly)\(/.test(line))
     expect(calls.length).toBeGreaterThanOrEqual(8)
-    for (const line of calls) expect(line, line.trim().slice(0, 80)).toMatch(/,\s?STRIKE\)/)
+    for (const line of calls) expect(line, line.trim().slice(0, 80)).toMatch(/,\s?STRIKE[,)]/)
   })
 
   it('travels in the words the core reads it from', () => {
@@ -249,7 +260,7 @@ describe('the gate in single player', () => {
     const wrote = (name: string) => Number(/b\[(\d+)\] = ground \? 1 : 0/.exec(body(flight, `export function ${name}(`))?.[1])
     expect(wrote('battle_volley')).toBe(Number(/arsenal\[(\d+)\] > 0\.5 \{/.exec(body(core, 'func volley('))?.[1]))
     expect(wrote('battle_fly')).toBe(Number(/ground := arsenal\[(\d+)\] > 0\.5/.exec(body(core, 'func fly('))?.[1]))
-    expect(Number(/const battle_output = new Float64Array\((\d+)\)/.exec(flight)?.[1])).toBe(Number(/const progress_words = (\d+)/.exec(core)?.[1]))
+    expect(Number(/const progress_output = new Float64Array\((\d+)\)/.exec(flight)?.[1])).toBe(Number(/const progress_words = (\d+)/.exec(core)?.[1]))
   })
 })
 

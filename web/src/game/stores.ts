@@ -318,6 +318,7 @@ export function normalize(raw: unknown, kind: string = STANDARD): Loadout {
       fixture?: unknown
       stores?: unknown
       spent?: unknown
+      jammed?: unknown
     }
     const fixture =
       (typeof entry.fixture === 'string' ? fixture_of(station, entry.fixture, kind) : undefined) ??
@@ -334,6 +335,7 @@ export function normalize(raw: unknown, kind: string = STANDARD): Loadout {
       return Number.isInteger(count) ? Math.min(Math.max(count, 0), ORDNANCE[id]?.holds?.count ?? 0) : 0
     })
     if (spent.some((count) => count > 0)) out[String(station)].spent = spent
+    if (entry.jammed === true) out[String(station)].jammed = true
   }
   for (const station of stations(kind)) {
     const { blocks } = station_of(station, kind)
@@ -685,7 +687,9 @@ export function tanked(loadout: Loadout, kind: string = STANDARD): number[] {
 // empties the mounts and the fixture stays, 'rack' clears the fixture with
 // everything on it (the real RACK/LCHR position — rail missiles leave only
 // this way, the rail has no ejector), down to the pylon where a rack hangs on
-// one. Mirrors world/games/air/stores/stores.go Jettison.
+// one. A jammed rack keeps its stores and goes with them. Mirrors
+// world/games/air/stores/stores.go Jettison, and
+// world/games/air/stores.go for the jam.
 export function jettison(
   loadout: Loadout,
   station: number,
@@ -695,9 +699,19 @@ export function jettison(
   const out = normalize(loadout, kind)
   if (!throws(station, kind)) return out
   const slot = out[String(station)]
+  if (slot.jammed && what === 'stores') return out
+  delete slot.jammed
   slot.stores = slot.stores.map(() => '')
   if (what === 'rack') slot.fixture = fixture_of(station, slot.fixture, kind)?.leaves ?? ''
   return normalize(out, kind) // a cleared fixture exposes zero points — keep the shape legal
+}
+
+// jammed returns a loadout with the racks some stations carry marked jammed, the
+// same one when that changes nothing.
+export function jammed(loadout: Loadout, numbers: readonly number[], kind: string = STANDARD): Loadout {
+  const out = normalize(loadout, kind), fresh = numbers.filter((station) => out[String(station)] && !out[String(station)].jammed)
+  for (const station of fresh) out[String(station)].jammed = true
+  return fresh.length ? out : loadout
 }
 
 // shear returns a loadout less all that some stations carry, fixed ones too, each
@@ -1159,15 +1173,14 @@ export function renamed(name: string): string {
   return /^9m[2378]$/.test(name) ? name + 'a' : name
 }
 
-// burning lists the rounds burning on a jet's rails that it still carries,
+// burning lists the rounds and pods burning on a jet that it still carries,
 // forgetting any that have left: fired off, jettisoned or gone with the jet.
 export function burning(st: Rails): string[] {
   if (!st.cooking?.size) return []
   const s = sequence(st)
-  const live = new Set([
-    ...s.heaters.slice(departed(s.heaters, st.msl)),
-    ...s.amraams.slice(departed(s.amraams, st.amraam)),
-  ])
+  const live = new Set(Object.entries(st.loadout ?? {}).flatMap(([station, slot]) => entries(Number(station), slot, st.aircraft)))
+  for (const name of s.heaters.slice(0, departed(s.heaters, st.msl))) live.delete(name)
+  for (const name of s.amraams.slice(0, departed(s.amraams, st.amraam))) live.delete(name)
   for (const name of st.cooking) if (!live.has(name)) st.cooking.delete(name)
   return [...st.cooking]
 }
@@ -1204,6 +1217,12 @@ export function masked(
           out.push(name)
       }
   return out
+}
+
+// seized lists the stations whose racks a mask of the core's points names.
+export function seized(mask: number, loadout: Loadout, book: Catalog): number[] {
+  const names = masked(mask, loadout, book)
+  return stations(book.aircraft).filter((station) => entries(station, loadout[String(station)] ?? { fixture: '', stores: [] }, book.aircraft).some((name) => names.includes(name)))
 }
 
 // fitting is the core's fitting for a loadout: by point, the store its entry

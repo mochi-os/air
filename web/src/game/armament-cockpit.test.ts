@@ -435,6 +435,14 @@ describe('the STORES page in A/G', () => {
     expect([at(d, 112, 386), at(d, 400, 386), at(d, 160, 396), at(d, 352, 396)]).toEqual([['SEL'], ['RDY'], ['RDY'], ['RDY']])
     expect(d.boxes).toContainEqual([112 - 24, 338, 48, 19])
   })
+  it('marks a jammed rack\'s station HUNG, its count kept and the release gone to the other wing; and crosses the weapon out with no other station of it', () => {
+    const pair = { fixture: 'bru33', stores: ['blu111', 'blu111'] }, stuck = { ...pair, jammed: true }
+    const d = page({ loadout: { 2: stuck, 8: pair }, presses: [6] })
+    expect([[112, 352], [112, 370], [112, 386], [400, 386], [96, 60]].map(([px, py]) => at(d, px, py))).toEqual([['82LD'], ['2'], ['HUNG'], ['SEL'], ['RDY']])
+    const only = page({ loadout: { 2: stuck }, presses: [6] })
+    expect([only.state.selected, at(only, 112, 386), at(only, 96, 60)]).toEqual(['blu111', ['HUNG'], []])
+    expect(only.lines).toContainEqual([96 - 26, 16])
+  })
   it('crosses the weapon out, RDY nowhere, without a release condition: SAFE, NAV, or a program that cannot release', () => {
     for (const o of [{ arm: false }, { master: 'nav' }, { setup: 'delivery.select(sms_delivery,ownship.loadout,"blu111"); Object.assign(delivery.current(sms_delivery),{ mechanical:"off", electronic:"off" });' }]) {
       const d = page({ presses: o.setup ? [] : [6], ...o })

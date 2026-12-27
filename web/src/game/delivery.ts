@@ -176,21 +176,22 @@ function rings(aircraft: string): number[][] {
 // port one of two alike, so a pair of twin racks lets go side by side; and from
 // a station as entries() names its places, a rack's outer first.
 // Each is told by the store it carries (carried), so no weapon, and no empty
-// kind, takes another's entries by a prefix of their names. aircraft is the jet
+// kind, takes another's entries by a prefix of their names. A jammed rack lets
+// nothing go, so its station has no place in the order. aircraft is the jet
 // carrying them, whose stations and fixtures they are, here and in all below.
 export function order(loadout: Loadout, kind: string, aircraft: string = STANDARD): { station: number; name: string }[] {
   const out: { station: number; name: string }[] = []
   for (const ring of rings(aircraft)) {
     const lists = ring.map((station) => {
       const slot = loadout[String(station)]
-      return slot ? stocked(station, slot, aircraft).flatMap((e) => (e.store === kind ? [{ station, name: e.name }] : [])) : []
+      return slot && !slot.jammed ? stocked(station, slot, aircraft).flatMap((e) => (e.store === kind ? [{ station, name: e.name }] : [])) : []
     })
     while (lists.some((entries) => entries.length)) out.push(lists.reduce((most, entries) => (entries.length > most.length ? entries : most)).shift()!)
   }
   return out
 }
 
-// count is how many of a weapon are aboard.
+// count is how many of a weapon are aboard and can be let go.
 export function count(loadout: Loadout, kind: string, aircraft: string = STANDARD): number {
   return order(loadout, kind, aircraft).length
 }

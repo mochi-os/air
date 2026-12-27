@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { credit } from './fate'
 import {
+  audio_battery,
   audio_enable,
   audio_gesture,
   audio_listener,
@@ -201,6 +202,7 @@ describe("the bandit's roar", () => {
        ${lift('bandit_decide')}
        const audio_remote_drop = (key) => dropped.push(key)
        const joust_pending = () => joust
+       const recent = () => false, ship_called = () => ''
        const explosion_at = () => {}, flight_debris_lay = () => {}, feed = () => {}, opponent = () => '', notice = () => {}, translate = (s) => s
        const cfg = {}, BANDIT = 'bandit'
        ${lift(name)}
@@ -220,6 +222,29 @@ describe("the bandit's roar", () => {
     expect(start).toMatch(/\baudio_reset\(\)/)
     const stop = engine.slice(engine.indexOf('  function stop() {'), engine.indexOf('\n  }\n', engine.indexOf('  function stop() {')))
     expect(stop).toMatch(/\baudio_reset\(\)/)
+  })
+})
+
+describe("a ship's gun", () => {
+  it('winds up, sounds each burst, and winds down only after the last', () => {
+    const count = () => made.filter((m) => m.kind === 'source')
+    const before = count().length
+    context.currentTime = 1000
+    audio_battery('1 gun', 38, 75, 1715, 0, 0, 0) // heard 5 s on: wind up, burst, wind down
+    expect(count().length).toBe(before + 3)
+    const down = count()[before + 2]
+    context.currentTime += 38 / 75
+    audio_battery('1 gun', 38, 75, 1715, 0, 0, 0) // straight on from it
+    expect(count().length).toBe(before + 5)
+    expect(down.stopped).toBe(1)
+    context.currentTime += 20
+    audio_battery('1 gun', 38, 75, 1715, 0, 0, 0)
+    expect(count().length).toBe(before + 8)
+    audio_battery('1 other', 38, 75, 1715, 0, 0, 0) // another gun's own
+    expect(count().length).toBe(before + 11)
+    audio_reset()
+    expect(count()[before + 7].stopped + count()[before + 10].stopped).toBe(2)
+    context.currentTime = 0
   })
 })
 

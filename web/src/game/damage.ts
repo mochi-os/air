@@ -267,7 +267,7 @@ export function smoke(source: Source, number: number, fire: number, blaze: Blaze
       x: at[0] + wind.x * carried + wander * Math.sin(6.3 * b + 0.35 * age),
       y: at[1] + (6 + 4 * c) * strength * age ** 0.85,
       z: at[2] + wind.z * carried + wander * Math.cos(6.3 * c + 0.31 * age),
-      wide: (Math.max(gap, source.wide * (1.5 + 0.7 * a)) + (4.5 + 2 * b) * strength * age ** 0.8) / Math.sqrt(detail), // fewer of them are each wider, so that together they cover as much
+      wide: (Math.max(gap, source.wide * (1.5 + 0.7 * a) * (0.45 + 0.55 * Math.min(1, age / 2))) + (4.5 + 2 * b) * strength * age ** 0.8) / Math.sqrt(detail), // fewer of them are each wider, so that together they cover as much; no wider than the flames at first
       shade: 0.02 + 0.2 * (age / SMOKE) ** 0.8,
       glow: fire * Math.exp(-age / 0.8),
       alpha: kept * Math.min(1, age / 0.4) * left * Math.min(0.95, 0.5 + 0.55 * strength),

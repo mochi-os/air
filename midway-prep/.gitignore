@@ -1,4 +1,15 @@
-# Raw source downloads (public-domain NOAA/NCEI; re-fetch via the URLs in prep.py / midway.md).
-# Large and reproducible — the committed artifacts live in ../web/public/midway/.
-data/
-venv/
+# What the tools fetch and what they make on the way (README.md says from where);
+# the files the game loads are in ../web/public/maps/midway/.
+/data/
+/detail/
+/lidar/
+/scenes/
+/scenes.json
+/out/
+/venv/
+/tmp/
+*.npz
+*.npy
+*.nc
+/*.png
+!/shelter.png

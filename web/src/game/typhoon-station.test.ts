@@ -275,6 +275,21 @@ describe('the keys and switches', () => {
     expect(at.done).toEqual(['battery 1', 'fuel_probe 0', 'brake_handle_twist 1', 'lights_landing 0', 'fire_left', 'extinguisher'])
     expect([w.battery.read!(), w.refuel_probe.read!(), w.parking_brake.read!(), w.light_landing.read!(), w.engine_shut_left.read!()]).toEqual([0, 1, 1, 2, 1])
   })
+  it.runIf(built)('raise and lower the seat with a switch thrown while its motor runs', () => {
+    const at = seat(), motor = { aim: 0, lift: 0 }, { seat_bucket: rails, seat_height: thrown } = points.joints
+    expect([rails.motion, rails.flown, thrown.flown, thrown.springs]).toEqual(['slide', true, undefined, [0, 2]]) // the game moves the seat, a click the switch
+    expect(rails.axis![1]).toBeGreaterThan(0.9)
+    expect(Object.values(points.joints).filter((one) => one.parent === 'seat_bucket').length).toBeGreaterThan(3) // its handle and levers ride it
+    Object.assign(at.game.wires, { seat_height: { read: () => Math.sign(motor.aim - motor.lift), act: (way: number) => void (motor.aim += way) }, seat_bucket: { read: () => motor.lift } })
+    const stands = () => [at.wires.seat_height.read!(), at.wires.seat_bucket.read!()]
+    expect(stands()).toEqual([1, 0])
+    at.wires.seat_height.act!(1)
+    expect(stands()).toEqual([2, 0])
+    motor.lift = 1
+    expect(stands()).toEqual([1, 1])
+    at.wires.seat_height.act!(-1)
+    expect(stands()).toEqual([0, 1])
+  })
   it('start the right engine and then the left, once the auxiliary power unit is up', () => {
     const at = seat(STATES.parked), engines = (left: number, right: number) => [left, right].map((speed) => ({ ...still, speed }))
     at.wires.engine_start_left.set!(0)

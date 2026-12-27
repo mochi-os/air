@@ -186,6 +186,17 @@ describe('smoke and flame follow from the clock alone', () => {
     }
   })
 
+  it('no wider than its flames where it leaves them, and lit by them only at its foot', () => {
+    const big = { ...source, wide: 12 }
+    const out: Puff[] = []
+    smoke(big, 5, 0.6, { lit: -Infinity, dark: Infinity }, 500, still, { x: 8, z: 0 }, 1, out)
+    const young = out[out.length - 1]
+    expect(young.glow).toBeGreaterThan(0.3) // the newest: still in the fire's light
+    expect(young.wide).toBeLessThan(1.3 * big.wide)
+    expect(engine).toContain('diffuseColor.rgb+=puff_glow*exp(-7.0*dot(puff_low,puff_low))')
+    expect(engine).toContain('g.glow.array[n]=fire?0:p.glow;') // a flame has its own colour
+  })
+
   it('left behind a ship that steams on, and ending where the sea closed over the place', () => {
     const steaming = (t: number, [x, y, z]: [number, number, number]): [number, number, number] | null => (t > 490 ? null : [x + 10 * t, y, z])
     const list = puffs(500, -Infinity, Infinity, steaming)

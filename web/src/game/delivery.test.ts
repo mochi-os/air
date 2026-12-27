@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { type Airframe } from './airframes'
 import data from './airframes.json'
 import * as delivery from './delivery'
-import { carried, emptied, jettison, normalize, ORDNANCE, taken } from './stores'
+import { carried, emptied, jammed, jettison, normalize, ORDNANCE, taken } from './stores'
 
 // Air-to-ground stores management (#20): the weapons aboard, the one selected,
 // its five delivery programs, and the order its stations release in.
@@ -192,6 +192,14 @@ describe('the release order from twin racks', () => {
   })
   it('lets a station go once in a salvo', () => {
     expect(delivery.salvo(paired(), PAIRS, 5)).toEqual([2, 8, 3])
+  })
+  it('passes over a jammed rack, whose weapon stays aboard and selected with nothing to let go', () => {
+    const state = paired(), port = jammed(PAIRS, [2])
+    expect(delivery.order(port, 'blu111').map((e) => e.name)).toEqual(['blu1118c', 'blu1118d', 'blu1113'])
+    expect([delivery.priority(state, port), delivery.salvo(state, port, 5)]).toEqual([8, [8, 3]])
+    const only = jammed(normalize({ 2: { fixture: 'bru33', stores: ['blu111', 'blu111'] } }), [2])
+    expect([delivery.weapons(only), delivery.sync(state, only), state.selected]).toEqual([['blu111'], false, 'blu111'])
+    expect([delivery.count(only, 'blu111'), delivery.next(state, only), delivery.priority(state, only), delivery.salvo(state, only, 2), delivery.step(state, only)]).toEqual([0, null, 0, [], false])
   })
 })
 

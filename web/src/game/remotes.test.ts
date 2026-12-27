@@ -1208,7 +1208,7 @@ describe('a kill by a wreck', () => {
   // heard runs net_event's kill and respawn for the pilot on slot 2, slot 7 a
   // remote named VIPER and slot 4 one named HORNET
   function heard(events: Record<string, unknown>[], stores: { own?: Record<string, unknown>; granted?: Record<string, unknown>; shed?: string[]; regranted?: string[] } = {}) {
-    const seen = { granted: stores.granted ?? {}, regranted: stores.regranted, pushed: null as unknown, crashed: [] as unknown[][], fed: [] as unknown[][], blasts: 0, ended: [] as unknown[][], splashed: [] as unknown[], own: { fate: 'battle', intact: true, group: {}, ...(stores.own ? { loadout: stores.own } : {}) } as Record<string, unknown>, left: null as unknown, fallen: new Map<number, unknown>() }
+    const seen = { racks: [] as number[][], granted: stores.granted ?? {}, regranted: stores.regranted, pushed: null as unknown, crashed: [] as unknown[][], fed: [] as unknown[][], blasts: 0, ended: [] as unknown[][], splashed: [] as unknown[], own: { fate: 'battle', intact: true, group: {}, ...(stores.own ? { loadout: stores.own } : {}) } as Record<string, unknown>, left: null as unknown, fallen: new Map<number, unknown>() }
     const remote: { group: { visible: boolean }; downed: boolean; loadout?: string[]; msl?: number } = { group: { visible: true }, downed: false, ...(stores.shed ? { loadout: stores.shed } : {}) }
     seen.left = new Function(
       'events',
@@ -1218,7 +1218,7 @@ describe('a kill by a wreck', () => {
        let own_deaths=0, own_kills=0, net_waiting=false, own_killer='HORNET', ejected=true, eject_flag=true, crash_t=3;
        let seat_armed=false, canopy_gone=true, cranked=true, seat_lift=-1, seat_aim=-1; const SEAT_START=1/3;   // the last life's seat fired, its canopy gone by the crank and its bucket low
        const wreck_look=(slot)=>({ look:slot }), wreck_end=(...a)=>seen.ended.push(a), splash_note=(p)=>seen.splashed.push(p), apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{ seen.pushed=[ownship.msl, ownship.amraam, ownship.loadout]; }, flight_tanker_broken=()=>{}, latch=()=>{}, systems_fresh=()=>{};
-       const crash_ownship=(...a)=>seen.crashed.push(a), feed=(...a)=>seen.fed.push(a), notice=()=>{}, translate=(s)=>s;
+       const rack_jam=(stations)=>seen.racks.push(stations), crash_ownship=(...a)=>seen.crashed.push(a), feed=(...a)=>seen.fed.push(a), notice=()=>{}, translate=(s)=>s;
        const theatre_point=(p)=>p, explosion_at=()=>seen.blasts++, fall_note=()=>{};
        const remote_racks=(st)=>{ if(seen.regranted) st.loadout=seen.regranted; }, remote_magazine=(st)=>st.loadout==null?2:st.loadout.length, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{};
        const belt=()=>578, magazine=()=>6, stores_amraams=()=>[1,2,3,4], loadout=()=>seen.granted, stores_normalize=(lo)=>lo, assign_loadout=(st,lo)=>{ st.loadout=lo; };
@@ -1249,6 +1249,12 @@ describe('a kill by a wreck', () => {
     expect((seen.pushed as unknown[])[2]).toEqual(full) // hung before flight_push trims the jet for its stores
     const kept = heard([{ kind: 'respawn', slot: 2, state: {} }], { own: full, granted: { ...full } })
     expect(kept.own.loadout).toBe(full) // nothing shed: the loadout is not hung again
+    const jammed = { '2': { fixture: 'bru33', stores: ['blu111', 'blu111'], jammed: true } }, sound = { '2': { fixture: 'bru33', stores: ['blu111', 'blu111'] } }
+    expect(heard([{ kind: 'respawn', slot: 2, state: {} }], { own: jammed, granted: sound }).own.loadout).toEqual(sound) // nor is a rack jammed in the last life
+  })
+
+  it("jams the pilot's own rack on the server's word, and nobody else's", () => {
+    expect(heard([{ kind: 'rack', slot: 7, station: 8 }, { kind: 'rack', slot: 2, station: 2 }]).racks).toEqual([[2]])
   })
 
   // Another pilot's regranted rack: the roster names it in the tick his respawn

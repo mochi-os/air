@@ -490,6 +490,7 @@ function stores(c: Canvas, f: Flight): void {
     if (next) box(c, at[0] - 38, at[1] - 125, 76, 252, GREEN, 3)
     const letters = { 'mica-infrared': 'IR', 'mica-radar': 'EM', meteor: 'MET', hammer: 'AASM', scalp: 'SCP' }[one.name]
     if (letters) text(c, one.count > 1 ? `${one.count} ${letters}` : letters, at[0], at[1] + 150, 28, PALE, 'center')
+    if (one.jammed) text(c, 'HUNG', at[0], at[1] + 182, 28, RED, 'center') // its rack jammed: ours, since no public source shows how the page marks it
   }
   const gun = f.weapon?.name === 'gun' ? GREEN : PALE // it stands in the right wing's root
   lines(c, [[770, 60], [786, 78], [786, 132], [754, 132], [754, 78]], gun, 4, true)

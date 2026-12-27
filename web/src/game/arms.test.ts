@@ -296,6 +296,9 @@ describe('due', () => {
     expect(
       [99.9, 100, 100.49, 100.5, 102, 200].map((t) => left(fire(), t))
     ).toEqual([0, 1, 1, 2, 5, 5])
+    const battery = heard(99.9, { fire: [fire()] })
+    const begun = [99.95, 100.01, 100.6, 101.2, 110].map((t) => due(battery, t).begun.length)
+    expect(begun).toEqual([0, 1, 0, 0, 0]) // the burst itself is told once, as its first round leaves
     expect(shot(fire(), 99)).toBe(Infinity)
     expect(shot(fire(), 100.6)).toBeCloseTo(0.1, 6)
     expect(shot(fire(), 110)).toBeCloseTo(8, 6)

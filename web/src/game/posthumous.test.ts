@@ -248,6 +248,7 @@ describe('the fight without him', () => {
        const battle_progress = (throttle, tick) => { calls.push(['progress', throttle, tick]); return progress; };
        const battle_aim = (st) => st, bandit_racks = () => calls.push(['racks']), cooked = () => {}, hit_sparks = () => {};
        const bandit_destroy = (why) => { w.destroyed.push(why); bandit_decide(why); has_enemy = false; };
+       const recent = () => false, ship_called = () => '', ships_standing = (flying) => ({ flying });
        const _v = { set: () => _v, applyQuaternion: () => _v, add: () => _v };`
     ) as World & { calls: unknown[][] }
 
@@ -305,7 +306,7 @@ describe('the fight without him', () => {
       `let battle_acc = 0, battle_tick = 0, battle_reset = false, extinguish_flag = false, own_burning = false, own_leak = 0;
        const secured = [false, false], ownship = { throttle: 1 }, own_burn = [0, 0], bandit = {}, rows = [];
        const row = new Array(64).fill(0); row[12] = 0.86;
-       const battle_progress = () => row, cooked = () => {}, has_enemy = true, BATTLE = { explode: 1 };
+       const battle_progress = () => row, cooked = () => {}, seized = () => {}, has_enemy = true, BATTLE = { explode: 1 };
        const bandit_harm = (battle) => rows.push(battle[12]);
        const dt = 1 / 30; ${block}
        return rows;`
@@ -561,7 +562,7 @@ describe('a mutual kill', () => {
        const MULTIPLAYER = false, sim_time = 20, WRECKAGE = 5, CREDIT = 60, cfg = { task: 'joust', callsign: 'CHRIS' }, missiles = [], BATTLE = { explode: 1 }, BANDIT = 'BANDIT';
        const ownship = { pos: { x: 0, y: 0, z: 0 }, group: { visible: true }, speed: 200 };
        const bandit = { group: { visible: true }, harm: { fire: [0, 0] } };
-       const latch = () => {}, feed = () => {}, opponent = (f) => f, notice = () => {}, translate = (t) => t, explosion_at = () => {}, burning_stores = () => [], audio_remote_drop = () => {}, DEV_MODE = false;
+       const ship_called = () => '', own_shot = -1, own_shooter = -1, latch = () => {}, feed = () => {}, opponent = (f) => f, notice = () => {}, translate = (t) => t, explosion_at = () => {}, burning_stores = () => [], audio_remote_drop = () => {}, DEV_MODE = false;
        const bandit_destroy = () => { throw new Error('the airframe is not destroyed by its pilot dying'); };
        ${lift('lethal')}
        ${lift('bandit_decide')}
@@ -591,13 +592,15 @@ describe('a mutual kill', () => {
   const destroyed = (crash_t: number, why = 'verdict') =>
     new Function(
       'credit',
-      `let crash_t = ${crash_t}, traded = false, has_enemy = true, own_kills = 0;
+      'recent',
+      `const ship_called = () => '';
+       let crash_t = ${crash_t}, traded = false, has_enemy = true, own_kills = 0;
        const bandit = { pos: { x: 0, y: 0, z: 0 }, group: { visible: true } }, sim_time = 5, cfg = {}, BANDIT = 'Bandit', CREDIT = 60;
        const explosion_at = () => {}, flight_debris_lay = () => {}, feed = () => {}, opponent = () => '', notice = () => {}, translate = (t) => t, audio_remote_drop = () => {};
        ${lift('bandit_decide')}
        ${lift('bandit_destroy')}
        bandit_destroy(${JSON.stringify(why)}); return { traded, wrecked: bandit.wrecked };`
-    )(credit) as { traded: boolean; wrecked?: number }
+    )(credit, recent) as { traded: boolean; wrecked?: number }
 
   it('is the bandit downed after the pilot, by what he left flying', () => {
     expect(destroyed(3).traded).toBe(true)
@@ -678,7 +681,9 @@ describe("the bandit's fall in the log", () => {
       'damaged',
       'fate',
       'credit',
-      `let own_kills = 0, has_enemy = true, traded = false;
+      'recent',
+      `const ship_called = () => '';
+       let own_kills = 0, has_enemy = true, traded = false;
        const crash_t = 0, sim_time = 110, BATTLE = { explode: 1 }, BANDIT = 'BANDIT', cfg = { callsign: 'CHRIS' }, CREDIT = 60;
        const bandit = { harm: {}, pos: { x: 0, y: 0, z: 0 }, group: { visible: true } };
        const explosion_at = () => {}, flight_debris_lay = () => {}, audio_remote_drop = () => {}, notice = () => {}, translate = (m) => m;
@@ -690,7 +695,7 @@ describe("the bandit's fall in the log", () => {
        bandit_harm(row);
        bandit_destroy(fate);
        if (bandit.fate !== fate) throw new Error('the recorded fate is ' + bandit.fate);`
-    )(lines, opponent, report, damaged, fate, credit)
+    )(lines, opponent, report, damaged, fate, credit, recent)
     return lines
   }
 

@@ -308,6 +308,7 @@ export function flies(
 // told once. What is heard of late is left out, but for a cloud, which still hangs there
 export interface Due {
   rounds: { fire: Fire; count: number }[]
+  begun: Fire[] // the bursts whose first round has left
   launch: Launch[]
   thrown: Decoy[]
   burst: Burst[]
@@ -315,11 +316,12 @@ export interface Due {
 }
 
 export function due(battery: Battery, now: number): Due {
-  const out: Due = { rounds: [], launch: [], thrown: [], burst: [], clouds: [] }
+  const out: Due = { rounds: [], begun: [], launch: [], thrown: [], burst: [], clouds: [] }
   for (const fire of battery.fire) {
     const total = left(fire, now)
     const from = Math.max(fire.drawn ?? 0, left(fire, now - LATE))
     if (total > from) out.rounds.push({ fire, count: total - from })
+    if (total > from && !fire.drawn) out.begun.push(fire)
     fire.drawn = Math.max(total, fire.drawn ?? 0)
   }
   const once = <T extends { time: number }>(list: Kept<T>[], to: T[]) => {

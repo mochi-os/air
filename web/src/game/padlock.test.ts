@@ -48,7 +48,7 @@ function pit<T>(body: string): T {
 // fireball runs a body against the padlock with the real look_target and crash_ownship: a single-player
 // joust in the HUD view, the bandit 45° left, and the jet about to be destroyed.
 function fireball<T>(body: string): T {
-  return new Function('THREE', 'told', 'recent', `const cfg={ view:"hud", callsign:"", task:"joust", start:"case1" }, own_damaged=-1, BANDIT="Bandit", PIT_REST=0, _look_d=new THREE.Vector3(), notices=[];
+  return new Function('THREE', 'told', 'recent', `const cfg={ view:"hud", callsign:"", task:"joust", start:"case1" }, own_damaged=-1, own_shot=-1, own_shooter=-1, ship_called=()=>"", BANDIT="Bandit", PIT_REST=0, _look_d=new THREE.Vector3(), notices=[];
     const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(1,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1), group:{ visible:true }, speed:200, fate:undefined };
     const bandit={ pos:new THREE.Vector3(1000,0,-1000), group:{ visible:true } }, remotes=new Map(), net=null;
     let padlocked=false, look_home=false, head_az=0, head_el=0, gaze=1, crash_t=0, own_written=true, own_killer="", own_deaths=0, own_wreck=0, has_enemy=true, MULTIPLAYER=false, playback=null, sim_time=5, view_events=[];

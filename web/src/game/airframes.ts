@@ -23,11 +23,13 @@ export type Class = 'fuel' | 'heater' | 'radar' | 'ground'
 // places, "" for an empty one. Loadout is a slot for each station, by its
 // number as a string: the shape the saved config and the wire carry. spent is how
 // many each place's store, one that lets what it holds go one at a time, has let
-// go: none where it is missing.
+// go: none where it is missing. jammed marks a rack a hit has jammed: nothing it
+// holds leaves it, and it still leaves its pylon with all of it.
 export interface Slot {
   fixture: string
   stores: string[]
   spent?: number[]
+  jammed?: boolean
 }
 export type Loadout = Record<string, Slot>
 

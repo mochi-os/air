@@ -1072,7 +1072,16 @@ const ALOFT = GRAZED + 4
 // the ownship's, then the bandit's.
 // ground is a mission open to air-to-ground (game/ground.ts): a round clear of
 // its gun strikes the jet that fired it too, and counts among that jet's hits.
+// standing is how the ships are to take the fight; without it none of them
+// fires on the ownship, which is not there to be fired on. Their rounds count
+// among each jet's hits, and in neither side's aloft.
 // A step the core failed, like one before the core is up, reports nothing.
+export interface Standing {
+  war: boolean // they fire on any jet of the other side near enough, else only on one that has attacked them
+  flying: boolean // the ownship is in the air
+  loud: boolean // it is jamming
+  answered: boolean // the bandit is
+}
 export interface Flown {
   bandit: number
   own: number
@@ -1086,7 +1095,8 @@ export function battle_fly(
   invulnerable: boolean,
   aim: Aim | null,
   since = -1,
-  ground = false
+  ground = false,
+  standing: Standing | null = null
 ): Flown {
   if (!core) return unflown()
   const b = battle_input
@@ -1107,6 +1117,10 @@ export function battle_fly(
   }
   b[13] = since
   b[14] = ground ? 1 : 0
+  b[15] = standing?.war ? 1 : 0
+  b[16] = standing?.flying ? 1 : 0
+  b[17] = standing?.loud ? 1 : 0
+  b[18] = standing?.answered ? 1 : 0
   if (faulted('fly', core.fly(battle_input_bytes, battle_output_bytes))) return unflown()
   const count = Math.min(battle_output[2] || 0, 8)
   const impacts: { x: number; y: number; z: number }[] = []
@@ -1211,11 +1225,13 @@ export function battle_blast(
 // mask, leak); 6+i*9.. per hulk (adds thrust loss, wing loss, element total
 // before leak); 62 and 63 the rounds whose motors burn on the ownship's and
 // hulk 0's rails, as point masks (bit i the airframe's point i); 65 the
-// seconds since the bandit last damaged the ownship, or -1 when it did not.
+// seconds since the bandit last damaged the ownship, or -1 when it did not; 66
+// and 68 the seconds since a ship last damaged the ownship and the bandit, or
+// -1, and 67 and 69 that ship's number.
 // The cascade has a buffer of its own, not the one battle_fly and battle_blast
 // answer in, so a frame the core failed leaves the last frame's cascade and
 // never another call's words.
-const progress_output = new Float64Array(66) // progress_words in world/wasm/battle.go
+const progress_output = new Float64Array(71) // progress_words in world/wasm/battle.go
 const progress_output_bytes = new Uint8Array(progress_output.buffer)
 export function battle_progress(
   throttle: number,

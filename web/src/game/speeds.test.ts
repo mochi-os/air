@@ -3,6 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { describe, expect, it } from 'vitest'
+import { airframe } from './airframes'
 import { reading, SPEEDS } from './speeds'
 
 const fa18c = SPEEDS.fa18c
@@ -15,6 +16,23 @@ describe('the speeds reference', () => {
     expect(fa18c.altitudes).toEqual([30, 4572, 9144])
     expect(fa18c.rows.map((r) => r.id)).toEqual(['vx-mil', 'vx-ab', 'vy-mil', 'vy-ab', 'vyse', 'glide', 'corner', 'sustained', 'tightest', 'vs1', 'vs0', 'vapp', 'vne'])
     for (const r of fa18c.rows) expect(r.cells, r.id).toHaveLength(3)
+  })
+
+  it('gives every aircraft the same rows, each speed one its flight model can fly', () => {
+    for (const [kind, table] of Object.entries(SPEEDS)) {
+      const rows = fa18c.rows.map((r) => r.id).filter((id) => id !== 'vyse' || airframe(kind).engines !== 1) // a jet of one engine has no climb on one of two
+      expect(table.rows.map((r) => r.id), kind).toEqual(rows)
+      expect(table.weights[0], kind).toBeLessThan(table.weights[1])
+      const speeds = (id: string, at: number) => table.rows.find((r) => r.id === id)!.cells[at] as readonly [number, number]
+      for (const at of [0, 1, 2]) {
+        for (const r of table.rows) if (Array.isArray(r.cells[at])) for (const speed of r.cells[at] as readonly number[]) expect(speed, `${kind} ${r.id}`).toBeGreaterThan(60)
+        for (const k of [0, 1]) {
+          const stall = speeds('vs1', at)[k]
+          for (const id of ['glide', 'corner', 'sustained', 'tightest']) expect(speeds(id, at)[k], `${kind} ${id}`).toBeGreaterThan(stall)
+          expect(speeds('vne', at)[k], kind).toBeGreaterThan(speeds('corner', at)[k])
+        }
+      }
+    }
   })
 
   it('reads the never-exceed speed the same at any weight, by altitude alone', () => {

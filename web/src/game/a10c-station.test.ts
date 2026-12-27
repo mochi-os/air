@@ -510,6 +510,11 @@ describe.skipIf(!there)('the state behind the displays', () => {
     expect(shown(true)).toMatchObject({ 3: '', 4: 'RDY', 8: 'RDY' })
     expect(Object.values(shown(false)).every((status) => status === '')).toBe(true)
   })
+  it('marks a station whose rack a hit has jammed, armed or not, and no other', () => {
+    const shown = (armed: boolean) => Object.fromEntries(station.picture(flying({ armed, loads: flying().loads.map((one) => (one.station === 4 ? { ...one, jammed: true } : one)) }), own()).stores.filter((one) => one.use).map((one) => [one.station, one.status]))
+    expect(shown(true)).toMatchObject({ 4: 'HUNG', 8: 'RDY' })
+    expect(shown(false)).toMatchObject({ 4: 'HUNG', 8: '' })
+  })
   it('warms a Maverick for three minutes, or has done before a start in the air', () => {
     const air = own(), ground = own(), f = flying({ grounded: true }), status = (mine: station.Own) => station.picture(f, mine).missile!.status
     station.pass(flying(), air, 0.02)

@@ -31,6 +31,9 @@ import {
   rockets,
   taken,
   jettison,
+  jammed,
+  resolve,
+  seized,
   mask,
   matches,
   migrate,
@@ -906,6 +909,27 @@ describe('air-to-ground stores', () => {
     for (const [station, name] of [[2, 'blu1112'], [2, 'bru332'], [3, 'blu1112c'], [7, 'blu1117'], [12, 'blu1112c']] as const) expect(emptied(pairs, station, name), name).toEqual(pairs)
     expect(pairs['2'].stores).toEqual(['blu111', 'blu111']) // a copy, the loadout given left as it was
   })
+  it('keeps a jammed rack jammed, its stores on it, until it leaves with them', () => {
+    const load = normalize({ 2: { fixture: 'bru33', stores: ['blu111', 'lau61'] }, 8: { fixture: 'bru33', stores: ['blu111', 'blu111'] } }), stuck = jammed(load, [2])
+    expect(stuck['2']).toEqual({ fixture: 'bru33', stores: ['blu111', 'lau61'], jammed: true })
+    expect([load['2'].jammed, stuck['8'].jammed]).toEqual([undefined, undefined]) // a copy, and that rack alone
+    expect(jammed(stuck, [2])).toBe(stuck) // told again, nothing changes
+    expect(jammed(load, [Number.NaN, 40])).toBe(load) // no station of this jet
+    expect(normalize(stuck)).toEqual(stuck)
+    expect(emptied(stuck, 8, 'blu1118c')['2'].jammed).toBe(true)
+    expect(jettison(stuck, 2, 'stores')).toEqual(stuck)
+    expect(jettison(stuck, 2, 'rack')['2']).toEqual({ fixture: 'pylon', stores: [''] })
+    expect(jettison(stuck, 8, 'stores')['8'].stores).toEqual(['', ''])
+  })
+  it("tells the station of each rack the core's mask names, and none of a rack that has gone", () => {
+    const load = normalize({ 2: { fixture: 'bru33', stores: ['blu111', 'blu111'] }, 8: { fixture: 'bru33', stores: ['blu111', ''] } })
+    const rows = ['bru332', 'bru338', 'blu1112c', 'blu1112d', 'blu1118c'].map((name, bit) => ({ ...BOOK.stores[0], name, bit, fixture: bit < 2 }))
+    const book = resolve({ stores: rows, points: rows.length, default: [], internal: 4900, empty: 10700 })
+    expect(seized(2 ** 1, load, book)).toEqual([8])
+    expect(seized(2 ** 0 + 2 ** 1, load, book)).toEqual([2, 8])
+    expect(seized(0, load, book)).toEqual([])
+    expect(seized(2 ** 0, jettison(load, 2, 'rack'), book)).toEqual([])
+  })
   it('gives every aircraft its missiles in order, and one with none of a kind none', () => {
     for (const kind of Object.keys(DATA.aircraft)) {
       expect(Array.isArray(amraams(standard(kind), kind)), kind).toBe(true)
@@ -1166,6 +1190,16 @@ describe('launch order', () => {
     expect(st.cooking?.size).toBe(0)
     ignite(st, heaters[0]) // a round already away cannot catch fire
     expect(sequence(st).heaters).toEqual(now)
+  })
+
+  it('keeps a burning rocket pod alight while the jet carries it, and moves no missile for it', () => {
+    const st: Rails = { loadout: normalize({ 1: { fixture: 'rail', stores: ['9m'] }, 2: { fixture: 'bru33', stores: ['lau61', 'lau61'] }, 9: { fixture: 'rail', stores: ['9m'] } }) }
+    const before = sequence(st), alight = carried(2, st.loadout!['2'])[1].name
+    adopt(st, [alight])
+    expect(burning(st)).toEqual([alight])
+    expect(sequence(st)).toBe(before)
+    st.loadout = jettison(st.loadout!, 2, 'rack')
+    expect(burning(st)).toEqual([])
   })
 
   it('promotes a burning AMRAAM in its own magazine', () => {

@@ -245,7 +245,7 @@ describe('the engine', () => {
       `const MULTIPLAYER=${match}, BANDIT='Bandit', cfg={ callsign:'Viper' }, net={ slot:3, names:new Map([[3,'Ann'],[4,'Bo']]) }, carrier_time=0, running=true, sailing=[], ship_conditions=new Map(), said=[];
       const fleet=[{ short:'Ford' },{ short:'Ted Stevens', carrier:'ford' }], ships_layout=()=>['free',false], ships_sailing=()=>fleet;
       const comm=(text)=>said.push(text), translate=(text,values)=>text.replace(/{(\\w+)}/g,(_,k)=>values[k]);
-      ${lift('ship_struck')} ${lift('ship_told')} ${lift('toll_row')}
+      ${lift('ship_struck')} ${lift('ship_called')} ${lift('ship_told')} ${lift('toll_row')}
       for(const c of changes) ship_struck(c,known); return { said, row:toll_row() };`
     )(read, merge, kindle, blown, wrecked, toll, changes, known) as { said: string[]; row: object }
   const fight = [

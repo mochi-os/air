@@ -86,6 +86,13 @@ describe('the screens', () => {
     expect(drawn(screens.fresh(), flying(), 'fuel')).toEqual(expect.arrayContaining(['4760', 'FEEDERS', '12', '65']))
     expect(drawn(screens.fresh(), flying(), 'level')[0]).not.toBe('')
   })
+  it('marks a rack a hit has jammed on the stores page', () => {
+    const own = { ...screens.fresh(), page: { left: 'WPNS', right: 'WPNS' } } as screens.Own
+    const racks = (jammed: boolean) => flying({ loads: [{ station: 3, fixture: 'at730', name: 'hammer', count: 3, jammed }, { station: 12, fixture: 'at730', name: 'hammer', count: 2 }] })
+    expect(drawn(own, racks(true), 'left').filter((word) => word === 'HUNG')).toHaveLength(1)
+    expect(drawn(own, racks(false), 'left')).toEqual(expect.arrayContaining(['3 AASM', '2 AASM']))
+    expect(drawn(own, racks(false), 'left')).not.toContain('HUNG')
+  })
   it('find each contact, page and store under a touch, and the menu elsewhere', () => {
     const own = screens.fresh(), f = flying(), at = (screen: screens.Screen, ask: string) => { const key = screens.keys(own, f, screen).find((one) => one.ask === ask)!; return screens.touch(own, f, screen, key.x + key.w / 2, key.y + key.h / 2) }
     for (const name of ['one', 'friend']) expect(at('level', `contact:${name}`)).toBe(`contact:${name}`)
@@ -199,6 +206,16 @@ describe.runIf(there)('the built cockpit', () => {
     const moved = Object.keys(at.wires).filter((name) => !(name in points.joints))
     expect(moved).toEqual([])
     expect([at.own.switches.stores_select, at.own.switches.voice]).toEqual([2, 2]) // A/A and ON, each the top of its throw
+  })
+  it('runs the seat along its rails by the switch, and what is fixed to it', () => {
+    const at = seat(), ways: number[] = [], motor: Record<string, Wire> = { seat_height: { read: () => -1, act: (way) => void ways.push(way) }, seat_bucket: { read: () => 0.4 } }
+    const wires = station.wired({ ...at.game, wires: { ...at.game.wires, ...motor } }, at.own, () => flying())
+    expect([wires.seat_bucket.read!(), wires.seat_height.read!()]).toEqual([0.4, 0]) // the motor running down
+    wires.seat_height.act!(1)
+    expect(ways).toEqual([1])
+    const { seat_bucket: bucket, seat_height: lever, eject, seat_safety: safety } = points.joints
+    expect([bucket.flown, bucket.keys?.[2], lever.flown, lever.positions, lever.springs]).toEqual([true, [1, 0.055], undefined, 3, [0, 2]]) // the game moves the one, a click works the other
+    expect([eject.parent, safety.parent]).toEqual(['seat_bucket', 'seat_bucket'])
   })
   // a letter the engine's font lacks throws while the cockpit is fitted, and the old one is drawn with nothing said
   it('has every legend in the font', () => {

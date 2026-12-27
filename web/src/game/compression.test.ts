@@ -110,7 +110,7 @@ describe('the crash', () => {
   // crashed runs crash_ownship into the sea, with Development features on or not
   const crashed = (developer: boolean) =>
     new Function('developer', 'told', 'recent', `
-      let crash_t=0, own_written=true, compression=64, own_killer='', own_deaths=0, look_home=true, has_enemy=false, own_wreck=0; const MULTIPLAYER=false, own_damaged=-1, BANDIT='Bandit';
+      let crash_t=0, own_written=true, compression=64, own_killer='', own_deaths=0, look_home=true, has_enemy=false, own_wreck=0; const MULTIPLAYER=false, own_damaged=-1, own_shot=-1, own_shooter=-1, ship_called=()=>'', BANDIT='Bandit';
       const ownship={ pos:{ x:0, y:0, z:0 }, group:{ visible:true }, speed:200 }, bandit={ group:{} }, cfg={}, latch=()=>{}, feed=()=>{}, explosion_at=()=>{};
       const missiles=[], own_aloft=0, burning_stores=()=>[], audio_remote_drop=()=>{}, DEV_MODE=developer, dev_global=globalThis; let mission_done=false;
       ${lift('lethal')}
@@ -330,7 +330,7 @@ describe('the battle on the world clock', () => {
     const block = /\n\t\tbattle_acc\+=dt;[\s\S]*?if\(battle\[3\]>0\) downed=true; \}/.exec(source)?.[0] ?? ''
     expect(block).not.toBe('')
     const calls = (step: number) => new Function('step', `let battle_acc=0, battle_tick=0, battle_reset=false, extinguish_flag=false, n=0, own_burning=false, own_leak=0; const secured=[false,false], ownship={ throttle:1 }, own_burn=[0,0];
-      const battle_progress=()=>{ n++; return []; }, cooked=()=>{}, has_enemy=false, BATTLE={ explode:1 };
+      const battle_progress=()=>{ n++; return []; }, cooked=()=>{}, seized=()=>{}, has_enemy=false, BATTLE={ explode:1 };
       for(let k=0;k<Math.round(2/step);k++){ const dt=step; ${block}
       }
       return n;`)(step) as number

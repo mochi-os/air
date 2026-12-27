@@ -46,7 +46,7 @@ import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FL
 import { seeker_sight, seeker_break, seeker_steer } from './seeker'
 import { missile as missile_record, reach as missile_reach, angle as missile_angle } from './missiles'
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
-import { laden as stores_outside, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, tanked as stores_tanked, jettison as stores_jettison, jams as stores_jams, shear as stores_shear, taken as stores_taken, stocked as stores_stocked, left as stores_left, place_of as stores_place, rockets as stores_rockets, spent as stores_spent, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, missile as stores_missile, designation as stores_designation, magazine as stores_magazine, guidance as stores_guidance, identity as stores_identity, masked as stores_masked, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
+import { laden as stores_outside, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, tanked as stores_tanked, jettison as stores_jettison, jams as stores_jams, shear as stores_shear, taken as stores_taken, stocked as stores_stocked, left as stores_left, place_of as stores_place, rockets as stores_rockets, spent as stores_spent, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, missile as stores_missile, designation as stores_designation, magazine as stores_magazine, guidance as stores_guidance, identity as stores_identity, masked as stores_masked, seized as stores_seized, jammed as stores_jammed, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
 import { burn, dress, holder, motor } from './weapons'
 import { split as model_split, repack as model_repack, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, casting as model_casting, cover as model_cover, covered as model_covered, hold as model_hold, surfaced as model_surfaced } from './model'
 import { rig as plume_rig, drive as plume_drive, shared as plume_shared, mach as plume_mach, PLUME } from './plume'
@@ -103,7 +103,7 @@ import { fittings_build, signs_build, type Hold } from './airfield'
 import { roof_picture, town_build, wall_picture } from './buildings'
 import { Shade } from './shade'
 import { trees_read, woods_build, type Woods } from './trees'
-import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_ring, audio_say, audio_sounds, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_pickle, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
+import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_battery, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_ring, audio_say, audio_sounds, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_pickle, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 // Model binaries are content-hashed bundle assets (assets/fa18c-<hash>.glb), a ship's among them (fleet.ts):
@@ -1247,6 +1247,7 @@ const cloud_mat=new THREE.ShaderMaterial({ defines:{ FLAT:"0.0" }, depthTest:fal
 							if(crisp){ float noon=min(uSunGain,1.0), low=mix(mix(0.35,0.62,noon),1.0,smoothstep(0.0,0.45,hcur));   // the bases see the least of the sky
 								relief=mix(relief,1.0,0.65*noon*(1.0-smoothstep(0.1,0.6,hcur)));   // by day what comes down through the cloud and up off the sea lights a base evenly: its hollows are not shut off as those between billows are
 								ld*=mix(0.45,1.0,off); float shade=0.45*glow*exp(-ld*0.03)+0.89*even*facing*(0.75*exp(-ld*0.025)+0.25*exp(-ld*0.0070));   // the deeper the water towards the sun, the more of what arrives has been turned many times
+								float under=0.7*noon*(1.0-smoothstep(0.10,0.50,hcur))*off; shade=mix(shade,0.33*even,under); relief=mix(relief,0.95,under); ld=mix(ld,40.0,under);   // so a base shows little of what stands over it: by day most of its light is what a base has on the whole, thick above it or thin
 								lit=(beam*(shade*mix(low,1.0,exp(-ld*0.02))+0.10*low)+above*low*mix(1.0,1.17,noon))*relief*mix(0.65,1.0,noon); }   // by moonlight their tops kept near an overcast's
 							float a=(1.0-exp(-d*0.09*dt))*mix(smoothstep(cfar,cfar*0.65,ts),1.0,uFlat)*smoothstep(0.006,0.045,d);   // the ultra-thin fringe barely registers: accumulated over steps it painted a pale glow RING around every cloud against dark water. NO range ALPHA fade for stratus: at grazing angles any range fade compresses into a few pixels and cuts a hard edge (tried 2026-07-06) — the overcast dissolve is done in COLOUR below instead
 							float hz=mix(1.0-dot(at_between(AT_GROUND+u_altitude,ray.y,ts/1000.0),vec3(0.2126,0.7152,0.0722))*at_mist(AT_GROUND+u_altitude,ray.y,ts/1000.0),clamp(1.0-exp(-ts*ts*1.5e-9),0.0,0.985),uFlat*uOvc);   // aerial perspective: under a sky with sun in it the air's own (at_between), what the air between the eye and the sample takes; the hazed share of each sample's alpha is paid out AFTER the march as the scene sky's own display-space colour — mixing a haze colour through this pass's aces/srgb never matches the sky behind and left a flat pale band above the horizon; pure alpha fade saturates over enough steps and turned the far field its raw beige. For stratus the haze COMPLETES (0.98): the far deck converges to exactly the greyed dome backdrop, so the march's 90 km cutoff is invisible by construction and the texture melts into murk with distance — the dissolve a real overcast has. Safe only because u_ovc greys the dome: against a blue backdrop this leaked blue under the deck
@@ -5336,6 +5337,7 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 		x.font="13px monospace";
 		x.fillText(String(stores_stocked(station,slot).filter(e=>e.store===kind).length),sx,sy+52);   // a pod's count is the rockets left in it, as the guide's LAU-68 shows
 		if(!kinds.includes(kind)) continue;   // emptied, it is in no state of readiness
+		if(slot.jammed){ x.fillText("HUNG",sx,sy+68); continue; }   // its rack jammed: ours, since no public source shows how the page marks a store that will not leave
 		x.fillText(jdam.guided(kind)?(chosen&&station===priority&&ready?"RDY":"STBY"):chosen&&station===priority?"SEL":chosen&&ready?"RDY":"STBY",sx,sy+68); }   // a GPS weapon's stations in standby, the priority one RDY once it can go (the DCS guide)
 	x.font="26px monospace"; x.fillStyle="#39e07a"; x.fillText(arm_status(),256,446);   // the master arm status, under the wingform, in the page's own green whatever the last station left (a spent tip's dimmed dash)
 	x.restore(); }
@@ -5675,8 +5677,15 @@ function regrant(){ const lo=loadout(), kind=ownship.aircraft; if(JSON.stringify
 // (single player's battle output words 62 and 63): each new one jumps the
 // jet's launch order (stores.ts sequence), and its fire is drawn.
 function cooked(st,mask){ const book=stores_catalog(st); if(book) adopt(st,stores_masked(mask,st.loadout||stores_standard(st.aircraft),book)); }
+// rack_jam marks racks on the pilot's jet jammed, by their stations: the release order passes them over, the stores page
+// shows them HUNG, and they leave their pylons only whole. In single player the battle core names them (seized, its
+// output's word 70), in a match the server's rack event.
+function rack_jam(stations){ const lo=ownship.loadout; if(!lo||!stations.length) return;
+	const next=stores_jammed(lo,stations,ownship.aircraft); if(next===lo) return;
+	ownship.loadout=next; aiming_at=-1e9; ddi_dirty=true; }
+function seized(mask){ const book=mask>0&&ownship.loadout?stores_catalog(ownship):null; if(book) rack_jam(stores_seized(mask,ownship.loadout,book)); }
 // store_fires draws a burning round's motor at its station: flame and smoke,
-// the only cue (a real Hornet has no light or voice for it).
+// the only cue (a real Hornet has no light or voice for it). A rocket pod's burns the same.
 function store_fires(st,dt){ for(const name of burning_stores(st)){ const p=store_position(st,name); if(p) burn_trail(p,0.6,st.velx??st.fwd.x*st.speed,st.vely,st.velz??st.fwd.z*st.speed,dt); } }
 // store_position is where a round hangs in the world: its own model's origin, its centre of gravity.
 function store_position(st,name){ const piece=st.group&&st.racks&&st.racks.nodes&&st.racks.nodes[name]; if(!piece) return null;
@@ -6678,10 +6687,10 @@ function station_cautions(){ const rows=_station_rows; rows.length=0;
 // station_stores fills what the jet carries, what is chosen of it and what is in the air.
 let station_loads="";
 function station_stores(f){ const kind=ownship.aircraft, held=ownship.loadout||loadout(), order=sequence(ownship), heaters=order.heaters.slice(departed(order.heaters,ownship.msl)), radars=order.amraams.slice(departed(order.amraams,ownship.amraam)), endless=cheat("ammunition");
-	const key=kind+"|"+stores_mask_key(held)+"|"+heaters.join()+"|"+radars.join();
+	const key=kind+"|"+stores_mask_key(held)+"|"+heaters.join()+"|"+radars.join()+"|"+Object.keys(held).filter(at=>held[at]?.jammed);   // a rack a hit has jammed holds what it held, and says so
 	if(key!==station_loads){ station_loads=key; const left=new Set([...heaters,...radars]), fired=new Set([...order.heaters,...order.amraams]); f.loads=[];
 		airframe(kind).stores.stations.forEach((_,k)=>{ const station=k+1, slot=held[station]||held[String(station)]; if(!slot) return;
-			const on=stores_carried(station,slot,kind).filter(c=>!fired.has(c.name)||left.has(c.name)), name=on[0]?.store??"", names=new Set(on.map(c=>c.name)); if(slot.fixture||name) f.loads.push({ station, fixture:slot.fixture, name, count:stores_stocked(station,slot,kind).filter(c=>names.has(c.name)).length }); }); }
+			const on=stores_carried(station,slot,kind).filter(c=>!fired.has(c.name)||left.has(c.name)), name=on[0]?.store??"", names=new Set(on.map(c=>c.name)); if(slot.fixture||name) f.loads.push({ station, fixture:slot.fixture, name, count:stores_stocked(station,slot,kind).filter(c=>names.has(c.name)).length, jammed:!!slot.jammed }); }); }
 	f.gun=ownship.rounds|0; f.weapon=null; f.zone=null; f.shots.length=0;
 	const where=name=>{ const load=name&&f.loads.find(l=>stores_carried(l.station,held[l.station]||held[String(l.station)],kind).some(c=>c.name===name)); return load?{ station:load.station, name:load.name }:{ station:0, name:"" }; };
 	const zoned=z=>z&&z.max>0?{ least:z.minimum, sure:z.escape, most:z.max }:null, cued=cue=>cue==="steady"||cue==="flash";
@@ -7108,6 +7117,7 @@ function ship_fight(b){ const kept=(playback?b.reel&&arms_wound(b.reel,playback_
 	if(carrier_model?.visible&&!carrier_far?.far&&carrier_rig.visible) for(const m of [...SHIP.mounts,...SHIP.directors]) if(kept.laid.has(m.name)||b.trained?.has(m.name)) (b.trained??=new Set()).add(m.name), arms_stands(kept,m.name,now).forEach((degrees,i)=>{ const joint=i?m.elevation:m.train, keys=SHIP.joints[joint]?.keys; if(keys) ship_joint(joint,joints_schedule(keys,degrees)); });
 	const due=arms_due(kept,now), from=(name,number)=>{ const l=arms_leaves(kept,SHIP,name,number,now); return l&&{ at:ship_point_at(l.at), way:_arms_way.set(...l.way).applyQuaternion(carrier_turn).clone() }; };
 	for(const { fire, count } of due.rounds){ const l=from(fire.mount,1); if(l) ship_gun(l,fire,count); }
+	for(const f of due.begun){ const l=f.rate<GREAT_RATE?null:from(f.mount,1); if(l) audio_battery(`${b.number} ${f.mount}`,f.rounds,f.rate,Math.hypot(l.at.x-camera.position.x,l.at.y-camera.position.y,l.at.z-camera.position.z),l.at.x,l.at.y,l.at.z); }   // a fast gun's burst is one sound; a great gun's shells have each their own (ship_gun)
 	for(const f of kept.fire){ const great=f.rate<GREAT_RATE; if(arms_shot(f,now)>(great?0.09:0.05)) continue; const l=from(f.mount,1); if(l) muzzle_flash(l,great?6:1.6); }
 	for(const m of due.launch){ const l=from(m.from,m.number); if(l) audio_launch(Math.hypot(l.at.x-ownship.pos.x,l.at.y-ownship.pos.y,l.at.z-ownship.pos.z),l.at.x,l.at.y,l.at.z); }
 	for(const m of kept.launch){ const age=now-m.time; if(age<0||age-(now-last)>PLUMED) continue; const l=from(m.from,m.number); if(!l) continue; const cell=SHIP.cells.some(c=>c.group===m.from);
@@ -8130,6 +8140,7 @@ function apply_harm(kind){ const words=flight_get(); if(!words) return;
 		for(let volley=0;volley<6;volley++) battle_volley(1,{...pose,velocity:{x:ownship.velx,y:ownship.vely,z:ownship.velz}},4,battle_tick+volley,STRIKE); } }   // real rounds now: they arrive over the next frames
 let own_burn=[0,0], own_burning=false, own_leak=0;   // ownship condition mirrored from progress()
 let own_self=-1;   // seconds since the pilot's jet last damaged itself (a mission open to air-to-ground), -1 never or another since: inside the credit minute its death is its own weapon's
+let own_shot=-1, own_shooter=-1;   // seconds since a ship's guns last damaged the pilot's jet, -1 likewise, and her number
 let own_damaged=-1;   // seconds since the bandit last damaged the pilot's jet, -1 never or another since: inside the credit minute his fall is its kill, the sea's or a mast's included (#576), as a match's credit names it
 let own_aloft=0, bandit_aloft=0;   // each side's gun rounds still in the air after the last battle step: a joust waits on the fallen jet's (joust_pending, bandit_pending)
 let traded=false;   // the single-player joust ended as a mutual kill: each jet downed, the second by what the first left flying
@@ -8202,10 +8213,17 @@ function bandit_destroy(why){ bandit_decide(why); bandit.fated=sim_time; bandit.
 function bandit_decide(why){ if(bandit.decided!=null) return; bandit.decided=sim_time;
 	const self=bandit.harm?.self??-1;
 	bandit.fate=why!=="verdict"&&why!=="midair"&&self>=0&&self<CREDIT?"self":bandit.fate||why||"fire";
-	bandit.killer=credit(bandit.fate,bandit.harm?.damaged,cfg.callsign||"701");
+	const ship=why!=="verdict"&&why!=="midair"&&bandit.fate!=="self"&&recent(bandit.harm?.shot)?ship_called(bandit.harm.shooter):"";   // a ship's guns hurt it last: hers, and nobody's kill
+	bandit.killer=ship||credit(bandit.fate,bandit.harm?.damaged,cfg.callsign||"701");
 	if(crash_t>0) traded=true;   // the pilot fell first, and what he left flying downed it (joust_pending): a mutual kill
-	if(bandit.fate!=="midair") feed(opponent(bandit.fate,bandit.harm?.damaged), cfg.callsign||"701", BANDIT);   // a midair kills both, and the ownship's own crash reports that one, naming both jets
-	if(bandit.killer){ own_kills++; notice(translate("KILL")); } }
+	if(bandit.fate!=="midair") feed(ship?"battle":opponent(bandit.fate,bandit.harm?.damaged), ship||cfg.callsign||"701", BANDIT);   // a midair kills both, and the ownship's own crash reports that one, naming both jets
+	if(bandit.killer&&!ship){ own_kills++; notice(translate("KILL")); } }
+// own_hunter is whose doing it is that the pilot's jet is lost to its wounds: the ship's that hurt it last, inside
+// the minute, or else the bandit's while it or what it left can reach him.
+function own_hunter(){ return recent(own_shot)?ship_called(own_shooter):has_enemy||bandit_pending()?BANDIT:""; }
+// ships_standing is how single player's ships are to take the fight: a joust, once the weapons are free, is a war, in
+// which they fire on any jet of the other side; in free flight they fire only on one that has attacked them.
+function ships_standing(flying){ return { war:cfg.task==="joust"&&!weapons_hold, flying, loud:!!jammer_loud(), answered:!!bandit.jamming }; }
 // bandit_struck draws where the pilot's gun rounds landed on the bandit in a
 // battle step and counts them, and keeps how many of each side's are still
 // flying.
@@ -8218,7 +8236,7 @@ function bandit_struck(flown){
 // and destroys it when its tank vapour goes up.
 function bandit_harm(battle){ const h=bandit.harm; h.thrust=battle[11]; h.wing=battle[12]; h.killed=battle[9]>0; h.burning=battle[8]>0;
 	h.fire=[battle[6]||0,battle[7]||0]; h.leak=battle[14]||0;   // per-engine fire intensity (always exported, never read until #244) and the hulk leak (new wasm row)
-	h.wreck=battle[13]; h.damaged=battle[60]; h.self=battle[64];   // damaged: seconds since the pilot last hurt it, -1 never; self: since it last hurt itself
+	h.wreck=battle[13]; h.damaged=battle[60]; h.self=battle[64]; h.shot=battle[68]; h.shooter=battle[69];   // damaged: seconds since the pilot last hurt it, -1 never; self: since it last hurt itself
 	const mine=h.self>=0&&h.self<CREDIT;   // its own rounds or missile hurt it last: its own weapon's doing, not the pilot's kill
 	if(h.killed) bandit_decide("pilot");   // its pilot killed: the joust is decided now, and the airframe coasts on, drawn and solid, until it meets the surface or is destroyed (#575)
 	if(battle[10]&BATTLE.explode) bandit_destroy(mine?"self":"fire"); }   // the tank-vapour detonation: the one place "fire" is the honest word
@@ -8251,7 +8269,7 @@ function bandit_pending(){ if(MULTIPLAYER||cfg.task!=="joust"||(has_enemy&&bandi
 // let go strike and burst on it as a match's do (#597), and its wounds burn on.
 // His own jet is gone, so nothing lands on it.
 function battle_after(dt){
-	bandit_struck(battle_fly(Math.min(dt,0.1), true, battle_aim(bandit), burst_tick, STRIKE));
+	bandit_struck(battle_fly(Math.min(dt,0.1), true, battle_aim(bandit), burst_tick, STRIKE, ships_standing(false)));
 	if(STRIKE){ const harmed=flight_bomb_harm(dt, true, battle_aim(bandit)); if(harmed) bombs_harm(harmed); }   // over the step fly_player's bombs_update flew them
 	battle_acc+=dt; let due=Math.floor(battle_acc*60+1e-9); battle_acc-=due/60;
 	for(;due>0&&has_enemy;due--){ const battle=battle_progress(ownship.throttle,battle_tick++,false,0); cooked(bandit,battle[63]); bandit_harm(battle); }
@@ -11624,7 +11642,8 @@ function crash_ownship(why,killer,intact=false,wreck=0){ if(lost()) return; cras
 	if(bandit_pending()) traded=true;   // the bandit fell first, and what it left downed him: a mutual kill
 	compression=1;   // the fireball plays in real time, as a respawn and a new mission fly: compressed, the world runs on minutes through it, the swell sweeping the eye at the waterline
 	ownship.fate=ownship.fate||why||"pilot";   // how this life ended, for the recording (#238): every path names its own reason, the ejection "eject"
-	own_killer=killer||(!MULTIPLAYER&&recent(own_damaged)&&told(ownship.fate,BANDIT)!==ownship.fate?BANDIT:"");   // and WHO, which is what the banner says: the weapon is in the recording, the name is what the pilot wants. A fall the bandit hurt him into inside the minute is its kill (#576), as the server credits a match's
+	const hunter=MULTIPLAYER?"":recent(own_shot)?ship_called(own_shooter):recent(own_damaged)?BANDIT:"";
+	own_killer=killer||(hunter&&told(ownship.fate,hunter)!==ownship.fate?hunter:"");   // and WHO, which is what the banner says: the weapon is in the recording, the name is what the pilot wants. A fall the bandit or a ship hurt him into inside the minute is its kill (#576), as the server credits a match's
 	if(!MULTIPLAYER) own_deaths++;   // local deaths count too — the history records the joust honestly (multiplayer's arrive via the net death event)
 	latch(false,"auto"); look_home=false;   // the padlock lets go without a word: the jet is lost, not the target, and the release below would otherwise find the bandit gone and announce NO TARGET over the fireball
 	stand_down();   // the duel is decided the other way, unless what the pilot left flying downs the bandit too (has_enemy is never true in multiplayer, where the airframe belongs to a remote player)
@@ -11662,7 +11681,8 @@ function ship_struck(value,known){ const c=condition_read(value); if(!c) return;
 	if(running) for(const i of blown(last?.condition??null,next)) with_ship(b,()=>ship_blown(i)); }
 // ship_told tells everyone of a ship put out of action or sunk, and by whom, among the messages; toll_row is what this
 // pilot has done to the ships, for the flight's log row
-function ship_told(was,c){ const line=wrecked(was,c.status,(MULTIPLAYER?net?.names.get(c.by):c.by===0?cfg.callsign||"701":c.by>0?BANDIT:"")||"",ships_sailing(...ships_layout())[c.ship]?.short??""); if(line) comm(translate(line.text,line.values),"#ffd27f"); }
+function ship_called(number){ return ships_sailing(...ships_layout())[number]?.short??""; }   // a ship's name by her number, as the messages have it
+function ship_told(was,c){ const line=wrecked(was,c.status,(MULTIPLAYER?net?.names.get(c.by):c.by===0?cfg.callsign||"701":c.by>0?BANDIT:"")||"",ship_called(c.ship)); if(line) comm(translate(line.text,line.values),"#ffd27f"); }
 function toll_row(){ const ships=ships_sailing(...ships_layout()); return toll([...ship_conditions.values()].map(v=>v.condition),MULTIPLAYER?net?.slot??-1:0,n=>!ships[n]?.carrier); }
 // ship_blown is a region going up at one blow: her magazine, or a launcher's rounds
 function ship_blown(i){ const r=SHIP.regions[i], p=r?.prisms[0]; if(!p||hand.under) return; const n=p.outline.length, x=p.outline.reduce((s,q)=>s+q[0],0)/n, z=p.outline.reduce((s,q)=>s+q[1],0)/n;
@@ -11768,15 +11788,16 @@ function harm_soot(){ const c=document.createElement("canvas"); c.width=c.height
 // it fades as the eye comes into it
 function harm_puffs(most,additive,map){ const geo=new THREE.InstancedBufferGeometry(), cut=Math.SQRT2-1; geo.setIndex([0,1,2,0,2,3,0,3,4,0,4,5,0,5,6,0,6,7]);
 	geo.setAttribute("corner",new THREE.BufferAttribute(new Float32Array([[1,-cut],[1,cut],[cut,1],[-cut,1],[-1,cut],[-1,-cut],[-cut,-1],[cut,-1]].flat().map(v=>v/2)),2));
-	for(const [key,size] of [["position",3],["color",3],["grow",1],["fade",1],["spin",1]] as [string,number][]) geo.setAttribute(key,new THREE.InstancedBufferAttribute(new Float32Array(most*size),size).setUsage(THREE.DynamicDrawUsage));
+	for(const [key,size] of [["position",3],["color",3],["grow",1],["fade",1],["spin",1],["glow",1]] as [string,number][]) geo.setAttribute(key,new THREE.InstancedBufferAttribute(new Float32Array(most*size),size).setUsage(THREE.DynamicDrawUsage));
 	const mat=new THREE.MeshBasicMaterial({ map, vertexColors:true, transparent:true, blending:additive?THREE.AdditiveBlending:THREE.NormalBlending, depthWrite:false, fog:!additive });
 	mat.onBeforeCompile=sh=>{ let missed=0; const lay=(text,from,to)=>{ if(!text.includes(from)) missed++; return text.replace(from,to); };
-		sh.vertexShader="attribute vec2 corner;\nattribute float grow, fade, spin;\nvarying float puff_fade, puff_high;\n"+lay(lay(sh.vertexShader,"#include <uv_vertex>","float cs=cos(spin), sn=sin(spin); vMapUv=mat2(cs,-sn,sn,cs)*corner+0.5; puff_high=corner.y+0.5;"),
+		sh.vertexShader="attribute vec2 corner;\nattribute float grow, fade, spin, glow;\nvarying float puff_fade, puff_high, puff_glow;\nvarying vec2 puff_at;\n"+lay(lay(sh.vertexShader,"#include <uv_vertex>","float cs=cos(spin), sn=sin(spin); vMapUv=mat2(cs,-sn,sn,cs)*corner+0.5; puff_high=corner.y+0.5; puff_at=corner; puff_glow=glow;"),
 			"#include <project_vertex>",`#include <project_vertex>
 	float puff_near=smoothstep(10.0,10.0+0.4*grow,-mvPosition.z), puff_nearer=max(0.3,1.0-0.5*grow/length(mvPosition.xyz)); puff_fade=fade*puff_near;
 	mvPosition.xy+=corner*(puff_near>0.0?grow:0.0); gl_Position=projectionMatrix*mvPosition;
 	vec4 puff_front=projectionMatrix*vec4(mvPosition.xyz*puff_nearer,1.0); gl_Position.z=puff_front.z/puff_front.w*gl_Position.w;`);
-		sh.fragmentShader="varying float puff_fade, puff_high;\n"+lay(sh.fragmentShader,"vec4 diffuseColor = vec4( diffuse, opacity );","vec4 diffuseColor = vec4( diffuse*(0.72+0.42*smoothstep(0.0,1.0,puff_high)), opacity*puff_fade );");
+		sh.fragmentShader="varying float puff_fade, puff_high, puff_glow;\nvarying vec2 puff_at;\n"+lay(lay(sh.fragmentShader,"vec4 diffuseColor = vec4( diffuse, opacity );","vec4 diffuseColor = vec4( diffuse*(0.72+0.42*smoothstep(0.0,1.0,puff_high)), opacity*puff_fade );"),
+			"#include <color_fragment>","#include <color_fragment>\n\tvec2 puff_low=puff_at+vec2(0.0,0.2); diffuseColor.rgb+=puff_glow*exp(-7.0*dot(puff_low,puff_low))*vec3(0.55,0.17,0.035);");   // the fire under it lights the foot of a billow, not all of it
 		if(missed) console.warn("a burning ship's puffs missed a token: three's shader text changed, and they are drawn wrong"); };   // i18n-format-ok: developer console output, never shown to a user
 	const mesh=new THREE.Mesh(geo,mat); geo.instanceCount=0; mesh.frustumCulled=false; mesh.visible=false; mesh.userData.framed=mesh.userData.puffs=true; scene.add(mesh); return mesh; }
 const HARM_SMOKE=4000, HARM_FLAMES=700, harm_pts=harm_puffs(HARM_SMOKE,false,harm_soot()), fire_pts=harm_puffs(HARM_FLAMES,true,harm_pts.material.map);
@@ -11820,9 +11841,9 @@ function harm_lay(points,list,most,fire){ const g=points.geometry.attributes; le
 	const light=fire?null:_harm_light.copy(vapour_light());
 	const count=Math.min(most,list.length); for(let k=0;k<count;k++){ const p=list[Math.floor(k*list.length/count)], i=n*3;   // past the most, thinned evenly
 		 g.position.array[i]=p.x; g.position.array[i+1]=p.y; g.position.array[i+2]=p.z; g.grow.array[n]=p.wide*(fire?HARM_FLARE:HARM_BREADTH); g.fade.array[n]=p.alpha; g.spin.array[n]=p.spin;
-		if(fire){ g.color.array[i]=1.0; g.color.array[i+1]=0.16+0.42*p.glow; g.color.array[i+2]=0.02+0.13*p.glow*p.glow; } else { const lit=p.glow*0.35; g.color.array[i]=p.shade*light.r+lit; g.color.array[i+1]=p.shade*light.g+lit*0.35; g.color.array[i+2]=p.shade*light.b+lit*0.07; }
+		if(fire){ g.color.array[i]=1.0; g.color.array[i+1]=0.16+0.42*p.glow; g.color.array[i+2]=0.02+0.13*p.glow*p.glow; } else { g.color.array[i]=p.shade*light.r; g.color.array[i+1]=p.shade*light.g; g.color.array[i+2]=p.shade*light.b; } g.glow.array[n]=fire?0:p.glow;
 		n++; }
-	points.geometry.instanceCount=n; for(const key of ["position","color","grow","fade","spin"]) g[key].needsUpdate=true; }
+	points.geometry.instanceCount=n; for(const key of ["position","color","grow","fade","spin","glow"]) g[key].needsUpdate=true; }
 function rig_adopt(build){ const before=new Set(scene.children); const made=build(); for(const o of [...scene.children]) if(!before.has(o)) carrier_rig.add(o); return made; }   // what a build adds to the scene goes on the rig instead
 function rig_local(v){ return carrier_rig.worldToLocal(v); }   // a world point in the frame the rig's children are built in
 function charted(x,z){ const dx=x-CHART.x, dz=z-CHART.z, c=Math.cos(CHART.yaw), s=Math.sin(CHART.yaw); return { x:dx*c-dz*s, z:dx*s+dz*c }; }   // a point built where the map charts the ship, in the ship's own frame (fore-aft, lateral)
@@ -12955,7 +12976,7 @@ function fly_player(dt){
 		// a real defence. Sparks land where ownship rounds strike the bandit;
 		// the flash and thud are the bandit's rounds arriving on us.
 		drones_aim();
-		{ const flown=battle_fly(Math.min(dt,0.1), !!cheat("invulnerable"), (has_enemy&&bandit.group.visible)?battle_aim(bandit):null, burst_tick, STRIKE);
+		{ const flown=battle_fly(Math.min(dt,0.1), !!cheat("invulnerable"), (has_enemy&&bandit.group.visible)?battle_aim(bandit):null, burst_tick, STRIKE, ships_standing(true));
 			bandit_struck(flown);
 			if(flown.own>0){ hit_flash=Math.min(1,hit_flash+0.25*flown.own); audio_hit(Math.min(flown.own,4)); }
 			ownship.struck=(ownship.struck||0)+flown.own;   // cumulative rounds taken, for the recording (#238): the total survives 10 Hz sampling losslessly
@@ -12967,8 +12988,8 @@ function fly_player(dt){
 		// leaks and a rail round's cook-off went twice as fast at 120 fps.
 		battle_acc+=dt; let due=Math.floor(battle_acc*60+1e-9), exploded=false, downed=false; battle_acc-=due/60;
 		for(;due>0;due--){ const battle=battle_progress(ownship.throttle,battle_tick++,battle_reset,(secured[0]?1:0)|(secured[1]?2:0)|(extinguish_flag?4:0)); battle_reset=false; extinguish_flag=false;   // bit 4: the fire extinguisher discharged this step (2.14.2)
-			own_burn[0]=battle[0]; own_burn[1]=battle[1]; own_burning=battle[2]>0; own_leak=battle[5]; own_self=battle[61]; own_damaged=battle[65];
-			cooked(ownship,battle[62]); if(has_enemy) cooked(bandit,battle[63]);   // a round's motor alight on a rail: it jumps the launch order, and its fire is drawn at the station
+			own_burn[0]=battle[0]; own_burn[1]=battle[1]; own_burning=battle[2]>0; own_leak=battle[5]; own_self=battle[61]; own_damaged=battle[65]; own_shot=battle[66]; own_shooter=battle[67];
+			cooked(ownship,battle[62]); seized(battle[70]); if(has_enemy) cooked(bandit,battle[63]);   // a round's motor alight on a rail: it jumps the launch order, and its fire is drawn at the station
 			if(has_enemy) bandit_harm(battle);
 			if(battle[4]&BATTLE.explode) exploded=true;   // the fuel fire's fuse ran out
 			if(battle[3]>0) downed=true; }
@@ -12983,8 +13004,8 @@ function fly_player(dt){
 		store_fires(ownship,dt);
 		if(own_leak>0.05) leak_trail(ownship.pos,own_leak,ownship.velx,ownship.vely,ownship.velz,dt);
 		const mine=own_self>=0&&own_self<CREDIT;   // its own rounds or missile hurt it last: its own weapon's doing, nobody's kill
-		if(exploded){ ownship.grade=""; return mine?crash_ownship("self",""):crash_ownship("fire",has_enemy||bandit_pending()?BANDIT:""); }   // the fuel fire's fuse ran out. The bandit is his killer while it flies, and down, while what it left can still reach him (#576): the death crash_ownship scores a mutual kill names it too
-		if(downed&&crash_t<=0){ notice(translate("PILOT DOWN")); return mine?crash_ownship("self",""):crash_ownship("pilot",has_enemy||bandit_pending()?BANDIT:""); }
+		if(exploded){ ownship.grade=""; return mine?crash_ownship("self",""):crash_ownship("fire",own_hunter()); }   // the fuel fire's fuse ran out. The bandit is his killer while it flies, and down, while what it left can still reach him (#576): the death crash_ownship scores a mutual kill names it too
+		if(downed&&crash_t<=0){ notice(translate("PILOT DOWN")); return mine?crash_ownship("self",""):crash_ownship("pilot",own_hunter()); }
 	}
 	if(weapons_hold&&!MULTIPLAYER&&has_enemy){   // SP merge check (#87): either jet crossing the other's 3/9 line frees the weapons (mirrors the server's rule)
 		const rx=bandit.pos.x-ownship.pos.x, ry=bandit.pos.y-ownship.pos.y, rz=bandit.pos.z-ownship.pos.z;
@@ -13637,7 +13658,7 @@ function reset_ownship(){
 	radio_open=false; radio_due=-1;   // and close the radio menu, with no call left to answer (#323)
 	designated=-1; latch(false,"auto");   // a respawn drops the acquisition and the padlock
 	bandit.spent=0; assign_loadout(bandit, bandit_fit()); bandit.rounds=belt(bandit); bandit.msl=bandit_remaining(); bandit.amraam=stores_amraams(bandit.loadout,bandit.aircraft).length;   // a fresh fight rearms the bandit: full belt, full rails, clean expenditure. The counts carried the last fight's launches into the next until 2026-10-12
-	bandit.struck=0; bandit.fate=undefined; bandit.fated=undefined; bandit.decided=undefined; bandit.killer=undefined; bandit.wrecked=undefined; ownship.struck=0; ownship.fate=undefined; own_self=own_damaged=-1;   // and starts clean battle channels (#238)
+	bandit.struck=0; bandit.fate=undefined; bandit.fated=undefined; bandit.decided=undefined; bandit.killer=undefined; bandit.wrecked=undefined; ownship.struck=0; ownship.fate=undefined; own_self=own_damaged=own_shot=-1;   // and starts clean battle channels (#238)
 	ownship.q.set(0,0,0,1); ownship.fwd.set(1,0,0); ownship.up.set(0,1,0); ownship.right.set(0,0,1); ownship.vel_dir.set(1,0,0);
 	hotas.stick.shown.pitch=0; hotas.stick.shown.roll=0;   // the stick drawn centred, not where the last life left it, until the fresh jet's first flown frame stands it (stick_show)
 	ownship.doors=null; bay_waits=""; regrant(); ownship.rounds=belt(ownship); ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout(),ownship.aircraft).length; rearm_order(ownship); dispenser_fill(ownship); ownship.aoa=0; ownship.gload=1; ownship.launching=false; ownship.trapped=false; ownship.pull=0; ownship.swing=0; ownship.wire=0; atc_on=false; atc_flash=-Infinity; atc_speed=null; ownship.lights=(cfg.tod!=="day");
@@ -16677,8 +16698,8 @@ function net_event(e){ const slot=Number(e.slot);
 		// check_collisions, which runs in multiplayer too, so what reaches here is a
 		// wound the wire cannot attribute - the banner says DESTROYED without
 		// inventing either a shooter or a surface.
-		const by=Number(e.by), midair=e.cause==="midair", wreck=e.cause==="wreck", mine=e.cause==="self";   // mine: the jet's own weapon (a match open to air-to-ground), nobody's kill   // a midair names the other jet, and credits nobody; a wreck never names whoever flew it, who is gone and whose slot may be someone else's now, but a jet already alight or with its pilot dead that rams one is its damager's kill, and he is named as any other
-		const named=!net?"":midair?(net.names.get(Number(e.other))||""):(by>=0&&by!==slot?(net.names.get(by)||""):"");
+		const by=Number(e.by), midair=e.cause==="midair", wreck=e.cause==="wreck", mine=e.cause==="self", ship=e.cause==="ship"?ship_called(Number(e.other)):"";   // ship: her guns, named as a player is and credited to nobody. mine: the jet's own weapon (a match open to air-to-ground), nobody's kill   // a midair names the other jet, and credits nobody; a wreck never names whoever flew it, who is gone and whose slot may be someone else's now, but a jet already alight or with its pilot dead that rams one is its damager's kill, and he is named as any other
+		const named=!net?"":ship?ship:midair?(net.names.get(Number(e.other))||""):(by>=0&&by!==slot?(net.names.get(by)||""):"");
 		const fate=wreck?"wreck":midair?"midair":mine&&!(intact&&gone.why==="eject")?"self":intact?gone.why:"battle";   // an ejection is still an ejection, whatever hurt the jet
 		const claimed=!wreck&&Number.isInteger(e.wreck)&&e.wreck>0&&e.wreck<256?e.wreck:0;   // a wreck claimed a death by another mechanism (a joust's winner its pieces or a clip killed): the recording names it beside the fate
 		if(net&&slot===net.slot){ own_deaths++; eject_flag=false; ejected=fate==="eject";   // the life is over, and a handle still held would eject the next one. He ejected only if the server says so: a kill that overtook the pull (the jet destroyed, a midair, a ram) sends no eject event, and the banner and the recording say how he died
@@ -16701,6 +16722,7 @@ function net_event(e){ const slot=Number(e.slot);
 	case "store": { const st=(net&&slot===net.slot)?ownship:remotes.get(slot); if(st&&e.name) ignite(st,String(e.name)); break; }   // a round's motor caught fire on that jet's rail: it goes first in the launch order, and its fire is drawn until it leaves
 	case "shed": { const st=remotes.get(slot), panel=st&&PANELS.find(p=>airframe(st.aircraft).breaks?.[p.side]?.surface===Number(e.surface));   // a wing torn off another jet; the pilot's own falls by his core's state (wings_torn)
 		if(panel&&!st.shorn?.[panel.side]){ (st.shed??={})[panel.side]=glance; (st.shorn??={})[panel.side]=true; panel_fall(st,panel); } break; }
+	case "rack": if(net&&slot===net.slot) rack_jam([Number(e.station)]); break;   // a hit jammed a twin rack on the pilot's jet
 	case "bomb": bomb_copied(e,slot); break;   // a jet let a bomb go (#36): its copy falls here as the server's does
 	case "burst": bomb_burst(e,slot); break;   // its fuze went off, or it fell dead (#36)
 	case "missile":

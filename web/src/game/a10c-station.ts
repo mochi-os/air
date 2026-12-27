@@ -289,7 +289,7 @@ export function picture(f: Flight, own: Own, ground: Height | null = null): page
     clock: f.clock, day: f.day, heading: f.heading, variation: f.variation, track: f.track, pitch: f.pitch, roll: f.roll, position: f.position, altitude: f.altitude, radar: heard(f, own), airspeed: f.airspeed, true: f.true, groundspeed: f.groundspeed, wind: f.wind,
     mode: mode(f, own), arm: arm(f, own), gun: { rounds: f.gun, load: LOAD, armed: f.armed && s.gun_arm !== 1 }, contacts: s.tactical_radio ? f.contacts : f.contacts.filter((one) => one.source !== 'link'),
     threats: s.dispenser_receiver ? f.threats : [],
-    stores: f.loads.map((one) => ({ station: one.station, name: one.name && one.count > 0 ? named(one.name) : '', rack: RACKS[one.fixture] ?? one.fixture.toUpperCase(), count: one.count, use: use(one), status: use(one) && f.armed && !ORDNANCE[one.name]?.captive ? 'RDY' : '' })), // one that cannot leave its rail is never ready
+    stores: f.loads.map((one) => ({ station: one.station, name: one.name && one.count > 0 ? named(one.name) : '', rack: RACKS[one.fixture] ?? one.fixture.toUpperCase(), count: one.count, use: use(one), status: one.jammed ? 'HUNG' : use(one) && f.armed && !ORDNANCE[one.name]?.captive ? 'RDY' : '' })), // one that cannot leave its rail is never ready; HUNG, where a hit has jammed its rack, is guessed, as the F/A-18C's
     profile: weapon && load ? { name: named(weapon.name), use: use(load), release: 'SGL', fuse: 'N/T' } : null, missile: missile(f, own),
     pod: null, // with the pod's own work
     route: route(f, own), steer: steering(f, own), height: ground,

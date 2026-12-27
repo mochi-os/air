@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { audio_gun, burst_length, burst_shape } from './audio'
+import { audio_battery, audio_gun, BLAST_REACH, burst_length, burst_shape, follow, stream_shape } from './audio'
 
 const RATE = 48000
 
@@ -54,5 +54,41 @@ describe("a slower gun's report", () => {
     audio_gun(true, 100)
     audio_gun(false, 100)
     expect(log).toEqual(['gunloop', 'gunloop', 'gunspin'])
+  })
+})
+
+describe("a ship's fast gun", () => {
+  it('fires its rounds at its rate, whole ones, within what the bus takes', () => {
+    let state = 1
+    vi.spyOn(Math, 'random').mockImplementation(() => (state = (state * 48271) % 2147483647) / 2147483647)
+    const rounds = 38
+    const data = new Float32Array(Math.round((RATE * rounds) / 75))
+    stream_shape(data, RATE, 75)
+    const every = RATE / 75
+    let [shots, between] = [0, 0]
+    for (let n = 0; n < rounds; n++) {
+      shots += loud(data, n * every, (n + 0.2) * every)
+      between += loud(data, (n + 0.7) * every, (n + 0.98) * every)
+    }
+    expect(shots).toBeGreaterThan(1.5 * between)
+    expect(Math.max(...data.map(Math.abs))).toBeLessThan(1.8)
+    vi.restoreAllMocks()
+  })
+
+  it('runs one burst into the next, and starts afresh after a pause', () => {
+    expect(follow(10, -Infinity)).toEqual({ at: 10, on: false })
+    expect(follow(10.5, 10.5067)).toEqual({ at: 10.5067, on: true }) // told a frame early or late
+    expect(follow(10.55, 10.5067)).toEqual({ at: 10.5067, on: true })
+    expect(follow(12, 10.5)).toEqual({ at: 12, on: false })
+    expect(follow(10, 10.5)).toBeNull() // still sounding: the world runs fast
+  })
+
+  it('is heard as far as a burst is, and no further', () => {
+    const log = sounded()
+    audio_battery('1 gun', 38, 75, BLAST_REACH + 1, 0, 0, 0)
+    audio_battery('1 gun', 0, 75, 100, 0, 0, 0)
+    expect(log).toEqual([])
+    audio_battery('1 gun', 38, 75, BLAST_REACH - 100, 0, 0, 0)
+    expect(log).toEqual(['battery'])
   })
 })

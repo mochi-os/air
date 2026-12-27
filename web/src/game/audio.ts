@@ -52,6 +52,7 @@ const levels: Record<string, number> = {
 const SHOT_BUS: Record<string, Bus> = {
   gun: 'weapons',
   gunspin: 'weapons',
+  spinup: 'weapons',
   explosion: 'weapons',
   launch: 'weapons',
   flare: 'weapons',
@@ -693,6 +694,23 @@ export function burst_shape(d: Float32Array, r: number, rate: number): void {
   }
 }
 
+// stream_shape fills a burst with a fast gun's shots as they are heard outside
+// it (a ship's close-in gun): each a hard crack over a thump, near enough
+// together to run into one tearing buzz at the rate it fires. The burst holds
+// whole shots, so the next follows it without a stumble.
+export function stream_shape(d: Float32Array, r: number, rate: number): void {
+  let low = 0
+  for (let i = 0; i < d.length; i++) {
+    const since = i % (r / rate)
+    const white = Math.random() * 2 - 1
+    low = (low + 0.08 * white) / 1.08
+    d[i] =
+      white * 0.75 * decay(since, r, 0.0022) +
+      Math.sin((since / r) * 2 * Math.PI * 110) * 0.4 * decay(since, r, 0.006) +
+      low * 1.5 * (0.45 + 0.55 * decay(since, r, 0.005))
+  }
+}
+
 export function burst_length(rate: number): number {
   return Math.max(1, Math.round(0.5 * rate)) / rate
 }
@@ -739,6 +757,16 @@ function bake(): void {
           Math.sin((i / r) * 2 * Math.PI * 55) * 0.25) *
         comb *
         decay(i, r, 0.35)
+    }
+  })
+  // Before the first round the cluster winds up: the same whir, rising.
+  shots.spinup = render(SPINUP, (d, r) => {
+    let phase = 0
+    for (let i = 0; i < d.length; i++) {
+      const f = 25 + 75 * (i / d.length)
+      phase += (2 * Math.PI * f) / r
+      const comb = 0.5 + 0.5 * Math.max(0, Math.sin(phase))
+      d[i] = ((Math.random() * 2 - 1) * 0.3 + Math.sin(phase) * 0.25) * comb * (i / d.length)
     }
   })
   // Rounds striking us: a metallic clank cluster.
@@ -1133,6 +1161,81 @@ export function audio_gun(firing: boolean, rate = 100): void {
     gunLoop.stop()
     gunLoop = null
   }
+}
+
+const SPINUP = 0.4 // s the barrels take to wind up, a guess
+const FOLLOWS = 0.12 // s: a burst due this near the end of the last goes on from it
+
+// Stream is a ship's gun as it is heard: until when, on the audio clock, and
+// what winds down after it.
+interface Stream {
+  until: number
+  tail: AudioBufferSourceNode | null
+}
+const streams = new Map<string, Stream>()
+
+// follow is when a burst that should be heard from `due` begins, after one
+// heard until `until`: straight on from it where they meet, or null where the
+// last still has long to run, as when the world runs fast.
+export function follow(due: number, until: number): { at: number; on: boolean } | null {
+  if (until - due > FOLLOWS) return null
+  return due - until < FOLLOWS ? { at: until, on: true } : { at: due, on: false }
+}
+
+// audio_battery sounds a burst of a ship's fast gun, some way off: its barrels
+// wind up before the first round, bursts that follow on run into each other,
+// and they wind down after the last. gun names which it is.
+export function audio_battery(
+  gun: string,
+  rounds: number,
+  rate: number,
+  distance: number,
+  x: number,
+  y: number,
+  z: number
+): void {
+  const level = blast_level(distance)
+  if (level <= 0 || rounds <= 0) return
+  const log = (globalThis as any).dev_sounds
+  if (log) log.push('battery')
+  if (!context || !master || context.state !== 'running') return
+  const c = context
+  const last = streams.get(gun)
+  const next = follow(now() + travel(distance), last?.until ?? -Infinity)
+  if (!next) return
+  const at = Math.max(next.at, now())
+  const name = `stream ${rate} ${rounds}`
+  if (!shots[name]) {
+    const buffer = c.createBuffer(1, Math.max(1, Math.round((c.sampleRate * rounds) / rate)), c.sampleRate)
+    stream_shape(buffer.getChannelData(0), c.sampleRate, rate)
+    shots[name] = buffer
+  }
+  const cutoff = 600 + 7000 * Math.min(1, 150 / Math.max(distance, 1))
+  const sound = (buffer: AudioBuffer, volume: number, start: number) => {
+    const source = c.createBufferSource()
+    source.buffer = buffer
+    const filter = c.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.value = cutoff
+    const gain = c.createGain()
+    gain.gain.value = volume
+    const panner = c.createPanner()
+    panner.panningModel = 'equalpower'
+    panner.distanceModel = 'inverse'
+    panner.refDistance = 100
+    panner.rolloffFactor = 0
+    panner.positionX.value = x
+    panner.positionY.value = y
+    panner.positionZ.value = z
+    source.connect(filter).connect(gain).connect(panner).connect(bus('weapons'))
+    source.start(start)
+    return source
+  }
+  if (next.on) last?.tail?.stop()
+  else if (at - now() >= SPINUP) sound(shots.spinup, 0.4 * level, at - SPINUP)
+  sound(shots[name], 0.8 * level, at)
+  const until = at + rounds / rate
+  streams.set(gun, { until, tail: sound(shots.gunspin, 0.4 * level, until) })
 }
 
 export function audio_hit(count: number): void {
@@ -1709,6 +1812,8 @@ export function audio_reset(): void {
     gunLoop = null
   }
   gunFiring = false
+  for (const { tail } of streams.values()) tail?.stop()
+  streams.clear()
   servoAt = -1
   pumpAt = -1
 }

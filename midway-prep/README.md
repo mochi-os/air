@@ -1,44 +1,55 @@
 # midway-prep
 
-Offline build tool that turns public-domain Midway Atoll data into game-ready
-assets for the air client. See `midway.md` §5.
+Offline tools that turn public surveys of Midway Atoll into the map the Air
+client draws and the flight core flies over (`../web/public/maps/midway/`).
 
-World frame (air.md / midway.md): 1 unit = 1 m, x = east, z = south, atoll
-centred on the world origin.
+Chart: 1 unit = 1 m, x = east, z = south, an azimuthal equidistant projection
+on WGS84 about 28.2334 N 177.3668 W (`map.json`'s `origin`).
 
-## Source data
+## Sources
 
-The **coastline** comes from the NOAA NCCOS habitat cover shapefile (public
-domain), downloaded to `data/` (git-ignored; re-fetch any time):
+- **Land, trees and building heights**: NOAA's 2010 airborne lidar of the
+  Northwestern Hawaiian Islands, set 3644 (public domain): the eight `.laz`
+  files of Midway, into `lidar/`.
+- **Depth**: NOAA NCEI's Midway elevation model at a third of an arc second
+  (public domain), as `dem13.nc`.
+- **Colour, today's shore and what still stands**: Copernicus Sentinel-2, the
+  clear passes `scenes.py` lists through the Earth Search catalogue and
+  `fetch.py` reads from the public `sentinel-cogs` bucket into `scenes/`.
+- **Pavement and outlines**: OpenStreetMap (ODbL), in `osm.json`: the airfield, and the
+  buildings as they once stood, which `town.py` brings up to today.
+- **Close-up sand, grass and asphalt**: Poly Haven (CC0), into `detail/`.
+- `shelter.png`: how far the reef shuts the waves out, from the NOAA NCCOS
+  habitat map (public domain).
 
-    mkdir -p data && cd data
-    curl -O https://cdn.coastalscience.noaa.gov/datasets/e98/data/midway_cover_shapes.zip
-    unzip -o midway_cover_shapes.zip
-
-- `midway_cover_geog.shp` — aggregated habitat cover (`HABCOVER`, incl. `land`); the `land` rings become the island outlines.
-
-Everything visible (water + islands) is **Sentinel-2** true-colour imagery, read
-remotely (windowed) from the public `sentinel-cogs` bucket — no download needed;
-see `SENTINEL_TCI` in `prep.py`. The scene (MGRS 1RDM, 2026-01-26, 0% cloud) was
-picked via the Earth Search STAC API:
-
-    curl -X POST -H 'Content-Type: application/json' \
-      -d '{"collections":["sentinel-2-l2a"],"bbox":[-177.43,28.13,-177.31,28.28],"query":{"eo:cloud_cover":{"lt":15}},"sortby":[{"field":"properties.eo:cloud_cover","direction":"asc"}]}' \
-      https://earth-search.aws.element84.com/v1/search
-
-Still to add (midway.md §3): OSM runway/taxiway vectors, NCEI integrated DEM.
+Only the tools, `osm.json` and `shelter.png` are kept here; the rest is
+fetched again.
 
 ## Run
 
-    python3 -m venv venv && ./venv/bin/pip install pyshp pyproj numpy Pillow rasterio
-    ./venv/bin/python prep.py
+    python3 -m venv venv
+    ./venv/bin/pip install numpy scipy scikit-image Pillow laspy[lazrs] pyproj rasterio
+    ./box.sh --net python3 scenes.py       # and fetch.py: the network, for these two alone
+    ./box.sh python3 grid.py               # then, in this order:
+    # stack  align  town  land  paint  stand  shadow  sea  surf  pavement  detail  pack  mend  compress
 
-## Outputs → `../web/public/maps/midway/`
+`box.sh` runs a tool with this folder and the map to read and only this
+folder to write. `town` and the last five write `out/`, which is copied over
+`../web/public/maps/midway/` but for the `.jpg` files `compress.py` packs. After any change to it, build Air, export the
+collision geometry (`claude/scripts/air/geometry.py`) and release World with
+Air.
 
-- `map.json` — world origin (lat/lon), region half-extent (m), texture size, wrap, ground region.
-- `coastline.json` — Sand / Eastern / Spit island outlines as world-metre polygons.
-- `water.jpg` — ocean base colour: Sentinel-2 true colour over the atoll (real reef,
-  lagoon, and breakers), with the near-black deep ocean cleaned toward a proper deep
-  blue; sampled by the ocean shader. The reef-crest surf is the real breakers in the photo.
-- `ground.jpg` — Sentinel-2 imagery cropped to the islands (JPEG); planar-mapped onto
-  the island meshes (real airfield / roads / vegetation).
+## Outputs
+
+- `map.json`: origin, the lagoon pictures' reach, the corners the pavement and
+  the trees are laid from.
+- `land.json`: each island's heights on an 8 m grid, and its trees' tops for a
+  jet to meet, packed (`flight/relief.go`, `land.ts`); its pictures.
+- `coastline.json`: the islands' outlines, for the ships' courses and the map.
+- `ground-*.ktx2`, `cover-*.png`, `ground-detail.jpg`: the land's colour, what
+  covers it (red sand, green grass, blue paving), and the grain of each.
+- `pavement.png`: the distance inside or outside the pavement's edge.
+- `lagoon.ktx2`, `calm.png`, `surf.png`: what the bed gives back through the
+  water, where the reef shuts the waves out, and the swell's arrival and surf.
+- `trees.bin`: every tree's place, height and crown (`trees.ts`).
+- `pmdy.json`: the airfield, its buildings as they stand today, and the piers.
