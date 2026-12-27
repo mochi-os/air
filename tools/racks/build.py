@@ -602,8 +602,8 @@ def strongback():
 	belly = LAYOUT["belly"]
 	half = LAYOUT["crown"] + [(SPAN, LAYOUT["crown"][-1][1]), (SPAN, belly), (0.0, belly)]
 	# its crown level with the fairings' where each begins, and out of their way
-	# beneath them
-	under = [(y, z if z == belly else z - 0.6) for y, z in half]
+	# beneath them, and in from their sides
+	under = [(min(y, SPAN - 0.1), z if z == belly else z - 0.6) for y, z in half]
 	front, back = LAYOUT["nose"]["half"][0][0], LAYOUT["tail"]["half"][0][0]
 	out.append(lofted([[(x, y, z) for y, z in mirrored(line)] for x, line in ((fore, under), (front + 0.3, under), (front, half), (back, half), (back - 0.3, under), (aft, under))]) + ("paint",))
 	for x in LUGS:
@@ -637,11 +637,12 @@ def strongback():
 		out.append(prism(rectangle((x, spec["at"]), 0.7, spec["wide"] + 0.9), lambda a, b: place(a, b, belly + 0.05), lambda a, b, e: place(a, b, belly - 0.07 - e)) + ("paint",))
 		for a in (-1, 1):
 			out.append(dome(place(x, spec["at"] + a * (w + 0.27), belly - 0.07), Vector((0, 0, -1)), 0.13, 0.12, 8) + ("metal",))
-	# the beam: two cheeks and the web between them, set back at its front
+	# the beam: two cheeks and the web between them, set back at its front, and
+	# a little at its end and its buried top, where the three would lie in one plane
 	spec = LAYOUT["beam"]
 	w, foot, (high, low), aft = spec["half"], spec["foot"], spec["front"], spec["aft"]
 	for near, far, back, up in ((-w, 0.12 - w, 0.0, 0.0), (w - 0.12, w, 0.0, 0.0), (0.06 - w, w - 0.06, 0.6, 0.05)):
-		out.append(prism([(high - back, belly + 0.1), (low - back, foot + up), (aft, foot + up), (aft, belly + 0.1)], lambda x, z: place(x, near, z), lambda x, z, e: place(x, far, z)) + ("paint",))
+		out.append(prism([(high - back, belly + 0.1 - up), (low - back, foot + up), (aft + up, foot + up), (aft + up, belly + 0.1 - up)], lambda x, z: place(x, near, z), lambda x, z, e: place(x, far, z)) + ("paint",))
 	height, pitch, radius = spec["bolts"]
 	fore, aft = spec["run"]
 	for i in range(int((fore - aft) / pitch) + 1):
@@ -672,6 +673,7 @@ def walled(side):
 	# its top with the screws through it
 	spec, tubes, belly = LAYOUT["wall"], UNIT["tubes"], LAYOUT["belly"]
 	(fore, aft), foot, face = spec["run"], spec["foot"], spec["at"] - spec["thick"] / 2
+	fore -= 0.03   # just behind the strongback's end, which it would else lie in one plane with
 	outline, holes = [(fore, belly + 0.1), (fore, foot)], []
 	for v in sorted(tubes["at"], key=lambda v: side * v):   # from the nose aft
 		x, z = -side * v, tubed(side, v, spec["at"])[1]
@@ -680,8 +682,9 @@ def walled(side):
 		holes.append(circle((x, z), tubes["inner"], 24))
 	outline += [(aft, foot), (aft, belly + 0.1)]
 	pieces = [holed(outline, holes, lambda x, z: place(x, side * face, z), lambda x, z: place(x, side * (face + spec["thick"]), z)) + ("paint",)]
-	# its band stands a little proud of it, clear of the tubes' mouths
-	pieces.append(prism([(fore, belly + 0.1), (fore, spec["step"]), (aft, spec["step"]), (aft, belly + 0.1)], lambda x, z: place(x, side * (face + 0.05), z), lambda x, z, e: place(x, side * (face - 0.07 - e), z), 0.03) + ("paint",))
+	# its band stands a little proud of it, clear of the tubes' mouths, its ends
+	# and its buried top in from the wall's
+	pieces.append(prism([(fore - 0.03, belly + 0.05), (fore - 0.03, spec["step"]), (aft + 0.03, spec["step"]), (aft + 0.03, belly + 0.05)], lambda x, z: place(x, side * (face + 0.05), z), lambda x, z, e: place(x, side * (face - 0.07 - e), z), 0.03) + ("paint",))
 	for x in spec["screws"]:
 		pieces.append(dome(place(x, side * (face - 0.07), spec["height"]), Vector((0, -side, 0)), 0.22, 0.06, 14) + ("paint",))
 	return pieces
@@ -699,7 +702,7 @@ def unit(side):
 
 	flat([(-half, 0), (half, 0), (half, deep), (-half, deep)], -wide, -0.3, "paint")
 	low = [(-half, 0.0)] + [tuple(q) for q in UNIT["plate"]] + [(half, 0.0)]
-	flat(low, -0.32, 0.0, "paint")
+	flat(low, -0.3, 0.0, "paint")
 	# the inner plate, down to the same feet between the arms
 	flat([tuple(q) for q in UNIT["inner"]], -wide - 0.02, -wide + 0.3, "paint")
 	flat([(-4.2, deep - 0.1), (-4.2, deep + 0.35), (6.0, deep + 0.35), (6.0, deep - 0.1)], -wide + 0.4, -0.5, "dark")
@@ -747,7 +750,7 @@ def unit(side):
 	for v in spec["at"]:
 		long, tall = spec["size"]
 		flat(stadium((v, spec["d"]), long, tall), -0.05, 0.1, "paint", 0.03)
-		flat(rectangle((v, spec["d"]), long * 0.38, tall), 0.05, 0.2, "paint", 0.05)
+		flat(rectangle((v, spec["d"]), long * 0.38, tall - 0.03), 0.05, 0.2, "paint", 0.05)
 		for a in (-0.6, 0.6):
 			out.append(dome(on(side, v + a, spec["d"], 0.1), way(side, p=1), 0.12, 0.08) + ("metal",))
 	spec = UNIT["clips"]

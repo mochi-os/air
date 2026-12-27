@@ -26,7 +26,8 @@ from it but a connector, a cable channel and cable holders.
   metalness (`layout.bru33.surfaces`) go in a surface map of their own (red, green and blue), and the colour carries
   no shade.
 - `check.py`: the facts check, each cited size measured back off the build, every fact measured or exempt with its
-  reason, a painted build's atlas searched for faces that read another's paint, and `GUESSES`: each facts text that
+  reason, that no face lies on another turned the same way (`../bombs/check.py` `layers()`), a painted build's atlas
+  searched for faces that read another's paint, and `GUESSES`: each facts text that
   says it guessed, with what was guessed and why no source served.
 
 ## Build
@@ -34,7 +35,8 @@ from it but a connector, a cable channel and cable holders.
     blender -b --factory-startup --python-exit-code 1 -P build.py -- bru33 OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
     python3 -I check.py bru33 OUT.glb OUT.json
 
-The options are `../rockets/README.md`'s. The painted build takes 2.1 GB.
+The options are `../rockets/README.md`'s. The painted build takes 2.1 GB. `../bombs/pack.py` makes it ready for the game
+(`../bombs/README.md`, Pack).
 
 The frame: x forward, y up toward the rack's lugs, z to its right, metres, origin at the centre of gravity. The points
 file gives `length`, `width`, `nose`, `tail`, `gravity`, `mount` (on the crown between the lugs), `lugs`, and

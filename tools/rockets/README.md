@@ -36,7 +36,8 @@ and its rounds are copies of the rocket. The LAU-61G/A, 16.7 in (425 mm) longer,
     blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
     python3 -I check.py KIND OUT.glb OUT.json      (KIND: hydra70 or lau61)
 
-The painted build wears one material, `paint`, so each node draws in one call. The pod's
+The painted build wears one material, `paint`, so each node draws in one call. `../bombs/pack.py` makes it ready for the
+game (`../bombs/README.md`, Pack). The pod's
 bakes peak at 2.9 GB: run it through `claude/scripts/heavy.py 3 -- ...`. `--draft` leaves the atlas out and keeps a
 material to each finish; `--cache DIR` keeps the UVs and bakes between builds (`../cache.py`); `--bakes` keeps the
 bakes for a look at the paint without Blender; `--facts FILE` builds from another facts file; `--whole` keeps the

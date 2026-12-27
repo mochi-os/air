@@ -6,8 +6,8 @@
 # alone, since a painted build keeps only one material: its length, width and
 # height, its own lugs' spacing and form, its units' cant, their hooks'
 # spacing, the stores its sway braces close on, its centre of gravity, where
-# the points file puts everything it names, and on a painted build that every
-# face finds its own paint in the atlas. Every cited size is measured or
+# the points file puts everything it names, that no faces lie on others, and on
+# a painted build that every face finds its own paint in the atlas. Every cited size is measured or
 # listed in EXEMPT with the reason, so a new fact cannot go unchecked. Exits
 # non-zero on a miss past its tolerance.
 #
@@ -20,6 +20,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "verify"))
 import model as verify  # noqa: E402
+from layers import layers  # noqa: E402
 
 FACTS = json.loads((HERE / "facts.json").read_text())
 INCH = 0.0254
@@ -297,6 +298,7 @@ def rack(sheet):
 def measure(kind, glb, points):
 	sheet = Sheet(kind, glb, points)
 	rack(sheet)
+	sheet.rows += layers(glb)
 	size = picture(glb)
 	if size:
 		atlas(sheet, size)

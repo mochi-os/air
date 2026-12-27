@@ -1120,6 +1120,8 @@ def frontal(opened):
 			corners = [matrix @ mesh.vertices[v].co for v in polygon.vertices]
 			yz = np.array([[(-c.y) / INCH, c.z / INCH] for c in corners])
 			cells = ((yz + reach) / step)
+			if cells.min() < 0 or cells.max() > n:
+				raise ValueError(f"{o.name} opens to {np.abs(yz).max():.4g} in from the axis, past the {reach:g} in its area is measured over")
 			lo, hi = np.floor(cells.min(0)).astype(int), np.ceil(cells.max(0)).astype(int)
 			if (hi - lo).max() <= 0:
 				continue

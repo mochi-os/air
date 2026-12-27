@@ -927,6 +927,7 @@ What went wrong on the F/A-18C, each a rule now:
 ## Files
 
 - `model.py`: frames, glTF reading and posing, plane cuts, silhouettes, outline distances.
+- `layers.py`: a row for any model's check: how much of its faces lies on others turned the same way.
 - `camera.py`: the camera, single-photo solves, triangulation, the bundle adjustment.
 - `photos.py`: the photo match, overlays, cameras for `view.py`, comparison sheets.
 - `view.py`: Blender: renders the model through solved cameras.

@@ -408,6 +408,60 @@ class CheckTest(unittest.TestCase):
 		self.assertEqual(check.kind(table, "bsu86"), {"diameter": {"value": 10.75}, "fin": {"span": 15.4}})
 		self.assertEqual(check.kind(table, "tail"), {"diameter": {"value": 10.75}, "fin": {"span": 15.4}, "drag": 1.1})
 
+	def test_a_kinds_body_puts_its_kit_on_another_case(self):
+		# an Air Force kit stands on the bare case, its base's own case left
+		# out whole, however many kits lie between; a key set to null is left
+		# out too, and neither word is ever an entry
+		table = {"blu111": {"coat": 1, "nose": "sensor"}, "mk82": {"base": "blu111", "coat": None, "band": 2},
+			"gbu38": {"base": "blu111", "tail": 3, "nose": None}, "gbu54": {"base": "gbu38", "seeker": 4},
+			"plain": {"base": "gbu38", "body": {"blu111": "mk82"}, "plug": 5}, "far": {"base": "gbu54", "body": {"blu111": "mk82"}}}
+		self.assertEqual(check.kind(table, "plain"), {"band": 2, "tail": 3, "plug": 5})
+		self.assertEqual(check.kind(table, "far"), {"band": 2, "tail": 3, "seeker": 4})
+		self.assertEqual(check.kind(table, "gbu54"), {"coat": 1, "tail": 3, "seeker": 4})
+
+	def rows(self, name, pieces, word):
+		# {row: failed} of a bomb drawn as its case, its lugs and these pieces, for the rows whose names hold a word
+		body = [prism(-24.7, 33.78, 5.4) + ("paint",)] + [block(at - 0.6, at + 0.6, 5.2, 7.0, -0.87, 0.87) + ("metal",) for at in (7.0, -7.0)]
+		write(self.root / "p.glb", {"body": body + pieces})
+		points = bomb(self.root)[1]   # the prism bomb's own
+		return {r["what"]: check.failed(r) for r in check.measure(name, self.root / "p.glb", points) if word in r["what"]}
+
+	def test_the_nose_plug_is_read_by_its_base_its_tip_and_its_flats(self):
+		layout = check.kind(check.FACTS["layout"], "gbu38_plain")
+		spec, lug = check.value(layout["plug"]), check.value(layout["lug"])
+		base, tip, off, roll = spec["profile"][0][1], 7.0 + lug - spec["profile"][-1][0], spec["flats"]["off"], math.radians(spec["flats"]["roll"])
+
+		def plug(base=base, tip=tip, off=off):
+			v, f = block(tip - 1.0, tip, -off, off, -0.2, 0.2)
+			c, s = math.cos(roll), math.sin(roll)
+			return [prism(33.7, tip - 0.9, base, sides=64) + ("plug",), (v @ np.array([[1, 0, 0], [0, c, s], [0, -s, c]]), f, "plug")]
+		names = ["the nose plug's base across", "the nose plug's tip ahead of the forward lug", "the nose plug's flats apart"]
+		self.assertEqual(self.rows("gbu38_plain", plug(), "plug's"), dict.fromkeys(names, False))
+		for wrong, name in (({"base": base + 0.1}, names[0]), ({"tip": tip + 0.2}, names[1]), ({"off": off - 0.1}, names[2])):
+			with self.subTest(wrong=wrong):
+				self.assertEqual([k for k, bad in self.rows("gbu38_plain", plug(**wrong), "plug's").items() if bad], [name])
+		self.assertEqual(self.rows("gbu38_plain", [], "plug's"), dict.fromkeys(names, True))
+
+	def test_each_port_is_read_where_it_lies(self):
+		layout = check.kind(check.FACTS["layout"], "gbu12_plain")
+		facts = check.kind(check.FACTS, "gbu12_plain")
+		ports, wide = check.value(layout["seeker"])["ports"], check.value(facts["guidance"]["diameter"]) / 2
+		gravity, turn = check.value(layout["lug"]) + check.value(facts["gravity"]), math.radians(ports["roll"])
+
+		def discs(aft=0.0, radius=ports["radius"], left=0):
+			out = []
+			for s in ports["stations"][left:]:
+				ring = [2 * math.pi * k / 16 for k in range(16)]
+				side = np.array([0, -math.sin(turn), math.cos(turn)])
+				v = np.array([[(gravity - s - aft + radius * math.cos(a)), wide * math.cos(turn), wide * math.sin(turn)] + radius * math.sin(a) * side * [0, 1, 1] for a in ring]) * INCH
+				out.append((v, np.array([(0, k, k + 1) for k in range(1, 15)]), "collar"))
+			return out
+		good = self.rows("gbu12_plain", discs(), "the port")
+		self.assertEqual((len(good), set(good.values())), (6, {False}))
+		self.assertEqual({k.split()[-1] for k, bad in self.rows("gbu12_plain", discs(aft=0.15), "the port").items() if bad}, {"place"})
+		self.assertEqual({k.split()[-1] for k, bad in self.rows("gbu12_plain", discs(radius=0.25), "the port").items() if bad}, {"across"})
+		self.assertEqual(sum(self.rows("gbu12_plain", discs(left=1), "the port").values()), 2)
+
 	def test_every_guess_is_in_the_ledger(self):
 		# Where no source shows a value it is guessed and recorded: any
 		# facts.json text saying so (verify's GUESS words) is in check.GUESSES

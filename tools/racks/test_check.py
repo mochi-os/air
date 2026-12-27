@@ -51,16 +51,19 @@ def write(path, nodes):
 
 
 def rack(root, length=70.0, spacing=30.0, height=2.426, width=2.485, eye=1.14, crossbar=1.396, blade=0.685, cant=5.0, lean=5.0, corner=11.72, foot=5.74, hooks=14.0,
-		lost=False, slack=0.0, spread=1.0, stroke=1.0, balance=0.0, shift=0.0, **marks):
+		lost=False, twice=False, slack=0.0, spread=1.0, stroke=1.0, balance=0.0, shift=0.0, **marks):
 	# A "BRU-33A/A" about its centre of gravity: a slab for its strongback,
 	# two lugs, two canted units of a housing, a plate, two hooks and two
 	# brace arms' ends, out past all that is on the plate, and the sway braces'
-	# pads. `lost` leaves a hook out, `slack` stops the pads short,
+	# pads. `lost` leaves a hook out, `twice` lays a second block in the
+	# strongback level with its crown, `slack` stops the pads short,
 	# `spread` stretches how far they slide for a store's width, `stroke` how
 	# far the pistons draw up
 	crown, middle = 3.07, 0.5 + balance   # the crown over the origin, and the lugs' middle ahead of it
 	put = lambda v: np.stack([v[:, 0] + middle, v[:, 1] + crown, v[:, 2]], -1) * INCH   # from midway between the lugs, on the crown
 	pieces = [block((-length / 2, -4.0, -9.0), (length / 2, 0.0, 9.0))]
+	if twice:
+		pieces.append(block((-3.0, -1.0, 4.0), (3.0, 0.0, 6.0)))
 	for sign in (-1, 1):
 		at = sign * spacing / 2
 		pieces.append(block((at - blade / 2, crossbar, -width / 2), (at + blade / 2, height, width / 2)))
@@ -138,7 +141,8 @@ class CheckTest(unittest.TestCase):
 		({"foot": 6.7}, {"the lugs' tops to the plates' lowest point"}),
 		({"hooks": 14.1}, both("the {} unit's hooks apart, each one's nose taken off")),
 		({"lost": True}, {"the seats' hooks standing where a store's lugs come", "the right unit's hooks apart, each one's nose taken off"}),
-		({"slack": 0.3}, both("the {} pads closed on the smallest store stand round") | both("the {} pads closed on the largest store stand round")),
+		({"twice": True}, {"the faces lying on another, their area"}),
+		({"slack": 0.31}, both("the {} pads closed on the smallest store stand round") | both("the {} pads closed on the largest store stand round")),
 		({"spread": 0.6}, both("the {} pads closed on the smallest store stand round")),
 		({"stroke": 0.9}, both("the {} pistons off the top of the smallest store") | both("the {} pistons off the top of the largest store")),
 		({"balance": 0.1}, {"the origin aft of the forward lug"}),

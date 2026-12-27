@@ -111,6 +111,9 @@ the Air Force's guided bombs, the same kits on the plain Mk 82 and Mk 84. The F/
   few hundredths of an inch off each other); `strips()`, that no island of the atlas is too thin to hold paint of its
   own, and `smeared()`, that no face lies on it nearer edge-on than flat; `lettering()`, that the
   words on a kit lie on texels fine enough to read, and that each is in the finished paint; and `GUESSES`: each facts text that says it guessed, with what was guessed and why no source served.
+- `seen.py`: which parts of a build show anyone the back of a face, wherever its moving parts stand and whatever stays with
+  the jet gone, down a slit a third of a millimetre wide.
+- `pack.py`: a checked build made ready for the game, for the rockets and racks too (Pack, below).
 
 ## Build
 
@@ -136,11 +139,24 @@ centre of gravity. The points file gives `length`, `diameter`, `nose` (the senso
 open blades' and struts', or full ballute's, frontal area outside the case (m²), which the world's open drag is reckoned from (`battle`
 `bomb.go`, tested against this file in `aircraft/fa18c` `points_test.go`).
 
+## Pack
+
+    python3 -B pack.py OUT.glb OUT.json ../../web/src/assets/BOMB-new.glb
+
+The last step on a build of a bomb, rocket, pod or rack, after its checks, which find parts by their finishes' names: each
+part's finishes are joined so that it draws in one call, a part drawn on its back only where that shows, the pictures put
+in KTX2 (a quarter of the memory on the graphics card) and the geometry compressed. Every face of the build is kept:
+those nobody sees are 1 to 12% of a model, cost nothing that can be measured, and a search for them that misses a slit
+leaves the sky showing through it. It then holds the packed file to the build, triangle by triangle and picture by picture, and fails on any
+difference. Copy the points file beside it, and keep the build (`references/research/whole/`): the checks and the distant
+models read it.
+
 ## Tests
 
     python3 -I test_measure.py
     python3 -I test_check.py
     python3 -I test_paint.py
+    python3 /home/alistair/mochi/claude/scripts/heavy.py 2 -- timeout 600 python3 -B test_pack.py
     python3 /home/alistair/mochi/claude/scripts/heavy.py 3 -- timeout 3600 python3 -I test_build.py
 
 `test_build.py` builds the BLU-111 with Blender and probes its lugs, switch, sensor and blades by the winding number
