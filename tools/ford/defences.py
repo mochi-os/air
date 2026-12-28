@@ -19,7 +19,7 @@ import shipcheck  # noqa: E402
 
 FACTS = json.loads((HERE / "facts.json").read_text())
 L = FACTS["layout"]
-WORDS = ("arresting", "bridge", "catapults_bow", "catapults_waist", "communications", "flying", "fuel", "hangar", "machinery", "magazine", "operations", "steering")
+WORDS = ("aids", "arresting", "bridge", "catapults_bow", "catapults_waist", "communications", "flying", "fuel", "hangar", "machinery", "magazine", "operations", "steering")
 LANE, WRECKED = 1.2, 0.4   # world/games/air/damage/damage.go's: how far to each side of its path a body wrecks what it goes through, in metres, and the share of a region wrecked that puts out what it holds
 SHELL = ("hull", "hull_blisters", "boxes", "deck", "deck_underside", "deck_skirt")   # what the regions fill
 TONNES = 1.016047 * FACTS["overall"]["displacement"]["value"]   # her published full load, of long tons

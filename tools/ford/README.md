@@ -84,8 +84,8 @@ blender -b --factory-startup --python-use-system-env -P build.py -- OUT.glb OUT.
   elevates; and what the hull carries under water (`hull.underwater`): the brackets and bilge keels, each screw
   with the shaft it turns on, and each rudder, its top cut to clear the hull however far it turns.
 - **`regions.py`** - what the simulation reads of her for damage (`claude/plans/air-defences.md`): the regions that
-  fill her and what each holds, one for each gun and launcher among them so that a hit puts it out alone, her fixed
-  radar faces, and how high her hull keeps water out.
+  fill her and what each holds, one for each gun and launcher and one for the masthead's antenna among them so that a
+  hit puts it out alone, her fixed radar faces, and how high her hull keeps water out.
 - **`unseen.py`** - which of her faces show to the open air (`../shown.py` looks), at rest and with her mounts
   trained round, the deflectors raised, the elevators run down and the whips lowered in turn (`STANDS`). The build
   (`clean_up()`) leaves out those that never do before the sheets are laid, so they cost no texels either, each face

@@ -123,6 +123,19 @@ class Facts(unittest.TestCase):
 			for y in np.arange(-11.9, 18.2, 0.37):
 				self.assertEqual(sum(x0 < x < x1 and y0 < y < y1 for _, x0, x1, y0, y1, _ in rows), 1, (x, y))
 
+	def test_her_landing_aids_stand_on_the_mast(self):
+		# their region begins where the mast's ends and takes in the whole antenna, its disc's rim and the pole's boxes with it
+		mast = defences.L["island"]["mast"]["masthead"]
+		found, = regions.aids(defences.L)
+		pole, head = found["prisms"]
+		self.assertEqual(found["holds"], ["aids"])
+		self.assertEqual((pole["bottom"], pole["top"]), (mast["foot"], head["bottom"]))
+		self.assertGreater(head["top"], mast["top"] + mast["drum"]["disc"])
+		for k in range(16):
+			x, z = mast["drum"]["x"] + mast["drum"]["plate"] * np.cos(k * np.pi / 8), mast["drum"]["z"] + mast["drum"]["plate"] * np.sin(k * np.pi / 8)
+			self.assertTrue(regions.firing.inside(head["outline"], x, z), (x, z))
+		self.assertEqual(regions.aids({"island": {}}), [])
+
 	def test_every_bound_is_a_level(self):
 		levels = defences.L["regions"]["levels"]
 		for name, _, _, y0, y1, _ in defences.L["regions"]["hull"]:
@@ -207,7 +220,9 @@ class Broken(unittest.TestCase):
 		def shared(p): self.named("array_large_port")["holds"].append("steering")
 		def copied(p): p["regions"][1]["name"] = p["regions"][0]["name"]
 		def wordless(p): self.named("arresting")["holds"].remove("arresting")
-		self.edits("regions", (crossing, "regions apart"), (lost, "her plating within them"), (lost, "held, and once"), (twice, "held, and once"), (outside, "inside the region"), (shared, "alone in its region"), (copied, "named once"), (wordless, "held, and once"))
+		def blind(p): p["regions"] = [r for r in p["regions"] if r["name"] != "aids"]
+		def sunk(p): self.named("aids")["prisms"][0]["bottom"] -= 1
+		self.edits("regions", (crossing, "regions apart"), (lost, "her plating within them"), (lost, "held, and once"), (twice, "held, and once"), (outside, "inside the region"), (shared, "alone in its region"), (copied, "named once"), (wordless, "held, and once"), (blind, "held, and once"), (sunk, "regions apart"))
 
 	def test_each_mount_alone(self):
 		def shared(p): self.named("gun_port")["holds"].append("cannon_aft")

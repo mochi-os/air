@@ -122,7 +122,7 @@ describe('the RWR\'s tones', () => {
       const RWR = new Rwr()
       const jet = new Function('RWR', 'threats', 'heard', `const MULTIPLAYER=false, running=true, has_enemy=true, net=null, remotes=new Map();
         const bandit={ group:{ visible:true }, pos:{ x:20000, y:6000, z:0 }, fwd:{ x:-1, y:0, z:0 }, launched:1 }, missiles=[{ active:true, enemy:true, kind:'120c', phase:0, slot:0, px:15000, py:6000, pz:0, vx:-900, vy:0, vz:0 }];
-        const ownship={ pos:{ x:0, y:6000, z:0 }, velx:250, vely:0, velz:0 }, theatre={ inward:null, frame:{ altitude:(p)=>p.y } }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v, ships_heard=()=>[], ship_radars=()=>[];
+        const ownship={ pos:{ x:0, y:6000, z:0 }, velx:250, vely:0, velz:0 }, theatre={ inward:null, frame:{ altitude:(p)=>p.y } }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v, ships_heard=()=>[], ship_radars=()=>[], ship_sent=[];
         const rwr_level=()=>0.7, audio_rwr=(alarm,level)=>heard.tones.push([alarm,level]), audio_rwr_paint=()=>heard.paints++;
         let crash_t=0, mission_done=false, rwr_fresh=0, presenting=true, bandit_emitter=2;
         const lost=()=>crash_t>0||mission_done, step=RWR.step.bind(RWR); RWR.step=(...a)=>{ heard.steps++; return step(...a); };

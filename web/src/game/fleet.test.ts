@@ -16,7 +16,7 @@ describe('the ships at sea', () => {
   const keys = (layout: 'free' | 'match', developer: boolean) => sailing(layout, developer).map((v) => v.key)
 
   it('are numbered group by group in the order of the layout, as the core numbers them', () => {
-    const all = ['ford', 'stevens', 'lucas', 'wales', 'defender', 'fujian', 'zhuhai', 'anqing'] // the core's: world's ships/fleet_test.go
+    const all = ['ford', 'stevens', 'lucas', 'denton', 'wales', 'defender', 'fujian', 'zhuhai', 'anqing', 'dongguan'] // the core's: world's ships/fleet_test.go
     expect(keys('free', true)).toEqual(all)
     expect(keys('match', true)).toEqual(all)
   })
@@ -37,9 +37,9 @@ describe('the ships at sea', () => {
 
   it('lie where the core lays them as a layout begins', () => {
     // world's ships/station_test.go, from claude/plans/air-defences.md
-    const ruled = { ford: [-34180, -19840], lucas: [-37600, -29240], stevens: [-34180 + 1026, -19840 + 2819], wales: [-41020, -38640], fujian: [-75900, -61380], anqing: [-75900 - 2052, -61380 - 5638] }
+    const ruled = { ford: [-24880, -5510], stevens: [-28627, -10191], lucas: [-27643, -20882], denton: [-14622, -9956], wales: [-12024, -20830], defender: [-17287, -23714], fujian: [-56750, -45310], zhuhai: [-54698, -39672], anqing: [-50847, -44266], dongguan: [-47559, -37598] }
     for (const [key, [x, z]] of Object.entries(ruled)) expect(Math.hypot(place('free', key).x - x, place('free', key).z - z), key).toBeLessThan(20)
-    expect(place('match', 'ford')).toEqual({ x: 14790, z: 31720 })
+    expect(place('match', 'ford')).toEqual({ x: 23840, z: 35610 })
   })
 
   it.runIf(existsSync(served))('are the list the flight core and the match server read', () => {

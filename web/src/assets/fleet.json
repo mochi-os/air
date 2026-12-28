@@ -3,37 +3,43 @@
 		{ "key": "ford", "model": "ford", "name": "USS Gerald R. Ford", "short": "Ford", "side": "west", "aircraft": ["fa18c", "f35c"], "catapults": 4, "runs": [600] },
 		{ "key": "stevens", "model": "burke", "name": "USS Ted Stevens", "short": "Ted Stevens", "side": "west", "carrier": "ford" },
 		{ "key": "lucas", "model": "burke", "markings": "lucas", "name": "USS Jack H. Lucas", "short": "Jack H. Lucas", "side": "west", "carrier": "ford" },
+		{ "key": "denton", "model": "burke", "markings": "denton", "name": "USS Jeremiah Denton", "short": "Jeremiah Denton", "side": "west", "carrier": "ford" },
 		{ "key": "wales", "model": "wales", "name": "HMS Prince of Wales", "short": "Prince of Wales", "side": "west", "aircraft": ["f35b"], "runs": [350, 450, 550, 650, 750, 850] },
 		{ "key": "defender", "model": "type45", "name": "HMS Defender", "short": "Defender", "side": "west", "carrier": "wales" },
 		{ "key": "fujian", "model": "fujian", "name": "Fujian", "short": "Fujian", "side": "east", "aircraft": ["j15t", "j35"], "catapults": 3 },
 		{ "key": "zhuhai", "model": "type055", "name": "Zhuhai", "short": "Zhuhai", "side": "east", "carrier": "fujian" },
-		{ "key": "anqing", "model": "type055", "markings": "anqing", "name": "Anqing", "short": "Anqing", "side": "east", "carrier": "fujian" }
+		{ "key": "anqing", "model": "type055", "markings": "anqing", "name": "Anqing", "short": "Anqing", "side": "east", "carrier": "fujian" },
+		{ "key": "dongguan", "model": "type055", "markings": "dongguan", "name": "Dongguan", "short": "Dongguan", "side": "east", "carrier": "fujian" }
 	],
 	"east": ["j15t", "j20", "j35", "su57"],
 	"layouts": {
 		"free": [
-			{ "station": [-34180, -19840], "heading": 0.349, "reach": 7500, "back": 12.86, "ships": [
+			{ "station": [-24880, -5510], "heading": 0.349, "reach": 7500, "back": 12.86, "ships": [
 				{ "ship": "ford", "ahead": 0, "starboard": 0 },
-				{ "ship": "stevens", "ahead": 0, "starboard": 3000 },
-				{ "ship": "lucas", "ahead": 0, "starboard": -10000 },
-				{ "ship": "wales", "ahead": 0, "starboard": -20000 },
-				{ "ship": "defender", "ahead": 0, "starboard": -17000 }] },
-			{ "station": [-75900, -61380], "heading": 0.349, "reach": 7500, "back": 15.43, "ships": [
+				{ "ship": "stevens", "ahead": -1920, "starboard": -5680 },
+				{ "ship": "lucas", "ahead": 2660, "starboard": -15390 },
+				{ "ship": "denton", "ahead": 11160, "starboard": -670 },
+				{ "ship": "wales", "ahead": 17320, "starboard": -10000 },
+				{ "ship": "defender", "ahead": 13360, "starboard": -14510 }] },
+			{ "station": [-56750, -45310], "heading": 0.349, "reach": 7500, "back": 15.43, "ships": [
 				{ "ship": "fujian", "ahead": 0, "starboard": 0 },
-				{ "ship": "zhuhai", "ahead": 0, "starboard": 3000 },
-				{ "ship": "anqing", "ahead": 0, "starboard": -6000 }] }
+				{ "ship": "zhuhai", "ahead": 0, "starboard": 6000 },
+				{ "ship": "anqing", "ahead": 5190, "starboard": 3000 },
+				{ "ship": "dongguan", "ahead": 6000, "starboard": 10390 }] }
 		],
 		"match": [
-			{ "station": [14790, 31720], "heading": 0.349, "reach": 7500, "back": 12.86, "ships": [
+			{ "station": [23840, 35610], "heading": 0.349, "reach": 7500, "back": 12.86, "ships": [
 				{ "ship": "ford", "ahead": 0, "starboard": 0 },
-				{ "ship": "stevens", "ahead": 0, "starboard": 3000 },
-				{ "ship": "lucas", "ahead": 0, "starboard": 10000 },
-				{ "ship": "wales", "ahead": 0, "starboard": 20000 },
-				{ "ship": "defender", "ahead": 0, "starboard": 23000 }] },
-			{ "station": [-37590, 13680], "heading": 0.349, "reach": 7500, "back": 15.43, "ships": [
+				{ "ship": "stevens", "ahead": -4880, "starboard": -3490 },
+				{ "ship": "lucas", "ahead": -15590, "starboard": -1030 },
+				{ "ship": "denton", "ahead": -3270, "starboard": 10690 },
+				{ "ship": "wales", "ahead": -13790, "starboard": 14490 },
+				{ "ship": "defender", "ahead": -17520, "starboard": 9780 }] },
+			{ "station": [-45110, 16420], "heading": 0.349, "reach": 7500, "back": 15.43, "ships": [
 				{ "ship": "fujian", "ahead": 0, "starboard": 0 },
-				{ "ship": "zhuhai", "ahead": 0, "starboard": 3000 },
-				{ "ship": "anqing", "ahead": 0, "starboard": -6000 }] }
+				{ "ship": "zhuhai", "ahead": 5840, "starboard": 1410 },
+				{ "ship": "anqing", "ahead": 1700, "starboard": 5750 },
+				{ "ship": "dongguan", "ahead": 8700, "starboard": 8270 }] }
 		]
 	}
 }

@@ -168,7 +168,19 @@ def regions(layout, places, owner, mounts):
 				prisms.append({"outline": outline, "bottom": low, "top": high})
 		out.append({"name": name, "prisms": prisms, "holds": list(holds)})
 	out += [{"name": name, "prisms": prisms, "holds": [name]} for name, prisms in taken.items()]
-	return out + [stand(out, m["name"], m["pivot"], m["heading"], places[np.isin(owner, [f"{m['name']}_train", f"{m['name']}_elevation"])]) for m in mounts]
+	out += [stand(out, m["name"], m["pivot"], m["heading"], places[np.isin(owner, [f"{m['name']}_train", f"{m['name']}_elevation"])]) for m in mounts]
+	return out + aids(layout)   # last: a recording holds what is hit by its number
+
+
+def aids(layout):
+	# What jets find her and land by, at her masthead: the grating with the antenna on it, from the foot of its brackets to the antenna's disc,
+	# and the pole that carries both, as wide as the boxes up its sides
+	head = layout["island"].get("mast", {}).get("masthead")
+	if not head:
+		return []
+	(x, z), foot, half = head["pole"], head["top"] - 0.75, head["half"] + 0.15
+	square = [[x - half, z - half], [x + half, z - half], [x + half, z + half], [x - half, z + half]]
+	return [{"name": "aids", "prisms": [{"outline": square, "bottom": head["foot"], "top": foot}, {"outline": head["outline"], "bottom": foot, "top": head["top"] + head["drum"]["disc"] + 0.17}], "holds": ["aids"]}]
 
 
 def stand(regions, name, pivot, heading, body):

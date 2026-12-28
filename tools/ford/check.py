@@ -117,7 +117,7 @@ GUESSES = {
 	"layout.weapons.travel.note": (1, "how far the Mk 29 and the Mk 49 turn and elevate: no official source found gives it"),
 	"layout.weapons.travel.source": (1, "the same"),
 	"layout.regions.source": (1, "her arrangement below decks: no source gives it"),
-	"layout.regions.note": (1, "where the bulkheads between her regions stand, by the other carriers' share of her length"),
+	"layout.regions.note": (1, "where the bulkheads between her regions stand, by the other carriers' share of her length, and which antenna jets find her by"),
 }
 
 
