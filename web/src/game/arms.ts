@@ -20,6 +20,7 @@ export interface Aim {
   train: number
   elevation: number
   rates: [train: number, elevation: number] // degrees a second at that time
+  lasts: [train: number, elevation: number] // s each goes on so, and then stands
 }
 
 export interface Launch {
@@ -132,12 +133,13 @@ export function read(value: unknown): Arms | null {
   return {
     ship: v.ship as number,
     aim: rows(v.aim, 1, 5).map(
-      ({ name, n: [time, train, elevation, ...rates] }) => ({
+      ({ name, n: [time, train, elevation, ...rates], more }) => ({
         mount: name,
         time,
         train: held(train, -360, 360),
         elevation: held(elevation, -180, 180),
         rates: rates.map((r) => held(r, -360, 360)) as [number, number],
+        lasts: [0, 1].map((k) => held(more[k] ?? CARRIED, 0, CARRIED)) as [number, number], // an older recording says none
       })
     ),
     launch: rows(v.launch, 1, 3).map(({ name, n: [number, time, round] }) => ({
@@ -213,7 +215,7 @@ export const quiet = (): Battery => ({
   radar: null,
 })
 
-const CARRIED = 1 // s a report's rates are carried on for
+const CARRIED = 1 // s a report's rates are carried on for, at most
 const EASED = 0.25 // s a correction takes to come in
 export const OPENING = 1 // s a lid takes to open, ending as the missile leaves: this and the next two are guesses
 const HOLDING = 2 // s it then stands open
@@ -260,11 +262,11 @@ export function told(battery: Battery, arms: Arms, now: number): void {
 }
 
 function carried(
-  { time, train, elevation, rates }: Aim,
+  { time, train, elevation, rates, lasts }: Aim,
   now: number
 ): [number, number] {
-  const on = held(now - time, 0, CARRIED)
-  return [train + rates[0] * on, elevation + rates[1] * on]
+  const on = (k: 0 | 1) => rates[k] * held(now - time, 0, lasts[k])
+  return [train + on(0), elevation + on(1)]
 }
 
 // stands is how a mount is laid at a time: train and elevation, both nought until it is first told of
@@ -548,6 +550,7 @@ export function written(list: readonly Arms[], now: number): string {
         v.mount,
         when(v.time),
         ...[v.train, v.elevation, ...v.rates].map((n) => tidy(n, 2)),
+        ...v.lasts.map((n) => tidy(n, 3)),
       ])
     ),
     launch: list.flatMap((a) =>
