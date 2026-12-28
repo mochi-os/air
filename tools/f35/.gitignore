@@ -1,0 +1,14 @@
+# Build intermediates
+*.json
+*.glb
+*.png
+__pycache__
+
+# The F-35 build's sources: the manifest, the cited facts and the photos' marks are tracked; the fetched
+# reference files are not (fetch.py downloads them, checked by hash)
+!references.json
+!facts.json
+!photos.json
+!marks.json
+!interior.json
+references/
