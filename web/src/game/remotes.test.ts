@@ -1549,10 +1549,10 @@ describe("a replay of the ships' missiles", () => {
     const hers = drawn(4194304 + 5).filter(({ dart }) => dart)
     expect(hers.length).toBeGreaterThan(10)
     for (const { clock, dart } of hers) {
-      expect(dart).toMatchObject({ store: 'rim116', radar: true, ship: 0, burning: clock < 0.2 })
+      expect(dart).toMatchObject({ store: 'rim116', radar: false, ship: 0, burning: clock < 0.2 }) // the Rolling Airframe homes on heat since its own record was written (2026-12-28): it is drawn as a heater, and the AIM-120C below as a radar round
       expect(along(dart!.position)).toBeCloseTo(600 * clock, 0)
     }
-    expect(drawn(300).every(({ dart }) => !dart || dart.ship === -1)).toBe(true) // a jet's is no ship's
+    expect(drawn(300).every(({ dart }) => !dart || (dart.ship === -1 && dart.radar))).toBe(true) // a jet's is no ship's, and its AIM-120C is drawn as a radar round
   })
   it('flies one whose end was not written on until the sample it is gone from, and holds one that ended where it did', () => {
     const last = (id: number) => drawn(id).filter(({ dart }) => dart).slice(-1)[0]

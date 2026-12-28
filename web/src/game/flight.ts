@@ -220,7 +220,12 @@ interface Core {
   arms?(): string
   missiles?(): string
   distract?(slot: number, x: number, y: number, z: number): boolean
+  dazzle?(slot: number, x: number, y: number, z: number, burning: boolean): boolean
   ram?(): number
+  parked?(map: string): string
+  parked_news?(): string
+  parked_take?(report: string): string
+  parked_burst?(input: Uint8Array): string
   voyage?(group: string): string
   vessels?(): string
   speed?(held: number): number | string
@@ -615,6 +620,16 @@ export function flight_missiles(): Sent[] {
 export function flight_distract(slot: number, bloom: { x: number; y: number; z: number }): boolean {
   return core?.distract?.(slot, bloom.x, bloom.y, bloom.z) === true
 }
+// flight_dazzle offers the ships' infrared missiles after a jet, the pilot's
+// (slot 0) or the bandit's (1), the flare it has just dropped: where the flare
+// is, and whether it still burns. The core rolls for each round, once per
+// flare, as the world server does for a match (world games/air repel), so a
+// Rolling Airframe is taken off him as often either way. Call it whether or not
+// a flare burns: with burning false, every round after him is made ready for
+// the next one.
+export function flight_dazzle(slot: number, lure: { x: number; y: number; z: number }, burning: boolean): boolean {
+  return core?.dazzle?.(slot, lure.x, lure.y, lure.z, burning) === true
+}
 function told(text: unknown): unknown[] {
   if (typeof text !== 'string' || text.length < 3) return []
   try {
@@ -626,6 +641,28 @@ function told(text: unknown): unknown[] {
 }
 export function flight_leans(): boolean {
   return typeof core?.condition === 'function'
+}
+
+// The aircraft parked on a map's airfield (parked.ts, world wasm parked). flight_parked
+// is where each stands, before the core has a mission too; flight_parked_news what
+// has become of single player's since it was last asked, and how fast the pilot's jet
+// ran into one that stopped it, m/s; flight_parked_take what a match's server says of
+// one; and flight_parked_burst a missile's burst beside them in single player.
+export function flight_parked(map: string): unknown[] {
+  return told(core?.parked?.(map))
+}
+export function flight_parked_news(): { reports: unknown[]; bumped: number } {
+  const said = core?.parked_news?.()
+  if (typeof said !== 'string' || !said.startsWith('{')) return { reports: [], bumped: 0 }
+  return JSON.parse(said)
+}
+export function flight_parked_take(report: unknown): void {
+  faulted('parked_take', core?.parked_take?.(JSON.stringify(report)))
+}
+const parked_input = new Float64Array(9)
+export function flight_parked_burst(at: { x: number; y: number; z: number }, way: { x: number; y: number; z: number }, warhead: number, shooter: number, tick: number): void {
+  parked_input.set([at.x, at.y, at.z, way.x, way.y, way.z, warhead, shooter, tick])
+  faulted('parked_burst', core?.parked_burst?.(new Uint8Array(parked_input.buffer)))
 }
 
 // flight_ram gives the ship single player's jet flew into the blow of it, and answers
