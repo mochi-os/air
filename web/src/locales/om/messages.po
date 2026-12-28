@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Baafata bani (# beeksisa hin dubbifamne)} other {Baafata bani (# beeksisa hin dubbifamne)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} paaraashuutiin bu'e"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} {other} wajjin wal dhahe"
 
@@ -529,6 +533,10 @@ msgstr "Namni seene kamiyyuu"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Wanti kamiyyuu feed kana ajaje fudhachuu ni dhaaba. Booda URL haaraa garagalchuu dandeessa."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Dhiyaachuu (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Dhiyaachuu, sarara {button}, safartuu ol'aanaa {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Ol-ba'uu gaarii (Vy, dhiibbaa 100%)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Ol-ba'uu gaarii (Vy, afterburner)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Ol-ba'uu gaarii (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Gadi-bu'uu gaarii (injiniin dhaabate)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "gadi {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Paaraashuutiin bu'e"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Xumurame"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Osoo hin jalqabin xumurama"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "INJINII"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "IBIDDA INJ"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Ibsaa akeekkachiisa boba'aa"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Sochii to'annoo guutuu (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Hidhaalee"
 msgid "List"
 msgstr "Tarree"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Poodii xiyyeeffannaa Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Garaagarummaa fe'i"
@@ -3273,6 +3310,10 @@ msgstr "Gosa dorgommii"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Dorgommii"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Qilleensa jeeqamaa keessatti ol'aanaa (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Hojii fuulaa"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Paaraashuutii"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "PAARAASHUUTII BIREEKII"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Piiniin nageenyaa paaraashuutii galeera"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Mul'annoo kana barbaadi, ilaali, fi tartiibessi."
 msgid "Searching..."
 msgstr "Barbaadaa jira..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Olka'iinsa teessoo"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Teessoon nagaa dha"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Sararoota barreeffamaa qofa"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Ol-ba'uu gaarii injinii tokkoon (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Ol-ba'uu gaarii injinii tokkoon (Vyse, afterburner)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Yeroo saffisi"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Saffisawwan KCAS keessatti. Daataan taphicha keessatti yaalidhaan argame. Garaagarummaan xiyyaara dhugaa irraa jiru kamiyyuu dogoggora moodeela balali'ii simuleetara agarsiisa."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Saffisawwan {speed} keessatti. Daataan taphicha keessatti yaalidhaan argame. Garaagarummaan xiyyaara dhugaa irraa jiru kamiyyuu dogoggora moodeela balali'ii simuleetara agarsiisa."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Qoochoo diriirsi"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stall, haala qulqulluu (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Stall, flaappii walakkaa"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Ol-ba'uu golee guddaa (Vx, dhiibbaa 100%)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Ol-ba'uu golee guddaa (Vx, afterburner)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Ol-ba'uu golee guddaa (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

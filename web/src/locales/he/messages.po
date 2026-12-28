@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {פתיחת התפריט (התראה אחת שלא נקראה)} two {פתיחת התפריט (# התראות שלא נקראו)} many {פתיחת התפריט (# התראות שלא נקראו)} other {פתיחת התפריט (# התראות שלא נקראו)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} ירד במצנח"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} התנגש ב{other}"
 
@@ -529,6 +533,10 @@ msgstr "כל מי שמחובר"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "כל מה שרשום להזנה הזו יפסיק לקבל אותה. אפשר להעתיק כתובת חדשה לאחר מכן."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "גישה (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "גישה בערוץ {button}, מד גובה {altimeter}"
@@ -724,6 +732,14 @@ msgstr "טיפוס מיטבי (Vy, 100% דחף)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "טיפוס מיטבי (Vy, מבער אחורי)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "טיפוס מיטבי (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "דאייה מיטבית (מנוע כבוי)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "למטה {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "ירידה במצנח"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "נגמר"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "מסתיים לפני שהתחיל"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "מנוע"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "אש מנוע"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "נורית אזהרת דלק"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "נושאת המטוסים פוג'יין"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "תנועת היגוי מלאה (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "קישורים"
 msgid "List"
 msgstr "רשימה"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "פוד ציון מטרות Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "טען שינויים"
@@ -3273,6 +3310,10 @@ msgstr "סוג משחק"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "משחקים"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "מרבית באוויר סוער (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "פעולת דף"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "מצנח"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "מצנח בלימה"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "פין הבטיחות של המצנח במקומו"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "חפש, עקוב ומיין תצוגה זו."
 msgid "Searching..."
 msgstr "מחפש..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "גובה המושב"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "המושב נצור"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "שורת טקסט בודדת בלבד"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "טיפוס מיטבי במנוע יחיד (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "טיפוס מיטבי במנוע יחיד (Vyse, מבער אחורי)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "האצת זמן"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "מהירויות ב-KCAS. הנתונים הופקו ניסיונית בתוך המשחק. כל הבדל מהמטוס האמיתי משקף שגיאות במודל הטיסה של הסימולטור."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "מהירויות ב-{speed}. הנתונים הופקו ניסיונית בתוך המשחק. כל הבדל מהמטוס האמיתי משקף שגיאות במודל הטיסה של הסימולטור."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "פרוס כנפיים"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "הזדקרות, נקי (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "הזדקרות, חצי מדפים"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "טיפוס תלול ביותר (Vx, 100% דחף)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "טיפוס תלול ביותר (Vx, מבער אחורי)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "טיפוס תלול ביותר (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

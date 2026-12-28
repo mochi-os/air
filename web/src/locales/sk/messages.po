@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Otvoriť ponuku (# neprečítané oznámenie)} few {Otvoriť ponuku (# neprečítané oznámenia)} many {Otvoriť ponuku (# neprečítaného oznámenia)} other {Otvoriť ponuku (# neprečítaných oznámení)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} sa zniesol na padáku"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} sa zrazil s hráčom {other}"
 
@@ -529,6 +533,10 @@ msgstr "Ktokoľvek, kto je prihlásený"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Všetko, čo je prihlásené na tento kanál, ho prestane dostávať. Potom môžete skopírovať novú adresu URL."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Priblíženie (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Priblíženie na kanáli {button}, výškomer {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Najlepšie stúpanie (Vy, 100% ťah)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Najlepšie stúpanie (Vy, forsáž)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Najlepšie stúpanie (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Najlepší klzný let (vypnutý motor)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "dole {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Zniesol sa na padáku"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Ukončený"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Končí skôr, ako začne"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "MOTOR"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "POŽIAR MOT"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Výstražná kontrolka paliva"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fu-ťien"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Plná výchylka riadenia (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Odkazy"
 msgid "List"
 msgstr "Zoznam"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Zameriavací kontajner Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Načítať rozdiely"
@@ -3273,6 +3310,10 @@ msgstr "Typ zápasu"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Zápasy"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Maximum v turbulencii (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Funkcia stránky"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Padák"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "BRZDIACI PADÁK"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Poistka padáka je zasunutá"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Hľadajte, sledujte a triediť toto zobrazenie."
 msgid "Searching..."
 msgstr "Hľadám..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Výška sedadla"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Sedadlo zaistené"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Iba jeden riadok textu"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Najlepšie stúpanie na jeden motor (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Najlepšie stúpanie na jeden motor (Vyse, forsáž)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Zrýchliť čas"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Rýchlosti v KCAS. Údaje získané experimentálne v hre. Akékoľvek rozdiely oproti skutočnému lietadlu odrážajú chyby letového modelu simulátora."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Rýchlosti v {speed}. Údaje získané experimentálne v hre. Akékoľvek rozdiely oproti skutočnému lietadlu odrážajú chyby letového modelu simulátora."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Rozložiť krídla"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Pád, čistá (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Pád, klapky napoly"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Najstrmšie stúpanie (Vx, 100% ťah)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Najstrmšie stúpanie (Vx, forsáž)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Najstrmšie stúpanie (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

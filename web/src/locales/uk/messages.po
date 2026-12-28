@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Відкрити меню (# непрочитане сповіщення)} few {Відкрити меню (# непрочитаних сповіщення)} many {Відкрити меню (# непрочитаних сповіщень)} other {Відкрити меню (# непрочитаного сповіщення)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} спустився на парашуті"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} зіткнувся з {other}"
 
@@ -529,6 +533,10 @@ msgstr "Будь-хто, хто увійшов"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Усе, що підписане на цей канал, перестане його отримувати. Після цього ви зможете скопіювати нову URL-адресу."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Захід на посадку (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Канал підходу {button}, тиск {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Найкращий набір висоти (Vy, 100% тяги)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Найкращий набір висоти (Vy, форсаж)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Найкращий набір висоти (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Найкраще планування (двигун вимкнено)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "униз {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Спуск на парашуті"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Закінчено"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Закінчується раніше, ніж починається"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "ДВИГ"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "ПОЖЕЖА ДВ"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Сигнальна лампа пального"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Авіаносець «Фуцзянь»"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Повне відхилення керма (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Посилання"
 msgid "List"
 msgstr "Список"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Прицільний контейнер Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Завантажити відмінності"
@@ -3273,6 +3310,10 @@ msgstr "Тип матчу"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Матчі"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Максимум у турбулентності (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Функція сторінки"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Парашут"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "ГАЛЬМІВНИЙ ПАРАШУТ"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Запобіжну чеку парашута вставлено"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Шукайте, відстежуйте та сортуйте цей ви
 msgid "Searching..."
 msgstr "Пошук..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Висота крісла"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Крісло на запобіжнику"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Тільки один рядок тексту"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Найкращий набір висоти на одному двигуні (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Найкращий набір висоти на одному двигуні (Vyse, форсаж)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Прискорити час"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Швидкості в KCAS. Дані отримано експериментально у грі. Будь-які відмінності від реального літака відображають похибки моделі польоту симулятора."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Швидкості в {speed}. Дані отримано експериментально у грі. Будь-які відмінності від реального літака відображають похибки моделі польоту симулятора."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Розкрити крила"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Звалювання, чиста конфігурація (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Звалювання, закрилки наполовину"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Найкрутіший набір висоти (Vx, 100% тяги)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Найкрутіший набір висоти (Vx, форсаж)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Найкрутіший набір висоти (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

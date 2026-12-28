@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Iftaħ il-menu (# notifika mhux moqrija)} two {Iftaħ il-menu (# notifiki mhux moqrija)} few {Iftaħ il-menu (# notifiki mhux moqrija)} many {Iftaħ il-menu (# notifika mhux moqrija)} other {Iftaħ il-menu (# notifika mhux moqrija)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} niżel bil-paraxut"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} ħabat ma' {other}"
 
@@ -529,6 +533,10 @@ msgstr "Kull min hu llogjat"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Kull ma huwa abbonat għal din il-feed se jieqaf jirċeviha. Wara tista' tikkopja URL ġdid."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Avviċinament (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Avviċinament, kanal {button}, altimetru {altimeter}"
@@ -724,6 +732,14 @@ msgstr "L-aħjar tlugħ (Vy, 100% spinta)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "L-aħjar tlugħ (Vy, postkombustjoni)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "L-aħjar tlugħ (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "L-aħjar żliq (bil-magna mitfija)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "'l isfel {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Niżel bil-paraxut"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Intemmet"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Jispiċċa qabel ma jibda"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "MAGNA"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "NAR MAGNA"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Dawl ta' twissija tal-fjuwil"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Moviment sħiħ tal-kontrolli (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Ħoloq"
 msgid "List"
 msgstr "Lista"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Kontenitur tal-immirar Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Tella' d-differenzi"
@@ -3273,6 +3310,10 @@ msgstr "Tip ta' partita"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Logħbiet"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Massimu f'arja mqallba (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Funzjoni tal-paġna"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Paraxut"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "PARAXUT TAL-BREJK"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Il-labra tas-sigurtà tal-paraxut imdaħħla"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Fittex, ara, u ssortja din il-view."
 msgid "Searching..."
 msgstr "Qed ifittex..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Għoli tas-siġġu"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Siġġu sigur"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Linja waħda biss ta' test"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "L-aħjar tlugħ b'magna waħda (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "L-aħjar tlugħ b'magna waħda (Vyse, postkombustjoni)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Għaġġel il-ħin"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Veloċitajiet f'KCAS. Id-data nkisbet b'mod sperimentali fil-logħba. Kwalunkwe differenza mill-ajruplan reali tirrifletti żbalji fil-mudell tat-titjira tas-simulatur."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Veloċitajiet f'{speed}. Id-data nkisbet b'mod sperimentali fil-logħba. Kwalunkwe differenza mill-ajruplan reali tirrifletti żbalji fil-mudell tat-titjira tas-simulatur."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Iftaħ il-ġwienaħ"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stall, nadif (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Stall, flaps nofs"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "L-aktar tlugħ wieqaf (Vx, 100% spinta)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "L-aktar tlugħ wieqaf (Vx, postkombustjoni)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "L-aktar tlugħ wieqaf (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

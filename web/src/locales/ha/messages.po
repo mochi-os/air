@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Buɗe menu (# sanarwar da ba a karanta ba)} other {Buɗe menu (# sanarwar da ba a karanta ba)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} ya sauka da laima"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} ya yi karo da {other}"
 
@@ -529,6 +533,10 @@ msgstr "Duk wanda ya shiga"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Duk abin da ya biyan kuɗin wannan ciyarwar zai daina karɓarta. Za ka iya kwafi sabon URL bayan haka."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Kusanci (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Kusantowa a tasha {button}, ma'aunin tsayi {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Hawa mafi kyau (Vy, 100% turawa)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Hawa mafi kyau (Vy, afterburner)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Hawa mafi kyau (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Shawagi mafi kyau (injin ya gaza)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "ƙasa {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "An sauka da laima"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Ya ƙare"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Yana ƙarewa kafin ya fara"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "INJIN"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "WUTAR INJIN"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Fitilar gargaɗin mai"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Cikakken motsin sarrafawa (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Hanyoyin haɗi"
 msgid "List"
 msgstr "Jeri"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Kwandon saita hari na Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Saukar da canje-canje"
@@ -3273,6 +3310,10 @@ msgstr "Nau'in wasa"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Wasanni"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Mafi yawa a iska mai girgiza (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Aikin shafi"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Laima"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "LAIMAR BIRKI"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Fil ɗin kariya na laima yana ciki"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Bincika, kalla, kuma jera wannan view."
 msgid "Searching..."
 msgstr "Ana bincike..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Tsayin kujera"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Kujera a kiyaye"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Layi ɗaya ne kawai na rubutu"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Hawa mafi kyau da inji ɗaya (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Hawa mafi kyau da inji ɗaya (Vyse, afterburner)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Hanzarta lokaci"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Gudu cikin KCAS. An samo bayanai ta gwaji cikin wasa. Duk wani bambanci daga ainihin jirgin yana nuna kurakuran samfurin tashi na na'urar kwaikwayo."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Gudu cikin {speed}. An samo bayanai ta gwaji cikin wasa. Duk wani bambanci daga ainihin jirgin yana nuna kurakuran samfurin tashi na na'urar kwaikwayo."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Buɗe fikafikai"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Rasa ɗagawa, tsabtacce (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Rasa ɗagawa, rabin flaps"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Hawa mafi karkata (Vx, 100% turawa)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Hawa mafi karkata (Vx, afterburner)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Hawa mafi karkata (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

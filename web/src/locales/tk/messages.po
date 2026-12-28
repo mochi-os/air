@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Menýuny aç (# okalmadyk bildiriş)} other {Menýuny aç (# okalmadyk bildiriş)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} paraşýut bilen düşdi"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} {other} bilen çakyşdy"
 
@@ -529,6 +533,10 @@ msgstr "Giren islendik adam"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Bu akyma ýazylan ähli zat ony almagy bes eder. Soňra täze URL göçürip bilersiňiz."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Golaýlaşma (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Ýakynlaşma düwmesi {button}, altimetr {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Iň gowy galyş (Vy, 100% itergi)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Iň gowy galyş (Vy, forsaž)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Iň gowy galyş (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Iň gowy süýşüş (hereketlendiriji öçük)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "aşak {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Paraşýut bilen düşdi"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Gutardy"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Başlamanka tamamlanýar"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "MOTOR"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "MOTOR ODY"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Ýangyç duýduryş çyrasy"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Dolandyryşyň doly hereketi (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Baglanyşyklar"
 msgid "List"
 msgstr "Sanaw"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Litening nyşana alyş konteýneri"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Tapawutlary ýükle"
@@ -3273,6 +3310,10 @@ msgstr "Duşuşygyň görnüşi"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Oýunlar"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Turbulent howada iň ýokary (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Sahypa funksiýasy"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Paraşýut"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "TORMOZ PARAŞÝUTY"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Paraşýutyň howpsuzlyk iňňesi dakylgy"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Bu görnüşi gözle, syna we tertipleşdir."
 msgid "Searching..."
 msgstr "Gözlenýär..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Oturgyjyň beýikligi"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Oturgyç goragly"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Diňe bir setir tekst"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Bir hereketlendirijili iň gowy galyş (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Bir hereketlendirijili iň gowy galyş (Vyse, forsaž)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Wagty çaltlandyr"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Tizlikler KCAS-da. Maglumatlar oýnuň içinde synag arkaly alyndy. Hakyky uçardan islendik tapawut simulýatoryň uçuş modelindäki ýalňyşlyklary görkezýär."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Tizlikler {speed}-da. Maglumatlar oýnuň içinde synag arkaly alyndy. Hakyky uçardan islendik tapawut simulýatoryň uçuş modelindäki ýalňyşlyklary görkezýär."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Ganatlary aç"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stall, arassa konfigurasiýa (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Stall, ýarym flap"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Iň dik galyş (Vx, 100% itergi)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Iň dik galyş (Vx, forsaž)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Iň dik galyş (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

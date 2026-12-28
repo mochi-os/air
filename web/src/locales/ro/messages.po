@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Deschideți meniul (# notificare necitită)} few {Deschideți meniul (# notificări necitite)} other {Deschideți meniul (# de notificări necitite)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} a coborât cu parașuta"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} s-a ciocnit cu {other}"
 
@@ -529,6 +533,10 @@ msgstr "Oricine este autentificat"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Tot ce este abonat la acest flux va înceta să îl primească. Puteți copia un URL nou după aceea."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Apropiere (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Apropiere pe canalul {button}, altimetru {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Cea mai bună urcare (Vy, 100% tracțiune)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Cea mai bună urcare (Vy, postcombustie)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Cea mai bună urcare (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Cea mai bună planare (cu motorul oprit)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "jos {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Coborât cu parașuta"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Încheiat"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Se termină înainte să înceapă"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "MOTOR"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "FOC MOTOR"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Lampă de avertizare combustibil"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Bracaj complet al comenzilor (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Linkuri"
 msgid "List"
 msgstr "Listă"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Container de ochire Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Încarcă diferențele"
@@ -3273,6 +3310,10 @@ msgstr "Tip de meci"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Meciuri"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Maximă în aer turbulent (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Funcția paginii"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Parașută"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "PARAȘUTĂ DE FRÂNARE"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Cuiul de siguranță al parașutei este introdus"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Caută, urmărește și sortează această vizualizare."
 msgid "Searching..."
 msgstr "Se caută..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Înălțimea scaunului"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Scaun asigurat"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Doar o singură linie de text"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Cea mai bună urcare cu un singur motor (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Cea mai bună urcare cu un singur motor (Vyse, postcombustie)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Accelerează timpul"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Viteze în KCAS. Date obținute experimental în joc. Orice diferențe față de aeronava reală reflectă erori ale modelului de zbor al simulatorului."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Viteze în {speed}. Date obținute experimental în joc. Orice diferențe față de aeronava reală reflectă erori ale modelului de zbor al simulatorului."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Desface aripile"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Angajare, configurație curată (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Angajare, flapsuri la jumătate"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Urcare cea mai abruptă (Vx, 100% tracțiune)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Urcare cea mai abruptă (Vx, postcombustie)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Urcare cea mai abruptă (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

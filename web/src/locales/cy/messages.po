@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, zero {Agor y ddewislen (# hysbysiad heb ei ddarllen)} one {Agor y ddewislen (# hysbysiad heb ei ddarllen)} two {Agor y ddewislen (# hysbysiad heb eu darllen)} few {Agor y ddewislen (# hysbysiad heb eu darllen)} many {Agor y ddewislen (# hysbysiad heb eu darllen)} other {Agor y ddewislen (# hysbysiad heb eu darllen)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "Daeth {victim} i lawr â pharasiwt"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "Gwrthdrawodd {victim} â {other}"
 
@@ -529,6 +533,10 @@ msgstr "Unrhyw un sydd wedi mewngofnodi"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Bydd unrhyw beth sydd wedi tanysgrifio i'r porthiant hwn yn peidio â'i dderbyn. Gallwch gopïo URL newydd wedyn."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Agosáu (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Dynesu ar sianel {button}, altimedr {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Dringo gorau (Vy, 100% gwthiad)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Dringo gorau (Vy, ôl-losgydd)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Dringo gorau (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Gleidio gorau (peiriant wedi diffodd)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "i lawr {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "I lawr â pharasiwt"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Daeth i ben"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Yn gorffen cyn iddo ddechrau"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "PEIRIANT"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "TÂN PEIR"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Golau rhybudd tanwydd"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Symudiad llawn y rheolyddion (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Dolenni"
 msgid "List"
 msgstr "Rhestr"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Pod targedu Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Llwytho'r newidiadau"
@@ -3273,6 +3310,10 @@ msgstr "Math o gêm"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Gemau"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Uchafswm mewn aer garw (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Swyddogaeth y dudalen"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Parasiwt"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "PARASIWT BRECIO"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Pin diogelwch y parasiwt i mewn"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Chwilio, gwylio, a didoli'r olygfa hon."
 msgid "Searching..."
 msgstr "Yn chwilio..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Uchder y sedd"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Sedd yn ddiogel"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Un llinell o destun yn unig"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Dringo gorau un peiriant (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Dringo gorau un peiriant (Vyse, ôl-losgydd)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Cyflymu amser"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Cyflymderau mewn KCAS. Data wedi'i ddeillio'n arbrofol yn y gêm. Mae unrhyw wahaniaethau o'r awyren go iawn yn adlewyrchu gwallau ym model hedfan yr efelychydd."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Cyflymderau mewn {speed}. Data wedi'i ddeillio'n arbrofol yn y gêm. Mae unrhyw wahaniaethau o'r awyren go iawn yn adlewyrchu gwallau ym model hedfan yr efelychydd."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Lledaenu'r adenydd"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stôl, glân (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Stôl, hanner fflapiau"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Dringo serthaf (Vx, 100% gwthiad)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Dringo serthaf (Vx, ôl-losgydd)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Dringo serthaf (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

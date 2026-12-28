@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Менюро кушоед (# огоҳиномаи хонданашуда)} other {Менюро кушоед (# огоҳиномаи хонданашуда)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} бо парашют фуромад"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} бо {other} бархӯрд кард"
 
@@ -529,6 +533,10 @@ msgstr "Ҳар касе ки ворид шудааст"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Ҳама чизе, ки ба ин ҷараён обуна шудааст, гирифтани онро қатъ мекунад. Пас аз он шумо метавонед URL-и навро нусха бардоред."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Наздикшавӣ (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Тугмаи наздикшавӣ {button}, баландисанҷ {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Беҳтарин авҷгирӣ (Vy, 100% рониш)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Беҳтарин авҷгирӣ (Vy, форсаж)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Беҳтарин авҷгирӣ (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Беҳтарин лағжиш (муҳаррик хомӯш)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "ба поён {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Бо парашют фуромад"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Анҷом ёфт"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Пеш аз оғоз ба анҷом мерасад"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "МУҲАР"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "ОТАШ МУҲ"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Чароғи огоҳии сӯзишворӣ"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Ҳавопаймобари «Футсзян»"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Ҳаракати пурраи идоракунӣ (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Пайвандҳо"
 msgid "List"
 msgstr "Рӯйхат"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Контейнери нишонгирии Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Бор кардани фарқҳо"
@@ -3273,6 +3310,10 @@ msgstr "Навъи матч"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Бозиҳо"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Ҳадди аксар дар ҳавои ноором (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Вазифаи саҳифа"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Парашют"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "ПАРАШЮТИ ТОРМОЗӢ"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Сӯзани бехатарии парашют гузошта шудааст"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Ҷустуҷӯ, тамошо ва ҷобаҷогузории ин нам
 msgid "Searching..."
 msgstr "Ҷустуҷӯ карда мешавад..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Баландии курсӣ"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Курсӣ ҳифз шудааст"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Танҳо як сатри матн"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Беҳтарин авҷгирӣ бо як муҳаррик (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Беҳтарин авҷгирӣ бо як муҳаррик (Vyse, форсаж)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Вақтро тезонидан"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Суръатҳо бо KCAS. Маълумот дар дохили бозӣ ба таври таҷрибавӣ ба даст оварда шудааст. Ҳама гуна фарқият аз ҳавопаймои воқеӣ хатогиҳои модели парвози симуляторро инъикос мекунад."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Суръатҳо бо {speed}. Маълумот дар дохили бозӣ ба таври таҷрибавӣ ба даст оварда шудааст. Ҳама гуна фарқият аз ҳавопаймои воқеӣ хатогиҳои модели парвози симуляторро инъикос мекунад."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Болҳоро кушодан"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Вомондагӣ, тоза (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Вомондагӣ, қанотчаҳо нисф"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Тундтарин авҷгирӣ (Vx, 100% рониш)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Тундтарин авҷгирӣ (Vx, форсаж)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Тундтарин авҷгирӣ (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

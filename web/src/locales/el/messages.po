@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Άνοιγμα μενού (# μη αναγνωσμένη ειδοποίηση)} other {Άνοιγμα μενού (# μη αναγνωσμένες ειδοποιήσεις)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "Ο {victim} κατέβηκε με αλεξίπτωτο"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "Ο {victim} συγκρούστηκε με τον {other}"
 
@@ -529,6 +533,10 @@ msgstr "Οποιοσδήποτε είναι συνδεδεμένος"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Ό,τι είναι εγγεγραμμένο σε αυτήν τη ροή θα σταματήσει να τη λαμβάνει. Μπορείτε να αντιγράψετε μια νέα διεύθυνση URL στη συνέχεια."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Προσέγγιση (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Προσέγγιση κανάλι {button}, υψόμετρο {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Βέλτιστη άνοδος (Vy, 100% ώση)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Βέλτιστη άνοδος (Vy, μετάκαυση)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Βέλτιστη άνοδος (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Βέλτιστη ολίσθηση (σβηστός κινητήρας)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "κάτω {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Κάθοδος με αλεξίπτωτο"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Έληξε"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Λήγει πριν αρχίσει"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "ΚΙΝ"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "ΦΩΤΙΑ ΚΙΝ"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Προειδοποιητική λυχνία καυσίμου"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Αεροπλανοφόρο «Φουτζιάν»"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Πλήρης κίνηση χειριστηρίων (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Σύνδεσμοι"
 msgid "List"
 msgstr "Λίστα"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Ατρακτίδιο σκόπευσης Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Φόρτωση αλλαγών"
@@ -3273,6 +3310,10 @@ msgstr "Τύπος αγώνα"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Αγώνες"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Μέγιστη σε ταραγμένο αέρα (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Λειτουργία σελίδας"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Αλεξίπτωτο"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "ΑΛΕΞΙΠΤΩΤΟ ΠΕΔΗΣΗΣ"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Ο πείρος ασφαλείας του αλεξιπτώτου είναι τοποθετημένος"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Αναζήτηση, παρακολούθηση και ταξινόμησ
 msgid "Searching..."
 msgstr "Αναζήτηση..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Ύψος καθίσματος"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Κάθισμα ασφαλισμένο"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Μόνο μία γραμμή κειμένου"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Βέλτιστη άνοδος με έναν κινητήρα (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Βέλτιστη άνοδος με έναν κινητήρα (Vyse, μετάκαυση)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Επιτάχυνση χρόνου"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Ταχύτητες σε KCAS. Τα δεδομένα προέκυψαν πειραματικά εντός του παιχνιδιού. Τυχόν διαφορές από το πραγματικό αεροσκάφος αντικατοπτρίζουν σφάλματα του μοντέλου πτήσης του προσομοιωτή."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Ταχύτητες σε {speed}. Τα δεδομένα προέκυψαν πειραματικά εντός του παιχνιδιού. Τυχόν διαφορές από το πραγματικό αεροσκάφος αντικατοπτρίζουν σφάλματα του μοντέλου πτήσης του προσομοιωτή."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Άνοιγμα πτερύγων"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Απώλεια στήριξης, καθαρή (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Απώλεια στήριξης, μισά πτερύγια καμπυλότητας"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Πιο απότομη άνοδος (Vx, 100% ώση)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Πιο απότομη άνοδος (Vx, μετάκαυση)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Πιο απότομη άνοδος (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

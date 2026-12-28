@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Menü megnyitása (# olvasatlan értesítés)} other {Menü megnyitása (# olvasatlan értesítés)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} ejtőernyővel ereszkedett le"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} összeütközött vele: {other}"
 
@@ -529,6 +533,10 @@ msgstr "Bárki, aki be van jelentkezve"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Minden, ami feliratkozott erre a hírcsatornára, nem kapja meg többé. Utána másolhat egy új URL-t."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Megközelítés (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Megközelítés, csatorna {button}, magasságmérő {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Legjobb emelkedés (Vy, 100% tolóerő)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Legjobb emelkedés (Vy, utánégető)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Legjobb emelkedés (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Legjobb siklás (leállt hajtómű)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "le {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Ejtőernyővel leereszkedett"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Véget ért"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Előbb ér véget, mint elkezdődik"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "HAJTÓMŰ"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "HAJTÓMŰ TŰZ"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Üzemanyag-figyelmeztető lámpa"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fucsien"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Teljes kormánykitérítés (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Hivatkozások"
 msgid "List"
 msgstr "Lista"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Litening célzókonténer"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Eltérések betöltése"
@@ -3273,6 +3310,10 @@ msgstr "Meccs típusa"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Meccsek"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Legnagyobb viharos levegőben (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Oldal funkciója"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Ejtőernyő"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "FÉKERNYŐ"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Az ejtőernyő biztosítócsapja a helyén van"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Keressen, figyeljen és rendezzen ebben a nézetben."
 msgid "Searching..."
 msgstr "Keresés folyamatban..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Ülésmagasság"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Ülés biztosítva"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Csak egy sornyi szöveg"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Legjobb egyhajtóműves emelkedés (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Legjobb egyhajtóműves emelkedés (Vyse, utánégető)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Idő gyorsítása"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Sebességek KCAS-ban. Az adatok a játékon belül, kísérleti úton lettek meghatározva. A valódi repülőgéptől való bármely eltérés a szimulátor repülési modelljének hibáit tükrözi."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Sebességek {speed}-ban. Az adatok a játékon belül, kísérleti úton lettek meghatározva. A valódi repülőgéptől való bármely eltérés a szimulátor repülési modelljének hibáit tükrözi."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Szárnyak kinyitása"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Átesés, tiszta (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Átesés, félig nyitott fékszárny"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Legmeredekebb emelkedés (Vx, 100% tolóerő)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Legmeredekebb emelkedés (Vx, utánégető)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Legmeredekebb emelkedés (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

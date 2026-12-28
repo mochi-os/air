@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {메뉴 열기(읽지 않은 알림 #개)} other {메뉴 열기(읽지 않은 알림 #개)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim}이(가) 낙하산으로 하강"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim}이(가) {other}와(과) 충돌"
 
@@ -529,6 +533,10 @@ msgstr "로그인한 모든 사람"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "이 피드를 구독 중인 모든 것이 수신을 중단합니다. 이후에 새 URL을 복사할 수 있습니다."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "접근 (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "접근관제 채널 {button}, 고도계 {altimeter}"
@@ -724,6 +732,14 @@ msgstr "최대 상승률 (Vy, 100% 추력)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "최대 상승률 (Vy, 애프터버너)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "최대 상승률 (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "최적 활공 (엔진 정지)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "아래로 {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "낙하산으로 하강"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "종료됨"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "시작하기 전에 종료됨"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "엔진"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "엔진 화재"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "연료 경고등"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "푸젠 항공모함"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "최대 조종 변위 (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "링크"
 msgid "List"
 msgstr "목록"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Litening 조준 포드"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "차이점 불러오기"
@@ -3273,6 +3310,10 @@ msgstr "매치 유형"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "경기"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "난기류 시 최대 (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "페이지 기능"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "낙하산"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "제동 낙하산"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "낙하산 안전핀이 꽂혀 있음"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "이 화면을 검색, 관찰하고 정렬해요."
 msgid "Searching..."
 msgstr "검색 중..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "좌석 높이"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "좌석 안전"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "한 줄 텍스트만"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "단발 최대 상승률 (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "단발 최대 상승률 (Vyse, 애프터버너)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "시간 가속"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "속도는 KCAS 기준입니다. 데이터는 게임 내에서 실험적으로 측정되었습니다. 실제 항공기와의 차이는 시뮬레이터 비행 모델의 오차를 반영합니다."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "속도는 {speed} 기준입니다. 데이터는 게임 내에서 실험적으로 측정되었습니다. 실제 항공기와의 차이는 시뮬레이터 비행 모델의 오차를 반영합니다."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "날개 펴기"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "실속, 클린 형상 (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "실속, 플랩 절반"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "최대 상승각 (Vx, 100% 추력)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "최대 상승각 (Vx, 애프터버너)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "최대 상승각 (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

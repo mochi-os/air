@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Ṣí àkójọ àṣàyàn (# ìfitónilétí tí a kò kà)} other {Ṣí àkójọ àṣàyàn (# ìfitónilétí tí a kò kà)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} fi párákúùtù sọ̀kalẹ̀"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} kọlu {other}"
 
@@ -529,6 +533,10 @@ msgstr "Ẹnikẹ́ni tó ti wọlé"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Gbogbo ohun tí ó forúkọsílẹ̀ sí ìjẹun yìí yóò dáwọ́ gbígbà rẹ̀ dúró. O lè ṣe àdàkọ URL tuntun lẹ́yìn náà."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Ìsúnmọ́ (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Bọ́tìnì ìsúnmọ́ {button}, ìwọ̀n gíga {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Gígòkè tó dára jù (Vy, 100% ìtì)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Gígòkè tó dára jù (Vy, afterburner)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Gígòkè tó dára jù (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Fífò-àfẹ́fẹ́ tó dára jù (ẹ́ńjìnnì kú)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "sísàlẹ̀ {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Ó fi párákúùtù sọ̀kalẹ̀"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Ó dópin"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Ó parí kí ó tó bẹ̀rẹ̀"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "ẸNJINNI"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "INÁ ẸNJINNI"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Iná ìkìlọ̀ epo"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Ìṣípòpadà ìdarí kíkún (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Àwọn ìjápọ̀"
 msgid "List"
 msgstr "Àkójọ"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Pódì ìfojúsùn Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Ṣí ìyàtọ̀"
@@ -3273,6 +3310,10 @@ msgstr "Irú ìdíje"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Àwọn eré"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Tó pọ̀ jù nínú afẹ́fẹ́ líle (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Iṣẹ́ ojú-ìwé"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Párákúùtù"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "PÁRÁSÚÙTÌ BÍRÉÈKÌ"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Píìnì ààbò párákúùtù wà nínú rẹ̀"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Wá, ṣọ́, kí o sì ṣètò ìwòye yìí."
 msgid "Searching..."
 msgstr "Ń wá..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Gíga ìjókòó"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Ìjókòó wà ní ààbò"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Ila ọ̀rọ̀ kan ṣoṣo"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Gígòkè tó dára jù pẹ̀lú ẹ́ńjìnnì kan (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Gígòkè tó dára jù pẹ̀lú ẹ́ńjìnnì kan (Vyse, afterburner)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Mú àkókò yára"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Àwọn ìyára wà ní KCAS. A ṣe àgbékalẹ̀ dátà náà nípasẹ̀ àdánwò nínú eré náà. Ìyàtọ̀ èyíkéyìí sí ọkọ̀ òfuurufú gidi ń fi àwọn àṣìṣe àwòṣe ìfòfò ti ẹ̀rọ àfarawé hàn."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Àwọn ìyára wà ní {speed}. A ṣe àgbékalẹ̀ dátà náà nípasẹ̀ àdánwò nínú eré náà. Ìyàtọ̀ èyíkéyìí sí ọkọ̀ òfuurufú gidi ń fi àwọn àṣìṣe àwòṣe ìfòfò ti ẹ̀rọ àfarawé hàn."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Tẹ́ ìyẹ́ sílẹ̀"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Ìṣubú afẹ́fẹ́, mímọ́ (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Ìṣubú afẹ́fẹ́, ìdajì flap"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Gígòkè tó gẹ̀gẹ̀ jù (Vx, 100% ìtì)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Gígòkè tó gẹ̀gẹ̀ jù (Vx, afterburner)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Gígòkè tó gẹ̀gẹ̀ jù (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

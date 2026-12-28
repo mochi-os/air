@@ -34,6 +34,7 @@ const LABELS: Record<string, ReactNode> = {
   'vy-mil': <Trans>Best climb (Vy, 100% thrust)</Trans>,
   'vy-ab': <Trans>Best climb (Vy, afterburner)</Trans>,
   vyse: <Trans>Single-engine best climb (Vyse, afterburner)</Trans>,
+  'vyse-mil': <Trans>Single-engine best climb (Vyse)</Trans>,
   glide: <Trans>Best glide (engines out)</Trans>,
   corner: <Trans>Corner speed (best instant turn)</Trans>,
   sustained: <Trans>Best sustained turn speed</Trans>,
@@ -42,12 +43,27 @@ const LABELS: Record<string, ReactNode> = {
   vs0: <Trans>Stall, landing config (Vs0)</Trans>,
   vapp: <Trans>Approach, on-speed (Vapp)</Trans>,
   vne: <Trans>Never exceed (Vne)</Trans>,
+  vx: <Trans>Steepest climb (Vx)</Trans>,
+  vy: <Trans>Best climb (Vy)</Trans>,
+  'glide-one': <Trans>Best glide (engine out)</Trans>,
+  vo: <Trans>Full control movement (Vo)</Trans>,
+  'vs-half': <Trans>Stall, half flaps</Trans>,
+  approach: <Trans>Approach (Vapp)</Trans>,
+  vno: <Trans>Maximum in rough air (Vno)</Trans>,
 }
 
 // referable says whether there is a reference for the jet: an aircraft the
 // survey has flown, outside a replay (where the engine gives none)
 export function referable(flown: Flown | null | undefined): flown is Flown {
   return !!flown && !!SPEEDS[flown.aircraft]
+}
+
+// scales is what the aircraft's cockpit reads its speed and height in: km/h and
+// metres where it counts distance in kilometres, knots and feet in any other
+function scales(aircraft: string) {
+  return airframe(aircraft).units.distance === 'km'
+    ? { knot: 1.852, speed: 'km/h', foot: 1, height: ' m' }
+    : { knot: 1, speed: 'KCAS', foot: 3.28084, height: '' }
 }
 
 // ReferenceTable is the reference's table for the jet: its altitude and
@@ -57,10 +73,11 @@ export function ReferenceTable({ flown }: { flown: Flown }) {
   const { formatNumber } = useFormat()
   const table = SPEEDS[flown.aircraft]
   if (!table) return null
-  // the altitude as the HUD reads it, to the ten feet
-  const altitude = formatNumber(
-    Math.max(0, Math.round((flown.altitude * 3.28084) / 10) * 10)
-  )
+  const { knot, foot, height } = scales(flown.aircraft)
+  // the altitude as the HUD reads it, to the ten feet or metres
+  const altitude =
+    formatNumber(Math.max(0, Math.round((flown.altitude * foot) / 10) * 10)) +
+    height
   // the gross weight as the loadout editor reads it, to the ten pounds or
   // kilograms, in the unit the aircraft is flown by
   const unit = airframe(flown.aircraft).units.weight
@@ -80,7 +97,13 @@ export function ReferenceTable({ flown }: { flown: Flown }) {
       </thead>
       <tbody>
         {table.rows.map((row) => {
-          const read = reading(table, row.cells, flown.mass, flown.altitude)
+          const read = reading(
+            table,
+            row.cells,
+            flown.mass,
+            flown.altitude,
+            knot
+          )
           return (
             <tr
               key={row.id}
@@ -121,6 +144,7 @@ export function ReferenceDialog({
   onClose: () => void
 }) {
   const aircraft = title(flown.aircraft)
+  const { speed } = scales(flown.aircraft)
   return (
     <ResponsiveDialog
       open
@@ -143,7 +167,7 @@ export function ReferenceDialog({
         <div className='text-muted-foreground space-y-1 text-xs leading-relaxed'>
           <p>
             <Trans>
-              Speeds in KCAS. Data derived experimentally in-game. Any
+              Speeds in {speed}. Data derived experimentally in-game. Any
               differences from the real aircraft reflect simulator flight model
               errors.
             </Trans>

@@ -65,7 +65,7 @@ describe('the speeds reference', () => {
     expect(shown).toMatch(/<th[^>]*>100 AMSL · 29,540 lb<\/th>/) // 30 m to the ten feet, 13,400 kg to the ten pounds
     const read = cells(shown)
     expect(read.slice(4, 6)).toEqual(['Best climb (Vy, 100% thrust)', '569'])
-    expect(read.slice(6, 8)).toEqual(['Best climb (Vy, afterburner)', '565'])
+    expect(read.slice(6, 8)).toEqual(['Best climb (Vy, afterburner)', '564'])
     expect(read.slice(2, 4)).toEqual(['Steepest climb (Vx, afterburner)', 'Vertical'])
     expect(read).toHaveLength(26)
     const hover = hovers(shown)
@@ -73,6 +73,22 @@ describe('the speeds reference', () => {
     expect(hover[3]).toBeNull() // Vertical has no range
     expect(read.slice(24, 26)).toEqual(['Never exceed (Vne)', '739'])
     expect(hover[25]).toBeNull() // the same at either weight: no range to show
+  })
+
+  it("reads km/h, metres and kilograms for a cockpit that counts in kilometres, as the Su-57's", () => {
+    const tables = SPEEDS as Record<string, (typeof SPEEDS)[string]>, own = tables.su57
+    tables.su57 = SPEEDS.fa18c // its own table's figures are not what is tested here
+    try {
+      const shown = table({ aircraft: 'su57', mass: 13380, altitude: 3004 })
+      expect(shown).toMatch(/<th[^>]*>3,000 m AMSL · 13,380 kg<\/th>/)
+      const [knots] = cells(table({ aircraft: 'fa18c', mass: 13380, altitude: 3004 })).slice(-1).map((s) => Number(s.replace(/,/g, '')))
+      const [figure] = cells(shown).slice(-1).map((s) => Number(s.replace(/,/g, '')))
+      expect(knots).toBeGreaterThan(500)
+      expect(Math.abs(figure - knots * 1.852)).toBeLessThan(1.5)
+    } finally {
+      if (own) tables.su57 = own
+      else delete tables.su57
+    }
   })
 
   it('reads high up, where the landing configuration was not flown', () => {

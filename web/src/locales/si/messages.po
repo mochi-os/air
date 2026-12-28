@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {මෙනුව විවෘත කරන්න (කියවා නැති දැනුම්දීම් #)} other {මෙනුව විවෘත කරන්න (කියවා නැති දැනුම්දීම් #)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} පැරෂූටයෙන් පහළට බැස්සා"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} {other} සමඟ ගැටුණි"
 
@@ -529,6 +533,10 @@ msgstr "පිවිසී සිටින ඕනෑම කෙනෙක්"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "මෙම සංග්‍රහයට දායක වූ සියල්ල එය ලැබීම නවත්වනු ඇත. පසුව ඔබට නව URL එකක් පිටපත් කළ හැකිය."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "ළඟාවීම (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "ළඟාවීමේ බොත්තම {button}, උන්නතාංශමානය {altimeter}"
@@ -724,6 +732,14 @@ msgstr "හොඳම නැගීම (Vy, 100% තෙරපුම)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "හොඳම නැගීම (Vy, ආෆ්ටර්බර්නර්)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "හොඳම නැගීම (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "හොඳම ග්ලයිඩය (එන්ජිම නිවා)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "පහළට {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "පැරෂූටයෙන් බැස්සා"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "නිමා විය"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "ආරම්භ වීමට පෙර අවසන් වේ"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "එන්ජිම"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "එන්ජිම ගින්න"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "ඉන්ධන අනතුරු ඇඟවීමේ ලාම්පු
 msgctxt "ship"
 msgid "Fujian"
 msgstr "ෆුජියන්"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "පාලන පූර්ණ චලනය (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "සබැඳි"
 msgid "List"
 msgstr "ලැයිස්තුව"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Litening ඉලක්ක කිරීමේ පොඩ් එක"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "වෙනස්කම් පූරණය කරන්න"
@@ -3273,6 +3310,10 @@ msgstr "තරග වර්ගය"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "තරඟ"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "කැළඹුණු වාතයේ උපරිමය (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "පිටුවේ කාර්යය"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "පැරෂූටය"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "තිරිංග පැරෂුටය"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "පැරෂූටයේ ආරක්ෂක ඇණය දමා ඇත"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "මෙම දසුන සොයන්න, නරඹන්න, සහ �
 msgid "Searching..."
 msgstr "සොයමින්..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "ආසනයේ උස"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "ආසනය ආරක්ෂිතයි"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "පෙළ එක් පේළියක් පමණි"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "තනි එන්ජිමේ හොඳම නැගීම (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "තනි එන්ජිමේ හොඳම නැගීම (Vyse, ආෆ්ටර්බර්නර්)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "කාලය වේගවත් කරන්න"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "වේග KCAS වලින්. දත්ත ක්‍රීඩාව තුළම පර්යේෂණාත්මකව ලබා ගන්නා ලදී. සැබෑ ගුවන් යානයෙන් ඕනෑම වෙනසක් සිමියුලේටරයේ පියාසර ආකෘති දෝෂ පිළිබිඹු කරයි."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "වේග {speed} වලින්. දත්ත ක්‍රීඩාව තුළම පර්යේෂණාත්මකව ලබා ගන්නා ලදී. සැබෑ ගුවන් යානයෙන් ඕනෑම වෙනසක් සිමියුලේටරයේ පියාසර ආකෘති දෝෂ පිළිබිඹු කරයි."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "තටු දිග හරින්න"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "ස්ටෝල්, පිරිසිදු (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "ස්ටෝල්, අර්ධ ෆ්ලැප්"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "වඩාත් තියුණු නැගීම (Vx, 100% තෙර�
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "වඩාත් තියුණු නැගීම (Vx, ආෆ්ටර්බර්නර්)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "වඩාත් තියුණු නැගීම (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

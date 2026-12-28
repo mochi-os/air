@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {মেনু খুলুন (# অপঠিত বিজ্ঞপ্তি)} other {মেনু খুলুন (# অপঠিত বিজ্ঞপ্তি)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} প্যারাসুটে নেমে এসেছে"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} {other}-এর সাথে সংঘর্ষে পড়েছে"
 
@@ -529,6 +533,10 @@ msgstr "যে কেউ লগ ইন করেছেন"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "এই ফিডে সাবস্ক্রাইব করা সবকিছু এটি পাওয়া বন্ধ করবে। পরে আপনি একটি নতুন URL কপি করতে পারেন।"
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "অভিগমন (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "অ্যাপ্রোচ চ্যানেল {button}, অল্টিমিটার {altimeter}"
@@ -724,6 +732,14 @@ msgstr "সেরা আরোহণ (Vy, 100% থ্রাস্ট)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "সেরা আরোহণ (Vy, আফটারবার্নার)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "সেরা আরোহণ (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "সেরা গ্লাইড (ইঞ্জিন বন্ধ)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "নিচে {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "প্যারাসুটে অবতরণ"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "শেষ হয়েছে"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "শুরুর আগেই শেষ হয়"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "ইঞ্জিন"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "ইঞ্জিন আগুন"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "জ্বালানির সতর্কতা বাতি"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "ফুজিয়ান"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "পূর্ণ নিয়ন্ত্রণ সঞ্চালন (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "লিঙ্কসমূহ"
 msgid "List"
 msgstr "তালিকা"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Litening লক্ষ্য নির্ধারণ পড"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "পরিবর্তন লোড করুন"
@@ -3273,6 +3310,10 @@ msgstr "ম্যাচের ধরন"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "ম্যাচ"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "অশান্ত বাতাসে সর্বোচ্চ (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "পৃষ্ঠার কাজ"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "প্যারাসুট"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "ব্রেকিং প্যারাশুট"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "প্যারাসুটের সেফটি পিন লাগানো আছে"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "এই ভিউ অনুসন্ধান, দেখুন এবং 
 msgid "Searching..."
 msgstr "অনুসন্ধান করা হচ্ছে..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "আসনের উচ্চতা"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "আসন নিরাপদ"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "শুধুমাত্র একক লাইনের টেক্সট"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "একক-ইঞ্জিনে সেরা আরোহণ (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "একক-ইঞ্জিনে সেরা আরোহণ (Vyse, আফটারবার্নার)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "সময় দ্রুত করুন"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "KCAS-এ গতি। তথ্য খেলার মধ্যে পরীক্ষামূলকভাবে সংগৃহীত। প্রকৃত বিমানের সঙ্গে যেকোনো পার্থক্য সিমুলেটরের উড়ান মডেলের ত্রুটি প্রতিফলিত করে।"
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "{speed}-এ গতি। তথ্য খেলার মধ্যে পরীক্ষামূলকভাবে সংগৃহীত। প্রকৃত বিমানের সঙ্গে যেকোনো পার্থক্য সিমুলেটরের উড়ান মডেলের ত্রুটি প্রতিফলিত করে।"
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "ডানা মেলুন"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "স্টল, পরিচ্ছন্ন (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "স্টল, অর্ধেক ফ্ল্যাপ"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "খাড়াতম আরোহণ (Vx, 100% থ্রাস্ট)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "খাড়াতম আরোহণ (Vx, আফটারবার্নার)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "খাড়াতম আরোহণ (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

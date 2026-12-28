@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, other {მენიუს გახსნა (# წაუკითხავი შეტყობინება)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} პარაშუტით დაეშვა"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} შეეჯახა {other}-ს"
 
@@ -529,6 +533,10 @@ msgstr "ნებისმიერი, ვინც შესულია"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "ყველაფერი, რაც ამ არხზეა გამოწერილი, შეწყვეტს მის მიღებას. შემდეგ შეგიძლიათ დააკოპიროთ ახალი URL."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "მიახლოება (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "მიახლოების არხი {button}, სიმაღლემზომი {altimeter}"
@@ -724,6 +732,14 @@ msgstr "საუკეთესო ასვლა (Vy, 100% წევა)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "საუკეთესო ასვლა (Vy, ფორსაჟი)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "საუკეთესო ასვლა (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "საუკეთესო პლანირება (ძრავა გამორთული)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "ქვემოთ {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "პარაშუტით დაეშვა"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "დასრულდა"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "სრულდება დაწყებამდე"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "ძრავა"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "ძრავის ხანძარი"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "საწვავის გამაფრთხილებელი �
 msgctxt "ship"
 msgid "Fujian"
 msgstr "ავიამზიდი „ფუძიენი“"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "მართვის სრული გადახრა (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "ბმულები"
 msgid "List"
 msgstr "სია"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Litening-ის დამიზნების კონტეინერი"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "განსხვავებების ჩატვირთვა"
@@ -3273,6 +3310,10 @@ msgstr "მატჩის ტიპი"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "მატჩები"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "მაქსიმუმი ტურბულენტურ ჰაერში (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "გვერდის ფუნქცია"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "პარაშუტი"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "სამუხრუჭე პარაშუტი"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "პარაშუტის დამცავი ქინძი ჩადებულია"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "ძიება, თვალთვალი და დახარი�
 msgid "Searching..."
 msgstr "ძიება..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "სავარძლის სიმაღლე"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "სავარძელი დაცულია"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "მხოლოდ ერთი სტრიქონი ტექსტი"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "ერთი ძრავით საუკეთესო ასვლა (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "ერთი ძრავით საუკეთესო ასვლა (Vyse, ფორსაჟი)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "დროის აჩქარება"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "სიჩქარეები KCAS-ში. მონაცემები მიღებულია ექსპერიმენტულად თამაშში. ნებისმიერი განსხვავება რეალური თვითმფრინავისგან ასახავს სიმულატორის ფრენის მოდელის შეცდომებს."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "სიჩქარეები {speed}-ში. მონაცემები მიღებულია ექსპერიმენტულად თამაშში. ნებისმიერი განსხვავება რეალური თვითმფრინავისგან ასახავს სიმულატორის ფრენის მოდელის შეცდომებს."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "ფრთების გაშლა"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "ჩავარდნა, სუფთა (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "ჩავარდნა, ნახევრად გაშლილი ფლაპები"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "ყველაზე ციცაბო ასვლა (Vx, 100% წ�
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "ყველაზე ციცაბო ასვლა (Vx, ფორსაჟი)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "ყველაზე ციცაბო ასვლა (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

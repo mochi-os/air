@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, other {Bukak menu (# notifikasi sing durung diwaca)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} mudhun nganggo parasut"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} tabrakan karo {other}"
 
@@ -529,6 +533,10 @@ msgstr "Sapa wae sing wis mlebu"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Kabeh sing langganan feed iki bakal mandheg nampa. Sampeyan bisa nyalin URL anyar sawise iku."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Nyedhak (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Pendekatan, kanal {button}, altimeter {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Munggah paling apik (Vy, 100% dhorongan)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Munggah paling apik (Vy, afterburner)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Munggah paling apik (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Nglayang paling apik (mesin mati)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "mudhun {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Mudhun nganggo parasut"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Rampung"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Rampung sadurunge diwiwiti"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "MESIN"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "GENI MESIN"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Lampu pepeling bahan bakar"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Obahing kendhali kebak (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Tautan"
 msgid "List"
 msgstr "Daftar"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Pod pambidik Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Muat prabédan"
@@ -3273,6 +3310,10 @@ msgstr "Jinis pertandhingan"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Pertandhingan"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Paling dhuwur ing hawa ora tenang (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Fungsi kaca"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Parasut"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "PARASUT REM"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Pin pengaman parasut isih kapasang"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Goleki, tonton, lan urutaké tampilan iki."
 msgid "Searching..."
 msgstr "Lagi goleki..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Dhuwuré kursi"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Kursi aman"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Mung sak baris teks"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Munggah paling apik mesin siji (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Munggah paling apik mesin siji (Vyse, afterburner)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Cepetake wektu"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Kacepetan ing KCAS. Data dijupuk kanthi eksperimen ing njero game. Sabarang bedane karo pesawat asli nuduhake kaluputan model mabur simulator."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Kacepetan ing {speed}. Data dijupuk kanthi eksperimen ing njero game. Sabarang bedane karo pesawat asli nuduhake kaluputan model mabur simulator."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Mbukak swiwi"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stall, resik (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Stall, flap setengah"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Munggah paling curam (Vx, 100% dhorongan)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Munggah paling curam (Vx, afterburner)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Munggah paling curam (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

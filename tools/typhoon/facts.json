@@ -1,0 +1,11117 @@
+{
+	"about": "Every dimension the Typhoon build uses, with its source (an id in references.json) and where in it. Millimetres unless an entry says otherwise. Stations are aft of the radome's tip, the air data probe left out. Placements no source states go in layout, each saying what it was fitted to or guessed from.",
+	"overall": {
+		"length": {
+			"value": 15960,
+			"unit": "mm",
+			"source": "efTechGuide2013",
+			"where": "printed p.9 and p.10"
+		},
+		"span": {
+			"value": 10950,
+			"unit": "mm",
+			"source": "efTechGuide2013",
+			"where": "printed p.9 and p.10",
+			"note": "over the bulges on the tip pods: the drawn plan scales to 10,944 there. The RAF's page gives 11.09 m without saying what it includes"
+		},
+		"height": {
+			"value": 5280,
+			"unit": "mm",
+			"source": "efTechGuide2013",
+			"where": "printed p.9 and p.10"
+		},
+		"wing": {
+			"value": 51.2,
+			"unit": "m2",
+			"source": "efTechGuide2013",
+			"where": "printed p.9 and p.10",
+			"note": "50 m2 on the RAF's and the Bundeswehr's pages"
+		}
+	},
+	"tyres": {
+		"main": {
+			"value": 797,
+			"unit": "mm",
+			"source": "michelinTire",
+			"where": "PDF p.26, 35",
+			"note": "30.5x10.5R17, diameter"
+		},
+		"nose": {
+			"value": 528,
+			"unit": "mm",
+			"source": "michelinTire",
+			"where": "PDF p.26, 35",
+			"note": "20x8.5R6.5, diameter"
+		}
+	},
+	"drawing": {
+		"about": "Read from the guide's three-view, to about 20 mm as drawn. The plan and the side view disagree fore and aft behind the cockpit (disagreement, below), so stations aft of 4,000 are provisional until solved photos settle them. The front view's fin is about 550 mm too tall: not used.",
+		"disagreement": {
+			"unit": "mm",
+			"source": "efTechGuide2013",
+			"where": "printed p.9",
+			"plan": {
+				"panel break": 10703,
+				"airbrake rear": 8334,
+				"tip pod": [
+					10900,
+					13315
+				],
+				"nozzle front": 14298,
+				"nozzle rear": 14876,
+				"fin": 15960
+			},
+			"side": {
+				"panel break": 10626,
+				"airbrake rear": 8175,
+				"tip pod": [
+					10771,
+					13145
+				],
+				"nozzle front": 14104,
+				"nozzle rear": 14709,
+				"fin": 15910
+			}
+		},
+		"canard": {
+			"value": {
+				"root leading": [
+					2250,
+					490
+				],
+				"tip leading": [
+					3520,
+					1740
+				],
+				"tip": [
+					[
+						3720,
+						1830
+					],
+					[
+						4140,
+						1830
+					]
+				],
+				"root trailing": [
+					3800,
+					640
+				]
+			},
+			"unit": "mm",
+			"source": "efTechGuide2013",
+			"where": "printed p.9, plan view's vector lines, extracted by references/research/drawing-2026-12-21 (scale 15,960 mm over the drawn length)",
+			"note": "[station, out]"
+		},
+		"wing": {
+			"value": {
+				"leading root": [
+					5870,
+					930
+				],
+				"leading tip": [
+					11500,
+					5120
+				],
+				"trailing tip": [
+					12910,
+					5130
+				],
+				"trailing root": [
+					13110,
+					1260
+				]
+			},
+			"unit": "mm",
+			"source": "efTechGuide2013",
+			"where": "printed p.9, plan view's vector lines, extracted by references/research/drawing-2026-12-21 (scale 15,960 mm over the drawn length)",
+			"note": "[station, out]"
+		},
+		"flaperon": {
+			"value": {
+				"hinge root": [
+					12170,
+					1270
+				],
+				"hinge tip": [
+					12400,
+					5140
+				],
+				"split": 3180
+			},
+			"unit": "mm",
+			"source": "efTechGuide2013",
+			"where": "printed p.9, plan view's vector lines, extracted by references/research/drawing-2026-12-21 (scale 15,960 mm over the drawn length)",
+			"note": "[station, out]; split is the distance out"
+		},
+		"slat": {
+			"value": {
+				"inboard": [
+					[
+						7020,
+						1770
+					],
+					[
+						7660,
+						1770
+					]
+				],
+				"outboard": [
+					[
+						11390,
+						5020
+					],
+					[
+						11520,
+						4890
+					]
+				],
+				"split": [
+					9480,
+					3170
+				]
+			},
+			"unit": "mm",
+			"source": "efTechGuide2013",
+			"where": "printed p.9, plan view's vector lines, extracted by references/research/drawing-2026-12-21 (scale 15,960 mm over the drawn length)",
+			"note": "[station, out]"
+		}
+	},
+	"meteor": {
+		"about": "The Meteor, in its own frame: millimetres, s aft of its nose, y out to its right, z up toward its lugs, clock degrees from straight up. Placements marked photo match come from research/missiles-2026-12-22/meteor.py: five photos and the maker's side view solved together, median miss 0.9 to 2.1 px.",
+		"length": {
+			"value": 3670,
+			"unit": "mm",
+			"note": "3.7 m on the maker's datasheet",
+			"source": "bwMeteor",
+			"where": "table"
+		},
+		"diameter": {
+			"value": 178,
+			"unit": "mm",
+			"note": "183 mm on the Bundeswehr's page",
+			"source": "mbdaMeteor2018",
+			"where": "table"
+		},
+		"span": {
+			"value": 640,
+			"unit": "mm",
+			"note": "the fins' tips across a diagonal: 647 mm by the photo match",
+			"source": "bwMeteor",
+			"where": "table"
+		},
+		"weight": {
+			"value": 190,
+			"unit": "kg",
+			"source": "mbdaMeteor2018",
+			"where": "table"
+		},
+		"gravity": {
+			"value": 2036,
+			"unit": "mm",
+			"note": "guessed: as far aft of the forward lug as the AIM-120's, whose launchers carry both",
+			"source": "guess",
+			"where": ""
+		},
+		"nose": {
+			"value": [
+				[
+					0,
+					0
+				],
+				[
+					3,
+					6.5
+				],
+				[
+					10,
+					12
+				],
+				[
+					26,
+					19
+				],
+				[
+					52,
+					26.5
+				],
+				[
+					78,
+					32.5
+				],
+				[
+					104,
+					38.5
+				],
+				[
+					130,
+					44
+				],
+				[
+					156,
+					49
+				],
+				[
+					182,
+					53.5
+				],
+				[
+					208,
+					58
+				],
+				[
+					260,
+					66.5
+				],
+				[
+					312,
+					73.5
+				],
+				[
+					364,
+					79.5
+				],
+				[
+					416,
+					84.5
+				],
+				[
+					460,
+					87.8
+				],
+				[
+					487,
+					89
+				]
+			],
+			"uncertainty": 2,
+			"source": "mbdaMeteor2018",
+			"where": "printed side view, 3.245 mm a pixel: its length and diameter agree with the cited ones; radii at stations"
+		},
+		"joints": {
+			"value": [
+				613,
+				1205,
+				1244,
+				1488,
+				1527,
+				2733,
+				3191,
+				3300
+			],
+			"uncertainty": 4,
+			"note": "the radome's after edge first",
+			"source": "mbdaMeteor2018",
+			"where": "printed side view, 3.245 mm a pixel: its length and diameter agree with the cited ones"
+		},
+		"bands": {
+			"value": [
+				[
+					"yellow",
+					1356,
+					1382
+				],
+				[
+					"brown",
+					1934,
+					1958
+				],
+				[
+					"brown",
+					2581,
+					2606
+				]
+			],
+			"note": "a live round's; training rounds wear blue ones",
+			"source": "mbdaMeteor2018",
+			"where": "printed side view, 3.245 mm a pixel: its length and diameter agree with the cited ones"
+		},
+		"plates": {
+			"value": [
+				[
+					876,
+					1056,
+					31,
+					59
+				],
+				[
+					876,
+					1056,
+					125,
+					149
+				]
+			],
+			"uncertainty": 6,
+			"note": "stations and clock of the dark antenna plates, both sides",
+			"source": "photo match",
+			"where": "the hangar photo and the side view"
+		},
+		"fairing": {
+			"value": {
+				"side": [
+					46,
+					-76
+				],
+				"crease": [
+					22,
+					-106
+				],
+				"start": 1063,
+				"full": 1156
+			},
+			"uncertainty": 4,
+			"source": "photo match",
+			"where": "the hangar photo and meteorIla2022 agree within 4 mm; heights from the side view"
+		},
+		"intake": {
+			"value": {
+				"corners": [
+					[
+						71,
+						-54
+					],
+					[
+						142,
+						-125
+					],
+					[
+						92,
+						-177
+					],
+					[
+						21,
+						-106
+					]
+				],
+				"mouth": [
+					1733,
+					1842
+				],
+				"stands": 12,
+				"sinks": 2207,
+				"tapers": 2758,
+				"taper": 47,
+				"end": 3666
+			},
+			"uncertainty": 5,
+			"note": "the right box's upper inner, upper outer, lower outer and lower inner corners; its mouth closed by a slanted plate as every carried round's is; clear of the body ahead of sinks",
+			"source": "photo match",
+			"where": "corners from three stations, turned 45 degrees within 1; heights from the side view"
+		},
+		"fins": {
+			"value": {
+				"root": 3354,
+				"shaft": 3514,
+				"gap": 7,
+				"upper": [
+					[
+						0,
+						0,
+						294
+					],
+					[
+						55,
+						0,
+						294
+					],
+					[
+						198,
+						223,
+						294
+					]
+				],
+				"depths": [
+					[
+						0,
+						11
+					],
+					[
+						40,
+						4.5
+					],
+					[
+						198,
+						2.2
+					]
+				]
+			},
+			"uncertainty": 5,
+			"note": "height up the span, leading and trailing edge aft of the root's leading corner",
+			"source": "mbdaMeteor2018",
+			"where": "printed side view, 3.245 mm a pixel: its length and diameter agree with the cited ones; all at 45 degrees by the photo match"
+		},
+		"lugs": {
+			"value": [
+				1726,
+				2372,
+				3206
+			],
+			"uncertainty": 5,
+			"note": "front edges; 646 and 834 mm apart, the AIM-120's 650 and 831, so their shapes are the AIM-120's",
+			"source": "mbdaMeteor2018",
+			"where": "printed side view, 3.245 mm a pixel: its length and diameter agree with the cited ones"
+		},
+		"connector": {
+			"value": [
+				1830,
+				35,
+				5
+			],
+			"uncertainty": 5,
+			"source": "mbdaMeteor2018",
+			"where": "printed side view, 3.245 mm a pixel: its length and diameter agree with the cited ones; station, radius and height of the round cover aft of the forward lug"
+		},
+		"nozzle": {
+			"value": [
+				[
+					3670,
+					78
+				],
+				[
+					3660,
+					74
+				],
+				[
+					3570,
+					58
+				],
+				[
+					3500,
+					48
+				]
+			],
+			"unit": "mm",
+			"note": "guessed: no photo shows the tail's end; a ducted rocket's nozzle to most of the body's width",
+			"source": "guess",
+			"where": ""
+		}
+	},
+	"asraam": {
+		"about": "The ASRAAM, in its own frame as the Meteor's. Placements marked photo match come from research/missiles-2026-12-22/asraam.py and asraam_cast.py.",
+		"length": {
+			"value": 2900,
+			"unit": "mm",
+			"source": "mbdaAsraam2016",
+			"where": "table"
+		},
+		"diameter": {
+			"value": 166,
+			"unit": "mm",
+			"source": "mbdaAsraam2016",
+			"where": "table"
+		},
+		"span": {
+			"value": 450,
+			"unit": "mm",
+			"source": "mbdaAsraam2016",
+			"where": "table"
+		},
+		"weight": {
+			"value": 88,
+			"unit": "kg",
+			"source": "mbdaAsraam2016",
+			"where": "table"
+		},
+		"gravity": {
+			"value": 1450,
+			"unit": "mm",
+			"note": "guessed: the middle of its length, between the warhead and the motor",
+			"source": "guess",
+			"where": ""
+		},
+		"nose": {
+			"value": [
+				[
+					26,
+					30
+				],
+				[
+					34,
+					35
+				],
+				[
+					72,
+					47.5
+				],
+				[
+					128,
+					58
+				],
+				[
+					184,
+					67
+				],
+				[
+					240,
+					74.5
+				],
+				[
+					312,
+					80
+				],
+				[
+					380,
+					82.3
+				],
+				[
+					450,
+					83
+				]
+			],
+			"uncertainty": 3,
+			"note": "radii at stations aft of the window",
+			"source": "photo match",
+			"where": "mod45155903, the upper round: its camera from the cited length, diameter and span (32 readings, cost 19.8), each feature cast onto the body; the mean of the upper and lower outlines, which cancels the axis's own error"
+		},
+		"window": {
+			"value": {
+				"radius": 27,
+				"end": 20
+			},
+			"uncertainty": 4,
+			"note": "the seeker's clear dome, set in a metal ring",
+			"source": "photo match",
+			"where": "mod45155903, the upper round: its camera from the cited length, diameter and span (32 readings, cost 19.8), each feature cast onto the body; mbdaAsraam2016 p.1 for its form"
+		},
+		"joints": {
+			"value": [
+				172,
+				452,
+				1132,
+				2560,
+				2660
+			],
+			"uncertainty": 6,
+			"source": "photo match",
+			"where": "mod45155903, the upper round: its camera from the cited length, diameter and span (32 readings, cost 19.8), each feature cast onto the body"
+		},
+		"bands": {
+			"value": [
+				[
+					"yellow",
+					1032,
+					1056
+				],
+				[
+					"brown",
+					1324,
+					1348
+				]
+			],
+			"uncertainty": 6,
+			"source": "photo match",
+			"where": "mod45155903, the upper round: its camera from the cited length, diameter and span (32 readings, cost 19.8), each feature cast onto the body"
+		},
+		"fins": {
+			"value": {
+				"root": 2582,
+				"shaft": 2656,
+				"gap": 4,
+				"plan": [
+					[
+						0,
+						0,
+						136
+					],
+					[
+						138,
+						78,
+						134
+					]
+				],
+				"depths": [
+					[
+						0,
+						9
+					],
+					[
+						25,
+						5
+					],
+					[
+						138,
+						1.8
+					]
+				]
+			},
+			"uncertainty": 5,
+			"note": "height up the span from the body, leading and trailing edge aft of the root's leading corner; all at 45 degrees",
+			"source": "photo match",
+			"where": "mod45155903, the upper round: its camera from the cited length, diameter and span (32 readings, cost 19.8), each feature cast onto the body; three fins agree within 4 mm"
+		},
+		"tail": {
+			"value": [
+				[
+					2830,
+					83
+				],
+				[
+					2900,
+					71
+				]
+			],
+			"uncertainty": 5,
+			"note": "the skin draws in to the nozzle",
+			"source": "photo match",
+			"where": "mod45155903, the upper round: its camera from the cited length, diameter and span (32 readings, cost 19.8), each feature cast onto the body"
+		},
+		"hangers": {
+			"value": [
+				[
+					577,
+					622
+				],
+				[
+					1870,
+					1942
+				],
+				[
+					2452,
+					2533
+				]
+			],
+			"uncertainty": 10,
+			"note": "front and rear edges, read where they stand out of the rail; their section the AIM-9M's (../missiles/facts.json), whose rails carry both",
+			"source": "photo match",
+			"where": "mod45155903, the upper round: its camera from the cited length, diameter and span (32 readings, cost 19.8), each feature cast onto the body"
+		},
+		"fuze": {
+			"value": [
+				[
+					511,
+					66,
+					13.5,
+					12.5
+				],
+				[
+					546,
+					66,
+					12,
+					11
+				]
+			],
+			"uncertainty": 3,
+			"note": "the proximity fuze's oval windows, a pair on each side above the triangle: station, clock, half length and half height. Each a glass set down in a dark ring; how deep is a guess. Below the triangle the skin is plain",
+			"source": "photo match",
+			"where": "mod45155903, the upper round: its camera from the cited length, diameter and span (32 readings, cost 19.8), each feature cast onto the body"
+		},
+		"scuffs": {
+			"value": {
+				"left": [
+					[
+						0.34,
+						[
+							[
+								1800,
+								131
+							],
+							[
+								1815,
+								127.5
+							],
+							[
+								1855,
+								126
+							],
+							[
+								1862,
+								125
+							],
+							[
+								1905,
+								126
+							],
+							[
+								1925,
+								130
+							],
+							[
+								1945,
+								131
+							],
+							[
+								1958,
+								129
+							],
+							[
+								1985,
+								129
+							],
+							[
+								2005,
+								132
+							],
+							[
+								2022,
+								137
+							],
+							[
+								2026,
+								143
+							],
+							[
+								2018,
+								149
+							],
+							[
+								1995,
+								152
+							],
+							[
+								1962,
+								151
+							],
+							[
+								1945,
+								146
+							],
+							[
+								1920,
+								144
+							],
+							[
+								1890,
+								145
+							],
+							[
+								1862,
+								147
+							],
+							[
+								1845,
+								150
+							],
+							[
+								1822,
+								152
+							],
+							[
+								1806,
+								150
+							],
+							[
+								1798,
+								143
+							],
+							[
+								1798,
+								136
+							]
+						]
+					],
+					[
+						0.34,
+						[
+							[
+								1898,
+								126
+							],
+							[
+								1898,
+								113
+							],
+							[
+								1905,
+								111
+							],
+							[
+								1918,
+								114
+							],
+							[
+								1930,
+								116
+							],
+							[
+								1930,
+								122
+							],
+							[
+								1920,
+								128
+							],
+							[
+								1905,
+								130
+							]
+						]
+					],
+					[
+						0.36,
+						[
+							[
+								1952,
+								131
+							],
+							[
+								1950,
+								117
+							],
+							[
+								1960,
+								116
+							],
+							[
+								1972,
+								119
+							],
+							[
+								1982,
+								128
+							],
+							[
+								1980,
+								134
+							]
+						]
+					],
+					[
+						0.2,
+						[
+							[
+								1860,
+								126
+							],
+							[
+								1920,
+								126
+							],
+							[
+								1925,
+								132
+							],
+							[
+								1900,
+								141
+							],
+							[
+								1870,
+								142
+							],
+							[
+								1850,
+								136
+							]
+						]
+					],
+					[
+						0.3,
+						[
+							[
+								1950,
+								144
+							],
+							[
+								1966,
+								144
+							],
+							[
+								1968,
+								149
+							],
+							[
+								1952,
+								150
+							]
+						]
+					],
+					[
+						0.08,
+						[
+							[
+								1840,
+								110
+							],
+							[
+								1890,
+								105
+							],
+							[
+								1980,
+								107
+							],
+							[
+								1990,
+								126
+							],
+							[
+								1820,
+								127
+							]
+						]
+					],
+					[
+						0.28,
+						[
+							[
+								1537,
+								129
+							],
+							[
+								1550,
+								128
+							],
+							[
+								1572,
+								131
+							],
+							[
+								1575,
+								138
+							],
+							[
+								1565,
+								146
+							],
+							[
+								1550,
+								149
+							],
+							[
+								1537,
+								147
+							]
+						]
+					],
+					[
+						0.16,
+						[
+							[
+								1580,
+								133
+							],
+							[
+								1605,
+								133
+							],
+							[
+								1615,
+								138
+							],
+							[
+								1605,
+								142
+							],
+							[
+								1585,
+								142
+							]
+						]
+					],
+					[
+						0.2,
+						[
+							[
+								1752,
+								132
+							],
+							[
+								1770,
+								132
+							],
+							[
+								1785,
+								137
+							],
+							[
+								1783,
+								143
+							],
+							[
+								1760,
+								144
+							],
+							[
+								1752,
+								139
+							]
+						]
+					],
+					[
+						0.08,
+						[
+							[
+								1702,
+								130
+							],
+							[
+								1720,
+								130
+							],
+							[
+								1724,
+								138
+							],
+							[
+								1708,
+								140
+							]
+						]
+					],
+					[
+						0.13,
+						[
+							[
+								815,
+								128
+							],
+							[
+								860,
+								122
+							],
+							[
+								880,
+								129
+							],
+							[
+								930,
+								131
+							],
+							[
+								940,
+								137
+							],
+							[
+								870,
+								137
+							],
+							[
+								845,
+								138
+							],
+							[
+								830,
+								148
+							],
+							[
+								822,
+								148
+							],
+							[
+								818,
+								138
+							]
+						]
+					],
+					[
+						0.42,
+						[
+							[
+								930,
+								139
+							],
+							[
+								945,
+								136
+							],
+							[
+								975,
+								136
+							],
+							[
+								990,
+								140
+							],
+							[
+								988,
+								145
+							],
+							[
+								970,
+								148
+							],
+							[
+								945,
+								148
+							],
+							[
+								932,
+								144
+							]
+						]
+					],
+					[
+						0.28,
+						[
+							[
+								995,
+								138
+							],
+							[
+								1030,
+								128
+							],
+							[
+								1045,
+								114
+							],
+							[
+								1068,
+								114
+							],
+							[
+								1068,
+								150
+							],
+							[
+								1040,
+								150
+							],
+							[
+								1000,
+								147
+							]
+						]
+					],
+					[
+						0.22,
+						[
+							[
+								1090,
+								134
+							],
+							[
+								1115,
+								133
+							],
+							[
+								1135,
+								136
+							],
+							[
+								1165,
+								139
+							],
+							[
+								1165,
+								143
+							],
+							[
+								1140,
+								144
+							],
+							[
+								1120,
+								146
+							],
+							[
+								1095,
+								145
+							]
+						]
+					],
+					[
+						0.4,
+						[
+							[
+								1135,
+								117
+							],
+							[
+								1165,
+								115
+							],
+							[
+								1200,
+								114
+							],
+							[
+								1207,
+								117
+							],
+							[
+								1198,
+								121
+							],
+							[
+								1195,
+								126
+							],
+							[
+								1212,
+								130
+							],
+							[
+								1205,
+								132
+							],
+							[
+								1180,
+								129
+							],
+							[
+								1155,
+								126
+							],
+							[
+								1140,
+								126
+							],
+							[
+								1133,
+								122
+							]
+						]
+					],
+					[
+						0.15,
+						[
+							[
+								1185,
+								133
+							],
+							[
+								1225,
+								131
+							],
+							[
+								1260,
+								132
+							],
+							[
+								1290,
+								133
+							],
+							[
+								1318,
+								130
+							],
+							[
+								1322,
+								140
+							],
+							[
+								1318,
+								148
+							],
+							[
+								1285,
+								148
+							],
+							[
+								1240,
+								148
+							],
+							[
+								1200,
+								145
+							],
+							[
+								1186,
+								140
+							]
+						]
+					],
+					[
+						0.26,
+						[
+							[
+								1218,
+								132
+							],
+							[
+								1258,
+								131
+							],
+							[
+								1262,
+								135
+							],
+							[
+								1240,
+								137
+							],
+							[
+								1222,
+								136
+							]
+						]
+					],
+					[
+						0.26,
+						[
+							[
+								1200,
+								143
+							],
+							[
+								1225,
+								143
+							],
+							[
+								1285,
+								145
+							],
+							[
+								1285,
+								148
+							],
+							[
+								1240,
+								148
+							],
+							[
+								1205,
+								146
+							]
+						]
+					]
+				],
+				"right": [
+					[
+						0.28,
+						[
+							[
+								950,
+								123
+							],
+							[
+								985,
+								120
+							],
+							[
+								1030,
+								119
+							],
+							[
+								1038,
+								123
+							],
+							[
+								1020,
+								127
+							],
+							[
+								975,
+								127
+							]
+						]
+					],
+					[
+						0.3,
+						[
+							[
+								1060,
+								117
+							],
+							[
+								1090,
+								112
+							],
+							[
+								1125,
+								113
+							],
+							[
+								1130,
+								119
+							],
+							[
+								1100,
+								122
+							],
+							[
+								1065,
+								121
+							]
+						]
+					],
+					[
+						0.26,
+						[
+							[
+								1060,
+								130
+							],
+							[
+								1110,
+								131
+							],
+							[
+								1140,
+								133
+							],
+							[
+								1110,
+								135
+							],
+							[
+								1065,
+								134
+							]
+						]
+					],
+					[
+						0.22,
+						[
+							[
+								1140,
+								112
+							],
+							[
+								1175,
+								110
+							],
+							[
+								1190,
+								115
+							],
+							[
+								1235,
+								119
+							],
+							[
+								1230,
+								122
+							],
+							[
+								1180,
+								123
+							],
+							[
+								1142,
+								122
+							]
+						]
+					]
+				]
+			},
+			"uncertainty": 10,
+			"note": "handling's dark scuffs, low on the sides, each the share of the light it takes and its outline (station, clock). The left side's traced from the upper round, unrolled; the right side is a guess, wearing what the lower round's left does",
+			"source": "photo match",
+			"where": "mod45155903, the upper round: its camera from the cited length, diameter and span (32 readings, cost 19.8), each feature cast onto the body"
+		},
+		"nozzle": {
+			"value": [
+				[
+					2900,
+					66
+				],
+				[
+					2893,
+					64
+				]
+			],
+			"uncertainty": 4,
+			"source": "photo match",
+			"where": "mod45155903, the upper round: its camera from the cited length, diameter and span (32 readings, cost 19.8), each feature cast onto the body; closed by a red-brown disc"
+		}
+	},
+	"layout": {
+		"about": "The airframe as 31 photos see it, solved together with their cameras (research/cameras-2026-12-21/solve.py, leave.py, outlines.py, planform.py; 1,119 marks on 187 points, median miss 1-3 px). Millimetres: aft of the nose tip, out to starboard, up from the nose tip. Scale from the cited length; pitch set by the fin tip at 2,760 up, as the drawing has it. Uncertainty is the larger of the solve's own and the movement with each photo left out in turn. Flying loads bend the wing: positions are as in dvids8904926, in level flight.",
+		"source": "photo match",
+		"points": {
+			"nose": {
+				"at": [
+					0,
+					0,
+					0
+				],
+				"uncertainty": [
+					0,
+					0,
+					0
+				],
+				"photos": 22
+			},
+			"radome_side_right": {
+				"at": [
+					2030,
+					478,
+					93
+				],
+				"uncertainty": [
+					59,
+					12,
+					8
+				],
+				"photos": 6
+			},
+			"radome_top": {
+				"at": [
+					2054,
+					0,
+					573
+				],
+				"uncertainty": [
+					46,
+					4,
+					11
+				],
+				"photos": 2
+			},
+			"radome_bottom": {
+				"at": [
+					2058,
+					4,
+					-376
+				],
+				"uncertainty": [
+					20,
+					6,
+					4
+				],
+				"photos": 2
+			},
+			"nose_antenna": {
+				"at": [
+					2119,
+					38,
+					632
+				],
+				"uncertainty": [
+					8,
+					24,
+					3
+				],
+				"photos": 5
+			},
+			"nose_dome_left": {
+				"at": [
+					2122,
+					-467,
+					255
+				],
+				"uncertainty": [
+					12,
+					5,
+					3
+				],
+				"photos": 5
+			},
+			"nose_dome_right": {
+				"at": [
+					2124,
+					470,
+					255
+				],
+				"uncertainty": [
+					14,
+					3,
+					4
+				],
+				"photos": 4
+			},
+			"nose_ball_left": {
+				"at": [
+					2125,
+					-458,
+					255
+				],
+				"uncertainty": [
+					7,
+					16,
+					4
+				],
+				"photos": 4
+			},
+			"nose_ball_right": {
+				"at": [
+					2125,
+					452,
+					256
+				],
+				"uncertainty": [
+					18,
+					46,
+					5
+				],
+				"photos": 4
+			},
+			"infrared_ball_left": {
+				"at": [
+					2196,
+					-353,
+					606
+				],
+				"uncertainty": [
+					11,
+					4,
+					3
+				],
+				"photos": 9
+			},
+			"windscreen_seam": {
+				"at": [
+					2239,
+					119,
+					592
+				],
+				"uncertainty": [
+					11,
+					27,
+					4
+				],
+				"photos": 4
+			},
+			"windscreen_foot": {
+				"at": [
+					2267,
+					3,
+					637
+				],
+				"uncertainty": [
+					7,
+					4,
+					5
+				],
+				"photos": 7
+			},
+			"canard_root_leading_right": {
+				"at": [
+					2336,
+					505,
+					-44
+				],
+				"uncertainty": [
+					9,
+					12,
+					80
+				],
+				"photos": 23
+			},
+			"probe_fore_right": {
+				"at": [
+					2427,
+					363,
+					488
+				],
+				"uncertainty": [
+					6,
+					5,
+					4
+				],
+				"photos": 10
+			},
+			"infrared_aft_left": {
+				"at": [
+					3081,
+					-525,
+					415
+				],
+				"uncertainty": [
+					8,
+					5,
+					3
+				],
+				"photos": 5
+			},
+			"probe_aft_right": {
+				"at": [
+					3449,
+					567,
+					398
+				],
+				"uncertainty": [
+					9,
+					11,
+					5
+				],
+				"photos": 7
+			},
+			"arch_top": {
+				"at": [
+					3561,
+					-2,
+					1196
+				],
+				"uncertainty": [
+					8,
+					3,
+					3
+				],
+				"photos": 9
+			},
+			"canard_tip_leading_right": {
+				"at": [
+					3702,
+					1895,
+					-324
+				],
+				"uncertainty": [
+					17,
+					9,
+					24
+				],
+				"photos": 23
+			},
+			"arch_foot_right": {
+				"at": [
+					3716,
+					500,
+					550
+				],
+				"uncertainty": [
+					8,
+					4,
+					2
+				],
+				"photos": 14
+			},
+			"canard_root_trailing_right": {
+				"at": [
+					3797,
+					648,
+					-16
+				],
+				"uncertainty": [
+					13,
+					12,
+					83
+				],
+				"photos": 21
+			},
+			"ramp_corner_right": {
+				"at": [
+					4124,
+					704,
+					-380
+				],
+				"uncertainty": [
+					14,
+					5,
+					3
+				],
+				"photos": 4
+			},
+			"canard_tip_trailing_right": {
+				"at": [
+					4142,
+					1896,
+					-305
+				],
+				"uncertainty": [
+					14,
+					9,
+					73
+				],
+				"photos": 23
+			},
+			"ramp_corner_left": {
+				"at": [
+					4358,
+					-698,
+					-383
+				],
+				"uncertainty": [
+					234,
+					65,
+					6
+				],
+				"photos": 4
+			},
+			"strake_fore_right": {
+				"at": [
+					4445,
+					688,
+					122
+				],
+				"uncertainty": [
+					11,
+					6,
+					3
+				],
+				"photos": 13
+			},
+			"strip_fore_right": {
+				"at": [
+					4497,
+					660,
+					348
+				],
+				"uncertainty": [
+					10,
+					4,
+					2
+				],
+				"photos": 13
+			},
+			"cowl_bottom_right": {
+				"at": [
+					4766,
+					837,
+					-962
+				],
+				"uncertainty": [
+					11,
+					6,
+					4
+				],
+				"photos": 12
+			},
+			"cowl_top_right": {
+				"at": [
+					4766,
+					779,
+					-489
+				],
+				"uncertainty": [
+					13,
+					6,
+					3
+				],
+				"photos": 13
+			},
+			"station_fore_right": {
+				"at": [
+					5072,
+					848,
+					-1017
+				],
+				"uncertainty": [
+					26,
+					7,
+					30
+				],
+				"photos": 3
+			},
+			"strake_outer_aft_right": {
+				"at": [
+					5373,
+					923,
+					94
+				],
+				"uncertainty": [
+					14,
+					5,
+					4
+				],
+				"photos": 6
+			},
+			"strake_outer_aft_left": {
+				"at": [
+					5377,
+					-922,
+					89
+				],
+				"uncertainty": [
+					12,
+					5,
+					12
+				],
+				"photos": 5
+			},
+			"strake_aft_right": {
+				"at": [
+					5424,
+					787,
+					83
+				],
+				"uncertainty": [
+					27,
+					41,
+					8
+				],
+				"photos": 11
+			},
+			"strip_aft_right": {
+				"at": [
+					5428,
+					702,
+					306
+				],
+				"uncertainty": [
+					11,
+					5,
+					3
+				],
+				"photos": 15
+			},
+			"wing_root_leading_right": {
+				"at": [
+					5529,
+					844,
+					-612
+				],
+				"uncertainty": [
+					71,
+					157,
+					7
+				],
+				"photos": 3
+			},
+			"wing_root_leading_left": {
+				"at": [
+					5787,
+					-897,
+					-571
+				],
+				"uncertainty": [
+					11,
+					8,
+					5
+				],
+				"photos": 7
+			},
+			"louvre_fore_right": {
+				"at": [
+					5884,
+					783,
+					-265
+				],
+				"uncertainty": [
+					47,
+					103,
+					4
+				],
+				"photos": 3
+			},
+			"louvre_fore_left": {
+				"at": [
+					5895,
+					-815,
+					-272
+				],
+				"uncertainty": [
+					13,
+					15,
+					4
+				],
+				"photos": 5
+			},
+			"wing_joint_right": {
+				"at": [
+					6050,
+					1077,
+					-597
+				],
+				"uncertainty": [
+					73,
+					165,
+					9
+				],
+				"photos": 2
+			},
+			"root_joint_left": {
+				"at": [
+					6052,
+					-1120,
+					-601
+				],
+				"uncertainty": [
+					13,
+					8,
+					8
+				],
+				"photos": 3
+			},
+			"wing_joint_left": {
+				"at": [
+					6070,
+					-1107,
+					-601
+				],
+				"uncertainty": [
+					15,
+					16,
+					6
+				],
+				"photos": 5
+			},
+			"wing_kink_right": {
+				"at": [
+					6074,
+					1130,
+					-604
+				],
+				"uncertainty": [
+					23,
+					8,
+					6
+				],
+				"photos": 7
+			},
+			"canopy_aft": {
+				"at": [
+					6204,
+					-3,
+					889
+				],
+				"uncertainty": [
+					17,
+					5,
+					3
+				],
+				"photos": 11
+			},
+			"louvre_aft_right": {
+				"at": [
+					6262,
+					728,
+					-290
+				],
+				"uncertainty": [
+					72,
+					162,
+					9
+				],
+				"photos": 2
+			},
+			"spine_disc": {
+				"at": [
+					6273,
+					-3,
+					885
+				],
+				"uncertainty": [
+					19,
+					22,
+					68
+				],
+				"photos": 4
+			},
+			"louvre_aft_left": {
+				"at": [
+					6314,
+					-844,
+					-297
+				],
+				"uncertainty": [
+					14,
+					16,
+					4
+				],
+				"photos": 5
+			},
+			"roundel_side_right": {
+				"at": [
+					6492,
+					787,
+					161
+				],
+				"uncertainty": [
+					12,
+					9,
+					5
+				],
+				"photos": 15
+			},
+			"airbrake_fore": {
+				"at": [
+					6575,
+					0,
+					907
+				],
+				"uncertainty": [
+					16,
+					4,
+					31
+				],
+				"photos": 2
+			},
+			"fixed_leading_end_left": {
+				"at": [
+					6969,
+					-1807,
+					-615
+				],
+				"uncertainty": [
+					36,
+					15,
+					7
+				],
+				"photos": 2
+			},
+			"slat_inner_right": {
+				"at": [
+					7060,
+					1759,
+					-505
+				],
+				"uncertainty": [
+					54,
+					45,
+					134
+				],
+				"photos": 20
+			},
+			"airbrake_aft": {
+				"at": [
+					8320,
+					1,
+					662
+				],
+				"uncertainty": [
+					24,
+					4,
+					44
+				],
+				"photos": 2
+			},
+			"outlet_left": {
+				"at": [
+					8439,
+					-1017,
+					-476
+				],
+				"uncertainty": [
+					15,
+					15,
+					5
+				],
+				"photos": 3
+			},
+			"spine_beacon_base": {
+				"at": [
+					9262,
+					0,
+					500
+				],
+				"uncertainty": [
+					8,
+					6,
+					6
+				],
+				"photos": 3
+			},
+			"slat_split_right": {
+				"at": [
+					9263,
+					3424,
+					-633
+				],
+				"uncertainty": [
+					56,
+					44,
+					134
+				],
+				"photos": 18
+			},
+			"spine_beacon": {
+				"at": [
+					9275,
+					11,
+					568
+				],
+				"uncertainty": [
+					10,
+					6,
+					3
+				],
+				"photos": 9
+			},
+			"actuator_inner_fore_right": {
+				"at": [
+					9361,
+					2095,
+					-906
+				],
+				"uncertainty": [
+					34,
+					11,
+					37
+				],
+				"photos": 4
+			},
+			"station_aft_right": {
+				"at": [
+					9833,
+					1048,
+					-1145
+				],
+				"uncertainty": [
+					23,
+					7,
+					26
+				],
+				"photos": 2
+			},
+			"pad_right": {
+				"at": [
+					10591,
+					556,
+					176
+				],
+				"uncertainty": [
+					41,
+					33,
+					107
+				],
+				"photos": 3
+			},
+			"pad_left": {
+				"at": [
+					10595,
+					-575,
+					179
+				],
+				"uncertainty": [
+					38,
+					30,
+					94
+				],
+				"photos": 3
+			},
+			"actuator_outer_fore_right": {
+				"at": [
+					10695,
+					3738,
+					-893
+				],
+				"uncertainty": [
+					35,
+					15,
+					28
+				],
+				"photos": 3
+			},
+			"pod_nose_right": {
+				"at": [
+					10784,
+					5360,
+					-857
+				],
+				"uncertainty": [
+					34,
+					22,
+					18
+				],
+				"photos": 12
+			},
+			"pod_nose_left": {
+				"at": [
+					10791,
+					-5369,
+					-861
+				],
+				"uncertainty": [
+					30,
+					21,
+					18
+				],
+				"photos": 14
+			},
+			"fin_scoop_top": {
+				"at": [
+					11152,
+					-1,
+					628
+				],
+				"uncertainty": [
+					10,
+					3,
+					5
+				],
+				"photos": 12
+			},
+			"roundel_wing_right": {
+				"at": [
+					11424,
+					4135,
+					-896
+				],
+				"uncertainty": [
+					39,
+					25,
+					27
+				],
+				"photos": 4
+			},
+			"roundel_wing_left": {
+				"at": [
+					11443,
+					-4225,
+					-773
+				],
+				"uncertainty": [
+					30,
+					21,
+					15
+				],
+				"photos": 4
+			},
+			"wing_tip_leading_right": {
+				"at": [
+					11448,
+					5218,
+					-865
+				],
+				"uncertainty": [
+					32,
+					22,
+					16
+				],
+				"photos": 10
+			},
+			"slat_outer_right": {
+				"at": [
+					11455,
+					5007,
+					-604
+				],
+				"uncertainty": [
+					60,
+					47,
+					140
+				],
+				"photos": 6
+			},
+			"slat_outer_left": {
+				"at": [
+					11462,
+					-5026,
+					-576
+				],
+				"uncertainty": [
+					63,
+					48,
+					140
+				],
+				"photos": 7
+			},
+			"fin_foot_leading": {
+				"at": [
+					11696,
+					-2,
+					605
+				],
+				"uncertainty": [
+					8,
+					3,
+					4
+				],
+				"photos": 18
+			},
+			"pod_lens_left": {
+				"at": [
+					11923,
+					-5568,
+					-851
+				],
+				"uncertainty": [
+					35,
+					15,
+					7
+				],
+				"photos": 2
+			},
+			"pod_light_left": {
+				"at": [
+					12040,
+					-5515,
+					-840
+				],
+				"uncertainty": [
+					33,
+					21,
+					17
+				],
+				"photos": 12
+			},
+			"pod_light_right": {
+				"at": [
+					12042,
+					5490,
+					-835
+				],
+				"uncertainty": [
+					32,
+					22,
+					18
+				],
+				"photos": 11
+			},
+			"flaperon_root_hinge_lower_right": {
+				"at": [
+					12052,
+					1274,
+					-1010
+				],
+				"uncertainty": [
+					41,
+					10,
+					45
+				],
+				"photos": 4
+			},
+			"flaperon_root_hinge_right": {
+				"at": [
+					12081,
+					1251,
+					-841
+				],
+				"uncertainty": [
+					29,
+					5,
+					65
+				],
+				"photos": 3
+			},
+			"flaperon_split_hinge_lower_right": {
+				"at": [
+					12187,
+					3241,
+					-908
+				],
+				"uncertainty": [
+					39,
+					14,
+					41
+				],
+				"photos": 5
+			},
+			"flaperon_split_hinge_right": {
+				"at": [
+					12199,
+					3229,
+					-809
+				],
+				"uncertainty": [
+					30,
+					14,
+					7
+				],
+				"photos": 4
+			},
+			"slot_top_right": {
+				"at": [
+					12336,
+					119,
+					503
+				],
+				"uncertainty": [
+					8,
+					6,
+					3
+				],
+				"photos": 15
+			},
+			"slot_bottom_right": {
+				"at": [
+					12351,
+					162,
+					115
+				],
+				"uncertainty": [
+					8,
+					7,
+					4
+				],
+				"photos": 14
+			},
+			"fin_panel_corner_left": {
+				"at": [
+					12925,
+					-73,
+					492
+				],
+				"uncertainty": [
+					10,
+					17,
+					4
+				],
+				"photos": 5
+			},
+			"fin_panel_corner_right": {
+				"at": [
+					12946,
+					135,
+					488
+				],
+				"uncertainty": [
+					66,
+					162,
+					9
+				],
+				"photos": 2
+			},
+			"pod_tail_left": {
+				"at": [
+					13152,
+					-5371,
+					-814
+				],
+				"uncertainty": [
+					32,
+					20,
+					18
+				],
+				"photos": 15
+			},
+			"pod_tail_ball_right": {
+				"at": [
+					13172,
+					5431,
+					-804
+				],
+				"uncertainty": [
+					21,
+					21,
+					8
+				],
+				"photos": 2
+			},
+			"pod_tail_right": {
+				"at": [
+					13177,
+					5350,
+					-808
+				],
+				"uncertainty": [
+					33,
+					20,
+					19
+				],
+				"photos": 7
+			},
+			"tail_vent_right": {
+				"at": [
+					13604,
+					112,
+					46
+				],
+				"uncertainty": [
+					68,
+					169,
+					10
+				],
+				"photos": 2
+			},
+			"tail_vent_left": {
+				"at": [
+					13616,
+					-139,
+					41
+				],
+				"uncertainty": [
+					9,
+					10,
+					5
+				],
+				"photos": 5
+			},
+			"rudder_foot_hinge": {
+				"at": [
+					13768,
+					-2,
+					168
+				],
+				"uncertainty": [
+					45,
+					5,
+					8
+				],
+				"photos": 12
+			},
+			"nozzle_ring_outer_right": {
+				"at": [
+					14074,
+					957,
+					-642
+				],
+				"uncertainty": [
+					29,
+					12,
+					31
+				],
+				"photos": 8
+			},
+			"nozzle_ring_bottom_right": {
+				"at": [
+					14148,
+					499,
+					-1093
+				],
+				"uncertainty": [
+					12,
+					22,
+					9
+				],
+				"photos": 4
+			},
+			"nozzle_ring_top_right": {
+				"at": [
+					14202,
+					534,
+					-232
+				],
+				"uncertainty": [
+					14,
+					35,
+					9
+				],
+				"photos": 5
+			},
+			"rudder_foot_trailing": {
+				"at": [
+					14503,
+					-2,
+					58
+				],
+				"uncertainty": [
+					8,
+					3,
+					7
+				],
+				"photos": 13
+			},
+			"chute_end": {
+				"at": [
+					14622,
+					-32,
+					24
+				],
+				"uncertainty": [
+					12,
+					24,
+					6
+				],
+				"photos": 12
+			},
+			"cap_leading": {
+				"at": [
+					14689,
+					1,
+					2565
+				],
+				"uncertainty": [
+					7,
+					3,
+					3
+				],
+				"photos": 13
+			},
+			"chute_hole_right": {
+				"at": [
+					14934,
+					12,
+					-231
+				],
+				"uncertainty": [
+					430,
+					3,
+					59
+				],
+				"photos": 2
+			},
+			"chute_hole_top": {
+				"at": [
+					14941,
+					-1,
+					-215
+				],
+				"uncertainty": [
+					438,
+					3,
+					55
+				],
+				"photos": 2
+			},
+			"chute_hole_left": {
+				"at": [
+					14944,
+					-14,
+					-232
+				],
+				"uncertainty": [
+					517,
+					3,
+					60
+				],
+				"photos": 2
+			},
+			"tube_end": {
+				"at": [
+					14985,
+					-2,
+					-31
+				],
+				"uncertainty": [
+					7,
+					3,
+					5
+				],
+				"photos": 18
+			},
+			"rudder_top_hinge": {
+				"at": [
+					15234,
+					0,
+					2400
+				],
+				"uncertainty": [
+					8,
+					5,
+					3
+				],
+				"photos": 14
+			},
+			"rudder_top_trailing": {
+				"at": [
+					15749,
+					2,
+					2366
+				],
+				"uncertainty": [
+					6,
+					3,
+					3
+				],
+				"photos": 13
+			},
+			"fin_fixed_corner": {
+				"at": [
+					15763,
+					12,
+					2387
+				],
+				"uncertainty": [
+					8,
+					22,
+					8
+				],
+				"photos": 8
+			},
+			"cap_trailing": {
+				"at": [
+					15832,
+					1,
+					2516
+				],
+				"uncertainty": [
+					7,
+					3,
+					3
+				],
+				"photos": 15
+			},
+			"fin_stub_end": {
+				"at": [
+					15893,
+					-1,
+					2484
+				],
+				"uncertainty": [
+					6,
+					6,
+					3
+				],
+				"photos": 15
+			},
+			"fin_tip_trailing": {
+				"at": [
+					15960,
+					2,
+					2760
+				],
+				"uncertainty": [
+					3,
+					3,
+					1
+				],
+				"photos": 21
+			}
+		},
+		"pilot": {
+			"about": "The design eye is the mean of five photos of crews facing ahead (flickr48379482936, flickr48379481881, flickr48390065017, flickr48440325681, dvids8904926), each helmet's crown and back read on the middle plane and a man's own eye taken from them. The hips are guessed: 135 ahead of the seat's back and 90 over its reference point, a median man's below that eye.",
+			"source": "photo match",
+			"eye": [
+				3975,
+				0,
+				1032
+			],
+			"uncertainty": [
+				25,
+				10,
+				25
+			],
+			"hips": [
+				3971,
+				0,
+				326
+			]
+		},
+		"canard": {
+			"axis": {
+				"at": [
+					3069,
+					600,
+					-35
+				],
+				"sweep": 19.4,
+				"dip": 6.7
+			},
+			"uncertainty": {
+				"at": [
+					10,
+					20,
+					10
+				],
+				"angles": 0.5
+			},
+			"turns": {
+				"about": "degrees, leading edge up, from its stance in dvids8904926",
+				"least": -58,
+				"most": 11,
+				"photos": {
+					"flickr48390065017": -18,
+					"mod45152551": -58,
+					"flickr53869090804": 11,
+					"dvids9117878": -58,
+					"dvids7636971": -58,
+					"flickr19330034343": -57,
+					"flickr52055127208": 10,
+					"mod45147966": -51
+				}
+			},
+			"edges": {
+				"leading": 44.7,
+				"trailing": 15.5
+			},
+			"note": "turned photos (five on the ground or slow, 50 to 58 degrees leading edge down) fix the axis; both edges are straight within 5 mm"
+		},
+		"outlines": {
+			"about": "on the middle plane: [station, height, spread] and, for the fin, [height, station, spread]",
+			"radome_upper": {
+				"photos": 8,
+				"knots": [
+					[
+						150,
+						58,
+						2
+					],
+					[
+						300,
+						110,
+						3
+					],
+					[
+						450,
+						163,
+						2
+					],
+					[
+						600,
+						207,
+						2
+					],
+					[
+						750,
+						253,
+						2
+					],
+					[
+						900,
+						297,
+						2
+					],
+					[
+						1050,
+						340,
+						2
+					],
+					[
+						1200,
+						381,
+						2
+					],
+					[
+						1350,
+						419,
+						2
+					],
+					[
+						1500,
+						460,
+						3
+					],
+					[
+						1650,
+						493,
+						3
+					],
+					[
+						1800,
+						525,
+						3
+					],
+					[
+						1950,
+						555,
+						3
+					]
+				]
+			},
+			"canopy_top": {
+				"photos": 8,
+				"knots": [
+					[
+						2250,
+						630,
+						2
+					],
+					[
+						2400,
+						697,
+						2
+					],
+					[
+						2550,
+						760,
+						3
+					],
+					[
+						2700,
+						828,
+						3
+					],
+					[
+						2850,
+						890,
+						3
+					],
+					[
+						3000,
+						954,
+						3
+					],
+					[
+						3150,
+						1021,
+						2
+					],
+					[
+						3300,
+						1082,
+						3
+					],
+					[
+						3450,
+						1147,
+						3
+					],
+					[
+						3600,
+						1203,
+						3
+					],
+					[
+						3750,
+						1232,
+						2
+					],
+					[
+						3900,
+						1254,
+						2
+					],
+					[
+						4050,
+						1267,
+						3
+					],
+					[
+						4200,
+						1269,
+						3
+					],
+					[
+						4350,
+						1274,
+						3
+					],
+					[
+						4500,
+						1258,
+						6
+					],
+					[
+						4650,
+						1255,
+						5
+					],
+					[
+						4800,
+						1235,
+						4
+					],
+					[
+						4950,
+						1202,
+						2
+					],
+					[
+						5100,
+						1179,
+						4
+					],
+					[
+						5250,
+						1147,
+						4
+					],
+					[
+						5400,
+						1109,
+						3
+					],
+					[
+						5550,
+						1064,
+						3
+					],
+					[
+						5700,
+						1027,
+						2
+					],
+					[
+						5850,
+						982,
+						2
+					],
+					[
+						6000,
+						941,
+						2
+					],
+					[
+						6150,
+						905,
+						1
+					]
+				]
+			},
+			"crown": {
+				"photos": 7,
+				"knots": [
+					[
+						6600,
+						824,
+						3
+					],
+					[
+						6900,
+						781,
+						3
+					],
+					[
+						7200,
+						740,
+						3
+					],
+					[
+						7500,
+						698,
+						3
+					],
+					[
+						7800,
+						662,
+						3
+					],
+					[
+						8100,
+						626,
+						3
+					],
+					[
+						8400,
+						589,
+						4
+					],
+					[
+						8700,
+						556,
+						2
+					],
+					[
+						9000,
+						524,
+						2
+					],
+					[
+						9300,
+						488,
+						2
+					],
+					[
+						9600,
+						460,
+						3
+					],
+					[
+						9900,
+						432,
+						2
+					],
+					[
+						10200,
+						405,
+						2
+					],
+					[
+						10500,
+						377,
+						3
+					],
+					[
+						10800,
+						352,
+						4
+					]
+				]
+			},
+			"radome_lower": {
+				"photos": 8,
+				"knots": [
+					[
+						150,
+						-44,
+						5
+					],
+					[
+						300,
+						-81,
+						3
+					],
+					[
+						450,
+						-117,
+						2
+					],
+					[
+						600,
+						-151,
+						2
+					],
+					[
+						750,
+						-184,
+						2
+					],
+					[
+						900,
+						-215,
+						2
+					],
+					[
+						1050,
+						-245,
+						3
+					],
+					[
+						1200,
+						-273,
+						2
+					],
+					[
+						1350,
+						-299,
+						2
+					],
+					[
+						1500,
+						-322,
+						2
+					],
+					[
+						1650,
+						-345,
+						2
+					],
+					[
+						1800,
+						-363,
+						2
+					],
+					[
+						1950,
+						-372,
+						1
+					]
+				]
+			},
+			"keel": {
+				"photos": 7,
+				"knots": [
+					[
+						2400,
+						-375,
+						2
+					],
+					[
+						2600,
+						-379,
+						3
+					],
+					[
+						2800,
+						-376,
+						3
+					],
+					[
+						3000,
+						-375,
+						3
+					],
+					[
+						3200,
+						-381,
+						3
+					],
+					[
+						3400,
+						-385,
+						3
+					],
+					[
+						3600,
+						-389,
+						4
+					],
+					[
+						3800,
+						-393,
+						4
+					]
+				]
+			},
+			"fin_leading": {
+				"photos": 7,
+				"knots": [
+					[
+						800,
+						11988,
+						5
+					],
+					[
+						1000,
+						12289,
+						6
+					],
+					[
+						1200,
+						12593,
+						9
+					],
+					[
+						1400,
+						12901,
+						9
+					],
+					[
+						1600,
+						13207,
+						5
+					],
+					[
+						1800,
+						13513,
+						3
+					],
+					[
+						2000,
+						13821,
+						2
+					],
+					[
+						2200,
+						14126,
+						3
+					],
+					[
+						2400,
+						14433,
+						3
+					],
+					[
+						2600,
+						14734,
+						4
+					],
+					[
+						2800,
+						15044,
+						4
+					]
+				]
+			},
+			"fin_trailing": {
+				"photos": 7,
+				"knots": [
+					[
+						200,
+						14581,
+						8
+					],
+					[
+						400,
+						14687,
+						8
+					],
+					[
+						600,
+						14794,
+						9
+					],
+					[
+						800,
+						14903,
+						9
+					],
+					[
+						1000,
+						15012,
+						10
+					],
+					[
+						1200,
+						15121,
+						10
+					],
+					[
+						1400,
+						15229,
+						10
+					],
+					[
+						1600,
+						15338,
+						10
+					],
+					[
+						1800,
+						15445,
+						9
+					],
+					[
+						2000,
+						15552,
+						9
+					],
+					[
+						2200,
+						15663,
+						8
+					],
+					[
+						2400,
+						15767,
+						4
+					]
+				]
+			}
+		},
+		"belly": {
+			"about": "Belly fittings triangulated in three photos from below (research/cameras-2026-12-21/belly.py); [station, out to starboard, up]",
+			"source": "photo match",
+			"uncertainty": [
+				10,
+				10,
+				18
+			],
+			"lamp cover right, hole": [
+				11640,
+				745,
+				-1218
+			],
+			"lamp cover right, hole ab": [
+				11637,
+				733,
+				-1195
+			],
+			"lamp cover left, hole": [
+				11653,
+				-264,
+				-1203
+			],
+			"scoop right, point": [
+				10894,
+				480,
+				-1233
+			],
+			"scoop left, point": [
+				10896,
+				-359,
+				-1228
+			],
+			"scoop left, front": [
+				10650,
+				-398,
+				-1228
+			],
+			"three holes left": [
+				10372,
+				-374,
+				-1206
+			],
+			"three holes right": [
+				10370,
+				362,
+				-1215
+			],
+			"duct left, rear outer": [
+				10474,
+				-831,
+				-1225
+			],
+			"duct left, front": [
+				9702,
+				-681,
+				-1167
+			],
+			"duct right, rear outer": [
+				10512,
+				807,
+				-1187
+			],
+			"duct right, front inner": [
+				9705,
+				643,
+				-1208
+			],
+			"nose bay, aft right": [
+				6927,
+				187,
+				-1159
+			],
+			"nose bay, aft left": [
+				6927,
+				-193,
+				-1165
+			],
+			"lamp front right": [
+				5401,
+				590,
+				-1136
+			],
+			"oval hole left": [
+				5586,
+				-596,
+				-1141
+			],
+			"round hole left": [
+				7463,
+				-778,
+				-1122
+			],
+			"grille 1 right": [
+				7914,
+				778,
+				-1043
+			],
+			"grille 2 right": [
+				7502,
+				786,
+				-1104
+			],
+			"pair holes left": [
+				7766,
+				-470,
+				-1188
+			],
+			"pair holes right": [
+				7765,
+				465,
+				-1167
+			],
+			"main door left, fore inner": [
+				8797,
+				-214,
+				-1203
+			],
+			"main door right, fore inner": [
+				8811,
+				230,
+				-1206
+			],
+			"main door left, aft inner": [
+				9576,
+				-204,
+				-1170
+			],
+			"main door right, aft inner": [
+				9639,
+				225,
+				-1201
+			],
+			"hook": [
+				13978,
+				-15,
+				-1018
+			]
+		},
+		"seams": {
+			"about": "Sections read off the body's own seams (seams.py): half width and height at one station",
+			"source": "photo match",
+			"uncertainty": 15,
+			"5735": [
+				[
+					316.0,
+					419.0
+				],
+				[
+					496.0,
+					430.0
+				],
+				[
+					629.0,
+					378.0
+				],
+				[
+					702.0,
+					273.0
+				],
+				[
+					744.0,
+					157.0
+				],
+				[
+					751.0,
+					30.0
+				]
+			],
+			"8320": [
+				[
+					135.0,
+					574.0
+				],
+				[
+					20.0,
+					592.0
+				],
+				[
+					99.0,
+					586.0
+				],
+				[
+					193.0,
+					518.0
+				],
+				[
+					258.0,
+					392.0
+				]
+			],
+			"10565": [
+				[
+					262.0,
+					213.0
+				],
+				[
+					469.0,
+					198.0
+				],
+				[
+					632.0,
+					136.0
+				],
+				[
+					830.0,
+					68.0
+				],
+				[
+					941.0,
+					-29.0
+				],
+				[
+					994.0,
+					-145.0
+				]
+			],
+			"13310": [
+				[
+					635.0,
+					-43.0
+				],
+				[
+					795.0,
+					-75.0
+				],
+				[
+					931.0,
+					-165.0
+				],
+				[
+					1021.0,
+					-289.0
+				],
+				[
+					1072.0,
+					-442.0
+				],
+				[
+					1071.0,
+					-578.0
+				]
+			],
+			"corners": {
+				"about": "panel corners met from both sides by symmetry: [station, half width, height]",
+				"at": [
+					[
+						8256,
+						892,
+						-77
+					],
+					[
+						8549,
+						900,
+						-58
+					],
+					[
+						8597,
+						659,
+						218
+					],
+					[
+						9156,
+						947,
+						-133
+					],
+					[
+						9495,
+						935,
+						-132
+					],
+					[
+						9540,
+						673,
+						145
+					],
+					[
+						10055,
+						985,
+						-201
+					],
+					[
+						10390,
+						964,
+						-197
+					],
+					[
+						10451,
+						712,
+						40
+					],
+					[
+						5774,
+						895,
+						-442
+					],
+					[
+						6520,
+						760,
+						143
+					],
+					[
+						8299,
+						264,
+						396
+					],
+					[
+						5440,
+						702,
+						308
+					]
+				]
+			}
+		},
+		"gills": {
+			"about": "The louvres high on each side of the body over the wing's root: ten tall slots and two short ones stepping up to them, their floors rising from deep at the front edge to flush at the rear, a rod across the tall ones just under the skin",
+			"front": [
+				5782,
+				5828,
+				5875
+			],
+			"pitch": 46.4,
+			"count": 10,
+			"wide": 26,
+			"top": {
+				"first": -275,
+				"last": -303,
+				"short": [
+					-413,
+					-373
+				]
+			},
+			"foot": {
+				"first": -452,
+				"last": -420
+			},
+			"rod": [
+				[
+					5868,
+					-354
+				],
+				[
+					6326,
+					-373
+				]
+			],
+			"deep": 36,
+			"source": "photo match",
+			"uncertainty": [
+				12,
+				8,
+				6
+			],
+			"note": "Cast on the body's side from flickr48390065017 and dvids8904926, whose front edges stand 18 apart; the same twelve to starboard in dvids9117878 and dvids7636971. How deep they are follows from how far the shadow of the front edge reaches in those four"
+		},
+		"inlet": {
+			"about": "The small raised inlet on the slope behind the gun, under the starboard wing: its mouth's middle, the way across it from the foot up to the top, and by station its half width up, down and its height",
+			"source": "photo match",
+			"note": "Its mouth from dvids9117878 and dvids5411819: top 7,421 aft, 1,041 out, 809 down; foot 7,413, 993, 887, meeting within 3. Its back edge from dvids9117878 alone, laid on the slope, to 7,600. Its height is read off the mouth's width in both, 15 to 20, in shade",
+			"middle": [
+				1017,
+				-848
+			],
+			"across": [
+				48,
+				78
+			],
+			"line": [
+				[
+					7417,
+					46,
+					46,
+					20
+				],
+				[
+					7430,
+					47,
+					48,
+					21
+				],
+				[
+					7460,
+					48,
+					50,
+					21
+				],
+				[
+					7500,
+					47,
+					50,
+					18
+				],
+				[
+					7535,
+					41,
+					43,
+					13
+				],
+				[
+					7565,
+					28,
+					30,
+					8
+				],
+				[
+					7585,
+					14,
+					16,
+					4
+				],
+				[
+					7598,
+					3,
+					3,
+					1
+				]
+			]
+		},
+		"ducts": {
+			"about": "The air duct under each engine, behind the wheel wells: open at the front, where its walls rake back from the skin to a lip half way down and its floor slopes on down behind that, and open again at the rear",
+			"source": "photo match",
+			"note": "Port's lip from commons8e3f3157ea, commons37c4f91293 and mod45164209, meeting within 20: 9,785 aft, 667 to 813 out, 50 below the skin. Its rear corners from commons8e3f3157ea and dvids5605044: 10,392 to 10,397 aft, 666 out 1,310 down and 850 out 1,275 down. Its floor's slope from mod45164209 ahead and the shading of mod45157164 below, to about 9,950. Starboard as port: dvids5411819, dvids5411829 and mod45157164 show the pair alike. How it runs on inside is not seen. Its floor stands 100 to 105 below the skin as mod45164209 and dvids5411819 see its outline against the ground; the rear corners' own fit, 118 to 124, is the weaker",
+			"line": {
+				"points": "[station, wall out inboard, outboard, floor below the skin]",
+				"line": [
+					[
+						9785,
+						667,
+						813,
+						50
+					],
+					[
+						9812,
+						667,
+						821,
+						60
+					],
+					[
+						9850,
+						666,
+						832,
+						75
+					],
+					[
+						9900,
+						666,
+						841,
+						89
+					],
+					[
+						9960,
+						665,
+						847,
+						97
+					],
+					[
+						10060,
+						665,
+						851,
+						101
+					],
+					[
+						10392,
+						665,
+						851,
+						102
+					]
+				]
+			},
+			"rake": {
+				"fore": 55,
+				"aft": 18
+			}
+		},
+		"shoulder": {
+			"source": "photo match",
+			"photos": [
+				"dvids7636961",
+				"dvids9117878",
+				"dvids7636971",
+				"flickr52055024731",
+				"dvids8904926",
+				"flickr40028715581",
+				"flickr48390065017",
+				"dvids4112016"
+			],
+			"about": "The body's side from the cockpit to 10,560 aft, where no seam gave a width between those at 5,735 and 10,565. The rivets of the two big panels (7,500 to 7,900 and 8,230 to 8,590), each solved on its own from the cameras that see it, tied at the spine's seam: at the panels' feet (40 below to 40 above the nose tip) the skin first drawn held, at their tops (240 to 320 above) it was 70 to 90 too narrow. Five sets of photos, one of starboard photos alone, agree to about 15. Checked by the roundel at 6,500, whose shear across the photos gave 45 to 65; the break line at 5,850, within 15 of the skin first drawn; the panel at 9,300, about 80; the one at 10,200, 0 to 15.",
+			"wider": {
+				"unit": "mm further out than the sections first drawn, at each of the five points above the foot, eased between the stations",
+				"5428": [
+					0,
+					0,
+					0,
+					0,
+					0
+				],
+				"5850": [
+					15,
+					14,
+					8,
+					-3,
+					-10
+				],
+				"6500": [
+					45,
+					42,
+					24,
+					2,
+					-8
+				],
+				"7700": [
+					85,
+					80,
+					57,
+					17,
+					-4
+				],
+				"8450": [
+					90,
+					86,
+					62,
+					22,
+					-4
+				],
+				"9300": [
+					88,
+					90,
+					76,
+					45,
+					10
+				],
+				"10150": [
+					20,
+					20,
+					16,
+					8,
+					0
+				],
+				"10560": [
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			"uncertainty": 15,
+			"method": "research/shoulder-2026-12-24 (rivets.py, shoulder.py, flats.py, overboth.py, remark.py)"
+		}
+	},
+	"shape": {
+		"about": "The knots airframe.py runs its curves through, laid on the measured points, outlines, seams and casts of `layout` (research/cameras-2026-12-21/shape.py). Half sections are [out, up], upper sections from the canopy's or the spine's foot down to the top of the wing root's fairing, lower ones on round to the belly's middle.",
+		"source": "photo match",
+		"uncertainty": 25,
+		"crown": {
+			"nose": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					120.3,
+					46.4
+				],
+				[
+					240.6,
+					90.3
+				],
+				[
+					361.0,
+					131.8
+				],
+				[
+					481.3,
+					171.1
+				],
+				[
+					601.6,
+					208.7
+				],
+				[
+					721.9,
+					244.9
+				],
+				[
+					842.3,
+					280.3
+				],
+				[
+					962.6,
+					314.9
+				],
+				[
+					1082.9,
+					348.9
+				],
+				[
+					1203.2,
+					381.9
+				],
+				[
+					1323.6,
+					414.0
+				],
+				[
+					1443.9,
+					444.7
+				],
+				[
+					1564.2,
+					473.5
+				],
+				[
+					1684.5,
+					500.1
+				],
+				[
+					1804.9,
+					525.1
+				],
+				[
+					1925.2,
+					549.2
+				],
+				[
+					2045.5,
+					573.8
+				],
+				[
+					2165.8,
+					600.1
+				],
+				[
+					2226.0,
+					614.0
+				]
+			],
+			"canopy": [
+				[
+					2226.0,
+					614.0
+				],
+				[
+					2345.7,
+					671.4
+				],
+				[
+					2465.4,
+					725.4
+				],
+				[
+					2585.1,
+					777.3
+				],
+				[
+					2704.7,
+					828.5
+				],
+				[
+					2824.4,
+					879.4
+				],
+				[
+					2944.1,
+					930.3
+				],
+				[
+					3063.8,
+					982.0
+				],
+				[
+					3183.5,
+					1034.2
+				],
+				[
+					3303.2,
+					1086.4
+				],
+				[
+					3422.8,
+					1136.6
+				],
+				[
+					3542.5,
+					1181.0
+				],
+				[
+					3662.2,
+					1215.5
+				],
+				[
+					3781.9,
+					1239.4
+				],
+				[
+					3901.6,
+					1255.1
+				],
+				[
+					4021.3,
+					1264.7
+				],
+				[
+					4140.9,
+					1269.8
+				],
+				[
+					4260.6,
+					1271.3
+				],
+				[
+					4380.3,
+					1269.1
+				],
+				[
+					4500.0,
+					1263.5
+				],
+				[
+					4619.7,
+					1254.7
+				],
+				[
+					4739.4,
+					1241.4
+				],
+				[
+					4859.1,
+					1222.9
+				],
+				[
+					4978.7,
+					1201.3
+				],
+				[
+					5098.4,
+					1178.3
+				],
+				[
+					5218.1,
+					1153.0
+				],
+				[
+					5337.8,
+					1124.4
+				],
+				[
+					5457.5,
+					1092.7
+				],
+				[
+					5577.2,
+					1059.4
+				],
+				[
+					5696.8,
+					1025.7
+				],
+				[
+					5816.5,
+					991.7
+				],
+				[
+					5936.2,
+					958.3
+				],
+				[
+					6055.9,
+					926.8
+				],
+				[
+					6175.6,
+					898.3
+				],
+				[
+					6295.3,
+					873.4
+				],
+				[
+					6414.9,
+					852.0
+				],
+				[
+					6534.6,
+					833.2
+				],
+				[
+					6654.3,
+					815.7
+				],
+				[
+					6774.0,
+					798.8
+				],
+				[
+					6893.7,
+					782.2
+				],
+				[
+					7013.4,
+					765.6
+				],
+				[
+					7133.1,
+					749.0
+				],
+				[
+					7252.7,
+					732.2
+				],
+				[
+					7372.4,
+					715.5
+				],
+				[
+					7492.1,
+					699.5
+				],
+				[
+					7611.8,
+					684.3
+				],
+				[
+					7731.5,
+					669.9
+				],
+				[
+					7851.2,
+					655.8
+				],
+				[
+					7970.8,
+					641.6
+				],
+				[
+					8090.5,
+					627.0
+				],
+				[
+					8210.2,
+					612.2
+				],
+				[
+					8329.9,
+					597.6
+				],
+				[
+					8449.6,
+					583.5
+				],
+				[
+					8569.3,
+					570.1
+				],
+				[
+					8688.9,
+					557.3
+				],
+				[
+					8808.6,
+					544.6
+				],
+				[
+					8928.3,
+					531.6
+				],
+				[
+					9048.0,
+					517.8
+				],
+				[
+					9167.7,
+					503.7
+				],
+				[
+					9287.4,
+					490.1
+				],
+				[
+					9407.1,
+					477.6
+				],
+				[
+					9526.7,
+					466.2
+				],
+				[
+					9646.4,
+					455.3
+				],
+				[
+					9766.1,
+					444.5
+				],
+				[
+					9885.8,
+					433.5
+				],
+				[
+					10005.5,
+					422.6
+				],
+				[
+					10125.2,
+					411.6
+				],
+				[
+					10244.8,
+					400.5
+				],
+				[
+					10364.5,
+					389.5
+				],
+				[
+					10484.2,
+					378.9
+				],
+				[
+					10603.9,
+					368.7
+				],
+				[
+					10723.6,
+					358.5
+				],
+				[
+					10843.3,
+					347.4
+				],
+				[
+					10962.9,
+					335.2
+				],
+				[
+					11082.6,
+					321.6
+				],
+				[
+					11202.3,
+					306.8
+				],
+				[
+					11322.0,
+					291.0
+				]
+			],
+			"aft": [
+				[
+					12300,
+					245
+				],
+				[
+					13000,
+					209
+				],
+				[
+					13768,
+					163
+				],
+				[
+					14200,
+					108
+				],
+				[
+					14503,
+					60
+				],
+				[
+					14622,
+					20
+				]
+			]
+		},
+		"keel": {
+			"line": [
+				[
+					0.0,
+					-0.0
+				],
+				[
+					120.6,
+					-34.5
+				],
+				[
+					241.2,
+					-66.5
+				],
+				[
+					361.9,
+					-96.5
+				],
+				[
+					482.5,
+					-124.9
+				],
+				[
+					603.1,
+					-152.0
+				],
+				[
+					723.7,
+					-178.3
+				],
+				[
+					844.4,
+					-203.6
+				],
+				[
+					965.0,
+					-228.0
+				],
+				[
+					1085.6,
+					-251.5
+				],
+				[
+					1206.2,
+					-273.9
+				],
+				[
+					1326.8,
+					-295.3
+				],
+				[
+					1447.5,
+					-315.4
+				],
+				[
+					1568.1,
+					-333.8
+				],
+				[
+					1688.7,
+					-349.7
+				],
+				[
+					1809.3,
+					-362.2
+				],
+				[
+					1930.0,
+					-370.8
+				],
+				[
+					2050.6,
+					-375.7
+				],
+				[
+					2171.2,
+					-377.8
+				],
+				[
+					2291.8,
+					-378.0
+				],
+				[
+					2412.4,
+					-377.6
+				],
+				[
+					2533.1,
+					-377.0
+				],
+				[
+					2653.7,
+					-376.4
+				],
+				[
+					2774.3,
+					-375.9
+				],
+				[
+					2894.9,
+					-376.0
+				],
+				[
+					3015.6,
+					-376.9
+				],
+				[
+					3136.2,
+					-378.8
+				],
+				[
+					3256.8,
+					-381.3
+				],
+				[
+					3377.4,
+					-384.2
+				],
+				[
+					3498.0,
+					-387.0
+				],
+				[
+					3618.7,
+					-389.7
+				],
+				[
+					3739.3,
+					-392.0
+				],
+				[
+					3859.9,
+					-393.9
+				],
+				[
+					3980.5,
+					-395.2
+				],
+				[
+					4101.2,
+					-395.9
+				],
+				[
+					4221.8,
+					-396.0
+				],
+				[
+					4342.4,
+					-395.2
+				],
+				[
+					4463.0,
+					-393.8
+				],
+				[
+					4583.6,
+					-391.6
+				],
+				[
+					4704.3,
+					-388.8
+				],
+				[
+					4824.9,
+					-385.5
+				],
+				[
+					4945.5,
+					-381.8
+				],
+				[
+					5066.1,
+					-377.9
+				],
+				[
+					5186.8,
+					-373.7
+				],
+				[
+					5307.4,
+					-369.4
+				],
+				[
+					5428.0,
+					-365.0
+				]
+			]
+		},
+		"foot": {
+			"from": 2226,
+			"knots": [
+				[
+					2226,
+					0,
+					614
+				],
+				[
+					2235,
+					60,
+					613
+				],
+				[
+					2262,
+					120,
+					611
+				],
+				[
+					2310,
+					180,
+					607
+				],
+				[
+					2369,
+					230,
+					602
+				],
+				[
+					2450,
+					277,
+					595
+				],
+				[
+					2560,
+					322,
+					586
+				],
+				[
+					2660,
+					353,
+					579
+				],
+				[
+					2760.0,
+					378.0,
+					573.0
+				],
+				[
+					2879.8,
+					404.4,
+					569.9
+				],
+				[
+					2999.6,
+					427.4,
+					566.6
+				],
+				[
+					3119.5,
+					447.0,
+					563.2
+				],
+				[
+					3239.3,
+					463.1,
+					560.1
+				],
+				[
+					3359.1,
+					475.9,
+					557.5
+				],
+				[
+					3478.9,
+					485.2,
+					556.2
+				],
+				[
+					3598.7,
+					490.9,
+					556.7
+				],
+				[
+					3718.5,
+					492.9,
+					559.4
+				],
+				[
+					3838.4,
+					491.4,
+					564.4
+				],
+				[
+					3958.2,
+					487.0,
+					571.0
+				],
+				[
+					4078.0,
+					480.6,
+					578.7
+				],
+				[
+					4197.8,
+					473.3,
+					586.6
+				],
+				[
+					4317.6,
+					465.9,
+					593.8
+				],
+				[
+					4437.5,
+					459.2,
+					599.8
+				],
+				[
+					4557.3,
+					453.3,
+					604.2
+				],
+				[
+					4677.1,
+					448.1,
+					606.6
+				],
+				[
+					4796.9,
+					443.3,
+					606.9
+				],
+				[
+					4916.7,
+					438.2,
+					605.3
+				],
+				[
+					5036.5,
+					432.1,
+					601.8
+				],
+				[
+					5156.4,
+					424.5,
+					596.6
+				],
+				[
+					5276.2,
+					414.8,
+					590.1
+				],
+				[
+					5396.0,
+					402.7,
+					582.6
+				],
+				[
+					5515.8,
+					388.4,
+					574.5
+				],
+				[
+					5635.6,
+					372.3,
+					566.0
+				],
+				[
+					5755.5,
+					355.4,
+					557.4
+				],
+				[
+					5875.3,
+					338.7,
+					548.9
+				],
+				[
+					5995.1,
+					323.2,
+					540.3
+				],
+				[
+					6114.9,
+					309.6,
+					531.7
+				],
+				[
+					6234.7,
+					298.4,
+					523.0
+				],
+				[
+					6354.5,
+					289.7,
+					514.2
+				],
+				[
+					6474.4,
+					283.3,
+					505.4
+				],
+				[
+					6594.2,
+					278.9,
+					496.6
+				],
+				[
+					6714.0,
+					276.1,
+					487.8
+				],
+				[
+					6833.8,
+					274.4,
+					479.0
+				],
+				[
+					6953.6,
+					273.4,
+					470.3
+				],
+				[
+					7073.5,
+					272.6,
+					461.7
+				],
+				[
+					7193.3,
+					271.7,
+					453.2
+				],
+				[
+					7313.1,
+					270.5,
+					444.8
+				],
+				[
+					7432.9,
+					269.1,
+					436.7
+				],
+				[
+					7552.7,
+					267.3,
+					428.9
+				],
+				[
+					7672.5,
+					265.4,
+					421.4
+				],
+				[
+					7792.4,
+					263.4,
+					414.2
+				],
+				[
+					7912.2,
+					261.3,
+					407.1
+				],
+				[
+					8032.0,
+					259.3,
+					399.9
+				],
+				[
+					8151.8,
+					257.3,
+					392.3
+				],
+				[
+					8271.6,
+					255.2,
+					384.1
+				],
+				[
+					8391.5,
+					253.2,
+					375.1
+				],
+				[
+					8511.3,
+					251.0,
+					365.4
+				],
+				[
+					8631.1,
+					248.8,
+					355.3
+				],
+				[
+					8750.9,
+					246.6,
+					345.1
+				],
+				[
+					8870.7,
+					244.3,
+					334.8
+				],
+				[
+					8990.5,
+					242.0,
+					324.8
+				],
+				[
+					9110.4,
+					239.7,
+					315.1
+				],
+				[
+					9230.2,
+					237.5,
+					305.6
+				],
+				[
+					9350.0,
+					235.3,
+					296.4
+				],
+				[
+					9469.8,
+					233.2,
+					287.3
+				],
+				[
+					9589.6,
+					231.2,
+					278.3
+				],
+				[
+					9709.5,
+					229.2,
+					269.5
+				],
+				[
+					9829.3,
+					227.2,
+					260.8
+				],
+				[
+					9949.1,
+					225.3,
+					252.2
+				],
+				[
+					10068.9,
+					223.5,
+					243.11100000000002
+				],
+				[
+					10188.7,
+					221.7,
+					233.613
+				],
+				[
+					10308.5,
+					220.0,
+					224.215
+				],
+				[
+					10428.4,
+					218.3,
+					214.916
+				],
+				[
+					10548.2,
+					216.6,
+					205.718
+				],
+				[
+					10668.0,
+					215.0,
+					196.42
+				],
+				[
+					10787.8,
+					213.5,
+					186.92200000000003
+				],
+				[
+					10907.6,
+					211.9,
+					177.124
+				],
+				[
+					11027.5,
+					210.3,
+					166.24375
+				],
+				[
+					11147.3,
+					208.7,
+					153.24925000000002
+				],
+				[
+					11267.1,
+					207.0,
+					139.55474999999998
+				],
+				[
+					11386.9,
+					205.3,
+					125.26025000000001
+				],
+				[
+					11506.7,
+					203.6,
+					110.56574999999998
+				],
+				[
+					11626.5,
+					201.9,
+					95.67125
+				],
+				[
+					11746.4,
+					200.3,
+					80.674
+				],
+				[
+					11866.2,
+					198.7,
+					65.71399999999998
+				],
+				[
+					11986.0,
+					197.2,
+					50.72
+				],
+				[
+					12105.8,
+					195.7,
+					35.82600000000002
+				],
+				[
+					12225.6,
+					194.3,
+					21.28799999999999
+				],
+				[
+					12345.5,
+					192.8,
+					7.490000000000002
+				],
+				[
+					12465.3,
+					191.3,
+					-6.705999999999982
+				],
+				[
+					12585.1,
+					189.6,
+					-21.402000000000005
+				],
+				[
+					12704.9,
+					187.7,
+					-35.16225
+				],
+				[
+					12824.7,
+					185.5,
+					-49.56175
+				],
+				[
+					12944.5,
+					183.0,
+					-65.06125
+				],
+				[
+					13064.4,
+					180.2,
+					-80.5529411764706
+				],
+				[
+					13184.2,
+					177.1,
+					-95.99117647058823
+				],
+				[
+					13304.0,
+					173.8,
+					-112.02941176470588
+				],
+				[
+					13423.8,
+					170.4,
+					-122.74339622641506
+				],
+				[
+					13543.6,
+					167.0,
+					-132.3531531531532
+				],
+				[
+					13663.5,
+					163.5,
+					-142.61486486486487
+				],
+				[
+					13783.3,
+					160.1,
+					-156.53286384976516
+				],
+				[
+					13903.1,
+					156.7,
+					-171.54816513761475
+				],
+				[
+					14022.9,
+					153.3,
+					-190.78211009174305
+				],
+				[
+					14142.7,
+					149.9,
+					-210.19764705882366
+				],
+				[
+					14262.5,
+					146.4,
+					-229.9294117647059
+				],
+				[
+					14382.4,
+					143.0,
+					-249.58541666666662
+				],
+				[
+					14502.2,
+					139.5,
+					-268.92812500000014
+				],
+				[
+					14622.0,
+					136.0,
+					-289.0
+				]
+			]
+		},
+		"nose": {
+			"joint": 2050,
+			"wide": [
+				[
+					0,
+					0
+				],
+				[
+					150,
+					51
+				],
+				[
+					300,
+					95
+				],
+				[
+					450,
+					140
+				],
+				[
+					600,
+					179
+				],
+				[
+					750,
+					218
+				],
+				[
+					900,
+					256
+				],
+				[
+					1050,
+					292
+				],
+				[
+					1200,
+					327
+				],
+				[
+					1350,
+					359
+				],
+				[
+					1500,
+					391
+				],
+				[
+					1650,
+					419
+				],
+				[
+					1800,
+					444
+				],
+				[
+					1950,
+					466
+				],
+				[
+					2050,
+					478
+				],
+				[
+					2226,
+					496
+				]
+			],
+			"full": [
+				[
+					1500,
+					2.0
+				],
+				[
+					1700,
+					2.06
+				],
+				[
+					1930,
+					2.25
+				],
+				[
+					2050,
+					2.4
+				],
+				[
+					2226,
+					2.6
+				]
+			],
+			"about_full": "the lower half's roundness as a superellipse's exponent, 2 an ellipse: dvids9514730 sees its corner edge on (research/cameras-2026-12-21/corner_read.py), as it, dvids5605044, commons8e3f3157ea, mod45157164 and the port aerial's foot in six photos see the forward body's behind it (corner_fit.py)",
+			"edge": {
+				"port": [
+					[
+						-376,
+						2046
+					],
+					[
+						-100,
+						2057
+					],
+					[
+						0,
+						2064
+					],
+					[
+						300,
+						2079
+					],
+					[
+						510,
+						2088
+					],
+					[
+						573,
+						2092
+					]
+				],
+				"starboard": [
+					[
+						-376,
+						2046
+					],
+					[
+						-300,
+						2051
+					],
+					[
+						-235,
+						2051
+					],
+					[
+						-180,
+						2015
+					],
+					[
+						-120,
+						1995
+					],
+					[
+						-50,
+						1985
+					],
+					[
+						40,
+						1985
+					],
+					[
+						130,
+						2000
+					],
+					[
+						200,
+						2020
+					],
+					[
+						265,
+						2052
+					],
+					[
+						315,
+						2083
+					],
+					[
+						420,
+						2087
+					],
+					[
+						485,
+						2091
+					],
+					[
+						573,
+						2092
+					]
+				],
+				"uncertainty": 8,
+				"source": [
+					"dvids8904926",
+					"dvids9117878",
+					"dvids9514730",
+					"flickr53869152345",
+					"mod45152551"
+				],
+				"note": "[height, station] of the radome's after edge, read off the photos laid flat on the skin: it leans aft toward the crown, and on starboard it is cut away round the two hinges it opens on"
+			}
+		},
+		"upper": {
+			"points": "the foot, two over the hump, the painted strip's line, two on the side",
+			"sections": {
+				"2050.0": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						144.5,
+						549.8
+					],
+					[
+						275.5,
+						485.3
+					],
+					[
+						380.7,
+						384.6
+					],
+					[
+						450.3,
+						257.1
+					],
+					[
+						477.7,
+						114.6
+					]
+				],
+				"2350.3": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						288.8,
+						523.3
+					],
+					[
+						384.6,
+						434.6
+					],
+					[
+						456.2,
+						322.2
+					],
+					[
+						498.4,
+						193.3
+					],
+					[
+						508.4,
+						65.6
+					]
+				],
+				"2650.5": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						402.5,
+						491.6
+					],
+					[
+						471.9,
+						387.7
+					],
+					[
+						518.5,
+						269.5
+					],
+					[
+						541.1,
+						143.4
+					],
+					[
+						540.2,
+						31.6
+					]
+				],
+				"2950.8": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						481.5,
+						465.4
+					],
+					[
+						534.6,
+						354.5
+					],
+					[
+						566.1,
+						234.9
+					],
+					[
+						577.7,
+						113.6
+					],
+					[
+						572.4,
+						14.7
+					]
+				],
+				"3251.1": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						529.4,
+						453.2
+					],
+					[
+						575.8,
+						341.2
+					],
+					[
+						600.9,
+						223.1
+					],
+					[
+						608.3,
+						106.2
+					],
+					[
+						603.2,
+						13.5
+					]
+				],
+				"3551.3": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						553.8,
+						457.8
+					],
+					[
+						600.5,
+						348.5
+					],
+					[
+						625.5,
+						233.4
+					],
+					[
+						633.6,
+						119.0
+					],
+					[
+						631.1,
+						24.1
+					]
+				],
+				"3851.6": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						562.2,
+						475.3
+					],
+					[
+						613.7,
+						370.9
+					],
+					[
+						642.7,
+						260.4
+					],
+					[
+						654.2,
+						145.5
+					],
+					[
+						655.2,
+						41.4
+					]
+				],
+				"4151.9": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						561.0,
+						496.3
+					],
+					[
+						619.9,
+						398.0
+					],
+					[
+						654.9,
+						294.1
+					],
+					[
+						671.6,
+						176.2
+					],
+					[
+						676.5,
+						59.0
+					]
+				],
+				"4452.1": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						556.4,
+						511.1
+					],
+					[
+						623.6,
+						418.3
+					],
+					[
+						665.0,
+						321.8
+					],
+					[
+						687.4,
+						200.6
+					],
+					[
+						697.0,
+						71.3
+					]
+				],
+				"4752.4": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						552.2,
+						514.7
+					],
+					[
+						628.3,
+						424.8
+					],
+					[
+						675.3,
+						334.0
+					],
+					[
+						703.3,
+						211.6
+					],
+					[
+						718.0,
+						75.5
+					]
+				],
+				"5052.7": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						547.8,
+						507.9
+					],
+					[
+						634.2,
+						418.4
+					],
+					[
+						685.7,
+						330.4
+					],
+					[
+						718.9,
+						209.5
+					],
+					[
+						739.1,
+						73.1
+					]
+				],
+				"5352.9": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						538.1,
+						495.6
+					],
+					[
+						637.2,
+						405.5
+					],
+					[
+						693.8,
+						317.8
+					],
+					[
+						732.8,
+						199.9
+					],
+					[
+						758.5,
+						67.1
+					]
+				],
+				"5653.2": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						524.6,
+						482.4
+					],
+					[
+						637.7,
+						392.7
+					],
+					[
+						700.3,
+						303.0
+					],
+					[
+						742.1,
+						188.0
+					],
+					[
+						769.6,
+						59.8
+					]
+				],
+				"5953.5": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						509.3,
+						470.2
+					],
+					[
+						635.0,
+						382.7
+					],
+					[
+						705.7,
+						289.4
+					],
+					[
+						749.5,
+						176.0
+					],
+					[
+						779.9,
+						50.9
+					]
+				],
+				"6253.7": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						492.4,
+						458.6
+					],
+					[
+						627.4,
+						374.4
+					],
+					[
+						708.2,
+						277.3
+					],
+					[
+						759.3,
+						163.9
+					],
+					[
+						794.7,
+						40.3
+					]
+				],
+				"6554.0": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						479.6,
+						445.5
+					],
+					[
+						620.5,
+						364.9
+					],
+					[
+						711.4,
+						265.1
+					],
+					[
+						770.0,
+						151.2
+					],
+					[
+						809.4,
+						27.8
+					]
+				],
+				"6854.3": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						476.4,
+						430.1
+					],
+					[
+						620.3,
+						352.0
+					],
+					[
+						718.7,
+						251.7
+					],
+					[
+						782.1,
+						137.3
+					],
+					[
+						824.0,
+						14.0
+					]
+				],
+				"7154.5": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						481.7,
+						412.8
+					],
+					[
+						627.0,
+						335.8
+					],
+					[
+						729.4,
+						236.8
+					],
+					[
+						795.4,
+						122.3
+					],
+					[
+						838.7,
+						-0.8
+					]
+				],
+				"7454.8": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						489.1,
+						395.0
+					],
+					[
+						636.0,
+						317.6
+					],
+					[
+						740.5,
+						220.6
+					],
+					[
+						808.6,
+						106.5
+					],
+					[
+						852.9,
+						-16.6
+					]
+				],
+				"7755.1": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						492.7,
+						377.1
+					],
+					[
+						642.1,
+						298.6
+					],
+					[
+						748.6,
+						203.4
+					],
+					[
+						820.4,
+						89.8
+					],
+					[
+						866.4,
+						-33.4
+					]
+				],
+				"8055.3": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						492.9,
+						358.4
+					],
+					[
+						644.8,
+						279.0
+					],
+					[
+						753.7,
+						185.1
+					],
+					[
+						830.0,
+						72.2
+					],
+					[
+						879.5,
+						-52.0
+					]
+				],
+				"8355.6": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						491.1,
+						338.0
+					],
+					[
+						645.4,
+						258.6
+					],
+					[
+						757.7,
+						166.0
+					],
+					[
+						838.8,
+						53.8
+					],
+					[
+						892.5,
+						-72.3
+					]
+				],
+				"8655.9": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						487.6,
+						315.6
+					],
+					[
+						645.0,
+						238.0
+					],
+					[
+						763.2,
+						147.0
+					],
+					[
+						850.5,
+						35.9
+					],
+					[
+						907.6,
+						-92.9
+					]
+				],
+				"8956.1": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						483.4,
+						292.7
+					],
+					[
+						644.2,
+						218.9
+					],
+					[
+						771.5,
+						130.3
+					],
+					[
+						867.6,
+						20.7
+					],
+					[
+						927.2,
+						-110.8
+					]
+				],
+				"9256.4": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						478.9,
+						271.0
+					],
+					[
+						643.2,
+						203.0
+					],
+					[
+						778.1,
+						118.1
+					],
+					[
+						881.5,
+						10.8
+					],
+					[
+						944.3,
+						-122.8
+					]
+				],
+				"9556.6": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						462.9,
+						251.9
+					],
+					[
+						630.1,
+						191.2
+					],
+					[
+						771.8,
+						111.3
+					],
+					[
+						882.5,
+						7.1
+					],
+					[
+						953.5,
+						-127.4
+					]
+				],
+				"9856.9": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						429.2,
+						235.0
+					],
+					[
+						598.7,
+						182.7
+					],
+					[
+						750.1,
+						108.7
+					],
+					[
+						873.4,
+						7.9
+					],
+					[
+						958.5,
+						-126.6
+					]
+				],
+				"10157.2": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						399.3,
+						218.7
+					],
+					[
+						571.8,
+						175.0
+					],
+					[
+						732.2,
+						106.8
+					],
+					[
+						867.2,
+						9.3
+					],
+					[
+						964.1,
+						-124.6
+					]
+				],
+				"10457.4": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						378.3,
+						200.5
+					],
+					[
+						553.8,
+						164.9
+					],
+					[
+						722.0,
+						101.9
+					],
+					[
+						865.8,
+						6.8
+					],
+					[
+						970.3,
+						-126.9
+					]
+				],
+				"10757.7": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						373.1,
+						178.5
+					],
+					[
+						550.2,
+						149.9
+					],
+					[
+						721.6,
+						90.8
+					],
+					[
+						868.1,
+						-3.2
+					],
+					[
+						974.3,
+						-137.5
+					]
+				],
+				"11058.0": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						370.2,
+						151.8
+					],
+					[
+						547.1,
+						128.8
+					],
+					[
+						719.6,
+						72.4
+					],
+					[
+						868.1,
+						-21.7
+					],
+					[
+						976.0,
+						-157.5
+					]
+				],
+				"11358.2": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						367.4,
+						120.7
+					],
+					[
+						542.4,
+						102.0
+					],
+					[
+						714.4,
+						47.4
+					],
+					[
+						865.0,
+						-47.4
+					],
+					[
+						975.4,
+						-185.2
+					]
+				],
+				"11658.5": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						364.2,
+						86.2
+					],
+					[
+						536.3,
+						70.7
+					],
+					[
+						706.6,
+						17.6
+					],
+					[
+						859.3,
+						-77.7
+					],
+					[
+						972.9,
+						-217.0
+					]
+				],
+				"11958.8": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						360.4,
+						49.8
+					],
+					[
+						529.2,
+						36.7
+					],
+					[
+						696.8,
+						-14.3
+					],
+					[
+						851.5,
+						-109.1
+					],
+					[
+						968.8,
+						-248.8
+					]
+				],
+				"12259.0": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						355.7,
+						12.7
+					],
+					[
+						521.4,
+						1.3
+					],
+					[
+						685.7,
+						-46.3
+					],
+					[
+						842.1,
+						-138.9
+					],
+					[
+						963.3,
+						-277.0
+					]
+				],
+				"12559.3": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						350.0,
+						-24.3
+					],
+					[
+						513.0,
+						-34.1
+					],
+					[
+						673.6,
+						-76.9
+					],
+					[
+						831.5,
+						-165.0
+					],
+					[
+						956.6,
+						-299.3
+					]
+				],
+				"12859.6": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						343.1,
+						-60.6
+					],
+					[
+						504.4,
+						-69.2
+					],
+					[
+						661.0,
+						-105.4
+					],
+					[
+						820.0,
+						-186.8
+					],
+					[
+						949.0,
+						-314.8
+					]
+				],
+				"13159.8": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						335.2,
+						-96.1
+					],
+					[
+						495.5,
+						-103.7
+					],
+					[
+						648.0,
+						-131.5
+					],
+					[
+						807.7,
+						-203.9
+					],
+					[
+						940.5,
+						-323.3
+					]
+				],
+				"13340.0": [
+					[
+						0.0,
+						0.0
+					],
+					[
+						330.0,
+						-117.0
+					],
+					[
+						490.0,
+						-124.0
+					],
+					[
+						640.0,
+						-146.0
+					],
+					[
+						800.0,
+						-212.0
+					],
+					[
+						935.0,
+						-325.0
+					]
+				]
+			}
+		},
+		"fill": {
+			"about": "how far the skin over the engines stands outside its sections, by station: on its crown and at the spine's foot, and on its shoulder, where it faces 28 degrees above level. Crown: dvids7636974, dvids7636971, flickr52055024731 and flickr40028715581 agree to 6 mm (gearfit/crownfit.py); shoulder: the far side's outline in flickr53868740696, the side's from flickr53869152345 (gearfit/shoulderedge.py)",
+			"crown": [
+				[
+					11000,
+					0
+				],
+				[
+					11300,
+					4
+				],
+				[
+					11600,
+					15
+				],
+				[
+					11850,
+					25
+				],
+				[
+					12050,
+					33
+				],
+				[
+					12350,
+					44
+				],
+				[
+					12650,
+					49
+				],
+				[
+					12950,
+					43
+				],
+				[
+					13200,
+					31
+				],
+				[
+					13400,
+					19
+				],
+				[
+					13490,
+					12
+				],
+				[
+					13700,
+					0
+				]
+			],
+			"shoulder": [
+				[
+					10400,
+					0
+				],
+				[
+					10700,
+					3
+				],
+				[
+					11200,
+					9
+				],
+				[
+					11600,
+					17
+				],
+				[
+					12000,
+					23
+				],
+				[
+					12250,
+					29
+				],
+				[
+					12500,
+					33
+				],
+				[
+					12650,
+					31
+				],
+				[
+					12950,
+					21
+				],
+				[
+					13100,
+					14
+				],
+				[
+					13250,
+					5
+				],
+				[
+					13380,
+					0
+				]
+			]
+		},
+		"waist": {
+			"points": "the forward body's widest, and where it meets the intake's flare",
+			"sections": {
+				"2050.0": [
+					[
+						466.0,
+						-31.0
+					],
+					[
+						414.6,
+						-170.7
+					]
+				],
+				"2351.6": [
+					[
+						496.7,
+						-58.0
+					],
+					[
+						455.3,
+						-182.2
+					]
+				],
+				"2653.2": [
+					[
+						531.1,
+						-74.1
+					],
+					[
+						495.0,
+						-182.4
+					]
+				],
+				"2954.8": [
+					[
+						566.2,
+						-77.1
+					],
+					[
+						533.8,
+						-171.5
+					]
+				],
+				"3256.4": [
+					[
+						599.3,
+						-68.2
+					],
+					[
+						571.1,
+						-152.7
+					]
+				],
+				"3558.0": [
+					[
+						626.2,
+						-53.5
+					],
+					[
+						604.4,
+						-134.1
+					]
+				],
+				"3859.6": [
+					[
+						649.8,
+						-44.3
+					],
+					[
+						637.0,
+						-131.4
+					]
+				],
+				"4161.2": [
+					[
+						674.5,
+						-48.0
+					],
+					[
+						673.7,
+						-154.9
+					]
+				],
+				"4462.9": [
+					[
+						698.7,
+						-62.6
+					],
+					[
+						715.5,
+						-197.1
+					]
+				],
+				"4764.5": [
+					[
+						723.3,
+						-81.1
+					],
+					[
+						751.5,
+						-233.6
+					]
+				],
+				"5066.1": [
+					[
+						749.8,
+						-99.4
+					],
+					[
+						778.7,
+						-247.5
+					]
+				],
+				"5367.7": [
+					[
+						778.1,
+						-116.7
+					],
+					[
+						795.8,
+						-231.8
+					]
+				],
+				"5428.0": [
+					[
+						784.0,
+						-120.0
+					],
+					[
+						798.0,
+						-225.0
+					]
+				]
+			}
+		},
+		"under": {
+			"points": "under the forward body: three on the way in, the keel",
+			"sections": {
+				"2050": [
+					[
+						341.7,
+						-270.8
+					],
+					[
+						237.1,
+						-337.0
+					],
+					[
+						119.4,
+						-370.0
+					],
+					[
+						0.0,
+						-376.0
+					]
+				],
+				"2226": [
+					[
+						360.1,
+						-279.1
+					],
+					[
+						249.1,
+						-344.3
+					],
+					[
+						124.7,
+						-373.7
+					],
+					[
+						0.0,
+						-376.0
+					]
+				],
+				"2369": [
+					[
+						374.2,
+						-284.5
+					],
+					[
+						258.4,
+						-348.8
+					],
+					[
+						128.8,
+						-375.1
+					],
+					[
+						0.0,
+						-376.0
+					]
+				],
+				"2531": [
+					[
+						393.2,
+						-288.1
+					],
+					[
+						270.7,
+						-352.7
+					],
+					[
+						134.4,
+						-375.9
+					],
+					[
+						0.0,
+						-377.0
+					]
+				],
+				"3006": [
+					[
+						448.2,
+						-286.7
+					],
+					[
+						307.5,
+						-353.1
+					],
+					[
+						152.7,
+						-373.6
+					],
+					[
+						0.0,
+						-377.0
+					]
+				],
+				"3449": [
+					[
+						503.7,
+						-275.7
+					],
+					[
+						348.9,
+						-352.5
+					],
+					[
+						174.5,
+						-379.9
+					],
+					[
+						0.0,
+						-386.0
+					]
+				],
+				"3716": [
+					[
+						535.4,
+						-263.0
+					],
+					[
+						376.5,
+						-348.3
+					],
+					[
+						189.2,
+						-383.3
+					],
+					[
+						0.0,
+						-391.0
+					]
+				],
+				"4124": [
+					[
+						583.0,
+						-235.8
+					],
+					[
+						422.0,
+						-340.3
+					],
+					[
+						212.3,
+						-388.3
+					],
+					[
+						0.0,
+						-397.0
+					]
+				],
+				"4497": [
+					[
+						640.0,
+						-345.0
+					],
+					[
+						470.0,
+						-385.0
+					],
+					[
+						240.0,
+						-395.0
+					],
+					[
+						0.0,
+						-396.0
+					]
+				],
+				"5000": [
+					[
+						600.0,
+						-335.0
+					],
+					[
+						430.0,
+						-368.0
+					],
+					[
+						220.0,
+						-379.0
+					],
+					[
+						0.0,
+						-380.0
+					]
+				],
+				"5428": [
+					[
+						590.0,
+						-320.0
+					],
+					[
+						400.0,
+						-350.0
+					],
+					[
+						200.0,
+						-364.0
+					],
+					[
+						0.0,
+						-365.0
+					]
+				]
+			}
+		},
+		"flank": {
+			"points": "behind the flare: the widest, below it, the ridge the flare runs back along to the top of the wing root's fairing",
+			"sections": {
+				"5428.0": [
+					[
+						784.0,
+						-120.0
+					],
+					[
+						798.0,
+						-225.0
+					],
+					[
+						801.0,
+						-407.0
+					]
+				],
+				"5727.7": [
+					[
+						799.0,
+						-113.4
+					],
+					[
+						818.6,
+						-244.1
+					],
+					[
+						865.0,
+						-432.3
+					]
+				],
+				"6027.4": [
+					[
+						815.2,
+						-113.5
+					],
+					[
+						837.2,
+						-253.2
+					],
+					[
+						903.5,
+						-448.5
+					]
+				],
+				"6327.1": [
+					[
+						832.0,
+						-119.0
+					],
+					[
+						854.0,
+						-255.6
+					],
+					[
+						921.4,
+						-457.3
+					]
+				],
+				"6626.8": [
+					[
+						848.4,
+						-128.4
+					],
+					[
+						868.8,
+						-255.7
+					],
+					[
+						925.7,
+						-460.4
+					]
+				],
+				"6926.5": [
+					[
+						863.4,
+						-139.7
+					],
+					[
+						881.4,
+						-256.9
+					],
+					[
+						922.9,
+						-459.2
+					]
+				],
+				"7226.2": [
+					[
+						876.5,
+						-151.7
+					],
+					[
+						891.7,
+						-260.0
+					],
+					[
+						916.6,
+						-453.7
+					]
+				],
+				"7525.9": [
+					[
+						887.7,
+						-163.8
+					],
+					[
+						899.5,
+						-264.6
+					],
+					[
+						908.8,
+						-443.9
+					]
+				],
+				"7825.6": [
+					[
+						897.4,
+						-176.2
+					],
+					[
+						906.0,
+						-270.3
+					],
+					[
+						901.9,
+						-431.5
+					]
+				],
+				"8125.3": [
+					[
+						906.8,
+						-189.6
+					],
+					[
+						912.5,
+						-277.2
+					],
+					[
+						898.4,
+						-419.1
+					]
+				],
+				"8425.0": [
+					[
+						917.1,
+						-204.1
+					],
+					[
+						921.0,
+						-285.5
+					],
+					[
+						900.6,
+						-409.8
+					]
+				],
+				"8724.7": [
+					[
+						929.2,
+						-218.8
+					],
+					[
+						932.5,
+						-294.7
+					],
+					[
+						909.6,
+						-405.4
+					]
+				],
+				"9024.4": [
+					[
+						943.2,
+						-231.6
+					],
+					[
+						947.3,
+						-303.8
+					],
+					[
+						924.9,
+						-405.9
+					]
+				],
+				"9324.1": [
+					[
+						959.1,
+						-240.4
+					],
+					[
+						964.8,
+						-311.7
+					],
+					[
+						944.9,
+						-410.8
+					]
+				],
+				"9623.8": [
+					[
+						975.9,
+						-245.0
+					],
+					[
+						983.9,
+						-318.8
+					],
+					[
+						967.7,
+						-420.1
+					]
+				],
+				"9923.5": [
+					[
+						992.3,
+						-247.5
+					],
+					[
+						1002.8,
+						-326.7
+					],
+					[
+						990.8,
+						-434.7
+					]
+				],
+				"10223.2": [
+					[
+						1006.9,
+						-251.9
+					],
+					[
+						1019.7,
+						-338.2
+					],
+					[
+						1012.1,
+						-456.1
+					]
+				],
+				"10522.8": [
+					[
+						1018.2,
+						-262.3
+					],
+					[
+						1032.9,
+						-355.8
+					],
+					[
+						1029.7,
+						-485.5
+					]
+				],
+				"10822.5": [
+					[
+						1025.5,
+						-281.1
+					],
+					[
+						1041.7,
+						-380.8
+					],
+					[
+						1042.7,
+						-522.7
+					]
+				],
+				"11122.2": [
+					[
+						1028.8,
+						-307.9
+					],
+					[
+						1045.9,
+						-412.3
+					],
+					[
+						1050.9,
+						-565.5
+					]
+				],
+				"11421.9": [
+					[
+						1028.6,
+						-340.2
+					],
+					[
+						1046.3,
+						-447.6
+					],
+					[
+						1054.8,
+						-610.0
+					]
+				],
+				"11721.6": [
+					[
+						1026.0,
+						-373.9
+					],
+					[
+						1044.4,
+						-483.2
+					],
+					[
+						1055.6,
+						-651.7
+					]
+				],
+				"12021.3": [
+					[
+						1022.2,
+						-405.0
+					],
+					[
+						1041.4,
+						-515.4
+					],
+					[
+						1054.4,
+						-686.1
+					]
+				],
+				"12321.0": [
+					[
+						1018.1,
+						-430.2
+					],
+					[
+						1038.5,
+						-541.4
+					],
+					[
+						1052.2,
+						-710.2
+					]
+				],
+				"12620.7": [
+					[
+						1014.4,
+						-447.6
+					],
+					[
+						1036.4,
+						-559.7
+					],
+					[
+						1049.7,
+						-722.1
+					]
+				],
+				"12920.4": [
+					[
+						1011.2,
+						-456.6
+					],
+					[
+						1035.4,
+						-569.7
+					],
+					[
+						1047.2,
+						-721.4
+					]
+				],
+				"13220.1": [
+					[
+						1008.8,
+						-457.1
+					],
+					[
+						1035.6,
+						-571.5
+					],
+					[
+						1041.0,
+						-735.0
+					]
+				],
+				"13340.0": [
+					[
+						1008.0,
+						-455.0
+					],
+					[
+						1036.0,
+						-590.0
+					],
+					[
+						1030.0,
+						-770.0
+					]
+				]
+			}
+		},
+		"ridge": {
+			"points": "the flare's top edge from the ramp's corner back",
+			"sections": {
+				"4124": [
+					[
+						704,
+						-380
+					]
+				],
+				"4766": [
+					[
+						760,
+						-391
+					]
+				],
+				"5428": [
+					[
+						801,
+						-407
+					]
+				]
+			}
+		},
+		"brow": {
+			"points": "between the ridge and the wing root's edge: the wall above the mouth, the top of the bulb the wing's leading edge runs into, then the root fairing's hollow",
+			"sections": {
+				"4766": [
+					[
+						770,
+						-440
+					]
+				],
+				"5072": [
+					[
+						800,
+						-472
+					]
+				],
+				"5428": [
+					[
+						836,
+						-496
+					]
+				],
+				"5529": [
+					[
+						850,
+						-505
+					]
+				],
+				"5588": [
+					[
+						912,
+						-530
+					]
+				],
+				"5640": [
+					[
+						966,
+						-541
+					]
+				],
+				"5774": [
+					[
+						1000,
+						-530
+					]
+				],
+				"6070": [
+					[
+						1015,
+						-512
+					]
+				],
+				"7400": [
+					[
+						1012,
+						-513
+					]
+				],
+				"8300": [
+					[
+						1000,
+						-506
+					]
+				],
+				"9350": [
+					[
+						1035,
+						-541
+					]
+				],
+				"10550": [
+					[
+						1098,
+						-616
+					]
+				],
+				"12000": [
+					[
+						1140,
+						-780
+					]
+				],
+				"12750": [
+					[
+						1108,
+						-843
+					]
+				],
+				"12900": [
+					[
+						1098,
+						-862
+					]
+				],
+				"13200": [
+					[
+						1076,
+						-892
+					]
+				],
+				"13340": [
+					[
+						1066,
+						-900
+					]
+				]
+			}
+		},
+		"shelf": {
+			"about": "where the ramp's top meets the belly and the body's side: [station, out, up], from the middle back along the crease",
+			"line": [
+				[
+					4470,
+					0,
+					-394
+				],
+				[
+					4500,
+					200,
+					-392
+				],
+				[
+					4600,
+					400,
+					-385
+				],
+				[
+					4780,
+					540,
+					-372
+				],
+				[
+					5021,
+					600,
+					-347
+				],
+				[
+					5131,
+					645,
+					-316
+				],
+				[
+					5238,
+					694,
+					-274
+				],
+				[
+					5330,
+					755,
+					-243
+				],
+				[
+					5428,
+					798,
+					-225
+				]
+			]
+		},
+		"lower": {
+			"points": "the fairing's edge on the wing, inside the wing, the body's side under it, the missile trough's outer lip, its inner lip, half way in along the belly, the middle",
+			"sections": {
+				"4766": [
+					[
+						779.0,
+						-494.0
+					],
+					[
+						797.0,
+						-620.0
+					],
+					[
+						818.0,
+						-780.0
+					],
+					[
+						838.0,
+						-962.0
+					],
+					[
+						815.0,
+						-988.0
+					],
+					[
+						660.8,
+						-1016.7
+					],
+					[
+						425.0,
+						-1046.0
+					],
+					[
+						320.4,
+						-1055.4
+					],
+					[
+						214.4,
+						-1062.3
+					],
+					[
+						107.4,
+						-1067.5
+					],
+					[
+						0.0,
+						-1072.0
+					]
+				],
+				"5072": [
+					[
+						812.0,
+						-555.0
+					],
+					[
+						832.0,
+						-680.0
+					],
+					[
+						850.0,
+						-830.0
+					],
+					[
+						856.0,
+						-985.0
+					],
+					[
+						838.0,
+						-1040.0
+					],
+					[
+						676.6,
+						-1072.4
+					],
+					[
+						430.0,
+						-1098.0
+					],
+					[
+						323.6,
+						-1104.6
+					],
+					[
+						216.2,
+						-1107.7
+					],
+					[
+						108.3,
+						-1108.4
+					],
+					[
+						0.0,
+						-1108.0
+					]
+				],
+				"5428": [
+					[
+						854.0,
+						-604.0
+					],
+					[
+						868.0,
+						-700.0
+					],
+					[
+						886.0,
+						-810.0
+					],
+					[
+						915.0,
+						-978.0
+					],
+					[
+						820.0,
+						-1103.0
+					],
+					[
+						658.4,
+						-1123.9
+					],
+					[
+						430.0,
+						-1131.0
+					],
+					[
+						324.3,
+						-1134.3
+					],
+					[
+						217.0,
+						-1135.8
+					],
+					[
+						108.8,
+						-1136.2
+					],
+					[
+						0.0,
+						-1136.0
+					]
+				],
+				"5529": [
+					[
+						866.0,
+						-604.0
+					],
+					[
+						871.0,
+						-705.0
+					],
+					[
+						888.0,
+						-820.0
+					],
+					[
+						922.0,
+						-979.0
+					],
+					[
+						822.0,
+						-1105.0
+					],
+					[
+						659.2,
+						-1126.3
+					],
+					[
+						430.0,
+						-1134.0
+					],
+					[
+						324.2,
+						-1137.4
+					],
+					[
+						216.9,
+						-1138.9
+					],
+					[
+						108.7,
+						-1139.3
+					],
+					[
+						0.0,
+						-1139.0
+					]
+				],
+				"5588": [
+					[
+						928.0,
+						-616.0
+					],
+					[
+						893.0,
+						-712.0
+					],
+					[
+						890.0,
+						-830.0
+					],
+					[
+						926.0,
+						-980.0
+					],
+					[
+						823.0,
+						-1107.0
+					],
+					[
+						659.6,
+						-1128.9
+					],
+					[
+						430.0,
+						-1137.0
+					],
+					[
+						324.1,
+						-1140.3
+					],
+					[
+						216.9,
+						-1141.6
+					],
+					[
+						108.7,
+						-1141.6
+					],
+					[
+						0.0,
+						-1141.0
+					]
+				],
+				"5640": [
+					[
+						981.0,
+						-622.0
+					],
+					[
+						906.0,
+						-732.0
+					],
+					[
+						892.0,
+						-845.0
+					],
+					[
+						930.0,
+						-981.0
+					],
+					[
+						824.0,
+						-1108.0
+					],
+					[
+						659.9,
+						-1130.3
+					],
+					[
+						430.0,
+						-1139.0
+					],
+					[
+						324.1,
+						-1142.4
+					],
+					[
+						216.8,
+						-1143.7
+					],
+					[
+						108.6,
+						-1143.7
+					],
+					[
+						0.0,
+						-1143.0
+					]
+				],
+				"5774": [
+					[
+						1034.0,
+						-612.0
+					],
+					[
+						945.0,
+						-785.0
+					],
+					[
+						899.0,
+						-880.0
+					],
+					[
+						936.0,
+						-982.0
+					],
+					[
+						826.0,
+						-1111.0
+					],
+					[
+						660.8,
+						-1133.9
+					],
+					[
+						430.0,
+						-1143.0
+					],
+					[
+						324.0,
+						-1146.3
+					],
+					[
+						216.7,
+						-1147.4
+					],
+					[
+						108.6,
+						-1147.1
+					],
+					[
+						0.0,
+						-1146.0
+					]
+				],
+				"6070": [
+					[
+						905.0,
+						-604.0
+					],
+					[
+						903.0,
+						-705.0
+					],
+					[
+						912.0,
+						-885.0
+					],
+					[
+						946.0,
+						-988.0
+					],
+					[
+						831.0,
+						-1116.0
+					],
+					[
+						663.4,
+						-1139.2
+					],
+					[
+						430.0,
+						-1149.0
+					],
+					[
+						323.8,
+						-1152.3
+					],
+					[
+						216.5,
+						-1153.5
+					],
+					[
+						108.4,
+						-1153.1
+					],
+					[
+						0.0,
+						-1152.0
+					]
+				],
+				"6500": [
+					[
+						922.0,
+						-600.0
+					],
+					[
+						917.0,
+						-700.0
+					],
+					[
+						929.0,
+						-888.0
+					],
+					[
+						960.0,
+						-993.0
+					],
+					[
+						837.0,
+						-1119.0
+					],
+					[
+						667.2,
+						-1143.9
+					],
+					[
+						432.0,
+						-1156.0
+					],
+					[
+						325.2,
+						-1159.8
+					],
+					[
+						217.4,
+						-1161.2
+					],
+					[
+						108.9,
+						-1161.0
+					],
+					[
+						0.0,
+						-1160.0
+					]
+				],
+				"7050": [
+					[
+						950.0,
+						-600.0
+					],
+					[
+						953.0,
+						-700.0
+					],
+					[
+						958.0,
+						-918.0
+					],
+					[
+						976.0,
+						-999.0
+					],
+					[
+						844.0,
+						-1121.0
+					],
+					[
+						672.9,
+						-1148.3
+					],
+					[
+						437.0,
+						-1164.0
+					],
+					[
+						329.1,
+						-1168.5
+					],
+					[
+						220.1,
+						-1170.3
+					],
+					[
+						110.2,
+						-1170.1
+					],
+					[
+						0.0,
+						-1169.0
+					]
+				],
+				"7400": [
+					[
+						985.0,
+						-610.0
+					],
+					[
+						984.0,
+						-735.0
+					],
+					[
+						979.0,
+						-940.0
+					],
+					[
+						987.0,
+						-1008.0
+					],
+					[
+						850.0,
+						-1123.0
+					],
+					[
+						677.4,
+						-1151.7
+					],
+					[
+						440.0,
+						-1170.0
+					],
+					[
+						331.4,
+						-1174.9
+					],
+					[
+						221.6,
+						-1176.6
+					],
+					[
+						111.0,
+						-1176.3
+					],
+					[
+						0.0,
+						-1175.0
+					]
+				],
+				"7730": [
+					[
+						1000.0,
+						-640.0
+					],
+					[
+						1009.0,
+						-786.0
+					],
+					[
+						997.0,
+						-946.0
+					],
+					[
+						999.0,
+						-1019.0
+					],
+					[
+						856.0,
+						-1126.0
+					],
+					[
+						681.4,
+						-1155.7
+					],
+					[
+						442.0,
+						-1176.0
+					],
+					[
+						332.8,
+						-1181.1
+					],
+					[
+						222.5,
+						-1182.9
+					],
+					[
+						111.4,
+						-1182.5
+					],
+					[
+						0.0,
+						-1181.0
+					]
+				],
+				"8071": [
+					[
+						1015.0,
+						-660.0
+					],
+					[
+						1027.0,
+						-843.0
+					],
+					[
+						1016.0,
+						-953.0
+					],
+					[
+						1014.0,
+						-1032.0
+					],
+					[
+						862.0,
+						-1130.0
+					],
+					[
+						685.2,
+						-1160.4
+					],
+					[
+						444.0,
+						-1183.0
+					],
+					[
+						334.2,
+						-1188.5
+					],
+					[
+						223.4,
+						-1190.6
+					],
+					[
+						111.9,
+						-1190.4
+					],
+					[
+						0.0,
+						-1189.0
+					]
+				],
+				"8311": [
+					[
+						1020.0,
+						-690.0
+					],
+					[
+						1036.0,
+						-881.0
+					],
+					[
+						1026.0,
+						-958.0
+					],
+					[
+						1022.0,
+						-1042.0
+					],
+					[
+						869.0,
+						-1133.0
+					],
+					[
+						690.0,
+						-1164.0
+					],
+					[
+						446.0,
+						-1188.0
+					],
+					[
+						335.6,
+						-1193.7
+					],
+					[
+						224.3,
+						-1195.8
+					],
+					[
+						112.3,
+						-1195.5
+					],
+					[
+						0.0,
+						-1194.0
+					]
+				],
+				"8550": [
+					[
+						1025.0,
+						-695.0
+					],
+					[
+						1040.0,
+						-908.0
+					],
+					[
+						1036.0,
+						-974.0
+					],
+					[
+						1029.0,
+						-1058.0
+					],
+					[
+						881.0,
+						-1134.0
+					],
+					[
+						697.9,
+						-1165.9
+					],
+					[
+						447.9,
+						-1192.5
+					],
+					[
+						336.7,
+						-1198.4
+					],
+					[
+						224.8,
+						-1200.5
+					],
+					[
+						112.5,
+						-1200.1
+					],
+					[
+						0.0,
+						-1198.5
+					]
+				],
+				"8750": [
+					[
+						1030.0,
+						-700.0
+					],
+					[
+						1043.0,
+						-930.0
+					],
+					[
+						1045.0,
+						-995.0
+					],
+					[
+						1034.0,
+						-1073.0
+					],
+					[
+						908.0,
+						-1135.0
+					],
+					[
+						715.4,
+						-1167.6
+					],
+					[
+						450.0,
+						-1196.0
+					],
+					[
+						337.3,
+						-1201.9
+					],
+					[
+						224.8,
+						-1204.0
+					],
+					[
+						112.4,
+						-1203.7
+					],
+					[
+						0.0,
+						-1202.0
+					]
+				],
+				"8900": [
+					[
+						1095.0,
+						-650.0
+					],
+					[
+						1090.0,
+						-840.0
+					],
+					[
+						1042.0,
+						-1008.0
+					],
+					[
+						1022.0,
+						-1101.0
+					],
+					[
+						947.0,
+						-1133.0
+					],
+					[
+						743.1,
+						-1166.1
+					],
+					[
+						453.0,
+						-1198.5
+					],
+					[
+						338.3,
+						-1204.5
+					],
+					[
+						224.9,
+						-1206.7
+					],
+					[
+						112.2,
+						-1206.2
+					],
+					[
+						0.0,
+						-1204.5
+					]
+				],
+				"9000": [
+					[
+						1135.0,
+						-622.0
+					],
+					[
+						1115.0,
+						-772.0
+					],
+					[
+						1040.0,
+						-1018.0
+					],
+					[
+						1004.0,
+						-1123.0
+					],
+					[
+						985.0,
+						-1131.0
+					],
+					[
+						774.0,
+						-1163.6
+					],
+					[
+						455.0,
+						-1200.0
+					],
+					[
+						338.6,
+						-1206.0
+					],
+					[
+						224.4,
+						-1208.2
+					],
+					[
+						111.8,
+						-1207.7
+					],
+					[
+						0.0,
+						-1206.0
+					]
+				],
+				"9400": [
+					[
+						1145.0,
+						-645.0
+					],
+					[
+						1125.0,
+						-792.0
+					],
+					[
+						1048.0,
+						-1010.0
+					],
+					[
+						1030.0,
+						-1112.0
+					],
+					[
+						1004.0,
+						-1133.0
+					],
+					[
+						785.8,
+						-1169.3
+					],
+					[
+						460.0,
+						-1205.0
+					],
+					[
+						342.0,
+						-1211.0
+					],
+					[
+						226.6,
+						-1213.0
+					],
+					[
+						112.9,
+						-1212.2
+					],
+					[
+						0.0,
+						-1210.0
+					]
+				],
+				"9850": [
+					[
+						1157.0,
+						-674.0
+					],
+					[
+						1137.0,
+						-815.0
+					],
+					[
+						1072.0,
+						-980.0
+					],
+					[
+						1050.0,
+						-1118.0
+					],
+					[
+						1010.0,
+						-1138.0
+					],
+					[
+						787.7,
+						-1170.5
+					],
+					[
+						462.0,
+						-1208.0
+					],
+					[
+						356.0,
+						-1215.8
+					],
+					[
+						242.1,
+						-1217.4
+					],
+					[
+						122.5,
+						-1215.5
+					],
+					[
+						0.0,
+						-1212.0
+					]
+				],
+				"10220": [
+					[
+						1167.0,
+						-700.0
+					],
+					[
+						1147.0,
+						-835.0
+					],
+					[
+						1105.0,
+						-1010.0
+					],
+					[
+						1098.0,
+						-1116.0
+					],
+					[
+						932.0,
+						-1150.0
+					],
+					[
+						733.4,
+						-1177.5
+					],
+					[
+						469.7,
+						-1210.0
+					],
+					[
+						374.0,
+						-1216.9
+					],
+					[
+						262.8,
+						-1218.5
+					],
+					[
+						135.5,
+						-1215.2
+					],
+					[
+						0.0,
+						-1209.1
+					]
+				],
+				"10600": [
+					[
+						1180.0,
+						-735.0
+					],
+					[
+						1168.0,
+						-862.0
+					],
+					[
+						1138.0,
+						-1052.0
+					],
+					[
+						1136.0,
+						-1112.0
+					],
+					[
+						935.0,
+						-1143.0
+					],
+					[
+						734.3,
+						-1172.6
+					],
+					[
+						479.9,
+						-1206.1
+					],
+					[
+						380.0,
+						-1214.1
+					],
+					[
+						270.0,
+						-1217.5
+					],
+					[
+						140.0,
+						-1213.5
+					],
+					[
+						0.0,
+						-1205.6
+					]
+				],
+				"11060": [
+					[
+						1195.0,
+						-773.0
+					],
+					[
+						1188.0,
+						-895.0
+					],
+					[
+						1166.0,
+						-1090.0
+					],
+					[
+						1147.0,
+						-1101.5
+					],
+					[
+						939.0,
+						-1132.0
+					],
+					[
+						737.5,
+						-1161.3
+					],
+					[
+						490.9,
+						-1204.7
+					],
+					[
+						380.0,
+						-1203.3
+					],
+					[
+						270.0,
+						-1205.3
+					],
+					[
+						140.0,
+						-1204.6
+					],
+					[
+						0.0,
+						-1200.9
+					]
+				],
+				"11450": [
+					[
+						1213.0,
+						-803.0
+					],
+					[
+						1222.0,
+						-930.0
+					],
+					[
+						1212.0,
+						-1092.0
+					],
+					[
+						1147.0,
+						-1096.0
+					],
+					[
+						943.0,
+						-1126.5
+					],
+					[
+						741.5,
+						-1154.6
+					],
+					[
+						500.2,
+						-1197.5
+					],
+					[
+						380.0,
+						-1191.3
+					],
+					[
+						270.0,
+						-1184.8
+					],
+					[
+						140.0,
+						-1182.4
+					],
+					[
+						0.0,
+						-1180.4
+					]
+				],
+				"11800": [
+					[
+						1232.0,
+						-835.0
+					],
+					[
+						1251.0,
+						-950.0
+					],
+					[
+						1243.0,
+						-1076.0
+					],
+					[
+						1145.0,
+						-1087.5
+					],
+					[
+						947.0,
+						-1117.0
+					],
+					[
+						745.7,
+						-1147.2
+					],
+					[
+						505.0,
+						-1193.3
+					],
+					[
+						380.0,
+						-1182.7
+					],
+					[
+						270.0,
+						-1167.5
+					],
+					[
+						140.0,
+						-1158.0
+					],
+					[
+						0.0,
+						-1155.9
+					]
+				],
+				"12080": [
+					[
+						1248.0,
+						-862.0
+					],
+					[
+						1262.0,
+						-962.0
+					],
+					[
+						1251.0,
+						-1067.0
+					],
+					[
+						1145.0,
+						-1077.5
+					],
+					[
+						950.0,
+						-1106.5
+					],
+					[
+						749.0,
+						-1141.8
+					],
+					[
+						505.0,
+						-1193.5
+					],
+					[
+						380.0,
+						-1179.8
+					],
+					[
+						270.0,
+						-1155.0
+					],
+					[
+						140.0,
+						-1136.7
+					],
+					[
+						0.0,
+						-1135.9
+					]
+				],
+				"12400": [
+					[
+						1243.0,
+						-884.0
+					],
+					[
+						1262.0,
+						-965.0
+					],
+					[
+						1253.0,
+						-1056.0
+					],
+					[
+						1148.0,
+						-1064.0
+					],
+					[
+						948.0,
+						-1094.5
+					],
+					[
+						749.8,
+						-1134.4
+					],
+					[
+						505.0,
+						-1185.0
+					],
+					[
+						380.0,
+						-1171.3
+					],
+					[
+						270.0,
+						-1142.2
+					],
+					[
+						140.0,
+						-1115.4
+					],
+					[
+						0.0,
+						-1113.3
+					]
+				],
+				"12600": [
+					[
+						1238.0,
+						-893.0
+					],
+					[
+						1262.0,
+						-965.0
+					],
+					[
+						1253.0,
+						-1048.0
+					],
+					[
+						1152.0,
+						-1055.0
+					],
+					[
+						945.0,
+						-1087.0
+					],
+					[
+						749.2,
+						-1128.0
+					],
+					[
+						505.0,
+						-1174.2
+					],
+					[
+						380.0,
+						-1165.6
+					],
+					[
+						270.0,
+						-1135.4
+					],
+					[
+						140.0,
+						-1102.9
+					],
+					[
+						0.0,
+						-1099.4
+					]
+				],
+				"12750": [
+					[
+						1231.0,
+						-900.0
+					],
+					[
+						1261.0,
+						-964.0
+					],
+					[
+						1254.0,
+						-1040.7
+					],
+					[
+						1162.0,
+						-1046.6
+					],
+					[
+						938.0,
+						-1080.5
+					],
+					[
+						745.6,
+						-1122.4
+					],
+					[
+						505.0,
+						-1166.2
+					],
+					[
+						380.0,
+						-1160.5
+					],
+					[
+						270.0,
+						-1129.2
+					],
+					[
+						140.0,
+						-1092.2
+					],
+					[
+						0.0,
+						-1087.1
+					]
+				],
+				"12900": [
+					[
+						1205.0,
+						-915.0
+					],
+					[
+						1257.0,
+						-962.0
+					],
+					[
+						1255.0,
+						-1032.8
+					],
+					[
+						1165.0,
+						-1037.7
+					],
+					[
+						930.0,
+						-1072.0
+					],
+					[
+						741.8,
+						-1114.9
+					],
+					[
+						505.0,
+						-1156.1
+					],
+					[
+						380.0,
+						-1153.5
+					],
+					[
+						270.0,
+						-1119.4
+					],
+					[
+						140.0,
+						-1077.9
+					],
+					[
+						0.0,
+						-1069.8
+					]
+				],
+				"13050": [
+					[
+						1185.0,
+						-925.0
+					],
+					[
+						1251.0,
+						-962.0
+					],
+					[
+						1254.0,
+						-1025.5
+					],
+					[
+						1160.0,
+						-1029.1
+					],
+					[
+						930.0,
+						-1061.1
+					],
+					[
+						729.8,
+						-1104.4
+					],
+					[
+						505.0,
+						-1148.5
+					],
+					[
+						380.0,
+						-1144.8
+					],
+					[
+						270.0,
+						-1105.8
+					],
+					[
+						140.0,
+						-1061.2
+					],
+					[
+						0.0,
+						-1048.2
+					]
+				],
+				"13200": [
+					[
+						1165.0,
+						-935.0
+					],
+					[
+						1240.0,
+						-963.0
+					],
+					[
+						1252.0,
+						-1015.1
+					],
+					[
+						1149.0,
+						-1018.8
+					],
+					[
+						941.0,
+						-1045.1
+					],
+					[
+						711.5,
+						-1097.8
+					],
+					[
+						505.0,
+						-1140.5
+					],
+					[
+						380.0,
+						-1135.5
+					],
+					[
+						270.0,
+						-1094.2
+					],
+					[
+						140.0,
+						-1043.2
+					],
+					[
+						0.0,
+						-1027.9
+					]
+				],
+				"13340": [
+					[
+						1150.0,
+						-943.0
+					],
+					[
+						1222.0,
+						-968.0
+					],
+					[
+						1236.0,
+						-1003.5
+					],
+					[
+						1109.0,
+						-1009.1
+					],
+					[
+						1018.0,
+						-1021.2
+					],
+					[
+						690.0,
+						-1098.0
+					],
+					[
+						505.0,
+						-1139.0
+					],
+					[
+						380.0,
+						-1127.0
+					],
+					[
+						270.0,
+						-1086.0
+					],
+					[
+						140.0,
+						-1027.0
+					],
+					[
+						0.0,
+						-1012.0
+					]
+				]
+			},
+			"about": "Aft of 10,220 the heights of the belly and the trough's lips are from level views, 2026-12-25 (gearfit/bellyedge.py, profile.py): the belly's outline in dvids7636974, dvids7636971, flickr48390065017, flickr40028715581 and flickr52055024731 and the trough's lips and the side's lower corner in four of them, which agree to about 8 mm; the front view mod45164209 has it right at 10,000 to 10,800. The steep views from below, which first set them 20 to 50 mm lower, hardly tell a height. Of eleven knots: the fairing's edge, the side, the trough's two lips, half way to the engine's lowest line, that line, and four across the channel between the engines. The channel is from mod45166135's original seen from behind, its eye 90 lower than solved, where the belly's seams draw its section: at 12,190 flat at -1128 to 160 out, -1154 at 276, -1175 at 344, -1189 at 448; at 13,290, where the finish changes, -1033 to 60 out, -1064 at 185, -1126 at 324, -1148 at 517; at the skin's end -1012 to 60, -1044 at 189, -1101 at 302, -1140 at 505 (both 8 to 10 lower than that photo alone gives, as the level views have the engines' lowest line); its middle at 11,500 and 12,835 from small marks beside it and at 10,540 from the pylon's socket; between them faired. The trough's lips aft of 13,200 are cast from both sides of commons37c4f91293 (gearfit/lipcast.py), which agree to about 10 mm: they close in a point at (13,525, 1,024), where commons8e3f3157ea has it too."
+		},
+		"trough": {
+			"about": "how far each half-buried missile trough is hollowed under the line between its lips: [station, depth]. Shallowing at both troughs' ends, laid over commons8e3f3157ea, commons37c4f91293, dvids5605044, dvids9117878 and mod45157164: within about 15 at the fore trough's tail (8,311 to 9,400). Between 5,600 and 8,550, and 10,300 and 12,900, one simple depth",
+			"sag": [
+				[
+					4790,
+					0
+				],
+				[
+					5000,
+					38
+				],
+				[
+					5250,
+					72
+				],
+				[
+					5600,
+					89
+				],
+				[
+					8550,
+					89
+				],
+				[
+					8750,
+					66
+				],
+				[
+					8900,
+					36
+				],
+				[
+					9000,
+					8
+				],
+				[
+					9031,
+					0
+				],
+				[
+					9840,
+					0
+				],
+				[
+					9920,
+					30
+				],
+				[
+					10060,
+					64
+				],
+				[
+					10300,
+					84
+				],
+				[
+					12900,
+					84
+				],
+				[
+					13050,
+					72
+				],
+				[
+					13200,
+					52
+				],
+				[
+					13340,
+					10
+				]
+			]
+		},
+		"end": {
+			"about": "how far back the skin's last ring leans, by height: [up, back]. From the nozzles' surround in dvids7636974, commons8e3f3157ea, mod45157164 and mod45166134; the flat bulkhead inside it stands at 13,290",
+			"station": 13340,
+			"lean": [
+				[
+					-1250,
+					230
+				],
+				[
+					-1155,
+					215
+				],
+				[
+					-1010,
+					85
+				],
+				[
+					-800,
+					40
+				],
+				[
+					-640,
+					10
+				],
+				[
+					-480,
+					25
+				],
+				[
+					-350,
+					60
+				],
+				[
+					-245,
+					105
+				],
+				[
+					-160,
+					150
+				],
+				[
+					600,
+					165
+				]
+			]
+		},
+		"spine": {
+			"points": "shares of the foot's width and of the height over the foot: the crown, four on the way down, the foot",
+			"sections": {
+				"2226": [
+					[
+						0,
+						1
+					],
+					[
+						0.36,
+						0.93
+					],
+					[
+						0.66,
+						0.75
+					],
+					[
+						0.87,
+						0.5
+					],
+					[
+						0.97,
+						0.25
+					],
+					[
+						1,
+						0
+					]
+				],
+				"3000": [
+					[
+						0,
+						1
+					],
+					[
+						0.36,
+						0.95
+					],
+					[
+						0.665,
+						0.79
+					],
+					[
+						0.88,
+						0.55
+					],
+					[
+						0.98,
+						0.27
+					],
+					[
+						1,
+						0
+					]
+				],
+				"3716": [
+					[
+						0,
+						1
+					],
+					[
+						0.36,
+						0.955
+					],
+					[
+						0.67,
+						0.8
+					],
+					[
+						0.868,
+						0.55
+					],
+					[
+						0.955,
+						0.27
+					],
+					[
+						1,
+						0
+					]
+				],
+				"4250": [
+					[
+						0,
+						1
+					],
+					[
+						0.36,
+						0.961
+					],
+					[
+						0.68,
+						0.835
+					],
+					[
+						0.925,
+						0.6
+					],
+					[
+						1.04,
+						0.27
+					],
+					[
+						1,
+						0
+					]
+				],
+				"5000": [
+					[
+						0,
+						1
+					],
+					[
+						0.36,
+						0.958
+					],
+					[
+						0.67,
+						0.815
+					],
+					[
+						0.9,
+						0.58
+					],
+					[
+						1.01,
+						0.28
+					],
+					[
+						1,
+						0
+					]
+				],
+				"6204": [
+					[
+						0,
+						1
+					],
+					[
+						0.33,
+						0.96
+					],
+					[
+						0.6,
+						0.83
+					],
+					[
+						0.8,
+						0.6
+					],
+					[
+						0.92,
+						0.3
+					],
+					[
+						1,
+						0
+					]
+				],
+				"7200": [
+					[
+						0,
+						1
+					],
+					[
+						0.33,
+						0.97
+					],
+					[
+						0.57,
+						0.86
+					],
+					[
+						0.76,
+						0.61
+					],
+					[
+						0.89,
+						0.3
+					],
+					[
+						1,
+						0
+					]
+				],
+				"8320": [
+					[
+						0,
+						1
+					],
+					[
+						0.33,
+						0.98
+					],
+					[
+						0.55,
+						0.885
+					],
+					[
+						0.75,
+						0.62
+					],
+					[
+						0.88,
+						0.3
+					],
+					[
+						1,
+						0
+					]
+				],
+				"10800": [
+					[
+						0,
+						1
+					],
+					[
+						0.33,
+						0.98
+					],
+					[
+						0.58,
+						0.88
+					],
+					[
+						0.78,
+						0.62
+					],
+					[
+						0.91,
+						0.3
+					],
+					[
+						1,
+						0
+					]
+				],
+				"13340": [
+					[
+						0,
+						1
+					],
+					[
+						0.33,
+						0.98
+					],
+					[
+						0.62,
+						0.9
+					],
+					[
+						0.86,
+						0.66
+					],
+					[
+						0.98,
+						0.33
+					],
+					[
+						1,
+						0
+					]
+				],
+				"14622": [
+					[
+						0,
+						1
+					],
+					[
+						0.33,
+						0.97
+					],
+					[
+						0.62,
+						0.9
+					],
+					[
+						0.9,
+						0.7
+					],
+					[
+						1,
+						0.4
+					],
+					[
+						1,
+						0
+					]
+				]
+			}
+		},
+		"ramp": {
+			"about": "the intake's ramp: its leading edge [station, out, up] and the ducts' roof at the mouth [out, up]",
+			"front": [
+				[
+					4110,
+					0,
+					-487
+				],
+				[
+					4111,
+					152,
+					-481
+				],
+				[
+					4114,
+					350,
+					-461
+				],
+				[
+					4119,
+					545,
+					-425
+				],
+				[
+					4124,
+					704,
+					-380
+				]
+			],
+			"roof": [
+				[
+					0,
+					-636
+				],
+				[
+					136,
+					-632
+				],
+				[
+					374,
+					-615
+				],
+				[
+					617,
+					-566
+				],
+				[
+					762,
+					-508
+				]
+			]
+		},
+		"duct": {
+			"about": "an engine's intake: seen only at the mouth; the rest guessed, passing outside the nose wheel's bay, over the main wheel's and down to the engine: [station, inner, outer, floor, roof, squareness, how far its floor rises outboard]",
+			"source": "guess",
+			"middle": [
+				400,
+				-790
+			],
+			"inner": [
+				52,
+				40
+			],
+			"outer": [
+				822,
+				766
+			],
+			"floor": [
+				-1052,
+				-1024,
+				-945
+			],
+			"corner": 22,
+			"room": [
+				[
+					5060,
+					54,
+					812,
+					-1056,
+					-545,
+					16,
+					104
+				],
+				[
+					5440,
+					216,
+					790,
+					-1072,
+					-430,
+					5,
+					110
+				],
+				[
+					5800,
+					224,
+					790,
+					-1070,
+					-400,
+					4.5,
+					100
+				],
+				[
+					6600,
+					224,
+					800,
+					-1050,
+					-350,
+					4,
+					80
+				],
+				[
+					7100,
+					220,
+					820,
+					-1010,
+					-300,
+					3.5,
+					50
+				],
+				[
+					7900,
+					150,
+					866,
+					-880,
+					-140,
+					2.6,
+					10
+				],
+				[
+					8700,
+					120,
+					860,
+					-642,
+					98,
+					2,
+					0
+				],
+				[
+					9400,
+					118,
+					862,
+					-640,
+					104,
+					2,
+					0
+				],
+				[
+					9850,
+					135,
+					875,
+					-700,
+					40,
+					2,
+					0
+				],
+				[
+					10600,
+					205,
+					945,
+					-940,
+					-200,
+					2,
+					0
+				]
+			],
+			"radius": 370
+		},
+		"wing": {
+			"leading": [
+				[
+					800,
+					5660,
+					-575
+				],
+				[
+					1130,
+					6074,
+					-604
+				],
+				[
+					5218,
+					11448,
+					-865
+				]
+			],
+			"trailing": [
+				[
+					800,
+					12934,
+					-1003
+				],
+				[
+					1258,
+					12915,
+					-980
+				],
+				[
+					3225,
+					12818,
+					-884
+				],
+				[
+					5220,
+					12718,
+					-800
+				]
+			],
+			"thickness": [
+				[
+					0,
+					0
+				],
+				[
+					0.004,
+					0.0032
+				],
+				[
+					0.0125,
+					0.0056
+				],
+				[
+					0.03,
+					0.0086
+				],
+				[
+					0.06,
+					0.0119
+				],
+				[
+					0.1,
+					0.0148
+				],
+				[
+					0.2,
+					0.0193
+				],
+				[
+					0.3,
+					0.0218
+				],
+				[
+					0.4,
+					0.023
+				],
+				[
+					0.5,
+					0.023
+				],
+				[
+					0.6,
+					0.0216
+				],
+				[
+					0.7,
+					0.0185
+				],
+				[
+					0.8,
+					0.0146
+				],
+				[
+					0.87,
+					0.0118
+				],
+				[
+					0.95,
+					0.0052
+				],
+				[
+					1,
+					0.001
+				]
+			],
+			"root": {
+				"about": "how much fuller the wing's top is at its root than its section: [out, up], reached 260 behind the leading edge and gone by 8,000 aft",
+				"line": [
+					[
+						860,
+						62
+					],
+					[
+						905,
+						58
+					],
+					[
+						1124,
+						38
+					],
+					[
+						1410,
+						11
+					],
+					[
+						1560,
+						2
+					],
+					[
+						1700,
+						0
+					]
+				],
+				"source": "photo match",
+				"note": "The top's outline from ahead (mod45164209), straight from 467 down at the wall to 549 down 1,410 out. It then meets the port wall within 12 of the fold four photos show from the side (shape.root)",
+				"under": {
+					"about": "how much its underside stands over its section there: [behind the leading edge, up], and the share of it by the distance out",
+					"line": [
+						[
+							0,
+							-3
+						],
+						[
+							119,
+							8
+						],
+						[
+							304,
+							44
+						],
+						[
+							470,
+							68
+						],
+						[
+							556,
+							80
+						],
+						[
+							696,
+							84
+						],
+						[
+							919,
+							92
+						],
+						[
+							1200,
+							104
+						],
+						[
+							1359,
+							104
+						],
+						[
+							1501,
+							100
+						],
+						[
+							1676,
+							94
+						],
+						[
+							1795,
+							80
+						],
+						[
+							1939,
+							64
+						],
+						[
+							2127,
+							40
+						],
+						[
+							2356,
+							8
+						],
+						[
+							2500,
+							0
+						]
+					],
+					"source": "photo match",
+					"note": "The corner between the wing's underside and the body's side, one line from the leading edge to the main bay, seen from ahead in mod45164209 and from the side in dvids5411829 (port), dvids9117878 and dvids5411819 (starboard): 6,500 aft 915 out 648 down, 7,050 952 690, 7,580 995 758, 8,071 1,027 843, 8,708 1,043 926. The side views agree within 150 along it, 15 up. Further out, starboard's dark seam: dvids9117878, dvids5411819 and flickr19330034343 meet at 1,112 out all along it, within 5: 6,080 aft 632 down, 6,520 aft 692, 7,040 aft 746. dvids8904926's dark wedge there is the wing's shadow, not its corner",
+					"out": [
+						[
+							860,
+							1.0
+						],
+						[
+							910,
+							1.0
+						],
+						[
+							950,
+							0.93
+						],
+						[
+							1000,
+							0.76
+						],
+						[
+							1050,
+							0.55
+						],
+						[
+							1112,
+							0.34
+						],
+						[
+							1250,
+							0.14
+						],
+						[
+							1410,
+							0.05
+						],
+						[
+							1600,
+							0
+						]
+					]
+				}
+			}
+		},
+		"canard": {
+			"leading": [
+				[
+					2336,
+					505,
+					-44
+				],
+				[
+					3702,
+					1895,
+					-324
+				]
+			],
+			"trailing": [
+				[
+					3797,
+					648,
+					-16
+				],
+				[
+					4142,
+					1896,
+					-305
+				]
+			],
+			"thickness": [
+				[
+					0,
+					0
+				],
+				[
+					0.0125,
+					0.006
+				],
+				[
+					0.05,
+					0.0115
+				],
+				[
+					0.1,
+					0.0155
+				],
+				[
+					0.2,
+					0.0195
+				],
+				[
+					0.35,
+					0.021
+				],
+				[
+					0.5,
+					0.0195
+				],
+				[
+					0.7,
+					0.013
+				],
+				[
+					0.9,
+					0.005
+				],
+				[
+					1,
+					0.001
+				]
+			],
+			"root": {
+				"line": [
+					[
+						2336,
+						512
+					],
+					[
+						2400,
+						522
+					],
+					[
+						2500,
+						529
+					],
+					[
+						2600,
+						534
+					],
+					[
+						2700,
+						538
+					],
+					[
+						2740,
+						542
+					],
+					[
+						2775,
+						554
+					],
+					[
+						2810,
+						570
+					],
+					[
+						2860,
+						585
+					],
+					[
+						2920,
+						594
+					],
+					[
+						2995,
+						598
+					],
+					[
+						3060,
+						590
+					],
+					[
+						3130,
+						579
+					],
+					[
+						3220,
+						572
+					],
+					[
+						3300,
+						576
+					],
+					[
+						3400,
+						587
+					],
+					[
+						3500,
+						597
+					],
+					[
+						3600,
+						604
+					],
+					[
+						3700,
+						612
+					],
+					[
+						3797,
+						620
+					]
+				],
+				"uncertainty": 8,
+				"source": "dvids9117878",
+				"note": "[station, out] at rest of the inner edge, read off the photo laid flat on the surface turned 56 degrees: cut away round the boss, the spigot's fairing left out"
+			}
+		},
+		"fin": {
+			"leading": [
+				[
+					300,
+					11220
+				],
+				[
+					605,
+					11690
+				],
+				[
+					2800,
+					15044
+				]
+			],
+			"trailing": [
+				[
+					60,
+					14503
+				],
+				[
+					2300,
+					15710
+				],
+				[
+					2384,
+					15742
+				],
+				[
+					2391,
+					15764
+				],
+				[
+					2455,
+					15801
+				],
+				[
+					2517,
+					15835
+				],
+				[
+					2766,
+					15945
+				],
+				[
+					2886,
+					15998
+				]
+			],
+			"tip": [
+				[
+					15038,
+					2800
+				],
+				[
+					15095,
+					2836
+				],
+				[
+					15185,
+					2864
+				],
+				[
+					15290,
+					2880
+				],
+				[
+					15400,
+					2886
+				],
+				[
+					15535,
+					2882
+				],
+				[
+					15620,
+					2868
+				],
+				[
+					15710,
+					2843
+				],
+				[
+					15825,
+					2801
+				],
+				[
+					15945,
+					2766
+				]
+			],
+			"thickness": [
+				[
+					0,
+					0
+				],
+				[
+					0.01,
+					0.12
+				],
+				[
+					0.03,
+					0.25
+				],
+				[
+					0.08,
+					0.48
+				],
+				[
+					0.15,
+					0.7
+				],
+				[
+					0.25,
+					0.9
+				],
+				[
+					0.38,
+					1
+				],
+				[
+					0.55,
+					0.97
+				],
+				[
+					0.7,
+					0.82
+				],
+				[
+					0.85,
+					0.47
+				],
+				[
+					1,
+					0.1
+				]
+			],
+			"width": [
+				[
+					0,
+					86
+				],
+				[
+					300,
+					84
+				],
+				[
+					600,
+					81
+				],
+				[
+					750,
+					76.5
+				],
+				[
+					900,
+					72
+				],
+				[
+					1200,
+					64
+				],
+				[
+					1500,
+					56.2
+				],
+				[
+					1800,
+					48.7
+				],
+				[
+					2100,
+					42.6
+				],
+				[
+					2400,
+					37.2
+				],
+				[
+					2550,
+					32
+				],
+				[
+					2700,
+					23
+				],
+				[
+					2760,
+					18
+				]
+			]
+		},
+		"pod_right": {
+			"axis": [
+				[
+					10784,
+					5360,
+					-857
+				],
+				[
+					12000,
+					5360,
+					-836
+				],
+				[
+					13177,
+					5350,
+					-808
+				]
+			],
+			"radius": [
+				[
+					10784,
+					0
+				],
+				[
+					10800,
+					22
+				],
+				[
+					10850,
+					48
+				],
+				[
+					10940,
+					76
+				],
+				[
+					11060,
+					98
+				],
+				[
+					11250,
+					113
+				],
+				[
+					11600,
+					118
+				],
+				[
+					12600,
+					113
+				],
+				[
+					13050,
+					103
+				],
+				[
+					13165,
+					90
+				],
+				[
+					13177,
+					0
+				]
+			]
+		},
+		"pod_left": {
+			"axis": [
+				[
+					10784,
+					5366,
+					-859
+				],
+				[
+					12000,
+					5368,
+					-837
+				],
+				[
+					13157,
+					5371,
+					-814
+				]
+			],
+			"radius": [
+				[
+					10784,
+					0
+				],
+				[
+					10800,
+					22
+				],
+				[
+					10850,
+					48
+				],
+				[
+					10940,
+					76
+				],
+				[
+					11060,
+					98
+				],
+				[
+					11250,
+					113
+				],
+				[
+					11600,
+					118
+				],
+				[
+					12500,
+					113
+				],
+				[
+					12850,
+					88
+				],
+				[
+					13050,
+					48
+				],
+				[
+					13130,
+					22
+				],
+				[
+					13157,
+					0
+				]
+			]
+		},
+		"nozzle": {
+			"about": "one straight axis an engine, [station, out, up] where it passes, how many degrees it turns in and droops going aft; radii are square to it, clocks in degrees from straight up toward outboard. Rings and axis from dvids7636974, dvids7636971, flickr52055024731, flickr40028715581, flickr48390065017, commons37c4f91293 and mod45157164 (2 to 8 mm a ring a photo); places on the casing from five of them, to 1 degree and 10 mm; the inside from mod45166134 and mod45166135 solved together (its holders' stations to 150 mm). Nozzle wide open, as with the engines off",
+			"axis": [
+				14100,
+				513,
+				-659
+			],
+			"inward": 0.8,
+			"droop": 3.27,
+			"casing": [
+				[
+					13575,
+					498
+				],
+				[
+					13638,
+					494
+				],
+				[
+					14089,
+					447
+				],
+				[
+					14175,
+					441
+				]
+			],
+			"sag": [
+				[
+					94,
+					0
+				],
+				[
+					134,
+					15
+				],
+				[
+					150,
+					18
+				],
+				[
+					180,
+					16
+				],
+				[
+					199,
+					24
+				],
+				[
+					225,
+					14
+				],
+				[
+					266,
+					0
+				]
+			],
+			"seal": {
+				"about": "the perforated plates between the shovel and the casing, [station, clock]: their outer edge and the shovel's, a seam at each point (dvids7636974, their end below from mod45166135, where the belly's own plates begin)",
+				"outer": [
+					[
+						13371,
+						88.7
+					],
+					[
+						13434,
+						90.0
+					],
+					[
+						13518,
+						93.3
+					],
+					[
+						13591,
+						98.5
+					],
+					[
+						13647,
+						104.7
+					],
+					[
+						13696,
+						112.7
+					],
+					[
+						13713,
+						122.7
+					],
+					[
+						13711,
+						134.1
+					],
+					[
+						13670,
+						146
+					],
+					[
+						13632,
+						150.5
+					]
+				],
+				"inner": [
+					[
+						13357,
+						98.0
+					],
+					[
+						13421,
+						99.6
+					],
+					[
+						13488,
+						102.2
+					],
+					[
+						13552,
+						105.7
+					],
+					[
+						13604,
+						110.2
+					],
+					[
+						13643,
+						115.8
+					],
+					[
+						13662,
+						124.2
+					],
+					[
+						13652,
+						133.0
+					],
+					[
+						13612,
+						141.5
+					],
+					[
+						13585,
+						145
+					]
+				]
+			},
+			"exit": [
+				14680,
+				356
+			]
+		},
+		"root": {
+			"about": "The body's side where the wing's leading edge meets it, each side its own. Starboard: the gun's fairing, a bulb from its nose at 5,550. Port: a plain wall, the wing's own nose running into it at 5,767 to 5,787. By station: the wall; starboard's fold, where its top leaves the wall; its crest, the furthest out; the turn under it; its foot on the wall. Behind the gun, from 6,400, the fairing goes on under the wing to the main bay as a slope from the wing's seam in to the wall",
+			"source": "photo match",
+			"uncertainty": [
+				20,
+				20,
+				20
+			],
+			"note": "Starboard's foot is the fairing's dark seam, cast on the wall from five photos (dvids9117878, dvids7636971, dvids9514730, flickr52055024731, dvids5411819: noses 5,535 to 5,587); its fold from four, within 15; its crest from above (flickr53869152345, flickr53868740696). Port's fold from four (dvids8904926, flickr48390065017, flickr40028715581, flickr48379482936), within 15: 5,900 aft 524 down, 6,030 aft 493, 6,190 aft 472, 6,380 aft 464. Between 5,650 and 5,800 its crest is the mean of the outline from above and the gun plate's place in dvids9117878 and dvids5411819, which stand 45 apart. Aft of 6,240 the slope's outer edge is the seam (shape.wing.root.under) and, from 7,280, the edge flickr19330034343 shows on the wing's underside; its face is the outline mod45164209 shows from ahead, in shade: 1,090 out 772 down, 1,060 796, 1,030 823 at about 7,000. The small inlet's mouth on it (7,420 aft, dvids9117878 and dvids5411819 within 3) fixes its face there: 1,041 out 809 down to 993 out 887 down",
+			"wall": {
+				"points": "[station, side at 500 down, at 604 down, at 705 down]",
+				"line": [
+					[
+						5428,
+						837,
+						854,
+						869
+					],
+					[
+						5560,
+						853,
+						868,
+						874
+					],
+					[
+						5787,
+						884,
+						897,
+						897
+					],
+					[
+						6070,
+						904,
+						905,
+						903
+					],
+					[
+						6400,
+						921,
+						922,
+						918
+					],
+					[
+						6750,
+						925,
+						932,
+						940
+					],
+					[
+						7050,
+						930,
+						945,
+						954
+					],
+					[
+						7230,
+						935,
+						955,
+						968
+					],
+					[
+						7400,
+						940,
+						968,
+						981
+					]
+				]
+			},
+			"starboard": {
+				"points": "[station, fold up, crest out, up, turn out, up, foot up]",
+				"line": [
+					[
+						5550,
+						-606,
+						868,
+						-606,
+						868,
+						-606,
+						-606
+					],
+					[
+						5553,
+						-596,
+						882,
+						-606,
+						876,
+						-617,
+						-628
+					],
+					[
+						5560,
+						-587,
+						893,
+						-607,
+						882,
+						-626,
+						-646
+					],
+					[
+						5585,
+						-570,
+						922,
+						-609,
+						898,
+						-645,
+						-684
+					],
+					[
+						5650,
+						-546,
+						980,
+						-613,
+						942,
+						-672,
+						-748
+					],
+					[
+						5724,
+						-530,
+						1036,
+						-618,
+						994,
+						-695,
+						-785
+					],
+					[
+						5808,
+						-517,
+						1096,
+						-622,
+						1040,
+						-712,
+						-808
+					],
+					[
+						5919,
+						-503,
+						1131,
+						-626,
+						1078,
+						-725,
+						-832
+					],
+					[
+						6053,
+						-488,
+						1138,
+						-630,
+						1085,
+						-738,
+						-848
+					],
+					[
+						6200,
+						-471,
+						1138,
+						-632,
+						1080,
+						-748,
+						-858
+					],
+					[
+						6400,
+						-463,
+						1125,
+						-664,
+						1074,
+						-757,
+						-866
+					],
+					[
+						6900,
+						-460,
+						1112,
+						-719,
+						1062,
+						-788,
+						-902
+					],
+					[
+						7280,
+						-460,
+						1113,
+						-757,
+						1048,
+						-797,
+						-925
+					],
+					[
+						7500,
+						-460,
+						1106,
+						-776,
+						1046,
+						-808,
+						-932
+					],
+					[
+						7840,
+						-460,
+						1095,
+						-811,
+						1048,
+						-842,
+						-936
+					],
+					[
+						8180,
+						-460,
+						1083,
+						-852,
+						1050,
+						-884,
+						-940
+					],
+					[
+						8530,
+						-460,
+						1072,
+						-893,
+						1055,
+						-914,
+						-942
+					]
+				],
+				"hands": [
+					8000,
+					8600
+				]
+			},
+			"port": {
+				"hands": [
+					6600,
+					7300
+				]
+			},
+			"shelf": {
+				"about": "The fairing along the wing's root behind the gun and the canopy: from its seam high on the body's side a hollow down to a seam just over the wing, a shelf out from that to a crest, and a short slope to its riveted edge on the wing",
+				"points": "[station, the low seam out, up over the wing's top, the crest out, up over the wing, the edge out]",
+				"line": [
+					[
+						7450,
+						985,
+						-6,
+						1000,
+						-6,
+						1055
+					],
+					[
+						7600,
+						1006,
+						8,
+						1040,
+						7,
+						1102
+					],
+					[
+						7750,
+						1030,
+						15,
+						1078,
+						13,
+						1147
+					],
+					[
+						8000,
+						1068,
+						26,
+						1132,
+						22,
+						1201
+					],
+					[
+						8300,
+						1115,
+						37,
+						1192,
+						31,
+						1240
+					],
+					[
+						8530,
+						1146,
+						42,
+						1232,
+						36,
+						1275
+					],
+					[
+						9000,
+						1155,
+						46,
+						1293,
+						39,
+						1345
+					],
+					[
+						9500,
+						1177,
+						48,
+						1341,
+						41,
+						1399
+					],
+					[
+						9900,
+						1197,
+						55,
+						1370,
+						45,
+						1445
+					],
+					[
+						10300,
+						1216,
+						59,
+						1405,
+						50,
+						1476
+					],
+					[
+						10600,
+						1226,
+						61,
+						1419,
+						51,
+						1483
+					],
+					[
+						11000,
+						1234,
+						60,
+						1428,
+						50,
+						1482
+					],
+					[
+						11380,
+						1240,
+						57,
+						1438,
+						45,
+						1473
+					],
+					[
+						11700,
+						1244,
+						52,
+						1420,
+						38,
+						1453
+					],
+					[
+						11820,
+						1245,
+						48,
+						1380,
+						34,
+						1416
+					],
+					[
+						11870,
+						1245,
+						46,
+						1268,
+						33,
+						1300
+					]
+				],
+				"source": "photo match",
+				"uncertainty": [
+					20,
+					15,
+					10
+				],
+				"note": "The edge's rivets, on the wing, and the crest's and the seam's shades from dvids9514730 laid on the wing's top; the low seam's height from the sides (flickr48390065017, dvids8904926, flickr48379482936: 545 down at 8,530, 565 at 9,000, 590 at 9,500, 615 at 10,000, 650 at 10,500); its corner by the seam across it from three photos (dvids9514730, flickr53868740696, flickr53869152345: 8,530 aft, 1,182 out). The crest's height, a little under the seam's, is a guess held by the shades' places: level enough to stay as dark as the wing. Both sides alike: only starboard's is seen from above"
+			}
+		},
+		"canopy": {
+			"arch": [
+				[
+					3581,
+					null
+				],
+				[
+					3596,
+					1100
+				],
+				[
+					3617,
+					1000
+				],
+				[
+					3639,
+					900
+				],
+				[
+					3661,
+					800
+				],
+				[
+					3683,
+					700
+				],
+				[
+					3702,
+					600
+				],
+				[
+					3712,
+					null
+				]
+			],
+			"frames": [
+				55,
+				50
+			],
+			"corners": [
+				85,
+				60
+			],
+			"screen": {
+				"front": [
+					[
+						2269,
+						0
+					],
+					[
+						2272,
+						30
+					],
+					[
+						2282,
+						72
+					],
+					[
+						2300,
+						120
+					],
+					[
+						2330,
+						172
+					],
+					[
+						2370,
+						212
+					],
+					[
+						2400,
+						238
+					],
+					[
+						2450,
+						270
+					],
+					[
+						2500,
+						294
+					],
+					[
+						2600,
+						330
+					]
+				],
+				"low": [
+					[
+						2700,
+						629
+					],
+					[
+						2800,
+						631
+					],
+					[
+						3000,
+						632
+					],
+					[
+						3200,
+						635
+					],
+					[
+						3400,
+						638
+					],
+					[
+						3700,
+						643
+					]
+				]
+			},
+			"pane": {
+				"low": [
+					[
+						3700,
+						641
+					],
+					[
+						3800,
+						647
+					],
+					[
+						4000,
+						664
+					],
+					[
+						4200,
+						683
+					],
+					[
+						4400,
+						698
+					],
+					[
+						4600,
+						712
+					],
+					[
+						4800,
+						725
+					],
+					[
+						5000,
+						737
+					],
+					[
+						5200,
+						749
+					],
+					[
+						5400,
+						763
+					],
+					[
+						5600,
+						775
+					],
+					[
+						5822,
+						790
+					]
+				],
+				"rear": [
+					[
+						6097,
+						null
+					],
+					[
+						6080,
+						911
+					],
+					[
+						6050,
+						899
+					],
+					[
+						6000,
+						874
+					],
+					[
+						5950,
+						849
+					],
+					[
+						5900,
+						825
+					],
+					[
+						5850,
+						800
+					],
+					[
+						5822,
+						790
+					]
+				]
+			},
+			"joint": [
+				[
+					6204,
+					null
+				],
+				[
+					6196,
+					889
+				],
+				[
+					6180,
+					881
+				],
+				[
+					6150,
+					865
+				],
+				[
+					6100,
+					839
+				],
+				[
+					6000,
+					783
+				],
+				[
+					5900,
+					726
+				],
+				[
+					5800,
+					668
+				],
+				[
+					5700,
+					612
+				],
+				[
+					5628,
+					null
+				]
+			],
+			"uncertainty": 8,
+			"source": [
+				"dvids9117878",
+				"dvids8904926",
+				"flickr52055024731",
+				"dvids4112016",
+				"flickr53869152345",
+				"dvids9514730",
+				"mod45152551"
+			],
+			"note": "Edges of the glass and its frames, [station, up] with no height at the crown and the foot, the mean of the photos laid flat on the skin: arch is the joint between windscreen and canopy, frames the painted widths ahead of it and behind it, corners the radii of the glass's lower corners beside it, joint the canopy's rear edge, which runs straight up from a corner on the foot. screen.front is [station, out], read from above: a photo from the front and one from the side, which differ by 20.",
+			"swing": {
+				"at": [
+					6096,
+					852
+				],
+				"degrees": 30.7,
+				"uncertainty": 10,
+				"photos": [
+					"dvids7636961",
+					"dvids8848256"
+				],
+				"note": "The open canopy of dvids7636961 (its camera solved from 19 points, most within 5 mm) laid on the closed one by its arch, foot, heel and crown, within 9 mm but for one point of 15; dvids8848256, solved apart from 12 points, sees the arch, both feet and the rear corner where that turn puts them."
+			}
+		},
+		"slat": {
+			"about": "by the place out where each cut meets the leading edge; distances behind the edge run along the stream",
+			"source": "photo match",
+			"rear": [
+				[
+					1821,
+					535
+				],
+				[
+					3460,
+					481
+				],
+				[
+					5109,
+					305
+				]
+			],
+			"cuts": {
+				"inner": 1821,
+				"split": 3460,
+				"outer": 5109
+			},
+			"slant": [
+				[
+					1821,
+					0
+				],
+				[
+					3460,
+					0.41
+				],
+				[
+					5109,
+					0.39
+				]
+			],
+			"axis": [
+				[
+					1825,
+					717,
+					-497
+				],
+				[
+					5107,
+					409,
+					-283
+				]
+			],
+			"tracks": [
+				[
+					7595,
+					2115,
+					118,
+					72
+				],
+				[
+					7740,
+					2265,
+					72,
+					60
+				],
+				[
+					8305,
+					2620,
+					112,
+					70
+				],
+				[
+					8820,
+					3060,
+					72,
+					60
+				],
+				[
+					8995,
+					3155,
+					115,
+					70
+				],
+				[
+					9540,
+					3590,
+					102,
+					70
+				],
+				[
+					9695,
+					3730,
+					75,
+					64
+				],
+				[
+					10245,
+					4135,
+					100,
+					70
+				],
+				[
+					11050,
+					4775,
+					100,
+					60
+				]
+			],
+			"covers": [
+				[
+					7870,
+					2150
+				],
+				[
+					8895,
+					2960
+				],
+				[
+					9790,
+					3640
+				]
+			],
+			"uncertainty": {
+				"rear": 13,
+				"cuts": 10,
+				"axis": [
+					80,
+					115
+				]
+			},
+			"note": "slats out in seven views from above (dvids9514730; flickr53869152345, flickr53868740696 and flickr53869090804, both wings), their corners within 30 mm, 5 to 20 degrees down; slats in from below (dvids5605044: cuts, lower edge, tracks), covers and tracks also in commons37c4f91293. The line they turn about tapers with the slat, and lies as far from the ramp's upper edge as from its lower one, so the back slides on the ramp. rear: the wing's edge behind the slat; slant: how far each cut runs in for each mm aft; axis: [out, behind the leading edge, above it]; tracks: [station, out, length across, width]"
+		}
+	},
+	"parachute": {
+		"about": "The braking parachute, millimetres along its own axis from the mouth of its housing and, for the cloth, along a seam from the middle of its vent. Three photos in use, fitted together (references/research/parachute-2026-12-24, ten.py): mod45147966 and commons3248bc458e from behind, through the cameras solved on the jet itself, by 992 places where a ring's edge crosses a gore, to 8 at the median and 17 at four fifths; fastairZJ936 from the side by its hem, its outline and where its lines meet, to a pixel (31). The strap leaves the housing 218 below the nose tip and trails 2 to 4 degrees above the jet's own line.",
+		"source": "photo match",
+		"photos": [
+			"mod45147966",
+			"commons3248bc458e",
+			"fastairZJ936",
+			"fastairZJ805"
+		],
+		"uncertainty": 40,
+		"fixed": [
+			14640,
+			0,
+			-218
+		],
+		"strap": {
+			"length": 3455,
+			"wide": 55,
+			"thick": 9
+		},
+		"axial": 5300,
+		"rim": 1939,
+		"depth": 1846,
+		"swell": 0.05,
+		"power": 2.78,
+		"gores": 24,
+		"rings": 6,
+		"gap": 87,
+		"vent": 252,
+		"pilot": {
+			"length": 780,
+			"cord": 520,
+			"bag": 900
+		},
+		"layout": "Six rings of cloth in 24 gores, the photos' rings 382, 378, 366, 375, 381 and 339 with 82, 88, 98, 94 and 75 between, drawn alike but for the last. The rim and depth are the curve's own, which the hem stops short of. Guessed: the strap's width and thickness, the lines' (8 across), the narrow tapes' places across a gore, the loose small parachute and bag as limp cloth, how it fills. The door lies 97 degrees open, nearly level, its end seen past the nozzles in fastairZJ805.",
+		"door": 97,
+		"ring": 376,
+		"short": 37
+	}
+}

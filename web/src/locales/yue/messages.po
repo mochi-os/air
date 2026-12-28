@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr ""
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr ""
 
@@ -529,6 +533,10 @@ msgstr ""
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr ""
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "進場（Vapp）"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr ""
@@ -724,6 +732,14 @@ msgstr ""
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr ""
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "最佳爬升（Vy）"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "最佳滑翔（引擎熄火）"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr ""
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr ""
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1977,6 +1998,14 @@ msgstr ""
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
+msgstr ""
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr ""
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
@@ -2442,6 +2471,10 @@ msgstr ""
 msgctxt "ship"
 msgid "Fujian"
 msgstr ""
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "全幅操縱（Vo）"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr ""
 msgid "List"
 msgstr ""
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr ""
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr ""
@@ -3273,6 +3310,10 @@ msgstr ""
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr ""
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "亂流中最高速度（Vno）"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,7 +3908,15 @@ msgid "Page function"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr ""
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
+msgstr ""
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -4578,6 +4627,10 @@ msgstr ""
 msgid "Searching..."
 msgstr ""
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr ""
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr ""
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr ""
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr ""
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr ""
 
@@ -4901,7 +4958,7 @@ msgid "Speed up time"
 msgstr ""
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr ""
 
 #: src/components/GameCanvas.tsx
@@ -4920,6 +4977,10 @@ msgstr ""
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr ""
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "失速，半襟翼"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr ""
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr ""
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "最陡爬升（Vx）"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

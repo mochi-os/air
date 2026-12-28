@@ -1,6 +1,7 @@
 // The speeds reference: each aircraft's measured speeds, and their reading for
 // the jet as it flies. The figures come from flying the flight model (the world
-// repository's games/air/flight/vspeeds_test.go, run with tools/vspeeds.sh) at
+// repository's games/air/flight/vspeeds_test.go, run with tools/vspeeds.sh and
+// the aircraft's name, which ends with this table) at
 // two weights and three altitudes, as KCAS, what the HUD reads. A refresh
 // replaces an aircraft's table here, its weights with its cells. The one
 // exception is the never-exceed speed, which is not flown: it is the flight
@@ -23,15 +24,15 @@ const fa18c: Table = {
   weights: [11372, 21770],
   altitudes: [30, 4572, 9144],
   rows: [
-    { id: 'vx-mil', cells: [[190, 303], [218, 344], [252, 315]] },
+    { id: 'vx-mil', cells: [[190, 303], [218, 345], [252, 315]] },
     { id: 'vx-ab', cells: [[414, 408], [457, 462], [344, 350]] },
     { id: 'vy-mil', cells: [[415, 414], [439, 444], [330, 333]] },
     { id: 'vy-ab', cells: [[549, 550], [485, 486], [363, 365]] },
     { id: 'vyse', cells: [[417, 433], [446, 448], [333, 338]] },
-    { id: 'glide', cells: [[197, 272], [199, 277], [202, 280]] },
-    { id: 'corner', cells: [[320, 383], [334, 391], [332, 359]] },
-    { id: 'sustained', cells: [[403, 417], [429, 435], [356, 359]] },
-    { id: 'tightest', cells: [[173, 157], [115, 187], [190, 238]] },
+    { id: 'glide', cells: [[197, 272], [198, 277], [202, 280]] },
+    { id: 'corner', cells: [[317, 383], [335, 391], [332, 359]] },
+    { id: 'sustained', cells: [[326, 377], [410, 470], [351, 351]] },
+    { id: 'tightest', cells: [[141, 158], [121, 184], [136, 206]] },
     { id: 'vs1', cells: [[94, 133], [96, 156], [109, 180]] },
     { id: 'vs0', cells: [[98, 136], [101, 160], null] },
     { id: 'vapp', cells: [[121, 167], [122, 167], null] },
@@ -41,24 +42,233 @@ const fa18c: Table = {
   ],
 }
 
-export const SPEEDS: Readonly<Record<string, Table>> = { fa18c }
+// The Typhoon, light at minimum fuel and heavy at its greatest take-off weight,
+// both clean with two ASRAAMs
+const typhoon: Table = {
+  weights: [11986, 23500],
+  altitudes: [30, 4572, 9144],
+  rows: [
+    { id: 'vx-mil', cells: [[514, 512], [424, 424], [315, 322]] },
+    { id: 'vx-ab', cells: [[522, 513], [445, 445], [331, 334]] },
+    { id: 'vy-mil', cells: [[535, 532], [449, 448], [333, 332]] },
+    { id: 'vy-ab', cells: [[559, 558], [468, 466], [348, 348]] },
+    { id: 'vyse', cells: [[455, 458], [425, 423], [318, 319]] },
+    { id: 'glide', cells: [[194, 273], [196, 277], [199, 276]] },
+    { id: 'corner', cells: [[293, 409], [312, 418], [321, 432]] },
+    { id: 'sustained', cells: [[363, 505], [403, 403], [314, 319]] },
+    { id: 'tightest', cells: [[196, 196], [148, 196], [138, 259]] },
+    { id: 'vs1', cells: [[102, 138], [103, 139], [104, 152]] },
+    { id: 'vs0', cells: [[97, 138], [98, 139], null] },
+    { id: 'vapp', cells: [[137, 192], [137, 193], null] },
+    { id: 'vne', cells: [[758, 758], [796, 796], [823, 823]] },
+  ],
+}
 
+// The F-35A, B and C, light on 500 kg of fuel and heavy with full tanks, clean,
+// a missile in each of the four places in their bays
+const f35a: Table = {
+  weights: [13790, 21568],
+  altitudes: [30, 4572, 9144],
+  rows: [
+    { id: 'vx-mil', cells: [[187, 270], [222, 311], [277, 299]] },
+    { id: 'vx-ab', cells: [[143, 257], [205, 409], [313, 319]] },
+    { id: 'vy-mil', cells: [[534, 532], [423, 423], [322, 321]] },
+    { id: 'vy-ab', cells: [[571, 571], [450, 450], [339, 338]] },
+    { id: 'glide', cells: [[224, 281], [227, 285], [232, 283]] },
+    { id: 'corner', cells: [[406, 553], [440, 390], [334, 362]] },
+    { id: 'sustained', cells: [[206, 210], [170, 313], [251, 319]] },
+    { id: 'tightest', cells: [[144, 151], [131, 177], [138, 233]] },
+    { id: 'vs1', cells: [[100, 127], [102, 142], [116, 167]] },
+    { id: 'vs0', cells: [[119, 150], [120, 151], null] },
+    { id: 'vapp', cells: [[142, 177], [142, 178], null] },
+    { id: 'vne', cells: [[739, 739], [777, 777], [804, 804]] },
+  ],
+}
+
+const f35b: Table = {
+  weights: [15151, 20775],
+  altitudes: [30, 4572, 9144],
+  rows: [
+    { id: 'vx-mil', cells: [[199, 257], [237, 303], [284, 299]] },
+    { id: 'vx-ab', cells: [[232, 231], [238, 404], [312, 318]] },
+    { id: 'vy-mil', cells: [[530, 528], [422, 421], [320, 321]] },
+    { id: 'vy-ab', cells: [[569, 569], [449, 448], [338, 338]] },
+    { id: 'glide', cells: [[235, 277], [238, 280], [242, 280]] },
+    { id: 'corner', cells: [[371, 447], [396, 448], [289, 351]] },
+    { id: 'sustained', cells: [[203, 206], [304, 307], [248, 312]] },
+    { id: 'tightest', cells: [[143, 148], [127, 173], [140, 231]] },
+    { id: 'vs1', cells: [[106, 125], [107, 137], [126, 162]] },
+    { id: 'vs0', cells: [[125, 147], [126, 148], null] },
+    { id: 'vapp', cells: [[149, 174], [149, 174], null] },
+    { id: 'vne', cells: [[739, 739], [777, 777], [804, 804]] },
+  ],
+}
+
+const f35c: Table = {
+  weights: [16285, 24743],
+  altitudes: [30, 4572, 9144],
+  rows: [
+    { id: 'vx-mil', cells: [[179, 253], [210, 286], [258, 294]] },
+    { id: 'vx-ab', cells: [[193, 236], [201, 400], [309, 316]] },
+    { id: 'vy-mil', cells: [[523, 521], [417, 417], [318, 319]] },
+    { id: 'vy-ab', cells: [[567, 567], [447, 447], [338, 337]] },
+    { id: 'glide', cells: [[215, 264], [217, 267], [218, 268]] },
+    { id: 'corner', cells: [[342, 432], [359, 451], [342, 328]] },
+    { id: 'sustained', cells: [[181, 334], [274, 277], [226, 317]] },
+    { id: 'tightest', cells: [[149, 130], [123, 149], [107, 212]] },
+    { id: 'vs1', cells: [[95, 118], [96, 122], [97, 140]] },
+    { id: 'vs0', cells: [[109, 135], [110, 136], null] },
+    { id: 'vapp', cells: [[130, 160], [130, 160], null] },
+    { id: 'vne', cells: [[739, 739], [777, 777], [804, 804]] },
+  ],
+}
+
+// The SR22 and SR22T, light with a tenth of their fuel and heavy with all of it, to
+// the highest each is allowed (17,500 and 25,000 ft). Printed by the
+// world repository's games/air/aircraft/sr22/survey_test.go: the stalls are flown,
+// and the rest are the manuals', as the marks on the cockpit's airspeed tape are.
+const sr22: Table = {
+  weights: [1195, 1421],
+  altitudes: [30, 2667, 5334],
+  rows: [
+    { id: 'vx', cells: [[88, 88], [88, 88], [88, 88]] },
+    { id: 'vy', cells: [[108, 108], [100, 100], [92, 92]] },
+    { id: 'glide-one', cells: [[92, 92], [92, 92], [92, 92]] },
+    { id: 'vo', cells: [[118, 128], [118, 128], [118, 128]] },
+    { id: 'vs1', cells: [[61, 67], [61, 67], [61, 67]] },
+    { id: 'vs-half', cells: [[57, 62], [57, 62], [57, 62]] },
+    { id: 'vs0', cells: [[52, 57], [52, 57], [52, 57]] },
+    { id: 'approach', cells: [[68, 74], [68, 74], [68, 74]] },
+    { id: 'vno', cells: [[176, 176], [176, 176], [176, 176]] },
+    { id: 'vne', cells: [[205, 205], [205, 205], [205, 205]] },
+  ],
+}
+
+const sr22t: Table = {
+  weights: [1241, 1466],
+  altitudes: [30, 5334, 7620],
+  rows: [
+    { id: 'vx', cells: [[88, 88], [88, 88], [88, 88]] },
+    { id: 'vy', cells: [[103, 103], [101, 101], [101, 101]] },
+    { id: 'glide-one', cells: [[92, 92], [92, 92], [92, 92]] },
+    { id: 'vo', cells: [[120, 130], [120, 130], [120, 130]] },
+    { id: 'vs1', cells: [[62, 67], [62, 67], [62, 67]] },
+    { id: 'vs-half', cells: [[57, 62], [57, 62], [57, 62]] },
+    { id: 'vs0', cells: [[53, 58], [53, 58], [53, 58]] },
+    { id: 'approach', cells: [[69, 75], [69, 75], [69, 75]] },
+    { id: 'vno', cells: [[176, 176], [176, 176], [150, 150]] },
+    { id: 'vne', cells: [[205, 205], [205, 205], [175, 175]] },
+  ],
+}
+
+// The Rafale EH, light at minimum fuel and heavy at its greatest takeoff
+// weight, both with a MICA on each wingtip: the weight over full internal fuel
+// is weight alone, without the drag of tanks and bombs
+const rafale: Table = {
+  weights: [10224, 24500],
+  altitudes: [30, 4572, 9144],
+  rows: [
+    { id: 'vx-mil', cells: [[332, 337], [454, 460], [341, 357]] },
+    { id: 'vx-ab', cells: [[341, 337], [473, 471], [356, 367]] },
+    { id: 'vy-mil', cells: [[498, 504], [475, 473], [359, 365]] },
+    { id: 'vy-ab', cells: [[550, 548], [482, 479], [380, 378]] },
+    { id: 'vyse', cells: [[384, 405], [449, 453], [340, 350]] },
+    { id: 'glide', cells: [[197, 305], [198, 310], [203, 312]] },
+    { id: 'corner', cells: [[280, 459], [298, 468], [308, 439]] },
+    { id: 'sustained', cells: [[334, 352], [464, 473], [346, 367]] },
+    { id: 'tightest', cells: [[181, 180], [135, 245], [157, 341]] },
+    { id: 'vs1', cells: [[98, 154], [99, 161], [99, 177]] },
+    { id: 'vs0', cells: [[96, 151], [97, 161], null] },
+    { id: 'vapp', cells: [[119, 184], [119, 185], null] },
+    // its law accrues overstress past 390 m/s equivalent (flight/carefree.go)
+    { id: 'vne', cells: [[758, 758], [796, 796], [823, 823]] },
+  ],
+}
+
+// The F-16C Block 52 and 52+, light at minimum fuel and heavy at the 42,300 lb an
+// F-16C may take off at, both with an AIM-120C on each wingtip and nothing else
+// hung: the 52+'s conformal tanks count as weight alone
+const f16c52: Table = {
+  weights: [9781, 19187],
+  altitudes: [30, 4572, 9144],
+  rows: [
+    { id: 'vx-mil', cells: [[419, 420], [446, 448], [334, 339]] },
+    { id: 'vx-ab', cells: [[426, 423], [459, 461], [344, 348]] },
+    { id: 'vy-mil', cells: [[529, 531], [460, 463], [345, 345]] },
+    { id: 'vy-ab', cells: [[566, 568], [483, 484], [361, 363]] },
+    { id: 'glide', cells: [[187, 260], [187, 261], [188, 262]] },
+    { id: 'corner', cells: [[379, 471], [363, 479], [369, 550]] },
+    { id: 'sustained', cells: [[450, 570], [483, 489], [364, 370]] },
+    { id: 'tightest', cells: [[253, 247], [189, 194], [145, 351]] },
+    { id: 'vs1', cells: [[114, 161], [113, 181], [125, 208]] },
+    { id: 'vs0', cells: [[117, 165], [118, 183], null] },
+    { id: 'vapp', cells: [[147, 208], [148, 210], null] },
+    { id: 'vne', cells: [[739, 739], [777, 777], [804, 804]] },
+  ],
+}
+
+const f16c52plus: Table = {
+  weights: [10131, 19187],
+  altitudes: [30, 4572, 9144],
+  rows: [
+    { id: 'vx-mil', cells: [[419, 420], [445, 448], [334, 339]] },
+    { id: 'vx-ab', cells: [[426, 423], [460, 461], [343, 348]] },
+    { id: 'vy-mil', cells: [[529, 531], [461, 463], [345, 345]] },
+    { id: 'vy-ab', cells: [[567, 568], [482, 484], [361, 363]] },
+    { id: 'glide', cells: [[190, 260], [191, 261], [191, 262]] },
+    { id: 'corner', cells: [[382, 470], [368, 479], [380, 550]] },
+    { id: 'sustained', cells: [[465, 570], [483, 489], [364, 370]] },
+    { id: 'tightest', cells: [[251, 247], [190, 194], [164, 351]] },
+    { id: 'vs1', cells: [[116, 161], [116, 181], [129, 208]] },
+    { id: 'vs0', cells: [[119, 165], [120, 183], null] },
+    { id: 'vapp', cells: [[150, 208], [151, 210], null] },
+    { id: 'vne', cells: [[739, 739], [777, 777], [804, 804]] },
+  ],
+}
+
+// The Su-57, light at minimum fuel and heavy with full tanks, both with four
+// R-77Ms and two R-74M2s in its bays and nothing outside
+const su57: Table = {
+  weights: [20324, 29524],
+  altitudes: [30, 4572, 9144],
+  rows: [
+    { id: 'vx-mil', cells: [[214, 510], [447, 450], [336, 343]] },
+    { id: 'vx-ab', cells: [[523, 519], [497, 496], [370, 368]] },
+    { id: 'vy-mil', cells: [[523, 520], [474, 476], [355, 357]] },
+    { id: 'vy-ab', cells: [[601, 602], [540, 510], [381, 381]] },
+    { id: 'vyse', cells: [[377, 373], [341, 340], [337, 327]] },
+    { id: 'glide', cells: [[212, 258], [215, 259], [218, 268]] },
+    { id: 'corner', cells: [[276, 280], [303, 295], [262, 306]] },
+    { id: 'sustained', cells: [[308, 396], [394, 486], [351, 362]] },
+    { id: 'tightest', cells: [[116, 117], [172, 173], [137, 179]] },
+    { id: 'vs1', cells: [[92, 110], [95, 114], [97, 121]] },
+    { id: 'vs0', cells: [[89, 108], [92, 110], null] },
+    { id: 'vapp', cells: [[146, 173], [146, 173], null] },
+    // its law accrues overstress past 390 m/s equivalent (flight/carefree.go)
+    { id: 'vne', cells: [[758, 758], [796, 796], [823, 823]] },
+  ],
+}
+
+export const SPEEDS: Readonly<Record<string, Table>> = { f35a, f35b, f35c, fa18c, typhoon, sr22, sr22t, rafale, f16c52, f16c52plus, su57 }
 // A row's reading: the speed at the jet's weight, and the light and heavy
-// speeds around it, all at its altitude; or the cell as it stands
+// speeds around it, all at its altitude, in a unit a knot is `knot` of; or the
+// cell as it stands
 export type Reading = { figure: number; light: number; heavy: number } | 'vertical' | null
 
 const between = (a: number, b: number, t: number) => a + (b - a) * t
 
 // reading answers a row for a jet of mass kg at altitude m. Between two of the
 // survey's altitudes both of its speeds are interpolated, and between its
-// weights the jet's own; a jet past either end reads that end, as one above
+// weights the jet's own, by the weight's square root, which a stall and an
+// approach go with; a jet past either end reads that end, as one above
 // 30,000 ft reads 30,000 ft. A cell the next altitude cannot be interpolated
 // with (a vertical climb, or none) gives way to the nearer of the two.
 export function reading(
   table: Table,
   cells: readonly [Cell, Cell, Cell],
   mass: number,
-  altitude: number
+  altitude: number,
+  knot = 1
 ): Reading {
   const [sea, middle, top] = table.altitudes
   const height = Math.min(Math.max(altitude, sea), top)
@@ -76,13 +286,11 @@ export function reading(
         : above
   if (!Array.isArray(pair)) return pair as 'vertical' | null
   const [light, heavy] = pair as readonly [number, number]
-  const share = Math.min(
-    Math.max((mass - table.weights[0]) / (table.weights[1] - table.weights[0]), 0),
-    1
-  )
+  const [least, most, own] = [...table.weights, mass].map(Math.sqrt)
+  const share = Math.min(Math.max((own - least) / (most - least), 0), 1)
   return {
-    figure: Math.round(between(light, heavy, share)),
-    light: Math.round(light),
-    heavy: Math.round(heavy),
+    figure: Math.round(between(light, heavy, share) * knot),
+    light: Math.round(light * knot),
+    heavy: Math.round(heavy * knot),
   }
 }

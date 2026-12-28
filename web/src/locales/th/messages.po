@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {เปิดเมนู (การแจ้งเตือนที่ยังไม่ได้อ่าน # รายการ)} other {เปิดเมนู (การแจ้งเตือนที่ยังไม่ได้อ่าน # รายการ)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} ลงมาด้วยร่มชูชีพ"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} ชนกับ {other}"
 
@@ -529,6 +533,10 @@ msgstr "ใครก็ตามที่เข้าสู่ระบบ"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "ทุกอย่างที่สมัครรับฟีดนี้จะหยุดรับ คุณสามารถคัดลอก URL ใหม่ได้ภายหลัง"
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "เข้าร่อนลง (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "ปุ่มเข้าใกล้ {button}, มาตรวัดความสูง {altimeter}"
@@ -724,6 +732,14 @@ msgstr "ไต่ระดับดีที่สุด (Vy, แรงขับ
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "ไต่ระดับดีที่สุด (Vy, สันดาปท้าย)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "ไต่ระดับดีที่สุด (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "ร่อนดีที่สุด (เครื่องยนต์ดับ)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "ลง {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "ลงด้วยร่มชูชีพ"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "สิ้นสุดแล้ว"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "สิ้นสุดก่อนเริ่มต้น"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "เครื่องยนต์"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "ไฟ เครื่องยนต์"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "ไฟเตือนเชื้อเพลิง"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "ฝูเจี้ยน"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "บังคับเลี้ยวได้เต็มที่ (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "ลิงก์"
 msgid "List"
 msgstr "รายการ"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "กระเปาะชี้เป้า Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "โหลดความแตกต่าง"
@@ -3273,6 +3310,10 @@ msgstr "ประเภทแมตช์"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "แมตช์"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "สูงสุดในอากาศปั่นป่วน (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "ฟังก์ชันของหน้า"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "ร่มชูชีพ"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "ร่มเบรก"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "สลักนิรภัยของร่มชูชีพเสียบอยู่"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "ค้นหา ติดตาม และจัดเรียงม�
 msgid "Searching..."
 msgstr "กำลังค้นหา..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "ความสูงของที่นั่ง"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "ที่นั่งปลอดภัย"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "ข้อความบรรทัดเดียวเท่านั้น"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "ไต่ระดับดีที่สุดด้วยเครื่องยนต์เดียว (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "ไต่ระดับดีที่สุดด้วยเครื่องยนต์เดียว (Vyse, สันดาปท้าย)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "เร่งเวลา"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "ความเร็วเป็น KCAS ข้อมูลได้มาจากการทดลองในเกม ความแตกต่างใด ๆ จากอากาศยานจริงสะท้อนถึงข้อผิดพลาดของแบบจำลองการบินในเครื่องจำลอง"
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "ความเร็วเป็น {speed} ข้อมูลได้มาจากการทดลองในเกม ความแตกต่างใด ๆ จากอากาศยานจริงสะท้อนถึงข้อผิดพลาดของแบบจำลองการบินในเครื่องจำลอง"
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "กางปีก"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "สตอล, สภาพสะอาด (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "สตอล, แฟลปครึ่งหนึ่ง"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "ไต่ชันที่สุด (Vx, แรงขับ 100%)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "ไต่ชันที่สุด (Vx, สันดาปท้าย)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "ไต่ชันที่สุด (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

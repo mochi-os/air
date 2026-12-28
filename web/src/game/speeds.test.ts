@@ -34,7 +34,12 @@ describe('the speeds reference', () => {
     const others = ['h125', 'sr22', 'sr22t'] // a helicopter and propeller aircraft have rows of their own
     for (const [kind, table] of Object.entries(SPEEDS)) {
       if (others.includes(kind)) continue
-      const rows = fa18c.rows.map((r) => r.id).filter((id) => id !== 'vyse' || airframe(kind).engines !== 1) // a jet of one engine has no climb on one of two
+      const plain: Record<string, string> = { 'vx-mil': 'vx', 'vy-mil': 'vy', vyse: 'vyse-mil' }
+      const rows = fa18c.rows
+        .map((r) => r.id)
+        .filter((id) => id !== 'vyse' || airframe(kind).engines !== 1) // a jet of one engine has no climb on one of two
+        .filter((id) => airframe(kind).boost || !id.endsWith('-ab'))
+        .map((id) => (airframe(kind).boost ? id : (plain[id] ?? id))) // one without reheat has a single climb of each kind
       expect(table.rows.map((r) => r.id), kind).toEqual(rows)
       expect(table.weights[0], kind).toBeLessThan(table.weights[1])
       const speeds = (id: string, at: number) => table.rows.find((r) => r.id === id)!.cells[at] as readonly [number, number]
@@ -60,7 +65,18 @@ describe('the speeds reference', () => {
     expect(reading(sample, row('vy-mil'), 11200, 30)).toEqual({ figure: 562, light: 562, heavy: 576 })
     expect(reading(sample, row('vy-mil'), 15600, 30)).toEqual({ figure: 576, light: 562, heavy: 576 })
     expect(reading(sample, row('vy-mil'), 13400, 30)).toEqual({ figure: 569, light: 562, heavy: 576 })
-    expect(reading(sample, row('vy-ab'), 13400, 30)).toEqual({ figure: 565, light: 600, heavy: 530 }) // the heavier jet's speed the lower
+    expect(reading(sample, row('vy-ab'), 13400, 30)).toEqual({ figure: 564, light: 600, heavy: 530 }) // the heavier jet's speed the lower
+  })
+
+  it("goes with the weight's square root, as a stall does", () => {
+    const stall: Table = { weights: [10000, 22500], altitudes: [30, 4572, 9144], rows: [] }
+    expect(reading(stall, [[100, 150], [100, 150], [100, 150]], 15625, 30)).toEqual({ figure: 125, light: 100, heavy: 150 })
+  })
+
+  it('reads in another unit, rounded once', () => {
+    // 568.6 kt between the two, 1,053.05 km/h: 569 kt's would read 1,054
+    expect(reading(sample, row('vy-mil'), 13184, 30, 1.852)).toEqual({ figure: 1053, light: 1041, heavy: 1067 })
+    expect(reading(sample, row('vx-ab'), 11200, 1000, 1.852)).toBe('vertical')
   })
 
   it('reads the end a jet is past, in weight or altitude', () => {
@@ -71,7 +87,7 @@ describe('the speeds reference', () => {
   })
 
   it('interpolates both speeds between the survey altitudes', () => {
-    expect(reading(sample, row('vy-mil'), 13400, middle)).toEqual({ figure: 493, light: 504, heavy: 482 })
+    expect(reading(sample, row('vy-mil'), 13400, middle)).toEqual({ figure: 492, light: 504, heavy: 482 })
     expect(reading(sample, row('vs1'), 11200, (4572 + 9144) / 2)).toEqual({ figure: 160, light: 160, heavy: 189 })
   })
 

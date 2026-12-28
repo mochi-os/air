@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Avaa valikko (# lukematon ilmoitus)} other {Avaa valikko (# lukematonta ilmoitusta)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} laskeutui laskuvarjolla"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} törmäsi pelaajaan {other}"
 
@@ -529,6 +533,10 @@ msgstr "Kuka tahansa kirjautunut"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Kaikki tätä syötettä tilaavat lakkaavat vastaanottamasta sitä. Voit kopioida uuden URL-osoitteen jälkeenpäin."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Lähestyminen (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Lähestyminen kanavalla {button}, korkeusmittari {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Paras nousu (Vy, 100% työntövoima)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Paras nousu (Vy, jälkipoltto)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Paras nousu (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Paras liito (moottori sammuneena)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "alas {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Laskeutui laskuvarjolla"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Loppunut"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Päättyy ennen alkamistaan"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "MOOTTORI"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "PALO MOOT"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Polttoaineen varoitusvalo"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Täysi ohjainliike (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Linkit"
 msgid "List"
 msgstr "Luettelo"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Litening-maalinosoitussäiliö"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Lataa muutokset"
@@ -3273,6 +3310,10 @@ msgstr "Ottelutyyppi"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Ottelut"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Suurin puuskaisessa ilmassa (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Sivun toiminto"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Laskuvarjo"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "JARRUVARJO"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Laskuvarjon varmistustappi paikallaan"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Hae, seuraa ja lajittele tätä näkymää."
 msgid "Searching..."
 msgstr "Haetaan..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Istuimen korkeus"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Istuin varmistettu"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Vain yksi tekstirivi"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Paras nousu yhdellä moottorilla (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Paras nousu yhdellä moottorilla (Vyse, jälkipoltto)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Nopeuta aikaa"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Nopeudet KCAS-yksikköinä. Tiedot on johdettu kokeellisesti pelissä. Mahdolliset erot todelliseen koneeseen johtuvat simulaattorin lentomallin virheistä."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Nopeudet {speed}-yksikköinä. Tiedot on johdettu kokeellisesti pelissä. Mahdolliset erot todelliseen koneeseen johtuvat simulaattorin lentomallin virheistä."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Levitä siivet"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Sakkaus, puhdas (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Sakkaus, laipat puolivälissä"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Jyrkin nousu (Vx, 100% työntövoima)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Jyrkin nousu (Vx, jälkipoltto)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Jyrkin nousu (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

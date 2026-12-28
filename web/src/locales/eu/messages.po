@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Ireki menua (irakurri gabeko # jakinarazpen)} other {Ireki menua (irakurri gabeko # jakinarazpen)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} paraxutaz jaitsi da"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} {other}(r)ekin talka egin du"
 
@@ -529,6 +533,10 @@ msgstr "Saioa hasi duen edonor"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Jario honetara harpidetutako guztiak jasotzeari utziko dio. Ondoren URL berri bat kopia dezakezu."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Hurbilketa (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Hurbilketa kanala {button}, altimetroa {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Igoera onena (Vy, 100% bultzada)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Igoera onena (Vy, posterrekuntza)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Igoera onena (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Planeo onena (motorra itzalita)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "behera {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Paraxutaz jaitsita"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Bukatuta"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Hasi baino lehen amaitzen da"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "MOTORRA"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "MOTOR SUA"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Erregaiaren abisu-argia"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Aginteen mugimendu osoa (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Estekak"
 msgid "List"
 msgstr "Zerrenda"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Litening helburuak zehazteko edukiontzia"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Kargatu aldaketak"
@@ -3273,6 +3310,10 @@ msgstr "Partida mota"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Partidak"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Gehienekoa aire nahasian (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Orriaren funtzioa"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Paraxuta"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "BALAZTATZE-JAUSGAILUA"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Paraxutaren segurtasun-orratza jarrita"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Bilatu, ikusi eta sailkatu ikuspegi hau."
 msgid "Searching..."
 msgstr "Bilatzen..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Eserlekuaren altuera"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Eserlekua segurtatuta"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Lerro bakarreko testua soilik"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Motor bakarreko igoera onena (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Motor bakarreko igoera onena (Vyse, posterrekuntza)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Azkartu denbora"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Abiadurak KCAS-etan. Datuak jokoan bertan esperimentalki lortuak. Benetako hegazkinarekiko edozein desberdintasun simuladorearen hegaldi-ereduaren erroreen ondorio da."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Abiadurak {speed}-etan. Datuak jokoan bertan esperimentalki lortuak. Benetako hegazkinarekiko edozein desberdintasun simuladorearen hegaldi-ereduaren erroreen ondorio da."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Hegoak zabaldu"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Galera, garbi (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Galera, flapak erdira"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Igoera aldapatsuena (Vx, 100% bultzada)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Igoera aldapatsuena (Vx, posterrekuntza)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Igoera aldapatsuena (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {メニューを開く（未読の通知 # 件）} other {メニューを開く（未読の通知 # 件）}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} がパラシュートで降下"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} が {other} と衝突"
 
@@ -529,6 +533,10 @@ msgstr "ログインしている全員"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "このフィードを購読しているものはすべて受信しなくなります。あとで新しい URL をコピーできます。"
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "進入 (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "進入管制 チャンネル{button}、高度計{altimeter}"
@@ -724,6 +732,14 @@ msgstr "最良上昇 (Vy, 100%推力)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "最良上昇 (Vy, アフターバーナー)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "最良上昇 (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "最良滑空 (エンジン停止)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "下へ {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "パラシュートで降下"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "終了"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "開始より前に終了"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "エンジン"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "エンジン火災"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "燃料警告灯"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "空母福建"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "最大操舵可能 (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "リンク"
 msgid "List"
 msgstr "リスト"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Litening 照準ポッド"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "差分を読み込む"
@@ -3273,6 +3310,10 @@ msgstr "マッチタイプ"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "試合数"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "乱気流時の最大 (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "ページ機能"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "パラシュート"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "制動傘"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "パラシュートの安全ピンが挿入されています"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "このビューを検索、ウォッチ、並べ替えします。"
 msgid "Searching..."
 msgstr "検索中..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "座席の高さ"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "座席 安全"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "1 行のテキストのみ"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "単発最良上昇 (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "単発最良上昇 (Vyse, アフターバーナー)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "時間を速める"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "速度はKCASです。データはゲーム内で実験的に取得しました。実機との差異はシミュレーターの飛行モデルの誤差を反映しています。"
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "速度は{speed}です。データはゲーム内で実験的に取得しました。実機との差異はシミュレーターの飛行モデルの誤差を反映しています。"
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "主翼展開"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "失速、クリーン (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "失速、フラップ半開"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "最急上昇 (Vx, 100%推力)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "最急上昇 (Vx, アフターバーナー)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "最急上昇 (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

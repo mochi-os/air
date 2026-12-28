@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Ouvrir le menu (# notification non lue)} other {Ouvrir le menu (# notifications non lues)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} est descendu en parachute"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} est entré en collision avec {other}"
 
@@ -529,6 +533,10 @@ msgstr "Toute personne connectée"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Tout ce qui est abonné à ce flux cessera de le recevoir. Vous pourrez copier une nouvelle URL ensuite."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Approche (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Approche canal {button}, altimètre {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Meilleure montée (Vy, 100% de poussée)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Meilleure montée (Vy, postcombustion)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Meilleure montée (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Meilleur plané (moteur coupé)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "bas {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Descente en parachute"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Clôturée"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Se termine avant de commencer"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "MOT"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "FEU MOT"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Voyant d'alarme carburant"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Débattement complet des commandes (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Liens"
 msgid "List"
 msgstr "Liste"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Nacelle de désignation Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Charger le diff"
@@ -3273,6 +3310,10 @@ msgstr "Type de match"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Parties"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Maximale en air agité (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Fonction de la page"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Parachute"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "PARACHUTE-FREIN"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Goupille de sécurité du parachute en place"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Rechercher, surveiller et trier cette vue."
 msgid "Searching..."
 msgstr "Recherche..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Hauteur du siège"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Siège sécurisé"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Une seule ligne de texte"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Meilleure montée sur un moteur (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Meilleure montée sur un moteur (Vyse, postcombustion)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Accélérer le temps"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Vitesses en KCAS. Données obtenues expérimentalement en jeu. Toute différence avec l'avion réel reflète des erreurs du modèle de vol du simulateur."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Vitesses en {speed}. Données obtenues expérimentalement en jeu. Toute différence avec l'avion réel reflète des erreurs du modèle de vol du simulateur."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Déplier voilure"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Décrochage, lisse (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Décrochage, volets à moitié"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Montée la plus raide (Vx, 100% de poussée)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Montée la plus raide (Vx, postcombustion)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Montée la plus raide (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

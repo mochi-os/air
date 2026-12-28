@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Fosgail an clàr-taice (# bhrath gun leughadh)} two {Fosgail an clàr-taice (# bhrath gun leughadh)} few {Fosgail an clàr-taice (# brathan gun leughadh)} other {Fosgail an clàr-taice (# brath gun leughadh)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "Thàinig {victim} a-nuas le paraisiut"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "Bhuail {victim} ri {other}"
 
@@ -529,6 +533,10 @@ msgstr "Neach sam bith a tha air clàradh a-steach"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Sguiridh rud sam bith a tha air fo-sgrìobhadh ris an inbhir seo ga fhaighinn. 'S urrainn dhut URL ùr a chopaigeadh às a dhèidh."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Dlùthachadh (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Dlùthachadh air sianal {button}, tomhas-àirde {altimeter}"
@@ -724,6 +732,14 @@ msgstr "An dìreadh as fheàrr (Vy, putadh 100%)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "An dìreadh as fheàrr (Vy, iar-losgadh)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "An dìreadh as fheàrr (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "An sleamhnachadh as fheàrr (einnsean dheth)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "sìos {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "A-nuas le paraisiut"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Seachad"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Thig e gu crìch mus tòisich e"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "EINNSEAN"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "TEINE EINNS"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Solas-rabhaidh connaidh"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Làn-ghluasad nan uidheam-smachd (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Ceanglaichean"
 msgid "List"
 msgstr "Liosta"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Pod cuimseachaidh Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Luchdaich na h-atharraichidhean"
@@ -3273,6 +3310,10 @@ msgstr "Seòrsa maidse"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Geamannan"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "As àirde ann an èadhar garbh (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Gnìomh na duilleige"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Paraisiut"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "PARAISIUT BREICIDH"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Tha prìne-sàbhailteachd a' pharaisiuit a-staigh"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Lorg, cùm sùil, agus cuir an òrdugh an sealladh seo."
 msgid "Searching..."
 msgstr "A' lorg..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Àirde an t-suidheachain"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Suidheachan sàbhailte"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Aon loidhne teacsa a-mhàin"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "An dìreadh as fheàrr le aon einnsean (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "An dìreadh as fheàrr le aon einnsean (Vyse, iar-losgadh)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Luathaich an ùine"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Astaran ann an KCAS. Chaidh an dàta fhaighinn tro dheuchainn san gheama. Tha eadar-dhealachadh sam bith bhon fhìor phlèana a' sealltainn mhearachdan ann am modail-itealaich an t-simuladair."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Astaran ann an {speed}. Chaidh an dàta fhaighinn tro dheuchainn san gheama. Tha eadar-dhealachadh sam bith bhon fhìor phlèana a' sealltainn mhearachdan ann am modail-itealaich an t-simuladair."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Sgaoil na sgiathan"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stalladh, glan (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Stalladh, leth-fhlapaichean"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "An dìreadh as caise (Vx, putadh 100%)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "An dìreadh as caise (Vx, iar-losgadh)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "An dìreadh as caise (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

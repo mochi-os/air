@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Atidaryti meniu (# neperskaitytas pranešimas)} few {Atidaryti meniu (# neperskaityti pranešimai)} many {Atidaryti meniu (# neperskaityto pranešimo)} other {Atidaryti meniu (# neperskaitytų pranešimų)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} nusileido parašiutu"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} susidūrė su {other}"
 
@@ -529,6 +533,10 @@ msgstr "Bet kas, kas prisijungęs"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Viskas, kas prenumeruoja šį srautą, nustos jį gauti. Vėliau galėsite nukopijuoti naują URL."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Artėjimas (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Artėjimas, kanalas {button}, aukštimatis {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Geriausias kilimas (Vy, 100% traukos)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Geriausias kilimas (Vy, forsažas)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Geriausias kilimas (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Geriausias sklendimas (variklis išjungtas)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "žemyn {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Nusileido parašiutu"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Baigta"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Baigiasi anksčiau nei prasideda"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "VARIKLIS"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "VAR GAISRAS"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Degalų įspėjamoji lemputė"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Visas vairų nuokrypis (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Nuorodos"
 msgid "List"
 msgstr "Sąrašas"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Taikymo konteineris „Litening“"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Įkelti skirtumus"
@@ -3273,6 +3310,10 @@ msgstr "Mačo tipas"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Rungtynės"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Didžiausias neramiame ore (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Puslapio funkcija"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Parašiutas"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "STABDYMO PARAŠIUTAS"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Parašiuto apsauginis kaištis įkištas"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Ieškoti, stebėti ir rūšiuoti šį rodinį."
 msgid "Searching..."
 msgstr "Ieškoma..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Sėdynės aukštis"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Sėdynė apsaugota"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Tik viena teksto eilutė"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Geriausias kilimas su vienu varikliu (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Geriausias kilimas su vienu varikliu (Vyse, forsažas)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Pagreitinti laiką"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Greičiai KCAS. Duomenys gauti eksperimentiškai žaidime. Bet kokie skirtumai nuo tikro orlaivio atspindi simuliatoriaus skrydžio modelio klaidas."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Greičiai {speed}. Duomenys gauti eksperimentiškai žaidime. Bet kokie skirtumai nuo tikro orlaivio atspindi simuliatoriaus skrydžio modelio klaidas."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Išskleisti sparnus"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Kritinis greitis, švari konfigūracija (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Kritinis greitis, užsparniai per pusę"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Stačiausias kilimas (Vx, 100% traukos)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Stačiausias kilimas (Vx, forsažas)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Stačiausias kilimas (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

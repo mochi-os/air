@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Vula imenyu (# isaziso esingafundwanga)} other {Vula imenyu (# izaziso ezingafundwanga)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} wehle ngeparashuti"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} ungqubeke no-{other}"
 
@@ -529,6 +533,10 @@ msgstr "Nabani na ongenileyo"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Nantoni na ebhalisele olu suselo iya kuyeka ukulufumana. Ungakhuphela i-URL entsha emva koko."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Ukusondela (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Iqhosha lokusondela {button}, isilinganiso sobuphakamo {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Ukunyuka okugqwesileyo (Vy, 100% umfutho)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Ukunyuka okugqwesileyo (Vy, i-afterburner)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Ukunyuka okugqwesileyo (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Ukutyibilika okugqwesileyo (injini icimile)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "ezantsi {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Wehle ngeparashuti"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Iphelile"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Iphela ingekaqali"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "INJINI"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "UMLILO INJ"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Isibane sesilumkiso samafutha"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Intshukumo epheleleyo yolawulo (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Amakhonkco"
 msgid "List"
 msgstr "Uluhlu"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Ipod yokujolisa ye-Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Layisha umahluko"
@@ -3273,6 +3310,10 @@ msgstr "Uhlobo lomdlalo"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Imidlalo"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Obona buninzi kumoya ophazamisekileyo (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Umsebenzi wephepha"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Iparashuti"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "IPARASHUTI YEBHULEKI"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Isikhonkwane sokhuseleko separashuti sifakiwe"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Khangela, bukela, kwaye uhlele lo mboniso."
 msgid "Searching..."
 msgstr "Iyakhangela..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Ubude besihlalo"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Isihlalo sikhuselekile"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Umgca omnye wokubhalwa kuphela"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Ukunyuka okugqwesileyo kwenjini enye (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Ukunyuka okugqwesileyo kwenjini enye (Vyse, i-afterburner)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Khawulezisa ixesha"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Izantya zi-KCAS. Idatha ifunyenwe ngokulinga ngaphakathi kumdlalo. Nawuphi na umahluko kwinqwelomoya yokwenene ubonisa iimpazamo kwimodeli yokubhabha yesilingisi."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Izantya zi-{speed}. Idatha ifunyenwe ngokulinga ngaphakathi kumdlalo. Nawuphi na umahluko kwinqwelomoya yokwenene ubonisa iimpazamo kwimodeli yokubhabha yesilingisi."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Yandisa amaphiko"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "I-stall, ecocekile (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "I-stall, iiflaps ezisisiqingatha"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Ukunyuka okubukhali kakhulu (Vx, 100% umfutho)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Ukunyuka okubukhali kakhulu (Vx, i-afterburner)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Ukunyuka okubukhali kakhulu (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

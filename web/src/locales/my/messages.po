@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, other {မီနူးဖွင့်ရန် (မဖတ်ရသေးသော အကြောင်းကြားချက် # ခု)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} လေထီးဖြင့် ဆင်းသက်သည်"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} သည် {other} နှင့် တိုက်မိသည်"
 
@@ -529,6 +533,10 @@ msgstr "ဝင်ရောက်ထားသူ မည်သူမဆို"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "ဤဖိဒ်ကို စာရင်းသွင်းထားသည့် အရာအားလုံး လက်ခံရရှိမှု ရပ်တန့်ပါမည်။ ထို့နောက် URL အသစ်ကို ကူးယူနိုင်ပါသည်။"
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "ချဉ်းကပ်ခြင်း (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "ချဉ်းကပ်ရေး ချန်နယ် {button}၊ အမြင့်တိုင်းကိရိယာ {altimeter}"
@@ -724,6 +732,14 @@ msgstr "အကောင်းဆုံးတက်နှုန်း (Vy, 100% �
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "အကောင်းဆုံးတက်နှုန်း (Vy, အက်ဖ်တာဘာနာ)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "အကောင်းဆုံးတက်နှုန်း (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "အကောင်းဆုံးလွင့်ဆင်းမှု (အင်ဂျင်ရပ်)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "အောက်သို့ {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "လေထီးဖြင့် ဆင်း"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "ပြီးဆုံးသွားပြီ"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "မစတင်မီ ပြီးဆုံးသည်"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "အင်ဂျင်"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "အင်ဂျင် မီး"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "လောင်စာ သတိပေးမီး"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian လေယာဉ်တင်သင်္ဘော"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "ထိန်းချုပ်မှုအပြည့်လှုပ်ရှားမှု (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "လင့်များ"
 msgid "List"
 msgstr "စာရင်း"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Litening ပစ်မှတ်ချိန်ရွယ်ရေး ပေါ့ဒ်"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "ကွာခြားချက်များ တင်ရန်"
@@ -3273,6 +3310,10 @@ msgstr "ပွဲစဉ်အမျိုးအစား"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "ပွဲများ"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "လေထုမငြိမ်ချိန် အများဆုံး (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "စာမျက်နှာ လုပ်ဆောင်ချက်"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "လေထီး"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "ဘရိတ်လေထီး"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "လေထီး၏ ဘေးကင်းရေးပင် တပ်ထားသည်"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "ဤ ကြည့်ရှုမှု ကို ရှာဖွေ၊ �
 msgid "Searching..."
 msgstr "ရှာဖွေနေသည်..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "ထိုင်ခုံအမြင့်"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "ထိုင်ခုံ လုံခြုံ"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "စာသား တစ်ကြောင်းတည်းသာ"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "အင်ဂျင်တစ်လုံး အကောင်းဆုံးတက်နှုန်း (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "အင်ဂျင်တစ်လုံး အကောင်းဆုံးတက်နှုန်း (Vyse, အက်ဖ်တာဘာနာ)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "အချိန်ကို အရှိန်မြှင့်ရန်"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "အမြန်နှုန်းများကို KCAS ဖြင့် ဖော်ပြထားသည်။ ဒေတာကို ဂိမ်းအတွင်း စမ်းသပ်၍ ရရှိထားသည်။ တကယ့်လေယာဉ်နှင့် ကွာခြားချက်များသည် ဆင်မြူလေတာ၏ ပျံသန်းမှုပုံစံအမှားများကို ထင်ဟပ်သည်။"
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "အမြန်နှုန်းများကို {speed} ဖြင့် ဖော်ပြထားသည်။ ဒေတာကို ဂိမ်းအတွင်း စမ်းသပ်၍ ရရှိထားသည်။ တကယ့်လေယာဉ်နှင့် ကွာခြားချက်များသည် ဆင်မြူလေတာ၏ ပျံသန်းမှုပုံစံအမှားများကို ထင်ဟပ်သည်။"
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "အတောင်ဖြန့်"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "စတောလ်၊ သန့်ရှင်းသောပုံစံ (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "စတောလ်၊ ဖလက်တစ်ဝက်"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "အမတ်စောက်ဆုံးတက်နှုန်း (Vx, 
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "အမတ်စောက်ဆုံးတက်နှုန်း (Vx, အက်ဖ်တာဘာနာ)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "အမတ်စောက်ဆုံးတက်နှုန်း (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

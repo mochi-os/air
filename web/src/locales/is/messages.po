@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Opna valmynd (# ólesin tilkynning)} other {Opna valmynd (# ólesnar tilkynningar)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} kom niður í fallhlíf"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} rakst á {other}"
 
@@ -529,6 +533,10 @@ msgstr "Allir sem eru skráðir inn"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Allt sem er áskrifandi að þessari veitu hættir að fá hana. Þú getur afritað nýja vefslóð á eftir."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Aðflug (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Aðflugsstjórn, rás {button}, hæðarmælir {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Besta klifur (Vy, 100% spyrna)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Besta klifur (Vy, eftirbrennari)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Besta klifur (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Besta svif (hreyfill óvirkur)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "niður {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Niður í fallhlíf"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Lokið"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Lýkur áður en hann hefst"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "HREYFILL"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "ELDUR HREYF"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Viðvörunarljós fyrir eldsneyti"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Fujian"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Full stýrishreyfing (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Tenglar"
 msgid "List"
 msgstr "Listi"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Litening-miðunarhylki"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Hlaða mismun"
@@ -3273,6 +3310,10 @@ msgstr "Tegund leiks"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Leikir"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Hámark í ókyrru lofti (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Aðgerð síðu"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Fallhlíf"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "HEMLUNARFALLHLÍF"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Öryggispinni fallhlífarinnar er í"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Leita, fylgjast með og raða þessari sýn."
 msgid "Searching..."
 msgstr "Leita..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Hæð sætis"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Sæti tryggt"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Aðeins ein lína af texta"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Besta klifur á einum hreyfli (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Besta klifur á einum hreyfli (Vyse, eftirbrennari)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Hraða tíma"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Hraði í KCAS. Gögn fengin með tilraunum í leiknum. Frávik frá raunverulegri flugvél endurspegla villur í fluglíkani hermisins."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Hraði í {speed}. Gögn fengin með tilraunum í leiknum. Frávik frá raunverulegri flugvél endurspegla villur í fluglíkani hermisins."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Breiða út vængi"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Ofris, hrein uppsetning (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Ofris, hálfir flapar"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Brattasta klifur (Vx, 100% spyrna)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Brattasta klifur (Vx, eftirbrennari)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Brattasta klifur (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

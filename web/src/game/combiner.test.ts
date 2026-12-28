@@ -26,13 +26,15 @@ const flying = (over: Partial<State> = {}): State => ({
 interface Drawn { lines: [number, number, number, number][]; rings: [number, number, number][]; words: { said: string; x: number; y: number; size: number }[] }
 function drawn(s: State, head = looking(0, 4, 0), scale = 1): Drawn {
   const out: Drawn = { lines: [], rings: [], words: [] }
-  const sound = (...list: number[]) => { for (const v of list) expect(Number.isFinite(v)).toBe(true) }
+  const unsound: unknown[] = [] // looked at once a drawing: an expect for every number took seconds
+  const sound = (...list: number[]) => { if (!list.every(Number.isFinite)) unsound.push(list) }
   const pen: Pen = {
     line(...list) { sound(...list); out.lines.push(list) },
     ring(...list) { sound(...list); out.rings.push(list) },
-    text(said, x, y, size, _align, turn) { sound(x, y, size, turn); expect(said).not.toMatch(/NaN|undefined|Infinity/); out.words.push({ said, x, y, size }) },
+    text(said, x, y, size, _align, turn) { sound(x, y, size, turn); if (/NaN|undefined|Infinity/.test(said)) unsound.push(said); out.words.push({ said, x, y, size }) },
   }
   draw(pen, s, head, scale)
+  expect(unsound).toEqual([])
   return out
 }
 const words = (s: State, head?: Head) => drawn(s, head).words.map((w) => w.said)

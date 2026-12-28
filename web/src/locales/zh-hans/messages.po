@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {打开菜单（# 条未读通知）} other {打开菜单（# 条未读通知）}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} 借助降落伞着陆"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} 与 {other} 相撞"
 
@@ -529,6 +533,10 @@ msgstr "任何已登录的人"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "订阅此源的一切都将停止接收。之后你可以复制新的网址。"
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "进近（Vapp）"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "进近频道 {button}，高度表 {altimeter}"
@@ -724,6 +732,14 @@ msgstr "最佳爬升（Vy，100% 推力）"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "最佳爬升（Vy，加力）"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "最佳爬升（Vy）"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "最佳滑翔（发动机停车）"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "向下 {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "借助降落伞着陆"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "结束"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "结束早于开始"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "发动机"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "发动机火警"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "燃油告警灯"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "福建舰"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "全幅操纵（Vo）"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "链接"
 msgid "List"
 msgstr "列表"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Litening 瞄准吊舱"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "加载差异"
@@ -3273,6 +3310,10 @@ msgstr "对局类型"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "对局"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "颠簸气流中最大速度（Vno）"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "页面功能"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "降落伞"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "减速伞"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "降落伞保险销已插入"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "搜索、关注并排序此视图。"
 msgid "Searching..."
 msgstr "正在搜索..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "座椅高度"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "座椅保险"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "仅限单行文本"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "单发最佳爬升（Vyse）"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "单发最佳爬升（Vyse，加力）"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "加快时间"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "速度以 KCAS 表示。数据在游戏中通过实验得出。与真实飞机的任何差异均反映模拟器飞行模型的误差。"
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "速度以 {speed} 表示。数据在游戏中通过实验得出。与真实飞机的任何差异均反映模拟器飞行模型的误差。"
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "展开机翼"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "失速，光洁（Vs1）"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "失速，半襟翼"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "最陡爬升（Vx，100% 推力）"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "最陡爬升（Vx，加力）"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "最陡爬升（Vx）"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

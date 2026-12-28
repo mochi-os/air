@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {ምናሌን ክፈት (# ያልተነበበ ማሳወቂያ)} other {ምናሌን ክፈት (# ያልተነበቡ ማሳወቂያዎች)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} በፓራሹት ወረደ"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} ከ{other} ጋር ተጋጨ"
 
@@ -529,6 +533,10 @@ msgstr "የገባ ማንኛውም ሰው"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "በዚህ ፊድ የተመዘገበ ማንኛውም ነገር መቀበሉን ያቆማል። ከዚያ በኋላ አዲስ URL መቅዳት ይችላሉ።"
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "አቀራረብ (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "አቀራረብ ቻናል {button}፣ ከፍታ መለኪያ {altimeter}"
@@ -724,6 +732,14 @@ msgstr "የተሻለ መውጣት (Vy፣ 100% ግፊት)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "የተሻለ መውጣት (Vy፣ አፍተርበርነር)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "የተሻለ መውጣት (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "የተሻለ ማንሸራተት (ሞተር ጠፍቶ)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "ወደ ታች {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "በፓራሹት ወረደ"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "አብቅቷል"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "ከመጀመሩ በፊት ያበቃል"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "ሞተር"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "ሞተር እሳት"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "የነዳጅ ማስጠንቀቂያ መብራት"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "ፉጂያን"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "ሙሉ የመቆጣጠሪያ እንቅስቃሴ (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "አገናኞች"
 msgid "List"
 msgstr "ዝርዝር"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "የLitening ዒላማ ማነጣጠሪያ ፖድ"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "ለውጦችን ጫን"
@@ -3273,6 +3310,10 @@ msgstr "የግጥሚያ አይነት"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "ግጥሚያዎች"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "በሚናወጥ አየር ከፍተኛው (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "የገጽ ተግባር"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "ፓራሹት"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "የብሬክ ፓራሹት"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "የፓራሹት ደህንነት ፒን ገብቷል"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "ይህን እይታ ይፈልጉ፣ ይመልከቱ እና ይደርድ�
 msgid "Searching..."
 msgstr "በመፈለግ ላይ..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "የመቀመጫ ከፍታ"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "መቀመጫው ደህንነቱ የተጠበቀ ነው"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "የአንድ መስመር ጽሁፍ ብቻ"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "በአንድ ሞተር የተሻለ መውጣት (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "በአንድ ሞተር የተሻለ መውጣት (Vyse፣ አፍተርበርነር)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "ጊዜን አፋጥን"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "ፍጥነቶች በ KCAS። መረጃው በጨዋታ ውስጥ በሙከራ የተገኘ ነው። ከእውነተኛው አውሮፕላን የሚለዩ ማናቸውም ልዩነቶች የሲሙሌተሩን የበረራ ሞዴል ስህተቶች ያንጸባርቃሉ።"
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "ፍጥነቶች በ {speed}። መረጃው በጨዋታ ውስጥ በሙከራ የተገኘ ነው። ከእውነተኛው አውሮፕላን የሚለዩ ማናቸውም ልዩነቶች የሲሙሌተሩን የበረራ ሞዴል ስህተቶች ያንጸባርቃሉ።"
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "ክንፎችን ዘርጋ"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "ስቶል፣ ንጹህ (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "ስቶል፣ ግማሽ ፍላፕ"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "እጅግ ዳገታማ መውጣት (Vx፣ 100% ግፊት)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "እጅግ ዳገታማ መውጣት (Vx፣ አፍተርበርነር)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "እጅግ ዳገታማ መውጣት (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"

@@ -240,6 +240,10 @@ msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open
 msgstr "{unreadCount, plural, one {Mở menu (# thông báo chưa đọc)} other {Mở menu (# thông báo chưa đọc)}}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} came down by parachute"
+msgstr "{victim} đã hạ xuống bằng dù"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} đã va chạm với {other}"
 
@@ -529,6 +533,10 @@ msgstr "Bất kỳ ai đã đăng nhập"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Mọi thứ đã đăng ký nguồn cấp này sẽ ngừng nhận. Bạn có thể sao chép URL mới sau đó."
 
+#: src/components/Reference.tsx
+msgid "Approach (Vapp)"
+msgstr "Tiếp cận (Vapp)"
+
 #: src/components/GameCanvas.tsx
 msgid "Approach button {button}, altimeter {altimeter}"
 msgstr "Tiếp cận ở nút {button}, khí áp {altimeter}"
@@ -724,6 +732,14 @@ msgstr "Lấy độ cao tốt nhất (Vy, 100% lực đẩy)"
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Lấy độ cao tốt nhất (Vy, buồng đốt tăng lực)"
+
+#: src/components/Reference.tsx
+msgid "Best climb (Vy)"
+msgstr "Lấy độ cao tốt nhất (Vy)"
+
+#: src/components/Reference.tsx
+msgid "Best glide (engine out)"
+msgstr "Lượn tốt nhất (tắt động cơ)"
 
 #: src/components/Reference.tsx
 msgid "Best glide (engines out)"
@@ -1821,6 +1837,11 @@ msgctxt "tanker crew"
 msgid "down {feet}"
 msgstr "xuống {feet}"
 
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Down by parachute"
+msgstr "Hạ xuống bằng dù"
+
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1978,6 +1999,14 @@ msgstr "Kết thúc"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Ends before it starts"
 msgstr "Kết thúc trước khi bắt đầu"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG"
+msgstr "ĐC"
+
+#: src/components/GameCanvas.tsx
+msgid "ENG FIRE"
+msgstr "CHÁY ĐC"
 
 #: src/components/GameCanvas.tsx
 msgid "Engaged"
@@ -2442,6 +2471,10 @@ msgstr "Đèn cảnh báo nhiên liệu"
 msgctxt "ship"
 msgid "Fujian"
 msgstr "Phúc Kiến"
+
+#: src/components/Reference.tsx
+msgid "Full control movement (Vo)"
+msgstr "Lái hết hành trình (Vo)"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
@@ -3078,6 +3111,10 @@ msgstr "Liên kết"
 msgid "List"
 msgstr "Danh sách"
 
+#: src/components/MissionSetup.tsx
+msgid "Litening targeting pod"
+msgstr "Thùng chỉ thị mục tiêu Litening"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Load diff"
 msgstr "Tải phần khác biệt"
@@ -3273,6 +3310,10 @@ msgstr "Loại trận đấu"
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Trận đấu"
+
+#: src/components/Reference.tsx
+msgid "Maximum in rough air (Vno)"
+msgstr "Tối đa trong không khí nhiễu động (Vno)"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Maximum length"
@@ -3867,8 +3908,16 @@ msgid "Page function"
 msgstr "Chức năng trang"
 
 #: src/components/GameCanvas.tsx
+msgid "Parachute"
+msgstr "Dù"
+
+#: src/components/GameCanvas.tsx
 msgid "PARACHUTE"
 msgstr "DÙ HÃM"
+
+#: src/components/GameCanvas.tsx
+msgid "Parachute safety pin in"
+msgstr "Chốt an toàn của dù đang cài"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4578,6 +4627,10 @@ msgstr "Tìm kiếm, theo dõi và sắp xếp chế độ xem này."
 msgid "Searching..."
 msgstr "Đang tìm kiếm..."
 
+#: src/game/su57-names.ts
+msgid "Seat height"
+msgstr "Độ cao ghế"
+
 #: src/components/GameCanvas.tsx
 msgid "Seat safe"
 msgstr "Ghế đã khóa an toàn"
@@ -4840,6 +4893,10 @@ msgid "Single line of text only"
 msgstr "Chỉ một dòng văn bản"
 
 #: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Lấy độ cao tốt nhất một động cơ (Vyse)"
+
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Lấy độ cao tốt nhất một động cơ (Vyse, buồng đốt tăng lực)"
 
@@ -4901,8 +4958,8 @@ msgid "Speed up time"
 msgstr "Tăng tốc thời gian"
 
 #: src/components/Reference.tsx
-msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Tốc độ theo KCAS. Dữ liệu thu được bằng thực nghiệm trong trò chơi. Mọi khác biệt so với máy bay thật phản ánh sai số của mô hình bay của trình mô phỏng."
+msgid "Speeds in {speed}. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Tốc độ theo {speed}. Dữ liệu thu được bằng thực nghiệm trong trò chơi. Mọi khác biệt so với máy bay thật phản ánh sai số của mô hình bay của trình mô phỏng."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4920,6 +4977,10 @@ msgstr "Mở cánh"
 #: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Thất tốc, cấu hình sạch (Vs1)"
+
+#: src/components/Reference.tsx
+msgid "Stall, half flaps"
+msgstr "Thất tốc, cánh tà nửa mức"
 
 #: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
@@ -4949,6 +5010,10 @@ msgstr "Lấy độ cao dốc nhất (Vx, 100% lực đẩy)"
 #: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Lấy độ cao dốc nhất (Vx, buồng đốt tăng lực)"
+
+#: src/components/Reference.tsx
+msgid "Steepest climb (Vx)"
+msgstr "Lấy độ cao dốc nhất (Vx)"
 
 #: src/game/su57-names.ts
 msgid "Stop jamming"
