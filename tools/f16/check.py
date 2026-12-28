@@ -58,7 +58,7 @@ GUESSES = {
 	"facts.stores.outer": (1, "where the outer pylon's box starts to widen"),
 	"facts.stores.harm": (1, "the HARM launcher's width, its shoes and what stands in its two ends"),
 	"facts.stores.seats": (1, "how close a missile's back lies under its rail"),
-	"facts.stores.sniper": (1, "the tracker under the Sniper"),
+	"facts.stores.sniper": (2, "the tracker under the Sniper; the point its head turns about and its two fields of view"),
 	"facts.stores.tip": (1, "how thick the wingtip light's bulb is"),
 	"facts.undercarriage.doors": (1, "the main doors' openings, 0.4 to 0.5 in wider than read so that the wheels pass"),
 	"facts.undercarriage.main": (2, "what the main well hides: the strut's and brace's tops, the swing, the wheel's turn, the jack"),
@@ -552,6 +552,58 @@ def places(built):
 	return rows
 
 
+def barred(eye, turn, rises, tris):
+	# Which of the ways out from a place, all at one bearing off the nose to the right, meet any of the faces: angles in radians
+	level, a = np.array([-np.cos(turn), np.sin(turn), 0]), tris - eye
+	beside = a @ [np.sin(turn), np.cos(turn), 0]
+	a = a[(beside.min(1) <= 0) & (beside.max(1) >= 0) & ((a @ level).max(1) > 0)]      # only the faces that bearing runs through
+	a, u, v = a[:, 0], a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]
+	ways = np.cos(rises)[:, None] * level + np.sin(rises)[:, None] * [0, 0, 1]
+	normal = np.cross(u, v)
+	with np.errstate(divide="ignore", invalid="ignore"):
+		flat = ways @ normal.T
+		far, p, q = (a * normal).sum(1) / flat, ways @ np.cross(v, a).T / flat, ways @ np.cross(a, u).T / flat
+		return ((p >= 0) & (q >= 0) & (p + q <= 1) & (far > 0)).any(1)
+
+
+def sight(built):
+	# What the targeting pod's picture is drawn from: its windows against the drawn ones, and what the jet hides from it, by lines cast at the faces
+	s, rows = built.document["points"]["hardpoints"]["5r"]["sight"], []
+	heading = lambda v: np.array([-v[0], v[2], v[1]], float)
+	forward, up = heading(s["forward"]), heading(s["up"])
+	axes, middle = np.array([forward, up, np.cross(up, forward) * -1]), built.place(s["middle"])
+	own = lambda p: middle + np.asarray(p, float) / INCH @ axes
+	laden = built.parts(LADEN)
+	pod = laden["pod_5r"].reshape(-1, 3)
+	along, across = (pod - middle) @ forward, axes[2] @ [0, 1, 0]
+	rows.append(("the pod's middle off the middle of its length", 0, float(along.max() + along.min()) / 2, 0.3))
+	rows.append(("its right side to the jet's right", 1, float(across), 0.01))
+	panes = built.parts(LADEN, ("window",))["pod_5r"]
+	size = np.linalg.norm(np.cross(panes[:, 1] - panes[:, 0], panes[:, 2] - panes[:, 0]), axis=1)
+	over = (panes.mean(1) - middle) @ up
+	for word, mine, place in zip(("upper", "lower"), (over > 0, over < 0), s["windows"]):
+		rows.append((f"the {word} window's middle off the drawn one's", 0, float(np.linalg.norm(np.average(panes[mine].mean(1), axis=0, weights=size[mine]) - own(place))), 0.3))
+	eye, step, count = own(s["pivot"]), s["hidden"]["step"], len(s["hidden"]["clean"])
+	rows.append(("lines of its table all the way round", 360, step * count, 0))
+	for state in ("clean", "laden"):
+		table = s["hidden"][state]
+		tris = np.concatenate([t for n, t in laden.items() if n != "pod_5r" and (state == "laden" or n not in built.document["points"]["stores"])])
+		tried, wrong = 0, []
+		for line in range(0, count, 3):
+			beside, rises = [table[(line + k) % count] for k in (-1, 0, 1)], range(-87, 88, 3)
+			for rise, hidden in zip(rises, barred(eye, np.radians(line * step), np.radians(rises), tris)):
+				says = {any(a <= rise + k <= b for a, b in spans) for spans in beside for k in (-2.5, 0, 2.5)}
+				if len(says) == 1:      # not by an edge, where a degree decides it
+					tried += 1
+					if hidden not in says:
+						wrong.append(f"{line * step} right {rise} up {'hidden' if hidden else 'clear'}")
+		rows.append((f"{state}: ways it looks tried, of 1,416", 1416, tried, 700))
+		rows.append((f"{state}: ways told wrongly as hidden or clear", 0, len(wrong), 2))
+		if wrong:
+			print(f"  {state}: the faces say {', '.join(wrong)}")
+	return rows
+
+
 def dressed(built):
 	# Every sheet's picture there, and no material the build does not name
 	import build
@@ -559,7 +611,7 @@ def dressed(built):
 	return [("materials the engine does not know", 0, len(names - set(build.SHEETS) - build.APART), 0), ("sheets no part wears", 0, len(set(build.SHEETS) - names), 0)]
 
 
-GROUPS = {"ledger": ledger, "shape": shape, "pairs": pairs, "legs": legs, "rigged": rigged, "closed": closed, "places": places, "loaded": loaded, "torn": torn, "vitals": vitals, "tailpipe": tailpipe, "dressed": dressed}
+GROUPS = {"ledger": ledger, "shape": shape, "pairs": pairs, "legs": legs, "rigged": rigged, "closed": closed, "places": places, "sight": sight, "loaded": loaded, "torn": torn, "vitals": vitals, "tailpipe": tailpipe, "dressed": dressed}
 
 
 def main():

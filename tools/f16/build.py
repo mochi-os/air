@@ -174,15 +174,18 @@ def placed(parts, joints, plus):
 		return np.array(found)
 
 	under = lambda s, b: wing.point((np.asarray(s, float) - surfaces.line(wing.leading, b)) / wing.chord(b), b, -1)[..., 1]
-	return places.points(vertices, joints, faces, under, ORIGIN, plus)
+
+	solid = {n: vertices[n][np.array([(f[0], f[k], f[k + 1]) for f in map(list, p.faces) for k in range(1, len(f) - 1)])] for n, p in parts.items()}
+	return places.points(vertices, joints, faces, under, ORIGIN, solid, plus)
 
 
 def measured(name):
 	# The sizes each distant stage stands in below, which claude/scripts/air/stagemeasure.py measures in the game into the
 	# installed points file: carried over until it measures again. A build on another machine finds none, so check for
 	# them when its points file is copied in.
-	path = HERE.parent.parent / "web/src/assets" / name
-	stages = json.loads(path.read_text()).get("stages") if path.exists() else None
+	assets = HERE.parent.parent / "web/src/assets"
+	path = next((p for p in (assets / f"{name}.json", assets / f"{name}-new.json") if p.exists()), None)
+	stages = json.loads(path.read_text()).get("stages") if path else None
 	return {"stages": stages} if stages else {}
 
 
@@ -230,7 +233,7 @@ def main():
 		"preview": {"azimuth": 25, "elevation": -14},     # where the flight setup pages picture it from: at least 30% of every station's store shows past the intake and tanks
 		"joints": {n: scheduled(j) for n, j in sorted(joints.items()) if j.get("motion")},
 		"points": points,
-		**measured(f"{name}-new.json"),
+		**measured(name),
 	}
 	Path(arguments[1]).write_text(json.dumps(document, indent="\t") + "\n")
 

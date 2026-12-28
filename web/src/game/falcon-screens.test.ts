@@ -6,8 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { along, draw as dial, SCALES, show, SIZE as WINDOWS, swift, type Dial, type State as Needles, type Window } from './falcon-dials'
-import { data, dispenser, draw, entry, fresh, HARM, PAGES, placed, press, shown, SIZE, span, strike, threats, type Contact, type Displays, type Edge, type State } from './falcon-screens'
-import type { Context } from './panorama'
+import { data, dispenser, draw, entry, fresh, HARM, LIGHT, PAGES, placed, press, rock, ROCKERS, shown, SIZE, span, strike, threats, type Contact, type Context, type Displays, type Edge, type Light, type State } from './falcon-screens'
 
 const D = Math.PI / 180, MILE = 1852, KNOT = 0.514444, FOOT = 0.3048
 // what the display's typeface holds
@@ -172,6 +171,96 @@ describe("the F-16's two displays", () => {
     expect(page(d, flying())).not.toContain('NOT SOI')
     d.sensor = 'right'
     expect(page(d, flying())).toContain('NOT SOI')
+  })
+})
+
+// Mark is one thing drawn: how, in what colour and how strongly.
+interface Mark { how: string; colour: unknown; alpha: number; words: string; whole: boolean }
+function marks(run: (c: Context) => void): Mark[] {
+  const all: Mark[] = [], held: Record<string, unknown> = { globalAlpha: 1 }, stack: unknown[] = []
+  run(new Proxy(held, {
+    get: (_, name: string) => name in held ? held[name] : (...list: unknown[]) => {
+      if (name === 'save') stack.push(held.globalAlpha)
+      else if (name === 'restore') held.globalAlpha = stack.pop()
+      else if (/^(fill|stroke)/.test(name)) all.push({ how: name, colour: name.startsWith('fill') ? held.fillStyle : held.strokeStyle, alpha: held.globalAlpha as number, words: name === 'fillText' ? String(list[0]) : '', whole: name === 'fillRect' && list[2] === SIZE.display.width })
+    },
+  }) as unknown as Context)
+  expect(stack).toHaveLength(0)
+  expect(held.globalAlpha).toBe(1)
+  return all
+}
+
+describe("the rockers at a display's corners", () => {
+  const set = (more: Partial<Light>): Light => ({ ...LIGHT, ...more })
+  const seen = (light?: Light, d = fresh(), side: 'left' | 'right' = 'left', s = flying()) => marks((c) => draw(c, side, d, s, light))
+  const tgp = () => { const d = fresh(); d.left.pages = ['TGP', 'FCR', '']; return d }
+  const BLACK = '#04060a'
+
+  it('go a tenth a press, stop at their ends, and leave the rest alone', () => {
+    for (const name of ROCKERS) {
+      const light = set({})
+      rock(light, name, 1)
+      expect(light, name).toEqual(LIGHT)
+      for (const at of [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0, 0]) {
+        rock(light, name, -1)
+        expect(light, name).toEqual(set({ [name]: at }))
+      }
+      rock(light, name, 0) // let go
+      expect(light[name]).toBe(0)
+      rock(light, name, 1)
+      expect(light[name]).toBe(0.1)
+    }
+  })
+
+  it('leave a display as it was drawn before, all of them up', () => {
+    for (const mark of seen()) expect(mark.alpha).toBe(1)
+    expect(seen(set({}))).toEqual(seen())
+    expect(seen().filter((mark) => mark.whole)).toHaveLength(1)
+  })
+
+  it('dim the symbols of every page, not its black nor the letters cut out of a block', () => {
+    for (const page of PAGES) {
+      const d = fresh()
+      d.left.pages = [page, '', '']
+      const [before, after] = [seen(undefined, d), seen(set({ symbol: 0.4 }), d)]
+      expect(after.length, page).toBe(before.length)
+      expect(after.some((mark) => mark.alpha === 0.4), page).toBe(true)
+      after.forEach((mark) => expect(mark.alpha, `${page} ${mark.how} ${mark.words}`).toBe(mark.colour === BLACK ? 1 : 0.4))
+    }
+    expect(seen(set({ symbol: 0 }))).toEqual([expect.objectContaining({ whole: true, colour: BLACK })])
+  })
+
+  it("raise a picture's black as its contrast falls, under the symbols", () => {
+    const veils = [0.7, 0.3, 0].map((contrast) => {
+      const all = seen(set({ contrast })), at = all.findIndex((mark) => mark.whole && mark.colour !== BLACK)
+      expect(at).toBe(1) // over the black, before any symbol
+      expect(all.slice(2)).toEqual(seen().slice(1))
+      return all[at].alpha
+    })
+    expect(veils[0]).toBeGreaterThan(0)
+    expect(veils[1]).toBeGreaterThan(veils[0])
+    expect(veils[2]).toBeGreaterThan(veils[1])
+    expect(veils[2]).toBeLessThan(1) // the pod's picture never goes altogether
+  })
+
+  it("lie over the pod's picture without painting it out", () => {
+    expect(seen(undefined, tgp()).filter((mark) => mark.whole)).toEqual([])
+    const [veil] = seen(set({ contrast: 0.5 }), tgp())
+    expect(veil).toMatchObject({ whole: true })
+    expect(veil.alpha).toBeLessThan(0.5)
+  })
+
+  it("weaken what the radar has found, on its page alone, and none of the page's own marks", () => {
+    const quiet = seen(set({ gain: 0.3 })), dim = quiet.filter((mark) => mark.alpha < 1)
+    expect(dim.length).toBeGreaterThan(0)
+    dim.forEach((mark) => expect(mark.alpha).toBeCloseTo(0.3))
+    expect(dim.filter((mark) => mark.words).map((mark) => mark.words)).toEqual(['24', '24', '24']) // the three it holds, their heights; the link's wingman is not on it
+    seen(set({ gain: 0.5, symbol: 0.5 })).filter((mark) => mark.words === '24').forEach((mark) => expect(mark.alpha).toBeCloseTo(0.25))
+    for (const page of PAGES.filter((one) => one !== 'FCR')) {
+      const d = fresh()
+      d.left.pages = [page, '', '']
+      expect(seen(set({ gain: 0 }), d), page).toEqual(seen(undefined, d))
+    }
   })
 })
 

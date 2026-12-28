@@ -3,9 +3,9 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// The F-16C Block 52 and Block 52+ (claude/plans/air-f16.md) while they are
-// made: what tools/f16 has built, kept out of git beside the game's models, so a
-// clone without a build lists none.
+// The F-16C Block 52 and Block 52+ (claude/plans/air-f16.md), as tools/f16
+// builds them. Their cockpit, the HARM and the plain bombs are still made as
+// <name>-new, kept out of git, so a clone without a build lists none of those.
 import type { Object3D } from 'three'
 import { clone as skinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
@@ -13,7 +13,7 @@ import { built as rounds, type Carriage, type Kind, type Seat, type Side } from 
 import { pose, rig, type Joint } from './joints'
 import type { Jet } from './raptor'
 
-const files = import.meta.glob<string>(['../assets/f16c52-new.glb', '../assets/f16c52plus-new.glb', '../assets/f16c52-far-new.glb', '../assets/f16c52plus-far-new.glb', '../assets/f16-cockpit-new.glb', '../assets/agm88-new.glb', '../assets/mk82-new.glb', '../assets/mk84-new.glb'], {
+const files = import.meta.glob<string>(['../assets/f16c52{,plus}{,-far}{,-new}.glb', '../assets/f16-cockpit-new.glb', '../assets/agm88-new.glb', '../assets/mk82-new.glb', '../assets/mk84-new.glb'], {
   query: '?url',
   import: 'default',
   eager: true,
@@ -21,6 +21,9 @@ const files = import.meta.glob<string>(['../assets/f16c52-new.glb', '../assets/f
 
 // built is each model tools/f16 has built, by its file's name, to its url.
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
+
+// file is a jet's model, or its distant stage's, by its own name or as <name>-new.
+const file = (name: string): string => (`${name}.glb` in built ? `${name}.glb` : `${name}-new.glb`)
 
 // Points is what is read here of a model's points file (tools/f16 build.py),
 // metres in the jet's frame: x forward, y up, z to starboard.
@@ -34,8 +37,8 @@ export interface Points {
 type Document = { points: Points; joints: Record<string, Joint>; motion?: unknown; stages?: Record<string, number> }
 
 const documents = Object.fromEntries(
-  Object.entries(import.meta.glob<Document>(['../assets/f16c52-new.json', '../assets/f16c52plus-new.json'], { import: 'default', eager: true })).map(([path, document]) => [
-    path.slice(path.lastIndexOf('/') + 1).replace('-new.json', ''),
+  Object.entries(import.meta.glob<Document>('../assets/f16c52{,plus}{,-new}.json', { import: 'default', eager: true })).map(([path, document]) => [
+    path.slice(path.lastIndexOf('/') + 1).replace(/(-new)?\.json$/, ''),
     document,
   ])
 )
@@ -78,11 +81,12 @@ interface View {
 }
 export const views: View[] = [
   ...Object.entries(documents).flatMap(([kind, document]): View[] => {
-    const url = built[`${kind}-new.glb`]
+    const name = file(kind)
+    const url = built[name]
     if (!url) return []
     return [
-      { name: `${kind}-new.glb`, url, prepare: (scene) => parked(scene, document) },
-      { name: `${kind}-new.glb (clean)`, url, prepare: (scene) => clean(scene, document.points) },
+      { name, url, prepare: (scene) => parked(scene, document) },
+      { name: `${name} (clean)`, url, prepare: (scene) => clean(scene, document.points) },
     ]
   }),
   ...['f16-cockpit-new.glb', 'agm88-new.glb', 'mk82-new.glb', 'mk84-new.glb'].flatMap((name): View[] => {
@@ -110,7 +114,7 @@ const TIPS = ['1', '9'] // whose launchers never come off
 // BOMBS are the bombs a middle pylon takes, those in kits on the Air Force's plain
 // bodies, and HELD what hangs from the triple rack or the Maverick's launcher there:
 // where on it each place the stations name by a letter is, and the stores it takes.
-const BOMBS: Record<string, Kind> = { mk82: 'mk82', mk84: 'mk84', gbu10: 'gbu10_plain', gbu12: 'gbu12_plain', gbu31: 'gbu31_plain', gbu38: 'gbu38_plain' }
+const BOMBS: Record<string, Kind> = { mk82: 'mk82', mk84: 'mk84', gbu10: 'gbu10_plain', gbu12: 'gbu12_plain', gbu31: 'gbu31_plain', gbu38: 'gbu38_plain', cbu87: 'cbu87', cbu105: 'cbu105' }
 const HELD: { kind: Kind; sides: Record<string, Side>; stores: Record<string, Kind> }[] = [
   { kind: 'ter9a', sides: { a: 'centre', b: 'left', c: 'right' }, stores: { mk82: 'mk82', gbu12: 'gbu12_plain' } },
   { kind: 'lau117', sides: { d: 'centre' }, stores: { agm65g: 'agm65g' } },
@@ -173,13 +177,13 @@ export const CONTACTS = Object.fromEntries(Object.entries(SIZES).map(([kind, siz
 
 function row(kind: string) {
   const document = documents[kind]
-  const url = built[`${kind}-new.glb`]
+  const url = built[file(kind)]
   if (!document || !url) return null
   document.points.carriage = carriage(document.points)
   return {
     stages: document.stages,
     length: 15.06,
-    far: built[`${kind}-far-new.glb`], // its distant stages, once built
+    far: built[file(`${kind}-far`)], // its distant stages, once built
     exterior: { url, points: document },
     nose: SIZES[kind].contacts.nose.attach[0],
     stance: 1.89, // the height its origin stands at with full internal fuel

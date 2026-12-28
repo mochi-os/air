@@ -17,6 +17,7 @@ import { built, seat } from './hang'
 // it. The build stays out of git until it ships, so a clone without it skips
 // this; AIR_FALCON_COCKPIT names another build's files, less their endings.
 const at = process.env.AIR_FALCON_COCKPIT ?? fileURLToPath(new URL('../assets/f16-cockpit-new', import.meta.url))
+const model = (kind: string): string => [kind, `${kind}-new`].map((name) => fileURLToPath(new URL(`../assets/${name}.glb`, import.meta.url))).find(existsSync)!
 const HANDS = ['stick', 'throttle', 'seat', 'armrest'] // what a hand reaches round, which hides nothing from the pointer
 
 // load reads a model without its pictures, which node cannot decode.
@@ -186,7 +187,7 @@ describe('the F-16 as the game draws it', () => {
     })
 
     // every store and rack the server's stations offer there is drawn, on the pylon or on what hangs from it
-    it.skipIf(!built.mk84 || !built.gbu31_plain || !built.ter9a || !built.agm65g || !built.lau117).each(Object.entries(rows))('%s hangs each bomb, rack and Maverick its middle stations offer', (kind, row) => {
+    it.skipIf(!built.mk84 || !built.gbu31_plain || !built.ter9a || !built.agm65g || !built.lau117 || !built.cbu87 || !built.cbu105).each(Object.entries(rows))('%s hangs each bomb, rack and Maverick its middle stations offer', (kind, row) => {
       const points = read(row)
       const parts = carriage(points)
       const hung: string[] = []
@@ -206,7 +207,8 @@ describe('the F-16 as the game draws it', () => {
             }
         }
       expect(hung.filter((entry) => entry.startsWith('agm65g'))).toEqual(kind === 'f16c52' ? ['agm65g3d', 'agm65g7d'] : [])
-      expect(hung).toHaveLength(kind === 'f16c52' ? 26 : 24)
+      expect(hung.filter((entry) => entry.startsWith('cbu'))).toEqual(kind === 'f16c52' ? ['cbu1053', 'cbu873', 'cbu1057', 'cbu877'] : [])
+      expect(hung).toHaveLength(kind === 'f16c52' ? 30 : 24)
       const [left, right] = ['b', 'c'].map((letter) => seat(points.hardpoints[3] as never, { name: '', ...parts[`gbu123${letter}`].round! })!.mount[2])
       expect(right - left).toBeCloseTo(0.32422, 3) // to port, then to starboard
     })
@@ -228,7 +230,7 @@ describe('the F-16 as the game draws it', () => {
     // engine.ts's shed_panels hides the node the points file names, and with it all that rides there
     it.each(Object.entries(rows))("%s parts with a wing's outer piece and all that goes with it, and with nothing else", (kind, row) => {
       const { sheds, lights, hardpoints } = read(row) as unknown as { sheds: Record<string, string>; lights: Record<string, { node?: string }>; hardpoints: Record<string, { parts: string[] }> }
-      const file = readFileSync(fileURLToPath(new URL(`../assets/${kind}-new.glb`, import.meta.url)))
+      const file = readFileSync(model(kind))
       const nodes = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString()).nodes as { name: string; mesh?: number; children?: number[] }[]
       for (const [side, stations] of [['left', ['1', '2', '3']], ['right', ['9', '8', '7']]] as const) {
         const torn = nodes.findIndex((node) => node.name === sheds[side])
@@ -247,7 +249,7 @@ describe('the F-16 as the game draws it', () => {
 
     it.each(Object.entries(rows))('%s has a node for every part and seat its stations name, and stands on its tyres', async (kind, row) => {
       const points = read(row)
-      const scene = await load(fileURLToPath(new URL(`../assets/${kind}-new.glb`, import.meta.url)))
+      const scene = await load(model(kind))
       const parts = carriage(points)
       for (const [name, { parts: shown, round }] of Object.entries(parts))
         for (const part of [...(shown ?? []), ...(round ? [round.part] : [])]) expect(scene.getObjectByName(part), `${name}: ${part}`).toBeDefined()

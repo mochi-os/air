@@ -26,7 +26,7 @@ const POUND = 0.45359237, PSI = 1 / 6.894757
 // ---- words ----
 
 // NAMES are the store codes as the jet's displays write them.
-const NAMES: Record<string, string> = { '9m': 'A-9M', '9x': 'A-9X', '120c': '120C', tank: 'TK370', belly: 'TK300', gbu10: 'GB10', gbu12: 'GB12', gbu31: 'GB31', gbu38: 'GB38', agm65g: 'AG65G', agm88: pages.HARM }
+const NAMES: Record<string, string> = { '9m': 'A-9M', '9x': 'A-9X', '120c': '120C', tank: 'TK370', belly: 'TK300', gbu10: 'GB10', gbu12: 'GB12', gbu31: 'GB31', gbu38: 'GB38', cbu87: 'CB87', cbu105: 'CB105', agm65g: 'AG65G', agm88: pages.HARM }
 const named = (code: string) => NAMES[code] ?? code.toUpperCase()
 const RAILS: Record<string, string> = { rail: 'MRL', launcher: 'LAU118', lau117: 'LAU117', ter9a: 'TER' }
 const RACK = 'MAU' // the pylon's own, written over a bomb (guessed)
@@ -54,7 +54,7 @@ export interface Own {
   displays: pages.Displays
   switches: Record<string, number> // where each stands that the game does not hold
   simulate: boolean // the master arm at SIMULATE, which the game sees as safe
-  bright: Record<pages.Side, number>
+  light: Record<pages.Side, pages.Light> // what the rockers at each display's corners have set
   oxygen: number // l
   emergency: number // share of the emergency unit's fuel
   running: boolean // that unit is
@@ -70,7 +70,7 @@ const FULL = 5 // l of oxygen
 export const kept = (points: Pick<Points, 'joints'>, hunter = false): Own => ({
   displays: pages.fresh(hunter),
   switches: Object.fromEntries(Object.entries(points.joints).flatMap(([name, joint]) => (joint.rest === undefined ? [] : [[name, joint.rest]]))),
-  simulate: false, bright: { left: 1, right: 1 }, oxygen: FULL, emergency: 1, running: false, emitter: '', asked: -Infinity, spun: -Infinity,
+  simulate: false, light: { left: { ...pages.LIGHT }, right: { ...pages.LIGHT } }, oxygen: FULL, emergency: 1, running: false, emitter: '', asked: -Infinity, spun: -Infinity,
   cautioned: new Set(), alert: false,
 })
 
@@ -461,7 +461,7 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
           if (d.range.radar !== before) game.act(d.range.radar > before ? 'range.up' : 'range.down') // the game's range, which the page follows
           else if (ask) perform(game, own, f, ask)
         })
-    w[`display_${side}_bright`] = { set: (v) => void (own.bright[side] = clamp(own.bright[side] + v * 0.1)) }
+    for (const name of pages.ROCKERS) w[`display_${side}_${name}`] = { set: (v) => pages.rock(own.light[side], name, v) }
   }
   return w
 }
@@ -486,7 +486,7 @@ export function start(game: Game, points: Points): Station {
   const knob = (name: string) => clamp(wires[name]?.read?.() ?? 1)
   const { display, data_entry, threat_scope, dispenser_readout } = pages.SIZE
   const faces: Face[] = [
-    ...(['left', 'right'] as const).map((side): Face => ({ glass: `display_${side}`, ...display, bright: (f) => (f.power.main && own.switches.power_displays ? own.bright[side] : 0), draw: (on, f) => pages.draw(on, side, own.displays, screen(f)) })),
+    ...(['left', 'right'] as const).map((side): Face => ({ glass: `display_${side}`, ...display, bright: (f) => (f.power.main && own.switches.power_displays ? own.light[side].bright : 0), draw: (on, f) => pages.draw(on, side, own.displays, screen(f), own.light[side]) })),
     { glass: 'data_entry', ...data_entry, every: 0.1, bright: (f) => (f.power.main && own.switches.power_upfront ? knob('lighting_data') : 0), draw: (on, f) => pages.data(on, own.displays, screen(f)) },
     { glass: 'threat_scope', ...threat_scope, every: 0.05, bright: (f) => (f.power.main && own.switches.system_warning ? 1 : 0), draw: (on, f) => pages.threats(on, screen(f)) },
     { glass: 'dispenser_readout', ...dispenser_readout, every: 0.2, bright: (f) => (f.power.main ? knob('dispenser_bright') : 0), draw: (on, f) => pages.dispenser(on, screen(f)) },

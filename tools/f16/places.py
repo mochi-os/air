@@ -11,6 +11,7 @@ import numpy as np
 
 import airframe
 import gear
+import hides
 import rig
 import stores
 
@@ -72,6 +73,28 @@ def stations(e, h, under):
 	at = float(np.mean(line["braces"]))
 	out[5] = {"mount": e((at, 0.0, float(stores.chin([at], 0.3)[0]))), "forward": [1.0, 0.0, 0.0], "parts": ["pylon_5", "tank_5"]}
 	return {str(n): out[n] for n in sorted(out)} | {"5r": {"parts": ["pod_5r"]}}
+
+
+def sight(e, h, solid, joints):
+	# What the targeting pod's picture is drawn from. Its own places are from the middle of its length, metres forward, up
+	# toward the jet and to its right; its middle and the ways it points are the jet's. What the jet hides is by bearing
+	# off the nose, to the right, in the jet's own level: without anything that hangs from it, and with its tanks,
+	# launchers and pylons. Bombs and missiles are models of their own, and are not in it.
+	f = FACTS["stores"]["sniper"]
+	axis, s = stores.Axis(f["nose"], f["tail"]), f["sight"]
+	length = float(np.linalg.norm(np.subtract(f["tail"], f["nose"])))
+	own = lambda along, up: [round((length / 2 - along) * INCH, 5), round(up * INCH, 5) + 0.0, 0.0]
+	pane = sum(stores.PANE) / 2
+	pivot = axis.at(s["pivot"], 0, 0)
+	hung = {n for n, j in joints.items() if j.get("drive") == "stores"}
+	jet = {n: t for n, t in solid.items() if n != "pod_5r"}     # the airframe too, which no joint names
+	table = lambda names: hides.table(np.concatenate([jet[n] for n in names])[..., [0, 2, 1]] * [-1, 1, 1], pivot[[0, 2, 1]] * [-1, 1, 1])
+	return {
+		"middle": e(axis.at(length / 2, 0, 0)), "forward": h(-axis.s), "up": h(axis.h),
+		"windows": [own(f["wedge"] * pane / f["radius"], side * pane) for side in (1, -1)], "pivot": own(s["pivot"], 0),
+		"pitch": s["pitch"], "fields": s["fields"],
+		"hidden": {"step": hides.STEP, "clean": table(sorted(jet.keys() - hung)), "laden": table(sorted(jet))},
+	}
 
 
 def vapour(e, vertices):
@@ -144,8 +167,8 @@ def landmarks(vertices, e):
 	return out
 
 
-def points(vertices, joints, faces, under, origin, plus=False):
-	"""vertices: each node's at rest; faces(node, island prefix): the middles of the faces that island holds; under(FS, BL): the wing's underside."""
+def points(vertices, joints, faces, under, origin, solid, plus=False):
+	"""vertices: each node's at rest; faces(node, island prefix): the middles of the faces that island holds; under(FS, BL): the wing's underside; solid: each node's triangles at rest."""
 	def e(p):
 		x, y, z = (np.asarray(p, float) - origin) * INCH
 		return [round(float(v), 5) + 0.0 for v in (-x, z, y)]
@@ -181,6 +204,7 @@ def points(vertices, joints, faces, under, origin, plus=False):
 	area = sum(float(np.ptp(vertices[n][:, 0]) * np.ptp(vertices[n][:, 1])) for n in brakes)
 	out["speedbrake"] = {"hinge": e(np.mean([joints[n]["at"] for n in brakes], 0)), "area": round(area * INCH * INCH, 3)}
 	out["hardpoints"] = stations(e, h, under)
+	out["hardpoints"]["5r"]["sight"] = sight(e, h, solid, joints)
 	out["stores"] = sorted(n for n, j in joints.items() if j.get("drive") == "stores")
 	out["lights"] = lights(e, faces)
 	out["landmarks"] = landmarks(vertices, e)

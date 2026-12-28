@@ -307,6 +307,42 @@ describe.skipIf(!there)('the displays’ keys', () => {
     expect(done).toEqual(['upfront_identify'])
   })
 
+  it('light each display by its own four rockers, and a new flight as at first', () => {
+    // a display as it shows: how bright, and all that is drawn on it, each thing as strongly as it is
+    const shown = (s: Station, side: string) => {
+      const face = s.faces.find((one) => one.glass === `display_${side}`)!, said: unknown[] = [], held: Record<string, unknown> = { globalAlpha: 1 }, stack: unknown[] = []
+      face.draw(new Proxy(held, {
+        get: (_, name: string) => name in held ? held[name] : (...list: unknown[]) => {
+          if (name === 'save') stack.push(held.globalAlpha)
+          else if (name === 'restore') held.globalAlpha = stack.pop()
+          else said.push([name, held.globalAlpha, held.fillStyle, held.strokeStyle, ...list])
+        },
+      }) as unknown as Canvas, f)
+      return JSON.stringify([face.bright?.(f), said])
+    }
+    const f = flying(), { s, fly } = sat(), fresh = sat()
+    fly(f)
+    fresh.fly(f)
+    s.wires.display_right_bottom_1.press?.() // SWAP: the radar's page to the right, for its gain
+    for (const side of ['left', 'right']) {
+      const other = side === 'left' ? 'right' : 'left'
+      if (side === 'left') s.wires.display_right_bottom_1.press?.() // and back to the left
+      for (const name of ['bright', 'symbol', 'contrast', 'gain']) {
+        const wire = s.wires[`display_${side}_${name}`], before = [shown(s, side), shown(s, other)]
+        for (const way of [-1, 0, -1, 0]) wire.set?.(way)
+        expect(shown(s, side), `${side} ${name}`).not.toBe(before[0])
+        expect(shown(s, other), `${side} ${name}`).toBe(before[1])
+        for (const way of [1, 0, 1, 0]) wire.set?.(way)
+        expect([shown(s, side), shown(s, other)], `${side} ${name}`).toEqual(before)
+        wire.set?.(-1) // left down for the next flight to find
+      }
+      if (side === 'left') s.wires.display_right_bottom_1.press?.()
+    }
+    const next = sat()
+    next.fly(f)
+    for (const side of ['left', 'right']) expect(shown(next.s, side)).toBe(shown(fresh.s, side))
+  })
+
   it('do nothing without power', () => {
     const { s, fly, done } = sat()
     fly(flying({ power: { battery: true, main: false } }))
@@ -378,6 +414,15 @@ describe.skipIf(!there)('the state behind the displays', () => {
     expect(station.perform(game, mine, flying({ mode: 'gun', loads: loads.slice(0, 3) }), 'mode MSL')).toBe(false)
     expect(station.glass(chosen, mine).aim).toEqual(toward)
     expect(station.glass(flying({ weapon: { ...chosen.weapon!, name: '9x' } }), mine).aim).toBeNull()
+  })
+
+  it('steps through the cluster bombs by their names on the stores page', () => {
+    const { game, done } = desk(), mine = own(), loads = [{ station: 3, fixture: 'pylon', name: 'cbu87', count: 1 }, { station: 7, fixture: 'pylon', name: 'cbu105', count: 1 }]
+    const toward = { x: 0, y: -0.2, z: -0.98 }, chosen = flying({ mode: 'ground', loads, weapon: { name: 'cbu87', station: 3, count: 1, ready: true, toward, time: 9 } })
+    expect(station.picture(chosen, mine).stores.map((one) => [one.launcher, one.name, one.use])).toEqual([['MAU', 'CB87', 'ground'], ['MAU', 'CB105', 'ground']])
+    expect(station.perform(game, mine, chosen, 'weapon CB105')).toBe(true)
+    expect(done).toEqual(['select cbu105'])
+    expect(station.glass(chosen, mine)).toMatchObject({ aim: toward, weapon: { name: 'CB87', count: 1 } })
   })
 
   it('takes a HARM against the ground, from its own launcher, and marks no fall for it', () => {

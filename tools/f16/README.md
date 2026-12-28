@@ -76,6 +76,7 @@ game, by the joint, lamp and glass names of the cockpit's points file.
   `gear.py`, `stores.py` (launchers, pylons, tanks, pods), `conformal.py`, `parachute.py` (the 52+'s fin base), `pit.py`
   (the cockpit seen from outside, made from `cockpit/`) and `crew.py`.
 - `rig.py`: how each joint moves. `flex.py`: the wing under load, its shape and how its shading turns. `places.py`: the points file.
+  `hides.py`: what the jet hides from its targeting pod, for the points file.
 - `thin.py`: the same shape in fewer triangles, each corner shaded as before. `unseen.py`: which faces nobody can see however the jet
   stands, moves or is torn, which the build leaves out. Both work once the sheets are laid out, on what `../fewer.py` and `../shown.py` do.
   The simplifier keeps to its 0.5 mm (0.2 mm by the pilot) on the whole, not everywhere: measured piece by piece on both jets, 44 and 49 of

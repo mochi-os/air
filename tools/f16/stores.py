@@ -367,6 +367,9 @@ def upright(m, node, f, side):
 	slab(m, node, f"{node}.fairing", side, rows, low, high, "pod", columns=10)
 
 
+PANE = (0.3, 4.8)     # from the wedge's edge out to either side, where the Sniper's two windows begin and end
+
+
 def sniper(m):
 	"""The targeting pod on its fairing, starboard side of the intake."""
 	f = FACTS["sniper"]
@@ -388,7 +391,7 @@ def sniper(m):
 		x = np.sort(np.concatenate([np.unique(np.round(np.abs(h[h * k > 0]), 6)), [0, 0.35, 4.9]]))
 		wide = np.minimum(np.sqrt(np.maximum(r * r - x * x, 0)), f["cheek"])
 		glass = np.minimum(f["window"], wide)
-		m.loft(node, f"{node}.face.{k}", np.array([axis.at(wedge * x / r, w, k * x) for w in (-wide, -glass, glass, wide)]), lambda i, j: "window" if i == 1 and 0.3 < x[j] < 4.8 else "pod", inside=axis.at(30, 0, 0), smooth=False)
+		m.loft(node, f"{node}.face.{k}", np.array([axis.at(wedge * x / r, w, k * x) for w in (-wide, -glass, glass, wide)]), lambda i, j: "window" if i == 1 and PANE[0] < x[j] < PANE[1] else "pod", inside=axis.at(30, 0, 0), smooth=False)
 	m.box(node, f"{node}.tracker", axis.at(f["tracker"], 0, -r - 0.35), (2.4, 1.7, 1.1), "pod", axes=[axis.s, axis.a, axis.h], bevel=0.35)
 	upright(m, node, f["fairing"], 1)
 

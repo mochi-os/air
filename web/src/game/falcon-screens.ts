@@ -17,7 +17,9 @@
 // press and strike answer what a key asks of the jet.
 
 import type { Zone } from './falcon-hud'
-import { box, lines, text, type Context } from './panorama'
+import { box, lines, text, type Context as Plain } from './panorama'
+
+export type Context = Plain & { globalAlpha: number }
 
 const D = Math.PI / 180
 const FEET = 1 / 0.3048, KNOTS = 1 / 0.514444, MILES = 1 / 1852, POUNDS = 2.20462
@@ -117,6 +119,19 @@ export const fresh = (hunter = true): Displays => ({
   hunter, left: { pages: hunter ? ['FCR', 'HAD', 'TGP'] : ['FCR', 'TGP', ''], chosen: 0, menu: false, plain: false }, right: { pages: ['HSD', 'SMS', 'WPN'], chosen: 0, menu: false, plain: false },
   sensor: 'left', range: { radar: 40, map: 40, emitters: 40 }, centred: false, coupled: true, entry: { topic: 'CNI', typed: '', wrong: false },
 })
+
+// Light is what the rocker switches at a display's corners set, each from 0 to 1: how
+// bright it is as a whole, how bright its symbols, how dark its picture's black is and
+// how strongly the radar's returns stand on its page. The pod's manual gain waits for
+// its picture. The words are the legends'; what each does at which setting is guessed,
+// the contrast after the F/A-18C's (engine.ts screen_contrast).
+export interface Light { bright: number; symbol: number; contrast: number; gain: number }
+export const LIGHT: Readonly<Light> = { bright: 1, symbol: 1, contrast: 1, gain: 1 }
+export const ROCKERS = Object.keys(LIGHT) as (keyof Light)[]
+// rock takes a rocker one press up or down, a tenth, and holds it at its ends.
+export function rock(light: Light, name: keyof Light, way: number): void {
+  light[name] = Math.max(0, Math.min(10, Math.round(light[name] * 10) + Math.sign(way))) / 10
+}
 
 const RANGES = [5, 10, 20, 40, 80, 160]
 const other = (side: Side): Side => (side === 'left' ? 'right' : 'left')
@@ -257,6 +272,7 @@ function asked(e: Entry, s: State): string {
 
 const C = { back: '#04060a', white: '#eef2f4', blue: '#3a46e6', cyan: '#36cfe2', green: '#4dea5c', yellow: '#ffdc3a', red: '#ff3f38', dim: '#7d868c' }
 const TEXT = 34, SMALL = 28
+const VEIL = '#5e5e5e', MOST = 0.75 // the grey a picture's black rises to as its contrast falls, and how much of it at the least
 const digits = (value: number, width: number) => String(Math.round(value)).padStart(width, '0')
 const turned = (radians: number) => ((radians / D) % 360 + 360) % 360
 const wrap = (radians: number) => Math.atan2(Math.sin(radians), Math.cos(radians))
@@ -274,7 +290,10 @@ function label(c: Context, edge: Edge, number: number, words: string, on = false
     c.fillStyle = C.white
     c.fillRect(middle - wide / 2, at.y - 22, wide, 42)
   }
+  c.save()
+  if (on) c.globalAlpha = 1 // letters cut out of their block stay dark however dim it is
   rows.forEach((row, i) => text(c, row, at.x, at.y + (i - (rows.length - 1) / 2) * 42, TEXT, on ? C.back : C.white, align))
+  c.restore()
 }
 function ring(c: Context, x: number, y: number, radius: number, colour: string, width = 2.5): void {
   c.beginPath()
@@ -335,7 +354,7 @@ export function placed(d: Displays, azimuth: number, range: number): { x: number
   return { x: 500 + (azimuth / (60 * D)) * SCOPE.half, y: SCOPE.foot - ((range * MILES) / d.range.radar) * (SCOPE.foot - SCOPE.top) }
 }
 
-function radar(c: Context, d: Displays, s: State, plain: boolean): void {
+function radar(c: Context, d: Displays, s: State, plain: boolean, gain: number): void {
   const r = s.radar
   horizon(c, s)
   scale(c, d.range.radar)
@@ -361,11 +380,14 @@ function radar(c: Context, d: Displays, s: State, plain: boolean): void {
       lines(c, [[edge, 90], [edge, 900]], C.dim, 2)
     }
   clipped(c, () => {
+    const level = c.globalAlpha
+    c.globalAlpha = level * gain
     for (const one of s.contacts) {
       if (one.source !== 'radar') continue
       const azimuth = wrap(Math.atan2(one.east, one.north) - s.heading), at = placed(d, azimuth, Math.hypot(one.north, one.east))
       if (Math.abs(azimuth) <= 62 * D) contact(c, one, at.x, at.y, one.heading - s.heading, ((one.speed * 60 * MILES) / d.range.radar) * 800)
     }
+    c.globalAlpha = level
     if (s.cursor) {
       const at = placed(d, s.cursor.azimuth, s.cursor.range)
       for (const side of [-1, 1]) lines(c, [[at.x + side * 18, at.y - 24], [at.x + side * 18, at.y + 24]], C.white, 4)
@@ -538,16 +560,30 @@ function menu(c: Context, d: Displays, one: Display): void {
 }
 
 // draw puts a large display's page on its canvas. Over the targeting pod's page it
-// leaves the picture already there.
-export function draw(c: Context, side: Side, d: Displays, s: State): void {
+// leaves the picture already there. Its contrast lies over that picture, or the black
+// where there is none, and its symbols over both.
+export function draw(c: Context, side: Side, d: Displays, s: State, light: Readonly<Light> = LIGHT): void {
   const one = d[side], page = shown(one)
   c.setLineDash([])
   if (page !== 'TGP' || one.menu || !s.pod) {
     c.fillStyle = C.back
     c.fillRect(0, 0, SIZE.display.width, SIZE.display.height)
   }
+  c.save()
+  if (light.contrast < 1) {
+    c.globalAlpha = (1 - light.contrast) * MOST
+    c.fillStyle = VEIL
+    c.fillRect(0, 0, SIZE.display.width, SIZE.display.height)
+  }
+  c.globalAlpha = light.symbol
+  if (light.symbol > 0) symbols(c, side, d, s, light.gain)
+  c.restore()
+}
+
+function symbols(c: Context, side: Side, d: Displays, s: State, gain: number): void {
+  const one = d[side], page = shown(one)
   if (one.menu) menu(c, d, one)
-  else if (page === 'FCR') radar(c, d, s, one.plain)
+  else if (page === 'FCR') radar(c, d, s, one.plain, gain)
   else if (page === 'HSD') map(c, d, s, one.plain)
   else if (page === 'SMS') stores(c, s)
   else if (page === 'HAD') emitters(c, d, s)
