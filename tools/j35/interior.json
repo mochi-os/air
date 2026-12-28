@@ -1,0 +1,135 @@
+{
+	"note": "The cockpit's panels, millimetres: aft of the nose, out to starboard, up. A panel's middle is where its (across, up) places are counted from; lettering is \"Chinese|English\". No photo of the naval jet's panel exists. The user chose three displays, a head-up display and a centre stick (2026-12-21). Guessed: the hardware and the displays' sizes from a J-10C's (g-j10c-panel), the throttles, stick, consoles and quarter panels from a J-15 trainer (g-j15-replica), what stands above the sill from n-claim and Fujian 1008 (facts.json cockpit), and every label and what it does from what such a jet needs, in the words Chinese cockpits use (g-key-panel).",
+	"panel": {
+		"middle": [3485, 0, 580], "across": [0, 1, 0], "up": [-90, 0, 440], "thick": 30, "finish": "grey", "centre": [0, 0],
+		"outline": [[-130, -286], [130, -286], [150, -143], [330, -122], [335, 122], [214, 209], [-214, 209], [-335, 122], [-330, -122], [-150, -143]], "radius": 6,
+		"parts": [
+			["toggle", "master_arm", -161, 146, {"shape": "block", "tall": 22, "radius": 4.2, "nut": 8, "finish": "black", "cap": "red"}], ["text", "军械|ARM", -161, 162, {}], ["text", "保险|SAFE", -161, 132, {}],
+			["key", "mode_air", -192, 146, {"size": 23, "words": "对空|A/A", "lit": "green", "height": 3.4}],
+			["key", "mode_ground", -220, 146, {"size": 23, "words": "对面|A/S", "lit": "green", "height": 3.4}],
+			["key", "master_caution", -249, 146, {"size": 23, "words": "注意|CAUTION", "lit": "yellow", "height": 3.0}],
+			["key", "fire_left", 192, 146, {"size": 23, "words": "左火警|FIRE L", "lit": "red", "height": 3.0}],
+			["key", "fire_right", 220, 146, {"size": 23, "words": "右火警|FIRE R", "lit": "red", "height": 3.0}],
+			["key", "extinguisher", 249, 146, {"size": 23, "words": "灭火|EXT", "lit": "yellow", "height": 3.2}],
+			["knob", "display_dimmer", 161, 146, {"radius": 8, "tall": 14, "skirt": 0.2}], ["text", "亮度|BRT", 161, 162, {}],
+			["toggle", "attitude_source", -52, -243, {"points": [-1, 0, 1], "rest": 1}], ["text", "姿态|ATT", -52, -222, {}], ["text", "备份|STBY", -52, -262, {}],
+			["knob", "pedal_adjust_knob", 0, -243, {"radius": 11, "tall": 18, "skirt": 0.15}], ["text", "脚蹬|PEDALS", 0, -222, {}],
+			["toggle", "static_source", 52, -243, {}], ["text", "静压|STATIC", 52, -222, {}], ["text", "备份|STBY", 52, -262, {}],
+			["screws", [[-118, -278], [118, -278], [-124, -214], [124, -214], [322, 118], [-322, 118], [206, 201], [-206, 201], [140, 170], [-140, 170]], {"radius": 3.6}]
+		]
+	},
+	"upfront": {
+		"middle": [3517.5, 0, 782.5], "across": [0, 1, 0], "up": [-35, 0, 285], "thick": 74, "finish": "black", "bevel": 2.5,
+		"outline": [[-115, -143], [115, -143], [115, 131], [103, 143], [-103, 143], [-115, 131]], "radius": 4,
+		"parts": [
+			["window", "upfront", 0, 78, 146, 104, {"rim": 5, "deep": 2.2, "radius": 3}],
+			["line_keys", "upfront_option", [[-98, 1, 5], [98, 6, 10]], 120, -21],
+			["keypad", 24, 21, 26, -2, [
+				[-84, "upfront_key_1", "1"], [-58, "upfront_key_2", "2"], [-32, "upfront_key_3", "3"], [2, "upfront_communication", "通信|COM"], [30, "upfront_navigation", "导航|NAV"], [58, "upfront_identification", "识别|IFF"], [86, "upfront_link", "数据链|LINK"], null,
+				[-84, "upfront_key_4", "4"], [-58, "upfront_key_5", "5"], [-32, "upfront_key_6", "6"], [2, "upfront_beacon", "塔康|TCN"], [30, "upfront_landing", "着舰|ILS"], [58, "upfront_autopilot", "自驾|A/P"], [86, "upfront_throttle", "油门|A/T"], null,
+				[-84, "upfront_key_7", "7"], [-58, "upfront_key_8", "8"], [-32, "upfront_key_9", "9"], [2, "upfront_emission", "静默|EMCON"], [30, "upfront_direction", "测向|DF"], [58, "upfront_time", "时间|TIME"], [86, "upfront_mark", "标记|MARK"], null,
+				[-84, "upfront_key_clear", "清除|CLR"], [-58, "upfront_key_0", "0"], [-32, "upfront_key_enter", "确认|ENT"], [2, "upfront_waypoint", "航路|WPT"], [30, "upfront_fuel", "燃油|FUEL"], [58, "upfront_set", "设置|SET"], [86, "upfront_menu", "菜单|MENU"]
+			]],
+			["knob", "upfront_volume_1", -88, -117, {"radius": 9.5, "tall": 15, "skirt": 0.18}], ["text", "电台1|COM 1", -62, -112, {"height": 2.6}],
+			["knob", "upfront_volume_2", -34, -117, {"radius": 9.5, "tall": 15, "skirt": 0.18}], ["text", "电台2|COM 2", -10, -112, {"height": 2.6}],
+			["knob", "symbology_brightness", 34, -117, {"radius": 9.5, "tall": 15, "skirt": 0.18}], ["text", "平显|HUD", 13, -122, {"height": 2.6}],
+			["knob", "upfront_brightness", 88, -117, {"radius": 9.5, "tall": 15, "skirt": 0.18}], ["text", "亮度|BRT", 62, -122, {"height": 2.6}],
+			["screws", [[-108, 136], [108, 136], [-108, 12], [108, 12], [-108, -136], [108, -136]], {"radius": 3.4}]
+		]
+	},
+	"left_quarter": {
+		"middle": [3580, -400, 520], "across": [0, 1, 0], "up": [-120, 0, 160], "thick": 10, "finish": "grey", "centre": [30, -45],
+		"outline": [[-130, -100], [128, -100], [128, -40], [68, -30], [62, 98], [20, 98], [-130, -37]], "radius": 3,
+		"parts": [
+			["lever", "gear_handle", 42, 20, 60, {"head": "wheel", "rest": 1}], ["text", "起落架|GEAR", 2, 58, {"height": 3.0}], ["text", "收|UP", 24, 44, {}], ["text", "放|DOWN", 22, -8, {}],
+			["lamp", "gear_nose", -4, 38, 10, 10, "green", {}], ["lamp", "gear_left", -17, 20, 10, 10, "green", {}], ["lamp", "gear_right", 9, 20, 10, 10, "green", {}], ["lamp", "gear_warning", -4, 4, 22, 8, "red", {}],
+			["text", "前|N", -4, 47, {"height": 2.2}], ["text", "左|L", -27, 20, {"height": 2.2}], ["text", "右|R", 9, 29, {"height": 2.2}],
+			["key", "jettison_emergency", -104, -66, {"size": 20, "finish": "red", "rim": 3.5, "words": "", "proud": 5}], ["text", "应急投放|EMERG JETT", -98, -48, {"height": 2.3}],
+			["toggle", "flap", -58, -68, {"points": [-1, 0, 1], "shape": "paddle", "tall": 26, "radius": 4, "nut": 8, "finish": "black", "cap": "white"}], ["text", "襟翼|FLAPS", -58, -46, {}], ["text", "着陆|FULL", -58, -90, {"height": 2.4}],
+			["toggle", "launch_bar_switch", -14, -68, {"rest": 1}], ["text", "弹射杆|LAUNCH BAR", -14, -48, {"height": 2.3}], ["text", "放下|EXTEND", -14, -90, {"height": 2.4}],
+			["toggle", "lights_landing", 22, -68, {"rest": 1}], ["text", "着陆灯|LDG LT", 22, -48, {"height": 2.3}], ["text", "开|ON", 22, -90, {"height": 2.4}],
+			["toggle", "brake_skid", 58, -68, {"rest": 1}], ["text", "防滑|SKID", 58, -48, {"height": 2.3}], ["text", "关|OFF", 58, -90, {"height": 2.4}],
+			["key", "gear_silence", 98, -68, {"size": 15, "words": "", "finish": "knob"}], ["text", "消音|SILENCE", 98, -52, {"height": 2.3}],
+			["screws", [[-122, -92], [120, -92], [120, -48], [55, 90], [24, 90], [-122, -46]], {"radius": 3.4}]
+		]
+	},
+	"right_quarter": {
+		"middle": [3580, 400, 520], "across": [0, 1, 0], "up": [-120, 0, 160], "thick": 10, "finish": "grey", "centre": [-30, -45],
+		"outline": [[-128, -100], [100, -100], [100, -25], [-20, 98], [-62, 98], [-68, -30], [-128, -40]], "radius": 3,
+		"parts": [
+			["window", "standby_flight", -31, 40, 50, 50, {"rim": 6.5, "deep": 2.5, "radius": 2, "lift": 3}],
+			["knob", "standby_altimeter_set", 14, 24, {"radius": 5.5, "tall": 11}], ["text", "气压|BARO", 14, 36, {"height": 2.3}],
+			["key", "standby_attitude_cage", 14, 6, {"size": 9, "words": "", "finish": "knob", "rim": 1}], ["text", "锁定|CAGE", 14, -4, {"height": 2.3}],
+			["dial", "cabin_altitude", -101, -70, 18, {"numbers": ["0", "2", "4", "6", "8", "10", "12"], "sweep": 270}], ["text", "座舱高度|CABIN KM", -101, -47, {"height": 2.2}],
+			["dial", "oxygen_pressure", -57, -70, 18, {"numbers": ["0", "5", "10", "15", "20"], "sweep": 240}], ["text", "氧压|OXY MPA", -57, -47, {"height": 2.2}],
+			["dial", "hydraulic_pressure", -13, -70, 18, {"numbers": ["0", "10", "20", "30"], "sweep": 240}], ["text", "液压|HYD MPA", -13, -47, {"height": 2.2}],
+			["toggle", "wing_fold", 28, -68, {"points": [-1, 0, 1], "shape": "lever", "tall": 24, "radius": 4, "nut": 8}], ["text", "折叠|FOLD", 28, -48, {}], ["text", "展开|SPREAD", 28, -90, {"height": 2.4}],
+			["lever", "hook_handle", 74, -48, 50, {"head": "hook"}], ["text", "着舰钩|HOOK", 52, -26, {"height": 2.4}], ["lamp", "hook_light", 52, -36, 14, 7, "orange", {}], ["text", "放|DOWN", 90, -88, {"height": 2.4}],
+			["screws", [[-120, -92], [92, -92], [94, -32], [-55, 91], [-24, 91], [-120, -48]], {"radius": 3.4}]
+		]
+	},
+	"left_console": {
+		"middle": [4030, -401, 455], "across": [0, 1, 0], "up": [-1, 0, -0.0385], "thick": 190, "finish": "wall",
+		"outline": [[-129, -390], [129, -390], [129, 390], [-129, 390]],
+		"parts": [
+			["section", 385, 316, "飞控|FLIGHT CONTROL"], ["section", 312, 70, ""], ["section", 66, -26, "燃油 座舱盖|FUEL / CANOPY"], ["section", -30, -132, "通信|COMMUNICATION"], ["section", -136, -232, "氧气 抗荷|OXYGEN / ANTI-G"], ["section", -236, -385, ""],
+			["guard", "flight_gain_guard", -98, 344, 18, 34, 20, {"stripes": false, "finish": "red", "holds": {"drive": "cockpit.flight_gain", "value": 0}}], ["toggle", "flight_gain", -98, 342, {"tall": 14, "nut": 5}], ["text", "增益|GAIN", -98, 367, {"height": 2.4}],
+			["key", "flight_reset", -58, 344, {"size": 16, "words": "复位|RESET", "height": 2.2}], ["key", "flight_test", -28, 344, {"size": 16, "words": "自检|TEST", "height": 2.2}],
+			["knob", "trim_rudder", 32, 345, {"radius": 13, "tall": 20, "skirt": 0.15, "rest": 0.5}], ["text", "方向配平|RUDDER TRIM", 32, 367, {"height": 2.4}], ["text", "左|L", 10, 345, {}], ["text", "右|R", 54, 345, {}],
+			["key", "trim_takeoff", 94, 344, {"size": 18, "words": "起飞配平|T/O TRIM", "height": 2.0}],
+			["slot", "throttle_left", 8, 190, 15, 212], ["slot", "throttle_right", 66, 190, 15, 212],
+			["text", "加力|MAX", 37, 284, {"height": 3.4}], ["text", "军用|MIL", 37, 236, {"height": 3.4}], ["text", "慢车|IDLE", 37, 120, {"height": 3.4}], ["text", "停车|OFF", 37, 96, {"height": 3.4}],
+			["toggle", "fuel_probe", -98, 272, {"points": [-1, 0, 1], "rest": 1, "shape": "lever", "tall": 24, "radius": 4, "nut": 8}], ["text", "受油探管|PROBE", -98, 298, {"height": 2.8}], ["text", "伸出|EXTEND", -66, 280, {"height": 2.4}], ["text", "收回|RETRACT", -66, 270, {"height": 2.4}], ["text", "应急|EMERG", -66, 260, {"height": 2.4}],
+			["toggle", "engine_crank", -98, 210, {"points": [-1, 0, 1], "rest": 1, "turn": 90, "shape": "lever", "tall": 24, "radius": 4, "nut": 8, "springs": {"0": 1, "2": 1}}], ["text", "起动|START", -98, 234, {"height": 2.8}], ["text", "左|L", -120, 222, {"height": 2.8}], ["text", "右|R", -76, 222, {"height": 2.8}],
+			["toggle", "auxiliary_power", -98, 156, {}], ["text", "辅助动力|APU", -98, 178, {"height": 2.8}], ["text", "关|OFF", -98, 138, {"height": 2.4}], ["lamp", "auxiliary_ready", -70, 156, 12, 8, "green", {}],
+			["knob", "throttle_friction", -98, 100, {"radius": 13, "tall": 17, "skirt": 0.15}], ["text", "阻力|FRICTION", -98, 122, {"height": 2.6}],
+			["screws", [[-122, 306], [122, 306], [-122, 76], [122, 76], [-48, 306], [-48, 76]], {}],
+			["guard", "fuel_dump_guard", -98, 16, 18, 34, 20, {"stripes": true, "holds": {"drive": "cockpit.fuel_dump", "value": 0}}], ["toggle", "fuel_dump", -98, 14, {"tall": 14, "nut": 5}], ["text", "应急放油|DUMP", -98, 42, {"height": 2.4}],
+			["toggle", "fuel_wing", -54, 16, {"points": [-1, 0, 1], "rest": 1}], ["text", "机翼|WING", -54, 40, {"height": 2.6}], ["text", "停|STOP", -54, -8, {"height": 2.4}],
+			["toggle", "fuel_feed", -14, 16, {"rest": 1}], ["text", "交输|CROSSFEED", -14, 40, {"height": 2.6}], ["text", "关|OFF", -14, -8, {"height": 2.4}],
+			["toggle", "canopy_switch", 62, 16, {"points": [-1, 0, 1], "rest": 1, "shape": "paddle", "tall": 24, "radius": 4, "nut": 8, "springs": {"2": 1}}], ["text", "开|OPEN", 62, 40, {"height": 2.6}], ["text", "关|CLOSE", 62, -10, {"height": 2.6}], ["text", "停|HOLD", 88, 16, {"height": 2.6}],
+			["knob", "volume_voice", -96, -62, {"radius": 9, "tall": 15}], ["knob", "volume_warning", -48, -62, {"radius": 9, "tall": 15}], ["knob", "volume_weapon", 0, -62, {"radius": 9, "tall": 15}], ["knob", "volume_navigation", 48, -62, {"radius": 9, "tall": 15}], ["knob", "volume_intercom", 96, -62, {"radius": 9, "tall": 15}],
+			["text", "话音|VOICE", -96, -46, {"height": 2.4}], ["text", "告警|WARN", -48, -46, {"height": 2.4}], ["text", "武器|WPN", 0, -46, {"height": 2.4}], ["text", "导航|NAV", 48, -46, {"height": 2.4}], ["text", "机内|ICS", 96, -46, {"height": 2.4}],
+			["toggle", "antenna_radio", -72, -106, {"points": [-1, 0, 1], "rest": 1}], ["text", "上天线|UPPER", -72, -88, {"height": 2.4}], ["text", "下天线|LOWER", -72, -124, {"height": 2.4}],
+			["toggle", "radio_guard", 0, -106, {}], ["text", "救生频道|GUARD", 0, -88, {"height": 2.4}],
+			["knob", "cipher_mode", 72, -108, {"radius": 9, "tall": 15, "points": [-60, 0, 60], "rest": 0}], ["text", "明话|PLAIN", 48, -96, {"height": 2.2}], ["text", "保密|CIPHER", 72, -92, {"height": 2.2}], ["text", "清零|ZERO", 97, -96, {"height": 2.2}],
+			["toggle", "oxygen_concentrator", -92, -180, {"rest": 1}], ["text", "供氧|OXY", -92, -160, {"height": 2.6}], ["text", "关|OFF", -92, -200, {"height": 2.4}],
+			["knob", "oxygen_flow", -36, -182, {"radius": 14, "tall": 20, "points": [-50, 0, 50], "rest": 0}], ["text", "混合|MIX", -62, -164, {"height": 2.4}], ["text", "纯氧|100", -36, -160, {"height": 2.4}], ["text", "应急|EMERG", -8, -164, {"height": 2.4}],
+			["key", "suit_valve_test", 36, -180, {"size": 18, "words": "抗荷|TEST", "height": 2.6}],
+			["turn", 92, -182, [[20, 2], [20, 7], [17, 9], [15, 9], [14, 4]], {"finish": "metal", "columns": 28}],
+			["plate", [[-122, -376], [122, -376], [122, -246], [-122, -246]], {"radius": 8, "low": 1.5, "high": 5, "finish": "wall", "bevel": 1.2}], ["screws", [[-114, -368], [114, -368], [114, -254], [-114, -254]], {"radius": 4, "out": 5}]
+		]
+	},
+	"right_console": {
+		"middle": [4030, 391, 455], "across": [0, 1, 0], "up": [-1, 0, -0.0385], "thick": 100, "finish": "wall",
+		"outline": [[-119, -390], [112, -390], [119, 0], [108, 390], [-119, 390]],
+		"parts": [
+			["section", 385, 300, "电源|ELECTRICAL"], ["section", 296, 194, "灯光|LIGHTS"], ["section", 190, 84, "环控|ENVIRONMENT"], ["section", 80, -26, "航电|AVIONICS"], ["section", -30, -132, "电子战|DEFENCE"], ["section", -136, -385, ""],
+			["toggle", "battery", -90, 338, {"points": [-1, 0, 1], "rest": 1}], ["text", "蓄电池|BATT", -90, 358, {"height": 2.4}], ["text", "应急|EMERG", -90, 318, {"height": 2.4}],
+			["toggle", "generator_left", -44, 338, {"rest": 1}], ["text", "左发电|GEN L", -44, 358, {"height": 2.4}], ["text", "关|OFF", -44, 318, {"height": 2.4}],
+			["toggle", "generator_right", 0, 338, {"rest": 1}], ["text", "右发电|GEN R", 0, 358, {"height": 2.4}], ["text", "关|OFF", 0, 318, {"height": 2.4}],
+			["toggle", "ground_power_external", 46, 338, {}], ["text", "地面|GND PWR", 46, 358, {"height": 2.4}], ["text", "关|OFF", 46, 318, {"height": 2.4}],
+			["key", "lights_test", 86, 338, {"size": 16, "words": "检灯|TEST", "height": 2.4}],
+			["knob", "lights_instrument", -90, 260, {"radius": 9, "tall": 15}], ["knob", "lights_console", -44, 260, {"radius": 9, "tall": 15}], ["knob", "lights_flood", 2, 260, {"radius": 9, "tall": 15}], ["knob", "lights_formation", 48, 260, {"radius": 9, "tall": 15}],
+			["text", "仪表|INST", -90, 276, {"height": 2.4}], ["text", "操纵台|CONSOLE", -44, 276, {"height": 2.4}], ["text", "泛光|FLOOD", 2, 276, {"height": 2.4}], ["text", "编队|FORM", 48, 276, {"height": 2.4}],
+			["knob", "lights_position", -90, 218, {"radius": 9, "tall": 15}], ["text", "航行|NAV", -90, 234, {"height": 2.4}],
+			["toggle", "lights_strobe", -44, 218, {"points": [-1, 0, 1], "rest": 1}], ["text", "防撞|STROBE", -44, 235, {"height": 2.4}],
+			["toggle", "lights_mode", 2, 218, {"rest": 1}], ["text", "昼|DAY", 2, 235, {"height": 2.4}], ["text", "夜|NIGHT", 2, 201, {"height": 2.4}],
+			["toggle", "lights_deck", 48, 218, {}], ["text", "甲板|DECK", 48, 235, {"height": 2.4}], ["text", "关|OFF", 48, 201, {"height": 2.4}],
+			["knob", "environment_temperature_cabin", -84, 142, {"radius": 13, "tall": 18, "skirt": 0.15}], ["text", "温度|TEMP", -84, 164, {"height": 2.6}], ["text", "冷|COLD", -107, 128, {"height": 2.4}], ["text", "热|HOT", -61, 128, {"height": 2.4}],
+			["knob", "bleed_air", -22, 142, {"radius": 13, "tall": 18, "points": [-90, -30, 30, 90], "rest": 2}], ["text", "引气|BLEED", -22, 171, {"height": 2.6}], ["text", "左|L", -44, 142, {}], ["text", "双|BOTH", -31, 161, {"height": 2.4}], ["text", "右|R", -11, 161, {"height": 2.4}], ["text", "关|OFF", 0, 142, {"height": 2.4}],
+			["toggle", "environment_mode", 34, 146, {"points": [-1, 0, 1], "rest": 2}], ["text", "自动|AUTO", 34, 165, {"height": 2.4}], ["text", "冲压|RAM", 34, 126, {"height": 2.4}],
+			["knob", "defog", 82, 144, {"radius": 10, "tall": 15}], ["text", "除雾|DEFOG", 82, 164, {"height": 2.4}],
+			["toggle", "ice_engine", -40, 102, {"turn": 90}], ["text", "发动机防冰|ENG ICE", -72, 102, {"height": 2.2}], ["toggle", "ice_pitot", 50, 102, {"turn": 90}], ["text", "管加温|PITOT", 20, 102, {"height": 2.2}],
+			["knob", "sensor_inertial", -72, 26, {"radius": 13, "tall": 18, "points": [-100, -50, 0, 50, 100], "rest": 3}], ["text", "惯导|INS", -72, 60, {"height": 2.6}], ["text", "关|OFF", -98, 20, {"height": 2.4}], ["text", "舰上|CV", -96, 38, {"height": 2.4}], ["text", "地面|GND", -72, 48, {"height": 2.4}], ["text", "导航|NAV", -48, 38, {"height": 2.4}], ["text", "空中|IFA", -46, 20, {"height": 2.4}],
+			["knob", "sensor_radar", 6, 26, {"radius": 13, "tall": 18, "points": [-90, -30, 30], "rest": 2}], ["text", "雷达|RADAR", 6, 60, {"height": 2.6}], ["text", "关|OFF", -17, 28, {"height": 2.4}], ["text", "预备|STBY", -4, 47, {"height": 2.4}], ["text", "工作|OPR", 18, 47, {"height": 2.4}],
+			["toggle", "sensor_infrared", 56, 26, {"points": [-1, 0, 1], "rest": 0}], ["text", "光电|EO", 56, 46, {"height": 2.6}], ["text", "关|OFF", 56, 6, {"height": 2.4}],
+			["toggle", "sensor_laser", 92, 26, {}], ["text", "激光|LASER", 92, 46, {"height": 2.4}], ["text", "保险|SAFE", 92, 6, {"height": 2.4}],
+			["knob", "jammer_mode", -78, -80, {"radius": 13, "tall": 18, "points": [-90, -30, 30, 90], "rest": 0}], ["text", "干扰|JAMMER", -78, -44, {"height": 2.6}], ["text", "关|OFF", -102, -80, {"height": 2.4}], ["text", "预备|STBY", -92, -60, {"height": 2.4}], ["text", "接收|REC", -65, -60, {"height": 2.4}], ["text", "发射|XMIT", -53, -80, {"height": 2.4}],
+			["toggle", "dispenser_mode", -12, -80, {"points": [-1, 0, 1], "rest": 0}], ["text", "投放器|DISP", -12, -60, {"height": 2.6}], ["text", "关|OFF", -12, -100, {"height": 2.4}],
+			["key", "threat_power", 30, -80, {"size": 17, "words": "告警|RWR", "lit": "green", "height": 2.6}],
+			["guard", "countermeasure_jettison_guard", 76, -80, 18, 34, 20, {"stripes": true, "holds": {"drive": "cockpit.countermeasure_jettison", "value": 0}}], ["toggle", "countermeasure_jettison", 76, -82, {"tall": 14, "nut": 5}], ["text", "全部投放|DUMP ALL", 76, -54, {"height": 2.2}],
+			["plate", [[-112, -376], [104, -376], [108, -146], [-112, -146]], {"radius": 8, "low": 1.5, "high": 6, "finish": "black", "bevel": 1.5}], ["text", "图囊|MAPS", 0, -170, {"height": 4.0, "out": 6.2}], ["screws", [[-104, -368], [96, -368], [100, -154], [-104, -154]], {"radius": 4, "out": 6}]
+		]
+	}
+}

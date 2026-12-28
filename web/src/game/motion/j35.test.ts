@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest'
 import { motion } from './j35'
 
 type Points = Parameters<typeof motion>[0]
-const [points] = Object.values(import.meta.glob<Points>('../../assets/j35-new.json', { import: 'default', eager: true })) // none in a clone without the model
+const files = import.meta.glob<Points>('../../assets/j35{,-new}.json', { import: 'default', eager: true })
+const points = files['../../assets/j35.json'] ?? files['../../assets/j35-new.json'] // none in a clone without the model
 const DEGREE = Math.PI / 180
 
 describe.skipIf(!points)("the J-35's motion", () => {

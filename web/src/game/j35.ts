@@ -3,17 +3,20 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// The naval J-35 (claude/plans/air-j35.md) while it is made: what tools/j35
-// has built, by file name, kept out of git beside the game's models, so a clone
-// without it lists none.
+// The naval J-35 (claude/plans/air-j35.md): what tools/j35 has built, by file
+// name. A model still being made is named -new and kept out of git, so a clone
+// lists only the finished ones.
 import type { Object3D } from 'three'
 
 import type { Carriage, Hardpoint, Kind } from './hang'
 import type { Jet } from './raptor'
 
-const urls = import.meta.glob<string>(['../assets/j35-new.glb', '../assets/j35-cockpit-new.glb', '../assets/j35-far-new.glb'], { query: '?url', import: 'default', eager: true })
+const urls = import.meta.glob<string>(['../assets/j35{,-far}{,-new}.glb', '../assets/j35-cockpit-new.glb'], { query: '?url', import: 'default', eager: true })
 
 export const built: Record<string, string> = Object.fromEntries(Object.entries(urls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
+
+// model is one of them, the finished one where there is one.
+const model = (name: string): string | undefined => built[`${name}.glb`] ?? built[`${name}-new.glb`]
 
 // clean is the jet as it flies with nothing hung outside: its wing pylons,
 // launchers and racks and the radar reflector stand hidden until a load shows
@@ -70,18 +73,19 @@ export const CONTACTS = {
 }
 
 type Document = { points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }
-const [document] = Object.values(import.meta.glob<Document>('../assets/j35-new.json', { import: 'default', eager: true }))
+const documents = import.meta.glob<Document>('../assets/j35{,-new}.json', { import: 'default', eager: true })
+const document = documents['../assets/j35.json'] ?? documents['../assets/j35-new.json']
 if (document) document.points.carriage = carriage(document.points)
 
 // row is the jet's entry in engine.ts AIRCRAFT_MODELS, or null in a clone
 // without its model.
 export const row =
-  document && built['j35-new.glb']
+  document && model('j35')
     ? {
-        far: built['j35-far-new.glb'], // its distant stages, once built
+        far: model('j35-far'), // its distant stages, once built
         stages: document.stages,
         length: 17.7,
-        exterior: { url: built['j35-new.glb'], points: document },
+        exterior: { url: model('j35')!, points: document },
         cockpit: () => import('./j35cockpit').then((module) => module.cockpit), // null where it is not built: flown from its HUD then
         nose: CONTACTS.nose.attach[0],
         stance: 1.99, // where the core stands it with full internal fuel

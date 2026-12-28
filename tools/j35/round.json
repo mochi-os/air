@@ -1,0 +1,344 @@
+{
+ "about": "The PL-15 whose tail fins fold, for the weapons bay: shown as the PL-15E at Zhuhai in 2024, under AVIC's own J-35A and J-20S. Only what differs from the fixed fins' round of ../j15t/missiles/facts.json, in its form: millimetres, stations aft of the nose. The show round's lettering and blue bands are left off, and it wears the service round's stencils. round.py builds and checks it.",
+ "layout": {
+  "wings": {
+   "value": {
+    "outline": [
+     [2031, 101.5],
+     [2166, 168.0],
+     [2548, 168.0],
+     [2599, 101.5]
+    ],
+    "thickness": 7.0
+   },
+   "measured": "photo match (tools/j20's arm-cma-pl15e-side, square to the round: 3.234 mm a pixel by its length, 3.213 by its body's width): within 10 mm",
+   "guessed": "their thickness"
+  },
+  "fins": {
+   "value": {
+    "outline": [
+     [3637, 110.0],
+     [3672, 175.0],
+     [3961, 175.0],
+     [3961, 110.0]
+    ],
+    "hinge": 3804.0,
+    "thickness": 8.0
+   },
+   "measured": "photo match (tools/j20's arm-cma-pl15e-side, square to the round: 3.234 mm a pixel by its length, 3.213 by its body's width): the root halves, to the fold line, within 10 mm; the hinge the shaft's boss at their foot",
+   "guessed": "their thickness"
+  },
+  "tips": {
+   "value": {
+    "outline": [
+     [3672, 0.0],
+     [3800, 112.0],
+     [3961, 112.0],
+     [3961, 0.0]
+    ],
+    "offset": 7.0,
+    "thickness": 7.0,
+    "barrel": 10.0,
+    "tip": [
+     [3771, 3797],
+     [3824, 3850]
+    ],
+    "root": [
+     [3798, 3823],
+     [3872, 3884]
+    ]
+   },
+   "measured": "the outer halves: chord from the same photo, and the tip's chord as 0.55 of the fold's from arm-nt-pl15e-hinge-b; their reach from arm-cma-pl15e-rear, where each pair's ends nearly meet over the body, by its tail's width: within 15 mm. outline: station, and distance from the fold line. tip and root: the hinge's knuckles, by the half each belongs to",
+   "guessed": "offset, how far the fold's axis stands off the fin's middle, from the folded height of 279 mm; the thickness; and that they swing out once clear of the jet"
+  },
+  "markings": {
+   "seams": [
+    584.0,
+    1475.0,
+    2182.0,
+    2489.0,
+    3579.0,
+    3882.0
+   ],
+   "screws": [
+    {
+     "station": 3589.0,
+     "count": 12,
+     "phase": 15,
+     "radius": 3.0
+    },
+    {
+     "station": 3889.0,
+     "count": 12,
+     "phase": 15,
+     "radius": 3.0
+    }
+   ],
+   "measured": "photo match (tools/j20's arm-cma-pl15e-side, square to the round: 3.234 mm a pixel by its length, 3.213 by its body's width): the joints and the screws beside the last two"
+  },
+  "fittings": {
+   "drop": [
+    "bearing",
+    "socket",
+    "bracket",
+    "harness"
+   ],
+   "add": [
+    {
+     "name": "bearing_0",
+     "profile": [
+      [3774, 99.0],
+      [3780, 111.0],
+      [3828, 111.0],
+      [3834, 99.0]
+     ],
+     "width": 34.0,
+     "paint": "paint",
+     "roll": 45,
+     "bevel": 1.5
+    },
+    {
+     "name": "bearing_1",
+     "profile": [
+      [3774, 99.0],
+      [3780, 111.0],
+      [3828, 111.0],
+      [3834, 99.0]
+     ],
+     "width": 34.0,
+     "paint": "paint",
+     "roll": 135,
+     "bevel": 1.5
+    },
+    {
+     "name": "bearing_2",
+     "profile": [
+      [3774, 99.0],
+      [3780, 111.0],
+      [3828, 111.0],
+      [3834, 99.0]
+     ],
+     "width": 34.0,
+     "paint": "paint",
+     "roll": 225,
+     "bevel": 1.5
+    },
+    {
+     "name": "bearing_3",
+     "profile": [
+      [3774, 99.0],
+      [3780, 111.0],
+      [3828, 111.0],
+      [3834, 99.0]
+     ],
+     "width": 34.0,
+     "paint": "paint",
+     "roll": 315,
+     "bevel": 1.5
+    },
+    {
+     "name": "socket_0",
+     "profile": [
+      [3790, 109.0],
+      [3793, 119.0],
+      [3815, 119.0],
+      [3818, 109.0]
+     ],
+     "width": 20.0,
+     "paint": "metal",
+     "roll": 45
+    },
+    {
+     "name": "socket_1",
+     "profile": [
+      [3790, 109.0],
+      [3793, 119.0],
+      [3815, 119.0],
+      [3818, 109.0]
+     ],
+     "width": 20.0,
+     "paint": "metal",
+     "roll": 135
+    },
+    {
+     "name": "socket_2",
+     "profile": [
+      [3790, 109.0],
+      [3793, 119.0],
+      [3815, 119.0],
+      [3818, 109.0]
+     ],
+     "width": 20.0,
+     "paint": "metal",
+     "roll": 225
+    },
+    {
+     "name": "socket_3",
+     "profile": [
+      [3790, 109.0],
+      [3793, 119.0],
+      [3815, 119.0],
+      [3818, 109.0]
+     ],
+     "width": 20.0,
+     "paint": "metal",
+     "roll": 315
+    },
+    {
+     "name": "bracket_0_0",
+     "profile": [
+      [2192, 99.0],
+      [2192, 116.0],
+      [2241, 116.0],
+      [2241, 99.0]
+     ],
+     "width": 15.0,
+     "paint": "paint",
+     "roll": 45,
+     "bevel": 1.0
+    },
+    {
+     "name": "bracket_0_1",
+     "profile": [
+      [2192, 99.0],
+      [2192, 116.0],
+      [2241, 116.0],
+      [2241, 99.0]
+     ],
+     "width": 15.0,
+     "paint": "paint",
+     "roll": 135,
+     "bevel": 1.0
+    },
+    {
+     "name": "bracket_0_2",
+     "profile": [
+      [2192, 99.0],
+      [2192, 116.0],
+      [2241, 116.0],
+      [2241, 99.0]
+     ],
+     "width": 15.0,
+     "paint": "paint",
+     "roll": 225,
+     "bevel": 1.0
+    },
+    {
+     "name": "bracket_0_3",
+     "profile": [
+      [2192, 99.0],
+      [2192, 116.0],
+      [2241, 116.0],
+      [2241, 99.0]
+     ],
+     "width": 15.0,
+     "paint": "paint",
+     "roll": 315,
+     "bevel": 1.0
+    },
+    {
+     "name": "bracket_1_0",
+     "profile": [
+      [2430, 99.0],
+      [2430, 116.0],
+      [2481, 116.0],
+      [2481, 99.0]
+     ],
+     "width": 15.0,
+     "paint": "paint",
+     "roll": 45,
+     "bevel": 1.0
+    },
+    {
+     "name": "bracket_1_1",
+     "profile": [
+      [2430, 99.0],
+      [2430, 116.0],
+      [2481, 116.0],
+      [2481, 99.0]
+     ],
+     "width": 15.0,
+     "paint": "paint",
+     "roll": 135,
+     "bevel": 1.0
+    },
+    {
+     "name": "bracket_1_2",
+     "profile": [
+      [2430, 99.0],
+      [2430, 116.0],
+      [2481, 116.0],
+      [2481, 99.0]
+     ],
+     "width": 15.0,
+     "paint": "paint",
+     "roll": 225,
+     "bevel": 1.0
+    },
+    {
+     "name": "bracket_1_3",
+     "profile": [
+      [2430, 99.0],
+      [2430, 116.0],
+      [2481, 116.0],
+      [2481, 99.0]
+     ],
+     "width": 15.0,
+     "paint": "paint",
+     "roll": 315,
+     "bevel": 1.0
+    },
+    {
+     "name": "harness",
+     "cut": true,
+     "profile": [
+      [1190, 101.5],
+      [1215, 109.5],
+      [3930, 109.5],
+      [3945, 101.5]
+     ],
+     "width": 42.0,
+     "roll": 180,
+     "paint": "paint"
+    },
+    {
+     "name": "harness_end",
+     "profile": [
+      [3946, 97.0],
+      [3951, 127.0],
+      [3984, 127.0],
+      [3988, 97.0]
+     ],
+     "width": 60.0,
+     "roll": 180,
+     "paint": "paint",
+     "bevel": 1.5
+    },
+    {
+     "name": "hanger_web",
+     "box": [
+      [2425, 2480],
+      [54.0, 61.0],
+      [78.0, 117.0]
+     ],
+     "mirror": true,
+     "paint": "metal",
+     "bevel": 0.6
+    },
+    {
+     "name": "hanger_flange",
+     "box": [
+      [2425, 2480],
+      [44.0, 61.0],
+      [111.0, 117.0]
+     ],
+     "mirror": true,
+     "paint": "metal",
+     "bevel": 0.8
+    }
+   ],
+   "measured": "photo match (tools/j20's arm-cma-pl15e-side, square to the round: 3.234 mm a pixel by its length, 3.213 by its body's width): the wings' brackets, the fins' bosses and the cover's ends; the hangers seen in arm-cma-pl15e-rear",
+   "guessed": "the hangers' station and size, and the end bracket's width"
+  }
+ }
+}

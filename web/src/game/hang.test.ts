@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { existsSync, readFileSync } from 'node:fs'
+import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
@@ -337,6 +337,30 @@ describe('parts', () => {
       }
     }
   })
+  // So too for each other aircraft whose model this tree has: a round whose part
+  // its model lacks is left out without a word.
+  it('seats each aircraft’s rounds on parts its model holds', () => {
+    const at = fileURLToPath(new URL('../assets/', import.meta.url))
+    const named = (file: string) => {
+      const glb = openSync(file, 'r')
+      const read = (from: number, length: number) => { const bytes = Buffer.alloc(length); readSync(glb, bytes, 0, length, from); return bytes }
+      try {
+        const { nodes } = JSON.parse(read(20, read(12, 4).readUInt32LE(0)).toString('utf8')) as { nodes: { name?: string }[] }
+        return new Set(nodes.map((node) => node.name))
+      } finally { closeSync(glb) }
+    }
+    const seated: string[] = [], lacking: string[] = []
+    for (const file of readdirSync(at).filter((name) => name.endsWith('.json'))) {
+      const model = at + file.replace(/json$/, 'glb')
+      const doc = (JSON.parse(readFileSync(at + file, 'utf8')) as { points?: { stores?: string[]; hardpoints?: Record<string, Partial<Hardpoint>> } }).points
+      if (!doc?.hardpoints || !existsSync(model)) continue
+      const built = named(model)
+      seated.push(file)
+      for (const part of [...(doc.stores ?? []), ...Object.values(doc.hardpoints).flatMap((hardpoint) => Object.keys(hardpoint.rounds ?? {}))]) if (!built.has(part)) lacking.push(`${file} ${part}`)
+    }
+    expect(seated).toContain('fa18c.json')
+    expect(lacking).toEqual([])
+  })
 })
 
 // The setup preview and the model viewer hang the loadout through outfit.
@@ -550,11 +574,12 @@ describe('the engine hangs the loadout on our model', () => {
     const cfg={ shadows:false }, layer_own_group=()=>{}, init_missile_model=()=>{}, _v=new THREE.Vector3();
     let SURFACE=false, ground_rule=false, _pose={};
     const missile_protos={ aim9m:new THREE.Group(), aim120c:new THREE.Group(), blu111:new THREE.Group(), bru33:new THREE.Group(), lau61:new THREE.Group(), hydra70:new THREE.Group(), litening:new THREE.Group() };
-    const MISSILE_POINTS={ lau61:{ points:{ mount:[0.08,0.2,0] } }, litening:{ points:{ mount:[0,0.2032,0] } }, aim9m:{ points:{ mount:[-0.2,0.0635,0] } }, aim120c:{ points:{ mount:[-0.8,0.0889,0] } }, blu111:{ points:{ mount:[0.1,0.1365,0] } }, bru33:{ points:{ mount:[0.0127,0.078,0] } } };
+    const MISSILE_POINTS={ lau61:{ points:{ mount:[0.08,0.2,0], tubes:[] } }, litening:{ points:{ mount:[0,0.2032,0] } }, aim9m:{ points:{ mount:[-0.2,0.0635,0] } }, aim120c:{ points:{ mount:[-0.8,0.0889,0] } }, blu111:{ points:{ mount:[0.1,0.1365,0] } }, bru33:{ points:{ mount:[0.0127,0.078,0] } } };
     const LAYER_MIRROR=3, held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; };
     const rounds_far={ aim9m:held("aim9m"), aim120c:held("aim120c") };
     ${lift('exterior_origin')}
     ${lift('store_position')}
+    ${lift('store_held')}
     ${lift('stages_stores')}
     ${lift('stages_loadout')}
     ${lift('rails_stages')}
@@ -563,8 +588,9 @@ describe('the engine hangs the loadout on our model', () => {
     ${lift('apply_stores')}
     ${lift('exterior_value')}
     const ground=(on)=>{ ground_rule=on; }, value=(x,drive,name)=>{ _pose={ x }; return exterior_value(drive,name); };
-    return { apply_stores, store_position, stages_stores, update_rails, rounds_far, ground, value, rocket:missile_protos.hydra70 };`)(THREE, parts, braced, closed, rounds, place, seat, RACKS, within, grip, pose, entries, standard, order, sequence, departed, hardware, ORDNANCE, KINDS, left, pose, place_of, (...given: unknown[]) => stocked.push(given), needed) as {
+    return { apply_stores, store_position, stages_stores, update_rails, rounds_far, ground, value, points:MISSILE_POINTS, rocket:missile_protos.hydra70 };`)(THREE, parts, braced, closed, rounds, place, seat, RACKS, within, grip, pose, entries, standard, order, sequence, departed, hardware, ORDNANCE, KINDS, left, pose, place_of, (...given: unknown[]) => stocked.push(given), needed) as {
     rocket: THREE.Object3D
+    points: Record<string, { joints?: object }>
     ground: (on: boolean) => void
     value: (x: unknown, drive: string, name: string) => number | undefined
     apply_stores: (st: ReturnType<typeof jet>) => void
@@ -602,8 +628,9 @@ describe('the engine hangs the loadout on our model', () => {
     run.apply_stores(st)
     const { nodes } = (st as unknown as { racks: { nodes: Record<string, THREE.Object3D> } }).racks
     expect(stocked.map(([, ...rest]) => rest.slice(0, 4))).toEqual(['lau618c', 'lau618d'].map((name) => ['lau61', name, 8, { fixture: 'bru33', stores: ['lau61', 'lau61'], spent: [18, 4] }]))
-    expect(stocked.map(([piece]) => piece)).toEqual([nodes.lau618c, nodes.lau618d])
+    expect(stocked.map(([piece]) => piece)).toEqual([nodes.lau618c.children[0], nodes.lau618d.children[0]]) // in its model, so its distant stage takes their place too
     expect(stocked.every(([, , , , , model]) => model === run.rocket)).toBe(true)
+    expect([nodes.lau618c, nodes.lau618d].map((pod) => pod.userData.open * 19)).toEqual([18, 4].map((gone) => expect.closeTo(gone, 6))) // what its distant stage is chosen by
     st.loadout = normalize({ 8: { fixture: 'bru33', stores: ['blu111', 'blu111'] } })
     stocked.length = 0
     run.apply_stores(st)
@@ -745,6 +772,20 @@ describe('the engine hangs the loadout on our model', () => {
     st.loadout = normalize({ 9: { fixture: 'rail', stores: ['9m'] } })
     run.apply_stores(st)
     for (const round of old) expect(round.parent).toBeNull()
+  })
+  it('holds each store so that its distant stage can stand in for it, but one with folded wings, whose stage has them spread', () => {
+    const st = jet()
+    st.loadout = normalize({ 9: { fixture: 'rail', stores: ['9m'] }, 8: { fixture: 'rail', stores: ['120c'] } })
+    run.points.aim120c.joints = { fin: { motion: 'rotate', drive: 'fold' } }
+    try {
+      run.apply_stores(st)
+    } finally {
+      delete run.points.aim120c.joints
+    }
+    const { nodes } = (st as unknown as { racks: { nodes: Record<string, THREE.Object3D> } }).racks
+    expect(Object.values(nodes).map((node) => [node.userData.round, node.children.map((o) => o.name)])).toEqual([['aim120c', ['full']], ['aim9m', ['full']]])
+    const hung = (st.x as unknown as { rounds: { name: string; folded: boolean }[] }).rounds
+    expect(hung.map((r) => [r.name, r.folded])).toEqual([['120c8', true], ['9m9', false]])
   })
   it('hangs the wingtip pair on a jet whose loadout is not known', () => {
     const st = jet()
@@ -890,10 +931,10 @@ describe('the engine hands the cores what each jet carries', () => {
 describe('what a dispenser lets go', () => {
   it('has its model among the built, wherever its file is', () => {
     const let_go = Object.values(ORDNANCE).flatMap((store) => (store.holds ? [store.holds.store] : []))
-    expect(let_go.sort()).toEqual(['hydra70', 'luu2', 'zuni'])
+    expect([...new Set(let_go)].sort()).toEqual(['apkws', 'hydra70', 'luu2', 'zuni'])
     for (const store of let_go) {
-      const file = fileURLToPath(new URL(`../assets/${KINDS[store]}-new.glb`, import.meta.url))
-      expect(Boolean(models[KINDS[store]]), store).toBe(existsSync(file))
+      const files = [KINDS[store], `${KINDS[store]}-new`].map((name) => fileURLToPath(new URL(`../assets/${name}.glb`, import.meta.url)))
+      expect(Boolean(models[KINDS[store]]), store).toBe(files.some((file) => existsSync(file)))
     }
   })
 })
@@ -909,6 +950,20 @@ describe('the model viewer', () => {
     expect(fetched).toEqual(['    const bombs = Object.keys(built) as Kind[]'])
     expect(viewer).toContain('outfit(jet, LOADOUTS[worn].stores, missiles, FITTINGS, true)')
     expect(viewer).not.toMatch(/\bavailable\(|developer=1/) // no model in progress waits on developer mode
+  })
+
+  // a round that has shipped, its files in git under its own name
+  it('lists a shipped round by its own file, with its distant stage and its moving parts', () => {
+    expect(models.hq10?.file).toBe('hq10.glb')
+    expect(viewer).toContain('model.file ?? `${kind}-new.glb`')
+    const moving = viewer.match(/^const POINTS = .*\.\.\/assets\/\{(.*?)\}\.json/m)![1].split(',')
+    for (const [kind, model] of Object.entries(models).filter(([, one]) => one.file)) {
+      const name = kind === 'lau131-apkws' ? 'lau131' : kind // the same launcher, loaded with other rockets
+      expect(model.file).toBe(`${name}.glb`)
+      expect(model.url).toContain(`/${name}.glb`)
+      if (kind !== 'pl15e') expect(model.far).toContain(`/${kind}-far.glb`) // the folding PL-15 rides only in the J-35's shut bay, and flies as the PL-15
+      expect(moving).toContain(name)
+    }
   })
 
   // a store that hangs comes from hang.ts and again from its aircraft's own list

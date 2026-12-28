@@ -1,0 +1,15 @@
+# Build intermediates
+*.json
+*.glb
+*.png
+__pycache__
+
+# The j35 build's sources: the manifest, the cited facts, the photos' marks, the cockpit's panels and what the
+# folding PL-15 differs in are tracked; the fetched reference files are not (fetch.py downloads them, checked by hash)
+!references.json
+!facts.json
+!marks.json
+!photos.json
+!interior.json
+!round.json
+references/
