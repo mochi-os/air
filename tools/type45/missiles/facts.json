@@ -1,0 +1,182 @@
+{
+	"about": "HMS Defender's missiles, in millimetres: `aster30` is Aster 30's terminal stage, its stations aft of the nose; `booster` is its booster, its stations aft of its own front, which is 2,620 mm aft of the nose; `ceptor` is the CAMM missile of Sea Ceptor. round.py builds them with the shared missile build. Sources are the ids of references/research/aster/manifest.json and references/research/camm/manifest.json. Rolls are in degrees from the top toward the missile's right, the fins in an X",
+	"aster30": {
+		"length": {"value": 2620, "unit": "mm", "source": "n-diagram", "note": "2.6 m in p-armytech and p-weaponsystems; with the booster's 2,280 the maker's 4.9 m (p-mbda, p-eurosam)"},
+		"diameter": {"value": 180, "unit": "mm", "source": "p-mbda", "note": "the maker does not say which stage; n-diagram and p-armytech say this one"},
+		"span": {"value": 510, "unit": "mm", "source": "photo match", "note": "the strakes, tip to tip. Both pairs' widths across a round give the span whatever its roll: 508 in s-side04, 508 in s-sampt04a, 525 in the maker's view (m-render-side). The 0.36 m p-weaponsystems and p-seaforces print is what the same strakes measure across in an X"},
+		"fins": {"value": 640, "unit": "mm", "source": "photo match", "note": "the tail fins, tip to tip, in the same way: 635 in s-side04, 633 in s-sampt04a, 651 in m-render-side"},
+		"weight": {"value": 112, "unit": "kg", "source": "n-diagram", "note": "110 in p-armytech; the whole round 450 (p-mbda)"}
+	},
+	"booster": {
+		"length": {"value": 2280, "unit": "mm", "source": "n-diagram", "note": "2.3 m in p-armytech"},
+		"diameter": {"value": 380, "unit": "mm", "source": "n-diagram", "note": "382 in m-render-side at 4.9 m overall"},
+		"fins": {"value": 935, "unit": "mm", "source": "photo match", "note": "tip to tip, as the strakes: 941 in s-side04, 928 in m-render-side. p-weaponsystems prints 0.85 m and p-seaforces 0.79, which fit no roll of either picture"},
+		"weight": {"value": 338, "unit": "kg", "source": "n-diagram", "note": "340 in p-armytech"}
+	},
+	"ceptor": {
+		"length": {"value": 3200, "unit": "mm", "source": "td-2022-camm"},
+		"diameter": {"value": 166, "unit": "mm", "source": "td-2022-camm"},
+		"fins": {"value": 474, "unit": "mm", "source": "mbda-camm-0", "note": "tip to tip, one pair square on; no figure is printed anywhere"},
+		"weight": {"value": 99, "unit": "kg", "source": "td-2022-camm"}
+	},
+	"whole": {
+		"gravity": {"value": 3290, "unit": "mm", "guessed": "the whole Aster's centre of gravity aft of its nose, from its stages' cited masses at their own guessed centres"},
+		"cell": {"value": 530, "unit": "mm", "guessed": "how wide the inside of Aster's launch tube is, square: the land canister is 550 mm outside (c-lebourget2009-canister), its walls guessed at 10"},
+		"tube": {"value": 275, "unit": "mm", "guessed": "how wide the inside of Sea Ceptor's launch tube is, square, from how closely the packing pieces round its folded fins fill it (nl-sea-ceptor-missile-launch-1)"}
+	},
+	"layout": {
+		"wear": {
+			"value": {"sections": 0.02, "mottle": 0.02, "grain": 0.008, "seams": 0.04, "smudges": 0.0, "scuffs": 0.0, "edges": 0.0, "edge": 0.3, "fade": 0.02, "bare": [150, 152, 156]},
+			"guessed": "as the J-15T's missiles: rounds out of sealed tubes, clean in every live photo"
+		},
+		"aster30": {
+			"sides": 48,
+			"even": true,
+			"about": "Stations from the maker's side view (m-render-side), scaled to 4.9 m overall and square on. What it does not show as live rounds are (the dark lengths, joints, panels) comes from s-sampt04a and s-side04, each mapped onto the maker's stations along the round, within 13 and 50 mm (references/research/aster-shape-2026-12-25/stations.py)",
+			"gravity": {"value": 1600, "guessed": "the side nozzles in the strakes are said to lie close to it (p-armytech), and their slots run from 1533 to 1663"},
+			"profile": {"value": [[0, 0], [3, 2.2], [8, 5.3], [16, 9.7], [28, 15.9], [45, 23.8], [70, 34.2], [100, 45.3], [140, 57.9], [185, 69.4], [235, 79.0], [290, 86.1], [340, 89.4], [390, 90], [2612, 90], [2620, 87]], "measured": "the maker's outline, one smooth form fitted to it within 0.7 mm; that view draws the body 193 mm across, so the nose is scaled to the cited 180. Its end's rounding is guessed"},
+			"radome": {"value": {"end": 490, "colour": [226, 227, 226]}, "measured": "the joint behind the nose: 484 and 498 in the two live photos; its white is guessed a little cleaner than the body's"},
+			"bands": {"value": [[616, 1107, "bronze"]], "measured": "610 to 1093 and 621 to 1122 in the two live photos; bronze-brown metal close to (m-factory-nose), near black in flight"},
+			"wings": {"value": {"outline": [[1406, 89], [1406, 255], [2266, 255], [2288, 89]], "section": {"leading": 4, "full": 14, "run": 111}}, "measured": "the maker's view; the front's bare metal wedge ends at 1517 there; their thickness is guessed, from m-factory-nose, where they stand near edge-on"},
+			"fins": {"value": {"outline": [[2418, 92], [2481, 320], [2502, 320], [2612, 320], [2612, 92], [2502, 92]], "thickness": [4, 4, 14, 4, 4, 18], "caps": [[0, 1, 2, 5], [5, 2, 3, 4]], "hinge": 2530, "parts": [{"post": {"centre": 2530, "radius": 15, "bottom": 0, "top": 6}}]}, "measured": "the maker's view; the ridge along them from c-ila2024-dart-tall; their thickness, the shaft and where it stands are guessed"},
+			"nozzle": {"value": {"exit": 48, "throat": 20, "depth": 160, "liner": [30, 29, 28], "bottom": "soot"}, "guessed": "no picture shows the terminal stage's tail, which the booster covers until it drops"},
+			"lugs": {"value": [], "measured": "none: it is fired from a tube"},
+			"mount": {"value": 1600, "guessed": "nothing hangs it; its centre of gravity stands in"},
+			"paint": {"value": [212, 214, 214], "measured": "white, as the J-15T's missiles' white, set by eye"},
+			"atlas": {"value": 2048},
+			"finishes": {"value": {"bronze": [66, 58, 48], "soot": [20, 19, 18], "metal": [96, 98, 102], "sheen": {"metallic": 0.3, "roughness": 0.45}}, "guessed": "by eye, from m-factory-nose and s-sampt04a"},
+			"surface": {"value": {"finishes": {"paint": [0.42, 0.0], "radome": [0.38, 0.0], "bronze": [0.38, 0.45], "soot": [0.9, 0.0], "liner": [0.85, 0.0], "metal": [0.42, 0.45]}, "bare": [0.45, 0.45], "mottle": 0.05}, "guessed": "no photo gives a sheen without its lighting, so by eye: as the J-15T's missiles"},
+			"fittings": {
+				"value": [
+					{"name": "duct", "rolls": [0, 180], "paint": "paint", "loft": [
+						[1078, [[-14, 80], [-14, 89], [-10, 90.5], [0, 91], [10, 90.5], [14, 89], [14, 80]]],
+						[1112, [[-42, 70], [-42, 84], [-31, 99], [0, 107], [31, 99], [42, 84], [42, 70]]],
+						[2270, [[-42, 70], [-42, 84], [-31, 99], [0, 107], [31, 99], [42, 84], [42, 70]]],
+						[2342, [[-30, 74], [-30, 83], [-22, 87], [0, 91], [22, 87], [30, 83], [30, 74]]]]},
+					{"name": "strip", "roll": 225, "paint": "bronze", "bevel": 1.0, "profile": [[668, 88], [668, 96], [1010, 96], [1010, 88]], "width": 24},
+					{"name": "strip_end", "roll": 225, "paint": "metal", "bevel": 1.0, "profile": [[634, 88], [634, 101], [668, 101], [668, 88]], "width": 30}
+				],
+				"measured": "the covers over the pipes between the strakes, on two opposite sides: 1083 to 2270, sloping to the body by 2344, 13 mm proud, in the maker's view; about 84 mm wide in s-side04; their section is guessed. The screwed strip along the bronze length from m-factory-nose, seen on one side only, below one strake's root in s-sampt04a"
+			},
+			"markings": {
+				"value": {
+					"seam": 1.2,
+					"seams": [490, 1190, 1315, 2612],
+					"screws": [{"station": 441, "count": 16, "radius": 2.2}, {"station": 468, "count": 16, "phase": 11, "radius": 2.2}, {"station": 960, "count": 8, "phase": 20, "radius": 4.0, "head": [186, 188, 188]}, {"station": 1000, "count": 8, "phase": 20, "radius": 4.0, "head": [186, 188, 188]}],
+					"stencils": [{"station": [1192, 1312], "arc": [-96, 96], "kind": "label", "line": 0.0, "fill": [34, 34, 36]}],
+					"plates": [
+						{"on": "fins", "rolls": [45, 135, 225, 315], "station": [1404, 1517], "across": [88, 257], "kind": "label", "line": 0.0, "fill": [92, 93, 96]},
+						{"on": "fins", "rolls": [45, 135, 225, 315], "station": [1990, 2062], "across": [208, 257], "kind": "label", "line": 0.0, "fill": [24, 24, 26]},
+						{"on": "fins", "rolls": [45, 135, 225, 315], "station": [1533, 1663], "across": [251, 257], "kind": "label", "line": 0.0, "fill": [40, 40, 42]},
+						{"on": "fins", "rolls": [45, 135, 225, 315], "station": [1573.5, 1752.5], "across": [172.2, 173.8], "turn": 65.6, "kind": "label", "line": 0.0, "fill": [84, 86, 88]},
+						{"on": "fittings", "rolls": [0, 180], "station": [1404, 1414], "across": [-44, 44], "kind": "label", "line": 0.0, "fill": [70, 72, 74]},
+						{"on": "fittings", "rolls": [0, 180], "station": [1801, 1805], "across": [-44, 44], "kind": "label", "line": 0.0, "fill": [70, 72, 74]},
+						{"on": "fittings", "rolls": [0, 180], "station": [2150, 2230], "across": [-26, 26], "kind": "label", "line": 0.0, "fill": [62, 62, 64]}
+					]
+				},
+				"measured": "s-sampt04a and s-side04: the dark panels between the covers at 1179 to 1327, the strakes' dark squares at 1983 to 2058 (2081 to 2136 in the maker's view, which live rounds do not match), the slanting row across each strake from 1626 at its root to 1700 at its tip, the covers' joints. The slots in the strakes' edges from the maker's view. How many screws go round is guessed. The blue strip s-sampt04a wears is left out: no ship's round shows one"
+			}
+		},
+		"booster": {
+			"sides": 64,
+			"even": true,
+			"about": "As aster30's, from the maker's side view less 2,620 mm; the shape of the fins' roots, brackets and rails from c-lebourget2007-whole, the tail from n-booster-tail",
+			"gravity": {"value": 1230, "guessed": "the middle of the motor's length, a little aft for its nozzles"},
+			"profile": {"value": [[0, 0], [0, 92], [347, 190], [2193, 190]], "measured": "the maker's view: the cone from 2614 to 2967, the tail ring's end at 4813"},
+			"bands": {"value": [[0, 347, "steel"], [1081, 1144, "strap"], [1492, 1585, "strap"], [1841, 1944, "strap"], [2074, 2193, "steel"]], "measured": "the maker's view: the bare cone, the three straps the fins hang on at 3701 to 3764, 4112 to 4205 and 4461 to 4564, the tail ring from 4694"},
+			"fins": {"value": {"outline": [[940, 188], [1644, 467.5], [2022, 467.5], [2022, 312], [2053, 188]], "thickness": 12, "bevel": 2.5, "paint": "white",
+				"fold": {"radius": 300, "thickness": 10, "barrel": 7, "turn": 135, "root": [[1400, 1470], [1640, 1710], [1880, 1950]], "tip": [[1472, 1540], [1712, 1780], [1952, 2010]]}},
+				"measured": "the maker's view, and c-lebourget2007-whole for the trailing edge's kink; the fold is 0.40 of the way out in s-side04 and at 282 mm in n-diagram, which calls them folding; which way they fold, how far, the hinges and the thickness are guessed"},
+			"nozzle": {"value": {"exit": 183, "throat": 180, "depth": 150, "liner": [60, 60, 62], "bottom": "soot"}, "measured": "n-booster-tail: a thin ring round the open bay the two nozzles stand in; its depth is guessed"},
+			"lugs": {"value": [], "measured": "none"},
+			"mount": {"value": 1230, "guessed": "nothing hangs it; its centre of gravity stands in"},
+			"paint": {"value": [40, 37, 35], "measured": "s-side04 and n-booster-tail: a dark brown-black wound case, set by eye"},
+			"atlas": {"value": 2048},
+			"finishes": {"value": {"steel": [138, 136, 132], "strap": [68, 64, 59], "hose": [146, 92, 138], "white": [206, 207, 205], "soot": [20, 19, 18], "metal": [120, 120, 122], "sheen": {"metallic": 0.3, "roughness": 0.45}}, "guessed": "by eye, from n-booster-tail and s-side04, where a strap gives about an eighth of the light of the bare cone in the same sun"},
+			"surface": {"value": {"finishes": {"paint": [0.6, 0.0], "steel": [0.36, 0.55], "strap": [0.42, 0.45], "white": [0.45, 0.0], "hose": [0.5, 0.0], "soot": [0.9, 0.0], "liner": [0.5, 0.3], "metal": [0.36, 0.5]}, "bare": [0.45, 0.45], "mottle": 0.02}, "guessed": "no photo gives a sheen without its lighting, so by eye"},
+			"fittings": {
+				"value": [
+					{"name": "rail", "rolls": [45, 135, 225, 315], "paint": "paint", "bevel": 1.5, "profile": [[356, 186], [380, 201], [955, 201], [955, 186]], "width": 22},
+					{"name": "clamp_front", "rolls": [45, 135, 225, 315], "paint": "strap", "bevel": 2.0, "profile": [[1088, 184], [1088, 207], [1137, 207], [1137, 184]], "width": 40},
+					{"name": "clamp_middle", "rolls": [45, 135, 225, 315], "paint": "strap", "bevel": 2.0, "profile": [[1498, 184], [1498, 207], [1579, 207], [1579, 184]], "width": 40},
+					{"name": "clamp_aft", "rolls": [45, 135, 225, 315], "paint": "strap", "bevel": 2.0, "profile": [[1849, 184], [1849, 207], [1936, 207], [1936, 184]], "width": 40},
+					{"name": "bell", "rolls": [0, 180], "paint": "metal", "bell": {"height": 88, "outer": [[2060, 46], [2193, 63], [2262, 74], [2280, 76.5]], "wall": 3}},
+					{"name": "bore", "rolls": [0, 180], "paint": "soot", "bell": {"height": 88, "outer": [[2072, 43], [2193, 59.2], [2262, 70.2], [2277, 72.6]], "wall": 2}},
+					{"name": "actuator", "rolls": [90, 270], "paint": "strap", "pipe": [[2090, -22, 104, 18], [2196, -22, 104, 18]]},
+					{"name": "jack", "rolls": [90, 270], "paint": "metal", "pipe": [[2090, 20, 92, 13], [2206, 20, 92, 13], [2206, 20, 92, 7], [2246, 26, 88, 7]]},
+					{"name": "lever", "rolls": [90, 270], "paint": "metal", "bevel": 1.5, "profile": [[2156, 44], [2150, 128], [2166, 128], [2172, 44]], "width": 62},
+					{"name": "boss", "rolls": [90, 270], "paint": "metal", "pipe": [[2140, 0, 128, 15], [2178, 0, 128, 15]]},
+					{"name": "link", "rolls": [90, 270], "paint": "metal", "pipe": [[2110, 0, 30, 9], [2238, 0, 62, 9]]},
+					{"name": "hose", "rolls": [90, 270], "paint": "hose", "pipe": [[2080, -52, 124, 4], [2140, -34, 134, 4], [2190, 2, 122, 4], [2226, 20, 104, 4]]}
+				],
+				"measured": "c-lebourget2007-whole: the rails ahead of the fins and the clamps at each strap; the maker's view: two nozzles 153 mm across, 176 apart, reaching 87 mm past the ring; n-booster-tail: plain metal bells with dark insides, and between them a dark cylinder, a pale jack and its rod, a cast lever with a round boss and a mauve hose. Their sizes and places are guessed, from that one slanted view"
+			},
+			"markings": {
+				"value": {"seam": 1.5, "seams": [347, 2074], "screws": [{"station": 330, "count": 24, "radius": 3.0}, {"station": 2090, "count": 24, "radius": 3.0}],
+					"windows": [{"station": 282, "count": 4, "phase": 0, "radius": 12, "colour": [20, 20, 22]}],
+					"stencils": [
+						{"station": [2136, 2150], "arc": [-156, -144], "kind": "label", "line": 0.0, "fill": [34, 34, 34]},
+						{"station": [2136, 2150], "arc": [-111, -99], "kind": "label", "line": 0.0, "fill": [34, 34, 34]},
+						{"station": [2136, 2150], "arc": [-66, -54], "kind": "label", "line": 0.0, "fill": [34, 34, 34]},
+						{"station": [2136, 2150], "arc": [-21, -9], "kind": "label", "line": 0.0, "fill": [34, 34, 34]},
+						{"station": [2136, 2150], "arc": [24, 36], "kind": "label", "line": 0.0, "fill": [34, 34, 34]},
+						{"station": [2136, 2150], "arc": [69, 81], "kind": "label", "line": 0.0, "fill": [34, 34, 34]},
+						{"station": [2136, 2150], "arc": [114, 126], "kind": "label", "line": 0.0, "fill": [34, 34, 34]},
+						{"station": [2136, 2150], "arc": [159, 171], "kind": "label", "line": 0.0, "fill": [34, 34, 34]}
+					],
+					"plates": [
+						{"on": "fins", "rolls": [45, 135, 225, 315], "station": [1830, 2012], "across": [430, 456], "kind": "label", "line": 0.0, "fill": [44, 40, 38]},
+						{"on": "fins", "rolls": [45, 135, 225, 315], "station": [1950, 2030], "across": [246, 280], "kind": "label", "line": 0.0, "fill": [58, 56, 50]}
+					]},
+				"measured": "s-side04: the cone's holes at 2902, one seen from the side, and the dark strip inside each fin's tip and dark patch at its aft root, on all the fins it shows. n-booster-tail: the slots round the tail ring. That there are four holes and eight slots, and the screws' counts, are guessed"
+			}
+		},
+		"ceptor": {
+			"sides": 48,
+			"even": true,
+			"about": "Outline from the maker's two side views (mbda-camm-0 and td-2022-camm); bands, windows, screws and lettering from td-2022-camm, the coloured one, which the photos bear out to 25 mm at the fins and 5 at the windows (references/research/camm-shape-2026-12-25/stations.txt)",
+			"gravity": {"value": 1751, "guessed": "the small crossed ring on its side (td-2022-camm), taken as its centre of gravity's mark"},
+			"profile": {"value": [[0, 0], [3, 4.0], [8, 8.4], [16, 14.2], [28, 21.5], [45, 30.1], [70, 40.6], [100, 50.6], [140, 61.0], [185, 69.5], [235, 75.8], [290, 80.1], [340, 82.0], [390, 82.8], [440, 83], [3148, 83], [3200, 79]], "measured": "the maker's outline (mbda-camm-0), one smooth form fitted to it within 1.5 mm and scaled to the cited 166; its tail as the show round's (sf-camm-sam-008) and the coloured view's, which taper less than mbda-camm-0's"},
+			"radome": {"value": {"end": 430, "colour": [226, 227, 226]}, "measured": "white ahead of the joint on the real round (nl-sea-ceptor-missile-launch-1); the joint between the two rows of screws at 411 and 449"},
+			"bands": {"value": [[1274, 1306, "explosive"], [1514, 1543, "propellant"], [3120, 3146, "propellant"]], "measured": "td-2022-camm; the real round wears the same three, yellow, brown and brown, up to 140 mm farther forward as its slanted photo reads"},
+			"fins": {"value": {"outline": [[2751, 90], [2839, 237], [2896, 237], [2898, 90]], "thickness": 9, "hinge": 2840, "bevel": 2.0, "parts": [{"post": {"centre": 2840, "radius": 13, "bottom": 0, "top": 10}}],
+				"fold": {"radius": 151, "thickness": 7, "barrel": 5, "turn": 135, "root": [[2800, 2826], [2856, 2880]], "tip": [[2827, 2855], [2881, 2894]]}},
+				"measured": "mbda-camm-0, square on; the fold 0.44 of the way out there and in sf-camm-sam-008; the hinge at the boss at the fin's foot; which way they fold, how far, and the thickness are guessed"},
+			"nozzle": {"value": {"exit": 58, "throat": 24, "depth": 130, "liner": [34, 32, 31], "bottom": "soot"}, "guessed": "no picture looks into its tail: a motor's exit that leaves room round it"},
+			"lugs": {"value": [], "measured": "none: it is thrown from a tube"},
+			"mount": {"value": 1751, "guessed": "nothing hangs it; its centre of gravity stands in"},
+			"paint": {"value": [204, 203, 194], "measured": "nl-sea-ceptor-missile-launch-1: a pale cream-grey beside its white nose, set by eye"},
+			"atlas": {"value": 2048},
+			"finishes": {"value": {"soot": [20, 19, 18], "metal": [120, 120, 118], "sheen": {"metallic": 0.3, "roughness": 0.45}}, "guessed": "by eye"},
+			"surface": {"value": {"finishes": {"paint": [0.5, 0.0], "radome": [0.4, 0.0], "explosive": [0.5, 0.0], "propellant": [0.5, 0.0], "soot": [0.9, 0.0], "liner": [0.85, 0.0], "metal": [0.42, 0.4]}, "bare": [0.45, 0.45], "mottle": 0.05}, "guessed": "no photo gives a sheen without its lighting, so by eye"},
+			"fittings": {
+				"value": [
+					{"name": "thruster", "rolls": [0, 90, 180, 270], "paint": "paint", "bevel": 1.0, "loft": [
+						[3005, [[-2, 78], [-2, 83.4], [0, 83.6], [2, 83.4], [2, 78]]],
+						[3040, [[-11, 78], [-10, 88], [0, 90], [10, 88], [11, 78]]],
+						[3056, [[-14, 78], [-13, 92], [0, 95], [13, 92], [14, 78]]],
+						[3062, [[-14, 78], [-13, 90], [0, 92], [13, 90], [14, 78]]]]}
+				],
+				"measured": "the turning thrusters' covers between the fins: 3005 to 3062 in sf-camm-sam-008, 28 mm wide there; their height is guessed from td-2022-camm's outline"
+			},
+			"markings": {
+				"value": {
+					"seam": 1.0,
+					"seams": [430, 754, 2700, 3070],
+					"screws": [{"station": 411, "count": 16, "radius": 2.2}, {"station": 449, "count": 16, "phase": 11, "radius": 2.2}, {"station": 742, "count": 12, "radius": 2.6}, {"station": 768, "count": 12, "phase": 15, "radius": 2.6}, {"station": 946, "count": 4, "radius": 3.0}, {"station": 1000, "count": 4, "radius": 3.0}, {"station": 1200, "count": 4, "radius": 3.0}, {"station": 3095, "count": 16, "radius": 3.0}],
+					"stencils": [
+						{"station": [793, 829], "arc": [22, 58], "kind": "disc", "colour": [30, 31, 34]},
+						{"station": [838, 860], "arc": [29, 51], "kind": "disc", "colour": [30, 31, 34]},
+						{"station": [495, 527], "arc": [-14, 14], "kind": "triangle", "colour": [204, 158, 20]},
+						{"station": [816, 848], "arc": [-22, 6], "kind": "triangle", "colour": [204, 158, 20]},
+						{"station": [2818, 2850], "arc": [-14, 14], "kind": "triangle", "colour": [204, 158, 20]},
+						{"station": [1738, 1764], "arc": [-13, 13], "kind": "centre", "opacity": 0.6},
+						{"station": [2602, 2660], "arc": [-29, 29], "kind": "ring", "opacity": 0.7},
+						{"station": [2222, 2446], "arc": [58, 68], "text": ["RKT MTR CAMM 1A"], "opacity": 0.45}
+					]
+				},
+				"measured": "td-2022-camm, one side of the round; the other side is guessed to wear the same. The smaller lettering cannot be read and is left out"
+			}
+		}
+	}
+}

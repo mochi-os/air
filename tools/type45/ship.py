@@ -826,7 +826,7 @@ def mast():
 		edge.append((x + d[0] * far[0], rim[0][1], d[1] * far[0]))
 	ring = lambda y: [(x + r * math.cos(t), y, r * math.sin(t)) for t in ways]
 	mesh += facing(loft([edge, ring(foot)], caps=(False, False)) + loft([ring(foot - 0.02), ring(head)], "radome", True, caps=(False, False)), away)
-	mesh += facing(lathe((x, 0, 0), UP, [(head - 0.01, r - 0.01), (head, 0)], 40, "radome"), lambda c: UP)
+	mesh += lathe((x, 0, 0), UP, [(head - 0.01, r - 0.01), (head, 0)], 40, "radome")
 	return mesh
 
 

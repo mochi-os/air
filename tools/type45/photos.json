@@ -1,0 +1,1133 @@
+{
+ "about": "HMS Defender's photo match (tools/verify/photos.py): where her corners, domes, fairleads and bands fall in eleven photos of her, in the plan's frame. The joined panorama of Baltops 2022 and the 2020 overhead, which no pinhole camera fits, were solved beside them for the build (references/research/marking) and are not judged here; the overhead's places along her stand among the points, since photos from low down see those poorly. The photos themselves are kept out of git.",
+ "frame": {
+  "names": [
+   "x",
+   "y",
+   "z"
+  ],
+  "unit": 1.0,
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "axes": [
+   [
+    1,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "symbol": "m",
+  "plural": "metres",
+  "mirror": "z"
+ },
+ "subject": "ship",
+ "sea": "y=0",
+ "mirror": [
+  "_port",
+  "_starboard"
+ ],
+ "points": {
+  "bow_tip": {
+   "at": [
+    76.18,
+    null,
+    0
+   ],
+   "sigma": [
+    0.1,
+    1,
+    0.05
+   ],
+   "why": "half the cited 152.4 m ahead of the middle, on the centreline"
+  },
+  "sampson": {
+   "at": [
+    15.63,
+    null,
+    0
+   ],
+   "sigma": [
+    0.15,
+    1,
+    0.05
+   ],
+   "why": "on the centreline; along her, read off the 2020 overhead survey, scaled by the cited 152.4 m between her ends, her height there allowed for"
+  },
+  "stem_band": {
+   "at": [
+    null,
+    2.37,
+    0
+   ],
+   "sigma": [
+    1,
+    0.03,
+    0.05
+   ],
+   "why": "the black band's top above the water at the stem, read against the draught marks in two calm photos"
+  },
+  "stern_deck_port": {
+   "at": [
+    -76.18,
+    null,
+    null
+   ],
+   "sigma": [
+    0.15,
+    1,
+    1
+   ],
+   "why": "half the cited 152.4 m astern of the middle"
+  },
+  "stern_deck_starboard": {
+   "at": [
+    -76.18,
+    null,
+    null
+   ],
+   "sigma": [
+    0.15,
+    1,
+    1
+   ],
+   "why": "half the cited 152.4 m astern of the middle"
+  },
+  "transom_band_port": {
+   "at": [
+    null,
+    0.36,
+    null
+   ],
+   "sigma": [
+    1,
+    0.07,
+    1
+   ],
+   "why": "the black band's top above the water at the stern, read against the draught marks in two calm photos"
+  },
+  "transom_band_starboard": {
+   "at": [
+    null,
+    0.36,
+    null
+   ],
+   "sigma": [
+    1,
+    0.07,
+    1
+   ],
+   "why": "the black band's top above the water at the stern, read against the draught marks in two calm photos"
+  },
+  "house_fore_port": {
+   "at": [
+    26.18,
+    null,
+    null
+   ],
+   "sigma": [
+    0.15,
+    1,
+    1
+   ],
+   "why": "read off the 2020 overhead survey, scaled by the cited 152.4 m between her ends, her height there allowed for"
+  },
+  "house_fore_starboard": {
+   "at": [
+    26.18,
+    null,
+    null
+   ],
+   "sigma": [
+    0.15,
+    1,
+    1
+   ],
+   "why": "read off the 2020 overhead survey, scaled by the cited 152.4 m between her ends, her height there allowed for"
+  },
+  "house_aft_port": {
+   "at": [
+    -47.38,
+    null,
+    null
+   ],
+   "sigma": [
+    0.15,
+    1,
+    1
+   ],
+   "why": "read off the 2020 overhead survey, scaled by the cited 152.4 m between her ends, her height there allowed for"
+  },
+  "house_aft_starboard": {
+   "at": [
+    -47.38,
+    null,
+    null
+   ],
+   "sigma": [
+    0.15,
+    1,
+    1
+   ],
+   "why": "read off the 2020 overhead survey, scaled by the cited 152.4 m between her ends, her height there allowed for"
+  },
+  "box_foot_fore_port": {
+   "at": [
+    44.4,
+    null,
+    null
+   ],
+   "sigma": [
+    0.15,
+    1,
+    1
+   ],
+   "why": "read off the 2020 overhead survey, scaled by the cited 152.4 m between her ends, her height there allowed for"
+  },
+  "box_foot_fore_starboard": {
+   "at": [
+    44.4,
+    null,
+    null
+   ],
+   "sigma": [
+    0.15,
+    1,
+    1
+   ],
+   "why": "read off the 2020 overhead survey, scaled by the cited 152.4 m between her ends, her height there allowed for"
+  }
+ },
+ "photos": {
+  "flickr-50253241307": {
+   "file": "photos/flickr-50253241307.jpg",
+   "use": "measure",
+   "sigma": 1.5,
+   "distortion": false,
+   "marks": {
+    "bow_tip": [
+     455.9,
+     874.3
+    ],
+    "breakwater_front_starboard": [
+     466,
+     770.3
+    ],
+    "breakwater_front_port": [
+     497.2,
+     781.5
+    ],
+    "breakwater_end_starboard": [
+     444.3,
+     743
+    ],
+    "breakwater_end_port": [
+     527.1,
+     772.6
+    ],
+    "box_foot_fore_starboard": [
+     466.4,
+     709.1
+    ],
+    "box_foot_fore_port": [
+     522.4,
+     730.1
+    ],
+    "box_foot_aft_port": [
+     539.9,
+     676.5
+    ],
+    "house_fore_starboard": [
+     466,
+     615.1
+    ],
+    "house_fore_port": [
+     570.3,
+     655.5
+    ],
+    "satcom_starboard": [
+     533.2,
+     531.8
+    ],
+    "satcom_port": [
+     591,
+     556.5
+    ],
+    "sampson": [
+     590.1,
+     506.1
+    ],
+    "dome_uptake": [
+     583.7,
+     454.7
+    ],
+    "stern_deck_starboard": [
+     599,
+     186.2
+    ],
+    "stern_deck_port": [
+     678.7,
+     222
+    ],
+    "flight_circle": [
+     629.3,
+     238.2
+    ],
+    "house_aft_starboard": [
+     556.5,
+     296.2
+    ],
+    "horn_starboard": [
+     588.2,
+     283.7
+    ],
+    "horn_port": [
+     654.8,
+     313.3
+    ],
+    "badge_starboard": [
+     555.7,
+     475.7
+    ]
+   }
+  },
+  "flickr-52673088351": {
+   "file": "photos/flickr-52673088351.jpg",
+   "use": "measure",
+   "sigma": 1.5,
+   "distortion": false,
+   "marks": {
+    "box_foot_fore_port": [
+     288.1,
+     518.6
+    ],
+    "box_top_fore_port": [
+     295.3,
+     489.9
+    ],
+    "box_top_aft_port": [
+     366.5,
+     465.1
+    ],
+    "box_foot_aft_port": [
+     365,
+     493.7
+    ],
+    "box_foot_fore_starboard": [
+     213.9,
+     470.3
+    ],
+    "box_top_fore_starboard": [
+     228.1,
+     447.1
+    ],
+    "breakwater_front_port": [
+     202.1,
+     532.7
+    ],
+    "breakwater_front_starboard": [
+     155,
+     503.7
+    ],
+    "breakwater_end_port": [
+     265.9,
+     553.4
+    ],
+    "breakwater_end_starboard": [
+     143.6,
+     476.1
+    ],
+    "house_aft_port": [
+     846.2,
+     288.4
+    ],
+    "horn_port": [
+     836.4,
+     209.5
+    ],
+    "stern_deck_port": [
+     981.4,
+     209.5
+    ],
+    "house_fore_port": [
+     436.7,
+     494.6
+    ],
+    "sampson": [
+     498.1,
+     172
+    ],
+    "satcom_port": [
+     504.7,
+     313.3
+    ],
+    "satcom_starboard": [
+     417.5,
+     258.3
+    ],
+    "dome_uptake": [
+     577.9,
+     247.7
+    ],
+    "badge_port": [
+     569.3,
+     299.4
+    ],
+    "flight_circle": [
+     872.8,
+     189.9
+    ],
+    "mast_tip": [
+     681.3,
+     62
+    ],
+    "stem_band": [
+     76.4,
+     620.7
+    ]
+   }
+  },
+  "flickr-49679079651": {
+   "file": "photos/flickr-49679079651.jpg",
+   "use": "measure",
+   "sigma": 1.5,
+   "distortion": false,
+   "marks": {
+    "sampson": [
+     518.3,
+     152
+    ],
+    "satcom_starboard": [
+     428.9,
+     357.8
+    ],
+    "satcom_port": [
+     604.7,
+     359.2
+    ],
+    "bow_tip": [
+     492.9,
+     579.3
+    ],
+    "stem_band": [
+     493.4,
+     692.8
+    ],
+    "fairlead_fore_starboard": [
+     463.8,
+     621.4
+    ],
+    "fairlead_fore_port": [
+     525,
+     621.4
+    ],
+    "fairlead_middle_starboard": [
+     400.4,
+     630.3
+    ],
+    "fairlead_middle_port": [
+     599.5,
+     631.1
+    ],
+    "breakwater_front_starboard": [
+     447,
+     573
+    ],
+    "breakwater_front_port": [
+     551,
+     573
+    ]
+   }
+  },
+  "flickr-52927612745": {
+   "file": "photos/flickr-52927612745.jpg",
+   "use": "measure",
+   "sigma": 1.5,
+   "distortion": false,
+   "marks": {
+    "stern_deck_port": [
+     112,
+     438.7
+    ],
+    "stern_deck_starboard": [
+     872.3,
+     433
+    ],
+    "horn_port": [
+     219.7,
+     91.6
+    ],
+    "horn_starboard": [
+     755.2,
+     87.4
+    ],
+    "phalanx_port": [
+     151.2,
+     152
+    ],
+    "phalanx_starboard": [
+     812.4,
+     147.3
+    ],
+    "hangar_door_top_port": [
+     369.4,
+     193.1
+    ],
+    "hangar_door_top_starboard": [
+     626.8,
+     190.8
+    ],
+    "transom_fairlead_port": [
+     209.8,
+     527.5
+    ],
+    "transom_fairlead_starboard": [
+     786.4,
+     519.4
+    ]
+   }
+  },
+  "navylookout-hms-defender-cold-response": {
+   "file": "photos/navylookout-hms-defender-cold-response.jpg",
+   "use": "measure",
+   "sigma": 1.5,
+   "distortion": false,
+   "marks": {
+    "fairlead_fore_port": [
+     225.6,
+     597.8
+    ],
+    "fairlead_middle_port": [
+     464.6,
+     603.1
+    ],
+    "stem_band": [
+     243.6,
+     651.8
+    ],
+    "box_foot_fore_port": [
+     642.8,
+     566.2
+    ],
+    "box_top_fore_port": [
+     644.5,
+     525.3
+    ],
+    "box_top_aft_port": [
+     785.4,
+     521.2
+    ],
+    "box_foot_aft_port": [
+     789.4,
+     564.9
+    ],
+    "box_top_fore_starboard": [
+     610.3,
+     508.6
+    ],
+    "box_foot_fore_starboard": [
+     605.0,
+     545.5
+    ],
+    "box_top_aft_starboard": [
+     739.9,
+     504.6
+    ],
+    "house_fore_port": [
+     897.4,
+     569.4
+    ],
+    "sampson": [
+     969.9,
+     188.2
+    ],
+    "satcom_port": [
+     992.6,
+     355.1
+    ],
+    "dome_uptake": [
+     1177.6,
+     387.7
+    ],
+    "badge_port": [
+     1155.3,
+     426.4
+    ],
+    "phalanx_port": [
+     1249.4,
+     462.1
+    ],
+    "mast_tip": [
+     1272.1,
+     173.8
+    ],
+    "horn_port": [
+     1553.2,
+     437.3
+    ],
+    "house_aft_port": [
+     1584.2,
+     526.1
+    ],
+    "stern_deck_port": [
+     1762.4,
+     515.8
+    ],
+    "fairlead_aft_port": [
+     1695.8,
+     537.5
+    ]
+   }
+  },
+  "navylookout-hms-defender-raf-typhoon": {
+   "file": "photos/navylookout-hms-defender-raf-typhoon.jpg",
+   "use": "measure",
+   "sigma": 1.5,
+   "distortion": false,
+   "marks": {
+    "bow_tip": [
+     73.7,
+     506.8
+    ],
+    "fairlead_fore_port": [
+     121.8,
+     539.0
+    ],
+    "fairlead_middle_port": [
+     273.8,
+     554.8
+    ],
+    "box_foot_fore_port": [
+     418.9,
+     534.8
+    ],
+    "box_top_fore_port": [
+     425.8,
+     498.9
+    ],
+    "box_top_aft_port": [
+     547.1,
+     499.9
+    ],
+    "box_foot_aft_port": [
+     547.7,
+     542.2
+    ],
+    "box_top_fore_starboard": [
+     454.2,
+     480.4
+    ],
+    "box_top_aft_starboard": [
+     573.0,
+     480.4
+    ],
+    "house_fore_port": [
+     615.8,
+     551.1
+    ],
+    "sampson": [
+     757.2,
+     188.6
+    ],
+    "satcom_port": [
+     747.2,
+     358.5
+    ],
+    "badge_port": [
+     961.4,
+     424.5
+    ],
+    "phalanx_port": [
+     1012.2,
+     466.7
+    ],
+    "phalanx_starboard": [
+     1051.2,
+     427.1
+    ],
+    "dome_uptake": [
+     1019.1,
+     380.7
+    ],
+    "mast_tip": [
+     1127.8,
+     150.6
+    ],
+    "horn_port": [
+     1495.1,
+     449.8
+    ],
+    "house_aft_port": [
+     1508.8,
+     558.5
+    ],
+    "stern_deck_port": [
+     1880.9,
+     559.6
+    ],
+    "fairlead_aft_port": [
+     1739.5,
+     584.9
+    ],
+    "flight_circle": [
+     1778.5,
+     539.0
+    ]
+   }
+  },
+  "commons-hms_defender_-d36-_hamburg_stern": {
+   "file": "photos/commons-hms_defender_-d36-_hamburg_stern.jpg",
+   "use": "measure",
+   "sigma": 3,
+   "distortion": false,
+   "focal": 5300,
+   "marks": {
+    "sampson": [
+     871.8,
+     366.8
+    ],
+    "satcom_port": [
+     693.5,
+     832.6
+    ],
+    "dome_uptake": [
+     1237.9,
+     893.5
+    ],
+    "badge_port": [
+     1050.9,
+     1021.5
+    ],
+    "house_fore_port": [
+     416.5,
+     1379.7
+    ],
+    "mast_tip": [
+     1418.1,
+     59.0
+    ],
+    "house_aft_port": [
+     1837.8,
+     1500.6
+    ],
+    "stern_deck_port": [
+     3148.8,
+     1598.9
+    ],
+    "stern_deck_starboard": [
+     3934.7,
+     1535.1
+    ],
+    "fairlead_aft_port": [
+     2585.3,
+     1694.8
+    ],
+    "transom_fairlead_port": [
+     3242.1,
+     1742.1
+    ],
+    "transom_fairlead_starboard": [
+     3828.6,
+     1671.8
+    ],
+    "hangar_door_top_port": [
+     2134.3,
+     1168.3
+    ],
+    "hangar_door_top_starboard": [
+     2397.5,
+     1167.1
+    ],
+    "transom_band_port": [
+     3149.5,
+     2037.9
+    ],
+    "transom_band_starboard": [
+     3811.3,
+     1932.1
+    ]
+   }
+  },
+  "dvids-6797585": {
+   "file": "photos/dvids-6797585.jpg",
+   "use": "trace",
+   "sigma": 3,
+   "distortion": true,
+   "focal": 2100,
+   "marks": {
+    "bow_tip": [
+     238.8,
+     2299.1
+    ],
+    "fairlead_fore_port": [
+     496.9,
+     2384.1
+    ],
+    "fairlead_middle_port": [
+     1203.0,
+     2348.5
+    ],
+    "box_foot_fore_port": [
+     1636.5,
+     2229
+    ],
+    "box_top_fore_port": [
+     1649.9,
+     2138.9
+    ],
+    "box_top_aft_port": [
+     1954.5,
+     2115.1
+    ],
+    "box_foot_aft_port": [
+     1966.4,
+     2198.2
+    ],
+    "box_top_fore_starboard": [
+     1555.0,
+     2098.3
+    ],
+    "box_foot_fore_starboard": [
+     1529.3,
+     2188.3
+    ],
+    "box_top_aft_starboard": [
+     1826.0,
+     2076.6
+    ],
+    "breakwater_front_starboard": [
+     1131.8,
+     2176.4
+    ],
+    "breakwater_front_port": [
+     1182.1,
+     2209.8
+    ],
+    "breakwater_end_port": [
+     1413.9,
+     2269.8
+    ],
+    "house_fore_port": [
+     2191.6,
+     2201.9
+    ],
+    "sampson": [
+     2288.4,
+     1468.4
+    ],
+    "satcom_port": [
+     2354.8,
+     1782.9
+    ],
+    "dome_uptake": [
+     2619.9,
+     1842.4
+    ],
+    "badge_port": [
+     2600.4,
+     1908.7
+    ],
+    "phalanx_port": [
+     2767.0,
+     1969.0
+    ],
+    "mast_tip": [
+     2753.4,
+     1484.5
+    ],
+    "horn_port": [
+     3147.8,
+     1922.3
+    ],
+    "house_aft_port": [
+     3202.2,
+     2063.4
+    ],
+    "stern_deck_port": [
+     3386.6,
+     2031.1
+    ],
+    "fairlead_aft_port": [
+     3319.5,
+     2071.9
+    ]
+   }
+  },
+  "commons-hms_defender_returning_to_portsmouth_mod_45158248": {
+   "file": "photos/commons-hms_defender_returning_to_portsmouth_mod_45158248.jpg",
+   "use": "trace",
+   "sigma": 2,
+   "distortion": false,
+   "marks": {
+    "stern_deck_starboard": [
+     146.5,
+     1486.5
+    ],
+    "house_aft_starboard": [
+     432.4,
+     1479.4
+    ],
+    "horn_starboard": [
+     526.5,
+     1280.0
+    ],
+    "fairlead_aft_starboard": [
+     253.5,
+     1532.9
+    ],
+    "transom_band_starboard": [
+     188.8,
+     1624.7
+    ],
+    "phalanx_starboard": [
+     983.5,
+     1279.4
+    ],
+    "sampson": [
+     1540.3,
+     666.1
+    ],
+    "satcom_starboard": [
+     1417.9,
+     1030.4
+    ],
+    "dome_uptake": [
+     1202.4,
+     1136.0
+    ],
+    "badge_starboard": [
+     1198.7,
+     1210.7
+    ],
+    "mast_tip": [
+     1068.3,
+     658.3
+    ],
+    "bow_tip": [
+     2745.6,
+     1395.4
+    ],
+    "fairlead_fore_starboard": [
+     2583.1,
+     1476.1
+    ],
+    "fairlead_middle_starboard": [
+     2168.7,
+     1495.7
+    ],
+    "stem_band": [
+     2608.1,
+     1608.7
+    ],
+    "breakwater_front_port": [
+     2376.5,
+     1389.9
+    ],
+    "box_top_aft_starboard": [
+     1731.2,
+     1363.7
+    ]
+   }
+  },
+  "commons-royal_navy_supports_indian_international_fleet_review_mod_45": {
+   "file": "photos/commons-royal_navy_supports_indian_international_fleet_review_mod_45.jpg",
+   "use": "trace",
+   "sigma": 2,
+   "distortion": false,
+   "marks": {
+    "house_aft_starboard": [
+     501.6,
+     1529.1
+    ],
+    "horn_starboard": [
+     549.2,
+     1375.0
+    ],
+    "horn_port": [
+     687.5,
+     1328.5
+    ],
+    "fairlead_aft_starboard": [
+     253.4,
+     1533.7
+    ],
+    "transom_band_starboard": [
+     148.0,
+     1581.3
+    ],
+    "flight_circle": [
+     318.6,
+     1463.4
+    ],
+    "mast_tip": [
+     1062.0,
+     976.1
+    ],
+    "sampson": [
+     1566.2,
+     1064.7
+    ],
+    "satcom_starboard": [
+     1525.9,
+     1328.4
+    ],
+    "dome_uptake": [
+     1221.5,
+     1328.4
+    ],
+    "badge_starboard": [
+     1263.4,
+     1401.9
+    ],
+    "phalanx_starboard": [
+     1124.1,
+     1460.2
+    ],
+    "house_fore_starboard": [
+     1672.6,
+     1652.4
+    ],
+    "bow_tip": [
+     2657.3,
+     1670.0
+    ],
+    "fairlead_fore_starboard": [
+     2555.5,
+     1717.0
+    ],
+    "fairlead_middle_starboard": [
+     2253.2,
+     1717.0
+    ],
+    "stem_band": [
+     2547.7,
+     1785.2
+    ],
+    "box_top_fore_starboard": [
+     2026.9,
+     1597.1
+    ],
+    "box_top_aft_starboard": [
+     1835.8,
+     1584.2
+    ],
+    "box_foot_fore_starboard": [
+     2034.2,
+     1655.5
+    ],
+    "box_foot_aft_starboard": [
+     1829.6,
+     1645.2
+    ],
+    "box_top_fore_port": [
+     2090.5,
+     1561.0
+    ],
+    "box_foot_fore_port": [
+     2102.9,
+     1612.6
+    ],
+    "box_top_aft_port": [
+     1917.4,
+     1539.8
+    ],
+    "breakwater_front_port": [
+     2311.6,
+     1611.6
+    ]
+   }
+  },
+  "commons-hms_defender_d36_-19335943801": {
+   "file": "photos/commons-hms_defender_d36_-19335943801.jpg",
+   "use": "measure",
+   "sigma": 1.5,
+   "distortion": false,
+   "marks": {
+    "stern_deck_starboard": [
+     575.2,
+     834.2
+    ],
+    "transom_fairlead_port": [
+     275.1,
+     887.8
+    ],
+    "transom_fairlead_starboard": [
+     539.8,
+     881.0
+    ],
+    "fairlead_aft_starboard": [
+     681.8,
+     881.0
+    ],
+    "house_aft_starboard": [
+     863.2,
+     831.1
+    ],
+    "mast_tip": [
+     929.3,
+     152.5
+    ],
+    "hangar_door_top_port": [
+     605.8,
+     712.0
+    ],
+    "hangar_door_top_starboard": [
+     731.7,
+     712.0
+    ],
+    "transom_band_port": [
+     269.4,
+     974.1
+    ],
+    "sampson": [
+     1191.8,
+     222.3
+    ],
+    "satcom_starboard": [
+     1305.2,
+     501.0
+    ],
+    "dome_uptake": [
+     1013.4,
+     560.3
+    ],
+    "phalanx_starboard": [
+     1188.2,
+     672.6
+    ],
+    "badge_starboard": [
+     1112.8,
+     628.4
+    ],
+    "house_fore_starboard": [
+     1485.1,
+     828.1
+    ],
+    "stem_band": [
+     1654.1,
+     932.1
+    ]
+   }
+  }
+ },
+ "gate": {
+  "edge": 0.3,
+  "sigmas": 3,
+  "floor": 0.3,
+  "field": 1.0,
+  "rms": 10.0,
+  "known": {}
+ }
+}

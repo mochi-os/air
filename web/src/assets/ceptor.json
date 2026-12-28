@@ -1,0 +1,187 @@
+{
+	"frame": {
+		"origin": {
+			"station": 68.937007874,
+			"about": "on the axis at the centre of gravity; stations are inches aft of the nose's tip"
+		}
+	},
+	"joints": {
+		"fin_lower_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				-0.70711,
+				-0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.141592653589793,
+					-3.141592653589793
+				],
+				[
+					3.141592653589793,
+					3.141592653589793
+				]
+			]
+		},
+		"fin_lower_left_tip": {
+			"motion": "rotate",
+			"axis": [
+				1.0,
+				0.0,
+				-0.0
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					2.356194
+				],
+				[
+					1,
+					0
+				]
+			]
+		},
+		"fin_lower_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				-0.70711,
+				0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.141592653589793,
+					-3.141592653589793
+				],
+				[
+					3.141592653589793,
+					3.141592653589793
+				]
+			]
+		},
+		"fin_lower_right_tip": {
+			"motion": "rotate",
+			"axis": [
+				1.0,
+				0.0,
+				-0.0
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					2.356194
+				],
+				[
+					1,
+					0
+				]
+			]
+		},
+		"fin_upper_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.70711,
+				-0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.141592653589793,
+					-3.141592653589793
+				],
+				[
+					3.141592653589793,
+					3.141592653589793
+				]
+			]
+		},
+		"fin_upper_left_tip": {
+			"motion": "rotate",
+			"axis": [
+				1.0,
+				0.0,
+				-0.0
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					2.356194
+				],
+				[
+					1,
+					0
+				]
+			]
+		},
+		"fin_upper_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.70711,
+				0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.141592653589793,
+					-3.141592653589793
+				],
+				[
+					3.141592653589793,
+					3.141592653589793
+				]
+			]
+		},
+		"fin_upper_right_tip": {
+			"motion": "rotate",
+			"axis": [
+				1.0,
+				0.0,
+				-0.0
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					2.356194
+				],
+				[
+					1,
+					0
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 3.2,
+		"diameter": 0.166,
+		"nose": [
+			1.751,
+			0.0,
+			0.0
+		],
+		"exit": [
+			-1.449,
+			0.0,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			0.0,
+			0.083,
+			0.0
+		],
+		"lugs": []
+	}
+}

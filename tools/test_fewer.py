@@ -3,12 +3,13 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # Thinning a model's triangles keeps its shape to the distance asked, its patches, finishes and nodes, the edges between them, and what
-# is left alone; and a sheet seen from both sides stays one. A few seconds.
+# is left alone; and a sheet seen from both sides stays one. held() moves no piece further than it may. Half a minute.
 #
 # usage: python3 -I test_fewer.py
 import math, sys, unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -48,6 +49,20 @@ def model():
 	return soup
 
 
+def wires(bend, step):
+	"""Twelve five-sided wires of 11 mm radius, each a little less bent than the last: their faces, and the shading of their corners."""
+	places, normals = [], []
+	for n in range(12):
+		ways = np.array([(0, math.cos(a), math.sin(a)) for a in (2 * math.pi * j / 5 + 0.3 + 0.1 * n for j in range(5))])
+		rings = [np.array((x, 3.0 * n, x * x / (2 * (bend + n)))) + 0.011 * ways for x in step * np.arange(7)]
+		for p, q in zip(rings, rings[1:]):
+			for j in range(5):
+				i = (j + 1) % 5
+				places += [(p[j], q[j], q[i]), (p[j], q[i], p[i])]
+				normals += [(ways[j], ways[j], ways[i]), (ways[j], ways[i], ways[i])]
+	return np.array(places), np.array(normals)
+
+
 def edges(places):
 	"""The open edges of some triangles."""
 	corner = [tuple(p) for p in np.round(places.reshape(-1, 3), 5).tolist()]
@@ -57,6 +72,10 @@ def edges(places):
 			e = tuple(sorted((corner[i + a], corner[i + b])))
 			count[e] = count.get(e, 0) + 1
 	return {e for e, n in count.items() if n == 1}
+
+
+def moved(before, after):
+	return fewer.strayed(before, after, np.zeros(len(before), int), np.zeros(len(after), int))[0]
 
 
 class Fewer(unittest.TestCase):
@@ -105,6 +124,77 @@ class Fewer(unittest.TestCase):
 		# but not across the line between two patches, nor where the surface would move further than it may
 		for some, kinds in ((places, [0, 1, 1, 1]), (places * (1, 1, 4) + (0, 0, 0), [0, 0, 0, 0])):
 			self.assertTrue((fewer.fair(some, normals, np.array(kinds))[0] == some).all())
+
+	def test_turned_folds(self):
+		# a sliver folded right over the face beside it, its far corner a little way inside that face: the two diagonals do not cross, and the swap lays it flat
+		for past, flat in ((0.001, True), (0.005, False)):
+			a, b, c, d, e = (0, 0, 0), (1, 0, 0), (0.5, -past, 0), (0.5, -1, 0), (0.5, 1, 0)
+			places = np.array([[a, d, b], [a, b, c], [c, b, e], [a, c, e]], float)
+			normals = np.zeros_like(places) + (0, 0, 1)
+			self.assertGreater(fewer.turn(places, normals).max(), 179)
+			out, shade, _ = fewer.fair(places, normals, np.zeros(4, int))
+			self.assertEqual(fewer.turn(out, shade).max() < 1, flat)
+
+	def test_swapped(self):
+		a, b, d = (np.array([p], float) for p in ((0, 0, 0), (1, 0, 0), (0.5, -1, 0)))
+		for p, far in (((0.5, 1, 0), 0), ((0.5, 0, 0), 0), ((0.5, -0.003, 0), 0.003), ((0.5, 1, 0.004), 0.002), ((0.5, 1, -0.004), 0.002)):
+			self.assertAlmostEqual(fewer.swapped(a, b, np.array([p], float), d)[0], far, 5)
+
+	def test_long_folds(self):
+		# the sides of a wire: the lines two diagonals lie on may meet far past the end of either, and the wire be drawn across its bend
+		places, normals = wires(10, 1.0)
+		out = fewer.fair(places, normals, np.zeros(len(places), int))[0]
+		self.assertLess(moved(places, out), 2 * fewer.STEP)
+
+	def test_small_folds(self):
+		# the sheet of test_folds eight times over: the swap that lays it flat moves it by some 0.4 mm, too far for one held to 0.2
+		one = np.array([[(0, 0, 0), (0.5, -1, 0), (1, 0, 0)], [(0, 0, 0), (1, 0, 0), (0.5, 0.0004, 0.0006)], [(0.5, 0.0004, 0.0006), (1, 0, 0), (0.5, 1, 0)], [(0, 0, 0), (0.5, 0.0004, 0.0006), (0.5, 1, 0)]], float)
+		places = np.concatenate([one + (3 * i, 0, 0) for i in range(8)])
+		for off, flat in ((0.002, True), (0.0002, False)):
+			soup = SimpleNamespace(places=places, normals=np.zeros_like(places) + (0, 0, 1), node=["sheet"] * len(places), patch=["one"] * len(places))
+			with mock.patch.object(fewer, "run", lambda tool, name, places, normals, kind, by: (places, normals, kind)):
+				fewer.simpler(soup, np.full(len(places), off))
+			self.assertEqual(fewer.turn(soup.places, soup.normals).max() < 1, flat)
+
+	def test_joined(self):
+		soup = model()
+		soup.node = ["one"] * len(soup.node)   # three pieces of one node, and two that touch of two nodes
+		self.assertEqual([len(set(fewer.joined(soup)[np.array(model().node) == n])) for n in ("one", "two", "three")], [1, 1, 1])
+		self.assertEqual(fewer.joined(soup).max(), 2)
+		soup.node = np.where(soup.places[:, :, 1].mean(1) > 0, "high", "low").tolist()
+		self.assertEqual(fewer.joined(soup).max(), 5)
+
+	def test_strayed(self):
+		places, _, node, _ = tube("one", 0.0)
+		other = tube("one", 9.0)[0]
+		before, one = np.concatenate([places, other]), np.repeat([0, 1], len(places))
+		pushed = other.copy()
+		pushed[(np.abs(pushed - pushed[700, 0]) < 1e-9).all(2)] += (0, 0.02, 0)
+		far = fewer.strayed(before, np.concatenate([places, pushed]), one, one)
+		self.assertEqual(far[0], 0)
+		self.assertAlmostEqual(far[1], np.linalg.norm(0.02 * pushed[700, 0, 1] / ACROSS), 2)
+		self.assertGreater(far[1], 0.002)
+		# a piece half gone has moved, unless only what is left is asked about
+		self.assertGreater(fewer.strayed(places, places[: len(places) // 4], one[: len(places)], one[: len(places) // 4])[0], 0.1)
+		self.assertEqual(fewer.strayed(places, places[: len(places) // 4], one[: len(places)], one[: len(places) // 4], both=False)[0], 0)
+
+	def test_held(self):
+		# wires the simplifier alone moves over twice as far as asked
+		places, normals = wires(300, 0.45)
+		soup = lambda: SimpleNamespace(places=places, normals=normals, node=["wire"] * len(places), paint=["white"] * len(places), patch=["one"] * len(places))
+		off = np.full(len(places), 0.0005)
+		self.assertGreater(moved(places, fewer.simpler(soup(), off).places), 0.0011)
+		told = []
+		out = fewer.held(soup(), off, tell=lambda text, **_: told.append(text))
+		self.assertLessEqual(moved(places, out.places), 0.001 + 1e-6)
+		self.assertGreater(len(told), 1)
+		self.assertFalse(hasattr(out, "piece"))
+		self.assertEqual({len(out.places)}, {len(v) for v in (out.normals, out.node, out.paint, out.patch)})
+		# and what it can thin it does
+		whole, out = model(), model()
+		fewer.held(out, np.full(len(out.node), 0.002))
+		self.assertLess(len(out.node), len(whole.node) // 8)
+		self.assertLess(moved(whole.places, out.places), 0.004 + 1e-6)
 
 	def test_sheet(self):
 		places, normals, node, patch = tube("four", 0.0)

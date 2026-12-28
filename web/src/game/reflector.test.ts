@@ -10,13 +10,13 @@ import { ball, INFLATES, Reflectors, SUNK, SWELL, WIDE, width } from './reflecto
 const sea = { uniforms: Object.fromEntries(['u_displacement0', 'u_displacement1', 'u_displacement2', 'u_laid', 'u_size', 'u_mesh'].map((name) => [name, { value: name }])), middle: () => ({ x: 3, z: 4 }) }
 
 describe('the floating decoy', () => {
-  it('is a ball of twenty sides and thirty ribs, a metre across, that faces outward', () => {
+  it('is a ball of twenty sides, thirty ribs and twelve joints, a metre across, that faces outward', () => {
     const shape = ball()
     const at = shape.getAttribute('position')
     const normal = shape.getAttribute('normal')
-    expect(at.count / 3).toBe(20 + 30 * 12)
+    expect(at.count / 3).toBe(20 + 30 * 16 + 12 * 80)
     shape.computeBoundingSphere()
-    expect(shape.boundingSphere!.radius * 2).toBeCloseTo(1, 1)
+    expect(shape.boundingSphere!.radius * 2).toBeCloseTo(1, 3)
     const [a, b, c] = [0, 1, 2].map(() => new THREE.Vector3())
     for (let i = 0; i < 60; i += 3) {
       ;[a, b, c].forEach((v, k) => v.fromBufferAttribute(at, i + k))
@@ -34,7 +34,7 @@ describe('the floating decoy', () => {
     expect(width(3600)).toBe(WIDE)
   })
 
-  it('lies in the water by a tenth, and goes when it is told of no more', () => {
+  it('lies where it is put, and goes when it is told of no more', () => {
     const scene = new THREE.Scene()
     const all = new Reflectors(scene, sea)
     all.open()
@@ -44,7 +44,6 @@ describe('the floating decoy', () => {
     expect(scene.children.map((m) => m.visible)).toEqual([true, true])
     const [afloat, falling] = scene.children
     expect(afloat.position.x).toBe(10)
-    expect(afloat.position.y).toBeCloseTo(WIDE * (0.5 - SUNK), 9)
     expect(falling.position.y).toBe(7)
     expect(afloat.userData.own.u_afloat.value).toBe(1)
     expect(falling.userData.own.u_afloat.value).toBeGreaterThan(0)
@@ -53,6 +52,29 @@ describe('the floating decoy', () => {
     all.place({ x: 10, y: 0, z: 20 }, 601, 1)
     all.close()
     expect(scene.children.map((m) => m.visible)).toEqual([true, false])
+  })
+
+  it('lies on one of its sides, a little in the water', () => {
+    const scene = new THREE.Scene()
+    const all = new Reflectors(scene, sea)
+    const [under, tilt]: number[][] = [[], []]
+    const mean = (list: number[]) => list.reduce((a, b) => a + b) / list.length
+    for (let since = 100; since < 400; since++) {
+      all.open()
+      all.place({ x: 10, y: 0, z: 20 }, since, 1)
+      all.close()
+      const mesh = scene.children[0] as THREE.Mesh
+      mesh.updateMatrix()
+      const at = mesh.geometry.getAttribute('position')
+      const heights = Array.from({ length: at.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(mesh.matrix).y)
+      const corners = new Map(heights.slice(0, 60).map((y, i) => [[at.getX(i), at.getY(i), at.getZ(i)].join(), y])) // its panels come first, and meet at them
+      expect(corners.size).toBe(12)
+      const low = [...corners.values()].sort((a, b) => a - b).slice(0, 3)
+      tilt.push(low[2] - low[0])
+      under.push(mean(low) - low[0] + Math.min(...heights))
+    }
+    expect(Math.abs(mean(under) + SUNK * WIDE)).toBeLessThan(0.01)
+    expect(Math.max(...tilt)).toBeLessThan(0.35) // it rolls a few degrees either way, never off that side
   })
 
   it('is moved by the waves as the sea is', () => {

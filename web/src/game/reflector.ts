@@ -13,13 +13,16 @@ import { CASCADES } from './spectrum'
 export const WIDE = 5 // m across, corner to corner: a guess
 export const INFLATES = 8 // s from the sea to its full size, as the server's Bloom: a guess
 const FALLS = 1.3 // s it falls for, as the server's Flight
-export const SUNK = 0.1 // of its width that lies under the water, by the photo
+export const SUNK = 0.03 // of its width that its underside lies under the water, by the photo: 0.01 either way
 const FOLDED = 0.16 // of its width while it falls: a guess, as wide as its tube
-const TUBE = 0.03 // of its width: how thick the inflated ribs along its edges are, by the photo
+const TUBE = 0.06 // of its width: how thick the inflated ribs along its edges are, by the photo
+const CORNER = 0.5 - TUBE / 2 // of its width, from its middle to where its ribs meet
+const FLAT = Math.atan((3 - Math.sqrt(5)) / 2) // how far three.js's icosahedron, an edge up, turns to lie on a side, as it floats in the photo
+const UNDER = CORNER * 0.7946545 + TUBE / 2 // of its width, from its middle down to the ribs round the side it lies on: an icosahedron's inner radius beside its outer
 
-// ball is its shape, 1 m across: twenty panels drawn in between thirty ribs
+// ball is its shape, 1 m across: twenty panels drawn in between thirty ribs, and the twelve joints of those
 export function ball(): THREE.BufferGeometry {
-  const body = new THREE.IcosahedronGeometry(0.5 - TUBE / 2)
+  const body = new THREE.IcosahedronGeometry(CORNER)
   const places = body.getAttribute('position')
   const corner = (i: number) => new THREE.Vector3().fromBufferAttribute(places, i)
   const position: number[] = []
@@ -35,16 +38,20 @@ export function ball(): THREE.BufferGeometry {
   }
   add(body, 0.72) // the panels let some light through, and stand darker than the ribs
   const drawn = new Set<string>()
+  const joints = new Map<string, THREE.Vector3>()
   const up = new THREE.Vector3(0, 1, 0)
   for (let i = 0; i < places.count; i++) {
     const [a, b] = [corner(i), corner(i % 3 === 2 ? i - 2 : i + 1)]
-    const name = [a, b].map((v) => v.toArray().map((n) => Math.round(n * 1e4)).join()).sort().join(' ')
+    const ends = [a, b].map((v) => v.toArray().map((n) => Math.round(n * 1e4)).join())
+    joints.set(ends[0], a)
+    const name = ends.sort().join(' ')
     if (drawn.has(name)) continue
     drawn.add(name)
     const way = b.clone().sub(a)
-    const rib = new THREE.CylinderGeometry(TUBE / 2, TUBE / 2, way.length(), 6, 1, true)
+    const rib = new THREE.CylinderGeometry(TUBE / 2, TUBE / 2, way.length(), 8, 1, true)
     add(rib, 0.9, new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(up, way.normalize()), new THREE.Vector3(1, 1, 1)))
   }
+  for (const at of joints.values()) add(new THREE.SphereGeometry(TUBE / 2, 8, 6), 0.9, new THREE.Matrix4().setPosition(at))
   const out = new THREE.BufferGeometry()
   out.setAttribute('position', new THREE.Float32BufferAttribute(position, 3))
   out.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3))
@@ -142,9 +149,9 @@ export class Reflectors {
     mesh.visible = true
     mesh.scale.setScalar(size)
     mesh.userData.own.u_afloat.value = Math.min(1, Math.max(0, 1 + since / FALLS))
-    mesh.position.set(at.x, at.y + (since > 0 ? size * (0.5 - SUNK) : 0), at.z)
+    mesh.position.set(at.x, at.y + (since > 0 ? size * (UNDER - SUNK) : 0), at.z)
     // it rolls a little of itself, besides leaning with the waves: a guess
-    mesh.rotation.set(0.35 + roll * Math.sin(beat * 0.7), key * 2.4, roll * Math.cos(beat * 0.8), 'YXZ')
+    mesh.rotation.set(FLAT + roll * Math.sin(beat * 0.7), key * 2.4, roll * Math.cos(beat * 0.8), 'YXZ')
   }
 
   close(): void {
